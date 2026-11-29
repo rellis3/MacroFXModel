@@ -1,0 +1,5170 @@
+{
+ "slug": "regime-switching-state-space",
+ "title": "Regime-switching state space models, from scratch",
+ "lesson": "lessons/regime-switching-state-space.html",
+ "minutes": 21,
+ "blurb": "A hidden calm-or-storm regime that sets how a hidden number drifts, why tracking it exactly explodes, and the merge that makes it work. No maths background needed.",
+ "sources": [
+  "lessons/regime-switching-state-space.html",
+  "js/deskEvidence.js: regime-divergence-fx"
+ ],
+ "scenes": [
+  {
+   "title": "Two hidden things",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This class joins two ideas from other lessons. Both are about tracking something you can't see directly.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two lessons, two hidden things",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The hidden Markov model lesson tracks a hidden regime. That's a label, like calm or turbulent, that switches now and then.",
+     "do": [
+      {
+       "box": "hmm",
+       "x": 50,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "a hidden regime\ncalm or turbulent",
+       "sub": "hidden Markov models",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The Kalman filter lesson tracks a hidden state. That's a number that drifts smoothly over time, like a hedge ratio: how much of one market you hold against another.",
+     "do": [
+      {
+       "box": "kal",
+       "x": 420,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "a hidden state\na drifting number",
+       "sub": "the Kalman filter",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A regime-switching state-space model does both at once. The hidden regime decides how the hidden number is allowed to move.",
+     "speak": "A regime switching state space model does both at once. The hidden regime decides how the hidden number is allowed to move.",
+     "do": [
+      {
+       "box": "fuse",
+       "x": 190,
+       "y": 250,
+       "w": 420,
+       "h": 100,
+       "text": "both at once",
+       "sub": "regime-switching state space",
+       "tone": "amber",
+       "size": 26
+      },
+      {
+       "arrow": [
+        "hmm",
+        "fuse"
+       ],
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "kal",
+        "fuse"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's a concept lesson. Nothing in it is built or tested on this desk, and we'll be honest about what that means at the end.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 400,
+       "text": "a concept: not built or tested on this desk",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One filter, one gear",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a real problem. Picture a hedge ratio between two markets. On calm days it drifts slowly and predictably.",
+     "do": [
+      {
+       "chart": "h",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 320,
+       "title": "a hedge ratio (simulated)",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        0.7,
+        1.5
+       ],
+       "yt": [
+        [
+         0.8,
+         "0.8"
+        ],
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.2,
+         "1.2"
+        ],
+        [
+         1.4,
+         "1.4"
+        ]
+       ],
+       "xt": [
+        [
+         30,
+         "calm"
+        ],
+        [
+         80,
+         "risk-off"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "hc",
+       "chart": "h",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         0.998
+        ],
+        [
+         2,
+         0.998
+        ],
+        [
+         3,
+         1.01
+        ],
+        [
+         4,
+         1.015
+        ],
+        [
+         5,
+         1.007
+        ],
+        [
+         6,
+         1.008
+        ],
+        [
+         7,
+         1.006
+        ],
+        [
+         8,
+         1.008
+        ],
+        [
+         9,
+         1.0
+        ],
+        [
+         10,
+         1.003
+        ],
+        [
+         11,
+         1.006
+        ],
+        [
+         12,
+         1.017
+        ],
+        [
+         13,
+         1.02
+        ],
+        [
+         14,
+         1.025
+        ],
+        [
+         15,
+         1.017
+        ],
+        [
+         16,
+         1.032
+        ],
+        [
+         17,
+         1.022
+        ],
+        [
+         18,
+         1.031
+        ],
+        [
+         19,
+         1.03
+        ],
+        [
+         20,
+         1.026
+        ],
+        [
+         21,
+         1.024
+        ],
+        [
+         22,
+         1.021
+        ],
+        [
+         23,
+         1.025
+        ],
+        [
+         24,
+         1.026
+        ],
+        [
+         25,
+         1.036
+        ],
+        [
+         26,
+         1.027
+        ],
+        [
+         27,
+         1.028
+        ],
+        [
+         28,
+         1.024
+        ],
+        [
+         29,
+         1.031
+        ],
+        [
+         30,
+         1.019
+        ],
+        [
+         31,
+         1.019
+        ],
+        [
+         32,
+         1.022
+        ],
+        [
+         33,
+         1.014
+        ],
+        [
+         34,
+         1.022
+        ],
+        [
+         35,
+         1.024
+        ],
+        [
+         36,
+         1.032
+        ],
+        [
+         37,
+         1.039
+        ],
+        [
+         38,
+         1.035
+        ],
+        [
+         39,
+         1.031
+        ],
+        [
+         40,
+         1.032
+        ],
+        [
+         41,
+         1.038
+        ],
+        [
+         42,
+         1.044
+        ],
+        [
+         43,
+         1.041
+        ],
+        [
+         44,
+         1.039
+        ],
+        [
+         45,
+         1.036
+        ],
+        [
+         46,
+         1.034
+        ],
+        [
+         47,
+         1.034
+        ],
+        [
+         48,
+         1.035
+        ],
+        [
+         49,
+         1.049
+        ],
+        [
+         50,
+         1.047
+        ],
+        [
+         51,
+         1.047
+        ],
+        [
+         52,
+         1.051
+        ],
+        [
+         53,
+         1.047
+        ],
+        [
+         54,
+         1.046
+        ],
+        [
+         55,
+         1.048
+        ],
+        [
+         56,
+         1.054
+        ],
+        [
+         57,
+         1.048
+        ],
+        [
+         58,
+         1.057
+        ],
+        [
+         59,
+         1.057
+        ],
+        [
+         60,
+         1.059
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Then a risk-off unwind arrives, when traders rush to close positions. Now the ratio moves fast and erratically, and the link itself can weaken.",
+     "speak": "Then a risk off unwind arrives, when traders rush to close positions. Now the ratio moves fast and erratically, and the link itself can weaken.",
+     "do": [
+      {
+       "gap": "hz",
+       "chart": "h",
+       "top": [
+        [
+         60,
+         1.5
+        ],
+        [
+         100,
+         1.5
+        ]
+       ],
+       "bot": [
+        [
+         60,
+         0.7
+        ],
+        [
+         100,
+         0.7
+        ]
+       ],
+       "tone": "red",
+       "op": 0.12
+      },
+      {
+       "series": "hw",
+       "chart": "h",
+       "pts": [
+        [
+         60,
+         1.059
+        ],
+        [
+         61,
+         1.097
+        ],
+        [
+         62,
+         1.127
+        ],
+        [
+         63,
+         1.175
+        ],
+        [
+         64,
+         1.182
+        ],
+        [
+         65,
+         1.182
+        ],
+        [
+         66,
+         1.196
+        ],
+        [
+         67,
+         1.151
+        ],
+        [
+         68,
+         1.206
+        ],
+        [
+         69,
+         1.171
+        ],
+        [
+         70,
+         1.114
+        ],
+        [
+         71,
+         1.207
+        ],
+        [
+         72,
+         1.2
+        ],
+        [
+         73,
+         1.147
+        ],
+        [
+         74,
+         1.231
+        ],
+        [
+         75,
+         1.216
+        ],
+        [
+         76,
+         1.264
+        ],
+        [
+         77,
+         1.226
+        ],
+        [
+         78,
+         1.215
+        ],
+        [
+         79,
+         1.139
+        ],
+        [
+         80,
+         1.053
+        ],
+        [
+         81,
+         1.009
+        ],
+        [
+         82,
+         1.006
+        ],
+        [
+         83,
+         1.042
+        ],
+        [
+         84,
+         1.151
+        ],
+        [
+         85,
+         1.105
+        ],
+        [
+         86,
+         1.15
+        ],
+        [
+         87,
+         1.123
+        ],
+        [
+         88,
+         1.116
+        ],
+        [
+         89,
+         1.049
+        ],
+        [
+         90,
+         0.983
+        ],
+        [
+         91,
+         0.948
+        ],
+        [
+         92,
+         0.894
+        ],
+        [
+         93,
+         0.894
+        ],
+        [
+         94,
+         0.862
+        ],
+        [
+         95,
+         0.918
+        ],
+        [
+         96,
+         0.925
+        ],
+        [
+         97,
+         0.933
+        ],
+        [
+         98,
+         0.984
+        ],
+        [
+         99,
+         1.007
+        ],
+        [
+         100,
+         1.006
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "A single Kalman filter has one setting for how fast the hidden number moves. Set it for calm days, and it lags behind in a crisis.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 530,
+       "y": 90,
+       "w": 240,
+       "h": 84,
+       "text": "set for calm",
+       "sub": "lags in a crisis",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Set it for a crisis, and it twitches at every bit of noise on a calm day. One gear can't serve both roads.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 530,
+       "y": 200,
+       "w": 240,
+       "h": 84,
+       "text": "set for crisis",
+       "sub": "twitches when calm",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the idea is simple: switch the settings with the regime. The hard part, as we'll see, is that nobody tells you the regime.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 530,
+       "y": 310,
+       "w": 240,
+       "h": 84,
+       "text": "switch by regime",
+       "sub": "but it's hidden",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The boat and the weather",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a picture for it. Imagine playing two guessing games at the same time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two guessing games, nested",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Game one: which weather are we in, calm or storm? That's the hidden regime.",
+     "do": [
+      {
+       "icon": "wx",
+       "name": "umbrella",
+       "x": 590,
+       "y": 110,
+       "s": 1.1,
+       "label": "calm or storm?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Game two: where exactly is the boat? You only get noisy radar pings. That's the hidden state.",
+     "do": [
+      {
+       "icon": "boat",
+       "name": "ship",
+       "x": 100,
+       "y": 110,
+       "s": 1.1,
+       "label": "where is the boat?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The two guesses feed each other. In calm weather you expect the boat to drift slowly. In a storm you expect it to move fast and erratically.",
+     "do": [
+      {
+       "arrow": [
+        "wx",
+        "boat"
+       ],
+       "bend": -50,
+       "tone": "purple",
+       "label": "weather sets how it moves"
+      }
+     ]
+    },
+    {
+     "say": "And it works the other way too. If the boat has been moving in a calm, predictable way, that is itself evidence the weather is calm.",
+     "do": [
+      {
+       "arrow": [
+        "boat",
+        "wx"
+       ],
+       "bend": -50,
+       "tone": "blue",
+       "label": "its moves hint at the weather"
+      }
+     ]
+    },
+    {
+     "say": "Each guess sharpens the other, round after round. That loop is what makes the model powerful, and also what makes it hard to compute exactly.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 410,
+       "text": "each guess sharpens the other: powerful, and hard to compute",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Kalman model, one setting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, the Kalman filter's model, in two lines. The first line says how the hidden state, x, moves from one step to the next.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the plain Kalman filter's model",
+       "size": 24
+      },
+      {
+       "eq": "k1",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "x(t)",
+         "x",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "A · x(t−1)",
+         "ax",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "w(t)",
+         "w",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take the last value, times a coefficient A. Then add a random nudge, w. How big those nudges tend to be is a variance called Q.",
+     "speak": "Take the last value, times a coefficient ay. Then add a random nudge, w. How big those nudges tend to be is a variance called Q.",
+     "do": [
+      {
+       "reveal": "k1",
+       "part": [
+        "ax",
+        "p",
+        "w"
+       ]
+      },
+      {
+       "hl": "k1",
+       "part": [
+        "ax",
+        "w"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 160,
+       "text": "last value × A,  plus a nudge w of variance Q",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The second line is what you actually observe, y. It's the hidden state times a coefficient H, plus measurement noise v, whose variance is called R.",
+     "speak": "The second line is what you actually observe, y. It's the hidden state times a coefficient aitch, plus measurement noise v, whose variance is called R.",
+     "do": [
+      {
+       "hl": "k1"
+      },
+      {
+       "eq": "k2",
+       "x": 400,
+       "y": 240,
+       "size": 38,
+       "parts": [
+        [
+         "y(t)",
+         "y",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "H · x(t)",
+         "hx"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "v(t)",
+         "v"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 290,
+       "text": "what you see: state × H,  plus noise v of variance R",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In the plain Kalman filter, A, H, Q and R are fixed. One set of settings, for the whole history.",
+     "speak": "In the plain Kalman filter, ay, aitch, Q and R are fixed. One set of settings, for the whole history.",
+     "do": [
+      {
+       "box": "one",
+       "x": 170,
+       "y": 330,
+       "w": 460,
+       "h": 76,
+       "text": "one fixed set:  A, H, Q, R",
+       "sub": "for the whole series",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Let the regime pick the settings",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the one change. Give every setting a label, S, for the regime that's active right now. So A, Q, H and R each come in a calm version and a turbulent version.",
+     "speak": "Now the one change. Give every setting a label, S, for the regime that's active right now. So ay, Q, aitch and R each come in a calm version and a turbulent version.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "every setting gets a regime label S",
+       "size": 24
+      },
+      {
+       "eq": "r1",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "x(t) = ",
+         "a"
+        ],
+        [
+         "A(S)",
+         "as",
+         "amber"
+        ],
+        [
+         " · x(t−1) + w,   w has variance ",
+         "b"
+        ],
+        [
+         "Q(S)",
+         "qs",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "r2",
+       "x": 400,
+       "y": 150,
+       "size": 30,
+       "parts": [
+        [
+         "y(t) = ",
+         "a"
+        ],
+        [
+         "H(S)",
+         "hs",
+         "amber"
+        ],
+        [
+         " · x(t) + v,   v has variance ",
+         "b"
+        ],
+        [
+         "R(S)",
+         "rs",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A calm regime might pair small Q with small R: slow drift, clean readings. A crisis regime gets a large Q: fast, erratic moves.",
+     "do": [
+      {
+       "box": "c",
+       "x": 70,
+       "y": 210,
+       "w": 260,
+       "h": 90,
+       "text": "calm",
+       "sub": "small Q, small R",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "box": "u",
+       "x": 470,
+       "y": 210,
+       "w": 260,
+       "h": 90,
+       "text": "turbulent",
+       "sub": "large Q",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The regime S itself is hidden. It hops between calm and turbulent by a Markov chain, exactly as in the hidden Markov model lesson. A Markov chain means the next regime depends only on the current one.",
+     "do": [
+      {
+       "arrow": [
+        "c",
+        "u"
+       ],
+       "bend": -40,
+       "tone": "chalk",
+       "label": "switch"
+      },
+      {
+       "arrow": [
+        "u",
+        "c"
+       ],
+       "bend": -40,
+       "tone": "chalk",
+       "label": "switch"
+      }
+     ]
+    },
+    {
+     "say": "The chances of staying or switching sit in a transition matrix. Each row lists where you might go from one regime, so each row adds up to one.",
+     "do": [
+      {
+       "note": "tm",
+       "x": 400,
+       "y": 370,
+       "text": "transition matrix: each row adds up to 1",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So there are N complete sets of Kalman settings, one per regime. The recursion's shape doesn't change. Only which set is in charge does.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 412,
+       "text": "N regimes → N full sets of settings; same recursion",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "If only we could see the regime",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suppose you could see the regime. Then this would be easy: look up which regime is active, and use its settings.",
+     "do": [
+      {
+       "box": "easy",
+       "x": 140,
+       "y": 70,
+       "w": 520,
+       "h": 90,
+       "text": "regime visible?",
+       "sub": "just run a normal Kalman filter",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So why can't the filter just do that: look up the regime, and run the ordinary Kalman filter with that regime's settings? Pause and decide.",
+     "ask": {
+      "q": "Why can't the filter just look up the regime and run a normal Kalman filter?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because the regime is hidden. The filter only ever sees the observation y, which was shaped by whichever regime happened to be true. It never learns which one that was.",
+     "do": [
+      {
+       "cross": "easy"
+      },
+      {
+       "box": "hid",
+       "x": 140,
+       "y": 200,
+       "w": 520,
+       "h": 90,
+       "text": "but S is hidden",
+       "sub": "you only see y, shaped by the true regime",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So the regime and the state have to be inferred together, each from data shaped by the other. That is the whole difficulty.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 360,
+       "text": "infer the regime and the state at the same time",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Every step doubles the paths",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And the right estimate of x really does differ depending on which sequence of regimes happened. So an exact filter must keep a separate estimate for every possible regime path.",
+     "do": [
+      {
+       "box": "n00",
+       "x": 40,
+       "y": 215,
+       "w": 70,
+       "h": 30,
+       "text": "start",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "c0",
+       "x": 75,
+       "y": 412,
+       "text": "1",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "k",
+       "x": 610,
+       "y": 90,
+       "text": "C = calm,  T = turbulent",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "After one step there are two paths: calm or turbulent. After two steps, each one splits again, which makes four.",
+     "do": [
+      {
+       "line": "l10",
+       "points": [
+        [
+         110,
+         230
+        ],
+        [
+         160,
+         150
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l11",
+       "points": [
+        [
+         110,
+         230
+        ],
+        [
+         160,
+         310
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "box": "n10",
+       "x": 160,
+       "y": 135,
+       "w": 40,
+       "h": 30,
+       "text": "C",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "n11",
+       "x": 160,
+       "y": 295,
+       "w": 40,
+       "h": 30,
+       "text": "T",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "c1",
+       "x": 180,
+       "y": 412,
+       "text": "2",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "line": "l20",
+       "points": [
+        [
+         200,
+         150
+        ],
+        [
+         290,
+         110
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l21",
+       "points": [
+        [
+         200,
+         150
+        ],
+        [
+         290,
+         190
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l22",
+       "points": [
+        [
+         200,
+         310
+        ],
+        [
+         290,
+         270
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l23",
+       "points": [
+        [
+         200,
+         310
+        ],
+        [
+         290,
+         350
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "box": "n20",
+       "x": 290,
+       "y": 95,
+       "w": 40,
+       "h": 30,
+       "text": "C",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "n21",
+       "x": 290,
+       "y": 175,
+       "w": 40,
+       "h": 30,
+       "text": "T",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "n22",
+       "x": 290,
+       "y": 255,
+       "w": 40,
+       "h": 30,
+       "text": "C",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "n23",
+       "x": 290,
+       "y": 335,
+       "w": 40,
+       "h": 30,
+       "text": "T",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "c2",
+       "x": 310,
+       "y": 412,
+       "text": "4",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "After three steps, eight. Here's one to reason out. With two regimes, how many paths after thirty steps: about a thousand, a million, or a billion? Pause and decide.",
+     "ask": {
+      "q": "Two regimes, thirty steps: about a thousand, a million, or a billion paths?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "line": "l30",
+       "points": [
+        [
+         330,
+         110
+        ],
+        [
+         420,
+         90
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l31",
+       "points": [
+        [
+         330,
+         110
+        ],
+        [
+         420,
+         130
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l32",
+       "points": [
+        [
+         330,
+         190
+        ],
+        [
+         420,
+         170
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l33",
+       "points": [
+        [
+         330,
+         190
+        ],
+        [
+         420,
+         210
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l34",
+       "points": [
+        [
+         330,
+         270
+        ],
+        [
+         420,
+         250
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l35",
+       "points": [
+        [
+         330,
+         270
+        ],
+        [
+         420,
+         290
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l36",
+       "points": [
+        [
+         330,
+         350
+        ],
+        [
+         420,
+         330
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "line": "l37",
+       "points": [
+        [
+         330,
+         350
+        ],
+        [
+         420,
+         370
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "box": "n30",
+       "x": 420,
+       "y": 75,
+       "w": 40,
+       "h": 30,
+       "text": "C",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "n31",
+       "x": 420,
+       "y": 115,
+       "w": 40,
+       "h": 30,
+       "text": "T",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "n32",
+       "x": 420,
+       "y": 155,
+       "w": 40,
+       "h": 30,
+       "text": "C",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "n33",
+       "x": 420,
+       "y": 195,
+       "w": 40,
+       "h": 30,
+       "text": "T",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "n34",
+       "x": 420,
+       "y": 235,
+       "w": 40,
+       "h": 30,
+       "text": "C",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "n35",
+       "x": 420,
+       "y": 275,
+       "w": 40,
+       "h": 30,
+       "text": "T",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "n36",
+       "x": 420,
+       "y": 315,
+       "w": 40,
+       "h": 30,
+       "text": "C",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "n37",
+       "x": 420,
+       "y": 355,
+       "w": 40,
+       "h": 30,
+       "text": "T",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "c3",
+       "x": 440,
+       "y": 412,
+       "text": "8",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Over a billion. Every step multiplies the count by N; it doesn't add to it. So after T steps there are N to the power T paths. Think of following a friend through a city who might turn left or right at every block: to be exact you'd carry a separate map for every route, and after thirty blocks that's over a billion maps.",
+     "do": [
+      {
+       "eq": "nt",
+       "x": 640,
+       "y": 175,
+       "size": 54,
+       "tone": "amber",
+       "parts": [
+        [
+         "N^T",
+         "a"
+        ]
+       ]
+      },
+      {
+       "box": "bil",
+       "x": 535,
+       "y": 215,
+       "w": 220,
+       "h": 84,
+       "text": "N = 2,  T = 30",
+       "sub": "over a billion paths",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The hidden Markov model lesson met the same explosion, and its forward algorithm got round it with one running sum per regime. Here that trick fails. Each path carries its own Kalman mean and variance, and there's no exact way to merge them.",
+     "do": [
+      {
+       "note": "hm",
+       "x": 645,
+       "y": 335,
+       "text": "no exact way to merge:",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "hm2",
+       "x": 645,
+       "y": 360,
+       "text": "each path has its own",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "hm3",
+       "x": 645,
+       "y": 385,
+       "text": "mean and variance",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Kim's filter: merge by today's regime",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1994, Chang-Jin Kim found a practical way out. Don't track every path. Approximate.",
+     "speak": "In nineteen ninety four, Chang Jin Kim found a practical way out. Don't track every path. Approximate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Kim's filter (1994): collapse, don't track",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Start each step with N estimates, one per regime. Push each one forward through every regime it could move to. With two regimes, that's four branches: N squared.",
+     "do": [
+      {
+       "box": "pc",
+       "x": 30,
+       "y": 120,
+       "w": 170,
+       "h": 60,
+       "text": "was calm",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "pt",
+       "x": 30,
+       "y": 290,
+       "w": 170,
+       "h": 60,
+       "text": "was turbulent",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "cc",
+       "x": 300,
+       "y": 75,
+       "w": 200,
+       "h": 50,
+       "text": "calm → calm",
+       "size": 20
+      },
+      {
+       "box": "tc",
+       "x": 300,
+       "y": 155,
+       "w": 200,
+       "h": 50,
+       "text": "turb → calm",
+       "size": 20
+      },
+      {
+       "box": "ct",
+       "x": 300,
+       "y": 265,
+       "w": 200,
+       "h": 50,
+       "text": "calm → turb",
+       "size": 20
+      },
+      {
+       "box": "tt",
+       "x": 300,
+       "y": 345,
+       "w": 200,
+       "h": 50,
+       "text": "turb → turb",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "pc",
+        "cc"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "pc",
+        "ct"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "pt",
+        "tc"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "pt",
+        "tt"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each branch is named by where it came from, i, and where it is now, j. Each one is an ordinary Kalman estimate.",
+     "do": [
+      {
+       "note": "ij",
+       "x": 400,
+       "y": 425,
+       "text": "branch (i, j): came from i, now in j",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now the trick. Take the branches that agree on today's regime, and merge them into one bell curve. Two branches end up calm, so they become one calm estimate.",
+     "do": [
+      {
+       "box": "nc",
+       "x": 590,
+       "y": 110,
+       "w": 180,
+       "h": 70,
+       "text": "now calm",
+       "sub": "one merged",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "nt",
+       "x": 590,
+       "y": 290,
+       "w": 180,
+       "h": 70,
+       "text": "now turbulent",
+       "sub": "one merged",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "cc",
+        "nc"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "tc",
+        "nc"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "ct",
+        "nt"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "tt",
+        "nt"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So you're back to N at the end of every step, however long the series runs. The work grows in a straight line with time instead of exploding. In city terms: at every corner, merge all the maps that agree where your friend is standing now.",
+     "do": [
+      {
+       "hide": "ij"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "N = 2  →  N² = 4  →  back to N = 2, every step",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Merging: the mean",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do you merge two bell curves into one? You match their moments: the mean and the variance. Start with the mean.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "moment matching, part 1: the mean",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The merged estimate for today's regime j, call it x hat j, is built from the branches feeding into it.",
+     "speak": "The merged estimate for today's regime j, call it ex hat j, is built from the branches feeding into it.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 130,
+       "size": 42,
+       "parts": [
+        [
+         "x̂(j)",
+         "l",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Σ",
+         "s",
+         null,
+         true
+        ],
+        [
+         " π(i|j)",
+         "w",
+         null,
+         true
+        ],
+        [
+         " · ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "x̂(i,j)",
+         "b",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each branch's own estimate, x hat i j, is weighted by pi of i given j. That's the probability you came from regime i, given you're now in regime j.",
+     "speak": "Each branch's own estimate, ex hat i j, is weighted by pi of i given j. That's the probability you came from regime i, given you're now in regime j.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "w",
+        "d",
+        "b"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": [
+        "w",
+        "b"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "wb",
+       "x": 60,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "x̂(i,j)",
+       "sub": "branch from i, now in j",
+       "tone": "blue"
+      },
+      {
+       "box": "ww",
+       "x": 420,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "π(i|j)",
+       "sub": "chance you came from i",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then add them up over i, which is what the sigma means. The weights add up to one, so this is just a weighted average of where each branch thinks the state is.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "s"
+      },
+      {
+       "hl": "m",
+       "part": "s",
+       "tone": "amber"
+      },
+      {
+       "note": "s",
+       "x": 400,
+       "y": 350,
+       "text": "Σ = add up over i;  the weights sum to 1",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "s2",
+       "x": 400,
+       "y": 395,
+       "text": "→ a weighted average of the branch means",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Merging: the variance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the variance, called P. It has two pieces added together.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "moment matching, part 2: the variance",
+       "size": 24
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "P(j) = Σ π(i|j) [ ",
+         "a"
+        ],
+        [
+         "P(i,j)",
+         "own"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "(x̂(j) − x̂(i,j))²",
+         "dis"
+        ],
+        [
+         " ]",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Piece one: each branch's own variance, P i j, averaged with the same weights. That's how unsure each branch already was.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "own",
+       "tone": "blue"
+      },
+      {
+       "box": "o",
+       "x": 40,
+       "y": 160,
+       "w": 340,
+       "h": 90,
+       "text": "own uncertainty",
+       "sub": "average of the branch variances",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Piece two is new. It's the squared gap between each branch's mean and the merged mean, averaged the same way. It exists only because the branches disagreed.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "dis",
+       "tone": "amber"
+      },
+      {
+       "box": "d",
+       "x": 420,
+       "y": 160,
+       "w": 340,
+       "h": 90,
+       "text": "disagreement",
+       "sub": "spread of the means",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Statisticians call this the law of total variance: the average spread inside the branches, plus the spread between them.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "note": "lt",
+       "x": 400,
+       "y": 285,
+       "text": "law of total variance: spread inside + spread between",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Think of two witnesses. One says your friend is at the corner, the other says a block away. Boil that down to one guess, and you must admit you're less sure than either witness was. Merging opinions that disagree is never free.",
+     "do": [
+      {
+       "icon": "w1",
+       "name": "person",
+       "x": 150,
+       "y": 305,
+       "s": 0.7,
+       "tone": "green",
+       "label": "at the corner"
+      },
+      {
+       "icon": "w2",
+       "name": "person",
+       "x": 290,
+       "y": 305,
+       "s": 0.7,
+       "tone": "red",
+       "label": "a block away"
+      },
+      {
+       "note": "wn",
+       "x": 560,
+       "y": 370,
+       "text": "merging disagreement is never free",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: two branches",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. Two regimes, calm and turbulent. At this step, two branches have both ended up in calm.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 30,
+       "y": 60,
+       "w": 530,
+       "h": 360,
+       "title": "the two branches, each scaled by its weight",
+       "xd": [
+        0.8,
+        1.6
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0.9,
+         "0.9"
+        ],
+        [
+         1.1,
+         "1.1"
+        ],
+        [
+         1.3,
+         "1.3"
+        ],
+        [
+         1.5,
+         "1.5"
+        ]
+       ],
+       "pl": 30
+      }
+     ]
+    },
+    {
+     "say": "Branch one stayed calm. It says the state is at 1.30, with a small variance of 0.004. It carries three quarters of the weight: 0.75.",
+     "speak": "Branch one stayed calm. It says the state is at 1 point three nought, with a small variance of nought point nought nought four. It carries three quarters of the weight: nought point seven five.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "b",
+       "pts": [
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.81,
+         0.0
+        ],
+        [
+         0.82,
+         0.0
+        ],
+        [
+         0.83,
+         0.0
+        ],
+        [
+         0.84,
+         0.0
+        ],
+        [
+         0.85,
+         0.0
+        ],
+        [
+         0.86,
+         0.0
+        ],
+        [
+         0.87,
+         0.0
+        ],
+        [
+         0.88,
+         0.0
+        ],
+        [
+         0.89,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.91,
+         0.0
+        ],
+        [
+         0.92,
+         0.0
+        ],
+        [
+         0.93,
+         0.0
+        ],
+        [
+         0.94,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.96,
+         0.0
+        ],
+        [
+         0.97,
+         0.0
+        ],
+        [
+         0.98,
+         0.0
+        ],
+        [
+         0.99,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ],
+        [
+         1.01,
+         0.0
+        ],
+        [
+         1.02,
+         0.0
+        ],
+        [
+         1.03,
+         0.001
+        ],
+        [
+         1.04,
+         0.001
+        ],
+        [
+         1.05,
+         0.002
+        ],
+        [
+         1.06,
+         0.004
+        ],
+        [
+         1.07,
+         0.006
+        ],
+        [
+         1.08,
+         0.011
+        ],
+        [
+         1.09,
+         0.019
+        ],
+        [
+         1.1,
+         0.032
+        ],
+        [
+         1.11,
+         0.052
+        ],
+        [
+         1.12,
+         0.082
+        ],
+        [
+         1.13,
+         0.128
+        ],
+        [
+         1.14,
+         0.193
+        ],
+        [
+         1.15,
+         0.284
+        ],
+        [
+         1.16,
+         0.408
+        ],
+        [
+         1.17,
+         0.572
+        ],
+        [
+         1.18,
+         0.782
+        ],
+        [
+         1.19,
+         1.042
+        ],
+        [
+         1.2,
+         1.355
+        ],
+        [
+         1.21,
+         1.719
+        ],
+        [
+         1.22,
+         2.126
+        ],
+        [
+         1.23,
+         2.564
+        ],
+        [
+         1.24,
+         3.017
+        ],
+        [
+         1.25,
+         3.461
+        ],
+        [
+         1.26,
+         3.873
+        ],
+        [
+         1.27,
+         4.227
+        ],
+        [
+         1.28,
+         4.5
+        ],
+        [
+         1.29,
+         4.672
+        ],
+        [
+         1.3,
+         4.731
+        ],
+        [
+         1.31,
+         4.672
+        ],
+        [
+         1.32,
+         4.5
+        ],
+        [
+         1.33,
+         4.227
+        ],
+        [
+         1.34,
+         3.873
+        ],
+        [
+         1.35,
+         3.461
+        ],
+        [
+         1.36,
+         3.017
+        ],
+        [
+         1.37,
+         2.564
+        ],
+        [
+         1.38,
+         2.126
+        ],
+        [
+         1.39,
+         1.719
+        ],
+        [
+         1.4,
+         1.355
+        ],
+        [
+         1.41,
+         1.042
+        ],
+        [
+         1.42,
+         0.782
+        ],
+        [
+         1.43,
+         0.572
+        ],
+        [
+         1.44,
+         0.408
+        ],
+        [
+         1.45,
+         0.284
+        ],
+        [
+         1.46,
+         0.193
+        ],
+        [
+         1.47,
+         0.128
+        ],
+        [
+         1.48,
+         0.082
+        ],
+        [
+         1.49,
+         0.052
+        ],
+        [
+         1.5,
+         0.032
+        ],
+        [
+         1.51,
+         0.019
+        ],
+        [
+         1.52,
+         0.011
+        ],
+        [
+         1.53,
+         0.006
+        ],
+        [
+         1.54,
+         0.004
+        ],
+        [
+         1.55,
+         0.002
+        ],
+        [
+         1.56,
+         0.001
+        ],
+        [
+         1.57,
+         0.001
+        ],
+        [
+         1.58,
+         0.0
+        ],
+        [
+         1.59,
+         0.0
+        ],
+        [
+         1.6,
+         0.0
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400,
+       "width": 2.6
+      },
+      {
+       "box": "b1",
+       "x": 580,
+       "y": 70,
+       "w": 195,
+       "h": 95,
+       "text": "stayed calm\nweight 0.75",
+       "sub": "1.30 · var 0.004",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Branch two just switched from turbulent to calm. It says 1.10, less sure, with variance 0.010 and weight 0.25.",
+     "speak": "Branch two just switched from turbulent to calm. It says 1 point one nought, less sure, with variance nought point nought one nought and weight nought point two five.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "b",
+       "pts": [
+        [
+         0.8,
+         0.011
+        ],
+        [
+         0.81,
+         0.015
+        ],
+        [
+         0.82,
+         0.02
+        ],
+        [
+         0.83,
+         0.026
+        ],
+        [
+         0.84,
+         0.034
+        ],
+        [
+         0.85,
+         0.044
+        ],
+        [
+         0.86,
+         0.056
+        ],
+        [
+         0.87,
+         0.071
+        ],
+        [
+         0.88,
+         0.089
+        ],
+        [
+         0.89,
+         0.11
+        ],
+        [
+         0.9,
+         0.135
+        ],
+        [
+         0.91,
+         0.164
+        ],
+        [
+         0.92,
+         0.197
+        ],
+        [
+         0.93,
+         0.235
+        ],
+        [
+         0.94,
+         0.277
+        ],
+        [
+         0.95,
+         0.324
+        ],
+        [
+         0.96,
+         0.374
+        ],
+        [
+         0.97,
+         0.428
+        ],
+        [
+         0.98,
+         0.485
+        ],
+        [
+         0.99,
+         0.545
+        ],
+        [
+         1.0,
+         0.605
+        ],
+        [
+         1.01,
+         0.665
+        ],
+        [
+         1.02,
+         0.724
+        ],
+        [
+         1.03,
+         0.781
+        ],
+        [
+         1.04,
+         0.833
+        ],
+        [
+         1.05,
+         0.88
+        ],
+        [
+         1.06,
+         0.921
+        ],
+        [
+         1.07,
+         0.953
+        ],
+        [
+         1.08,
+         0.978
+        ],
+        [
+         1.09,
+         0.992
+        ],
+        [
+         1.1,
+         0.997
+        ],
+        [
+         1.11,
+         0.992
+        ],
+        [
+         1.12,
+         0.978
+        ],
+        [
+         1.13,
+         0.953
+        ],
+        [
+         1.14,
+         0.921
+        ],
+        [
+         1.15,
+         0.88
+        ],
+        [
+         1.16,
+         0.833
+        ],
+        [
+         1.17,
+         0.781
+        ],
+        [
+         1.18,
+         0.724
+        ],
+        [
+         1.19,
+         0.665
+        ],
+        [
+         1.2,
+         0.605
+        ],
+        [
+         1.21,
+         0.545
+        ],
+        [
+         1.22,
+         0.485
+        ],
+        [
+         1.23,
+         0.428
+        ],
+        [
+         1.24,
+         0.374
+        ],
+        [
+         1.25,
+         0.324
+        ],
+        [
+         1.26,
+         0.277
+        ],
+        [
+         1.27,
+         0.235
+        ],
+        [
+         1.28,
+         0.197
+        ],
+        [
+         1.29,
+         0.164
+        ],
+        [
+         1.3,
+         0.135
+        ],
+        [
+         1.31,
+         0.11
+        ],
+        [
+         1.32,
+         0.089
+        ],
+        [
+         1.33,
+         0.071
+        ],
+        [
+         1.34,
+         0.056
+        ],
+        [
+         1.35,
+         0.044
+        ],
+        [
+         1.36,
+         0.034
+        ],
+        [
+         1.37,
+         0.026
+        ],
+        [
+         1.38,
+         0.02
+        ],
+        [
+         1.39,
+         0.015
+        ],
+        [
+         1.4,
+         0.011
+        ],
+        [
+         1.41,
+         0.008
+        ],
+        [
+         1.42,
+         0.006
+        ],
+        [
+         1.43,
+         0.004
+        ],
+        [
+         1.44,
+         0.003
+        ],
+        [
+         1.45,
+         0.002
+        ],
+        [
+         1.46,
+         0.002
+        ],
+        [
+         1.47,
+         0.001
+        ],
+        [
+         1.48,
+         0.001
+        ],
+        [
+         1.49,
+         0.0
+        ],
+        [
+         1.5,
+         0.0
+        ],
+        [
+         1.51,
+         0.0
+        ],
+        [
+         1.52,
+         0.0
+        ],
+        [
+         1.53,
+         0.0
+        ],
+        [
+         1.54,
+         0.0
+        ],
+        [
+         1.55,
+         0.0
+        ],
+        [
+         1.56,
+         0.0
+        ],
+        [
+         1.57,
+         0.0
+        ],
+        [
+         1.58,
+         0.0
+        ],
+        [
+         1.59,
+         0.0
+        ],
+        [
+         1.6,
+         0.0
+        ]
+       ],
+       "tone": "red",
+       "ms": 1400,
+       "width": 2.6
+      },
+      {
+       "box": "b2",
+       "x": 580,
+       "y": 185,
+       "w": 195,
+       "h": 95,
+       "text": "switched in\nweight 0.25",
+       "sub": "1.10 · var 0.010",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The merged mean: 0.75 times 1.30 is 0.975. Plus 0.25 times 1.10, which is 0.275. Together, 1.250.",
+     "speak": "The merged mean: nought point seven five times 1 point three nought is nought point nine seven five. Plus nought point two five times 1 point one nought, which is nought point two seven five. Together, 1 point two five nought.",
+     "do": [
+      {
+       "series": "mm",
+       "chart": "b",
+       "pts": [
+        [
+         1.25,
+         0
+        ],
+        [
+         1.25,
+         4.9
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "box": "b3",
+       "x": 580,
+       "y": 300,
+       "w": 195,
+       "h": 95,
+       "text": "merged mean",
+       "sub": "0.975 + 0.275",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "count": "b3",
+       "from": 0,
+       "to": 1.25,
+       "dp": 3,
+       "pre": "= "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The price of merging",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the variance. Piece one, the average of the branches' own variances: 0.75 times 0.004, plus 0.25 times 0.010. That's 0.0055.",
+     "speak": "Now the variance. Piece one, the average of the branches' own variances: nought point seven five times nought point nought nought four, plus nought point two five times nought point nought one nought. That's nought point nought nought five five.",
+     "do": [
+      {
+       "eq": "p1",
+       "x": 400,
+       "y": 50,
+       "size": 28,
+       "parts": [
+        [
+         "0.75(0.004) + 0.25(0.010) = ",
+         "a"
+        ],
+        [
+         "0.0055",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Piece two, the disagreement: 0.75 times 1.25 minus 1.30, squared, plus 0.25 times 1.25 minus 1.10, squared. That's 0.0075.",
+     "speak": "Piece two, the disagreement: nought point seven five times 1 point two five minus 1 point three nought, squared, plus nought point two five times 1 point two five minus 1 point one nought, squared. That's nought point nought nought seven five.",
+     "do": [
+      {
+       "eq": "p2",
+       "x": 400,
+       "y": 100,
+       "size": 28,
+       "parts": [
+        [
+         "0.75(1.25−1.30)² + 0.25(1.25−1.10)² = ",
+         "a"
+        ],
+        [
+         "0.0075",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The branch variances were 0.004 and 0.010. Will the merged variance be smaller than both, in between, or bigger than both? Pause and decide.",
+     "speak": "The branch variances were nought point nought nought four and nought point nought one nought. Will the merged variance be smaller than both, in between, or bigger than both? Pause and decide.",
+     "ask": {
+      "q": "Branch variances 0.004 and 0.010: is the merged variance smaller, in between, or bigger than both?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Bigger than both. 0.0055 plus 0.0075 is 0.0130. That's no arithmetic mistake. The two branches disagreed by 0.20, and once they're forced into one bell curve, that disagreement becomes extra width.",
+     "speak": "Bigger than both. nought point nought nought five five plus nought point nought nought seven five is nought point nought one three nought. That's no arithmetic mistake. The two branches disagreed by nought point two nought, and once they're forced into one bell curve, that disagreement becomes extra width.",
+     "do": [
+      {
+       "eq": "p3",
+       "x": 400,
+       "y": 160,
+       "size": 36,
+       "tone": "amber",
+       "parts": [
+        [
+         "P = 0.0055 + 0.0075 = 0.0130",
+         "a"
+        ]
+       ]
+      },
+      {
+       "chart": "c",
+       "x": 110,
+       "y": 190,
+       "w": 580,
+       "h": 235,
+       "title": "merged bell (amber) vs the branches",
+       "xd": [
+        0.8,
+        1.6
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0.9,
+         "0.9"
+        ],
+        [
+         1.1,
+         "1.1"
+        ],
+        [
+         1.3,
+         "1.3"
+        ],
+        [
+         1.5,
+         "1.5"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "c1",
+       "chart": "c",
+       "pts": [
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.81,
+         0.0
+        ],
+        [
+         0.82,
+         0.0
+        ],
+        [
+         0.83,
+         0.0
+        ],
+        [
+         0.84,
+         0.0
+        ],
+        [
+         0.85,
+         0.0
+        ],
+        [
+         0.86,
+         0.0
+        ],
+        [
+         0.87,
+         0.0
+        ],
+        [
+         0.88,
+         0.0
+        ],
+        [
+         0.89,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.91,
+         0.0
+        ],
+        [
+         0.92,
+         0.0
+        ],
+        [
+         0.93,
+         0.0
+        ],
+        [
+         0.94,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.96,
+         0.0
+        ],
+        [
+         0.97,
+         0.0
+        ],
+        [
+         0.98,
+         0.0
+        ],
+        [
+         0.99,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ],
+        [
+         1.01,
+         0.0
+        ],
+        [
+         1.02,
+         0.0
+        ],
+        [
+         1.03,
+         0.001
+        ],
+        [
+         1.04,
+         0.001
+        ],
+        [
+         1.05,
+         0.002
+        ],
+        [
+         1.06,
+         0.004
+        ],
+        [
+         1.07,
+         0.006
+        ],
+        [
+         1.08,
+         0.011
+        ],
+        [
+         1.09,
+         0.019
+        ],
+        [
+         1.1,
+         0.032
+        ],
+        [
+         1.11,
+         0.052
+        ],
+        [
+         1.12,
+         0.082
+        ],
+        [
+         1.13,
+         0.128
+        ],
+        [
+         1.14,
+         0.193
+        ],
+        [
+         1.15,
+         0.284
+        ],
+        [
+         1.16,
+         0.408
+        ],
+        [
+         1.17,
+         0.572
+        ],
+        [
+         1.18,
+         0.782
+        ],
+        [
+         1.19,
+         1.042
+        ],
+        [
+         1.2,
+         1.355
+        ],
+        [
+         1.21,
+         1.719
+        ],
+        [
+         1.22,
+         2.126
+        ],
+        [
+         1.23,
+         2.564
+        ],
+        [
+         1.24,
+         3.017
+        ],
+        [
+         1.25,
+         3.461
+        ],
+        [
+         1.26,
+         3.873
+        ],
+        [
+         1.27,
+         4.227
+        ],
+        [
+         1.28,
+         4.5
+        ],
+        [
+         1.29,
+         4.672
+        ],
+        [
+         1.3,
+         4.731
+        ],
+        [
+         1.31,
+         4.672
+        ],
+        [
+         1.32,
+         4.5
+        ],
+        [
+         1.33,
+         4.227
+        ],
+        [
+         1.34,
+         3.873
+        ],
+        [
+         1.35,
+         3.461
+        ],
+        [
+         1.36,
+         3.017
+        ],
+        [
+         1.37,
+         2.564
+        ],
+        [
+         1.38,
+         2.126
+        ],
+        [
+         1.39,
+         1.719
+        ],
+        [
+         1.4,
+         1.355
+        ],
+        [
+         1.41,
+         1.042
+        ],
+        [
+         1.42,
+         0.782
+        ],
+        [
+         1.43,
+         0.572
+        ],
+        [
+         1.44,
+         0.408
+        ],
+        [
+         1.45,
+         0.284
+        ],
+        [
+         1.46,
+         0.193
+        ],
+        [
+         1.47,
+         0.128
+        ],
+        [
+         1.48,
+         0.082
+        ],
+        [
+         1.49,
+         0.052
+        ],
+        [
+         1.5,
+         0.032
+        ],
+        [
+         1.51,
+         0.019
+        ],
+        [
+         1.52,
+         0.011
+        ],
+        [
+         1.53,
+         0.006
+        ],
+        [
+         1.54,
+         0.004
+        ],
+        [
+         1.55,
+         0.002
+        ],
+        [
+         1.56,
+         0.001
+        ],
+        [
+         1.57,
+         0.001
+        ],
+        [
+         1.58,
+         0.0
+        ],
+        [
+         1.59,
+         0.0
+        ],
+        [
+         1.6,
+         0.0
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "series": "c2",
+       "chart": "c",
+       "pts": [
+        [
+         0.8,
+         0.011
+        ],
+        [
+         0.81,
+         0.015
+        ],
+        [
+         0.82,
+         0.02
+        ],
+        [
+         0.83,
+         0.026
+        ],
+        [
+         0.84,
+         0.034
+        ],
+        [
+         0.85,
+         0.044
+        ],
+        [
+         0.86,
+         0.056
+        ],
+        [
+         0.87,
+         0.071
+        ],
+        [
+         0.88,
+         0.089
+        ],
+        [
+         0.89,
+         0.11
+        ],
+        [
+         0.9,
+         0.135
+        ],
+        [
+         0.91,
+         0.164
+        ],
+        [
+         0.92,
+         0.197
+        ],
+        [
+         0.93,
+         0.235
+        ],
+        [
+         0.94,
+         0.277
+        ],
+        [
+         0.95,
+         0.324
+        ],
+        [
+         0.96,
+         0.374
+        ],
+        [
+         0.97,
+         0.428
+        ],
+        [
+         0.98,
+         0.485
+        ],
+        [
+         0.99,
+         0.545
+        ],
+        [
+         1.0,
+         0.605
+        ],
+        [
+         1.01,
+         0.665
+        ],
+        [
+         1.02,
+         0.724
+        ],
+        [
+         1.03,
+         0.781
+        ],
+        [
+         1.04,
+         0.833
+        ],
+        [
+         1.05,
+         0.88
+        ],
+        [
+         1.06,
+         0.921
+        ],
+        [
+         1.07,
+         0.953
+        ],
+        [
+         1.08,
+         0.978
+        ],
+        [
+         1.09,
+         0.992
+        ],
+        [
+         1.1,
+         0.997
+        ],
+        [
+         1.11,
+         0.992
+        ],
+        [
+         1.12,
+         0.978
+        ],
+        [
+         1.13,
+         0.953
+        ],
+        [
+         1.14,
+         0.921
+        ],
+        [
+         1.15,
+         0.88
+        ],
+        [
+         1.16,
+         0.833
+        ],
+        [
+         1.17,
+         0.781
+        ],
+        [
+         1.18,
+         0.724
+        ],
+        [
+         1.19,
+         0.665
+        ],
+        [
+         1.2,
+         0.605
+        ],
+        [
+         1.21,
+         0.545
+        ],
+        [
+         1.22,
+         0.485
+        ],
+        [
+         1.23,
+         0.428
+        ],
+        [
+         1.24,
+         0.374
+        ],
+        [
+         1.25,
+         0.324
+        ],
+        [
+         1.26,
+         0.277
+        ],
+        [
+         1.27,
+         0.235
+        ],
+        [
+         1.28,
+         0.197
+        ],
+        [
+         1.29,
+         0.164
+        ],
+        [
+         1.3,
+         0.135
+        ],
+        [
+         1.31,
+         0.11
+        ],
+        [
+         1.32,
+         0.089
+        ],
+        [
+         1.33,
+         0.071
+        ],
+        [
+         1.34,
+         0.056
+        ],
+        [
+         1.35,
+         0.044
+        ],
+        [
+         1.36,
+         0.034
+        ],
+        [
+         1.37,
+         0.026
+        ],
+        [
+         1.38,
+         0.02
+        ],
+        [
+         1.39,
+         0.015
+        ],
+        [
+         1.4,
+         0.011
+        ],
+        [
+         1.41,
+         0.008
+        ],
+        [
+         1.42,
+         0.006
+        ],
+        [
+         1.43,
+         0.004
+        ],
+        [
+         1.44,
+         0.003
+        ],
+        [
+         1.45,
+         0.002
+        ],
+        [
+         1.46,
+         0.002
+        ],
+        [
+         1.47,
+         0.001
+        ],
+        [
+         1.48,
+         0.001
+        ],
+        [
+         1.49,
+         0.0
+        ],
+        [
+         1.5,
+         0.0
+        ],
+        [
+         1.51,
+         0.0
+        ],
+        [
+         1.52,
+         0.0
+        ],
+        [
+         1.53,
+         0.0
+        ],
+        [
+         1.54,
+         0.0
+        ],
+        [
+         1.55,
+         0.0
+        ],
+        [
+         1.56,
+         0.0
+        ],
+        [
+         1.57,
+         0.0
+        ],
+        [
+         1.58,
+         0.0
+        ],
+        [
+         1.59,
+         0.0
+        ],
+        [
+         1.6,
+         0.0
+        ]
+       ],
+       "tone": "red",
+       "width": 2
+      },
+      {
+       "series": "c3",
+       "chart": "c",
+       "pts": [
+        [
+         0.8,
+         0.001
+        ],
+        [
+         0.81,
+         0.002
+        ],
+        [
+         0.82,
+         0.003
+        ],
+        [
+         0.83,
+         0.004
+        ],
+        [
+         0.84,
+         0.005
+        ],
+        [
+         0.85,
+         0.007
+        ],
+        [
+         0.86,
+         0.01
+        ],
+        [
+         0.87,
+         0.014
+        ],
+        [
+         0.88,
+         0.018
+        ],
+        [
+         0.89,
+         0.024
+        ],
+        [
+         0.9,
+         0.031
+        ],
+        [
+         0.91,
+         0.041
+        ],
+        [
+         0.92,
+         0.053
+        ],
+        [
+         0.93,
+         0.068
+        ],
+        [
+         0.94,
+         0.087
+        ],
+        [
+         0.95,
+         0.11
+        ],
+        [
+         0.96,
+         0.138
+        ],
+        [
+         0.97,
+         0.172
+        ],
+        [
+         0.98,
+         0.212
+        ],
+        [
+         0.99,
+         0.26
+        ],
+        [
+         1.0,
+         0.316
+        ],
+        [
+         1.01,
+         0.382
+        ],
+        [
+         1.02,
+         0.457
+        ],
+        [
+         1.03,
+         0.544
+        ],
+        [
+         1.04,
+         0.642
+        ],
+        [
+         1.05,
+         0.751
+        ],
+        [
+         1.06,
+         0.873
+        ],
+        [
+         1.07,
+         1.006
+        ],
+        [
+         1.08,
+         1.151
+        ],
+        [
+         1.09,
+         1.307
+        ],
+        [
+         1.1,
+         1.473
+        ],
+        [
+         1.11,
+         1.646
+        ],
+        [
+         1.12,
+         1.827
+        ],
+        [
+         1.13,
+         2.011
+        ],
+        [
+         1.14,
+         2.197
+        ],
+        [
+         1.15,
+         2.382
+        ],
+        [
+         1.16,
+         2.562
+        ],
+        [
+         1.17,
+         2.735
+        ],
+        [
+         1.18,
+         2.898
+        ],
+        [
+         1.19,
+         3.047
+        ],
+        [
+         1.2,
+         3.178
+        ],
+        [
+         1.21,
+         3.29
+        ],
+        [
+         1.22,
+         3.38
+        ],
+        [
+         1.23,
+         3.446
+        ],
+        [
+         1.24,
+         3.486
+        ],
+        [
+         1.25,
+         3.499
+        ],
+        [
+         1.26,
+         3.486
+        ],
+        [
+         1.27,
+         3.446
+        ],
+        [
+         1.28,
+         3.38
+        ],
+        [
+         1.29,
+         3.29
+        ],
+        [
+         1.3,
+         3.178
+        ],
+        [
+         1.31,
+         3.047
+        ],
+        [
+         1.32,
+         2.898
+        ],
+        [
+         1.33,
+         2.735
+        ],
+        [
+         1.34,
+         2.562
+        ],
+        [
+         1.35,
+         2.382
+        ],
+        [
+         1.36,
+         2.197
+        ],
+        [
+         1.37,
+         2.011
+        ],
+        [
+         1.38,
+         1.827
+        ],
+        [
+         1.39,
+         1.646
+        ],
+        [
+         1.4,
+         1.473
+        ],
+        [
+         1.41,
+         1.307
+        ],
+        [
+         1.42,
+         1.151
+        ],
+        [
+         1.43,
+         1.006
+        ],
+        [
+         1.44,
+         0.873
+        ],
+        [
+         1.45,
+         0.751
+        ],
+        [
+         1.46,
+         0.642
+        ],
+        [
+         1.47,
+         0.544
+        ],
+        [
+         1.48,
+         0.457
+        ],
+        [
+         1.49,
+         0.382
+        ],
+        [
+         1.5,
+         0.316
+        ],
+        [
+         1.51,
+         0.26
+        ],
+        [
+         1.52,
+         0.212
+        ],
+        [
+         1.53,
+         0.172
+        ],
+        [
+         1.54,
+         0.138
+        ],
+        [
+         1.55,
+         0.11
+        ],
+        [
+         1.56,
+         0.087
+        ],
+        [
+         1.57,
+         0.068
+        ],
+        [
+         1.58,
+         0.053
+        ],
+        [
+         1.59,
+         0.041
+        ],
+        [
+         1.6,
+         0.031
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "That's a real, measurable cost of the approximation. The merged estimate is wider than either branch, because its sources disagreed.",
+     "do": [
+      {
+       "note": "cd",
+       "chart": "c",
+       "at": [
+        1.5,
+        2.8
+       ],
+       "text": "wider than either",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the branches agree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suppose the branches nearly agreed. Branch two says 1.28 instead of 1.10, and everything else is the same. What happens to the merged variance? Pause and work it out.",
+     "speak": "Suppose the branches nearly agreed. Branch two says 1 point two eight instead of 1 point one nought, and everything else is the same. What happens to the merged variance? Pause and work it out.",
+     "ask": {
+      "q": "Branch two's mean moves from 1.10 to 1.28. What is the merged variance now?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "change only branch two's mean",
+       "size": 24
+      },
+      {
+       "chart": "v",
+       "x": 60,
+       "y": 70,
+       "w": 480,
+       "h": 340,
+       "title": "merged variance",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        0.04
+       ],
+       "yt": [
+        [
+         0.01,
+         "0.01"
+        ],
+        [
+         0.02,
+         "0.02"
+        ],
+        [
+         0.03,
+         "0.03"
+        ],
+        [
+         0.04,
+         "0.04"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1.28"
+        ],
+        [
+         2,
+         "1.10"
+        ],
+        [
+         3,
+         "0.90"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "v2",
+       "chart": "v",
+       "data": [
+        [
+         2,
+         0.013,
+         "0.0130",
+         "amber"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "About 0.0056. The average of the branch variances is still 0.0055. But the merged mean is 1.295, and the disagreement piece almost vanishes, to about 0.0001.",
+     "speak": "About nought point nought nought five six. The average of the branch variances is still nought point nought nought five five. But the merged mean is 1 point two nine five, and the disagreement piece almost vanishes, to about nought point nought nought nought one.",
+     "do": [
+      {
+       "bars": "v1",
+       "chart": "v",
+       "data": [
+        [
+         1,
+         0.0056,
+         "0.0056",
+         "green"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "series": "own",
+       "chart": "v",
+       "pts": [
+        [
+         0.4,
+         0.0055
+        ],
+        [
+         3.6,
+         0.0055
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "box": "k1",
+       "x": 570,
+       "y": 80,
+       "w": 205,
+       "h": 90,
+       "text": "1.28: agree",
+       "sub": "merging costs ~0",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now push the other way. Make branch two say 0.90. The merged mean drops to 1.20, and the disagreement piece jumps to 0.03, far bigger than either branch's own variance.",
+     "speak": "Now push the other way. Make branch two say nought point nine nought. The merged mean drops to 1 point two nought, and the disagreement piece jumps to nought point nought three, far bigger than either branch's own variance.",
+     "do": [
+      {
+       "bars": "v3",
+       "chart": "v",
+       "data": [
+        [
+         3,
+         0.0355,
+         "0.0355",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "k3",
+       "x": 570,
+       "y": 190,
+       "w": 205,
+       "h": 90,
+       "text": "0.90: far apart",
+       "sub": "disagreement 0.03",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the rule is simple. When branches agree, merging costs almost nothing. The more they disagree, the more it costs.",
+     "do": [
+      {
+       "box": "k4",
+       "x": 570,
+       "y": 300,
+       "w": 205,
+       "h": 90,
+       "text": "dashed line:",
+       "sub": "own piece 0.0055",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A carry-trade hedge ratio",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to markets, with the lesson's own illustration. Take a hedge ratio between a carry-trade currency pair and a related rate-sensitive instrument.",
+     "speak": "Back to markets, with the lesson's own illustration. Take a hedge ratio between a carry trade currency pair and a related rate sensitive instrument.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a carry-trade hedge ratio (an illustration)",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "In ordinary, low-volatility carry regimes, the relationship is stable and slow-drifting: small Q, tight R.",
+     "do": [
+      {
+       "box": "cal",
+       "x": 40,
+       "y": 190,
+       "w": 320,
+       "h": 100,
+       "text": "calm carry regime",
+       "sub": "small Q, tight R: slow drift",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In a risk-off unwind, when carry trades get closed in a rush, it becomes fast-moving and noisier, and the relationship can temporarily weaken.",
+     "speak": "In a risk off unwind, when carry trades get closed in a rush, it becomes fast-moving and noisier, and the relationship can temporarily weaken.",
+     "do": [
+      {
+       "box": "unw",
+       "x": 440,
+       "y": 190,
+       "w": 320,
+       "h": 100,
+       "text": "risk-off unwind",
+       "sub": "large Q: fast, noisy, weaker",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A regime-switching model lets the hidden regime, inferred from the data rather than set by a volatility threshold, pick which Q and R pair is in charge. That beats one fixed Q serving calm and crisis equally badly.",
+     "speak": "A regime switching model lets the hidden regime, inferred from the data rather than set by a volatility threshold, pick which Q and R pair is in charge. That beats one fixed Q serving calm and crisis equally badly.",
+     "do": [
+      {
+       "box": "hr",
+       "x": 250,
+       "y": 75,
+       "w": 300,
+       "h": 76,
+       "text": "hidden regime",
+       "sub": "inferred, not hand-set",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "hr",
+        "cal"
+       ],
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "hr",
+        "unw"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Two honest flags. This is an illustration, not something built or backtested here. And it multiplies the Kalman filter's tuning problem: now you must choose Q and R for every regime.",
+     "do": [
+      {
+       "note": "f1",
+       "x": 400,
+       "y": 340,
+       "text": "not built or backtested here",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "f2",
+       "x": 400,
+       "y": 385,
+       "text": "Q and R to tune for every regime, not just one",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A committee that waits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. In the US, recessions are dated by a committee of the National Bureau of Economic Research, the NBER. It deliberately waits for revised data.",
+     "speak": "Now a real episode. In the US, recessions are dated by a committee of the National Bureau of Economic Research, the N B E R. It deliberately waits for revised data.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 120,
+       "text": "the NBER committee",
+       "sub": "waits for revised data",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The recession that began in December 2007 was only announced on December 1, 2008, after Lehman Brothers had failed. Its end, in June 2009, was announced in September 2010.",
+     "speak": "The recession that began in December two thousand and seven was only announced on December 1, two thousand and eight, after Lehman Brothers had failed. Its end, in June two thousand and nine, was announced in September twenty ten.",
+     "do": [
+      {
+       "note": "d1",
+       "x": 420,
+       "y": 105,
+       "text": "began Dec 2007 → announced 1 Dec 2008",
+       "size": 19,
+       "anchor": "start"
+      },
+      {
+       "note": "d2",
+       "x": 420,
+       "y": 150,
+       "text": "ended Jun 2009 → announced Sep 2010",
+       "size": 19,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "In 1989, James Hamilton showed that a two-regime Markov-switching model of US output growth could recover recession dates close to the NBER's, from the data alone.",
+     "speak": "In nineteen eighty nine, James Hamilton showed that a two-regime Markov switching model of US output growth could recover recession dates close to the N B E R's, from the data alone.",
+     "do": [
+      {
+       "box": "ham",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 80,
+       "text": "Hamilton, 1989: two regimes in US output growth",
+       "sub": "recovers recession dates close to the NBER's",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Marcelle Chauvet then built this lesson's fusion: a dynamic-factor Markov-switching model. A hidden, continuous business-cycle factor drives four monthly indicators, and that factor's dynamics switch between an expansion regime and a recession regime.",
+     "speak": "Marcelle Chauvet then built this lesson's fusion: a dynamic-factor Markov switching model. A hidden, continuous business-cycle factor drives four monthly indicators, and that factor's dynamics switch between an expansion regime and a recession regime.",
+     "do": [
+      {
+       "box": "cha",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 90,
+       "text": "Chauvet: hidden factor → payrolls, production,\nreal income, manufacturing and trade sales",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What it said in real time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "With Jeremy Piger, Chauvet tested the model in real time, in a 2008 paper. It found the NBER's turning points accurately, with no false alarms, and called the ends of recessions much sooner.",
+     "speak": "With Jeremy Piger, Chauvet tested the model in real time, in a two thousand and eight paper. It found the N B E R's turning points accurately, with no false alarms, and called the ends of recessions much sooner.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2008, live:  model (green)  vs  NBER (blue)",
+       "size": 22
+      },
+      {
+       "note": "rd0",
+       "x": 60,
+       "y": 82,
+       "text": "Dec 2007",
+       "size": 19,
+       "anchor": "start",
+       "tone": null
+      },
+      {
+       "note": "rt0",
+       "x": 210,
+       "y": 82,
+       "text": "the recession begins",
+       "size": 19,
+       "anchor": "start",
+       "tone": null
+      }
+     ]
+    },
+    {
+     "say": "Run live in 2008, though, the lead at the start was small. A related model Chauvet posted signalled in August 2008 that a recession had begun. Piger's monthly report first put the probability above 50% on 1 November 2008, a month before the NBER.",
+     "speak": "Run live in two thousand and eight, though, the lead at the start was small. A related model Chauvet posted signalled in August two thousand and eight that a recession had begun. Piger's monthly report first put the probability above 50 percent on 1 November two thousand and eight, a month before the N B E R.",
+     "do": [
+      {
+       "note": "rd1",
+       "x": 60,
+       "y": 120,
+       "text": "Aug 2008",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rt1",
+       "x": 210,
+       "y": 120,
+       "text": "a related Chauvet model flags it",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rd2",
+       "x": 60,
+       "y": 158,
+       "text": "1 Nov 2008",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rt2",
+       "x": 210,
+       "y": 158,
+       "text": "real-time probability above 50%",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rd3",
+       "x": 60,
+       "y": 196,
+       "text": "1 Dec 2008",
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "note": "rt3",
+       "x": 210,
+       "y": 196,
+       "text": "NBER announces the start",
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then it fell back to 16% a month later, when October's data showed industrial production and income growing again.",
+     "speak": "Then it fell back to 16 percent a month later, when October's data showed industrial production and income growing again.",
+     "do": [
+      {
+       "note": "rd4",
+       "x": 60,
+       "y": 234,
+       "text": "a month on",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rt4",
+       "x": 210,
+       "y": 234,
+       "text": "probability back down to 16%",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Their stricter rule, three months above 80%, would have declared the recession only on 1 January 2009, a month after the NBER. But it called the end in January 2010, eight months before the NBER did.",
+     "speak": "Their stricter rule, three months above 80 percent, would have declared the recession only on 1 January two thousand and nine, a month after the N B E R. But it called the end in January twenty ten, eight months before the N B E R did.",
+     "do": [
+      {
+       "note": "rd5",
+       "x": 60,
+       "y": 272,
+       "text": "1 Jan 2009",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rt5",
+       "x": 210,
+       "y": 272,
+       "text": "stricter rule (3 months > 80%) declares",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rd6",
+       "x": 60,
+       "y": 310,
+       "text": "Jun 2009",
+       "size": 19,
+       "anchor": "start",
+       "tone": null
+      },
+      {
+       "note": "rt6",
+       "x": 210,
+       "y": 310,
+       "text": "the recession ends",
+       "size": 19,
+       "anchor": "start",
+       "tone": null
+      },
+      {
+       "note": "rd7",
+       "x": 60,
+       "y": 348,
+       "text": "Jan 2010",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rt7",
+       "x": 210,
+       "y": 348,
+       "text": "stricter rule calls the end",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "rd8",
+       "x": 60,
+       "y": 386,
+       "text": "Sep 2010",
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "note": "rt8",
+       "x": 210,
+       "y": 386,
+       "text": "NBER announces the end",
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two honest caveats",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two honest caveats come with the story. First, the probability charts usually shown online are smoothed, and computed on revised data.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "1. the famous chart is smoothed, on revised data",
+       "sub": "it lines up more neatly than any real-time reading did",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It's like a referee who only confirms a goal after three replays. A fan in the stand can tell much sooner. But watch only the highlights afterwards, and the fan's guesses look perfect, because the highlights already know how it ended.",
+     "do": [
+      {
+       "icon": "ref",
+       "name": "clock",
+       "x": 120,
+       "y": 170,
+       "s": 0.8,
+       "label": "the referee: waits",
+       "tone": "blue"
+      },
+      {
+       "icon": "fan",
+       "name": "crowd",
+       "x": 340,
+       "y": 170,
+       "s": 0.8,
+       "label": "the fan: much sooner",
+       "tone": "green"
+      },
+      {
+       "icon": "hl",
+       "name": "scroll",
+       "x": 560,
+       "y": 170,
+       "s": 0.8,
+       "label": "highlights: hindsight",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, a two-regime model assumes the next recession looks like past ones. In 2020, payrolls fell by more than 20 million in April alone, far outside anything either regime had been fitted on. The recession probability still reached near certainty with the data available in May, and the NBER, moving unusually fast, announced on June 8 that the peak had come in February.",
+     "speak": "Second, a two-regime model assumes the next recession looks like past ones. In twenty twenty, payrolls fell by more than 20 million in April alone, far outside anything either regime had been fitted on. The recession probability still reached near certainty with the data available in May, and the N B E R, moving unusually fast, announced on June 8 that the peak had come in February.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 90,
+       "text": "2. 2020: over 20 million jobs lost in April",
+       "sub": "far outside both fitted regimes, though the call was right",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which history do you test?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try the lesson's drill. It's 1 December 2008, and the NBER has just announced the recession. You want a rule for next time: turn defensive when the model's recession probability crosses 50%.",
+     "speak": "Try the lesson's drill. It's 1 December two thousand and eight, and the N B E R has just announced the recession. You want a rule for next time: turn defensive when the model's recession probability crosses 50 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "1 Dec 2008: backtest a “crosses 50%” rule",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "To backtest that rule over past cycles, which probability history do you use? Smoothed, on today's revised data. Filtered, recomputed from data as first released. The NBER's own dates. Or the smoothed ones delayed a month. Pause and decide.",
+     "speak": "To backtest that rule over past cycles, which probability history do you use? Smoothed, on today's revised data. Filtered, recomputed from data as first released. The N B E R's own dates. Or the smoothed ones delayed a month. Pause and decide.",
+     "ask": {
+      "q": "Which history is the honest backtest of the 50% rule?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 85,
+       "text": "smoothed, on today's revised data",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 85,
+       "text": "filtered, from first-release data",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 185,
+       "w": 345,
+       "h": 85,
+       "text": "the NBER's own dates",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 415,
+       "y": 185,
+       "w": 345,
+       "h": 85,
+       "text": "smoothed, delayed one month",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The filtered, first-release history. It's what a live model could actually have said each month, and it's how Chauvet and Piger judged real-time performance.",
+     "do": [
+      {
+       "hide": "o2"
+      },
+      {
+       "box": "o2w",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 85,
+       "text": "filtered, from first-release data",
+       "sub": "the honest test",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The others all peek. Smoothed probabilities use data from later months. The NBER's dates were fixed a year or more after the fact. And a one-month delay just guesses at the size of the problem.",
+     "speak": "The others all peek. Smoothed probabilities use data from later months. The N B E R's dates were fixed a year or more after the fact. And a one-month delay just guesses at the size of the problem.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o3"
+      },
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "And even with the honest history, a regime call describes the backdrop. Whether it pays as a trade is a separate test.",
+     "do": [
+      {
+       "note": "b",
+       "x": 400,
+       "y": 330,
+       "text": "a regime call describes the backdrop",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "b2",
+       "x": 400,
+       "y": 370,
+       "text": "whether it pays as a trade is a separate test",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How is this used in practice? It's a standard tool in macro-econometrics, set out most fully in Kim and Nelson's 1999 textbook.",
+     "speak": "How is this used in practice? It's a standard tool in macro-econo metrics, set out most fully in Kim and Nelson's nineteen ninety nine textbook.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 345,
+       "h": 120,
+       "text": "macro-econometrics",
+       "sub": "Kim & Nelson, 1999",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A classic use is GDP growth with a hidden expansion or recession regime, where the growth rate's own dynamics differ by regime, not just its average. In finance, the same idea fits a factor loading, a hedge ratio, or a volatility-like state that behaves differently across a few distinct market conditions.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 70,
+       "w": 345,
+       "h": 120,
+       "text": "GDP growth regimes\nhedge ratios, factor loadings",
+       "sub": "different dynamics per regime",
+       "tone": "green",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Kim's filter is the standard workhorse because fitting the model needs its likelihood. Fitting by maximum likelihood means searching for the settings that make the observed data most probable, and the collapse is what makes that likelihood quick enough to compute.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 230,
+       "w": 345,
+       "h": 120,
+       "text": "Kim's filter",
+       "sub": "makes the likelihood computable",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "There's a genuine alternative: a particle filter. It represents the uncertainty with a swarm of simulated particles instead of merging bell curves, trading Kim's approximation bias for random sampling noise. Neither is free of approximation.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 230,
+       "w": 345,
+       "h": 120,
+       "text": "particle filter",
+       "sub": "sampling noise, not merge bias",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the common pitfalls. One: treating Kim's filter as exact. It loses information whenever the branches truly disagree, so when the regime is genuinely ambiguous, a model built on it can understate the true uncertainty.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 110,
+       "text": "1. treating Kim's filter as exact",
+       "sub": "can understate uncertainty",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Two: an explosion of free parameters. Every regime needs its own Q and R, maybe its own A and H, plus the transition matrix. And adding regimes always raises the fitted likelihood, without that proving the structure is real.",
+     "speak": "Two: an explosion of free parameters. Every regime needs its own Q and R, maybe its own ay and aitch, plus the transition matrix. And adding regimes always raises the fitted likelihood, without that proving the structure is real.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 110,
+       "text": "2. too many free parameters",
+       "sub": "a full set per regime + the matrix",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three: the lookahead trap. Run over a full history, the model gives smoothed regime probabilities and smoothed states, which use future data. Never mistake them for what a live, forward-only filter would have said.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 30,
+       "y": 190,
+       "w": 360,
+       "h": 110,
+       "text": "3. smoothed = lookahead",
+       "sub": "use only filtered, live readings",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Four: reaching for it because it's more general, not because the data demands it. A model that can represent more is not automatically better. It is automatically more overfittable.",
+     "do": [
+      {
+       "box": "q4",
+       "x": 410,
+       "y": 190,
+       "w": 360,
+       "h": 110,
+       "text": "4. general ≠ better",
+       "sub": "more general = more overfittable",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So be honest first. Does the data support N separate regimes' worth of dynamics? Or does a single Kalman filter, or a simple hand-set regime rule feeding one, already capture what matters? Extra complexity has to beat the simpler incumbent out of sample.",
+     "do": [
+      {
+       "box": "q5",
+       "x": 110,
+       "y": 325,
+       "w": 580,
+       "h": 90,
+       "text": "must beat a plain Kalman filter or",
+       "sub": "a hand-set regime rule, out of sample",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk actually tested? The model itself: nothing. It isn't built or tested anywhere in this repo.",
+     "speak": "What has this desk actually tested? The model itself: nothing. It isn't built or tested anywhere in this repository.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nb",
+       "x": 40,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "the model itself",
+       "sub": "not built, not tested",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But the desk did test the tempting trading use of regimes. The idea: when two economies sit in different growth and inflation regimes, their currency pair runs wider, or tilts one way.",
+     "do": [
+      {
+       "box": "id",
+       "x": 40,
+       "y": 170,
+       "w": 300,
+       "h": 100,
+       "text": "the tempting idea:",
+       "sub": "diverging → wider pair",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It labelled regimes for the dollar, pound, euro and Canadian dollar, from 2008 to 2026. Then it compared months when two economies diverged with months when they were aligned.",
+     "speak": "It labelled regimes for the dollar, pound, euro and Canadian dollar, from two thousand and eight to twenty twenty six. Then it compared months when two economies diverged with months when they were aligned.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 370,
+       "y": 70,
+       "w": 400,
+       "h": 300,
+       "title": "range, diverging minus aligned (points)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        -1,
+        0.7
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.8,
+         "−0.8"
+        ],
+        [
+         -0.4,
+         "−0.4"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "+0.4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "EUR/USD"
+        ],
+        [
+         2,
+         "GBP/USD"
+        ],
+        [
+         3,
+         "USD/CAD"
+        ],
+        [
+         4,
+         "EUR/GBP"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "Nothing found. The euro-dollar range was 0.03 percentage points wider, with an interval from minus 0.48 to plus 0.52. Pound-dollar was 0.33 narrower, and its interval spans zero too. The other two were small, and the return differences all had intervals spanning zero.",
+     "speak": "Nothing found. The euro-dollar range was nought point nought three percentage points wider, with an interval from minus nought point four eight to plus nought point five two. Pound-dollar was nought point three three narrower, and its interval spans zero too. The other two were small, and the return differences all had intervals spanning zero.",
+     "do": [
+      {
+       "bars": "rb",
+       "chart": "r",
+       "data": [
+        [
+         1,
+         0.03,
+         "+0.03",
+         "red"
+        ],
+        [
+         2,
+         -0.33,
+         "−0.33",
+         "red"
+        ],
+        [
+         3,
+         -0.09,
+         "−0.09",
+         "red"
+        ],
+        [
+         4,
+         -0.11,
+         "−0.11",
+         "red"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "series": "e1",
+       "chart": "r",
+       "pts": [
+        [
+         1.32,
+         -0.48
+        ],
+        [
+         1.32,
+         0.52
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "series": "e2",
+       "chart": "r",
+       "pts": [
+        [
+         2.32,
+         -0.86
+        ],
+        [
+         2.32,
+         0.23
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "box": "nf",
+       "x": 40,
+       "y": 290,
+       "w": 300,
+       "h": 80,
+       "text": "nothing found",
+       "sub": "the intervals span zero",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Those labels aren't a Markov-switching filter, but the lesson is the same. On this desk, a pair's two regimes are stated as the backdrop, and divergence is never called a setup or a warning.",
+     "speak": "Those labels aren't a Markov switching filter, but the lesson is the same. On this desk, a pair's two regimes are stated as the backdrop, and divergence is never called a setup or a warning.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 412,
+       "text": "regimes are the backdrop, never a setup or a warning",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A regime-switching state-space model lets a hidden regime pick the Kalman filter's settings: how fast the state drifts, and how noisy the readings are.",
+     "speak": "Let's recap. A regime switching state space model lets a hidden regime pick the Kalman filter's settings: how fast the state drifts, and how noisy the readings are.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "a hidden regime picks the Kalman settings",
+       "sub": "Q, R, even A and H, per regime",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Tracking it exactly means N to the power T regime paths. Kim's filter merges the branches that share today's regime, so you only ever carry N.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "exact: N^T paths · Kim: merge back to N",
+       "sub": "every step, by moment matching",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And merging costs width. Branches that disagree leave a wider bell: 0.0130, more than either 0.004 or 0.010.",
+     "speak": "And merging costs width. Branches that disagree leave a wider bell: nought point nought one three nought, more than either nought point nought nought four or nought point nought one nought.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "merging costs width: 0.0130 > 0.004, 0.010",
+       "sub": "the more they disagree, the more it costs",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A regime call describes the backdrop; it isn't a trade. The full lesson has a live merging calculator and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live merging calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

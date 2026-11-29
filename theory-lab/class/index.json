@@ -540,6 +540,13 @@
    "lesson": "lessons/qe-qt-balance-sheet.html"
   },
   {
+   "slug": "regime-switching-state-space",
+   "title": "Regime-switching state space models, from scratch",
+   "minutes": 21,
+   "blurb": "A hidden calm-or-storm regime that sets how a hidden number drifts, why tracking it exactly explodes, and the merge that makes it work. No maths background needed.",
+   "lesson": "lessons/regime-switching-state-space.html"
+  },
+  {
    "slug": "rehypothecation-collateral-chains",
    "title": "Rehypothecation and collateral chains, from scratch",
    "minutes": 21,
