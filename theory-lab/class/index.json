@@ -855,6 +855,13 @@
    "lesson": "lessons/regime-switching-state-space.html"
   },
   {
+   "slug": "regression-diagnostics",
+   "title": "Regression diagnostics, from scratch",
+   "minutes": 18,
+   "blurb": "Why a p-value of 0.01 can be manufactured: Durbin-Watson, Breusch-Pagan and Jarque-Bera check the leftovers, and sticky days mean 500 rows can carry the evidence of 88. No maths background needed.",
+   "lesson": "lessons/regression-diagnostics.html"
+  },
+  {
    "slug": "regularized-regression-lasso-ridge",
    "title": "Ridge and LASSO, from scratch",
    "minutes": 20,
