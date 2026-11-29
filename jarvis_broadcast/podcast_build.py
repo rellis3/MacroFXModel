@@ -144,9 +144,14 @@ def dry_script(kind: str, base: str, work: Path, lines: int, release: dict | Non
     return json.loads(out.read_text(encoding='utf-8'))
 
 
-def render_lines(base: str, segs: list[dict], work: Path, provider: str | None) -> list[Path]:
+def render_lines(base: str, segs: list[dict], work: Path, provider: str | None, reuse: bool = False) -> list[Path]:
+    """Each line voiced by the server. reuse=True (the same script as a failed build in this folder): lines already on disk are kept, so a re-run picks up where it stopped."""
     clips = []
     for i, s in enumerate(segs):
+        p = work / f'line_{i:03d}.mp3'
+        if reuse and p.exists() and p.stat().st_size > 500:
+            clips.append(p)
+            continue
         buf = helix_notify.podcast_voice(base, s['text'], s['speaker'], provider, log=log)
         if not buf:
             raise RuntimeError(f'line {i + 1} of {len(segs)} ({s["speaker"]}) could not be voiced')
@@ -222,14 +227,29 @@ def main(argv=None) -> int:
                 raise RuntimeError(f"the free voice was not reachable: {(j.get('clips') or [{}])[0].get('error', 'no clip')}")
             segs, clips = [j['segments'][c['index']] for c in got], [Path(c['file']) for c in got]
         else:
-            j = helix_notify.podcast_script(a.base, a.kind, release, model=not a.template, log=log)
+            # a failed build left its script here (script.partial.json): re-use it and its voiced lines (no second model call, the same episode); --template asks afresh
+            part_f, reuse = work / 'script.partial.json', False
+            j = None
+            if part_f.exists() and not a.template:
+                try:
+                    j = json.loads(part_f.read_text(encoding='utf-8'))
+                    reuse = bool(j.get('segments'))
+                    log(f"re-using the script of the earlier failed build ({len(j.get('segments') or [])} lines)")
+                except Exception:
+                    j = None
+            if not reuse:
+                j = helix_notify.podcast_script(a.base, a.kind, release, model=not a.template, log=log)
             if not j or not j.get('ok') or not j.get('segments'):
                 raise RuntimeError(f"no script from the server: {(j or {}).get('error', 'no answer')}")
             segs = j['segments']
+            part_f.write_text(json.dumps(j, indent=1, ensure_ascii=False), encoding='utf-8')
+            mdl = j.get('model') or {}
+            if not mdl.get('used') and mdl.get('firstViolations'):
+                log(f"the model script's fact-gate failures: {json.dumps(mdl.get('firstViolations'), ensure_ascii=False)[:1500]}")
             info = helix_notify.podcast_voice_info(a.base, log=log)
             provider = pc.voice_provider(info, sum(len(s['text']) for s in segs))
             log(f"script: {len(segs)} lines, {j.get('words')} words, model {'used' if (j.get('model') or {}).get('used') else 'not used (' + str((j.get('model') or {}).get('reason')) + ')'}, gate {'ok' if (j.get('gate') or {}).get('ok') else 'FAILED'}")
-            clips = render_lines(a.base, segs, work, provider)
+            clips = render_lines(a.base, segs, work, provider, reuse=reuse)
         (work / 'script.json').write_text(json.dumps(j, indent=1, ensure_ascii=False), encoding='utf-8')
         title = pc.episode_title(a.kind, now.date(), (release or {}).get('name')) + (' (dry run)' if a.dry_run else '')
         mp3 = work / f'{ep}.mp3'

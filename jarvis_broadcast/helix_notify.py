@@ -134,8 +134,9 @@ def podcast_voice_info(base: str, **kw) -> dict | None:
     return call(base, '/api/helix/podcast/voice/info', retries=2, **kw)
 
 
-def podcast_voice(base: str, text: str, speaker: str, provider: str | None = None, *, retries: int = 3, timeout: float = 90, opener=None, sleep=time.sleep, log=print) -> bytes | None:
-    """One line spoken by the server (free Edge voice unless ElevenLabs is configured): the MP3 bytes, or None. Network errors and 5xx are retried (2, 4 s); 4xx are not."""
+def podcast_voice(base: str, text: str, speaker: str, provider: str | None = None, *, retries: int = 8, timeout: float = 90, opener=None, sleep=time.sleep, log=print) -> bytes | None:
+    """One line spoken by the server (free Edge voice unless ElevenLabs is configured): the MP3 bytes, or None. Network errors and 5xx are retried (2, 4, 8, 16, 32, 45, 45 s,
+    about 2.5 min: a push to main redeploys the server and a restart answers 502 for a minute or two; owner, 29 Nov 2026, line 14 of the weekly died on one); 4xx are not."""
     opener = opener or _open
     body = json.dumps({'text': text, 'speaker': speaker, **({'provider': provider} if provider else {})}).encode('utf-8')
     headers = {'User-Agent': UA, 'Accept': 'audio/mpeg', 'Content-Type': 'application/json'}
@@ -158,5 +159,5 @@ def podcast_voice(base: str, text: str, speaker: str, provider: str | None = Non
         except Exception as e:
             log(f'podcast voice: {e} (attempt {attempt + 1} of {retries})')
         if attempt + 1 < retries:
-            sleep(2 ** (attempt + 1))
+            sleep(min(2 ** (attempt + 1), 45))
     return None

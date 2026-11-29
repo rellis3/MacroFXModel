@@ -15,14 +15,16 @@ test('every mapped board is a registered surface and every family is a flagged I
 });
 
 test('the chip says what is stale and since when, in the Info map\'s own words, with no script paths', () => {
-  assert.equal(staleNote('vol-forecast-family').short, 'CVOL stale since 21 Aug 2026');
-  assert.equal(staleNote('risk-state').short, 'EVZ flag stale since 11 Mar 2025');
+  // CVOL and EVZ were retired from the boards on 2026-11-29 (the Info map flags them retired): no board draws them, so no chip
+  assert.equal(staleNote('vol-forecast-family'), null);
+  assert.equal(staleNote('risk-state'), null);
+  assert.equal(staleNote('vix-complex-and-surface-lab'), null);
   assert.equal(staleNote('rbnz-statement-tone').short, 'RBNZ statements blocked since July');
   assert.equal(staleNote('fed-path-odds').short, 'laptop feed: check its date');
   assert.doesNotMatch(staleNote('policy-rates-and-priced-path').long, /\.bat|\.md|plans\//, 'no script or plan path on a board');
   assert.equal(staleNote('hedge-and-beta-alerts'), null, 'a retired family has no board to mark');
   assert.equal(staleNote('no-such-family'), null);
-  assert.match(chipHtml(staleNote('vol-forecast-family')), /class="chip gold stale-src" title="Stale: The CME CVOL export/);
+  assert.match(chipHtml(staleNote('rbnz-statement-tone')), /class="chip gold stale-src" title="Blocked: /);
   assert.equal(chipHtml(null), '');
 });
 

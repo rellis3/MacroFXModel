@@ -2,7 +2,7 @@
 // Every id is an existing tab (data-t). The order of a group's tabs is the order of its pills; the first is where a click on the group lands the first time.
 export const GROUPS = [
   { id: 'today', label: 'Today', tabs: ['overview', 'changed'] },
-  { id: 'markets', label: 'Markets', tabs: ['assets', 'pair', 'deep', 'monitor', 'kchart'] },
+  { id: 'markets', label: 'Markets', tabs: ['assets', 'world', 'pair', 'deep', 'monitor', 'kchart'] },
   { id: 'ccy', label: 'Currencies', tabs: ['ccy'] },
   { id: 'macro', label: 'Macro', tabs: ['macro'] },
   { id: 'opts', label: 'Options & positioning', tabs: ['options', 'pos'] },

@@ -112,8 +112,8 @@ export const FEATURES = {
     surface: 'widget.replayviz', name: 'Replay on a visualisation',
     where: [
       'A "▶ Replay" button at the top right of the card heading, on six boards:',
-      'Overview > the currency strength board (the card headed "1H window", "4H window" and so on).',
-      'Macro > Rates & curve > "The curve through time", and "Atlanta Fed window odds" (it appears once Macro > Rates & curve has opened).',
+      'Currencies > the currency strength board at the top (the card headed "1H window", "4H window" and so on).',
+      'Macro > Curve & yields > "The curve through time", and Macro > Rates & central banks > "Atlanta Fed window odds" (open the Fed path fold).',
       'Macro > Markets & FX > "Growth × inflation".',
       'Insight > Cross-asset > the "How markets have been moving together" heading.',
       'Assets > the Vol clock bar ("Vol clock").',

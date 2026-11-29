@@ -1,0 +1,121 @@
+// js/terminal/worldMonitorCore.js: the PURE core of the one-screen world monitor (Bloomberg WEI / WB style). No DOM, no fetch, no clock (pass `now`).
+// The server route /api/world-monitor passes in OANDA daily bars (indices, commodities, the FX majors), the government yields behind
+// /api/global-yields and the Fed's broad dollar index; the view (worldMonitorView.js) draws what comes out. Tested in worldMonitorCore.test.mjs.
+//
+// THE RULES
+//   Level is the last value the source published, with its date. Changes are 1d (against the previous print), 1w and YTD (the same reference rules as
+//   the FX table, js/terminal/fxPerfCore.js refIndex). Yields change in basis points, everything else in %.
+//   z of the 1d move = today's 1d change over the standard deviation of the 1d changes of the year before it (at least 120 of them, or no z):
+//   how unusual the move is for THAT market, not a direction.
+//   Every row carries its as-of date; a source is STALE when it is more weekdays behind than it normally is (OANDA: 0, yields: 2 (the issuers publish a day late, and a holiday adds one), the broad dollar,
+//   which the Fed publishes weekly: 7), and the row says how many weekdays old it is.
+import { cleanBars, refIndex, shiftDate } from './fxPerfCore.js';
+import { dxyFrom } from '../dxyIce.js';
+
+export const EQUITY = [
+  ['SPX500', 'S&P 500', 'US'], ['NQ', 'Nasdaq 100', 'US'], ['US30', 'Dow Jones 30', 'US'], ['US2000', 'Russell 2000', 'US'],
+  ['EU50', 'Euro Stoxx 50', 'EU'], ['DE30', 'DAX 40', 'EU'], ['UK100', 'FTSE 100', 'EU'],
+  ['JP225', 'Nikkei 225', 'Asia'], ['HK33', 'Hang Seng', 'Asia'], ['AU200', 'ASX 200', 'Asia'],
+];
+export const COMMODITIES = [['GOLD', 'Gold', 'USD/oz'], ['SILVER', 'Silver', 'USD/oz'], ['WTI', 'WTI crude', 'USD/bbl'], ['BRENT', 'Brent crude', 'USD/bbl'], ['COPPER', 'Copper', 'USD/lb'], ['NATGAS', 'US natural gas', 'USD/MMBtu']];
+export const FX = [['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'], ['USDJPY', 'USD/JPY'], ['AUDUSD', 'AUD/USD'], ['NZDUSD', 'NZD/USD'], ['USDCAD', 'USD/CAD'], ['USDCHF', 'USD/CHF']];
+/** The OANDA instrument of every bar series the monitor reads (the server fetches these; most are already in js/volForecastScheduler.js). */
+export const OANDA_OF = {
+  SPX500: 'SPX500_USD', NQ: 'NAS100_USD', US30: 'US30_USD', US2000: 'US2000_USD', EU50: 'EU50_EUR', DE30: 'DE30_EUR', UK100: 'UK100_GBP', JP225: 'JP225_USD', HK33: 'HK33_HKD', AU200: 'AU200_AUD',
+  GOLD: 'XAU_USD', SILVER: 'XAG_USD', WTI: 'WTICO_USD', BRENT: 'BCO_USD', COPPER: 'XCU_USD', NATGAS: 'NATGAS_USD',
+  EURUSD: 'EUR_USD', GBPUSD: 'GBP_USD', USDJPY: 'USD_JPY', AUDUSD: 'AUD_USD', NZDUSD: 'NZD_USD', USDCAD: 'USD_CAD', USDCHF: 'USD_CHF', USDSEK: 'USD_SEK',
+};
+/** The yield rows: /api/global-yields carries the UK 5y in the 2y slot (the Bank of England publishes no 2y nominal par yield on the free path), so it is labelled 5y. */
+export const YIELDS = [
+  ['USD', 'US', 'Treasury', '2y', '10y'], ['EUR', 'Germany', 'Bund', '2y', '10y'], ['GBP', 'UK', 'Gilt', '5y', '10y'],
+  ['JPY', 'Japan', 'JGB', '2y', '10y'], ['CAD', 'Canada', 'GoC', '2y', '10y'], ['AUD', 'Australia', 'ACGB', '2y', '10y'],
+];
+export const STALE_AFTER = { oanda: 0, yields: 2, broad: 7, dxy: 0 };
+
+const fin = v => v != null && Number.isFinite(+v);
+const round = (v, dp) => (fin(v) ? +(+v).toFixed(dp) : null);
+
+/** Weekdays strictly after `asOf` and strictly before `today` (both YYYY-MM-DD): the closes a source has missed. */
+export function weekdaysBehind(asOf, today) {
+  if (!asOf || !today || asOf >= today) return 0;
+  let n = 0;
+  for (let d = shiftDate(asOf, { days: -1 }); d < today; d = shiftDate(d, { days: -1 })) { const wd = new Date(`${d}T12:00:00Z`).getUTCDay(); if (wd !== 0 && wd !== 6) n++; if (n > 400) break; }
+  return n;
+}
+/** The London calendar date of an instant. */
+export const londonDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+
+/** 1d changes of a cleaned series: % for prices, bp for yields (value in %). */
+function changes(bars, unit) { const out = []; for (let i = 1; i < bars.length; i++) out.push(unit === 'bp' ? (bars[i].close - bars[i - 1].close) * 100 : (bars[i].close / bars[i - 1].close - 1) * 100); return out; }
+
+/** z of the latest 1d change against the 1d changes of the year before it (dated by bar). null with fewer than `min` of them. */
+export function moveZ(bars, unit, { min = 120 } = {}) {
+  if (bars.length < min + 2) return null;
+  const from = shiftDate(bars.at(-2).date, { days: 365 });
+  const ch = changes(bars, unit), hist = [];
+  for (let i = 1; i < bars.length - 1; i++) if (bars[i].date >= from) hist.push(ch[i - 1]);
+  if (hist.length < min) return null;
+  const m = hist.reduce((s, x) => s + x, 0) / hist.length, sd = Math.sqrt(hist.reduce((s, x) => s + (x - m) ** 2, 0) / (hist.length - 1));
+  return sd > 0 ? round(ch.at(-1) / sd, 2) : null;
+}
+
+/** One monitor row from one series. unit 'pct' (price) or 'bp' (a yield in %). */
+export function seriesRow(id, label, raw, { unit = 'pct', dp = 2, source, today, staleAfter = 0, extra = {} } = {}) {
+  const bars = cleanBars(raw);
+  if (!bars.length) return { id, label, ok: false, unit, source, why: 'no data', ...extra };
+  const last = bars.at(-1), at = bars.length - 1;
+  const chg = win => { const i = refIndex(bars, win, at); if (i < 0) return null; return unit === 'bp' ? round((last.close - bars[i].close) * 100, 1) : round((last.close / bars[i].close - 1) * 100, 2); };
+  const behind = weekdaysBehind(last.date, today);
+  return { id, label, ok: true, unit, source, level: round(last.close, dp), dp, asOf: last.date, d1: chg('1d'), w1: chg('1w'), ytd: chg('ytd'), z: moveZ(bars, unit), behind, stale: behind > staleAfter, ...extra };
+}
+
+/** The ICE dollar index rebuilt from its six OANDA legs, on the dates all six printed. */
+export function dxySeries(barsByName) {
+  const legs = { eurusd: 'EURUSD', usdjpy: 'USDJPY', gbpusd: 'GBPUSD', usdcad: 'USDCAD', usdsek: 'USDSEK', usdchf: 'USDCHF' };
+  const maps = Object.fromEntries(Object.entries(legs).map(([k, n]) => [k, new Map(cleanBars(barsByName?.[n]).map(b => [b.date, b.close]))]));
+  const dates = [...maps.eurusd.keys()].filter(d => Object.values(maps).every(m => m.has(d))).sort();
+  return dates.map(date => ({ date, close: dxyFrom(Object.fromEntries(Object.entries(maps).map(([k, m]) => [k, m.get(date)]))) })).filter(b => fin(b.close));
+}
+
+/**
+ * The whole /api/world-monitor payload.
+ *   bars    { name: OANDA daily bars } (EQUITY, COMMODITIES, FX names and USDSEK for the dollar index)
+ *   yields  { USD: { y2: [{date,value}], y10: [...] }, EUR: ..., GBP: (5y, 10y), JPY, CAD, AUD }
+ *   broad   [{ date, value }]: the Fed's nominal broad dollar index (FRED DTWEXBGS)
+ *   errors  { key: message } of what failed to load; each is listed in `missing`
+ */
+export function buildWorldMonitor({ bars = {}, yields = {}, broad = null, errors = {}, now, fetchedAt = {} } = {}) {
+  const today = londonDay(now);
+  const o = { source: 'oanda', today, staleAfter: STALE_AFTER.oanda };
+  const equity = EQUITY.filter(([n]) => bars[n]).map(([n, label, region]) => seriesRow(n, label, bars[n], { ...o, dp: 1, extra: { region } }));
+  const commodities = COMMODITIES.filter(([n]) => bars[n]).map(([n, label, quote]) => seriesRow(n, label, bars[n], { ...o, dp: n === 'NATGAS' || n === 'COPPER' ? 3 : 2, extra: { quote } }));
+  const fx = FX.filter(([n]) => bars[n]).map(([n, label]) => seriesRow(n, label, bars[n], { ...o, dp: /JPY/.test(n) ? 3 : 5 }));
+  const dollar = [];
+  const dx = dxySeries(bars);
+  if (dx.length) dollar.push(seriesRow('DXY', 'Dollar index (DXY, ICE formula)', dx, { ...o, source: 'dxy', dp: 2, extra: { note: 'rebuilt from its six OANDA legs (EUR, JPY, GBP, CAD, SEK, CHF) with the ICE weights; the futures-exchange print can differ by a few hundredths' } }));
+  if (broad?.length) dollar.push(seriesRow('BROAD', 'Broad dollar index (Fed, nominal)', broad, { source: 'broad', today, staleAfter: STALE_AFTER.broad, dp: 2, extra: { note: 'FRED DTWEXBGS: the Fed\'s trade-weighted dollar against 26 currencies, Jan 2006 = 100, published weekly' } }));
+  const rates = [];
+  for (const [ccy, country, bond, t2, t10] of YIELDS) {
+    const y = yields?.[ccy]; if (!y) continue;
+    for (const [k, tenor] of [['y2', t2], ['y10', t10]]) if (y[k]?.length) rates.push(seriesRow(`${ccy}${tenor}`, `${country} ${tenor}`, y[k], { unit: 'bp', dp: 3, source: 'yields', today, staleAfter: STALE_AFTER.yields, extra: { ccy, tenor, bond } }));
+  }
+  const sections = [
+    { id: 'equity', label: 'Equity indices', unit: 'pct', rows: equity },
+    { id: 'rates', label: 'Government yields', unit: 'bp', rows: rates },
+    { id: 'dollar', label: 'Dollar', unit: 'pct', rows: dollar },
+    { id: 'commodities', label: 'Commodities', unit: 'pct', rows: commodities },
+    { id: 'fx', label: 'FX majors', unit: 'pct', rows: fx },
+  ];
+  const all = sections.flatMap(s => s.rows).filter(r => r.ok);
+  const src = (id, label, rows, fetched) => { const d = rows.map(r => r.asOf).sort(); return { id, label, asOf: d.at(-1) ?? null, oldest: d[0] ?? null, stale: rows.some(r => r.stale), fetchedAt: fetched ?? null, n: rows.length }; };
+  const sources = [
+    src('oanda', 'OANDA daily closes (17:00 New York)', all.filter(r => r.source === 'oanda' || r.source === 'dxy'), fetchedAt.oanda),
+    src('yields', 'Government yields (FRED, Bank of England, issuers via Yahoo)', all.filter(r => r.source === 'yields'), fetchedAt.yields),
+    src('broad', 'Fed broad dollar (FRED, weekly)', all.filter(r => r.source === 'broad'), fetchedAt.broad),
+  ].filter(s => s.n);
+  return {
+    ok: all.length > 0, at: now != null ? new Date(now).toISOString() : null, today, sections, sources,
+    missing: Object.entries(errors ?? {}).map(([k, why]) => ({ key: k, why: String(why).slice(0, 160) })),
+    note: 'Levels are the last published close; 1d, 1w and YTD are measured from closes (yields in basis points, the rest in %). z = the 1d move over the spread of the past year\'s 1d moves for that market. Market data, not a call.',
+  };
+}

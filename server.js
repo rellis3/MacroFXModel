@@ -8770,6 +8770,7 @@ async function _mbCached(key, hours, build) {
 }
 const _mbFred = async (id, years = 6) => [...(await fetchFredObservations(id, new Date(Date.now() - years * 365.25 * 864e5).toISOString().slice(0, 10), process.env.FRED_KEY))].map(([date, value]) => ({ date, value }));
 const _mbRoute = (path, key, hours, build) => app.get(path, async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _mbCached(key, hours, build)); } catch (e) { res.status(502).json({ ok: false, error: e.message }); } });
+let _mbYieldRaw = null;
 async function _mbGlobalYields() {
   const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
   const cut = s => (s ?? []).slice(-400);
@@ -8778,7 +8779,9 @@ async function _mbGlobalYields() {
     safe('Gilt 5y', () => _mbFred('BOE_IUDSNPY', 2)), safe('Gilt 10y', () => _mbFred('BOE_IUDMNZC', 2)), safe('JGB', () => _yfJgb()), safe('Canada', () => _yfCanada()), safe('Australia', () => _yfAustralia())]);
   const fx = {}, FX = { EUR: ['EUR_USD', false], GBP: ['GBP_USD', false], JPY: ['USD_JPY', true], CAD: ['USD_CAD', true], AUD: ['AUD_USD', false] };
   await Promise.all(Object.entries(FX).map(async ([c, [sym, inv]]) => { try { fx[c] = (await _btFetchD1(sym, 160)).sort((a, b) => (a.date < b.date ? -1 : 1)).map(b => ({ date: b.date, value: inv ? 1 / b.close : b.close })); } catch (e) { errors[`FX ${c}`] = e.message; } }));
-  const board = _mbYields({ USD: { y2: cut(us2), y10: cut(us10) }, EUR: { y2: cut(de2), y10: cut(de10) }, GBP: { y2: cut(gb5), y10: cut(gb10) }, JPY: { y2: cut(jp?.y2), y10: cut(jp?.y10) }, CAD: { y2: cut(ca?.y2), y10: cut(ca?.y10) }, AUD: { y2: cut(au?.y2), y10: cut(au?.y10) } }, fx);
+  const raw = { USD: { y2: cut(us2), y10: cut(us10) }, EUR: { y2: cut(de2), y10: cut(de10) }, GBP: { y2: cut(gb5), y10: cut(gb10) }, JPY: { y2: cut(jp?.y2), y10: cut(jp?.y10) }, CAD: { y2: cut(ca?.y2), y10: cut(ca?.y10) }, AUD: { y2: cut(au?.y2), y10: cut(au?.y10) } };
+  _mbYieldRaw = { at: Date.now(), series: raw, errors };   // the same series, for the world monitor's 1d / 1w / YTD changes in bp (/api/world-monitor)
+  const board = _mbYields(raw, fx);
   return { ok: board.rows.some(r => r.y2 != null), fetchedAt: new Date().toISOString(), errors, ...board };
 }
 _mbRoute('/api/global-yields', 'yields', 4, _mbGlobalYields);
@@ -40521,6 +40524,75 @@ app.get('/api/calendar-feed', async (_req, res) => {
     res.json({ ok: true, ..._calFeed.data, at: new Date(_calFeed.at).toISOString(), error: _calFeed.error });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+
+// ══ World tab and the Calendar grid (gap review 2026-11-29): FX performance (FXIP / FXC), the world monitor (WEI / WB), the economic calendar (ECO) ══
+// Three cached routes so each board makes ONE call. All three are computed from data the server already fetches (OANDA daily bars, the yields behind
+// /api/global-yields, FRED, the week's calendar, the surprise store and the live surprise reader's log); the rules live in the pure cores
+// js/terminal/fxPerfCore.js, worldMonitorCore.js and ecoGridCore.js (each tested). Market data and a calendar, never a call.
+import { buildFxPerformance as _wbFxPerf, FX_PERF_ROWS as _WB_FX_ROWS } from './js/terminal/fxPerfCore.js';
+import { buildWorldMonitor as _wbWorld, OANDA_OF as _WB_OANDA } from './js/terminal/worldMonitorCore.js';
+import { buildEcoGrid as _wbEco } from './js/terminal/ecoGridCore.js';
+const _WB_TTL_MS = 15 * 60_000, _wbD1 = new Map();
+// One OANDA daily pull per instrument per 15 minutes, shared by both boards; a burst of readers waits on the same promise, and a failed pull keeps the last bars.
+function _wbBars(sym, count = 420) {
+  const c = _wbD1.get(sym);
+  if (c?.bars && Date.now() - c.at < _WB_TTL_MS) return Promise.resolve(c.bars);
+  if (c?.p) return c.p;
+  const p = _btFetchD1(sym, count).then(b => { const bars = b.sort((x, y) => (x.date < y.date ? -1 : 1)); _wbD1.set(sym, { at: Date.now(), bars, p: null }); return bars; })
+    .catch(e => { _wbD1.set(sym, { ...(c ?? {}), p: null }); if (c?.bars) return c.bars; throw e; });
+  _wbD1.set(sym, { ...(c ?? {}), p });
+  return p;
+}
+async function _wbBarsFor(names, symOf) {
+  const bars = {}, errors = {}, list = names.filter(n => symOf[n]);
+  let next = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (next < list.length) { const n = list[next++]; try { bars[n] = await _wbBars(symOf[n]); } catch (e) { errors[n] = e.message; } } }));
+  for (const n of names) if (!symOf[n]) errors[n] = 'no OANDA instrument';
+  return { bars, errors };
+}
+app.get('/api/fx-performance', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not configured' });
+    res.json(await _mbCached('fxperf', _WB_TTL_MS / 3600e3, async () => { const { bars, errors } = await _wbBarsFor(_WB_FX_ROWS, _dsOanda); return { ..._wbFxPerf(bars, { now: Date.now(), errors }), errors }; }));
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
+app.get('/api/world-monitor', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    res.json(await _mbCached('worldmon', _WB_TTL_MS / 3600e3, async () => {
+      const errors = {}, fetchedAt = {};
+      const [{ bars, errors: be }, yields, broad] = await Promise.all([
+        process.env.OANDA_KEY ? _wbBarsFor(Object.keys(_WB_OANDA), _WB_OANDA) : { bars: {}, errors: { OANDA: 'OANDA_KEY not configured' } },
+        _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw).catch(e => { errors.yields = e.message; return null; }),
+        _mbCached('wm_broad', 6, async () => ({ rows: await _mbFred('DTWEXBGS', 2), at: Date.now() })).catch(e => { errors.broad = e.message; return null; }),
+      ]);
+      Object.assign(errors, be, Object.fromEntries(Object.entries(yields?.errors ?? {}).map(([k, v]) => [`yield ${k}`, v])));
+      fetchedAt.oanda = new Date().toISOString(); if (yields?.at) fetchedAt.yields = new Date(yields.at).toISOString(); if (broad?.at) fetchedAt.broad = new Date(broad.at).toISOString();
+      return _wbWorld({ bars, yields: yields?.series ?? {}, broad: broad?.rows ?? null, errors, now: Date.now(), fetchedAt });
+    }));
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
+// The grid's window is the week +- a few days (?back=0..10, ?ahead=0..14 days). Five minutes in memory: an actual appears minutes after the print.
+let _wbEcoCache = { at: 0, key: '', data: null };
+app.get('/api/eco-grid', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const back = Math.max(0, Math.min(10, parseInt(req.query.back, 10) || 4)), ahead = Math.max(0, Math.min(14, parseInt(req.query.ahead, 10) || 8)), key = `${back}|${ahead}`;
+    if (_wbEcoCache.data && _wbEcoCache.key === key && Date.now() - _wbEcoCache.at < 5 * 60_000) return res.json(_wbEcoCache.data);
+    const asOf = {}, errors = {};
+    const [week, aheadRows, store, log] = await Promise.all([
+      _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }).then(r => { asOf.calendar = { at: new Date().toISOString(), label: `this week's calendar (${r.source ?? 'ForexFactory'})` }; return r.events ?? []; }).catch(e => { errors.calendar = e.message; return []; }),
+      _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return r.rows ?? []; }).catch(e => { errors.ahead = e.message; return []; }),
+      (async () => { if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() }; asOf.store = { at: new Date(_relHistCache.at).toISOString(), label: `the surprise store (${_relHistCache.rows.length} printed releases)` }; return _relHistCache.rows; })().catch(e => { errors.store = e.message; return []; }),
+      _lsrEnsureLog().then(() => { asOf.reader = { at: _lsr0.lastRun ?? null, label: 'the live surprise reader (held-back rows)' }; return _lsr0.log ?? []; }).catch(e => { errors.reader = e.message; return []; }),
+    ]);
+    const data = { ..._wbEco({ week, ahead: aheadRows, store, log }, { now: Date.now(), back, ahead, asOf }), errors };
+    _wbEcoCache = { at: Date.now(), key, data };
+    res.json(data);
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
+// ══ end of the World tab and the Calendar grid ══
 
 
 app.get('/api/calendar-events', async (req, res) => {

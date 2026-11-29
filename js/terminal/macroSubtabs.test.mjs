@@ -52,8 +52,8 @@ test('the lazy feeds are not also page-load feeds, and nothing another tab or ma
 
 test('hash: #macro/rates, #macro/rates/fedyields, #macro/fedyields, junk', () => {
   assert.deepEqual(parseHash('#macro/rates'), { sub: 'rates', block: null });
-  assert.deepEqual(parseHash('#macro/rates/fedyields'), { sub: 'rates', block: 'panel.macro.fedyields' });
-  assert.deepEqual(parseHash('#macro/fedyields'), { sub: 'rates', block: 'panel.macro.fedyields' });
+  assert.deepEqual(parseHash('#macro/rates/fedyields'), { sub: 'policy', block: 'panel.macro.fedyields' }, 'a block named under its old section still lands on the block (its section now)');
+  assert.deepEqual(parseHash('#macro/fedyields'), { sub: 'policy', block: 'panel.macro.fedyields' });
   assert.deepEqual(parseHash('#macro'), { sub: null, block: null });
   assert.equal(parseHash('#pair=EURUSD'), null);
   assert.equal(parseHash(''), null);
@@ -61,7 +61,7 @@ test('hash: #macro/rates, #macro/rates/fedyields, #macro/fedyields, junk', () =>
   assert.equal(hashFor('credit'), '#macro/credit');
   assert.deepEqual(parseHash('#macro/engine'), { sub: 'engine', block: null });
   assert.deepEqual(parseHash('#macro/biasengine'), { sub: 'engine', block: 'panel.macro.biasengine' });
-  assert.equal(hashFor('rates', 'panel.macro.fedyields'), '#macro/rates/fedyields');
+  assert.equal(hashFor('policy', 'panel.macro.fedyields'), '#macro/policy/fedyields');
   for (const s of MACRO_SUBS) assert.equal(parseHash(hashFor(s.id)).sub, s.id);
   for (const b of ALL_BLOCKS) assert.deepEqual(parseHash(hashFor(BLOCK_SUB[b], b)), { sub: BLOCK_SUB[b], block: b });
 });
@@ -105,9 +105,11 @@ test('pills: a tablist with the active one selected and keyboard stepping that w
 
 test('feeds a section still needs, and block lookup by short id', () => {
   assert.deepEqual(missingFeeds('rates', {}), SUB_FEEDS.rates);
-  assert.deepEqual(missingFeeds('rates', { 'rates-board': {}, 'curve-board': { ok: false } }), ['term-premium', 'rates-extra', 'cb-path/boe', 'real-yields']);
+  assert.deepEqual(missingFeeds('rates', { 'curve-board': { ok: false } }), ['term-premium', 'rates-extra', 'real-yields']);
+  assert.deepEqual(missingFeeds('policy', { 'speech-drift': {}, 'policy-extra': {} }), ['rates-board', 'cb-path/boe', 'term-premium'], 'the Fed path board also reads the term premium (SUB_FEEDS_ALSO)');
   assert.deepEqual(missingFeeds('credit', { 'funding-read': null }).includes('funding-read?spark=0'), false, 'a failed feed (null) is landed, not missing');
-  assert.equal(subOfBlock('fedyields'), 'rates');
+  assert.equal(subOfBlock('fedyields'), 'policy');
+  assert.equal(subOfBlock('cbsummary'), 'policy');
   assert.equal(subOfBlock('panel.macro.gpr'), 'markets');
   assert.equal(subOfBlock('nothing'), null);
 });
@@ -117,4 +119,32 @@ test('the shell keeps what the Macro tab needs: pills row, tabpanel, hash and re
     assert.ok(html.includes(needle), `desk-terminal.html lost: ${needle}`);
   }
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(html.slice(html.indexOf('.msub-pills{'), html.indexOf('.msub-pills{') + 400)), 'the pill CSS must use theme tokens only');
+});
+
+test('Rates & central banks: the nine central-bank boards in one section, the summary row first', () => {
+  const pol = MACRO_SUBS.find(s => s.id === 'policy');
+  assert.equal(pol.label, 'Rates & central banks');
+  assert.equal(pol.blocks[0], 'panel.macro.cbsummary', 'the summary row per bank leads');
+  for (const b of ['cbcards', 'cbboard', 'cbfutures', 'ratediff', 'pathdiff', 'fedyields', 'boepath', 'ratecycle', 'ratesboard']) assert.equal(subOfBlock(b), 'policy', `${b} sits in Rates & central banks`);
+  // on the page every board of the section is folded (a fold per block, the summary excepted)
+  const src = html.slice(html.indexOf('function mxSection(sub)'), html.indexOf('function paintMacro()'));
+  const line = src.split('\n').find(l => l.includes("sub === 'policy'"));
+  for (const b of pol.blocks.slice(1)) assert.ok(line.includes(`fd('${b.replace('panel.macro.', '')}'`), `${b} is folded`);
+});
+
+test('folds: closed by default, remembered as a sorted list, junk storage is none open, an empty board draws no fold', async () => {
+  const { foldHtml, parseFolds, nextFolds, FOLD_LS } = await import('./macroSubtabs.js');
+  assert.equal(FOLD_LS, 'deskMacroFolds:v1');
+  assert.deepEqual([...parseFolds(null)], []);
+  assert.deepEqual([...parseFolds('not json')], []);
+  assert.deepEqual([...parseFolds('{"a":1}')], []);
+  assert.deepEqual([...parseFolds('["cbcards", 3, "<x>"]')], ['cbcards']);
+  assert.deepEqual(nextFolds(new Set(['b']), 'a', true), ['a', 'b']);
+  assert.deepEqual(nextFolds(['a', 'b'], 'a', false), ['b']);
+  const closed = foldHtml('cbcards', 'The eight cards', '<div class="card">x</div>');
+  assert.match(closed, /<details class="card mx-fold" data-fold="cbcards"><summary/);
+  assert.ok(!/ open/.test(closed.slice(0, closed.indexOf('<summary'))), 'closed by default');
+  assert.match(foldHtml('cbcards', 'T', 'x', new Set(['cbcards'])), /data-fold="cbcards" open>/);
+  assert.equal(foldHtml('cbcards', 'T', '  '), '');
+  assert.match(foldHtml('a', 'Rates & <b>', 'x'), /Rates &amp; &lt;b&gt;/);
 });

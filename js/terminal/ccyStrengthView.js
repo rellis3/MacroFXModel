@@ -111,3 +111,14 @@ export function mount(root, { getJson } = {}) {
   if (!S.payload || Date.now() - S.at > (EVERY[S.hz] ?? 90e3)) load();
 }
 export const _state = S;
+
+/** The one-line summary shown where the board used to be (Overview, Insight; 2026-11-29 declutter): the strongest and weakest by price on the first window that
+ *  has a reading (1D, then 4H, 1W, 1H), and the link to the one currency strength board (Currencies tab). Pure. */
+export const SUMMARY_ORDER = ['1D', '4H', '1W', '1H'];
+export function summaryLineHtml(payload, { label = 'Currency strength · price, σ' } = {}) {
+  const hz = SUMMARY_ORDER.find(k => payload?.horizons?.[k]?.available && payload.horizons[k].scores?.length >= 2);
+  const go = '<button type="button" class="btn cs-go" data-open-strength>open the currency strength board →</button>';
+  if (!payload?.ok || !hz) return `<div class="card cs-line"><span class="lbl">${esc(label)}</span><span class="muted">${esc(payload?.error ?? 'the price read is not available right now')}</span>${go}</div>`;
+  const sc = [...payload.horizons[hz].scores].sort((a, b) => b.score - a.score), top = sc[0], bot = sc.at(-1);
+  return `<div class="card cs-line"><span class="lbl">${esc(label)}</span><span>${esc(hz)}: strongest <b class="${tone(top.score)}">${FLAG[top.ccy] ?? ''} ${esc(top.ccy)} ${sg(top.score)}σ</b> · weakest <b class="${tone(bot.score)}">${FLAG[bot.ccy] ?? ''} ${esc(bot.ccy)} ${sg(bot.score)}σ</b></span>${go}</div>`;
+}

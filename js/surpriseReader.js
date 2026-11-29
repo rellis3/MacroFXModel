@@ -86,7 +86,10 @@ export function plausibleActual(ev, actual) {
   const refs = [parseValue(ev?.estimate), parseValue(ev?.prev)].filter(Boolean); if (!refs.length) return true;
   if (refs.every(r => r.unit !== a.unit) && !(refs.every(r => r.unit === '') && a.unit === '')) return false;
   if (a.unit !== '%') return true;
-  return refs.some(r => r.unit === '%' && Math.abs(a.v - r.v) <= Math.max(1.0, 2 * Math.abs(r.v)));
+  // a level series (unemployment, policy rates: a reference of 3.5% or more) moves by tenths, not by its own size: within a quarter of the
+  // reference or 1pp. Smaller references (y/y inflation near 2-3%, m/m, q/q) keep the wider band, so a real 1pp inflation miss still counts. 2026-11-29: US U6 7.9% against a 4.2% headline consensus passed
+  // the old 2x band and was scored as a +3.7pp surprise.
+  return refs.some(r => r.unit === '%' && Math.abs(a.v - r.v) <= (Math.abs(r.v) >= 3.5 ? Math.max(1.0, 0.25 * Math.abs(r.v)) : Math.max(1.0, 2 * Math.abs(r.v))));
 }
 /**
  * The Nasdaq row ({ ms, country (name), event, raw.actual, raw.consensus, raw.previous, released }) for a ForexFactory event, or null.

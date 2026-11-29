@@ -1,0 +1,45 @@
+/* js/terminal/world-boards.css: the World tab (world monitor, FX performance, currency matrix) and the Calendar tab's economic calendar grid.
+   Dense tables; each scrolls sideways inside its own box so the page never does (390px phones). */
+.fxp-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+@media (max-width:1100px){.fxp-grid{grid-template-columns:minmax(0,1fr)}}
+.fxp-card,.wm-card,.eco-card{min-width:0}
+.fxp-box{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fxp-t,.fxm-t,.wm-t,.eco-t{font-size:12px;width:100%}
+.fxp-t td,.fxm-t td,.wm-t td,.eco-t td{padding:4px 7px}
+.fxp-t th,.fxm-t th,.wm-t th,.eco-t th{padding:0 7px 6px;white-space:nowrap}
+.fxp-t td.n,.fxm-t td.n,.wm-t td.n,.eco-t td.n{text-align:right}
+.fxp-t th.n,.fxm-t th.n,.wm-t th.n,.eco-t th.n{text-align:right}
+.fxp-sort{all:unset;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+.fxp-sort:hover,.fxp-sort:focus-visible{color:var(--tx);outline:none}
+.fxp-sort[aria-sort="ascending"],.fxp-sort[aria-sort="descending"]{color:var(--pur2)}
+.fxp-t tbody tr:hover,.wm-t tbody tr:hover,.eco-t tbody tr.eco-r:hover{background:var(--bg3)}
+.fxp-miss td{opacity:.7}
+.fxp-rc{min-width:96px}
+.fxp-rng{position:relative;display:inline-block;width:62px;height:6px;border-radius:3px;background:var(--bg3);border:1px solid var(--line2);vertical-align:middle}
+.fxp-rng i{position:absolute;top:-3px;width:3px;height:10px;margin-left:-1.5px;border-radius:2px;background:var(--pur2)}
+.fxp-rp{display:inline-block;width:24px;text-align:right;color:var(--tx3);font-size:11px;margin-left:4px}
+.fxp-foot{font-size:11.5px;margin:8px 0 0}
+.fxm-t td.fxm-c.up{background:rgba(var(--uprgb),var(--a))}
+.fxm-t td.fxm-c.dn{background:rgba(var(--dnrgb),var(--a))}
+.fxm-t td.fxm-d{background:var(--bg3)}
+.fxm-t tbody th{font:600 11px var(--mono);color:var(--tx2);padding:4px 7px;border-bottom:1px solid var(--line)}
+.wm-t tr.wm-h th{padding:12px 7px 6px;color:var(--tx2);border-bottom:1px solid var(--line2)}
+.wm-t tbody.wm-sec:first-of-type tr.wm-h th{padding-top:2px}
+.wm-z{color:var(--tx2)}
+.wm-zbig{color:var(--pur2);font-weight:700}
+.wm-stale{white-space:nowrap}
+.eco-t tr.eco-day th{padding:12px 7px 6px;color:var(--tx2);border-bottom:1px solid var(--line2);font-size:10.5px}
+.eco-t tr.eco-day:first-child th{padding-top:2px}
+.eco-t td.eco-ev{min-width:180px}
+.eco-t tr.eco-held td{opacity:.6}
+.eco-t tr.eco-up td{color:var(--tx2)}
+.eco-t tr.eco-click{cursor:pointer}
+.eco-t tr.eco-click:focus-visible{outline:1px solid var(--pur);outline-offset:-1px}
+.eco-t tr.eco-drill>td{background:var(--bg1);padding:8px 10px}
+.eco-s{color:var(--tx)}
+.eco-z{color:var(--tx2)}
+.eco-zbig{color:var(--pur2);font-weight:700}
+.eco-card .filters{margin-bottom:8px}
+.eco-src .chip{font-size:9.5px;padding:2px 7px}
+#cal-eco{margin-bottom:14px}
+.wm-t td:first-child,.fxp-t td:first-child{white-space:nowrap}

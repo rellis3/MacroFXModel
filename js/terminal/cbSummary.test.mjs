@@ -1,0 +1,51 @@
+// The summary row per bank on Macro > Rates & central banks (js/terminal/cbSummaryCore.js): re-reads the numbers the folded boards draw, fills nothing in.
+//   node --test js/terminal/cbSummary.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { rows, summaryHtml, bpText, pathWord, stanceWord, dayMonth } from './cbSummaryCore.js';
+import { stanceOf, STANCE_TH } from './cbBoardCore.js';
+
+test('the stance word is the statement board\'s own rule', () => {
+  for (const v of [-1, -STANCE_TH, -0.49, 0, 0.3, STANCE_TH, 0.9]) assert.equal(stanceWord(v), stanceOf(v), `score ${v}`);
+  assert.equal(stanceWord(null), null);
+});
+
+test('priced moves in words: sign, basis points, standard moves; under 10bp over a year is on hold', () => {
+  assert.equal(bpText(-48), '−48bp (about 2 cuts)');
+  assert.equal(bpText(12), '+12bp');
+  assert.equal(bpText(26), '+26bp (about 1 hike)');
+  assert.equal(bpText(0), '0bp');
+  assert.equal(bpText(null), null);
+  assert.equal(pathWord(-9), 'on hold');
+  assert.equal(pathWord(-30), 'cuts priced');
+  assert.equal(pathWord(40), 'hikes priced');
+  assert.equal(pathWord(undefined), null);
+  assert.equal(dayMonth('2026-12-10'), '10 Dec');
+});
+
+test('rows: one per currency in order; the board, the futures and the policy rate joined; a missing piece stays null', () => {
+  const board = { banks: [
+    { id: 'fomc', ccy: 'USD', bank: 'Fed', status: 'read', read: { score: 0.6 }, next: { date: '2026-12-10', days: 11 } },
+    { id: 'beige', ccy: 'USD', bank: 'Beige Book', status: 'read', read: { score: -0.9 }, next: { date: '2026-12-02', days: 3 } },
+    { id: 'boj', ccy: 'JPY', bank: 'BoJ', status: 'no_read', read: { score: 0.8 }, next: { date: '2026-12-18', days: 19 } },
+  ] };
+  const cbx = { USD: { m3: { bp: -14 }, m12: { bp: -52 } }, GBP: { m3: { bp: 3 }, m12: { bp: 5 } } };
+  const r = rows({ ccys: ['USD', 'GBP', 'JPY'], policy: c => (c === 'USD' ? { text: '3.50–3.75%', asOf: '2026-10-29' } : null), board, cbx, bankName: { GBP: 'BoE' } });
+  assert.deepEqual(r.map(x => x.ccy), ['USD', 'GBP', 'JPY']);
+  assert.equal(r[0].bank, 'Fed', 'the Beige Book tile is never the Fed row');
+  assert.equal(r[0].stance, 'HAWKISH'); assert.deepEqual(r[0].next, { date: '2026-12-10', days: 11 });
+  assert.equal(r[0].m3, -14); assert.equal(r[0].path, 'cuts priced'); assert.equal(r[0].rate, '3.50–3.75%');
+  assert.equal(r[1].bank, 'BoE'); assert.equal(r[1].rate, null); assert.equal(r[1].stance, null); assert.equal(r[1].path, 'on hold');
+  assert.equal(r[2].stance, null, 'an older read is not today\'s stance'); assert.equal(r[2].m3, null);
+});
+
+test('the card: a row per bank that opens the currency card; nothing at all when no source has a number', () => {
+  const r = rows({ ccys: ['USD', 'EUR'], policy: c => (c === 'USD' ? { text: '3.63%', asOf: 'x' } : null), board: null, cbx: { USD: { m3: { bp: -14 }, m12: { bp: -52 } } } });
+  const h = summaryHtml(r, { flag: { USD: 'US' } });
+  assert.equal((h.match(/<tr class="click"/g) ?? []).length, 2);
+  assert.match(h, /data-ccy="USD"/);
+  assert.match(h, /cuts priced · −52bp \(about 2 cuts\)/);
+  assert.match(h, /Futures pricing, not a forecast/);
+  assert.equal(summaryHtml(rows({ ccys: ['USD'] })), '');
+  assert.equal(summaryHtml([]), '');
+});

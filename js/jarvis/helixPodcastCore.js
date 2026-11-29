@@ -589,7 +589,7 @@ export const SYSTEM_RULES = [
   'You write the script of H.E.L.I.X., an audio-first markets programme for a learner. Two voices: HOST drives the narrative and pushes back ("but why?", "hang on, what does that mean?"); ANALYST explains the mechanism, cause to effect, link by link, out loud.',
   'British English. Written for the ear: short sentences, one idea per sentence, numbers rounded the way a person says them ("about 22 basis points", "roughly 88 percent"). Write numbers as digits.',
   'Use ONLY numbers that appear in the fact pack sentences. Never invent a number, date, time, event, name, quote or headline. If a fact is not in the pack, do not say it.',
-  'Description and education only. Never give advice or a trade call. Never use the words long, short, buy, sell, target or should (curve words like "the long end" and "short-dated", and "inflation target", are allowed). Never say what price will do or what you expect. Forward-looking content only as scenarios with no odds, and the base rates the pack gives, always with their Evidence Book grade.',
+  'Description and education only. Never give advice or a trade call. Never use the words long, short, buy, sell, target, should, recommend, sizing or leverage, never "we expect", "I expect" or "you could / need to" (curve words like "the long end" and "short-dated", and "inflation target", are allowed). Never say what price will do or what you expect. Forward-looking content only as scenarios with no odds, and the base rates the pack gives, always with their Evidence Book grade.',
   'Explain every piece of jargon in plain English the first time it appears, with a short "why this matters" for a learner, using the glossary given.',
   'Follow the reasoning spine of the eight questions: the story, what it rests on (the weak link), whether the data agrees now, what the market already prices and how it is positioned, how price reacted to news, what is on the calendar, the horizon, and what would change the picture. For us "expression" means how the market is pricing and positioned, never what to do.',
   'A named way of thinking from The Macro Trading Floor may be used only as "a way traders think about this", and you must say it is not a tested signal here.',
@@ -630,6 +630,30 @@ export function parseDialogue(reply, parseJson = null) {
 const withSignoff = (segs, pack) => [...segs.filter(s => s.chapter !== CHAPTERS.signoff), ...templateDialogue(pack).filter(s => s.chapter === CHAPTERS.signoff)];
 
 /**
+ * The REPAIR (owner, 29 Nov 2026: the model's weekly failed the gate on five words — "should", "we expect", "recommendation", "sizing" — and the whole conversational script
+ * was thrown away for the template). Only removes, never writes: in each failing line, every sentence that itself fails (a banned phrase or a number not in the pack) is
+ * dropped; a line left empty is dropped. Shape failures (a voice missing, a cut-off reply) are never repaired. Kept only when the repaired script passes the whole gate
+ * and keeps at least 85% of its words with at most 14 sentences dropped. Returns { segs, gate, dropped } or null.
+ */
+export function repairScript(segs, pack, gate) {
+  if (!gate || gate.ok || gate.violations.some(v => v.type === 'shape')) return null;
+  const allowed = allowedFrom(pack), bad = new Set(gate.violations.map(v => v.line));
+  const sentenceOk = t => !lint(t).length && numbersIn(t).every(n => matchNumber(n, allowed));
+  let dropped = 0;
+  const out = [];
+  segs.forEach((s, i) => {
+    if (!bad.has(i)) { out.push(s); return; }
+    const parts = String(s.text).match(/[^.!?]+(?:[.!?]+["”’)]*|$)\s*/g) ?? [String(s.text)];
+    const keep = parts.filter(p => { const ok = sentenceOk(p); if (!ok && p.trim()) dropped++; return ok; }).join('').trim();
+    if (clip(keep, 10) && /[a-z]{3}/i.test(keep)) out.push({ ...s, text: keep });
+  });
+  // judged on the model's own lines (the sign-off is the programme's): a real script of at least 12 lines, 85% of its words kept
+  const own = a => a.filter(s => s.chapter !== CHAPTERS.signoff), before = wordCount(own(segs)), after = wordCount(own(out)), g = factGate(out, pack);
+  if (!g.ok || dropped > 14 || own(segs).length < 12 || after < before * 0.85) return null;
+  return { segs: out, gate: g, dropped };
+}
+
+/**
  * The script: { segments, chapters, factPack, gate, model }. useModel false (or no callModel) gives the template. A model call that THROWS goes straight to the template
  * (no retry: the paid-API rule); a reply that fails the gate is retried ONCE with the violations listed, then the template. At most two calls, ever.
  */
@@ -650,6 +674,8 @@ export async function scriptFor(pack, { callModel = null, parseJson = null, useM
     const gate = factGate(segs, pack);
     if (last.truncated) gate.violations.unshift({ line: -1, type: 'shape', token: 'the reply was cut off: write a shorter script' }), gate.ok = false;
     if (gate.ok) return done(segs, gate, { used: true, tries, fallback: null, ...last });
+    const fixed = last.truncated ? null : repairScript(segs, pack, gate);
+    if (fixed) return done(fixed.segs, fixed.gate, { used: true, tries, fallback: null, repaired: { sentencesDropped: fixed.dropped, violations: gate.violations.slice(0, 12) }, ...last });
     violations = gate.violations;
   }
   const t = template();

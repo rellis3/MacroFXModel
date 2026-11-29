@@ -48,8 +48,9 @@ export function paint(doc = globalThis.document) {
     const n = staleNote(fam); if (!n) continue;
     for (const el of doc.querySelectorAll(`[data-surface="${sid}"]`)) {
       if (el.querySelector('.stale-src') || !el.textContent.trim()) continue;   // already there, or the board has not drawn yet
-      const host = el.querySelector('.card .ch .r, .card .ch, .sec, .card') ?? el;
-      host.insertAdjacentHTML(host.classList.contains('r') || host.classList.contains('ch') || host.classList.contains('sec') ? 'beforeend' : 'afterbegin', ` ${chipHtml(n)}`);
+      // a folded board (Macro > Rates & central banks) carries the chip on its title, so it shows while the fold is closed
+      const host = el.querySelector('details.mx-fold > summary') ?? el.querySelector('.card .ch .r, .card .ch, .sec, .card') ?? el;
+      host.insertAdjacentHTML(host.tagName === 'SUMMARY' || host.classList.contains('r') || host.classList.contains('ch') || host.classList.contains('sec') ? 'beforeend' : 'afterbegin', ` ${chipHtml(n)}`);
       added++;
     }
   }
