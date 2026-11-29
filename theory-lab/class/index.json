@@ -162,6 +162,13 @@
    "lesson": "lessons/collateral-margin-repo-markets.html"
   },
   {
+   "slug": "convex-optimization",
+   "title": "Convex optimization, from scratch",
+   "minutes": 20,
+   "blurb": "Why a bowl-shaped problem makes any bottom the best one: chords, curvature, portfolio risk, the KKT checklist, and the one rule that breaks it all. No maths background needed.",
+   "lesson": "lessons/convex-optimization.html"
+  },
+  {
    "slug": "copulas",
    "title": "Copulas, from scratch",
    "minutes": 20,
