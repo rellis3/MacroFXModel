@@ -1002,6 +1002,13 @@
    "lesson": "lessons/trade-management-exits.html"
   },
   {
+   "slug": "transfer-entropy-causality",
+   "title": "Transfer entropy, from scratch",
+   "minutes": 17,
+   "blurb": "Granger's lead-lag question asked with bits instead of a straight line: a noisy coin channel worked out exactly (0.531 bits one way, zero the other), why that is still not cause, and why real estimates need a shuffle test. No maths background needed.",
+   "lesson": "lessons/transfer-entropy-causality.html"
+  },
+  {
    "slug": "variance-risk-premium",
    "title": "The variance risk premium, from scratch",
    "minutes": 20,
