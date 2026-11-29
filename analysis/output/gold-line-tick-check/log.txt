@@ -1,0 +1,7 @@
+validation: {'tick_minutes': 154874, 'fallback_minutes': 1682461, 'close_position_corr': 0.8914897967029177}
+tick         IS -0.173 (n 354) | OOS +0.076 [-0.074,+0.195] n 814 total +61.5R w/o top1% -71.0R PF 1.09 | same-minute fills 532 at +0.073, later +0.081
+  counts {'armed': 1432, 'chased': 47, 'cancelled': 210, 'filled': 1168, 'skipped': 0}
+  by year [[2021.0, 192.0, -0.025], [2022.0, 162.0, -0.348], [2023.0, 193.0, 0.101], [2024.0, 244.0, -0.084], [2025.0, 226.0, 0.19], [2026.0, 151.0, 0.129]]
+tick__vwap2  IS -0.113 (n 316) | OOS +0.127 [-0.061,+0.274] n 689 total +87.2R w/o top1% -22.1R PF 1.15 | same-minute fills 465 at +0.138, later +0.102
+  counts {'armed': 1432, 'chased': 47, 'cancelled': 210, 'filled': 1005, 'skipped': 163}
+  by year [[2021.0, 172.0, 0.069], [2022.0, 144.0, -0.33], [2023.0, 179.0, 0.151], [2024.0, 208.0, -0.06], [2025.0, 184.0, 0.256], [2026.0, 118.0, 0.217]]
