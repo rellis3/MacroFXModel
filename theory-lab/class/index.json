@@ -162,6 +162,13 @@
    "lesson": "lessons/hedging-with-options.html"
   },
   {
+   "slug": "herding-narratives-bubbles",
+   "title": "Herding, narratives and bubbles, from scratch",
+   "minutes": 20,
+   "blurb": "Why copying the crowd is rational for each person yet wrong for the group, how stories and leverage turn that into a bubble, and why being early costs as much as being wrong.",
+   "lesson": "lessons/herding-narratives-bubbles.html"
+  },
+  {
    "slug": "heston-model",
    "title": "The Heston model, from scratch",
    "minutes": 17,
