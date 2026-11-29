@@ -1,6 +1,13 @@
 {
  "classes": [
   {
+   "slug": "action-base-rates",
+   "title": "Base rates first, from scratch",
+   "minutes": 21,
+   "blurb": "Why a pattern that shows up before 60% of turns can still leave you at 13.6%: start from how often things happen at all, then move only as far as the evidence earns.",
+   "lesson": "lessons/action-base-rates.html"
+  },
+  {
    "slug": "action-expected-value",
    "title": "Thinking in expected value, from scratch",
    "minutes": 20,
@@ -101,7 +108,7 @@
   {
    "slug": "duration-convexity",
    "title": "Duration and convexity, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "How far a bond's price moves when yields move, why a straight-line guess always undersells it, and how SVB learned the limits. No maths background needed.",
    "lesson": "lessons/duration-convexity.html"
   },
