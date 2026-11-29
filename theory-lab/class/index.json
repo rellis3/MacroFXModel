@@ -386,6 +386,13 @@
    "lesson": "lessons/institutional-capm.html"
   },
   {
+   "slug": "institutional-covar",
+   "title": "CoVaR: your risk when someone else is in trouble",
+   "minutes": 17,
+   "blurb": "Plain VaR asks how bad one position gets on its own. CoVaR asks how much worse it gets when another market is already in distress, read off one tail line. No maths background needed.",
+   "lesson": "lessons/institutional-covar.html"
+  },
+  {
    "slug": "institutional-fama-french-carhart",
    "title": "Fama-French and Carhart, from scratch",
    "minutes": 19,
