@@ -57,6 +57,13 @@
    "lesson": "lessons/action-vol-to-size.html"
   },
   {
+   "slug": "active-portfolio-management",
+   "title": "Active Portfolio Management, from scratch",
+   "minutes": 20,
+   "blurb": "How to judge a manager's skill: the Information Ratio, skill per call, the Fundamental Law that turns a tiny edge into a track record, why breadth means independent bets, Active Share, and the zero-sum floor. No maths background needed.",
+   "lesson": "lessons/active-portfolio-management.html"
+  },
+  {
    "slug": "alpha-beta-separation",
    "title": "Alpha vs beta separation, from scratch",
    "minutes": 17,
