@@ -25,7 +25,7 @@ function lastTwo(drill, key, today) {
   const a = drill?.series?.[key]; if (!Array.isArray(a)) return null;
   let i = a.length - 1; while (i >= 0 && a[i] == null) i--; let j = i - 1; while (j >= 0 && a[j] == null) j--;
   if (i < 0) return null; const dts = drill.dates ?? [], before = dts.filter(d => d && d < today);
-  return { last: a[i], prev: j >= 0 ? a[j] : null, date: dts[i] ?? null, latest: before[before.length - 1] ?? drill.to ?? null, spark: a.slice(-40).filter(v => v != null) };
+  return { last: a[i], prev: j >= 0 ? a[j] : null, date: dts[i] ?? null, prevDate: j >= 0 ? dts[j] ?? null : null, latest: before[before.length - 1] ?? drill.to ?? null, spark: a.slice(-40).filter(v => v != null) };
 }
 
 /**
@@ -39,7 +39,7 @@ export function headlineAssets({ drill, brief, sess, fc, nowMs = Date.now(), eve
     const hlMed = bi?.levels?.hl_med?.pct ?? fi?.hl_median ?? null, used = si?.hl != null && hlMed ? si.hl / hlMed : null, price = fin(bi?.current_price) ? bi.current_price : null;
     const t = SERIES[k] ? lastTwo(drill, SERIES[k], londonDate(nowMs)) : null;
     const cm = t ? closeMove({ last: t.last, prev: t.prev, lastDate: t.date, latestDate: t.latest, live: price, liveStale: !!bi?.stale, nowMs }) : null;
-    const pd = bi?.prev_day, row = { key: k, label: headLabel(k), d1: cm?.d1 ?? null, d1Basis: cm?.basis ?? 'none', d1AsOf: cm?.asOf ?? null, prevClose: cm?.basis === 'live' && fin(t?.prev) ? t.prev : null,
+    const pd = bi?.prev_day, row = { key: k, label: headLabel(k), d1: cm?.d1 ?? null, d1Basis: cm?.basis ?? 'none', d1AsOf: cm?.asOf ?? null, d1From: cm?.basis === 'bars' ? t?.prevDate ?? null : null, prevClose: cm?.basis === 'live' && fin(t?.prev) ? t.prev : null,
       lastClose: fin(t?.last) ? t.last : null, spark: t?.spark ?? [], price, hlMed: fin(hlMed) ? hlMed : null, used: fin(used) ? used : null,
       ...(pd && fin(pd.high) && fin(pd.low) ? { yHigh: pd.high, yLow: pd.low, yDate: pd.date ?? null } : {}) };
     if (evening && row.d1Basis === 'live' && fin(row.d1)) Object.assign(row, { d1Basis: 'bars', d1AsOf: londonDate(nowMs) });     // tonight, today is the day that was
@@ -81,7 +81,9 @@ export function headlineCard(op, assets = []) {
     : sentence.length > 12 && sentence.split(/\s+/).length <= 32 && !repeats(sentence, head) ? sentence : '';
   // spoken, a currency pair is its desk name ("Dollar Loonie"), not letters and a slash
   const spoken = named.filter(a => a.label.includes('/')).reduce((t, a) => t.split(a.label).join(spokenName(a.key)), head);
-  return { kicker, headline: head, figure, tone: sign > 0 ? 'up' : sign < 0 ? 'dn' : 'tx', key: hit?.key ?? null, keys: named.map(a => a.key), day: bigLead ? bigRow.day.date ?? null : null, means, say: `The headline: ${sayHead(spoken)}.` };
+  // FACT CHECK (helixFactCheckCore.js): each named market's close-to-close move as a checkable fact (an intraday 'live' move is tagged too, and is not checked against a daily close)
+  const facts = named.filter(a => fin(a.d1)).map(a => ({ kind: 'mkt_move', key: a.key, value: a.d1, date: a.d1AsOf ?? null, from: a.d1From ?? null, horizon: 'd1', basis: a.d1Basis === 'live' ? 'live' : 'close', src: 'the newsletter headline (/api/drill-series, OANDA)' }));
+  return { kicker, headline: head, figure, tone: sign > 0 ? 'up' : sign < 0 ? 'dn' : 'tx', key: hit?.key ?? null, keys: named.map(a => a.key), day: bigLead ? bigRow.day.date ?? null : null, means, say: `The headline: ${sayHead(spoken)}.`, facts };
 }
 
 /** Everything in one call: the opening (the newsletter's todayOpening) and its card. feeds = { drill, brief, sess, fc, mc, asia, events }. */

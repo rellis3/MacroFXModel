@@ -79,3 +79,21 @@ export function trimPositions(map, max = 60) {
 }
 /** A same-site path or an https address, else '' (the page never follows anything else). */
 export const safeSrc = u => (/^\/api\/helix\/podcast\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.mp3$/.test(String(u ?? '')) ? u : '');
+
+// ── the day's score on a video card (the evening self-score and the fact check; GET /api/helix/media carries them as `scores`) ──
+/** The day's score in one compact object from helix/scores/<date>.json and helix/factcheck/<date>.json: { claims, held, disputed } (disputed null when not fact-checked), or null. */
+export function dayScore(score, fc) {
+  const counts = score?.counts && typeof score.counts === 'object' ? Object.values(score.counts) : null;
+  if (!counts && !fc) return null;
+  let claims = 0, held = 0; for (const c of counts ?? []) if (Array.isArray(c)) { held += +c[0] || 0; claims += +c[1] || 0; }
+  const disputed = fc && fc.counts ? +fc.counts.disagrees || 0 : null;
+  return { claims: counts ? claims : null, held: counts ? held : null, disputed };
+}
+/** The card's line: "12 claims, 10 held, 0 numbers disputed" ('' when nothing is scored). Description of how the words held up, not a trading record. */
+export function scoreText(s) {
+  if (!s) return '';
+  const a = [];
+  if (Number.isFinite(s.claims) && s.claims > 0) a.push(`${s.claims} claim${s.claims === 1 ? '' : 's'}`, `${s.held} held`);
+  if (Number.isFinite(s.disputed)) a.push(`${s.disputed} number${s.disputed === 1 ? '' : 's'} disputed`);
+  return a.join(', ');
+}

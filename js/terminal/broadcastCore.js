@@ -11,6 +11,8 @@ import { holidayTag, londonParts } from './dayAheadCore.js';
 import { tuneHeadline } from './broadcastHeadline.js';
 import { planWeek, marketsClosed, lastPricedLabel, weekendWords } from './weekProgrammeCore.js';
 import { voice, moversSay } from './speech/phrasing.js';
+import { isDisputed, dropSentences } from './helixFactCheckCore.js';
+import { applyConfidence } from './helixConfidence.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -442,14 +444,21 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
   if (closedAt) { const P = planBroadcast({ ...inp, closed: false }, { hooks, have, mode, rate, budgetSec, programme, pod: podAs, release }); return weekendPlan(P, +(inp.now ?? Date.now())); }
   const guide = mode === 'guide'; if (guide) { inp = { ...inp, guide: true }; mode = 'full'; }
   const quick = mode !== 'full', short = mode === 'short', words = short ? SHORT_WORDS : QUICK_WORDS, date = dateWords(inp.now ?? new Date()), viewOk = v => !have || have.has(v) || CORE_VIEWS.has(v);
+  // OPTIONAL INPUTS (both side by side, description only): inp.factcheck = { disputed } from /api/helix/factcheck/pre; inp.confidence = confidenceMap() of the rolling scorecard
+  const disputed = Array.isArray(inp.factcheck?.disputed) ? inp.factcheck.disputed : [], conf = inp.confidence && typeof inp.confidence === 'object' ? inp.confidence : null, confState = { plainSaid: false };
   const built = {}, sceneFor = id => {
     if (id in built) return built[id];
     let x = null; const h = hooks.find(k => k.id === id);
     try {
-      if (h) { const r = h.build(inp, inp.extra?.[id] ?? null); if (r && r.text) x = { id, title: r.title ?? id, view: r.view ?? 'globe', cam: r.cam ?? null, text: clean(guide ? (GUIDE_TEXT[id] ?? r.guide ?? r.text) : r.text), enter: r.enter, motion: r.motion, sync: !!r.sync, figure: r.figure ?? r.key ?? null, panel: r.panel ?? null, claims: Array.isArray(r.claims) ? r.claims.map(c => (c?.cue ? { ...c, cue: clean(c.cue) } : c)) : null }; }
+      if (h) { const r = h.build(inp, inp.extra?.[id] ?? null); if (r && r.text) x = { id, title: r.title ?? id, view: r.view ?? 'globe', cam: r.cam ?? null, text: clean(guide ? (GUIDE_TEXT[id] ?? r.guide ?? r.text) : r.text), enter: r.enter, motion: r.motion, sync: !!r.sync, figure: r.figure ?? r.key ?? null, panel: r.panel ?? null, claims: Array.isArray(r.claims) ? r.claims.map(c => (c?.cue ? { ...c, cue: clean(c.cue) } : c)) : null, facts: Array.isArray(r.facts) ? r.facts.map(f => (f?.cue ? { ...f, cue: clean(f.cue) } : f)) : null }; }
       else if (BUILTIN[id]) { const r = BUILTIN[id](inp); if (r) x = { id, ...r }; }
     } catch (e) { x = null; }
     if (x && !viewOk(x.view)) x = null;
+    // FACT CHECK (pre-air, helixFactCheckCore.js): a number its second source disputes is not spoken; its sentence goes, and a scene left with nothing goes too
+    if (x && disputed.length && x.facts?.length) {
+      const bad = x.facts.filter(f => f && isDisputed(disputed, f.kind, f.key));
+      if (bad.length) { const t = bad.every(f => f.cue) ? dropSentences(x.text, bad.map(f => f.cue)) : ''; x = t ? { ...x, text: t, facts: x.facts.filter(f => !bad.includes(f)) } : null; }
+    }
     return (built[id] = x);
   };
   const segs = [];
@@ -469,8 +478,10 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
     segs.push({ id: s.id, name: s.name, segue: s.segue, scenes });
   }
   const part = partOfDay(date.hour), when = part === 'morning' ? 'this morning' : part === 'afternoon' ? 'this afternoon' : 'tonight';
-  const head = !guide && inp.headline?.headline ? tuneHeadline(inp.headline, { rows: inp.rows ?? inp.movers ?? [] }) : null;
-  let lead = guide ? [] : pickLead({ ...inp, pod, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
+  const head0 = !guide && inp.headline?.headline ? tuneHeadline(inp.headline, { rows: inp.rows ?? inp.movers ?? [] }) : null;
+  const head = head0 && disputed.length && (head0.facts ?? []).some(f => isDisputed(disputed, f.kind, f.key)) ? null : head0;      // a disputed headline number: the headline is left out
+  const leadMovers = disputed.length ? (inp.movers ?? []).filter(m => !isDisputed(disputed, 'mkt_move', m?.key)) : inp.movers;
+  let lead = guide ? [] : pickLead({ ...inp, movers: leadMovers, pod, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
   const lines = leadLines(lead, when, date.doy % 3), leadKeys = lead.map(x => x.key).filter(Boolean);
   const ctxInp = { ...inp, leadKeys, pod };
   const build = list => {
@@ -482,7 +493,8 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
     items.push({ kind: 'open', title: guide ? 'THE VISUAL GUIDE' : programme === 'briefing' ? `THE ${part.toUpperCase()} BRIEFING` : `THE ${PROGRAMMES[programme].toUpperCase()}`, view: 'globe', cam: { region: 'world' }, hold: short ? 3 : 4.2, text: guide ? GUIDE_OPEN : openerLine({ date, part, programme, head, release, when }) });
     // THE HEADLINE (the newsletter's one-line story), straight after the title: the market it names on its hourly chart behind the card (the daily feed runs a day behind, so yesterday's big day would be missing)
     if (head) items.push({ kind: 'headline', head, title: 'The Headline', view: head.key ? 'session' : 'globe', cam: head.key ? { chart: head.key, tf: '1h', back: head.day && pod !== 'evening' ? 1 : 0 } : { region: 'world' }, hold: 0.9, text: headText });
-    lead.forEach((x, i) => items.push({ kind: 'lead', idx: i, n: lead.length, lead: x, title: 'The Lead', view: 'globe', cam: x.key ? { focus: x.key } : { region: 'world' }, hold: 0.6, text: lines[i] }));
+    confState.plainSaid = false;      // SCORE FEEDBACK (helixConfidence.js): at most one record phrase per programme; soft kinds are softened
+    lead.forEach((x, i) => items.push({ kind: 'lead', idx: i, n: lead.length, lead: x, title: 'The Lead', view: 'globe', cam: x.key ? { focus: x.key } : { region: 'world' }, hold: 0.6, text: guide ? lines[i] : applyConfidence(lines[i], x.claim ? [x.claim] : [], conf, confState) }));
     for (const s of list) {
       const seg = { id: s.id, name: s.name, num: s.num, total }, def = SEGMENTS.find(x => x.id === s.id) ?? SPECIAL_SEGMENTS.find(x => x.id === s.id);
       items.push({ kind: 'bumper', seg, title: s.name, view: s.scenes[0].view, cam: null, hold: short ? 1.2 : 1.9, text: '' });
@@ -496,7 +508,7 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
         const unitFig = figure && (String(figure.label ?? '').trim() || /[×%:]|bp|\bof\b/.test(String(figure.value))) ? speakFig(figure) : null;      // a bare number ("60" sessions) is not a headline
         if (guide) segue = '';
         else if (j === 0) { try { segue = def?.say?.({ inp: ctxInp, scene: sc, fig: unitFig, leadKeys, leadKinds: lead.map(x => x.kind) }) || s.segue; } catch (e) { segue = s.segue; } }
-        const text = [segue, body].filter(Boolean).join(' ');
+        const text = guide ? [segue, body].filter(Boolean).join(' ') : applyConfidence([segue, body].filter(Boolean).join(' '), sc.claims, conf, confState);
         if (text) items.push({ kind: 'scene', seg, scene: sc, title: sc.title, view: sc.view, cam: sc.cam, hold: 0.65, text, figure });
       });
     }

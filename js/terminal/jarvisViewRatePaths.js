@@ -20,7 +20,7 @@
 import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
 import { glView } from './jarvisGL.js';
-import { buildLanes, heightOf, depthOf, monthTicks, placeLabels, stepWords, bpText, dateLabel, ratePathsScript, showAct } from './ratePathsCore.js';
+import { buildLanes, heightOf, depthOf, monthTicks, placeLabels, stepWords, bpText, dateLabel, ratePathsScript, ratePathsFacts, showAct } from './ratePathsCore.js';
 import { FOMC_MEETINGS } from '../fomcCalendar.js';
 import { ECB_MEETINGS } from '../ecbCalendar.js';
 import { BOE_MEETINGS } from '../boeCalendar.js';
@@ -320,7 +320,7 @@ registerShowScene({
   prepare: api => loadPaths(api).catch(() => null),
   build: (inp, data) => {
     const M = data ?? S.model, text = M ? ratePathsScript(M) : null; if (!text) return null;
-    return { title: 'Rate paths', view: ID, cam: null, text,
+    return { title: 'Rate paths', view: ID, cam: null, text, facts: ratePathsFacts(M),
       enter: api => { S.focus = null; S.showFocus = false; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
       motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
   },

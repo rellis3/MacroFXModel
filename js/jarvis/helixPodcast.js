@@ -88,7 +88,9 @@ export async function mount(app, deps) {
         wk = { prior, ...prepareWeekly({ raw, tr, nowMs, prior, record, history, episodeId }) };
       } catch (e) { console.warn('[helixPodcast] look-back', e?.message ?? e); wk = null; }
     }
-    const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null });
+    // the pre-air fact check (helix/factcheck/_pre.json, written by js/helixMemoryRoutes.js): disputed numbers are kept out of the pack. Older than six hours = not used.
+    let disputed = null; try { const fc = deps.r2?.configured?.() ? await deps.r2.getJSON('helix/factcheck/_pre.json').catch(() => null) : null; if (fc && Date.now() - Date.parse(fc.at) < 6 * 3600e3) disputed = fc.disputed ?? null; } catch { disputed = null; }
+    const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null, disputed });
     pack.feedErrors = errors;
     const d = day(); if (calls.date !== d) calls = { date: d, n: 0 };
     const allowed = useModel && typeof deps.callModel === 'function' && calls.n + 2 <= MODEL_DAY_CAP;

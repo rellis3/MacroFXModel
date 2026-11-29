@@ -113,6 +113,13 @@ export function curveText(rb, now = null) {
   if (two && fin(two.level)) t.push(`The two-year yield is ${two.level.toFixed(2)} percent${fin(two.chg5d) && two.chg5d ? `, ${two.chg5d > 0 ? 'up' : 'down'} ${Math.abs(two.chg5d)} basis points on the week` : ''}.`);
   return t.join(' ');
 }
+/** FACT CHECK (helixFactCheckCore.js): the numbers curveText speaks, each with the words that carry it (its cue). */
+export function curveFacts(rb) {
+  const s = (rb?.slopes ?? []).find(x => x.k === '2s10s'), two = (rb?.tenors ?? []).find(x => x.k === '2y'), out = []; if (!s || !fin(s.bp)) return out;
+  out.push({ kind: 'us_curve', key: '2s10s', value: s.bp, date: s.asOf ?? null, cue: `spread is ${s.bp} basis points`, src: '/api/rates-board (FRED)' });
+  if (two && fin(two.level)) out.push({ kind: 'us_yield', key: '2y', value: two.level, date: two.asOf ?? null, cue: `two-year yield is ${two.level.toFixed(2)} percent`, src: '/api/rates-board (FRED)' });
+  return out;
+}
 const ordinal = n => { const v = Math.round(n), s = ['th', 'st', 'nd', 'rd'], m = v % 100; return `${v}${s[(m - 20) % 10] || s[m] || s[0]}`; };
 function curveHtml(rb) {
   return `<div class="bp-grid bp-g2"><section class="bp-box"><h3>US TREASURY CURVE · NOW vs 1 WEEK vs 1 MONTH</h3><canvas class="bp-cv" data-draw="curve" width="1000" height="520"></canvas>
@@ -241,7 +248,7 @@ registerShowScene({
 registerShowScene({
   id: 'curve', after: 'yields',
   async prepare(api) { return ok(api.jf('/api/rates-board')); },
-  build(inp, rb) { const text = curveText(rb, +(inp?.now ?? Date.now())); if (!text) return null; const s = rb.slopes.find(x => x.k === '2s10s'); return { title: 'The Treasury curve', view: 'globe', cam: { region: 'world' }, text, figure: { value: `${s.bp} bp`, label: '2s10s' }, panel: panel('curve', 'THE CURVE', 'US Treasury yields and slopes', curveHtml(rb), el => { const cv = el.querySelector('[data-draw="curve"]'); if (cv) drawCurve(cv, rb); }) }; },
+  build(inp, rb) { const text = curveText(rb, +(inp?.now ?? Date.now())); if (!text) return null; const s = rb.slopes.find(x => x.k === '2s10s'); return { title: 'The Treasury curve', view: 'globe', cam: { region: 'world' }, text, figure: { value: `${s.bp} bp`, label: '2s10s' }, facts: curveFacts(rb), panel: panel('curve', 'THE CURVE', 'US Treasury yields and slopes', curveHtml(rb), el => { const cv = el.querySelector('[data-draw="curve"]'); if (cv) drawCurve(cv, rb); }) }; },
 });
 registerShowScene({
   id: 'biasboard', after: 'ahead',
@@ -295,6 +302,11 @@ export function stressText(d) {
   if (trimmed.length) t.push(`In ${list(trimmed.slice(0, 2).map(x => say(x.key)))} they hold the smallest position in years.`);
   return t.join(' ');
 }
+/** FACT CHECK: the HY OAS figure stressText speaks (single-source: FRED only). */
+export function stressFacts(d) {
+  const hy = (d?.credit ?? []).find(r => /high yield/i.test(r.label) && /US/.test(r.label)) ?? d?.credit?.[0];
+  return hy && fin(hy.oas) && /high yield/i.test(hy.label) ? [{ kind: 'hy_oas', key: 'US', value: hy.oas, date: hy.asOf ?? null, cue: `US high yield is ${hy.oas} basis points`, src: '/api/credit-board (FRED)' }] : [];
+}
 function stressHtml(d) {
   const st = p => (p == null ? 'tx' : p >= 90 ? 'dn' : p <= 10 ? 'up' : 'tx');
   return `<div class="bp-grid bp-g3">
@@ -306,7 +318,7 @@ function stressHtml(d) {
 registerShowScene({
   id: 'stress', after: 'net',
   async prepare(api) { const [cr, lq, cot] = await Promise.all([ok(api.jf('/api/credit-board')), ok(api.jf('/api/liquidity-board')), ok(api.jf('/api/cot-state'))]); return stressData(cr, lq, cot); },
-  build(inp, d) { const text = stressText(d); if (!text) return null; const hy = d.credit.find(r => /high yield/i.test(r.label)); return { title: 'Credit, liquidity, positioning', view: 'globe', cam: { region: 'world' }, text, figure: hy ? { value: `${hy.oas} bp`, label: 'US high yield' } : null, panel: panel('stress', 'STRESS & POSITIONING', 'Credit, dollar liquidity and where speculators sit', stressHtml(d)) }; },
+  build(inp, d) { const text = stressText(d); if (!text) return null; const hy = d.credit.find(r => /high yield/i.test(r.label)); return { title: 'Credit, liquidity, positioning', view: 'globe', cam: { region: 'world' }, text, figure: hy ? { value: `${hy.oas} bp`, label: 'US high yield' } : null, facts: stressFacts(d), panel: panel('stress', 'STRESS & POSITIONING', 'Credit, dollar liquidity and where speculators sit', stressHtml(d)) }; },
 });
 
 // ───────────────────────── THE DESK (the morning desk run: /api/desk-run) ─────────────────────────

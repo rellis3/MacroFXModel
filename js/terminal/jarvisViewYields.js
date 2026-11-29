@@ -13,7 +13,7 @@ import { glView, orbitPos } from './jarvisGL.js';
 import { placeBox } from './gammaHoloCore.js';
 import { keyLine } from './jarvisViewGammaPillar.js';
 import { realLayerLines } from '../realYields.js';   // the real-yield layer (GET /api/real-yields), drawn beside the curve, never into it
-import { TENORS, T2, T10, T30, xOfYears, buildGrid, slopeBp, slopeMix, ribbonOn, curveStats, yieldsScript, dayWord, bpText, monoCurve, yieldsShowAct } from './jarvisYieldsCore.js';
+import { TENORS, T2, T10, T30, xOfYears, buildGrid, slopeBp, slopeMix, ribbonOn, curveStats, yieldsScript, yieldsFacts, dayWord, bpText, monoCurve, yieldsShowAct } from './jarvisYieldsCore.js';
 
 const ID = 'yields', NT = TENORS.length, TTL = 30 * 60_000, XW = 6.4, ZD = 6.4, ZF = ZD / 2, YS = 2.8, SUB = 8, NC = (NT - 1) * SUB + 1;
 const RIBS = [['real', 'REAL 10Y', 'up'], ['de', 'BUND 10Y', 'tx'], ['gb', 'GILT 10Y', 'cy']];
@@ -260,6 +260,6 @@ registerShowScene({
   prepare: api => loadYields(api).then(() => S.st).catch(() => null),
   build: (inp, data) => {
     const text = data ? yieldsScript(data) : null; if (!text) return null;
-    return { title: 'The yield curve', view: 'yields', cam: null, text, enter: api => { Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); S.showP = 0; S.showAt = Date.now(); }, motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
+    return { title: 'The yield curve', view: 'yields', cam: null, text, facts: yieldsFacts(data), enter: api => { Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); S.showP = 0; S.showAt = Date.now(); }, motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
   },
 });

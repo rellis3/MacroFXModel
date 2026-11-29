@@ -58,6 +58,13 @@ const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 export const dayWord = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d)); return m ? `${+m[3]} ${MON[+m[2] - 1]}` : String(d ?? ''); };
 export const bpText = v => `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(Math.round(v))}bp`;
 
+/** FACT CHECK (helixFactCheckCore.js): the numbers yieldsScript speaks, each with its cue: the 10-year level (Yahoo ^TNX is its second source) and the 2s10s slope. */
+export function yieldsFacts(st) {
+  if (!st || !num(st.y10)) return [];
+  const out = [{ kind: 'us_yield', key: '10y', value: Math.round(st.y10 * 100) / 100, date: st.asOf ?? null, cue: `ten year yield is ${st.y10.toFixed(2)} percent`, src: '/api/chapters (FRED)' }];
+  if (num(st.s) != null) out.push({ kind: 'us_curve', key: '2s10s', value: st.s, date: st.asOf ?? null, cue: 'The two to ten year slope is', src: '/api/chapters (FRED)' });
+  return out;
+}
 /** The spoken script: the 2s10s slope and whether it is inverted, how it moved over the last 20 sessions, the 10 year level. */
 export function yieldsScript(st) {
   if (!st) return null; const abs = Math.abs(Math.round(st.s));

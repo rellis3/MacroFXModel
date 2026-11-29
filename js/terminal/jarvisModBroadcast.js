@@ -20,6 +20,7 @@ import { buildGraph } from './jarvisCore.js';
 import { dayDelta, londonToday } from './helixDeltas.js';
 import { chartCommand } from './jarvisViewSession.js';
 import { dayRecordBody, postDayRecord } from './helixRecord.js';
+import { confidenceMap } from './helixConfidence.js';
 
 const LS = 'jarvisBroadcast:v1';
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } };
@@ -311,13 +312,19 @@ registerJarvisModule({
       const CORE = ['morning', 'drill', 'brief', 'sess', 'fc', 'mc', 'asia', 'events'], bad = Array.isArray(hb?.degraded) ? hb.degraded : [];
       const helix = hb ? Object.fromEntries(['g10', 'funding', 'wider', 'hitRates', 'qlike', 'xccy', 'cvol', 'fxCarry', 'fundingRead', 'eventImpact', 'releaseReactions', 'dxyIce', 'rollHealth', 'stress'].map(k => [k, blk(k)])) : null;
       const degraded = hb ? { partial: CORE.some(k => bad.includes(k)), core: CORE.filter(k => bad.includes(k)), blocks: bad, stale: Object.values(hb.blocks ?? {}).filter(b => b.stale).map(b => b.id) } : { partial: false, core: [], blocks: ['bundle'], stale: [], bundle: 'unavailable: fetched route by route' };
+      // FACT CHECK (pre-air) and SCORE FEEDBACK, both optional: the numbers a second source disputes (not spoken) and the rolling scorecard (the wording of each claim kind).
+      // From the bundle, else their own owner-only routes; a failure leaves both null and the programme exactly as before.
+      let factcheck = blk('factcheck'), scorecard = blk('scorecard')?.summary ?? null;
+      if (!factcheck) { try { const j = await api.jf('/api/helix/factcheck/pre', { timeoutMs: 15_000 }); factcheck = j?.ok !== false && Array.isArray(j?.disputed) ? { at: j.at ?? null, disputed: j.disputed } : null; } catch (e) { factcheck = null; } }
+      if (!scorecard) { try { const j = await api.jf('/api/helix/scorecard', { timeoutMs: 8000 }); scorecard = j?.summary ?? null; } catch (e) { scorecard = null; } }
+      let confidence = null; try { confidence = confidenceMap(scorecard); } catch (e) { confidence = null; }
       let tod = null; try { tod = todShare(hourProfile(await api.jf('/api/vol-forecast/intraday-profile')), Date.now()); } catch (e) { tod = null; }      // the share of a usual day done by now (Helix wave 1.1)
       // THE WEEK PROGRAMMES (owner-only server blocks, js/helixRoutes.js): the week in review and the week ahead read only these, never the live intraday feeds
       let week = null, weekAhead = null;
       if (prog.programme === 'weekly') { try { week = await api.jf('/api/helix/week', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { week = null; } }
       if (prog.programme === 'weekly' && week?.ok) { filmLinks = {}; try { const f = await weekFilm(week); if (f) { week = { ...week, film: f.film }; filmLinks = f.links; } } catch (e) { /* the fly-by falls back to the day records */ } }
       if (prog.programme === 'weekahead') { try { weekAhead = await api.jf('/api/helix/week-ahead', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { weekAhead = null; } }
-      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod } };
+      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod, factcheck, confidence } };
       // HELIX MEMORY (day on day): the last stored day before today, with its scored close; at most one line from it is said (helixDeltas.js). Optional: no record, no line.
       try { const today = londonToday(Date.now()); if (prevDay?.for !== today) { const j = await api.jf(`/api/helix/diary?before=${today}`, { timeoutMs: 8000 }); prevDay = { for: today, day: j?.ok ? j : null }; } cache.inp.dayDelta = dayDelta(cache.inp, prevDay.day, today); } catch (e) { cache.inp.dayDelta = null; }
       // THE HELIX DAILY RECORD (3.7; not for the week programmes, which are not a day): when the programme is about to play, what it was given and what it will say goes to R2 (helix/days/<date>.json). Fire and forget.

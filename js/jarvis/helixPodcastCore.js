@@ -13,6 +13,7 @@
 // education/podcast_transcripts/HOW_THEY_THINK.md (story, weak link, data now, what is priced, price reaction, catalysts, horizon, what would change the picture);
 // for us "expression" is how the market is pricing and positioned, never what to do. Their named patterns are offered as "a way traders think", untested here.
 import { familyOf } from '../releasePlaybook.js';
+import { podcastDropIds } from '../terminal/helixFactCheckCore.js';
 
 export const KINDS = { daily: 'Daily', weekly: 'Weekly', flash: 'Release flash' };
 export const PART_OF = { daily: 'podcast-daily', weekly: 'podcast-weekly', flash: 'podcast-flash' };
@@ -300,13 +301,15 @@ const median = a => { const s = a.filter(fin).sort((x, y) => x - y); if (!s.leng
  * release (flash: { key, ccy, ms, name }) }. Returns { kind, builtAt, date, facts: [{ id, seg, say, src, asOf }], concept, glossary: [terms], plan, sources, missing }.
  * Every number the episode may say is inside a fact's `say`, a full spoken sentence; the template speaks these sentences and the model may only rephrase them.
  */
-export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scorecard = null, evidence = [], release = null, lookback = null, weekRanges = null } = {}) {
+export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scorecard = null, evidence = [], release = null, lookback = null, weekRanges = null, disputed = null } = {}) {
   if (!KINDS[kind]) throw new Error(`unknown kind ${kind}`);
   const facts = [], sources = new Map(), missing = [];
+  // FACT CHECK (optional, js/terminal/helixFactCheckCore.js): a number a second source disputes never enters the pack, so the fact gate keeps it off the air
+  const drop = podcastDropIds(disputed);
   const L = london(nowMs);
   // a fact that would trip the lint (an Evidence Book note quoting a banned word, a headline) is dropped and listed, so the template always passes the gate
   // `data` (optional) is the fact's machine-readable form: what js/jarvis/helixPodcastLookback.js forwardItems() stores, so the next weekly can check it (never parsed from prose)
-  const push = (seg, id, say, src, asOf, data = null) => { let s = clip(say, 600); if (!s) return; s = s.charAt(0).toUpperCase() + s.slice(1); if (lint(s).length) { missing.push(`${id}: dropped (${lint(s).map(x => x.rule).join(', ')})`); return; } facts.push({ id, seg, say: s, src, asOf: asOf ?? null, ...(data ? { data } : {}) }); if (src) sources.set(src, asOf ?? null); };
+  const push = (seg, id, say, src, asOf, data = null) => { if (drop.has(id)) { missing.push(`${id}: dropped (a second source disputes the number)`); return; } let s = clip(say, 600); if (!s) return; s = s.charAt(0).toUpperCase() + s.slice(1); if (lint(s).length) { missing.push(`${id}: dropped (${lint(s).map(x => x.rule).join(', ')})`); return; } facts.push({ id, seg, say: s, src, asOf: asOf ?? null, ...(data ? { data } : {}) }); if (src) sources.set(src, asOf ?? null); };
   const weekly = kind === 'weekly', flash = kind === 'flash';
 
   push('intro', 'date', `It is ${L.weekday} ${L.day} ${L.month}.`, 'clock', L.date);
