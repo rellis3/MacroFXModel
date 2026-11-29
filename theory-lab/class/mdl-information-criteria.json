@@ -1,0 +1,3085 @@
+{
+ "slug": "mdl-information-criteria",
+ "title": "Minimum description length, from scratch",
+ "lesson": "lessons/mdl-information-criteria.html",
+ "minutes": 17,
+ "blurb": "Occam's razor with a ruler: the best model sends the shortest message, model plus leftovers, in bits. Built step by step from Shannon's code to an exact match with BIC. No maths background needed.",
+ "sources": [
+  "lessons/mdl-information-criteria.html",
+  "js/deskEvidence.js: no entry tests MDL or BIC; rate-diff-nq-leadlag (uses BIC to pick Granger lag order)"
+ ],
+ "scenes": [
+  {
+   "title": "The slow, expensive wire",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you have to send a friend a pile of data over a slow line, and you pay for every bit. A bit is one yes-or-no answer, the smallest piece a message can be built from.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the slow, expensive wire",
+       "size": 28
+      },
+      {
+       "icon": "me",
+       "name": "person",
+       "x": 40,
+       "y": 80,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "you"
+      },
+      {
+       "icon": "fr",
+       "name": "person",
+       "x": 670,
+       "y": 80,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "your friend"
+      },
+      {
+       "line": "wire",
+       "points": [
+        [
+         140,
+         125
+        ],
+        [
+         670,
+         125
+        ]
+       ],
+       "tone": "none",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "chip": "pay",
+       "x": 330,
+       "y": 92,
+       "text": "you pay per bit",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One option: send the raw data exactly as it is. That's expensive, but it needs no model at all.",
+     "do": [
+      {
+       "box": "raw",
+       "x": 60,
+       "y": 220,
+       "w": 300,
+       "h": 90,
+       "text": "send the raw data",
+       "sub": "long, no model needed",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The other option: first send a short description of a pattern you found. That's the model. Then send only the leftovers, the part the pattern doesn't explain.",
+     "do": [
+      {
+       "box": "mod",
+       "x": 440,
+       "y": 200,
+       "w": 300,
+       "h": 64,
+       "text": "1. the model",
+       "tone": "amber"
+      },
+      {
+       "box": "lef",
+       "x": 440,
+       "y": 276,
+       "w": 300,
+       "h": 64,
+       "text": "2. the leftovers",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the pattern is real, that's a great trade. A short model plus small leftovers beats sending the raw data outright.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 390,
+       "text": "a real pattern: model + leftovers < raw data",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Too simple, too clever",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are two ways to get this wrong. First, a model that's too simple. It's cheap to state, but it misses almost everything, so the leftover pile is huge.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "too simple, too clever",
+       "size": 28
+      },
+      {
+       "box": "s_m",
+       "x": 80,
+       "y": 86,
+       "w": 180,
+       "h": 40,
+       "text": "model",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "s_d",
+       "x": 80,
+       "y": 130,
+       "w": 180,
+       "h": 240,
+       "text": "leftovers",
+       "sub": "huge",
+       "tone": "blue"
+      },
+      {
+       "note": "s_l",
+       "x": 170,
+       "y": 400,
+       "text": "too simple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now the opposite. A model with a knob for every quirk, so it fits every single data point perfectly. Is that a short message or a long one? Pause and decide.",
+     "ask": {
+      "q": "A model that memorises every data point perfectly: a short total message, or a long one?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 560,
+       "y": 200,
+       "text": "fits every point perfectly:\nshort or long?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Often the longest of all. Its leftovers shrink to almost nothing, but the model itself is enormous to write down. It describes every quirk of this one sample, instead of the pattern underneath.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "c_m",
+       "x": 470,
+       "y": 70,
+       "w": 180,
+       "h": 262,
+       "text": "model",
+       "sub": "enormous",
+       "tone": "amber"
+      },
+      {
+       "box": "c_d",
+       "x": 470,
+       "y": 336,
+       "w": 180,
+       "h": 34,
+       "text": "",
+       "tone": "blue"
+      },
+      {
+       "note": "c_l",
+       "x": 560,
+       "y": 400,
+       "text": "memorises the sample",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So neither extreme wins automatically. The winner is the shortest total: model plus leftovers. That's the Minimum Description Length principle, MDL for short.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 365,
+       "y": 220,
+       "text": "shortest\ntotal wins",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Occam's razor with a ruler",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Occam's razor says: prefer the simpler explanation. MDL turns that into a ruler. Simpler means shorter, counted in bits.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "Occam's razor with a ruler",
+       "size": 28
+      },
+      {
+       "line": "rul",
+       "points": [
+        [
+         150,
+         100
+        ],
+        [
+         650,
+         100
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "line": "tk0",
+       "points": [
+        [
+         150,
+         100
+        ],
+        [
+         150,
+         80
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk1",
+       "points": [
+        [
+         200,
+         100
+        ],
+        [
+         200,
+         88
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk2",
+       "points": [
+        [
+         250,
+         100
+        ],
+        [
+         250,
+         80
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk3",
+       "points": [
+        [
+         300,
+         100
+        ],
+        [
+         300,
+         88
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk4",
+       "points": [
+        [
+         350,
+         100
+        ],
+        [
+         350,
+         80
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk5",
+       "points": [
+        [
+         400,
+         100
+        ],
+        [
+         400,
+         88
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk6",
+       "points": [
+        [
+         450,
+         100
+        ],
+        [
+         450,
+         80
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk7",
+       "points": [
+        [
+         500,
+         100
+        ],
+        [
+         500,
+         88
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk8",
+       "points": [
+        [
+         550,
+         100
+        ],
+        [
+         550,
+         80
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk9",
+       "points": [
+        [
+         600,
+         100
+        ],
+        [
+         600,
+         88
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "line": "tk10",
+       "points": [
+        [
+         650,
+         100
+        ],
+        [
+         650,
+         80
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "note": "rl",
+       "x": 400,
+       "y": 135,
+       "text": "simpler = shorter, in bits",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Write M for a candidate model, and D for the data. The total description length, DL of M, is built from two parts.",
+     "do": [
+      {
+       "eq": "dl",
+       "x": 400,
+       "y": 230,
+       "size": 44,
+       "parts": [
+        [
+         "DL(M) = ",
+         "lhs"
+        ],
+        [
+         "L(M)",
+         "lm",
+         "amber",
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "L(D | M)",
+         "ld",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, L of M: the bits to state the model. Its form and its fitted parameters.",
+     "do": [
+      {
+       "reveal": "dl",
+       "part": "lm"
+      },
+      {
+       "hl": "dl",
+       "part": "lm",
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 86,
+       "text": "L(M)",
+       "sub": "bits to state the model",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then L of D given M: the bits to state the data once the model is known. The leftover surprise, everything the model didn't already explain.",
+     "do": [
+      {
+       "reveal": "dl",
+       "part": [
+        "pl",
+        "ld"
+       ]
+      },
+      {
+       "hl": "dl",
+       "part": "ld",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 86,
+       "text": "L(D | M)",
+       "sub": "bits for the leftovers",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add them up. Lower is better. The rest of this class is about putting an honest price on each part.",
+     "do": [
+      {
+       "hl": "dl"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 415,
+       "text": "lower total = better",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Surprise costs bits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the leftovers. The price comes from Shannon's source coding theorem, from the first lesson in this category, on entropy.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "surprise costs bits",
+       "size": 28
+      },
+      {
+       "box": "sh",
+       "x": 160,
+       "y": 70,
+       "w": 480,
+       "h": 70,
+       "text": "Shannon's source coding theorem",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It says the shortest code for an outcome with probability p is minus log base two of p bits.",
+     "do": [
+      {
+       "eq": "sc",
+       "x": 400,
+       "y": 200,
+       "size": 44,
+       "parts": [
+        [
+         "bits = ",
+         "a"
+        ],
+        [
+         "−log₂",
+         "lg",
+         "amber"
+        ],
+        [
+         " p",
+         "p"
+        ]
+       ]
+      },
+      {
+       "hl": "sc",
+       "part": "lg",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Expected things are cheap, and surprising things are expensive. A one-in-two outcome costs one bit. A one-in-eight outcome costs three bits.",
+     "do": [
+      {
+       "hl": "sc"
+      },
+      {
+       "box": "p2",
+       "x": 80,
+       "y": 250,
+       "w": 290,
+       "h": 80,
+       "text": "p = 1/2",
+       "sub": "1 bit",
+       "tone": "green"
+      },
+      {
+       "box": "p8",
+       "x": 430,
+       "y": 250,
+       "w": 290,
+       "h": 80,
+       "text": "p = 1/8",
+       "sub": "3 bits",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a good model, one that makes the data look likely, leaves very little surprise to spell out. A poor model leaves a lot.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "good fit → few leftover bits",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Likelihood becomes bits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A fitted model gives your whole data set a probability, called its likelihood. Its best fitted value is written L hat.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "likelihood becomes bits",
+       "size": 28
+      },
+      {
+       "box": "lk",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 70,
+       "text": "L̂ = how likely the fitted model says your data was",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the leftover cost is just minus log two of L hat.",
+     "do": [
+      {
+       "eq": "ld",
+       "x": 400,
+       "y": 190,
+       "size": 42,
+       "parts": [
+        [
+         "L(D | M) = ",
+         "a",
+         "blue"
+        ],
+        [
+         "−log₂ L̂(M)",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's the deviance from the AIC and BIC lesson, minus two log L hat. It's just counted in bits instead of natural-log units, called nats, and without the factor of two.",
+     "do": [
+      {
+       "eq": "dv",
+       "x": 400,
+       "y": 260,
+       "size": 34,
+       "parts": [
+        [
+         "−log₂ L̂ = ",
+         "a"
+        ],
+        [
+         "deviance",
+         "d",
+         "amber"
+        ],
+        [
+         " ÷ (2 ln 2)",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Model A in that lesson had a deviance of a hundred. So log L hat is minus fifty, and its leftovers cost fifty over log two, about 72.135 bits.",
+     "speak": "Model A in that lesson had a deviance of a hundred. So log L hat is minus fifty, and its leftovers cost fifty over log two, about seventy two point one three five bits.",
+     "do": [
+      {
+       "box": "ma",
+       "x": 120,
+       "y": 310,
+       "w": 560,
+       "h": 90,
+       "text": "Model A: deviance 100, ln L̂ = −50",
+       "sub": "leftovers = 50 / ln 2 ≈ 72.135 bits",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A number that never ends",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the harder part, the price of the model itself. A parameter is a real number, like 3.14159, and its digits go on forever.",
+     "speak": "Now the harder part, the price of the model itself. A parameter is a real number, like three point one four one five nine, and its digits go on forever.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a number that never ends",
+       "size": 28
+      },
+      {
+       "note": "pi",
+       "x": 400,
+       "y": 105,
+       "text": "3.14159265358979…",
+       "size": 34,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Writing it exactly would take infinitely many bits. But you don't need every digit.",
+     "do": [
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 150,
+       "text": "exact = infinitely many bits",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A parameter estimated from n observations has a standard error, its own fuzziness. That fuzziness shrinks roughly like one over the square root of n.",
+     "do": [
+      {
+       "eq": "se",
+       "x": 400,
+       "y": 205,
+       "size": 32,
+       "parts": [
+        [
+         "standard error ∼ ",
+         "a"
+        ],
+        [
+         "1 / √n",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Digits finer than the fuzziness describe noise, not signal. So you only state the digits the data can back up. Few data points buy a coarse ruler, many buy a fine one.",
+     "do": [
+      {
+       "line": "r1",
+       "points": [
+        [
+         200,
+         280
+        ],
+        [
+         720,
+         280
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "line": "a0",
+       "points": [
+        [
+         200,
+         280
+        ],
+        [
+         200,
+         266
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "a1",
+       "points": [
+        [
+         330,
+         280
+        ],
+        [
+         330,
+         266
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "a2",
+       "points": [
+        [
+         460,
+         280
+        ],
+        [
+         460,
+         266
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "a3",
+       "points": [
+        [
+         590,
+         280
+        ],
+        [
+         590,
+         266
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "a4",
+       "points": [
+        [
+         720,
+         280
+        ],
+        [
+         720,
+         266
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "note": "r1l",
+       "x": 185,
+       "y": 286,
+       "text": "small n",
+       "size": 20,
+       "anchor": "end"
+      },
+      {
+       "line": "r2",
+       "points": [
+        [
+         200,
+         360
+        ],
+        [
+         720,
+         360
+        ]
+       ],
+       "tone": "green",
+       "width": 3
+      },
+      {
+       "line": "b0",
+       "points": [
+        [
+         200,
+         360
+        ],
+        [
+         200,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b1",
+       "points": [
+        [
+         226,
+         360
+        ],
+        [
+         226,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b2",
+       "points": [
+        [
+         252,
+         360
+        ],
+        [
+         252,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b3",
+       "points": [
+        [
+         278,
+         360
+        ],
+        [
+         278,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b4",
+       "points": [
+        [
+         304,
+         360
+        ],
+        [
+         304,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b5",
+       "points": [
+        [
+         330,
+         360
+        ],
+        [
+         330,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b6",
+       "points": [
+        [
+         356,
+         360
+        ],
+        [
+         356,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b7",
+       "points": [
+        [
+         382,
+         360
+        ],
+        [
+         382,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b8",
+       "points": [
+        [
+         408,
+         360
+        ],
+        [
+         408,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b9",
+       "points": [
+        [
+         434,
+         360
+        ],
+        [
+         434,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b10",
+       "points": [
+        [
+         460,
+         360
+        ],
+        [
+         460,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b11",
+       "points": [
+        [
+         486,
+         360
+        ],
+        [
+         486,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b12",
+       "points": [
+        [
+         512,
+         360
+        ],
+        [
+         512,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b13",
+       "points": [
+        [
+         538,
+         360
+        ],
+        [
+         538,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b14",
+       "points": [
+        [
+         564,
+         360
+        ],
+        [
+         564,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b15",
+       "points": [
+        [
+         590,
+         360
+        ],
+        [
+         590,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b16",
+       "points": [
+        [
+         616,
+         360
+        ],
+        [
+         616,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b17",
+       "points": [
+        [
+         642,
+         360
+        ],
+        [
+         642,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b18",
+       "points": [
+        [
+         668,
+         360
+        ],
+        [
+         668,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b19",
+       "points": [
+        [
+         694,
+         360
+        ],
+        [
+         694,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "line": "b20",
+       "points": [
+        [
+         720,
+         360
+        ],
+        [
+         720,
+         346
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      },
+      {
+       "note": "r2l",
+       "x": 185,
+       "y": 366,
+       "text": "large n",
+       "size": 20,
+       "anchor": "end"
+      },
+      {
+       "note": "n1",
+       "x": 460,
+       "y": 410,
+       "text": "more data → more trustworthy digits",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Half log two n per parameter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question. With more data, does stating one parameter cost more bits, or fewer? Pause and decide.",
+     "ask": {
+      "q": "With more data, does stating one parameter cost more bits or fewer?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "half log₂ n per parameter",
+       "size": 28
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 200,
+       "text": "more data: more bits per parameter, or fewer?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "More, but only slowly. More data pins the parameter down more finely, so there are more trustworthy digits to write down.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "chart": "p",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 290,
+       "xd": [
+        0,
+        1050
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ]
+      },
+      {
+       "series": "pc",
+       "chart": "p",
+       "pts": [
+        [
+         2,
+         0.5
+        ],
+        [
+         3,
+         0.792
+        ],
+        [
+         4,
+         1.0
+        ],
+        [
+         6,
+         1.292
+        ],
+        [
+         8,
+         1.5
+        ],
+        [
+         12,
+         1.792
+        ],
+        [
+         16,
+         2.0
+        ],
+        [
+         25,
+         2.322
+        ],
+        [
+         40,
+         2.661
+        ],
+        [
+         60,
+         2.953
+        ],
+        [
+         100,
+         3.322
+        ],
+        [
+         150,
+         3.614
+        ],
+        [
+         200,
+         3.822
+        ],
+        [
+         300,
+         4.114
+        ],
+        [
+         400,
+         4.322
+        ],
+        [
+         500,
+         4.483
+        ],
+        [
+         600,
+         4.614
+        ],
+        [
+         700,
+         4.726
+        ],
+        [
+         800,
+         4.822
+        ],
+        [
+         900,
+         4.907
+        ],
+        [
+         1000,
+         4.983
+        ]
+       ],
+       "tone": "purple",
+       "label": "bits per parameter",
+       "lat": [
+        700,
+        5.6
+       ]
+      },
+      {
+       "note": "xl",
+       "x": 640,
+       "y": 380,
+       "text": "sample size n →",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Rissanen's rule, from 1978, puts a number on it: about a half log base two of n bits per parameter. With a hundred observations, about 3.32 bits each.",
+     "speak": "Rissanen's rule, from 1978, puts a number on it: about a half log base two of n bits per parameter. With a hundred observations, about three point three two bits each.",
+     "do": [
+      {
+       "dot": "h",
+       "chart": "p",
+       "at": [
+        100,
+        3.322
+       ],
+       "text": "3.32 bits at n = 100",
+       "tone": "amber",
+       "dx": 12,
+       "dy": 22,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "For a model with k free parameters, multiply by k. The cost of stating the model is k over two, times log two of n.",
+     "do": [
+      {
+       "eq": "lm",
+       "x": 400,
+       "y": 418,
+       "size": 34,
+       "parts": [
+        [
+         "L(M) ≈ ",
+         "a",
+         "amber"
+        ],
+        [
+         "(k/2)",
+         "k",
+         "amber"
+        ],
+        [
+         " log₂ n",
+         "n"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole message",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put both prices together. This is the full two-part code length, in bits.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the whole message",
+       "size": 28
+      },
+      {
+       "eq": "full",
+       "x": 400,
+       "y": 160,
+       "size": 40,
+       "parts": [
+        [
+         "DL(M) = ",
+         "lhs"
+        ],
+        [
+         "(k/2) log₂ n",
+         "lm",
+         "amber"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "(−log₂ L̂)",
+         "ld",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The first part grows with every parameter you add. That's the price of stating the model.",
+     "do": [
+      {
+       "hl": "full",
+       "part": "lm",
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 230,
+       "w": 320,
+       "h": 86,
+       "text": "more parameters",
+       "sub": "first part goes up",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The second part shrinks as the fit improves. That's the price of the leftovers.",
+     "do": [
+      {
+       "hl": "full",
+       "part": "ld",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 230,
+       "w": 320,
+       "h": 86,
+       "text": "better fit",
+       "sub": "second part goes down",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every extra parameter has to shorten the leftovers by more than it costs to write down. Otherwise it doesn't earn its place.",
+     "do": [
+      {
+       "hl": "full"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "a parameter must save more bits than it costs",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: Model A",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the worked example, reusing the AIC and BIC lesson's exact numbers. A hundred observations, and log base two of a hundred is 6.644.",
+     "speak": "Now the worked example, reusing the AIC and BIC lesson's exact numbers. A hundred observations, and log base two of a hundred is six point six four four.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: n = 100, log₂ 100 ≈ 6.644",
+       "size": 26
+      },
+      {
+       "box": "A",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 86,
+       "text": "Model A: k = 2",
+       "sub": "deviance 100",
+       "tone": "blue"
+      },
+      {
+       "box": "B",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 86,
+       "text": "Model B: k = 5",
+       "sub": "deviance 94",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Model A has two parameters. Two over two is one, times 6.644, so stating the model costs 6.644 bits.",
+     "speak": "Model A has two parameters. Two over two is one, times six point six four four, so stating the model costs six point six four four bits.",
+     "do": [
+      {
+       "eq": "a1",
+       "x": 400,
+       "y": 215,
+       "size": 32,
+       "parts": [
+        [
+         "L(M)",
+         "n",
+         "amber"
+        ],
+        [
+         " = (2/2) × 6.644 = ",
+         "w"
+        ],
+        [
+         "6.644",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its leftovers, from a moment ago, cost 72.135 bits.",
+     "speak": "Its leftovers, from a moment ago, cost seventy two point one three five bits.",
+     "do": [
+      {
+       "eq": "a2",
+       "x": 400,
+       "y": 270,
+       "size": 32,
+       "parts": [
+        [
+         "L(D | M)",
+         "n",
+         "blue"
+        ],
+        [
+         " = 50 / ln 2 = ",
+         "w"
+        ],
+        [
+         "72.135",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add them. Model A's whole message is about 78.779 bits.",
+     "speak": "Add them. Model A's whole message is about seventy eight point seven seven nine bits.",
+     "do": [
+      {
+       "eq": "a3",
+       "x": 400,
+       "y": 335,
+       "size": 36,
+       "parts": [
+        [
+         "DL(A)",
+         "n"
+        ],
+        [
+         " = 6.644 + 72.135 ≈ ",
+         "w"
+        ],
+        [
+         "78.779",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "a3",
+       "part": "r",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: Model B",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Model B has five parameters. Five over two, times 6.644, is 16.610 bits to state.",
+     "speak": "Model B has five parameters. Five over two, times six point six four four, is sixteen point six one nought bits to state.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: Model B",
+       "size": 28
+      },
+      {
+       "eq": "b1",
+       "x": 400,
+       "y": 105,
+       "size": 32,
+       "parts": [
+        [
+         "L(M)",
+         "n",
+         "amber"
+        ],
+        [
+         " = (5/2) × 6.644 = ",
+         "w"
+        ],
+        [
+         "16.610",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its deviance is ninety-four, so log L hat is minus forty-seven. Its leftovers cost forty-seven over log two, about 67.807 bits. B fits better, as more parameters always do.",
+     "speak": "Its deviance is ninety-four, so log L hat is minus forty-seven. Its leftovers cost forty-seven over log two, about sixty seven point eight nought seven bits. B fits better, as more parameters always do.",
+     "do": [
+      {
+       "eq": "b2",
+       "x": 400,
+       "y": 160,
+       "size": 32,
+       "parts": [
+        [
+         "L(D | M)",
+         "n",
+         "blue"
+        ],
+        [
+         " = 47 / ln 2 = ",
+         "w"
+        ],
+        [
+         "67.807",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So, is Model B's total message shorter or longer than Model A's 78.779 bits? Pause and add it up.",
+     "speak": "So, is Model B's total message shorter or longer than Model A's seventy eight point seven seven nine bits? Pause and add it up.",
+     "ask": {
+      "q": "Model B: 16.610 bits of model + 67.807 bits of leftovers. Shorter or longer than A's 78.779?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "ra",
+       "x": 60,
+       "y": 210,
+       "w": 320,
+       "h": 80,
+       "text": "DL(A) ≈ 78.779",
+       "sub": "from before",
+       "tone": "blue"
+      },
+      {
+       "box": "rb",
+       "x": 420,
+       "y": 210,
+       "w": 320,
+       "h": 80,
+       "text": "DL(B) = ?",
+       "sub": "16.610 + 67.807",
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "Longer. 16.610 plus 67.807 is about 84.416 bits. Model A's message is shorter, by about 5.64 bits, so the two-part code picks the simpler Model A.",
+     "speak": "Longer. sixteen point six one nought plus sixty seven point eight nought seven is about eighty four point four one six bits. Model A's message is shorter, by about five point six four bits, so the two-part code picks the simpler Model A.",
+     "do": [
+      {
+       "sub": "rb",
+       "text": "≈ 84.416 bits"
+      },
+      {
+       "pulse": "rb"
+      },
+      {
+       "box": "v",
+       "x": 160,
+       "y": 320,
+       "w": 480,
+       "h": 76,
+       "text": "Model A, by ≈ 5.64 bits",
+       "sub": "the shorter message wins",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trade, drawn to scale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are the two messages drawn to scale. The blue part is the leftovers, and the amber top is the model.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the trade, drawn to scale",
+       "size": 28
+      },
+      {
+       "box": "Ad",
+       "x": 120,
+       "y": 121.5,
+       "w": 150,
+       "h": 288.5,
+       "text": "72.1",
+       "sub": "leftovers",
+       "tone": "blue"
+      },
+      {
+       "box": "Am",
+       "x": 120,
+       "y": 94.9,
+       "w": 150,
+       "h": 26.6,
+       "text": "6.6",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "Bd",
+       "x": 340,
+       "y": 138.8,
+       "w": 150,
+       "h": 271.2,
+       "text": "67.8",
+       "sub": "leftovers",
+       "tone": "blue"
+      },
+      {
+       "box": "Bm",
+       "x": 340,
+       "y": 72.3,
+       "w": 150,
+       "h": 66.4,
+       "text": "16.6",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "la",
+       "x": 195,
+       "y": 432,
+       "text": "Model A · 78.78",
+       "size": 20
+      },
+      {
+       "note": "lb",
+       "x": 415,
+       "y": 432,
+       "text": "Model B · 84.42",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "B's blue part is shorter, because it fits better. But its amber top is much taller, 16.61 bits against 6.64.",
+     "speak": "B's blue part is shorter, because it fits better. But its amber top is much taller, sixteen point six one bits against six point six four.",
+     "do": [
+      {
+       "pulse": "Bm"
+      },
+      {
+       "pulse": "Am"
+      }
+     ]
+    },
+    {
+     "say": "Model B's three extra parameters cost about 9.97 extra bits to state. They saved only about 8.66 bits of leftovers. That's a losing trade.",
+     "speak": "Model B's three extra parameters cost about nine point nine seven extra bits to state. They saved only about eight point six six bits of leftovers. That's a losing trade.",
+     "do": [
+      {
+       "box": "cost",
+       "x": 540,
+       "y": 120,
+       "w": 230,
+       "h": 80,
+       "text": "extra cost",
+       "sub": "+9.97 bits",
+       "tone": "red"
+      },
+      {
+       "box": "save",
+       "x": 540,
+       "y": 215,
+       "w": 230,
+       "h": 80,
+       "text": "saving",
+       "sub": "−8.66 bits",
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 655,
+       "y": 335,
+       "text": "a losing\ntrade",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From bits to BIC",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the surprise of this lesson. Remember BIC from the AIC and BIC lesson: k log n, minus two log L hat, in natural logs.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "from bits to BIC",
+       "size": 28
+      },
+      {
+       "eq": "bic",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "BIC = ",
+         "a",
+         "purple"
+        ],
+        [
+         "k ln n",
+         "p",
+         "amber"
+        ],
+        [
+         "  − 2 ln L̂",
+         "d",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take the message length and multiply it by a fixed number, two log two. That's about 1.386, the conversion from bits to nats, doubled to match BIC's scale.",
+     "speak": "Take the message length and multiply it by a fixed number, two log two. That's about one point three eight six, the conversion from bits to nats, doubled to match BIC's scale.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 180,
+       "size": 25,
+       "parts": [
+        [
+         "2 ln 2",
+         "c",
+         "green"
+        ],
+        [
+         " × DL = ",
+         "x"
+        ],
+        [
+         "2 ln 2·(k/2) log₂ n",
+         "t1",
+         "amber",
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "2 ln 2·(−log₂ L̂)",
+         "t2",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 220,
+       "text": "2 ln 2 ≈ 1.386",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One fact does the work: the natural log of anything equals log two times log base two of it. So in the first part, the two and the half cancel, and log two times log base two of n is just log n. It becomes k log n.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "t1"
+      },
+      {
+       "hl": "m",
+       "part": "t1",
+       "tone": "amber"
+      },
+      {
+       "eq": "id",
+       "x": 400,
+       "y": 280,
+       "size": 28,
+       "parts": [
+        [
+         "ln x = ln 2 · log₂ x",
+         "i",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "r1",
+       "x": 230,
+       "y": 335,
+       "text": "→ k ln n",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The second part becomes minus two log L hat, the deviance. Put together, that's exactly BIC.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "pl",
+        "t2"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "t2",
+       "tone": "blue"
+      },
+      {
+       "note": "r2",
+       "x": 570,
+       "y": 335,
+       "text": "→ −2 ln L̂",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "br",
+       "x": 400,
+       "y": 400,
+       "size": 38,
+       "parts": [
+        [
+         "BIC(M) = ",
+         "a",
+         "purple"
+        ],
+        [
+         "2 ln 2 · DL(M)",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Every model's message gets multiplied by the same 1.386. Can that ever change which model wins? Pause and decide.",
+     "speak": "Every model's message gets multiplied by the same one point three eight six. Can that ever change which model wins? Pause and decide.",
+     "ask": {
+      "q": "Every model's DL is multiplied by the same 1.386. Can that ever change which model wins?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "pulse": "br"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same winner, exactly",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "No. Multiplying every score by the same positive number keeps their order. The shortest message stays the smallest BIC.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "same winner, exactly",
+       "size": 28
+      },
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 90,
+       "text": "same positive constant → same order",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Check it with the numbers. 1.386 times 78.779 is about 109.21. That's Model A's BIC from the other lesson.",
+     "speak": "Check it with the numbers. one point three eight six times seventy eight point seven seven nine is about one hundred and nine point two one. That's Model A's BIC from the other lesson.",
+     "do": [
+      {
+       "eq": "ca",
+       "x": 400,
+       "y": 160,
+       "size": 32,
+       "parts": [
+        [
+         "1.386 × 78.779 ≈ ",
+         "w"
+        ],
+        [
+         "109.21",
+         "r",
+         "blue"
+        ],
+        [
+         "  = BIC(A)",
+         "n"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And 1.386 times 84.416 is about 117.03. That's Model B's BIC.",
+     "speak": "And one point three eight six times eighty four point four one six is about one hundred and seventeen point nought three. That's Model B's BIC.",
+     "do": [
+      {
+       "eq": "cb",
+       "x": 400,
+       "y": 220,
+       "size": 32,
+       "parts": [
+        [
+         "1.386 × 84.416 ≈ ",
+         "w"
+        ],
+        [
+         "117.03",
+         "r",
+         "purple"
+        ],
+        [
+         "  = BIC(B)",
+         "n"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Not similar in spirit. The same number on a different scale. Minimizing BIC and minimizing the two-part message are the same problem, with the same answer.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 270,
+       "w": 320,
+       "h": 86,
+       "text": "bits: 78.78 vs 84.42",
+       "sub": "Model A",
+       "tone": "green"
+      },
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 270,
+       "w": 320,
+       "h": 86,
+       "text": "BIC: 109.21 vs 117.03",
+       "sub": "Model A",
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "one choice, two scales",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two roads, one answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's why that matters. In 1978, Gideon Schwarz derived BIC from Bayesian probability. He approximated a model's fit averaged over all its parameter values, for large samples.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two roads, one answer",
+       "size": 28
+      },
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 80,
+       "y": 70,
+       "s": 0.9,
+       "tone": "purple",
+       "label": "Schwarz · Bayes"
+      },
+      {
+       "box": "bs",
+       "x": 30,
+       "y": 205,
+       "w": 300,
+       "h": 90,
+       "text": "1978: probability",
+       "sub": "and belief",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The same year, entirely independently, Jorma Rissanen, a compression engineer at IBM, asked a different question. What is the shortest code that describes this model and this data?",
+     "do": [
+      {
+       "icon": "rs",
+       "name": "scroll",
+       "x": 610,
+       "y": 70,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "Rissanen · coding"
+      },
+      {
+       "box": "rr",
+       "x": 470,
+       "y": 205,
+       "w": 300,
+       "h": 90,
+       "text": "1978: compression",
+       "sub": "shortest message",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two different toolkits landed on essentially the same price per parameter. When two unrelated roads reach the same answer, that's strong evidence the penalty measures something real, not an accident of either approach.",
+     "do": [
+      {
+       "box": "one",
+       "x": 230,
+       "y": 330,
+       "w": 340,
+       "h": 80,
+       "text": "the same penalty",
+       "sub": "two roads, one answer",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "bs",
+        "one"
+       ],
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "rr",
+        "one"
+       ],
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Try it: the switch point",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a live calculator. Here's its challenge. Model B's three extra parameters cost about 9.97 bits. How low would B's deviance have to fall, from ninety-four, before B sends the shorter message? Pause and guess.",
+     "speak": "The lesson has a live calculator. Here's its challenge. Model B's three extra parameters cost about nine point nine seven bits. How low would B's deviance have to fall, from ninety-four, before B sends the shorter message? Pause and guess.",
+     "ask": {
+      "q": "B's 3 extra parameters cost 9.97 bits. How low must B's deviance fall, from 94, for B to win?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "try it: the switch point",
+       "size": 28
+      },
+      {
+       "box": "k",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 70,
+       "text": "A: k = 2, deviance 100   ·   B: k = 5, deviance = ?",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "B's saving in bits is the drop in deviance, divided by two log two. That saving has to beat 9.97 bits.",
+     "speak": "B's saving in bits is the drop in deviance, divided by two log two. That saving has to beat nine point nine seven bits.",
+     "do": [
+      {
+       "eq": "sw",
+       "x": 400,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "(100 − x) / (2 ln 2)",
+         "s",
+         "green"
+        ],
+        [
+         "  >  ",
+         "g",
+         "amber"
+        ],
+        [
+         "9.97",
+         "c",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Multiply through by 1.386. The deviance has to drop by more than 13.8, so B wins below about 86.2.",
+     "speak": "Multiply through by one point three eight six. The deviance has to drop by more than thirteen point eight, so B wins below about eighty six point two.",
+     "do": [
+      {
+       "eq": "sw2",
+       "x": 400,
+       "y": 265,
+       "size": 34,
+       "parts": [
+        [
+         "100 − x > 13.8   →   x < ",
+         "a"
+        ],
+        [
+         "86.2",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's three times log a hundred, the same 13.8 points BIC charges. The bits and the BIC points agree, because they're the same rule.",
+     "speak": "That's three times log a hundred, the same thirteen point eight points BIC charges. The bits and the BIC points agree, because they're the same rule.",
+     "do": [
+      {
+       "box": "r",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 80,
+       "text": "13.8 = 3 × ln 100",
+       "sub": "the BIC rent for 3 parameters",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: when bigger wins",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "MDL isn't against complexity. It just makes complexity pay. Here's the lesson's first practice round.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: when bigger wins",
+       "size": 28
+      },
+      {
+       "box": "q",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 76,
+       "text": "n = 250, log₂ 250 = 7.966",
+       "sub": "A: k = 3, deviance 200   ·   B: k = 6, deviance 180",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Model A: 11.95 bits of model, plus 144.27 bits of leftovers, is 156.22 bits.",
+     "speak": "Model A: eleven point nine five bits of model, plus one hundred and forty four point two seven bits of leftovers, is one hundred and fifty six point two two bits.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 170,
+       "w": 320,
+       "h": 86,
+       "text": "DL(A) = 156.22",
+       "sub": "11.95 + 144.27",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Model B: 23.90 bits of model, plus 129.84 bits of leftovers, is 153.74 bits. This time B is shorter, by about 2.48 bits. Its extra parameters earned their keep.",
+     "speak": "Model B: twenty three point nine nought bits of model, plus one hundred and twenty nine point eight four bits of leftovers, is one hundred and fifty three point seven four bits. This time B is shorter, by about two point four eight bits. Its extra parameters earned their keep.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 170,
+       "w": 320,
+       "h": 86,
+       "text": "DL(B) = 153.74",
+       "sub": "23.90 + 129.84",
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 300,
+       "text": "bigger model wins by 2.48 bits",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In the second round, with fifty observations, it flips back. Model A wins by about 1.25 bits. Same rule, different evidence.",
+     "speak": "In the second round, with fifty observations, it flips back. Model A wins by about one point two five bits. Same rule, different evidence.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 120,
+       "y": 335,
+       "w": 560,
+       "h": 80,
+       "text": "n = 50: A 60.53 vs B 61.78",
+       "sub": "Model A by 1.25 bits",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bridge is BIC only",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A self-test question. A colleague says: MDL and BIC are secretly the same, so MDL and AIC must be too. What's wrong with that? Pause and decide.",
+     "ask": {
+      "q": "MDL equals BIC exactly. Does that mean MDL and AIC are the same too?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the bridge is BIC only",
+       "size": 28
+      },
+      {
+       "box": "cl",
+       "x": 100,
+       "y": 75,
+       "w": 600,
+       "h": 80,
+       "text": "\"so MDL and AIC must be the same too\"",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The exact bridge we built is only between BIC and the classical two-part code. AIC aims at a different target: how well the model will predict new data, measured by an out-of-sample Kullback-Leibler divergence argument.",
+     "do": [
+      {
+       "box": "bb",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "BIC = 2 ln 2 · DL",
+       "sub": "exact",
+       "tone": "green"
+      },
+      {
+       "box": "aa",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "AIC",
+       "sub": "out-of-sample KL target",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Looking alike, a fit term plus a penalty, doesn't make them the same identity. Refined MDL versions relate more loosely to AIC in some settings, but that's outside this lesson. Don't stretch the exact BIC bridge to cover AIC.",
+     "do": [
+      {
+       "cross": "cl"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 340,
+       "text": "similar shape ≠ same quantity",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use this? Two ways. First, as a sanity check. When someone proposes a new penalty, the literature asks: does it match a sensible code length?",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 100,
+       "text": "a sanity check",
+       "sub": "a sensible code length?",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, as a model-selection method in its own right. The most rigorous version is called normalized maximum likelihood, NML. The simple two-part code depends a little on how you choose to encode the parameters, and NML removes that choice.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 100,
+       "text": "NML",
+       "sub": "encoding-free, harder to compute",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Universal compressors, the kind used in data-compression benchmarks, are at heart solving an MDL-style choice between coding schemes.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "compression",
+       "sub": "choosing between coding schemes",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But NML is hard to compute. So day to day, people just compute BIC, knowing they are already choosing the shortest two-part description.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "just compute BIC",
+       "sub": "already the two-part MDL answer",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 360,
+       "text": "BIC = MDL thinking, in practice",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading? A strategy with enough rules and parameters can fit any history. Traders have long suspected such a strategy memorised the past instead of learning from it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28
+      },
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 40,
+       "y": 70,
+       "s": 0.8,
+       "tone": "red",
+       "label": "memorised history"
+      },
+      {
+       "box": "h1",
+       "x": 200,
+       "y": 80,
+       "w": 560,
+       "h": 70,
+       "text": "enough rules can fit any history",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Rissanen gave them a way to charge a model for its complexity, on the same scale as its fit. It mostly reached markets through BIC: choosing lag lengths, factor counts and the number of regimes.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 200,
+       "y": 170,
+       "w": 560,
+       "h": 70,
+       "text": "via BIC: lags · factors · regimes",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "MDL itself stayed a research-desk tool, not a market standard. It's used in places like splitting a series into regimes, or finding change points.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 200,
+       "y": 260,
+       "w": 560,
+       "h": 70,
+       "text": "MDL itself: regimes, change points",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its lasting use is a question to ask of any backtest. Does this model compress the data, or does it only memorise it?",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 390,
+       "text": "compress the data, or memorise it?",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A spread: one lag or five?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's scenario. You have a hundred days of a mean-reverting spread, and two models. One uses yesterday's value. The other uses the last five days. The five-lag model fits better in sample.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a spread: one lag or five?",
+       "size": 28
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 86,
+       "text": "1-lag model",
+       "sub": "simpler",
+       "tone": "blue"
+      },
+      {
+       "box": "m5",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 86,
+       "text": "5-lag model",
+       "sub": "fits better in sample",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The lesson prices the four extra lag coefficients at about 13.3 bits to state. They cut the leftovers by only about 8.66 bits. BIC also prefers one lag, by about 7.8 points.",
+     "speak": "The lesson prices the four extra lag coefficients at about thirteen point three bits to state. They cut the leftovers by only about eight point six six bits. BIC also prefers one lag, by about seven point eight points.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 185,
+       "w": 320,
+       "h": 80,
+       "text": "4 extra lags",
+       "sub": "cost ≈ 13.3 bits",
+       "tone": "red"
+      },
+      {
+       "box": "s",
+       "x": 420,
+       "y": 185,
+       "w": 320,
+       "h": 80,
+       "text": "saving",
+       "sub": "≈ 8.66 bits",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One honest note. The 7.8 points and the 8.66 bits come from the worked example, which counted three extra parameters, not four. Three cost 9.97 bits, four cost 13.3. Either way, the extra lags cost more than they save.",
+     "speak": "One honest note. The seven point eight points and the eight point six six bits come from the worked example, which counted three extra parameters, not four. Three cost nine point nine seven bits, four cost thirteen point three. Either way, the extra lags cost more than they save.",
+     "do": [
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 300,
+       "text": "lesson mixes 3 and 4 extra: 9.97 or 13.3 bits, both > 8.66",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So take the one-lag model forward, as the shortest description among the two you compared. Don't call it the true model. Then check it on data it hasn't seen.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 80,
+       "text": "1 lag: shortest of the two tried",
+       "sub": "next: an out-of-sample check",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common pitfalls. One: treating the model cost as fixed. A different, equally valid way of encoding the parameters can shift it somewhat. That's exactly why NML exists.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 76,
+       "text": "1. L(M) depends on the encoding",
+       "sub": "NML exists to remove that choice",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: confusing the shortest description with the true model. It only means best compression among the candidates you tried.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 60,
+       "y": 158,
+       "w": 680,
+       "h": 76,
+       "text": "2. shortest ≠ true",
+       "sub": "best among the models you compared",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: the half log two n rule is a large-sample approximation, like BIC itself. With few observations per parameter, both get less reliable, and the small-sample correction, corrected AIC, from the earlier lesson, applies.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 60,
+       "y": 246,
+       "w": 680,
+       "h": 76,
+       "text": "3. (k/2) log₂ n is for large n",
+       "sub": "small samples: both less reliable",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: reading the BIC bridge as covering AIC too. It doesn't.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 60,
+       "y": 334,
+       "w": 680,
+       "h": 76,
+       "text": "4. the exact bridge is BIC, not AIC",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What our tests found. The lesson calls this background maths, not built or tested anywhere in this repo. The desk's evidence ledger has no test of MDL or BIC as a method.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "ledger: no test of MDL or BIC itself",
+       "sub": "a method, not a desk result",
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "That label is now a little out of date. One desk study does use BIC as a tool: the rate-differential and Nasdaq lead-lag study used it to choose how many lags its Granger tests looked at.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "BIC in use: picks lag count in one study",
+       "sub": "rate differential vs Nasdaq, Granger tests",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That study found the two move together in the same minutes, with no lead that held up. That's a result about rates and Nasdaq, not a test of BIC.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "that study: coincident, no lead held up",
+       "sub": "not a test of BIC or MDL",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So use MDL as a way of thinking about overfitting, not as a trading signal. The out-of-sample check still has the final word.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 390,
+       "text": "a lens on overfitting, not a signal",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The best model sends the shortest total message: bits to state the model, plus bits for the leftovers.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 86,
+       "text": "DL(M) = L(M) + L(D | M)",
+       "sub": "shortest total message wins",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The leftovers cost minus log two of L hat, from Shannon. Each parameter costs about a half log two of n, from Rissanen. That's 3.32 bits each at a hundred observations.",
+     "speak": "The leftovers cost minus log two of L hat, from Shannon. Each parameter costs about a half log two of n, from Rissanen. That's three point three two bits each at a hundred observations.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 86,
+       "text": "(k/2) log₂ n  +  (−log₂ L̂)",
+       "sub": "n = 100: A 78.78 bits, B 84.42 bits",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Multiply by two log two and you get BIC exactly, so both pick the same model. But only BIC, not AIC, and only the best of the models you tried.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 86,
+       "text": "BIC = 2 ln 2 · DL, exactly",
+       "sub": "not AIC · best of the ones tried",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, three practice rounds and the further reading. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: live calculator, practice rounds, further reading",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
