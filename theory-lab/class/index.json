@@ -491,6 +491,13 @@
    "lesson": "lessons/institutional-barra-risk-models.html"
   },
   {
+   "slug": "institutional-bates-model",
+   "title": "The Bates model, from scratch",
+   "minutes": 20,
+   "blurb": "Heston's moving volatility plus Merton's jumps on one price: why jumps own the short-dated smile, why the recipes multiply, and why eight dials are easy to fit and hard to trust.",
+   "lesson": "lessons/institutional-bates-model.html"
+  },
+  {
    "slug": "institutional-bipower-variation",
    "title": "Bipower variation, from scratch",
    "minutes": 19,
