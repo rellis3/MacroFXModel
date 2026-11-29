@@ -1,0 +1,3461 @@
+{
+ "slug": "institutional-bipower-variation",
+ "title": "Bipower variation, from scratch",
+ "lesson": "lessons/institutional-bipower-variation.html",
+ "minutes": 19,
+ "blurb": "Why one total for volatility hides two different risks, and how pairing each return with its neighbour splits a day into smooth moves and jumps.",
+ "sources": [
+  "lessons/institutional-bipower-variation.html",
+  "js/deskEvidence.js: jump-diffusion, jump-structure, jump-next-day-miss, ladder-v2-gold, ladder-v2-eurusd"
+ ],
+ "scenes": [
+  {
+   "title": "One number, two stories",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine judging a hiker's day by one number: the total height they climbed and dropped. Two hikers can post exactly the same total.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same total, very different day",
+       "size": 26
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 200,
+       "text": "",
+       "size": 22
+      },
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 200,
+       "text": "",
+       "size": 22
+      },
+      {
+       "note": "l1",
+       "x": 210,
+       "y": 290,
+       "text": "a long, steady slope",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "l2",
+       "x": 590,
+       "y": 290,
+       "text": "flat ground, then one ravine",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The first one climbed one long, steady slope all afternoon.",
+     "do": [
+      {
+       "line": "p1",
+       "points": [
+        [
+         60,
+         250
+        ],
+        [
+         120,
+         232
+        ],
+        [
+         180,
+         214
+        ],
+        [
+         240,
+         194
+        ],
+        [
+         300,
+         176
+        ],
+        [
+         360,
+         156
+        ]
+       ],
+       "tone": "blue",
+       "width": 3.5,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "The second walked flat ground most of the day, then fell into one deep, sudden ravine and climbed out.",
+     "do": [
+      {
+       "line": "p2",
+       "points": [
+        [
+         440,
+         110
+        ],
+        [
+         530,
+         112
+        ],
+        [
+         600,
+         110
+        ],
+        [
+         606,
+         246
+        ],
+        [
+         620,
+         248
+        ],
+        [
+         628,
+         112
+        ],
+        [
+         690,
+         110
+        ],
+        [
+         740,
+         112
+        ]
+       ],
+       "tone": "red",
+       "width": 3.5,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "The total alone can't tell you which day happened. But it matters. One hiker is tired from steady work. The other was just unlucky once.",
+     "do": [
+      {
+       "box": "b",
+       "x": 140,
+       "y": 330,
+       "w": 520,
+       "h": 80,
+       "text": "the total can't say which story it was",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Volatility has exactly this problem. And this lesson is the trick that tells the two stories apart, using only the same price data.",
+     "do": [
+      {
+       "pulse": "b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Realized variance, again",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Quick reminder from the HAR-RV class. Chop a trading session into small intervals, say one minute each. Take the return over each one, square it, and add them all up.",
+     "speak": "Quick reminder from the HAR R V class. Chop a trading session into small intervals, say one minute each. Take the return over each one, square it, and add them all up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the building block: realized variance",
+       "size": 26
+      },
+      {
+       "eq": "rv",
+       "x": 400,
+       "y": 110,
+       "size": 44,
+       "parts": [
+        [
+         "RV",
+         "lhs",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Σ",
+         "s"
+        ],
+        [
+         " rᵢ²",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each little r is one interval's return. Squaring makes every move positive, and makes big moves count much more than small ones.",
+     "do": [
+      {
+       "hl": "rv",
+       "part": "r",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "rᵢ: the return over interval i, squared",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "As the intervals get finer and finer, RV closes in on the quadratic variation. That's the true amount of variance that actually happened.",
+     "speak": "As the intervals get finer and finer, R V closes in on the quadratic variation. That's the true amount of variance that actually happened.",
+     "do": [
+      {
+       "hl": "rv"
+      },
+      {
+       "box": "q",
+       "x": 140,
+       "y": 205,
+       "w": 520,
+       "h": 80,
+       "text": "finer intervals → quadratic variation",
+       "size": 21,
+       "sub": "how much variance really happened",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But that total has two sources stacked together. The ordinary, continuous wiggling that runs all day, which is called diffusion. And rare, violent jumps, like a payrolls release or a flash crash.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "diffusion",
+       "size": 22,
+       "sub": "the steady, all-day wiggle",
+       "tone": "green"
+      },
+      {
+       "box": "j",
+       "x": 420,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "jumps",
+       "size": 22,
+       "sub": "rare, sudden, violent",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "RV adds every squared return without asking where it came from. One big news spike and a long run of small wiggles can give the very same total.",
+     "speak": "R V adds every squared return without asking where it came from. One big news spike and a long run of small wiggles can give the very same total.",
+     "do": [
+      {
+       "pulse": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the split matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why should a trader care which source the variance came from? Because they're different kinds of risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two kinds of risk",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Continuous variance is the ordinary noise you expect to hold a position through. Steady turbulence tends to carry on into the next days.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "continuous variance",
+       "size": 23,
+       "sub": "tends to persist",
+       "tone": "green"
+      },
+      {
+       "icon": "ic1",
+       "name": "clock",
+       "x": 165,
+       "y": 245,
+       "s": 0.85,
+       "tone": "green",
+       "label": "carries on"
+      }
+     ]
+    },
+    {
+     "say": "Jump variance is a different risk. Option desks price it separately, as event vol. That's the jumps you met in the Merton class. And a one-off jump tends not to carry on.",
+     "do": [
+      {
+       "box": "jv",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "jump variance",
+       "size": 23,
+       "sub": "tends to fade",
+       "tone": "red"
+      },
+      {
+       "icon": "ic2",
+       "name": "bolt",
+       "x": 545,
+       "y": 245,
+       "s": 0.85,
+       "tone": "red",
+       "label": "one-off"
+      }
+     ]
+    },
+    {
+     "say": "Andersen, Bollerslev and Diebold showed this in 2007. The jump part is far less persistent than the continuous part. So a forecast that can't tell them apart treats a steady day and a one-spike day as the same kind of day.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "Andersen, Bollerslev & Diebold, 2007: jumps fade much faster",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The kid on the chair",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trick in a picture. Line a class of kids up by height. One kid is secretly standing on a chair.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one kid is standing on a chair",
+       "size": 26
+      },
+      {
+       "icon": "k0",
+       "name": "person",
+       "x": 40,
+       "y": 150,
+       "s": 0.8,
+       "tone": null
+      },
+      {
+       "icon": "k1",
+       "name": "person",
+       "x": 132,
+       "y": 150,
+       "s": 0.8,
+       "tone": null
+      },
+      {
+       "icon": "k2",
+       "name": "person",
+       "x": 224,
+       "y": 150,
+       "s": 0.8,
+       "tone": null
+      },
+      {
+       "icon": "k3",
+       "name": "person",
+       "x": 316,
+       "y": 150,
+       "s": 0.8,
+       "tone": null
+      },
+      {
+       "icon": "k4",
+       "name": "person",
+       "x": 408,
+       "y": 95,
+       "s": 0.8,
+       "tone": "red"
+      },
+      {
+       "icon": "k5",
+       "name": "person",
+       "x": 500,
+       "y": 150,
+       "s": 0.8,
+       "tone": null
+      },
+      {
+       "icon": "k6",
+       "name": "person",
+       "x": 592,
+       "y": 150,
+       "s": 0.8,
+       "tone": null
+      },
+      {
+       "icon": "k7",
+       "name": "person",
+       "x": 684,
+       "y": 150,
+       "s": 0.8,
+       "tone": null
+      },
+      {
+       "line": "chair",
+       "points": [
+        [
+         426,
+         226
+        ],
+        [
+         426,
+         176
+        ],
+        [
+         472,
+         176
+        ],
+        [
+         472,
+         226
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "line": "chairb",
+       "points": [
+        [
+         472,
+         176
+        ],
+        [
+         472,
+         140
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Method one measures each kid's height and squares it, so it's counted as tall times tall. The kid on the chair hugely inflates the total.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 290,
+       "w": 340,
+       "h": 110,
+       "text": "square each height",
+       "size": 21,
+       "sub": "tall × tall: chair kid dominates",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Method two multiplies each kid's height by the height of the kid standing next to them. The kid on the chair still looks tall. But the neighbours are standing on the floor.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 420,
+       "y": 290,
+       "w": 340,
+       "h": 110,
+       "text": "height × neighbour's height",
+       "size": 21,
+       "sub": "tall × normal: barely noticed",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So that one odd measurement only counts as tall times normal. One method catches the fake height fully. The other barely notices it. That's bipower variation.",
+     "do": [
+      {
+       "pulse": "m2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real thing, one change at a time. Start with realized variance: square every return and add.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from RV to BV, one change at a time",
+       "size": 26
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "RV = ",
+         "l"
+        ],
+        [
+         "Σ rᵢ²",
+         "s",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Change one: replace each square with a return's size times its neighbour's size. The bars mean size, ignoring the sign.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 190,
+       "size": 36,
+       "parts": [
+        [
+         "BV = ",
+         "l"
+        ],
+        [
+         "π/2",
+         "k",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "Σ ",
+         "s"
+        ],
+        [
+         "|rᵢ|",
+         "ri",
+         "blue"
+        ],
+        [
+         " × ",
+         "m"
+        ],
+        [
+         "|rᵢ₋₁|",
+         "rp",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 240,
+       "text": "a return's size × the size of the one before it",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A jump now enters as large times ordinary, not large times large.",
+     "do": [
+      {
+       "hl": "b",
+       "part": [
+        "ri",
+        "rp"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Change two: scale it by pi over two. We'll see in a moment exactly where that comes from. This is bipower variation, BV, from Barndorff-Nielsen and Shephard in 2004.",
+     "speak": "Change two: scale it by pi over two. We'll see in a moment exactly where that comes from. This is bipower variation, B V, from Barndorff Nielsen and Shephard in 2004.",
+     "do": [
+      {
+       "reveal": "b",
+       "part": [
+        "k",
+        "x"
+       ]
+      },
+      {
+       "hl": "b",
+       "part": "k",
+       "tone": "amber"
+      },
+      {
+       "note": "nk",
+       "x": 400,
+       "y": 285,
+       "text": "π/2: an exact correction, not a fudge",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Change three: take the gap between the two. That's the jump part, J. We'll come back to the floor at zero.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 360,
+       "size": 36,
+       "parts": [
+        [
+         "J = ",
+         "l",
+         "green"
+        ],
+        [
+         "max(",
+         "o"
+        ],
+        [
+         "RV − BV",
+         "g",
+         "green"
+        ],
+        [
+         ", 0)",
+         "z"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Large times ordinary",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does pairing neighbours tame a jump? The standard assumption is that a jump lands in one single interval. Its neighbours are still ordinary draws from the diffusion.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a jump is big in one interval only",
+       "size": 26
+      },
+      {
+       "box": "o1",
+       "x": 140,
+       "y": 80,
+       "w": 120,
+       "h": 70,
+       "text": "1",
+       "size": 22,
+       "sub": "ordinary"
+      },
+      {
+       "box": "jj",
+       "x": 340,
+       "y": 80,
+       "w": 120,
+       "h": 70,
+       "text": "40",
+       "size": 22,
+       "sub": "jump",
+       "tone": "red"
+      },
+      {
+       "box": "o2",
+       "x": 540,
+       "y": 80,
+       "w": 120,
+       "h": 70,
+       "text": "1",
+       "size": 22,
+       "sub": "ordinary"
+      },
+      {
+       "note": "u",
+       "x": 400,
+       "y": 175,
+       "text": "sizes, in units of an ordinary return",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Say the jump is 40 times the size of an ordinary return. In RV, it's squared: 40 times 40. How many ordinary returns' worth is that? And in BV, it's paired with an ordinary neighbour on each side. How much does it add there? Pause and work it out.",
+     "speak": "Say the jump is 40 times the size of an ordinary return. In R V, it's squared: 40 times 40. How many ordinary returns' worth is that? And in B V, it's paired with an ordinary neighbour on each side. How much does it add there? Pause and work it out.",
+     "ask": {
+      "q": "A jump 40 times an ordinary return: how much does it add to RV, and how much to BV?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "In RV it adds 40 squared, 1600 times an ordinary contribution, all by itself.",
+     "speak": "In R V it adds 40 squared, 1600 times an ordinary contribution, all by itself.",
+     "do": [
+      {
+       "box": "rv",
+       "x": 60,
+       "y": 210,
+       "w": 320,
+       "h": 100,
+       "text": "in RV: 40 × 40",
+       "size": 22,
+       "sub": "1,600 ordinary terms' worth",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In BV it appears in two pairs, each just 40 times 1. About 40 per pair, not 1600. So RV counts the jump quadratically, and BV only linearly.",
+     "speak": "In B V it appears in two pairs, each just 40 times 1. About 40 per pair, not 1600. So R V counts the jump quadratically, and B V only linearly.",
+     "do": [
+      {
+       "box": "bv",
+       "x": 420,
+       "y": 210,
+       "w": 320,
+       "h": 100,
+       "text": "in BV: 40 × 1, twice",
+       "size": 22,
+       "sub": "about 40 per pair",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And as the intervals shrink and the count grows, that linear piece fades to nothing next to the whole sum. A jump's share of RV never fades. That's why BV is robust to jumps, and RV is not.",
+     "speak": "And as the intervals shrink and the count grows, that linear piece fades to nothing next to the whole sum. A jump's share of R V never fades. That's why B V is robust to jumps, and R V is not.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "quadratic in RV, linear in BV",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "with no jumps at all, RV and BV estimate the same thing",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The average size of a move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pi over two. It comes straight out of the bell curve. Picture a standard normal move, Z. Its typical spread, the root of its average square, is exactly 1.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where π/2 comes from, part one",
+       "size": 26
+      },
+      {
+       "chart": "z",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 300,
+       "title": "the size of a standard normal move, |Z|",
+       "xd": [
+        0,
+        3.5
+       ],
+       "yd": [
+        0,
+        0.9
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.8,
+         "0.8"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "yt": [],
+       "pl": 30
+      },
+      {
+       "series": "zd",
+       "chart": "z",
+       "pts": [
+        [
+         0.0,
+         0.7979
+        ],
+        [
+         0.05,
+         0.7969
+        ],
+        [
+         0.1,
+         0.7939
+        ],
+        [
+         0.15,
+         0.789
+        ],
+        [
+         0.2,
+         0.7821
+        ],
+        [
+         0.25,
+         0.7733
+        ],
+        [
+         0.3,
+         0.7628
+        ],
+        [
+         0.35,
+         0.7505
+        ],
+        [
+         0.4,
+         0.7365
+        ],
+        [
+         0.45,
+         0.7211
+        ],
+        [
+         0.5,
+         0.7041
+        ],
+        [
+         0.55,
+         0.6859
+        ],
+        [
+         0.6,
+         0.6664
+        ],
+        [
+         0.65,
+         0.6459
+        ],
+        [
+         0.7,
+         0.6245
+        ],
+        [
+         0.75,
+         0.6023
+        ],
+        [
+         0.8,
+         0.5794
+        ],
+        [
+         0.85,
+         0.556
+        ],
+        [
+         0.9,
+         0.5322
+        ],
+        [
+         0.95,
+         0.5081
+        ],
+        [
+         1.0,
+         0.4839
+        ],
+        [
+         1.05,
+         0.4598
+        ],
+        [
+         1.1,
+         0.4357
+        ],
+        [
+         1.15,
+         0.4119
+        ],
+        [
+         1.2,
+         0.3884
+        ],
+        [
+         1.25,
+         0.3653
+        ],
+        [
+         1.3,
+         0.3427
+        ],
+        [
+         1.35,
+         0.3208
+        ],
+        [
+         1.4,
+         0.2995
+        ],
+        [
+         1.45,
+         0.2789
+        ],
+        [
+         1.5,
+         0.259
+        ],
+        [
+         1.55,
+         0.24
+        ],
+        [
+         1.6,
+         0.2218
+        ],
+        [
+         1.65,
+         0.2045
+        ],
+        [
+         1.7,
+         0.1881
+        ],
+        [
+         1.75,
+         0.1726
+        ],
+        [
+         1.8,
+         0.1579
+        ],
+        [
+         1.85,
+         0.1441
+        ],
+        [
+         1.9,
+         0.1312
+        ],
+        [
+         1.95,
+         0.1192
+        ],
+        [
+         2.0,
+         0.108
+        ],
+        [
+         2.05,
+         0.0976
+        ],
+        [
+         2.1,
+         0.088
+        ],
+        [
+         2.15,
+         0.0791
+        ],
+        [
+         2.2,
+         0.0709
+        ],
+        [
+         2.25,
+         0.0635
+        ],
+        [
+         2.3,
+         0.0567
+        ],
+        [
+         2.35,
+         0.0504
+        ],
+        [
+         2.4,
+         0.0448
+        ],
+        [
+         2.45,
+         0.0397
+        ],
+        [
+         2.5,
+         0.0351
+        ],
+        [
+         2.55,
+         0.0309
+        ],
+        [
+         2.6,
+         0.0272
+        ],
+        [
+         2.65,
+         0.0238
+        ],
+        [
+         2.7,
+         0.0208
+        ],
+        [
+         2.75,
+         0.0182
+        ],
+        [
+         2.8,
+         0.0158
+        ],
+        [
+         2.85,
+         0.0137
+        ],
+        [
+         2.9,
+         0.0119
+        ],
+        [
+         2.95,
+         0.0103
+        ],
+        [
+         3.0,
+         0.0089
+        ],
+        [
+         3.05,
+         0.0076
+        ],
+        [
+         3.1,
+         0.0065
+        ],
+        [
+         3.15,
+         0.0056
+        ],
+        [
+         3.2,
+         0.0048
+        ],
+        [
+         3.25,
+         0.0041
+        ],
+        [
+         3.3,
+         0.0034
+        ],
+        [
+         3.35,
+         0.0029
+        ],
+        [
+         3.4,
+         0.0025
+        ],
+        [
+         3.45,
+         0.0021
+        ],
+        [
+         3.5,
+         0.0017
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 2.8
+      }
+     ]
+    },
+    {
+     "say": "But its average size, ignoring the sign, is a bit smaller. It's the square root of two over pi, about 0.8.",
+     "speak": "But its average size, ignoring the sign, is a bit smaller. It's the square root of two over pi, about nought point eight.",
+     "do": [
+      {
+       "series": "mean",
+       "chart": "z",
+       "pts": [
+        [
+         0.798,
+         0
+        ],
+        [
+         0.798,
+         0.82
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "dash": true,
+       "label": "average size ≈ 0.80",
+       "lat": [
+        0.82,
+        0.82
+       ],
+       "ldx": 4,
+       "ldy": 0,
+       "lanchor": "start"
+      },
+      {
+       "series": "rms",
+       "chart": "z",
+       "pts": [
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         0.66
+        ]
+       ],
+       "tone": "purple",
+       "width": 3,
+       "dash": true,
+       "label": "typical spread = 1",
+       "lat": [
+        1.02,
+        0.66
+       ],
+       "ldx": 4,
+       "ldy": 0,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Why? The average square leans hard on the rare big moves. The average size leans on them less. So the size comes out short.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 410,
+       "size": 30,
+       "parts": [
+        [
+         "E[ |Z| ] = √(2/π) ≈ 0.80",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where π/2 comes from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now multiply two neighbouring sizes. Over a short interval delta of pure diffusion, each return is sigma times the root of delta, times a standard normal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where π/2 comes from, part two",
+       "size": 26
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "rᵢ = σ √Δ · Zᵢ",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two neighbours are independent. So the average of their product is sigma squared delta, times the average size, times the average size again. That's two over pi.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 175,
+       "size": 30,
+       "parts": [
+        [
+         "E[ |rᵢ| |rᵢ₋₁| ] = ",
+         "l"
+        ],
+        [
+         "σ²Δ",
+         "s",
+         "blue"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "2/π",
+         "k",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add up all the pairs across the whole session. The raw sum comes to two over pi times the true variance. It falls short by that exact factor.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 120,
+       "y": 225,
+       "w": 560,
+       "h": 80,
+       "text": "raw sum ≈ (2/π) × true variance",
+       "size": 22,
+       "sub": "short by a factor of about 0.637",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So here's the question. What would happen if we left the pi over two out? Pause and decide.",
+     "ask": {
+      "q": "What would happen to BV without the π/2 in front?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "BV would understate the continuous variance by about 36 percent, every day, even with no jumps at all. Multiplying by pi over two cancels the shortfall exactly. It isn't a tuning knob. It's the one scale that makes BV and RV agree on a day with no jumps.",
+     "speak": "B V would understate the continuous variance by about 36 percent, every day, even with no jumps at all. Multiplying by pi over two cancels the shortfall exactly. It isn't a tuning knob. It's the one scale that makes B V and R V agree on a day with no jumps.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 120,
+       "y": 325,
+       "w": 560,
+       "h": 90,
+       "text": "× π/2  →  BV unbiased",
+       "size": 22,
+       "sub": "matches RV when there are no jumps",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The jump estimate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the payoff. RV estimates the total. BV estimates only the continuous part. So the gap between them estimates the jump part.",
+     "speak": "Now the payoff. R V estimates the total. B V estimates only the continuous part. So the gap between them estimates the jump part.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the gap is the jump",
+       "size": 26
+      },
+      {
+       "eq": "j",
+       "x": 400,
+       "y": 110,
+       "size": 42,
+       "parts": [
+        [
+         "J = ",
+         "l",
+         "green"
+        ],
+        [
+         "max(",
+         "o",
+         null,
+         true
+        ],
+        [
+         "RV − BV",
+         "g",
+         "green"
+        ],
+        [
+         ", 0)",
+         "z",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Why the floor at zero? On a truly quiet day, RV and BV are two noisy estimates of the same thing. Sampling noise alone can push BV slightly above RV.",
+     "speak": "Why the floor at zero? On a truly quiet day, R V and B V are two noisy estimates of the same thing. Sampling noise alone can push B V slightly above R V.",
+     "do": [
+      {
+       "reveal": "j",
+       "part": [
+        "o",
+        "z"
+       ]
+      },
+      {
+       "hl": "j",
+       "part": [
+        "o",
+        "z"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "q",
+       "x": 60,
+       "y": 170,
+       "w": 320,
+       "h": 100,
+       "text": "quiet day: BV can top RV",
+       "size": 21,
+       "sub": "a negative \"jump\"",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A negative jump variance makes no sense, since variance can't be negative. So it's floored at zero rather than reported as a small number that would only mislead.",
+     "do": [
+      {
+       "box": "f",
+       "x": 420,
+       "y": 170,
+       "w": 320,
+       "h": 100,
+       "text": "floor it at zero",
+       "size": 21,
+       "sub": "no jump, not a negative one",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Divide J by RV and you get the jump fraction: the share of the day's variance that came from jumps, between 0 and 1.",
+     "speak": "Divide J by R V and you get the jump fraction: the share of the day's variance that came from jumps, between 0 and 1.",
+     "do": [
+      {
+       "hl": "j"
+      },
+      {
+       "eq": "jf",
+       "x": 400,
+       "y": 330,
+       "size": 34,
+       "parts": [
+        [
+         "jump fraction = ",
+         "l"
+        ],
+        [
+         "J / RV",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "0 = all smooth  ·  1 = all jump",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What J does not tell you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Be careful what J means. It's one number for the whole session. It says how much of today was jumps. It does not say which minute was the jump.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one number per session",
+       "size": 26
+      },
+      {
+       "box": "y",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "J says",
+       "size": 22,
+       "sub": "how much of the day was jumps",
+       "tone": "green"
+      },
+      {
+       "box": "n",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "J doesn't say",
+       "size": 22,
+       "sub": "which minute was the jump",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's one to try. A desk measures one session: RV is 40 millionths and BV is 31 millionths. What is the jump part, and what share of the day is that? And what can't they conclude? Pause and work it out.",
+     "speak": "Here's one to try. A desk measures one session: R V is 40 millionths and B V is 31 millionths. What is the jump part, and what share of the day is that? And what can't they conclude? Pause and work it out.",
+     "ask": {
+      "q": "RV = 40 millionths, BV = 31 millionths. What is J, what share is it, and what can't you conclude?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "J is 40 minus 31, so 9 millionths. That's 22.5 percent of the session's variance from jumps, and 77.5 percent from the continuous part. But it doesn't tell the desk which return, or which minute, was the jump.",
+     "speak": "J is 40 minus 31, so 9 millionths. That's 22 point five percent of the session's variance from jumps, and 77 point five percent from the continuous part. But it doesn't tell the desk which return, or which minute, was the jump.",
+     "do": [
+      {
+       "box": "a",
+       "x": 140,
+       "y": 220,
+       "w": 520,
+       "h": 90,
+       "text": "J = 40 − 31 = 9 millionths",
+       "size": 22,
+       "sub": "22.5% jumps · 77.5% continuous",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Finding the exact minute is a sharper question. It's the next lesson, Lee-Mykland jump tests, which check each return one by one against a local, bipower-based volatility.",
+     "speak": "Finding the exact minute is a sharper question. It's the next lesson, Lee Mikland jump tests, which check each return one by one against a local, bipower-based volatility.",
+     "do": [
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 360,
+       "text": "next lesson: Lee-Mykland, return by return",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A worked example: one quiet session",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the lesson's worked example. Fifteen one-minute returns from one made-up session, in basis points. A basis point is one hundredth of a percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "15 one-minute returns, drawn to scale",
+       "size": 26
+      },
+      {
+       "chart": "w",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "",
+       "xd": [
+        0,
+        16
+       ],
+       "yd": [
+        -5,
+        52
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40 bp"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         9,
+         "9"
+        ],
+        [
+         15,
+         "15"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "bars": "wb",
+       "chart": "w",
+       "data": [
+        [
+         1,
+         1.2,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         -0.8,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         1.5,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         -1.1,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.9,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         -1.3,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         1.0,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         -0.7,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         46.0,
+         "+46.0 bp",
+         "red"
+        ],
+        [
+         10,
+         -0.9,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         1.1,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         -1.4,
+         "",
+         "blue"
+        ],
+        [
+         13,
+         0.8,
+         "",
+         "blue"
+        ],
+        [
+         14,
+         -1.0,
+         "",
+         "blue"
+        ],
+        [
+         15,
+         1.3,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 26
+      }
+     ]
+    },
+    {
+     "say": "Fourteen of them are ordinary background noise, between about 0.7 and 1.5 basis points either way. On a fair scale they barely show.",
+     "speak": "Fourteen of them are ordinary background noise, between about nought point seven and 1 point five basis points either way. On a fair scale they barely show.",
+     "do": [
+      {
+       "note": "nb",
+       "chart": "w",
+       "at": [
+        4,
+        12
+       ],
+       "text": "others ±0.7 to 1.5 bp",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Minute nine is plus 46 basis points. It stands in for a scheduled release: about 30 to 65 times the size of its neighbours, in one interval, with no lead-up.",
+     "do": [
+      {
+       "pulse": "wb"
+      },
+      {
+       "box": "k",
+       "x": 140,
+       "y": 385,
+       "w": 520,
+       "h": 50,
+       "text": "one jump at minute 9, ordinary neighbours",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: RV and BV",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step one: square and add. RV comes to 21.33 millionths. We'll count in millionths to keep the numbers readable.",
+     "speak": "Step one: square and add. R V comes to 21 point three three millionths. We'll count in millionths to keep the numbers readable.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "running totals through the session, in millionths",
+       "size": 24
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "",
+       "xd": [
+        0,
+        15
+       ],
+       "yd": [
+        0,
+        23
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         9,
+         "9"
+        ],
+        [
+         15,
+         "15"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "crv",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0.014
+        ],
+        [
+         2,
+         0.021
+        ],
+        [
+         3,
+         0.043
+        ],
+        [
+         4,
+         0.055
+        ],
+        [
+         5,
+         0.064
+        ],
+        [
+         6,
+         0.08
+        ],
+        [
+         7,
+         0.09
+        ],
+        [
+         8,
+         0.095
+        ],
+        [
+         9,
+         21.255
+        ],
+        [
+         10,
+         21.263
+        ],
+        [
+         11,
+         21.276
+        ],
+        [
+         12,
+         21.295
+        ],
+        [
+         13,
+         21.302
+        ],
+        [
+         14,
+         21.312
+        ],
+        [
+         15,
+         21.328
+        ]
+       ],
+       "tone": "red",
+       "ms": 1800,
+       "width": 3,
+       "label": "RV",
+       "lat": [
+        12.5,
+        21.33
+       ],
+       "ldy": -14
+      },
+      {
+       "box": "rv",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "RV",
+       "size": 24,
+       "sub": "21.33",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Look at the jump bar on its own: 46 squared is 21.16 millionths. That one minute is 99.2 percent of the whole session's RV. The line leaps at minute nine and goes flat.",
+     "speak": "Look at the jump bar on its own: 46 squared is 21 point one six millionths. That one minute is 99 point two percent of the whole session's R V. The line leaps at minute nine and goes flat.",
+     "do": [
+      {
+       "note": "n1",
+       "chart": "c",
+       "at": [
+        9.3,
+        12
+       ],
+       "text": "minute 9:\n99.2% of RV",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Step two: multiply each return's size by its neighbour's, add, and scale by pi over two. BV comes to just 1.37 millionths.",
+     "speak": "Step two: multiply each return's size by its neighbour's, add, and scale by pi over two. B V comes to just 1 point three seven millionths.",
+     "do": [
+      {
+       "series": "cbv",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0.0
+        ],
+        [
+         2,
+         0.015
+        ],
+        [
+         3,
+         0.034
+        ],
+        [
+         4,
+         0.06
+        ],
+        [
+         5,
+         0.075
+        ],
+        [
+         6,
+         0.094
+        ],
+        [
+         7,
+         0.114
+        ],
+        [
+         8,
+         0.125
+        ],
+        [
+         9,
+         0.631
+        ],
+        [
+         10,
+         1.281
+        ],
+        [
+         11,
+         1.297
+        ],
+        [
+         12,
+         1.321
+        ],
+        [
+         13,
+         1.339
+        ],
+        [
+         14,
+         1.351
+        ],
+        [
+         15,
+         1.372
+        ]
+       ],
+       "tone": "green",
+       "ms": 1800,
+       "width": 3,
+       "label": "BV",
+       "lat": [
+        12.5,
+        1.37
+       ],
+       "ldy": -14
+      },
+      {
+       "box": "bv",
+       "x": 540,
+       "y": 190,
+       "w": 230,
+       "h": 90,
+       "text": "BV",
+       "size": 24,
+       "sub": "1.37",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The jump still shows up, paired with minute eight and minute ten. But only as large times ordinary. Next to RV's leap, BV barely moves.",
+     "speak": "The jump still shows up, paired with minute eight and minute ten. But only as large times ordinary. Next to R V's leap, B V barely moves.",
+     "do": [
+      {
+       "box": "x",
+       "x": 540,
+       "y": 300,
+       "w": 230,
+       "h": 110,
+       "text": "jump in BV:\nlarge × ordinary",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the jump",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three: take the gap. J is 21.33 minus 1.37, which is 19.96 millionths.",
+     "speak": "Step three: take the gap. J is 21 point three three minus 1 point three seven, which is 19 point nine six millionths.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "J recovers most of the jump",
+       "size": 26
+      },
+      {
+       "eq": "j",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "J = 21.33 − 1.37 = ",
+         "a"
+        ],
+        [
+         "19.96",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Compare it with the jump's own square, 21.16. J recovers 94.3 percent of it. And the jump fraction, J over RV, is 93.6 percent.",
+     "speak": "Compare it with the jump's own square, 21 point one six. J recovers 94 point three percent of it. And the jump fraction, J over R V, is 93 point six percent.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 170,
+       "w": 320,
+       "h": 100,
+       "text": "J ÷ jump's own square",
+       "size": 22,
+       "sub": "94.3%",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 170,
+       "w": 320,
+       "h": 100,
+       "text": "jump fraction J ÷ RV",
+       "size": 22,
+       "sub": "93.6%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why not 100 percent? Because BV also soaked up a small, honest share of the jump, through its two neighbour pairings. That's exactly what the mechanism predicts.",
+     "speak": "Why not 100 percent? Because B V also soaked up a small, honest share of the jump, through its two neighbour pairings. That's exactly what the mechanism predicts.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 320,
+       "text": "the missing ~6% sits inside the jump's two BV pairs",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So one 46 basis point minute made the session's RV look about 16 times bigger than its BV. The split puts almost all of that down to one jump.",
+     "speak": "So one 46 basis point minute made the session's R V look about 16 times bigger than its B V. The split puts almost all of that down to one jump.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 380,
+       "text": "RV ≈ 16 × BV  →  almost all of it is one jump",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Shrink the jump",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The full lesson has a slider for this. With the 46 basis point jump, the jump fraction is 93.6 percent.",
+     "speak": "The full lesson has a slider for this. With the 46 basis point jump, the jump fraction is 93 point six percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same session, smaller jump",
+       "size": 26
+      },
+      {
+       "chart": "s",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "jump fraction J ÷ RV, as the minute-9 jump is resized",
+       "xd": [
+        0,
+        50
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         46,
+         "46 bp"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "dot": "d46",
+       "chart": "s",
+       "at": [
+        46,
+        93.6
+       ],
+       "text": "93.6%",
+       "tone": "amber",
+       "dy": 18
+      }
+     ]
+    },
+    {
+     "say": "Now shrink the jump to 10 basis points. That's still several times its one basis point neighbours. Keep the background the same. What jump fraction do you expect? Pause and decide.",
+     "ask": {
+      "q": "Shrink the jump from 46 bp to 10 bp. Roughly what jump fraction do you expect?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "About 60 percent. RV falls to about 1.17 millionths, BV to about 0.47, so J is about 0.70. The share falls fast, because a jump's square shrinks with the square of its size, while its pairings in BV shrink only in proportion.",
+     "speak": "About 60 percent. R V falls to about 1 point one seven millionths, B V to about nought point four seven, so J is about nought point seven nought. The share falls fast, because a jump's square shrinks with the square of its size, while its pairings in B V shrink only in proportion.",
+     "do": [
+      {
+       "series": "sw",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         0.5,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ],
+        [
+         1.5,
+         0.0
+        ],
+        [
+         2.0,
+         0.0
+        ],
+        [
+         2.5,
+         0.0
+        ],
+        [
+         3.0,
+         0.0
+        ],
+        [
+         3.5,
+         0.0
+        ],
+        [
+         4.0,
+         3.76
+        ],
+        [
+         4.5,
+         11.4
+        ],
+        [
+         5.0,
+         18.46
+        ],
+        [
+         5.5,
+         24.88
+        ],
+        [
+         6.0,
+         30.68
+        ],
+        [
+         6.5,
+         35.88
+        ],
+        [
+         7.0,
+         40.55
+        ],
+        [
+         7.5,
+         44.72
+        ],
+        [
+         8.0,
+         48.47
+        ],
+        [
+         8.5,
+         51.83
+        ],
+        [
+         9.0,
+         54.85
+        ],
+        [
+         9.5,
+         57.58
+        ],
+        [
+         10.0,
+         60.04
+        ],
+        [
+         10.5,
+         62.28
+        ],
+        [
+         11.0,
+         64.31
+        ],
+        [
+         11.5,
+         66.16
+        ],
+        [
+         12.0,
+         67.85
+        ],
+        [
+         12.5,
+         69.4
+        ],
+        [
+         13.0,
+         70.82
+        ],
+        [
+         13.5,
+         72.13
+        ],
+        [
+         14.0,
+         73.34
+        ],
+        [
+         14.5,
+         74.46
+        ],
+        [
+         15.0,
+         75.5
+        ],
+        [
+         15.5,
+         76.46
+        ],
+        [
+         16.0,
+         77.36
+        ],
+        [
+         16.5,
+         78.2
+        ],
+        [
+         17.0,
+         78.98
+        ],
+        [
+         17.5,
+         79.72
+        ],
+        [
+         18.0,
+         80.4
+        ],
+        [
+         18.5,
+         81.05
+        ],
+        [
+         19.0,
+         81.66
+        ],
+        [
+         19.5,
+         82.23
+        ],
+        [
+         20.0,
+         82.77
+        ],
+        [
+         20.5,
+         83.28
+        ],
+        [
+         21.0,
+         83.77
+        ],
+        [
+         21.5,
+         84.22
+        ],
+        [
+         22.0,
+         84.66
+        ],
+        [
+         22.5,
+         85.07
+        ],
+        [
+         23.0,
+         85.46
+        ],
+        [
+         23.5,
+         85.83
+        ],
+        [
+         24.0,
+         86.19
+        ],
+        [
+         24.5,
+         86.53
+        ],
+        [
+         25.0,
+         86.85
+        ],
+        [
+         25.5,
+         87.16
+        ],
+        [
+         26.0,
+         87.46
+        ],
+        [
+         26.5,
+         87.74
+        ],
+        [
+         27.0,
+         88.01
+        ],
+        [
+         27.5,
+         88.27
+        ],
+        [
+         28.0,
+         88.52
+        ],
+        [
+         28.5,
+         88.76
+        ],
+        [
+         29.0,
+         88.99
+        ],
+        [
+         29.5,
+         89.21
+        ],
+        [
+         30.0,
+         89.43
+        ],
+        [
+         30.5,
+         89.63
+        ],
+        [
+         31.0,
+         89.83
+        ],
+        [
+         31.5,
+         90.02
+        ],
+        [
+         32.0,
+         90.2
+        ],
+        [
+         32.5,
+         90.38
+        ],
+        [
+         33.0,
+         90.55
+        ],
+        [
+         33.5,
+         90.72
+        ],
+        [
+         34.0,
+         90.88
+        ],
+        [
+         34.5,
+         91.03
+        ],
+        [
+         35.0,
+         91.18
+        ],
+        [
+         35.5,
+         91.33
+        ],
+        [
+         36.0,
+         91.47
+        ],
+        [
+         36.5,
+         91.6
+        ],
+        [
+         37.0,
+         91.73
+        ],
+        [
+         37.5,
+         91.86
+        ],
+        [
+         38.0,
+         91.99
+        ],
+        [
+         38.5,
+         92.11
+        ],
+        [
+         39.0,
+         92.22
+        ],
+        [
+         39.5,
+         92.34
+        ],
+        [
+         40.0,
+         92.45
+        ],
+        [
+         40.5,
+         92.56
+        ],
+        [
+         41.0,
+         92.66
+        ],
+        [
+         41.5,
+         92.76
+        ],
+        [
+         42.0,
+         92.86
+        ],
+        [
+         42.5,
+         92.96
+        ],
+        [
+         43.0,
+         93.05
+        ],
+        [
+         43.5,
+         93.14
+        ],
+        [
+         44.0,
+         93.23
+        ],
+        [
+         44.5,
+         93.32
+        ],
+        [
+         45.0,
+         93.41
+        ],
+        [
+         45.5,
+         93.49
+        ],
+        [
+         46.0,
+         93.57
+        ],
+        [
+         46.5,
+         93.65
+        ],
+        [
+         47.0,
+         93.72
+        ],
+        [
+         47.5,
+         93.8
+        ],
+        [
+         48.0,
+         93.87
+        ],
+        [
+         48.5,
+         93.95
+        ],
+        [
+         49.0,
+         94.02
+        ],
+        [
+         49.5,
+         94.08
+        ],
+        [
+         50.0,
+         94.15
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "width": 3
+      },
+      {
+       "dot": "d10",
+       "chart": "s",
+       "at": [
+        10,
+        60.0
+       ],
+       "text": "10 bp: 60%",
+       "tone": "green",
+       "dx": 12,
+       "dy": -4,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Drag the jump right down to zero, and BV comes out slightly above RV. The floor sets J to zero. With no jump present, both are measuring the same continuous variance.",
+     "speak": "Drag the jump right down to zero, and B V comes out slightly above R V. The floor sets J to zero. With no jump present, both are measuring the same continuous variance.",
+     "do": [
+      {
+       "note": "n0",
+       "chart": "s",
+       "at": [
+        7,
+        5
+       ],
+       "text": "no jump: J floored at 0",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And if you scale up the background noise instead, J barely moves. It tracks the jump's own size, not the general noise of the session.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, using the lesson's first practice round. We'll work in basis points squared. Six returns: plus 2, minus 1, plus 30, minus 2, plus 1, minus 1.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "practice: +2, −1, +30, −2, +1, −1  (bp)",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The squares add to 911. That's RV.",
+     "speak": "The squares add to 911. That's R V.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 70,
+       "text": "RV = 4 + 1 + 900 + 4 + 1 + 1 = 911",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The neighbour products are 2, 30, 60, 2 and 1. They add to 95. Times pi over two, BV is 149.2.",
+     "speak": "The neighbour products are 2, 30, 60, 2 and 1. They add to 95. Times pi over two, B V is 149 point two.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 70,
+       "text": "Σ |rᵢ||rᵢ₋₁| = 2 + 30 + 60 + 2 + 1 = 95   →   BV = π/2 × 95 = 149.2",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So what is J? Pause and work it out.",
+     "ask": {
+      "q": "RV = 911, BV = 149.2 (bp²). What is J?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "J is 911 minus 149.2, which is 761.8 basis points squared. About 84 percent of this little session was the one jump. The full lesson has two more rounds, with less help each time.",
+     "speak": "J is 911 minus 149 point two, which is 761 point eight basis points squared. About 84 percent of this little session was the one jump. The full lesson has two more rounds, with less help each time.",
+     "do": [
+      {
+       "box": "c",
+       "x": 140,
+       "y": 265,
+       "w": 520,
+       "h": 90,
+       "text": "J = 911 − 149.2 = 761.8",
+       "size": 22,
+       "sub": "≈ 84% of the session was the jump",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A different problem: realized kernels",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Bipower variation fixes one problem. It's worth knowing about a different fix, aimed at a different problem.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two contaminants, two fixes",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "At very fast sampling, seconds or the fastest minute bars, prices pick up microstructure noise. That's bid-ask bounce, prices flicking between the buy and sell quotes, plus discrete tick sizes. It inflates RV, and it gets worse, not better, the finer you sample.",
+     "speak": "At very fast sampling, seconds or the fastest minute bars, prices pick up microstructure noise. That's bid-ask bounce, prices flicking between the buy and sell quotes, plus discrete tick sizes. It inflates R V, and it gets worse, not better, the finer you sample.",
+     "do": [
+      {
+       "box": "bv",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 180,
+       "text": "bipower variation",
+       "size": 23,
+       "sub": "robust to jumps",
+       "tone": "green"
+      },
+      {
+       "box": "rk",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 180,
+       "text": "realized kernels",
+       "size": 23,
+       "sub": "robust to bid-ask noise",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Realized kernels, from Barndorff-Nielsen, Hansen, Lunde and Shephard in 2008, are built to stay accurate under that noise. They're a weighted sum of how returns move with their own recent past. A different mechanism, for a different contaminant.",
+     "speak": "Realized kernels, from Barndorff Nielsen, Hansen, Lunde and Shephard in 2008, are built to stay accurate under that noise. They're a weighted sum of how returns move with their own recent past. A different mechanism, for a different contaminant.",
+     "do": [
+      {
+       "pulse": "rk"
+      }
+     ]
+    },
+    {
+     "say": "Both problems can show up in the same data. Sampling fast enough to pin down a jump also picks up more noise. That's why serious work reports more than one sampling speed. This repo's own bipower work compares one-minute and five-minute bars.",
+     "do": [
+      {
+       "box": "both",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 90,
+       "text": "check more than one sampling speed",
+       "size": 22,
+       "sub": "here: 1-minute and 5-minute bars",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading desks? The question a desk asks is simple. Was that a change in the volatility regime, or one jump?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "regime change, or one jump?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Barndorff-Nielsen and Shephard's 2004 paper gave the jump-robust measure. Andersen, Bollerslev and Diebold, in 2007, used the split inside HAR forecasts, and found the jump part far less persistent.",
+     "speak": "Barndorff Nielsen and Shephard's 2004 paper gave the jump robust measure. Andersen, Bollerslev and Diebold, in 2007, used the split inside HAR forecasts, and found the jump part far less persistent.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "2004: Barndorff-Nielsen\n& Shephard",
+       "size": 21,
+       "sub": "the jump-robust measure",
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "2007: Andersen,\nBollerslev & Diebold",
+       "size": 21,
+       "sub": "jumps fade fast in HAR",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Today, jump-robust measures like bipower variation, and later ones called MinRV and MedRV, are standard in realized-volatility research and forecasting.",
+     "speak": "Today, jump-robust measures like bipower variation, and later ones called Min R V and Med R V, are standard in realized-volatility research and forecasting.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 140,
+       "y": 210,
+       "w": 520,
+       "h": 70,
+       "text": "now standard: BV, MinRV, MedRV",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In the pipeline, its job is one question: how much of today's variance was continuous, and how much was jumps? It hands on to the return-by-return jump tests, and to HAR forecasts that treat the two parts separately.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 110,
+       "text": "intraday returns  →  RV and BV  →  continuous + jump",
+       "size": 21,
+       "sub": "→ jump tests, and HAR with the two parts split",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Payrolls Friday",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's scenario drill. It's illustrative, built from the worked example. You forecast next week's volatility from daily RV. Friday was quiet, except one payrolls minute that moved the pair 46 basis points.",
+     "speak": "Here's the lesson's scenario drill. It's illustrative, built from the worked example. You forecast next week's volatility from daily R V. Friday was quiet, except one payrolls minute that moved the pair 46 basis points.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative payrolls Friday",
+       "size": 26
+      },
+      {
+       "box": "f",
+       "x": 140,
+       "y": 80,
+       "w": 520,
+       "h": 100,
+       "text": "Friday: one 46 bp minute",
+       "size": 22,
+       "sub": "99% of RV is that minute · BV ≈ 6% of RV",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your options: feed in Friday's full RV, delete Friday as an outlier, split it into its two parts, or lean long because the jump was up. What goes into your forecast? Pause and decide.",
+     "speak": "Your options: feed in Friday's full R V, delete Friday as an outlier, split it into its two parts, or lean long because the jump was up. What goes into your forecast? Pause and decide.",
+     "ask": {
+      "q": "Friday's RV is 99% one payrolls minute. What goes into next week's volatility forecast?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Split it. Use the continuous part, BV, as the persistent input, and treat the jump part separately, with much less carry-over. That matches how volatility tends to behave after a news spike.",
+     "speak": "Split it. Use the continuous part, B V, as the persistent input, and treat the jump part separately, with much less carry-over. That matches how volatility tends to behave after a news spike.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 70,
+       "text": "split it: BV carries forward, the jump gets little carry-over",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Feeding in the full RV inflates next week's forecast, and shrinks your positions for a regime that never started. Deleting Friday throws away its real continuous variance and pretends jumps never happen. And leaning long is out. The split is about size, not direction.",
+     "speak": "Feeding in the full R V inflates next week's forecast, and shrinks your positions for a regime that never started. Deleting Friday throws away its real continuous variance and pretends jumps never happen. And leaning long is out. The split is about size, not direction.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 300,
+       "w": 225,
+       "h": 100,
+       "text": "full RV",
+       "size": 20,
+       "sub": "inflates the forecast",
+       "tone": "red"
+      },
+      {
+       "box": "x2",
+       "x": 287,
+       "y": 300,
+       "w": 225,
+       "h": 100,
+       "text": "delete Friday",
+       "size": 20,
+       "sub": "hides a real risk",
+       "tone": "red"
+      },
+      {
+       "box": "x3",
+       "x": 535,
+       "y": 300,
+       "w": 225,
+       "h": 100,
+       "text": "lean long",
+       "size": 20,
+       "sub": "size, not direction",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Everything so far is an asymptotic result. It holds exactly as the intervals shrink to zero and their number grows without end. Real sessions have a few hundred one-minute bars, or far fewer five-minute bars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where bipower variation quietly goes wrong",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Pitfall one: two jumps side by side. The whole trick needs a jump's neighbour to be ordinary. If two jumps land back to back, each one's neighbour is the other jump. Then BV picks up a large times large term after all.",
+     "speak": "Pitfall one: two jumps side by side. The whole trick needs a jump's neighbour to be ordinary. If two jumps land back to back, each one's neighbour is the other jump. Then B V picks up a large times large term after all.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "two jumps side by side",
+       "size": 22,
+       "sub": "jump × jump sneaks into BV",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pitfall two: small samples. Using only neighbouring pairs makes the estimate noisier than the theory suggests. It can run slightly low against the true variance, purely from sampling noise, jump or no jump.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "short samples",
+       "size": 22,
+       "sub": "BV can run a little low",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Neither is fatal. They're why truncated and multipower versions exist. They use more than two returns per term, or cap suspiciously large returns before pairing. Plain BV is the clean foundation they build on. Just don't treat one small-sample number as gospel.",
+     "speak": "Neither is fatal. They're why truncated and multipower versions exist. They use more than two returns per term, or cap suspiciously large returns before pairing. Plain B V is the clean foundation they build on. Just don't treat one small-sample number as gospel.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 140,
+       "y": 270,
+       "w": 520,
+       "h": 110,
+       "text": "fixes: truncated and multipower variation",
+       "size": 21,
+       "sub": "plain BV is the foundation they build on",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: the measurement",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did this desk's own tests find? This exact maths runs in the repo, on roughly 70,000 pair-days of real one-minute FX and gold data. First, does the measurement itself work?",
+     "speak": "What did this desk's own tests find? This exact maths runs in the repo, on roughly 70,000 pair days of real one minute F X and gold data. First, does the measurement itself work?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "our tests: is the measurement real?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "It held up. Days with a major scheduled release are measurably jumpier than quiet days. That held in FX majors, crosses and gold, in both halves of the data, at both one-minute and five-minute bars. Twelve cells out of twelve.",
+     "speak": "It held up. Days with a major scheduled release are measurably jumpier than quiet days. That held in F X majors, crosses and gold, in both halves of the data, at both one minute and five minute bars. Twelve cells out of twelve.",
+     "do": [
+      {
+       "box": "v",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "release days are jumpier: 12 of 12 cells",
+       "size": 22,
+       "sub": "3 asset classes · both halves · 1-min and 5-min bars",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The day's biggest one-minute move landed within five minutes of a major release 35 to 41 percent of the time. Random timing would give about 1 percent.",
+     "speak": "The day's biggest one minute move landed within five minutes of a major release 35 to 41 percent of the time. Random timing would give about 1 percent.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 70,
+       "text": "biggest minute near a major release: 35–41% vs ~1% by chance",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The current ledger adds detail. Jumps are about 6.6 percent of intraday variance. A formal jump test flags about 32 jump days a year. And only about a quarter of them are scheduled releases. Most jumps can't be known in advance.",
+     "speak": "The current ledger adds detail. Jumps are about 6 point six percent of intraday variance. A formal jump test flags about 32 jump days a year. And only about a quarter of them are scheduled releases. Most jumps can't be known in advance.",
+     "do": [
+      {
+       "box": "l",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 100,
+       "text": "ledger: jumps ≈ 6.6% of intraday variance",
+       "size": 22,
+       "sub": "~32 jump days a year · only ~25% are scheduled releases",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: the forecast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The next question: does knowing today was jumpy help forecast tomorrow's volatility? It was pre-registered against the desk's own scoring harness. A diffusion-only forecast needed to beat the usual one by at least 2 percent, out of sample.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "our tests: does the split improve a forecast?",
+       "size": 26
+      },
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 70,
+       "w": 430,
+       "h": 300,
+       "title": "improvement after high-jump days",
+       "xd": [
+        0.3,
+        3.7
+       ],
+       "yd": [
+        -0.6,
+        2.4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "FX majors"
+        ],
+        [
+         2,
+         "crosses"
+        ],
+        [
+         3,
+         "gold"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "bar",
+       "chart": "g",
+       "pts": [
+        [
+         0.3,
+         2
+        ],
+        [
+         3.7,
+         2
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "needed: +2%",
+       "lat": [
+        2.9,
+        2
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "It came in at minus 0.24, plus 0.26, and minus 0.16 percent. An order of magnitude short, and the sign disagrees across markets. Nothing was found. That's a null, not proof it's false.",
+     "speak": "It came in at minus nought point two four, plus nought point two six, and minus nought point one six percent. An order of magnitude short, and the sign disagrees across markets. Nothing was found. That's a null, not proof it's false.",
+     "do": [
+      {
+       "bars": "gb",
+       "chart": "g",
+       "data": [
+        [
+         1,
+         -0.24,
+         "−0.24%",
+         "red"
+        ],
+        [
+         2,
+         0.26,
+         "+0.26%",
+         "red"
+        ],
+        [
+         3,
+         -0.16,
+         "−0.16%",
+         "red"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "box": "n",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 110,
+       "text": "forecast gain",
+       "size": 23,
+       "sub": "wasn't shown",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Yet the idea behind it is real. Tomorrow's variance rises with today's continuous part and falls with the jump part. The two weights were plus 0.47 and minus 0.33 on FX majors, replicating on 23 of 26 instruments.",
+     "speak": "Yet the idea behind it is real. Tomorrow's variance rises with today's continuous part and falls with the jump part. The two weights were plus nought point four seven and minus nought point three three on F X majors, replicating on 23 of 26 instruments.",
+     "do": [
+      {
+       "box": "p",
+       "x": 500,
+       "y": 210,
+       "w": 270,
+       "h": 140,
+       "text": "jumps carry less\ninto tomorrow",
+       "size": 21,
+       "sub": "β +0.47 vs −0.33",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It's just too small to matter. Jumps are a small slice of each day, diluted further in a 30-day average. So nothing was wired into the live forecaster.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 410,
+       "text": "real effect, too small to move the forecast",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the ledger says now",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's verdict still matches the desk's current evidence ledger. The measurement validates, and jumps are real and identifiable. The forward payoff is null.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the current ledger",
+       "size": 26
+      },
+      {
+       "box": "u",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "use it to describe what kind of move just happened",
+       "size": 22,
+       "sub": "not to forecast the next one",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A newer test agrees. A big day driven by a jump carries less into the next day's range than a smooth big day does. So the ledger says: don't widen the lines, or say expect a wider day, just because a jump happened.",
+     "do": [
+      {
+       "box": "nd",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 90,
+       "text": "after a jump day: less carry-over, not more",
+       "size": 22,
+       "sub": "don't widen the lines because of a jump",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Jumps also say nothing useful about direction. Size, not direction, is all this measurement has ever spoken to. And as the HAR-RV class mentioned, some of the desk's newer shadow forecasts use HAR with the jumps split off. They tied with plain intraday HAR, and run side by side only.",
+     "speak": "Jumps also say nothing useful about direction. Size, not direction, is all this measurement has ever spoken to. And as the HAR R V class mentioned, some of the desk's newer shadow forecasts use HAR with the jumps split off. They tied with plain intraday HAR, and run side by side only.",
+     "do": [
+      {
+       "box": "dir",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 60,
+       "text": "size, not direction",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "hc",
+       "x": 400,
+       "y": 400,
+       "text": "HAR-CJ shadow sigma: tied with plain intraday HAR, side by side only",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Realized variance adds up every squared return. It measures the total, smooth wiggling and jumps together, and can't say which is which.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 28
+      },
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "RV = the total",
+       "size": 22,
+       "sub": "smooth + jumps",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Bipower variation multiplies each return's size by its neighbour's, scaled by pi over two. A jump counts as large times ordinary, so BV tracks only the continuous part.",
+     "speak": "Bipower variation multiplies each return's size by its neighbour's, scaled by pi over two. A jump counts as large times ordinary, so B V tracks only the continuous part.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "BV = smooth part",
+       "size": 22,
+       "sub": "neighbours × π/2",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The gap, RV minus BV, floored at zero, is the jump part. One number per session. It's about size, never direction.",
+     "speak": "The gap, R V minus B V, floored at zero, is the jump part. One number per session. It's about size, never direction.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 535,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "J = RV − BV",
+       "size": 22,
+       "sub": "how much, not when",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live slider, two more practice rounds, and the self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 340,
+       "text": "full lesson: Bipower Variation, in the Theory Lab",
+       "size": 22
+      },
+      {
+       "note": "e2",
+       "x": 400,
+       "y": 385,
+       "text": "Thanks for watching.",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
