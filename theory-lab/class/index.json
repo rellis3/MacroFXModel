@@ -449,6 +449,13 @@
    "lesson": "lessons/institutional-kyle-obizhaeva-invariance.html"
   },
   {
+   "slug": "institutional-market-depth-slope",
+   "title": "Market depth and order-book slope, from scratch",
+   "minutes": 18,
+   "blurb": "What sits behind the quote: how much size is resting, how fast it builds as you step away from the best price, and which side of the book is heavier.",
+   "lesson": "lessons/institutional-market-depth-slope.html"
+  },
+  {
    "slug": "institutional-pin",
    "title": "The probability of informed trading (PIN), from scratch",
    "minutes": 18,
