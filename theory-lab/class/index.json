@@ -295,6 +295,13 @@
    "lesson": "lessons/heston-model.html"
   },
   {
+   "slug": "hidden-markov-models",
+   "title": "Hidden Markov models and regimes, from scratch",
+   "minutes": 20,
+   "blurb": "How to guess a market regime you can never see, how long a regime lasts, and why our tests found an HMM reads variance, not direction. No maths background needed.",
+   "lesson": "lessons/hidden-markov-models.html"
+  },
+  {
    "slug": "hurst-variance-ratio",
    "title": "The Hurst exponent and the variance ratio, from scratch",
    "minutes": 19,

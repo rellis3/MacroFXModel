@@ -1,0 +1,6129 @@
+{
+ "slug": "hidden-markov-models",
+ "title": "Hidden Markov models and regimes, from scratch",
+ "lesson": "lessons/hidden-markov-models.html",
+ "minutes": 20,
+ "blurb": "How to guess a market regime you can never see, how long a regime lasts, and why our tests found an HMM reads variance, not direction. No maths background needed.",
+ "sources": [
+  "lessons/hidden-markov-models.html",
+  "js/deskEvidence.js: stock-bond-flip, regime-divergence-fx, gr-hmm-trend-direction, mtf-structure-hmm, regime-picks-rule-hmm"
+ ],
+ "scenes": [
+  {
+   "title": "Every rule is a regime bet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a secret about trading rules. A huge number of them are quietly a bet on the regime: the kind of market we're in right now.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "most trading rules are a quiet regime bet",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A trend-following rule makes sense only in a trend. In a choppy, back-and-forth stretch, it bleeds money.",
+     "do": [
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 60,
+       "y": 80,
+       "s": 0.8,
+       "tone": "green"
+      },
+      {
+       "box": "r1",
+       "x": 170,
+       "y": 90,
+       "w": 560,
+       "h": 76,
+       "text": "trend-following rule",
+       "size": 22,
+       "sub": "works in a trend · bleeds in chop",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A mean-reversion rule, which bets on price coming back to the middle, is the mirror image. It works in chop and bleeds in a trend.",
+     "do": [
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 60,
+       "y": 190,
+       "s": 0.8,
+       "tone": "amber"
+      },
+      {
+       "box": "r2",
+       "x": 170,
+       "y": 200,
+       "w": 560,
+       "h": 76,
+       "text": "mean-reversion rule",
+       "size": 22,
+       "sub": "works in chop · bleeds in a trend",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Markets don't announce their regime. This desk's classifyRegime and dayTypeScore use hand-set thresholds instead. For example: volatility above one and a half times its 20-day average means turbulent.",
+     "speak": "Markets don't announce their regime. This desk's classify regime and day type score use hand-set thresholds instead. For example: volatility above one and a half times its 20-day average means turbulent.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 56,
+       "text": "hand-set: vol > 1.5 × its 20-day average → \"turbulent\"",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A hidden Markov model, or HMM, takes a different route. It treats the regime as hidden, something to infer from the data, with an honest probability attached.",
+     "speak": "A hidden Markov model, or H M M, takes a different route. It treats the regime as hidden, something to infer from the data, with an honest probability attached.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 60,
+       "y": 370,
+       "w": 680,
+       "h": 56,
+       "text": "HMM: the regime is hidden · infer it, with a probability",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Weather in another city",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to keep in mind. A friend in another city texts you a photo of a stranger every day, but never tells you the weather.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "you can't see the weather, only what people wear",
+       "size": 24
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 70,
+       "y": 80,
+       "s": 0.85,
+       "tone": "blue",
+       "label": "the weather"
+      },
+      {
+       "icon": "pe",
+       "name": "person",
+       "x": 70,
+       "y": 260,
+       "s": 0.85,
+       "tone": "amber",
+       "label": "today's photo"
+      }
+     ]
+    },
+    {
+     "say": "Some days the stranger wears a heavy coat, other days a t-shirt. The weather is the hidden state: you never see it. The clothes are the emission: what the weather produces, and what you do see.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 220,
+       "y": 95,
+       "w": 300,
+       "h": 70,
+       "text": "hidden state",
+       "size": 22,
+       "sub": "the weather: never seen",
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 220,
+       "y": 275,
+       "w": 300,
+       "h": 70,
+       "text": "emission",
+       "size": 22,
+       "sub": "the clothes: what you see",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ],
+       "label": "produces"
+      }
+     ]
+    },
+    {
+     "say": "Two things make this solvable. First, weather is sticky: cold yesterday probably means cold today. It doesn't teleport.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 550,
+       "y": 95,
+       "w": 210,
+       "h": 70,
+       "text": "1. sticky",
+       "size": 22,
+       "sub": "cold stays cold",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second, the clothes are a clue, not proof. A coat is likelier on a cold day, but someone might simply overdress.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 550,
+       "y": 275,
+       "w": 210,
+       "h": 70,
+       "text": "2. a clue",
+       "size": 22,
+       "sub": "not proof",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now swap the weather for the market's regime, trending or choppy, and the clothes for each day's return. That's the trading version.",
+     "do": [
+      {
+       "note": "sw",
+       "x": 400,
+       "y": 420,
+       "text": "weather → trending or choppy   ·   clothes → today's return",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Layer one: the Markov property",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "We'll build the model in three layers. Layer one is a plain Markov chain: one state per day, from a short list. Here, just two: trending or choppy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "layer 1: a Markov chain",
+       "size": 26
+      },
+      {
+       "chip": "d0",
+       "x": 90,
+       "y": 95,
+       "text": "trend",
+       "tone": "blue"
+      },
+      {
+       "chip": "d1",
+       "x": 200,
+       "y": 95,
+       "text": "trend",
+       "tone": "blue"
+      },
+      {
+       "chip": "d2",
+       "x": 310,
+       "y": 95,
+       "text": "chop",
+       "tone": "amber"
+      },
+      {
+       "chip": "d3",
+       "x": 420,
+       "y": 95,
+       "text": "chop",
+       "tone": "amber"
+      },
+      {
+       "chip": "d4",
+       "x": 530,
+       "y": 95,
+       "text": "chop",
+       "tone": "amber"
+      },
+      {
+       "chip": "d5",
+       "x": 640,
+       "y": 95,
+       "text": "trend",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The one big assumption is the Markov property. Let's build it a piece at a time.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 190,
+       "size": 30,
+       "parts": [
+        [
+         "P(Sₜ | Sₜ₋₁, Sₜ₋₂, …, S₁)",
+         "l"
+        ],
+        [
+         "  =  ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "P(Sₜ | Sₜ₋₁)",
+         "r",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "S t is the state on day t. On the left is the chance of tomorrow's state, given the whole history of states before it.",
+     "do": [
+      {
+       "hl": "m",
+       "part": "l",
+       "tone": "blue"
+      },
+      {
+       "note": "nl",
+       "x": 230,
+       "y": 240,
+       "text": "given the whole history",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On the right, the chance given only today's state. The equals sign says the two are exactly the same. Once you know today, everything earlier adds nothing.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "e",
+        "r"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "note": "nr",
+       "x": 610,
+       "y": 240,
+       "text": "given only today",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Like guessing tomorrow's weather from today's alone. Real markets may have a longer memory, but this simplification is what makes the maths solvable.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "el",
+       "x": 110,
+       "y": 300,
+       "w": 580,
+       "h": 90,
+       "text": "only today matters for guessing tomorrow",
+       "size": 22,
+       "sub": "not perfectly true · it makes the maths solvable",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Layer two: a table of odds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Layer two. Put every one-step chance into one table, called the transition matrix, A.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "layer 2: the transition matrix A",
+       "size": 26
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "Aᵢⱼ = ",
+         "l"
+        ],
+        [
+         "P(Sₜ = j | Sₜ₋₁ = i)",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read A i j as: in state i today, the chance of state j tomorrow. Rows are today; columns are tomorrow.",
+     "do": [
+      {
+       "note": "ct",
+       "x": 480,
+       "y": 160,
+       "text": "tomorrow →",
+       "size": 20
+      },
+      {
+       "note": "cr",
+       "x": 130,
+       "y": 250,
+       "text": "today ↓",
+       "size": 20
+      },
+      {
+       "note": "c1",
+       "x": 380,
+       "y": 190,
+       "text": "trending",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "c2",
+       "x": 560,
+       "y": 190,
+       "text": "choppy",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "rl1",
+       "x": 170,
+       "y": 205,
+       "w": 120,
+       "h": 70,
+       "text": "trending",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "rl2",
+       "x": 170,
+       "y": 290,
+       "w": 120,
+       "h": 70,
+       "text": "choppy",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "m11",
+       "x": 310,
+       "y": 205,
+       "w": 150,
+       "h": 70,
+       "text": "stay",
+       "size": 22,
+       "sub": "A₁₁"
+      },
+      {
+       "box": "m12",
+       "x": 480,
+       "y": 205,
+       "w": 150,
+       "h": 70,
+       "text": "switch",
+       "size": 22,
+       "sub": "A₁₂"
+      },
+      {
+       "box": "m21",
+       "x": 310,
+       "y": 290,
+       "w": 150,
+       "h": 70,
+       "text": "switch",
+       "size": 22,
+       "sub": "A₂₁"
+      },
+      {
+       "box": "m22",
+       "x": 480,
+       "y": 290,
+       "w": 150,
+       "h": 70,
+       "text": "stay",
+       "size": 22,
+       "sub": "A₂₂"
+      }
+     ]
+    },
+    {
+     "say": "The diagonal holds the chances of staying put. That's how sticky each regime is. The other two cells say how often it switches.",
+     "do": [
+      {
+       "pulse": "m11"
+      },
+      {
+       "pulse": "m22"
+      }
+     ]
+    },
+    {
+     "say": "Near one means a slow, persistent regime. For two states, near one half means a daily coin flip, with no persistence.",
+     "do": [
+      {
+       "note": "dg",
+       "x": 400,
+       "y": 395,
+       "text": "near 1: very sticky   ·   near 0.5: a daily coin flip",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A question from the lesson's self-test. Every row of this table must add up to one. The columns don't have to. Why not? Pause and decide.",
+     "ask": {
+      "q": "Why must every row of A sum to 1, but not every column?",
+      "wait": 6
+     },
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "The worked example",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Each row is a complete list of where you can go next from today's state. You have to go somewhere, even if it's back where you were. So the row adds up to one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "rows sum to 1; columns needn't",
+       "size": 26
+      },
+      {
+       "box": "rl1",
+       "x": 170,
+       "y": 110,
+       "w": 120,
+       "h": 70,
+       "text": "trending",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "rl2",
+       "x": 170,
+       "y": 195,
+       "w": 120,
+       "h": 70,
+       "text": "choppy",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "m11",
+       "x": 310,
+       "y": 110,
+       "w": 150,
+       "h": 70,
+       "text": "stay",
+       "size": 22,
+       "sub": "A₁₁"
+      },
+      {
+       "box": "m12",
+       "x": 480,
+       "y": 110,
+       "w": 150,
+       "h": 70,
+       "text": "switch",
+       "size": 22,
+       "sub": "A₁₂"
+      },
+      {
+       "box": "m21",
+       "x": 310,
+       "y": 195,
+       "w": 150,
+       "h": 70,
+       "text": "switch",
+       "size": 22,
+       "sub": "A₂₁"
+      },
+      {
+       "box": "m22",
+       "x": 480,
+       "y": 195,
+       "w": 150,
+       "h": 70,
+       "text": "stay",
+       "size": 22,
+       "sub": "A₂₂"
+      },
+      {
+       "note": "s1",
+       "x": 690,
+       "y": 150,
+       "text": "= 1",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "s2",
+       "x": 690,
+       "y": 235,
+       "text": "= 1",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A column is the chance of arriving at one state. Nothing forces those to total one, because arrivals depend on how often you were in each starting state.",
+     "do": [
+      {
+       "note": "cq",
+       "x": 470,
+       "y": 295,
+       "text": "columns: no rule",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the lesson's worked example: made up but sensible, not fitted. Trending stays trending with chance 0.70, and flips to choppy with 0.30.",
+     "speak": "Now the lesson's worked example: made up but sensible, not fitted. Trending stays trending with chance nought point seven nought, and flips to choppy with nought point three nought.",
+     "do": [
+      {
+       "hide": "cq"
+      },
+      {
+       "sub": "m11",
+       "text": "0.70"
+      },
+      {
+       "sub": "m12",
+       "text": "0.30"
+      },
+      {
+       "pulse": "m11"
+      }
+     ]
+    },
+    {
+     "say": "Choppy stays choppy with 0.85, and flips to trending with 0.15. Both rows sum to one, as they must.",
+     "speak": "Choppy stays choppy with nought point eight five, and flips to trending with nought point one five. Both rows sum to one, as they must.",
+     "do": [
+      {
+       "sub": "m21",
+       "text": "0.15"
+      },
+      {
+       "sub": "m22",
+       "text": "0.85"
+      },
+      {
+       "pulse": "m22"
+      }
+     ]
+    },
+    {
+     "say": "Notice that choppy is the stickier regime. For currencies that's a sensible prior: range-bound trading is the common baseline, and real trends are rarer.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 80,
+       "text": "choppy is stickier: 0.85 vs 0.70",
+       "size": 22,
+       "sub": "range-bound is the common baseline in FX",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How long a spell lasts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A question in the spirit of the self-test. Trending stays put with chance 0.70 a day. On average, how many days does a trend last? Pause and decide.",
+     "speak": "A question in the spirit of the self-test. Trending stays put with chance nought point seven nought a day. On average, how many days does a trend last? Pause and decide.",
+     "ask": {
+      "q": "Trending stays put with chance 0.70 a day. How many days does a trend last on average?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "stay 0.70 a day: how long is a trend?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Build it up. A spell of exactly k days means staying k minus one times, then leaving once.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 92,
+       "size": 30,
+       "parts": [
+        [
+         "P(spell lasts k days) = ",
+         "l"
+        ],
+        [
+         "Aᵢᵢᵏ⁻¹",
+         "s",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "(1 − Aᵢᵢ)",
+         "q",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "g",
+       "part": "s"
+      },
+      {
+       "hl": "g",
+       "part": "s",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Times the chance of leaving. This shape is called a geometric distribution. A one-day spell is the most likely, and each longer spell is steadily rarer.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "x",
+        "q"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "q",
+       "tone": "red"
+      },
+      {
+       "chart": "gc",
+       "x": 40,
+       "y": 125,
+       "w": 470,
+       "h": 300,
+       "title": "chance a spell lasts k days",
+       "xd": [
+        0.4,
+        10.6
+       ],
+       "yd": [
+        0,
+        0.32
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         10,
+         "10 days"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "g7",
+       "chart": "gc",
+       "data": [
+        [
+         0.8,
+         0.3,
+         "",
+         "blue"
+        ],
+        [
+         1.8,
+         0.21,
+         "",
+         "blue"
+        ],
+        [
+         2.8,
+         0.147,
+         "",
+         "blue"
+        ],
+        [
+         3.8,
+         0.1029,
+         "",
+         "blue"
+        ],
+        [
+         4.8,
+         0.072,
+         "",
+         "blue"
+        ],
+        [
+         5.8,
+         0.0504,
+         "",
+         "blue"
+        ],
+        [
+         6.8,
+         0.0353,
+         "",
+         "blue"
+        ],
+        [
+         7.8,
+         0.0247,
+         "",
+         "blue"
+        ],
+        [
+         8.8,
+         0.0173,
+         "",
+         "blue"
+        ],
+        [
+         9.8,
+         0.0121,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "bars": "g8",
+       "chart": "gc",
+       "data": [
+        [
+         1.2,
+         0.15,
+         "",
+         "amber"
+        ],
+        [
+         2.2,
+         0.1275,
+         "",
+         "amber"
+        ],
+        [
+         3.2,
+         0.1084,
+         "",
+         "amber"
+        ],
+        [
+         4.2,
+         0.0921,
+         "",
+         "amber"
+        ],
+        [
+         5.2,
+         0.0783,
+         "",
+         "amber"
+        ],
+        [
+         6.2,
+         0.0666,
+         "",
+         "amber"
+        ],
+        [
+         7.2,
+         0.0566,
+         "",
+         "amber"
+        ],
+        [
+         8.2,
+         0.0481,
+         "",
+         "amber"
+        ],
+        [
+         9.2,
+         0.0409,
+         "",
+         "amber"
+        ],
+        [
+         10.2,
+         0.0347,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "note": "l7",
+       "chart": "gc",
+       "at": [
+        5.5,
+        0.27
+       ],
+       "text": "stay 0.70",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "l8",
+       "chart": "gc",
+       "at": [
+        5.5,
+        0.23
+       ],
+       "text": "stay 0.85",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The average of a geometric spell is simple: one over the chance of leaving.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "eq": "d",
+       "x": 645,
+       "y": 160,
+       "size": 30,
+       "tone": "amber",
+       "parts": [
+        [
+         "1 / (1 − Aᵢᵢ)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Trending: one over 0.30, about 3.3 days. Choppy: one over 0.15, about 6.7 days. Choppy lasts about twice as long.",
+     "speak": "Trending: one over nought point three nought, about 3 point three days. Choppy: one over nought point one five, about 6 point seven days. Choppy lasts about twice as long.",
+     "do": [
+      {
+       "box": "dt",
+       "x": 530,
+       "y": 200,
+       "w": 240,
+       "h": 76,
+       "text": "trending",
+       "size": 22,
+       "sub": "1/0.30 ≈ 3.3 days",
+       "tone": "blue"
+      },
+      {
+       "box": "dc",
+       "x": 530,
+       "y": 295,
+       "w": 240,
+       "h": 76,
+       "text": "choppy",
+       "size": 22,
+       "sub": "1/0.15 ≈ 6.7 days",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the table already tells you something concrete and checkable about how long regimes last, before you've looked at a single return.",
+     "do": [
+      {
+       "note": "ck",
+       "x": 650,
+       "y": 405,
+       "text": "concrete and checkable",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How much of the time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next: over a very long run, what share of days does the chain spend in each state? That's called the stationary distribution, pi star.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the long-run share of each state, π*",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "For two states there's a direct formula. Call a the chance of leaving trending, 0.30. Call b the chance of leaving choppy, 0.15.",
+     "speak": "For two states there's a direct formula. Call a the chance of leaving trending, nought point three nought. Call b the chance of leaving choppy, nought point one five.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "π*trending = ",
+         "l"
+        ],
+        [
+         "b",
+         "b",
+         "amber"
+        ],
+        [
+         " / (",
+         "o"
+        ],
+        [
+         "a",
+         "a",
+         "blue"
+        ],
+        [
+         " + ",
+         "pl"
+        ],
+        [
+         "b",
+         "b2",
+         "amber"
+        ],
+        [
+         ")",
+         "c"
+        ]
+       ]
+      },
+      {
+       "note": "ab",
+       "x": 400,
+       "y": 150,
+       "text": "a = 0.30 leave trending   ·   b = 0.15 leave choppy",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So trending's share is 0.15 over 0.45, about a third. Choppy gets the other two thirds.",
+     "speak": "So trending's share is nought point one five over nought point four five, about a third. Choppy gets the other two thirds.",
+     "do": [
+      {
+       "box": "sh1",
+       "x": 60,
+       "y": 180,
+       "w": 227,
+       "h": 70,
+       "text": "trending",
+       "size": 22,
+       "sub": "33%",
+       "tone": "blue"
+      },
+      {
+       "box": "sh2",
+       "x": 287,
+       "y": 180,
+       "w": 453,
+       "h": 70,
+       "text": "choppy",
+       "size": 22,
+       "sub": "67%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The check: the state you leave more often, you spend less time in. Trending leaves 30% of the time, so it gets the smaller share.",
+     "speak": "The check: the state you leave more often, you spend less time in. Trending leaves 30 percent of the time, so it gets the smaller share.",
+     "do": [
+      {
+       "note": "ck",
+       "x": 400,
+       "y": 280,
+       "text": "leave more often → spend less time there",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now predict, as the lesson asks. Keep stay-trending at 0.70, but make chop stickier: stay-choppy at 0.95. What share of the time is the market choppy now? Pause and decide.",
+     "speak": "Now predict, as the lesson asks. Keep stay-trending at nought point seven nought, but make chop stickier: stay-choppy at nought point nine five. What share of the time is the market choppy now? Pause and decide.",
+     "ask": {
+      "q": "Stay trending 0.70, stay choppy 0.95: what share of the time is the market choppy?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 160,
+       "y": 310,
+       "w": 480,
+       "h": 60,
+       "text": "stay trending 0.70 · stay choppy 0.95",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About 85.7%. Leaving choppy is now 0.05, so the choppy share is 0.30 over 0.35. And a chop spell now lasts one over 0.05: twenty days.",
+     "speak": "About 85 point seven percent. Leaving choppy is now nought point nought five, so the choppy share is nought point three nought over nought point three five. And a chop spell now lasts one over nought point nought five: twenty days.",
+     "do": [
+      {
+       "box": "an",
+       "x": 160,
+       "y": 380,
+       "w": 480,
+       "h": 60,
+       "text": "choppy ≈ 85.7% · a chop spell ≈ 20 days",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A small change on the diagonal, from 0.85 to 0.95, tripled the length of a choppy spell. Near one, small changes matter a lot.",
+     "speak": "A small change on the diagonal, from nought point eight five to nought point nine five, tripled the length of a choppy spell. Near one, small changes matter a lot.",
+     "do": [
+      {
+       "pulse": "an"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Layer three: the hidden part",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An HMM adds one twist: you can't see the state. Each day the hidden state emits an observation, O t, such as that day's return.",
+     "speak": "An H M M adds one twist: you can't see the state. Each day the hidden state emits an observation, O t, such as that day's return.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "layer 3: the state is hidden",
+       "size": 26
+      },
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 95,
+       "size": 32,
+       "parts": [
+        [
+         "Oₜ ~ P(Oₜ | Sₜ)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The standard choice for returns is a bell curve, a Gaussian, with its own mean, mu, and its own variance, sigma squared, for each state.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 150,
+       "size": 32,
+       "parts": [
+        [
+         "P(Oₜ | Sₜ = k) = N(Oₜ; ",
+         "l"
+        ],
+        [
+         "μₖ",
+         "mu",
+         "blue"
+        ],
+        [
+         ", ",
+         "c"
+        ],
+        [
+         "σₖ²",
+         "sg",
+         "amber"
+        ],
+        [
+         ")",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In the lesson's example, trending days drift up a little, about 0.04% a day, with less noise. Choppy days sit near zero, with more noise.",
+     "speak": "In the lesson's example, trending days drift up a little, about nought point nought four percent a day, with less noise. Choppy days sit near zero, with more noise.",
+     "do": [
+      {
+       "chart": "bc",
+       "x": 100,
+       "y": 185,
+       "w": 600,
+       "h": 220,
+       "title": "one day's return, by hidden state (shape illustrative)",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        0.95
+       ],
+       "xt": [
+        [
+         -2,
+         "−2%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2%"
+        ]
+       ],
+       "yt": [],
+       "pl": 30
+      },
+      {
+       "series": "bt",
+       "chart": "bc",
+       "pts": [
+        [
+         -3.0,
+         0.0
+        ],
+        [
+         -2.95,
+         0.0
+        ],
+        [
+         -2.9,
+         0.0
+        ],
+        [
+         -2.85,
+         0.0
+        ],
+        [
+         -2.8,
+         0.0
+        ],
+        [
+         -2.75,
+         0.0
+        ],
+        [
+         -2.7,
+         0.0
+        ],
+        [
+         -2.65,
+         0.0
+        ],
+        [
+         -2.6,
+         0.0
+        ],
+        [
+         -2.55,
+         0.0
+        ],
+        [
+         -2.5,
+         0.0
+        ],
+        [
+         -2.45,
+         0.0
+        ],
+        [
+         -2.4,
+         0.0
+        ],
+        [
+         -2.35,
+         0.0
+        ],
+        [
+         -2.3,
+         0.0
+        ],
+        [
+         -2.25,
+         0.0
+        ],
+        [
+         -2.2,
+         0.0
+        ],
+        [
+         -2.15,
+         0.0
+        ],
+        [
+         -2.1,
+         0.0
+        ],
+        [
+         -2.05,
+         0.0
+        ],
+        [
+         -2.0,
+         0.0
+        ],
+        [
+         -1.95,
+         0.0001
+        ],
+        [
+         -1.9,
+         0.0001
+        ],
+        [
+         -1.85,
+         0.0001
+        ],
+        [
+         -1.8,
+         0.0002
+        ],
+        [
+         -1.75,
+         0.0003
+        ],
+        [
+         -1.7,
+         0.0005
+        ],
+        [
+         -1.65,
+         0.0008
+        ],
+        [
+         -1.6,
+         0.0012
+        ],
+        [
+         -1.55,
+         0.0018
+        ],
+        [
+         -1.5,
+         0.0026
+        ],
+        [
+         -1.45,
+         0.0037
+        ],
+        [
+         -1.4,
+         0.0054
+        ],
+        [
+         -1.35,
+         0.0076
+        ],
+        [
+         -1.3,
+         0.0107
+        ],
+        [
+         -1.25,
+         0.0148
+        ],
+        [
+         -1.2,
+         0.0202
+        ],
+        [
+         -1.15,
+         0.0273
+        ],
+        [
+         -1.1,
+         0.0364
+        ],
+        [
+         -1.05,
+         0.0479
+        ],
+        [
+         -1.0,
+         0.0623
+        ],
+        [
+         -0.95,
+         0.08
+        ],
+        [
+         -0.9,
+         0.1016
+        ],
+        [
+         -0.85,
+         0.1273
+        ],
+        [
+         -0.8,
+         0.1576
+        ],
+        [
+         -0.75,
+         0.1928
+        ],
+        [
+         -0.7,
+         0.2328
+        ],
+        [
+         -0.65,
+         0.2778
+        ],
+        [
+         -0.6,
+         0.3274
+        ],
+        [
+         -0.55,
+         0.381
+        ],
+        [
+         -0.5,
+         0.4381
+        ],
+        [
+         -0.45,
+         0.4975
+        ],
+        [
+         -0.4,
+         0.558
+        ],
+        [
+         -0.35,
+         0.6182
+        ],
+        [
+         -0.3,
+         0.6765
+        ],
+        [
+         -0.25,
+         0.7312
+        ],
+        [
+         -0.2,
+         0.7807
+        ],
+        [
+         -0.15,
+         0.8232
+        ],
+        [
+         -0.1,
+         0.8575
+        ],
+        [
+         -0.05,
+         0.8822
+        ],
+        [
+         0.0,
+         0.8965
+        ],
+        [
+         0.05,
+         0.8998
+        ],
+        [
+         0.1,
+         0.892
+        ],
+        [
+         0.15,
+         0.8735
+        ],
+        [
+         0.2,
+         0.8449
+        ],
+        [
+         0.25,
+         0.8071
+        ],
+        [
+         0.3,
+         0.7616
+        ],
+        [
+         0.35,
+         0.7099
+        ],
+        [
+         0.4,
+         0.6535
+        ],
+        [
+         0.45,
+         0.5943
+        ],
+        [
+         0.5,
+         0.5337
+        ],
+        [
+         0.55,
+         0.4735
+        ],
+        [
+         0.6,
+         0.4149
+        ],
+        [
+         0.65,
+         0.3591
+        ],
+        [
+         0.7,
+         0.307
+        ],
+        [
+         0.75,
+         0.2592
+        ],
+        [
+         0.8,
+         0.2162
+        ],
+        [
+         0.85,
+         0.1781
+        ],
+        [
+         0.9,
+         0.1449
+        ],
+        [
+         0.95,
+         0.1165
+        ],
+        [
+         1.0,
+         0.0925
+        ],
+        [
+         1.05,
+         0.0725
+        ],
+        [
+         1.1,
+         0.0562
+        ],
+        [
+         1.15,
+         0.043
+        ],
+        [
+         1.2,
+         0.0325
+        ],
+        [
+         1.25,
+         0.0242
+        ],
+        [
+         1.3,
+         0.0179
+        ],
+        [
+         1.35,
+         0.013
+        ],
+        [
+         1.4,
+         0.0094
+        ],
+        [
+         1.45,
+         0.0066
+        ],
+        [
+         1.5,
+         0.0047
+        ],
+        [
+         1.55,
+         0.0032
+        ],
+        [
+         1.6,
+         0.0022
+        ],
+        [
+         1.65,
+         0.0015
+        ],
+        [
+         1.7,
+         0.001
+        ],
+        [
+         1.75,
+         0.0007
+        ],
+        [
+         1.8,
+         0.0004
+        ],
+        [
+         1.85,
+         0.0003
+        ],
+        [
+         1.9,
+         0.0002
+        ],
+        [
+         1.95,
+         0.0001
+        ],
+        [
+         2.0,
+         0.0001
+        ],
+        [
+         2.05,
+         0.0
+        ],
+        [
+         2.1,
+         0.0
+        ],
+        [
+         2.15,
+         0.0
+        ],
+        [
+         2.2,
+         0.0
+        ],
+        [
+         2.25,
+         0.0
+        ],
+        [
+         2.3,
+         0.0
+        ],
+        [
+         2.35,
+         0.0
+        ],
+        [
+         2.4,
+         0.0
+        ],
+        [
+         2.45,
+         0.0
+        ],
+        [
+         2.5,
+         0.0
+        ],
+        [
+         2.55,
+         0.0
+        ],
+        [
+         2.6,
+         0.0
+        ],
+        [
+         2.65,
+         0.0
+        ],
+        [
+         2.7,
+         0.0
+        ],
+        [
+         2.75,
+         0.0
+        ],
+        [
+         2.8,
+         0.0
+        ],
+        [
+         2.85,
+         0.0
+        ],
+        [
+         2.9,
+         0.0
+        ],
+        [
+         2.95,
+         0.0
+        ],
+        [
+         3.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "label": "trending",
+       "lat": [
+        0.7,
+        0.75
+       ]
+      },
+      {
+       "series": "bh",
+       "chart": "bc",
+       "pts": [
+        [
+         -3.0,
+         0.0045
+        ],
+        [
+         -2.95,
+         0.0052
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.85,
+         0.007
+        ],
+        [
+         -2.8,
+         0.008
+        ],
+        [
+         -2.75,
+         0.0092
+        ],
+        [
+         -2.7,
+         0.0106
+        ],
+        [
+         -2.65,
+         0.0121
+        ],
+        [
+         -2.6,
+         0.0138
+        ],
+        [
+         -2.55,
+         0.0157
+        ],
+        [
+         -2.5,
+         0.0178
+        ],
+        [
+         -2.45,
+         0.0201
+        ],
+        [
+         -2.4,
+         0.0227
+        ],
+        [
+         -2.35,
+         0.0256
+        ],
+        [
+         -2.3,
+         0.0288
+        ],
+        [
+         -2.25,
+         0.0322
+        ],
+        [
+         -2.2,
+         0.036
+        ],
+        [
+         -2.15,
+         0.0402
+        ],
+        [
+         -2.1,
+         0.0447
+        ],
+        [
+         -2.05,
+         0.0495
+        ],
+        [
+         -2.0,
+         0.0548
+        ],
+        [
+         -1.95,
+         0.0605
+        ],
+        [
+         -1.9,
+         0.0666
+        ],
+        [
+         -1.85,
+         0.0732
+        ],
+        [
+         -1.8,
+         0.0801
+        ],
+        [
+         -1.75,
+         0.0876
+        ],
+        [
+         -1.7,
+         0.0955
+        ],
+        [
+         -1.65,
+         0.1038
+        ],
+        [
+         -1.6,
+         0.1126
+        ],
+        [
+         -1.55,
+         0.1218
+        ],
+        [
+         -1.5,
+         0.1315
+        ],
+        [
+         -1.45,
+         0.1415
+        ],
+        [
+         -1.4,
+         0.152
+        ],
+        [
+         -1.35,
+         0.1628
+        ],
+        [
+         -1.3,
+         0.174
+        ],
+        [
+         -1.25,
+         0.1854
+        ],
+        [
+         -1.2,
+         0.1971
+        ],
+        [
+         -1.15,
+         0.2091
+        ],
+        [
+         -1.1,
+         0.2212
+        ],
+        [
+         -1.05,
+         0.2334
+        ],
+        [
+         -1.0,
+         0.2456
+        ],
+        [
+         -0.95,
+         0.2579
+        ],
+        [
+         -0.9,
+         0.2701
+        ],
+        [
+         -0.85,
+         0.2822
+        ],
+        [
+         -0.8,
+         0.2941
+        ],
+        [
+         -0.75,
+         0.3057
+        ],
+        [
+         -0.7,
+         0.317
+        ],
+        [
+         -0.65,
+         0.3279
+        ],
+        [
+         -0.6,
+         0.3383
+        ],
+        [
+         -0.55,
+         0.3482
+        ],
+        [
+         -0.5,
+         0.3574
+        ],
+        [
+         -0.45,
+         0.366
+        ],
+        [
+         -0.4,
+         0.3739
+        ],
+        [
+         -0.35,
+         0.3809
+        ],
+        [
+         -0.3,
+         0.3872
+        ],
+        [
+         -0.25,
+         0.3925
+        ],
+        [
+         -0.2,
+         0.397
+        ],
+        [
+         -0.15,
+         0.4005
+        ],
+        [
+         -0.1,
+         0.403
+        ],
+        [
+         -0.05,
+         0.4045
+        ],
+        [
+         0.0,
+         0.405
+        ],
+        [
+         0.05,
+         0.4045
+        ],
+        [
+         0.1,
+         0.403
+        ],
+        [
+         0.15,
+         0.4005
+        ],
+        [
+         0.2,
+         0.397
+        ],
+        [
+         0.25,
+         0.3925
+        ],
+        [
+         0.3,
+         0.3872
+        ],
+        [
+         0.35,
+         0.3809
+        ],
+        [
+         0.4,
+         0.3739
+        ],
+        [
+         0.45,
+         0.366
+        ],
+        [
+         0.5,
+         0.3574
+        ],
+        [
+         0.55,
+         0.3482
+        ],
+        [
+         0.6,
+         0.3383
+        ],
+        [
+         0.65,
+         0.3279
+        ],
+        [
+         0.7,
+         0.317
+        ],
+        [
+         0.75,
+         0.3057
+        ],
+        [
+         0.8,
+         0.2941
+        ],
+        [
+         0.85,
+         0.2822
+        ],
+        [
+         0.9,
+         0.2701
+        ],
+        [
+         0.95,
+         0.2579
+        ],
+        [
+         1.0,
+         0.2456
+        ],
+        [
+         1.05,
+         0.2334
+        ],
+        [
+         1.1,
+         0.2212
+        ],
+        [
+         1.15,
+         0.2091
+        ],
+        [
+         1.2,
+         0.1971
+        ],
+        [
+         1.25,
+         0.1854
+        ],
+        [
+         1.3,
+         0.174
+        ],
+        [
+         1.35,
+         0.1628
+        ],
+        [
+         1.4,
+         0.152
+        ],
+        [
+         1.45,
+         0.1415
+        ],
+        [
+         1.5,
+         0.1315
+        ],
+        [
+         1.55,
+         0.1218
+        ],
+        [
+         1.6,
+         0.1126
+        ],
+        [
+         1.65,
+         0.1038
+        ],
+        [
+         1.7,
+         0.0955
+        ],
+        [
+         1.75,
+         0.0876
+        ],
+        [
+         1.8,
+         0.0801
+        ],
+        [
+         1.85,
+         0.0732
+        ],
+        [
+         1.9,
+         0.0666
+        ],
+        [
+         1.95,
+         0.0605
+        ],
+        [
+         2.0,
+         0.0548
+        ],
+        [
+         2.05,
+         0.0495
+        ],
+        [
+         2.1,
+         0.0447
+        ],
+        [
+         2.15,
+         0.0402
+        ],
+        [
+         2.2,
+         0.036
+        ],
+        [
+         2.25,
+         0.0322
+        ],
+        [
+         2.3,
+         0.0288
+        ],
+        [
+         2.35,
+         0.0256
+        ],
+        [
+         2.4,
+         0.0227
+        ],
+        [
+         2.45,
+         0.0201
+        ],
+        [
+         2.5,
+         0.0178
+        ],
+        [
+         2.55,
+         0.0157
+        ],
+        [
+         2.6,
+         0.0138
+        ],
+        [
+         2.65,
+         0.0121
+        ],
+        [
+         2.7,
+         0.0106
+        ],
+        [
+         2.75,
+         0.0092
+        ],
+        [
+         2.8,
+         0.008
+        ],
+        [
+         2.85,
+         0.007
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         2.95,
+         0.0052
+        ],
+        [
+         3.0,
+         0.0045
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "label": "choppy",
+       "lat": [
+        1.6,
+        0.25
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look how little the centres differ. In this set-up, what really tells the two apart is the width: the noise. Keep that in mind for our tests at the end.",
+     "do": [
+      {
+       "note": "wd",
+       "x": 400,
+       "y": 432,
+       "text": "the centres barely differ; the width does the work",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So one return is like one photo of a coat: a hint, not proof.",
+     "do": [
+      {
+       "pulse": "bt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole model in three pieces",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the layers together and the whole model is one bundle, called theta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an HMM is fully specified by θ",
+       "size": 26
+      },
+      {
+       "eq": "th",
+       "x": 400,
+       "y": 105,
+       "size": 40,
+       "parts": [
+        [
+         "θ = ( ",
+         "l"
+        ],
+        [
+         "A",
+         "A",
+         "blue"
+        ],
+        [
+         ", ",
+         "c1"
+        ],
+        [
+         "π",
+         "pi",
+         "green"
+        ],
+        [
+         ", ",
+         "c2"
+        ],
+        [
+         "{μₖ, σₖ²}",
+         "em",
+         "amber"
+        ],
+        [
+         " )",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A, the transition matrix: how the hidden state moves from one day to the next.",
+     "do": [
+      {
+       "hl": "th",
+       "part": "A",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 165,
+       "w": 230,
+       "h": 110,
+       "text": "A",
+       "size": 26,
+       "sub": "how it moves",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Pi, the starting odds: where the chain is likely to begin, before any data comes in.",
+     "do": [
+      {
+       "hl": "th",
+       "part": "pi",
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 285,
+       "y": 165,
+       "w": 230,
+       "h": 110,
+       "text": "π",
+       "size": 26,
+       "sub": "where it starts",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the emission settings, a mean and a variance per state: what each state looks like once you can see it.",
+     "do": [
+      {
+       "hl": "th",
+       "part": "em",
+       "tone": "amber"
+      },
+      {
+       "box": "b3",
+       "x": 530,
+       "y": 165,
+       "w": 230,
+       "h": 110,
+       "text": "μₖ, σₖ²",
+       "size": 26,
+       "sub": "how each looks",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One more choice is yours: N, the number of states. Two, or three with a high-volatility crisis state.",
+     "do": [
+      {
+       "hl": "th"
+      },
+      {
+       "box": "nn",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 80,
+       "text": "N, the number of states",
+       "size": 22,
+       "sub": "your design choice: 2, or 3 with a crisis state"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the model gets to see",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a simulated market built from this model: a hundred days of returns. Some days are quiet. Some are noisy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a simulated market: 100 days of returns",
+       "size": 26
+      },
+      {
+       "chart": "sm",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "",
+       "xd": [
+        -1,
+        100
+       ],
+       "yd": [
+        -3.3,
+        3.3
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         99,
+         "100"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "so",
+       "chart": "sm",
+       "pts": [
+        [
+         0,
+         -0.075
+        ],
+        [
+         1,
+         -0.73
+        ],
+        [
+         2,
+         -0.227
+        ],
+        [
+         3,
+         -0.53
+        ],
+        [
+         4,
+         -1.656
+        ],
+        [
+         5,
+         0.028
+        ],
+        [
+         6,
+         -0.488
+        ],
+        [
+         7,
+         0.905
+        ],
+        [
+         8,
+         -0.125
+        ],
+        [
+         9,
+         0.93
+        ],
+        [
+         10,
+         0.771
+        ],
+        [
+         11,
+         -0.495
+        ],
+        [
+         12,
+         -0.107
+        ],
+        [
+         13,
+         -0.195
+        ],
+        [
+         14,
+         -0.163
+        ],
+        [
+         15,
+         0.41
+        ],
+        [
+         16,
+         -0.518
+        ],
+        [
+         17,
+         -0.42
+        ],
+        [
+         18,
+         -0.323
+        ],
+        [
+         19,
+         0.669
+        ],
+        [
+         20,
+         -0.123
+        ],
+        [
+         21,
+         -0.031
+        ],
+        [
+         22,
+         -0.352
+        ],
+        [
+         23,
+         0.223
+        ],
+        [
+         24,
+         -0.793
+        ],
+        [
+         25,
+         -0.679
+        ],
+        [
+         26,
+         -2.05
+        ],
+        [
+         27,
+         -1.658
+        ],
+        [
+         28,
+         0.17
+        ],
+        [
+         29,
+         0.74
+        ],
+        [
+         30,
+         -1.683
+        ],
+        [
+         31,
+         0.142
+        ],
+        [
+         32,
+         0.165
+        ],
+        [
+         33,
+         3.022
+        ],
+        [
+         34,
+         -1.014
+        ],
+        [
+         35,
+         -0.692
+        ],
+        [
+         36,
+         -1.073
+        ],
+        [
+         37,
+         0.799
+        ],
+        [
+         38,
+         1.021
+        ],
+        [
+         39,
+         -0.294
+        ],
+        [
+         40,
+         1.492
+        ],
+        [
+         41,
+         2.079
+        ],
+        [
+         42,
+         -0.488
+        ],
+        [
+         43,
+         0.529
+        ],
+        [
+         44,
+         -0.214
+        ],
+        [
+         45,
+         -0.654
+        ],
+        [
+         46,
+         -0.482
+        ],
+        [
+         47,
+         -0.254
+        ],
+        [
+         48,
+         -1.302
+        ],
+        [
+         49,
+         -0.005
+        ],
+        [
+         50,
+         0.393
+        ],
+        [
+         51,
+         -0.39
+        ],
+        [
+         52,
+         -0.201
+        ],
+        [
+         53,
+         -0.921
+        ],
+        [
+         54,
+         0.368
+        ],
+        [
+         55,
+         -0.114
+        ],
+        [
+         56,
+         0.92
+        ],
+        [
+         57,
+         -0.324
+        ],
+        [
+         58,
+         -1.477
+        ],
+        [
+         59,
+         0.556
+        ],
+        [
+         60,
+         -0.307
+        ],
+        [
+         61,
+         1.134
+        ],
+        [
+         62,
+         0.709
+        ],
+        [
+         63,
+         -2.635
+        ],
+        [
+         64,
+         -1.981
+        ],
+        [
+         65,
+         0.022
+        ],
+        [
+         66,
+         -0.761
+        ],
+        [
+         67,
+         -2.251
+        ],
+        [
+         68,
+         -0.544
+        ],
+        [
+         69,
+         1.28
+        ],
+        [
+         70,
+         0.626
+        ],
+        [
+         71,
+         -0.895
+        ],
+        [
+         72,
+         0.277
+        ],
+        [
+         73,
+         0.492
+        ],
+        [
+         74,
+         -0.047
+        ],
+        [
+         75,
+         0.834
+        ],
+        [
+         76,
+         -0.283
+        ],
+        [
+         77,
+         0.983
+        ],
+        [
+         78,
+         0.727
+        ],
+        [
+         79,
+         0.27
+        ],
+        [
+         80,
+         0.138
+        ],
+        [
+         81,
+         0.052
+        ],
+        [
+         82,
+         -0.383
+        ],
+        [
+         83,
+         0.478
+        ],
+        [
+         84,
+         0.61
+        ],
+        [
+         85,
+         0.39
+        ],
+        [
+         86,
+         0.164
+        ],
+        [
+         87,
+         0.101
+        ],
+        [
+         88,
+         -0.937
+        ],
+        [
+         89,
+         -0.661
+        ],
+        [
+         90,
+         -1.451
+        ],
+        [
+         91,
+         0.478
+        ],
+        [
+         92,
+         -0.907
+        ],
+        [
+         93,
+         0.415
+        ],
+        [
+         94,
+         -0.26
+        ],
+        [
+         95,
+         1.416
+        ],
+        [
+         96,
+         1.563
+        ],
+        [
+         97,
+         0.727
+        ],
+        [
+         98,
+         1.138
+        ],
+        [
+         99,
+         -0.31
+        ]
+       ],
+       "tone": "chalk",
+       "ms": 2400,
+       "width": 1.8
+      }
+     ]
+    },
+    {
+     "say": "This is all you ever get in real data. No labels, no colours. Just the line.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "this is all the data you get",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now let's lift the curtain. The blue bands are the days the simulation was secretly trending. Everything else was choppy.",
+     "do": [
+      {
+       "gap": "sh0",
+       "chart": "sm",
+       "top": [
+        [
+         11.5,
+         3.3
+        ],
+        [
+         15.5,
+         3.3
+        ]
+       ],
+       "bot": [
+        [
+         11.5,
+         -3.3
+        ],
+        [
+         15.5,
+         -3.3
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh1",
+       "chart": "sm",
+       "top": [
+        [
+         17.5,
+         3.3
+        ],
+        [
+         22.5,
+         3.3
+        ]
+       ],
+       "bot": [
+        [
+         17.5,
+         -3.3
+        ],
+        [
+         22.5,
+         -3.3
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh2",
+       "chart": "sm",
+       "top": [
+        [
+         48.5,
+         3.3
+        ],
+        [
+         52.5,
+         3.3
+        ]
+       ],
+       "bot": [
+        [
+         48.5,
+         -3.3
+        ],
+        [
+         52.5,
+         -3.3
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh3",
+       "chart": "sm",
+       "top": [
+        [
+         72.5,
+         3.3
+        ],
+        [
+         86.5,
+         3.3
+        ]
+       ],
+       "bot": [
+        [
+         72.5,
+         -3.3
+        ],
+        [
+         86.5,
+         -3.3
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh4",
+       "chart": "sm",
+       "top": [
+        [
+         92.5,
+         3.3
+        ],
+        [
+         94.5,
+         3.3
+        ]
+       ],
+       "bot": [
+        [
+         92.5,
+         -3.3
+        ],
+        [
+         94.5,
+         -3.3
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh5",
+       "chart": "sm",
+       "top": [
+        [
+         96.5,
+         3.3
+        ],
+        [
+         97.5,
+         3.3
+        ]
+       ],
+       "bot": [
+        [
+         96.5,
+         -3.3
+        ],
+        [
+         97.5,
+         -3.3
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "blue: hidden trending days · the rest: choppy",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the inference problem. Given only the line, how confident can you be about which hidden state produced each stretch?",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 432,
+       "text": "given only the line, which state made each stretch?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three questions, three tools",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Nearly all practical use of an HMM comes down to three questions, each with its own classic tool.",
+     "speak": "Nearly all practical use of an H M M comes down to three questions, each with its own classic tool.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three questions, three tools",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One, evaluation. How believable is this whole story overall? The tool is the forward algorithm.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "1. evaluation: how likely is this data?",
+       "size": 22,
+       "sub": "the forward algorithm",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two, decoding. What's the single most likely thing that happened, day by day? The tool is Viterbi.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 90,
+       "text": "2. decoding: what was the hidden path?",
+       "size": 22,
+       "sub": "the Viterbi algorithm",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Three, learning. I don't even know the rules of the game yet. Can you work them out just by watching? The tool is Baum-Welch.",
+     "speak": "Three, learning. I don't even know the rules of the game yet. Can you work them out just by watching? The tool is Baum Welch.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 90,
+       "text": "3. learning: what are A and the emissions?",
+       "size": 22,
+       "sub": "the Baum-Welch algorithm",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Evaluation: the forward algorithm",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Evaluation asks: how likely is the whole observed sequence, given the model? It's written P of O one to T, given theta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "evaluation: the forward algorithm",
+       "size": 26
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 88,
+       "size": 32,
+       "parts": [
+        [
+         "P(O₁:T | θ)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The trouble is the number of hidden paths that could have produced the same data. Here are two states per day, and every route between them.",
+     "do": [
+      {
+       "box": "nT0",
+       "x": 62,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC0",
+       "x": 62,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT1",
+       "x": 182,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC1",
+       "x": 182,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT2",
+       "x": 302,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC2",
+       "x": 302,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT3",
+       "x": 422,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC3",
+       "x": 422,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT4",
+       "x": 542,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC4",
+       "x": 542,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT5",
+       "x": 662,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC5",
+       "x": 662,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "line": "kTT0",
+       "points": [
+        [
+         118,
+         150
+        ],
+        [
+         182,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC0",
+       "points": [
+        [
+         118,
+         150
+        ],
+        [
+         182,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT0",
+       "points": [
+        [
+         118,
+         250
+        ],
+        [
+         182,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC0",
+       "points": [
+        [
+         118,
+         250
+        ],
+        [
+         182,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTT1",
+       "points": [
+        [
+         238,
+         150
+        ],
+        [
+         302,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC1",
+       "points": [
+        [
+         238,
+         150
+        ],
+        [
+         302,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT1",
+       "points": [
+        [
+         238,
+         250
+        ],
+        [
+         302,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC1",
+       "points": [
+        [
+         238,
+         250
+        ],
+        [
+         302,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTT2",
+       "points": [
+        [
+         358,
+         150
+        ],
+        [
+         422,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC2",
+       "points": [
+        [
+         358,
+         150
+        ],
+        [
+         422,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT2",
+       "points": [
+        [
+         358,
+         250
+        ],
+        [
+         422,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC2",
+       "points": [
+        [
+         358,
+         250
+        ],
+        [
+         422,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTT3",
+       "points": [
+        [
+         478,
+         150
+        ],
+        [
+         542,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC3",
+       "points": [
+        [
+         478,
+         150
+        ],
+        [
+         542,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT3",
+       "points": [
+        [
+         478,
+         250
+        ],
+        [
+         542,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC3",
+       "points": [
+        [
+         478,
+         250
+        ],
+        [
+         542,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTT4",
+       "points": [
+        [
+         598,
+         150
+        ],
+        [
+         662,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC4",
+       "points": [
+        [
+         598,
+         150
+        ],
+        [
+         662,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT4",
+       "points": [
+        [
+         598,
+         250
+        ],
+        [
+         662,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC4",
+       "points": [
+        [
+         598,
+         250
+        ],
+        [
+         662,
+         250
+        ]
+       ],
+       "width": 1.5
+      }
+     ]
+    },
+    {
+     "say": "With two states, each extra day doubles the number of paths. Ten days is already over a thousand. Adding them all up one by one is hopeless for real data.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 320,
+       "text": "2 states: each day doubles the paths · 10 days > 1,000",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The forward algorithm walks through day by day. For each state it keeps one running number: the chance of being here now, having produced everything so far. Each day reuses yesterday's numbers.",
+     "do": [
+      {
+       "hide": "ex"
+      },
+      {
+       "note": "fw",
+       "x": 400,
+       "y": 320,
+       "text": "keep one running total per state · reuse yesterday's work",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the work grows only in step with the length of the data. It's the tool for comparing models, say two states against three.",
+     "do": [
+      {
+       "note": "cm",
+       "x": 400,
+       "y": 365,
+       "text": "use: compare models, 2 states vs 3",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Decoding: Viterbi",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Decoding asks a different question: what was the single most likely hidden path? That gives each past day a label, trending or choppy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "decoding: the Viterbi algorithm",
+       "size": 26
+      },
+      {
+       "box": "nT0",
+       "x": 62,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC0",
+       "x": 62,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT1",
+       "x": 182,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC1",
+       "x": 182,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT2",
+       "x": 302,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC2",
+       "x": 302,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT3",
+       "x": 422,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC3",
+       "x": 422,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT4",
+       "x": 542,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC4",
+       "x": 542,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nT5",
+       "x": 662,
+       "y": 128,
+       "w": 56,
+       "h": 44,
+       "text": "T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nC5",
+       "x": 662,
+       "y": 228,
+       "w": 56,
+       "h": 44,
+       "text": "C",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "line": "kTT0",
+       "points": [
+        [
+         118,
+         150
+        ],
+        [
+         182,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC0",
+       "points": [
+        [
+         118,
+         150
+        ],
+        [
+         182,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT0",
+       "points": [
+        [
+         118,
+         250
+        ],
+        [
+         182,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC0",
+       "points": [
+        [
+         118,
+         250
+        ],
+        [
+         182,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTT1",
+       "points": [
+        [
+         238,
+         150
+        ],
+        [
+         302,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC1",
+       "points": [
+        [
+         238,
+         150
+        ],
+        [
+         302,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT1",
+       "points": [
+        [
+         238,
+         250
+        ],
+        [
+         302,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC1",
+       "points": [
+        [
+         238,
+         250
+        ],
+        [
+         302,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTT2",
+       "points": [
+        [
+         358,
+         150
+        ],
+        [
+         422,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC2",
+       "points": [
+        [
+         358,
+         150
+        ],
+        [
+         422,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT2",
+       "points": [
+        [
+         358,
+         250
+        ],
+        [
+         422,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC2",
+       "points": [
+        [
+         358,
+         250
+        ],
+        [
+         422,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTT3",
+       "points": [
+        [
+         478,
+         150
+        ],
+        [
+         542,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC3",
+       "points": [
+        [
+         478,
+         150
+        ],
+        [
+         542,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT3",
+       "points": [
+        [
+         478,
+         250
+        ],
+        [
+         542,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC3",
+       "points": [
+        [
+         478,
+         250
+        ],
+        [
+         542,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTT4",
+       "points": [
+        [
+         598,
+         150
+        ],
+        [
+         662,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kTC4",
+       "points": [
+        [
+         598,
+         150
+        ],
+        [
+         662,
+         250
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCT4",
+       "points": [
+        [
+         598,
+         250
+        ],
+        [
+         662,
+         150
+        ]
+       ],
+       "width": 1.5
+      },
+      {
+       "line": "kCC4",
+       "points": [
+        [
+         598,
+         250
+        ],
+        [
+         662,
+         250
+        ]
+       ],
+       "width": 1.5
+      }
+     ]
+    },
+    {
+     "say": "Viterbi also walks the grid day by day. But at each state it keeps only the best path arriving there, and throws the rest away. A path that's already beaten can never become part of the overall best one.",
+     "do": [
+      {
+       "line": "bp",
+       "points": [
+        [
+         90,
+         250
+        ],
+        [
+         210,
+         250
+        ],
+        [
+         330,
+         150
+        ],
+        [
+         450,
+         150
+        ],
+        [
+         570,
+         250
+        ],
+        [
+         690,
+         250
+        ]
+       ],
+       "tone": "purple",
+       "width": 5,
+       "ms": 1600
+      },
+      {
+       "note": "vb",
+       "x": 400,
+       "y": 320,
+       "text": "keep only the best path into each state",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's self-test asks this. The forward algorithm and Viterbi walk through the same grid. So what's the difference in the question each one answers? Pause and decide.",
+     "ask": {
+      "q": "Forward algorithm vs Viterbi: what question does each answer, and why are they different?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "The forward algorithm adds up every path: how plausible is the data overall. Viterbi picks out the one best path: what specifically happened.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 345,
+       "w": 350,
+       "h": 80,
+       "text": "forward: sum all paths",
+       "size": 21,
+       "sub": "is the data plausible?",
+       "tone": "blue"
+      },
+      {
+       "box": "f2",
+       "x": 410,
+       "y": 345,
+       "w": 350,
+       "h": 80,
+       "text": "Viterbi: the one best path",
+       "size": 21,
+       "sub": "what happened?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "They differ because many so-so paths can add up to a plausible story, without any single path standing out.",
+     "do": [
+      {
+       "pulse": "f1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Learning: Baum-Welch",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The hardest question in practice: you don't know the transition odds, or each state's mean and variance. You have to learn them from history.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "learning: Baum-Welch, a kind of EM",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The standard tool is Baum-Welch, a special case of a method called expectation-maximisation, or EM. It alternates two steps.",
+     "speak": "The standard tool is Baum Welch, a special case of a method called expectation maximisation, or E M. It alternates two steps.",
+     "do": [
+      {
+       "box": "e",
+       "x": 60,
+       "y": 100,
+       "w": 300,
+       "h": 110,
+       "text": "E-step",
+       "size": 26,
+       "sub": "guess the states",
+       "tone": "blue"
+      },
+      {
+       "box": "mm",
+       "x": 440,
+       "y": 100,
+       "w": 300,
+       "h": 110,
+       "text": "M-step",
+       "size": 26,
+       "sub": "refit the parameters",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The E-step: using the current guess of the model, work out for every day the probability of each hidden state. It's a soft labelling, not a single best path.",
+     "do": [
+      {
+       "pulse": "e"
+      },
+      {
+       "arrow": [
+        "e",
+        "mm"
+       ],
+       "label": "soft labels",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "The M-step: treat those probabilities as weights, and re-estimate the transition table and each state's mean and variance, as if the guess were true.",
+     "do": [
+      {
+       "pulse": "mm"
+      },
+      {
+       "arrow": [
+        "mm",
+        "e"
+       ],
+       "label": "better model",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "Repeat until the parameters stop changing. Each full round never lowers the model's fit to the data.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 280,
+       "text": "repeat · the fit never gets worse",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It only promises a local best, so real fits restart from several random starts and keep the best. The same guess, refit, repeat pattern drives K-means clustering.",
+     "speak": "It only promises a local best, so real fits restart from several random starts and keep the best. The same guess, refit, repeat pattern drives K means clustering.",
+     "do": [
+      {
+       "box": "lo",
+       "x": 110,
+       "y": 315,
+       "w": 580,
+       "h": 80,
+       "text": "only a local best",
+       "size": 22,
+       "sub": "restart from several random starts · keep the best",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Live means filtered",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the classic trap: label every past day with Viterbi, then backtest a rule that trades on those labels.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "live trading needs the filtered probability",
+       "size": 26
+      },
+      {
+       "chart": "fp",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 262,
+       "title": "",
+       "xd": [
+        -1,
+        100
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         99,
+         "100"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "gap": "sh0",
+       "chart": "fp",
+       "top": [
+        [
+         11.5,
+         1
+        ],
+        [
+         15.5,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         11.5,
+         0
+        ],
+        [
+         15.5,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh1",
+       "chart": "fp",
+       "top": [
+        [
+         17.5,
+         1
+        ],
+        [
+         22.5,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         17.5,
+         0
+        ],
+        [
+         22.5,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh2",
+       "chart": "fp",
+       "top": [
+        [
+         48.5,
+         1
+        ],
+        [
+         52.5,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         48.5,
+         0
+        ],
+        [
+         52.5,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh3",
+       "chart": "fp",
+       "top": [
+        [
+         72.5,
+         1
+        ],
+        [
+         86.5,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         72.5,
+         0
+        ],
+        [
+         86.5,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh4",
+       "chart": "fp",
+       "top": [
+        [
+         92.5,
+         1
+        ],
+        [
+         94.5,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         92.5,
+         0
+        ],
+        [
+         94.5,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "gap": "sh5",
+       "chart": "fp",
+       "top": [
+        [
+         96.5,
+         1
+        ],
+        [
+         97.5,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         96.5,
+         0
+        ],
+        [
+         97.5,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      }
+     ]
+    },
+    {
+     "say": "Same simulated market. This dashed line is the model's chance that each day was a trending day, worked out from the whole sequence, including days that came later. It's called the smoothed probability.",
+     "do": [
+      {
+       "series": "sg",
+       "chart": "fp",
+       "pts": [
+        [
+         0,
+         0.481
+        ],
+        [
+         1,
+         0.368
+        ],
+        [
+         2,
+         0.387
+        ],
+        [
+         3,
+         0.232
+        ],
+        [
+         4,
+         0.008
+        ],
+        [
+         5,
+         0.289
+        ],
+        [
+         6,
+         0.314
+        ],
+        [
+         7,
+         0.267
+        ],
+        [
+         8,
+         0.371
+        ],
+        [
+         9,
+         0.274
+        ],
+        [
+         10,
+         0.357
+        ],
+        [
+         11,
+         0.522
+        ],
+        [
+         12,
+         0.687
+        ],
+        [
+         13,
+         0.747
+        ],
+        [
+         14,
+         0.759
+        ],
+        [
+         15,
+         0.723
+        ],
+        [
+         16,
+         0.665
+        ],
+        [
+         17,
+         0.669
+        ],
+        [
+         18,
+         0.681
+        ],
+        [
+         19,
+         0.66
+        ],
+        [
+         20,
+         0.733
+        ],
+        [
+         21,
+         0.736
+        ],
+        [
+         22,
+         0.658
+        ],
+        [
+         23,
+         0.544
+        ],
+        [
+         24,
+         0.249
+        ],
+        [
+         25,
+         0.132
+        ],
+        [
+         26,
+         0.0
+        ],
+        [
+         27,
+         0.001
+        ],
+        [
+         28,
+         0.182
+        ],
+        [
+         29,
+         0.12
+        ],
+        [
+         30,
+         0.004
+        ],
+        [
+         31,
+         0.253
+        ],
+        [
+         32,
+         0.251
+        ],
+        [
+         33,
+         0.0
+        ],
+        [
+         34,
+         0.024
+        ],
+        [
+         35,
+         0.065
+        ],
+        [
+         36,
+         0.033
+        ],
+        [
+         37,
+         0.081
+        ],
+        [
+         38,
+         0.074
+        ],
+        [
+         39,
+         0.138
+        ],
+        [
+         40,
+         0.006
+        ],
+        [
+         41,
+         0.0
+        ],
+        [
+         42,
+         0.247
+        ],
+        [
+         43,
+         0.399
+        ],
+        [
+         44,
+         0.471
+        ],
+        [
+         45,
+         0.392
+        ],
+        [
+         46,
+         0.388
+        ],
+        [
+         47,
+         0.334
+        ],
+        [
+         48,
+         0.09
+        ],
+        [
+         49,
+         0.44
+        ],
+        [
+         50,
+         0.547
+        ],
+        [
+         51,
+         0.556
+        ],
+        [
+         52,
+         0.516
+        ],
+        [
+         53,
+         0.328
+        ],
+        [
+         54,
+         0.458
+        ],
+        [
+         55,
+         0.45
+        ],
+        [
+         56,
+         0.251
+        ],
+        [
+         57,
+         0.224
+        ],
+        [
+         58,
+         0.015
+        ],
+        [
+         59,
+         0.181
+        ],
+        [
+         60,
+         0.215
+        ],
+        [
+         61,
+         0.068
+        ],
+        [
+         62,
+         0.082
+        ],
+        [
+         63,
+         0.0
+        ],
+        [
+         64,
+         0.0
+        ],
+        [
+         65,
+         0.167
+        ],
+        [
+         66,
+         0.086
+        ],
+        [
+         67,
+         0.0
+        ],
+        [
+         68,
+         0.079
+        ],
+        [
+         69,
+         0.034
+        ],
+        [
+         70,
+         0.165
+        ],
+        [
+         71,
+         0.198
+        ],
+        [
+         72,
+         0.459
+        ],
+        [
+         73,
+         0.535
+        ],
+        [
+         74,
+         0.556
+        ],
+        [
+         75,
+         0.415
+        ],
+        [
+         76,
+         0.43
+        ],
+        [
+         77,
+         0.306
+        ],
+        [
+         78,
+         0.439
+        ],
+        [
+         79,
+         0.652
+        ],
+        [
+         80,
+         0.75
+        ],
+        [
+         81,
+         0.772
+        ],
+        [
+         82,
+         0.729
+        ],
+        [
+         83,
+         0.698
+        ],
+        [
+         84,
+         0.664
+        ],
+        [
+         85,
+         0.688
+        ],
+        [
+         86,
+         0.668
+        ],
+        [
+         87,
+         0.532
+        ],
+        [
+         88,
+         0.177
+        ],
+        [
+         89,
+         0.116
+        ],
+        [
+         90,
+         0.011
+        ],
+        [
+         91,
+         0.16
+        ],
+        [
+         92,
+         0.142
+        ],
+        [
+         93,
+         0.278
+        ],
+        [
+         94,
+         0.247
+        ],
+        [
+         95,
+         0.014
+        ],
+        [
+         96,
+         0.004
+        ],
+        [
+         97,
+         0.084
+        ],
+        [
+         98,
+         0.079
+        ],
+        [
+         99,
+         0.278
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "ms": 1800,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Those labels quietly know the future, so the backtest uses information it could never have had.",
+     "do": [
+      {
+       "note": "lk",
+       "x": 400,
+       "y": 354,
+       "text": "smoothed (dashed): uses later days → lookahead",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A live system only knows the past. It needs the filtered probability: the chance of today's state given data up to today, and nothing after. Here it is, in green.",
+     "do": [
+      {
+       "series": "fg",
+       "chart": "fp",
+       "pts": [
+        [
+         0,
+         0.519
+        ],
+        [
+         1,
+         0.341
+        ],
+        [
+         2,
+         0.493
+        ],
+        [
+         3,
+         0.455
+        ],
+        [
+         4,
+         0.005
+        ],
+        [
+         5,
+         0.286
+        ],
+        [
+         6,
+         0.358
+        ],
+        [
+         7,
+         0.219
+        ],
+        [
+         8,
+         0.437
+        ],
+        [
+         9,
+         0.237
+        ],
+        [
+         10,
+         0.238
+        ],
+        [
+         11,
+         0.326
+        ],
+        [
+         12,
+         0.51
+        ],
+        [
+         13,
+         0.599
+        ],
+        [
+         14,
+         0.652
+        ],
+        [
+         15,
+         0.641
+        ],
+        [
+         16,
+         0.543
+        ],
+        [
+         17,
+         0.54
+        ],
+        [
+         18,
+         0.577
+        ],
+        [
+         19,
+         0.479
+        ],
+        [
+         20,
+         0.596
+        ],
+        [
+         21,
+         0.668
+        ],
+        [
+         22,
+         0.634
+        ],
+        [
+         23,
+         0.676
+        ],
+        [
+         24,
+         0.375
+        ],
+        [
+         25,
+         0.301
+        ],
+        [
+         26,
+         0.0
+        ],
+        [
+         27,
+         0.001
+        ],
+        [
+         28,
+         0.277
+        ],
+        [
+         29,
+         0.274
+        ],
+        [
+         30,
+         0.003
+        ],
+        [
+         31,
+         0.281
+        ],
+        [
+         32,
+         0.487
+        ],
+        [
+         33,
+         0.0
+        ],
+        [
+         34,
+         0.04
+        ],
+        [
+         35,
+         0.135
+        ],
+        [
+         36,
+         0.051
+        ],
+        [
+         37,
+         0.137
+        ],
+        [
+         38,
+         0.092
+        ],
+        [
+         39,
+         0.307
+        ],
+        [
+         40,
+         0.017
+        ],
+        [
+         41,
+         0.0
+        ],
+        [
+         42,
+         0.182
+        ],
+        [
+         43,
+         0.32
+        ],
+        [
+         44,
+         0.484
+        ],
+        [
+         45,
+         0.374
+        ],
+        [
+         46,
+         0.413
+        ],
+        [
+         47,
+         0.529
+        ],
+        [
+         48,
+         0.046
+        ],
+        [
+         49,
+         0.32
+        ],
+        [
+         50,
+         0.46
+        ],
+        [
+         51,
+         0.507
+        ],
+        [
+         52,
+         0.596
+        ],
+        [
+         53,
+         0.241
+        ],
+        [
+         54,
+         0.418
+        ],
+        [
+         55,
+         0.564
+        ],
+        [
+         56,
+         0.299
+        ],
+        [
+         57,
+         0.437
+        ],
+        [
+         58,
+         0.014
+        ],
+        [
+         59,
+         0.201
+        ],
+        [
+         60,
+         0.379
+        ],
+        [
+         61,
+         0.109
+        ],
+        [
+         62,
+         0.201
+        ],
+        [
+         63,
+         0.0
+        ],
+        [
+         64,
+         0.0
+        ],
+        [
+         65,
+         0.282
+        ],
+        [
+         66,
+         0.211
+        ],
+        [
+         67,
+         0.0
+        ],
+        [
+         68,
+         0.164
+        ],
+        [
+         69,
+         0.035
+        ],
+        [
+         70,
+         0.191
+        ],
+        [
+         71,
+         0.116
+        ],
+        [
+         72,
+         0.353
+        ],
+        [
+         73,
+         0.443
+        ],
+        [
+         74,
+         0.586
+        ],
+        [
+         75,
+         0.373
+        ],
+        [
+         76,
+         0.496
+        ],
+        [
+         77,
+         0.227
+        ],
+        [
+         78,
+         0.255
+        ],
+        [
+         79,
+         0.453
+        ],
+        [
+         80,
+         0.593
+        ],
+        [
+         81,
+         0.669
+        ],
+        [
+         82,
+         0.623
+        ],
+        [
+         83,
+         0.601
+        ],
+        [
+         84,
+         0.526
+        ],
+        [
+         85,
+         0.581
+        ],
+        [
+         86,
+         0.658
+        ],
+        [
+         87,
+         0.699
+        ],
+        [
+         88,
+         0.273
+        ],
+        [
+         89,
+         0.26
+        ],
+        [
+         90,
+         0.011
+        ],
+        [
+         91,
+         0.223
+        ],
+        [
+         92,
+         0.12
+        ],
+        [
+         93,
+         0.321
+        ],
+        [
+         94,
+         0.471
+        ],
+        [
+         95,
+         0.038
+        ],
+        [
+         96,
+         0.005
+        ],
+        [
+         97,
+         0.14
+        ],
+        [
+         98,
+         0.06
+        ],
+        [
+         99,
+         0.278
+        ]
+       ],
+       "tone": "green",
+       "ms": 1800,
+       "width": 2.6
+      },
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 388,
+       "text": "filtered (green): data up to today only → live-valid",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The green line often reacts later and wobbles more: that's the honest version. And it's a probability: 72% trending is not 99%.",
+     "speak": "The green line often reacts later and wobbles more: that's the honest version. And it's a probability: 72 percent trending is not 99 percent.",
+     "do": [
+      {
+       "note": "pr",
+       "x": 400,
+       "y": 422,
+       "text": "keep the probability: 72% is not 99%",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. For roughly twenty years before 2022, US stocks and Treasury bonds mostly moved in opposite directions. On a bad day for stocks, bonds usually rallied.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2022: the hedge stopped hedging",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A two-state model fitted on those years would learn calm, stocks up and bonds quiet, and stress, stocks down and bonds up.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 75,
+       "w": 330,
+       "h": 70,
+       "text": "learned \"calm\"",
+       "size": 21,
+       "sub": "stocks up, bonds quiet",
+       "tone": "green"
+      },
+      {
+       "box": "s",
+       "x": 410,
+       "y": 75,
+       "w": 330,
+       "h": 70,
+       "text": "learned \"stress\"",
+       "size": 21,
+       "sub": "stocks down, bonds up",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then inflation took over. US CPI inflation peaked at 9.1% in June 2022. The Fed began raising rates in March, then moved in 75bp steps from June.",
+     "speak": "Then inflation took over. US C P I inflation peaked at 9 point one percent in June 2022. The Fed began raising rates in March, then moved in seventy five basis point steps from June.",
+     "do": [
+      {
+       "box": "i",
+       "x": 40,
+       "y": 170,
+       "w": 150,
+       "h": 80,
+       "text": "inflation",
+       "size": 21,
+       "sub": "CPI 9.1%",
+       "tone": "red"
+      },
+      {
+       "box": "f",
+       "x": 230,
+       "y": 170,
+       "w": 150,
+       "h": 80,
+       "text": "the Fed",
+       "size": 21,
+       "sub": "hikes fast",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "i",
+        "f"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Higher rates hurt both at once. Bond prices fell as yields reset higher, and stocks fell as higher rates cut what future earnings were worth.",
+     "do": [
+      {
+       "box": "bo",
+       "x": 420,
+       "y": 170,
+       "w": 150,
+       "h": 80,
+       "text": "bonds",
+       "size": 21,
+       "sub": "fall",
+       "tone": "red"
+      },
+      {
+       "box": "eq",
+       "x": 610,
+       "y": 170,
+       "w": 150,
+       "h": 80,
+       "text": "stocks",
+       "size": 21,
+       "sub": "fall too",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "f",
+        "bo"
+       ]
+      },
+      {
+       "arrow": [
+        "bo",
+        "eq"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Over the year, the S&P 500 lost about 18% including dividends. The broad US investment-grade bond index lost about 13%, its worst year on record.",
+     "speak": "Over the year, the S and P 500 lost about 18 percent including dividends. The broad US investment-grade bond index lost about 13 percent, its worst year on record.",
+     "do": [
+      {
+       "box": "o",
+       "x": 110,
+       "y": 275,
+       "w": 580,
+       "h": 70,
+       "text": "S&P 500 about −18% · US bond index about −13%",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the model had no state for this, and drifted toward the least-wrong one it knew. Before about 2000 the stock-bond link was often positive; it was new only to models trained after that.",
+     "do": [
+      {
+       "box": "h",
+       "x": 110,
+       "y": 360,
+       "w": 580,
+       "h": 70,
+       "text": "no state for \"both fall together\"",
+       "size": 22,
+       "sub": "it picks the least-wrong box it knows",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The textbook HMM assumes a fixed set of states, fixed emissions and a fixed transition table. 2022 broke all three at once.",
+     "speak": "The textbook H M M assumes a fixed set of states, fixed emissions and a fixed transition table. 2022 broke all three at once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2022 broke all three fixed pieces",
+       "size": 26
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 75,
+       "w": 230,
+       "h": 90,
+       "text": "missing state",
+       "size": 21,
+       "sub": "not in the history",
+       "tone": "red"
+      },
+      {
+       "box": "x2",
+       "x": 285,
+       "y": 75,
+       "w": 230,
+       "h": 90,
+       "text": "emission flipped",
+       "size": 21,
+       "sub": "bonds stopped hedging",
+       "tone": "red"
+      },
+      {
+       "box": "x3",
+       "x": 530,
+       "y": 75,
+       "w": 230,
+       "h": 90,
+       "text": "spell too long",
+       "size": 21,
+       "sub": "not a brief flip",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's scenario drill. 13 July 2022, and CPI has printed 9.1%. Your model, fitted on 2000 to 2021, says stress, and Treasuries hedge your stocks. Trust it, add a third state on the same data, or judge the hedge from outside the model? Pause and decide.",
+     "speak": "The lesson's scenario drill. 13 July 2022, and C P I has printed 9 point one percent. Your model, fitted on 2000 to 2021, says stress, and Treasuries hedge your stocks. Trust it, add a third state on the same data, or judge the hedge from outside the model? Pause and decide.",
+     "ask": {
+      "q": "13 July 2022: trust the model, add a third state on the same data, or judge the hedge from outside the model?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "dq",
+       "x": 110,
+       "y": 195,
+       "w": 580,
+       "h": 70,
+       "text": "13 July 2022: the model says \"stress\"",
+       "size": 22,
+       "sub": "trust it · add a state · judge from outside?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Judge it from outside the model. Both legs are falling, so the bonds aren't protecting you. Today's data doesn't look like either state the model knows.",
+     "do": [
+      {
+       "box": "da",
+       "x": 110,
+       "y": 285,
+       "w": 580,
+       "h": 60,
+       "text": "judge from outside: the hedge isn't working",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Adding a state doesn't help: Baum-Welch can't learn a state the data never showed. A longer history, reaching back before 2000, could help in principle. But that's a research project, not today's risk decision.",
+     "speak": "Adding a state doesn't help: Baum Welch can't learn a state the data never showed. A longer history, reaching back before 2000, could help in principle. But that's a research project, not today's risk decision.",
+     "do": [
+      {
+       "box": "db",
+       "x": 110,
+       "y": 360,
+       "w": 580,
+       "h": 60,
+       "text": "more states can't find what the data never showed",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Back to the photos. If you'd only ever seen coats on cold days, a cold year full of t-shirts would leave you guessing warm. You'd have no box to put it in.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do people use HMMs in real research? Four roles come up again and again.",
+     "speak": "So how do people use H M Ms in real research? Four roles come up again and again.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use HMMs",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: regime-aware sizing or strategy choice, switched on the current filtered probability, not on a hard Viterbi label.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "regime-aware sizing",
+       "size": 21,
+       "sub": "on the filtered probability",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: labelling history after the fact, for study, not for live decisions. Those labels have lookahead baked in.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "label history",
+       "size": 21,
+       "sub": "for study, not live",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: comparing models by likelihood, for example two states against three, with a penalty for extra parameters called AIC or BIC.",
+     "speak": "Three: comparing models by likelihood, for example two states against three, with a penalty for extra parameters called A I C or B I C.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 110,
+       "text": "compare models",
+       "size": 21,
+       "sub": "likelihood + AIC / BIC",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Four: one voice among several. Practitioners rarely bet size on an HMM alone. It's blended with other regime signals, the same idea as this desk's scores and selectors.",
+     "speak": "Four: one voice among several. Practitioners rarely bet size on an H M M alone. It's blended with other regime signals, the same idea as this desk's scores and selectors.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 110,
+       "text": "one voice among several",
+       "size": 21,
+       "sub": "blended, never alone",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways HMMs get misused. One: using smoothed or Viterbi labels in a live signal. That's using the future.",
+     "speak": "Five ways H M Ms get misused. One: using smoothed or Viterbi labels in a live signal. That's using the future.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "five common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 76,
+       "text": "1. smoothed labels live",
+       "size": 20,
+       "sub": "quietly uses the future",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: assuming markets are stably Markov. A trending regime in 2015 and one in 2023 may not behave alike.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 76,
+       "text": "2. assuming it's stable",
+       "size": 20,
+       "sub": "regimes drift over years",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: adding states. More states almost always raise the fit, and that alone isn't evidence they're real. Use AIC or BIC, and above all a true out-of-sample test.",
+     "speak": "Three: adding states. More states almost always raise the fit, and that alone isn't evidence they're real. Use A I C or B I C, and above all a true out-of-sample test.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 76,
+       "text": "3. too many states",
+       "size": 20,
+       "sub": "better fit ≠ real",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: Baum-Welch landing on a poor local best, or a degenerate one where a state's variance collapses onto a few near-identical days. Restart several times, and check the states really look like trend and chop.",
+     "speak": "Four: Baum Welch landing on a poor local best, or a degenerate one where a state's variance collapses onto a few near-identical days. Restart several times, and check the states really look like trend and chop.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 76,
+       "text": "4. a poor local best",
+       "size": 20,
+       "sub": "restart · sanity-check",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: treating the hard label as certain. Collapsing 72% and 99% into the same flag throws away exactly what a sizing rule could use.",
+     "speak": "Five: treating the hard label as certain. Collapsing 72 percent and 99 percent into the same flag throws away exactly what a sizing rule could use.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 225,
+       "y": 260,
+       "w": 350,
+       "h": 76,
+       "text": "5. the label as certain",
+       "size": 20,
+       "sub": "72% ≠ 99%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And from the self-test: two states may be too simple for real markets. But more states means less data for each one.",
+     "do": [
+      {
+       "note": "bn",
+       "x": 400,
+       "y": 380,
+       "text": "2 states may be too simple, but more states = less data each",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: regimes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did this desk's own tests find? The lesson cites two regime results. First, a base rate: how long do spells of stocks and bonds falling together last?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk data: stock-bond-flip (a base rate)",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Measured as a negative 20-day stock-yield correlation: 71 episodes since 2008. The median lasted 5 sessions, and one in four ran past 17. They covered 17% of days.",
+     "speak": "Measured as a negative 20-day stock-yield correlation: 71 episodes since 2008. The median lasted 5 sessions, and one in four ran past 17. They covered 17 percent of days.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 70,
+       "text": "71 episodes since 2008 · median 5 sessions · 75th percentile 17",
+       "size": 22,
+       "sub": "17% of days",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A rough check against the lesson's formula, not a test. A constant stay chance with a median of 5 would put the 75th percentile near 10, not 17. Real spells have a longer tail than a fixed table gives.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "fixed table predicts",
+       "size": 21,
+       "sub": "75th percentile ≈ 10"
+      },
+      {
+       "box": "b3",
+       "x": 410,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "the real spells",
+       "size": 21,
+       "sub": "75th percentile 17",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With only 36 clean flips, there are too few to test what follows. So the desk uses it only to say how long such spells have lasted.",
+     "do": [
+      {
+       "note": "b4",
+       "x": 400,
+       "y": 270,
+       "text": "36 clean flips: too few to test what follows",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, a real test: do growth and inflation regime labels set up currency trades? Nothing found. Diverging against aligned months, the EUR/USD range moved plus 0.03 points, with an interval from minus 0.48 to plus 0.52.",
+     "speak": "Second, a real test: do growth and inflation regime labels set up currency trades? Nothing found. Diverging against aligned months, the euro dollar range moved plus nought point nought three points, with an interval from minus nought point four eight to plus nought point five two.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 76,
+       "text": "regime-divergence-fx: nothing found",
+       "size": 21,
+       "sub": "EUR/USD +0.03pp [−0.48, +0.52] · returns all through zero",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Knowing the regimes described the backdrop. It did not set up a trade.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 400,
+       "y": 410,
+       "text": "the regime is the backdrop, not a setup",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: the HMM",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One update. The lesson's box says this is a concept, not yet built here. That's out of date. The desk has since built an HMM and tested it.",
+     "speak": "One update. The lesson's box says this is a concept, not yet built here. That's out of date. The desk has since built an H M M and tested it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk tests of the HMM itself",
+       "size": 26
+      },
+      {
+       "box": "u",
+       "x": 110,
+       "y": 70,
+       "w": 580,
+       "h": 60,
+       "text": "lesson box \"not yet built here\": out of date",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Test one: does the HMM's trend label call the next day's direction, across seven dollar pairs? Nothing found: a score of minus 0.011, with an interval through zero.",
+     "speak": "Test one: does the H M M's trend label call the next day's direction, across seven dollar pairs? Nothing found: a score of minus nought point nought one one, with an interval through zero.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 70,
+       "text": "trend label → next day's direction: nothing found",
+       "size": 20,
+       "sub": "gr-hmm-trend-direction · score −0.011 [−0.030, +0.008]",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Test two: when HMM states agree across timeframes, from weekly down to hourly, does following them help? At one and three days, nothing found. Its direction was mostly just the drift sign, plus a variance switch.",
+     "speak": "Test two: when H M M states agree across timeframes, from weekly down to hourly, does following them help? At one and three days, nothing found. Its direction was mostly just the drift sign, plus a variance switch.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 40,
+       "y": 235,
+       "w": 720,
+       "h": 70,
+       "text": "aligned HMM states → direction: nothing found",
+       "size": 20,
+       "sub": "mtf-structure-hmm · mostly drift sign + a variance switch",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Test three: can its volatility state pick which rule to trade: fade, follow or break? Too small to tell. It did no better than a plain ATR percentile, and the rules lost in every state.",
+     "speak": "Test three: can its volatility state pick which rule to trade: fade, follow or break? Too small to tell. It did no better than a plain A T R percentile, and the rules lost in every state.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 70,
+       "text": "HMM state picks the rule: too small to tell",
+       "size": 20,
+       "sub": "regime-picks-rule-hmm · no better than an ATR percentile",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the desk's reading: an HMM state reads variance, not direction. Use it for how wide, never for which way. Remember the bell curves: the width was doing the work.",
+     "speak": "So the desk's reading: an H M M state reads variance, not direction. Use it for how wide, never for which way. Remember the bell curves: the width was doing the work.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 422,
+       "text": "an HMM reads variance, not direction",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. An HMM treats the regime as hidden. Each state emits returns from its own bell curve, and you infer the state from the data, with a probability.",
+     "speak": "Let's recap. An H M M treats the regime as hidden. Each state emits returns from its own bell curve, and you infer the state from the data, with a probability.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "the regime is hidden; returns are the clues",
+       "size": 22,
+       "sub": "infer it with a probability, not a hard label",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The transition table's diagonal is stickiness. A spell lasts one over one minus the stay chance on average: 3.3 days for 0.70, 6.7 days for 0.85.",
+     "speak": "The transition table's diagonal is stickiness. A spell lasts one over one minus the stay chance on average: 3 point three days for nought point seven nought, 6 point seven days for nought point eight five.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "average spell = 1 / (1 − Aᵢᵢ)",
+       "size": 22,
+       "sub": "0.70 → 3.3 days · 0.85 → 6.7 days",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Three tools: forward for evaluation, Viterbi for decoding, Baum-Welch for learning. Live, use only the filtered probability. And it can't know a state its history never showed, as 2022 showed.",
+     "speak": "Three tools: forward for evaluation, Viterbi for decoding, Baum Welch for learning. Live, use only the filtered probability. And it can't know a state its history never showed, as 2022 showed.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "forward · Viterbi · Baum-Welch",
+       "size": 22,
+       "sub": "live = filtered only · no state it never saw",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
