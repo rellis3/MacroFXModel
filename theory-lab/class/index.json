@@ -113,6 +113,13 @@
    "lesson": "lessons/change-point-detection.html"
   },
   {
+   "slug": "coherent-risk-measures",
+   "title": "VaR, CVaR and coherent risk, from scratch",
+   "minutes": 17,
+   "blurb": "Why one cutoff line can make diversifying look dangerous, and why the average past the line can't be fooled that way. No maths background needed.",
+   "lesson": "lessons/coherent-risk-measures.html"
+  },
+  {
    "slug": "cointegration",
    "title": "Cointegration, from scratch",
    "minutes": 21,
@@ -381,7 +388,7 @@
   {
    "slug": "kalman-filter",
    "title": "The Kalman filter, from scratch",
-   "minutes": 22,
+   "minutes": 21,
    "blurb": "Track a number you can't see: predict, then move part of the way towards each noisy reading, by a gain the maths works out for you.",
    "lesson": "lessons/kalman-filter.html"
   },

@@ -1,0 +1,3437 @@
+{
+ "slug": "coherent-risk-measures",
+ "title": "VaR, CVaR and coherent risk, from scratch",
+ "lesson": "lessons/coherent-risk-measures.html",
+ "minutes": 17,
+ "blurb": "Why one cutoff line can make diversifying look dangerous, and why the average past the line can't be fooled that way. No maths background needed.",
+ "sources": [
+  "lessons/coherent-risk-measures.html",
+  "js/deskEvidence.js: no ledger entry for VaR-vs-ES limits (lesson box 'Not tested here' stands)"
+ ],
+ "scenes": [
+  {
+   "title": "Two bridges, one rating",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you're told a bridge is rated to survive a one-in-a-hundred-year flood. Sounds reassuring.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a bridge rated for the 1-in-100-year flood",
+       "size": 24
+      },
+      {
+       "icon": "b1",
+       "name": "shield",
+       "x": 120,
+       "y": 80,
+       "s": 1.0,
+       "tone": "green",
+       "label": "bridge A"
+      },
+      {
+       "icon": "b2",
+       "name": "shield",
+       "x": 580,
+       "y": 80,
+       "s": 1.0,
+       "tone": "red",
+       "label": "bridge B"
+      }
+     ]
+    },
+    {
+     "say": "But what happens in a one-in-two-hundred-year flood? That rating tells you nothing.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 140,
+       "text": "a worse flood?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two bridges can share the exact same rating. One shrugs off anything worse. The other collapses the moment the water rises one inch further.",
+     "do": [
+      {
+       "box": "ba",
+       "x": 60,
+       "y": 250,
+       "w": 320,
+       "h": 80,
+       "text": "bridge A",
+       "size": 22,
+       "sub": "shrugs off worse floods",
+       "tone": "green"
+      },
+      {
+       "box": "bb",
+       "x": 420,
+       "y": 250,
+       "w": 320,
+       "h": 80,
+       "text": "bridge B",
+       "size": 22,
+       "sub": "fails one inch higher",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Value at risk, VaR for short, is that rating. It tells you where bad territory starts, and nothing about how bad it gets.",
+     "speak": "Value at risk, var for short, is that rating. It tells you where bad territory starts, and nothing about how bad it gets.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "VaR = the rating line · CVaR = how high the water really gets",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every risk limit, every capital charge, every how-much-could-we-lose conversation ends up as one number, worked out from a spread of possible losses.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why the choice of risk number matters",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 76,
+       "text": "limits · capital · 'how much could we lose?'",
+       "size": 22,
+       "sub": "all end up as ONE number",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A number that behaves well for one position on its own can behave nonsensically the moment you combine positions.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 76,
+       "text": "fine for one position alone",
+       "size": 22,
+       "sub": "can go wrong when you combine them",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And combining positions is the whole point of running a portfolio. So this lesson is about one failure: VaR can make diversification look worse than concentration.",
+     "speak": "And combining positions is the whole point of running a portfolio. So this lesson is about one failure: var can make diversification look worse than concentration.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 90,
+       "text": "VaR can say diversifying made you riskier",
+       "size": 24,
+       "sub": "the failure this whole lesson is built on",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "VaR: one line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's set up. Call a loss L. Positive L means you lost money, so bigger is worse. Pick a confidence level, p, usually 0.95 or 0.99.",
+     "speak": "Let's set up. Call a loss L. Positive L means you lost money, so bigger is worse. Pick a confidence level, p, usually nought point nine five or nought point nine nine.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "value at risk (VaR)",
+       "size": 24
+      },
+      {
+       "chart": "n",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 300,
+       "title": "one position's losses (a normal curve, in σ)",
+       "xd": [
+        -3,
+        4
+       ],
+       "yd": [
+        0,
+        0.44
+       ],
+       "xt": [
+        [
+         -2,
+         "−2σ"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2σ"
+        ],
+        [
+         4,
+         "loss →"
+        ]
+       ],
+       "yt": [],
+       "pl": 30,
+       "zero": false
+      },
+      {
+       "series": "nc",
+       "chart": "n",
+       "pts": [
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.4,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.6,
+         0.0006
+        ],
+        [
+         3.7,
+         0.0004
+        ],
+        [
+         3.8,
+         0.0003
+        ],
+        [
+         3.9,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "VaR at 95% is the loss you expect to beat only 5% of the time. It's simply the 95th percentile of your losses. For a normal curve that's 1.65σ, 1.65 standard deviations.",
+     "speak": "var at 95 percent is the loss you expect to beat only 5 percent of the time. It's simply the 95th percentile of your losses. For a normal curve that's 1 point six five sigma, 1 point six five standard deviations.",
+     "do": [
+      {
+       "series": "vl",
+       "chart": "n",
+       "pts": [
+        [
+         1.645,
+         0
+        ],
+        [
+         1.645,
+         0.3
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "vn",
+       "chart": "n",
+       "at": [
+        1.72,
+        0.31
+       ],
+       "text": "VaR 95% = 1.65σ",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      },
+      {
+       "gap": "tl",
+       "chart": "n",
+       "top": [
+        [
+         1.645,
+         0.1031
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.4,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.6,
+         0.0006
+        ],
+        [
+         3.7,
+         0.0004
+        ],
+        [
+         3.8,
+         0.0003
+        ],
+        [
+         3.9,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ]
+       ],
+       "bot": [
+        [
+         1.645,
+         0
+        ],
+        [
+         1.7,
+         0
+        ],
+        [
+         1.8,
+         0
+        ],
+        [
+         1.9,
+         0
+        ],
+        [
+         2.0,
+         0
+        ],
+        [
+         2.1,
+         0
+        ],
+        [
+         2.2,
+         0
+        ],
+        [
+         2.3,
+         0
+        ],
+        [
+         2.4,
+         0
+        ],
+        [
+         2.5,
+         0
+        ],
+        [
+         2.6,
+         0
+        ],
+        [
+         2.7,
+         0
+        ],
+        [
+         2.8,
+         0
+        ],
+        [
+         2.9,
+         0
+        ],
+        [
+         3.0,
+         0
+        ],
+        [
+         3.1,
+         0
+        ],
+        [
+         3.2,
+         0
+        ],
+        [
+         3.3,
+         0
+        ],
+        [
+         3.4,
+         0
+        ],
+        [
+         3.5,
+         0
+        ],
+        [
+         3.6,
+         0
+        ],
+        [
+         3.7,
+         0
+        ],
+        [
+         3.8,
+         0
+        ],
+        [
+         3.9,
+         0
+        ],
+        [
+         4.0,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.3
+      },
+      {
+       "note": "tn",
+       "chart": "n",
+       "at": [
+        2.6,
+        0.08
+       ],
+       "text": "worst 5%",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Think of a weather forecast that only says: there's a 5% chance it rains harder than this. It never says whether that unlucky day brings a drizzle or a flood.",
+     "speak": "Think of a weather forecast that only says: there's a 5 percent chance it rains harder than this. It never says whether that unlucky day brings a drizzle or a flood.",
+     "do": [
+      {
+       "box": "w",
+       "x": 70,
+       "y": 380,
+       "w": 660,
+       "h": 52,
+       "text": "VaR draws one line, and is silent past it",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The VaR formula, piece by piece",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how the lesson writes it. We'll build it one piece at a time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the definition of VaR",
+       "size": 24
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "VaRₚ(L) = ",
+         "a"
+        ],
+        [
+         "inf { ℓ : ",
+         "inf",
+         null,
+         true
+        ],
+        [
+         "P(L > ℓ)",
+         "pr",
+         null,
+         true
+        ],
+        [
+         " ≤ 1 − p",
+         "tl",
+         null,
+         true
+        ],
+        [
+         " }",
+         "cl",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The little ℓ is a candidate loss level. P of L bigger than ℓ is the chance you lose more than that.",
+     "speak": "The little L is a candidate loss level. P of L bigger than that level is the chance you lose more than it.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": [
+        "inf",
+        "pr",
+        "cl"
+       ]
+      },
+      {
+       "hl": "v",
+       "part": "pr",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 190,
+       "w": 330,
+       "h": 80,
+       "text": "P(L > ℓ)",
+       "size": 22,
+       "sub": "chance of losing more than ℓ",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One minus p is the tail chance you'll put up with. At p of 0.95, that's 5%.",
+     "speak": "One minus p is the tail chance you'll put up with. At p of nought point nine five, that's 5 percent.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "tl"
+      },
+      {
+       "hl": "v",
+       "part": "tl",
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 190,
+       "w": 330,
+       "h": 80,
+       "text": "1 − p",
+       "size": 22,
+       "sub": "the tail you tolerate: 5%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And inf just means the smallest. So VaR is the smallest loss level you exceed at most 5% of the time. One point on the curve, nothing more.",
+     "speak": "And inf just means the smallest. So var is the smallest loss level you exceed at most 5 percent of the time. One point on the curve, nothing more.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "inf",
+       "tone": "amber"
+      },
+      {
+       "box": "b3",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 80,
+       "text": "inf = 'the smallest ℓ that passes the test'",
+       "size": 22,
+       "sub": "VaR = one point on the loss curve",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CVaR: the average past the line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the curve. Here's a question from the lesson. VaR at 99% gives you a number. What exactly does it tell you, and what does it NOT tell you? Pause and decide.",
+     "speak": "Back to the curve. Here's a question from the lesson. var at 99 percent gives you a number. What exactly does it tell you, and what does it NOT tell you? Pause and decide.",
+     "ask": {
+      "q": "VaR at 99%: what does it tell you, and what does it NOT tell you?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what does VaR at 99% NOT tell you?",
+       "size": 24
+      },
+      {
+       "chart": "n2",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 300,
+       "title": "one position's losses (in σ)",
+       "xd": [
+        -3,
+        4
+       ],
+       "yd": [
+        0,
+        0.44
+       ],
+       "xt": [
+        [
+         -2,
+         "−2σ"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2σ"
+        ],
+        [
+         4,
+         "loss →"
+        ]
+       ],
+       "yt": [],
+       "pl": 30,
+       "zero": false
+      },
+      {
+       "series": "nc2",
+       "chart": "n2",
+       "pts": [
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.4,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.6,
+         0.0006
+        ],
+        [
+         3.7,
+         0.0004
+        ],
+        [
+         3.8,
+         0.0003
+        ],
+        [
+         3.9,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "series": "vl2",
+       "chart": "n2",
+       "pts": [
+        [
+         1.645,
+         0
+        ],
+        [
+         1.645,
+         0.3
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "gap": "tl2",
+       "chart": "n2",
+       "top": [
+        [
+         1.645,
+         0.1031
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.4,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.6,
+         0.0006
+        ],
+        [
+         3.7,
+         0.0004
+        ],
+        [
+         3.8,
+         0.0003
+        ],
+        [
+         3.9,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ]
+       ],
+       "bot": [
+        [
+         1.645,
+         0
+        ],
+        [
+         1.7,
+         0
+        ],
+        [
+         1.8,
+         0
+        ],
+        [
+         1.9,
+         0
+        ],
+        [
+         2.0,
+         0
+        ],
+        [
+         2.1,
+         0
+        ],
+        [
+         2.2,
+         0
+        ],
+        [
+         2.3,
+         0
+        ],
+        [
+         2.4,
+         0
+        ],
+        [
+         2.5,
+         0
+        ],
+        [
+         2.6,
+         0
+        ],
+        [
+         2.7,
+         0
+        ],
+        [
+         2.8,
+         0
+        ],
+        [
+         2.9,
+         0
+        ],
+        [
+         3.0,
+         0
+        ],
+        [
+         3.1,
+         0
+        ],
+        [
+         3.2,
+         0
+        ],
+        [
+         3.3,
+         0
+        ],
+        [
+         3.4,
+         0
+        ],
+        [
+         3.5,
+         0
+        ],
+        [
+         3.6,
+         0
+        ],
+        [
+         3.7,
+         0
+        ],
+        [
+         3.8,
+         0
+        ],
+        [
+         3.9,
+         0
+        ],
+        [
+         4.0,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.3
+      }
+     ]
+    },
+    {
+     "say": "It tells you the loss you exceed only 1% of the time, the 99th percentile. It does not tell you how bad losses get past it. One tail barely crosses the line, another runs many times past it.",
+     "speak": "It tells you the loss you exceed only 1 percent of the time, the 99th percentile. It does not tell you how bad losses get past it. One tail barely crosses the line, another runs many times past it.",
+     "do": [
+      {
+       "note": "vn2",
+       "chart": "n2",
+       "at": [
+        1.72,
+        0.31
+       ],
+       "text": "VaR: the cutoff",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So add a second number. Conditional VaR, CVaR, also called expected shortfall. It's the average loss, given you're already past the VaR line.",
+     "speak": "So add a second number. Conditional var, see var, also called expected shortfall. It's the average loss, given you're already past the var line.",
+     "do": [
+      {
+       "series": "cl2",
+       "chart": "n2",
+       "pts": [
+        [
+         2.062,
+         0
+        ],
+        [
+         2.062,
+         0.2
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "note": "cn2",
+       "chart": "n2",
+       "at": [
+        2.13,
+        0.21
+       ],
+       "text": "CVaR 95% = 2.06σ",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "For our normal curve, CVaR at 95% is 2.06σ. VaR reads one point. CVaR averages everything past it. On the weather forecast, CVaR answers the skipped question: on the bad days, how bad does it get on average?",
+     "speak": "For our normal curve, see var at 95 percent is 2 point nought six sigma. var reads one point. see var averages everything past it. On the weather forecast, see var answers the skipped question: on the bad days, how bad does it get on average?",
+     "do": [
+      {
+       "box": "cb",
+       "x": 70,
+       "y": 380,
+       "w": 660,
+       "h": 52,
+       "text": "VaR: a point · CVaR: the average of the whole tail",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The CVaR formula, piece by piece",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build CVaR the way the lesson does. Start with VaR at one confidence level, u.",
+     "speak": "Now let's build see var the way the lesson does. Start with var at one confidence level, u.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where CVaR comes from",
+       "size": 24
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 120,
+       "size": 36,
+       "parts": [
+        [
+         "CVaRₚ(L) = ",
+         "a"
+        ],
+        [
+         "1/(1−p)",
+         "avg",
+         null,
+         true
+        ],
+        [
+         " ∫ₚ¹ ",
+         "int",
+         null,
+         true
+        ],
+        [
+         "VaRᵤ(L)",
+         "vu"
+        ],
+        [
+         " du",
+         "du",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "vu",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now sweep past the cutoff. Add up the loss at every confidence level from p all the way to 1. That collects every outcome in the worst 5%, not just its edge.",
+     "speak": "Now sweep past the cutoff. Add up the loss at every confidence level from p all the way to 1. That collects every outcome in the worst 5 percent, not just its edge.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "int",
+        "du"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": [
+        "int",
+        "vu",
+        "du"
+       ],
+       "tone": "purple"
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 180,
+       "w": 330,
+       "h": 80,
+       "text": "∫ from p to 1",
+       "size": 22,
+       "sub": "sweep the whole tail",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then divide by the width of the tail, one minus p. A sum divided by its width is an average: the typical loss on one of the bad days.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "avg"
+      },
+      {
+       "hl": "c",
+       "part": "avg",
+       "tone": "amber"
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 180,
+       "w": 330,
+       "h": 80,
+       "text": "÷ (1 − p)",
+       "size": 22,
+       "sub": "sum → average",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For a smooth loss curve, that's simply the average loss given you're past VaR. For lumpy losses, like defaults, the lesson keeps the integral form, because the plain conditional average can break the rules too. Acerbi and Tasche showed that in 2002.",
+     "speak": "For a smooth loss curve, that's simply the average loss given you're past var. For lumpy losses, like defaults, the lesson keeps the integral form, because the plain conditional average can break the rules too. Acerbi and Tasche showed that in 2002.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "= E[ L | L > VaRₚ ]",
+         "e",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "en",
+       "x": 400,
+       "y": 380,
+       "text": "for smooth losses · lumpy losses keep the integral form",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four rules for a fair scoreboard",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1999, Artzner, Delbaen, Eber & Heath asked: what rules should any sensible risk measure keep, whatever formula it uses? They named four. Think of them as rules for a fair scoreboard.",
+     "speak": "In 1999, Artzner, Delbaen, Eber and Heath asked: what rules should any sensible risk measure keep, whatever formula it uses? They named four. Think of them as rules for a fair scoreboard.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Artzner, Delbaen, Eber & Heath, 1999: four rules",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Rule one, monotonicity. A position that can never lose more than another, in any outcome, shouldn't be scored riskier.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "1. Monotonicity",
+       "size": 22,
+       "sub": "never worse → never riskier",
+       "tone": "blue"
+      },
+      {
+       "eq": "m",
+       "x": 215,
+       "y": 195,
+       "size": 20,
+       "parts": [
+        [
+         "L₁ ≤ L₂  ⟹  ρ(L₁) ≤ ρ(L₂)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Rule two, sub-additivity. Two positions put together shouldn't score riskier than their two scores added up. Diversification should never look like it makes things worse.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "2. Sub-additivity",
+       "size": 22,
+       "sub": "together ≤ apart, added up",
+       "tone": "amber"
+      },
+      {
+       "eq": "s",
+       "x": 585,
+       "y": 195,
+       "size": 20,
+       "parts": [
+        [
+         "ρ(L₁ + L₂) ≤ ρ(L₁) + ρ(L₂)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Rule three, positive homogeneity. Double the bet, double the score. No bonus or penalty just for size.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "3. Positive homogeneity",
+       "size": 22,
+       "sub": "double the bet → double it",
+       "tone": "blue"
+      },
+      {
+       "eq": "h",
+       "x": 215,
+       "y": 365,
+       "size": 20,
+       "parts": [
+        [
+         "ρ(λL) = λ ρ(L),  λ ≥ 0",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Rule four, translation invariance. Bolt on a guaranteed extra loss, a fixed amount with no uncertainty, and the score rises by exactly that amount. A measure that keeps all four is called coherent.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "4. Translation invariance",
+       "size": 22,
+       "sub": "add a sure loss c → score + c",
+       "tone": "blue"
+      },
+      {
+       "eq": "tr",
+       "x": 585,
+       "y": 365,
+       "size": 20,
+       "parts": [
+        [
+         "ρ(L + c) = ρ(L) + c",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The rule that matters most",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another self-test question. State sub-additivity in your own words, and say why it means diversification should never look worse. Pause and decide.",
+     "ask": {
+      "q": "Sub-additivity: say it in your own words. Why is it 'diversification never looks worse'?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "sub-additivity in your own words?",
+       "size": 24
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "ρ(",
+         "o"
+        ],
+        [
+         "L₁ + L₂",
+         "sum",
+         "amber"
+        ],
+        [
+         ")  ≤  ",
+         "le"
+        ],
+        [
+         "ρ(L₁) + ρ(L₂)",
+         "parts",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The risk of the combined position can never be more than the two risks taken separately, added up. Combining positions is exactly what diversifying is. So a measure that breaks this can call a diversified portfolio riskier than holding the pieces apart.",
+     "do": [
+      {
+       "hl": "s",
+       "part": "sum",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 80,
+       "text": "the whole ≤ the sum of the parts",
+       "size": 22,
+       "sub": "breaking it = 'diversifying made you riskier'",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's the headline. VaR keeps three of the four rules: monotonicity, positive homogeneity and translation invariance. It fails exactly one, sub-additivity. CVaR keeps all four.",
+     "speak": "Here's the headline. var keeps three of the four rules: monotonicity, positive homogeneity and translation invariance. It fails exactly one, sub-additivity. see var keeps all four.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "v",
+       "x": 60,
+       "y": 300,
+       "w": 330,
+       "h": 100,
+       "text": "VaR",
+       "size": 22,
+       "sub": "keeps 3 · fails sub-additivity",
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 410,
+       "y": 300,
+       "w": 330,
+       "h": 100,
+       "text": "CVaR",
+       "size": 22,
+       "sub": "keeps all 4 · coherent",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why one point gets fooled",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does VaR fail? Picture two friends. Each has only a small chance of catching a cold this week. On their own, neither looks risky by a simple cutoff rule.",
+     "speak": "Why does var fail? Picture two friends. Each has only a small chance of catching a cold this week. On their own, neither looks risky by a simple cutoff rule.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two friends, two small chances",
+       "size": 24
+      },
+      {
+       "icon": "p1",
+       "name": "person",
+       "x": 150,
+       "y": 75,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "small chance"
+      },
+      {
+       "icon": "p2",
+       "name": "person",
+       "x": 560,
+       "y": 75,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "small chance"
+      }
+     ]
+    },
+    {
+     "say": "But the chance that at least one of them catches a cold is bigger than either one's chance alone. A rule that looks at one cutoff point gets caught off guard by that combined chance.",
+     "do": [
+      {
+       "box": "a",
+       "x": 160,
+       "y": 220,
+       "w": 480,
+       "h": 76,
+       "text": "at least one of the two",
+       "size": 22,
+       "sub": "a bigger chance than either alone",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's the whole mechanism. VaR reads one point and throws away the shape beyond it. Combining positions lets two rare bad events happen together, which moves the combined cutoff. CVaR averages every bad outcome, including both at once, so it has no such blind spot.",
+     "speak": "That's the whole mechanism. var reads one point and throws away the shape beyond it. Combining positions lets two rare bad events happen together, which moves the combined cutoff. see var averages every bad outcome, including both at once, so it has no such blind spot.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 90,
+       "text": "VaR: one point, blind past it",
+       "size": 22,
+       "sub": "CVaR: averages every bad outcome, so it can't be fooled",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: one bond",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's make it concrete, with the lesson's worked example. Two corporate bonds, A and B, independent of each other.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two independent bonds, A and B",
+       "size": 24
+      },
+      {
+       "icon": "ba",
+       "name": "scroll",
+       "x": 130,
+       "y": 70,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "bond A"
+      },
+      {
+       "icon": "bb",
+       "name": "scroll",
+       "x": 580,
+       "y": 70,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "bond B"
+      }
+     ]
+    },
+    {
+     "say": "Each has a 4% chance of default. If it defaults, it loses its full $100 face value. Otherwise it loses nothing. We use 95% confidence, so the tail is 5%.",
+     "speak": "Each has a 4 percent chance of default. If it defaults, it loses its full 100 dollars face value. Otherwise it loses nothing. We use 95 percent confidence, so the tail is 5 percent.",
+     "do": [
+      {
+       "box": "f",
+       "x": 240,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "each bond\n4% default: lose $100",
+       "size": 22,
+       "sub": "96% fine: lose $0",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Pause and work it out. What's the VaR at 95% of one bond on its own?",
+     "speak": "Pause and work it out. What's the var at 95 percent of one bond on its own?",
+     "ask": {
+      "q": "One bond: 4% chance of losing $100. What is its VaR at 95%?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Zero dollars. The chance of losing more than nothing is 4%, which is inside the 5% tail. So the 95th percentile outcome for one bond is no default. Same for B. Added up, zero plus zero is zero.",
+     "speak": "Zero dollars. The chance of losing more than nothing is 4 percent, which is inside the 5 percent tail. So the 95th percentile outcome for one bond is no default. Same for B. Added up, zero plus zero is zero.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 60,
+       "y": 250,
+       "w": 330,
+       "h": 80,
+       "text": "VaR(A) = VaR(B)",
+       "size": 22,
+       "sub": "$0  (4% ≤ 5%)",
+       "tone": "green"
+      },
+      {
+       "box": "v2",
+       "x": 410,
+       "y": 250,
+       "w": 330,
+       "h": 80,
+       "text": "VaR(A) + VaR(B)",
+       "size": 22,
+       "sub": "$0",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "each bond alone looks 'safe' at 95%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two bonds together",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now hold both. There are three outcomes. Both fine: 0.96 times 0.96, which is 92.16%. You lose nothing.",
+     "speak": "Now hold both. There are three outcomes. Both fine: nought point nine six times nought point nine six, which is 92 point one six percent. You lose nothing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the pair: three outcomes",
+       "size": 24
+      },
+      {
+       "box": "o0",
+       "x": 40,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "$0\nno default",
+       "size": 22,
+       "sub": "92.16%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Exactly one defaults: 2 times 0.04 times 0.96, which is 7.68%. You lose $100.",
+     "speak": "Exactly one defaults: 2 times nought point nought four times nought point nine six, which is 7 point six eight percent. You lose 100 dollars.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 285,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "$100\none default",
+       "size": 22,
+       "sub": "7.68%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both default: 0.04 squared, just 0.16%. You lose $200.",
+     "speak": "Both default: nought point nought four squared, just nought point one six percent. You lose 200 dollars.",
+     "do": [
+      {
+       "box": "o2",
+       "x": 530,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "$200\nboth default",
+       "size": 22,
+       "sub": "0.16%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now test the VaR rule at zero. The chance of losing more than zero is 7.68 plus 0.16, which is 7.84%. That's over 5%, so zero fails.",
+     "speak": "Now test the var rule at zero. The chance of losing more than zero is 7 point six eight plus nought point one six, which is 7 point eight four percent. That's over 5 percent, so zero fails.",
+     "do": [
+      {
+       "box": "t0",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 70,
+       "text": "ℓ = $0:  P(L > 0) = 7.84% > 5%  →  fails",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Test at $100. The chance of losing more is just 0.16%, inside 5%. So the pair's VaR is $100.",
+     "speak": "Test at 100 dollars. The chance of losing more is just nought point one six percent, inside 5 percent. So the pair's var is 100 dollars.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 70,
+       "text": "ℓ = $100:  P(L > 100) = 0.16% ≤ 5%  →  VaR(A+B) = $100",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two positions with zero risk each, and together VaR says you've created $100 of risk. Sub-additivity is broken.",
+     "speak": "Two positions with zero risk each, and together var says you've created 100 dollars of risk. Sub-additivity is broken.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "$0 + $0 → $100: sub-additivity broken",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CVaR of one bond",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Same setup, now with CVaR. CVaR averages the worst 5% of outcomes.",
+     "speak": "Same setup, now with see var. see var averages the worst 5 percent of outcomes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "CVaR of bond A: average the worst 5%",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "For one bond, the worst 5% is the 4% default, losing $100, plus 1% taken from no default, losing nothing.",
+     "speak": "For one bond, the worst 5 percent is the 4 percent default, losing 100 dollars, plus 1 percent taken from no default, losing nothing.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 85,
+       "w": 330,
+       "h": 90,
+       "text": "4% at $100",
+       "size": 22,
+       "sub": "the default",
+       "tone": "red"
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 85,
+       "w": 330,
+       "h": 90,
+       "text": "1% at $0",
+       "size": 22,
+       "sub": "topped up from 'no default'",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So multiply each loss by its share, add, and divide by the 5%.",
+     "speak": "So multiply each loss by its share, add, and divide by the 5 percent.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 245,
+       "size": 32,
+       "parts": [
+        [
+         "CVaR(A) = ",
+         "a"
+        ],
+        [
+         "(0.04 × 100",
+         "d",
+         "red"
+        ],
+        [
+         " + 0.01 × 0)",
+         "n",
+         "green"
+        ],
+        [
+         " / 0.05",
+         "w",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's 4 divided by 0.05, which is $80. Bond B is the same, $80. Added up, $160.",
+     "speak": "That's 4 divided by nought point nought five, which is 80 dollars. Bond B is the same, 80 dollars. Added up, 160 dollars.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "box": "r",
+       "x": 160,
+       "y": 310,
+       "w": 480,
+       "h": 90,
+       "text": "CVaR(A) = CVaR(B) = $80",
+       "size": 22,
+       "sub": "sum: $160",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CVaR of the pair",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pair. Its worst 5% is the 0.16% where both default, losing $200, plus 4.84% from the one-default outcome, losing $100.",
+     "speak": "Now the pair. Its worst 5 percent is the nought point one six percent where both default, losing 200 dollars, plus 4 point eight four percent from the one-default outcome, losing 100 dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "CVaR of the pair: average its worst 5%",
+       "size": 24
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 75,
+       "w": 330,
+       "h": 90,
+       "text": "0.16% at $200",
+       "size": 22,
+       "sub": "both default",
+       "tone": "red"
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 75,
+       "w": 330,
+       "h": 90,
+       "text": "4.84% at $100",
+       "size": 22,
+       "sub": "one default (rest of the 5%)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Multiply, add, divide by 0.05.",
+     "speak": "Multiply, add, divide by nought point nought five.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 225,
+       "size": 30,
+       "parts": [
+        [
+         "CVaR(A+B) = ",
+         "a"
+        ],
+        [
+         "(0.0016 × 200",
+         "b",
+         "red"
+        ],
+        [
+         " + 0.0484 × 100)",
+         "o",
+         "amber"
+        ],
+        [
+         " / 0.05",
+         "w"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's 0.32 plus 4.84, which is 5.16, over 0.05: $103.20.",
+     "speak": "That's nought point three two plus 4 point eight four, which is 5 point one six, over nought point nought five: 103 dollars 20.",
+     "do": [
+      {
+       "box": "r",
+       "x": 160,
+       "y": 280,
+       "w": 480,
+       "h": 76,
+       "text": "CVaR(A+B) = $103.20",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And $103.20 is less than the $160 sum. Sub-additivity holds. Combining the bonds actually lowers the measured risk, as diversification should.",
+     "speak": "And 103 dollars 20 is less than the 160 dollars sum. Sub-additivity holds. Combining the bonds actually lowers the measured risk, as diversification should.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "$103.20 ≤ $160: sub-additivity holds",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole idea in one picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's picture of all four numbers side by side. On the left, VaR. The sum of the parts is zero.",
+     "speak": "Here's the lesson's picture of all four numbers side by side. On the left, var. The sum of the parts is zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "sum of the parts vs the pair",
+       "size": 24
+      },
+      {
+       "chart": "b",
+       "x": 90,
+       "y": 70,
+       "w": 620,
+       "h": 300,
+       "title": "",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        180
+       ],
+       "yt": [
+        [
+         0,
+         "$0"
+        ],
+        [
+         100,
+         "$100"
+        ],
+        [
+         160,
+         "$160"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "sum"
+        ],
+        [
+         2,
+         "A+B"
+        ],
+        [
+         3,
+         "sum"
+        ],
+        [
+         4,
+         "A+B"
+        ]
+       ],
+       "pl": 50,
+       "zero": true
+      },
+      {
+       "bars": "b1",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         0.0001,
+         "$0",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "And the pair's VaR jumps to $100. Diversifying looks like it made things worse.",
+     "speak": "And the pair's var jumps to 100 dollars. Diversifying looks like it made things worse.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "b",
+       "data": [
+        [
+         2,
+         100,
+         "$100",
+         "red"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "note": "vl",
+       "x": 245,
+       "y": 400,
+       "text": "VaR: rises ✗",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the right, CVaR. The parts add up to $160, and the pair comes to $103.20. Lower, as it should be.",
+     "speak": "On the right, see var. The parts add up to 160 dollars, and the pair comes to 103 dollars 20. Lower, as it should be.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "b",
+       "data": [
+        [
+         3,
+         160,
+         "$160",
+         "green"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "bars": "b4",
+       "chart": "b",
+       "data": [
+        [
+         4,
+         103.2,
+         "$103.20",
+         "green"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "note": "cl",
+       "x": 560,
+       "y": 400,
+       "text": "CVaR: falls ✓",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Same bonds, same arithmetic. One measure says combining created risk out of nothing. The other says the pair is less risky than its parts.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Move the dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson lets you change the inputs. Here's its prediction question. Cut each bond's default chance from 4% to 2%, same $100 and 95%. What does the pair's VaR become? $0, $100, or $200? Pause and decide.",
+     "speak": "The lesson lets you change the inputs. Here's its prediction question. Cut each bond's default chance from 4 percent to 2 percent, same 100 dollars and 95 percent. What does the pair's var become? 0 dollars, 100 dollars, or 200 dollars? Pause and decide.",
+     "ask": {
+      "q": "Each bond now defaults 2% of the time. What is VaR(A+B) at 95%: $0, $100 or $200?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "default chance 2% instead of 4%: VaR(A+B)?",
+       "size": 24
+      },
+      {
+       "box": "o1",
+       "x": 60,
+       "y": 90,
+       "w": 200,
+       "h": 70,
+       "text": "$0",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 300,
+       "y": 90,
+       "w": 200,
+       "h": 70,
+       "text": "$100",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 540,
+       "y": 90,
+       "w": 200,
+       "h": 70,
+       "text": "$200",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "$0. The chance that at least one defaults is 1 minus 0.98 squared, which is 3.96%. That's inside the 5% tail, so the pair's 95th percentile is still no default. The violation disappears.",
+     "speak": "0 dollars. The chance that at least one defaults is 1 minus nought point nine eight squared, which is 3 point nine six percent. That's inside the 5 percent tail, so the pair's 95th percentile is still no default. The violation disappears.",
+     "do": [
+      {
+       "pulse": "o1"
+      },
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 80,
+       "text": "2%:  1 − 0.98² = 3.96% ≤ 5%",
+       "size": 22,
+       "sub": "VaR(A+B) = $0 → no violation",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now try 3%. 1 minus 0.97 squared is 5.91%, over the line. VaR of the pair jumps back to $100, while each bond alone still shows $0.",
+     "speak": "Now try 3 percent. 1 minus nought point nine seven squared is 5 point nine one percent, over the line. var of the pair jumps back to 100 dollars, while each bond alone still shows 0 dollars.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 80,
+       "text": "3%:  1 − 0.97² = 5.91% > 5%",
+       "size": 22,
+       "sub": "VaR(A+B) = $100, each alone $0 → violated",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the break only appears once the joint chance crosses the 5% tail. It's all about where one cutoff happens to fall.",
+     "speak": "So the break only appears once the joint chance crosses the 5 percent tail. It's all about where one cutoff happens to fall.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "the violation switches on when the joint chance crosses 5%",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Averages behave, and optimise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why is CVaR safe from this? Because it's built from an average over the whole tail. Averages of losses add up nicely: the average of a sum is the sum of the averages.",
+     "speak": "Why is see var safe from this? Because it's built from an average over the whole tail. Averages of losses add up nicely: the average of a sum is the sum of the averages.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why averages can't be fooled",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "average of a sum = sum of the averages",
+       "size": 22,
+       "sub": "CVaR is built from averages",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And looking at the pair's own tail, instead of each bond's separate tail, only ever pulls the combined average down toward the separate ones, never above them.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 80,
+       "text": "the pair's tail average",
+       "size": 22,
+       "sub": "never above the separate tail averages, added up",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That has a practical payoff. CVaR is convex in the portfolio weights, a bowl shape. So standard optimisers can find, say, the lowest-CVaR portfolio for a return target. Rockafellar and Uryasev wrote it as a linear programme.",
+     "speak": "That has a practical payoff. see var is convex in the portfolio weights, a bowl shape. So standard optimisers can find, say, the lowest-see var portfolio for a return target. Rockafellar and Uryasev wrote it as a linear programme.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 280,
+       "w": 330,
+       "h": 120,
+       "text": "CVaR: convex\na bowl, one bottom",
+       "size": 22,
+       "sub": "easy to minimise",
+       "tone": "blue"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 280,
+       "w": 330,
+       "h": 120,
+       "text": "VaR: not convex\nmany dips",
+       "size": 22,
+       "sub": "unstable to minimise",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two desks, one merger",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's trading scenario. A firm runs two small, independent market-making desks. One trades commodity futures, one trades credit default swaps.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two desks, each inside its VaR limit",
+       "size": 24
+      },
+      {
+       "box": "d1",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "desk 1: commodities",
+       "size": 20,
+       "sub": "bad-day chance just under 5%",
+       "tone": "blue"
+      },
+      {
+       "box": "d2",
+       "x": 440,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "desk 2: credit swaps",
+       "size": 20,
+       "sub": "bad-day chance just under 5%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each desk has its own 95% one-day VaR limit, and each sits comfortably inside it, because each one's chance of a really bad day is just under 5%.",
+     "speak": "Each desk has its own 95 percent one-day var limit, and each sits comfortably inside it, because each one's chance of a really bad day is just under 5 percent.",
+     "do": [
+      {
+       "pulse": "d1"
+      },
+      {
+       "pulse": "d2"
+      }
+     ]
+    },
+    {
+     "say": "Then a reorganisation merges the books, with one limit set at the sum of the old two. The chance that at least one desk has a bad day is now higher than either alone. So the combined VaR comes back above the limit.",
+     "speak": "Then a reorganisation merges the books, with one limit set at the sum of the old two. The chance that at least one desk has a bad day is now higher than either alone. So the combined var comes back above the limit.",
+     "do": [
+      {
+       "box": "m",
+       "x": 160,
+       "y": 210,
+       "w": 480,
+       "h": 90,
+       "text": "merged book",
+       "size": 22,
+       "sub": "combined VaR > sum of the old limits",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "d1",
+        "m"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "d2",
+        "m"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Nothing about either desk's risk-taking changed. A VaR-only reader says merging made the firm riskier, which is backwards. A CVaR check on the same book doesn't produce that artefact.",
+     "speak": "Nothing about either desk's risk-taking changed. A var-only reader says merging made the firm riskier, which is backwards. A see var check on the same book doesn't produce that artefact.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 345,
+       "text": "nothing changed but the measurement",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 390,
+       "text": "CVaR on the same book: no artefact",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: the London Whale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode, from 2012. JPMorgan's Chief Investment Office in London ran a large book of credit derivative indices, which the bank called a hedge.",
+     "speak": "Now a real episode, from 2012. J P Morgan's Chief Investment Office in London ran a large book of credit derivative indices, which the bank called a hedge.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "January 2012: half the risk disappeared",
+       "size": 24
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 70,
+       "w": 210,
+       "h": 100,
+       "text": "credit book\nbig enough to",
+       "size": 20,
+       "sub": "move its market",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The book grew so big it moved the very indices it traded. Other traders nicknamed the person running it the London Whale.",
+     "do": [
+      {
+       "pulse": "c1"
+      }
+     ]
+    },
+    {
+     "say": "In January 2012 the book was over its VaR limit. Late that month the office switched to a new VaR model, and the reported VaR roughly halved. Back inside the limit, with not one position cut.",
+     "speak": "In January 2012 the book was over its var limit. Late that month the office switched to a new var model, and the reported var roughly halved. Back inside the limit, with not one position cut.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 295,
+       "y": 70,
+       "w": 210,
+       "h": 100,
+       "text": "VaR limit\nover it",
+       "size": 20,
+       "sub": "in January 2012",
+       "tone": "red"
+      },
+      {
+       "box": "c3",
+       "x": 550,
+       "y": 70,
+       "w": 210,
+       "h": 100,
+       "text": "new model\nVaR roughly",
+       "size": 20,
+       "sub": "halves",
+       "tone": "amber"
+      },
+      {
+       "box": "c4",
+       "x": 170,
+       "y": 205,
+       "w": 210,
+       "h": 100,
+       "text": "traders\nno cut forced",
+       "size": 20,
+       "sub": "positions stay",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The bank's own task force later found the new model ran on spreadsheets filled by copying and pasting. One formula divided by a sum where it should have divided by an average, which muted the volatility it measured.",
+     "do": [
+      {
+       "box": "e",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 70,
+       "text": "copy-paste spreadsheets",
+       "size": 21,
+       "sub": "a sum where an average belonged → volatility muted",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In May the bank disclosed losses and went back to the old model, under which first-quarter VaR was roughly double. Losses for the year passed $6 billion. A US Senate subcommittee investigated, and US and UK regulators fined the bank.",
+     "speak": "In May the bank disclosed losses and went back to the old model, under which first-quarter var was roughly double. Losses for the year passed 6 billion dollars. A US Senate subcommittee investigated, and US and UK regulators fined the bank.",
+     "do": [
+      {
+       "box": "c5",
+       "x": 420,
+       "y": 205,
+       "w": 210,
+       "h": 100,
+       "text": "outcome\nlosses pass",
+       "size": 20,
+       "sub": "$6 billion",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "old model restored: Q1 VaR roughly double",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Read that against the maths. VaR is one quantile, so the whole gap between over the limit and inside the limit was one number, from one model.",
+     "speak": "Read that against the maths. var is one quantile, so the whole gap between over the limit and inside the limit was one number, from one model.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "coherence is about the formula, not the data",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 76,
+       "text": "the limit = one quantile from one model",
+       "size": 22,
+       "sub": "the whole gap was one modelling choice",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Would switching the limit to CVaR have saved the bank? Not on its own. The same spreadsheet feeding an expected shortfall would have understated that too.",
+     "speak": "Would switching the limit to see var have saved the bank? Not on its own. The same spreadsheet feeding an expected shortfall would have understated that too.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 76,
+       "text": "CVaR on the same spreadsheet",
+       "size": 22,
+       "sub": "would have been understated too",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's picture: your bathroom scale says you're over your limit, so you buy a new scale and it says half. You didn't get lighter. And a better kind of scale, built the same wrong way, wouldn't help either.",
+     "do": [
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 80,
+       "y": 270,
+       "s": 0.95,
+       "tone": "amber",
+       "label": "new scale"
+      },
+      {
+       "note": "sn",
+       "x": 470,
+       "y": 320,
+       "text": "a new scale doesn't make you lighter",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The four rules take the loss distribution as given. In 2012 the distribution was itself a model output, chosen by the office the limit was meant to constrain, and estimated with an error. The model risk sits upstream of VaR versus CVaR.",
+     "speak": "The four rules take the loss distribution as given. In 2012 the distribution was itself a model output, chosen by the office the limit was meant to constrain, and estimated with an error. The model risk sits upstream of var versus see var.",
+     "do": [
+      {
+       "note": "n",
+       "x": 470,
+       "y": 380,
+       "text": "model risk sits upstream of the choice",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How is this used in practice? First, bank capital. The Basel Committee's Fundamental Review of the Trading Book, FRTB, replaced VaR-based market-risk capital with expected shortfall at 97.5% confidence.",
+     "speak": "How is this used in practice? First, bank capital. The Basel Committee's Fundamental Review of the Trading Book, F R T B, replaced var-based market-risk capital with expected shortfall at 97 point five percent confidence.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 24
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "regulatory capital\nFRTB: VaR → expected",
+       "size": 21,
+       "sub": "shortfall at 97.5%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, portfolio building. Because CVaR is convex, you can hand it to a standard optimiser. Minimising VaR directly is harder and can jump around as the weights change.",
+     "speak": "Second, portfolio building. Because see var is convex, you can hand it to a standard optimiser. Minimising var directly is harder and can jump around as the weights change.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "portfolio optimisation\nCVaR is convex →",
+       "size": 21,
+       "sub": "a well-posed problem",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Third, adding up many desks into one firm-wide number. That adding-up needs sub-additivity, exactly where a VaR-only total can mislead a risk committee.",
+     "speak": "Third, adding up many desks into one firm-wide number. That adding-up needs sub-additivity, exactly where a var-only total can mislead a risk committee.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "firm-wide aggregation\nneeds sub-additivity",
+       "size": 21,
+       "sub": "VaR-only can mislead",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And VaR hasn't disappeared. It's simple, cheap and easy to say, a one-in-twenty-day loss. It's just reported alongside expected shortfall, so readers see the line and what lies past it.",
+     "speak": "And var hasn't disappeared. It's simple, cheap and easy to say, a one-in-twenty-day loss. It's just reported alongside expected shortfall, so readers see the line and what lies past it.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "VaR still reported\nbeside CVaR, not alone",
+       "size": 21,
+       "sub": "the line + what's past it",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four pitfalls. One: thinking VaR is wrong rather than incomplete. The arithmetic in our example was right. VaR just can't see tail events that happen together.",
+     "speak": "Four pitfalls. One: thinking var is wrong rather than incomplete. The arithmetic in our example was right. var just can't see tail events that happen together.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 24
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "VaR isn't 'wrong'",
+       "size": 21,
+       "sub": "it's incomplete: one quantile",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: forgetting the break needs a lumpy or tail-heavy shape. With smooth, normal-like losses, or perfectly correlated positions, VaR often adds up fine. The violation needs defaults, jump risk, or other mostly-fine, sometimes-catastrophic exposures.",
+     "speak": "Two: forgetting the break needs a lumpy or tail-heavy shape. With smooth, normal-like losses, or perfectly correlated positions, var often adds up fine. The violation needs defaults, jump risk, or other mostly-fine, sometimes-catastrophic exposures.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "the break needs lumps",
+       "size": 21,
+       "sub": "defaults, jumps, binary bets",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's the last self-test question. A colleague says: CVaR is coherent, so it's always the more accurate risk number. What's wrong with that? Pause and decide.",
+     "speak": "Here's the last self-test question. A colleague says: see var is coherent, so it's always the more accurate risk number. What's wrong with that? Pause and decide.",
+     "ask": {
+      "q": "'CVaR is coherent, so it's always the more accurate number.' What's wrong with that?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Coherence is about how a measure behaves when you combine, scale and shift positions. It says nothing about whether the losses feeding it were estimated well. A CVaR from a thin tail sample is still shaky. That's pitfall three, and the EVT class covers the fix.",
+     "speak": "Coherence is about how a measure behaves when you combine, scale and shift positions. It says nothing about whether the losses feeding it were estimated well. A see var from a thin tail sample is still shaky. That's pitfall three, and the E V T class covers the fix.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 110,
+       "text": "coherent ≠ accurate",
+       "size": 21,
+       "sub": "thin tail data = shaky CVaR",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: using the rules outside their assumptions. They assume a fixed, known set of probabilities. When the loss distribution itself is uncertain, model risk on top, the four rules alone don't cover you.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 110,
+       "text": "outside the assumptions",
+       "size": 21,
+       "sub": "model risk isn't covered",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "copulas, the class on tails moving together, picks up joint risk",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What's built and tested here? This project does compute both numbers. Historical VaR and CVaR, reported as VaR 95, VaR 99 and CVaR 95 on strategy profit and loss. And tail-fitted versions, from the EVT tools.",
+     "speak": "What's built and tested here? This project does compute both numbers. Historical var and see var, reported as var 95, var 99 and see var 95 on strategy profit and loss. And tail fitted versions, from the E V T tools.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "this project: built, not tested",
+       "size": 24
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 84,
+       "text": "computed: historical VaR 95 · VaR 99 · CVaR 95",
+       "size": 21,
+       "sub": "plus tail-fitted (GPD) versions, as in the EVT class",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On the desk, the Bot Audit page shows those tiles for the live bots. The gap between the VaR and CVaR tiles is the tail this lesson is about.",
+     "speak": "On the desk, the Bot Audit page shows those tiles for the live bots. The gap between the var and see var tiles is the tail this lesson is about.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 168,
+       "w": 720,
+       "h": 70,
+       "text": "Bot Audit: the gap between the VaR and CVaR tiles = the tail",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But no risk limit or sizing is set on either number, and the pipeline hasn't been audited for coherence. So the claim, size and limit on expected shortfall and the tail is under control, hasn't been tested here. The evidence ledger has no entry on it either.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 252,
+       "w": 720,
+       "h": 84,
+       "text": "'limit on expected shortfall, tail under control'",
+       "size": 21,
+       "sub": "hasn't been tested here · no ledger entry",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The lesson sets out how it could be: forecast next-day VaR and expected shortfall out of sample on a rolling 500-day window, count how often they're breached, and re-run the counts after any model change. Because a model change is where 2012 went wrong.",
+     "speak": "The lesson sets out how it could be: forecast next-day var and expected shortfall out of sample on a rolling 500-day window, count how often they're breached, and re-run the counts after any model change. Because a model change is where 2012 went wrong.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 70,
+       "text": "to test: out-of-sample breach counts, re-run after model changes",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. VaR marks a line: the loss you exceed only 1 minus p of the time. CVaR averages everything past that line.",
+     "speak": "Let's recap. var marks a line: the loss you exceed only 1 minus p of the time. see var averages everything past that line.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "VaR = a line · CVaR = the average past it",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A coherent measure keeps four rules. VaR breaks one, sub-additivity: two safe bonds, $0 plus $0, become $100. CVaR keeps all four: $103.20, under the $160 sum.",
+     "speak": "A coherent measure keeps four rules. var breaks one, sub-additivity: two safe bonds, 0 dollars plus 0 dollars, become 100 dollars. see var keeps all four: 103 dollars 20, under the 160 dollars sum.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "VaR breaks sub-additivity: $0 + $0 → $100",
+       "size": 22,
+       "sub": "CVaR keeps all four: $103.20 ≤ $160",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And coherence is a property of the formula, not the data. The London Whale shows a limit is only as honest as the model under it.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "coherent ≠ accurate",
+       "size": 22,
+       "sub": "a limit is only as honest as its model",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live two-bond calculator, three practice rounds, and the 2012 scenario drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the two-bond calculator, practice rounds, the 2012 drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
