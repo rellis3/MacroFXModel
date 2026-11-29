@@ -36,6 +36,13 @@
    "lesson": "lessons/central-bank-policy.html"
   },
   {
+   "slug": "cointegration",
+   "title": "Cointegration, from scratch",
+   "minutes": 21,
+   "blurb": "A drunk walking her dog, why two unrelated random walks can fake a big R², and the two-step test that tells a real leash from a shared trend. No maths background needed.",
+   "lesson": "lessons/cointegration.html"
+  },
+  {
    "slug": "collateral-margin-repo-markets",
    "title": "Collateral, margin and repo, from scratch",
    "minutes": 20,
