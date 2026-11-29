@@ -1,0 +1,4860 @@
+{
+ "slug": "linear-algebra-matrices",
+ "title": "Vectors, matrices and eigenvectors, from scratch",
+ "lesson": "lessons/linear-algebra-matrices.html",
+ "minutes": 18,
+ "blurb": "Arrows, the machines that move them, and the special directions that only stretch, worked by hand and read as the risk of two FX pairs.",
+ "sources": [
+  "lessons/linear-algebra-matrices.html"
+ ],
+ "scenes": [
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a secret about three of the harder lessons in this Theory Lab. PCA, the Kalman filter, and hidden Markov models all speak one language, and none of them stops to teach it.",
+     "speak": "Here's a secret about three of the harder lessons in this Theory Lab. P C A, the Kalman filter, and hidden Markov models all speak one language, and none of them stops to teach it.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "PCA",
+       "sub": "eigenvectors",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 290,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "Kalman filter",
+       "sub": "matrices, chained",
+       "tone": "blue"
+      },
+      {
+       "box": "b3",
+       "x": 540,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "Hidden Markov",
+       "sub": "an eigenvector",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That language is linear algebra: vectors, matrices, and eigenvectors. This class teaches it from zero, with pictures first and every sum worked by hand.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 235,
+       "text": "vectors · matrices · eigenvectors",
+       "size": 32,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "By the end, you'll see that a risk report for a whole book of trades is this same maths. And it can tell you how many genuinely different bets you're really holding.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 120,
+       "y": 295,
+       "w": 560,
+       "h": 100,
+       "text": "a risk report = matrix algebra",
+       "sub": "how many different bets do you really hold?",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A vector is an arrow",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a vector. A vector is just an ordered list of numbers, like three, one.",
+     "do": [
+      {
+       "line": "p_x",
+       "points": [
+        [
+         90,
+         370
+        ],
+        [
+         450,
+         370
+        ]
+       ],
+       "width": 1.6,
+       "ms": 400
+      },
+      {
+       "line": "p_y",
+       "points": [
+        [
+         90,
+         370
+        ],
+        [
+         90,
+         106.0
+        ]
+       ],
+       "width": 1.6,
+       "ms": 400
+      },
+      {
+       "note": "p_o",
+       "x": 90,
+       "y": 370,
+       "text": ""
+      },
+      {
+       "eq": "e",
+       "x": 630,
+       "y": 80,
+       "size": 40,
+       "tone": "amber",
+       "parts": [
+        [
+         "v = (3, 1)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You can picture it two ways. First, as a point: walk three units along, one unit up, and put a dot there.",
+     "do": [
+      {
+       "line": "g",
+       "points": [
+        [
+         90,
+         370
+        ],
+        [
+         270,
+         370
+        ],
+        [
+         270,
+         310
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 1200
+      },
+      {
+       "note": "d",
+       "x": 270,
+       "y": 310,
+       "text": "●",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 630,
+       "y": 160,
+       "text": "a point: 3 along, 1 up",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Or as an arrow from the middle, called the origin, to that point. The arrow carries two things: a direction and a length.",
+     "do": [
+      {
+       "note": "v_t",
+       "x": 270,
+       "y": 310,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "p_o",
+        "v_t"
+       ],
+       "tone": "blue",
+       "id": "v"
+      },
+      {
+       "note": "v_l",
+       "x": 304,
+       "y": 296,
+       "text": "(3, 1)",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 630,
+       "y": 205,
+       "text": "an arrow: direction + length",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In trading, a vector might be two currency pairs' returns on one day. Different meaning, identical arithmetic.",
+     "do": [
+      {
+       "box": "b",
+       "x": 495,
+       "y": 270,
+       "w": 275,
+       "h": 100,
+       "text": "EUR/USD, GBP/USD",
+       "sub": "returns on one day",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A matrix is a machine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a matrix. It looks like a table of numbers, but think of it as a recipe card.",
+     "do": [
+      {
+       "icon": "card",
+       "name": "scroll",
+       "x": 40,
+       "y": 60,
+       "s": 0.9,
+       "label": "recipe card",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It takes a pair of numbers in, follows a fixed recipe of multiplying and adding, and hands a new pair out. That's a new arrow, usually turned, and a different length.",
+     "do": [
+      {
+       "box": "in",
+       "x": 190,
+       "y": 85,
+       "w": 130,
+       "h": 70,
+       "text": "(5, 1)",
+       "tone": "blue"
+      },
+      {
+       "box": "m",
+       "x": 370,
+       "y": 65,
+       "w": 190,
+       "h": 110,
+       "text": "matrix",
+       "sub": "multiply + add",
+       "tone": "amber"
+      },
+      {
+       "box": "out",
+       "x": 615,
+       "y": 85,
+       "w": 140,
+       "h": 70,
+       "text": "(13, 9)",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "in",
+        "m"
+       ]
+      },
+      {
+       "arrow": [
+        "m",
+        "out"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Feed it every arrow in the plane at once, and the whole plane moves in one smooth motion. Circles become ellipses. Squares become parallelograms.",
+     "do": [
+      {
+       "line": "c1",
+       "points": [
+        [
+         152.0,
+         300.0
+        ],
+        [
+         151.6,
+         294.5
+        ],
+        [
+         150.6,
+         289.1
+        ],
+        [
+         148.8,
+         283.9
+        ],
+        [
+         146.4,
+         279.0
+        ],
+        [
+         143.3,
+         274.4
+        ],
+        [
+         139.7,
+         270.3
+        ],
+        [
+         135.6,
+         266.7
+        ],
+        [
+         131.0,
+         263.6
+        ],
+        [
+         126.1,
+         261.2
+        ],
+        [
+         120.9,
+         259.4
+        ],
+        [
+         115.5,
+         258.4
+        ],
+        [
+         110.0,
+         258.0
+        ],
+        [
+         104.5,
+         258.4
+        ],
+        [
+         99.1,
+         259.4
+        ],
+        [
+         93.9,
+         261.2
+        ],
+        [
+         89.0,
+         263.6
+        ],
+        [
+         84.4,
+         266.7
+        ],
+        [
+         80.3,
+         270.3
+        ],
+        [
+         76.7,
+         274.4
+        ],
+        [
+         73.6,
+         279.0
+        ],
+        [
+         71.2,
+         283.9
+        ],
+        [
+         69.4,
+         289.1
+        ],
+        [
+         68.4,
+         294.5
+        ],
+        [
+         68.0,
+         300.0
+        ],
+        [
+         68.4,
+         305.5
+        ],
+        [
+         69.4,
+         310.9
+        ],
+        [
+         71.2,
+         316.1
+        ],
+        [
+         73.6,
+         321.0
+        ],
+        [
+         76.7,
+         325.6
+        ],
+        [
+         80.3,
+         329.7
+        ],
+        [
+         84.4,
+         333.3
+        ],
+        [
+         89.0,
+         336.4
+        ],
+        [
+         93.9,
+         338.8
+        ],
+        [
+         99.1,
+         340.6
+        ],
+        [
+         104.5,
+         341.6
+        ],
+        [
+         110.0,
+         342.0
+        ],
+        [
+         115.5,
+         341.6
+        ],
+        [
+         120.9,
+         340.6
+        ],
+        [
+         126.1,
+         338.8
+        ],
+        [
+         131.0,
+         336.4
+        ],
+        [
+         135.6,
+         333.3
+        ],
+        [
+         139.7,
+         329.7
+        ],
+        [
+         143.3,
+         325.6
+        ],
+        [
+         146.4,
+         321.0
+        ],
+        [
+         148.8,
+         316.1
+        ],
+        [
+         150.6,
+         310.9
+        ],
+        [
+         151.6,
+         305.5
+        ],
+        [
+         152.0,
+         300.0
+        ]
+       ],
+       "width": 2,
+       "ms": 900
+      },
+      {
+       "note": "a1",
+       "x": 190,
+       "y": 300,
+       "text": "→",
+       "size": 34
+      },
+      {
+       "line": "c2",
+       "points": [
+        [
+         353.0,
+         279.0
+        ],
+        [
+         355.2,
+         271.0
+        ],
+        [
+         356.3,
+         263.4
+        ],
+        [
+         356.2,
+         256.5
+        ],
+        [
+         355.1,
+         250.3
+        ],
+        [
+         352.8,
+         245.0
+        ],
+        [
+         349.4,
+         240.6
+        ],
+        [
+         345.0,
+         237.2
+        ],
+        [
+         339.7,
+         234.9
+        ],
+        [
+         333.5,
+         233.8
+        ],
+        [
+         326.6,
+         233.7
+        ],
+        [
+         319.0,
+         234.8
+        ],
+        [
+         311.0,
+         237.0
+        ],
+        [
+         302.6,
+         240.3
+        ],
+        [
+         294.0,
+         244.6
+        ],
+        [
+         285.3,
+         249.8
+        ],
+        [
+         276.7,
+         255.9
+        ],
+        [
+         268.3,
+         262.8
+        ],
+        [
+         260.3,
+         270.3
+        ],
+        [
+         252.8,
+         278.3
+        ],
+        [
+         245.9,
+         286.7
+        ],
+        [
+         239.8,
+         295.3
+        ],
+        [
+         234.6,
+         304.0
+        ],
+        [
+         230.3,
+         312.6
+        ],
+        [
+         227.0,
+         321.0
+        ],
+        [
+         224.8,
+         329.0
+        ],
+        [
+         223.7,
+         336.6
+        ],
+        [
+         223.8,
+         343.5
+        ],
+        [
+         224.9,
+         349.7
+        ],
+        [
+         227.2,
+         355.0
+        ],
+        [
+         230.6,
+         359.4
+        ],
+        [
+         235.0,
+         362.8
+        ],
+        [
+         240.3,
+         365.1
+        ],
+        [
+         246.5,
+         366.2
+        ],
+        [
+         253.4,
+         366.3
+        ],
+        [
+         261.0,
+         365.2
+        ],
+        [
+         269.0,
+         363.0
+        ],
+        [
+         277.4,
+         359.7
+        ],
+        [
+         286.0,
+         355.4
+        ],
+        [
+         294.7,
+         350.2
+        ],
+        [
+         303.3,
+         344.1
+        ],
+        [
+         311.7,
+         337.2
+        ],
+        [
+         319.7,
+         329.7
+        ],
+        [
+         327.2,
+         321.7
+        ],
+        [
+         334.1,
+         313.3
+        ],
+        [
+         340.2,
+         304.7
+        ],
+        [
+         345.4,
+         296.0
+        ],
+        [
+         349.7,
+         287.4
+        ],
+        [
+         353.0,
+         279.0
+        ]
+       ],
+       "tone": "purple",
+       "width": 2.4,
+       "ms": 900
+      },
+      {
+       "line": "q1",
+       "points": [
+        [
+         462,
+         338
+        ],
+        [
+         538,
+         338
+        ],
+        [
+         538,
+         262
+        ],
+        [
+         462,
+         262
+        ],
+        [
+         462,
+         338
+        ]
+       ],
+       "width": 2.2,
+       "ms": 800
+      },
+      {
+       "note": "a2",
+       "x": 575,
+       "y": 300,
+       "text": "→",
+       "size": 34
+      },
+      {
+       "line": "q2",
+       "points": [
+        [
+         619.2,
+         338
+        ],
+        [
+         695.2,
+         338
+        ],
+        [
+         740.8,
+         262
+        ],
+        [
+         664.8,
+         262
+        ],
+        [
+         619.2,
+         338
+        ]
+       ],
+       "tone": "purple",
+       "width": 2.2,
+       "ms": 800
+      }
+     ]
+    },
+    {
+     "say": "Two things never change. Straight lines stay straight, which is what linear means. And the origin, the middle point, never moves.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "straight lines stay straight · the origin never moves",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Matrix times vector, by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's work one by hand. Here's a matrix A, with two, three on the top row and one, four below. And a vector v, five, one, written standing up as a column.",
+     "do": [
+      {
+       "note": "lA",
+       "x": 58,
+       "y": 112,
+       "text": "A",
+       "size": 32
+      },
+      {
+       "line": "A_L",
+       "points": [
+        [
+         89,
+         74.0
+        ],
+        [
+         80,
+         74.0
+        ],
+        [
+         80,
+         150.5
+        ],
+        [
+         89,
+         150.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "A_R",
+       "points": [
+        [
+         149.0,
+         74.0
+        ],
+        [
+         158.0,
+         74.0
+        ],
+        [
+         158.0,
+         150.5
+        ],
+        [
+         149.0,
+         150.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "A_0",
+       "x": 102.5,
+       "y": 95,
+       "text": "2\n1",
+       "size": 30
+      },
+      {
+       "note": "A_1",
+       "x": 135.5,
+       "y": 95,
+       "text": "3\n4",
+       "size": 30
+      },
+      {
+       "note": "lv",
+       "x": 200,
+       "y": 112,
+       "text": "v",
+       "size": 32
+      },
+      {
+       "line": "v_L",
+       "points": [
+        [
+         231,
+         74.0
+        ],
+        [
+         222,
+         74.0
+        ],
+        [
+         222,
+         150.5
+        ],
+        [
+         231,
+         150.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "v_R",
+       "points": [
+        [
+         258.0,
+         74.0
+        ],
+        [
+         267.0,
+         74.0
+        ],
+        [
+         267.0,
+         150.5
+        ],
+        [
+         258.0,
+         150.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "v_0",
+       "x": 244.5,
+       "y": 95,
+       "text": "5\n1",
+       "size": 30
+      }
+     ]
+    },
+    {
+     "say": "The first number out is row one of A, matched with v. Multiply the matching entries and add: two times five, plus three times one.",
+     "do": [
+      {
+       "eq": "r1",
+       "x": 40,
+       "y": 215,
+       "size": 28,
+       "anchor": "start",
+       "parts": [
+        [
+         "row 1:  ",
+         "l"
+        ],
+        [
+         "2×5 + 3×1",
+         "c"
+        ],
+        [
+         " = 13",
+         "r",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "r1",
+       "part": "c",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's ten plus three, which is thirteen.",
+     "do": [
+      {
+       "hl": "r1"
+      },
+      {
+       "reveal": "r1",
+       "part": "r"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. The second number out uses row two, one and four, matched with five and one. What is it? Pause and work it out.",
+     "ask": {
+      "q": "Row 2 of A is (1, 4) and v is (5, 1). What is the second number out?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "r2",
+       "x": 40,
+       "y": 275,
+       "size": 28,
+       "anchor": "start",
+       "parts": [
+        [
+         "row 2:  ",
+         "l"
+        ],
+        [
+         "1×5 + 4×1",
+         "c"
+        ],
+        [
+         " = 9",
+         "r",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One times five is five, plus four times one is four. That makes nine. So A turns five, one into thirteen, nine.",
+     "do": [
+      {
+       "reveal": "r2",
+       "part": "r"
+      },
+      {
+       "note": "res",
+       "x": 40,
+       "y": 340,
+       "text": "A v = (13, 9)",
+       "size": 32,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "As a picture: the input is mostly flat, barely tilted up. The output is longer and points somewhere new. Two multiplications and one addition per row, always.",
+     "do": [
+      {
+       "line": "p_x",
+       "points": [
+        [
+         450,
+         405
+        ],
+        [
+         762.4,
+         405
+        ]
+       ],
+       "width": 1.6,
+       "ms": 400
+      },
+      {
+       "line": "p_y",
+       "points": [
+        [
+         450,
+         405
+        ],
+        [
+         450,
+         174.0
+        ]
+       ],
+       "width": 1.6,
+       "ms": 400
+      },
+      {
+       "note": "p_o",
+       "x": 450,
+       "y": 405,
+       "text": ""
+      },
+      {
+       "note": "vi_t",
+       "x": 560,
+       "y": 383,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "p_o",
+        "vi_t"
+       ],
+       "tone": "blue",
+       "id": "vi"
+      },
+      {
+       "note": "vi_l",
+       "x": 570,
+       "y": 365,
+       "text": "(5, 1) in",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "vo_t",
+       "x": 736,
+       "y": 207,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "p_o",
+        "vo_t"
+       ],
+       "tone": "amber",
+       "id": "vo"
+      },
+      {
+       "note": "vo_l",
+       "x": 722,
+       "y": 187,
+       "text": "(13, 9) out",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "note": "rule",
+       "x": 215,
+       "y": 405,
+       "text": "2 multiplications + 1 addition per row",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Chaining two machines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now line up two toy machines end to end. Whatever pops out of the first drops straight into the second.",
+     "do": [
+      {
+       "box": "in",
+       "x": 30,
+       "y": 90,
+       "w": 110,
+       "h": 70,
+       "text": "arrow"
+      },
+      {
+       "box": "B",
+       "x": 195,
+       "y": 80,
+       "w": 160,
+       "h": 90,
+       "text": "machine B",
+       "sub": "first",
+       "tone": "blue"
+      },
+      {
+       "box": "A",
+       "x": 410,
+       "y": 80,
+       "w": 160,
+       "h": 90,
+       "text": "machine A",
+       "sub": "second",
+       "tone": "purple"
+      },
+      {
+       "box": "out",
+       "x": 625,
+       "y": 90,
+       "w": 145,
+       "h": 70,
+       "text": "result"
+      },
+      {
+       "arrow": [
+        "in",
+        "B"
+       ]
+      },
+      {
+       "arrow": [
+        "B",
+        "A"
+       ]
+      },
+      {
+       "arrow": [
+        "A",
+        "out"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Together, the pair acts like one single machine. We call it A B, and we read it right to left: B first, then A.",
+     "do": [
+      {
+       "eq": "ab",
+       "x": 400,
+       "y": 230,
+       "size": 44,
+       "parts": [
+        [
+         "A",
+         "a",
+         "purple"
+        ],
+        [
+         " ",
+         "s"
+        ],
+        [
+         "B",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "rl",
+       "x": 400,
+       "y": 280,
+       "text": "read right to left: B first, then A",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "To build it, feed each column of B through A, and stack the answers back up as columns. So each entry is a row of A matched with a column of B.",
+     "do": [
+      {
+       "eq": "rc",
+       "x": 400,
+       "y": 335,
+       "size": 26,
+       "parts": [
+        [
+         "entry (i, j) of AB = ",
+         "l"
+        ],
+        [
+         "row i of A",
+         "r",
+         "purple"
+        ],
+        [
+         " · ",
+         "d"
+        ],
+        [
+         "column j of B",
+         "c",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The sizes have to line up. The number of columns in the first must match the number of rows in the second. Two-by-two matrices always fit.",
+     "do": [
+      {
+       "note": "sz",
+       "x": 400,
+       "y": 400,
+       "text": "columns of the first = rows of the second",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Order matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "With ordinary numbers, order doesn't matter. Three times five is five times three. Let's test that with two machines, M and N.",
+     "do": [
+      {
+       "note": "lM",
+       "x": 55,
+       "y": 102,
+       "text": "M",
+       "size": 30
+      },
+      {
+       "line": "M_L",
+       "points": [
+        [
+         87,
+         65.4
+        ],
+        [
+         78,
+         65.4
+        ],
+        [
+         78,
+         136.79999999999998
+        ],
+        [
+         87,
+         136.79999999999998
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "M_R",
+       "points": [
+        [
+         145.0,
+         65.4
+        ],
+        [
+         154.0,
+         65.4
+        ],
+        [
+         154.0,
+         136.79999999999998
+        ],
+        [
+         145.0,
+         136.79999999999998
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "M_0",
+       "x": 100.0,
+       "y": 85,
+       "text": "1\n0",
+       "size": 28
+      },
+      {
+       "note": "M_1",
+       "x": 132.0,
+       "y": 85,
+       "text": "2\n1",
+       "size": 28
+      },
+      {
+       "note": "lN",
+       "x": 215,
+       "y": 102,
+       "text": "N",
+       "size": 30
+      },
+      {
+       "line": "N_L",
+       "points": [
+        [
+         247,
+         65.4
+        ],
+        [
+         238,
+         65.4
+        ],
+        [
+         238,
+         136.79999999999998
+        ],
+        [
+         247,
+         136.79999999999998
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "N_R",
+       "points": [
+        [
+         305.0,
+         65.4
+        ],
+        [
+         314.0,
+         65.4
+        ],
+        [
+         314.0,
+         136.79999999999998
+        ],
+        [
+         305.0,
+         136.79999999999998
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "N_0",
+       "x": 260.0,
+       "y": 85,
+       "text": "1\n1",
+       "size": 28
+      },
+      {
+       "note": "N_1",
+       "x": 292.0,
+       "y": 85,
+       "text": "0\n1",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Here's the question. Will M times N give the same matrix as N times M? Pause and decide.",
+     "ask": {
+      "q": "M = (1 2 ; 0 1), N = (1 0 ; 1 1). Is MN the same matrix as NM?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Work it out. Row one of M, one and two, against column one of N, one and one, gives three. Carry on, and M N is three, two, one, one.",
+     "do": [
+      {
+       "note": "lMN",
+       "x": 432,
+       "y": 102,
+       "text": "MN",
+       "size": 30,
+       "tone": "amber"
+      },
+      {
+       "line": "MN_L",
+       "points": [
+        [
+         474,
+         65.4
+        ],
+        [
+         465,
+         65.4
+        ],
+        [
+         465,
+         136.79999999999998
+        ],
+        [
+         474,
+         136.79999999999998
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "MN_R",
+       "points": [
+        [
+         532.0,
+         65.4
+        ],
+        [
+         541.0,
+         65.4
+        ],
+        [
+         541.0,
+         136.79999999999998
+        ],
+        [
+         532.0,
+         136.79999999999998
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "MN_0",
+       "x": 487.0,
+       "y": 85,
+       "text": "3\n1",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "MN_1",
+       "x": 519.0,
+       "y": 85,
+       "text": "2\n1",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now N M comes out as one, two, one, three. A different matrix. Order matters.",
+     "do": [
+      {
+       "note": "lNM",
+       "x": 612,
+       "y": 102,
+       "text": "NM",
+       "size": 30,
+       "tone": "purple"
+      },
+      {
+       "line": "NM_L",
+       "points": [
+        [
+         654,
+         65.4
+        ],
+        [
+         645,
+         65.4
+        ],
+        [
+         645,
+         136.79999999999998
+        ],
+        [
+         654,
+         136.79999999999998
+        ]
+       ],
+       "tone": "purple",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "NM_R",
+       "points": [
+        [
+         712.0,
+         65.4
+        ],
+        [
+         721.0,
+         65.4
+        ],
+        [
+         721.0,
+         136.79999999999998
+        ],
+        [
+         712.0,
+         136.79999999999998
+        ]
+       ],
+       "tone": "purple",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "NM_0",
+       "x": 667.0,
+       "y": 85,
+       "text": "1\n1",
+       "size": 28,
+       "tone": "purple"
+      },
+      {
+       "note": "NM_1",
+       "x": 699.0,
+       "y": 85,
+       "text": "2\n3",
+       "size": 28,
+       "tone": "purple"
+      },
+      {
+       "note": "ne",
+       "x": 400,
+       "y": 200,
+       "text": "MN ≠ NM",
+       "size": 36,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of squish then twist versus twist then squish: not the same move. That's why the Kalman filter lesson writes the order of its multiplications so carefully. Swapping two is a real bug.",
+     "do": [
+      {
+       "box": "sq",
+       "x": 90,
+       "y": 240,
+       "w": 620,
+       "h": 70,
+       "text": "squish, then twist  ≠  twist, then squish",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One machine changes nothing at all. It's the identity, I, with ones down the diagonal and zeros elsewhere. Like an empty tube: I times v is just v, the way multiplying a number by one leaves it alone.",
+     "do": [
+      {
+       "note": "lI",
+       "x": 190,
+       "y": 372,
+       "text": "I",
+       "size": 30,
+       "tone": "green"
+      },
+      {
+       "line": "I_L",
+       "points": [
+        [
+         221,
+         335.4
+        ],
+        [
+         212,
+         335.4
+        ],
+        [
+         212,
+         406.8
+        ],
+        [
+         221,
+         406.8
+        ]
+       ],
+       "tone": "green",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "I_R",
+       "points": [
+        [
+         279.0,
+         335.4
+        ],
+        [
+         288.0,
+         335.4
+        ],
+        [
+         288.0,
+         406.8
+        ],
+        [
+         279.0,
+         406.8
+        ]
+       ],
+       "tone": "green",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "I_0",
+       "x": 234.0,
+       "y": 355,
+       "text": "1\n0",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "note": "I_1",
+       "x": 266.0,
+       "y": 355,
+       "text": "0\n1",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "note": "iv",
+       "x": 500,
+       "y": 372,
+       "text": "I v = v   ·   A I = I A = A",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The special direction",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a room full of arrows pointing every which way. A machine grabs every one and moves it. Almost all of them get swung round to point somewhere new.",
+     "do": [
+      {
+       "note": "o_o",
+       "x": 200,
+       "y": 250,
+       "text": ""
+      },
+      {
+       "line": "sp0",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         270.0,
+         250.0
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp1",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         260.6,
+         215.0
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp2",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         235.0,
+         189.4
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp3",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         200.0,
+         180.0
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp4",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         165.0,
+         189.4
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp5",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         139.4,
+         215.0
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp6",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         130.0,
+         250.0
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp7",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         139.4,
+         285.0
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp8",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         165.0,
+         310.6
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp9",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         200.0,
+         320.0
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp10",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         235.0,
+         310.6
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "line": "sp11",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         260.6,
+         285.0
+        ]
+       ],
+       "width": 1.4,
+       "ms": 120
+      },
+      {
+       "note": "tt",
+       "x": 313.8,
+       "y": 212.1,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "o_o",
+        "tt"
+       ],
+       "tone": "amber",
+       "id": "turn"
+      },
+      {
+       "note": "tl",
+       "x": 270,
+       "y": 278,
+       "text": "most get turned",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "But one or two special arrows only get longer or shorter. They stay on their own line. Those are eigenvectors, and how much they stretch is the eigenvalue.",
+     "do": [
+      {
+       "note": "e1",
+       "x": 306.1,
+       "y": 143.9,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "o_o",
+        "e1"
+       ],
+       "tone": "red",
+       "id": "ev1"
+      },
+      {
+       "note": "e2",
+       "x": 125.8,
+       "y": 175.8,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "o_o",
+        "e2"
+       ],
+       "tone": "blue",
+       "id": "ev2"
+      },
+      {
+       "note": "el",
+       "x": 200,
+       "y": 70,
+       "text": "a few only stretch",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Written down, it's this: A v equals lambda v. A is the machine.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 590,
+       "y": 110,
+       "size": 50,
+       "parts": [
+        [
+         "A",
+         "A"
+        ],
+        [
+         " v",
+         "v1"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "λ",
+         "l"
+        ],
+        [
+         " v",
+         "v2"
+        ]
+       ]
+      },
+      {
+       "hl": "q",
+       "part": "A",
+       "tone": "purple"
+      },
+      {
+       "note": "nA",
+       "x": 590,
+       "y": 185,
+       "text": "A: the machine",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "v is the special arrow. It isn't allowed to be zero.",
+     "do": [
+      {
+       "hl": "q",
+       "part": [
+        "v1",
+        "v2"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "nv",
+       "x": 590,
+       "y": 220,
+       "text": "v: the special arrow (not zero)",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And lambda is just a plain number: the stretch.",
+     "do": [
+      {
+       "hl": "q",
+       "part": "l",
+       "tone": "amber"
+      },
+      {
+       "note": "nl",
+       "x": 590,
+       "y": 255,
+       "text": "λ: a plain number, the stretch",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So read it as: for this one arrow, the full machine does exactly what plain stretching would do.",
+     "do": [
+      {
+       "hl": "q"
+      },
+      {
+       "box": "bx",
+       "x": 425,
+       "y": 300,
+       "w": 330,
+       "h": 90,
+       "text": "machine = plain stretch",
+       "sub": "for this one arrow",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hunting for lambda",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do we find them? Start from A v equals lambda v, and move everything to one side.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "A v − λ v = 0",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Lambda is a number and A is a matrix, so we can't subtract them directly. The trick: lambda v is the same as lambda times I times v, because the identity changes nothing.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 125,
+       "size": 34,
+       "parts": [
+        [
+         "A v − λ ",
+         "a"
+        ],
+        [
+         "I",
+         "i",
+         "amber"
+        ],
+        [
+         " v = 0",
+         "b"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 650,
+       "y": 125,
+       "text": "I changes nothing",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now pull v out to the right. A minus lambda I, times v, equals zero.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 190,
+       "size": 34,
+       "parts": [
+        [
+         "(A − λI)",
+         "m",
+         "blue"
+        ],
+        [
+         " v = 0",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's the key idea. This shifted matrix crushes a non-zero arrow down to nothing. The only way it can do that is by squashing a whole direction flat, like a pancake.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 240,
+       "text": "crushes a real arrow to zero → flattens a direction",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A matrix that flattens a direction has a determinant of zero. For a two-by-two matrix with entries a, b, c, d, the determinant is a d minus b c.",
+     "do": [
+      {
+       "note": "n4",
+       "x": 400,
+       "y": 295,
+       "text": "determinant of (a b ; c d) = ad − bc",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So the hunt for special arrows becomes an equation for one number, lambda. The determinant of A minus lambda I equals zero.",
+     "do": [
+      {
+       "eq": "e4",
+       "x": 400,
+       "y": 370,
+       "size": 40,
+       "tone": "amber",
+       "parts": [
+        [
+         "det(A − λI) = 0",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The characteristic equation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Write the shifted matrix out. Subtract lambda from both diagonal entries: a minus lambda, and d minus lambda.",
+     "do": [
+      {
+       "note": "l",
+       "x": 245,
+       "y": 97,
+       "text": "A − λI =",
+       "size": 28,
+       "anchor": "end"
+      },
+      {
+       "line": "S_L",
+       "points": [
+        [
+         271,
+         60.400000000000006
+        ],
+        [
+         262,
+         60.400000000000006
+        ],
+        [
+         262,
+         131.79999999999998
+        ],
+        [
+         271,
+         131.79999999999998
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "S_R",
+       "points": [
+        [
+         385.0,
+         60.400000000000006
+        ],
+        [
+         394.0,
+         60.400000000000006
+        ],
+        [
+         394.0,
+         131.79999999999998
+        ],
+        [
+         385.0,
+         131.79999999999998
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "S_0",
+       "x": 298.0,
+       "y": 80,
+       "text": "a−λ\nc",
+       "size": 28,
+       "tone": "blue"
+      },
+      {
+       "note": "S_1",
+       "x": 358.0,
+       "y": 80,
+       "text": "b\nd−λ",
+       "size": 28,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its determinant is a minus lambda, times d minus lambda, minus b c. Set that to zero.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 190,
+       "size": 32,
+       "parts": [
+        [
+         "(a−λ)(d−λ) − bc = 0",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Multiply out the brackets and collect the terms. You get an ordinary quadratic in lambda.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 260,
+       "size": 32,
+       "parts": [
+        [
+         "λ² − ",
+         "p1"
+        ],
+        [
+         "(a + d)",
+         "tr"
+        ],
+        [
+         " λ + ",
+         "p2"
+        ],
+        [
+         "(ad − bc)",
+         "det"
+        ],
+        [
+         " = 0",
+         "p3"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The middle number, a plus d, is called the trace. It's just the diagonal added up.",
+     "do": [
+      {
+       "hl": "q",
+       "part": "tr",
+       "tone": "amber"
+      },
+      {
+       "note": "nt",
+       "x": 240,
+       "y": 315,
+       "text": "trace = a + d",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The last number, a d minus b c, is the determinant. So the rule is: lambda squared, minus the trace times lambda, plus the determinant, equals zero.",
+     "do": [
+      {
+       "hl": "q",
+       "part": "det",
+       "tone": "blue"
+      },
+      {
+       "note": "nd",
+       "x": 560,
+       "y": 315,
+       "text": "det = ad − bc",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 385,
+       "size": 32,
+       "tone": "green",
+       "parts": [
+        [
+         "λ² − trace·λ + det = 0",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The eigenvalues of (3 1 ; 1 3)",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers. Take A with three, one on top and one, three below. It's the same if you flip it across its diagonal, and that's called symmetric.",
+     "do": [
+      {
+       "note": "lA",
+       "x": 85,
+       "y": 102,
+       "text": "A =",
+       "size": 32,
+       "anchor": "end"
+      },
+      {
+       "line": "A_L",
+       "points": [
+        [
+         104,
+         64.0
+        ],
+        [
+         95,
+         64.0
+        ],
+        [
+         95,
+         140.5
+        ],
+        [
+         104,
+         140.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "A_R",
+       "points": [
+        [
+         164.0,
+         64.0
+        ],
+        [
+         173.0,
+         64.0
+        ],
+        [
+         173.0,
+         140.5
+        ],
+        [
+         164.0,
+         140.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "A_0",
+       "x": 117.5,
+       "y": 85,
+       "text": "3\n1",
+       "size": 30
+      },
+      {
+       "note": "A_1",
+       "x": 150.5,
+       "y": 85,
+       "text": "1\n3",
+       "size": 30
+      },
+      {
+       "note": "sym",
+       "x": 470,
+       "y": 102,
+       "text": "symmetric: flip it across the diagonal, same matrix",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The trace is three plus three, which is six. The determinant is three times three, minus one times one, which is eight.",
+     "do": [
+      {
+       "box": "t",
+       "x": 60,
+       "y": 165,
+       "w": 320,
+       "h": 75,
+       "text": "trace = 3 + 3 = 6",
+       "tone": "blue"
+      },
+      {
+       "box": "d",
+       "x": 420,
+       "y": 165,
+       "w": 320,
+       "h": 75,
+       "text": "det = 3×3 − 1×1 = 8",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the equation is lambda squared, minus six lambda, plus eight, equals zero.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 290,
+       "size": 38,
+       "parts": [
+        [
+         "λ² − 6λ + 8 = 0",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "To solve it, find two numbers that multiply to eight and add up to six. That's the factoring trick from the algebra and functions class. Pause and find them.",
+     "ask": {
+      "q": "Which two numbers multiply to 8 and add up to 6?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Four and two. It factors as lambda minus four, times lambda minus two. So the eigenvalues are four and two.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 345,
+       "size": 34,
+       "parts": [
+        [
+         "(λ − 4)(λ − 2) = 0",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 405,
+       "text": "λ₁ = 4,   λ₂ = 2",
+       "size": 34,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The eigenvectors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now find the arrow that goes with lambda equals four. Subtract four from the diagonal. You get minus one, one, and one, minus one.",
+     "do": [
+      {
+       "note": "h1",
+       "x": 210,
+       "y": 45,
+       "text": "λ = 4",
+       "size": 28,
+       "tone": "red"
+      },
+      {
+       "note": "l1",
+       "x": 190,
+       "y": 112,
+       "text": "A − 4I =",
+       "size": 26,
+       "anchor": "end"
+      },
+      {
+       "line": "M1_L",
+       "points": [
+        [
+         214,
+         78.8
+        ],
+        [
+         205,
+         78.8
+        ],
+        [
+         205,
+         145.1
+        ],
+        [
+         214,
+         145.1
+        ]
+       ],
+       "tone": "red",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "M1_R",
+       "points": [
+        [
+         296.0,
+         78.8
+        ],
+        [
+         305.0,
+         78.8
+        ],
+        [
+         305.0,
+         145.1
+        ],
+        [
+         296.0,
+         145.1
+        ]
+       ],
+       "tone": "red",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "M1_0",
+       "x": 233.0,
+       "y": 97,
+       "text": "−1\n1",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "note": "M1_1",
+       "x": 277.0,
+       "y": 97,
+       "text": "1\n−1",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Row one says minus v one plus v two is zero. So the two entries are equal, and the simplest choice is one, one.",
+     "do": [
+      {
+       "eq": "s1",
+       "x": 210,
+       "y": 205,
+       "size": 24,
+       "parts": [
+        [
+         "−v₁ + v₂ = 0  →  ",
+         "a"
+        ],
+        [
+         "v = (1, 1)",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Check it. A times one, one is three plus one, and one plus three: four, four. Exactly four times one, one.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 245,
+       "w": 340,
+       "h": 90,
+       "text": "A (1, 1) = (4, 4)",
+       "sub": "= 4 × (1, 1)  ✓",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For lambda equals two, subtract two instead: one, one, and one, one. Row one says v one plus v two is zero, so take one, minus one.",
+     "do": [
+      {
+       "note": "h2",
+       "x": 590,
+       "y": 45,
+       "text": "λ = 2",
+       "size": 28,
+       "tone": "blue"
+      },
+      {
+       "note": "l2",
+       "x": 570,
+       "y": 112,
+       "text": "A − 2I =",
+       "size": 26,
+       "anchor": "end"
+      },
+      {
+       "line": "M2_L",
+       "points": [
+        [
+         594,
+         78.8
+        ],
+        [
+         585,
+         78.8
+        ],
+        [
+         585,
+         145.1
+        ],
+        [
+         594,
+         145.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "M2_R",
+       "points": [
+        [
+         650.0,
+         78.8
+        ],
+        [
+         659.0,
+         78.8
+        ],
+        [
+         659.0,
+         145.1
+        ],
+        [
+         650.0,
+         145.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "M2_0",
+       "x": 606.5,
+       "y": 97,
+       "text": "1\n1",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "note": "M2_1",
+       "x": 637.5,
+       "y": 97,
+       "text": "1\n1",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "s2",
+       "x": 590,
+       "y": 205,
+       "size": 24,
+       "parts": [
+        [
+         "v₁ + v₂ = 0  →  ",
+         "a"
+        ],
+        [
+         "v = (1, −1)",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Check: three minus one is two, and one minus three is minus two. That's two times one, minus one. Confirmed.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 245,
+       "w": 340,
+       "h": 90,
+       "text": "A (1, −1) = (2, −2)",
+       "sub": "= 2 × (1, −1)  ✓",
+       "tone": "green"
+      },
+      {
+       "note": "fin",
+       "x": 400,
+       "y": 385,
+       "text": "two special arrows: (1, 1) stretched ×4,  (1, −1) stretched ×2",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole idea in one picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole idea in one picture. This circle is every arrow of length one, pointing in every direction at once.",
+     "do": [
+      {
+       "line": "c_x",
+       "points": [
+        [
+         96.0,
+         240
+        ],
+        [
+         384.0,
+         240
+        ]
+       ],
+       "width": 1.6,
+       "ms": 400
+      },
+      {
+       "line": "c_y",
+       "points": [
+        [
+         240,
+         384.0
+        ],
+        [
+         240,
+         96.0
+        ]
+       ],
+       "width": 1.6,
+       "ms": 400
+      },
+      {
+       "note": "c_o",
+       "x": 240,
+       "y": 240,
+       "text": ""
+      },
+      {
+       "line": "k0",
+       "points": [
+        [
+         240,
+         240
+        ],
+        [
+         277.0,
+         224.7
+        ]
+       ],
+       "width": 1.2,
+       "ms": 100
+      },
+      {
+       "line": "k1",
+       "points": [
+        [
+         240,
+         240
+        ],
+        [
+         255.3,
+         203.0
+        ]
+       ],
+       "width": 1.2,
+       "ms": 100
+      },
+      {
+       "line": "k2",
+       "points": [
+        [
+         240,
+         240
+        ],
+        [
+         224.7,
+         203.0
+        ]
+       ],
+       "width": 1.2,
+       "ms": 100
+      },
+      {
+       "line": "k3",
+       "points": [
+        [
+         240,
+         240
+        ],
+        [
+         203.0,
+         224.7
+        ]
+       ],
+       "width": 1.2,
+       "ms": 100
+      },
+      {
+       "line": "k4",
+       "points": [
+        [
+         240,
+         240
+        ],
+        [
+         203.0,
+         255.3
+        ]
+       ],
+       "width": 1.2,
+       "ms": 100
+      },
+      {
+       "line": "k5",
+       "points": [
+        [
+         240,
+         240
+        ],
+        [
+         224.7,
+         277.0
+        ]
+       ],
+       "width": 1.2,
+       "ms": 100
+      },
+      {
+       "line": "k6",
+       "points": [
+        [
+         240,
+         240
+        ],
+        [
+         255.3,
+         277.0
+        ]
+       ],
+       "width": 1.2,
+       "ms": 100
+      },
+      {
+       "line": "k7",
+       "points": [
+        [
+         240,
+         240
+        ],
+        [
+         277.0,
+         255.3
+        ]
+       ],
+       "width": 1.2,
+       "ms": 100
+      },
+      {
+       "line": "uc",
+       "points": [
+        [
+         280.0,
+         240.0
+        ],
+        [
+         279.7,
+         234.8
+        ],
+        [
+         278.6,
+         229.6
+        ],
+        [
+         277.0,
+         224.7
+        ],
+        [
+         274.6,
+         220.0
+        ],
+        [
+         271.7,
+         215.6
+        ],
+        [
+         268.3,
+         211.7
+        ],
+        [
+         264.4,
+         208.3
+        ],
+        [
+         260.0,
+         205.4
+        ],
+        [
+         255.3,
+         203.0
+        ],
+        [
+         250.4,
+         201.4
+        ],
+        [
+         245.2,
+         200.3
+        ],
+        [
+         240.0,
+         200.0
+        ],
+        [
+         234.8,
+         200.3
+        ],
+        [
+         229.6,
+         201.4
+        ],
+        [
+         224.7,
+         203.0
+        ],
+        [
+         220.0,
+         205.4
+        ],
+        [
+         215.6,
+         208.3
+        ],
+        [
+         211.7,
+         211.7
+        ],
+        [
+         208.3,
+         215.6
+        ],
+        [
+         205.4,
+         220.0
+        ],
+        [
+         203.0,
+         224.7
+        ],
+        [
+         201.4,
+         229.6
+        ],
+        [
+         200.3,
+         234.8
+        ],
+        [
+         200.0,
+         240.0
+        ],
+        [
+         200.3,
+         245.2
+        ],
+        [
+         201.4,
+         250.4
+        ],
+        [
+         203.0,
+         255.3
+        ],
+        [
+         205.4,
+         260.0
+        ],
+        [
+         208.3,
+         264.4
+        ],
+        [
+         211.7,
+         268.3
+        ],
+        [
+         215.6,
+         271.7
+        ],
+        [
+         220.0,
+         274.6
+        ],
+        [
+         224.7,
+         277.0
+        ],
+        [
+         229.6,
+         278.6
+        ],
+        [
+         234.8,
+         279.7
+        ],
+        [
+         240.0,
+         280.0
+        ],
+        [
+         245.2,
+         279.7
+        ],
+        [
+         250.4,
+         278.6
+        ],
+        [
+         255.3,
+         277.0
+        ],
+        [
+         260.0,
+         274.6
+        ],
+        [
+         264.4,
+         271.7
+        ],
+        [
+         268.3,
+         268.3
+        ],
+        [
+         271.7,
+         264.4
+        ],
+        [
+         274.6,
+         260.0
+        ],
+        [
+         277.0,
+         255.3
+        ],
+        [
+         278.6,
+         250.4
+        ],
+        [
+         279.7,
+         245.2
+        ],
+        [
+         280.0,
+         240.0
+        ]
+       ],
+       "width": 2,
+       "ms": 900
+      },
+      {
+       "note": "t1",
+       "x": 450,
+       "y": 90,
+       "text": "circle: every arrow of length 1",
+       "size": 20,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The matrix three, one, one, three sends that whole circle to this ellipse.",
+     "do": [
+      {
+       "line": "el",
+       "points": [
+        [
+         360.0,
+         200.0
+        ],
+        [
+         363.3,
+         188.4
+        ],
+        [
+         365.5,
+         177.4
+        ],
+        [
+         366.4,
+         166.9
+        ],
+        [
+         366.2,
+         157.1
+        ],
+        [
+         364.7,
+         148.2
+        ],
+        [
+         362.0,
+         140.1
+        ],
+        [
+         358.1,
+         133.0
+        ],
+        [
+         353.1,
+         126.9
+        ],
+        [
+         347.0,
+         121.9
+        ],
+        [
+         339.9,
+         118.0
+        ],
+        [
+         331.8,
+         115.3
+        ],
+        [
+         322.9,
+         113.8
+        ],
+        [
+         313.1,
+         113.6
+        ],
+        [
+         302.6,
+         114.5
+        ],
+        [
+         291.6,
+         116.7
+        ],
+        [
+         280.0,
+         120.0
+        ],
+        [
+         268.0,
+         124.5
+        ],
+        [
+         255.8,
+         130.1
+        ],
+        [
+         243.4,
+         136.8
+        ],
+        [
+         231.0,
+         144.4
+        ],
+        [
+         218.7,
+         153.0
+        ],
+        [
+         206.6,
+         162.4
+        ],
+        [
+         194.8,
+         172.6
+        ],
+        [
+         183.4,
+         183.4
+        ],
+        [
+         172.6,
+         194.8
+        ],
+        [
+         162.4,
+         206.6
+        ],
+        [
+         153.0,
+         218.7
+        ],
+        [
+         144.4,
+         231.0
+        ],
+        [
+         136.8,
+         243.4
+        ],
+        [
+         130.1,
+         255.8
+        ],
+        [
+         124.5,
+         268.0
+        ],
+        [
+         120.0,
+         280.0
+        ],
+        [
+         116.7,
+         291.6
+        ],
+        [
+         114.5,
+         302.6
+        ],
+        [
+         113.6,
+         313.1
+        ],
+        [
+         113.8,
+         322.9
+        ],
+        [
+         115.3,
+         331.8
+        ],
+        [
+         118.0,
+         339.9
+        ],
+        [
+         121.9,
+         347.0
+        ],
+        [
+         126.9,
+         353.1
+        ],
+        [
+         133.0,
+         358.1
+        ],
+        [
+         140.1,
+         362.0
+        ],
+        [
+         148.2,
+         364.7
+        ],
+        [
+         157.1,
+         366.2
+        ],
+        [
+         166.9,
+         366.4
+        ],
+        [
+         177.4,
+         365.5
+        ],
+        [
+         188.4,
+         363.3
+        ],
+        [
+         200.0,
+         360.0
+        ],
+        [
+         212.0,
+         355.5
+        ],
+        [
+         224.2,
+         349.9
+        ],
+        [
+         236.6,
+         343.2
+        ],
+        [
+         249.0,
+         335.6
+        ],
+        [
+         261.3,
+         327.0
+        ],
+        [
+         273.4,
+         317.6
+        ],
+        [
+         285.2,
+         307.4
+        ],
+        [
+         296.6,
+         296.6
+        ],
+        [
+         307.4,
+         285.2
+        ],
+        [
+         317.6,
+         273.4
+        ],
+        [
+         327.0,
+         261.3
+        ],
+        [
+         335.6,
+         249.0
+        ],
+        [
+         343.2,
+         236.6
+        ],
+        [
+         349.9,
+         224.2
+        ],
+        [
+         355.5,
+         212.0
+        ],
+        [
+         360.0,
+         200.0
+        ]
+       ],
+       "tone": "purple",
+       "width": 2.6,
+       "ms": 900
+      },
+      {
+       "note": "t2",
+       "x": 450,
+       "y": 135,
+       "text": "A sends it to an ellipse",
+       "size": 20,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Follow the arrow pointing straight right, one, zero. It lands on three, one, up and to the right. It got turned.",
+     "do": [
+      {
+       "note": "g_t",
+       "x": 360,
+       "y": 200,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "c_o",
+        "g_t"
+       ],
+       "tone": "amber",
+       "id": "g"
+      },
+      {
+       "note": "t3",
+       "x": 450,
+       "y": 200,
+       "text": "(1, 0) → (3, 1): turned",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "But the arrow along the one, one direction lands four times as long, on exactly the same line.",
+     "do": [
+      {
+       "note": "r_t",
+       "x": 353.1,
+       "y": 126.9,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "c_o",
+        "r_t"
+       ],
+       "tone": "red",
+       "id": "r"
+      },
+      {
+       "note": "t4",
+       "x": 450,
+       "y": 260,
+       "text": "along (1, 1): ×4, same line",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And the arrow along one, minus one lands twice as long, again on its own line. Those two special arrows are the long and short axes of the ellipse. This picture is A v equals lambda v.",
+     "do": [
+      {
+       "note": "b_t",
+       "x": 296.6,
+       "y": 296.6,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "c_o",
+        "b_t"
+       ],
+       "tone": "blue",
+       "id": "b"
+      },
+      {
+       "note": "t5",
+       "x": 450,
+       "y": 320,
+       "text": "along (1, −1): ×2, same line",
+       "size": 20,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "t6",
+       "x": 450,
+       "y": 385,
+       "text": "this picture is  A v = λ v",
+       "size": 24,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Always at right angles",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Look again at the two special arrows, one, one and one, minus one. They meet at a right angle.",
+     "do": [
+      {
+       "line": "r_x",
+       "points": [
+        [
+         152.0,
+         245
+        ],
+        [
+         342.0,
+         245
+        ]
+       ],
+       "width": 1.6,
+       "ms": 400
+      },
+      {
+       "line": "r_y",
+       "points": [
+        [
+         190,
+         387.5
+        ],
+        [
+         190,
+         102.5
+        ]
+       ],
+       "width": 1.6,
+       "ms": 400
+      },
+      {
+       "note": "r_o",
+       "x": 190,
+       "y": 245,
+       "text": ""
+      },
+      {
+       "note": "a_t",
+       "x": 285,
+       "y": 150,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "r_o",
+        "a_t"
+       ],
+       "tone": "red",
+       "id": "a"
+      },
+      {
+       "note": "a_l",
+       "x": 315,
+       "y": 142,
+       "text": "(1, 1)",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "b_t",
+       "x": 285,
+       "y": 340,
+       "text": ""
+      },
+      {
+       "arrow": [
+        "r_o",
+        "b_t"
+       ],
+       "tone": "blue",
+       "id": "b"
+      },
+      {
+       "note": "b_l",
+       "x": 319,
+       "y": 348,
+       "text": "(1, −1)",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "line": "ra",
+       "points": [
+        [
+         201.31370849898477,
+         233.68629150101523
+        ],
+        [
+         212.62741699796953,
+         245
+        ],
+        [
+         201.31370849898477,
+         256.31370849898474
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 400
+      }
+     ]
+    },
+    {
+     "say": "Check with the dot product: multiply the matching entries and add. One times one, plus one times minus one, is zero. And zero means perpendicular.",
+     "do": [
+      {
+       "eq": "dp",
+       "x": 590,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "(1)(1) + (1)(−1)",
+         "a"
+        ],
+        [
+         " = 0",
+         "z",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's no coincidence. Any symmetric matrix has real eigenvalues and perpendicular eigenvectors. Think of a square napkin folded along its diagonal: both halves match.",
+     "do": [
+      {
+       "box": "s",
+       "x": 405,
+       "y": 175,
+       "w": 365,
+       "h": 95,
+       "text": "symmetric matrix",
+       "sub": "real λ, perpendicular arrows",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And covariance matrices are always symmetric. That's why the PCA lesson can promise its components come out perpendicular, with no extra assumption.",
+     "speak": "And covariance matrices are always symmetric. That's why the P C A lesson can promise its components come out perpendicular, with no extra assumption.",
+     "do": [
+      {
+       "box": "c",
+       "x": 405,
+       "y": 295,
+       "w": 365,
+       "h": 95,
+       "text": "covariance: always symmetric",
+       "sub": "so PCA's axes are perpendicular",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Change the matrix",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two predictions. First, double every entry, to six, two, two, six. What happens to the eigenvalues, and to the eigenvectors? Pause and decide.",
+     "ask": {
+      "q": "A = (3 1 ; 1 3) has eigenvalues 4 and 2. What happens to them, and to the eigenvectors, for 2A = (6 2 ; 2 6)?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "l1",
+       "x": 168,
+       "y": 102,
+       "text": "2A =",
+       "size": 30,
+       "anchor": "end"
+      },
+      {
+       "line": "D_L",
+       "points": [
+        [
+         194,
+         64.0
+        ],
+        [
+         185,
+         64.0
+        ],
+        [
+         185,
+         140.5
+        ],
+        [
+         194,
+         140.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "D_R",
+       "points": [
+        [
+         254.0,
+         64.0
+        ],
+        [
+         263.0,
+         64.0
+        ],
+        [
+         263.0,
+         140.5
+        ],
+        [
+         254.0,
+         140.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "D_0",
+       "x": 207.5,
+       "y": 85,
+       "text": "6\n2",
+       "size": 30
+      },
+      {
+       "note": "D_1",
+       "x": 240.5,
+       "y": 85,
+       "text": "2\n6",
+       "size": 30
+      }
+     ]
+    },
+    {
+     "say": "The eigenvalues double, to eight and four. The eigenvectors stay exactly the same. Twice the machine means twice the stretch, along the same lines.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 175,
+       "w": 340,
+       "h": 100,
+       "text": "λ = 8 and 4",
+       "sub": "same eigenvectors",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Second. Go back to three, one, one, three, and raise the shared entry from one to two. The trace is still six. What's the bigger eigenvalue now? Pause and decide.",
+     "ask": {
+      "q": "Raise the shared entry to 2: (3 2 ; 2 3). The trace is still 6. What is the larger eigenvalue?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "l2",
+       "x": 590,
+       "y": 45,
+       "text": "shared entry raised to 2",
+       "size": 19
+      },
+      {
+       "line": "B_L",
+       "points": [
+        [
+         559,
+         64.0
+        ],
+        [
+         550,
+         64.0
+        ],
+        [
+         550,
+         140.5
+        ],
+        [
+         559,
+         140.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "B_R",
+       "points": [
+        [
+         619.0,
+         64.0
+        ],
+        [
+         628.0,
+         64.0
+        ],
+        [
+         628.0,
+         140.5
+        ],
+        [
+         619.0,
+         140.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "B_0",
+       "x": 572.5,
+       "y": 85,
+       "text": "3\n2",
+       "size": 30,
+       "tone": "amber"
+      },
+      {
+       "note": "B_1",
+       "x": 605.5,
+       "y": 85,
+       "text": "2\n3",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Five, and the other one is one. They still add up to six, but more of it now sits in the shared direction. The eigenvectors are still one, one and one, minus one.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 420,
+       "y": 175,
+       "w": 340,
+       "h": 100,
+       "text": "λ = 5 and 1",
+       "sub": "still adds to 6",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Raise it to three, and the small eigenvalue hits zero. The ellipse squashes flat into a line.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 420,
+       "y": 305,
+       "w": 340,
+       "h": 100,
+       "text": "shared entry 3",
+       "sub": "λ = 6 and 0: a flat line",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two FX pairs as one matrix",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the trading payoff. Read that same matrix, three, one, one, three, as the risk of a book holding euro-dollar and sterling-dollar.",
+     "do": [
+      {
+       "note": "r1",
+       "x": 150,
+       "y": 85,
+       "text": "EUR/USD",
+       "size": 18,
+       "anchor": "end"
+      },
+      {
+       "note": "r2",
+       "x": 150,
+       "y": 120,
+       "text": "GBP/USD",
+       "size": 18,
+       "anchor": "end"
+      },
+      {
+       "line": "C_L",
+       "points": [
+        [
+         174,
+         64.0
+        ],
+        [
+         165,
+         64.0
+        ],
+        [
+         165,
+         140.5
+        ],
+        [
+         174,
+         140.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "C_R",
+       "points": [
+        [
+         234.0,
+         64.0
+        ],
+        [
+         243.0,
+         64.0
+        ],
+        [
+         243.0,
+         140.5
+        ],
+        [
+         234.0,
+         140.5
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "C_0",
+       "x": 187.5,
+       "y": 85,
+       "text": "3\n1",
+       "size": 30
+      },
+      {
+       "note": "C_1",
+       "x": 220.5,
+       "y": 85,
+       "text": "1\n3",
+       "size": 30
+      }
+     ]
+    },
+    {
+     "say": "The diagonal is each pair's own variance, three each, in some units. The off-diagonal one is how much they move together: their covariance.",
+     "do": [
+      {
+       "note": "d1",
+       "x": 290,
+       "y": 80,
+       "text": "diagonal: each pair's own variance, 3",
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "note": "d2",
+       "x": 290,
+       "y": 118,
+       "text": "off-diagonal: their covariance, 1",
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "That works out to a correlation of one over the square root of three times three. A third, about 0.33: moderate, nothing extreme.",
+     "speak": "That works out to a correlation of one over the square root of three times three. A third, about nought point three three: moderate, nothing extreme.",
+     "do": [
+      {
+       "note": "co",
+       "x": 400,
+       "y": 178,
+       "text": "correlation = 1 ÷ √(3×3) ≈ 0.33",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The book's total variance is the trace, three plus three, six. And the eigenvalues split that six exactly along the two special directions.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 215,
+       "w": 420,
+       "h": 215,
+       "title": "the book's variance, split",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "together (1, 1)"
+        ],
+        [
+         2,
+         "diverge (1, −1)"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "Four sits along one, one: both pairs moving the same way, a shared dollar move. That's four out of six, about 66.7 percent.",
+     "speak": "Four sits along one, one: both pairs moving the same way, a shared dollar move. That's four out of six, about sixty six point seven percent.",
+     "do": [
+      {
+       "bars": "k1",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         4,
+         "4 · 66.7%",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Two sits along one, minus one: the pairs diverging from each other. That's 33.3 percent. So if you're long both in equal size, about two-thirds of your daily swings come from one shared move.",
+     "speak": "Two sits along one, minus one: the pairs diverging from each other. That's thirty three point three percent. So if you're long both in equal size, about two-thirds of your daily swings come from one shared move.",
+     "do": [
+      {
+       "bars": "k2",
+       "chart": "k",
+       "data": [
+        [
+         2,
+         2,
+         "2 · 33.3%",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "tt",
+       "x": 620,
+       "y": 320,
+       "text": "about two-thirds of\nthe swings: one\nshared move",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Effective bets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "We can boil that down to one number, called effective bets. Add the eigenvalues and square the total, then divide by the sum of each eigenvalue squared.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 70,
+       "size": 38,
+       "parts": [
+        [
+         "effective bets = ",
+         "l"
+        ],
+        [
+         "(Σλ)²",
+         "top"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "Σλ²",
+         "bot"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top: four plus two is six, and six squared is thirty-six.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "top",
+       "tone": "amber"
+      },
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 145,
+       "size": 30,
+       "tone": "amber",
+       "parts": [
+        [
+         "(4 + 2)² = 36",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Underneath: square each eigenvalue and add. Sixteen plus four is twenty.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "bot",
+       "tone": "blue"
+      },
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 205,
+       "size": 30,
+       "tone": "blue",
+       "parts": [
+        [
+         "4² + 2² = 16 + 4 = 20",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Thirty-six over twenty is 1.8. Two positions, but only about 1.8 independent bets.",
+     "speak": "Thirty-six over twenty is one point eight. Two positions, but only about one point eight independent bets.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "r",
+       "x": 210,
+       "y": 245,
+       "w": 380,
+       "h": 80,
+       "text": "36 ÷ 20 = 1.8 bets",
+       "tone": "amber",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Size both legs as if they were independent, and you carry about 10 percent more shared exposure than you think. Raise the shared entry to two, and it falls to about 1.4. At three, it's exactly one bet.",
+     "speak": "Size both legs as if they were independent, and you carry about 10 percent more shared exposure than you think. Raise the shared entry to two, and it falls to about one point four. At three, it's exactly one bet.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 350,
+       "w": 340,
+       "h": 70,
+       "text": "about 10% more shared risk",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 350,
+       "w": 350,
+       "h": 70,
+       "text": "shared entry 2: ≈ 1.4\nshared entry 3: exactly 1",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Is a third pair a third bet?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an illustrative Monday, not a real event. You hold both pairs, and want to add a third dollar pair, Aussie-dollar, with the same variance, and the same covariance of one with each of the others.",
+     "do": [
+      {
+       "note": "il",
+       "x": 400,
+       "y": 38,
+       "text": "an illustrative situation, not a historical event",
+       "size": 18
+      },
+      {
+       "note": "q1",
+       "x": 100,
+       "y": 95,
+       "text": "EUR",
+       "size": 18,
+       "anchor": "end"
+      },
+      {
+       "note": "q2",
+       "x": 100,
+       "y": 125,
+       "text": "GBP",
+       "size": 18,
+       "anchor": "end"
+      },
+      {
+       "note": "q3",
+       "x": 100,
+       "y": 155,
+       "text": "AUD",
+       "size": 18,
+       "anchor": "end"
+      },
+      {
+       "line": "T_L",
+       "points": [
+        [
+         124,
+         76.8
+        ],
+        [
+         115,
+         76.8
+        ],
+        [
+         115,
+         173.0
+        ],
+        [
+         124,
+         173.0
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "line": "T_R",
+       "points": [
+        [
+         211.0,
+         76.8
+        ],
+        [
+         220.0,
+         76.8
+        ],
+        [
+         220.0,
+         173.0
+        ],
+        [
+         211.0,
+         173.0
+        ]
+       ],
+       "width": 2.5,
+       "ms": 350
+      },
+      {
+       "note": "T_0",
+       "x": 136.5,
+       "y": 95,
+       "text": "3\n1\n1",
+       "size": 26
+      },
+      {
+       "note": "T_1",
+       "x": 167.5,
+       "y": 95,
+       "text": "1\n3\n1",
+       "size": 26
+      },
+      {
+       "note": "T_2",
+       "x": 198.5,
+       "y": 95,
+       "text": "1\n1\n3",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A colleague says three pairs means three bets, so size each one as if it were independent. Do you agree? Pause and decide.",
+     "ask": {
+      "q": "Three dollar pairs, each pair correlated about a third. Are they three independent bets?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "col",
+       "x": 300,
+       "y": 85,
+       "w": 460,
+       "h": 85,
+       "text": "“three pairs, three bets”",
+       "sub": "the colleague",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Work out the eigenvalues first. Five along one, one, one, where all three move with the dollar, and two, twice, for the rest. They add up to the trace, nine.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 205,
+       "w": 360,
+       "h": 225,
+       "title": "eigenvalues (trace 9)",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "(1, 1, 1)"
+        ],
+        [
+         2,
+         "rest"
+        ],
+        [
+         3,
+         "rest"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "g1",
+       "chart": "g",
+       "data": [
+        [
+         1,
+         5,
+         "5",
+         "amber"
+        ],
+        [
+         2,
+         2,
+         "2",
+         "blue"
+        ],
+        [
+         3,
+         2,
+         "2",
+         "blue"
+        ]
+       ],
+       "bw": 56
+      }
+     ]
+    },
+    {
+     "say": "Effective bets is nine squared, over five squared plus two squared plus two squared. That's 81 over 33, about 2.45. The third pair adds about 0.65 of a bet, not a whole one.",
+     "speak": "Effective bets is nine squared, over five squared plus two squared plus two squared. That's 81 over 33, about two point four five. The third pair adds about nought point six five of a bet, not a whole one.",
+     "do": [
+      {
+       "cross": "col"
+      },
+      {
+       "box": "r1",
+       "x": 430,
+       "y": 210,
+       "w": 340,
+       "h": 95,
+       "text": "81 ÷ 33 ≈ 2.45 bets",
+       "sub": "the third adds ≈ 0.65",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And 5 of the 9 units, about 56 percent, is one single move. Count bets with eigenvalues, not with position tickets.",
+     "speak": "And 5 of the 9 units, about fifty six percent, is one single move. Count bets with eigenvalues, not with position tickets.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 430,
+       "y": 325,
+       "w": 340,
+       "h": 95,
+       "text": "5 of 9 ≈ 56%: one move",
+       "sub": "count bets with eigenvalues",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This isn't just classroom maths. A book with hundreds of positions has tens of thousands of co-movement numbers, and without matrices there's no practical way to combine them.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 42,
+       "text": "hundreds of positions → tens of thousands of co-movements",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In 1952, Harry Markowitz put the covariance matrix at the centre of portfolio risk. Portfolio variance is w transpose, sigma, w.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 140,
+       "text": "1952 · Markowitz",
+       "sub": "portfolio variance = wᵀΣw",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In the 1970s, Barr Rosenberg's Barra risk models shrank the problem, explaining returns with a handful of factors.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 140,
+       "text": "1970s · Barra",
+       "sub": "a handful of factors",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1991, Robert Litterman and José Scheinkman ran this on Treasury returns. Three eigenvectors, level, slope and curvature, explained almost all of the yield curve's moves.",
+     "speak": "In 1991, Robert Litterman and Jose Scheinkman ran this on Treasury returns. Three eigenvectors, level, slope and curvature, explained almost all of the yield curve's moves.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 250,
+       "w": 340,
+       "h": 160,
+       "text": "1991 · Litterman\n& Scheinkman",
+       "sub": "level, slope, curvature",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And in 1994, JP Morgan's RiskMetrics published daily covariance matrices for the whole industry.",
+     "speak": "And in 1994, J P Morgan's Risk Metrics published daily covariance matrices for the whole industry.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 420,
+       "y": 250,
+       "w": 340,
+       "h": 160,
+       "text": "1994 · RiskMetrics",
+       "sub": "daily covariance matrices",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Nobody on a trading desk solves these by hand. Software does the arithmetic. What matters is the intuition.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 38,
+       "text": "software does the sums; the intuition is the skill",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "An eigenvector of a covariance matrix is a portfolio: a particular mix of the instruments. Its eigenvalue is how much of the book's variance that mix carries.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 76,
+       "text": "eigenvector = a portfolio · eigenvalue = its share of variance",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Rank them, biggest first, and you get the fewest independent moves that describe the basket. That's the PCA lesson, built out for a basket of currency pairs.",
+     "speak": "Rank them, biggest first, and you get the fewest independent moves that describe the basket. That's the P C A lesson, built out for a basket of currency pairs.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 50,
+       "y": 160,
+       "w": 700,
+       "h": 76,
+       "text": "PCA: rank by eigenvalue → the fewest moves",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In the Kalman filter, a state vector is multiplied through matrices at every step. That's just A v and A B, chained together.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 50,
+       "y": 250,
+       "w": 700,
+       "h": 76,
+       "text": "Kalman filter: A v and A B, chained every step",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And in hidden Markov models, each row of the transition matrix adds up to one. That guarantees an eigenvalue of exactly one. Its eigenvector is the long-run share of time spent in each regime, called the stationary distribution.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 50,
+       "y": 340,
+       "w": 700,
+       "h": 76,
+       "text": "HMM: rows sum to 1 → eigenvalue 1 → the long-run regime mix",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the traps. First, a question. Why must the matrix be square, with as many rows as columns, for eigenvectors to make sense? Think about what A v equals lambda v compares. Pause and decide.",
+     "ask": {
+      "q": "Why must a matrix be square for Av = λv to make sense?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 165,
+       "text": "square only",
+       "sub": "why?",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Because it compares the output with the input, so they must live in the same space. A three-by-two matrix turns two numbers into three, and that can't be a stretched copy of the original. Non-square matrices use a cousin called singular value decomposition, outside this lesson.",
+     "do": [
+      {
+       "sub": "p1",
+       "text": "2 numbers in, 3 out: no match"
+      }
+     ]
+    },
+    {
+     "say": "Second, the neat picture, real eigenvalues and perpendicular axes, is guaranteed only for symmetric matrices. And if the two eigenvalues come out equal, the ellipse is a circle and every arrow is an eigenvector. That's two uncorrelated series with equal variance, not an error.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 165,
+       "text": "neat if symmetric",
+       "sub": "equal λ: a circle, not an error",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, an eigen-decomposition describes the window of returns you fed it. Roll the window forward and the eigenvectors can shift, sharply when two eigenvalues are close. It's a snapshot, not a law.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 250,
+       "w": 340,
+       "h": 165,
+       "text": "a snapshot, not a law",
+       "sub": "roll the window, axes shift",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Fourth, stretch here is about the matrix, not about a price trending. It describes how instruments move together at one moment, not where they go next.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 420,
+       "y": 250,
+       "w": 340,
+       "h": 165,
+       "text": "not about trends",
+       "sub": "co-movement now, not direction",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what have our own tests found? This is a maths lesson, so there's nothing here to test. It's not a market claim, and no desk verdict rides on it.",
+     "do": [
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 40,
+       "y": 70,
+       "s": 1.1,
+       "label": "the desk",
+       "tone": "blue"
+      },
+      {
+       "box": "t1",
+       "x": 220,
+       "y": 80,
+       "w": 540,
+       "h": 100,
+       "text": "no desk test: it's maths",
+       "sub": "not a market claim",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But the tool is on the desk. The Combined Book Explorer shows effective bets, the same formula you just worked, computed on the desk's own strategy book.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 220,
+       "y": 210,
+       "w": 540,
+       "h": 100,
+       "text": "Combined Book Explorer",
+       "sub": "effective bets, on the desk's strategy book",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Every risk report that adds up a book is matrix algebra. The eigenvalues tell you how many genuinely different bets you really hold. That's description, not advice.",
+     "do": [
+      {
+       "note": "t3",
+       "x": 400,
+       "y": 370,
+       "text": "how many different bets do you really hold?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A vector is an arrow, and a matrix is a machine that moves every arrow by one fixed rule. Order matters: A B isn't B A.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "A matrix moves every arrow · AB ≠ BA",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "An eigenvector is a direction the machine only stretches, never turns, and the eigenvalue is the stretch. Find them from lambda squared, minus the trace times lambda, plus the determinant, equals zero.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "A v = λ v  ·  λ² − trace·λ + det = 0",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For a covariance matrix, the eigenvalues split the risk. Four and two from a total of six means two positions are only about 1.8 bets.",
+     "speak": "For a covariance matrix, the eigenvalues split the risk. Four and two from a total of six means two positions are only about one point eight bets.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "Eigenvalues split risk: 2 positions ≈ 1.8 bets",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live matrix to play with, and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a live matrix to play with, and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
