@@ -715,6 +715,13 @@
    "lesson": "lessons/linear-algebra-matrices.html"
   },
   {
+   "slug": "linear-quadratic-programming",
+   "title": "Linear and quadratic programming, from scratch",
+   "minutes": 20,
+   "blurb": "Why a linear program's best plan is always a corner, why portfolio risk turns it into a bowl, and why real caps and no-short rules need a solver, not a formula. No maths background needed.",
+   "lesson": "lessons/linear-quadratic-programming.html"
+  },
+  {
    "slug": "loss-aversion-prospect-theory",
    "title": "Why a loss hurts twice as much, from scratch",
    "minutes": 20,

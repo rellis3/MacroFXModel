@@ -1,0 +1,5578 @@
+{
+ "slug": "linear-quadratic-programming",
+ "title": "Linear and quadratic programming, from scratch",
+ "lesson": "lessons/linear-quadratic-programming.html",
+ "minutes": 20,
+ "blurb": "Why a linear program's best plan is always a corner, why portfolio risk turns it into a bowl, and why real caps and no-short rules need a solver, not a formula. No maths background needed.",
+ "sources": [
+  "lessons/linear-quadratic-programming.html",
+  "js/deskEvidence.js: none (the lesson is a concept, not built or tested here)",
+  "js/mve/ensemble.js (min-variance blend that clips negative weights and rescales)"
+ ],
+ "scenes": [
+  {
+   "title": "Two families you actually meet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The last lesson showed that convex problems are the solvable kind. Any bottom a solver finds is the true bottom.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "convex problems: the solvable kind",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "cv",
+       "x": 200,
+       "y": 75,
+       "w": 400,
+       "h": 85,
+       "text": "convex problem",
+       "size": 24,
+       "sub": "a local best is the global best",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But which convex problems do you actually meet on a trading desk? Mostly two families.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 195,
+       "text": "which ones do you actually meet?",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Linear programs, called LPs for short. And quadratic programs, called QPs.",
+     "speak": "Linear programs, called L Ps for short. And quadratic programs, called Q Ps.",
+     "do": [
+      {
+       "box": "lp",
+       "x": 60,
+       "y": 230,
+       "w": 320,
+       "h": 100,
+       "text": "linear program",
+       "size": 26,
+       "sub": "LP",
+       "tone": "green"
+      },
+      {
+       "box": "qp",
+       "x": 420,
+       "y": 230,
+       "w": 320,
+       "h": 100,
+       "text": "quadratic program",
+       "size": 26,
+       "sub": "QP",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In both, every rule is a straight line, like a cap or a budget. The difference is the thing you're trying to make as big or as small as possible.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "same straight-line rules; different thing to optimise",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A room with flat walls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a room whose walls are all flat. Each wall is one of your rules.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an LP: a flat-walled room and a steady ramp",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "line": "room",
+       "points": [
+        [
+         110,
+         390
+        ],
+        [
+         470,
+         390
+        ],
+        [
+         560,
+         250
+        ],
+        [
+         400,
+         95
+        ],
+        [
+         140,
+         135
+        ],
+        [
+         110,
+         390
+        ]
+       ],
+       "width": 3,
+       "ms": 1200,
+       "tone": "blue"
+      },
+      {
+       "note": "rl",
+       "x": 300,
+       "y": 260,
+       "text": "allowed plans",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Say the thing you want, profit perhaps, rises at a steady rate as you walk one way.",
+     "do": [
+      {
+       "line": "ramp",
+       "points": [
+        [
+         600,
+         380
+        ],
+        [
+         740,
+         200
+        ]
+       ],
+       "width": 3,
+       "ms": 600,
+       "tone": "amber"
+      },
+      {
+       "line": "rh",
+       "points": [
+        [
+         722,
+         205
+        ],
+        [
+         740,
+         200
+        ],
+        [
+         738,
+         220
+        ]
+       ],
+       "width": 3,
+       "ms": 200,
+       "tone": "amber"
+      },
+      {
+       "note": "rn",
+       "x": 690,
+       "y": 405,
+       "text": "better this way,",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "rn2",
+       "x": 690,
+       "y": 430,
+       "text": "at a steady rate",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "chip": "me",
+       "x": 260,
+       "y": 320,
+       "text": "you",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Where should you stop? Not in the open middle. You can always do better by walking on, so only a wall can stop you.",
+     "do": [
+      {
+       "move": "me",
+       "x": 505,
+       "y": 320
+      }
+     ]
+    },
+    {
+     "say": "Then you slide along that wall, still improving, until you jam into a corner where two walls meet.",
+     "do": [
+      {
+       "move": "me",
+       "x": 548,
+       "y": 262
+      },
+      {
+       "note": "cn",
+       "x": 610,
+       "y": 245,
+       "text": "corner",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's the whole intuition. The best answer of a linear program is always at a corner, so you never need to search the open floor.",
+     "do": [
+      {
+       "note": "n",
+       "x": 330,
+       "y": 425,
+       "text": "the best LP answer is always a corner",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A bowl in the same room",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quadratic program is the same flat-walled room. But now you're looking for the lowest point of a bowl.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a QP: the same walls, but a bowl",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "line": "rL",
+       "points": [
+        [
+         50,
+         380
+        ],
+        [
+         330,
+         380
+        ],
+        [
+         370,
+         260
+        ],
+        [
+         250,
+         110
+        ],
+        [
+         70,
+         150
+        ],
+        [
+         50,
+         380
+        ]
+       ],
+       "width": 3,
+       "ms": 900,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Portfolio variance, the usual measure of risk, is exactly that kind of bowl. The rings are its contour lines.",
+     "do": [
+      {
+       "line": "e1",
+       "points": [
+        [
+         225.0,
+         270.0
+        ],
+        [
+         224.8,
+         272.1
+        ],
+        [
+         224.1,
+         274.1
+        ],
+        [
+         223.1,
+         276.1
+        ],
+        [
+         221.7,
+         278.0
+        ],
+        [
+         219.8,
+         279.7
+        ],
+        [
+         217.7,
+         281.3
+        ],
+        [
+         215.2,
+         282.7
+        ],
+        [
+         212.5,
+         283.9
+        ],
+        [
+         209.6,
+         284.8
+        ],
+        [
+         206.5,
+         285.5
+        ],
+        [
+         203.3,
+         285.9
+        ],
+        [
+         200.0,
+         286.0
+        ],
+        [
+         196.7,
+         285.9
+        ],
+        [
+         193.5,
+         285.5
+        ],
+        [
+         190.4,
+         284.8
+        ],
+        [
+         187.5,
+         283.9
+        ],
+        [
+         184.8,
+         282.7
+        ],
+        [
+         182.3,
+         281.3
+        ],
+        [
+         180.2,
+         279.7
+        ],
+        [
+         178.3,
+         278.0
+        ],
+        [
+         176.9,
+         276.1
+        ],
+        [
+         175.9,
+         274.1
+        ],
+        [
+         175.2,
+         272.1
+        ],
+        [
+         175.0,
+         270.0
+        ],
+        [
+         175.2,
+         267.9
+        ],
+        [
+         175.9,
+         265.9
+        ],
+        [
+         176.9,
+         263.9
+        ],
+        [
+         178.3,
+         262.0
+        ],
+        [
+         180.2,
+         260.3
+        ],
+        [
+         182.3,
+         258.7
+        ],
+        [
+         184.8,
+         257.3
+        ],
+        [
+         187.5,
+         256.1
+        ],
+        [
+         190.4,
+         255.2
+        ],
+        [
+         193.5,
+         254.5
+        ],
+        [
+         196.7,
+         254.1
+        ],
+        [
+         200.0,
+         254.0
+        ],
+        [
+         203.3,
+         254.1
+        ],
+        [
+         206.5,
+         254.5
+        ],
+        [
+         209.6,
+         255.2
+        ],
+        [
+         212.5,
+         256.1
+        ],
+        [
+         215.2,
+         257.3
+        ],
+        [
+         217.7,
+         258.7
+        ],
+        [
+         219.8,
+         260.3
+        ],
+        [
+         221.7,
+         262.0
+        ],
+        [
+         223.1,
+         263.9
+        ],
+        [
+         224.1,
+         265.9
+        ],
+        [
+         224.8,
+         267.9
+        ],
+        [
+         225.0,
+         270.0
+        ]
+       ],
+       "width": 2,
+       "ms": 400,
+       "tone": "amber"
+      },
+      {
+       "line": "e2",
+       "points": [
+        [
+         255.0,
+         270.0
+        ],
+        [
+         254.5,
+         274.7
+        ],
+        [
+         253.1,
+         279.3
+        ],
+        [
+         250.8,
+         283.8
+        ],
+        [
+         247.6,
+         288.0
+        ],
+        [
+         243.6,
+         291.9
+        ],
+        [
+         238.9,
+         295.5
+        ],
+        [
+         233.5,
+         298.6
+        ],
+        [
+         227.5,
+         301.2
+        ],
+        [
+         221.0,
+         303.3
+        ],
+        [
+         214.2,
+         304.8
+        ],
+        [
+         207.2,
+         305.7
+        ],
+        [
+         200.0,
+         306.0
+        ],
+        [
+         192.8,
+         305.7
+        ],
+        [
+         185.8,
+         304.8
+        ],
+        [
+         179.0,
+         303.3
+        ],
+        [
+         172.5,
+         301.2
+        ],
+        [
+         166.5,
+         298.6
+        ],
+        [
+         161.1,
+         295.5
+        ],
+        [
+         156.4,
+         291.9
+        ],
+        [
+         152.4,
+         288.0
+        ],
+        [
+         149.2,
+         283.8
+        ],
+        [
+         146.9,
+         279.3
+        ],
+        [
+         145.5,
+         274.7
+        ],
+        [
+         145.0,
+         270.0
+        ],
+        [
+         145.5,
+         265.3
+        ],
+        [
+         146.9,
+         260.7
+        ],
+        [
+         149.2,
+         256.2
+        ],
+        [
+         152.4,
+         252.0
+        ],
+        [
+         156.4,
+         248.1
+        ],
+        [
+         161.1,
+         244.5
+        ],
+        [
+         166.5,
+         241.4
+        ],
+        [
+         172.5,
+         238.8
+        ],
+        [
+         179.0,
+         236.7
+        ],
+        [
+         185.8,
+         235.2
+        ],
+        [
+         192.8,
+         234.3
+        ],
+        [
+         200.0,
+         234.0
+        ],
+        [
+         207.2,
+         234.3
+        ],
+        [
+         214.2,
+         235.2
+        ],
+        [
+         221.0,
+         236.7
+        ],
+        [
+         227.5,
+         238.8
+        ],
+        [
+         233.5,
+         241.4
+        ],
+        [
+         238.9,
+         244.5
+        ],
+        [
+         243.6,
+         248.1
+        ],
+        [
+         247.6,
+         252.0
+        ],
+        [
+         250.8,
+         256.2
+        ],
+        [
+         253.1,
+         260.7
+        ],
+        [
+         254.5,
+         265.3
+        ],
+        [
+         255.0,
+         270.0
+        ]
+       ],
+       "width": 2,
+       "ms": 400,
+       "tone": "amber"
+      },
+      {
+       "line": "e3",
+       "points": [
+        [
+         290.0,
+         270.0
+        ],
+        [
+         289.2,
+         277.8
+        ],
+        [
+         286.9,
+         285.5
+        ],
+        [
+         283.1,
+         293.0
+        ],
+        [
+         277.9,
+         300.0
+        ],
+        [
+         271.4,
+         306.5
+        ],
+        [
+         263.6,
+         312.4
+        ],
+        [
+         254.8,
+         317.6
+        ],
+        [
+         245.0,
+         322.0
+        ],
+        [
+         234.4,
+         325.4
+        ],
+        [
+         223.3,
+         328.0
+        ],
+        [
+         211.7,
+         329.5
+        ],
+        [
+         200.0,
+         330.0
+        ],
+        [
+         188.3,
+         329.5
+        ],
+        [
+         176.7,
+         328.0
+        ],
+        [
+         165.6,
+         325.4
+        ],
+        [
+         155.0,
+         322.0
+        ],
+        [
+         145.2,
+         317.6
+        ],
+        [
+         136.4,
+         312.4
+        ],
+        [
+         128.6,
+         306.5
+        ],
+        [
+         122.1,
+         300.0
+        ],
+        [
+         116.9,
+         293.0
+        ],
+        [
+         113.1,
+         285.5
+        ],
+        [
+         110.8,
+         277.8
+        ],
+        [
+         110.0,
+         270.0
+        ],
+        [
+         110.8,
+         262.2
+        ],
+        [
+         113.1,
+         254.5
+        ],
+        [
+         116.9,
+         247.0
+        ],
+        [
+         122.1,
+         240.0
+        ],
+        [
+         128.6,
+         233.5
+        ],
+        [
+         136.4,
+         227.6
+        ],
+        [
+         145.2,
+         222.4
+        ],
+        [
+         155.0,
+         218.0
+        ],
+        [
+         165.6,
+         214.6
+        ],
+        [
+         176.7,
+         212.0
+        ],
+        [
+         188.3,
+         210.5
+        ],
+        [
+         200.0,
+         210.0
+        ],
+        [
+         211.7,
+         210.5
+        ],
+        [
+         223.3,
+         212.0
+        ],
+        [
+         234.4,
+         214.6
+        ],
+        [
+         245.0,
+         218.0
+        ],
+        [
+         254.8,
+         222.4
+        ],
+        [
+         263.6,
+         227.6
+        ],
+        [
+         271.4,
+         233.5
+        ],
+        [
+         277.9,
+         240.0
+        ],
+        [
+         283.1,
+         247.0
+        ],
+        [
+         286.9,
+         254.5
+        ],
+        [
+         289.2,
+         262.2
+        ],
+        [
+         290.0,
+         270.0
+        ]
+       ],
+       "width": 2,
+       "ms": 400,
+       "tone": "amber"
+      },
+      {
+       "note": "b1",
+       "x": 200,
+       "y": 272,
+       "text": "•",
+       "size": 30,
+       "tone": "green"
+      },
+      {
+       "note": "bl",
+       "x": 200,
+       "y": 415,
+       "text": "the bottom sits inside",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Its true bottom can sit in the open middle of the room. It only gets pushed against a wall if its natural bottom lies outside.",
+     "do": [
+      {
+       "line": "rR",
+       "points": [
+        [
+         430,
+         350
+        ],
+        [
+         660,
+         350
+        ],
+        [
+         700,
+         250
+        ],
+        [
+         600,
+         120
+        ],
+        [
+         450,
+         160
+        ],
+        [
+         430,
+         350
+        ]
+       ],
+       "width": 3,
+       "ms": 900,
+       "tone": "blue"
+      },
+      {
+       "line": "f1",
+       "points": [
+        [
+         755.0,
+         300.0
+        ],
+        [
+         754.8,
+         302.6
+        ],
+        [
+         754.3,
+         305.2
+        ],
+        [
+         753.5,
+         307.7
+        ],
+        [
+         752.3,
+         310.0
+        ],
+        [
+         750.9,
+         312.2
+        ],
+        [
+         749.1,
+         314.1
+        ],
+        [
+         747.2,
+         315.9
+        ],
+        [
+         745.0,
+         317.3
+        ],
+        [
+         742.7,
+         318.5
+        ],
+        [
+         740.2,
+         319.3
+        ],
+        [
+         737.6,
+         319.8
+        ],
+        [
+         735.0,
+         320.0
+        ],
+        [
+         732.4,
+         319.8
+        ],
+        [
+         729.8,
+         319.3
+        ],
+        [
+         727.3,
+         318.5
+        ],
+        [
+         725.0,
+         317.3
+        ],
+        [
+         722.8,
+         315.9
+        ],
+        [
+         720.9,
+         314.1
+        ],
+        [
+         719.1,
+         312.2
+        ],
+        [
+         717.7,
+         310.0
+        ],
+        [
+         716.5,
+         307.7
+        ],
+        [
+         715.7,
+         305.2
+        ],
+        [
+         715.2,
+         302.6
+        ],
+        [
+         715.0,
+         300.0
+        ],
+        [
+         715.2,
+         297.4
+        ],
+        [
+         715.7,
+         294.8
+        ],
+        [
+         716.5,
+         292.3
+        ],
+        [
+         717.7,
+         290.0
+        ],
+        [
+         719.1,
+         287.8
+        ],
+        [
+         720.9,
+         285.9
+        ],
+        [
+         722.8,
+         284.1
+        ],
+        [
+         725.0,
+         282.7
+        ],
+        [
+         727.3,
+         281.5
+        ],
+        [
+         729.8,
+         280.7
+        ],
+        [
+         732.4,
+         280.2
+        ],
+        [
+         735.0,
+         280.0
+        ],
+        [
+         737.6,
+         280.2
+        ],
+        [
+         740.2,
+         280.7
+        ],
+        [
+         742.7,
+         281.5
+        ],
+        [
+         745.0,
+         282.7
+        ],
+        [
+         747.2,
+         284.1
+        ],
+        [
+         749.1,
+         285.9
+        ],
+        [
+         750.9,
+         287.8
+        ],
+        [
+         752.3,
+         290.0
+        ],
+        [
+         753.5,
+         292.3
+        ],
+        [
+         754.3,
+         294.8
+        ],
+        [
+         754.8,
+         297.4
+        ],
+        [
+         755.0,
+         300.0
+        ]
+       ],
+       "width": 2,
+       "ms": 400,
+       "tone": "amber"
+      },
+      {
+       "line": "f2",
+       "points": [
+        [
+         771.0,
+         300.0
+        ],
+        [
+         770.7,
+         304.7
+        ],
+        [
+         769.8,
+         309.3
+        ],
+        [
+         768.3,
+         313.8
+        ],
+        [
+         766.2,
+         318.0
+        ],
+        [
+         763.6,
+         321.9
+        ],
+        [
+         760.5,
+         325.5
+        ],
+        [
+         756.9,
+         328.6
+        ],
+        [
+         753.0,
+         331.2
+        ],
+        [
+         748.8,
+         333.3
+        ],
+        [
+         744.3,
+         334.8
+        ],
+        [
+         739.7,
+         335.7
+        ],
+        [
+         735.0,
+         336.0
+        ],
+        [
+         730.3,
+         335.7
+        ],
+        [
+         725.7,
+         334.8
+        ],
+        [
+         721.2,
+         333.3
+        ],
+        [
+         717.0,
+         331.2
+        ],
+        [
+         713.1,
+         328.6
+        ],
+        [
+         709.5,
+         325.5
+        ],
+        [
+         706.4,
+         321.9
+        ],
+        [
+         703.8,
+         318.0
+        ],
+        [
+         701.7,
+         313.8
+        ],
+        [
+         700.2,
+         309.3
+        ],
+        [
+         699.3,
+         304.7
+        ],
+        [
+         699.0,
+         300.0
+        ],
+        [
+         699.3,
+         295.3
+        ],
+        [
+         700.2,
+         290.7
+        ],
+        [
+         701.7,
+         286.2
+        ],
+        [
+         703.8,
+         282.0
+        ],
+        [
+         706.4,
+         278.1
+        ],
+        [
+         709.5,
+         274.5
+        ],
+        [
+         713.1,
+         271.4
+        ],
+        [
+         717.0,
+         268.8
+        ],
+        [
+         721.2,
+         266.7
+        ],
+        [
+         725.7,
+         265.2
+        ],
+        [
+         730.3,
+         264.3
+        ],
+        [
+         735.0,
+         264.0
+        ],
+        [
+         739.7,
+         264.3
+        ],
+        [
+         744.3,
+         265.2
+        ],
+        [
+         748.8,
+         266.7
+        ],
+        [
+         753.0,
+         268.8
+        ],
+        [
+         756.9,
+         271.4
+        ],
+        [
+         760.5,
+         274.5
+        ],
+        [
+         763.6,
+         278.1
+        ],
+        [
+         766.2,
+         282.0
+        ],
+        [
+         768.3,
+         286.2
+        ],
+        [
+         769.8,
+         290.7
+        ],
+        [
+         770.7,
+         295.3
+        ],
+        [
+         771.0,
+         300.0
+        ]
+       ],
+       "width": 2,
+       "ms": 400,
+       "tone": "amber"
+      },
+      {
+       "line": "f3",
+       "points": [
+        [
+         786.1,
+         300.0
+        ],
+        [
+         785.7,
+         306.7
+        ],
+        [
+         784.4,
+         313.2
+        ],
+        [
+         782.2,
+         319.6
+        ],
+        [
+         779.3,
+         325.6
+        ],
+        [
+         775.5,
+         331.1
+        ],
+        [
+         771.1,
+         336.1
+        ],
+        [
+         766.1,
+         340.5
+        ],
+        [
+         760.5,
+         344.3
+        ],
+        [
+         754.6,
+         347.2
+        ],
+        [
+         748.2,
+         349.4
+        ],
+        [
+         741.7,
+         350.7
+        ],
+        [
+         735.0,
+         351.1
+        ],
+        [
+         728.3,
+         350.7
+        ],
+        [
+         721.8,
+         349.4
+        ],
+        [
+         715.4,
+         347.2
+        ],
+        [
+         709.5,
+         344.3
+        ],
+        [
+         703.9,
+         340.5
+        ],
+        [
+         698.9,
+         336.1
+        ],
+        [
+         694.5,
+         331.1
+        ],
+        [
+         690.7,
+         325.6
+        ],
+        [
+         687.8,
+         319.6
+        ],
+        [
+         685.6,
+         313.2
+        ],
+        [
+         684.3,
+         306.7
+        ],
+        [
+         683.9,
+         300.0
+        ],
+        [
+         684.3,
+         293.3
+        ],
+        [
+         685.6,
+         286.8
+        ],
+        [
+         687.8,
+         280.4
+        ],
+        [
+         690.7,
+         274.4
+        ],
+        [
+         694.5,
+         268.9
+        ],
+        [
+         698.9,
+         263.9
+        ],
+        [
+         703.9,
+         259.5
+        ],
+        [
+         709.4,
+         255.7
+        ],
+        [
+         715.4,
+         252.8
+        ],
+        [
+         721.8,
+         250.6
+        ],
+        [
+         728.3,
+         249.3
+        ],
+        [
+         735.0,
+         248.9
+        ],
+        [
+         741.7,
+         249.3
+        ],
+        [
+         748.2,
+         250.6
+        ],
+        [
+         754.6,
+         252.8
+        ],
+        [
+         760.5,
+         255.7
+        ],
+        [
+         766.1,
+         259.5
+        ],
+        [
+         771.1,
+         263.9
+        ],
+        [
+         775.5,
+         268.9
+        ],
+        [
+         779.3,
+         274.4
+        ],
+        [
+         782.2,
+         280.4
+        ],
+        [
+         784.4,
+         286.8
+        ],
+        [
+         785.7,
+         293.3
+        ],
+        [
+         786.1,
+         300.0
+        ]
+       ],
+       "width": 2,
+       "ms": 400,
+       "tone": "amber"
+      },
+      {
+       "note": "b2",
+       "x": 687.6,
+       "y": 283.0,
+       "text": "•",
+       "size": 30,
+       "tone": "green"
+      },
+      {
+       "note": "br",
+       "x": 590,
+       "y": 415,
+       "text": "or it is pushed to a wall",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So checking the corners is no longer enough. A QP needs a genuinely different kind of search.",
+     "speak": "So checking the corners is no longer enough. A Q P needs a genuinely different kind of search.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 80,
+       "text": "corners are no longer enough",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Linear programming came first. Kantorovich and Dantzig developed it for planning problems, between 1939 and 1947.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 95,
+       "text": "LP for planning",
+       "size": 22,
+       "sub": "Kantorovich, Dantzig, 1939-47",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Markowitz's portfolio problem is a quadratic program. In the late 1950s, solving it for hundreds of securities with a full covariance matrix strained the computers of the day.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 95,
+       "text": "Markowitz is a QP",
+       "size": 22,
+       "sub": "hard for 1950s computers",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Philip Wolfe's 1959 simplex method for quadratic programming gave a general algorithm. And Sharpe's 1963 single-index model was explicitly a way to cut the computation down.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 95,
+       "text": "Wolfe 1959",
+       "size": 22,
+       "sub": "a general QP algorithm",
+       "tone": "green"
+      },
+      {
+       "box": "h4",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 95,
+       "text": "Sharpe 1963",
+       "size": 22,
+       "sub": "a shortcut to cut the work",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Linear programs found their own finance jobs: matching a pension fund's payments with the cheapest bonds, Konno and Yamazaki's 1991 portfolio model, and Rockafellar and Uryasev's result, in 2000, that minimising expected shortfall, the average of the worst losses, over scenarios is a linear program.",
+     "do": [
+      {
+       "box": "h5",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 95,
+       "text": "LP jobs: cash-flow matching, Konno & Yamazaki 1991,",
+       "size": 22,
+       "sub": "Rockafellar & Uryasev 2000: expected shortfall is an LP",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Today, QPs build portfolios, and LPs handle cash-flow matching and tail-risk limits.",
+     "speak": "Today, Q Ps build portfolios, and L Ps handle cash-flow matching and tail-risk limits.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "today: QPs build portfolios; LPs match cash flows and cap tail risk",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Writing down a linear program",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one piece at a time. x is the list of decision variables: the things you're choosing, like how much to put in each strategy.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 55,
+       "size": 34,
+       "parts": [
+        [
+         "min  ",
+         "mn"
+        ],
+        [
+         "cᵀx",
+         "obj",
+         "amber"
+        ],
+        [
+         "   subject to   ",
+         "st",
+         null,
+         true
+        ],
+        [
+         "Ax ≤ b",
+         "ab",
+         null,
+         true
+        ],
+        [
+         ",   x ≥ 0",
+         "nn",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "box": "bx",
+       "x": 40,
+       "y": 110,
+       "w": 350,
+       "h": 85,
+       "text": "x",
+       "size": 26,
+       "sub": "what you choose",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "c holds the fixed rate per unit of each one. So c transpose x just means: multiply each amount by its rate, and add them up. That's a straight-line objective.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "obj",
+       "tone": "amber"
+      },
+      {
+       "box": "bc",
+       "x": 410,
+       "y": 110,
+       "w": 350,
+       "h": 85,
+       "text": "c",
+       "size": 26,
+       "sub": "cᵀx = add up amount × rate",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On its own this has no answer. You could push x forever. So we add the walls.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "reveal": "e",
+       "part": [
+        "st",
+        "ab"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "ab",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Every cap, budget and limit is one row of A x at most b. A holds each rule's coefficients, and b holds the limits.",
+     "do": [
+      {
+       "box": "bab",
+       "x": 40,
+       "y": 215,
+       "w": 720,
+       "h": 85,
+       "text": "A, b",
+       "size": 26,
+       "sub": "every cap, budget and limit: one row each",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And usually x is at least nought: you can't hold a negative amount of a strategy.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "nn"
+      },
+      {
+       "hl": "e",
+       "part": "nn",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The set of points obeying every rule at once is called a polytope. It's a shape with flat faces and sharp corners, like a cut gem.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "pt",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 85,
+       "text": "polytope",
+       "size": 26,
+       "sub": "flat faces, sharp corners: the flat-walled room",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Swap the ramp for a bowl",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quadratic program keeps exactly the same walls. It just adds one more term to the objective.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "min  ",
+         "mn"
+        ],
+        [
+         "½xᵀHx",
+         "q",
+         "amber",
+         true
+        ],
+        [
+         " + cᵀx",
+         "lin"
+        ],
+        [
+         "   subject to   Ax ≤ b",
+         "w"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This new piece is the quadratic term. H is a grid of numbers, the Hessian from the last lesson. It says how the objective curves in each direction.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "q"
+      },
+      {
+       "hl": "e",
+       "part": "q",
+       "tone": "amber"
+      },
+      {
+       "box": "h",
+       "x": 40,
+       "y": 120,
+       "w": 350,
+       "h": 95,
+       "text": "H, the Hessian",
+       "size": 24,
+       "sub": "how the objective curves",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "As long as H is positive semi-definite, PSD for short, no direction curves downward. Then the objective is a bowl, and the problem stays convex.",
+     "speak": "As long as H is positive semi-definite, P S D for short, no direction curves downward. Then the objective is a bowl, and the problem stays convex.",
+     "do": [
+      {
+       "box": "p",
+       "x": 410,
+       "y": 120,
+       "w": 350,
+       "h": 95,
+       "text": "H is PSD",
+       "size": 24,
+       "sub": "no downward curve: a bowl",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So a QP is: the same flat room, with the bottom of a bowl that can sit anywhere inside it.",
+     "speak": "So a Q P is: the same flat room, with the bottom of a bowl that can sit anywhere inside it.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "s",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 100,
+       "text": "QP = LP walls + a bowl",
+       "size": 26,
+       "sub": "the best point can be anywhere, not just a corner",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Markowitz is a QP",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now Markowitz mean-variance. w is the list of portfolio weights, sigma is the covariance matrix, and w transpose sigma w is the portfolio's variance: its risk.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "min  ",
+         "mn"
+        ],
+        [
+         "wᵀΣw",
+         "q",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "q",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's our QP template, with H equal to two sigma and no linear term.",
+     "speak": "That's our Q P template, with H equal to two sigma and no linear term.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "h",
+       "x": 400,
+       "y": 95,
+       "text": "the QP template with H = 2Σ, no linear term",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The rules. The weights add up to one, the budget. And w transpose mu equals R star: the expected return hits a target, where mu is the list of expected returns.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 145,
+       "size": 28,
+       "parts": [
+        [
+         "w₁ + w₂ + … = 1",
+         "bud",
+         "blue"
+        ],
+        [
+         ",   wᵀμ = R*",
+         "tgt",
+         "purple"
+        ],
+        [
+         ",   0 ≤ wᵢ ≤ 0.40",
+         "boxr",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With only these two equality rules, there's a closed-form answer. Write the Lagrange conditions as one system of linear equations, invert one matrix, and you're done.",
+     "do": [
+      {
+       "box": "cf",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 90,
+       "text": "closed form",
+       "size": 25,
+       "sub": "two equality rules: invert one matrix, done",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now add the box rules every real mandate has. No shorting, so each weight at least nought, and a cap of 40 percent.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": "boxr"
+      },
+      {
+       "hl": "r",
+       "part": "boxr",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Nobody knows in advance which of those rules will bind. The closed form is gone, and this is the input you hand to a QP solver.",
+     "speak": "Nobody knows in advance which of those rules will bind. The closed form is gone, and this is the input you hand to a Q P solver.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "cross": "cf"
+      },
+      {
+       "box": "sv",
+       "x": 60,
+       "y": 315,
+       "w": 680,
+       "h": 90,
+       "text": "hand it to a QP solver",
+       "size": 25,
+       "sub": "which box rules bind? unknown in advance",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the best LP answer is a corner",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question from the lesson. Why is an LP's best answer always at a corner, and never at some point in the middle? Pause and decide.",
+     "speak": "Here's a question from the lesson. Why is an L P's best answer always at a corner, and never at some point in the middle? Pause and decide.",
+     "ask": {
+      "q": "Why is an LP's optimum always at a vertex, never at an interior point?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why a corner, never the middle?",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "line": "room",
+       "points": [
+        [
+         90,
+         380
+        ],
+        [
+         500,
+         380
+        ],
+        [
+         600,
+         230
+        ],
+        [
+         430,
+         90
+        ],
+        [
+         120,
+         130
+        ],
+        [
+         90,
+         380
+        ]
+       ],
+       "width": 3,
+       "ms": 900,
+       "tone": "blue"
+      },
+      {
+       "note": "m",
+       "x": 330,
+       "y": 252,
+       "text": "•",
+       "size": 34,
+       "tone": "amber"
+      },
+      {
+       "note": "ml",
+       "x": 330,
+       "y": 290,
+       "text": "a middle point",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Take any point that isn't a corner. Draw a straight line through it, inside the room, until it hits a wall at both ends.",
+     "do": [
+      {
+       "line": "ln",
+       "points": [
+        [
+         98.7,
+         307.8
+        ],
+        [
+         555.8,
+         193.6
+        ]
+       ],
+       "width": 3,
+       "ms": 700,
+       "tone": "purple"
+      },
+      {
+       "note": "aa",
+       "x": 132.7,
+       "y": 333.8,
+       "text": "end A",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "bb",
+       "x": 599.8,
+       "y": 179.6,
+       "text": "end B",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The objective is linear, so along that line it changes at a constant rate. So one of the two ends is at least as good as the middle.",
+     "do": [
+      {
+       "note": "r",
+       "x": 640,
+       "y": 290,
+       "text": "steady rate:",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "r2",
+       "x": 655,
+       "y": 318,
+       "text": "end B is better",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now repeat from that end, sliding along the wall. You get pushed outward until there's no direction left to walk. That's a corner, where walls meet.",
+     "do": [
+      {
+       "line": "ln2",
+       "points": [
+        [
+         555.8,
+         193.6
+        ],
+        [
+         600,
+         230
+        ]
+       ],
+       "width": 4,
+       "ms": 500,
+       "tone": "green"
+      },
+      {
+       "note": "cn",
+       "x": 660,
+       "y": 225,
+       "text": "corner",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A curved objective breaks this argument, because its rate isn't constant. That's why a QP's best point can genuinely sit in the middle.",
+     "speak": "A curved objective breaks this argument, because its rate isn't constant. That's why a Q P's best point can genuinely sit in the middle.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "a curved objective breaks the argument: QP answers can sit inside",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The simplex method",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "George Dantzig turned this fact into an algorithm in 1947. It's called the simplex method.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the simplex method (Dantzig, 1947)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "line": "room",
+       "points": [
+        [
+         130,
+         380
+        ],
+        [
+         480,
+         380
+        ],
+        [
+         600,
+         240
+        ],
+        [
+         430,
+         100
+        ],
+        [
+         150,
+         150
+        ],
+        [
+         130,
+         380
+        ]
+       ],
+       "width": 3,
+       "ms": 900,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Start at any corner. Look at the neighbouring corners: the ones you can reach along a single edge.",
+     "do": [
+      {
+       "chip": "s",
+       "x": 130,
+       "y": 380,
+       "text": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 470,
+       "y": 410,
+       "text": "neighbour",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 105,
+       "y": 160,
+       "text": "neighbour",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Move to whichever neighbour improves the objective most, and repeat.",
+     "do": [
+      {
+       "line": "w1",
+       "points": [
+        [
+         130,
+         380
+        ],
+        [
+         480,
+         380
+        ]
+       ],
+       "width": 5,
+       "ms": 700,
+       "tone": "amber"
+      },
+      {
+       "move": "s",
+       "x": 480,
+       "y": 380
+      },
+      {
+       "line": "w2",
+       "points": [
+        [
+         480,
+         380
+        ],
+        [
+         600,
+         240
+        ]
+       ],
+       "width": 5,
+       "ms": 600,
+       "tone": "amber"
+      },
+      {
+       "move": "s",
+       "x": 600,
+       "y": 240
+      }
+     ]
+    },
+    {
+     "say": "Stop when no neighbour is better. There are only finitely many corners, and each move strictly improves the objective, so the walk must end at the best corner.",
+     "do": [
+      {
+       "hide": "s"
+      },
+      {
+       "chip": "s2",
+       "x": 600,
+       "y": 240,
+       "text": "best",
+       "tone": "green"
+      },
+      {
+       "note": "st",
+       "x": 640,
+       "y": 195,
+       "text": "no better",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "st2",
+       "x": 640,
+       "y": 218,
+       "text": "neighbour: stop",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "There's one technical exception, called degeneracy, where a step doesn't strictly improve. And it never inspects a point that isn't a corner.",
+     "do": [
+      {
+       "note": "n",
+       "x": 380,
+       "y": 260,
+       "text": "never checks the open floor",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: two strategies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. A desk splits risk capital between two strategies: x units to strategy A, and y units to strategy B.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "maximise  Z = 3x + 5y",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 62,
+       "w": 420,
+       "h": 370,
+       "title": "allowed plans",
+       "xd": [
+        0,
+        6.5
+       ],
+       "yd": [
+        0,
+        9.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "box": "ax",
+       "x": 480,
+       "y": 70,
+       "w": 290,
+       "h": 75,
+       "text": "x = units of A",
+       "size": 22,
+       "sub": "y = units of B",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each unit of A is expected to earn 3, and each unit of B earns 5, in the lesson's profit units. So the score to maximise is Z equals 3x plus 5y.",
+     "do": [
+      {
+       "pulse": "t"
+      }
+     ]
+    },
+    {
+     "say": "Now the walls. Strategy A can run at most 4 units. Strategy B at most 6.",
+     "do": [
+      {
+       "series": "wx",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         9.3
+        ]
+       ],
+       "tone": "blue",
+       "ms": 500,
+       "width": 2
+      },
+      {
+       "series": "wy",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         6
+        ],
+        [
+         6.4,
+         6
+        ]
+       ],
+       "tone": "blue",
+       "ms": 500,
+       "width": 2
+      },
+      {
+       "box": "cx",
+       "x": 480,
+       "y": 160,
+       "w": 290,
+       "h": 75,
+       "text": "x ≤ 4,  y ≤ 6",
+       "size": 22,
+       "sub": "each strategy's capacity",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And they share one margin budget: 3x plus 2y at most 18. Plus, no negative amounts.",
+     "do": [
+      {
+       "series": "wm",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         9
+        ],
+        [
+         6,
+         0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 500,
+       "width": 2
+      },
+      {
+       "box": "cm",
+       "x": 480,
+       "y": 250,
+       "w": 290,
+       "h": 75,
+       "text": "3x + 2y ≤ 18",
+       "size": 22,
+       "sub": "shared margin; x, y ≥ 0",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The plans that obey every rule at once make this five-sided shape. That's the allowed region.",
+     "do": [
+      {
+       "gap": "reg",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         6
+        ],
+        [
+         2,
+         6
+        ],
+        [
+         4,
+         3
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         0
+        ],
+        [
+         4,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.2
+      },
+      {
+       "box": "cr",
+       "x": 480,
+       "y": 340,
+       "w": 290,
+       "h": 75,
+       "text": "five-sided region",
+       "size": 22,
+       "sub": "every rule at once",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Finding the corners",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The best plan must be at a corner, so first we find the corners.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "find the five corners",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 62,
+       "w": 420,
+       "h": 370,
+       "title": "allowed plans",
+       "xd": [
+        0,
+        6.5
+       ],
+       "yd": [
+        0,
+        9.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "wx",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         9.3
+        ]
+       ],
+       "tone": "blue",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "series": "wy",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         6
+        ],
+        [
+         6.4,
+         6
+        ]
+       ],
+       "tone": "blue",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "series": "wm",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         9
+        ],
+        [
+         6,
+         0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "gap": "reg",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         6
+        ],
+        [
+         2,
+         6
+        ],
+        [
+         4,
+         3
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         0
+        ],
+        [
+         4,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.2
+      }
+     ]
+    },
+    {
+     "say": "Three are easy. Nought nought, 4 nought, and nought 6.",
+     "do": [
+      {
+       "dot": "v00",
+       "chart": "c",
+       "at": [
+        0,
+        0
+       ],
+       "text": "(0,0)",
+       "dx": 12,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "v40",
+       "chart": "c",
+       "at": [
+        4,
+        0
+       ],
+       "text": "(4,0)",
+       "dx": 12,
+       "dy": -14,
+       "anchor": "start"
+      },
+      {
+       "dot": "v06",
+       "chart": "c",
+       "at": [
+        0,
+        6
+       ],
+       "text": "(0,6)",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Where does the cap x equals 4 meet the margin line? Put x equals 4 into 3x plus 2y equals 18. That's 12 plus 2y equals 18, so y is 3. The corner is 4, 3.",
+     "do": [
+      {
+       "dot": "v43",
+       "chart": "c",
+       "at": [
+        4,
+        3
+       ],
+       "text": "(4,3)",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start"
+      },
+      {
+       "box": "k1",
+       "x": 480,
+       "y": 90,
+       "w": 290,
+       "h": 110,
+       "text": "x = 4:",
+       "size": 24,
+       "sub": "12 + 2y = 18  →  y = 3",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Where does y equals 6 meet the margin line? 3x plus 12 equals 18, so x is 2. The corner is 2, 6.",
+     "do": [
+      {
+       "dot": "v26",
+       "chart": "c",
+       "at": [
+        2,
+        6
+       ],
+       "text": "(2,6)",
+       "dx": 6,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "box": "k2",
+       "x": 480,
+       "y": 230,
+       "w": 290,
+       "h": 110,
+       "text": "y = 6:",
+       "size": 24,
+       "sub": "3x + 12 = 18  →  x = 2",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Score every corner",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now evaluate Z, 3x plus 5y, at each of the five corners.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "Z = 3x + 5y at every corner",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 62,
+       "w": 420,
+       "h": 370,
+       "title": "allowed plans",
+       "xd": [
+        0,
+        6.5
+       ],
+       "yd": [
+        0,
+        9.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "wx",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         9.3
+        ]
+       ],
+       "tone": "blue",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "series": "wy",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         6
+        ],
+        [
+         6.4,
+         6
+        ]
+       ],
+       "tone": "blue",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "series": "wm",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         9
+        ],
+        [
+         6,
+         0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "gap": "reg",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         6
+        ],
+        [
+         2,
+         6
+        ],
+        [
+         4,
+         3
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         0
+        ],
+        [
+         4,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.2
+      },
+      {
+       "dot": "v00",
+       "chart": "c",
+       "at": [
+        0,
+        0
+       ],
+       "text": "(0,0)",
+       "dx": 12,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "v06",
+       "chart": "c",
+       "at": [
+        0,
+        6
+       ],
+       "text": "(0,6)",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "v26",
+       "chart": "c",
+       "at": [
+        2,
+        6
+       ],
+       "text": "(2,6)",
+       "dx": 6,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "v40",
+       "chart": "c",
+       "at": [
+        4,
+        0
+       ],
+       "text": "(4,0)",
+       "dx": 12,
+       "dy": -14,
+       "anchor": "start"
+      },
+      {
+       "dot": "v43",
+       "chart": "c",
+       "at": [
+        4,
+        3
+       ],
+       "text": "(4,3)",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Nought nought gives nought. 4 nought gives 12. And 4, 3 gives 12 plus 15, which is 27.",
+     "do": [
+      {
+       "note": "z0",
+       "x": 610,
+       "y": 85,
+       "text": "Z(0,0) = 0",
+       "size": 21
+      },
+      {
+       "note": "z1",
+       "x": 610,
+       "y": 119,
+       "text": "Z(4,0) = 12",
+       "size": 21
+      },
+      {
+       "note": "z2",
+       "x": 610,
+       "y": 153,
+       "text": "Z(4,3) = 12 + 15 = 27",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Nought 6 gives 30. And 2, 6 gives 6 plus 30, which is 36. The biggest.",
+     "do": [
+      {
+       "note": "z3",
+       "x": 610,
+       "y": 187,
+       "text": "Z(0,6) = 30",
+       "size": 21
+      },
+      {
+       "note": "z4",
+       "x": 610,
+       "y": 221,
+       "text": "Z(2,6) = 6 + 30 = 36",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "pulse": "v26"
+      }
+     ]
+    },
+    {
+     "say": "You can see it another way. Every line 3x plus 5y equals Z is a level line. At Z equals 20, it cuts right through the middle of the region, so you can still do better.",
+     "do": [
+      {
+       "series": "l20",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4
+        ],
+        [
+         6.5,
+         0.1
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 600
+      },
+      {
+       "note": "l20n",
+       "x": 610,
+       "y": 290,
+       "text": "Z = 20: cuts through,",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "l20m",
+       "x": 610,
+       "y": 314,
+       "text": "not yet best",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Slide it up and to the right. The last point it touches before leaving the region is the corner 2, 6, at Z equals 36.",
+     "do": [
+      {
+       "series": "l36",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         7.2
+        ],
+        [
+         6.5,
+         3.3
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "ms": 600
+      },
+      {
+       "note": "l36n",
+       "x": 610,
+       "y": 360,
+       "text": "Z = 36: last touch",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "l36m",
+       "x": 610,
+       "y": 384,
+       "text": "at (2,6)",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Binding and slack",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another question from the lesson. At the best corner, 2, 6, which rules are binding, meaning met exactly, and which have room to spare? Pause and decide.",
+     "ask": {
+      "q": "At the best corner (2,6), which of x ≤ 4, y ≤ 6 and 3x + 2y ≤ 18 are binding?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "at (2,6): which rules bind?",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 62,
+       "w": 420,
+       "h": 370,
+       "title": "allowed plans",
+       "xd": [
+        0,
+        6.5
+       ],
+       "yd": [
+        0,
+        9.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "wx",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         9.3
+        ]
+       ],
+       "tone": "blue",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "series": "wy",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         6
+        ],
+        [
+         6.4,
+         6
+        ]
+       ],
+       "tone": "blue",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "series": "wm",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         9
+        ],
+        [
+         6,
+         0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "gap": "reg",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         6
+        ],
+        [
+         2,
+         6
+        ],
+        [
+         4,
+         3
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         0
+        ],
+        [
+         4,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.2
+      },
+      {
+       "dot": "v26",
+       "chart": "c",
+       "at": [
+        2,
+        6
+       ],
+       "text": "(2,6)",
+       "dx": 6,
+       "dy": -16,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "y equals 6 exactly, so B's cap is binding. And 3 times 2, plus 2 times 6, is exactly 18, so the margin budget is binding too.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 480,
+       "y": 75,
+       "w": 290,
+       "h": 80,
+       "text": "y = 6",
+       "size": 24,
+       "sub": "binding",
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 480,
+       "y": 170,
+       "w": 290,
+       "h": 80,
+       "text": "3(2) + 2(6) = 18",
+       "size": 22,
+       "sub": "binding",
+       "tone": "green"
+      },
+      {
+       "pulse": "wy"
+      },
+      {
+       "pulse": "wm"
+      }
+     ]
+    },
+    {
+     "say": "The best corner is exactly where those two walls cross.",
+     "do": [
+      {
+       "pulse": "v26"
+      }
+     ]
+    },
+    {
+     "say": "But x is 2, well under its cap of 4. That rule has slack: room to spare. Strategy A's capacity was never the limit.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 480,
+       "y": 265,
+       "w": 290,
+       "h": 80,
+       "text": "x = 2 < 4",
+       "size": 24,
+       "sub": "slack",
+       "tone": "red"
+      },
+      {
+       "dim": "wx"
+      }
+     ]
+    },
+    {
+     "say": "Recall from the last lesson: a rule with slack has a multiplier of zero. Loosening it a little wouldn't change the answer at all.",
+     "do": [
+      {
+       "note": "n",
+       "x": 625,
+       "y": 380,
+       "text": "slack rule: multiplier = 0",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tilt the ramp",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Predict this one. Suppose A's payoff jumps from 3 to 8 per unit, and B stays at 5. The walls don't move. What's the new best Z, and at which corner? Pause and decide.",
+     "ask": {
+      "q": "Same walls, but Z = 8x + 5y. What is the new best Z, and at which corner?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "now Z = 8x + 5y",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 62,
+       "w": 420,
+       "h": 370,
+       "title": "allowed plans",
+       "xd": [
+        0,
+        6.5
+       ],
+       "yd": [
+        0,
+        9.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "wx",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         9.3
+        ]
+       ],
+       "tone": "blue",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "series": "wy",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         6
+        ],
+        [
+         6.4,
+         6
+        ]
+       ],
+       "tone": "blue",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "series": "wm",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         9
+        ],
+        [
+         6,
+         0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 300,
+       "width": 2
+      },
+      {
+       "gap": "reg",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         6
+        ],
+        [
+         2,
+         6
+        ],
+        [
+         4,
+         3
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         0
+        ],
+        [
+         4,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.2
+      },
+      {
+       "dot": "v00",
+       "chart": "c",
+       "at": [
+        0,
+        0
+       ],
+       "text": "(0,0)",
+       "dx": 12,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "v06",
+       "chart": "c",
+       "at": [
+        0,
+        6
+       ],
+       "text": "(0,6)",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "v26",
+       "chart": "c",
+       "at": [
+        2,
+        6
+       ],
+       "text": "(2,6)",
+       "dx": 6,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "v40",
+       "chart": "c",
+       "at": [
+        4,
+        0
+       ],
+       "text": "(4,0)",
+       "dx": 12,
+       "dy": -14,
+       "anchor": "start"
+      },
+      {
+       "dot": "v43",
+       "chart": "c",
+       "at": [
+        4,
+        3
+       ],
+       "text": "(4,3)",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Check the corners. 4 nought gives 32. 4, 3 gives 32 plus 15, which is 47. 2, 6 gives 16 plus 30, which is 46. And nought 6 still gives 30.",
+     "do": [
+      {
+       "note": "a1",
+       "x": 610,
+       "y": 90,
+       "text": "Z(4,0) = 32",
+       "size": 21
+      },
+      {
+       "note": "a2",
+       "x": 610,
+       "y": 124,
+       "text": "Z(4,3) = 47",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "a3",
+       "x": 610,
+       "y": 158,
+       "text": "Z(2,6) = 46",
+       "size": 21
+      },
+      {
+       "note": "a4",
+       "x": 610,
+       "y": 192,
+       "text": "Z(0,6) = 30",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the best is 47, at the corner 4, 3. A steeper objective tipped the winner to a different corner. But it's still a corner.",
+     "do": [
+      {
+       "pulse": "v43"
+      },
+      {
+       "box": "w",
+       "x": 480,
+       "y": 225,
+       "w": 290,
+       "h": 80,
+       "text": "best: (4,3), Z = 47",
+       "size": 22,
+       "sub": "new corner, still a corner",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Try 7.5 instead of 8, and the corners 4, 3 and 2, 6 tie at 45. The level line then lies flat along the whole margin wall, and every point on that edge is equally good.",
+     "speak": "Try 7 point five instead of 8, and the corners 4, 3 and 2, 6 tie at 45. The level line then lies flat along the whole margin wall, and every point on that edge is equally good.",
+     "do": [
+      {
+       "series": "tie",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         6
+        ],
+        [
+         4,
+         3
+        ]
+       ],
+       "tone": "amber",
+       "width": 6,
+       "ms": 600
+      },
+      {
+       "box": "ti",
+       "x": 480,
+       "y": 320,
+       "w": 290,
+       "h": 80,
+       "text": "7.5: a tie at 45",
+       "size": 22,
+       "sub": "the whole edge is best",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the formula breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now back to the quadratic case. Here's the lesson's second question. Why does adding no shorting, each weight at least nought, take away Markowitz's closed-form answer? Pause and decide.",
+     "ask": {
+      "q": "Why does adding no-shorting (each wᵢ ≥ 0) remove the closed-form Markowitz solution?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why does w ≥ 0 kill the formula?",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The formula works because you know in advance exactly which equations must hold. With only equality rules, they all hold, all the time.",
+     "do": [
+      {
+       "box": "k",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 85,
+       "text": "closed form: you know which equations hold",
+       "size": 24,
+       "sub": "equality rules always hold",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "No shorting adds rules that might or might not bind. Does asset 7 want a negative weight badly enough to hit its floor? You only find out after solving.",
+     "do": [
+      {
+       "box": "u",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 85,
+       "text": "asset 7: does its floor bind?",
+       "size": 24,
+       "sub": "you only find out after solving",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And which rules bind decides which equations you'd need to solve. So there's no single fixed matrix to invert. The right matrix depends on the answer itself.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 85,
+       "text": "no fixed matrix to invert",
+       "size": 24,
+       "sub": "the right equations depend on the answer",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A rule that's met exactly, sitting right on its wall, is called active, or binding. Finding the active set is the real job.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "the job: find which rules are active",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Guess, solve, check, adjust",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So a QP solver iterates. One classic approach is the active-set method.",
+     "speak": "So a Q P solver iterates. One classic approach is the active-set method.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an active-set method",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step one: guess which rules are binding.",
+     "do": [
+      {
+       "box": "g",
+       "x": 50,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "1. guess",
+       "size": 24,
+       "sub": "which rules bind",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step two: treat those as equalities, and solve. That's the easy kind of problem, with a formula.",
+     "do": [
+      {
+       "box": "s",
+       "x": 430,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "2. solve",
+       "size": 24,
+       "sub": "as equalities: a formula",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "g",
+        "s"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step three: check the guess. No negative multiplier on a rule you said was binding. No broken rule among the ones you left out.",
+     "do": [
+      {
+       "box": "c",
+       "x": 430,
+       "y": 270,
+       "w": 320,
+       "h": 90,
+       "text": "3. check",
+       "size": 21,
+       "sub": "multipliers ≥ 0, none broken",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "s",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step four: if the check fails, update the guess, and go round again. When the guess is self-consistent, you've found the answer.",
+     "do": [
+      {
+       "box": "u",
+       "x": 50,
+       "y": 270,
+       "w": 320,
+       "h": 90,
+       "text": "4. adjust",
+       "size": 24,
+       "sub": "update the guess",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c",
+        "u"
+       ]
+      },
+      {
+       "arrow": [
+        "u",
+        "g"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's why every real optimiser with box rules runs on a QP solver.",
+     "speak": "That's why every real optimiser with box rules runs on a Q P solver.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 210,
+       "text": "repeat until self-consistent",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Can't I just clip?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A tempting shortcut. The unconstrained answer says 65 percent in asset one and 35 percent in asset two, but the cap is 50 percent. Clip asset one to 50, leave asset two at 35, then rescale so they add up to one. Where does asset one land? Pause and decide.",
+     "ask": {
+      "q": "Clip 65% to the 50% cap, keep 35%, then rescale to 100%. Where does asset one land?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "clip to the cap, then rescale?",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 80,
+       "text": "wanted: 65% / 35%",
+       "size": 22,
+       "sub": "cap: 50% each",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 40,
+       "y": 170,
+       "w": 330,
+       "h": 80,
+       "text": "clip: 50% / 35%",
+       "size": 22,
+       "sub": "adds up to only 85%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "50 plus 35 is 85. Divide each by 85, and asset one comes back at about 59 percent. That's over the cap again.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 270,
+       "w": 330,
+       "h": 80,
+       "text": "rescale: 59% / 41%",
+       "size": 22,
+       "sub": "over the 50% cap again",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Clip-and-rescale isn't a QP solve. It can break caps again, and it isn't the minimum-risk portfolio under the real rules.",
+     "speak": "Clip and rescale isn't a Q P solve. It can break caps again, and it isn't the minimum-risk portfolio under the real rules.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 400,
+       "y": 62,
+       "w": 375,
+       "h": 300,
+       "title": "risk along the budget line (shape illustrative)",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        0.06
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         0.65,
+         "65%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "pl": 24,
+       "size": 15
+      },
+      {
+       "gap": "ban",
+       "chart": "k",
+       "top": [
+        [
+         0.5,
+         0.06
+        ],
+        [
+         1,
+         0.06
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         0
+        ],
+        [
+         1,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.15
+      },
+      {
+       "series": "bw",
+       "chart": "k",
+       "pts": [
+        [
+         0.0,
+         0.05225
+        ],
+        [
+         0.02,
+         0.04969
+        ],
+        [
+         0.04,
+         0.04721
+        ],
+        [
+         0.06,
+         0.04481
+        ],
+        [
+         0.08,
+         0.04249
+        ],
+        [
+         0.1,
+         0.04025
+        ],
+        [
+         0.12,
+         0.03809
+        ],
+        [
+         0.14,
+         0.03601
+        ],
+        [
+         0.16,
+         0.03401
+        ],
+        [
+         0.18,
+         0.03209
+        ],
+        [
+         0.2,
+         0.03025
+        ],
+        [
+         0.22,
+         0.02849
+        ],
+        [
+         0.24,
+         0.02681
+        ],
+        [
+         0.26,
+         0.02521
+        ],
+        [
+         0.28,
+         0.02369
+        ],
+        [
+         0.3,
+         0.02225
+        ],
+        [
+         0.32,
+         0.02089
+        ],
+        [
+         0.34,
+         0.01961
+        ],
+        [
+         0.36,
+         0.01841
+        ],
+        [
+         0.38,
+         0.01729
+        ],
+        [
+         0.4,
+         0.01625
+        ],
+        [
+         0.42,
+         0.01529
+        ],
+        [
+         0.44,
+         0.01441
+        ],
+        [
+         0.46,
+         0.01361
+        ],
+        [
+         0.48,
+         0.01289
+        ],
+        [
+         0.5,
+         0.01225
+        ],
+        [
+         0.52,
+         0.01169
+        ],
+        [
+         0.54,
+         0.01121
+        ],
+        [
+         0.56,
+         0.01081
+        ],
+        [
+         0.58,
+         0.01049
+        ],
+        [
+         0.6,
+         0.01025
+        ],
+        [
+         0.62,
+         0.01009
+        ],
+        [
+         0.64,
+         0.01001
+        ],
+        [
+         0.66,
+         0.01001
+        ],
+        [
+         0.68,
+         0.01009
+        ],
+        [
+         0.7,
+         0.01025
+        ],
+        [
+         0.72,
+         0.01049
+        ],
+        [
+         0.74,
+         0.01081
+        ],
+        [
+         0.76,
+         0.01121
+        ],
+        [
+         0.78,
+         0.01169
+        ],
+        [
+         0.8,
+         0.01225
+        ],
+        [
+         0.82,
+         0.01289
+        ],
+        [
+         0.84,
+         0.01361
+        ],
+        [
+         0.86,
+         0.01441
+        ],
+        [
+         0.88,
+         0.01529
+        ],
+        [
+         0.9,
+         0.01625
+        ],
+        [
+         0.92,
+         0.01729
+        ],
+        [
+         0.94,
+         0.01841
+        ],
+        [
+         0.96,
+         0.01961
+        ],
+        [
+         0.98,
+         0.02089
+        ],
+        [
+         1.0,
+         0.02225
+        ]
+       ],
+       "tone": "amber",
+       "ms": 800
+      },
+      {
+       "dot": "cl",
+       "chart": "k",
+       "at": [
+        0.588,
+        0.01038
+       ],
+       "text": "59%: breaks the cap",
+       "dx": -14,
+       "dy": 34,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here a proper solve is easy to see. With two assets the weights move along one line. The bowl's bottom is at 65 percent, beyond the wall, so the best allowed point sits right on the wall: 50 and 50.",
+     "do": [
+      {
+       "dot": "ok",
+       "chart": "k",
+       "at": [
+        0.5,
+        0.01225
+       ],
+       "text": "50%: best allowed",
+       "dx": -10,
+       "dy": 34,
+       "anchor": "end",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 590,
+       "y": 400,
+       "text": "the shaded side breaks the cap",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A real solver input",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's fully specified QP. Three assets, with expected returns of 5, 7 and 3 percent.",
+     "speak": "Now the lesson's fully specified Q P. Three assets, with expected returns of 5, 7 and 3 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "three assets, written out for a solver",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "mu",
+       "x": 40,
+       "y": 65,
+       "w": 230,
+       "h": 120,
+       "text": "μ",
+       "size": 30,
+       "sub": "5%,  7%,  3%",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The covariance matrix sigma. On the diagonal are the variances, 0.04, 0.0625 and 0.0225. Those are vols of 20, 25 and 15 percent.",
+     "speak": "The covariance matrix sigma. On the diagonal are the variances, nought point nought four, nought point nought six two five and nought point nought two two five. Those are vols of 20, 25 and 15 percent.",
+     "do": [
+      {
+       "note": "s",
+       "x": 330,
+       "y": 125,
+       "text": "Σ =",
+       "size": 30
+      },
+      {
+       "line": "lb",
+       "points": [
+        [
+         392,
+         70
+        ],
+        [
+         380,
+         70
+        ],
+        [
+         380,
+         180
+        ],
+        [
+         392,
+         180
+        ]
+       ],
+       "width": 3,
+       "ms": 300
+      },
+      {
+       "line": "rb",
+       "points": [
+        [
+         758,
+         70
+        ],
+        [
+         770,
+         70
+        ],
+        [
+         770,
+         180
+        ],
+        [
+         758,
+         180
+        ]
+       ],
+       "width": 3,
+       "ms": 300
+      },
+      {
+       "note": "d1",
+       "x": 450,
+       "y": 90,
+       "text": "0.0400",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "d2",
+       "x": 575,
+       "y": 125,
+       "text": "0.0625",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "d3",
+       "x": 700,
+       "y": 160,
+       "text": "0.0225",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Off the diagonal are the covariances, how each pair moves together. Asset three moves slightly against the other two.",
+     "do": [
+      {
+       "note": "o1",
+       "x": 575,
+       "y": 90,
+       "text": "0.0180",
+       "size": 22
+      },
+      {
+       "note": "o2",
+       "x": 700,
+       "y": 90,
+       "text": "−0.0060",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "o3",
+       "x": 450,
+       "y": 125,
+       "text": "0.0180",
+       "size": 22
+      },
+      {
+       "note": "o4",
+       "x": 700,
+       "y": 125,
+       "text": "−0.0090",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "o5",
+       "x": 450,
+       "y": 160,
+       "text": "−0.0060",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "o6",
+       "x": 575,
+       "y": 160,
+       "text": "−0.0090",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The problem: minimise w transpose sigma w. The weights add to one. The expected return is exactly 5 percent. And every weight sits between nought and 40 percent.",
+     "do": [
+      {
+       "box": "p",
+       "x": 40,
+       "y": 205,
+       "w": 720,
+       "h": 105,
+       "text": "min wᵀΣw:  w₁ + w₂ + w₃ = 1,  5w₁ + 7w₂ + 3w₃ = 5%",
+       "size": 22,
+       "sub": "0 ≤ w₁, w₂, w₃ ≤ 40%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The solver sees two equality rules and six inequality rules: a floor and a cap for each weight. Drop those six, and the closed form works.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 330,
+       "w": 350,
+       "h": 85,
+       "text": "2 equalities",
+       "size": 24,
+       "sub": "budget + target",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 330,
+       "w": 350,
+       "h": 85,
+       "text": "6 inequalities",
+       "size": 24,
+       "sub": "a floor and a cap each",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the solver would find",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson says this isn't meant to be solved by hand. But it's small enough for us to peek at the answer.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "peeking at the solver's answer",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take the return rule, and subtract 5 percent of the budget rule. What's left is 2 percent of w two, minus 2 percent of w three, equals nought. So w two equals w three.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 80,
+       "size": 26,
+       "parts": [
+        [
+         "0.02 w₂ − 0.02 w₃ = 0",
+         "a"
+        ],
+        [
+         "   →   w₂ = w₃ = t",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Call that shared weight t. Then w one is 1 minus 2t. The 40 percent cap on w one means t is at least 0.3. The caps on the other two mean t is at most 0.4.",
+     "speak": "Call that shared weight t. Then w one is 1 minus 2t. The 40 percent cap on w one means t is at least nought point three. The caps on the other two mean t is at most nought point four.",
+     "do": [
+      {
+       "chart": "v",
+       "x": 40,
+       "y": 110,
+       "w": 460,
+       "h": 320,
+       "title": "variance along the rule line",
+       "xd": [
+        0.2,
+        0.5
+       ],
+       "yd": [
+        120,
+        230
+       ],
+       "yt": [
+        [
+         140,
+         "0.0140"
+        ],
+        [
+         180,
+         "0.0180"
+        ],
+        [
+         220,
+         "0.0220"
+        ]
+       ],
+       "xt": [
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.5,
+         "0.5"
+        ]
+       ],
+       "pl": 60,
+       "size": 15
+      },
+      {
+       "gap": "ok",
+       "chart": "v",
+       "top": [
+        [
+         0.3,
+         230
+        ],
+        [
+         0.4,
+         230
+        ]
+       ],
+       "bot": [
+        [
+         0.3,
+         120
+        ],
+        [
+         0.4,
+         120
+        ]
+       ],
+       "tone": "green",
+       "op": 0.18
+      },
+      {
+       "box": "w",
+       "x": 530,
+       "y": 120,
+       "w": 240,
+       "h": 90,
+       "text": "w₁ = 1 − 2t",
+       "size": 22,
+       "sub": "boxes: 0.3 ≤ t ≤ 0.4",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Along that line the variance is a bowl. Its bottom is at t of about 0.38, inside the allowed window.",
+     "speak": "Along that line the variance is a bowl. Its bottom is at t of about nought point three eight, inside the allowed window.",
+     "do": [
+      {
+       "series": "vs",
+       "chart": "v",
+       "pts": [
+        [
+         0.2,
+         199.6
+        ],
+        [
+         0.205,
+         196.42
+        ],
+        [
+         0.21,
+         193.34
+        ],
+        [
+         0.215,
+         190.34
+        ],
+        [
+         0.22,
+         187.44
+        ],
+        [
+         0.225,
+         184.62
+        ],
+        [
+         0.23,
+         181.89
+        ],
+        [
+         0.235,
+         179.25
+        ],
+        [
+         0.24,
+         176.7
+        ],
+        [
+         0.245,
+         174.24
+        ],
+        [
+         0.25,
+         171.88
+        ],
+        [
+         0.255,
+         169.59
+        ],
+        [
+         0.26,
+         167.4
+        ],
+        [
+         0.265,
+         165.3
+        ],
+        [
+         0.27,
+         163.29
+        ],
+        [
+         0.275,
+         161.37
+        ],
+        [
+         0.28,
+         159.54
+        ],
+        [
+         0.285,
+         157.79
+        ],
+        [
+         0.29,
+         156.14
+        ],
+        [
+         0.295,
+         154.57
+        ],
+        [
+         0.3,
+         153.1
+        ],
+        [
+         0.305,
+         151.71
+        ],
+        [
+         0.31,
+         150.42
+        ],
+        [
+         0.315,
+         149.21
+        ],
+        [
+         0.32,
+         148.1
+        ],
+        [
+         0.325,
+         147.07
+        ],
+        [
+         0.33,
+         146.13
+        ],
+        [
+         0.335,
+         145.28
+        ],
+        [
+         0.34,
+         144.52
+        ],
+        [
+         0.345,
+         143.85
+        ],
+        [
+         0.35,
+         143.28
+        ],
+        [
+         0.355,
+         142.78
+        ],
+        [
+         0.36,
+         142.38
+        ],
+        [
+         0.365,
+         142.07
+        ],
+        [
+         0.37,
+         141.85
+        ],
+        [
+         0.375,
+         141.72
+        ],
+        [
+         0.38,
+         141.68
+        ],
+        [
+         0.385,
+         141.72
+        ],
+        [
+         0.39,
+         141.86
+        ],
+        [
+         0.395,
+         142.08
+        ],
+        [
+         0.4,
+         142.4
+        ],
+        [
+         0.405,
+         142.8
+        ],
+        [
+         0.41,
+         143.3
+        ],
+        [
+         0.415,
+         143.88
+        ],
+        [
+         0.42,
+         144.56
+        ],
+        [
+         0.425,
+         145.32
+        ],
+        [
+         0.43,
+         146.17
+        ],
+        [
+         0.435,
+         147.11
+        ],
+        [
+         0.44,
+         148.14
+        ],
+        [
+         0.445,
+         149.26
+        ],
+        [
+         0.45,
+         150.48
+        ],
+        [
+         0.455,
+         151.77
+        ],
+        [
+         0.46,
+         153.16
+        ],
+        [
+         0.465,
+         154.64
+        ],
+        [
+         0.47,
+         156.21
+        ],
+        [
+         0.475,
+         157.87
+        ],
+        [
+         0.48,
+         159.62
+        ],
+        [
+         0.485,
+         161.45
+        ],
+        [
+         0.49,
+         163.38
+        ],
+        [
+         0.495,
+         165.39
+        ],
+        [
+         0.5,
+         167.5
+        ]
+       ],
+       "tone": "amber",
+       "ms": 900
+      },
+      {
+       "dot": "bt",
+       "chart": "v",
+       "at": [
+        0.38,
+        141.68
+       ],
+       "text": "bottom, t ≈ 0.38",
+       "dy": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the solver would land on about 24, 38 and 38 percent, with a vol near 11.9 percent. No box rule binds.",
+     "speak": "So the solver would land on about 24, 38 and 38 percent, with a vol near 11 point nine percent. No box rule binds.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 530,
+       "y": 230,
+       "w": 240,
+       "h": 90,
+       "text": "24% / 38% / 38%",
+       "size": 22,
+       "sub": "vol ≈ 11.9%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This is the lesson's calm night: the answer equals the closed form. But you could only know that after solving.",
+     "do": [
+      {
+       "box": "cn",
+       "x": 530,
+       "y": 340,
+       "w": 240,
+       "h": 80,
+       "text": "a calm night",
+       "size": 22,
+       "sub": "nothing binds",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The nightly rebalance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's real-world scenario. A systematic multi-asset fund rebalances every evening, with new forecasts and a fresh covariance matrix.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "a QP every single night",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 40,
+       "y": 60,
+       "s": 0.8,
+       "label": "every evening",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The rules. No instrument above 15 percent. No asset class net short. And the prime broker's own caps, which move with volatility.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 170,
+       "y": 60,
+       "w": 190,
+       "h": 80,
+       "text": "cap 15%",
+       "size": 22,
+       "sub": "per instrument",
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 375,
+       "y": 60,
+       "w": 190,
+       "h": 80,
+       "text": "no net short",
+       "size": 22,
+       "sub": "per asset class",
+       "tone": "blue"
+      },
+      {
+       "box": "r3",
+       "x": 580,
+       "y": 60,
+       "w": 190,
+       "h": 80,
+       "text": "broker caps",
+       "size": 22,
+       "sub": "move with vol",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Every rule is a straight line, and the covariance makes it a bowl. So every night is a fresh QP, and which rules bind changes from night to night.",
+     "speak": "Every rule is a straight line, and the covariance makes it a bowl. So every night is a fresh Q P, and which rules bind changes from night to night.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 180,
+       "text": "which rules bind changes every night: no formula to hard-code",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Tonight, after a volatile day, the broker cut one instrument's cap to 10 percent. The solver ran with the old 15 percent, reports optimal, and puts 15 percent in it. What do you do before the orders go out? Pause and decide.",
+     "ask": {
+      "q": "The solver used yesterday's 15% cap; tonight's is 10%. What do you do before the orders go out?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "x",
+       "x": 40,
+       "y": 205,
+       "w": 720,
+       "h": 80,
+       "text": "solver: \"optimal\", 15% in it",
+       "size": 24,
+       "sub": "but tonight's broker cap is 10%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Update the cap to 10 percent and re-run the QP. Then add a nightly check of every rule against the mandate and the broker's current limits.",
+     "speak": "Update the cap to 10 percent and re-run the Q P. Then add a nightly check of every rule against the mandate and the broker's current limits.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 70,
+       "text": "update the cap, re-run the QP, check inputs nightly",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Sending the orders would breach the limit. Clipping and rescaling isn't a real solve. Keeping yesterday's weights is a stop-gap at best.",
+     "do": [
+      {
+       "note": "no",
+       "x": 400,
+       "y": 395,
+       "text": "not: send anyway, clip-and-rescale, or freeze the old weights",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A stale cap gives no error message. It gives a perfectly optimal answer to the wrong problem.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 428,
+       "text": "a stale cap: optimal for the wrong problem",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Almost nobody writes a solver from scratch. Free libraries like OSQP, CVXOPT, GLPK and CLP do it, or commercial ones like Gurobi and CPLEX.",
+     "speak": "Almost nobody writes a solver from scratch. Free libraries like OSQ P, C V X opt, GL PK and CL P do it, or commercial ones like Gurobi and C plex.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "how practitioners actually use it",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "l",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 85,
+       "text": "off-the-shelf solvers",
+       "size": 24,
+       "sub": "OSQP, CVXOPT, GLPK / CLP;  Gurobi, CPLEX",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The quant's real job is writing the problem down correctly: the objective, the rule matrix and the bounds.",
+     "do": [
+      {
+       "box": "j",
+       "x": 40,
+       "y": 165,
+       "w": 720,
+       "h": 75,
+       "text": "your job: formulate it correctly",
+       "size": 24,
+       "sub": "objective, rules, bounds",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For big problems, with thousands of variables and rules, interior-point methods dominate. Instead of hopping corner to corner, they cut through the inside of the region.",
+     "do": [
+      {
+       "line": "room",
+       "points": [
+        [
+         60,
+         420
+        ],
+        [
+         330,
+         420
+        ],
+        [
+         380,
+         330
+        ],
+        [
+         250,
+         262
+        ],
+        [
+         80,
+         290
+        ],
+        [
+         60,
+         420
+        ]
+       ],
+       "width": 3,
+       "ms": 700,
+       "tone": "blue"
+      },
+      {
+       "line": "ip",
+       "points": [
+        [
+         150,
+         380
+        ],
+        [
+         230,
+         345
+        ],
+        [
+         300,
+         330
+        ],
+        [
+         352,
+         335
+        ]
+       ],
+       "width": 3,
+       "ms": 600,
+       "tone": "green"
+      },
+      {
+       "line": "sx",
+       "points": [
+        [
+         60,
+         420
+        ],
+        [
+         330,
+         420
+        ],
+        [
+         380,
+         330
+        ]
+       ],
+       "width": 4,
+       "ms": 600,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They use a barrier, a penalty that grows near any wall, and follow a smooth path to the answer. On the largest, sparsest problems they generally scale better.",
+     "do": [
+      {
+       "box": "ib",
+       "x": 420,
+       "y": 265,
+       "w": 340,
+       "h": 70,
+       "text": "interior-point",
+       "size": 21,
+       "sub": "barrier: a smooth path inside",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But simplex is still widely used, especially with a warm start: beginning from yesterday's answer, as in a daily rebalance.",
+     "do": [
+      {
+       "box": "ws",
+       "x": 420,
+       "y": 350,
+       "w": 340,
+       "h": 70,
+       "text": "simplex: warm start",
+       "size": 21,
+       "sub": "from yesterday's answer",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways this goes wrong. One: rules that contradict each other, so the room is empty. In our three-asset example, the boxes allow at most 5.4 percent of return, so a 6 percent target has no allowed portfolio. Infeasible means relax a rule, not tune the solver.",
+     "speak": "Four ways this goes wrong. One: rules that contradict each other, so the room is empty. In our three-asset example, the boxes allow at most 5 point four percent of return, so a 6 percent target has no allowed portfolio. Infeasible means relax a rule, not tune the solver.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "common pitfalls",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 65,
+       "w": 350,
+       "h": 165,
+       "text": "1. infeasible",
+       "size": 24,
+       "sub": "6% target, 5.4% max",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: unbounded. If a cap was left out or got the wrong sign, the best value is infinite: a modelling bug.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 65,
+       "w": 350,
+       "h": 165,
+       "text": "2. unbounded",
+       "size": 24,
+       "sub": "a missing or mis-signed cap",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: degenerate corners. When extra rules bind at the same corner, the multipliers aren't unique, so be careful reading them.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 165,
+       "text": "3. degenerate corner",
+       "size": 24,
+       "sub": "multipliers not unique",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: a nearly singular covariance, from highly correlated assets, gives converged but unstable output. The fix is shrinkage, or a small ridge on the diagonal.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 165,
+       "text": "4. near-singular Σ",
+       "size": 24,
+       "sub": "fix: shrinkage or a ridge",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk tested? Nothing, for this lesson. It's marked as a concept: not built or tested here. There's no entry in the evidence ledger.",
+     "do": [
+      {
+       "box": "n",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 95,
+       "text": "concept only",
+       "size": 26,
+       "sub": "not built or tested here; no ledger entry",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "I checked the code too, and that label is still accurate. There's no LP or QP solver anywhere in the desk code.",
+     "speak": "I checked the code too, and that label is still accurate. There's no L P or Q P solver anywhere in the desk code.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 95,
+       "text": "no LP or QP solver in the code",
+       "size": 24,
+       "sub": "the lesson's label is still accurate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The closest thing is the market valuation engine's blend of fair-value estimates. It takes min-variance weights, sets any negative ones to zero, and rescales. That's the clip-and-rescale shortcut from earlier, not a QP solve, and it hasn't been tested against one.",
+     "speak": "The closest thing is the market valuation engine's blend of fair-value estimates. It takes min-variance weights, sets any negative ones to zero, and rescales. That's the clip and rescale shortcut from earlier, not a Q P solve, and it hasn't been tested against one.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 95,
+       "text": "valuation blend: clip negatives, rescale",
+       "size": 24,
+       "sub": "a shortcut, not a QP solve; untested against one",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So treat this lesson as the maths underneath portfolio tools. It's a description, not a trading signal.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 420,
+       "text": "a description, not a signal",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A linear program is a steady ramp in a flat-walled room, so its best answer is always a corner. Simplex walks the corners.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 85,
+       "text": "LP: a ramp, so the best plan is a corner",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A quadratic program is a bowl in the same room. Markowitz is one. Its bottom can sit anywhere, so it needs a different search.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 180,
+       "w": 660,
+       "h": 85,
+       "text": "QP: a bowl; the bottom can be anywhere",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Box rules mean you can't know in advance which rules bind. So you hand it to a solver, and you check that the rules you gave it are tonight's rules.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 285,
+       "w": 660,
+       "h": 85,
+       "text": "box rules: use a solver, check its inputs",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a level-line slider, a live corner calculator and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: a level-line slider, a corner calculator, three practice rounds",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
