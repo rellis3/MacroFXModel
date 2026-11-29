@@ -715,6 +715,13 @@
    "lesson": "lessons/vix-uncertainty-not-fear.html"
   },
   {
+   "slug": "vpin-order-flow-toxicity",
+   "title": "VPIN and order flow toxicity, from scratch",
+   "minutes": 20,
+   "blurb": "How VPIN reads one-sided trading from volume buckets, a full worked example by hand, the disputed Flash Crash warning, and what our order-flow tests found.",
+   "lesson": "lessons/vpin-order-flow-toxicity.html"
+  },
+  {
    "slug": "walk-forward-purged-cv",
    "title": "Walk-forward and purged cross-validation, from scratch",
    "minutes": 19,

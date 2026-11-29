@@ -1,0 +1,3425 @@
+{
+ "slug": "vpin-order-flow-toxicity",
+ "title": "VPIN and order flow toxicity, from scratch",
+ "lesson": "lessons/vpin-order-flow-toxicity.html",
+ "minutes": 20,
+ "blurb": "How VPIN reads one-sided trading from volume buckets, a full worked example by hand, the disputed Flash Crash warning, and what our order-flow tests found.",
+ "sources": [
+  "lessons/vpin-order-flow-toxicity.html",
+  "js/deskEvidence.js: flow-range-flow, orderflow-lead, orderflow-lead-aggressor, value-migration-nq-delta-proxy"
+ ],
+ "scenes": [
+  {
+   "title": "The market maker's blind spot",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a market maker: the firm that always stands ready to buy or sell. In the market microstructure class we met the two kinds of trader it faces.",
+     "do": [
+      {
+       "icon": "mm",
+       "name": "bank",
+       "x": 345,
+       "y": 55,
+       "s": 1.1,
+       "label": "the market maker",
+       "tone": "amber"
+      },
+      {
+       "icon": "nz",
+       "name": "person",
+       "x": 70,
+       "y": 60,
+       "s": 0.9,
+       "label": "noise trader",
+       "tone": "blue"
+      },
+      {
+       "icon": "inf",
+       "name": "key",
+       "x": 640,
+       "y": 60,
+       "s": 0.9,
+       "label": "informed trader",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "nz",
+        "mm"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "inf",
+        "mm"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A noise trader trades for reasons that have nothing to do with value. An informed trader knows something about what the asset is really worth. They look exactly the same on the screen.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 220,
+       "text": "they look exactly the same",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Glosten and Milgrom gave the market maker a belief called alpha: the share of the flow it thinks is informed. The higher alpha, the wider the spread. But that class simply assumed the market maker already knows alpha.",
+     "do": [
+      {
+       "box": "al",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 70,
+       "text": "α = the share of flow believed informed",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "VPIN asks the obvious next question. Where does that number come from, moment to moment, from real trades? It isn't a new theory of the spread. It's a way of measuring, layered on top, and whether it works as advertised is still argued over.",
+     "speak": "V pin asks the obvious next question. Where does that number come from, moment to moment, from real trades? It isn't a new theory of the spread. It's a way of measuring, layered on top, and whether it works as advertised is still argued over.",
+     "do": [
+      {
+       "box": "vp",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 80,
+       "text": "VPIN: try to read α live, from the tape",
+       "sub": "a measuring tool, with a contested record",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Checking by the clock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a shop. One way to watch it is to check in every five minutes, no matter what. Another is to check in every time a hundred more customers have walked through the door, however long that takes.",
+     "do": [
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 90,
+       "y": 60,
+       "s": 0.9,
+       "label": "every 5 minutes",
+       "tone": "blue"
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 560,
+       "y": 60,
+       "s": 0.9,
+       "label": "every 100 customers",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On a slow afternoon, a hundred customers might take an hour. During a big sale, two minutes. The second way measures by how much is happening, not by the clock.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 225,
+       "text": "measure by how much happens, not by the clock",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Markets have the same problem. On a quiet Tuesday afternoon a five-minute window holds almost no trading. Thirty seconds after a surprise headline, the same window can hold more trading than the rest of the day combined. A time bar counts both as one observation.",
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 260,
+       "w": 330,
+       "h": 80,
+       "text": "quiet 5 minutes",
+       "sub": "almost nothing",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 260,
+       "w": 330,
+       "h": 80,
+       "text": "5 minutes after news",
+       "sub": "a flood",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Time bars quietly assume information arrives at a steady rate all day. It doesn't. So VPIN flips the rule: close an observation every time a fixed amount of volume has traded.",
+     "speak": "Time bars quietly assume information arrives at a steady rate all day. It doesn't. So V pin flips the rule: close an observation every time a fixed amount of volume has traded.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 380,
+       "text": "time bars assume information arrives steadily. It doesn't.",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two clocks, one session",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are both clocks over the same made-up session. On top, the time clock: seven bars, each exactly five minutes. The height is how much traded. It swings wildly when the news hits.",
+     "do": [
+      {
+       "note": "tt",
+       "x": 40,
+       "y": 62,
+       "text": "time clock: every bar is 5 minutes",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "line": "tbase",
+       "points": [
+        [
+         60,
+         200
+        ],
+        [
+         700,
+         200
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "line": "tb0",
+       "points": [
+        [
+         70,
+         182.5
+        ],
+        [
+         150,
+         182.5
+        ],
+        [
+         150,
+         200.0
+        ],
+        [
+         70,
+         200.0
+        ],
+        [
+         70,
+         182.5
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "line": "tb1",
+       "points": [
+        [
+         160,
+         173.75
+        ],
+        [
+         240,
+         173.75
+        ],
+        [
+         240,
+         200.0
+        ],
+        [
+         160,
+         200.0
+        ],
+        [
+         160,
+         173.75
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "line": "tb2",
+       "points": [
+        [
+         250,
+         182.5
+        ],
+        [
+         330,
+         182.5
+        ],
+        [
+         330,
+         200.0
+        ],
+        [
+         250,
+         200.0
+        ],
+        [
+         250,
+         182.5
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "line": "tb3",
+       "points": [
+        [
+         340,
+         95.0
+        ],
+        [
+         420,
+         95.0
+        ],
+        [
+         420,
+         200.0
+        ],
+        [
+         340,
+         200.0
+        ],
+        [
+         340,
+         95.0
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "line": "tb4",
+       "points": [
+        [
+         430,
+         130.0
+        ],
+        [
+         510,
+         130.0
+        ],
+        [
+         510,
+         200.0
+        ],
+        [
+         430,
+         200.0
+        ],
+        [
+         430,
+         130.0
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "line": "tb5",
+       "points": [
+        [
+         520,
+         165.0
+        ],
+        [
+         600,
+         165.0
+        ],
+        [
+         600,
+         200.0
+        ],
+        [
+         520,
+         200.0
+        ],
+        [
+         520,
+         165.0
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "line": "tb6",
+       "points": [
+        [
+         610,
+         182.5
+        ],
+        [
+         690,
+         182.5
+        ],
+        [
+         690,
+         200.0
+        ],
+        [
+         610,
+         200.0
+        ],
+        [
+         610,
+         182.5
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "line": "tnews",
+       "points": [
+        [
+         340,
+         80
+        ],
+        [
+         340,
+         205
+        ]
+       ],
+       "tone": "red",
+       "width": 2,
+       "dash": true
+      },
+      {
+       "note": "tnl",
+       "x": 332,
+       "y": 95,
+       "text": "news hits",
+       "size": 18,
+       "tone": "red",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Below, the volume clock: seven buckets, each holding the exact same volume. Now the width is how long each took. Around the news, the buckets get very narrow, because volume piles up fast.",
+     "do": [
+      {
+       "note": "vt",
+       "x": 40,
+       "y": 250,
+       "text": "volume clock: every bucket is the same volume",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "line": "vb0",
+       "points": [
+        [
+         70,
+         275
+        ],
+        [
+         206,
+         275
+        ],
+        [
+         206,
+         350
+        ],
+        [
+         70,
+         350
+        ],
+        [
+         70,
+         275
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "line": "vb1",
+       "points": [
+        [
+         210,
+         275
+        ],
+        [
+         336,
+         275
+        ],
+        [
+         336,
+         350
+        ],
+        [
+         210,
+         350
+        ],
+        [
+         210,
+         275
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "line": "vb2",
+       "points": [
+        [
+         340,
+         275
+        ],
+        [
+         361,
+         275
+        ],
+        [
+         361,
+         350
+        ],
+        [
+         340,
+         350
+        ],
+        [
+         340,
+         275
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "line": "vb3",
+       "points": [
+        [
+         365,
+         275
+        ],
+        [
+         391,
+         275
+        ],
+        [
+         391,
+         350
+        ],
+        [
+         365,
+         350
+        ],
+        [
+         365,
+         275
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "line": "vb4",
+       "points": [
+        [
+         395,
+         275
+        ],
+        [
+         436,
+         275
+        ],
+        [
+         436,
+         350
+        ],
+        [
+         395,
+         350
+        ],
+        [
+         395,
+         275
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "line": "vb5",
+       "points": [
+        [
+         440,
+         275
+        ],
+        [
+         546,
+         275
+        ],
+        [
+         546,
+         350
+        ],
+        [
+         440,
+         350
+        ],
+        [
+         440,
+         275
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "line": "vb6",
+       "points": [
+        [
+         550,
+         275
+        ],
+        [
+         696,
+         275
+        ],
+        [
+         696,
+         350
+        ],
+        [
+         550,
+         350
+        ],
+        [
+         550,
+         275
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "line": "vnews",
+       "points": [
+        [
+         340,
+         262
+        ],
+        [
+         340,
+         360
+        ]
+       ],
+       "tone": "red",
+       "width": 2,
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "The claim behind the technique is that this keeps the amount of information in each observation roughly constant. People with news act by trading more, not by trading on a timetable.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 405,
+       "text": "same information per observation, not same time",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step one: equal-volume buckets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Building VPIN takes three steps. Step one: pick a fixed bucket size, called V. Walk through the trades in order, and close a bucket each time the volume since the last one reaches V.",
+     "speak": "Building V pin takes three steps. Step one: pick a fixed bucket size, called V. Walk through the trades in order, and close a bucket each time the volume since the last one reaches V.",
+     "do": [
+      {
+       "eq": "bk",
+       "x": 400,
+       "y": 85,
+       "size": 34,
+       "parts": [
+        [
+         "Σ volume in bucket ",
+         "s"
+        ],
+        [
+         "τ",
+         "t",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "V",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "V is the same for every bucket, by construction. Tau is just the bucket's number: one, two, three, as they close in turn.",
+     "do": [
+      {
+       "hl": "bk",
+       "part": "v",
+       "tone": "amber"
+      },
+      {
+       "box": "bv",
+       "x": 60,
+       "y": 140,
+       "w": 330,
+       "h": 80,
+       "text": "V",
+       "sub": "fixed bucket size",
+       "tone": "amber"
+      },
+      {
+       "box": "bt",
+       "x": 410,
+       "y": 140,
+       "w": 330,
+       "h": 80,
+       "text": "τ (tau)",
+       "sub": "bucket number 1, 2, 3 …",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In practice V is often one fiftieth of a typical day's volume, so about fifty buckets fill a normal day. If one trade would overshoot the boundary, it is split between the end of one bucket and the start of the next.",
+     "do": [
+      {
+       "hl": "bk"
+      },
+      {
+       "box": "pr",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 80,
+       "text": "V ≈ 1/50 of daily volume: ~50 buckets a day",
+       "sub": "a trade over the line is split across two buckets",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. What is the single mechanical difference between one of these buckets and an ordinary time bar? Pause and decide.",
+     "ask": {
+      "q": "What is the one mechanical difference between a volume bucket and a time bar?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q1",
+       "x": 400,
+       "y": 360,
+       "text": "bucket vs time bar: the one difference?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A time bar closes after a fixed amount of time, however much traded. A bucket closes after a fixed amount of volume, however long that takes. Only its length in time varies. That is the whole innovation.",
+     "do": [
+      {
+       "hide": "q1"
+      },
+      {
+       "note": "a1",
+       "x": 400,
+       "y": 360,
+       "text": "time bar: fixed time.  bucket: fixed volume.",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "a1b",
+       "x": 400,
+       "y": 405,
+       "text": "everything after this could run on time bars too",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step two: who was buying?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two splits each bucket into buying and selling. A proper classifier, like the Lee-Ready tick rule, checks each trade against the quotes and tags it. That needs quote data, trade by trade.",
+     "speak": "Step two splits each bucket into buying and selling. A proper classifier, like the Lee Ready tick rule, checks each trade against the quotes and tags it. That needs quote data, trade by trade.",
+     "do": [
+      {
+       "box": "lr",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "Lee-Ready: tag every single trade",
+       "sub": "needs quotes, trade by trade",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "VPIN's original version skips all that. It uses Bulk Volume Classification, BVC for short. It never asks any trader whether they were buying or selling.",
+     "speak": "V pin's original version skips all that. It uses Bulk Volume Classification, B V C for short. It never asks any trader whether they were buying or selling.",
+     "do": [
+      {
+       "box": "bvc",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 80,
+       "text": "BVC: guess the whole bucket at once",
+       "sub": "from its price change alone",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It just looks at the price. Aggressive buyers lifting offers push the price up. So if the price rose a lot over the bucket, call most of it buying. If it closed flat, call it an even split.",
+     "do": [
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 120,
+       "y": 270,
+       "s": 0.8,
+       "label": "rose a lot: mostly buying",
+       "tone": "green"
+      },
+      {
+       "icon": "dn",
+       "name": "down",
+       "x": 520,
+       "y": 270,
+       "s": 0.8,
+       "label": "fell a lot: mostly selling",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's a reasonable guess from the overall effect, not a headcount. Keep that in mind: the critique later leans on it.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 420,
+       "text": "a guess from the effect, not a headcount",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The z-score and the normal curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How lopsided should the guess be? That depends on the size of the move, compared with a normal move. Delta P is the bucket's price change, close minus open.",
+     "do": [
+      {
+       "eq": "zz",
+       "x": 190,
+       "y": 90,
+       "size": 38,
+       "parts": [
+        [
+         "ΔP",
+         "dp",
+         "amber"
+        ],
+        [
+         " / ",
+         "o"
+        ],
+        [
+         "σ",
+         "sg",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "box": "bdp",
+       "x": 30,
+       "y": 140,
+       "w": 320,
+       "h": 75,
+       "text": "ΔP",
+       "sub": "close minus open",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sigma is the typical size of a bucket's price change, measured over recent history. Divide one by the other and you get a z-score: how many typical moves this move was.",
+     "do": [
+      {
+       "box": "bsg",
+       "x": 30,
+       "y": 225,
+       "w": 320,
+       "h": 75,
+       "text": "σ",
+       "sub": "typical bucket move",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "bz",
+       "x": 30,
+       "y": 310,
+       "w": 320,
+       "h": 75,
+       "text": "z-score",
+       "sub": "how many typical moves",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then the z-score goes through Z, the normal CDF from the statistics primer. It turns any z-score into a number between nought and one: the share of the normal curve sitting below it.",
+     "speak": "Then the z-score goes through Z, the normal C D F from the statistics primer. It turns any z-score into a number between nought and one: the share of the normal curve sitting below it.",
+     "do": [
+      {
+       "chart": "cd",
+       "x": 370,
+       "y": 75,
+       "w": 400,
+       "h": 330,
+       "title": "Z: the normal curve, added up",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "-2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ]
+      },
+      {
+       "series": "cdfs",
+       "chart": "cd",
+       "pts": [
+        [
+         -3.0,
+         0.0013
+        ],
+        [
+         -2.9,
+         0.0019
+        ],
+        [
+         -2.8,
+         0.0026
+        ],
+        [
+         -2.7,
+         0.0035
+        ],
+        [
+         -2.6,
+         0.0047
+        ],
+        [
+         -2.5,
+         0.0062
+        ],
+        [
+         -2.4,
+         0.0082
+        ],
+        [
+         -2.3,
+         0.0107
+        ],
+        [
+         -2.2,
+         0.0139
+        ],
+        [
+         -2.1,
+         0.0179
+        ],
+        [
+         -2.0,
+         0.0228
+        ],
+        [
+         -1.9,
+         0.0287
+        ],
+        [
+         -1.8,
+         0.0359
+        ],
+        [
+         -1.7,
+         0.0446
+        ],
+        [
+         -1.6,
+         0.0548
+        ],
+        [
+         -1.5,
+         0.0668
+        ],
+        [
+         -1.4,
+         0.0808
+        ],
+        [
+         -1.3,
+         0.0968
+        ],
+        [
+         -1.2,
+         0.1151
+        ],
+        [
+         -1.1,
+         0.1357
+        ],
+        [
+         -1.0,
+         0.1587
+        ],
+        [
+         -0.9,
+         0.1841
+        ],
+        [
+         -0.8,
+         0.2119
+        ],
+        [
+         -0.7,
+         0.242
+        ],
+        [
+         -0.6,
+         0.2743
+        ],
+        [
+         -0.5,
+         0.3085
+        ],
+        [
+         -0.4,
+         0.3446
+        ],
+        [
+         -0.3,
+         0.3821
+        ],
+        [
+         -0.2,
+         0.4207
+        ],
+        [
+         -0.1,
+         0.4602
+        ],
+        [
+         0.0,
+         0.5
+        ],
+        [
+         0.1,
+         0.5398
+        ],
+        [
+         0.2,
+         0.5793
+        ],
+        [
+         0.3,
+         0.6179
+        ],
+        [
+         0.4,
+         0.6554
+        ],
+        [
+         0.5,
+         0.6915
+        ],
+        [
+         0.6,
+         0.7257
+        ],
+        [
+         0.7,
+         0.758
+        ],
+        [
+         0.8,
+         0.7881
+        ],
+        [
+         0.9,
+         0.8159
+        ],
+        [
+         1.0,
+         0.8413
+        ],
+        [
+         1.1,
+         0.8643
+        ],
+        [
+         1.2,
+         0.8849
+        ],
+        [
+         1.3,
+         0.9032
+        ],
+        [
+         1.4,
+         0.9192
+        ],
+        [
+         1.5,
+         0.9332
+        ],
+        [
+         1.6,
+         0.9452
+        ],
+        [
+         1.7,
+         0.9554
+        ],
+        [
+         1.8,
+         0.9641
+        ],
+        [
+         1.9,
+         0.9713
+        ],
+        [
+         2.0,
+         0.9772
+        ],
+        [
+         2.1,
+         0.9821
+        ],
+        [
+         2.2,
+         0.9861
+        ],
+        [
+         2.3,
+         0.9893
+        ],
+        [
+         2.4,
+         0.9918
+        ],
+        [
+         2.5,
+         0.9938
+        ],
+        [
+         2.6,
+         0.9953
+        ],
+        [
+         2.7,
+         0.9965
+        ],
+        [
+         2.8,
+         0.9974
+        ],
+        [
+         2.9,
+         0.9981
+        ],
+        [
+         3.0,
+         0.9987
+        ]
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A z of nought gives exactly one half. A z of plus one gives 0.8413, plus two gives 0.9772, and minus one and a half gives 0.0668. BVC uses that number directly as the share of the bucket that was buying.",
+     "speak": "A z of nought gives exactly one half. A z of plus one gives nought point eight four one three, plus two gives nought point nine seven seven two, and minus one and a half gives nought point nought six six eight. B V C uses that number directly as the share of the bucket that was buying.",
+     "do": [
+      {
+       "dot": "d0",
+       "chart": "cd",
+       "at": [
+        0,
+        0.5
+       ],
+       "text": "0.5",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start"
+      },
+      {
+       "dot": "d1",
+       "chart": "cd",
+       "at": [
+        1,
+        0.8413
+       ],
+       "text": "0.84",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start"
+      },
+      {
+       "dot": "d2",
+       "chart": "cd",
+       "at": [
+        2,
+        0.9772
+       ],
+       "text": "0.98",
+       "dx": -6,
+       "dy": 22,
+       "anchor": "start"
+      },
+      {
+       "dot": "d3",
+       "chart": "cd",
+       "at": [
+        -1.5,
+        0.0668
+       ],
+       "text": "0.07",
+       "dx": -4,
+       "dy": -14,
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the split",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put it together. The buy volume in bucket tau is the bucket size V times Z of the z-score.",
+     "do": [
+      {
+       "eq": "sp",
+       "x": 400,
+       "y": 90,
+       "size": 36,
+       "parts": [
+        [
+         "V",
+         "b0",
+         "green"
+        ],
+        [
+         "buy",
+         "b1",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "V",
+         "v",
+         "amber",
+         true
+        ],
+        [
+         " · ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "Z(",
+         "z0",
+         "purple",
+         true
+        ],
+        [
+         "ΔP / σ",
+         "zs",
+         "blue",
+         true
+        ],
+        [
+         ")",
+         "z1",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read it inside out. Standardise the price change. Turn it into a share with the normal curve. Multiply by the bucket's volume.",
+     "do": [
+      {
+       "reveal": "sp",
+       "part": [
+        "z0",
+        "zs",
+        "z1"
+       ]
+      },
+      {
+       "hl": "sp",
+       "part": "zs",
+       "tone": "blue"
+      },
+      {
+       "hl": "sp",
+       "part": [
+        "z0",
+        "zs",
+        "z1"
+       ],
+       "tone": "purple"
+      },
+      {
+       "reveal": "sp",
+       "part": [
+        "v",
+        "x"
+       ]
+      },
+      {
+       "hl": "sp",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Whatever isn't called buying is called selling. So the two always add back up to V.",
+     "do": [
+      {
+       "hl": "sp"
+      },
+      {
+       "eq": "sl",
+       "x": 400,
+       "y": 160,
+       "size": 34,
+       "parts": [
+        [
+         "V",
+         "a",
+         "red"
+        ],
+        [
+         "sell",
+         "b",
+         "red"
+        ],
+        [
+         " = V − ",
+         "c"
+        ],
+        [
+         "V",
+         "d",
+         "green"
+        ],
+        [
+         "buy",
+         "e",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. Why does a bucket that closes exactly flat get split fifty-fifty? Pause and decide.",
+     "ask": {
+      "q": "A bucket closes exactly flat. Why does BVC split it 50/50?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 240,
+       "text": "price unchanged over the bucket → why 50/50?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A zero price change is a z-score of zero. The normal curve is symmetric, so exactly half of it lies below zero: Z of nought is one half. BVC reads a flat bucket as no directional evidence, and calls it even, whether or not the trades really were.",
+     "speak": "A zero price change is a z-score of zero. The normal curve is symmetric, so exactly half of it lies below zero: Z of nought is one half. B V C reads a flat bucket as no directional evidence, and calls it even, whether or not the trades really were.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 90,
+       "text": "ΔP = 0  →  z = 0  →  Z(0) = 0.5",
+       "sub": "500 buy, 500 sell in a 1,000 bucket",
+       "tone": "green"
+      },
+      {
+       "note": "a2b",
+       "x": 400,
+       "y": 405,
+       "text": "even on paper, whatever the real trades were",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Order imbalance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three starts with each bucket's order imbalance, OI. It is the gap between buy and sell volume, with the sign dropped.",
+     "speak": "Step three starts with each bucket's order imbalance, O I. It is the gap between buy and sell volume, with the sign dropped.",
+     "do": [
+      {
+       "eq": "oi",
+       "x": 400,
+       "y": 90,
+       "size": 38,
+       "parts": [
+        [
+         "OI",
+         "o",
+         "amber"
+        ],
+        [
+         "τ",
+         "t",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "|",
+         "a1",
+         "purple"
+        ],
+        [
+         "V",
+         "b0",
+         "green"
+        ],
+        [
+         "buy",
+         "b1",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "V",
+         "s0",
+         "red"
+        ],
+        [
+         "sell",
+         "s1",
+         "red"
+        ],
+        [
+         "|",
+         "a2",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Those straight bars mean absolute value. A bucket full of selling counts exactly the same as one full of buying. VPIN measures lopsidedness, not direction.",
+     "speak": "Those straight bars mean absolute value. A bucket full of selling counts exactly the same as one full of buying. V pin measures lopsidedness, not direction.",
+     "do": [
+      {
+       "hl": "oi",
+       "part": [
+        "a1",
+        "a2"
+       ],
+       "tone": "purple"
+      },
+      {
+       "note": "abs",
+       "x": 400,
+       "y": 160,
+       "text": "|…| : one-sided either way counts the same",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A perfectly balanced bucket scores nought. A bucket called entirely one-sided scores the maximum, the whole of V.",
+     "do": [
+      {
+       "hl": "oi"
+      },
+      {
+       "box": "o0",
+       "x": 60,
+       "y": 195,
+       "w": 330,
+       "h": 75,
+       "text": "balanced: OI = 0",
+       "tone": "blue"
+      },
+      {
+       "box": "o1",
+       "x": 410,
+       "y": 195,
+       "w": 330,
+       "h": 75,
+       "text": "all one way: OI = V",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. A bucket of two thousand has a Z value of 0.90. What is its order imbalance? Pause and work it out.",
+     "speak": "A self-test question. A bucket of two thousand has a Z value of nought point nine nought. What is its order imbalance? Pause and work it out.",
+     "ask": {
+      "q": "V = 2,000 and Z = 0.90. What is the bucket's order imbalance?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "q3",
+       "x": 400,
+       "y": 310,
+       "text": "V = 2,000,  Z = 0.90.  OI = ?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Buy volume is two thousand times 0.90, which is 1,800. Sell volume is the other 200. The imbalance is 1,800 minus 200: 1,600. That's 80% of the bucket called one-sided, ninety buying against ten selling.",
+     "speak": "Buy volume is two thousand times nought point nine nought, which is 1800. Sell volume is the other 200. The imbalance is 1800 minus 200: 1600. That's 80 percent of the bucket called one-sided, ninety buying against ten selling.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 345,
+       "w": 680,
+       "h": 80,
+       "text": "1,800 − 200 = 1,600",
+       "sub": "80% of the bucket one-sided",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Averaging: VPIN itself",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "VPIN is the average of that imbalance over the last n buckets. First, add up the imbalances.",
+     "speak": "V pin is the average of that imbalance over the last n buckets. First, add up the imbalances.",
+     "do": [
+      {
+       "eq": "vp",
+       "x": 400,
+       "y": 95,
+       "size": 40,
+       "parts": [
+        [
+         "VPIN = ",
+         "l"
+        ],
+        [
+         "1 / (n·V)",
+         "d",
+         "green",
+         true
+        ],
+        [
+         " · ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "Σ",
+         "s",
+         "amber"
+        ],
+        [
+         " OI",
+         "o",
+         "amber"
+        ],
+        [
+         "τ",
+         "t",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Adding them up means one noisy bucket matters less once it sits among others. Then divide by n times V, the window's total volume.",
+     "do": [
+      {
+       "hl": "vp",
+       "part": [
+        "s",
+        "o",
+        "t"
+       ],
+       "tone": "amber"
+      },
+      {
+       "reveal": "vp",
+       "part": [
+        "d",
+        "x"
+       ]
+      },
+      {
+       "hl": "vp",
+       "part": "d",
+       "tone": "green"
+      },
+      {
+       "box": "nv",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 75,
+       "text": "n · V = total volume in the window",
+       "sub": "keeps VPIN between 0 and 1",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each imbalance is between nought and V, so VPIN is boxed in between nought and one. Nought: every recent bucket was balanced. One: every recent bucket was called entirely one-sided.",
+     "speak": "Each imbalance is between nought and V, so V pin is boxed in between nought and one. Nought: every recent bucket was balanced. One: every recent bucket was called entirely one-sided.",
+     "do": [
+      {
+       "hl": "vp"
+      },
+      {
+       "box": "z0",
+       "x": 60,
+       "y": 245,
+       "w": 330,
+       "h": 75,
+       "text": "VPIN near 0",
+       "sub": "calm, two-sided",
+       "tone": "blue"
+      },
+      {
+       "box": "z1",
+       "x": 410,
+       "y": 245,
+       "w": 330,
+       "h": 75,
+       "text": "VPIN near 1",
+       "sub": "heavily one-sided",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why average at all, instead of reporting each bucket? A single bucket is noisy: one odd print or one big resting order can dominate it. Averaging smooths that out, but the average lags a sudden real change. A bigger n is smoother but slower; a smaller n reacts faster but is noisier.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 80,
+       "text": "the window n: smooth vs fast",
+       "sub": "big n: smooth, slow.  small n: fast, noisy.",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: classify",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. Buckets of one thousand contracts, a window of five. Each bucket's Z value has already been looked up.",
+     "do": [
+      {
+       "chart": "wk",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "buy (green) and sell (red) volume per bucket",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        1180
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "bucket 1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ]
+      },
+      {
+       "note": "zl",
+       "x": 640,
+       "y": 75,
+       "text": "Z values",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "note": "z0",
+       "x": 640,
+       "y": 110,
+       "text": "1:  0.8413",
+       "size": 21
+      },
+      {
+       "note": "z1",
+       "x": 640,
+       "y": 144,
+       "text": "2:  0.3085",
+       "size": 21
+      },
+      {
+       "note": "z2",
+       "x": 640,
+       "y": 178,
+       "text": "3:  0.5000",
+       "size": 21
+      },
+      {
+       "note": "z3",
+       "x": 640,
+       "y": 212,
+       "text": "4:  0.9772",
+       "size": 21
+      },
+      {
+       "note": "z4",
+       "x": 640,
+       "y": 246,
+       "text": "5:  0.0668",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Multiply each Z by one thousand to get the buy volume, and the rest is selling. Bucket one: 841.3 buying, 158.7 selling. Bucket two leans the other way: 308.5 buying, 691.5 selling.",
+     "speak": "Multiply each Z by one thousand to get the buy volume, and the rest is selling. Bucket one: 841 point three buying, 158 point seven selling. Bucket two leans the other way: 308 point five buying, 691 point five selling.",
+     "do": [
+      {
+       "bars": "bb12",
+       "chart": "wk",
+       "data": [
+        [
+         0.83,
+         841.3,
+         "841",
+         "green"
+        ],
+        [
+         1.17,
+         158.70000000000005,
+         "159",
+         "red"
+        ],
+        [
+         1.83,
+         308.5,
+         "309",
+         "green"
+        ],
+        [
+         2.17,
+         691.5,
+         "692",
+         "red"
+        ]
+       ],
+       "bw": 24,
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "Bucket three closed flat: 500 and 500. Bucket four had the biggest move up: 977.2 buying, only 22.8 selling. Bucket five fell hard: 66.8 buying, 933.2 selling.",
+     "speak": "Bucket three closed flat: 500 and 500. Bucket four had the biggest move up: 977 point two buying, only 22 point eight selling. Bucket five fell hard: 66 point eight buying, 933 point two selling.",
+     "do": [
+      {
+       "bars": "bb35",
+       "chart": "wk",
+       "data": [
+        [
+         2.83,
+         500,
+         "500",
+         "green"
+        ],
+        [
+         3.17,
+         500,
+         "500",
+         "red"
+        ],
+        [
+         3.83,
+         977.2,
+         "977",
+         "green"
+        ],
+        [
+         4.17,
+         22.799999999999955,
+         "23",
+         "red"
+        ],
+        [
+         4.83,
+         66.8,
+         "67",
+         "green"
+        ],
+        [
+         5.17,
+         933.2,
+         "933",
+         "red"
+        ]
+       ],
+       "bw": 24,
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "Every bucket holds the same thousand contracts. Only the split changes.",
+     "do": [
+      {
+       "note": "same",
+       "x": 640,
+       "y": 330,
+       "text": "same size,",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "same2",
+       "x": 640,
+       "y": 358,
+       "text": "different split",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now each bucket's imbalance. Bucket one: 841.3 minus 158.7 is 682.6. Bucket two: 383.0. Bucket three: nothing at all.",
+     "speak": "Now each bucket's imbalance. Bucket one: 841 point three minus 158 point seven is 682 point six. Bucket two: 383 point nought. Bucket three: nothing at all.",
+     "do": [
+      {
+       "chart": "wi",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "order imbalance |buy − sell| per bucket",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        1180
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "bucket 1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ]
+      },
+      {
+       "bars": "ib13",
+       "chart": "wi",
+       "data": [
+        [
+         1,
+         682.6,
+         "682.6",
+         "amber"
+        ],
+        [
+         2,
+         383.0,
+         "383.0",
+         "amber"
+        ],
+        [
+         3,
+         0.5,
+         "0",
+         "amber"
+        ]
+       ],
+       "bw": 44,
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "Bucket four gives the biggest, 954.4, because it had the largest move. Bucket five gives 866.4.",
+     "speak": "Bucket four gives the biggest, 954 point four, because it had the largest move. Bucket five gives 866 point four.",
+     "do": [
+      {
+       "bars": "ib45",
+       "chart": "wi",
+       "data": [
+        [
+         4,
+         954.4,
+         "954.4",
+         "amber"
+        ],
+        [
+         5,
+         866.4,
+         "866.4",
+         "amber"
+        ]
+       ],
+       "bw": 44,
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "Add the five: 2,886.4 contracts of imbalance. Divide by the window's volume, five times a thousand, five thousand. VPIN is about 0.577.",
+     "speak": "Add the five: 2886 point four contracts of imbalance. Divide by the window's volume, five times a thousand, five thousand. V pin is about nought point five seven seven.",
+     "do": [
+      {
+       "box": "sum",
+       "x": 525,
+       "y": 90,
+       "w": 250,
+       "h": 80,
+       "text": "Σ OI = 2,886.4",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "div",
+       "x": 525,
+       "y": 185,
+       "w": 250,
+       "h": 80,
+       "text": "÷ 5 × 1,000",
+       "sub": "= ÷ 5,000",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "res",
+       "x": 525,
+       "y": 280,
+       "w": 250,
+       "h": 80,
+       "text": "VPIN ≈ 0.577",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So, averaged over the last five buckets, about 58% of the classified volume was one-sided. Is that high? Only compared with this market's own history. It never says who was buying, or why.",
+     "speak": "So, averaged over the last five buckets, about 58 percent of the classified volume was one-sided. Is that high? Only compared with this market's own history. It never says who was buying, or why.",
+     "do": [
+      {
+       "note": "h",
+       "x": 650,
+       "y": 395,
+       "text": "high? only vs its own history",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One bucket changes everything",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "From the lesson's try-it box. Suppose bucket four had closed flat instead, so its Z is one half. What would VPIN be now? Pause and predict.",
+     "speak": "From the lesson's try-it box. Suppose bucket four had closed flat instead, so its Z is one half. What would V pin be now? Pause and predict.",
+     "ask": {
+      "q": "Bucket 4 closes flat (Z = 0.5) instead. What is VPIN now?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 50,
+       "text": "bucket 4 flat instead: Z = 0.5",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "was",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 75,
+       "text": "was: 682.6 + 383.0 + 0 + 954.4 + 866.4 = 2,886.4",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "About 0.386. A flat bucket splits 500 and 500, so its imbalance is zero. Its 954.4 drops out of the sum, leaving 1,932.0. Divide by five thousand: 0.386.",
+     "speak": "About nought point three eight six. A flat bucket splits 500 and 500, so its imbalance is zero. Its 954 point four drops out of the sum, leaving 1932 point nought. Divide by five thousand: nought point three eight six.",
+     "do": [
+      {
+       "box": "now",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 75,
+       "text": "now: 2,886.4 − 954.4 = 1,932.0",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "nv",
+       "x": 200,
+       "y": 280,
+       "w": 400,
+       "h": 75,
+       "text": "1,932.0 ÷ 5,000 ≈ 0.386",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One lopsided bucket moved the whole window by about 0.19. And if all five buckets closed flat, VPIN would fall all the way to nought.",
+     "speak": "One lopsided bucket moved the whole window by about nought point one nine. And if all five buckets closed flat, V pin would fall all the way to nought.",
+     "do": [
+      {
+       "note": "mv",
+       "x": 400,
+       "y": 400,
+       "text": "one bucket: −0.19.  all flat: VPIN = 0",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Despite the name, VPIN is not a probability. A reading of 0.6 does not mean a 60% chance the next trade is informed. It means recent buckets, as BVC classified them, were on average 60% one-sided.",
+     "speak": "Despite the name, V pin is not a probability. A reading of nought point six does not mean a 60 percent chance the next trade is informed. It means recent buckets, as B V C classified them, were on average 60 percent one-sided.",
+     "do": [
+      {
+       "box": "np",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "not a probability: an average imbalance",
+       "sub": "0.6 = buckets 60% one-sided, on average",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In practice it rarely gets near nought or one. It's read against its own recent history: is it high or low for this market?",
+     "do": [
+      {
+       "hide": "np"
+      },
+      {
+       "chart": "vp",
+       "x": 30,
+       "y": 70,
+       "w": 500,
+       "h": 300,
+       "title": "a made-up VPIN path (not real data)",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "buckets →"
+        ]
+       ]
+      },
+      {
+       "series": "vps",
+       "chart": "vp",
+       "pts": [
+        [
+         0,
+         0.3
+        ],
+        [
+         2,
+         0.3
+        ],
+        [
+         4,
+         0.3
+        ],
+        [
+         6,
+         0.3
+        ],
+        [
+         8,
+         0.3
+        ],
+        [
+         10,
+         0.3
+        ],
+        [
+         12,
+         0.3
+        ],
+        [
+         14,
+         0.3
+        ],
+        [
+         16,
+         0.3
+        ],
+        [
+         18,
+         0.3
+        ],
+        [
+         20,
+         0.3
+        ],
+        [
+         22,
+         0.3
+        ],
+        [
+         24,
+         0.3
+        ],
+        [
+         26,
+         0.3
+        ],
+        [
+         28,
+         0.3
+        ],
+        [
+         30,
+         0.3
+        ],
+        [
+         32,
+         0.3
+        ],
+        [
+         34,
+         0.3
+        ],
+        [
+         36,
+         0.3
+        ],
+        [
+         38,
+         0.3
+        ],
+        [
+         40,
+         0.3
+        ],
+        [
+         42,
+         0.3
+        ],
+        [
+         44,
+         0.3
+        ],
+        [
+         46,
+         0.308
+        ],
+        [
+         48,
+         0.324
+        ],
+        [
+         50,
+         0.34
+        ],
+        [
+         52,
+         0.356
+        ],
+        [
+         54,
+         0.372
+        ],
+        [
+         56,
+         0.388
+        ],
+        [
+         58,
+         0.404
+        ],
+        [
+         60,
+         0.42
+        ],
+        [
+         62,
+         0.436
+        ],
+        [
+         64,
+         0.452
+        ],
+        [
+         66,
+         0.468
+        ],
+        [
+         68,
+         0.484
+        ],
+        [
+         70,
+         0.5
+        ],
+        [
+         72,
+         0.675
+        ],
+        [
+         74,
+         0.85
+        ],
+        [
+         74,
+         0.85
+        ],
+        [
+         76,
+         0.76
+        ],
+        [
+         78,
+         0.689
+        ],
+        [
+         80,
+         0.631
+        ],
+        [
+         82,
+         0.585
+        ],
+        [
+         84,
+         0.548
+        ],
+        [
+         86,
+         0.519
+        ],
+        [
+         88,
+         0.495
+        ],
+        [
+         90,
+         0.476
+        ],
+        [
+         92,
+         0.461
+        ],
+        [
+         94,
+         0.449
+        ],
+        [
+         96,
+         0.439
+        ],
+        [
+         98,
+         0.431
+        ],
+        [
+         100,
+         0.425
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "series": "base",
+       "chart": "vp",
+       "pts": [
+        [
+         0,
+         0.3
+        ],
+        [
+         100,
+         0.3
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "≈0.3 baseline",
+       "lat": [
+        8,
+        0.3
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This made-up path shows the shape of the claim: a rise ahead of a stress event, a sharp spike, then a slow fade. But BVC turns big price moves straight into big imbalance. So a rise like this might be a warning, or just what VPIN does whenever prices move a lot.",
+     "speak": "This made-up path shows the shape of the claim: a rise ahead of a stress event, a sharp spike, then a slow fade. But B V C turns big price moves straight into big imbalance. So a rise like this might be a warning, or just what V pin does whenever prices move a lot.",
+     "do": [
+      {
+       "dot": "ev",
+       "chart": "vp",
+       "at": [
+        74,
+        0.85
+       ],
+       "text": "stress event",
+       "dx": 10,
+       "dy": -8,
+       "anchor": "start"
+      },
+      {
+       "note": "q",
+       "x": 665,
+       "y": 140,
+       "text": "warning,",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "q2",
+       "x": 665,
+       "y": 170,
+       "text": "or symptom?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of a smoke alarm going off before a fire. Smoke alarms also go off for burnt toast. Before trusting the alarm, you'd want to know how often it goes off for nothing.",
+     "do": [
+      {
+       "icon": "al",
+       "name": "warn",
+       "x": 615,
+       "y": 210,
+       "s": 0.85,
+       "label": "or burnt toast?",
+       "tone": "red"
+      },
+      {
+       "note": "fa",
+       "x": 400,
+       "y": 420,
+       "text": "a warning needs a false-alarm rate",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The famous claim",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "VPIN is famous for one day: 6 May 2010, the Flash Crash. US index futures and a wide swath of stocks fell roughly 5 to 9% in minutes, then largely recovered in the same session.",
+     "speak": "V pin is famous for one day: the sixth of May, twenty ten, the Flash Crash. US index futures and a wide swath of stocks fell roughly 5 to 9 percent in minutes, then largely recovered in the same session.",
+     "do": [
+      {
+       "icon": "dn",
+       "name": "down",
+       "x": 60,
+       "y": 60,
+       "s": 0.9,
+       "tone": "red"
+      },
+      {
+       "box": "fc",
+       "x": 180,
+       "y": 70,
+       "w": 560,
+       "h": 80,
+       "text": "6 May 2010: the Flash Crash",
+       "sub": "down roughly 5–9% in minutes, then back",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Easley, López de Prado and O'Hara, who introduced VPIN, published research saying VPIN on E-mini S&P 500 futures rose to unusually high levels in the hours before the crash.",
+     "speak": "Easley, Lopez de Prado and O'Hara, who introduced V pin, published research saying V pin on E mini S and P 500 futures rose to unusually high levels in the hours before the crash.",
+     "do": [
+      {
+       "box": "cl",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 80,
+       "text": "the claim: VPIN was high hours before",
+       "sub": "Easley, López de Prado & O'Hara, E-mini futures",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They framed it as toxic order flow: one-sided flow building faster than market makers could absorb it. Toxic here means flow that hurts whoever is providing liquidity. So, they argued, a live monitor could in principle have flagged a warning.",
+     "do": [
+      {
+       "box": "tx",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 80,
+       "text": "“toxic flow”: one-sided flow that runs over liquidity",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 400,
+       "text": "proposed: a real-time early-warning monitor",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The critique",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That is the famous half. The other half matters just as much. Andersen and Bondarenko re-examined the same data and pushed back hard.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 45,
+       "text": "Andersen & Bondarenko: the critique",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "First, the result is fragile. Change the classification method, the bucket size V or the window n, all reasonable choices, and the VPIN path around the same event changes meaningfully.",
+     "speak": "First, the result is fragile. Change the classification method, the bucket size V or the window n, all reasonable choices, and the V pin path around the same event changes meaningfully.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 75,
+       "text": "fragile: change BVC, V or n and the path moves",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, VPIN is similarly high at plenty of other times when nothing crashes. Third, part of any pre-crash rise plausibly reflects ordinary, already-rising volatility, not a separate toxicity signal.",
+     "speak": "Second, V pin is similarly high at plenty of other times when nothing crashes. Third, part of any pre-crash rise plausibly reflects ordinary, already-rising volatility, not a separate toxicity signal.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 75,
+       "text": "high at many times with no crash after",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "c3",
+       "x": 60,
+       "y": 255,
+       "w": 680,
+       "h": 75,
+       "text": "part of the rise = volatility already rising",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This is genuinely unresolved, not a case where one side was quietly proven right. VPIN measures something real and well defined. Whether its rise was advance warning, or a symptom arriving with the storm, is still an open question.",
+     "speak": "This is genuinely unresolved, not a case where one side was quietly proven right. V pin measures something real and well defined. Whether its rise was advance warning, or a symptom arriving with the storm, is still an open question.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 375,
+       "text": "real measure · disputed warning",
+       "size": 25,
+       "tone": "amber"
+      },
+      {
+       "note": "u2",
+       "x": 400,
+       "y": 412,
+       "text": "be able to state both sides",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: the real flow",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's something both sides take as given: what the flow that day actually was. The SEC and CFTC staff report reconstructed it trade by trade.",
+     "speak": "Here's something both sides take as given: what the flow that day actually was. The S E C and C F T C staff report reconstructed it trade by trade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "6 May 2010: who was actually trading",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The big seller was a mutual fund complex hedging a position it already held. It sold 75,000 E-mini contracts, about $4.1 billion, through an algorithm set to sell a fixed share of the previous minute's volume, with no limit on price or time.",
+     "speak": "The big seller was a mutual fund complex hedging a position it already held. It sold 75000 E mini contracts, about 4 point one billion dollars, through an algorithm set to sell a fixed share of the previous minute's volume, with no limit on price or time.",
+     "do": [
+      {
+       "icon": "hd",
+       "name": "shield",
+       "x": 40,
+       "y": 70,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "a hedger"
+      },
+      {
+       "box": "hb",
+       "x": 160,
+       "y": 75,
+       "w": 600,
+       "h": 85,
+       "text": "sold 75,000 E-mini contracts (~$4.1bn)",
+       "sub": "a fixed share of volume, no price limit",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In Glosten-Milgrom terms, that's a noise trader. It was trading for a reason unrelated to value. Just a very large, very one-sided one.",
+     "do": [
+      {
+       "note": "nz",
+       "x": 460,
+       "y": 195,
+       "text": "a noise trader, just enormous and one-sided",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fast traders and other intermediaries bought the first contracts, then had to get rid of them, much of it to each other. In one 14-second stretch they traded more than 27,000 contracts, about 49% of all volume, while their net holding changed by only about 200.",
+     "speak": "Fast traders and other intermediaries bought the first contracts, then had to get rid of them, much of it to each other. In one 14-second stretch they traded more than 27000 contracts, about 49 percent of all volume, while their net holding changed by only about 200.",
+     "do": [
+      {
+       "icon": "hp",
+       "name": "fire",
+       "x": 40,
+       "y": 225,
+       "s": 0.8,
+       "tone": "red",
+       "label": "hot potato"
+      },
+      {
+       "box": "hpb",
+       "x": 160,
+       "y": 235,
+       "w": 600,
+       "h": 85,
+       "text": "27,000+ contracts in 14 seconds",
+       "sub": "net change: about 200",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The report called it hot potato trading. Volume exploded, and because the sell algorithm was keyed to volume, it sold faster too.",
+     "do": [
+      {
+       "note": "loop",
+       "x": 400,
+       "y": 380,
+       "text": "more volume → faster selling → more volume",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Feed that tape into VPIN",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now run that tape through this lesson's machine. The volume clock closes a bucket every V contracts, so recycled hot-potato volume makes buckets close faster, even though no new information arrived.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "recycled volume → buckets close faster",
+       "sub": "no new information arrived",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Prices were falling hard inside each bucket. So BVC labels most of every bucket as selling. Both push VPIN toward one.",
+     "speak": "Prices were falling hard inside each bucket. So B V C labels most of every bucket as selling. Both push V pin toward one.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 40,
+       "y": 155,
+       "w": 720,
+       "h": 70,
+       "text": "falling prices → BVC calls each bucket a sell",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 60,
+       "text": "→ VPIN pushed toward 1",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The flow really was toxic to market makers: buy-side depth in the E-mini fell to less than 1% of its morning level. But it was toxic because it was one-sided and enormous, not because anybody knew anything.",
+     "speak": "The flow really was toxic to market makers: buy-side depth in the E mini fell to less than 1 percent of its morning level. But it was toxic because it was one-sided and enormous, not because anybody knew anything.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 40,
+       "y": 315,
+       "w": 720,
+       "h": 60,
+       "text": "buy depth under 1% of the morning's",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "s5",
+       "x": 400,
+       "y": 410,
+       "text": "toxic is not the same as informed",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "VPIN inherits two assumptions, and that day broke both. From Glosten and Milgrom: one-sided flow means informed flow. On 6 May the biggest one-sided flow was an uninformed hedge, which hurt market makers just as badly.",
+     "speak": "V pin inherits two assumptions, and that day broke both. From Glosten and Milgrom: one-sided flow means informed flow. On 6 May the biggest one-sided flow was an uninformed hedge, which hurt market makers just as badly.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 85,
+       "text": "assumed: one-sided = informed",
+       "sub": "6 May: one-sided, uninformed, just as costly",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "From the volume clock: volume tracks the arrival of information. Hot-potato trading is volume with no new information, and almost no change in anyone's position.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 85,
+       "text": "assumed: volume = information arriving",
+       "sub": "hot potato: volume with no news",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a measure that rises mechanically with big one-way moves and recycled volume will look high in a crash, whether or not it carried advance warning. That's exactly the gap the critique points at.",
+     "do": [
+      {
+       "note": "gap",
+       "x": 400,
+       "y": 310,
+       "text": "high in a crash ≠ a warning before it",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: your monitor is pinned high",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's drill. You make markets in E-mini futures on the afternoon of 6 May 2010. Volume is exploding, almost every bucket closes lower, and your VPIN-style monitor is near the top of its range. You can't see who is selling, or why. Which of these four do you do? Pause and decide.",
+     "speak": "The lesson's drill. You make markets in E mini futures on the afternoon of the sixth of May, twenty ten. Volume is exploding, almost every bucket closes lower, and your V pin-style monitor is near the top of its range. You can't see who is selling, or why. Which of these four do you do? Pause and decide.",
+     "ask": {
+      "q": "Your toxicity monitor is pinned high and the selling won't stop. Which response?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "A",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 62,
+       "text": "A  keep quoting full size; VPIN is disputed",
+       "size": 21
+      },
+      {
+       "box": "B",
+       "x": 40,
+       "y": 137,
+       "w": 720,
+       "h": 62,
+       "text": "B  read it as informed selling: go short",
+       "size": 21
+      },
+      {
+       "box": "C",
+       "x": 40,
+       "y": 209,
+       "w": 720,
+       "h": 62,
+       "text": "C  widen your spread and cut your size",
+       "size": 21
+      },
+      {
+       "box": "D",
+       "x": 40,
+       "y": 281,
+       "w": 720,
+       "h": 62,
+       "text": "D  pull every quote and walk away",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "C. Widen and cut size, reading the monitor as a description of the flow now, not a forecast. It's the Glosten-Milgrom response: protect yourself while one-sided flow is there, and stay in the market.",
+     "do": [
+      {
+       "line": "cg",
+       "points": [
+        [
+         33,
+         202
+        ],
+        [
+         767,
+         202
+        ],
+        [
+         767,
+         278
+        ],
+        [
+         33,
+         278
+        ],
+        [
+         33,
+         202
+        ]
+       ],
+       "width": 4,
+       "tone": "green"
+      },
+      {
+       "pulse": "C"
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 380,
+       "text": "C: describe the flow now, protect, stay in",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A ignores what the monitor does describe: one-sided flow runs over whoever provides liquidity, informed or not. B treats lopsidedness as knowledge, which may not exist. D protects one firm, but when everyone does it, nobody is left to absorb the selling, and that is how depth vanishes.",
+     "do": [
+      {
+       "cross": "A"
+      },
+      {
+       "cross": "B"
+      },
+      {
+       "dim": "D"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Whatever you conclude about the Flash Crash, a live order-flow imbalance monitor is genuinely used on desks, usually as one input, not a standalone signal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three uses",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One, market-making risk control. When a toxicity reading rises, a quoting engine can widen its spread or shrink its size: the same Glosten-Milgrom logic.",
+     "do": [
+      {
+       "icon": "u1",
+       "name": "shield",
+       "x": 40,
+       "y": 65,
+       "s": 0.75,
+       "tone": "green"
+      },
+      {
+       "box": "h1",
+       "x": 150,
+       "y": 72,
+       "w": 610,
+       "h": 80,
+       "text": "market making: widen, quote smaller",
+       "sub": "protect against adverse selection",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two, slowing an execution schedule. A desk working a large order may pause or slow down while flow is unusually one-sided. That links to the execution algorithms class.",
+     "do": [
+      {
+       "icon": "u2",
+       "name": "clock",
+       "x": 40,
+       "y": 175,
+       "s": 0.75,
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 150,
+       "y": 182,
+       "w": 610,
+       "h": 80,
+       "text": "execution: slow the schedule",
+       "sub": "don't get run over by one-way flow",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three, one input among many. VPIN-style measures sit alongside realised volatility, spread widening and order-book depth, in a combined market-is-stressed read.",
+     "speak": "Three, one input among many. V pin-style measures sit alongside realised volatility, spread widening and order-book depth, in a combined market-is-stressed read.",
+     "do": [
+      {
+       "icon": "u3",
+       "name": "scales",
+       "x": 40,
+       "y": 285,
+       "s": 0.75,
+       "tone": "amber"
+      },
+      {
+       "box": "h3",
+       "x": 150,
+       "y": 292,
+       "w": 610,
+       "h": 80,
+       "text": "one input among many",
+       "sub": "with volatility, spreads and depth",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five common misreads. One: treating VPIN as a real probability. It's an average imbalance.",
+     "speak": "Five common misreads. One: treating V pin as a real probability. It's an average imbalance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "five common misreads",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 62,
+       "text": "VPIN is not a calibrated probability",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: forgetting BVC is a guess. One large resting order being lifted can look exactly like a wave of small informed trades. BVC can't tell them apart.",
+     "speak": "Two: forgetting B V C is a guess. One large resting order being lifted can look exactly like a wave of small informed trades. B V C can't tell them apart.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 134,
+       "w": 720,
+       "h": 62,
+       "text": "BVC classifies a bucket, not a trade",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: ignoring that V and n are free choices, not given by theory. A different V can give a meaningfully different series on the same tape.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 206,
+       "w": 720,
+       "h": 62,
+       "text": "V and n are free choices: results move",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: reading high VPIN as a crash coming. High readings are far more common than crashes, and most one-sided spells end quietly.",
+     "speak": "Four: reading high V pin as a crash coming. High readings are far more common than crashes, and most one-sided spells end quietly.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 278,
+       "w": 720,
+       "h": 62,
+       "text": "“VPIN is high” ≠ “a crash is coming”",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: lookahead. A window that includes data from after the decision isn't a live signal at all.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 62,
+       "text": "no future buckets in the window",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. VPIN itself has never been computed here. So the idea that a high reading warns of a rougher tape is untested on this desk.",
+     "speak": "Now our own desk. V pin itself has never been computed here. So the idea that a high reading warns of a rougher tape is untested on this desk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our own tests found",
+       "size": 26
+      },
+      {
+       "box": "e0",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 62,
+       "text": "VPIN itself: not tested here",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One line in the lesson's box is out of date. It says the desk has no trade-level futures tape. Since then, tests have used the exchange's own buyer and seller flag on euro and yen futures, and tick data on Nasdaq futures.",
+     "do": [
+      {
+       "note": "od",
+       "x": 400,
+       "y": 150,
+       "text": "lesson box out of date: we now have trade-level futures data",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The closest test asked whether one-sided, persistent flow over the last hour forecasts the next hour's range. It did beat chance, but the gain was only about 0.2%. Too small to use: volume and recent volatility already carry it.",
+     "speak": "The closest test asked whether one-sided, persistent flow over the last hour forecasts the next hour's range. It did beat chance, but the gain was only about nought point two percent. Too small to use: volume and recent volatility already carry it.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 70,
+       "text": "one-sided flow → next hour's range",
+       "sub": "real but tiny, about 0.2%: not worth an input",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two more tests asked whether a five-minute bar's buy and sell imbalance predicts the next five or fifteen minutes. Nothing was found, with the tick rule on Nasdaq futures or the exchange's flag on euro and yen futures.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 70,
+       "text": "imbalance → next 5 or 15 minutes",
+       "sub": "nothing found, on either kind of flow",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And a bulk-volume style guess at flow, built from one-minute bars, added nothing to a Nasdaq value read. Checked against true flow on one day, it matched only loosely. So flow describes the tape now; a forecast from it hasn't been shown here.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 70,
+       "text": "a BVC-style guess from 1-minute bars",
+       "sub": "added nothing; only loosely matches true flow",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. VPIN's real innovation is the volume clock: close a bucket every V contracts, not every few minutes, so each observation holds about the same information.",
+     "speak": "Let's recap. V pin's real innovation is the volume clock: close a bucket every V contracts, not every few minutes, so each observation holds about the same information.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "the volume clock: buckets of equal volume",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "BVC guesses each bucket's split from its price move, V times Z of the z-score. VPIN is the average imbalance over n buckets, divided by n times V: 0.577 in the worked example.",
+     "speak": "B V C guesses each bucket's split from its price move, V times Z of the z-score. V pin is the average imbalance over n buckets, divided by n times V: nought point five seven seven in the worked example.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "VPIN = Σ |Vbuy − Vsell| ÷ (n·V)",
+       "sub": "a guessed split, averaged: 0 to 1",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it measures lopsidedness, not knowledge. The Flash Crash warning is disputed, toxic is not informed, and on this desk VPIN is untested while simpler flow measures haven't shown a forecast.",
+     "speak": "And it measures lopsidedness, not knowledge. The Flash Crash warning is disputed, toxic is not informed, and on this desk V pin is untested while simpler flow measures haven't shown a forecast.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "lopsided, not informed; the warning is disputed",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live VPIN calculator, three practice rounds and the whole drill. Thanks for watching.",
+     "speak": "The full lesson has a live V pin calculator, three practice rounds and the whole drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live calculator, practice rounds, the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
