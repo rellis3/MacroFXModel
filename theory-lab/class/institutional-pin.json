@@ -1,0 +1,2728 @@
+{
+ "slug": "institutional-pin",
+ "title": "The probability of informed trading (PIN), from scratch",
+ "lesson": "lessons/institutional-pin.html",
+ "minutes": 18,
+ "blurb": "How PIN turns daily buy and sell counts into the share of trading that is informed: three kinds of day, the likelihood, the formula by hand, VPIN, and the Duarte-Young critique.",
+ "sources": [
+  "lessons/institutional-pin.html",
+  "js/deskEvidence.js: orderflow-lead, orderflow-lead-aggressor, flow-range-flow"
+ ],
+ "scenes": [
+  {
+   "title": "Who knows something?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the Glosten-Milgrom class, a market maker faced orders from two kinds of trader. A few know something the market doesn't. Most are trading for ordinary reasons, like hedging or rebalancing.",
+     "speak": "In the Glosten Milgrom class, a market maker faced orders from two kinds of trader. A few know something the market doesn't. Most are trading for ordinary reasons, like hedging or rebalancing.",
+     "do": [
+      {
+       "icon": "mm",
+       "name": "bank",
+       "x": 340,
+       "y": 70,
+       "s": 1.0,
+       "label": "market maker",
+       "tone": "blue"
+      },
+      {
+       "icon": "inf",
+       "name": "person",
+       "x": 90,
+       "y": 220,
+       "s": 1.0,
+       "label": "informed: knows something",
+       "tone": "amber"
+      },
+      {
+       "icon": "unf",
+       "name": "crowd",
+       "x": 580,
+       "y": 220,
+       "s": 1.0,
+       "label": "uninformed: everyday reasons",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "inf",
+        "mm"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "unf",
+        "mm"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That theory explains why a spread must exist. But it leaves a practical question. In this stock, this quarter, how much of the trading is informed? Nobody wears a badge, so you can't just look.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 390,
+       "text": "how much of the flow is informed?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class is about the answer researchers built in 1996. It's called PIN, the probability of informed trading, from Easley, Kiefer, O'Hara and Paperman.",
+     "do": [
+      {
+       "note": "pin",
+       "x": 400,
+       "y": 40,
+       "text": "PIN: the probability of informed trading (1996)",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same story, a coarser input",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "PIN is not a new theory of the spread. It takes the same informed-versus-noise story and turns it into a number you can estimate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one idea, three tools",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Glosten-Milgrom works one trade at a time. The market maker updates a belief after every single order and re-quotes.",
+     "speak": "Glosten Milgrom works one trade at a time. The market maker updates a belief after every single order and re-quotes.",
+     "do": [
+      {
+       "box": "gm",
+       "x": 30,
+       "y": 90,
+       "w": 200,
+       "h": 120,
+       "text": "Glosten-Milgrom",
+       "sub": "one trade at a time",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "PIN uses something much coarser and easier to get: how many trades were buys and how many were sells, each day, over many days. Out comes one number per stock, per period.",
+     "do": [
+      {
+       "box": "pn",
+       "x": 300,
+       "y": 90,
+       "w": 200,
+       "h": 120,
+       "text": "PIN",
+       "sub": "daily counts",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "gm",
+        "pn"
+       ]
+      },
+      {
+       "note": "a1",
+       "x": 265,
+       "y": 245,
+       "text": "measure it",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "And VPIN, from an earlier class, came later. It was built because PIN is too slow to run live. More on that in a moment.",
+     "speak": "And V pin, from an earlier class, came later. It was built because PIN is too slow to run live. More on that in a moment.",
+     "do": [
+      {
+       "box": "vp",
+       "x": 570,
+       "y": 90,
+       "w": 200,
+       "h": 120,
+       "text": "VPIN (2012)",
+       "sub": "volume buckets",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "pn",
+        "vp"
+       ]
+      },
+      {
+       "note": "a2",
+       "x": 535,
+       "y": 245,
+       "text": "make it fast",
+       "size": 19
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 300,
+       "text": "Glosten-Milgrom explains the mechanism.\nPIN measures it.",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the counts come from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "PIN's only input is two numbers per day: B, the count of buyer-initiated trades, and S, the count of seller-initiated trades. A buyer-initiated trade is one where the buyer was the eager side.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a pipeline, not two topics",
+       "size": 26
+      },
+      {
+       "icon": "tape",
+       "name": "scroll",
+       "x": 40,
+       "y": 110,
+       "s": 0.9,
+       "label": "raw tape of trades",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But a raw tape of trades doesn't say who was eager. Something has to label each trade first. That's trade classification, such as the Lee-Ready tick rule, which has its own lesson.",
+     "speak": "But a raw tape of trades doesn't say who was eager. Something has to label each trade first. That's trade classification, such as the Lee Ready tick rule, which has its own lesson.",
+     "do": [
+      {
+       "box": "cls",
+       "x": 220,
+       "y": 120,
+       "w": 200,
+       "h": 80,
+       "text": "classify\neach trade",
+       "tone": "purple",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "tape",
+        "cls"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Count the labels up for each day, and you have the buys and sells that PIN's fit consumes.",
+     "do": [
+      {
+       "box": "bs",
+       "x": 460,
+       "y": 120,
+       "w": 140,
+       "h": 80,
+       "text": "B, S\nper day",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "pn",
+       "x": 640,
+       "y": 120,
+       "w": 120,
+       "h": 80,
+       "text": "PIN",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "cls",
+        "bs"
+       ]
+      },
+      {
+       "arrow": [
+        "bs",
+        "pn"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So get the labels wrong, and every PIN built on top inherits the error. PIN can't correct it. It treats whatever counts it's handed as the truth.",
+     "do": [
+      {
+       "box": "w",
+       "x": 140,
+       "y": 290,
+       "w": 520,
+       "h": 90,
+       "text": "garbage labels in, garbage PIN out",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The lemonade stand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole idea as a picture. A lemonade stand has regular customers. They show up every day at a steady pace, some buying, some selling.",
+     "do": [
+      {
+       "icon": "reg",
+       "name": "crowd",
+       "x": 60,
+       "y": 90,
+       "s": 1.1,
+       "label": "regulars, every day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now, on some days, a group of kids hears a storm is coming, which is bad for lemonade. They all show up at once to sell.",
+     "do": [
+      {
+       "icon": "storm",
+       "name": "umbrella",
+       "x": 340,
+       "y": 90,
+       "s": 1.1,
+       "label": "heard of a storm: all sell",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On other days, a group hears a heatwave is coming. They all show up to buy.",
+     "do": [
+      {
+       "icon": "heat",
+       "name": "thermo",
+       "x": 590,
+       "y": 90,
+       "s": 1.1,
+       "label": "heard of a heatwave: all buy",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Most days, it's just the regulars, and buying and selling roughly balance. Some days, an extra crowd piles onto one side only, because they know something the regulars don't yet.",
+     "do": [
+      {
+       "box": "k",
+       "x": 90,
+       "y": 300,
+       "w": 620,
+       "h": 100,
+       "text": "most days: balanced\nsome days: an extra crowd on ONE side",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Is there news today?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The model tells this story about every trading day. Each day is one independent draw. First, nature flips a coin. Is there an information event today?",
+     "do": [
+      {
+       "box": "day",
+       "x": 300,
+       "y": 60,
+       "w": 200,
+       "h": 60,
+       "text": "trading day t",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "With probability alpha, yes: some private information reaches a few traders. With probability one minus alpha, nothing happens. It's an ordinary day.",
+     "do": [
+      {
+       "box": "no",
+       "x": 50,
+       "y": 180,
+       "w": 230,
+       "h": 80,
+       "text": "no event",
+       "sub": "an ordinary day",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "ev",
+       "x": 470,
+       "y": 180,
+       "w": 260,
+       "h": 80,
+       "text": "information event",
+       "sub": "private news",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "day",
+        "no"
+       ],
+       "label": "1 − α"
+      },
+      {
+       "arrow": [
+        "day",
+        "ev"
+       ],
+       "label": "α"
+      }
+     ]
+    },
+    {
+     "say": "If there is news, a second coin decides its direction. With probability delta, it's bad news: the asset is really worth less than the market thinks. Otherwise, with one minus delta, it's good news.",
+     "do": [
+      {
+       "box": "bad",
+       "x": 360,
+       "y": 330,
+       "w": 190,
+       "h": 80,
+       "text": "bad news",
+       "sub": "worth less",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "good",
+       "x": 580,
+       "y": 330,
+       "w": 190,
+       "h": 80,
+       "text": "good news",
+       "sub": "worth more",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "ev",
+        "bad"
+       ],
+       "label": "δ"
+      },
+      {
+       "arrow": [
+        "ev",
+        "good"
+       ],
+       "label": "1 − δ"
+      }
+     ]
+    },
+    {
+     "say": "With alpha at 0.25, news arrives on about one day in four.",
+     "speak": "With alpha at nought point two five, news arrives on about one day in four.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 165,
+       "y": 340,
+       "text": "α = 0.25:\nnews about 1 day in 4",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who turns up to trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, who actually trades. Traders arrive at random moments, but at a steady average rate, like customers walking into a shop. The model calls this a Poisson process: random arrivals with a fixed average rate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two crowds, each arriving at random",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The uninformed crowd turns up every single day, news or not. Uninformed buyers arrive at a rate called epsilon, and uninformed sellers at the same rate epsilon.",
+     "do": [
+      {
+       "box": "u",
+       "x": 40,
+       "y": 90,
+       "w": 340,
+       "h": 150,
+       "text": "uninformed\nbuyers: rate ε\nsellers: rate ε",
+       "sub": "every day",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The informed crowd turns up only on news days, at a rate called mu. And they all trade the same way: they buy on good news and sell on bad news. On a quiet day, there are none at all.",
+     "do": [
+      {
+       "box": "i",
+       "x": 420,
+       "y": 90,
+       "w": 340,
+       "h": 150,
+       "text": "informed\nrate μ\nall on one side",
+       "sub": "news days only",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The original model sets the buy and sell noise rates equal, to keep it simple. Later versions let them differ.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 300,
+       "text": "original model: same ε on both sides",
+       "size": 22
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 340,
+       "text": "later versions: buy and sell noise can differ",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three kinds of day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put it together and there are exactly three kinds of day. Let's use numbers: alpha 0.25, epsilon 100 trades per side, mu 150, and delta 0.55.",
+     "speak": "Put it together and there are exactly three kinds of day. Let's use numbers: alpha nought point two five, epsilon 100 trades per side, mu 150, and delta nought point five five.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 60,
+       "w": 530,
+       "h": 370,
+       "title": "expected trades on each kind of day",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        330
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200"
+        ],
+        [
+         300,
+         "300"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "no event"
+        ],
+        [
+         2,
+         "bad news"
+        ],
+        [
+         3,
+         "good news"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "box": "lg",
+       "x": 590,
+       "y": 70,
+       "w": 180,
+       "h": 70,
+       "text": "green: buys\nred: sells",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "On a no-event day, three days in four, it's 100 buys and 100 sells expected: balanced.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         0.8,
+         100,
+         "100",
+         "green"
+        ],
+        [
+         1.2,
+         100,
+         "100",
+         "red"
+        ]
+       ],
+       "bw": 42
+      },
+      {
+       "note": "p1",
+       "chart": "c",
+       "at": [
+        1,
+        300
+       ],
+       "text": "75% of days",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On a bad-news day, buys stay near 100, but informed sellers add 150 to the sell side, so about 250 sells. That happens on 0.25 times 0.55 of days: 13.75%.",
+     "speak": "On a bad-news day, buys stay near 100, but informed sellers add 150 to the sell side, so about 250 sells. That happens on nought point two five times nought point five five of days: 13 point seven five percent.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         1.8,
+         100,
+         "100",
+         "green"
+        ],
+        [
+         2.2,
+         250,
+         "250",
+         "red"
+        ]
+       ],
+       "bw": 42
+      },
+      {
+       "note": "p2",
+       "chart": "c",
+       "at": [
+        2,
+        300
+       ],
+       "text": "13.75%",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A good-news day is the mirror image: about 250 buys and 100 sells, on the remaining 11.25% of days.",
+     "speak": "A good-news day is the mirror image: about 250 buys and 100 sells, on the remaining 11 point two five percent of days.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "c",
+       "data": [
+        [
+         2.8,
+         250,
+         "250",
+         "green"
+        ],
+        [
+         3.2,
+         100,
+         "100",
+         "red"
+        ]
+       ],
+       "bw": 42
+      },
+      {
+       "note": "p3",
+       "chart": "c",
+       "at": [
+        3,
+        300
+       ],
+       "text": "11.25%",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's one for you. On a day when no news arrives, what produces the buy and sell counts we see? Pause and decide.",
+     "ask": {
+      "q": "On a no-news day, what generates the buys and the sells?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Only the uninformed crowd. Buys arrive at rate epsilon and sells at rate epsilon. Informed traders only come on news days, so a quiet day is pure background on both sides.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 580,
+       "y": 180,
+       "w": 200,
+       "h": 130,
+       "text": "quiet day:\nonly the\nuninformed",
+       "sub": "ε each side",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The fingerprint",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the catch. A researcher never sees which kind of day it was. They only see the counts. So here are forty days simulated from that model, shown as buys minus sells.",
+     "do": [
+      {
+       "chart": "f",
+       "x": 30,
+       "y": 60,
+       "w": 740,
+       "h": 300,
+       "title": "buys minus sells, 40 simulated days",
+       "xd": [
+        0,
+        41
+       ],
+       "yd": [
+        -220,
+        220
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -200,
+         "−200"
+        ],
+        [
+         -100,
+         "−100"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "+100"
+        ],
+        [
+         200,
+         "+200"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "fb",
+       "chart": "f",
+       "data": [
+        [
+         1,
+         137,
+         ""
+        ],
+        [
+         2,
+         153,
+         ""
+        ],
+        [
+         3,
+         -15,
+         ""
+        ],
+        [
+         4,
+         10,
+         ""
+        ],
+        [
+         5,
+         -145,
+         ""
+        ],
+        [
+         6,
+         3,
+         ""
+        ],
+        [
+         7,
+         7,
+         ""
+        ],
+        [
+         8,
+         -151,
+         ""
+        ],
+        [
+         9,
+         -8,
+         ""
+        ],
+        [
+         10,
+         -154,
+         ""
+        ],
+        [
+         11,
+         -4,
+         ""
+        ],
+        [
+         12,
+         -11,
+         ""
+        ],
+        [
+         13,
+         -8,
+         ""
+        ],
+        [
+         14,
+         11,
+         ""
+        ],
+        [
+         15,
+         -14,
+         ""
+        ],
+        [
+         16,
+         -13,
+         ""
+        ],
+        [
+         17,
+         -3,
+         ""
+        ],
+        [
+         18,
+         6,
+         ""
+        ],
+        [
+         19,
+         20,
+         ""
+        ],
+        [
+         20,
+         -5,
+         ""
+        ],
+        [
+         21,
+         -140,
+         ""
+        ],
+        [
+         22,
+         -12,
+         ""
+        ],
+        [
+         23,
+         -6,
+         ""
+        ],
+        [
+         24,
+         -5,
+         ""
+        ],
+        [
+         25,
+         -12,
+         ""
+        ],
+        [
+         26,
+         8,
+         ""
+        ],
+        [
+         27,
+         -4,
+         ""
+        ],
+        [
+         28,
+         6,
+         ""
+        ],
+        [
+         29,
+         153,
+         ""
+        ],
+        [
+         30,
+         4,
+         ""
+        ],
+        [
+         31,
+         1,
+         ""
+        ],
+        [
+         32,
+         127,
+         ""
+        ],
+        [
+         33,
+         4,
+         ""
+        ],
+        [
+         34,
+         -20,
+         ""
+        ],
+        [
+         35,
+         -151,
+         ""
+        ],
+        [
+         36,
+         5,
+         ""
+        ],
+        [
+         37,
+         -24,
+         ""
+        ],
+        [
+         38,
+         -11,
+         ""
+        ],
+        [
+         39,
+         22,
+         ""
+        ],
+        [
+         40,
+         156,
+         ""
+        ]
+       ],
+       "bw": 11,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Most days hug zero: ordinary two-sided noise. A few days spike, up for good news, down for bad. Noise trading almost never makes spikes that big on its own.",
+     "do": [
+      {
+       "note": "fn",
+       "x": 400,
+       "y": 390,
+       "text": "most days balanced; a few sharply lopsided",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That pattern is the fingerprint the fit uses. How often days spike tells you alpha. How tall the spikes are tells you mu. And the calm days give the background rate, epsilon.",
+     "do": [
+      {
+       "hide": "fn"
+      },
+      {
+       "note": "f1",
+       "x": 140,
+       "y": 395,
+       "text": "how often → α",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "f2",
+       "x": 400,
+       "y": 395,
+       "text": "how tall → μ",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "f3",
+       "x": 660,
+       "y": 395,
+       "text": "calm days → ε",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One day's likelihood",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To fit the model, we need one tool. Call it f of k and lambda: the Poisson chance of seeing exactly k trades when the average rate is lambda.",
+     "do": [
+      {
+       "note": "fd",
+       "x": 400,
+       "y": 40,
+       "text": "f(k; λ) = chance of exactly k trades at average rate λ",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now, the chance of one day's counts. First, it might have been a quiet day. That happens with probability one minus alpha, and then both buys and sells come from rate epsilon.",
+     "do": [
+      {
+       "eq": "l1",
+       "x": 320,
+       "y": 120,
+       "size": 30,
+       "parts": [
+        [
+         "L = ",
+         "l"
+        ],
+        [
+         "(1−α)",
+         "w",
+         "amber"
+        ],
+        [
+         " · ",
+         "d"
+        ],
+        [
+         "f(B; ε) · f(S; ε)",
+         "f",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 670,
+       "y": 120,
+       "text": "quiet day",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Or it might have been a bad-news day, with probability alpha times delta. Then informed sellers add mu to the sell rate.",
+     "do": [
+      {
+       "eq": "l2",
+       "x": 320,
+       "y": 200,
+       "size": 30,
+       "parts": [
+        [
+         "+ ",
+         "p"
+        ],
+        [
+         "αδ",
+         "w",
+         "amber"
+        ],
+        [
+         " · f(B; ε) · f(S; ",
+         "f"
+        ],
+        [
+         "μ+ε",
+         "j",
+         "red"
+        ],
+        [
+         ")",
+         "c"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 670,
+       "y": 200,
+       "text": "bad-news day",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Or a good-news day, with probability alpha times one minus delta. Then informed buyers add mu to the buy rate.",
+     "do": [
+      {
+       "eq": "l3",
+       "x": 320,
+       "y": 280,
+       "size": 30,
+       "parts": [
+        [
+         "+ ",
+         "p"
+        ],
+        [
+         "α(1−δ)",
+         "w",
+         "amber"
+        ],
+        [
+         " · f(B; ",
+         "f"
+        ],
+        [
+         "μ+ε",
+         "j",
+         "green"
+        ],
+        [
+         ") · f(S; ε)",
+         "c"
+        ]
+       ]
+      },
+      {
+       "note": "n3",
+       "x": 670,
+       "y": 280,
+       "text": "good-news day",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Since we never know which kind of day it was, we add all three, each weighted by how likely it is. That's called a mixture.",
+     "do": [
+      {
+       "note": "mx",
+       "x": 400,
+       "y": 380,
+       "text": "unknown day type → add all three, weighted: a mixture",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fitting it: turn the dials",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One day isn't enough. Treat the days as independent, a simplifying assumption, and the score for the whole sample is the sum of each day's log likelihood.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 44,
+       "size": 30,
+       "parts": [
+        [
+         "ln L(all days) = ",
+         "a"
+        ],
+        [
+         "Σ over days",
+         "b",
+         "amber"
+        ],
+        [
+         " ln L(day t)",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now picture four dials: alpha, delta, mu and epsilon. Turn them until the story makes the days you actually saw as likely as possible. That's maximum likelihood.",
+     "do": [
+      {
+       "chart": "l",
+       "x": 60,
+       "y": 80,
+       "w": 480,
+       "h": 350,
+       "title": "fit score as α turns (250 simulated days)",
+       "xd": [
+        0.05,
+        0.61
+       ],
+       "yd": [
+        -64,
+        6
+       ],
+       "yt": [
+        [
+         0,
+         "best"
+        ],
+        [
+         -20,
+         "−20"
+        ],
+        [
+         -40,
+         "−40"
+        ],
+        [
+         -60,
+         "−60"
+        ]
+       ],
+       "xt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.55,
+         "0.55"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "lc",
+       "chart": "l",
+       "pts": [
+        [
+         0.06,
+         -47.68
+        ],
+        [
+         0.07,
+         -39.97
+        ],
+        [
+         0.08,
+         -33.58
+        ],
+        [
+         0.09,
+         -28.2
+        ],
+        [
+         0.1,
+         -23.63
+        ],
+        [
+         0.11,
+         -19.72
+        ],
+        [
+         0.12,
+         -16.35
+        ],
+        [
+         0.13,
+         -13.44
+        ],
+        [
+         0.14,
+         -10.94
+        ],
+        [
+         0.15,
+         -8.78
+        ],
+        [
+         0.16,
+         -6.92
+        ],
+        [
+         0.17,
+         -5.34
+        ],
+        [
+         0.18,
+         -4.01
+        ],
+        [
+         0.19,
+         -2.9
+        ],
+        [
+         0.2,
+         -1.99
+        ],
+        [
+         0.21,
+         -1.27
+        ],
+        [
+         0.22,
+         -0.72
+        ],
+        [
+         0.23,
+         -0.33
+        ],
+        [
+         0.24,
+         -0.09
+        ],
+        [
+         0.25,
+         0.0
+        ],
+        [
+         0.26,
+         -0.04
+        ],
+        [
+         0.27,
+         -0.21
+        ],
+        [
+         0.28,
+         -0.49
+        ],
+        [
+         0.29,
+         -0.9
+        ],
+        [
+         0.3,
+         -1.42
+        ],
+        [
+         0.31,
+         -2.04
+        ],
+        [
+         0.32,
+         -2.77
+        ],
+        [
+         0.33,
+         -3.6
+        ],
+        [
+         0.34,
+         -4.53
+        ],
+        [
+         0.35,
+         -5.56
+        ],
+        [
+         0.36,
+         -6.69
+        ],
+        [
+         0.37,
+         -7.91
+        ],
+        [
+         0.38,
+         -9.22
+        ],
+        [
+         0.39,
+         -10.62
+        ],
+        [
+         0.4,
+         -12.12
+        ],
+        [
+         0.41,
+         -13.7
+        ],
+        [
+         0.42,
+         -15.38
+        ],
+        [
+         0.43,
+         -17.15
+        ],
+        [
+         0.44,
+         -19.01
+        ],
+        [
+         0.45,
+         -20.97
+        ],
+        [
+         0.46,
+         -23.02
+        ],
+        [
+         0.47,
+         -25.16
+        ],
+        [
+         0.48,
+         -27.39
+        ],
+        [
+         0.49,
+         -29.72
+        ],
+        [
+         0.5,
+         -32.15
+        ],
+        [
+         0.51,
+         -34.68
+        ],
+        [
+         0.52,
+         -37.32
+        ],
+        [
+         0.53,
+         -40.05
+        ],
+        [
+         0.54,
+         -42.9
+        ],
+        [
+         0.55,
+         -45.85
+        ],
+        [
+         0.56,
+         -48.92
+        ],
+        [
+         0.57,
+         -52.1
+        ],
+        [
+         0.58,
+         -55.41
+        ],
+        [
+         0.59,
+         -58.84
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "Here only the alpha dial turns, with the others held still, on 250 days simulated with alpha 0.25. The score peaks near 0.25. The fit has found how often news arrived.",
+     "speak": "Here only the alpha dial turns, with the others held still, on 250 days simulated with alpha nought point two five. The score peaks near nought point two five. The fit has found how often news arrived.",
+     "do": [
+      {
+       "dot": "pk",
+       "chart": "l",
+       "at": [
+        0.25,
+        0
+       ],
+       "text": "peak ≈ 0.25",
+       "tone": "green",
+       "dy": 22
+      }
+     ]
+    },
+    {
+     "say": "For real, all four dials turn together. There's no neat formula for the answer, so a computer searches for it numerically. And that search can be tricky, as we'll see.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 565,
+       "y": 110,
+       "w": 210,
+       "h": 130,
+       "text": "all four dials\nno neat formula\na numerical\nsearch",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "nb2",
+       "x": 565,
+       "y": 270,
+       "w": 210,
+       "h": 100,
+       "text": "needs many\ndays of data",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The PIN formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once the dials are set, PIN itself is short. Let's build it a piece at a time.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 110,
+       "size": 46,
+       "parts": [
+        [
+         "PIN = ",
+         "l"
+        ],
+        [
+         "αμ",
+         "num",
+         null,
+         true
+        ],
+        [
+         " / ( ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "αμ",
+         "num2",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "2ε",
+         "den",
+         null,
+         true
+        ],
+        [
+         " )",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top: alpha times mu. That's the chance of news, times how many informed trades come when there is news. Averaged over all days, quiet ones too, it's the expected informed trades per day.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": "num"
+      },
+      {
+       "hl": "p",
+       "part": "num",
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 90,
+       "text": "αμ",
+       "sub": "expected informed trades a day",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Underneath, the same thing plus two epsilon. Epsilon buyers plus epsilon sellers, every day, makes two epsilon uninformed trades.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "o",
+        "num2",
+        "pl",
+        "den",
+        "c"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "den",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 90,
+       "text": "2ε",
+       "sub": "expected uninformed trades a day",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So PIN is the informed share of all expected trading, a number between zero and one. Mostly noise, and it's near zero. Frequent news with a big informed crowd, and it heads toward one.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "box": "b3",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 90,
+       "text": "PIN = informed share of all trading",
+       "sub": "0 = all noise · 1 = all informed",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where did delta go?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now look closely at that formula. Delta, the chance that news is bad, is missing. Why would that be? Pause and decide.",
+     "ask": {
+      "q": "Why doesn't δ, the chance news is bad, appear in the PIN formula?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 60,
+       "size": 40,
+       "parts": [
+        [
+         "PIN = αμ / (αμ + 2ε)",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "nd",
+       "x": 400,
+       "y": 120,
+       "text": "no δ anywhere",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Because PIN asks how much of the trading is driven by private information. It doesn't ask which way that information points.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 160,
+       "w": 320,
+       "h": 90,
+       "text": "PIN asks: how much?",
+       "tone": "green",
+       "size": 23
+      },
+      {
+       "box": "q2",
+       "x": 420,
+       "y": 160,
+       "w": 320,
+       "h": 90,
+       "text": "δ decides: which way?",
+       "tone": "purple",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Picture one stock where every event is bad news, and another where every event is good news. With the same alpha, mu and epsilon, they have exactly the same PIN.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "all bad news, δ = 1",
+       "sub": "PIN the same",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "all good news, δ = 0",
+       "sub": "PIN the same",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Delta shapes what informed trading looks like on a news day. PIN measures only how much of it there is. So PIN is never a direction call.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 420,
+       "text": "PIN is direction-free",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the lesson's example. Suppose the fit on some stock returned alpha 0.25, mu 150 and epsilon 100. It also returned delta 0.55, slightly more bad news than good. But we won't need it.",
+     "speak": "Let's do the lesson's example. Suppose the fit on some stock returned alpha nought point two five, mu 150 and epsilon 100. It also returned delta nought point five five, slightly more bad news than good. But we won't need it.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 60,
+       "w": 170,
+       "h": 70,
+       "text": "α̂ = 0.25",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "m",
+       "x": 225,
+       "y": 60,
+       "w": 170,
+       "h": 70,
+       "text": "μ̂ = 150",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "e",
+       "x": 410,
+       "y": 60,
+       "w": 170,
+       "h": 70,
+       "text": "ε̂ = 100",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "d",
+       "x": 595,
+       "y": 60,
+       "w": 170,
+       "h": 70,
+       "text": "δ̂ = 0.55",
+       "size": 22
+      },
+      {
+       "cross": "d"
+      }
+     ]
+    },
+    {
+     "say": "Step one: informed trades. 0.25 times 150 is 37.5 informed trades a day, on average.",
+     "speak": "Step one: informed trades. nought point two five times 150 is 37 point five informed trades a day, on average.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 160,
+       "w": 330,
+       "h": 80,
+       "text": "αμ = 0.25 × 150",
+       "sub": "= 37.5",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Step two: uninformed trades. Two times 100 is 200 a day.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 160,
+       "w": 330,
+       "h": 80,
+       "text": "2ε = 2 × 100",
+       "sub": "= 200",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Step three: divide informed by the total. 37.5 over 237.5 is about 0.158.",
+     "speak": "Step three: divide informed by the total. 37 point five over 237 point five is about nought point one five eight.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 140,
+       "y": 270,
+       "w": 520,
+       "h": 80,
+       "text": "PIN = 37.5 / (37.5 + 200)",
+       "sub": "0",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "count": "s3",
+       "from": 0,
+       "to": 0.158,
+       "dp": 3,
+       "pre": "≈ "
+      }
+     ]
+    },
+    {
+     "say": "So about 15.8% of this stock's expected order flow is estimated to come from informed traders. That's moderate. Published estimates for US stocks have ranged from the high single digits to over 30%, depending a lot on size and liquidity.",
+     "speak": "So about 15 point eight percent of this stock's expected order flow is estimated to come from informed traders. That's moderate. Published estimates for US stocks have ranged from the high single digits to over 30 percent, depending a lot on size and liquidity.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "≈ 15.8% informed: a moderate reading",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. A stock's fitted values are alpha 0.20, mu 120 and epsilon 80. What is its PIN? Pause and work it out.",
+     "speak": "Your turn. A stock's fitted values are alpha nought point two nought, mu 120 and epsilon 80. What is its PIN? Pause and work it out.",
+     "ask": {
+      "q": "α = 0.20, μ = 120, ε = 80. What is PIN?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "α = 0.20 · μ = 120 · ε = 80",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Informed: 0.20 times 120 is 24. Uninformed: two times 80 is 160. So 24 over 184, about 0.130, or 13% informed.",
+     "speak": "Informed: nought point two nought times 120 is 24. Uninformed: two times 80 is 160. So 24 over 184, about nought point one three nought, or 13 percent informed.",
+     "do": [
+      {
+       "box": "r",
+       "x": 140,
+       "y": 80,
+       "w": 520,
+       "h": 80,
+       "text": "24 / (24 + 160) = 24 / 184",
+       "sub": "≈ 0.130",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "One more. Back to the worked example, where PIN was 0.158. Double the news probability, alpha, from 0.25 to 0.50, and keep everything else. What happens to PIN? Pause and predict.",
+     "speak": "One more. Back to the worked example, where PIN was nought point one five eight. Double the news probability, alpha, from nought point two five to nought point five nought, and keep everything else. What happens to PIN? Pause and predict.",
+     "ask": {
+      "q": "Double α from 0.25 to 0.50 (μ 150, ε 100). Does PIN double from 0.158?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 210,
+       "text": "α: 0.25 → 0.50, with μ = 150, ε = 100",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It rises to about 0.273, not double. Informed trades double to 75 a day, but they sit in the bottom of the fraction too: 75 over 275. PIN is a share, so doubling alpha raises it by about 70%.",
+     "speak": "It rises to about nought point two seven three, not double. Informed trades double to 75 a day, but they sit in the bottom of the fraction too: 75 over 275. PIN is a share, so doubling alpha raises it by about 70 percent.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 140,
+       "y": 250,
+       "w": 520,
+       "h": 80,
+       "text": "75 / (75 + 200) = 75 / 275",
+       "sub": "≈ 0.273: up about 70%, not 100%",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "a share: the informed trades are in the total too",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "PIN versus VPIN",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "PIN already existed when VPIN was built in 2012. So why build it? Pause and decide.",
+     "speak": "PIN already existed when V pin was built in 2012. So why build it? Pause and decide.",
+     "ask": {
+      "q": "PIN already existed. Why was VPIN built?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "p",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 70,
+       "text": "PIN, 1996",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "box": "v",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 70,
+       "text": "VPIN, 2012",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Because PIN can't run live. It needs a real history of many days and a slow numerical fit. A desk that needs to know how informed the flow looks right now can't wait for that.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 160,
+       "w": 340,
+       "h": 130,
+       "text": "a real model, a likelihood\nmany days of counts\none number per period",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "VPIN has no likelihood and no daily counts. It buckets the tape by volume, guesses each bucket's buy and sell split from its price move, and averages the imbalance. It updates continuously, but it's a rougher guess.",
+     "speak": "V pin has no likelihood and no daily counts. It buckets the tape by volume, guesses each bucket's buy and sell split from its price move, and averages the imbalance. It updates continuously, but it's a rougher guess.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 420,
+       "y": 160,
+       "w": 340,
+       "h": 130,
+       "text": "no likelihood\nvolume buckets, guessed split\nupdates live",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The lesson's picture: PIN is counting a month's receipts at month end to see how often the store was robbed. Thorough, but late. VPIN is a guard glancing at the till every few minutes. Faster, but rougher.",
+     "speak": "The lesson's picture: PIN is counting a month's receipts at month end to see how often the store was robbed. Thorough, but late. V pin is a guard glancing at the till every few minutes. Faster, but rougher.",
+     "do": [
+      {
+       "icon": "rc",
+       "name": "scroll",
+       "x": 150,
+       "y": 300,
+       "s": 0.75,
+       "label": "month-end receipts",
+       "tone": "amber"
+      },
+      {
+       "icon": "gd",
+       "name": "shield",
+       "x": 530,
+       "y": 300,
+       "s": 0.75,
+       "label": "a guard's glance",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So treat VPIN as PIN's fast, approximate cousin, not a newer, strictly better replacement. Each is the right tool for a different job.",
+     "speak": "So treat V pin as PIN's fast, approximate cousin, not a newer, strictly better replacement. Each is the right tool for a different job.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 40,
+       "text": "cousins, not replacements",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before PIN, there was no standard way to say that one stock's order flow carries more private information than another's.",
+     "do": [
+      {
+       "line": "tl",
+       "points": [
+        [
+         60,
+         100
+        ],
+        [
+         740,
+         100
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from a 1996 paper to a toxicity monitor",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The 1996 paper estimated it from daily counts alone. It found informed trading made up a larger share of flow in infrequently traded stocks, one reason their spreads are wider.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 30,
+       "y": 130,
+       "w": 175,
+       "h": 150,
+       "text": "1996\nPIN",
+       "sub": "thin names: more",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In 2002, Easley, Hvidkjaer and O'Hara argued that high-PIN stocks earn higher returns. That turned PIN into a measure of information risk.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 220,
+       "y": 130,
+       "w": 175,
+       "h": 150,
+       "text": "2002\nhigh PIN,\nhigher returns",
+       "sub": "information risk",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In 2009, Duarte and Young challenged that reading. We'll come to their argument.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 410,
+       "y": 130,
+       "w": 175,
+       "h": 150,
+       "text": "2009\nDuarte and\nYoung",
+       "sub": "a challenge",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "And in 2012 came VPIN, the real-time version, for monitoring toxic flow. Its claimed early warning before the 2010 Flash Crash is itself disputed.",
+     "speak": "And in 2012 came V pin, the real-time version, for monitoring toxic flow. Its claimed early warning before the 2010 Flash Crash is itself disputed.",
+     "do": [
+      {
+       "box": "y4",
+       "x": 600,
+       "y": 130,
+       "w": 175,
+       "h": 150,
+       "text": "2012\nVPIN",
+       "sub": "live, disputed",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Today, PIN is mainly a research tool, used to compare stocks. Its live descendant is the toxicity monitor.",
+     "do": [
+      {
+       "box": "nw",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 80,
+       "text": "today: a research and comparison measure",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How researchers use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where PIN has been computed, it's mostly used to compare stocks with each other, or the same stocks over time. Not as a live trading signal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "compare stocks, not time the next trade",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Researchers ask questions like these. Do more informationally risky stocks trade at a discount?",
+     "do": [
+      {
+       "box": "u1",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 75,
+       "text": "do riskier names trade at a discount?",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Does PIN predict future liquidity or spreads?",
+     "do": [
+      {
+       "box": "u2",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 75,
+       "text": "does PIN predict liquidity or spreads?",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And does it line up with company events, like earnings or M&A rumours, the way the model's own story says it should?",
+     "speak": "And does it line up with company events, like earnings or M and A rumours, the way the model's own story says it should?",
+     "do": [
+      {
+       "box": "u3",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 75,
+       "text": "does it rise around earnings and M&A rumours?",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It has never been a practical intraday tool. That gap is the whole reason VPIN exists.",
+     "speak": "It has never been a practical intraday tool. That gap is the whole reason V pin exists.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "never an intraday tool: that's VPIN's job",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Duarte-Young critique",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the serious objection. Buy and sell orders in a stock rarely arrive in exactly equal numbers. In a thin, illiquid stock, days can look lopsided for reasons that have nothing to do with anyone knowing anything.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "is every lopsided day really news?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "thin",
+       "name": "scales",
+       "x": 60,
+       "y": 90,
+       "s": 1.0,
+       "label": "lopsided, but no secret",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Duarte and Young, in 2009, argued that a meaningful part of what standard PIN measures is exactly that: ordinary imbalance from illiquidity, not private information.",
+     "do": [
+      {
+       "box": "pin",
+       "x": 260,
+       "y": 110,
+       "w": 200,
+       "h": 70,
+       "text": "PIN",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "They split PIN into two pieces. One is pure adverse selection, the informed trading the model means to catch. The other is a symmetric order-flow imbalance piece.",
+     "do": [
+      {
+       "box": "as",
+       "x": 200,
+       "y": 250,
+       "w": 260,
+       "h": 90,
+       "text": "adverse selection",
+       "sub": "the informed part",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "im",
+       "x": 500,
+       "y": 250,
+       "w": 260,
+       "h": 90,
+       "text": "symmetric imbalance",
+       "sub": "illiquidity noise",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "pin",
+        "as"
+       ]
+      },
+      {
+       "arrow": [
+        "pin",
+        "im"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And they found that much of what PIN seems to price in returns tests loads onto the imbalance piece, not the information piece.",
+     "do": [
+      {
+       "pulse": "im"
+      }
+     ]
+    },
+    {
+     "say": "The honest upshot: PIN is a real, well-defined number, with a serious published argument that part of it is something else. It's an open debate, not a settled tool.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "a real number; its meaning is contested",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three practical traps, on top of that debate. First, the fit itself is delicate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where PIN goes wrong",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The fit score can have several peaks, so the search can stop on the wrong one. And it can drift to the edges, pushing epsilon or alpha to silly values. Later papers rewrote the likelihood to fix exactly this. A PIN is only as good as the search that found it.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 80,
+       "w": 700,
+       "h": 85,
+       "text": "several peaks, edge solutions",
+       "sub": "a PIN is only as good as its search",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, garbage in. Any bias in the trade labels flows straight into the fitted dials and the final number.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 50,
+       "y": 185,
+       "w": 700,
+       "h": 85,
+       "text": "bad trade labels → bad PIN",
+       "sub": "it can't correct its own input",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, reading it as direction. PIN never says which way the next move goes. Delta isn't even in it.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 50,
+       "y": 290,
+       "w": 700,
+       "h": 85,
+       "text": "PIN is not a direction call",
+       "sub": "δ is not in the formula",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: top of the PIN screen",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an illustrative situation, not a real episode. A research screen ranks stocks by PIN, fitted on a quarter of daily counts. Top of the list is a thinly traded small company at about 0.31, roughly double a typical name.",
+     "speak": "Here's an illustrative situation, not a real episode. A research screen ranks stocks by PIN, fitted on a quarter of daily counts. Top of the list is a thinly traded small company at about nought point three one, roughly double a typical name.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 110,
+       "text": "thin small-cap: PIN ≈ 0.31 (about double typical)\nfitted δ high: mostly bad-news events",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Its fitted delta is high, so most of its news looks bad. A colleague wants to short it, as a stock full of informed sellers. What do you do? Pause and decide.",
+     "ask": {
+      "q": "High PIN, high δ, thin stock. Short it, switch to VPIN, ignore it, or investigate?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 210,
+       "text": "short it?  switch to VPIN?  ignore it?  investigate?",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Treat it as a flag to investigate. Check the trade labels behind the counts. Refit from several starting points, to rule out a wrong peak. And test whether ordinary illiquidity imbalance explains the number.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 80,
+       "text": "investigate: labels, refit, illiquidity",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Not a short: PIN has no direction, and one quarter's delta is a weak basis for a trade. Not VPIN: it's rougher, and doesn't settle the question. And not ignore it: contested isn't the same as empty.",
+     "speak": "Not a short: PIN has no direction, and one quarter's delta is a weak basis for a trade. Not V pin: it's rougher, and doesn't settle the question. And not ignore it: contested isn't the same as empty.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "a high reading in a thin stock is a question, not a trade",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. PIN has never been estimated here. The lesson marks it as a concept, and that's still accurate.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 80,
+       "text": "PIN: never estimated here",
+       "sub": "concept only: not tested",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "One thing to avoid mixing up. Elsewhere on this site, a pin day means options dealers holding price near a strike. That's a different idea with the same word.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 175,
+       "text": "careful: \"pin days\" in our options work are a different thing",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The closest tests used the same raw input: buy and sell imbalance. Whether a five-minute bar's imbalance predicts the next five or fifteen minutes. Nothing was found, on Nasdaq futures with the tick rule, or on euro and yen futures with the exchange's own buyer and seller flag.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 205,
+       "w": 680,
+       "h": 80,
+       "text": "5-min imbalance → next 5, 15 minutes",
+       "sub": "nothing found (NQ, euro, yen futures)",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And one-sided flow over the last hour did help forecast the next hour's range, but only by about 0.2%. Too small to use: volume and recent volatility already carry it.",
+     "speak": "And one-sided flow over the last hour did help forecast the next hour's range, but only by about nought point two percent. Too small to use: volume and recent volatility already carry it.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 60,
+       "y": 305,
+       "w": 680,
+       "h": 80,
+       "text": "flow → next hour's range",
+       "sub": "real but tiny: about 0.2%, not used",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So, on this desk, flow describes the tape. A forecast from it hasn't been shown here, and PIN itself hasn't been tested.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "description, not a signal",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. PIN fits the informed-versus-noise story to daily buy and sell counts. Three kinds of day: quiet, bad news and good news, with four dials fit by maximum likelihood.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "three kinds of day, four dials: α, δ, μ, ε",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "PIN is alpha mu over alpha mu plus two epsilon: the informed share of all trading. 0.158 in the worked example. And delta drops out, so it never says which way.",
+     "speak": "PIN is alpha mu over alpha mu plus two epsilon: the informed share of all trading. nought point one five eight in the worked example. And delta drops out, so it never says which way.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "PIN = αμ / (αμ + 2ε)",
+       "sub": "how much is informed, never which way",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's slow, so VPIN was built as the live cousin. And it's contested: part of it may be illiquidity, not information. Here it hasn't been tested.",
+     "speak": "It's slow, so V pin was built as the live cousin. And it's contested: part of it may be illiquidity, not information. Here it hasn't been tested.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "slow, contested, untested here",
+       "sub": "VPIN is its fast, rough cousin",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live PIN calculator, three practice rounds and the drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: a live calculator, practice rounds, the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

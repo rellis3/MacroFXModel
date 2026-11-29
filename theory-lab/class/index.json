@@ -421,6 +421,13 @@
    "lesson": "lessons/institutional-kyle-obizhaeva-invariance.html"
   },
   {
+   "slug": "institutional-pin",
+   "title": "The probability of informed trading (PIN), from scratch",
+   "minutes": 18,
+   "blurb": "How PIN turns daily buy and sell counts into the share of trading that is informed: three kinds of day, the likelihood, the formula by hand, VPIN, and the Duarte-Young critique.",
+   "lesson": "lessons/institutional-pin.html"
+  },
+  {
    "slug": "institutional-roll-spread-estimator",
    "title": "Roll's spread estimator, from scratch",
    "minutes": 16,
