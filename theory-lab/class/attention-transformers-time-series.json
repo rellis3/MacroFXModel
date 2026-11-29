@@ -1,0 +1,3802 @@
+{
+ "slug": "attention-transformers-time-series",
+ "title": "Attention and transformers, from scratch",
+ "lesson": "lessons/attention-transformers-time-series.html",
+ "minutes": 20,
+ "blurb": "How attention lets every day look straight at every other day, built from one query and three keys by hand, why it divides by a square root, what n squared costs, and why a transformer's reputation is not evidence on a short price series. No maths background needed.",
+ "sources": [
+  "lessons/attention-transformers-time-series.html",
+  "js/deskEvidence.js: none for attention/transformers (no ledger entry; no transformer model in the repo code); cb-tone-direction cited as the nearest (word-list) test"
+ ],
+ "scenes": [
+  {
+   "title": "A game of telephone, or a room",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a picture. In the last lesson, a recurrent network read a price series like a game of telephone: a message whispered down a line, one person at a time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a game of telephone ...",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "icon": "p0",
+       "name": "person",
+       "x": 70,
+       "y": 62,
+       "s": 0.5,
+       "tone": "blue"
+      },
+      {
+       "icon": "p1",
+       "name": "person",
+       "x": 190,
+       "y": 62,
+       "s": 0.5,
+       "tone": "blue"
+      },
+      {
+       "icon": "p2",
+       "name": "person",
+       "x": 310,
+       "y": 62,
+       "s": 0.5,
+       "tone": "blue"
+      },
+      {
+       "icon": "p3",
+       "name": "person",
+       "x": 430,
+       "y": 62,
+       "s": 0.5,
+       "tone": "amber"
+      },
+      {
+       "icon": "p4",
+       "name": "person",
+       "x": 550,
+       "y": 62,
+       "s": 0.5,
+       "tone": "amber"
+      },
+      {
+       "icon": "p5",
+       "name": "person",
+       "x": 670,
+       "y": 62,
+       "s": 0.5,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "p0",
+        "p1"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p1",
+        "p2"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p2",
+        "p3"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p3",
+        "p4"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p4",
+        "p5"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "By the end of the line, news from the start has been retold so many times that it's diluted.",
+     "do": [
+      {
+       "note": "dil",
+       "x": 400,
+       "y": 150,
+       "text": "retold at every hop: early news fades",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Attention throws out the line. Picture instead a room where everyone can speak directly to a listener, all at once.",
+     "do": [
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 190,
+       "text": "... or a room where everyone talks directly",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "ls",
+       "x": 320,
+       "y": 290,
+       "w": 160,
+       "h": 60,
+       "text": "listener",
+       "tone": "amber"
+      },
+      {
+       "icon": "r0",
+       "name": "person",
+       "x": 80,
+       "y": 215,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "r1",
+       "name": "person",
+       "x": 80,
+       "y": 335,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "r2",
+       "name": "person",
+       "x": 670,
+       "y": 215,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "icon": "r3",
+       "name": "person",
+       "x": 670,
+       "y": 335,
+       "s": 0.5,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "r0",
+        "ls"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "r1",
+        "ls"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "r2",
+        "ls"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "r3",
+        "ls"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The listener decides how much weight to give each voice, by how relevant it is to what they're trying to work out. Nobody's message has to survive a relay. Every other position is exactly one hop away.",
+     "do": [
+      {
+       "note": "one",
+       "x": 400,
+       "y": 425,
+       "text": "one hop to anyone, weighted by relevance",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two limits of a recurrent network",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does this matter? A recurrent network computes today's note, the hidden state h sub t, from yesterday's, h sub t minus one. And that one needed the day before, all the way back to the start.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a recurrent network: each step waits for the last",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "h1",
+       "x": 50,
+       "y": 75,
+       "w": 115,
+       "h": 55,
+       "text": "h₁",
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 195,
+       "y": 75,
+       "w": 115,
+       "h": 55,
+       "text": "h₂",
+       "tone": "blue"
+      },
+      {
+       "box": "h3",
+       "x": 340,
+       "y": 75,
+       "w": 115,
+       "h": 55,
+       "text": "h₃",
+       "tone": "blue"
+      },
+      {
+       "box": "h4",
+       "x": 485,
+       "y": 75,
+       "w": 115,
+       "h": 55,
+       "text": "…",
+       "tone": "blue"
+      },
+      {
+       "box": "h5",
+       "x": 630,
+       "y": 75,
+       "w": 115,
+       "h": 55,
+       "text": "h₅₀₀",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h3",
+        "h4"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h4",
+        "h5"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So step 500 can't begin until step 499 has finished. However much computing power you have, training can't run the steps side by side. That's limit one.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 80,
+       "text": "limit 1 · no parallel training across time",
+       "sub": "step 500 waits for step 499",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Limit two: gating in an LSTM softens the fading of old information, but doesn't remove it. Over very long sequences, information from far back still degrades.",
+     "speak": "Limit two: gating in an L S T M softens the fading of old information, but doesn't remove it. Over very long sequences, information from far back still degrades.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 40,
+       "y": 255,
+       "w": 720,
+       "h": 80,
+       "text": "limit 2 · long-range information still fades",
+       "sub": "gating softens it, doesn't remove it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Attention fixes both at once. It isn't a faster version of the same relay. It's a different mechanism.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 140,
+       "y": 350,
+       "w": 520,
+       "h": 70,
+       "text": "attention: a different mechanism",
+       "sub": "not a faster relay",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading? Through text first. Before transformers, turning text into a signal mostly meant counting words.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading: text first",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "wc",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 105,
+       "text": "word counts",
+       "sub": "Loughran & McDonald, 2011",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Loughran and McDonald, in 2011, showed that general word lists misread finance. A liability isn't bad news on a balance sheet. So they built finance word lists. But a word count still can't read the phrase, not as strong as expected.",
+     "speak": "Lockran and McDonald, in twenty eleven, showed that general word lists misread finance. A liability isn't bad news on a balance sheet. So they built finance word lists. But a word count still can't read the phrase, not as strong as expected.",
+     "do": [
+      {
+       "note": "ns",
+       "x": 210,
+       "y": 200,
+       "text": "can't read “not as strong as expected”",
+       "size": 17,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Attention was built in 2017, for machine translation, by Vaswani and colleagues. It reads each word in the context of all the others.",
+     "speak": "Attention was built in twenty seventeen, for machine translation, by Vaswaani and colleagues. It reads each word in the context of all the others.",
+     "do": [
+      {
+       "box": "at",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 105,
+       "text": "attention, 2017",
+       "sub": "built for machine translation",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Finance adopted it through FinBERT. Dogu Araci tuned Google's BERT for financial sentiment in 2019. Huang, Wang and Yang's FinBERT, published in 2023, was trained on filings, analyst reports and earnings-call transcripts, and classified finance sentiment better than the word lists. Bloomberg trained its own finance model, BloombergGPT, in 2023.",
+     "speak": "Finance adopted it through Fin Bert. Dogu Arachi tuned Google's Bert for financial sentiment in twenty nineteen. Huang, Wang and Yang's Fin Bert, published in twenty twenty three, was trained on filings, analyst reports and earnings-call transcripts, and classified finance sentiment better than the word lists. Bloomberg trained its own finance model, Bloomberg G P T, in twenty twenty three.",
+     "do": [
+      {
+       "box": "fb",
+       "x": 40,
+       "y": 230,
+       "w": 720,
+       "h": 80,
+       "text": "FinBERT (2019, 2023) · BloombergGPT (2023)",
+       "sub": "filings, analyst reports, earnings calls",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On the price side, forecasters such as the Temporal Fusion Transformer, from 2021, show which past days and inputs a forecast relied on. On desks today, transformers mostly turn news and filings into scores. On short price series their record is contested, and a tuned LSTM or a linear model is still the benchmark to beat.",
+     "speak": "On the price side, forecasters such as the Temporal Fusion Transformer, from twenty twenty one, show which past days and inputs a forecast relied on. On desks today, transformers mostly turn news and filings into scores. On short price series their record is contested, and a tuned L S T M or a linear model is still the benchmark to beat.",
+     "do": [
+      {
+       "box": "ds",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 90,
+       "text": "desks: text → scores that feed signals",
+       "sub": "short price series: a tuned LSTM or linear model is the bar",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A question and labelled boxes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the mechanism, starting with boxes. You hold up a question. That's your query: what am I looking for?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "query, key, value",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "q",
+       "x": 40,
+       "y": 75,
+       "w": 230,
+       "h": 80,
+       "text": "query",
+       "sub": "what am I looking for?",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Every box carries a label saying what's inside. That label is its key: what do I contain?",
+     "do": [
+      {
+       "box": "k0",
+       "x": 310,
+       "y": 75,
+       "w": 140,
+       "h": 60,
+       "text": "key 1",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "k1",
+       "x": 465,
+       "y": 75,
+       "w": 140,
+       "h": 60,
+       "text": "key 2",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "k2",
+       "x": 620,
+       "y": 75,
+       "w": 140,
+       "h": 60,
+       "text": "key 3",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "note": "kn",
+       "x": 530,
+       "y": 165,
+       "text": "the label on each box",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And inside each box is the content it would actually hand over. That's its value.",
+     "do": [
+      {
+       "box": "v0",
+       "x": 310,
+       "y": 190,
+       "w": 140,
+       "h": 60,
+       "text": "value 1",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "v1",
+       "x": 465,
+       "y": 190,
+       "w": 140,
+       "h": 60,
+       "text": "value 2",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "v2",
+       "x": 620,
+       "y": 190,
+       "w": 140,
+       "h": 60,
+       "text": "value 3",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "note": "vn",
+       "x": 530,
+       "y": 280,
+       "text": "what's inside each box",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "You compare your question with every label at once, and get a relevance score for each box. Then you take a little from every box, more from the relevant ones, and mix it together. That mix is the attention output.",
+     "do": [
+      {
+       "arrow": [
+        "q",
+        "k0"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "mix",
+       "x": 140,
+       "y": 320,
+       "w": 520,
+       "h": 90,
+       "text": "compare with every label at once",
+       "sub": "take more from relevant boxes · mix = output",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three views of the same days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In a time series, start with one vector per time step: a short list of numbers describing that day. Stack them as rows of a matrix, called X.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "queries, keys and values all come from X",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "X",
+       "x": 40,
+       "y": 75,
+       "w": 200,
+       "h": 160,
+       "text": "X\nday 1\nday 2\n…\nday n",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Three separate learned projections turn X into three views. Q, the queries, is X times a weight matrix W Q. One row per output position: what am I looking for.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 510,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "Q = X·W^Q",
+         "q",
+         "amber"
+        ],
+        [
+         "  ·  K = X·W^K",
+         "k",
+         "blue",
+         true
+        ],
+        [
+         "  ·  V = X·W^V",
+         "v",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "K, the keys, from its own weight matrix: what do I contain. V, the values, from a third: what I'd actually contribute.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "k",
+        "v"
+       ]
+      },
+      {
+       "note": "w",
+       "x": 510,
+       "y": 160,
+       "text": "each W is learned in training",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "When queries, keys and values all come from the same sequence, it's called self-attention. Every day attends to every day, including itself.",
+     "do": [
+      {
+       "box": "sa",
+       "x": 270,
+       "y": 195,
+       "w": 490,
+       "h": 75,
+       "text": "self-attention",
+       "sub": "Q, K and V from the same sequence",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There's also cross-attention, where queries come from one sequence and keys and values from another. This lesson sticks to self-attention, the core mechanism.",
+     "do": [
+      {
+       "box": "ca",
+       "x": 270,
+       "y": 290,
+       "w": 490,
+       "h": 75,
+       "text": "cross-attention",
+       "sub": "queries from one, keys & values from another",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: scoring the keys",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers. One query, q equals one, nought. The key size, d sub k, is two. And three past steps, each with a key and a value.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one query, three past steps",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "qq",
+       "x": 40,
+       "y": 75,
+       "w": 200,
+       "h": 80,
+       "text": "q = [1, 0]",
+       "sub": "d_k = 2",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 280,
+       "y": 75,
+       "w": 150,
+       "h": 80,
+       "text": "t−2\nkey [1, 0]",
+       "sub": "value [2, 0]",
+       "tone": "blue",
+       "size": 19
+      },
+      {
+       "box": "b",
+       "x": 445,
+       "y": 75,
+       "w": 150,
+       "h": 80,
+       "text": "t−1\nkey [0, 1]",
+       "sub": "value [0, 2]",
+       "tone": "blue",
+       "size": 19
+      },
+      {
+       "box": "c",
+       "x": 610,
+       "y": 75,
+       "w": 150,
+       "h": 80,
+       "text": "t\nkey [1, 1]",
+       "sub": "value [1, 1]",
+       "tone": "blue",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "A dot product multiplies matching slots and adds them up. The query, one, nought, against the first key, one, nought: one times one, plus nought times nought. That's one.",
+     "do": [
+      {
+       "eq": "d1",
+       "x": 400,
+       "y": 210,
+       "size": 30,
+       "parts": [
+        [
+         "q·k₁ = 1×1 + 0×0 = ",
+         "a",
+         "blue"
+        ],
+        [
+         "1",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Before I do the other two: which past step do you think will matter least to this query? Pause and decide.",
+     "ask": {
+      "q": "Query [1, 0]; keys [1, 0], [0, 1], [1, 1]. Which past step scores lowest?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "qq2",
+       "x": 400,
+       "y": 260,
+       "text": "which step matters least?",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Step t minus one. Its key, nought, one, shares nothing with the query, so its score is nought. Step t, key one, one, scores one. The raw scores are one, nought, one.",
+     "do": [
+      {
+       "hide": "qq2"
+      },
+      {
+       "eq": "d2",
+       "x": 400,
+       "y": 265,
+       "size": 30,
+       "parts": [
+        [
+         "q·k₂ = 0",
+         "a",
+         "red"
+        ],
+        [
+         "  ·  q·k₃ = 1",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "box": "raw",
+       "x": 200,
+       "y": 310,
+       "w": 400,
+       "h": 80,
+       "text": "raw scores: 1, 0, 1",
+       "sub": "a match scores high, no match scores 0",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: scale the scores",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two: scale. Divide every score by the square root of the key size. The square root of two is about 1.414.",
+     "speak": "Step two: scale. Divide every score by the square root of the key size. The square root of two is about 1 point four one four.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "divide by the square root of the key size",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 130,
+       "size": 34,
+       "parts": [
+        [
+         "[1, 0, 1]",
+         "r",
+         "blue"
+        ],
+        [
+         " / √2",
+         "d",
+         "amber"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "[0.707, 0, 0.707]",
+         "o",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "r2",
+       "x": 400,
+       "y": 185,
+       "text": "√2 ≈ 1.414",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the scores become 0.707, nought, and 0.707. The order is unchanged. Only the size shrinks.",
+     "speak": "So the scores become nought point seven nought seven, nought, and nought point seven nought seven. The order is unchanged. Only the size shrinks.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": [
+        "e",
+        "o"
+       ]
+      },
+      {
+       "hl": "s",
+       "part": "o",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why bother? It stops the scores growing as the key size grows. We'll see why that matters in a few minutes.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "why",
+       "x": 160,
+       "y": 240,
+       "w": 480,
+       "h": 80,
+       "text": "keeps scores from growing with d_k",
+       "sub": "why it matters: coming up",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 3: softmax makes weights",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three: softmax. It turns any list of scores into weights that are never negative and that add up to one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "softmax: scores → weights that sum to 1",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "e^0.707 = 2.028",
+         "a",
+         "blue"
+        ],
+        [
+         "  ·  e^0 = 1",
+         "b",
+         "blue"
+        ],
+        [
+         "  ·  e^0.707 = 2.028",
+         "c",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, raise the number e, about 2.718, to the power of each score. e to the 0.707 is 2.028. e to the nought is one.",
+     "speak": "First, raise the number ee, about 2 point seven one eight, to the power of each score. ee to the nought point seven nought seven is 2 point nought two eight. ee to the nought is one.",
+     "do": [
+      {
+       "pulse": "x"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 155,
+       "text": "e ≈ 2.718: raise it to the power of each score",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Add them up: 5.056. Then divide each one by that total. The weights are 0.401, 0.198 and 0.401, and they add to one.",
+     "speak": "Add them up: 5 point nought five six. Then divide each one by that total. The weights are nought point four nought one, nought point one nine eight and nought point four nought one, and they add to one.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 215,
+       "size": 30,
+       "parts": [
+        [
+         "sum = 5.056",
+         "s",
+         "amber"
+        ],
+        [
+         "  ·  weights = ",
+         "l"
+        ],
+        [
+         "[0.401, 0.198, 0.401]",
+         "v",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The two steps whose keys match the query get about twice the weight of the one that doesn't.",
+     "do": [
+      {
+       "chart": "wc",
+       "x": 220,
+       "y": 250,
+       "w": 360,
+       "h": 180,
+       "title": "",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        0.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "t−2"
+        ],
+        [
+         2,
+         "t−1"
+        ],
+        [
+         3,
+         "t"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "wb",
+       "chart": "wc",
+       "data": [
+        [
+         1,
+         0.401,
+         "0.401",
+         "green"
+        ],
+        [
+         2,
+         0.198,
+         "0.198",
+         "red"
+        ],
+        [
+         3,
+         0.401,
+         "0.401",
+         "green"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 4: blend the values",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step four: blend the values. Multiply each value by its weight, and add them up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the output: a weighted blend of the values",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "sa",
+       "x": 40,
+       "y": 75,
+       "w": 200,
+       "h": 70,
+       "text": "t−2",
+       "sub": "value [2, 0]",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "sb",
+       "x": 40,
+       "y": 170,
+       "w": 200,
+       "h": 70,
+       "text": "t−1",
+       "sub": "value [0, 2]",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "sc",
+       "x": 40,
+       "y": 265,
+       "w": 200,
+       "h": 70,
+       "text": "t",
+       "sub": "value [1, 1]",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "out",
+       "x": 560,
+       "y": 160,
+       "w": 200,
+       "h": 80,
+       "text": "output",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "sa",
+        "out"
+       ],
+       "label": "0.401",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "sb",
+        "out"
+       ],
+       "label": "0.198",
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "arrow": [
+        "sc",
+        "out"
+       ],
+       "label": "0.401",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "0.401 times two, nought gives 0.802, nought. 0.198 times nought, two gives nought, 0.396. And 0.401 times one, one gives 0.401, 0.401.",
+     "speak": "nought point four nought one times two, nought gives nought point eight nought two, nought. nought point one nine eight times nought, two gives nought, nought point three nine six. And nought point four nought one times one, one gives nought point four nought one, nought point four nought one.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 360,
+       "size": 26,
+       "parts": [
+        [
+         "[0.802, 0] + [0, 0.396] + [0.401, 0.401]",
+         "a",
+         "blue"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "[1.203, 0.797]",
+         "o",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add them up, and the output is 1.203, 0.797. One blended vector, made mostly of values one and three, in proportion to how relevant their keys were.",
+     "speak": "Add them up, and the output is 1 point two nought three, nought point seven nine seven. One blended vector, made mostly of values one and three, in proportion to how relevant their keys were.",
+     "do": [
+      {
+       "reveal": "b",
+       "part": [
+        "e",
+        "o"
+       ]
+      },
+      {
+       "hl": "b",
+       "part": "o",
+       "tone": "amber"
+      },
+      {
+       "sub": "out",
+       "text": "[1.203, 0.797]"
+      }
+     ]
+    },
+    {
+     "say": "And notice: step t minus two was reached directly, in one hop, just like step t. A recurrent network would have had to pass it through step t minus one first.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "note": "hop",
+       "x": 400,
+       "y": 410,
+       "text": "no relay: every step is one hop away",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole formula, piece by piece",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the same four steps as one formula, from Vaswani and colleagues' 2017 paper, Attention Is All You Need. First, Q times K transpose: every query dotted with every key.",
+     "speak": "Now the same four steps as one formula, from Vaswaani and colleagues' twenty seventeen paper, Attention Is All You Need. First, Q times K transpose: every query dotted with every key.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "scaled dot-product attention",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "A",
+       "x": 400,
+       "y": 140,
+       "size": 34,
+       "parts": [
+        [
+         "Attention(Q,K,V) = ",
+         "l",
+         "green",
+         true
+        ],
+        [
+         "softmax( ",
+         "sm",
+         "purple",
+         true
+        ],
+        [
+         "QKᵀ",
+         "qk",
+         "amber"
+        ],
+        [
+         " / √d_k",
+         "sc",
+         "blue",
+         true
+        ],
+        [
+         " )",
+         "sm2",
+         "purple",
+         true
+        ],
+        [
+         " V",
+         "v",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 200,
+       "text": "QKᵀ: an n × n grid of raw relevance scores",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With n positions, that's an n by n grid of raw scores. In our example, one query against three keys gave one row: one, nought, one.",
+     "do": [
+      {
+       "pulse": "A"
+      }
+     ]
+    },
+    {
+     "say": "Divide by the square root of d sub k, the key size, to keep the scores in range.",
+     "do": [
+      {
+       "reveal": "A",
+       "part": "sc"
+      },
+      {
+       "hl": "A",
+       "part": "sc",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 240,
+       "text": "÷ √d_k: keeps the scores in range",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Softmax turns each row into weights that are never negative and sum to one. Then times V: those weights blend the values, one blend per query.",
+     "do": [
+      {
+       "reveal": "A",
+       "part": [
+        "sm",
+        "sm2",
+        "v"
+       ]
+      },
+      {
+       "hl": "A",
+       "part": [
+        "sm",
+        "sm2",
+        "v"
+       ],
+       "tone": "purple"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 280,
+       "text": "softmax: weights per row · × V: blend the values",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Every output does this at the same time, with no waiting on any other position. That's exactly the parallelism a recurrence can't offer.",
+     "do": [
+      {
+       "reveal": "A",
+       "part": "l"
+      },
+      {
+       "hl": "A"
+      },
+      {
+       "pulse": "A"
+      },
+      {
+       "box": "par",
+       "x": 140,
+       "y": 320,
+       "w": 520,
+       "h": 80,
+       "text": "every output, all at once",
+       "sub": "no step waits for another",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A small lead becomes a big one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One property worth feeling. In the example, position one got a weight of 0.401. Raise its raw score from one to three, and leave everything else alone. What weight does it get now? Pause and guess.",
+     "speak": "One property worth feeling. In the example, position one got a weight of nought point four nought one. Raise its raw score from one to three, and leave everything else alone. What weight does it get now? Pause and guess.",
+     "ask": {
+      "q": "Scores 3, 0, 1 with d_k = 2: what weight does position 1 get?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "softmax is exponential",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "c1",
+       "x": 30,
+       "y": 150,
+       "w": 230,
+       "h": 190,
+       "title": "example: 1, 0, 1",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        1.0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.8,
+         "0.8"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "c1b",
+       "chart": "c1",
+       "data": [
+        [
+         1,
+         0.401,
+         "0.401",
+         "amber"
+        ],
+        [
+         2,
+         0.198,
+         "0.198",
+         "blue"
+        ],
+        [
+         3,
+         0.401,
+         "0.401",
+         "amber"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "note": "g",
+       "x": 400,
+       "y": 100,
+       "text": "raise position 1's score from 1 to 3: its weight?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About 0.734. Three over 1.414 is 2.121. e to that is about 8.34, against one and 2.03. And 8.34 over 11.37 is 0.734.",
+     "speak": "About nought point seven three four. Three over 1 point four one four is 2 point one two one. e to that is about 8 point three four, against one and 2 point nought three. And 8 point three four over 11 point three seven is nought point seven three four.",
+     "do": [
+      {
+       "hide": "g"
+      },
+      {
+       "chart": "c2",
+       "x": 285,
+       "y": 150,
+       "w": 230,
+       "h": 190,
+       "title": "score 3: 3, 0, 1",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        1.0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.8,
+         "0.8"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "c2b",
+       "chart": "c2",
+       "data": [
+        [
+         1,
+         0.734,
+         "0.734",
+         "amber"
+        ],
+        [
+         2,
+         0.088,
+         "0.088",
+         "blue"
+        ],
+        [
+         3,
+         0.178,
+         "0.178",
+         "blue"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "note": "g2",
+       "x": 400,
+       "y": 100,
+       "text": "e^2.121 ≈ 8.34 · 8.34 / 11.37 ≈ 0.734",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Softmax is exponential: a modest lead in score becomes a large lead in weight.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 395,
+       "text": "a modest lead in score → a large lead in weight",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now put the score back to one, and set d sub k to eight instead. Dividing by a bigger number flattens the weights towards a third each: 0.370, 0.260, 0.370.",
+     "speak": "Now put the score back to one, and set d sub k to eight instead. Dividing by a bigger number flattens the weights towards a third each: nought point three seven nought, nought point two six nought, nought point three seven nought.",
+     "do": [
+      {
+       "chart": "c3",
+       "x": 540,
+       "y": 150,
+       "w": 230,
+       "h": 190,
+       "title": "d_k = 8: 1, 0, 1",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        1.0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.8,
+         "0.8"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "c3b",
+       "chart": "c3",
+       "data": [
+        [
+         1,
+         0.37,
+         "0.370",
+         "amber"
+        ],
+        [
+         2,
+         0.26,
+         "0.260",
+         "blue"
+        ],
+        [
+         3,
+         0.37,
+         "0.370",
+         "amber"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "hide": "ex"
+      },
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 395,
+       "text": "a bigger divisor → flatter weights",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why divide by the square root",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why divide by the square root of d sub k at all? A dot product adds up d sub k products, one per slot. With longer vectors, the scores tend to grow large.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why ÷ √d_k (illustrative scores)",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take three scores: two, one and nought. Softmax gives a sensible spread: 0.665, 0.245, 0.090. Now suppose the scores were ten times bigger. What would softmax do? Pause and decide.",
+     "speak": "Take three scores: two, one and nought. Softmax gives a sensible spread: nought point six six five, nought point two four five, nought point nought nine nought. Now suppose the scores were ten times bigger. What would softmax do? Pause and decide.",
+     "ask": {
+      "q": "Same scores, ten times bigger (20, 10, 0): what happens to the weights?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "chart": "sa",
+       "x": 40,
+       "y": 90,
+       "w": 340,
+       "h": 210,
+       "title": "scores 2, 1, 0",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        1.3
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "sab",
+       "chart": "sa",
+       "data": [
+        [
+         1,
+         0.6652,
+         "0.665",
+         "amber"
+        ],
+        [
+         2,
+         0.2447,
+         "0.245",
+         "blue"
+        ],
+        [
+         3,
+         0.09,
+         "0.090",
+         "blue"
+        ]
+       ],
+       "bw": 44
+      }
+     ]
+    },
+    {
+     "say": "Almost all the weight piles onto one position: very nearly one, against almost nothing. The softmax has saturated.",
+     "do": [
+      {
+       "chart": "sb",
+       "x": 420,
+       "y": 90,
+       "w": 340,
+       "h": 210,
+       "title": "scores 20, 10, 0",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        1.3
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "sbb",
+       "chart": "sb",
+       "data": [
+        [
+         1,
+         1.0,
+         "≈ 1",
+         "amber"
+        ],
+        [
+         2,
+         0.0,
+         "≈ 0",
+         "blue"
+        ],
+        [
+         3,
+         0.0,
+         "≈ 0",
+         "blue"
+        ]
+       ],
+       "bw": 44
+      }
+     ]
+    },
+    {
+     "say": "When one score dominates like that, softmax's gradient, the signal training learns from, becomes tiny. Learning stalls before the model has found a useful weighting.",
+     "do": [
+      {
+       "box": "st",
+       "x": 40,
+       "y": 330,
+       "w": 340,
+       "h": 85,
+       "text": "saturated softmax",
+       "sub": "tiny gradient: learning stalls",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Dividing by the square root of d sub k pulls the scores back into a range where softmax stays soft and its gradient stays usable. That's the reason the original paper gives.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 420,
+       "y": 330,
+       "w": 340,
+       "h": 85,
+       "text": "÷ √d_k",
+       "sub": "stays soft · learning goes on",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: one practice round",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one yourself, from the lesson's practice rounds. Raw scores two, nought, one, with d sub k equal to four. The square root of four is two, so the scaled scores are one, nought and a half.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "practice round 1",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "[2, 0, 1] / √4 = [1, 0, 0.5]",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Exponentiate: 2.718, one and 1.649. The sum is 5.367. So the weights are 0.506, 0.186 and 0.307.",
+     "speak": "Exponentiate: 2 point seven one eight, one and 1 point six four nine. The sum is 5 point three six seven. So the weights are nought point five nought six, nought point one eight six and nought point three nought seven.",
+     "do": [
+      {
+       "eq": "p2",
+       "x": 400,
+       "y": 170,
+       "size": 28,
+       "parts": [
+        [
+         "e^: 2.718, 1, 1.649 · sum 5.367",
+         "a",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "eq": "p3",
+       "x": 400,
+       "y": 220,
+       "size": 30,
+       "parts": [
+        [
+         "weights = [0.506, 0.186, 0.307]",
+         "a",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The values are one, nought; nought, one; and one, one. Only values one and three have a first slot. So the output's first component is 0.506 plus 0.307. Pause and add it up.",
+     "speak": "The values are one, nought; nought, one; and one, one. Only values one and three have a first slot. So the output's first component is nought point five nought six plus nought point three nought seven. Pause and add it up.",
+     "ask": {
+      "q": "0.506 + 0.307: what is the output's first component?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "vv",
+       "x": 140,
+       "y": 255,
+       "w": 520,
+       "h": 70,
+       "text": "values: [1, 0] · [0, 1] · [1, 1]",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "0.813, or 0.814 if you keep every decimal, which is the answer the lesson checks. The second component is 0.186 plus 0.307, about 0.494. The full lesson has two more rounds, with less help each time.",
+     "speak": "nought point eight one three, or nought point eight one four if you keep every decimal, which is the answer the lesson checks. The second component is nought point one eight six plus nought point three nought seven, about nought point four nine four. The full lesson has two more rounds, with less help each time.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 200,
+       "y": 340,
+       "w": 400,
+       "h": 80,
+       "text": "output ≈ [0.814, 0.494]",
+       "sub": "two more rounds in the full lesson",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Multi-head attention",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One attention computation learns one idea of relevance. Picture it as one friend reading a room, deciding who's talking to whom.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "several friends reading the same room",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "icon": "f1",
+       "name": "person",
+       "x": 70,
+       "y": 65,
+       "s": 0.6,
+       "tone": "blue",
+       "label": "who's close"
+      },
+      {
+       "icon": "f2",
+       "name": "person",
+       "x": 370,
+       "y": 65,
+       "s": 0.6,
+       "tone": "green",
+       "label": "eye contact"
+      },
+      {
+       "icon": "f3",
+       "name": "person",
+       "x": 670,
+       "y": 65,
+       "s": 0.6,
+       "tone": "purple",
+       "label": "the topic"
+      }
+     ]
+    },
+    {
+     "say": "Multi-head attention asks several friends to read the same room independently, each with their own sense of relevance, then combines their reads. No single friend has to catch everything.",
+     "do": [
+      {
+       "note": "cmb",
+       "x": 400,
+       "y": 185,
+       "text": "each friend = one head · combine all their reads",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In symbols: each head, head i, is an attention computation with its own learned projections of Q, K and V. Concat stacks the heads side by side, and W O, a final learned matrix, mixes them back into one output.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 250,
+       "size": 26,
+       "parts": [
+        [
+         "MultiHead = Concat(head₁, …, headₕ)·Wᴼ",
+         "a",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "m2",
+       "x": 400,
+       "y": 295,
+       "size": 24,
+       "parts": [
+        [
+         "headᵢ = Attention(Q·Wᵢ^Q, K·Wᵢ^K, V·Wᵢ^V)",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Because each head has its own weights, they're free to specialise. One might learn short-range, recent links. Another a longer-range or seasonal pattern. Another, something hard to put in words.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 320,
+       "w": 225,
+       "h": 70,
+       "text": "head 1",
+       "sub": "recent links",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "h2",
+       "x": 287,
+       "y": 320,
+       "w": 225,
+       "h": 70,
+       "text": "head 2",
+       "sub": "seasonal",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "h3",
+       "x": 535,
+       "y": 320,
+       "w": 225,
+       "h": 70,
+       "text": "head 3",
+       "sub": "hard to name",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Nothing forces that split. It emerges from training several heads side by side, each finding whatever pattern helps most.",
+     "do": [
+      {
+       "note": "em",
+       "x": 400,
+       "y": 418,
+       "text": "the specialisation emerges; nothing forces it",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Relay versus direct",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the difference side by side. On top, the recurrent relay: h four only sees h three, which only saw h two, and so on.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "relay (top) versus attention (bottom)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "r0",
+       "x": 60,
+       "y": 70,
+       "w": 100,
+       "h": 50,
+       "text": "h₁",
+       "tone": "blue"
+      },
+      {
+       "box": "r1",
+       "x": 210,
+       "y": 70,
+       "w": 100,
+       "h": 50,
+       "text": "h₂",
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 360,
+       "y": 70,
+       "w": 100,
+       "h": 50,
+       "text": "h₃",
+       "tone": "blue"
+      },
+      {
+       "box": "r3",
+       "x": 510,
+       "y": 70,
+       "w": 100,
+       "h": 50,
+       "text": "h₄",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "r0",
+        "r1"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "r1",
+        "r2"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "r2",
+        "r3"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "rn",
+       "x": 600,
+       "y": 150,
+       "text": "h₄ only sees h₃ …",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "By the time anything from position one reaches h four, it has been compressed and recompressed twice.",
+     "do": [
+      {
+       "note": "cmp",
+       "x": 400,
+       "y": 185,
+       "text": "position 1 is compressed again at every hop",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Below, attention. One output draws a direct line to all four positions, in one computation. How much each contributes is its softmax weight. Here, positions one and four dominate.",
+     "do": [
+      {
+       "box": "a0",
+       "x": 60,
+       "y": 230,
+       "w": 110,
+       "h": 50,
+       "text": "pos 1",
+       "tone": "amber"
+      },
+      {
+       "box": "a1",
+       "x": 250,
+       "y": 230,
+       "w": 110,
+       "h": 50,
+       "text": "pos 2",
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 440,
+       "y": 230,
+       "w": 110,
+       "h": 50,
+       "text": "pos 3",
+       "tone": "blue"
+      },
+      {
+       "box": "a3",
+       "x": 630,
+       "y": 230,
+       "w": 110,
+       "h": 50,
+       "text": "pos 4",
+       "tone": "amber"
+      },
+      {
+       "box": "o",
+       "x": 300,
+       "y": 350,
+       "w": 200,
+       "h": 60,
+       "text": "output (query)",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "a0",
+        "o"
+       ],
+       "tone": "amber",
+       "dash": false
+      },
+      {
+       "arrow": [
+        "a1",
+        "o"
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "arrow": [
+        "a2",
+        "o"
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "arrow": [
+        "a3",
+        "o"
+       ],
+       "tone": "amber",
+       "dash": false
+      }
+     ]
+    },
+    {
+     "say": "No relay, and no compounding compression.",
+     "do": [
+      {
+       "note": "nr",
+       "x": 650,
+       "y": 380,
+       "text": "solid = high weight",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Attention has no sense of order",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a catch hiding in that picture. Attention itself has no sense of order. Shuffle the days, and you get the same set of dot products, just relabelled.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "shuffle the rows of X: same scores, relabelled",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "o1",
+       "x": 60,
+       "y": 75,
+       "w": 300,
+       "h": 70,
+       "text": "day 1 · day 2 · day 3",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "o2",
+       "x": 440,
+       "y": 75,
+       "w": 300,
+       "h": 70,
+       "text": "day 3 · day 1 · day 2",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "o1",
+        "o2"
+       ],
+       "label": "shuffle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For a time series, that's a serious problem. The model couldn't tell whether a big move happened yesterday or three months ago.",
+     "do": [
+      {
+       "box": "bl",
+       "x": 140,
+       "y": 170,
+       "w": 520,
+       "h": 75,
+       "text": "blind to order",
+       "sub": "yesterday or three months ago?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix is a positional encoding: a fixed or learned vector unique to each position, added onto each day's input before attention runs. Now a day's place in the sequence is part of what it contains.",
+     "do": [
+      {
+       "eq": "pe",
+       "x": 400,
+       "y": 295,
+       "size": 32,
+       "parts": [
+        [
+         "input = ",
+         "a"
+        ],
+        [
+         "day's data",
+         "d",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "position vector",
+         "pv",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The lesson notes this rather than deriving one scheme, because the core mechanism doesn't change with the scheme. Forget it, though, and the model is structurally blind to order.",
+     "do": [
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 370,
+       "text": "the attention maths is the same whichever scheme",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The price: n squared",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the price of everyone looking at everyone. The grid of scores is n by n, where n is the sequence length, the number of time steps.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "every position compares with every other",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "line": "gh0",
+       "points": [
+        [
+         60,
+         80
+        ],
+        [
+         210,
+         80
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gh1",
+       "points": [
+        [
+         60,
+         110
+        ],
+        [
+         210,
+         110
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gh2",
+       "points": [
+        [
+         60,
+         140
+        ],
+        [
+         210,
+         140
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gh3",
+       "points": [
+        [
+         60,
+         170
+        ],
+        [
+         210,
+         170
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gh4",
+       "points": [
+        [
+         60,
+         200
+        ],
+        [
+         210,
+         200
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gh5",
+       "points": [
+        [
+         60,
+         230
+        ],
+        [
+         210,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gv0",
+       "points": [
+        [
+         60,
+         80
+        ],
+        [
+         60,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gv1",
+       "points": [
+        [
+         90,
+         80
+        ],
+        [
+         90,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gv2",
+       "points": [
+        [
+         120,
+         80
+        ],
+        [
+         120,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gv3",
+       "points": [
+        [
+         150,
+         80
+        ],
+        [
+         150,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gv4",
+       "points": [
+        [
+         180,
+         80
+        ],
+        [
+         180,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "gv5",
+       "points": [
+        [
+         210,
+         80
+        ],
+        [
+         210,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "note": "gl",
+       "x": 135,
+       "y": 260,
+       "text": "n × n scores",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Sixty daily bars means sixty times sixty: 3,600 comparisons. Double the window to 120 days. How many comparisons now? Pause and work it out.",
+     "speak": "Sixty daily bars means sixty times sixty: three thousand six hundred comparisons. Double the window to 120 days. How many comparisons now? Pause and work it out.",
+     "ask": {
+      "q": "60 × 60 = 3,600 comparisons. At 120 days, how many?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "chart": "nn",
+       "x": 280,
+       "y": 70,
+       "w": 480,
+       "h": 270,
+       "title": "comparisons (n × n)",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        60000
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         30000,
+         "30k"
+        ],
+        [
+         60000,
+         "60k"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "n = 60"
+        ],
+        [
+         2,
+         "n = 120"
+        ],
+        [
+         3,
+         "n = 240"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "nb",
+       "chart": "nn",
+       "data": [
+        [
+         1,
+         3600,
+         "3,600",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "14,400: four times as many, not twice. Double it again, to 240, and it's 57,600. Time and memory grow with the square of the length. That's written O of n squared.",
+     "speak": "fourteen thousand four hundred: four times as many, not twice. Double it again, to 240, and it's fifty seven thousand six hundred. Time and memory grow with the square of the length. That's written oh of n squared.",
+     "do": [
+      {
+       "bars": "nb2",
+       "chart": "nn",
+       "data": [
+        [
+         2,
+         14400,
+         "14,400",
+         "amber"
+        ],
+        [
+         3,
+         57600,
+         "57,600",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "note": "o",
+       "x": 135,
+       "y": 320,
+       "text": "O(n²)",
+       "size": 30,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For a sentence of a few dozen words, that's trivial. For years of daily bars, or months of intraday bars, it becomes a real constraint.",
+     "do": [
+      {
+       "box": "lg",
+       "x": 40,
+       "y": 360,
+       "w": 720,
+       "h": 65,
+       "text": "a few dozen words: trivial · years of bars: a real constraint",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Transformers built for time series",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That cost is the named problem behind transformers built for time series. Two are in the lesson.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two time-series transformers",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The Temporal Fusion Transformer, by Lim, Arık, Loeff and Pfister, 2021. It combines attention with recurrent layers and variable-selection networks, for forecasting several horizons at once.",
+     "speak": "The Temporal Fusion Transformer, by Lim, Arik, Loeff and Pfister, twenty twenty one. It combines attention with recurrent layers and variable-selection networks, for forecasting several horizons at once.",
+     "do": [
+      {
+       "box": "tft",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 105,
+       "text": "Temporal Fusion Transformer (Lim et al., 2021)\nattention + recurrent layers + variable selection",
+       "sub": "built to show which days and which inputs a forecast used",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It was built to be interpretable, not just accurate: it exposes which time steps and which inputs a forecast relied on.",
+     "do": [
+      {
+       "pulse": "tft"
+      }
+     ]
+    },
+    {
+     "say": "Informer, by Zhou and colleagues at AAAI, 2021. Its ProbSparse attention skips the full grid, keeping only the most informative query-key pairs. That cuts the cost from n squared towards n log n.",
+     "speak": "Informer, by Zhou and colleagues at triple A I, twenty twenty one. Its Prob Sparse attention skips the full grid, keeping only the most informative query-key pairs. That cuts the cost from n squared towards n log n.",
+     "do": [
+      {
+       "box": "inf",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 105,
+       "text": "Informer (Zhou et al., 2021)\nProbSparse: keep only the most informative pairs",
+       "sub": "cost: O(n²) → towards O(n log n)",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Both keep the same core idea from this lesson: a query, a set of keys, and a weighted blend of values.",
+     "do": [
+      {
+       "box": "core",
+       "x": 140,
+       "y": 330,
+       "w": 520,
+       "h": 75,
+       "text": "same core: query · keys · blend of values",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading which days a forecast used",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A trading picture. A self-attention layer reads the last sixty trading days of a macro feature panel, and forecasts next week's realised volatility, how much the price will actually move.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "attention weights over 60 days (illustrative)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "aw",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 220,
+       "title": "",
+       "xd": [
+        0,
+        61
+       ],
+       "yd": [
+        0,
+        0.22
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         12,
+         "12"
+        ],
+        [
+         41,
+         "41"
+        ],
+        [
+         58,
+         "58"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "A plain LSTM squeezes all sixty days into one final vector, with no record of which days mattered most. Attention leaves a record: the weights themselves.",
+     "speak": "A plain L S T M squeezes all sixty days into one final vector, with no record of which days mattered most. Attention leaves a record: the weights themselves.",
+     "do": [
+      {
+       "bars": "awb",
+       "chart": "aw",
+       "data": [
+        [
+         1,
+         0.007,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         0.0061,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.0078,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.0164,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.0141,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.0129,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.0106,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.0115,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.0149,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.0043,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.0118,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         0.0019,
+         "",
+         "red"
+        ],
+        [
+         13,
+         0.0058,
+         "",
+         "blue"
+        ],
+        [
+         14,
+         0.0182,
+         "",
+         "blue"
+        ],
+        [
+         15,
+         0.0054,
+         "",
+         "blue"
+        ],
+        [
+         16,
+         0.015,
+         "",
+         "blue"
+        ],
+        [
+         17,
+         0.0051,
+         "",
+         "blue"
+        ],
+        [
+         18,
+         0.0091,
+         "",
+         "blue"
+        ],
+        [
+         19,
+         0.0146,
+         "",
+         "blue"
+        ],
+        [
+         20,
+         0.011,
+         "",
+         "blue"
+        ],
+        [
+         21,
+         0.0106,
+         "",
+         "blue"
+        ],
+        [
+         22,
+         0.0058,
+         "",
+         "blue"
+        ],
+        [
+         23,
+         0.0063,
+         "",
+         "blue"
+        ],
+        [
+         24,
+         0.0075,
+         "",
+         "blue"
+        ],
+        [
+         25,
+         0.0066,
+         "",
+         "blue"
+        ],
+        [
+         26,
+         0.0166,
+         "",
+         "blue"
+        ],
+        [
+         27,
+         0.005,
+         "",
+         "blue"
+        ],
+        [
+         28,
+         0.0125,
+         "",
+         "blue"
+        ],
+        [
+         29,
+         0.0171,
+         "",
+         "blue"
+        ],
+        [
+         30,
+         0.0132,
+         "",
+         "blue"
+        ],
+        [
+         31,
+         0.0066,
+         "",
+         "blue"
+        ],
+        [
+         32,
+         0.0157,
+         "",
+         "blue"
+        ],
+        [
+         33,
+         0.0179,
+         "",
+         "blue"
+        ],
+        [
+         34,
+         0.0164,
+         "",
+         "blue"
+        ],
+        [
+         35,
+         0.0152,
+         "",
+         "blue"
+        ],
+        [
+         36,
+         0.0051,
+         "",
+         "blue"
+        ],
+        [
+         37,
+         0.0098,
+         "",
+         "blue"
+        ],
+        [
+         38,
+         0.0123,
+         "",
+         "blue"
+        ],
+        [
+         39,
+         0.0149,
+         "",
+         "blue"
+        ],
+        [
+         40,
+         0.0043,
+         "",
+         "blue"
+        ],
+        [
+         41,
+         0.1675,
+         "",
+         "amber"
+        ],
+        [
+         42,
+         0.0066,
+         "",
+         "blue"
+        ],
+        [
+         43,
+         0.0077,
+         "",
+         "blue"
+        ],
+        [
+         44,
+         0.0137,
+         "",
+         "blue"
+        ],
+        [
+         45,
+         0.0185,
+         "",
+         "blue"
+        ],
+        [
+         46,
+         0.0184,
+         "",
+         "blue"
+        ],
+        [
+         47,
+         0.0054,
+         "",
+         "blue"
+        ],
+        [
+         48,
+         0.0145,
+         "",
+         "blue"
+        ],
+        [
+         49,
+         0.014,
+         "",
+         "blue"
+        ],
+        [
+         50,
+         0.0079,
+         "",
+         "blue"
+        ],
+        [
+         51,
+         0.0086,
+         "",
+         "blue"
+        ],
+        [
+         52,
+         0.012,
+         "",
+         "blue"
+        ],
+        [
+         53,
+         0.0083,
+         "",
+         "blue"
+        ],
+        [
+         54,
+         0.0055,
+         "",
+         "blue"
+        ],
+        [
+         55,
+         0.0141,
+         "",
+         "blue"
+        ],
+        [
+         56,
+         0.0094,
+         "",
+         "blue"
+        ],
+        [
+         57,
+         0.008,
+         "",
+         "blue"
+        ],
+        [
+         58,
+         0.2047,
+         "",
+         "amber"
+        ],
+        [
+         59,
+         0.0159,
+         "",
+         "blue"
+        ],
+        [
+         60,
+         0.017,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 7
+      }
+     ]
+    },
+    {
+     "say": "Here, day 41 and day 58 got far more weight than day 12. These weights are made up for the picture. The Temporal Fusion Transformer is designed to expose this on purpose.",
+     "do": [
+      {
+       "dot": "d41",
+       "chart": "aw",
+       "at": [
+        41,
+        0.16751908608098612
+       ],
+       "text": "day 41",
+       "dx": -8,
+       "dy": -10,
+       "anchor": "end",
+       "tone": "amber"
+      },
+      {
+       "dot": "d58",
+       "chart": "aw",
+       "at": [
+        58,
+        0.2047455496545386
+       ],
+       "text": "day 58",
+       "dx": -8,
+       "dy": -6,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's genuinely useful for understanding what a trained model is doing. But it isn't evidence of edge, and a high weight isn't proof that the day caused anything in the market.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 40,
+       "y": 320,
+       "w": 340,
+       "h": 90,
+       "text": "useful: what the model used",
+       "sub": "a readable fact about the model",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "nc",
+       "x": 420,
+       "y": 320,
+       "w": 340,
+       "h": 90,
+       "text": "not: edge, or a cause",
+       "sub": "still an empirical question",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reputation is not evidence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the honest framing the lesson insists on. Transformers really are the dominant architecture for large-scale sequence modelling. That's well evidenced, on huge text and vision datasets.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where transformers won, and where we trade",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 175,
+       "y": 62,
+       "s": 0.65,
+       "tone": "green",
+       "label": "text & vision: huge"
+      },
+      {
+       "icon": "d",
+       "name": "dice",
+       "x": 565,
+       "y": 70,
+       "s": 0.5,
+       "tone": "red",
+       "label": "one market series"
+      }
+     ]
+    },
+    {
+     "say": "A typical market series is far shorter and far noisier. And transformers need substantially more data and compute than LSTMs to realise their advantage.",
+     "speak": "A typical market series is far shorter and far noisier. And transformers need substantially more data and compute than L S T Ms to realise their advantage.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 420,
+       "y": 175,
+       "w": 340,
+       "h": 80,
+       "text": "short and noisy",
+       "sub": "e.g. two years of daily FX",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "bg",
+       "x": 40,
+       "y": 175,
+       "w": 340,
+       "h": 80,
+       "text": "huge datasets",
+       "sub": "where the reputation was made",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Without enough data, the bigger capacity can just buy more convincing overfitting, fitting noise that looks like a pattern, rather than real accuracy.",
+     "do": [
+      {
+       "box": "of",
+       "x": 140,
+       "y": 275,
+       "w": 520,
+       "h": 65,
+       "text": "more capacity, little data → convincing overfitting",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "So whether a transformer earns its complexity on a series is an empirical question. The only answer is an honest, leakage-free, out-of-sample comparison with simpler baselines, never its reputation.",
+     "do": [
+      {
+       "box": "tst",
+       "x": 90,
+       "y": 355,
+       "w": 620,
+       "h": 70,
+       "text": "test it: out of sample vs a tuned simple baseline",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four quiet ways this goes wrong on time series. One: reaching for a transformer by reputation. Its fame in language and vision doesn't transfer to a short, noisy price series.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where attention quietly goes wrong",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 75,
+       "text": "1 · reputation, not evidence",
+       "sub": "only a fair test on that series counts",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: forgetting the positional encoding. The model then can't tell yesterday from three months ago.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 75,
+       "text": "2 · no positional encoding",
+       "sub": "blind to order",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: look-ahead through the attention mask. A forecaster must be masked so each day can only attend to earlier days. Without that causal mask, it can attend to the future, and the backtest looks spectacular for no real reason.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 75,
+       "text": "3 · no causal mask",
+       "sub": "it attends to the future: pure look-ahead",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: treating attention weights as a causal explanation. A high weight is a real fact about the model, not proof about the market.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 340,
+       "w": 720,
+       "h": 75,
+       "text": "4 · weights read as causes",
+       "sub": "a fact about the model, not the market",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: a backtest that looks too good",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill, made up for practice. A colleague trained a transformer on two years of daily EUR/USD data to forecast the next day's direction. The backtest hit rate is far above anything the team's tuned LSTM managed.",
+     "speak": "A drill, made up for practice. A colleague trained a transformer on two years of daily euro dollar data to forecast the next day's direction. The backtest hit rate is far above anything the team's tuned L S T M managed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "drill: an illustrative research review",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "sit",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 75,
+       "text": "transformer hit rate ≫ tuned LSTM",
+       "sub": "two years of daily EUR/USD",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Reading the code, you notice two things. The attention layer has no causal mask. And nobody ran the LSTM or a linear model on the same walk-forward split. What do you do first? Pause and decide.",
+     "speak": "Reading the code, you notice two things. The attention layer has no causal mask. And nobody ran the L S T M or a linear model on the same walk-forward split. What do you do first? Pause and decide.",
+     "ask": {
+      "q": "Allocate, add a mask and rerun against baselines, read the weights, or add more heads?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 165,
+       "w": 170,
+       "h": 75,
+       "text": "allocate",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "b",
+       "x": 225,
+       "y": 165,
+       "w": 170,
+       "h": 75,
+       "text": "add mask, rerun",
+       "tone": "amber",
+       "size": 19
+      },
+      {
+       "box": "c",
+       "x": 410,
+       "y": 165,
+       "w": 170,
+       "h": 75,
+       "text": "read weights",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "d",
+       "x": 595,
+       "y": 165,
+       "w": 165,
+       "h": 75,
+       "text": "more heads",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Add the causal mask, rerun it walk-forward out of sample, and compare it with the tuned LSTM and a linear baseline on the same split.",
+     "speak": "Add the causal mask, rerun it walk-forward out of sample, and compare it with the tuned L S T M and a linear baseline on the same split.",
+     "do": [
+      {
+       "pulse": "b"
+      },
+      {
+       "cross": "a"
+      },
+      {
+       "cross": "d"
+      },
+      {
+       "dim": "c"
+      },
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 265,
+       "w": 720,
+       "h": 75,
+       "text": "mask · walk-forward · same split vs LSTM and linear",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Without the mask, the spectacular result may be pure look-ahead. Reading the weights helps you understand the model, but doesn't replace the test. More heads only make overfitting easier.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 375,
+       "text": "a spectacular backtest is the first sign of leakage, not edge",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? Nothing, because nothing has been tested. The evidence ledger has no entry for attention or transformers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 75,
+       "w": 500,
+       "h": 80,
+       "text": "no ledger entry",
+       "sub": "attention and transformers: not tested here",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The lesson calls itself a concept page: explained here, not built or tested in this repo. We checked, and that still holds. There's no transformer model anywhere in the code.",
+     "do": [
+      {
+       "box": "lab",
+       "x": 150,
+       "y": 175,
+       "w": 500,
+       "h": 80,
+       "text": "lesson: “concept only”",
+       "sub": "checked: still accurate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The nearest test was simpler: a word-list score of how hawkish Fed statements sounded. It found nothing for the next day's dollar. The statement was priced within half an hour. That was a word count, not a transformer.",
+     "do": [
+      {
+       "box": "cb",
+       "x": 100,
+       "y": 275,
+       "w": 600,
+       "h": 80,
+       "text": "nearest test: a word-list Fed tone score",
+       "sub": "nothing found next day · priced in 30 minutes",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So this class shows how the method works, not evidence of an edge. Description, not advice.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 400,
+       "text": "how the method works, not evidence of an edge",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Attention lets every position look straight at every other one, weighted by relevance, instead of relaying step by step. It's the formula softmax of Q K transpose over root d k, times V.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 85,
+       "text": "softmax(QKᵀ / √d_k) · V",
+       "sub": "score · scale · weights · blend: [1.203, 0.797]",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Multiple heads learn different kinds of relevance. A positional encoding gives it a sense of order. And the cost grows with the square of the length, which is why the Temporal Fusion Transformer and Informer exist.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 85,
+       "text": "heads · positional encoding · O(n²)",
+       "sub": "TFT and Informer tackle long sequences",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On short, noisy market series, the advantage isn't guaranteed. Use a causal mask, and beat a tuned simple baseline out of sample before you believe one.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 85,
+       "text": "mask the future · beat a simple baseline",
+       "sub": "reputation is not evidence",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and three practice rounds, and next comes Ridge and LASSO, the simple baseline a transformer must beat. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: live calculator, practice rounds · next: Ridge & LASSO",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

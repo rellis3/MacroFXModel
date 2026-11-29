@@ -78,6 +78,13 @@
    "lesson": "lessons/arima-var.html"
   },
   {
+   "slug": "attention-transformers-time-series",
+   "title": "Attention and transformers, from scratch",
+   "minutes": 20,
+   "blurb": "How attention lets every day look straight at every other day, built from one query and three keys by hand, why it divides by a square root, what n squared costs, and why a transformer's reputation is not evidence on a short price series. No maths background needed.",
+   "lesson": "lessons/attention-transformers-time-series.html"
+  },
+  {
    "slug": "bayesian-conjugate-priors",
    "title": "Conjugate priors, from scratch",
    "minutes": 20,
