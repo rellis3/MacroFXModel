@@ -66,7 +66,7 @@
   {
    "slug": "emh",
    "title": "The Efficient Market Hypothesis, from scratch",
-   "minutes": 17,
+   "minutes": 18,
    "blurb": "Why a free edge rarely survives: the $20 bill, the martingale, the noise band, the joint-hypothesis problem and what happens to published predictors. No background needed.",
    "lesson": "lessons/emh.html"
   },
