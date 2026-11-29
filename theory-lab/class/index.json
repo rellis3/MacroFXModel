@@ -456,6 +456,13 @@
    "lesson": "lessons/institutional-kyle-obizhaeva-invariance.html"
   },
   {
+   "slug": "institutional-ledoit-wolf-shrinkage",
+   "title": "Ledoit-Wolf shrinkage, from scratch",
+   "minutes": 19,
+   "blurb": "Why a noisy covariance matrix wrecks an optimiser, and how blending it with a simple target, by an amount the data sets, beats both.",
+   "lesson": "lessons/institutional-ledoit-wolf-shrinkage.html"
+  },
+  {
    "slug": "institutional-market-depth-slope",
    "title": "Market depth and order-book slope, from scratch",
    "minutes": 18,
