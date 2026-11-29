@@ -540,6 +540,13 @@
    "lesson": "lessons/research-pipeline-hypothesis-to-backtest.html"
   },
   {
+   "slug": "risk-parity-erc",
+   "title": "Risk parity and equal risk contribution, from scratch",
+   "minutes": 17,
+   "blurb": "Why equal money is not equal risk, how to split a portfolio's risk exactly, and why equal risk means inverse-volatility weights when correlations are all the same. No maths background needed.",
+   "lesson": "lessons/risk-parity-erc.html"
+  },
+  {
    "slug": "sabr-model",
    "title": "The SABR model, from scratch",
    "minutes": 18,
