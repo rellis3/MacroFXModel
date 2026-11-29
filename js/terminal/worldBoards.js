@@ -1,7 +1,9 @@
 // js/terminal/worldBoards.js: mounts the three market-data boards of the 2026-11-29 gap review.
 //   World tab (Markets group)   the world monitor (WEI / WB style, /api/world-monitor), the FX performance table and the currency-vs-currency
 //                               matrix (FXIP / FXC style, /api/fx-performance). Section #world in desk-terminal.html.
-//   Calendar tab, on top        the economic calendar grid (ECO style, /api/eco-grid) in #cal-eco, a sibling above the Calendar section.
+//   Calendar tab, on top        the economic calendar grid (ECO style, /api/eco-grid) in #cal-eco, a sibling above the Calendar section; with it the event
+//                               implied moves (/api/event-moves, js/terminal/eventMovesCore.js): a column on the grid's upcoming high-impact rows and a small
+//                               panel under the grid (#cal-evmoves, made here). Surface panel.cal.eventmoves.
 //   What moved and why          /api/moved-why (js/terminal/movedWhyCore.js): the top 5 on Today (#ov-movedwhy, under "The desk's views", "show all" opens the
 //                               rest) and all of it on the World tab under the world monitor. Surfaces panel.ov.movedwhy and panel.world.movedwhy.
 // Each board fetches only while its tab is open (one call per board, refreshed on a timer) and is skipped when its surface is switched off
@@ -10,6 +12,7 @@ import { worldMonitorHtml } from './worldMonitorView.js';
 import { mountFxPerf } from './fxPerfView.js';
 import { mountEcoGrid } from './ecoGridView.js';
 import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
+import { panelHtml as eventMovesHtml, cellMap as eventMovesCells } from './eventMovesView.js';
 
 export const REFRESH_MS = { world: 5 * 60_000, eco: 2 * 60_000, moved: 5 * 60_000 };
 const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.deskSurfaceOn(id) !== false : true);
@@ -52,9 +55,14 @@ export function mountEco() {
   if (!on('panel.cal.ecogrid')) { host.hidden = true; return false; }
   const g = mountEcoGrid(host, { drillOn: () => globalThis.deskSurfaceOn?.('panel.cal.drills') === true });
   let timer = null;
-  const load = async () => g.set(await getJson('/api/eco-grid'));
+  const em = document.createElement('div'); em.id = 'cal-evmoves'; em.dataset.surface = 'panel.cal.eventmoves'; em.hidden = true; host.after(em);
+  const load = async () => {
+    const [d, m] = await Promise.all([getJson('/api/eco-grid'), on('panel.cal.eventmoves') ? getJson('/api/event-moves') : null]);
+    g.set(d);
+    if (m?.ok) { g.setMoves(eventMovesCells(m)); em.innerHTML = eventMovesHtml(m); } else em.innerHTML = '';   // a missing route draws nothing
+  };
   host.hidden = true;
-  onTab('cal', () => { host.hidden = false; if (timer) return; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; if (timer) clearInterval(timer); timer = null; });
+  onTab('cal', () => { host.hidden = false; em.hidden = false; if (timer) return; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; em.hidden = true; if (timer) clearInterval(timer); timer = null; });
   return { load };
 }
 
