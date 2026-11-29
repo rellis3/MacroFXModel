@@ -1,0 +1,2511 @@
+{
+ "slug": "institutional-apt",
+ "title": "Arbitrage Pricing Theory, from scratch",
+ "lesson": "lessons/institutional-apt.html",
+ "minutes": 18,
+ "blurb": "How one weak rule, no free lunches, forces expected returns into a straight line of risk exposures, and why the theory never tells you which risks.",
+ "sources": [
+  "lessons/institutional-apt.html",
+  "js/deskEvidence.js: fx-factor-surprise (related; the lesson itself is CONCEPT and the ledger has no entry for APT)"
+ ],
+ "scenes": [
+  {
+   "title": "Two vending machines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture two vending machines, far apart, selling the exact same candy bar. One charges one dollar. The other charges a dollar fifty.",
+     "do": [
+      {
+       "icon": "m1",
+       "name": "cash",
+       "x": 80,
+       "y": 70,
+       "s": 1.1,
+       "label": "machine A: $1.00",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "icon": "m2",
+       "name": "cash",
+       "x": 610,
+       "y": 70,
+       "s": 1.1,
+       "label": "machine B: $1.50",
+       "tone": "red",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "You don't need a theory of how people shop to see the trade. Buy from the cheap machine, sell at the expensive one, and pocket fifty cents with no risk at all.",
+     "do": [
+      {
+       "arrow": [
+        "m1",
+        "m2"
+       ],
+       "label": "buy cheap, sell dear: +50 cents",
+       "tone": "amber",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "If that trade really existed at scale, people would do it again and again, until the two prices met. That's called the law of one price.",
+     "do": [
+      {
+       "box": "lop",
+       "x": 130,
+       "y": 270,
+       "w": 540,
+       "h": 100,
+       "text": "the law of one price",
+       "sub": "same thing, same risk → same price",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Today's idea, Arbitrage Pricing Theory, or APT, takes this candy-bar logic and applies it to whole portfolios of investments.",
+     "speak": "Today's idea, Arbitrage Pricing Theory, or A P T, takes this candy-bar logic and applies it to whole portfolios of investments.",
+     "do": [
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 410,
+       "text": "Arbitrage Pricing Theory (APT): the same logic, for portfolios",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three ways to a factor model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A factor model explains an asset's expected return, the return you'd expect on average, using its exposure to a few big shared risks. There are three very different ways to get one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three ways to get a factor model",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In our CAPM class, the market was the only factor. It was derived from a strong assumption: every investor optimises in the same way, and markets balance.",
+     "speak": "In our cap M class, the market was the only factor. It was derived from a strong assumption: every investor optimises in the same way, and markets balance.",
+     "do": [
+      {
+       "box": "c",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 140,
+       "text": "CAPM",
+       "sub": "1 factor, derived",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "note": "c2",
+       "x": 147,
+       "y": 250,
+       "text": "strong assumption:",
+       "size": 18
+      },
+      {
+       "note": "c3",
+       "x": 147,
+       "y": 275,
+       "text": "how everyone behaves",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Fama-French, which has its own class, throws the derivation out. Sort stocks by size, value and momentum, and keep whichever sorts keep earning extra. Specific factors, chosen because they work.",
+     "speak": "Fama French, which has its own class, throws the derivation out. Sort stocks by size, value and momentum, and keep whichever sorts keep earning extra. Specific factors, chosen because they work.",
+     "do": [
+      {
+       "box": "f",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 140,
+       "text": "Fama-French",
+       "sub": "3-4 factors, picked",
+       "tone": "purple",
+       "size": 24
+      },
+      {
+       "note": "f2",
+       "x": 400,
+       "y": 250,
+       "text": "no derivation:",
+       "size": 18
+      },
+      {
+       "note": "f3",
+       "x": 400,
+       "y": 275,
+       "text": "chosen because they work",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "APT does neither. It starts from one much weaker assumption: free lunches get competed away. From that alone, it proves the shape of the answer, but never says which factors, or how many.",
+     "speak": "A P T does neither. It starts from one much weaker assumption: free lunches get competed away. From that alone, it proves the shape of the answer, but never says which factors, or how many.",
+     "do": [
+      {
+       "box": "a",
+       "x": 536,
+       "y": 80,
+       "w": 235,
+       "h": 140,
+       "text": "APT",
+       "sub": "? factors, any",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "note": "a2",
+       "x": 653,
+       "y": 250,
+       "text": "weak assumption:",
+       "size": 18
+      },
+      {
+       "note": "a3",
+       "x": 653,
+       "y": 275,
+       "text": "no free lunches",
+       "size": 18
+      },
+      {
+       "box": "fw",
+       "x": 130,
+       "y": 320,
+       "w": 540,
+       "h": 90,
+       "text": "APT is a framework, not a fitted model",
+       "sub": "it becomes testable once you choose the factors",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How returns are made",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The maths starts with a description, not a price. Suppose any asset's return, called R, can be split into three pieces.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "R",
+         "r"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "E[R]",
+         "er",
+         null,
+         true
+        ],
+        [
+         "  +  ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "Σ β·F",
+         "bf",
+         null,
+         true
+        ],
+        [
+         "  +  ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "ε",
+         "eps",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, the expected return: what you'd get on average. That's the thing APT will end up pricing.",
+     "speak": "First, the expected return: what you'd get on average. That's the thing A P T will end up pricing.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": "er"
+      },
+      {
+       "hl": "g",
+       "part": "er",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 30,
+       "y": 140,
+       "w": 230,
+       "h": 100,
+       "text": "expected return",
+       "sub": "the average",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, the shared shocks. Each factor F is a surprise: the part of, say, growth or inflation that nobody expected. Beta, written β, is how strongly this asset reacts to that surprise.",
+     "speak": "Second, the shared shocks. Each factor F is a surprise: the part of, say, growth or inflation that nobody expected. Beta, written beta , is how strongly this asset reacts to that surprise.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "p1",
+        "bf"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "bf",
+       "tone": "amber"
+      },
+      {
+       "box": "b2",
+       "x": 285,
+       "y": 140,
+       "w": 230,
+       "h": 100,
+       "text": "β × surprise",
+       "sub": "shared shocks",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, epsilon, written ε. That's noise unique to this one asset: a firm's own earnings miss, a local problem.",
+     "speak": "Third, epsilon. That's noise unique to this one asset: a firm's own earnings miss, a local problem.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "p2",
+        "eps"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "eps",
+       "tone": "red"
+      },
+      {
+       "box": "b3",
+       "x": 540,
+       "y": 140,
+       "w": 230,
+       "h": 100,
+       "text": "ε: own noise",
+       "sub": "one asset only",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The surprises average zero, because they're the unexpected part. And the one assumption doing the real work is that each asset's own noise is unrelated to every other asset's noise.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "k",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 100,
+       "text": "key assumption: ε unrelated across assets",
+       "sub": "surprises F average zero",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 1: noise washes out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Flip one coin, and the result is anyone's guess. Flip a thousand coins and count the share of heads. It lands very close to half, almost every time.",
+     "do": [
+      {
+       "icon": "c1",
+       "name": "coin",
+       "x": 40,
+       "y": 70,
+       "s": 0.8,
+       "label": "one coin: a guess",
+       "tone": "red",
+       "sym": "?"
+      },
+      {
+       "icon": "c2",
+       "name": "crowd",
+       "x": 40,
+       "y": 240,
+       "s": 0.8,
+       "label": "1,000 coins: ≈ half",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A portfolio works the same way. Each asset's own noise is a separate, unrelated coin flip. Spread your money evenly over N assets, and the noise is averaged.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 230,
+       "y": 60,
+       "w": 540,
+       "h": 330,
+       "title": "leftover own-noise variance vs number of assets",
+       "xd": [
+        1,
+        106
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "½"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "v",
+       "chart": "d",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         0.5
+        ],
+        [
+         3,
+         0.3333
+        ],
+        [
+         4,
+         0.25
+        ],
+        [
+         5,
+         0.2
+        ],
+        [
+         6,
+         0.1667
+        ],
+        [
+         7,
+         0.1429
+        ],
+        [
+         8,
+         0.125
+        ],
+        [
+         9,
+         0.1111
+        ],
+        [
+         10,
+         0.1
+        ],
+        [
+         11,
+         0.0909
+        ],
+        [
+         12,
+         0.0833
+        ],
+        [
+         13,
+         0.0769
+        ],
+        [
+         14,
+         0.0714
+        ],
+        [
+         15,
+         0.0667
+        ],
+        [
+         16,
+         0.0625
+        ],
+        [
+         17,
+         0.0588
+        ],
+        [
+         18,
+         0.0556
+        ],
+        [
+         19,
+         0.0526
+        ],
+        [
+         20,
+         0.05
+        ],
+        [
+         21,
+         0.0476
+        ],
+        [
+         22,
+         0.0455
+        ],
+        [
+         23,
+         0.0435
+        ],
+        [
+         24,
+         0.0417
+        ],
+        [
+         25,
+         0.04
+        ],
+        [
+         26,
+         0.0385
+        ],
+        [
+         27,
+         0.037
+        ],
+        [
+         28,
+         0.0357
+        ],
+        [
+         29,
+         0.0345
+        ],
+        [
+         30,
+         0.0333
+        ],
+        [
+         31,
+         0.0323
+        ],
+        [
+         32,
+         0.0312
+        ],
+        [
+         33,
+         0.0303
+        ],
+        [
+         34,
+         0.0294
+        ],
+        [
+         35,
+         0.0286
+        ],
+        [
+         36,
+         0.0278
+        ],
+        [
+         37,
+         0.027
+        ],
+        [
+         38,
+         0.0263
+        ],
+        [
+         39,
+         0.0256
+        ],
+        [
+         40,
+         0.025
+        ],
+        [
+         41,
+         0.0244
+        ],
+        [
+         42,
+         0.0238
+        ],
+        [
+         43,
+         0.0233
+        ],
+        [
+         44,
+         0.0227
+        ],
+        [
+         45,
+         0.0222
+        ],
+        [
+         46,
+         0.0217
+        ],
+        [
+         47,
+         0.0213
+        ],
+        [
+         48,
+         0.0208
+        ],
+        [
+         49,
+         0.0204
+        ],
+        [
+         50,
+         0.02
+        ],
+        [
+         51,
+         0.0196
+        ],
+        [
+         52,
+         0.0192
+        ],
+        [
+         53,
+         0.0189
+        ],
+        [
+         54,
+         0.0185
+        ],
+        [
+         55,
+         0.0182
+        ],
+        [
+         56,
+         0.0179
+        ],
+        [
+         57,
+         0.0175
+        ],
+        [
+         58,
+         0.0172
+        ],
+        [
+         59,
+         0.0169
+        ],
+        [
+         60,
+         0.0167
+        ],
+        [
+         61,
+         0.0164
+        ],
+        [
+         62,
+         0.0161
+        ],
+        [
+         63,
+         0.0159
+        ],
+        [
+         64,
+         0.0156
+        ],
+        [
+         65,
+         0.0154
+        ],
+        [
+         66,
+         0.0152
+        ],
+        [
+         67,
+         0.0149
+        ],
+        [
+         68,
+         0.0147
+        ],
+        [
+         69,
+         0.0145
+        ],
+        [
+         70,
+         0.0143
+        ],
+        [
+         71,
+         0.0141
+        ],
+        [
+         72,
+         0.0139
+        ],
+        [
+         73,
+         0.0137
+        ],
+        [
+         74,
+         0.0135
+        ],
+        [
+         75,
+         0.0133
+        ],
+        [
+         76,
+         0.0132
+        ],
+        [
+         77,
+         0.013
+        ],
+        [
+         78,
+         0.0128
+        ],
+        [
+         79,
+         0.0127
+        ],
+        [
+         80,
+         0.0125
+        ],
+        [
+         81,
+         0.0123
+        ],
+        [
+         82,
+         0.0122
+        ],
+        [
+         83,
+         0.012
+        ],
+        [
+         84,
+         0.0119
+        ],
+        [
+         85,
+         0.0118
+        ],
+        [
+         86,
+         0.0116
+        ],
+        [
+         87,
+         0.0115
+        ],
+        [
+         88,
+         0.0114
+        ],
+        [
+         89,
+         0.0112
+        ],
+        [
+         90,
+         0.0111
+        ],
+        [
+         91,
+         0.011
+        ],
+        [
+         92,
+         0.0109
+        ],
+        [
+         93,
+         0.0108
+        ],
+        [
+         94,
+         0.0106
+        ],
+        [
+         95,
+         0.0105
+        ],
+        [
+         96,
+         0.0104
+        ],
+        [
+         97,
+         0.0103
+        ],
+        [
+         98,
+         0.0102
+        ],
+        [
+         99,
+         0.0101
+        ],
+        [
+         100,
+         0.01
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2000,
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "Its variance shrinks like one over N. Two assets, half. Ten assets, a tenth. As N grows large, the noise vanishes.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "d",
+       "at": [
+        2,
+        0.5
+       ],
+       "text": "2 assets: ½",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "dot": "d10",
+       "chart": "d",
+       "at": [
+        10,
+        0.1
+       ],
+       "text": "10 assets: a tenth",
+       "dx": 12,
+       "dy": -14,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What survives in a big, well spread portfolio is only the shared part: its exposure to the factors.",
+     "do": [
+      {
+       "note": "sv",
+       "x": 500,
+       "y": 425,
+       "text": "what's left: only the shared shocks",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: the free lunch",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now take two big, well spread portfolios, P and Q. They have exactly the same exposure to every shared risk: a beta of 1.0 each.",
+     "speak": "Now take two big, well spread portfolios, P and Q. They have exactly the same exposure to every shared risk: a beta of 1 point nought each.",
+     "do": [
+      {
+       "box": "P",
+       "x": 40,
+       "y": 70,
+       "w": 290,
+       "h": 100,
+       "text": "Portfolio P",
+       "sub": "β = 1.0",
+       "tone": "blue"
+      },
+      {
+       "box": "Q",
+       "x": 470,
+       "y": 70,
+       "w": 290,
+       "h": 100,
+       "text": "Portfolio Q",
+       "sub": "β = 1.0",
+       "tone": "blue"
+      },
+      {
+       "note": "idn",
+       "x": 400,
+       "y": 40,
+       "text": "identical exposure",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "P",
+        "Q"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But P is priced to return 8 percent, and Q only 6 percent. Same risk, different price.",
+     "do": [
+      {
+       "sub": "P",
+       "text": "β = 1.0 · expects 8%"
+      },
+      {
+       "sub": "Q",
+       "text": "β = 1.0 · expects 6%"
+      },
+      {
+       "note": "gap",
+       "x": 400,
+       "y": 205,
+       "text": "gap: 2 points for the same risk",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Buy one dollar of P and short one dollar of Q. Shorting means selling something you've borrowed, so you gain if it falls.",
+     "do": [
+      {
+       "box": "pos",
+       "x": 200,
+       "y": 235,
+       "w": 400,
+       "h": 70,
+       "text": "long $1 of P, short $1 of Q",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Look what you've built. It costs nothing, since the legs are equal. The factor risk cancels, since the betas match. The own noise is gone, since both are spread out. Yet it earns 2 percent.",
+     "do": [
+      {
+       "box": "z1",
+       "x": 30,
+       "y": 325,
+       "w": 175,
+       "h": 90,
+       "text": "cost",
+       "sub": "zero",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "z2",
+       "x": 220,
+       "y": 325,
+       "w": 175,
+       "h": 90,
+       "text": "factor risk",
+       "sub": "zero",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "z3",
+       "x": 410,
+       "y": 325,
+       "w": 175,
+       "h": 90,
+       "text": "own noise",
+       "sub": "zero",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "z4",
+       "x": 600,
+       "y": 325,
+       "w": 175,
+       "h": 90,
+       "text": "return",
+       "sub": "+2%",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it can't last",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's one of the lesson's own self-test questions. Two diversified portfolios have identical exposures, but one is priced at 9 percent and the other at 7 percent. Why can't that last? Pause and decide.",
+     "ask": {
+      "q": "Same exposures, 9% versus 7%. Why can't that last?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "P",
+       "x": 70,
+       "y": 70,
+       "w": 310,
+       "h": 90,
+       "text": "P: expects 9%",
+       "sub": "same exposures",
+       "tone": "blue"
+      },
+      {
+       "box": "Q",
+       "x": 420,
+       "y": 70,
+       "w": 310,
+       "h": 90,
+       "text": "Q: expects 7%",
+       "sub": "same exposures",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Go long P and short Q. Zero cost, zero factor risk, zero own noise, and a 2 percent expected profit. That's a free lunch.",
+     "do": [
+      {
+       "box": "fl",
+       "x": 150,
+       "y": 185,
+       "w": 500,
+       "h": 70,
+       "text": "a free lunch: +2%, no money, no risk",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Traders pile in. Buying P pushes its price up, so its expected return falls. Selling Q does the opposite. The gap closes.",
+     "do": [
+      {
+       "sub": "P",
+       "text": "bought: return pushed down"
+      },
+      {
+       "sub": "Q",
+       "text": "sold: return pushed up"
+      },
+      {
+       "note": "cl",
+       "x": 400,
+       "y": 290,
+       "text": "competition closes the gap",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the same exposure must mean the same expected return. One caution. Ross's real proof is a limit over economies with more and more assets. The rule holds approximately, and gets better as the number of assets grows.",
+     "do": [
+      {
+       "box": "ap",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 95,
+       "text": "same exposure → same expected return",
+       "sub": "approximately: better with more assets",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the pricing equation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the pricing equation, one priced risk at a time. Start with a well spread portfolio with no exposure to any shared risk. It's riskless, so it must earn the risk-free rate, the return on a safe asset.",
+     "speak": "Now let's build the pricing equation, one priced risk at a time. Start with a well spread portfolio with no exposure to any shared risk. It's riskless, so it must earn the risk free rate, the return on a safe asset.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 80,
+       "size": 34,
+       "parts": [
+        [
+         "E[R] ",
+         "l"
+        ],
+        [
+         "≈",
+         "ap",
+         null,
+         true
+        ],
+        [
+         "=",
+         "eqs"
+        ],
+        [
+         " Rf",
+         "rf"
+        ],
+        [
+         " + β₁λ₁",
+         "t1",
+         null,
+         true
+        ],
+        [
+         " + β₂λ₂",
+         "t2",
+         null,
+         true
+        ],
+        [
+         " + …",
+         "more",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "rf",
+       "tone": "amber"
+      },
+      {
+       "box": "n1",
+       "x": 60,
+       "y": 150,
+       "w": 330,
+       "h": 80,
+       "text": "Rf: the risk-free rate",
+       "sub": "zero exposure → safe return",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "If it earned more, you could borrow at the safe rate to buy it, and that would be a free lunch too.",
+     "do": []
+    },
+    {
+     "say": "Add one priced risk, say growth surprises. The asset's beta to growth, times lambda, written λ. Lambda is the risk premium: the extra return the market pays per unit of that exposure.",
+     "speak": "Add one priced risk, say growth surprises. The asset's beta to growth, times lambda. Lambda is the risk premium: the extra return the market pays per unit of that exposure.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": "t1"
+      },
+      {
+       "hl": "p",
+       "part": "t1",
+       "tone": "amber"
+      },
+      {
+       "box": "n2",
+       "x": 410,
+       "y": 150,
+       "w": 330,
+       "h": 80,
+       "text": "λ: price per unit of risk",
+       "sub": "the risk premium",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Add a second, say inflation surprises. Its premium can even be negative, because an asset that rises on inflation surprises is a hedge.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": "t2"
+      },
+      {
+       "hl": "p",
+       "part": "t2",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Keep going for every pervasive factor, and swap the equals sign for approximately equal, because that's what the proof gives. Notice APT never says how many terms there are.",
+     "speak": "Keep going for every pervasive factor, and swap the equals sign for approximately equal, because that's what the proof gives. Notice A P T never says how many terms there are.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "more",
+        "ap"
+       ]
+      },
+      {
+       "hide": "p"
+      },
+      {
+       "eq": "p2",
+       "x": 400,
+       "y": 80,
+       "size": 34,
+       "tone": "green",
+       "parts": [
+        [
+         "E[R] ≈ Rf + Σ β·λ",
+         "all"
+        ]
+       ]
+      },
+      {
+       "box": "n3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "how many factors? which ones?",
+       "sub": "APT never says",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Each lambda is the expected extra return of a portfolio with exposure one to that factor, and zero to all the others. CAPM is just the special case with one factor, the market.",
+     "speak": "Each lambda is the expected extra return of a portfolio with exposure one to that factor, and zero to all the others. cap M is just the special case with one factor, the market.",
+     "do": [
+      {
+       "note": "n4",
+       "x": 400,
+       "y": 390,
+       "text": "CAPM = APT with one factor, the market",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Putting a macro face on it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Because APT won't name the factors, someone has to. The most useful choice for us came from Chen, Roll and Ross in 1986. They used surprises in the economy.",
+     "speak": "Because A P T won't name the factors, someone has to. The most useful choice for us came from Chen, Roll and Ross in 1986. They used surprises in the economy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Chen, Roll & Ross (1986): five surprise factors",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One: unexpected industrial production growth, a read on surprise shifts in the business cycle.",
+     "do": [
+      {
+       "icon": "f1",
+       "name": "factory",
+       "x": 30,
+       "y": 80,
+       "s": 0.85,
+       "label": "output surprise",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: unexpected inflation. Actual inflation minus what was already priced in, not the inflation rate itself.",
+     "do": [
+      {
+       "icon": "f2",
+       "name": "thermo",
+       "x": 185,
+       "y": 80,
+       "s": 0.85,
+       "label": "inflation surprise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: a surprise change in the term spread, long-term minus short-term government yields. Four: a surprise change in the default spread, the extra yield on risky borrowers, a read on default risk and appetite for risk.",
+     "do": [
+      {
+       "icon": "f3",
+       "name": "scroll",
+       "x": 345,
+       "y": 80,
+       "s": 0.85,
+       "label": "term spread",
+       "tone": "purple"
+      },
+      {
+       "icon": "f4",
+       "name": "warn",
+       "x": 500,
+       "y": 80,
+       "s": 0.85,
+       "label": "default spread",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Five: a market-return leftover, so the broad market isn't smuggled in unlabelled.",
+     "do": [
+      {
+       "icon": "f5",
+       "name": "globe",
+       "x": 655,
+       "y": 80,
+       "s": 0.85,
+       "label": "market residual",
+       "tone": "green"
+      },
+      {
+       "box": "s",
+       "x": 120,
+       "y": 270,
+       "w": 560,
+       "h": 100,
+       "text": "every one is a SURPRISE",
+       "sub": "not the level of the number",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Surprise, not level",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why surprises? Think of the weather. If everyone expects rain tomorrow and it rains, nobody changes plans. They'd already packed an umbrella.",
+     "do": [
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 70,
+       "y": 70,
+       "s": 1.0,
+       "label": "forecast rain, it rains",
+       "tone": "blue"
+      },
+      {
+       "note": "u2",
+       "x": 120,
+       "y": 230,
+       "text": "no news",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If everyone expects sunshine and it pours instead, people scramble. Only the gap between the forecast and what happens is news.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 300,
+       "y": 70,
+       "s": 1.0,
+       "label": "forecast sun, it pours",
+       "tone": "red"
+      },
+      {
+       "note": "w2",
+       "x": 350,
+       "y": 230,
+       "text": "news!",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Markets are forward looking. By release day, the expected part of a number is already in the price. Only the unexpected part is still a risk, so only it can carry a risk premium.",
+     "do": [
+      {
+       "box": "m",
+       "x": 520,
+       "y": 70,
+       "w": 250,
+       "h": 150,
+       "text": "expected part:\nalready priced",
+       "sub": "only the miss is risk",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Our central bank policy class makes the same point for rate decisions. A hike the market fully expected barely moves a currency. A smaller hike than expected can weaken it, even though the bank still tightened.",
+     "do": [
+      {
+       "box": "cb",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 90,
+       "text": "a fully expected hike: barely moves",
+       "sub": "a smaller-than-expected hike: can weaken the currency",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Chen, Roll and Ross apply that one rule to a whole factor model at once.",
+     "do": [
+      {
+       "note": "crr",
+       "x": 400,
+       "y": 405,
+       "text": "the same rule, for every factor at once",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A two-factor toy model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's work an example with made-up numbers. Two factors: a growth surprise, which the lesson calls I P, for industrial production, and an inflation surprise. The risk-free rate is 3 percent.",
+     "speak": "Let's work an example with made-up numbers. Two factors: a growth surprise, which the lesson calls I P, for industrial production, and an inflation surprise. The risk free rate is 3 percent.",
+     "do": [
+      {
+       "box": "rf",
+       "x": 270,
+       "y": 60,
+       "w": 260,
+       "h": 80,
+       "text": "risk-free: 3%",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The growth premium is plus 3 percent. Assets that rise with growth surprises are pro-cyclical: they do well in good times and badly in bad times. That's risky, so investors demand extra for it.",
+     "do": [
+      {
+       "box": "lg",
+       "x": 40,
+       "y": 175,
+       "w": 340,
+       "h": 110,
+       "text": "growth premium",
+       "sub": "+3% per unit",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "note": "lg2",
+       "x": 210,
+       "y": 315,
+       "text": "risky: pay me extra",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The inflation premium is minus 1.5 percent. Assets that do better when inflation surprises upward are a partial hedge. People accept less for a hedge, the way they pay for insurance.",
+     "speak": "The inflation premium is minus 1 point five percent. Assets that do better when inflation surprises upward are a partial hedge. People accept less for a hedge, the way they pay for insurance.",
+     "do": [
+      {
+       "box": "li",
+       "x": 420,
+       "y": 175,
+       "w": 340,
+       "h": 110,
+       "text": "inflation premium",
+       "sub": "−1.5% per unit",
+       "tone": "red",
+       "size": 24
+      },
+      {
+       "note": "li2",
+       "x": 590,
+       "y": 315,
+       "text": "a hedge: accept less",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In real use, each asset's betas would come from a regression of its past returns on the two surprise series. Here, we just make them up.",
+     "do": [
+      {
+       "note": "rg",
+       "x": 400,
+       "y": 395,
+       "text": "real betas: a regression of past returns on the surprises",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pricing Asset X",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Asset X has a growth beta of 1.5, and an inflation beta of 0.5. Plug them into the equation.",
+     "speak": "Asset X has a growth beta of 1 point five, and an inflation beta of nought point five. Plug them into the equation.",
+     "do": [
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 50,
+       "size": 32,
+       "parts": [
+        [
+         "Asset X:  ",
+         "l"
+        ],
+        [
+         "3",
+         "rf",
+         "blue"
+        ],
+        [
+         " + 1.5×3",
+         "g",
+         null,
+         true
+        ],
+        [
+         " + 0.5×(−1.5)",
+         "i",
+         null,
+         true
+        ],
+        [
+         " = 6.75%",
+         "tot",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "chart": "b",
+       "x": 110,
+       "y": 95,
+       "w": 580,
+       "h": 330,
+       "title": "Asset X, built up (percentage points)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        -1.5,
+        7.5
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "risk-free"
+        ],
+        [
+         2,
+         "growth"
+        ],
+        [
+         3,
+         "inflation"
+        ],
+        [
+         4,
+         "total"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b1",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         3,
+         "3",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Growth adds 1.5 times 3, which is 4.5 points.",
+     "speak": "Growth adds 1 point five times 3, which is 4 point five points.",
+     "do": [
+      {
+       "reveal": "x",
+       "part": "g"
+      },
+      {
+       "hl": "x",
+       "part": "g",
+       "tone": "green"
+      },
+      {
+       "bars": "b2",
+       "chart": "b",
+       "data": [
+        [
+         2,
+         4.5,
+         "+4.5",
+         "green"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "The inflation hedge costs 0.5 times minus 1.5, which is minus 0.75.",
+     "speak": "The inflation hedge costs nought point five times minus 1 point five, which is minus nought point seven five.",
+     "do": [
+      {
+       "reveal": "x",
+       "part": "i"
+      },
+      {
+       "hl": "x",
+       "part": "i",
+       "tone": "red"
+      },
+      {
+       "bars": "b3",
+       "chart": "b",
+       "data": [
+        [
+         3,
+         -0.75,
+         "−0.75",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Add them up: 3, plus 4.5, minus 0.75. Asset X should expect 6.75 percent.",
+     "speak": "Add them up: 3, plus 4 point five, minus nought point seven five. Asset X should expect 6 point seven five percent.",
+     "do": [
+      {
+       "reveal": "x",
+       "part": "tot"
+      },
+      {
+       "hl": "x",
+       "part": "tot",
+       "tone": "green"
+      },
+      {
+       "bars": "b4",
+       "chart": "b",
+       "data": [
+        [
+         4,
+         6.75,
+         "6.75%",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Assets Y and Z",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Asset Y has a smaller growth beta, 0.8. And its inflation beta is minus 0.3: it's actually hurt by inflation surprises, not hedged.",
+     "speak": "Asset Y has a smaller growth beta, nought point eight. And its inflation beta is minus nought point three: it's actually hurt by inflation surprises, not hedged.",
+     "do": [
+      {
+       "box": "y",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 100,
+       "text": "Asset Y",
+       "sub": "growth β 0.8 · inflation β −0.3",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Growth adds 2.4. And minus 0.3 times minus 1.5 is plus 0.45. Two negatives make a positive, so the inflation term now pays it. Total: 5.85 percent.",
+     "speak": "Growth adds 2 point four. And minus nought point three times minus 1 point five is plus nought point four five. Two negatives make a positive, so the inflation term now pays it. Total: 5 point eight five percent.",
+     "do": [
+      {
+       "box": "ya",
+       "x": 30,
+       "y": 180,
+       "w": 360,
+       "h": 100,
+       "text": "3 + 2.4 + 0.45",
+       "sub": "= 5.85%",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Asset Z is the most growth sensitive, with a beta of 2.0, and the strongest hedge, an inflation beta of 1.0.",
+     "speak": "Asset Z is the most growth sensitive, with a beta of 2 point nought, and the strongest hedge, an inflation beta of 1 point nought.",
+     "do": [
+      {
+       "box": "z",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 100,
+       "text": "Asset Z",
+       "sub": "growth β 2.0 · inflation β 1.0",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Growth adds 6 points, the most of the three. But its big hedge costs the most, 1.5 points. Total: 7.5 percent.",
+     "speak": "Growth adds 6 points, the most of the three. But its big hedge costs the most, 1 point five points. Total: 7 point five percent.",
+     "do": [
+      {
+       "box": "za",
+       "x": 410,
+       "y": 180,
+       "w": 360,
+       "h": 100,
+       "text": "3 + 6 − 1.5",
+       "sub": "= 7.5%",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "None of these is a fudge. Same two prices of risk, different exposures, different expected returns. Two assets with identical betas would have to land on the same number, or someone could arbitrage the gap.",
+     "do": [
+      {
+       "box": "k",
+       "x": 80,
+       "y": 310,
+       "w": 640,
+       "h": 100,
+       "text": "same prices of risk × different exposures",
+       "sub": "identical betas must give the same return",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: a zero beta",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another of the lesson's self-test questions. Same prices: risk-free 3 percent, growth premium 3, inflation premium minus 1.5. An asset has a growth beta of 1.0, and an inflation beta of zero. What should it expect? Pause and work it out.",
+     "speak": "Another of the lesson's self-test questions. Same prices: risk free 3 percent, growth premium 3, inflation premium minus 1 point five. An asset has a growth beta of 1 point nought, and an inflation beta of zero. What should it expect? Pause and work it out.",
+     "ask": {
+      "q": "Growth beta 1.0, inflation beta 0, same prices. What expected return?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 100,
+       "text": "growth β = 1.0 · inflation β = 0",
+       "sub": "Rf 3% · λ growth 3% · λ inflation −1.5%",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "3, plus 1.0 times 3, plus zero. That's 6 percent.",
+     "speak": "3, plus 1 point nought times 3, plus zero. That's 6 percent.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 240,
+       "size": 34,
+       "parts": [
+        [
+         "3 + 1.0×3 + ",
+         "a"
+        ],
+        [
+         "0×(−1.5)",
+         "z",
+         "red"
+        ],
+        [
+         " = 6%",
+         "t",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With zero exposure to inflation surprises, that term contributes nothing. A zero loading means that risk isn't paid, either way.",
+     "do": [
+      {
+       "hl": "a",
+       "part": [
+        "z",
+        "t"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 330,
+       "text": "zero exposure → that term adds nothing",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Flip one price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's calculator asks you to predict first. Suppose the market stopped treating inflation exposure as a hedge, and paid plus 1.5 percent for it instead of minus 1.5. What does Asset X expect now? Pause and decide.",
+     "speak": "The lesson's calculator asks you to predict first. Suppose the market stopped treating inflation exposure as a hedge, and paid plus 1 point five percent for it instead of minus 1 point five. What does Asset X expect now? Pause and decide.",
+     "ask": {
+      "q": "Inflation premium flips from −1.5% to +1.5%. What is Asset X's expected return?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "x",
+       "x": 100,
+       "y": 60,
+       "w": 600,
+       "h": 100,
+       "text": "Asset X was 6.75%",
+       "sub": "inflation premium: −1.5% → +1.5%",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "8.25 percent. 3 plus 4.5, plus 0.5 times 1.5, which is plus 0.75.",
+     "speak": "8 point two five percent. 3 plus 4 point five, plus nought point five times 1 point five, which is plus nought point seven five.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 220,
+       "size": 34,
+       "parts": [
+        [
+         "3 + 4.5 ",
+         "a"
+        ],
+        [
+         "+ 0.75",
+         "i",
+         "green"
+        ],
+        [
+         " = 8.25%",
+         "t",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The inflation term flips from costing 0.75 to adding 0.75. One sign change, a swing of 1.5 points.",
+     "speak": "The inflation term flips from costing nought point seven five to adding nought point seven five. One sign change, a swing of 1 point five points.",
+     "do": [
+      {
+       "hl": "e",
+       "part": [
+        "i",
+        "t"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "sw",
+       "x": 170,
+       "y": 290,
+       "w": 460,
+       "h": 90,
+       "text": "−0.75 → +0.75",
+       "sub": "a 1.5-point swing from one sign",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To use APT for real, you must make three choices the theory refuses to make. Which factors. How many. And how to estimate the betas.",
+     "speak": "To use A P T for real, you must make three choices the theory refuses to make. Which factors. How many. And how to estimate the betas.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 60,
+       "w": 235,
+       "h": 80,
+       "text": "which factors?",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "c2",
+       "x": 283,
+       "y": 60,
+       "w": 235,
+       "h": 80,
+       "text": "how many?",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "c3",
+       "x": 536,
+       "y": 60,
+       "w": 235,
+       "h": 80,
+       "text": "how to get β?",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A common recipe has two steps. First, regress each asset's returns over time on the surprise series, to get its betas.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 175,
+       "w": 340,
+       "h": 100,
+       "text": "step 1: over time",
+       "sub": "returns on surprises → β",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, compare across assets: which betas line up with higher returns? That backs out each lambda, the price the market actually pays. It's the same shape as Fama-MacBeth's second pass.",
+     "speak": "Second, compare across assets: which betas line up with higher returns? That backs out each lambda, the price the market actually pays. It's the same shape as Fama MacBeth's second pass.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 430,
+       "y": 175,
+       "w": 340,
+       "h": 100,
+       "text": "step 2: across assets",
+       "sub": "β vs returns → λ",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The surprise series are built as actual minus consensus, the forecasters' average, scaled by how big that series' surprises usually are. Then all of them go into one regression, jointly, side by side. Not one factor at a time.",
+     "do": [
+      {
+       "box": "j",
+       "x": 80,
+       "y": 310,
+       "w": 640,
+       "h": 100,
+       "text": "surprise = (actual − consensus) ÷ usual size",
+       "sub": "all factors in ONE regression, jointly",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before APT, a portfolio manager had only CAPM: one market beta. It had nothing to say about why two stocks with the same beta reacted so differently to an inflation print, or a jump in credit spreads.",
+     "speak": "Before A P T, a portfolio manager had only cap M: one market beta. It had nothing to say about why two stocks with the same beta reacted so differently to an inflation print, or a jump in credit spreads.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 80,
+       "text": "before: CAPM's one market beta",
+       "sub": "silent on inflation or credit shocks",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Stephen Ross's 1976 paper allowed several priced risks, without naming them. Chen, Roll and Ross gave it a practical form in 1986.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 160,
+       "w": 320,
+       "h": 90,
+       "text": "Ross, 1976",
+       "sub": "many risks, unnamed",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "c",
+       "x": 440,
+       "y": 160,
+       "w": 320,
+       "h": 90,
+       "text": "Chen, Roll & Ross, 1986",
+       "sub": "macro surprises",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "r",
+        "c"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Roll and Ross took it into money management through their own firm, offering macro-factor risk models to institutional investors. A 1994 practitioner's guide by Burmeister, Roll and Ross set it out.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 80,
+       "text": "Roll & Ross Asset Management · 1994 guide",
+       "sub": "macro-factor risk models for institutions",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Today it's mainly a way of thinking. It's why a desk asks how a book would move on a growth, inflation or credit surprise, rather than on the level of those numbers.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 395,
+       "text": "today: the case for every multi-factor risk model",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A CPI morning",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a scenario from the lesson, made up for illustration. Your book loses when inflation comes in above forecast. This morning's inflation print is the highest in years. But it lands exactly on the consensus forecast, and futures had priced it for weeks.",
+     "do": [
+      {
+       "icon": "t",
+       "name": "thermo",
+       "x": 40,
+       "y": 60,
+       "s": 0.9,
+       "label": "highest in years",
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 200,
+       "y": 70,
+       "w": 560,
+       "h": 90,
+       "text": "print = consensus, priced for weeks",
+       "sub": "book: loses on upside inflation surprises",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A colleague says the book is obviously wrong-footed, and wants to cut it before lunch. What would you do? Pause and decide.",
+     "ask": {
+      "q": "The print was high but exactly on consensus. Cut, halve, double, or leave the position?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "icon": "mg",
+       "name": "megaphone",
+       "x": 40,
+       "y": 200,
+       "s": 0.8,
+       "label": "\"cut it!\"",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Leave it. The factor in the model is inflation minus what was expected, and today that's zero. Nothing new arrived. Cutting or halving answers the headline, and just pays costs.",
+     "do": [
+      {
+       "box": "l",
+       "x": 200,
+       "y": 200,
+       "w": 560,
+       "h": 90,
+       "text": "leave it: the surprise was zero",
+       "sub": "cutting or halving answers a headline",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And doubling, on a hunch that inflation must fall back, is a forecast of the level dressed up as a factor view. If you're worried, the honest question is about the odds of the next upside miss.",
+     "do": [
+      {
+       "box": "d",
+       "x": 200,
+       "y": 310,
+       "w": 560,
+       "h": 90,
+       "text": "doubling = a bet on the level",
+       "sub": "APT prices surprises, not where inflation goes",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three pitfalls. First, there's no single agreed APT model. Fama-French has one standard three-factor version. APT doesn't. Two researchers can pick different factors, both call it APT, and find different priced factors, without either being wrong.",
+     "speak": "Three pitfalls. First, there's no single agreed A P T model. Fama French has one standard three-factor version. A P T doesn't. Two researchers can pick different factors, both call it A P T, and find different priced factors, without either being wrong.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 90,
+       "text": "1. no single \"the APT model\"",
+       "sub": "different choices → different answers",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, approximately is not a rounding error. The proof only holds in the limit of many assets. Reading every pricing error as pure noise overstates how tightly the theory pins things down.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 90,
+       "text": "2. ≈ is real, not a rounding error",
+       "sub": "the proof is a many-asset limit",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, you can dodge the which-factors question by pulling statistical factors straight out of the data, as in our principal components class. That's allowed, but those factors are often hard to interpret, and can rotate as the data shifts.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 90,
+       "text": "3. statistical factors (PCA)",
+       "sub": "valid, but often unnamed, and they rotate",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? APT itself hasn't been tested here. The lesson is marked as a concept, and the evidence ledger has no entry for it. That label is still current.",
+     "speak": "What has this desk found? A P T itself hasn't been tested here. The lesson is marked as a concept, and the evidence ledger has no entry for it. That label is still current.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 70,
+       "text": "a joint APT regression: not tested here",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Both halves exist. One code file builds a proper surprise index: actual minus consensus, scaled by each series' usual surprise, per currency. Another measures how currency pairs move around each release, and sorts returns by macro regime, one bucket at a time.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 155,
+       "w": 345,
+       "h": 100,
+       "text": "surprise index",
+       "sub": "+ event and regime studies",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And a genuine multi-factor regression engine exists. But it runs on macro levels, like the real-rate gap and the dollar index, for a currency fair-value model. Not on surprises.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 415,
+       "y": 155,
+       "w": 345,
+       "h": 100,
+       "text": "multi-factor OLS",
+       "sub": "on levels, for fair value",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The two are never joined. Nothing here feeds several surprise series jointly into one regression, the Chen, Roll and Ross way. So there's no result to report.",
+     "do": [
+      {
+       "note": "nj",
+       "x": 400,
+       "y": 285,
+       "text": "never joined → no APT result",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The nearest relative in the ledger ranked eight currencies by their recent data surprises, to see if that sorted next month's returns. It was too small to tell: a candidate for the forward record, not a signal.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 40,
+       "y": 315,
+       "w": 720,
+       "h": 90,
+       "text": "related: ranking currencies by data surprises",
+       "sub": "too small to tell · a forward-record candidate, not a signal",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. APT needs only one weak rule: free lunches get competed away. Same exposure, same expected return.",
+     "speak": "Let's recap. A P T needs only one weak rule: free lunches get competed away. Same exposure, same expected return.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "No free lunch → same exposure, same return",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That forces expected return to be the risk-free rate, plus each beta times its premium, approximately. But the theory never says which factors, or how many.",
+     "speak": "That forces expected return to be the risk free rate, plus each beta times its premium, approximately. But the theory never says which factors, or how many.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "E[R] ≈ Rf + Σ β·λ · factors: your choice",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Chen, Roll and Ross chose macro surprises. Only the surprise carries a premium, never the level.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "Price the surprise, not the level",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a live calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

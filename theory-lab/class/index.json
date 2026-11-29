@@ -365,6 +365,13 @@
    "lesson": "lessons/implied-vol-smile-skew.html"
   },
   {
+   "slug": "institutional-apt",
+   "title": "Arbitrage Pricing Theory, from scratch",
+   "minutes": 18,
+   "blurb": "How one weak rule, no free lunches, forces expected returns into a straight line of risk exposures, and why the theory never tells you which risks.",
+   "lesson": "lessons/institutional-apt.html"
+  },
+  {
    "slug": "institutional-capm",
    "title": "CAPM and beta, from scratch",
    "minutes": 20,
