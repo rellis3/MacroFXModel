@@ -1,0 +1,1778 @@
+{
+ "slug": "gradient-boosting",
+ "hash": "d201f8bc",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1107.427,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.285,
+     "Let's start with a picture."
+    ],
+    [
+     4.565,
+     6.997,
+     "You want to estimate the price of a house."
+    ],
+    [
+     7.277,
+     12.44,
+     "Your first helper is crude: they just guess the average price of every house in the dataset."
+    ]
+   ],
+   "end": 12.44
+  },
+  {
+   "start": 13.19,
+   "sents": [
+    [
+     13.19,
+     16.219,
+     "That guess is wrong for almost every single house."
+    ],
+    [
+     16.499,
+     18.846,
+     "But it's a reasonable place to start."
+    ]
+   ],
+   "end": 18.846
+  },
+  {
+   "start": 19.596,
+   "sents": [
+    [
+     19.596,
+     22.625,
+     "The second helper doesn't predict the price from scratch."
+    ],
+    [
+     22.905,
+     26.489,
+     "They only look at how wrong the first guess was, house by house."
+    ],
+    [
+     26.769,
+     28.753,
+     "Too low here, too high there."
+    ],
+    [
+     29.033,
+     31.188,
+     "And they try to predict that error."
+    ]
+   ],
+   "end": 31.188
+  },
+  {
+   "start": 31.938,
+   "sents": [
+    [
+     31.938,
+     36.183,
+     "Add that correction to the first guess, and the combined estimate is better."
+    ],
+    [
+     36.463,
+     40.666,
+     "The third helper looks only at whatever is still wrong after the first two."
+    ],
+    [
+     40.946,
+     42.183,
+     "And so on."
+    ]
+   ],
+   "end": 42.183
+  },
+  {
+   "start": 42.933,
+   "sents": [
+    [
+     42.933,
+     45.664,
+     "No single helper is a great forecaster."
+    ],
+    [
+     45.944,
+     51.149,
+     "Each one just solves a narrower, easier problem: what did everyone before me still get wrong?"
+    ],
+    [
+     51.429,
+     53.968,
+     "That, exactly, is gradient boosting."
+    ]
+   ],
+   "end": 53.968
+  },
+  {
+   "start": 55.268,
+   "sents": [
+    [
+     55.268,
+     59.577,
+     "If you've watched the decision trees and random forests class, you know a forest."
+    ],
+    [
+     59.857,
+     66.001,
+     "It grows many trees side by side, each on its own resample of the data, and averages them at the end."
+    ]
+   ],
+   "end": 66.001
+  },
+  {
+   "start": 66.751,
+   "sents": [
+    [
+     66.751,
+     69.29,
+     "The trees never see each other's output."
+    ],
+    [
+     69.57,
+     74.583,
+     "That averaging can only get you so far: down to a floor set by how alike the trees are."
+    ]
+   ],
+   "end": 74.583
+  },
+  {
+   "start": 75.333,
+   "sents": [
+    [
+     75.333,
+     77.296,
+     "Now think back to the helpers."
+    ],
+    [
+     77.576,
+     80.413,
+     "How do you think boosting trains its trees differently?"
+    ],
+    [
+     80.693,
+     82.315,
+     "Pause and decide."
+    ]
+   ],
+   "end": 82.315,
+   "ask": {
+    "q": "A forest trains its trees independently, all at once. How does boosting train them?",
+    "at": 82.315,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 90.065,
+   "sents": [
+    [
+     90.065,
+     92.411,
+     "One after another, in a strict chain."
+    ],
+    [
+     92.691,
+     98.942,
+     "Tree two can't even be trained until tree one is done, because tree two's whole target is what tree one left wrong."
+    ]
+   ],
+   "end": 98.942
+  },
+  {
+   "start": 99.692,
+   "sents": [
+    [
+     99.692,
+     101.612,
+     "Two mechanisms, one goal."
+    ],
+    [
+     101.892,
+     106.713,
+     "A forest mainly reduces variance, by averaging away independent noise."
+    ],
+    [
+     106.993,
+     112.369,
+     "Boosting mainly reduces bias, by chasing down the error that's left, round after round."
+    ]
+   ],
+   "end": 112.369
+  },
+  {
+   "start": 113.669,
+   "sents": [
+    [
+     113.669,
+     116.101,
+     "Now let's do one full round by hand."
+    ],
+    [
+     116.381,
+     119.795,
+     "Five points, at x equals 1, 2, 3, 4 and 5."
+    ],
+    [
+     120.075,
+     124.768,
+     "Their targets, the values we want to predict, are 3, 5, 6, 9 and 12."
+    ]
+   ],
+   "end": 124.768
+  },
+  {
+   "start": 125.518,
+   "sents": [
+    [
+     125.518,
+     129.465,
+     "Boosting starts with one constant guess, the same for every point."
+    ],
+    [
+     129.745,
+     133.371,
+     "With the usual loss, squared error, that guess is just the average."
+    ],
+    [
+     133.651,
+     137.79,
+     "Three plus five plus six plus nine plus twelve is thirty-five."
+    ],
+    [
+     138.07,
+     140.225,
+     "Divided by five, that's seven."
+    ]
+   ],
+   "end": 140.225
+  },
+  {
+   "start": 140.975,
+   "sents": [
+    [
+     140.975,
+     143.236,
+     "We call this first guess F nought."
+    ],
+    [
+     143.516,
+     148.529,
+     "It's helper one from the house story: a sensible start, and wrong for every single point."
+    ]
+   ],
+   "end": 148.529
+  },
+  {
+   "start": 149.829,
+   "sents": [
+    [
+     149.829,
+     152.688,
+     "Next, measure how wrong the guess is at each point."
+    ],
+    [
+     152.968,
+     156.659,
+     "That gap is called the residual: the true value, minus the guess."
+    ]
+   ],
+   "end": 156.659
+  },
+  {
+   "start": 157.409,
+   "sents": [
+    [
+     157.409,
+     161.931,
+     "The first point is 3, and the guess is 7, so its residual is minus 4."
+    ],
+    [
+     162.211,
+     164.089,
+     "The guess is four too high."
+    ],
+    [
+     164.369,
+     167.825,
+     "The last point is 12, so its residual is plus 5."
+    ],
+    [
+     168.105,
+     169.534,
+     "Five too low."
+    ]
+   ],
+   "end": 169.534
+  },
+  {
+   "start": 170.284,
+   "sents": [
+    [
+     170.284,
+     173.356,
+     "The others are minus 2, minus 1 and plus 2."
+    ],
+    [
+     173.636,
+     178.692,
+     "So the five residuals are minus 4, minus 2, minus 1, plus 2 and plus 5."
+    ]
+   ],
+   "end": 178.692
+  },
+  {
+   "start": 179.442,
+   "sents": [
+    [
+     179.442,
+     181.042,
+     "Here's the key move."
+    ],
+    [
+     181.322,
+     184.629,
+     "The next tree is not trained on the original targets at all."
+    ],
+    [
+     184.909,
+     186.722,
+     "It's trained on these gaps."
+    ]
+   ],
+   "end": 186.722
+  },
+  {
+   "start": 188.022,
+   "sents": [
+    [
+     188.022,
+     193.163,
+     "So plot just the residuals: minus 4, minus 2, minus 1, plus 2 and plus 5."
+    ]
+   ],
+   "end": 193.163
+  },
+  {
+   "start": 193.913,
+   "sents": [
+    [
+     193.913,
+     199.097,
+     "Now fit the smallest possible tree: a single split, called a stump, or a depth-one tree."
+    ],
+    [
+     199.377,
+     203.217,
+     "The best cut here is between x equals 3 and x equals 4."
+    ]
+   ],
+   "end": 203.217
+  },
+  {
+   "start": 203.967,
+   "sents": [
+    [
+     203.967,
+     207.423,
+     "Each leaf answers with the average residual on its side."
+    ],
+    [
+     207.703,
+     211.735,
+     "On the left, minus 4, minus 2 and minus 1 make minus 7."
+    ],
+    [
+     212.015,
+     215.066,
+     "Over three, that's minus 2.333."
+    ]
+   ],
+   "end": 215.066
+  },
+  {
+   "start": 215.816,
+   "sents": [
+    [
+     215.816,
+     218.077,
+     "On the right, 2 plus 5 is 7."
+    ],
+    [
+     218.357,
+     220.875,
+     "Over two, that's plus 3.5."
+    ]
+   ],
+   "end": 220.875
+  },
+  {
+   "start": 221.625,
+   "sents": [
+    [
+     221.625,
+     227.001,
+     "So tree one, called h one, says: for the first three points, come down by about two and a third."
+    ],
+    [
+     227.281,
+     229.947,
+     "For the last two, go up by three and a half."
+    ]
+   ],
+   "end": 229.947
+  },
+  {
+   "start": 231.247,
+   "sents": [
+    [
+     231.247,
+     233.765,
+     "Now add the tree's correction to the guess."
+    ],
+    [
+     234.045,
+     235.495,
+     "But not all of it."
+    ],
+    [
+     235.775,
+     241.023,
+     "We multiply it by a small number called nu, the shrinkage rate, also called the learning rate."
+    ],
+    [
+     241.303,
+     244.013,
+     "Here nu is 0.5, so we add half."
+    ]
+   ],
+   "end": 244.013
+  },
+  {
+   "start": 244.763,
+   "sents": [
+    [
+     244.763,
+     250.203,
+     "On the left, 7 plus half of minus 2.333 is 5.833."
+    ],
+    [
+     250.483,
+     254.92,
+     "On the right, 7 plus half of 3.5 is 8.75."
+    ]
+   ],
+   "end": 254.92
+  },
+  {
+   "start": 255.67,
+   "sents": [
+    [
+     255.67,
+     259.425,
+     "So the first point moves from 7 down to about 5.8."
+    ],
+    [
+     259.705,
+     264.995,
+     "It doesn't go all the way to 4.667, which is where the full correction would take it."
+    ]
+   ],
+   "end": 264.995
+  },
+  {
+   "start": 266.295,
+   "sents": [
+    [
+     266.295,
+     267.618,
+     "Why hold back?"
+    ],
+    [
+     267.898,
+     269.754,
+     "Let's try it the other way."
+    ],
+    [
+     270.034,
+     275.794,
+     "Keep the same point: the target is 3, the guess is 7, the leaf says minus 2.333."
+    ],
+    [
+     276.074,
+     278.826,
+     "Now turn shrinkage off, so nu equals 1."
+    ],
+    [
+     279.106,
+     281.325,
+     "What's the new prediction for this point?"
+    ],
+    [
+     281.605,
+     283.29,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 283.29,
+   "ask": {
+    "q": "Target 3, guess 7, leaf −2.333, and ν = 1. What is the new prediction F₁?",
+    "at": 283.29,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 292.04,
+   "sents": [
+    [
+     292.04,
+     294.109,
+     "It's 4.667."
+    ],
+    [
+     294.389,
+     298.848,
+     "That point's residual shrinks to minus 1.667 in one go."
+    ],
+    [
+     299.128,
+     301.091,
+     "That looks great, for that point."
+    ]
+   ],
+   "end": 301.091
+  },
+  {
+   "start": 301.841,
+   "sents": [
+    [
+     301.841,
+     303.995,
+     "But the whole leaf moves together."
+    ],
+    [
+     304.275,
+     307.369,
+     "The point at x equals 3 has a target of 6."
+    ],
+    [
+     307.649,
+     309.825,
+     "It was only 1 below the guess."
+    ],
+    [
+     310.105,
+     313.539,
+     "With the full step it ends up 1.333 above."
+    ],
+    [
+     313.819,
+     317.275,
+     "With the half step, it was just 0.167 above."
+    ]
+   ],
+   "end": 317.275
+  },
+  {
+   "start": 318.025,
+   "sents": [
+    [
+     318.025,
+     321.951,
+     "A full-strength step chases this round's leaf average too hard."
+    ],
+    [
+     322.231,
+     327.116,
+     "Each tree also fits a little of that round's noise, and the full step bakes it all in."
+    ]
+   ],
+   "end": 327.116
+  },
+  {
+   "start": 328.416,
+   "sents": [
+    [
+     328.416,
+     330.315,
+     "Here's an everyday picture."
+    ],
+    [
+     330.595,
+     332.835,
+     "A recipe tastes slightly bland."
+    ],
+    [
+     333.115,
+     336.912,
+     "You add a pinch of salt, taste again, then decide on the next pinch."
+    ],
+    [
+     337.192,
+     340.136,
+     "You don't dump in a whole spoonful after one taste."
+    ]
+   ],
+   "end": 340.136
+  },
+  {
+   "start": 340.886,
+   "sents": [
+    [
+     340.886,
+     342.294,
+     "That's shrinkage."
+    ],
+    [
+     342.574,
+     349.785,
+     "A small nu, commonly between 0.01 and 0.3, means many more rounds to reach the same overall fit."
+    ]
+   ],
+   "end": 349.785
+  },
+  {
+   "start": 350.535,
+   "sents": [
+    [
+     350.535,
+     357.788,
+     "But each step is more careful, and in practice the finished model generalises better, meaning it does better on data it hasn't seen."
+    ]
+   ],
+   "end": 357.788
+  },
+  {
+   "start": 358.538,
+   "sents": [
+    [
+     358.538,
+     363.509,
+     "It's the same theme as the forest: many trees, none of them trusted too much on their own."
+    ],
+    [
+     363.789,
+     366.071,
+     "A forest gets there by averaging."
+    ],
+    [
+     366.351,
+     368.634,
+     "Boosting gets there with small steps."
+    ]
+   ],
+   "end": 368.634
+  },
+  {
+   "start": 369.934,
+   "sents": [
+    [
+     369.934,
+     372.494,
+     "Back to our five points, after one round."
+    ],
+    [
+     372.774,
+     376.635,
+     "Here are the old gaps, and the new ones, the target minus F one."
+    ]
+   ],
+   "end": 376.635
+  },
+  {
+   "start": 377.385,
+   "sents": [
+    [
+     377.385,
+     379.348,
+     "Most of them got smaller."
+    ],
+    [
+     379.628,
+     382.295,
+     "Add up their sizes, ignoring the signs."
+    ],
+    [
+     382.575,
+     384.943,
+     "Before the round, the total was 14."
+    ],
+    [
+     385.223,
+     388.551,
+     "After just one round, it's 7.333."
+    ],
+    [
+     388.831,
+     390.217,
+     "Roughly halved."
+    ]
+   ],
+   "end": 390.217
+  },
+  {
+   "start": 390.967,
+   "sents": [
+    [
+     390.967,
+     397.069,
+     "Round two would fit a new tree to these new gaps, using exactly the same steps, and shrink what's left again."
+    ],
+    [
+     397.349,
+     401.871,
+     "Every later round repeats the same move on whatever is still unexplained."
+    ]
+   ],
+   "end": 401.871
+  },
+  {
+   "start": 403.171,
+   "sents": [
+    [
+     403.171,
+     405.518,
+     "Now let's write down what we just did."
+    ],
+    [
+     405.798,
+     408.337,
+     "Start with one constant guess, F nought."
+    ],
+    [
+     408.617,
+     411.817,
+     "For squared error it's the mean: in our example, 7."
+    ]
+   ],
+   "end": 411.817
+  },
+  {
+   "start": 412.567,
+   "sents": [
+    [
+     412.567,
+     416.684,
+     "Add a small tree, h one, trained on what is still wrong: the residuals."
+    ]
+   ],
+   "end": 416.684
+  },
+  {
+   "start": 417.434,
+   "sents": [
+    [
+     417.434,
+     420.911,
+     "Apply only part of its correction: nu times h one."
+    ]
+   ],
+   "end": 420.911
+  },
+  {
+   "start": 421.661,
+   "sents": [
+    [
+     421.661,
+     422.941,
+     "Then repeat."
+    ],
+    [
+     423.221,
+     428.981,
+     "Every round starts from the model so far, and adds a shrunk tree fit to that model's leftover error."
+    ],
+    [
+     429.261,
+     433.635,
+     "In symbols: F m equals F m minus one, plus nu times h m."
+    ]
+   ],
+   "end": 433.635
+  },
+  {
+   "start": 434.385,
+   "sents": [
+    [
+     434.385,
+     439.249,
+     "Each round m is just our worked example again, run on whatever error is left."
+    ]
+   ],
+   "end": 439.249
+  },
+  {
+   "start": 440.549,
+   "sents": [
+    [
+     440.549,
+     442.725,
+     "The update has three named parts."
+    ],
+    [
+     443.005,
+     448.637,
+     "F m minus one is the ensemble so far: everything built in the earlier rounds, combined."
+    ]
+   ],
+   "end": 448.637
+  },
+  {
+   "start": 449.387,
+   "sents": [
+    [
+     449.387,
+     454.144,
+     "h m is this round's correction: a fresh tree, fit to what's still wrong right now."
+    ]
+   ],
+   "end": 454.144
+  },
+  {
+   "start": 454.894,
+   "sents": [
+    [
+     454.894,
+     459.438,
+     "And nu is the shrinkage rate: how much of that correction is actually applied."
+    ],
+    [
+     459.718,
+     463.409,
+     "Typically small, between 0.01 and 0.3."
+    ]
+   ],
+   "end": 463.409
+  },
+  {
+   "start": 464.159,
+   "sents": [
+    [
+     464.159,
+     471.647,
+     "Unroll the loop, and the final model after M rounds is simply the starting guess, plus every round's shrunk correction, added up."
+    ],
+    [
+     471.927,
+     474.465,
+     "The big sigma just means add them all."
+    ]
+   ],
+   "end": 474.465
+  },
+  {
+   "start": 475.765,
+   "sents": [
+    [
+     475.765,
+     480.096,
+     "The general recipe comes from Jerome Friedman, in 2001."
+    ],
+    [
+     480.376,
+     482.68,
+     "It needs one more word: the loss."
+    ],
+    [
+     482.96,
+     486.267,
+     "A loss function is a score for how wrong a prediction is."
+    ],
+    [
+     486.547,
+     488.616,
+     "Squared error is one choice."
+    ]
+   ],
+   "end": 488.616
+  },
+  {
+   "start": 489.366,
+   "sents": [
+    [
+     489.366,
+     492.907,
+     "Step two: for every training point, compute the pseudo-residual."
+    ],
+    [
+     493.187,
+     497.454,
+     "That's the negative gradient of the loss with respect to the current prediction."
+    ],
+    [
+     497.734,
+     501.979,
+     "The gradient is the slope: how the loss changes if you nudge the prediction."
+    ],
+    [
+     502.259,
+     507.251,
+     "So the negative gradient points, per point, the way that would most reduce that point's loss."
+    ]
+   ],
+   "end": 507.251
+  },
+  {
+   "start": 508.001,
+   "sents": [
+    [
+     508.001,
+     514.295,
+     "Step three: fit a fresh regression tree to those pseudo-residuals, using exactly the splitting from the trees class."
+    ],
+    [
+     514.575,
+     518.308,
+     "Its target is the pseudo-residual, not the original value."
+    ]
+   ],
+   "end": 518.308
+  },
+  {
+   "start": 519.058,
+   "sents": [
+    [
+     519.058,
+     522.301,
+     "Step four: add the new tree's correction, shrunk by nu."
+    ],
+    [
+     522.581,
+     525.354,
+     "Then repeat steps two to four, for M rounds."
+    ]
+   ],
+   "end": 525.354
+  },
+  {
+   "start": 526.654,
+   "sents": [
+    [
+     526.654,
+     527.955,
+     "But hold on."
+    ],
+    [
+     528.235,
+     531.35,
+     "In our example we fit the tree to plain residuals."
+    ],
+    [
+     531.63,
+     533.187,
+     "Where's the gradient?"
+    ],
+    [
+     533.467,
+     537.563,
+     "Take squared error: the loss is a half, times y minus F, squared."
+    ],
+    [
+     537.843,
+     540.787,
+     "What do you think the negative gradient works out to?"
+    ],
+    [
+     541.067,
+     542.689,
+     "Pause and decide."
+    ]
+   ],
+   "end": 542.689,
+   "ask": {
+    "q": "For squared-error loss, ½(y − F)², what does the negative gradient work out to?",
+    "at": 542.689,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 551.439,
+   "sents": [
+    [
+     551.439,
+     553.657,
+     "Take the slope with respect to F."
+    ],
+    [
+     553.937,
+     557.415,
+     "The half and the square cancel, and you get F minus y."
+    ]
+   ],
+   "end": 557.415
+  },
+  {
+   "start": 558.165,
+   "sents": [
+    [
+     558.165,
+     562.026,
+     "Flip the sign for the negative gradient, and it's y minus F."
+    ],
+    [
+     562.306,
+     564.418,
+     "That's the ordinary residual."
+    ],
+    [
+     564.698,
+     570.33,
+     "For squared error, fit a tree to the negative gradient means exactly: fit a tree to what's left over."
+    ]
+   ],
+   "end": 570.33
+  },
+  {
+   "start": 571.08,
+   "sents": [
+    [
+     571.08,
+     572.467,
+     "Back to the house."
+    ],
+    [
+     572.747,
+     577.675,
+     "Guess 300,000 dollars, and it's really worth 340,000."
+    ],
+    [
+     577.955,
+     582.968,
+     "The residual is 40,000 dollars: the exact gap the next tree should learn to close."
+    ]
+   ],
+   "end": 582.968
+  },
+  {
+   "start": 584.268,
+   "sents": [
+    [
+     584.268,
+     586.935,
+     "So why bother with the word gradient at all?"
+    ],
+    [
+     587.215,
+     589.967,
+     "Because the same machine works for other losses."
+    ],
+    [
+     590.247,
+     593.212,
+     "Each one just swaps in a different slope for step two."
+    ]
+   ],
+   "end": 593.212
+  },
+  {
+   "start": 593.962,
+   "sents": [
+    [
+     593.962,
+     598.293,
+     "Log-loss is used for classification, when the answer is yes or no."
+    ],
+    [
+     598.573,
+     602.669,
+     "Huber loss is used to be robust to outliers, the odd extreme point."
+    ],
+    [
+     602.949,
+     608.858,
+     "Quantile loss predicts a chosen percentile, say a high or low end of the range, instead of the middle."
+    ]
+   ],
+   "end": 608.858
+  },
+  {
+   "start": 609.608,
+   "sents": [
+    [
+     609.608,
+     611.229,
+     "One small detail."
+    ],
+    [
+     611.509,
+     617.739,
+     "Friedman's version also resets each new leaf's value to whatever minimises the real loss in that leaf."
+    ],
+    [
+     618.019,
+     622.2,
+     "For squared error, that's just the leaf's mean residual, exactly as we did."
+    ]
+   ],
+   "end": 622.2
+  },
+  {
+   "start": 623.5,
+   "sents": [
+    [
+     623.5,
+     625.399,
+     "Your turn, with new numbers."
+    ],
+    [
+     625.679,
+     631.353,
+     "Five points again, with targets 2, 6, 7, 11 and 14, and nu equals 0.5."
+    ]
+   ],
+   "end": 631.353
+  },
+  {
+   "start": 632.103,
+   "sents": [
+    [
+     632.103,
+     634.749,
+     "The mean is 40 over 5, which is 8."
+    ],
+    [
+     635.029,
+     639.807,
+     "So the residuals are minus 6, minus 2, minus 1, plus 3 and plus 6."
+    ]
+   ],
+   "end": 639.807
+  },
+  {
+   "start": 640.557,
+   "sents": [
+    [
+     640.557,
+     643.117,
+     "The best split is again x at most 3."
+    ],
+    [
+     643.397,
+     648.048,
+     "The left leaf is minus 6, minus 2, minus 1, over three: minus 3."
+    ],
+    [
+     648.328,
+     651.891,
+     "The right leaf is 3 plus 6, over two: 4.5."
+    ],
+    [
+     652.171,
+     656.971,
+     "The left side updates to 8 plus half of minus 3, which is 6.5."
+    ]
+   ],
+   "end": 656.971
+  },
+  {
+   "start": 657.721,
+   "sents": [
+    [
+     657.721,
+     659.321,
+     "Now you finish it."
+    ],
+    [
+     659.601,
+     661.755,
+     "What does the right side update to?"
+    ],
+    [
+     662.035,
+     663.721,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 663.721,
+   "ask": {
+    "q": "F₀ = 8, right leaf = 4.5, ν = 0.5. What is F₁ for x > 3?",
+    "at": 663.721,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 672.471,
+   "sents": [
+    [
+     672.471,
+     677.783,
+     "8 plus half of 4.5 is 8 plus 2.25: 10.25."
+    ],
+    [
+     678.063,
+     680.687,
+     "Same four moves as before, every round."
+    ]
+   ],
+   "end": 680.687
+  },
+  {
+   "start": 681.987,
+   "sents": [
+    [
+     681.987,
+     684.973,
+     "Now the most important honest point in the lesson."
+    ],
+    [
+     685.253,
+     693.381,
+     "Gradient-boosted trees are the dominant, most consistently winning method on tabular data, meaning tables of rows and feature columns."
+    ],
+    [
+     693.661,
+     696.755,
+     "That is well evidenced, as a claim about the method."
+    ]
+   ],
+   "end": 696.755
+  },
+  {
+   "start": 697.505,
+   "sents": [
+    [
+     697.505,
+     703.734,
+     "It says nothing about whether your particular set of FX or macro features holds a real, tradeable edge."
+    ],
+    [
+     704.014,
+     711.182,
+     "That's a separate question, answered only by honest out-of-sample testing on that exact feature set, with realistic costs."
+    ]
+   ],
+   "end": 711.182
+  },
+  {
+   "start": 711.932,
+   "sents": [
+    [
+     711.932,
+     714.492,
+     "Think of the world's best-selling kitchen knife."
+    ],
+    [
+     714.772,
+     716.372,
+     "It's genuinely great."
+    ],
+    [
+     716.652,
+     720.663,
+     "That tells you nothing about whether it's the right tool for tonight's recipe."
+    ]
+   ],
+   "end": 720.663
+  },
+  {
+   "start": 721.413,
+   "sents": [
+    [
+     721.413,
+     730.607,
+     "And because boosting is flexible enough to fit noise very convincingly, leak-free out-of-sample testing becomes more important with a model this powerful, not less."
+    ]
+   ],
+   "end": 730.607
+  },
+  {
+   "start": 731.907,
+   "sents": [
+    [
+     731.907,
+     738.371,
+     "Most quant data is a table: one row per stock-day, or per event, with dozens or hundreds of feature columns."
+    ],
+    [
+     738.651,
+     741.318,
+     "Linear models miss the nonlinear structure."
+    ],
+    [
+     741.598,
+     745.587,
+     "Neural networks are hard to tune on tables and need lots of data."
+    ]
+   ],
+   "end": 745.587
+  },
+  {
+   "start": 746.337,
+   "sents": [
+    [
+     746.337,
+     754.785,
+     "Boosting, a 1990s machine-learning idea, entered finance through credit scoring and default prediction, then return prediction."
+    ],
+    [
+     755.065,
+     763.193,
+     "Gu, Kelly and Xiu, in 2020, included boosted trees among the models that beat linear regressions on US stock returns."
+    ]
+   ],
+   "end": 763.193
+  },
+  {
+   "start": 763.943,
+   "sents": [
+    [
+     763.943,
+     775.122,
+     "What made it everyday desk tooling was fast, regularised software: XGBoost, by Chen and Guestrin in 2016, and Microsoft's LightGBM in 2017."
+    ],
+    [
+     775.402,
+     780.053,
+     "They train on millions of rows in minutes, and handle missing values natively."
+    ]
+   ],
+   "end": 780.053
+  },
+  {
+   "start": 780.803,
+   "sents": [
+    [
+     780.803,
+     787.011,
+     "In the research pipeline, it takes in the tree machinery and leak-free features, from the feature engineering class."
+    ],
+    [
+     787.291,
+     793.797,
+     "It hands on to a purged walk-forward test, then a deflated Sharpe ratio, to discount for the many variants tried."
+    ],
+    [
+     794.077,
+     798.835,
+     "It's the model most likely to find a real pattern, and the most likely to fit noise."
+    ]
+   ],
+   "end": 798.835
+  },
+  {
+   "start": 800.135,
+   "sents": [
+    [
+     800.135,
+     803.761,
+     "Almost nobody writes Friedman's algorithm from scratch today."
+    ],
+    [
+     804.041,
+     805.94,
+     "Three libraries dominate."
+    ],
+    [
+     806.22,
+     813.388,
+     "XGBoost adds a penalty on tree complexity, the number of leaves and the size of leaf values, right inside training."
+    ],
+    [
+     813.668,
+     819.044,
+     "It also learns where to send missing values, and uses fast histogram-based split finding."
+    ]
+   ],
+   "end": 819.044
+  },
+  {
+   "start": 819.794,
+   "sents": [
+    [
+     819.794,
+     826.962,
+     "LightGBM grows trees leaf-wise, expanding whichever leaf cuts the loss most, and leans hard on histograms."
+    ],
+    [
+     827.242,
+     834.687,
+     "It's often noticeably faster, but leaf-wise growth is a bit more prone to overfit small datasets without careful depth control."
+    ]
+   ],
+   "end": 834.687
+  },
+  {
+   "start": 835.437,
+   "sents": [
+    [
+     835.437,
+     840.067,
+     "CatBoost is built around careful handling of categories, like a currency name."
+    ],
+    [
+     840.347,
+     849.84,
+     "It avoids the target leakage that naive target-encoding can bring in, and uses an ordering scheme to reduce a bias from re-using the same data across rounds."
+    ]
+   ],
+   "end": 849.84
+  },
+  {
+   "start": 850.59,
+   "sents": [
+    [
+     850.59,
+     855.881,
+     "All three keep the same core: fit each tree to the loss's negative gradient, and shrink its step."
+    ],
+    [
+     856.161,
+     860.513,
+     "The extras are about speed and messy real data, not a different algorithm."
+    ]
+   ],
+   "end": 860.513
+  },
+  {
+   "start": 861.813,
+   "sents": [
+    [
+     861.813,
+     864.351,
+     "Three ways boosting quietly goes wrong."
+    ],
+    [
+     864.631,
+     866.637,
+     "One: too many rounds overfits."
+    ],
+    [
+     866.917,
+     875.258,
+     "Each round can only lower the training error, so with enough rounds and a big enough nu, training error heads toward zero, just like a tree that never stops."
+    ],
+    [
+     875.538,
+     879.698,
+     "Early stopping on a genuine validation set is standard, not optional."
+    ]
+   ],
+   "end": 879.698
+  },
+  {
+   "start": 880.448,
+   "sents": [
+    [
+     880.448,
+     884.949,
+     "Two: from the training curve alone, fitting noise looks identical to fitting signal."
+    ],
+    [
+     885.229,
+     895.043,
+     "Even a validation loss can fall right along with it, if that split leaked information, like a look-ahead feature, or a category encoding fit on all the data before splitting."
+    ],
+    [
+     895.323,
+     898.288,
+     "Only data held out in time tells them apart."
+    ]
+   ],
+   "end": 898.288
+  },
+  {
+   "start": 899.038,
+   "sents": [
+    [
+     899.038,
+     903.518,
+     "Three: the built-in feature importance scores carry the same bias as a forest's."
+    ],
+    [
+     903.798,
+     906.891,
+     "They favour features with many possible cut-offs."
+    ],
+    [
+     907.171,
+     912.035,
+     "The fix is unchanged: prefer permutation importance, or a proper held-out check."
+    ]
+   ],
+   "end": 912.035
+  },
+  {
+   "start": 912.785,
+   "sents": [
+    [
+     912.785,
+     919.761,
+     "The leakage ideas are in the feature engineering class, and the honest split is in walk-forward and purged cross-validation."
+    ]
+   ],
+   "end": 919.761
+  },
+  {
+   "start": 921.061,
+   "sents": [
+    [
+     921.061,
+     923.963,
+     "An illustrative afternoon, not a real event."
+    ],
+    [
+     924.243,
+     930.408,
+     "You fit a boosted model to daily FX features, predicting next-day returns, with nu at 0.1."
+    ],
+    [
+     930.688,
+     934.144,
+     "After a few thousand rounds, the training loss is still falling."
+    ]
+   ],
+   "end": 934.144
+  },
+  {
+   "start": 934.894,
+   "sents": [
+    [
+     934.894,
+     937.369,
+     "The validation loss is falling too."
+    ],
+    [
+     937.649,
+     941.553,
+     "It's measured on a random 20 percent of rows, from the same years."
+    ],
+    [
+     941.833,
+     946.163,
+     "A colleague says the curves prove it generalises, and wants to size it up."
+    ],
+    [
+     946.443,
+     948.214,
+     "Is that a real edge?"
+    ],
+    [
+     948.494,
+     949.731,
+     "What do you do?"
+    ],
+    [
+     950.011,
+     951.633,
+     "Pause and decide."
+    ]
+   ],
+   "end": 951.633,
+   "ask": {
+    "q": "Both curves still fall, on a random 20% of rows from the same years. Is that evidence of edge? What do you do?",
+    "at": 951.633,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 961.383,
+   "sents": [
+    [
+     961.383,
+     962.449,
+     "Not yet."
+    ],
+    [
+     962.729,
+     966.292,
+     "The training curve proves nothing, because every round lowers it."
+    ],
+    [
+     966.572,
+     975.895,
+     "And rows picked at random from the same years share regimes and neighbouring days with the training rows, so that validation loss can fall right along with an overfit model."
+    ]
+   ],
+   "end": 975.895
+  },
+  {
+   "start": 976.645,
+   "sents": [
+    [
+     976.645,
+     982.383,
+     "A smaller nu is not wrong, but with the same leaky validation set you still can't tell when to stop."
+    ],
+    [
+     982.663,
+     989.383,
+     "The answer: re-split by time, hold out a later period with a purge gap, early-stop on that, and test it net of costs."
+    ]
+   ],
+   "end": 989.383
+  },
+  {
+   "start": 990.683,
+   "sents": [
+    [
+     990.683,
+     992.753,
+     "So, what did our own desk find?"
+    ],
+    [
+     993.033,
+     997.043,
+     "The lesson page calls this a concept, with no desk verdict box."
+    ],
+    [
+     997.323,
+     1002.913,
+     "But boosted models have been tested here, and the ledger has three results that fit this lesson's warning."
+    ]
+   ],
+   "end": 1002.913
+  },
+  {
+   "start": 1003.663,
+   "sents": [
+    [
+     1003.663,
+     1011.364,
+     "First, a boosted meta-model, a filter on top of an existing rule, tried to pick the best fifth of touches of our volatility lines."
+    ],
+    [
+     1011.644,
+     1017.959,
+     "On unseen data, its picks still lost 0.038 R per trade, where R is one unit of risk."
+    ],
+    [
+     1018.239,
+     1021.183,
+     "All touches lost 0.094 R."
+    ],
+    [
+     1021.463,
+     1024.236,
+     "It avoided some losses, but picked no winners."
+    ],
+    [
+     1024.516,
+     1029.337,
+     "The ledger banks it as underpowered: too small to tell, and says not to trade through it."
+    ]
+   ],
+   "end": 1029.337
+  },
+  {
+   "start": 1030.087,
+   "sents": [
+    [
+     1030.087,
+     1037.383,
+     "Second, on whether the day's high or low is already in, a boosted model with many indicators did beat the simple page model."
+    ],
+    [
+     1037.663,
+     1044.191,
+     "But a model with only the geometry, how far price has pulled back, the hour, and the range used, got almost all of that."
+    ],
+    [
+     1044.471,
+     1047.266,
+     "The indicators added under half a percent."
+    ],
+    [
+     1047.546,
+     1051.194,
+     "The ledger banks the indicators as null: nothing found."
+    ]
+   ],
+   "end": 1051.194
+  },
+  {
+   "start": 1051.944,
+   "sents": [
+    [
+     1051.944,
+     1061.608,
+     "Third, a plain count table on those same simple inputs reached 96 percent of what a boosted geometry model did, and its probabilities are well calibrated."
+    ],
+    [
+     1061.888,
+     1065.664,
+     "That one held up, and it's the simple table that runs on the site."
+    ],
+    [
+     1065.944,
+     1068.205,
+     "Description, not a direction call."
+    ]
+   ],
+   "end": 1068.205
+  },
+  {
+   "start": 1069.505,
+   "sents": [
+    [
+     1069.505,
+     1070.721,
+     "Let's recap."
+    ],
+    [
+     1071.001,
+     1076.377,
+     "Boosting builds trees one after another, each fit to what the ensemble so far still gets wrong."
+    ],
+    [
+     1076.657,
+     1079.473,
+     "For squared error, that's literally the residual."
+    ]
+   ],
+   "end": 1079.473
+  },
+  {
+   "start": 1080.223,
+   "sents": [
+    [
+     1080.223,
+     1082.634,
+     "Each tree's correction is shrunk by nu."
+    ],
+    [
+     1082.914,
+     1086.093,
+     "Small steps take more rounds, but generalise better."
+    ]
+   ],
+   "end": 1086.093
+  },
+  {
+   "start": 1086.843,
+   "sents": [
+    [
+     1086.843,
+     1091.28,
+     "And the strongest general method is not proof that your features hold an edge."
+    ],
+    [
+     1091.56,
+     1098.579,
+     "A model this flexible needs the strictest test: early stopping and validation on data held out in time, after costs."
+    ]
+   ],
+   "end": 1098.579
+  },
+  {
+   "start": 1099.329,
+   "sents": [
+    [
+     1099.329,
+     1103.318,
+     "The full lesson has the live update calculator and practice rounds."
+    ],
+    [
+     1103.598,
+     1105.027,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1105.027
+  }
+ ]
+}
