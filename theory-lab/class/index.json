@@ -827,6 +827,13 @@
    "lesson": "lessons/multiple-testing.html"
   },
   {
+   "slug": "multivariate-correlated-sdes",
+   "title": "Correlated random processes and the Cholesky recipe, from scratch",
+   "minutes": 19,
+   "blurb": "How two independent dice rolls become two correlated price moves: the vector SDE, where covariance comes from, the Cholesky recipe, and why a broken matrix or a small run can fool you. No maths background needed.",
+   "lesson": "lessons/multivariate-correlated-sdes.html"
+  },
+  {
    "slug": "nelson-siegel-svensson",
    "title": "Nelson-Siegel and Svensson, from scratch",
    "minutes": 19,
