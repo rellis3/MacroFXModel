@@ -45,7 +45,7 @@ test('the pill row follows the map in the page, offers all five sections, and To
   assert.ok(order[iHero - 1].includes('ovs-herobar'), 'the fold bar sits right above the map');
   assert.ok(order[iHero + 1].includes('ovs-pills'), 'the pills come right after the map');
   assert.equal(sec.querySelectorAll('[data-ovsub]').length, 5);
-  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.book', 'panel.ov.regime', 'panel.ov.riskwarn', 'panel.ov.week'].sort());
+  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.regime', 'panel.ov.riskwarn', 'panel.ov.week'].sort());
   assert.equal(shown('panel.ov.hero'), true);
   assert.equal(shown('panel.ov.wire'), false);
   assert.equal(shown('panel.ov.strength'), false);
@@ -142,7 +142,7 @@ test('the remembered section opens on the next visit; a #overview/ address wins 
   assert.equal(pressed(setup({ saved: 'risk' }).sec, 'risk'), 'true');
   const b = setup({ saved: 'risk', hash: '#overview/desk' });
   assert.equal(pressed(b.sec, 'desk'), 'true');
-  assert.ok(b.shown('panel.ov.playbooks') && !b.shown('panel.ov.book'));
+  assert.ok(b.shown('panel.ov.tradewatch') && !b.shown('panel.ov.book'));
 });
 
 test('a section whose blocks are all off for the session is not offered; with one section left there is no pill row, no fold bar and nothing is hidden', () => {
@@ -173,7 +173,7 @@ test('keys: arrows move along the pills, Home and End jump, and the arrow keys a
   const e = doc.fire('keydown', pill('today'), { key: 'ArrowLeft' });
   assert.equal(e.defaultPrevented, true);
   assert.equal(pressed(sec, 'desk'), 'true');
-  assert.ok(open().includes('panel.ov.playbooks'));
+  assert.ok(open().includes('panel.ov.tradewatch'));
 });
 
 test('the hook: openOverviewSection takes a section id or a block id, and opens the Overview tab first', () => {

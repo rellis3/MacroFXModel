@@ -55,7 +55,9 @@ test('status strip, then and now, details', () => {
   // a card a session update changed: the morning as written, then the call now (owner 2026-11-29: the current card is the call)
   const u = thenNowHtml({ card: { ...card, rating: 'FLAT', size: 0, update: { label: 'London open update', was: 'SHORT', why: 'New fact contradicts the short. More.' } }, m: null, rows: [] });
   assert.match(u, /Morning<\/span><span class=""><b>short<\/b>/);
-  assert.match(u, /Call now<\/span><span class="gold"><b>flat<\/b> 0 <span class="muted">\(London open update\): New fact contradicts the short\.<\/span>/);
+  assert.match(u, /Call now<\/span><span class="gold"><b>flat<\/b> <span class="muted">\(London open update\): New fact contradicts the short\.<\/span>/, 'the call now is a direction, never a size (owner 2026-11-29)');
+  const u2 = thenNowHtml({ card: { ...card, rating: 'LONG', conviction: 'medium', size: 0.4, update: { label: 'New York open update', was: 'SHORT', why: 'Turned.' } }, m: null, rows: [], change: '<div class="bl-chg">x</div>' });
+  assert.match(u2, /<b>long<\/b>, medium conviction <span/); assert.doesNotMatch(u2, /0\.4/); assert.match(u2, /ct-tn-chg"><div class="bl-chg">x/);
   assert.match(t, /Next levels/);
   assert.match(t, /Plan out/);
   assert.equal(details('x', ''), '');

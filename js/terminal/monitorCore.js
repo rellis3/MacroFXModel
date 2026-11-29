@@ -55,9 +55,9 @@ export const COLUMNS = [
   { id: 'chg', label: '24h', help: 'Change against the close 24 hours before the latest bar. While a market is shut it is the last day of trading.', align: 'r' },
   { id: 'used', label: 'Range used', help: 'How much of the forecast day\'s median range has been used so far (100% = the median). While a market is shut: the last finished session. Only for markets the forecast covers.', align: 'r' },
   { id: 'iv', label: 'IV / σ', help: 'The options-implied daily sigma divided by the forecast sigma. Above the band: options price more movement than the lines assume; below: less. How much, not which way. Only the markets with an implied-vol number.', align: 'r' },
-  { id: 'call', label: 'Desk call', help: 'The desk book\'s card for this market as it stands (the morning card with any London or New York open update applied): its direction, conviction grade and size. A dash when the book has no card for it. Direction is context only (null in the Evidence Book), never a signal.', align: 'l' },
-  { id: 'entry', label: 'To entry', help: 'How far price is from the card\'s entry zone, in u (the day\'s usual move from the open: half the p50 range). "in zone" when price is inside it. Only markets with a sized card.', align: 'r' },
-  { id: 'inval', label: 'To invalid', help: 'How much room price has before the card\'s invalidation level, in u. "through" when price is already past it. Only markets with a sized card.', align: 'r' },
+  { id: 'call', label: 'Desk view', help: 'The desk book\'s card for this market as it stands (the morning card with any London or New York open update applied): its direction and conviction (the size is under Levels & trade plan). A dash when the book has no card for it. Direction is context only (null in the Evidence Book), never a signal.', align: 'l' },
+  { id: 'entry', trade: true, label: 'To entry', help: 'How far price is from the card\'s entry zone, in u (the day\'s usual move from the open: half the p50 range). "in zone" when price is inside it. Only markets with a sized card.', align: 'r' },
+  { id: 'inval', trade: true, label: 'To invalid', help: 'How much room price has before the card\'s invalidation level, in u. "through" when price is already past it. Only markets with a sized card.', align: 'r' },
   { id: 'next', label: 'Next release', help: 'The next release for either currency of the pair (US for indices, metals and energy), at the importance picked beside the monitor: headline releases only (rate decisions, CPI, jobs, GDP, ISM/PMI, retail sales), every high-impact one, or high and medium.', align: 'l' },
   { id: 'age', label: 'Quote age', help: 'How old the last price is. Amber after 10 minutes and red after an hour while the market is open; "shut" at the weekend.', align: 'r' },
 ];
@@ -188,7 +188,12 @@ export function sortRows(rows, col, dir = 1) {
   });
 }
 
-export const callText = c => `${c.word}${c.grade && c.sign ? `, ${c.grade}${/^[a-z]/.test(c.grade) ? ' conviction' : ''}` : ''}${c.size != null ? ` · size ${c.size}` : ''}`;
+// the view in words, never a size (owner 2026-11-29, bias first): "Long, medium conviction". The size is the trade layer: sizeText, shown under Levels & trade plan.
+export const callText = c => `${c.word}${c.grade && c.sign ? `, ${c.grade}${/^[a-z]/.test(c.grade) ? ' conviction' : ''}` : ''}`;
+export const sizeText = c => (c?.size != null ? String(c.size) : '');
+/** The columns of the main table: the trade columns (to entry, to invalid) sit in the Levels & trade plan fold under it instead. */
+export const VIEW_COLUMNS = COLUMNS.filter(c => !c.trade);
+export const TRADE_COLUMNS = COLUMNS.filter(c => c.trade);
 export const entryText = d => (!d?.entry ? '' : d.entry.side === 'in' ? 'in zone' : `${d.entry.u.toFixed(1)}u ${d.entry.side}`);
 export const invalText = d => (d?.invalid == null ? '' : d.invalid <= 0 ? 'through' : `${d.invalid.toFixed(1)}u`);
 /** The rows as the table shows them, for CSV export (plain text cells, same order as COLUMNS). */
