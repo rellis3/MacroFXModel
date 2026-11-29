@@ -1,0 +1,3573 @@
+{
+ "slug": "data-architecture-storage-versioning",
+ "title": "Data architecture and versioning, from scratch",
+ "lesson": "lessons/data-architecture-storage-versioning.html",
+ "minutes": 21,
+ "blurb": "Why price history is stored by columns, why two copies of the same number always drift, how lineage and schema versions make every value rebuildable, and how one stale server cost Knight Capital about $440 million in 45 minutes.",
+ "sources": [
+  "lessons/data-architecture-storage-versioning.html",
+  "js/deskEvidence.js: backtest-artifacts",
+  "code check 2026-11-29: js/volBacktestM1Engine.js, js/localM1Loader.js, data-rules faults-log"
+ ],
+ "scenes": [
+  {
+   "title": "Two accountants, one company",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with two accountants at the same company. Each one keeps their own spreadsheet of adjusted revenue for the same past years.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two spreadsheets, one company",
+       "size": 26
+      },
+      {
+       "icon": "pa",
+       "name": "person",
+       "x": 130,
+       "y": 62,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "accountant A"
+      },
+      {
+       "icon": "pb",
+       "name": "person",
+       "x": 580,
+       "y": 62,
+       "s": 0.9,
+       "tone": "purple",
+       "label": "accountant B"
+      }
+     ]
+    },
+    {
+     "say": "Each applies similar correction rules by hand, but not quite the same ones. For the first year or two, the two spreadsheets agree closely.",
+     "do": [
+      {
+       "box": "sa",
+       "x": 60,
+       "y": 200,
+       "w": 300,
+       "h": 70,
+       "text": "spreadsheet A",
+       "sub": "A's own rules",
+       "tone": "blue"
+      },
+      {
+       "box": "sb",
+       "x": 440,
+       "y": 200,
+       "w": 300,
+       "h": 70,
+       "text": "spreadsheet B",
+       "sub": "B's own rules",
+       "tone": "purple"
+      },
+      {
+       "note": "ag",
+       "x": 400,
+       "y": 300,
+       "text": "years 1 and 2: they agree",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three years later, after a dozen small judgment calls on each side, the numbers for the same year have quietly drifted apart. Nobody can say which one is right, or even why they differ.",
+     "do": [
+      {
+       "hide": "ag"
+      },
+      {
+       "note": "dg",
+       "x": 400,
+       "y": 300,
+       "text": "year 3: they differ, and nobody knows why",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "pulse": "sa"
+      },
+      {
+       "pulse": "sb"
+      }
+     ]
+    },
+    {
+     "say": "Neither did anything obviously wrong. The failure is having two sources of truth for one fact.",
+     "do": [
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 345,
+       "text": "the mistake: two copies of one fact",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The fix is one versioned pipeline that everyone reads from, with a record of what produced every value. That's this whole lesson.",
+     "do": [
+      {
+       "box": "fix",
+       "x": 150,
+       "y": 370,
+       "w": 500,
+       "h": 56,
+       "text": "one versioned source + a record",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The layer underneath",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is the last of five lessons on data engineering. The earlier ones cover the stages: bringing data in, cleaning it, adjusting it, and serving it as it was known at the time.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the layer underneath",
+       "size": 26
+      },
+      {
+       "box": "in",
+       "x": 40,
+       "y": 80,
+       "w": 165,
+       "h": 60,
+       "text": "bring in",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "cl",
+       "x": 225,
+       "y": 80,
+       "w": 165,
+       "h": 60,
+       "text": "clean",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "ad",
+       "x": 410,
+       "y": 80,
+       "w": 165,
+       "h": 60,
+       "text": "adjust",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "pit",
+       "x": 595,
+       "y": 80,
+       "w": 165,
+       "h": 60,
+       "text": "as known then",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Adjusting means fixing price history for corporate actions, events like a stock split or a dividend, and for futures rolling from one contract to the next.",
+     "do": [
+      {
+       "note": "adn",
+       "x": 400,
+       "y": 170,
+       "text": "adjust = allow for splits, dividends and futures rolls",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Every one of those stages produces a value that has to live somewhere. This lesson isn't another stage. It's the layer underneath all of them.",
+     "do": [
+      {
+       "box": "base",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 60,
+       "text": "storage · versioning · lineage",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That layer has three jobs. Keep values durable, so they last. Make them safe for more than one user to trust. And make them reproducible, so anyone can rebuild them later.",
+     "do": [
+      {
+       "box": "j1",
+       "x": 40,
+       "y": 300,
+       "w": 225,
+       "h": 60,
+       "text": "durable",
+       "sub": "it lasts",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "j2",
+       "x": 287,
+       "y": 300,
+       "w": 225,
+       "h": 60,
+       "text": "trusted",
+       "sub": "by many users",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "j3",
+       "x": 535,
+       "y": 300,
+       "w": 225,
+       "h": 60,
+       "text": "reproducible",
+       "sub": "can be rebuilt",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Rerunning an old result needs the exact old version of the data, on demand. This layer is what hands it over.",
+     "do": [
+      {
+       "note": "pin",
+       "x": 400,
+       "y": 400,
+       "text": "\"rerun my result\" needs the exact old data, on demand",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rows or columns?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a filing cabinet with one folder per person. You only ever want one thing: everyone's birthday.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how should a table sit on disk?",
+       "size": 26
+      },
+      {
+       "icon": "cab",
+       "name": "scroll",
+       "x": 360,
+       "y": 120,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "one folder per person"
+      }
+     ]
+    },
+    {
+     "say": "Price history has a similar shape. It's a table with long, mostly numeric columns, like time, prices and volume, one row per minute.",
+     "do": [
+      {
+       "hide": "cab"
+      },
+      {
+       "line": "gbox",
+       "points": [
+        [
+         140,
+         80
+        ],
+        [
+         660,
+         80
+        ],
+        [
+         660,
+         280
+        ],
+        [
+         140,
+         280
+        ],
+        [
+         140,
+         80
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "line": "ghd",
+       "points": [
+        [
+         140,
+         110
+        ],
+        [
+         660,
+         110
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "line": "gv1",
+       "points": [
+        [
+         205,
+         80
+        ],
+        [
+         205,
+         280
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gv2",
+       "points": [
+        [
+         270,
+         80
+        ],
+        [
+         270,
+         280
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gv3",
+       "points": [
+        [
+         335,
+         80
+        ],
+        [
+         335,
+         280
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gv4",
+       "points": [
+        [
+         400,
+         80
+        ],
+        [
+         400,
+         280
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gv5",
+       "points": [
+        [
+         465,
+         80
+        ],
+        [
+         465,
+         280
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gv6",
+       "points": [
+        [
+         530,
+         80
+        ],
+        [
+         530,
+         280
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gv7",
+       "points": [
+        [
+         595,
+         80
+        ],
+        [
+         595,
+         280
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gh1",
+       "points": [
+        [
+         140,
+         144
+        ],
+        [
+         660,
+         144
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gh2",
+       "points": [
+        [
+         140,
+         178
+        ],
+        [
+         660,
+         178
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gh3",
+       "points": [
+        [
+         140,
+         212
+        ],
+        [
+         660,
+         212
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "line": "gh4",
+       "points": [
+        [
+         140,
+         246
+        ],
+        [
+         660,
+         246
+        ]
+       ],
+       "width": 1
+      },
+      {
+       "note": "gc0",
+       "x": 172,
+       "y": 100,
+       "text": "time",
+       "size": 15
+      },
+      {
+       "note": "gc1",
+       "x": 237,
+       "y": 100,
+       "text": "open",
+       "size": 15
+      },
+      {
+       "note": "gc2",
+       "x": 302,
+       "y": 100,
+       "text": "high",
+       "size": 15
+      },
+      {
+       "note": "gc3",
+       "x": 367,
+       "y": 100,
+       "text": "low",
+       "size": 15
+      },
+      {
+       "note": "gc4",
+       "x": 432,
+       "y": 100,
+       "text": "close",
+       "size": 15
+      },
+      {
+       "note": "gc5",
+       "x": 497,
+       "y": 100,
+       "text": "vol",
+       "size": 15
+      },
+      {
+       "note": "gc6",
+       "x": 562,
+       "y": 100,
+       "text": "bid",
+       "size": 15
+      },
+      {
+       "note": "gc7",
+       "x": 627,
+       "y": 100,
+       "text": "ask",
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "Row storage keeps each row together, like keeping each person's whole folder together. To read one value from each row, you pull out every full row.",
+     "do": [
+      {
+       "line": "rs0",
+       "points": [
+        [
+         146,
+         127
+        ],
+        [
+         654,
+         127
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "line": "rs1",
+       "points": [
+        [
+         146,
+         161
+        ],
+        [
+         654,
+         161
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "line": "rs2",
+       "points": [
+        [
+         146,
+         195
+        ],
+        [
+         654,
+         195
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "line": "rs3",
+       "points": [
+        [
+         146,
+         229
+        ],
+        [
+         654,
+         229
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "line": "rs4",
+       "points": [
+        [
+         146,
+         263
+        ],
+        [
+         654,
+         263
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "rsn",
+       "x": 400,
+       "y": 330,
+       "text": "row storage: read every whole row",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now a question. A backtest wants just time and close, for last year. Which reads less: storage by rows, or storage by columns? Pause and decide.",
+     "ask": {
+      "q": "A backtest needs only time and close over a year. Row storage or column storage: which reads less?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Column storage. It keeps each column's values side by side, so the query reads just those two columns and skips the rest. Here that's two columns out of eight.",
+     "do": [
+      {
+       "hide": "rs0"
+      },
+      {
+       "hide": "rs1"
+      },
+      {
+       "hide": "rs2"
+      },
+      {
+       "hide": "rs3"
+      },
+      {
+       "hide": "rs4"
+      },
+      {
+       "hide": "rsn"
+      },
+      {
+       "line": "ct",
+       "points": [
+        [
+         143,
+         83
+        ],
+        [
+         202,
+         83
+        ],
+        [
+         202,
+         277
+        ],
+        [
+         143,
+         277
+        ],
+        [
+         143,
+         83
+        ]
+       ],
+       "width": 4,
+       "tone": "green"
+      },
+      {
+       "line": "cc",
+       "points": [
+        [
+         403,
+         83
+        ],
+        [
+         462,
+         83
+        ],
+        [
+         462,
+         277
+        ],
+        [
+         403,
+         277
+        ],
+        [
+         403,
+         83
+        ]
+       ],
+       "width": 4,
+       "tone": "green"
+      },
+      {
+       "note": "csn",
+       "x": 400,
+       "y": 330,
+       "text": "column storage: read only 2 of the 8 columns",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's the usual question for historical data: a few columns over a date range.",
+     "do": [
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 375,
+       "text": "usual question: few columns, long date range",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three reasons columns win",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Formats that store data column by column are now the standard for big price archives. The best known is Parquet, a widely used file format built this way.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "columnar storage: three reasons",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Reason one: fast reads. A query that needs only close and time reads only those columns, not every field in every row.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "fast reads",
+       "sub": "only the columns needed",
+       "tone": "green",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Reason two: compression. Values in one column look like their neighbours. A page that says 1985, 1985, 1986, 1985 squashes down far more easily than one mixing birthdays with addresses and phone numbers.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 285,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "compression",
+       "sub": "neighbours look alike",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "note": "cz",
+       "x": 400,
+       "y": 220,
+       "text": "1985, 1985, 1986, 1985  →  easy to squash",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Reason three: schema evolution. A good columnar format can add a new column to future files without breaking a reader that only knows the old columns.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 530,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "schema evolution",
+       "sub": "add columns safely",
+       "tone": "green",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Columns aren't right for every job. A live system that appends single ticks and reads each one straight back has different needs.",
+     "do": [
+      {
+       "box": "live",
+       "x": 40,
+       "y": 260,
+       "w": 340,
+       "h": 90,
+       "text": "live: append one tick,\nread it straight back",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "hist",
+       "x": 420,
+       "y": 260,
+       "w": 340,
+       "h": 90,
+       "text": "history: big backtests\nover long ranges",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "But for big historical archives, columns won for structural reasons, not fashion.",
+     "do": [
+      {
+       "note": "fash",
+       "x": 400,
+       "y": 395,
+       "text": "structure, not fashion",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One list on the fridge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next idea. Two roommates share a kitchen, and each keeps their own shopping list for it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "single source of truth",
+       "size": 26
+      },
+      {
+       "box": "l1",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 120,
+       "text": "list 1",
+       "sub": "roommate A",
+       "tone": "blue"
+      },
+      {
+       "box": "l2",
+       "x": 440,
+       "y": 80,
+       "w": 300,
+       "h": 120,
+       "text": "list 2",
+       "sub": "roommate B",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "At first the lists match. Then one crosses something off a bit differently, or adds a substitute the other doesn't know about, and quietly the lists stop matching.",
+     "do": [
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 225,
+       "text": "small differences pile up: the lists stop matching",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The better way is one list taped to the fridge. Everyone reads the same list.",
+     "do": [
+      {
+       "box": "fr",
+       "x": 220,
+       "y": 255,
+       "w": 360,
+       "h": 60,
+       "text": "one list on the fridge",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In data, that's a single source of truth. Each derived number, like an adjusted close, is computed by exactly one pipeline. Everyone else reads it, and never recomputes it.",
+     "do": [
+      {
+       "box": "def",
+       "x": 60,
+       "y": 335,
+       "w": 680,
+       "h": 80,
+       "text": "one pipeline computes it",
+       "sub": "everyone else reads it, never recomputes it",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why copies drift",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why is this so hard in practice? Because two separate versions of the same sum almost never stay identical, bit for bit, over time.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "why two copies drift",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A rounding rule chosen slightly differently. An edge case handled slightly differently. A bug fixed in one copy but not the other. A split or a roll adjusted a slightly different way.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 175,
+       "y": 110,
+       "text": "rounding rule",
+       "tone": "red"
+      },
+      {
+       "chip": "c2",
+       "x": 175,
+       "y": 165,
+       "text": "edge case",
+       "tone": "red"
+      },
+      {
+       "chip": "c3",
+       "x": 175,
+       "y": 220,
+       "text": "bug fixed in one copy",
+       "tone": "red"
+      },
+      {
+       "chip": "c4",
+       "x": 175,
+       "y": 275,
+       "text": "different adjustment",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each is small, but together they open a slow, silent gap. This chart is an illustration: the gap between two copies after two small changes.",
+     "do": [
+      {
+       "chart": "dc",
+       "x": 360,
+       "y": 80,
+       "w": 410,
+       "h": 240,
+       "title": "gap between copies (illustration)",
+       "xd": [
+        0,
+        25.5
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         12,
+         "1 yr"
+        ],
+        [
+         24,
+         "2 yrs"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "gs",
+       "chart": "dc",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.0
+        ],
+        [
+         2,
+         0.0
+        ],
+        [
+         3,
+         0.0
+        ],
+        [
+         4,
+         0.0
+        ],
+        [
+         5,
+         0.0
+        ],
+        [
+         6,
+         0.0
+        ],
+        [
+         7,
+         0.12
+        ],
+        [
+         8,
+         0.24
+        ],
+        [
+         9,
+         0.36
+        ],
+        [
+         10,
+         0.48
+        ],
+        [
+         11,
+         0.6
+        ],
+        [
+         12,
+         0.72
+        ],
+        [
+         13,
+         0.84
+        ],
+        [
+         14,
+         0.96
+        ],
+        [
+         15,
+         1.33
+        ],
+        [
+         16,
+         1.7
+        ],
+        [
+         17,
+         2.07
+        ],
+        [
+         18,
+         2.44
+        ],
+        [
+         19,
+         2.81
+        ],
+        [
+         20,
+         3.18
+        ],
+        [
+         21,
+         3.55
+        ],
+        [
+         22,
+         3.92
+        ],
+        [
+         23,
+         4.29
+        ],
+        [
+         24,
+         4.66
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600
+      },
+      {
+       "dot": "d6",
+       "chart": "dc",
+       "at": [
+        6,
+        0
+       ],
+       "text": "change 1",
+       "dy": -14
+      },
+      {
+       "dot": "d14",
+       "chart": "dc",
+       "at": [
+        14,
+        0.96
+       ],
+       "text": "change 2",
+       "dx": -6,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "The trap: \"our two systems compute it the same way\" is almost never re-checked. It was true on day one, so it's assumed true forever.",
+     "do": [
+      {
+       "box": "trap",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 70,
+       "text": "\"we compute it the same way\"",
+       "sub": "true on day one, never re-checked",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two teams, two years",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how it plays out. A research team and a risk team each build their own daily adjusted close. Research feeds backtests, and risk feeds the exposure reports.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two teams, two adjusted closes",
+       "size": 26
+      },
+      {
+       "box": "raw",
+       "x": 300,
+       "y": 70,
+       "w": 200,
+       "h": 56,
+       "text": "same raw feed",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "res",
+       "x": 60,
+       "y": 170,
+       "w": 280,
+       "h": 70,
+       "text": "research copy",
+       "sub": "feeds backtests",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "rsk",
+       "x": 460,
+       "y": 170,
+       "w": 280,
+       "h": 70,
+       "text": "risk copy",
+       "sub": "feeds exposure reports",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "raw",
+        "res"
+       ]
+      },
+      {
+       "arrow": [
+        "raw",
+        "rsk"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For the first several months, the two numbers match exactly. Then research fixes how it handles a rare zero-volume day. Separately, risk changes how it rounds a dividend factor.",
+     "do": [
+      {
+       "note": "ch1",
+       "x": 200,
+       "y": 270,
+       "text": "fix: zero-volume days",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "ch2",
+       "x": 600,
+       "y": 270,
+       "text": "change: dividend rounding",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each change is sensible, and each is properly reviewed, but only inside its own team. Two years later, a backtest doesn't match the risk report for the same position on the same date. So whose number is wrong?",
+     "do": [
+      {
+       "box": "brk",
+       "x": 160,
+       "y": 300,
+       "w": 480,
+       "h": 56,
+       "text": "2 years later: they don't reconcile",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Neither, really. Both followed sensible logic. The failure is two copies with no shared reference, and no versioned record of changes, so finding the split takes real detective work.",
+     "do": [
+      {
+       "note": "nei",
+       "x": 400,
+       "y": 395,
+       "text": "neither is wrong: the fault is having two copies",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What one value depends on",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what does one stored number depend on? Let's build it up. First, an adjusted close is a function of the raw ticks, the price feed as the vendor delivered it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what one stored value depends on",
+       "size": 26
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 100,
+       "size": 26,
+       "parts": [
+        [
+         "adjusted close = f( ",
+         "a"
+        ],
+        [
+         "raw ticks",
+         "rt",
+         "amber"
+        ],
+        [
+         " )",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add the second input: the corporate-action feed, with its table of splits. Change either input, and the value changes.",
+     "do": [
+      {
+       "dim": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 160,
+       "size": 26,
+       "parts": [
+        [
+         "adjusted close = f( raw ticks, ",
+         "a"
+        ],
+        [
+         "corp. actions",
+         "ca",
+         "amber"
+        ],
+        [
+         " )",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The function is really two stages of code, cleaning and then adjusting, and each has a version number. Fix a bug in either stage, and the same inputs give a different answer.",
+     "do": [
+      {
+       "dim": "e2"
+      },
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 220,
+       "size": 20,
+       "parts": [
+        [
+         "adjusted close = adjust",
+         "a"
+        ],
+        [
+         " v1.4.0",
+         "va",
+         "amber"
+        ],
+        [
+         "( clean",
+         "b"
+        ],
+        [
+         " v3.2.1",
+         "vc",
+         "amber"
+        ],
+        [
+         "(raw ticks), corp. actions )",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Last, tag the output with its schema version. The schema says which columns exist and in what units. With the tag, a reader can tell if the meaning has changed.",
+     "do": [
+      {
+       "eq": "e4",
+       "x": 400,
+       "y": 270,
+       "size": 22,
+       "parts": [
+        [
+         "adjusted close",
+         "a"
+        ],
+        [
+         "  [schema v2]",
+         "sv",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Those five things, two inputs, two code versions and a schema version, are the lineage. Keep all five and the value can be rebuilt exactly, months later. Lose one, and you're guessing.",
+     "do": [
+      {
+       "box": "lin",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 100,
+       "text": "lineage = ( raw ticks, corp. actions,\nv3.2.1, v1.4.0, schema v2 )",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The receipt trail",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the same thing as a diagram. Two raw feeds: ticks from one vendor for a given day, and corporate actions from another, with the split table.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "lineage: a receipt trail",
+       "size": 26
+      },
+      {
+       "box": "tf",
+       "x": 30,
+       "y": 75,
+       "w": 230,
+       "h": 70,
+       "text": "raw tick feed",
+       "sub": "vendor X, 2026-07-14",
+       "tone": "blue",
+       "size": 19
+      },
+      {
+       "box": "cf",
+       "x": 30,
+       "y": 175,
+       "w": 230,
+       "h": 70,
+       "text": "corp. action feed",
+       "sub": "vendor Y, split table",
+       "tone": "blue",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The ticks go through the cleaning stage, code version 3.2.1. Then the adjustment stage, version 1.4.0, which also reads the splits.",
+     "speak": "The ticks go through the cleaning stage, code version three point two point one. Then the adjustment stage, version one point four point oh, which also reads the splits.",
+     "do": [
+      {
+       "box": "cs",
+       "x": 300,
+       "y": 75,
+       "w": 190,
+       "h": 70,
+       "text": "cleaning",
+       "sub": "code v3.2.1",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "box": "as",
+       "x": 300,
+       "y": 175,
+       "w": 190,
+       "h": 70,
+       "text": "adjustment",
+       "sub": "code v1.4.0",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "tf",
+        "cs"
+       ]
+      },
+      {
+       "arrow": [
+        "cs",
+        "as"
+       ]
+      },
+      {
+       "arrow": [
+        "cf",
+        "as"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Out comes one value: the adjusted close for that day, tagged schema version 2. Every arrow is on record.",
+     "do": [
+      {
+       "box": "ac",
+       "x": 530,
+       "y": 175,
+       "w": 240,
+       "h": 70,
+       "text": "adjusted close",
+       "sub": "2026-07-14 · schema v2",
+       "tone": "green",
+       "size": 19
+      },
+      {
+       "arrow": [
+        "as",
+        "ac"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now imagine that, months later, this value shows a strange spike. If there were no record of how it was made, what could you actually say about why? Pause and decide.",
+     "ask": {
+      "q": "Months later the value shows a spike. With no lineage, what can you say about why?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "pulse": "ac"
+      }
+     ]
+    },
+    {
+     "say": "Not much. It could be a real market event, a bug fixed later, or a bad raw input. Without lineage you're guessing. With it, you rebuild the value and check.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 30,
+       "y": 290,
+       "w": 230,
+       "h": 56,
+       "text": "real market event?",
+       "size": 19
+      },
+      {
+       "box": "g2",
+       "x": 285,
+       "y": 290,
+       "w": 230,
+       "h": 56,
+       "text": "since-fixed bug?",
+       "size": 19
+      },
+      {
+       "box": "g3",
+       "x": 540,
+       "y": 290,
+       "w": 230,
+       "h": 56,
+       "text": "bad raw input?",
+       "size": 19
+      },
+      {
+       "note": "rb",
+       "x": 400,
+       "y": 395,
+       "text": "lineage turns a guess into a check",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Schemas and their versions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A schema is the shape of a dataset: which columns it has, what units they're in, and what a missing value means.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "schema = the shape of the data",
+       "size": 26
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 75,
+       "w": 220,
+       "h": 60,
+       "text": "columns",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "s2",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 60,
+       "text": "units",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "s3",
+       "x": 540,
+       "y": 75,
+       "w": 220,
+       "h": 60,
+       "text": "what blank means",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Schemas change as a pipeline improves. A column gets renamed. A unit changes, say from basis points to a plain fraction. A new field gets added.",
+     "do": [
+      {
+       "chip": "k1",
+       "x": 150,
+       "y": 175,
+       "text": "renamed",
+       "tone": "amber"
+      },
+      {
+       "chip": "k2",
+       "x": 400,
+       "y": 175,
+       "text": "new units",
+       "tone": "amber"
+      },
+      {
+       "chip": "k3",
+       "x": 650,
+       "y": 175,
+       "text": "new field",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of a recipe box that used to hold ounces, and starts holding grams with no new label. Anyone still reading ounces cooks something badly wrong, and never sees an error message.",
+     "do": [
+      {
+       "box": "rec",
+       "x": 60,
+       "y": 215,
+       "w": 680,
+       "h": 70,
+       "text": "recipe box: ounces → grams, same label",
+       "sub": "the cook gets no error, just a bad dish",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A schema version is the fix: a tag saying which version of the shape a batch of data follows. Then a reader can spot a change, instead of quietly misreading it.",
+     "do": [
+      {
+       "box": "tag",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 80,
+       "text": "schema version = a label change notice",
+       "sub": "readers can detect the change",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A spread column changes units",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's worked example. A spread is the gap between the buying and selling price. Ours has always been recorded in basis points.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: a silent unit change",
+       "size": 26
+      },
+      {
+       "box": "bp",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 66,
+       "text": "1 basis point = one hundredth of a percent",
+       "sub": "= 0.0001",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A typical reading is 1.8, meaning 1.8 basis points.",
+     "speak": "A typical reading is one point eight, meaning one point eight basis points.",
+     "do": [
+      {
+       "box": "old",
+       "x": 60,
+       "y": 165,
+       "w": 280,
+       "h": 80,
+       "text": "old column: spread",
+       "sub": "1.8",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then a pipeline update switches the column to a decimal fraction. A new team member reasonably thought that was the more standard unit. So the same spread is now stored as 0.00018, under the same name, with no version tag.",
+     "speak": "Then a pipeline update switches the column to a decimal fraction. A new team member reasonably thought that was the more standard unit. So the same spread is now stored as zero point nought nought nought one eight, under the same name, with no version tag.",
+     "do": [
+      {
+       "box": "new",
+       "x": 460,
+       "y": 165,
+       "w": 280,
+       "h": 80,
+       "text": "new column: spread",
+       "sub": "0.00018",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "old",
+        "new"
+       ]
+      },
+      {
+       "note": "nt",
+       "x": 400,
+       "y": 272,
+       "text": "same name, no version tag",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The cost model downstream still reads the column as basis points. Where it used to see 1.8, it now sees 0.00018. By what factor does it now understate the cost of every trade? Pause and work it out.",
+     "speak": "The cost model downstream still reads the column as basis points. Where it used to see one point eight, it now sees zero point nought nought nought one eight. By what factor does it now understate the cost of every trade? Pause and work it out.",
+     "ask": {
+      "q": "The cost model used to see 1.8, now sees 0.00018. By what factor does it understate every cost?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "cm",
+       "x": 400,
+       "y": 318,
+       "text": "the cost model still thinks: basis points",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Ten thousand times. Let's see why on the next board.",
+     "do": [
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 375,
+       "text": "answer: 10,000 times",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it fails silently",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Divide the old reading by the new one. 1.8 divided by 0.00018 is 10,000. That's because one basis point is ten to the minus four, a ten thousandth.",
+     "speak": "Divide the old reading by the new one. one point eight divided by zero point nought nought nought one eight is 10,000. That's because one basis point is ten to the minus four, a ten thousandth.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "ten thousand times too cheap",
+       "size": 26
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "1.8",
+         "o",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "0.00018",
+         "n",
+         "red"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "10,000",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And nothing errors. The column has the same name and the same type, a number. So the backtest just becomes far too optimistic about costs from that day on.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "box": "si",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 70,
+       "text": "same name + same type = no error",
+       "sub": "the backtest quietly turns optimistic",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix is to make the change visible. Put a version tag on the column, or give the new unit a new name, like spread_frac, next to the old spread_bp.",
+     "speak": "The fix is to make the change visible. Put a version tag on the column, or give the new unit a new name, like spread frac, next to the old spread B P.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "box": "sbp",
+       "x": 60,
+       "y": 260,
+       "w": 320,
+       "h": 70,
+       "text": "spread_bp",
+       "sub": "1.8 (basis points)",
+       "tone": "green"
+      },
+      {
+       "box": "sfr",
+       "x": 420,
+       "y": 260,
+       "w": 320,
+       "h": 70,
+       "text": "spread_frac",
+       "sub": "0.00018 (fraction)",
+       "tone": "green"
+      },
+      {
+       "note": "vis",
+       "x": 400,
+       "y": 380,
+       "text": "a visible break beats an invisible error",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pricing the mistake",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put money on it, with the lesson's own rounds. The model charges notional, the trade size, times spread, divided by 10,000.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "cost = notional × spread ÷ 10,000",
+       "size": 26
+      },
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 85,
+       "text": "the model expects the spread in basis points",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Round one. Notional $10,000,000, spread 1.5 basis points. Before the change, the cost is $1,500.",
+     "speak": "Round one. Notional 10,000,000 dollars, spread one point five basis points. Before the change, the cost is 1,500 dollars.",
+     "do": [
+      {
+       "box": "r1a",
+       "x": 40,
+       "y": 110,
+       "w": 340,
+       "h": 80,
+       "text": "$10m, spread 1.5",
+       "sub": "cost: $1,500",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "After the change, the column holds 0.00015. The model now charges $10,000,000 times 0.00015, divided by 10,000. That's 15 cents.",
+     "speak": "After the change, the column holds zero point nought nought nought one five. The model now charges 10,000,000 dollars times zero point nought nought nought one five, divided by 10,000. That's 15 cents.",
+     "do": [
+      {
+       "box": "r1b",
+       "x": 420,
+       "y": 110,
+       "w": 340,
+       "h": 80,
+       "text": "spread now 0.00015",
+       "sub": "charged: $0.15",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "r1a",
+        "r1b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Round two. Notional $2,000,000, spread 2.4 basis points. The correct cost is $480. After the switch the model charges $0.048, under 5 cents.",
+     "speak": "Round two. Notional 2,000,000 dollars, spread two point four basis points. The correct cost is 480 dollars. After the switch the model charges zero point nought four eight dollars, under 5 cents.",
+     "do": [
+      {
+       "box": "r2a",
+       "x": 40,
+       "y": 225,
+       "w": 340,
+       "h": 80,
+       "text": "$2m, spread 2.4",
+       "sub": "correct: $480",
+       "tone": "green"
+      },
+      {
+       "box": "r2b",
+       "x": 420,
+       "y": 225,
+       "w": 340,
+       "h": 80,
+       "text": "spread now 0.00024",
+       "sub": "charged: $0.048",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "r2a",
+        "r2b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Different sizes, the same factor, ten thousand, every time. The unit, not the trade, sets the size of the error.",
+     "do": [
+      {
+       "note": "sf",
+       "x": 400,
+       "y": 360,
+       "text": "both rounds: understated 10,000 times",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same mistake, bigger position",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Round three uses a different column with the same mistake. A sizing model sets notional as risk budget divided by volatility over 100, because it expects volatility in percent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "notional = budget ÷ (vol ÷ 100)",
+       "size": 26
+      },
+      {
+       "note": "vh",
+       "x": 400,
+       "y": 85,
+       "text": "the model expects volatility in percent",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Risk budget $50,000, volatility 12.5%. The correct notional is $50,000 divided by 0.125, which is $400,000.",
+     "speak": "Risk budget 50,000 dollars, volatility twelve point five percent. The correct notional is 50,000 dollars divided by zero point one two five, which is 400,000 dollars.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 110,
+       "w": 340,
+       "h": 80,
+       "text": "vol 12.5 (percent)",
+       "sub": "notional: $400,000",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the volatility column silently switches to the fraction 0.125. The model divides 0.125 by 100 again. How many times too big is the new position? Pause and decide.",
+     "speak": "Now the volatility column silently switches to the fraction zero point one two five. The model divides zero point one two five by 100 again. How many times too big is the new position? Pause and decide.",
+     "ask": {
+      "q": "Vol 12.5 becomes 0.125, and the model still divides by 100. How many times too big is the position?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "v2",
+       "x": 420,
+       "y": 110,
+       "w": 340,
+       "h": 80,
+       "text": "vol now 0.125",
+       "sub": "notional: … ?",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "v1",
+        "v2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One hundred times. The model sizes at $40,000,000 instead of $400,000.",
+     "speak": "One hundred times. The model sizes at 40,000,000 dollars instead of 400,000 dollars.",
+     "do": [
+      {
+       "sub": "v2",
+       "text": "notional: $40,000,000"
+      },
+      {
+       "note": "x100",
+       "x": 400,
+       "y": 235,
+       "text": "100 times too big",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And notice this one doesn't just flatter a backtest. Live, it makes a book enormous. A unit change can be a cost problem or a risk problem, depending on who reads the column.",
+     "do": [
+      {
+       "box": "lv",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 80,
+       "text": "backtest: too optimistic · live: far too big",
+       "sub": "same kind of mistake, very different damage",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Eight servers, one stale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real story, from the first of August 2012. Knight Capital was one of the biggest market makers in American shares, a firm always ready to buy and sell.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "Knight Capital, 1 August 2012",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The New York Stock Exchange was launching a new Retail Liquidity Program that day, and Knight updated the code in its automatic order router. The router ran on eight servers.",
+     "do": [
+      {
+       "box": "sv0",
+       "x": 40,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "size": 20
+      },
+      {
+       "box": "sv1",
+       "x": 132,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "size": 20
+      },
+      {
+       "box": "sv2",
+       "x": 224,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "size": 20
+      },
+      {
+       "box": "sv3",
+       "x": 316,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "size": 20
+      },
+      {
+       "box": "sv4",
+       "x": 408,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "size": 20
+      },
+      {
+       "box": "sv5",
+       "x": 500,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "size": 20
+      },
+      {
+       "box": "sv6",
+       "x": 592,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "size": 20
+      },
+      {
+       "box": "sv7",
+       "x": 684,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "size": 20
+      },
+      {
+       "note": "rt",
+       "x": 400,
+       "y": 115,
+       "text": "the order router: eight servers",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "According to the SEC's later order, a technician copied the new code to seven of them. The eighth kept the old code, and nobody checked.",
+     "speak": "According to the S E C's later order, a technician copied the new code to seven of them. The eighth kept the old code, and nobody checked.",
+     "do": [
+      {
+       "box": "sn0",
+       "x": 40,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "new",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "sn1",
+       "x": 132,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "new",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "sn2",
+       "x": 224,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "new",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "sn3",
+       "x": 316,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "new",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "sn4",
+       "x": 408,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "new",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "sn5",
+       "x": 500,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "new",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "sn6",
+       "x": 592,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "new",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "hide": "sv0"
+      },
+      {
+       "hide": "sv1"
+      },
+      {
+       "hide": "sv2"
+      },
+      {
+       "hide": "sv3"
+      },
+      {
+       "hide": "sv4"
+      },
+      {
+       "hide": "sv5"
+      },
+      {
+       "hide": "sv6"
+      },
+      {
+       "hide": "sv7"
+      },
+      {
+       "box": "so7",
+       "x": 684,
+       "y": 140,
+       "w": 80,
+       "h": 60,
+       "text": "old",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "pulse": "so7"
+      }
+     ]
+    },
+    {
+     "say": "The new code reused an old flag. That flag had once switched on a function called Power Peg, unused since 2003 but never removed.",
+     "do": [
+      {
+       "box": "flag",
+       "x": 120,
+       "y": 240,
+       "w": 560,
+       "h": 56,
+       "text": "one reused flag",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On seven servers the flag now meant: handle a retail liquidity order. On the eighth, it still meant: run Power Peg.",
+     "do": [
+      {
+       "note": "m7",
+       "x": 230,
+       "y": 330,
+       "text": "7 servers: retail liquidity order",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "m1",
+       "x": 600,
+       "y": 330,
+       "text": "1 server: run old Power Peg",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's both of this lesson's failures at once. Eight copies of something meant to be one version. And a field whose meaning changed in place, like the spread column, with nothing to tell the reader.",
+     "do": [
+      {
+       "note": "both",
+       "x": 400,
+       "y": 395,
+       "text": "copies that drift + a field that changed meaning",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Forty-five minutes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Power Peg's way of tracking filled orders had been broken by an earlier code change. So when the market opened, the eighth server kept sending orders, as if nothing had filled.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "forty-five minutes",
+       "size": 26
+      },
+      {
+       "box": "pp",
+       "x": 40,
+       "y": 75,
+       "w": 330,
+       "h": 80,
+       "text": "eighth server",
+       "sub": "can't see fills, keeps sending",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Automatic error emails had gone out before the open. Nobody acted on them.",
+     "do": [
+      {
+       "box": "em",
+       "x": 430,
+       "y": 75,
+       "w": 330,
+       "h": 80,
+       "text": "error emails",
+       "sub": "sent before the open, ignored",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "While staff tried to stop it, they removed the new code from the seven good servers. That made all eight behave like the stale one.",
+     "do": [
+      {
+       "box": "rb",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 70,
+       "text": "rollback: old code + new flag meaning",
+       "sub": "now all eight servers misbehave",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In about 45 minutes, the router produced more than 4 million executions in 154 stocks, building billions of dollars of positions nobody wanted.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 60,
+       "y": 270,
+       "s": 0.95,
+       "tone": "amber",
+       "label": "about 45 minutes"
+      },
+      {
+       "note": "ex",
+       "x": 470,
+       "y": 300,
+       "text": "more than 4 million executions, 154 stocks",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The loss was about $440 million by the firm's own estimate that week. The SEC's 2013 order put it at more than $460 million, and fined Knight $12 million. Knight needed emergency outside capital within days, and was later bought.",
+     "speak": "The loss was about 440 million dollars by the firm's own estimate that week. The S E C's 2013 order put it at more than 460 million dollars, and fined Knight 12 million dollars. Knight needed emergency outside capital within days, and was later bought.",
+     "do": [
+      {
+       "note": "ls",
+       "x": 470,
+       "y": 345,
+       "text": "≈ $440m lost (SEC: > $460m), fined $12m",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "ac",
+       "x": 470,
+       "y": 385,
+       "text": "rescued within days, later acquired",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "You're at the desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put you in the chair. You run the router. New code is deployed for today's new program. Error emails start arriving. The bell is minutes away.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "you're at the desk, minutes before the open",
+       "size": 26
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 62,
+       "text": "A: open, the servers you checked are fine",
+       "tone": "blue",
+       "size": 15
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 62,
+       "text": "B: hold until every server matches",
+       "tone": "blue",
+       "size": 15
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 150,
+       "w": 350,
+       "h": 62,
+       "text": "C: open, roll back if anything breaks",
+       "tone": "blue",
+       "size": 15
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 150,
+       "w": 350,
+       "h": 62,
+       "text": "D: open with tight order limits",
+       "tone": "blue",
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "Four choices. Which one actually deals with what the emails are telling you? Pause and decide.",
+     "ask": {
+      "q": "Error emails before the open: A open, B hold until every server matches, C roll back if needed, or D tight limits?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "B. Hold the router until every server is confirmed on the same code version, and the reused flag means the same thing everywhere. Missing the first minutes of a new program costs little next to an endless order loop.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "note": "bok",
+       "x": 400,
+       "y": 250,
+       "text": "B: the version check, at market speed",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A fails because the servers you looked at is exactly the gap. A copy you didn't check is a second version of the truth.",
+     "do": [
+      {
+       "cross": "o1"
+      }
+     ]
+    },
+    {
+     "say": "C fails because rolling back code is only safe if every flag's meaning rolls back too. D shrinks the damage, but you'd still trade on a mismatch you were warned about.",
+     "do": [
+      {
+       "cross": "o3"
+      },
+      {
+       "dim": "o4"
+      },
+      {
+       "note": "dr",
+       "x": 400,
+       "y": 310,
+       "text": "Knight opened on schedule",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "dr2",
+       "x": 400,
+       "y": 350,
+       "text": "rollback put old code on top of the new meaning",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The textbook treats drift and schema changes as slow research problems, found long after. Knight breaks two assumptions.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "where the textbook version breaks",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "First, speed. When the reader of a field is a live order router, a mismatch in meaning isn't a quiet bias. It's a loss that grows every second.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "1. speed",
+       "sub": "a live reader turns a quiet bias into a loss every second",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, rollback. Going back to the last version is only safe if the meaning of every flag and field is versioned together with the code that reads it.",
+     "do": [
+      {
+       "box": "rbk",
+       "x": 40,
+       "y": 195,
+       "w": 720,
+       "h": 90,
+       "text": "2. rollback",
+       "sub": "only safe if meanings roll back with the code",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the lesson's rule goes one step further. Version the code and the meaning of every field it reads, together, and make rollback restore both.",
+     "do": [
+      {
+       "box": "rule",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 80,
+       "text": "version code + field meanings together",
+       "sub": "rollback restores both",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners do it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do serious data teams handle all this? They treat these as infrastructure decisions, made once and enforced across the firm, not argued again for every project.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners do it",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One team or system owns each authoritative series. Every user reads from it, and nobody recomputes it.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 60,
+       "text": "one owner per series · everyone reads it",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Every stage that transforms data is stamped with the code version that produced its output.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 60,
+       "text": "every stage stamped with its code version",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Every schema change ships with an explicit version bump that downstream readers can detect and react to.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 225,
+       "w": 720,
+       "h": 60,
+       "text": "every schema change = a version bump",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "None of this is exotic. It's ordinary software discipline, applied to market history, because mistakes here compound silently for years.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 340,
+       "text": "ordinary software discipline, applied to market data",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five pitfalls. One: more than one pipeline computing the same series. They will drift.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "five pitfalls",
+       "size": 26
+      },
+      {
+       "box": "pf0",
+       "x": 40,
+       "y": 72,
+       "w": 720,
+       "h": 58,
+       "text": "more than one pipeline computing \"the same\" series",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Two: changing a column's meaning or units with no version tag, like the spread column.",
+     "do": [
+      {
+       "box": "pf1",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 58,
+       "text": "changing a column's units with no version tag",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three: treating the storage format as a purely technical choice. Row storage for a workload that's almost all column-range queries has real costs at scale.",
+     "do": [
+      {
+       "box": "pf2",
+       "x": 40,
+       "y": 212,
+       "w": 720,
+       "h": 58,
+       "text": "picking a storage layout without thinking about reads",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Four: assuming you could rebuild any old value, without ever actually trying it on a real one. That's assuming, not checking.",
+     "do": [
+      {
+       "box": "pf3",
+       "x": 40,
+       "y": 282,
+       "w": 720,
+       "h": 58,
+       "text": "believing you can rebuild a value without ever trying",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "And five: calling a slump pure alpha decay, meaning the edge itself has faded, before ruling out a pipeline bug. That last one gets its own board.",
+     "do": [
+      {
+       "box": "pf4",
+       "x": 40,
+       "y": 352,
+       "w": 720,
+       "h": 58,
+       "text": "calling a slump alpha decay before checking the pipeline",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Decay or a broken gauge?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your car starts doing worse on fuel. Maybe the engine is wearing out. Or maybe the fuel gauge is broken and lying to you. From the dashboard alone, both look exactly the same.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "worn engine or broken gauge?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Here are two equity curves, a strategy's running results. Both are illustrations: on the left the edge really faded, and on the right a silent bug feeds it wrong data.",
+     "do": [
+      {
+       "chart": "ea",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 220,
+       "title": "real alpha decay",
+       "xd": [
+        0,
+        38.5
+       ],
+       "yd": [
+        95,
+        135
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         36,
+         "3 yrs"
+        ]
+       ],
+       "yt": [
+        [
+         100,
+         "start"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "ca",
+       "chart": "ea",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         103.53
+        ],
+        [
+         2,
+         106.64
+        ],
+        [
+         3,
+         109.38
+        ],
+        [
+         4,
+         111.8
+        ],
+        [
+         5,
+         113.94
+        ],
+        [
+         6,
+         115.83
+        ],
+        [
+         7,
+         117.49
+        ],
+        [
+         8,
+         118.96
+        ],
+        [
+         9,
+         120.26
+        ],
+        [
+         10,
+         121.4
+        ],
+        [
+         11,
+         122.41
+        ],
+        [
+         12,
+         123.31
+        ],
+        [
+         13,
+         124.09
+        ],
+        [
+         14,
+         124.79
+        ],
+        [
+         15,
+         125.05
+        ],
+        [
+         16,
+         125.08
+        ],
+        [
+         17,
+         124.96
+        ],
+        [
+         18,
+         124.72
+        ],
+        [
+         19,
+         124.37
+        ],
+        [
+         20,
+         123.94
+        ],
+        [
+         21,
+         123.43
+        ],
+        [
+         22,
+         122.86
+        ],
+        [
+         23,
+         122.22
+        ],
+        [
+         24,
+         121.52
+        ],
+        [
+         25,
+         120.78
+        ],
+        [
+         26,
+         119.99
+        ],
+        [
+         27,
+         119.15
+        ],
+        [
+         28,
+         118.28
+        ],
+        [
+         29,
+         117.37
+        ],
+        [
+         30,
+         116.43
+        ],
+        [
+         31,
+         115.46
+        ],
+        [
+         32,
+         114.46
+        ],
+        [
+         33,
+         113.43
+        ],
+        [
+         34,
+         112.38
+        ],
+        [
+         35,
+         111.3
+        ],
+        [
+         36,
+         110.2
+        ]
+       ],
+       "tone": "red",
+       "ms": 1400
+      },
+      {
+       "chart": "eb",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 220,
+       "title": "silent pipeline bug",
+       "xd": [
+        0,
+        38.5
+       ],
+       "yd": [
+        95,
+        135
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         36,
+         "3 yrs"
+        ]
+       ],
+       "yt": [
+        [
+         100,
+         "start"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "cb",
+       "chart": "eb",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         103.53
+        ],
+        [
+         2,
+         106.64
+        ],
+        [
+         3,
+         109.38
+        ],
+        [
+         4,
+         111.8
+        ],
+        [
+         5,
+         113.94
+        ],
+        [
+         6,
+         115.83
+        ],
+        [
+         7,
+         117.49
+        ],
+        [
+         8,
+         118.96
+        ],
+        [
+         9,
+         120.26
+        ],
+        [
+         10,
+         121.4
+        ],
+        [
+         11,
+         122.41
+        ],
+        [
+         12,
+         123.31
+        ],
+        [
+         13,
+         124.09
+        ],
+        [
+         14,
+         124.79
+        ],
+        [
+         15,
+         125.05
+        ],
+        [
+         16,
+         125.08
+        ],
+        [
+         17,
+         124.96
+        ],
+        [
+         18,
+         124.72
+        ],
+        [
+         19,
+         124.37
+        ],
+        [
+         20,
+         123.94
+        ],
+        [
+         21,
+         123.43
+        ],
+        [
+         22,
+         122.86
+        ],
+        [
+         23,
+         122.22
+        ],
+        [
+         24,
+         121.52
+        ],
+        [
+         25,
+         120.78
+        ],
+        [
+         26,
+         119.99
+        ],
+        [
+         27,
+         119.15
+        ],
+        [
+         28,
+         118.28
+        ],
+        [
+         29,
+         117.37
+        ],
+        [
+         30,
+         116.43
+        ],
+        [
+         31,
+         115.46
+        ],
+        [
+         32,
+         114.46
+        ],
+        [
+         33,
+         113.43
+        ],
+        [
+         34,
+         112.38
+        ],
+        [
+         35,
+         111.3
+        ],
+        [
+         36,
+         110.2
+        ]
+       ],
+       "tone": "red",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Looking only at these curves, can you tell which cause is which? Pause and decide.",
+     "ask": {
+      "q": "The two curves are the same shape. From the curve alone, can you tell decay from a pipeline bug?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. Both show results slowly getting worse, with no single dramatic break. The curve carries no information about which cause is behind it.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 320,
+       "text": "same signature: a slow fade, no single break",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The only way to tell is versioned lineage. Rebuild each period's inputs, and confirm the same data, code and schema were in place throughout. Rule out the plumbing, then blame the market.",
+     "do": [
+      {
+       "box": "rule",
+       "x": 60,
+       "y": 345,
+       "w": 680,
+       "h": 70,
+       "text": "rule out the pipeline first",
+       "sub": "same inputs, same code, same schema?",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson explains practice, it isn't a test. But our evidence book has one entry that is this idea in action, called backtest artifacts. It's filed as context, not a tested signal.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "ba",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 70,
+       "text": "backtest artifacts",
+       "sub": "evidence book: context, not a signal",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its claim is that a backtest that looks too good has a bug, usually in what it was allowed to see.",
+     "do": [
+      {
+       "note": "cl",
+       "x": 400,
+       "y": 170,
+       "text": "too good to be true = usually a bug in what it could see",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The Fibonacci-level system won 85.7% of trades in its backtest, and 39.6% live. One mean-reversion system's entire edge came from stops that weren't live for the first hour after entry. And a volatility tool scored 95% of its wins before the trade even started.",
+     "speak": "The Fibonacci-level system won 85 point seven percent of trades in its backtest, and 39 point six percent live. One mean-reversion system's entire edge came from stops that weren't live for the first hour after entry. And a volatility tool scored 95 percent of its wins before the trade even started.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 30,
+       "y": 200,
+       "w": 235,
+       "h": 90,
+       "text": "Fibonacci system",
+       "sub": "85.7% test, 39.6% live",
+       "tone": "red",
+       "size": 18
+      },
+      {
+       "box": "f2",
+       "x": 283,
+       "y": 200,
+       "w": 235,
+       "h": 90,
+       "text": "mean-reversion",
+       "sub": "no stops, first hour",
+       "tone": "red",
+       "size": 18
+      },
+      {
+       "box": "f3",
+       "x": 536,
+       "y": 200,
+       "w": 235,
+       "h": 90,
+       "text": "volatility tool",
+       "sub": "95% \"wins\" pre-entry",
+       "tone": "red",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Each gap needed the engine audited, not the market blamed. Before believing a curve, check what each filter dropped, and what the engine could see when it decided.",
+     "do": [
+      {
+       "box": "use",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 80,
+       "text": "audit the machinery before calling it decay",
+       "sub": "every live bot here is graded against this list",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "On this desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One honest note. The lesson describes industry practice, not this desk's own data store. So we checked the code here. Here's a real case of a silent schema change.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk (checked in the code)",
+       "size": 26
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 72,
+       "text": "the lesson: industry practice, not a map of this desk",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Our minute bars are stored the way this lesson describes: one Parquet file per instrument, in a cloud file store called R2, and on local disk.",
+     "speak": "Our minute bars are stored the way this lesson describes: one Parquet file per instrument, in a cloud file store called R two, and on local disk.",
+     "do": [
+      {
+       "box": "pq",
+       "x": 40,
+       "y": 90,
+       "w": 720,
+       "h": 60,
+       "text": "one Parquet file per instrument, e.g. eurusd_m1.parquet",
+       "sub": "in R2 (cloud store) and on local disk",
+       "tone": "blue",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "In September 2026, some of those files had two extra columns, so the time column moved from sixth place to eighth. The reader still looked in sixth place. It read a tiny spread number as a time, and every timestamp became zero, the first of January 1970.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 165,
+       "w": 340,
+       "h": 76,
+       "text": "6 columns → 8 columns",
+       "sub": "reader still reads column 6",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 165,
+       "w": 340,
+       "h": 76,
+       "text": "every row: 1 Jan 1970",
+       "sub": "no error, no warning",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "t1",
+        "t2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Years of minute bars collapsed into a single session, and a tool downstream simply found nothing. That's the spread column story, for real.",
+     "do": [
+      {
+       "note": "col",
+       "x": 400,
+       "y": 263,
+       "text": "years of bars → one session; the tool just found nothing",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's fixed now. The main reader takes the time from the last column, and the local loader finds the time column in each file and refuses with an error rather than return a time axis of zeros. A silent break became a loud one.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 60,
+       "text": "fix: find the time column; refuse an all-zero time axis",
+       "sub": "silent → loud",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "And the fast decoded copy of each price file carries a version number and the source file's fingerprint. If either doesn't match, that copy isn't used. That's the lesson's version tag, in practice.",
+     "do": [
+      {
+       "box": "vt",
+       "x": 40,
+       "y": 358,
+       "w": 720,
+       "h": 60,
+       "text": "decoded copy: decode version + source fingerprint",
+       "sub": "a mismatch means rebuild, never trust",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Store big price history by columns, and keep one source of truth for every derived number. Two copies always drift.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "columns for history · one source per number",
+       "sub": "two copies will drift",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Give every value a lineage, its exact inputs and code versions, and give every schema a version, so a change in meaning breaks loudly, not silently.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 80,
+       "text": "lineage + schema versions",
+       "sub": "1.8 → 0.00018 hid a 10,000× error",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And when performance slips, rule out the plumbing before you blame the market. Knight showed that a version mismatch can run at market speed.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 80,
+       "text": "rule out the pipeline before calling decay",
+       "sub": "Knight: one stale server, ≈ 45 minutes",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the Knight drill and the practice rounds to try yourself. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: Knight drill + practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

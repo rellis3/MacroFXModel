@@ -197,6 +197,13 @@
    "lesson": "lessons/cornish-fisher-expansion.html"
   },
   {
+   "slug": "corporate-actions-series-continuity",
+   "title": "Splits, dividends and futures rolls, from scratch",
+   "minutes": 16,
+   "blurb": "Why a stock can 'crash' 50% without anyone losing a cent, how the Panama and ratio methods splice futures rolls, and what each one keeps true.",
+   "lesson": "lessons/corporate-actions-series-continuity.html"
+  },
+  {
    "slug": "correlation-networks-mst",
    "title": "Correlation networks and minimum spanning trees, from scratch",
    "minutes": 20,
@@ -209,6 +216,13 @@
    "minutes": 19,
    "blurb": "Two doors into one room: why a covered call and a cash-secured short put are the same position, priced with real numbers, and why call-heavy open interest isn't a crowd of bulls.",
    "lesson": "lessons/covered-call-equals-short-put.html"
+  },
+  {
+   "slug": "data-architecture-storage-versioning",
+   "title": "Data architecture and versioning, from scratch",
+   "minutes": 21,
+   "blurb": "Why price history is stored by columns, why two copies of the same number always drift, how lineage and schema versions make every value rebuildable, and how one stale server cost Knight Capital about $440 million in 45 minutes.",
+   "lesson": "lessons/data-architecture-storage-versioning.html"
   },
   {
    "slug": "data-cleaning-outliers-missing-data",
