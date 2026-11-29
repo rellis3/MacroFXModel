@@ -610,6 +610,13 @@
    "lesson": "lessons/short-rate-models-vasicek-cir-hull-white.html"
   },
   {
+   "slug": "stationarity-acf-pacf",
+   "title": "Stationarity, ACF and PACF, from scratch",
+   "minutes": 20,
+   "blurb": "Does a series have a home level, and how many past days really carry information? Two plots answer both. No maths background needed.",
+   "lesson": "lessons/stationarity-acf-pacf.html"
+  },
+  {
    "slug": "swap-curves-ois",
    "title": "Swap curves and OIS discounting, from scratch",
    "minutes": 18,
