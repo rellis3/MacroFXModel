@@ -65,6 +65,7 @@ const TAB_WORDS = {
   overview: ['OVERVIEW', ['HOME', 'MAP'], 'The Overview tab: the day\'s headline, the regime, currency strength, the risk state and the map.'],
   ccy: ['CURRENCIES', ['CCY', 'CURRENCY'], 'The Currencies tab: the desk\'s lean on each currency, and the drivers behind it.'],
   assets: ['ASSETS', ['MARKETS', 'CARDS'], 'The Assets tab: a card per market, the vol clock and the market boards.'],
+  world: ['WEI', ['WB', 'FXIP', 'FXC', 'WMON'], 'The World tab: the world monitor (indices, yields, the dollar, commodities, FX), the FX performance table and currency against currency, from daily closes.'],
   macro: ['MACRO', [], 'The Macro tab: policy, rates, economy, credit and markets, in five sections.'],
   pos: ['POSITIONING', ['POS', 'COT'], 'The Positioning tab: COT, futures positioning and options positioning.'],
   cal: ['CALENDAR', ['CAL', 'EVENTS'], 'The Calendar tab: this week\'s events, live surprises and expectations against reality.'],
