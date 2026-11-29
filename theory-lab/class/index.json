@@ -365,6 +365,13 @@
    "lesson": "lessons/short-premium-risk-and-sizing.html"
   },
   {
+   "slug": "short-rate-models-vasicek-cir-hull-white",
+   "title": "Short-rate models: Vasicek, CIR and Hull-White, from scratch",
+   "minutes": 21,
+   "blurb": "Three stories for how interest rates move, each fixing the last one's flaw, and what happened when real rates went below zero. No maths background needed.",
+   "lesson": "lessons/short-rate-models-vasicek-cir-hull-white.html"
+  },
+  {
    "slug": "swap-curves-ois",
    "title": "Swap curves and OIS discounting, from scratch",
    "minutes": 18,
