@@ -414,6 +414,13 @@
    "lesson": "lessons/institutional-glosten-milgrom.html"
   },
   {
+   "slug": "institutional-granger-causality",
+   "title": "Granger causality and lead-lag, from scratch",
+   "minutes": 19,
+   "blurb": "Does one market's past really help forecast another's? Two nested regressions, one F-test, a worked example, and the traps that fake a lead.",
+   "lesson": "lessons/institutional-granger-causality.html"
+  },
+  {
    "slug": "institutional-har-rv",
    "title": "HAR-RV and realized volatility, from scratch",
    "minutes": 22,
@@ -899,7 +906,7 @@
   {
    "slug": "yield-curve-growth-expectations",
    "title": "The yield curve and growth, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "What the yield curve is, how to read its shape and pull out the cuts it prices, and why an inversion measures expectations rather than timing a recession.",
    "lesson": "lessons/yield-curve-growth-expectations.html"
   }

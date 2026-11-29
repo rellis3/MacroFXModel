@@ -1,0 +1,3765 @@
+{
+ "slug": "institutional-granger-causality",
+ "title": "Granger causality and lead-lag, from scratch",
+ "lesson": "lessons/institutional-granger-causality.html",
+ "minutes": 19,
+ "blurb": "Does one market's past really help forecast another's? Two nested regressions, one F-test, a worked example, and the traps that fake a lead.",
+ "sources": [
+  "lessons/institutional-granger-causality.html",
+  "js/deskEvidence.js: rate-diff-nq-leadlag, spread-leads-fx-hours, rates-spread-asset-lead"
+ ],
+ "scenes": [
+  {
+   "title": "Does one line move first?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a hunch every trader has. You watch two charts, and one line always seems to move a period before the other.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does one line move first?",
+       "size": 26
+      },
+      {
+       "chart": "d",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 300,
+       "title": "two return series (%), the lesson's toy data",
+       "xd": [
+        -0.5,
+        13.5
+       ],
+       "yd": [
+        -0.55,
+        0.6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.4,
+         "−0.4"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "+0.4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "t=0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         13,
+         "13"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "dx",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         0.1
+        ],
+        [
+         1,
+         0.31
+        ],
+        [
+         2,
+         0.02
+        ],
+        [
+         3,
+         -0.21
+        ],
+        [
+         4,
+         -0.45
+        ],
+        [
+         5,
+         -0.12
+        ],
+        [
+         6,
+         -0.09
+        ],
+        [
+         7,
+         -0.45
+        ],
+        [
+         8,
+         -0.45
+        ],
+        [
+         9,
+         0.5
+        ],
+        [
+         10,
+         0.15
+        ],
+        [
+         11,
+         -0.27
+        ],
+        [
+         12,
+         -0.07
+        ],
+        [
+         13,
+         0.47
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1800,
+       "label": "X",
+       "lat": [
+        9,
+        0.5
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "dy",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         0.2
+        ],
+        [
+         1,
+         -0.09
+        ],
+        [
+         2,
+         0.15
+        ],
+        [
+         3,
+         -0.06
+        ],
+        [
+         4,
+         -0.15
+        ],
+        [
+         5,
+         -0.27
+        ],
+        [
+         6,
+         -0.18
+        ],
+        [
+         7,
+         0.03
+        ],
+        [
+         8,
+         -0.15
+        ],
+        [
+         9,
+         -0.28
+        ],
+        [
+         10,
+         0.25
+        ],
+        [
+         11,
+         0.31
+        ],
+        [
+         12,
+         -0.21
+        ],
+        [
+         13,
+         -0.08
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "label": "Y",
+       "lat": [
+        11,
+        0.31
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Look at X jumping at period nine, and Y jumping one period later. Is that a real lead, or is your eye finding a pattern after the fact?",
+     "do": [
+      {
+       "dot": "p1",
+       "chart": "d",
+       "at": [
+        9,
+        0.5
+       ],
+       "text": "X jumps",
+       "tone": "purple",
+       "dx": -10,
+       "dy": 4,
+       "anchor": "end"
+      },
+      {
+       "dot": "p2",
+       "chart": "d",
+       "at": [
+        10,
+        0.25
+       ],
+       "text": "Y, one later",
+       "tone": "blue",
+       "dx": 10,
+       "dy": 22,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Granger's test replaces that impression with a number. By the end of this class, you'll know exactly how, and exactly what the number does and doesn't mean.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "Granger's test: replace the impression with a number",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ice cream and the weather",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, an everyday picture. Imagine guessing tomorrow's temperature, using only the last week's temperatures.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the idea, in everyday terms",
+       "size": 26
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "last week's temperatures",
+       "tone": "blue"
+      },
+      {
+       "box": "g1",
+       "x": 230,
+       "y": 95,
+       "w": 520,
+       "h": 70,
+       "text": "guess 1: temperatures only",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then guess again, but this time you may also peek at last week's ice cream sales.",
+     "do": [
+      {
+       "icon": "ic",
+       "name": "ice",
+       "x": 60,
+       "y": 215,
+       "s": 0.9,
+       "label": "ice cream sales",
+       "tone": "purple"
+      },
+      {
+       "box": "g2",
+       "x": 230,
+       "y": 230,
+       "w": 520,
+       "h": 70,
+       "text": "guess 2: temperatures + ice cream",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "If peeking makes your guess genuinely more accurate, not just different, then ice cream sales Granger-cause temperature. That's the test's narrow meaning of the word.",
+     "speak": "If peeking makes your guess genuinely more accurate, not just different, then ice cream sales Granger cause temperature. That's the test's narrow meaning of the word.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 490,
+       "y": 335,
+       "text": "guess 2 more accurate → ice cream 'Granger-causes' temperature",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Obviously ice cream doesn't make the weather. Both are driven by the sun, which the test never sees. So the test can say this extra information helped predict, but never that it's the true reason.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "the sun drives both, and the test never sees it",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 432,
+       "text": "'helped predict' ≠ 'is the reason'",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where did this come from? In 1969, the economist Clive Granger gave the working definition: X leads Y if X's past improves forecasts of Y, beyond Y's own past.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "1969 · Clive Granger: the definition",
+       "size": 22,
+       "sub": "X's past improves forecasts of Y beyond Y's own past",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Finance took it up in the 1980s. Kawaller, Koch and Koch, in 1987, found S&P 500 futures leading the cash index by several minutes.",
+     "speak": "Finance took it up in the 1980s. Kawaller, Koch and Koch, in 1987, found S and P 500 futures leading the cash index by several minutes.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 40,
+       "y": 155,
+       "w": 720,
+       "h": 70,
+       "text": "1987 · Kawaller, Koch & Koch",
+       "size": 22,
+       "sub": "S&P 500 futures led the cash index by several minutes",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Granger shared the 2003 Nobel prize with Robert Engle, for time-series methods.",
+     "speak": "Granger shared the 2003 Nobel prize with Robert Engle, for time series methods.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 56,
+       "text": "2003 · Nobel prize, shared with Robert Engle",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Today it's the first screen a quant runs on a proposed lead-lag signal, before any money goes on it. The ARIMA and VAR class met it in one paragraph. Here we take it all the way.",
+     "speak": "Today it's the first screen a quant runs on a proposed lead lag signal, before any money goes on it. The arima and V A R class met it in one paragraph. Here we take it all the way.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 40,
+       "y": 312,
+       "w": 720,
+       "h": 70,
+       "text": "today: the first screen on any lead-lag idea",
+       "size": 22,
+       "sub": "futures and cash · rates and FX · credit and equity",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "ARIMA & VAR class: one paragraph · this class: the full procedure",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The precise definition",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the definition, exactly. X Granger-causes Y if adding X's past values to a regression that already contains Y's own past values significantly improves the forecast of Y.",
+     "speak": "Here is the definition, exactly. X Granger causes Y if adding X's past values to a regression that already contains Y's own past values significantly improves the forecast of Y.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the definition, exactly",
+       "size": 26
+      },
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 130,
+       "text": "X Granger-causes Y if adding X's past\nto a regression already holding Y's past\nsignificantly improves the forecast of Y",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If the word is new, a regression is just a best-fit formula. It predicts one number from others, with weights chosen to make the errors as small as possible.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 70,
+       "text": "regression = a best-fit formula",
+       "size": 22,
+       "sub": "weights chosen to make the errors as small as possible",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the whole definition. It says nothing about mechanism, and nothing about which series really drives the other. It's a claim about extra forecasting power, and nothing more.",
+     "do": [
+      {
+       "box": "d3",
+       "x": 40,
+       "y": 310,
+       "w": 350,
+       "h": 90,
+       "text": "it IS",
+       "size": 22,
+       "sub": "extra forecasting power",
+       "tone": "green"
+      },
+      {
+       "box": "d4",
+       "x": 410,
+       "y": 310,
+       "w": 350,
+       "h": 90,
+       "text": "it is NOT",
+       "size": 22,
+       "sub": "X makes Y happen",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two nested regressions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one piece at a time. The first model forecasts Y from its own past only. We call it the restricted model.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two models of Y",
+       "size": 26
+      },
+      {
+       "note": "l1",
+       "x": 40,
+       "y": 92,
+       "text": "restricted:",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "eq": "r",
+       "x": 470,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "Y(t) = c + ",
+         "a"
+        ],
+        [
+         "Σ aᵢ · Y(t−i)",
+         "own"
+        ],
+        [
+         " + e(t)",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The sum adds up the last p values of Y, each with its own weight, called a. The letter p is the lag order: how many periods we look back.",
+     "do": [
+      {
+       "hl": "r",
+       "part": "own",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 520,
+       "y": 168,
+       "text": "Y's own past, p periods back",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The unrestricted model keeps all of that, and adds one new sum: the last p values of X, each with a weight called b.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "note": "l2",
+       "x": 40,
+       "y": 212,
+       "text": "unrestricted:",
+       "size": 22,
+       "tone": "purple",
+       "anchor": "start"
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 250,
+       "size": 32,
+       "parts": [
+        [
+         "Y(t) = c + Σ aᵢ · Y(t−i)",
+         "a"
+        ],
+        [
+         " + Σ bⱼ · X(t−j)",
+         "new",
+         "amber",
+         true
+        ],
+        [
+         " + ε(t)",
+         "e"
+        ]
+       ]
+      },
+      {
+       "reveal": "u",
+       "part": "new"
+      },
+      {
+       "hl": "u",
+       "part": "new",
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 540,
+       "y": 296,
+       "text": "the new part: X's past",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Set every b to zero, and the second model collapses back into the first. That's what nested means. The test's starting assumption, the null, is that every b is zero.",
+     "do": [
+      {
+       "hl": "u"
+      },
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 345,
+       "size": 30,
+       "tone": "red",
+       "parts": [
+        [
+         "null:  b₁ = b₂ = … = bₚ = 0",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Fit both on the same sample. Then add up each model's squared forecast errors. That total is called the residual sum of squares, or RSS.",
+     "speak": "Fit both on the same sample. Then add up each model's squared forecast errors. That total is called the residual sum of squares, or R S S.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 405,
+       "text": "each model's leftover error: RSS restricted, RSS unrestricted",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two students, one exam",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the same idea as a picture. Two students sit the same exam: predict tomorrow's price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two students, one exam",
+       "size": 26
+      },
+      {
+       "icon": "sa",
+       "name": "person",
+       "x": 90,
+       "y": 70,
+       "s": 0.9,
+       "label": "student A",
+       "tone": "blue"
+      },
+      {
+       "icon": "sb",
+       "name": "person",
+       "x": 610,
+       "y": 70,
+       "s": 0.9,
+       "label": "student B",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Student A, the restricted model, may only study the price's own past. Student B, the unrestricted model, studies the price's own past and another series' past.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 200,
+       "w": 330,
+       "h": 70,
+       "text": "A: own past only",
+       "size": 22,
+       "sub": "the restricted model",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 430,
+       "y": 200,
+       "w": 330,
+       "h": 70,
+       "text": "B: own past + X's past",
+       "size": 22,
+       "sub": "the unrestricted model",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Student B can never do worse. If the extra material is useless, B can just ignore it, by setting every b to zero, and copy A's answers. So B's error is always the same or smaller.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 310,
+       "text": "B can always copy A, so RSS unrestricted ≤ RSS restricted",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's why a smaller error isn't enough by itself. Extra, useless scratch paper always helps a little, by chance. The real question is whether B beat A by more than that.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 370,
+       "text": "the question: did B beat A by more than",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 402,
+       "text": "useless scratch paper would by chance?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The F-statistic, one piece at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The test weighs that gain with one number, called F. Let's build it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the F-statistic",
+       "size": 26
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 130,
+       "size": 30,
+       "parts": [
+        [
+         "F = ",
+         "f"
+        ],
+        [
+         "(RSSr − RSSu) / q",
+         "num",
+         null,
+         true
+        ],
+        [
+         "   ÷   ",
+         "div",
+         null,
+         true
+        ],
+        [
+         "RSSu / (n − k)",
+         "den",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top: how much error the X lags removed, RSS restricted minus RSS unrestricted. We divide by q, the number of X weights we added. So it's the gain per added weight.",
+     "speak": "On top: how much error the X lags removed, R S S restricted minus R S S unrestricted. We divide by q, the number of X weights we added. So it's the gain per added weight.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "num"
+      },
+      {
+       "hl": "f",
+       "part": "num",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 220,
+       "y": 180,
+       "text": "gain per added X weight",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Underneath: the unrestricted model's own leftover error, divided by n minus k. Here n is the number of observations, and k is the number of weights the unrestricted model estimated. It's the noise per spare data point, the yardstick for an unremarkable gain.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "div",
+        "den"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "den",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 590,
+       "y": 180,
+       "text": "noise per spare data point",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If X truly adds nothing, F follows a known shape, the F distribution, with q and n minus k degrees of freedom.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 240,
+       "text": "if X adds nothing:  F ~ F(q, n − k)",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A large F means the gain is far beyond what useless regressors buy by chance: reject the null. A small F means no evidence that X adds anything.",
+     "do": [
+      {
+       "box": "big",
+       "x": 40,
+       "y": 285,
+       "w": 350,
+       "h": 90,
+       "text": "large F",
+       "size": 22,
+       "sub": "reject: X's past helps",
+       "tone": "green"
+      },
+      {
+       "box": "small",
+       "x": 410,
+       "y": 285,
+       "w": 350,
+       "h": 90,
+       "text": "small F",
+       "size": 22,
+       "sub": "no evidence X adds anything",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Counting q, k and n",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Quick check before the numbers. Say each model uses p lags. How many weights does the test drop, which is q? And how many weights does the unrestricted model have in total, which is k? Pause and count.",
+     "ask": {
+      "q": "With p lags, what are q (weights dropped) and k (unrestricted model's weights)?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "counting the pieces",
+       "size": 26
+      },
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 80,
+       "text": "each model uses p lags",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "q equals p: the p weights on X's lags, which the restricted model sets to zero.",
+     "do": [
+      {
+       "box": "q",
+       "x": 40,
+       "y": 110,
+       "w": 720,
+       "h": 70,
+       "text": "q = p",
+       "size": 24,
+       "sub": "the X-lag weights set to zero",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "k equals two p plus one: one intercept, p weights on Y's lags, and p weights on X's lags.",
+     "do": [
+      {
+       "box": "k",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 70,
+       "text": "k = 2p + 1",
+       "size": 24,
+       "sub": "1 intercept + p on Y's lags + p on X's lags",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And n is the number of observations actually used: the sample, minus the p periods lost to lagging.",
+     "do": [
+      {
+       "box": "n",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 70,
+       "text": "n = sample − p",
+       "size": 24,
+       "sub": "observations actually in the regression",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 405,
+       "text": "more lags → bigger k → smaller n − k",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pre-check 1: choose the lags first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two checks must happen before any of this means anything. The first is the lag order, p.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pre-check 1: the lag order",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Both models must share the same p. And p is chosen first, with an information criterion, AIC or BIC, which balances fit against the number of parameters. The model selection class covers both.",
+     "speak": "Both models must share the same p. And p is chosen first, with an information criterion, A I C or B I C, which balances fit against the number of parameters. The model selection class covers both.",
+     "do": [
+      {
+       "eq": "ic",
+       "x": 220,
+       "y": 100,
+       "size": 28,
+       "parts": [
+        [
+         "AIC = 2k − 2 ln L̂",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "ic2",
+       "x": 580,
+       "y": 100,
+       "size": 28,
+       "parts": [
+        [
+         "BIC = k ln(n) − 2 ln L̂",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 145,
+       "text": "fit against parameters, chosen before the test",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So why not just try p equals one, two, three and so on, and report whichever gives the most significant result? Pause and decide.",
+     "ask": {
+      "q": "Why not search lag orders and report the most significant one?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because that's a search. Try enough lag orders, and one will look significant by luck. The stated five percent false-alarm rate no longer means five percent. That's the multiple-testing problem, from the multiple-testing class.",
+     "do": [
+      {
+       "box": "bad",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 90,
+       "text": "searching p for the smallest p-value = data mining",
+       "size": 22,
+       "sub": "the stated false-alarm rate stops meaning what it says",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The standard practice: fit Y's own model at several lag orders, keep the one AIC or BIC prefers, and use that same p in both Granger regressions.",
+     "speak": "The standard practice: fit Y's own model at several lag orders, keep the one A I C or B I C prefers, and use that same p in both Granger regressions.",
+     "do": [
+      {
+       "box": "good",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 90,
+       "text": "pick p by AIC or BIC on Y's own model",
+       "size": 22,
+       "sub": "then use that one p in both regressions",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pre-check 2: returns, not prices",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second check is stationarity. A stationary series is one whose average and spread don't drift over time. The stationarity class covers how to check.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pre-check 2: stationarity",
+       "size": 26
+      },
+      {
+       "chart": "rw",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 250,
+       "title": "two unrelated simulated walks",
+       "xd": [
+        0,
+        120
+       ],
+       "yd": [
+        -5,
+        25
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         60,
+         "60"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "Prices usually trend. Fit the test on two trending price levels, and you can get impressive significance with no real link at all. Granger and Newbold showed this in 1974. It's called spurious regression.",
+     "do": [
+      {
+       "series": "wa",
+       "chart": "rw",
+       "pts": [
+        [
+         0,
+         -1.43
+        ],
+        [
+         2,
+         -1.97
+        ],
+        [
+         4,
+         -1.97
+        ],
+        [
+         6,
+         -2.61
+        ],
+        [
+         8,
+         -2.19
+        ],
+        [
+         10,
+         0.64
+        ],
+        [
+         12,
+         0.3
+        ],
+        [
+         14,
+         0.84
+        ],
+        [
+         16,
+         2.77
+        ],
+        [
+         18,
+         5.06
+        ],
+        [
+         20,
+         3.36
+        ],
+        [
+         22,
+         2.01
+        ],
+        [
+         24,
+         4.14
+        ],
+        [
+         26,
+         3.6
+        ],
+        [
+         28,
+         2.37
+        ],
+        [
+         30,
+         0.83
+        ],
+        [
+         32,
+         0.03
+        ],
+        [
+         34,
+         0.82
+        ],
+        [
+         36,
+         1.02
+        ],
+        [
+         38,
+         2.28
+        ],
+        [
+         40,
+         0.02
+        ],
+        [
+         42,
+         -1.82
+        ],
+        [
+         44,
+         -2.37
+        ],
+        [
+         46,
+         -0.23
+        ],
+        [
+         48,
+         1.67
+        ],
+        [
+         50,
+         1.59
+        ],
+        [
+         52,
+         0.78
+        ],
+        [
+         54,
+         2.57
+        ],
+        [
+         56,
+         4.6
+        ],
+        [
+         58,
+         2.94
+        ],
+        [
+         60,
+         2.45
+        ],
+        [
+         62,
+         3.68
+        ],
+        [
+         64,
+         3.61
+        ],
+        [
+         66,
+         6.13
+        ],
+        [
+         68,
+         4.93
+        ],
+        [
+         70,
+         4.11
+        ],
+        [
+         72,
+         2.35
+        ],
+        [
+         74,
+         1.87
+        ],
+        [
+         76,
+         2.48
+        ],
+        [
+         78,
+         1.51
+        ],
+        [
+         80,
+         0.19
+        ],
+        [
+         82,
+         0.54
+        ],
+        [
+         84,
+         -0.05
+        ],
+        [
+         86,
+         3.34
+        ],
+        [
+         88,
+         6.21
+        ],
+        [
+         90,
+         8.03
+        ],
+        [
+         92,
+         9.79
+        ],
+        [
+         94,
+         8.91
+        ],
+        [
+         96,
+         8.45
+        ],
+        [
+         98,
+         7.51
+        ],
+        [
+         100,
+         8.11
+        ],
+        [
+         102,
+         11.04
+        ],
+        [
+         104,
+         12.26
+        ],
+        [
+         106,
+         13.34
+        ],
+        [
+         108,
+         10.28
+        ],
+        [
+         110,
+         11.8
+        ],
+        [
+         112,
+         14.39
+        ],
+        [
+         114,
+         16.8
+        ],
+        [
+         116,
+         15.94
+        ],
+        [
+         118,
+         16.61
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1400
+      },
+      {
+       "series": "wb",
+       "chart": "rw",
+       "pts": [
+        [
+         0,
+         2.33
+        ],
+        [
+         2,
+         0.81
+        ],
+        [
+         4,
+         2.19
+        ],
+        [
+         6,
+         0.75
+        ],
+        [
+         8,
+         4.23
+        ],
+        [
+         10,
+         2.6
+        ],
+        [
+         12,
+         3.29
+        ],
+        [
+         14,
+         5.24
+        ],
+        [
+         16,
+         3.81
+        ],
+        [
+         18,
+         3.84
+        ],
+        [
+         20,
+         6.32
+        ],
+        [
+         22,
+         4.44
+        ],
+        [
+         24,
+         7.58
+        ],
+        [
+         26,
+         6.26
+        ],
+        [
+         28,
+         8.39
+        ],
+        [
+         30,
+         7.94
+        ],
+        [
+         32,
+         10.36
+        ],
+        [
+         34,
+         9.0
+        ],
+        [
+         36,
+         7.78
+        ],
+        [
+         38,
+         9.21
+        ],
+        [
+         40,
+         6.49
+        ],
+        [
+         42,
+         7.34
+        ],
+        [
+         44,
+         9.9
+        ],
+        [
+         46,
+         7.6
+        ],
+        [
+         48,
+         10.05
+        ],
+        [
+         50,
+         10.87
+        ],
+        [
+         52,
+         13.03
+        ],
+        [
+         54,
+         12.79
+        ],
+        [
+         56,
+         10.95
+        ],
+        [
+         58,
+         8.64
+        ],
+        [
+         60,
+         7.0
+        ],
+        [
+         62,
+         7.6
+        ],
+        [
+         64,
+         9.28
+        ],
+        [
+         66,
+         10.2
+        ],
+        [
+         68,
+         8.94
+        ],
+        [
+         70,
+         9.55
+        ],
+        [
+         72,
+         10.33
+        ],
+        [
+         74,
+         9.89
+        ],
+        [
+         76,
+         13.16
+        ],
+        [
+         78,
+         14.93
+        ],
+        [
+         80,
+         16.25
+        ],
+        [
+         82,
+         17.09
+        ],
+        [
+         84,
+         18.29
+        ],
+        [
+         86,
+         16.3
+        ],
+        [
+         88,
+         17.48
+        ],
+        [
+         90,
+         15.59
+        ],
+        [
+         92,
+         14.48
+        ],
+        [
+         94,
+         15.65
+        ],
+        [
+         96,
+         17.47
+        ],
+        [
+         98,
+         17.12
+        ],
+        [
+         100,
+         16.72
+        ],
+        [
+         102,
+         17.24
+        ],
+        [
+         104,
+         17.16
+        ],
+        [
+         106,
+         16.3
+        ],
+        [
+         108,
+         16.77
+        ],
+        [
+         110,
+         19.36
+        ],
+        [
+         112,
+         20.19
+        ],
+        [
+         114,
+         20.16
+        ],
+        [
+         116,
+         20.58
+        ],
+        [
+         118,
+         22.26
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      },
+      {
+       "box": "sp",
+       "x": 410,
+       "y": 80,
+       "w": 360,
+       "h": 90,
+       "text": "levels: spurious regression",
+       "size": 21,
+       "sub": "both trend, nothing links them",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The ordinary fix is to difference: test on returns, the changes, not on price levels.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 410,
+       "y": 185,
+       "w": 360,
+       "h": 90,
+       "text": "fix: test on returns",
+       "size": 21,
+       "sub": "difference first",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One exception. If the two series are cointegrated, meaning they wander but stay tied together in the long run, differencing throws that tie away. Then the right home is the vector error-correction model, the VECM, which keeps last period's gap, called Z, as its own term.",
+     "speak": "One exception. If the two series are cointegrated, meaning they wander but stay tied together in the long run, differencing throws that tie away. Then the right home is the vector error correction model, the V E C M, which keeps last period's gap, called Z, as its own term.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 30,
+       "y": 340,
+       "w": 740,
+       "h": 90,
+       "text": "cointegrated pair? test inside a VECM",
+       "size": 22,
+       "sub": "it keeps the long-run gap Z(t−1) that differencing deletes",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Run it both ways",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Notice the test only asks one way: does X's past help forecast Y. The mirror question, does Y's past help forecast X, is a separate test on its own pair of regressions.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two directions, two tests",
+       "size": 26
+      },
+      {
+       "box": "X",
+       "x": 80,
+       "y": 100,
+       "w": 200,
+       "h": 70,
+       "text": "X",
+       "size": 26,
+       "tone": "purple"
+      },
+      {
+       "box": "Y",
+       "x": 520,
+       "y": 100,
+       "w": 200,
+       "h": 70,
+       "text": "Y",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "X",
+        "Y"
+       ],
+       "label": "test 1",
+       "bend": -30,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "Y",
+        "X"
+       ],
+       "label": "test 2",
+       "bend": -30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then there are a few possible outcomes. One way only: X behaves like a leading indicator for Y, with no evidence of the reverse.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 230,
+       "w": 350,
+       "h": 90,
+       "text": "one way only",
+       "size": 20,
+       "sub": "X looks like a leading indicator",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Both ways at once: a feedback loop. Neither is a pure leader. They feed into each other.",
+     "do": [
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 230,
+       "w": 350,
+       "h": 90,
+       "text": "both ways",
+       "size": 22,
+       "sub": "a feedback loop",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A feedback loop isn't a broken test. It's common for close instruments, like a pair and a correlated cross, or spot and a futures contract. And testing one direction tells you nothing about the other.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 365,
+       "text": "feedback is a real outcome, not an error",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "one direction says nothing about the other",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the data",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a worked example, end to end, with the lesson's toy data. Two return series, X and Y, fourteen periods each. They're one-period returns, so they're already stationary. The values are illustrative, chosen to make the arithmetic clean.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: the data",
+       "size": 24
+      },
+      {
+       "chart": "d",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 300,
+       "title": "two return series (%), the lesson's toy data",
+       "xd": [
+        -0.5,
+        13.5
+       ],
+       "yd": [
+        -0.55,
+        0.6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.4,
+         "−0.4"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "+0.4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "t=0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         13,
+         "13"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "dx",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         0.1
+        ],
+        [
+         1,
+         0.31
+        ],
+        [
+         2,
+         0.02
+        ],
+        [
+         3,
+         -0.21
+        ],
+        [
+         4,
+         -0.45
+        ],
+        [
+         5,
+         -0.12
+        ],
+        [
+         6,
+         -0.09
+        ],
+        [
+         7,
+         -0.45
+        ],
+        [
+         8,
+         -0.45
+        ],
+        [
+         9,
+         0.5
+        ],
+        [
+         10,
+         0.15
+        ],
+        [
+         11,
+         -0.27
+        ],
+        [
+         12,
+         -0.07
+        ],
+        [
+         13,
+         0.47
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1500,
+       "label": "X",
+       "lat": [
+        9,
+        0.5
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "dy",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         0.2
+        ],
+        [
+         1,
+         -0.09
+        ],
+        [
+         2,
+         0.15
+        ],
+        [
+         3,
+         -0.06
+        ],
+        [
+         4,
+         -0.15
+        ],
+        [
+         5,
+         -0.27
+        ],
+        [
+         6,
+         -0.18
+        ],
+        [
+         7,
+         0.03
+        ],
+        [
+         8,
+         -0.15
+        ],
+        [
+         9,
+         -0.28
+        ],
+        [
+         10,
+         0.25
+        ],
+        [
+         11,
+         0.31
+        ],
+        [
+         12,
+         -0.21
+        ],
+        [
+         13,
+         -0.08
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500,
+       "label": "Y",
+       "lat": [
+        11,
+        0.31
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "We test whether X Granger-causes Y at one lag, so p equals one. Each Y is forecast from the previous Y, and in the second model, also from the previous X.",
+     "speak": "We test whether X Granger causes Y at one lag, so p equals one. Each Y is forecast from the previous Y, and in the second model, also from the previous X.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 400,
+       "size": 26,
+       "parts": [
+        [
+         "Y(t)  from  Y(t−1)",
+         "a",
+         "blue"
+        ],
+        [
+         "   +  X(t−1)",
+         "b",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The regression uses periods two to thirteen. That's twelve observations, so n equals twelve. The first periods are held back, so every lagged value is actually observed.",
+     "do": [
+      {
+       "gap": "use",
+       "chart": "d",
+       "top": [
+        [
+         1.6,
+         0.55
+        ],
+        [
+         13.4,
+         0.55
+        ]
+       ],
+       "bot": [
+        [
+         1.6,
+         -0.5
+        ],
+        [
+         13.4,
+         -0.5
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.1
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 432,
+       "text": "regression sample: t = 2 … 13, so n = 12",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: two forecasts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Forecaster A sees only Y's own past. The best fit puts a tiny weight on last period's Y, so the forecast hugs a flat line and misses almost every move.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: two forecasts",
+       "size": 24
+      },
+      {
+       "chart": "f",
+       "x": 30,
+       "y": 62,
+       "w": 520,
+       "h": 300,
+       "title": "Y (%) and two forecasts",
+       "xd": [
+        1.5,
+        13.5
+       ],
+       "yd": [
+        -0.42,
+        0.42
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.3,
+         "−0.3"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.3,
+         "+0.3"
+        ]
+       ],
+       "xt": [
+        [
+         2,
+         "t=2"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         11,
+         "11"
+        ],
+        [
+         13,
+         "13"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "y",
+       "chart": "f",
+       "pts": [
+        [
+         2,
+         0.15
+        ],
+        [
+         3,
+         -0.06
+        ],
+        [
+         4,
+         -0.15
+        ],
+        [
+         5,
+         -0.27
+        ],
+        [
+         6,
+         -0.18
+        ],
+        [
+         7,
+         0.03
+        ],
+        [
+         8,
+         -0.15
+        ],
+        [
+         9,
+         -0.28
+        ],
+        [
+         10,
+         0.25
+        ],
+        [
+         11,
+         0.31
+        ],
+        [
+         12,
+         -0.21
+        ],
+        [
+         13,
+         -0.08
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200,
+       "width": 2.6
+      },
+      {
+       "series": "fa",
+       "chart": "f",
+       "pts": [
+        [
+         2,
+         -0.056
+        ],
+        [
+         3,
+         -0.0381
+        ],
+        [
+         4,
+         -0.0538
+        ],
+        [
+         5,
+         -0.0605
+        ],
+        [
+         6,
+         -0.0695
+        ],
+        [
+         7,
+         -0.0627
+        ],
+        [
+         8,
+         -0.047
+        ],
+        [
+         9,
+         -0.0605
+        ],
+        [
+         10,
+         -0.0702
+        ],
+        [
+         11,
+         -0.0306
+        ],
+        [
+         12,
+         -0.0261
+        ],
+        [
+         13,
+         -0.065
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200,
+       "dash": true
+      },
+      {
+       "note": "ea",
+       "x": 290,
+       "y": 392,
+       "text": "A:  Ŷ = −0.0493 + 0.0747 · Y(t−1)",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add up A's squared misses: RSS restricted is 0.4283.",
+     "speak": "Add up A's squared misses: R S S restricted is nought point four two eight three.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 575,
+       "y": 62,
+       "w": 200,
+       "h": 300,
+       "title": "error left (RSS)",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        0.5
+       ],
+       "yt": [
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "A"
+        ],
+        [
+         2,
+         "B"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "ba",
+       "chart": "r",
+       "data": [
+        [
+         1,
+         0.4283,
+         "0.4283",
+         "amber"
+        ]
+       ],
+       "bw": 46
+      }
+     ]
+    },
+    {
+     "say": "Forecaster B also sees X's past. Its fit puts a weight of 0.589 on last period's X, and now the forecast tracks most of Y's swings.",
+     "speak": "Forecaster B also sees X's past. Its fit puts a weight of nought point five eight nine on last period's X, and now the forecast tracks most of Y's swings.",
+     "do": [
+      {
+       "dim": "fa"
+      },
+      {
+       "series": "fb",
+       "chart": "f",
+       "pts": [
+        [
+         2,
+         0.1784
+        ],
+        [
+         3,
+         0.05
+        ],
+        [
+         4,
+         -0.1226
+        ],
+        [
+         5,
+         -0.2799
+        ],
+        [
+         6,
+         -0.1068
+        ],
+        [
+         7,
+         -0.0732
+        ],
+        [
+         8,
+         -0.248
+        ],
+        [
+         9,
+         -0.2799
+        ],
+        [
+         10,
+         0.2566
+        ],
+        [
+         11,
+         0.1443
+        ],
+        [
+         12,
+         -0.0924
+        ],
+        [
+         13,
+         -0.0667
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400
+      },
+      {
+       "note": "eb",
+       "x": 290,
+       "y": 422,
+       "text": "B:  Ŷ = 0.0117 + 0.1770 · Y(t−1) + 0.5890 · X(t−1)",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "B's leftover error is 0.0809. About 81% of A's error is gone.",
+     "speak": "B's leftover error is nought point nought eight nought nine. About 81 percent of A's error is gone.",
+     "do": [
+      {
+       "bars": "bb",
+       "chart": "r",
+       "data": [
+        [
+         2,
+         0.0809,
+         "0.0809",
+         "green"
+        ]
+       ],
+       "bw": 46
+      },
+      {
+       "note": "n81",
+       "x": 675,
+       "y": 410,
+       "text": "≈ 81% of the error gone",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the F",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Is that drop bigger than chance? One X weight was dropped, so q is one. The unrestricted model has three parameters, intercept, Y's lag and X's lag, so k is three. With twelve observations, n minus k is nine.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: the F",
+       "size": 24
+      },
+      {
+       "chip": "c1",
+       "x": 140,
+       "y": 80,
+       "text": "q = 1",
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 310,
+       "y": 80,
+       "text": "k = 3",
+       "tone": "blue"
+      },
+      {
+       "chip": "c3",
+       "x": 480,
+       "y": 80,
+       "text": "n = 12",
+       "tone": "blue"
+      },
+      {
+       "chip": "c4",
+       "x": 650,
+       "y": 80,
+       "text": "n − k = 9",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On top, the drop: 0.4283 minus 0.0809 is 0.3474, divided by one. Underneath, 0.0809 divided by nine is about 0.009.",
+     "speak": "On top, the drop: nought point four two eight three minus nought point nought eight nought nine is nought point three four seven four, divided by one. Underneath, nought point nought eight nought nine divided by nine is about nought point nought nought nine.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 140,
+       "size": 28,
+       "parts": [
+        [
+         "F = ",
+         "f"
+        ],
+        [
+         "(0.4283 − 0.0809)/1",
+         "num",
+         "amber"
+        ],
+        [
+         "  ÷  ",
+         "d"
+        ],
+        [
+         "(0.0809/9)",
+         "den",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "w2",
+       "x": 400,
+       "y": 185,
+       "size": 28,
+       "parts": [
+        [
+         "= 0.3474 ÷ 0.008989 ≈ ",
+         "a"
+        ],
+        [
+         "38.65",
+         "F",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So F is about 38.65.",
+     "speak": "So F is about 38 point six five.",
+     "do": [
+      {
+       "reveal": "w2",
+       "part": "F"
+      },
+      {
+       "hl": "w2",
+       "part": "F",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If X added nothing, F with one and nine degrees of freedom would pass 5.12 only 5% of the time, and 10.56 only 1% of the time.",
+     "speak": "If X added nothing, F with one and nine degrees of freedom would pass 5 point one two only 5 percent of the time, and 10 point five six only 1 percent of the time.",
+     "do": [
+      {
+       "hl": "w2"
+      },
+      {
+       "chart": "fd",
+       "x": 60,
+       "y": 215,
+       "w": 680,
+       "h": 170,
+       "title": "where F lands if X adds nothing: F(1, 9)",
+       "xd": [
+        0,
+        42
+       ],
+       "yd": [
+        0,
+        0.62
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "series": "dc",
+       "chart": "fd",
+       "pts": [
+        [
+         0.45,
+         0.4532
+        ],
+        [
+         0.6,
+         0.3628
+        ],
+        [
+         0.8,
+         0.2834
+        ],
+        [
+         1,
+         0.2291
+        ],
+        [
+         1.3,
+         0.1734
+        ],
+        [
+         1.7,
+         0.1253
+        ],
+        [
+         2.2,
+         0.0877
+        ],
+        [
+         3,
+         0.0532
+        ],
+        [
+         4,
+         0.0309
+        ],
+        [
+         5,
+         0.0191
+        ],
+        [
+         6.5,
+         0.01
+        ],
+        [
+         8,
+         0.0057
+        ],
+        [
+         10,
+         0.0029
+        ],
+        [
+         13,
+         0.0012
+        ],
+        [
+         16,
+         0.0006
+        ],
+        [
+         20,
+         0.0002
+        ],
+        [
+         25,
+         0.0001
+        ],
+        [
+         30,
+         0.0
+        ],
+        [
+         36,
+         0.0
+        ],
+        [
+         42,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "series": "k5",
+       "chart": "fd",
+       "pts": [
+        [
+         5.12,
+         0
+        ],
+        [
+         5.12,
+         0.4
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "series": "k1",
+       "chart": "fd",
+       "pts": [
+        [
+         10.56,
+         0
+        ],
+        [
+         10.56,
+         0.4
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "note": "l5",
+       "chart": "fd",
+       "at": [
+        5.12,
+        0.4
+       ],
+       "text": "5%: 5.12",
+       "tone": "amber",
+       "size": 16,
+       "dx": 4,
+       "dy": -10,
+       "anchor": "start"
+      },
+      {
+       "note": "l1",
+       "chart": "fd",
+       "at": [
+        10.56,
+        0.4
+       ],
+       "text": "1%: 10.56",
+       "tone": "red",
+       "size": 16,
+       "dx": 4,
+       "dy": 14,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "38.65 is far past both. Reject: in this toy sample, X Granger-causes Y at lag one. That means X's past helps forecast Y. It doesn't mean X makes Y move.",
+     "speak": "38 point six five is far past both. Reject: in this toy sample, X Granger causes Y at lag one. That means X's past helps forecast Y. It doesn't mean X makes Y move.",
+     "do": [
+      {
+       "dot": "fdot",
+       "chart": "fd",
+       "at": [
+        38.65,
+        0.02
+       ],
+       "text": "F ≈ 38.65",
+       "tone": "green",
+       "dx": -8,
+       "dy": -22,
+       "anchor": "end"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "reject: X's past helps forecast Y (not: X makes Y move)",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Predict: a smaller drop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now you try, with the lesson's calculator. Suppose adding X's lag had only cut the error to 0.38, instead of 0.0809, with q, n and k unchanged. Would you still reject? Pause and decide.",
+     "speak": "Now you try, with the lesson's calculator. Suppose adding X's lag had only cut the error to nought point three eight, instead of nought point nought eight nought nine, with q, n and k unchanged. Would you still reject? Pause and decide.",
+     "ask": {
+      "q": "RSS unrestricted 0.38 instead of 0.0809: still reject?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "predict: a smaller drop",
+       "size": 24
+      },
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 80,
+       "text": "RSS restricted 0.4283 → RSS unrestricted 0.38, q = 1, n − k = 9",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "F is 0.0483 divided by 0.0422, about 1.14. That's far below the 5% cut-off of 5.12, so you fail to reject.",
+     "speak": "F is nought point nought four eight three divided by nought point nought four two two, about 1 point one four. That's far below the 5 percent cut-off of 5 point one two, so you fail to reject.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 125,
+       "size": 28,
+       "parts": [
+        [
+         "F = 0.0483 ÷ 0.0422 ≈ ",
+         "a"
+        ],
+        [
+         "1.14",
+         "F",
+         "red"
+        ]
+       ]
+      },
+      {
+       "chart": "c",
+       "x": 120,
+       "y": 150,
+       "w": 560,
+       "h": 210,
+       "title": "F against the 5% cut-off",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        50
+       ],
+       "yt": [
+        [
+         5.12,
+         "5.12"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "RSSu 0.0809"
+        ],
+        [
+         2,
+         "RSSu 0.38"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "cut",
+       "chart": "c",
+       "pts": [
+        [
+         0.4,
+         5.12
+        ],
+        [
+         2.6,
+         5.12
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         38.65,
+         "38.65",
+         "green"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         1.14,
+         "1.14",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "A drop of about 11% in the error is the kind of gain one useless extra regressor can buy by chance.",
+     "speak": "A drop of about 11 percent in the error is the kind of gain one useless extra regressor can buy by chance.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 392,
+       "text": "an 11% drop: what one useless regressor buys by chance",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One more twist. Keep the original errors, but pretend you used three lags, so q is three and k is seven. The same drop is shared across three weights, and there are fewer spare data points, so F gets smaller. Every extra lag costs the test some power.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 425,
+       "text": "three lags (q = 3, k = 7): same drop, smaller F",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: one from the self-test",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One from the self-test. RSS restricted is 0.60, RSS unrestricted is 0.20, q is two, n is thirty and k is five. Work out F. Pause and calculate.",
+     "speak": "One from the self-test. R S S restricted is nought point six nought, R S S unrestricted is nought point two nought, q is two, n is thirty and k is five. Work out F. Pause and calculate.",
+     "ask": {
+      "q": "RSSr 0.60, RSSu 0.20, q 2, n 30, k 5: what is F?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 26
+      },
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 84,
+       "text": "RSSr = 0.60 · RSSu = 0.20 · q = 2 · n = 30 · k = 5",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On top: 0.60 minus 0.20 is 0.40, divided by two gives 0.20.",
+     "speak": "On top: nought point six nought minus nought point two nought is nought point four nought, divided by two gives nought point two nought.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 120,
+       "w": 680,
+       "h": 66,
+       "text": "top: (0.60 − 0.20) / 2 = 0.20",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Underneath: n minus k is twenty-five, and 0.20 divided by twenty-five is 0.008.",
+     "speak": "Underneath: n minus k is twenty-five, and nought point two nought divided by twenty-five is nought point nought nought eight.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 66,
+       "text": "bottom: 0.20 / (30 − 5) = 0.008",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So F is 0.20 divided by 0.008, which is 25. The 5% cut-off for these degrees of freedom is roughly 3.4, so reject. X Granger-causes Y in this sample.",
+     "speak": "So F is nought point two nought divided by nought point nought nought eight, which is 25. The 5 percent cut-off for these degrees of freedom is roughly 3 point four, so reject. X Granger causes Y in this sample.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 80,
+       "text": "F = 0.20 / 0.008 = 25",
+       "size": 26,
+       "sub": "5% cut-off for F(2, 25) ≈ 3.4 → reject",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The simpler cousin: cross-correlation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a simpler tool for the same question: cross-correlation. You correlate X now with Y k periods later, across a range of lags.",
+     "speak": "There's a simpler tool for the same question: cross correlation. You correlate X now with Y k periods later, across a range of lags.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the simpler cousin",
+       "size": 24
+      },
+      {
+       "eq": "cc",
+       "x": 400,
+       "y": 82,
+       "size": 28,
+       "parts": [
+        [
+         "corr( X(t) , Y(t+k) )   for   k = −5 … +5",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On a chart like this, a peak at lag plus two looks like X leading Y by two periods. These bar heights are illustrative, not a fitted result.",
+     "do": [
+      {
+       "chart": "x",
+       "x": 40,
+       "y": 105,
+       "w": 720,
+       "h": 210,
+       "title": "illustrative cross-correlation, not a fitted result",
+       "xd": [
+        -5.6,
+        5.6
+       ],
+       "yd": [
+        0,
+        175
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -5,
+         "−5"
+        ],
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "lag 0"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         3,
+         "+3"
+        ],
+        [
+         5,
+         "+5"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "bars": "xb",
+       "chart": "x",
+       "data": [
+        [
+         -5,
+         6,
+         "",
+         "blue"
+        ],
+        [
+         -4,
+         9,
+         "",
+         "blue"
+        ],
+        [
+         -3,
+         15,
+         "",
+         "blue"
+        ],
+        [
+         -2,
+         20,
+         "",
+         "blue"
+        ],
+        [
+         -1,
+         25,
+         "",
+         "blue"
+        ],
+        [
+         0,
+         45,
+         "",
+         "blue"
+        ],
+        [
+         1,
+         130,
+         "",
+         "green"
+        ],
+        [
+         2,
+         160,
+         "",
+         "green"
+        ],
+        [
+         3,
+         100,
+         "",
+         "green"
+        ],
+        [
+         4,
+         45,
+         "",
+         "green"
+        ],
+        [
+         5,
+         15,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "note": "pk",
+       "chart": "x",
+       "at": [
+        2,
+        160
+       ],
+       "text": "peak ≈ lag +2",
+       "tone": "green",
+       "size": 18,
+       "dx": 50,
+       "dy": 4,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "It's cheap and transparent. But it fits no regression, and it doesn't control for Y's own momentum. If Y simply carries on from its own past, and X and Y are correlated in general, you can get a peak like this with no extra information in X at all.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 350,
+       "text": "blind to Y's own momentum: the peak can be Y echoing itself",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The Granger test closes that gap, because Y's own past sits in both models. The leader only gets credit for what it adds on top.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "Granger: Y's own past is in both models,",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 425,
+       "text": "so X only gets credit for what it adds",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On a desk, here's how it fits together. Take two related instruments, say two commodity currencies against the dollar, both moved by the same risk mood.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how desks use it",
+       "size": 24
+      },
+      {
+       "icon": "p1",
+       "name": "coin",
+       "x": 230,
+       "y": 60,
+       "s": 0.7,
+       "label": "currency 1",
+       "tone": "blue",
+       "sym": "$"
+      },
+      {
+       "icon": "p2",
+       "name": "coin",
+       "x": 490,
+       "y": 60,
+       "s": 0.7,
+       "label": "currency 2",
+       "tone": "purple",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "First pass: the cross-correlation peak. Our own desk tools do exactly this. The Nasdaq research, credit lead-lag and yield-coupling tools each correlate one series with another at a range of lags.",
+     "speak": "First pass: the cross correlation peak. Our own desk tools do exactly this. The Nasdaq research, credit lead lag and yield coupling tools each correlate one series with another at a range of lags.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 180,
+       "w": 230,
+       "h": 130,
+       "text": "1. cross-\ncorrelation peak",
+       "size": 21,
+       "sub": "our desk tools",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second pass, if a peak looks worth chasing: returns, lags chosen first, and the Granger F-test in both directions.",
+     "speak": "Second pass, if a peak looks worth chasing: returns, lags chosen first, and the Granger F test in both directions.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 285,
+       "y": 180,
+       "w": 230,
+       "h": 130,
+       "text": "2. Granger F-test\nboth directions",
+       "size": 21,
+       "sub": "returns, lags first",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A clean one-way result says the leader's recent moves carry real forecasting content, at a specific lag you can test. The same logic applies to spot FX against a rate future that seems to price a move first.",
+     "speak": "A clean one-way result says the leader's recent moves carry real forecasting content, at a specific lag you can test. The same logic applies to spot F X against a rate future that seems to price a move first.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 540,
+       "y": 180,
+       "w": 230,
+       "h": 130,
+       "text": "3. a specific,\ntestable lag",
+       "size": 21,
+       "sub": "then test it",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "same logic: spot FX vs a rate future that seems to move first",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the traps. One: trending levels. Skip the stationarity check, and two unrelated trending series can produce a textbook-looking significant F. Test on returns.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where it quietly goes wrong",
+       "size": 24
+      },
+      {
+       "box": "q1",
+       "x": 30,
+       "y": 65,
+       "w": 360,
+       "h": 150,
+       "text": "1. trending levels",
+       "size": 22,
+       "sub": "a significant F from nothing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: a shared driver. Suppose a broad risk-sentiment measure Granger-causes both currency pair A and pair B, each at a slightly different lag. Someone concludes that A Granger-causes B. What's the flaw? Pause and decide.",
+     "speak": "Two: a shared driver. Suppose a broad risk sentiment measure Granger causes both currency pair A and pair B, each at a slightly different lag. Someone concludes that A Granger causes B. What's the flaw? Pause and decide.",
+     "ask": {
+      "q": "A shared risk measure Granger-causes A and B at different lags. 'So A Granger-causes B.' The flaw?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The shared shock is doing all the work. If it reaches A's price a little before B's, a test on A and B alone gives a clean result, with no real link between them. The fix is to test, or control for, the common driver itself.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 410,
+       "y": 65,
+       "w": 360,
+       "h": 150,
+       "text": "2. a shared driver",
+       "size": 22,
+       "sub": "control for the common driver",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: clocks. A market that closes hours before another has an older price, so it mechanically looks like it leads. The F-statistic won't show this. Check the timestamps and market hours first.",
+     "speak": "Three: clocks. A market that closes hours before another has an older price, so it mechanically looks like it leads. The F statistic won't show this. Check the timestamps and market hours first.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 30,
+       "y": 235,
+       "w": 360,
+       "h": 150,
+       "text": "3. mismatched clocks",
+       "size": 22,
+       "sub": "an older close looks like a lead",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: too little data, or too many lags. Each lag costs a parameter, which shrinks n minus k, the spare data the test needs. A real lead can go undetected. That's a false negative, the opposite risk.",
+     "do": [
+      {
+       "box": "q4",
+       "x": 410,
+       "y": 235,
+       "w": 360,
+       "h": 150,
+       "text": "4. too few data, too many lags",
+       "size": 21,
+       "sub": "a real lead missed",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "1-3 fake a lead · 4 hides a real one",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: a peak at lag two",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An illustrative research morning. A colleague shows you a cross-correlation peak at lag plus two, between two commodity currencies. He wants to trade it from tomorrow: buy the follower when the leader rises. What do you do first? Pause and decide.",
+     "speak": "An illustrative research morning. A colleague shows you a cross correlation peak at lag plus two, between two commodity currencies. He wants to trade it from tomorrow: buy the follower when the leader rises. What do you do first? Pause and decide.",
+     "ask": {
+      "q": "Trade it, test levels, the full procedure, or a one-way test?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "drill: a peak at lag +2",
+       "size": 24
+      },
+      {
+       "box": "A",
+       "x": 30,
+       "y": 65,
+       "w": 360,
+       "h": 120,
+       "text": "A. trade it:\na peak is a lead",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "Bo",
+       "x": 410,
+       "y": 65,
+       "w": 360,
+       "h": 120,
+       "text": "B. Granger on price levels,\ntry lags until significant",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "C",
+       "x": 30,
+       "y": 200,
+       "w": 360,
+       "h": 120,
+       "text": "C. lags by AIC/BIC on returns,\nboth directions, check clocks",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "D",
+       "x": 410,
+       "y": 200,
+       "w": 360,
+       "h": 120,
+       "text": "D. Granger one way, returns,\nlag picked in advance",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Not A. A raw cross-correlation doesn't control for the follower's own momentum.",
+     "speak": "Not A. A raw cross correlation doesn't control for the follower's own momentum.",
+     "do": [
+      {
+       "cross": "A"
+      }
+     ]
+    },
+    {
+     "say": "Not B. That's two mistakes at once: trending levels, and searching lag orders for the smallest p-value. Either can manufacture a result from nothing.",
+     "speak": "Not B. That's two mistakes at once: trending levels, and searching lag orders for the smallest p value. Either can manufacture a result from nothing.",
+     "do": [
+      {
+       "cross": "Bo"
+      }
+     ]
+    },
+    {
+     "say": "D is close. The core test is right, but it skips the reverse direction and the timing check.",
+     "do": [
+      {
+       "dim": "D"
+      }
+     ]
+    },
+    {
+     "say": "C is the answer. It credits the leader only if its past helps after the follower's own past is in, it allows feedback either way, and the timing check rules out a stale close.",
+     "do": [
+      {
+       "pulse": "C"
+      },
+      {
+       "box": "Cok",
+       "x": 30,
+       "y": 200,
+       "w": 360,
+       "h": 120,
+       "text": "C. lags by AIC/BIC on returns,\nboth directions, check clocks",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The point: a cross-correlation peak is a reason to run the test, not a reason to trade. Even a clean result only says the leader's past helps forecast.",
+     "speak": "The point: a cross correlation peak is a reason to run the test, not a reason to trade. Even a clean result only says the leader's past helps forecast.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 365,
+       "text": "a peak is a reason to test, not to trade",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "illustrative situation, not a real trading day",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. The lesson says no Granger test exists anywhere in this repo. Our research ledger says one has been run, so that part of the lesson is out of date. The everyday desk tools are still the simpler cross-correlation kind.",
+     "speak": "Now our own desk. The lesson says no Granger test exists anywhere in this repo. Our research ledger says one has been run, so that part of the lesson is out of date. The everyday desk tools are still the simpler cross correlation kind.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 34,
+       "text": "what our tests found (the ledger, not the old lesson box)",
+       "size": 22
+      },
+      {
+       "note": "o",
+       "x": 400,
+       "y": 62,
+       "text": "lesson box \"no Granger test anywhere here\": out of date",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, the US minus Europe short-rate gap against the Nasdaq, from one-minute to daily bars. A Granger test from one rate pair to the Nasdaq looked significant in the first half of the data, with a p-value of 0.028. In the second half it was 0.92, gone.",
+     "speak": "First, the U S minus Europe short-rate gap against the Nasdaq, from one-minute to daily bars. A Granger test from one rate pair to the Nasdaq looked significant in the first half of the data, with a p value of nought point nought two eight. In the second half it was nought point nine two, gone.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 80,
+       "w": 740,
+       "h": 100,
+       "text": "short-rate gap → Nasdaq: nothing found",
+       "size": 21,
+       "sub": "Granger p 0.028 in the first half → 0.92 in the second",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The other way, Nasdaq to rates, was significant at one to five minutes in both halves. But the size was a fraction of a tick, gone within fifteen minutes. Leads of seconds haven't been tested.",
+     "do": [
+      {
+       "sub": "e1",
+       "text": "rates → Nasdaq p 0.028 → 0.92 · Nasdaq → rates: a fraction of a tick"
+      }
+     ]
+    },
+    {
+     "say": "Second, the German minus US ten-year spread against euro dollar, hourly, 2012 to 2026. A strong same-hour link, about −0.3, every year. One hour or more ahead, nothing beyond chance.",
+     "speak": "Second, the German minus U S ten-year spread against euro dollar, hourly, 2012 to 2026. A strong same-hour link, about minus nought point three, every year. One hour or more ahead, nothing beyond chance.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 30,
+       "y": 195,
+       "w": 740,
+       "h": 95,
+       "text": "German − US 10-year spread → EUR/USD",
+       "size": 21,
+       "sub": "same hour ≈ −0.3 every year · +1h to +48h ≈ 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, a wide search: yield spreads and rate futures against thirty-four markets, in five framings, each with a placebo. Zero results survived correction.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 30,
+       "y": 305,
+       "w": 740,
+       "h": 95,
+       "text": "rate spreads → 34 markets, five framings",
+       "size": 21,
+       "sub": "nothing survived correction (placebo: also nothing)",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So here, a rate spread explains a move in the same hour. It hasn't been shown to announce one. That's description, not advice.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "same-hour explanation, not a lead · description, not advice",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Granger causality means one narrow thing: X's past improves the forecast of Y after Y's own past has had its say. It's forecasting power, not cause.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Granger = extra forecasting power, not cause",
+       "size": 22,
+       "sub": "after Y's own past has had its say",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The test is a nested F-test: the error drop per added weight, against the noise per spare data point. In the toy example, F was about 38.65, far past the 1% cut-off of 10.56.",
+     "speak": "The test is a nested F test: the error drop per added weight, against the noise per spare data point. In the toy example, F was about 38 point six five, far past the 1 percent cut-off of 10 point five six.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "F = (RSSr − RSSu)/q ÷ RSSu/(n − k)",
+       "size": 22,
+       "sub": "toy example: F ≈ 38.65, past 10.56 at 1%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the checks: returns, not levels. Lags chosen first. Both directions. Check the clocks. On this desk, the rate-spread leads tested so far weren't found.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "returns · lags first · both ways · check the clocks",
+       "size": 22,
+       "sub": "desk: rate-spread leads tested, none found",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator, three practice rounds and the drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: a live calculator, practice rounds, the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
