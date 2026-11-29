@@ -1,0 +1,2905 @@
+{
+ "slug": "bayesian-inference",
+ "title": "Bayesian inference, from scratch",
+ "lesson": "lessons/bayesian-inference.html",
+ "minutes": 20,
+ "blurb": "Rain clouds and a trend-day flag: why an 80% accurate signal can leave you at a coin flip, and how to update a belief properly. No maths background needed.",
+ "sources": [
+  "lessons/bayesian-inference.html",
+  "js/deskEvidence.js: none (the lesson cites no desk test; the Bayesian score is marked unbuilt)"
+ ],
+ "scenes": [
+  {
+   "title": "How much should I believe it?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every trading idea asks the same question in disguise. Given what just happened, how much should I believe something?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 44,
+       "text": "“given what just happened, how much should I believe X?”",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That something might be: today is a trend day. Or: this level will hold. Or: my classifier's buy flag is real.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "a trend day?",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "x2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "the level holds?",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "x3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "the flag is real?",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The honest answer is never just yes or no. It's a number between 0 and 1. And that number depends on two separate things.",
+     "do": [
+      {
+       "line": "sc",
+       "points": [
+        [
+         110,
+         215
+        ],
+        [
+         690,
+         215
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "s0",
+       "x": 110,
+       "y": 243,
+       "text": "0  surely false",
+       "size": 19
+      },
+      {
+       "note": "s1",
+       "x": 690,
+       "y": 243,
+       "text": "1  surely true",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "One: how rare the thing was before the new evidence arrived. Two: how strong the new evidence really is.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 280,
+       "w": 320,
+       "h": 80,
+       "text": "how rare it was",
+       "sub": "before the evidence",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 280,
+       "w": 320,
+       "h": 80,
+       "text": "how strong the clue is",
+       "sub": "the new evidence",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Bayesian inference is the exact rule for combining those two. It's not an indicator. It's the logic underneath any indicator that claims to update your belief.",
+     "do": [
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 405,
+       "text": "a piece of evidence is not the same as the probability it implies",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rain and dark clouds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the weather. Say you think there's a 20% chance of rain today. That's your starting belief, before you've checked anything.",
+     "speak": "Start with the weather. Say you think there's a 20 percent chance of rain today. That's your starting belief, before you've checked anything.",
+     "do": [
+      {
+       "icon": "um",
+       "name": "umbrella",
+       "x": 60,
+       "y": 70,
+       "s": 1.0,
+       "label": "rain today?",
+       "tone": "blue"
+      },
+      {
+       "box": "pr",
+       "x": 260,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "20%",
+       "sub": "your prior",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then you look outside and see dark clouds. Dark clouds are more common on rainy days than on dry ones. So your belief in rain should go up.",
+     "do": [
+      {
+       "box": "cl",
+       "x": 520,
+       "y": 80,
+       "w": 240,
+       "h": 80,
+       "text": "dark clouds",
+       "sub": "the evidence",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "pr",
+        "cl"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "But not all the way to 100%. Dark clouds sometimes pass without a drop. And on most days, cloudy or not, it doesn't rain.",
+     "speak": "But not all the way to 100 percent. Dark clouds sometimes pass without a drop. And on most days, cloudy or not, it doesn't rain.",
+     "do": [
+      {
+       "box": "no",
+       "x": 60,
+       "y": 210,
+       "w": 330,
+       "h": 80,
+       "text": "not to 100%",
+       "sub": "clouds often pass",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bayes gives the exact amount to move, set by how rare rain was and how much more common clouds are on rainy days.",
+     "do": [
+      {
+       "box": "amt",
+       "x": 410,
+       "y": 210,
+       "w": 330,
+       "h": 80,
+       "text": "move by an exact amount",
+       "sub": "rarity × strength",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And tomorrow, today's updated belief becomes your new starting point. That's sequential updating, and we'll come back to it.",
+     "do": [
+      {
+       "note": "seq",
+       "x": 400,
+       "y": 360,
+       "text": "today's answer → tomorrow's starting point",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "An 80% accurate classifier",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a trading version. You've built a classifier, a tool that labels each day as a trend day or a reversion day. A trend day keeps going one way. A reversion day snaps back.",
+     "do": [
+      {
+       "icon": "tr",
+       "name": "up",
+       "x": 90,
+       "y": 60,
+       "s": 0.85,
+       "label": "trend day",
+       "tone": "green"
+      },
+      {
+       "icon": "rv",
+       "name": "down",
+       "x": 260,
+       "y": 60,
+       "s": 0.85,
+       "label": "reversion day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its report says it's 80% accurate. On real trend days it fires its flag 80% of the time. On reversion days it correctly stays quiet 80% of the time.",
+     "speak": "Its report says it's 80 percent accurate. On real trend days it fires its flag 80 percent of the time. On reversion days it correctly stays quiet 80 percent of the time.",
+     "do": [
+      {
+       "box": "acc",
+       "x": 440,
+       "y": 70,
+       "w": 320,
+       "h": 100,
+       "text": "“80% accurate”",
+       "sub": "both ways",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One more fact. In this market, only 20% of days are actually trend days. Most days revert.",
+     "speak": "One more fact. In this market, only 20 percent of days are actually trend days. Most days revert.",
+     "do": [
+      {
+       "box": "base",
+       "x": 440,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "only 20% of days",
+       "sub": "are trend days",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "This morning, the flag fires. Most people say: then I'm 80% sure. Hold on to your own guess. We'll work out the real number shortly.",
+     "speak": "This morning, the flag fires. Most people say: then I'm 80 percent sure. Hold on to your own guess. We'll work out the real number shortly.",
+     "do": [
+      {
+       "icon": "fl",
+       "name": "megaphone",
+       "x": 120,
+       "y": 230,
+       "s": 0.85,
+       "label": "flag: trend day!",
+       "tone": "red"
+      },
+      {
+       "note": "g",
+       "x": 400,
+       "y": 400,
+       "text": "80% sure?  keep your guess",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hypothesis, evidence, and given",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, a few words, defined once. H stands for a hypothesis: a claim you're not sure is true. Today is a trend day.",
+     "do": [
+      {
+       "box": "h",
+       "x": 60,
+       "y": 60,
+       "w": 320,
+       "h": 80,
+       "text": "H  hypothesis",
+       "sub": "“today is a trend day”",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "E stands for evidence: something you actually saw. The classifier fired.",
+     "do": [
+      {
+       "box": "e",
+       "x": 420,
+       "y": 60,
+       "w": 320,
+       "h": 80,
+       "text": "E  evidence",
+       "sub": "“the flag fired”",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "P of H is the probability that H is true. And P of H and E is the chance that both are true together. The little cap symbol means and.",
+     "do": [
+      {
+       "eq": "p1",
+       "x": 220,
+       "y": 190,
+       "size": 30,
+       "parts": [
+        [
+         "P(H)",
+         "a",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "eq": "p2",
+       "x": 580,
+       "y": 190,
+       "size": 30,
+       "parts": [
+        [
+         "P(H ∩ E)",
+         "a",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "p1n",
+       "x": 220,
+       "y": 222,
+       "text": "H is true",
+       "size": 18
+      },
+      {
+       "note": "p2n",
+       "x": 580,
+       "y": 222,
+       "text": "both are true  (∩ = “and”)",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "The most important new word is given. P of H given E, written with a vertical bar, means: once you know E happened, how likely is H?",
+     "do": [
+      {
+       "eq": "p3",
+       "x": 400,
+       "y": 290,
+       "size": 40,
+       "parts": [
+        [
+         "P(H ",
+         "a"
+        ],
+        [
+         "|",
+         "bar",
+         "amber"
+        ],
+        [
+         " E)",
+         "b"
+        ]
+       ]
+      },
+      {
+       "note": "p3n",
+       "x": 400,
+       "y": 330,
+       "text": "the bar reads “given”",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of it as shrinking your world. Forget all the days. Look only at the days when the flag fired. Of those, what fraction were trend days?",
+     "do": [
+      {
+       "note": "shr",
+       "x": 400,
+       "y": 400,
+       "text": "look only at the flagged days: what share are trend days?",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bayes' rule, derived",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the beautiful part. Bayes' rule isn't a new law you have to accept. It falls out of one definition, the definition of given.",
+     "do": [
+      {
+       "eq": "d1",
+       "x": 400,
+       "y": 50,
+       "size": 30,
+       "parts": [
+        [
+         "P(H | E) = ",
+         "l"
+        ],
+        [
+         "P(H ∩ E)",
+         "top",
+         "amber"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "P(E)",
+         "bot",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Out of all the times E happens, the bottom, what share also have H, the top? Multiply both sides by P of E, and you get the chance of both.",
+     "do": [
+      {
+       "hl": "d1",
+       "part": [
+        "top",
+        "bot"
+       ],
+       "tone": "amber"
+      },
+      {
+       "eq": "d2",
+       "x": 400,
+       "y": 115,
+       "size": 28,
+       "parts": [
+        [
+         "P(H ∩ E) = ",
+         "l",
+         "amber"
+        ],
+        [
+         "P(H | E) P(E)",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But H and E is exactly the same event as E and H. So the same definition, turned the other way round, gives a second way to write it.",
+     "do": [
+      {
+       "hl": "d1"
+      },
+      {
+       "eq": "d3",
+       "x": 400,
+       "y": 175,
+       "size": 28,
+       "parts": [
+        [
+         "P(H ∩ E) = ",
+         "l",
+         "amber"
+        ],
+        [
+         "P(E | H) P(H)",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two expressions for the same thing must be equal to each other.",
+     "do": [
+      {
+       "eq": "d4",
+       "x": 400,
+       "y": 240,
+       "size": 28,
+       "parts": [
+        [
+         "P(H | E) P(E)",
+         "a"
+        ],
+        [
+         "  =  ",
+         "eq",
+         "amber"
+        ],
+        [
+         "P(E | H) P(H)",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Divide both sides by P of E, and there it is. Bayes' theorem, derived from nothing more than and working both ways round.",
+     "do": [
+      {
+       "eq": "bayes",
+       "x": 400,
+       "y": 330,
+       "size": 38,
+       "parts": [
+        [
+         "P(H | E) = ",
+         "l",
+         "amber"
+        ],
+        [
+         "P(E | H) P(H)",
+         "t"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "P(E)",
+         "b"
+        ]
+       ]
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 390,
+       "text": "derived, not assumed",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four parts, four names",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every piece of this formula has a name, because in practice each comes from a different place.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 50,
+       "size": 36,
+       "parts": [
+        [
+         "P(H | E)",
+         "post"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "P(E | H)",
+         "lik"
+        ],
+        [
+         " ",
+         "sp"
+        ],
+        [
+         "P(H)",
+         "pri"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "P(E)",
+         "ev"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "P of H is the prior. What you believed before this evidence. Usually the base rate: how often is H true in general?",
+     "do": [
+      {
+       "hl": "b",
+       "part": "pri",
+       "tone": "purple"
+      },
+      {
+       "box": "n1",
+       "x": 40,
+       "y": 100,
+       "w": 350,
+       "h": 80,
+       "text": "P(H)  prior",
+       "sub": "belief before the clue",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "P of E given H is the likelihood. If H were true, how probable is this exact evidence? Careful: it's about the evidence, not about H.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "lik",
+       "tone": "green"
+      },
+      {
+       "box": "n2",
+       "x": 410,
+       "y": 100,
+       "w": 350,
+       "h": 80,
+       "text": "P(E | H)  likelihood",
+       "sub": "the clue, if H is true",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "P of E is the evidence term. The overall chance of seeing E at all, whether H is true or not.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "ev",
+       "tone": "blue"
+      },
+      {
+       "box": "n3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 80,
+       "text": "P(E)  evidence",
+       "sub": "the clue, either way",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And P of H given E is the posterior. Your updated belief. That's the answer you want.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "post",
+       "tone": "amber"
+      },
+      {
+       "box": "n4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 80,
+       "text": "P(H | E)  posterior",
+       "sub": "belief after: the answer",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture a detective. Before any clues, she has a rough idea who's guilty. That's the prior. A clue turns up, and she asks how often it would appear if this suspect did it. That's the likelihood. Adjust the starting guess by how strongly the clue points, and you have the updated guess.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "icon": "det",
+       "name": "person",
+       "x": 120,
+       "y": 300,
+       "s": 0.8,
+       "label": "the detective",
+       "tone": "chalk"
+      },
+      {
+       "note": "dt",
+       "x": 500,
+       "y": 355,
+       "text": "starting guess × clue strength\n→ updated guess",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The false alarms",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The bottom of the formula, P of E, is where people get stuck. Nobody hands it to you. You have to build it from every way the evidence can happen.",
+     "do": [
+      {
+       "eq": "pe",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "P(E) = ",
+         "l"
+        ],
+        [
+         "P(E | H) P(H)",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "P(E | not H) P(not H)",
+         "b",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Way one: H is true, and the evidence shows up. That's the likelihood times how often H is true.",
+     "do": [
+      {
+       "reveal": "pe",
+       "part": "a"
+      },
+      {
+       "hl": "pe",
+       "part": "a",
+       "tone": "green"
+      },
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 120,
+       "w": 340,
+       "h": 90,
+       "text": "H true, clue appears",
+       "sub": "the real alarms",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Way two: H is false, and the evidence shows up anyway. That's how often the clue appears for the wrong reason, times how often H is false. Not H just means H is false, and its chance is one minus P of H.",
+     "do": [
+      {
+       "reveal": "pe",
+       "part": [
+        "p",
+        "b"
+       ]
+      },
+      {
+       "hl": "pe",
+       "part": "b",
+       "tone": "red"
+      },
+      {
+       "box": "w2",
+       "x": 420,
+       "y": 120,
+       "w": 340,
+       "h": 90,
+       "text": "H false, clue anyway",
+       "sub": "the false alarms",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This second term is the one intuition forgets. People look at how good the test is, and quietly skip how often they'd see the same thing by accident.",
+     "do": [
+      {
+       "note": "fg",
+       "x": 400,
+       "y": 250,
+       "text": "the term intuition forgets",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Back to the weather. To judge dark clouds, you can't just count cloudy days that rained. You also count cloudy days that stayed dry, because some share of every cloudy sky you'll ever see is a false alarm.",
+     "do": [
+      {
+       "hl": "pe"
+      },
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "clouds + rain",
+       "sub": "count these",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "clouds + dry",
+       "sub": "AND count these",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now back to the classifier. H is today is a trend day, so P of H is 0.20, and P of not H is 0.80.",
+     "speak": "Now back to the classifier. H is today is a trend day, so P of H is nought point two nought, and P of not H is nought point eight nought.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 80,
+       "text": "P(H) = 0.20",
+       "sub": "trend days are rare",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 80,
+       "text": "P(not H) = 0.80",
+       "sub": "most days revert",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The flag fires on 80% of real trend days, so P of E given H is 0.80. And it fires wrongly on 20% of reversion days, so P of E given not H is 0.20.",
+     "speak": "The flag fires on 80 percent of real trend days, so P of E given H is nought point eight nought. And it fires wrongly on 20 percent of reversion days, so P of E given not H is nought point two nought.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "P(E | H) = 0.80",
+       "sub": "true alarms",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "P(E | not H) = 0.20",
+       "sub": "false alarms",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Build the bottom first. 0.80 times 0.20 is 0.16. Plus 0.20 times 0.80, which is also 0.16. So the flag fires on 0.32 of all days.",
+     "speak": "Build the bottom first. nought point eight nought times nought point two nought is nought point one six. Plus nought point two nought times nought point eight nought, which is also nought point one six. So the flag fires on nought point three two of all days.",
+     "do": [
+      {
+       "eq": "pe",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "P(E) = ",
+         "l"
+        ],
+        [
+         "0.16",
+         "tp",
+         "green"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.16",
+         "fp",
+         "red"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "0.32",
+         "t",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the top. The true alarms, 0.16, divided by all the alarms, 0.32. That's 0.50.",
+     "speak": "Now the top. The true alarms, nought point one six, divided by all the alarms, nought point three two. That's nought point five nought.",
+     "do": [
+      {
+       "eq": "po",
+       "x": 400,
+       "y": 370,
+       "size": 36,
+       "parts": [
+        [
+         "P(H | E) = ",
+         "l"
+        ],
+        [
+         "0.16",
+         "tp",
+         "green"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "0.32",
+         "t",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "0.50",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Fifty percent. A coin flip. Not the 80% everyone quoted.",
+     "speak": "Fifty percent. A coin flip. Not the 80 percent everyone quoted.",
+     "do": [
+      {
+       "pulse": "po"
+      },
+      {
+       "hl": "po",
+       "part": "a",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A thousand days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Percentages are slippery, so let's count days instead. Picture 1,000 days. 20% of them, 200, are trend days. The other 800 revert.",
+     "speak": "Percentages are slippery, so let's count days instead. Picture a thousand days. 20 percent of them, 200, are trend days. The other 800 revert.",
+     "do": [
+      {
+       "box": "all",
+       "x": 300,
+       "y": 40,
+       "w": 200,
+       "h": 60,
+       "text": "1,000 days",
+       "size": 22
+      },
+      {
+       "box": "tr",
+       "x": 110,
+       "y": 135,
+       "w": 220,
+       "h": 60,
+       "text": "200 trend",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "rv",
+       "x": 470,
+       "y": 135,
+       "w": 220,
+       "h": 60,
+       "text": "800 revert",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "all",
+        "tr"
+       ]
+      },
+      {
+       "arrow": [
+        "all",
+        "rv"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The classifier catches 80% of the 200 trend days. That's 160 real flags, and 40 it misses.",
+     "speak": "The classifier catches 80 percent of the 200 trend days. That's 160 real flags, and 40 it misses.",
+     "do": [
+      {
+       "box": "tp",
+       "x": 40,
+       "y": 240,
+       "w": 170,
+       "h": 70,
+       "text": "160 flagged",
+       "sub": "real",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "fn",
+       "x": 225,
+       "y": 240,
+       "w": 150,
+       "h": 70,
+       "text": "40 missed",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "tr",
+        "tp"
+       ]
+      },
+      {
+       "arrow": [
+        "tr",
+        "fn"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But it also fires wrongly on 20% of the 800 reversion days. 20% of 800 is another 160 flags.",
+     "speak": "But it also fires wrongly on 20 percent of the 800 reversion days. 20 percent of 800 is another 160 flags.",
+     "do": [
+      {
+       "box": "fp",
+       "x": 425,
+       "y": 240,
+       "w": 170,
+       "h": 70,
+       "text": "160 flagged",
+       "sub": "false",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "tn",
+       "x": 610,
+       "y": 240,
+       "w": 150,
+       "h": 70,
+       "text": "640 quiet",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "rv",
+        "fp"
+       ]
+      },
+      {
+       "arrow": [
+        "rv",
+        "tn"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson's self-test. Why did an 80% accurate classifier give only a 50% answer? Look at the two flagged boxes. Pause and decide.",
+     "speak": "Here's a question from the lesson's self-test. Why did an 80 percent accurate classifier give only a 50 percent answer? Look at the two flagged boxes. Pause and decide.",
+     "ask": {
+      "q": "Why did an '80% accurate' classifier give only a 50% posterior?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "pulse": "tp"
+      },
+      {
+       "pulse": "fp"
+      }
+     ]
+    },
+    {
+     "say": "Because the two flagged boxes are the same size. Trend days are rare, so 80% of a small pool gives 160. Reversion days are common, so 20% of a big pool also gives 160. The flag alone can't tell which pool today came from. 160 real out of 320 flags is 50%.",
+     "speak": "Because the two flagged boxes are the same size. Trend days are rare, so 80 percent of a small pool gives 160. Reversion days are common, so 20 percent of a big pool also gives 160. The flag alone can't tell which pool today came from. 160 real out of 320 flags is 50 percent.",
+     "do": [
+      {
+       "box": "res",
+       "x": 150,
+       "y": 345,
+       "w": 500,
+       "h": 80,
+       "text": "160 real of 320 flags = 50%",
+       "sub": "the big pool's false alarms catch up",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The base-rate fallacy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This mistake has a name: the base-rate fallacy. The base rate is how common the thing is to begin with, here 20%.",
+     "speak": "This mistake has a name: the base-rate fallacy. The base rate is how common the thing is to begin with, here 20 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the base-rate fallacy",
+       "size": 28,
+       "tone": "red"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 400,
+       "h": 350,
+       "title": "chance today is a trend day",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "before"
+        ],
+        [
+         2,
+         "after flag"
+        ],
+        [
+         3,
+         "quoted"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         20,
+         "20%",
+         "purple"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "The flag lifts the belief from 20% to 50%. That's a real move.",
+     "speak": "The flag lifts the belief from 20 percent to 50 percent. That's a real move.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         50,
+         "50%",
+         "amber"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "But it's well short of the quoted 80%. The 80% describes each kind of day separately. It is not the chance that a flagged day is real.",
+     "speak": "But it's well short of the quoted 80 percent. The 80 percent describes each kind of day separately. It is not the chance that a flagged day is real.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "c",
+       "data": [
+        [
+         3,
+         80,
+         "80%",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "m",
+       "x": 490,
+       "y": 110,
+       "w": 280,
+       "h": 100,
+       "text": "80% = how often\nit fires on trend days",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Not useless, then. The flag moved your belief. It just didn't settle it. Reporting 80% accurate without the base rate badly overstates how confident you should be in any one flagged day.",
+     "speak": "Not useless, then. The flag moved your belief. It just didn't settle it. Reporting 80 percent accurate without the base rate badly overstates how confident you should be in any one flagged day.",
+     "do": [
+      {
+       "box": "u",
+       "x": 490,
+       "y": 240,
+       "w": 280,
+       "h": 100,
+       "text": "moved it,\ndidn't settle it",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Change the prior",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now keep the same classifier, and change only how rare trend days are. This curve shows the answer for every possible prior.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 30,
+       "w": 470,
+       "h": 400,
+       "title": "posterior for each prior (80% classifier)",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "diag",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         100,
+         100
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "no evidence",
+       "lat": [
+        80,
+        58
+       ]
+      },
+      {
+       "series": "cv",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1.0,
+         3.88
+        ],
+        [
+         2.0,
+         7.55
+        ],
+        [
+         3.0,
+         11.01
+        ],
+        [
+         5.0,
+         17.39
+        ],
+        [
+         7.5,
+         24.49
+        ],
+        [
+         10.0,
+         30.77
+        ],
+        [
+         15.0,
+         41.38
+        ],
+        [
+         20.0,
+         50.0
+        ],
+        [
+         25.0,
+         57.14
+        ],
+        [
+         30.0,
+         63.16
+        ],
+        [
+         40.0,
+         72.73
+        ],
+        [
+         50.0,
+         80.0
+        ],
+        [
+         60.0,
+         85.71
+        ],
+        [
+         70.0,
+         90.32
+        ],
+        [
+         80.0,
+         94.12
+        ],
+        [
+         90.0,
+         97.3
+        ],
+        [
+         95.0,
+         98.7
+        ],
+        [
+         100.0,
+         100.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1800,
+       "width": 3
+      },
+      {
+       "dot": "d20",
+       "chart": "k",
+       "at": [
+        20,
+        50
+       ],
+       "text": "20% → 50%",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Try this one from the lesson. A quieter market, where only 5% of days are trend days. Same 80% classifier. The flag fires. What's the chance today is really a trend day? Pause and guess.",
+     "speak": "Try this one from the lesson. A quieter market, where only 5 percent of days are trend days. Same 80 percent classifier. The flag fires. What's the chance today is really a trend day? Pause and guess.",
+     "ask": {
+      "q": "Same 80% classifier, but only 5% of days are trend days. The flag fires. Chance it's a trend day?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "qq",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "prior 5%",
+       "sub": "flag fires: ?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About 17.4%. True flags are 0.80 times 0.05, which is 0.04. False flags are 0.20 times 0.95, which is 0.19. So 0.04 out of 0.23. More than four in five flags are now false alarms.",
+     "speak": "About 17 point four percent. True flags are nought point eight nought times nought point nought five, which is nought point nought four. False flags are nought point two nought times nought point nine five, which is nought point one nine. So nought point nought four out of nought point two three. More than four in five flags are now false alarms.",
+     "do": [
+      {
+       "dot": "d5",
+       "chart": "k",
+       "at": [
+        5,
+        17.4
+       ],
+       "text": "5% → 17.4%",
+       "dx": 10,
+       "dy": -4,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "sub": "qq",
+       "text": "→ about 17.4%"
+      }
+     ]
+    },
+    {
+     "say": "Now set the prior to 50%, an even split. The same classifier lands exactly on 80%. A fifty-fifty prior adds no distortion, so the posterior matches the quoted accuracy.",
+     "speak": "Now set the prior to 50 percent, an even split. The same classifier lands exactly on 80 percent. A fifty-fifty prior adds no distortion, so the posterior matches the quoted accuracy.",
+     "do": [
+      {
+       "dot": "d50",
+       "chart": "k",
+       "at": [
+        50,
+        80
+       ],
+       "text": "50% → 80%",
+       "dx": -12,
+       "dy": -16,
+       "anchor": "end",
+       "tone": "green"
+      },
+      {
+       "box": "q5",
+       "x": 540,
+       "y": 200,
+       "w": 230,
+       "h": 90,
+       "text": "prior 50%",
+       "sub": "→ exactly 80%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The rule: the rarer the prior, the further the posterior falls from the quoted accuracy. The classifier never changed. Only the prior did.",
+     "do": [
+      {
+       "box": "rr",
+       "x": 540,
+       "y": 320,
+       "w": 230,
+       "h": 100,
+       "text": "rarer prior →\nfurther from 80%",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A practice round from the lesson. Trend days are 30% of days. The flag fires on 70% of trend days, and on 20% of other days.",
+     "speak": "A practice round from the lesson. Trend days are 30 percent of days. The flag fires on 70 percent of trend days, and on 20 percent of other days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "practice round 1",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "in",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 70,
+       "text": "prior 30% · fires on 70% of trend days · 20% of others",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "True positives: 0.70 times 0.30 is 0.21. False positives: 0.20 times 0.70 is 0.14.",
+     "speak": "True positives: nought point seven nought times nought point three nought is nought point two one. False positives: nought point two nought times nought point seven nought is nought point one four.",
+     "do": [
+      {
+       "box": "tp",
+       "x": 100,
+       "y": 170,
+       "w": 280,
+       "h": 80,
+       "text": "true: 0.21",
+       "sub": "0.70 × 0.30",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "fp",
+       "x": 420,
+       "y": 170,
+       "w": 280,
+       "h": 80,
+       "text": "false: 0.14",
+       "sub": "0.20 × 0.70",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Add them for P of E: 0.35. Then the true share is 0.21 divided by 0.35, which is 0.60.",
+     "speak": "Add them for P of E: nought point three five. Then the true share is nought point two one divided by nought point three five, which is nought point six nought.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 230,
+       "y": 310,
+       "size": 32,
+       "parts": [
+        [
+         "P(E) = 0.35",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "r2",
+       "x": 560,
+       "y": 310,
+       "size": 32,
+       "parts": [
+        [
+         "0.21 / 0.35 = ",
+         "b"
+        ],
+        [
+         "0.60",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Always the same two moves. Add up both kinds of alarm, then take the real share.",
+     "do": [
+      {
+       "note": "two",
+       "x": 400,
+       "y": 390,
+       "text": "add up all the alarms → take the real share",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Updating again and again",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the next day, or the next signal. Bayes doesn't care where your prior came from. It can be a textbook base rate, or yesterday's posterior.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 180,
+       "h": 80,
+       "text": "prior",
+       "sub": "20%",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "b",
+       "x": 305,
+       "y": 70,
+       "w": 180,
+       "h": 80,
+       "text": "posterior",
+       "sub": "50%",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "note": "f1",
+       "x": 262,
+       "y": 140,
+       "text": "flag 1",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "So today's posterior becomes tomorrow's prior. When new evidence, E two, arrives, you apply the same rule again.",
+     "do": [
+      {
+       "eq": "sq",
+       "x": 400,
+       "y": 205,
+       "size": 26,
+       "parts": [
+        [
+         "P(H | E₁, E₂) = ",
+         "l"
+        ],
+        [
+         "P(E₂ | H, E₁)",
+         "lik",
+         "green"
+        ],
+        [
+         " ",
+         "s"
+        ],
+        [
+         "P(H | E₁)",
+         "old",
+         "amber"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "P(E₂ | E₁)",
+         "ev",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "sq",
+       "part": "old",
+       "tone": "amber"
+      },
+      {
+       "note": "on",
+       "x": 400,
+       "y": 240,
+       "text": "yesterday's posterior, used as today's prior",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Self-test question. What's the difference between updating a belief and re-deriving it from scratch? Pause and decide.",
+     "ask": {
+      "q": "What's the difference between 'updating' a belief and 're-deriving it from scratch'?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Updating carries the old belief forward and nudges it by the new evidence. Re-deriving throws it away and starts again from a default, using only the newest clue. Like turning a dial, instead of resetting it to zero.",
+     "do": [
+      {
+       "hl": "sq"
+      },
+      {
+       "box": "up",
+       "x": 60,
+       "y": 280,
+       "w": 330,
+       "h": 80,
+       "text": "update: turn the dial",
+       "sub": "keep what you learned",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "rs",
+       "x": 410,
+       "y": 280,
+       "w": 330,
+       "h": 80,
+       "text": "re-derive: reset to 0",
+       "sub": "throws learning away",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One condition. The simple version assumes the new evidence is independent of the old, given H. A second flag that is genuinely independent takes you from 50% to 80%. A second flag that just re-reads the same thing is not new evidence at all.",
+     "speak": "One condition. The simple version assumes the new evidence is independent of the old, given H. A second flag that is genuinely independent takes you from 50 percent to 80 percent. A second flag that just re-reads the same thing is not new evidence at all.",
+     "do": [
+      {
+       "box": "c",
+       "x": 570,
+       "y": 70,
+       "w": 190,
+       "h": 80,
+       "text": "posterior 2",
+       "sub": "80%",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      },
+      {
+       "note": "f2",
+       "x": 527,
+       "y": 140,
+       "text": "flag 2",
+       "size": 18
+      },
+      {
+       "note": "ind",
+       "x": 400,
+       "y": 400,
+       "text": "only if flag 2 is independent of flag 1",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Bayes factor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Sometimes you want to compare two ideas head to head. Trend day, or reversion day? Write Bayes in odds form.",
+     "do": [
+      {
+       "eq": "bf",
+       "x": 400,
+       "y": 60,
+       "size": 28,
+       "parts": [
+        [
+         "posterior odds",
+         "po"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "K",
+         "k",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "prior odds",
+         "pr",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the right, the prior odds: how you felt before. Here, 20 against 80, which is 1 to 4.",
+     "do": [
+      {
+       "reveal": "bf",
+       "part": "pr"
+      },
+      {
+       "hl": "bf",
+       "part": "pr",
+       "tone": "purple"
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 110,
+       "w": 230,
+       "h": 80,
+       "text": "prior odds",
+       "sub": "20 : 80 = 1 : 4",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And K, the Bayes factor. How many times more likely the evidence is under one idea than the other. The flag fires on 80% of trend days and 20% of reversion days. 0.80 over 0.20 is 4.",
+     "speak": "And K, the Bayes factor. How many times more likely the evidence is under one idea than the other. The flag fires on 80 percent of trend days and 20 percent of reversion days. nought point eight nought over nought point two nought is 4.",
+     "do": [
+      {
+       "reveal": "bf",
+       "part": [
+        "k",
+        "x"
+       ]
+      },
+      {
+       "hl": "bf",
+       "part": "k",
+       "tone": "green"
+      },
+      {
+       "box": "o2",
+       "x": 285,
+       "y": 110,
+       "w": 230,
+       "h": 80,
+       "text": "K = 4",
+       "sub": "0.80 / 0.20",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Multiply: 1 to 4, times 4, is 1 to 1. Even odds. The same 50% we found before.",
+     "speak": "Multiply: 1 to 4, times 4, is 1 to 1. Even odds. The same 50 percent we found before.",
+     "do": [
+      {
+       "hl": "bf",
+       "part": "po",
+       "tone": "amber"
+      },
+      {
+       "box": "o3",
+       "x": 530,
+       "y": 110,
+       "w": 230,
+       "h": 80,
+       "text": "posterior odds",
+       "sub": "1 : 1 = 50%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The point is the separation. K measures what the clue itself is worth, with the prior taken out. Two people who start from different priors can agree K is 4, and still, correctly, land on different answers.",
+     "do": [
+      {
+       "hl": "bf"
+      },
+      {
+       "note": "sep",
+       "x": 400,
+       "y": 240,
+       "text": "K = what the clue is worth, prior taken out",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How big is big?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Harold Jeffreys, in 1961, gave a rough scale for reading K.",
+     "speak": "Harold Jeffreys, in nineteen sixty one, gave a rough scale for reading K.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Jeffreys' scale for the Bayes factor K",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "j1",
+       "x": 30,
+       "y": 75,
+       "w": 140,
+       "h": 90,
+       "text": "1–3",
+       "sub": "barely",
+       "size": 22
+      },
+      {
+       "box": "j2",
+       "x": 180,
+       "y": 75,
+       "w": 140,
+       "h": 90,
+       "text": "3–10",
+       "sub": "substantial",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "j3",
+       "x": 330,
+       "y": 75,
+       "w": 140,
+       "h": 90,
+       "text": "10–30",
+       "sub": "strong",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "j4",
+       "x": 480,
+       "y": 75,
+       "w": 140,
+       "h": 90,
+       "text": "30–100",
+       "sub": "very strong",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "j5",
+       "x": 630,
+       "y": 75,
+       "w": 140,
+       "h": 90,
+       "text": "100+",
+       "sub": "decisive",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "One to three is barely worth mentioning. Three to ten is substantial. Ten to thirty is strong. Thirty to a hundred, very strong. Above a hundred, decisive. Our flag, at 4, is substantial. Real, but not decisive.",
+     "do": [
+      {
+       "chip": "k4",
+       "x": 250,
+       "y": 200,
+       "text": "our flag: K = 4",
+       "tone": "amber"
+      },
+      {
+       "pulse": "j2"
+      }
+     ]
+    },
+    {
+     "say": "Self-test. What does a Bayes factor of 3 mean, compared with a Bayes factor of 30? Pause and decide.",
+     "ask": {
+      "q": "What does a Bayes factor of 3 mean, versus a Bayes factor of 30?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "A factor of 3 means the evidence is 3 times more likely under the first idea. A modest nudge, worth noting, not worth betting the account on. A factor of 30 is 30 times more likely, strong evidence, a much bigger nudge.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 250,
+       "w": 320,
+       "h": 80,
+       "text": "K = 3",
+       "sub": "a modest nudge",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "a30",
+       "x": 420,
+       "y": 250,
+       "w": 320,
+       "h": 80,
+       "text": "K = 30",
+       "sub": "a much bigger nudge",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But neither tells you the final answer on its own. You still multiply by the prior odds to get there.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 385,
+       "text": "final answer = K × prior odds",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it's used",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This arithmetic shows up everywhere. First, medical testing. A rare condition plus an imperfect test almost always means a positive result is less certain than it feels.",
+     "do": [
+      {
+       "icon": "med",
+       "name": "thermo",
+       "x": 40,
+       "y": 70,
+       "s": 0.75,
+       "label": "medical tests",
+       "tone": "red"
+      },
+      {
+       "note": "m",
+       "x": 165,
+       "y": 110,
+       "text": "rare condition + imperfect test",
+       "size": 20,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, spam filters and fraud detection, built as literal Bayesian classifiers called naive Bayes. Each word is evidence that updates the chance of spam, one at a time.",
+     "do": [
+      {
+       "icon": "sp",
+       "name": "megaphone",
+       "x": 40,
+       "y": 170,
+       "s": 0.75,
+       "label": "spam filters",
+       "tone": "blue"
+      },
+      {
+       "note": "s",
+       "x": 165,
+       "y": 210,
+       "text": "each word updates the posterior",
+       "size": 20,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, A/B testing, comparing two versions of something. A Bayesian report says there's an 87% probability version B is better, because that's what people actually want to know.",
+     "speak": "Third, A B testing, comparing two versions of something. A Bayesian report says there's an 87 percent probability version B is better, because that's what people actually want to know.",
+     "do": [
+      {
+       "icon": "ab",
+       "name": "scales",
+       "x": 40,
+       "y": 270,
+       "s": 0.75,
+       "label": "A/B tests",
+       "tone": "green"
+      },
+      {
+       "note": "a",
+       "x": 165,
+       "y": 310,
+       "text": "“87% chance B is better”",
+       "size": 20,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And in quant finance, Bayesian updating sits under Kalman filters, which keep rolling estimates of things that drift, like a beta or a volatility. It's also the formal reason not to trust a signal in isolation.",
+     "do": [
+      {
+       "box": "k",
+       "x": 500,
+       "y": 110,
+       "w": 270,
+       "h": 100,
+       "text": "Kalman filters",
+       "sub": "drifting beta, vol",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "k2",
+       "x": 500,
+       "y": 250,
+       "w": 270,
+       "h": 100,
+       "text": "weight a signal",
+       "sub": "by how rare its regime is",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two meanings of probability",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The two big schools of statistics don't just use different formulas. They disagree about what probability means.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what does “probability” mean?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "To a frequentist, probability is a long-run frequency. Repeat the experiment forever: what share of trials show this outcome? A hypothesis is simply true or false, so it has no probability of its own.",
+     "do": [
+      {
+       "box": "f",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "frequentist",
+       "sub": "long-run frequency",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To a Bayesian, probability is a degree of belief. It's fine to say there's an 87% chance that this one particular day is a trend day, a day that will never repeat.",
+     "speak": "To a Bayesian, probability is a degree of belief. It's fine to say there's an 87 percent chance that this one particular day is a trend day, a day that will never repeat.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "Bayesian",
+       "sub": "degree of belief",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Picture one coin flip that has already landed, hidden under your hand. The frequentist only talks about flips in general. The Bayesian will say how sure they are about this one.",
+     "do": [
+      {
+       "icon": "coin",
+       "name": "coin",
+       "x": 350,
+       "y": 205,
+       "s": 0.8,
+       "label": "one hidden flip",
+       "tone": "amber",
+       "sym": "?"
+      }
+     ]
+    },
+    {
+     "say": "So they answer different questions. A p-value asks: if nothing were going on, how surprising is data this extreme? A posterior asks: given this data, what should I believe? The posterior's price is that you must state a prior. Treating a p-value as a posterior is the base-rate fallacy in a different costume.",
+     "do": [
+      {
+       "box": "pv",
+       "x": 40,
+       "y": 330,
+       "w": 350,
+       "h": 90,
+       "text": "p-value",
+       "sub": "how surprising is the data?",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "ps",
+       "x": 410,
+       "y": 330,
+       "w": 350,
+       "h": 90,
+       "text": "posterior",
+       "sub": "what should I believe?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach real money? Start with portfolio building. An optimiser needs an expected return for every asset. But a few years of data estimate those averages very badly.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "expected returns: too noisy to plug in",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "raw",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "raw historical averages",
+       "sub": "→ extreme, unstable weights",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fed raw averages, the optimiser builds extreme portfolios that swing with every new month of data. Research in the 1970s and 1980s showed that treating those averages as uncertain, a Bayesian move, gives more sensible weights.",
+     "speak": "Fed raw averages, the optimiser builds extreme portfolios that swing with every new month of data. Research in the nineteen seventies and nineteen eighties showed that treating those averages as uncertain, a Bayesian move, gives more sensible weights.",
+     "do": [
+      {
+       "box": "unc",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "treat them as uncertain",
+       "sub": "→ more sensible weights",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "raw",
+        "unc"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Fischer Black and Robert Litterman made it a desk tool at Goldman Sachs, published 1990 to 92. The prior is what the market's own weights imply. The evidence is the manager's views, each weighted by how confident the manager is.",
+     "speak": "Fischer Black and Robert Litterman made it a desk tool at Goldman Sachs, published nineteen ninety to ninety two. The prior is what the market's own weights imply. The evidence is the manager's views, each weighted by how confident the manager is.",
+     "do": [
+      {
+       "box": "mk",
+       "x": 40,
+       "y": 210,
+       "w": 220,
+       "h": 80,
+       "text": "market",
+       "sub": "the prior",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "vw",
+       "x": 290,
+       "y": 210,
+       "w": 220,
+       "h": 80,
+       "text": "your views",
+       "sub": "the evidence",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "bl",
+       "x": 540,
+       "y": 210,
+       "w": 220,
+       "h": 80,
+       "text": "the blend",
+       "sub": "the posterior",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "vw",
+        "bl"
+       ]
+      },
+      {
+       "arrow": [
+        "mk",
+        "vw"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "No view, you hold the market. A strong view, you tilt towards it. The same update now runs through modern desks, revising a signal's hit rate as trades come in.",
+     "do": [
+      {
+       "note": "nv",
+       "x": 400,
+       "y": 340,
+       "text": "no view → hold the market;  strong view → tilt",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "dk",
+       "x": 400,
+       "y": 390,
+       "text": "each new trade, print or loss moves the belief",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four ways it goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. Number one: mixing up the two directions. 80% accurate is the chance of the flag given the truth. It gets misread as the chance of the truth given the flag. In courtrooms, this has a name: the prosecutor's fallacy.",
+     "speak": "Now the pitfalls. Number one: mixing up the two directions. 80 percent accurate is the chance of the flag given the truth. It gets misread as the chance of the truth given the flag. In courtrooms, this has a name: the prosecutor's fallacy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where Bayesian reasoning quietly goes wrong",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "1) P(E | H)\nread as P(H | E)",
+       "sub": "the prosecutor's fallacy",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Number two: a prior that quietly does all the work. Too confident, and you'll barely update whatever you see. Even a flat prior asserts something. State your prior and where it came from.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "2) a prior that\ndoes all the work",
+       "sub": "state it and its source",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Number three: chaining evidence that isn't independent. Two level sources that both re-detect the same daily pivot get counted as two confirmations, and the posterior inflates past what the evidence supports.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "3) counting one\nclue twice",
+       "sub": "correlated signals",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Number four: treating a Bayes factor as a posterior. A factor of 30 is strong evidence, but it doesn't mean you're 30 out of 31 sure. Apply it to a very unlikely prior and you can still land somewhere modest.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "4) Bayes factor\nread as the answer",
+       "sub": "still needs the prior",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A morning drill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's drill, an illustrative morning, not a dated event. Your 80% classifier flags a trend day. Only 20% of days are trend days. Four choices.",
+     "speak": "Now the lesson's drill, an illustrative morning, not a dated event. Your 80 percent classifier flags a trend day. Only 20 percent of days are trend days. Four choices.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the trend-day flag has just fired",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "size up: 80% sure",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "treat as about 50%",
+       "sub": "look for independent evidence",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "ignore the flag",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "confirm with the same pivots",
+       "sub": "then near-certain",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Sizing up on 80% uses the wrong direction. It badly overstates your edge.",
+     "speak": "Sizing up on 80 percent uses the wrong direction. It badly overstates your edge.",
+     "do": [
+      {
+       "cross": "c1"
+      }
+     ]
+    },
+    {
+     "say": "Ignoring the flag is too harsh. Going from 20% to 50% is real information.",
+     "speak": "Ignoring the flag is too harsh. Going from 20 percent to 50 percent is real information.",
+     "do": [
+      {
+       "cross": "c3"
+      }
+     ]
+    },
+    {
+     "say": "And a second indicator built from the same daily pivots is one clue counted twice.",
+     "do": [
+      {
+       "cross": "c4"
+      }
+     ]
+    },
+    {
+     "say": "The sound reading is the posterior. Treat it as roughly a coin flip, and look for genuinely independent evidence before leaning harder. Description, not advice: this is what the arithmetic says.",
+     "do": [
+      {
+       "pulse": "c2"
+      },
+      {
+       "box": "ok",
+       "x": 150,
+       "y": 290,
+       "w": 500,
+       "h": 90,
+       "text": "about 50%: 160 real of 320 flags",
+       "sub": "an independent clue could move it further",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has the desk tested here? On this one, the honest answer is: nothing yet. The lesson is a reasoning framework, not a signal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 80,
+       "text": "not built, not tested",
+       "sub": "a design idea only",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The project scores setups with a fixed, weighted sum, like a 25, 25, 20, 20, 10 blend. A Bayesian score, updating on each signal, is flagged as a genuine alternative. But it is a hypothesis, not a validated improvement.",
+     "do": [
+      {
+       "box": "inc",
+       "x": 40,
+       "y": 180,
+       "w": 300,
+       "h": 90,
+       "text": "today: weighted sum",
+       "sub": "25 / 25 / 20 / 20 / 10",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "alt",
+       "x": 460,
+       "y": 180,
+       "w": 300,
+       "h": 90,
+       "text": "idea: Bayesian score",
+       "sub": "a hypothesis",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Sounding more principled isn't the same as being better. To replace anything live, it would have to beat the current score out of sample, on trades it never saw.",
+     "do": [
+      {
+       "arrow": [
+        "alt",
+        "inc"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "mb",
+       "x": 400,
+       "y": 300,
+       "text": "must beat it out of sample",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a naive Bayesian score has its own trap: counting correlated signals twice. Neither approach is free of assumptions. Both need testing, not asserting.",
+     "do": [
+      {
+       "note": "both",
+       "x": 400,
+       "y": 360,
+       "text": "neither is assumption-free: test, don't assert",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Bayes' rule is derived, not assumed. It falls out of the definition of given, applied two ways to the same and.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "posterior = likelihood × prior / evidence",
+       "sub": "derived, not assumed",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Evidence is not the probability it implies. An 80% accurate flag on a 20% event gives 50%, because the false alarms from the big pool catch up.",
+     "speak": "Evidence is not the probability it implies. An 80 percent accurate flag on a 20 percent event gives 50 percent, because the false alarms from the big pool catch up.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "80% accurate, 20% prior → 50%",
+       "sub": "count the false alarms",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And updating is a dial. Yesterday's posterior is today's prior, the Bayes factor says what each clue is worth, and correlated clues must not be counted twice.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "posterior → next prior · K = clue's worth",
+       "sub": "independent clues only",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator, the thousand-day picture and two more practice rounds. Before you trust any signal, ask how rare the thing it claims to detect really is. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live calculator, 1,000 days, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

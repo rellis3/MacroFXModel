@@ -1,0 +1,3500 @@
+{
+ "slug": "feature-engineering-leakage-reproducibility",
+ "title": "Feature engineering, leakage and reproducibility, from scratch",
+ "lesson": "lessons/feature-engineering-leakage-reproducibility.html",
+ "minutes": 18,
+ "blurb": "Why every model input must be computable on the day it is dated, the three quiet ways features leak, and why a result you can rerun is not yet a result you can trust. No background needed.",
+ "sources": [
+  "lessons/feature-engineering-leakage-reproducibility.html",
+  "js/deskEvidence.js: backtest-artifacts"
+ ],
+ "scenes": [
+  {
+   "title": "A forecaster who reads tomorrow's paper",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a beach. Imagine a rule that predicts whether today will be a good beach day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "predicting a good beach day",
+       "size": 26
+      },
+      {
+       "icon": "sun",
+       "name": "umbrella",
+       "x": 40,
+       "y": 80,
+       "s": 1.0,
+       "label": "good beach day?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One of its inputs is how many people posted beach photos today. In a spreadsheet of past days, that column predicts the weather beautifully.",
+     "do": [
+      {
+       "box": "ph",
+       "x": 440,
+       "y": 90,
+       "w": 300,
+       "h": 80,
+       "text": "beach photos today",
+       "size": 22,
+       "sub": "an input to the rule",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "ph",
+        "sun"
+       ],
+       "label": "predicts it well?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But there are two problems. First, that number isn't known until the end of the day, long after a forecaster had to make the call each morning.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 230,
+       "w": 330,
+       "h": 90,
+       "text": "not known yet",
+       "size": 22,
+       "sub": "counted after the call is made",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, it's suspiciously close to the answer. A sunny beach day is exactly when people post beach photos. The input is partly a disguised description of the outcome.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 230,
+       "w": 330,
+       "h": 90,
+       "text": "it is the answer",
+       "size": 22,
+       "sub": "sunny day = lots of photos",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A backtest on old data won't catch either problem, because hindsight is exactly what it smuggles in. A live forecaster, working each morning, would spot both at once.",
+     "do": [
+      {
+       "note": "fix",
+       "x": 400,
+       "y": 380,
+       "text": "honest: build every input as if it had to run live that morning",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why features come first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So, some words. A feature is any input you feed a model: a number computed for each day, like today's volatility or a z-score of a spread. A backtest is a replay of a rule on past data.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a backtest is only as honest as its features",
+       "size": 26
+      },
+      {
+       "box": "f",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "features",
+       "size": 22,
+       "sub": "one per day",
+       "tone": "blue"
+      },
+      {
+       "box": "m",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "model",
+       "size": 22,
+       "sub": "learns a rule",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "backtest",
+       "size": 22,
+       "sub": "replays the past",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "f",
+        "m"
+       ]
+      },
+      {
+       "arrow": [
+        "m",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A backtest is only as honest as the features feeding it. A perfect test split, with realistic costs, tells you nothing if the features used information that wasn't really available at the time.",
+     "do": [
+      {
+       "pulse": "f"
+      },
+      {
+       "box": "bad",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 70,
+       "text": "leak in the features → a perfect split can't save it",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the walk-forward class, we saw leaks at the boundary between training and testing. This class is about leaks that happen earlier, inside the features themselves, before any split even exists.",
+     "do": [
+      {
+       "box": "wf",
+       "x": 40,
+       "y": 305,
+       "w": 345,
+       "h": 90,
+       "text": "walk-forward class",
+       "size": 20,
+       "sub": "leaks at the split boundary",
+       "tone": "purple"
+      },
+      {
+       "box": "here",
+       "x": 415,
+       "y": 305,
+       "w": 345,
+       "h": 90,
+       "text": "this class",
+       "size": 20,
+       "sub": "leaks inside the features",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And then a second job: making sure the whole pipeline can be rebuilt months later and give the same answer. That's reproducibility.",
+     "do": [
+      {
+       "note": "rep",
+       "x": 400,
+       "y": 425,
+       "text": "and: can the result be rebuilt later? (reproducibility)",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The rule: known as of the day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the rule the whole lesson stands on, built one piece at a time. A feature dated at time i is some function of data.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "point-in-time computable",
+       "size": 26
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "F(i)",
+         "F",
+         "blue"
+        ],
+        [
+         " = f( ",
+         "a"
+        ],
+        [
+         "data",
+         "d",
+         "amber"
+        ],
+        [
+         " )",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "F of i is the feature's value on day i. Little f is the recipe that computes it. The whole question is which data the recipe is allowed to use.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": "F",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The answer: only data known as of day i. Published, observable, and in the version that existed then. A data version as it stood on a given date is called a vintage.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "hide": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "F(i)",
+         "F",
+         "blue"
+        ],
+        [
+         " = f( ",
+         "a"
+        ],
+        [
+         "data known as of i",
+         "d",
+         "green"
+        ],
+        [
+         " )",
+         "b"
+        ]
+       ]
+      },
+      {
+       "box": "vin",
+       "x": 170,
+       "y": 170,
+       "w": 460,
+       "h": 70,
+       "text": "vintage = the data as it stood then",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And never data known as of i plus delta, where delta is any amount of peeking forward, however small.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "parts": [
+        [
+         "never  ",
+         "n",
+         "red"
+        ],
+        [
+         "f( data known as of ",
+         "a"
+        ],
+        [
+         "i + Δ",
+         "id",
+         "red"
+        ],
+        [
+         " ),  ",
+         "b"
+        ],
+        [
+         "Δ > 0",
+         "dp",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e3",
+       "part": "dp"
+      },
+      {
+       "hl": "e3",
+       "part": [
+        "id",
+        "dp"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Simply put: a feature is fair to use only if it could genuinely have existed, in real time, on the day it's dated to.",
+     "do": [
+      {
+       "hl": "e3"
+      },
+      {
+       "note": "eli",
+       "x": 400,
+       "y": 390,
+       "text": "fair only if it could have existed, live, on its own date",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Calendar date vs publication date",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That sounds obvious. So why does it fail all the time? Because data pipelines join tables by calendar date, not by the date the information became available. And those two dates are routinely different.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the most common leak: joining by the wrong date",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Take inflation. The March figure, called C P I, is labelled March. A naive join pins it to the 31st of March, so every March row in the data can see it.",
+     "do": [
+      {
+       "note": "l1",
+       "x": 400,
+       "y": 80,
+       "text": "naive join: by calendar date",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 95,
+       "w": 194,
+       "h": 60,
+       "text": "February",
+       "size": 20
+      },
+      {
+       "box": "a2",
+       "x": 260,
+       "y": 95,
+       "w": 254,
+       "h": 60,
+       "text": "March: CPI here",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "a3",
+       "x": 520,
+       "y": 95,
+       "w": 220,
+       "h": 60,
+       "text": "April",
+       "size": 20
+      },
+      {
+       "note": "l1b",
+       "x": 400,
+       "y": 180,
+       "text": "every March row 'sees' March CPI, though it wasn't published yet",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But the March number is actually published weeks later, in April. In the lesson's example, on the 10th of April. Join it there, and any row before the 10th simply doesn't have it yet.",
+     "do": [
+      {
+       "note": "l2",
+       "x": 400,
+       "y": 225,
+       "text": "honest join: by publication date",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 240,
+       "w": 194,
+       "h": 60,
+       "text": "February",
+       "size": 20
+      },
+      {
+       "box": "b2",
+       "x": 260,
+       "y": 240,
+       "w": 254,
+       "h": 60,
+       "text": "March: not yet known",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "b3",
+       "x": 520,
+       "y": 240,
+       "w": 70,
+       "h": 60,
+       "text": "Apr 10",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "b4",
+       "x": 596,
+       "y": 240,
+       "w": 144,
+       "h": 60,
+       "text": "rest of April",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "The gap between the two is several weeks of pretend-available information, handed to every affected row. The point-in-time data class covers this two-dates idea in depth.",
+     "do": [
+      {
+       "line": "gap",
+       "points": [
+        [
+         260,
+         335
+        ],
+        [
+         555,
+         335
+        ]
+       ],
+       "tone": "amber",
+       "width": 6
+      },
+      {
+       "note": "gl",
+       "x": 400,
+       "y": 362,
+       "text": "gap ≈ several weeks of leaked information",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "cls",
+       "x": 400,
+       "y": 412,
+       "text": "two dates per record: see the point-in-time data class",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A feature that reads the page number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second idea is about stationarity. A series is stationary when its average, its spread and its patterns stay roughly the same through time, instead of drifting with the calendar.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a trending input is a disguised clock",
+       "size": 26
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "a price level that trends across the sample",
+       "xd": [
+        0,
+        160
+       ],
+       "yd": [
+        90,
+        140
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         60,
+         "middle"
+        ],
+        [
+         120,
+         "end of sample"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "p",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         100.63
+        ],
+        [
+         1,
+         101.78
+        ],
+        [
+         2,
+         102.4
+        ],
+        [
+         3,
+         101.21
+        ],
+        [
+         4,
+         102.46
+        ],
+        [
+         5,
+         103.2
+        ],
+        [
+         6,
+         102.86
+        ],
+        [
+         7,
+         103.75
+        ],
+        [
+         8,
+         104.4
+        ],
+        [
+         9,
+         104.97
+        ],
+        [
+         10,
+         105.26
+        ],
+        [
+         11,
+         106.11
+        ],
+        [
+         12,
+         105.55
+        ],
+        [
+         13,
+         105.62
+        ],
+        [
+         14,
+         105.34
+        ],
+        [
+         15,
+         106.25
+        ],
+        [
+         16,
+         106.54
+        ],
+        [
+         17,
+         106.47
+        ],
+        [
+         18,
+         105.86
+        ],
+        [
+         19,
+         105.82
+        ],
+        [
+         20,
+         106.08
+        ],
+        [
+         21,
+         106.03
+        ],
+        [
+         22,
+         107.7
+        ],
+        [
+         23,
+         109.06
+        ],
+        [
+         24,
+         106.33
+        ],
+        [
+         25,
+         104.5
+        ],
+        [
+         26,
+         104.56
+        ],
+        [
+         27,
+         104.34
+        ],
+        [
+         28,
+         104.83
+        ],
+        [
+         29,
+         105.32
+        ],
+        [
+         30,
+         107.9
+        ],
+        [
+         31,
+         106.92
+        ],
+        [
+         32,
+         106.76
+        ],
+        [
+         33,
+         109.26
+        ],
+        [
+         34,
+         110.22
+        ],
+        [
+         35,
+         111.2
+        ],
+        [
+         36,
+         110.88
+        ],
+        [
+         37,
+         109.32
+        ],
+        [
+         38,
+         109.75
+        ],
+        [
+         39,
+         110.12
+        ],
+        [
+         40,
+         109.02
+        ],
+        [
+         41,
+         108.52
+        ],
+        [
+         42,
+         108.69
+        ],
+        [
+         43,
+         107.9
+        ],
+        [
+         44,
+         108.05
+        ],
+        [
+         45,
+         108.4
+        ],
+        [
+         46,
+         108.69
+        ],
+        [
+         47,
+         108.38
+        ],
+        [
+         48,
+         109.29
+        ],
+        [
+         49,
+         110.52
+        ],
+        [
+         50,
+         111.12
+        ],
+        [
+         51,
+         110.47
+        ],
+        [
+         52,
+         111.52
+        ],
+        [
+         53,
+         111.22
+        ],
+        [
+         54,
+         112.44
+        ],
+        [
+         55,
+         111.51
+        ],
+        [
+         56,
+         112.77
+        ],
+        [
+         57,
+         112.99
+        ],
+        [
+         58,
+         111.87
+        ],
+        [
+         59,
+         111.77
+        ],
+        [
+         60,
+         112.08
+        ],
+        [
+         61,
+         112.63
+        ],
+        [
+         62,
+         111.8
+        ],
+        [
+         63,
+         110.84
+        ],
+        [
+         64,
+         111.31
+        ],
+        [
+         65,
+         111.04
+        ],
+        [
+         66,
+         111.55
+        ],
+        [
+         67,
+         112.64
+        ],
+        [
+         68,
+         111.07
+        ],
+        [
+         69,
+         111.6
+        ],
+        [
+         70,
+         113.2
+        ],
+        [
+         71,
+         113.12
+        ],
+        [
+         72,
+         112.48
+        ],
+        [
+         73,
+         113.56
+        ],
+        [
+         74,
+         114.09
+        ],
+        [
+         75,
+         115.32
+        ],
+        [
+         76,
+         115.19
+        ],
+        [
+         77,
+         113.81
+        ],
+        [
+         78,
+         113.94
+        ],
+        [
+         79,
+         113.7
+        ],
+        [
+         80,
+         114.8
+        ],
+        [
+         81,
+         115.27
+        ],
+        [
+         82,
+         113.72
+        ],
+        [
+         83,
+         112.66
+        ],
+        [
+         84,
+         113.88
+        ],
+        [
+         85,
+         114.88
+        ],
+        [
+         86,
+         114.42
+        ],
+        [
+         87,
+         114.67
+        ],
+        [
+         88,
+         115.41
+        ],
+        [
+         89,
+         116.18
+        ],
+        [
+         90,
+         117.39
+        ],
+        [
+         91,
+         117.92
+        ],
+        [
+         92,
+         118.07
+        ],
+        [
+         93,
+         118.04
+        ],
+        [
+         94,
+         119.45
+        ],
+        [
+         95,
+         117.22
+        ],
+        [
+         96,
+         117.32
+        ],
+        [
+         97,
+         117.6
+        ],
+        [
+         98,
+         116.29
+        ],
+        [
+         99,
+         116.9
+        ],
+        [
+         100,
+         116.44
+        ],
+        [
+         101,
+         117.63
+        ],
+        [
+         102,
+         117.75
+        ],
+        [
+         103,
+         118.73
+        ],
+        [
+         104,
+         120.32
+        ],
+        [
+         105,
+         120.99
+        ],
+        [
+         106,
+         120.28
+        ],
+        [
+         107,
+         118.87
+        ],
+        [
+         108,
+         121.04
+        ],
+        [
+         109,
+         121.17
+        ],
+        [
+         110,
+         120.66
+        ],
+        [
+         111,
+         121.07
+        ],
+        [
+         112,
+         121.11
+        ],
+        [
+         113,
+         122.3
+        ],
+        [
+         114,
+         122.59
+        ],
+        [
+         115,
+         122.85
+        ],
+        [
+         116,
+         122.32
+        ],
+        [
+         117,
+         123.08
+        ],
+        [
+         118,
+         122.2
+        ],
+        [
+         119,
+         123.18
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2000
+      }
+     ]
+    },
+    {
+     "say": "Now suppose you feed a model the raw price level of a currency pair. Over most of the history, that price has drifted one way. Most pairs do, over long enough windows.",
+     "do": [
+      {
+       "gap": "early",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         112
+        ],
+        [
+         60,
+         112
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         92
+        ],
+        [
+         60,
+         92
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.18
+      },
+      {
+       "gap": "late",
+       "chart": "c",
+       "top": [
+        [
+         60,
+         138
+        ],
+        [
+         120,
+         138
+        ]
+       ],
+       "bot": [
+        [
+         60,
+         112
+        ],
+        [
+         120,
+         112
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.18
+      },
+      {
+       "note": "ne",
+       "chart": "c",
+       "at": [
+        30,
+        133
+       ],
+       "text": "low level = early",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "note": "nl",
+       "chart": "c",
+       "at": [
+        90,
+        97
+       ],
+       "text": "high level = late",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Why can a feature like this look predictive in a backtest, without capturing any real, repeating pattern? Pause and decide.",
+     "ask": {
+      "q": "Why can a raw, trending price level look 'predictive' in a backtest without capturing any real, repeating pattern?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because the level is almost a disguised time index. Knowing it tells you roughly which part of the sample you're in. The model learns that later rows had higher values. That's reading the page number, not predicting anything.",
+     "do": [
+      {
+       "box": "pg",
+       "x": 120,
+       "y": 385,
+       "w": 560,
+       "h": 50,
+       "text": "it learned 'later rows were higher': a page number",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And it falls apart exactly when it matters. Once the trend turns, or runs past the range the model was fit on, the trick stops working completely.",
+     "do": [
+      {
+       "series": "af",
+       "chart": "c",
+       "pts": [
+        [
+         120,
+         123.18
+        ],
+        [
+         121,
+         123.26
+        ],
+        [
+         122,
+         122.34
+        ],
+        [
+         123,
+         124.64
+        ],
+        [
+         124,
+         122.68
+        ],
+        [
+         125,
+         122.99
+        ],
+        [
+         126,
+         122.5
+        ],
+        [
+         127,
+         121.79
+        ],
+        [
+         128,
+         122.51
+        ],
+        [
+         129,
+         120.34
+        ],
+        [
+         130,
+         119.01
+        ],
+        [
+         131,
+         118.54
+        ],
+        [
+         132,
+         119.94
+        ],
+        [
+         133,
+         119.67
+        ],
+        [
+         134,
+         120.22
+        ],
+        [
+         135,
+         118.01
+        ],
+        [
+         136,
+         116.42
+        ],
+        [
+         137,
+         117.04
+        ],
+        [
+         138,
+         116.06
+        ],
+        [
+         139,
+         115.65
+        ],
+        [
+         140,
+         116.03
+        ],
+        [
+         141,
+         113.47
+        ],
+        [
+         142,
+         111.92
+        ],
+        [
+         143,
+         111.48
+        ],
+        [
+         144,
+         109.58
+        ],
+        [
+         145,
+         108.52
+        ],
+        [
+         146,
+         108.13
+        ],
+        [
+         147,
+         107.11
+        ],
+        [
+         148,
+         106.49
+        ],
+        [
+         149,
+         106.19
+        ],
+        [
+         150,
+         107.17
+        ],
+        [
+         151,
+         108.39
+        ],
+        [
+         152,
+         107.65
+        ],
+        [
+         153,
+         106.47
+        ],
+        [
+         154,
+         107.01
+        ],
+        [
+         155,
+         107.17
+        ],
+        [
+         156,
+         107.07
+        ],
+        [
+         157,
+         105.81
+        ],
+        [
+         158,
+         106.11
+        ],
+        [
+         159,
+         106.63
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 1200
+      },
+      {
+       "note": "nt",
+       "chart": "c",
+       "at": [
+        140,
+        133
+       ],
+       "text": "new data: trend turns",
+       "size": 17,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Changes, not levels",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is why so many standard features are changes, ratios, or z-scores against a rolling reference, rather than raw levels.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "build features as changes, not raw levels",
+       "size": 26
+      },
+      {
+       "box": "lv",
+       "x": 40,
+       "y": 90,
+       "w": 220,
+       "h": 90,
+       "text": "raw level",
+       "size": 22,
+       "sub": "drifts with time",
+       "tone": "red"
+      },
+      {
+       "box": "r1",
+       "x": 300,
+       "y": 80,
+       "w": 200,
+       "h": 60,
+       "text": "a return",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "r2",
+       "x": 300,
+       "y": 150,
+       "w": 200,
+       "h": 60,
+       "text": "a rolling z-score",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "r3",
+       "x": 300,
+       "y": 220,
+       "w": 200,
+       "h": 60,
+       "text": "a de-trended spread",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "lv",
+        "r2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each one is an attempt to turn a drifting series into something closer to stationary. So a value seen early in the history means roughly the same thing as the same value seen late.",
+     "do": [
+      {
+       "box": "same",
+       "x": 540,
+       "y": 120,
+       "w": 220,
+       "h": 110,
+       "text": "same value,\nsame meaning",
+       "size": 21,
+       "sub": "early or late",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But there's a catch. The transformation doesn't guarantee stationarity. It has to be checked, with the diagnostics from the stationarity lesson.",
+     "do": [
+      {
+       "box": "chk",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 60,
+       "text": "check it: don't assume the formula fixed it",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Assuming a familiar-looking transformation fixed the problem, without checking, is itself one of the common failures.",
+     "do": [
+      {
+       "note": "cf",
+       "x": 400,
+       "y": 405,
+       "text": "a familiar formula is not a stationarity test",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Target leakage",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson names three specific ways a feature leaks. The first is target leakage. The label, or target, is the thing the model is trained to predict. Say: did today close above where it opened?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "target leakage: the feature restates the label",
+       "size": 26
+      },
+      {
+       "box": "lab",
+       "x": 460,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "label",
+       "size": 22,
+       "sub": "close above the open?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now a question from the lesson. Why is using same-day closing data to predict same-day direction leakage, rather than a fair feature? Pause and decide.",
+     "ask": {
+      "q": "Why is using same-day closing data to predict same-day direction target leakage, not a fair feature?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "feat",
+       "x": 40,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "feature",
+       "size": 22,
+       "sub": "built from today's close",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "feat",
+        "lab"
+       ],
+       "label": "predicts?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Because both are functions of the same event: how today actually turned out. The feature isn't predicting the label. It's restating it. So is anything measured through the close, like the day's range.",
+     "do": [
+      {
+       "box": "ev",
+       "x": 200,
+       "y": 220,
+       "w": 400,
+       "h": 80,
+       "text": "the same event: how today ended",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "ev",
+        "feat"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "ev",
+        "lab"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's like a quiz asking whether the team that scored more points won, while handing you the final score. The numbers sit in different columns, but they describe the same thing.",
+     "do": [
+      {
+       "note": "qz",
+       "x": 400,
+       "y": 335,
+       "text": "the quiz question already contains the answer",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The practical test: could this feature have been known meaningfully before the outcome was largely decided? If the honest answer is, not really, they happen together, it's target leakage.",
+     "do": [
+      {
+       "box": "tst",
+       "x": 60,
+       "y": 365,
+       "w": 680,
+       "h": 65,
+       "text": "known before the outcome was decided? if not: leakage",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Grading against a yardstick from the future",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second leak hides inside a single calculation. Picture grading how unusually tall a student is for their class, using an average that includes every future class too, even kids not yet born.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "leak 2: full-sample statistics",
+       "size": 26
+      },
+      {
+       "icon": "kid",
+       "name": "person",
+       "x": 40,
+       "y": 75,
+       "s": 0.85,
+       "label": "this year's class",
+       "tone": "blue"
+      },
+      {
+       "icon": "kids",
+       "name": "crowd",
+       "x": 600,
+       "y": 75,
+       "s": 0.85,
+       "label": "future classes",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "kids",
+        "kid"
+       ],
+       "label": "used in the average",
+       "tone": "red",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "That's what a z-score with full-sample statistics does. A z-score asks how unusual today's reading is: today's value, minus the mean, divided by the standard deviation, the typical spread.",
+     "do": [
+      {
+       "eq": "z1",
+       "x": 400,
+       "y": 245,
+       "size": 38,
+       "parts": [
+        [
+         "z(i)",
+         "z",
+         "amber"
+        ],
+        [
+         " = ( ",
+         "a"
+        ],
+        [
+         "x(i)",
+         "x",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "µ(full)",
+         "mu",
+         "red"
+        ],
+        [
+         " ) / ",
+         "d"
+        ],
+        [
+         "σ(full)",
+         "sd",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "x of i is today's reading. Mu is the mean, and sigma is the standard deviation.",
+     "do": [
+      {
+       "hl": "z1",
+       "part": "x",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The trouble is the little word full. Both are computed over the entire sample, including rows that come after day i. Every future extreme leaks into every past row's score.",
+     "do": [
+      {
+       "hl": "z1",
+       "part": [
+        "mu",
+        "sd"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "fu",
+       "x": 400,
+       "y": 315,
+       "text": "full = the whole sample, future rows included",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix uses the same formula, with mean and spread from data up to day i only, recomputed fresh at every point in time.",
+     "do": [
+      {
+       "hl": "z1"
+      },
+      {
+       "eq": "z2",
+       "x": 400,
+       "y": 380,
+       "size": 34,
+       "tone": "green",
+       "parts": [
+        [
+         "z(i) = ( x(i) − ",
+         "a"
+        ],
+        [
+         "µ(≤ i)",
+         "mu",
+         "green"
+        ],
+        [
+         " ) / ",
+         "d"
+        ],
+        [
+         "σ(≤ i)",
+         "sd",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A worked example: six days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's make it concrete with the lesson's numbers. Here's a made-up spread reading over six days: 1.0, 1.2, 0.9, 1.4, then a news spike to 3.8, then 1.1.",
+     "speak": "Let's make it concrete with the lesson's numbers. Here's a made-up spread reading over six days: one point nought, one point two, nought point nine, one point four, then a news spike to three point eight, then one point one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the worked example",
+       "size": 26
+      },
+      {
+       "chart": "z",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 300,
+       "title": "a spread reading over six days",
+       "xd": [
+        0.5,
+        6.5
+       ],
+       "yd": [
+        0,
+        4.2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "s6",
+       "chart": "z",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         1.2
+        ],
+        [
+         3,
+         0.9
+        ],
+        [
+         4,
+         1.4
+        ],
+        [
+         5,
+         3.8
+        ],
+        [
+         6,
+         1.1
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      },
+      {
+       "dot": "d0",
+       "chart": "z",
+       "at": [
+        1,
+        1.0
+       ],
+       "text": "1.0",
+       "dy": -16
+      },
+      {
+       "dot": "d1",
+       "chart": "z",
+       "at": [
+        2,
+        1.2
+       ],
+       "text": "1.2",
+       "dy": -16
+      },
+      {
+       "dot": "d2",
+       "chart": "z",
+       "at": [
+        3,
+        0.9
+       ],
+       "text": "0.9",
+       "dy": -16
+      },
+      {
+       "dot": "d3",
+       "chart": "z",
+       "at": [
+        4,
+        1.4
+       ],
+       "text": "1.4",
+       "dy": -16
+      },
+      {
+       "dot": "d4",
+       "chart": "z",
+       "at": [
+        5,
+        3.8
+       ],
+       "text": "3.8",
+       "dy": -16
+      },
+      {
+       "dot": "d5",
+       "chart": "z",
+       "at": [
+        6,
+        1.1
+       ],
+       "text": "1.1",
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "say": "We want a z-score for day 3, whose reading is 0.9. The question it answers: how unusual is today, given only what's been seen so far?",
+     "speak": "We want a z-score for day 3, whose reading is nought point nine. The question it answers: how unusual is today, given only what's been seen so far?",
+     "do": [
+      {
+       "pulse": "d2"
+      },
+      {
+       "note": "n3",
+       "chart": "z",
+       "at": [
+        3,
+        0.4
+       ],
+       "text": "today: day 3",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "gap": "fut",
+       "chart": "z",
+       "top": [
+        [
+         3.5,
+         4.2
+        ],
+        [
+         6.5,
+         4.2
+        ]
+       ],
+       "bot": [
+        [
+         3.5,
+         0
+        ],
+        [
+         6.5,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.12
+      },
+      {
+       "note": "nf",
+       "chart": "z",
+       "at": [
+        5,
+        2.6
+       ],
+       "text": "not happened yet",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's prediction question. Compared with a score built from all six days, will the honest score, built only from days 1 to 3, be smaller or larger in size? Pause and decide.",
+     "ask": {
+      "q": "Will the honest z-score for day 3, built only from days 1 to 3, be smaller or larger in size than the full-sample one?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Larger. Day 3 looks more unusual using only the past. The spike on day 5 hadn't happened yet, but the full-sample version lets it widen the spread, so day 3 looks ordinary. Let's check both.",
+     "do": [
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 400,
+       "text": "larger: the future spike makes day 3 look ordinary",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two z-scores, same day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, the contaminated version. Using all six days, the mean is about 1.567, and the standard deviation is about 1.011.",
+     "speak": "First, the contaminated version. Using all six days, the mean is about one point five six seven, and the standard deviation is about one point nought one one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two z-scores for the same reading",
+       "size": 26
+      },
+      {
+       "chart": "z",
+       "x": 40,
+       "y": 70,
+       "w": 420,
+       "h": 330,
+       "title": "mean ± one standard deviation, two ways",
+       "xd": [
+        0.5,
+        6.5
+       ],
+       "yd": [
+        0,
+        4.2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "s6",
+       "chart": "z",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         1.2
+        ],
+        [
+         3,
+         0.9
+        ],
+        [
+         4,
+         1.4
+        ],
+        [
+         5,
+         3.8
+        ],
+        [
+         6,
+         1.1
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700
+      },
+      {
+       "gap": "bf",
+       "chart": "z",
+       "top": [
+        [
+         0.5,
+         2.57771672587354
+        ],
+        [
+         6.5,
+         2.57771672587354
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         0.5556166074597932
+        ],
+        [
+         6.5,
+         0.5556166074597932
+        ]
+       ],
+       "tone": "red",
+       "op": 0.16
+      },
+      {
+       "series": "mf",
+       "chart": "z",
+       "pts": [
+        [
+         0.5,
+         1.567
+        ],
+        [
+         6.5,
+         1.567
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "eq": "c1",
+       "x": 615,
+       "y": 120,
+       "size": 24,
+       "parts": [
+        [
+         "(0.9 − 1.567)",
+         "n",
+         "red"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "1.011",
+         "d",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So day 3 scores 0.9 minus 1.567, divided by 1.011. That's about −0.66. Fairly ordinary.",
+     "speak": "So day 3 scores nought point nine minus one point five six seven, divided by one point nought one one. That's about minus nought point six six. Fairly ordinary.",
+     "do": [
+      {
+       "box": "zf",
+       "x": 480,
+       "y": 150,
+       "w": 270,
+       "h": 80,
+       "text": "full sample: −0.66",
+       "size": 22,
+       "sub": "muted by a future spike",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the point-in-time version, using only days 1 to 3. The mean is about 1.033, and the standard deviation is only about 0.125.",
+     "speak": "Now the point-in-time version, using only days 1 to 3. The mean is about one point nought three three, and the standard deviation is only about nought point one two five.",
+     "do": [
+      {
+       "gap": "bp",
+       "chart": "z",
+       "top": [
+        [
+         0.5,
+         1.158055246225798
+        ],
+        [
+         3.5,
+         1.158055246225798
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         0.9086114204408687
+        ],
+        [
+         3.5,
+         0.9086114204408687
+        ]
+       ],
+       "tone": "green",
+       "op": 0.35
+      },
+      {
+       "series": "mp",
+       "chart": "z",
+       "pts": [
+        [
+         0.5,
+         1.033
+        ],
+        [
+         3.5,
+         1.033
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "eq": "c2",
+       "x": 615,
+       "y": 275,
+       "size": 24,
+       "parts": [
+        [
+         "(0.9 − 1.033)",
+         "n",
+         "green"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "0.125",
+         "d",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So day 3 scores 0.9 minus 1.033, divided by 0.125. That's about −1.07. Clearly unusual.",
+     "speak": "So day 3 scores nought point nine minus one point nought three three, divided by nought point one two five. That's about minus one point nought seven. Clearly unusual.",
+     "do": [
+      {
+       "box": "zp",
+       "x": 480,
+       "y": 305,
+       "w": 270,
+       "h": 80,
+       "text": "point in time: −1.07",
+       "size": 22,
+       "sub": "days 1–3 only",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Same reading, same day, a different signal. A model trained on the first version is fed a future-informed idea of how unusual every day was, one no live system could ever have produced.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 425,
+       "text": "same reading, same day, two different signals",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: one more round",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one from the lesson's practice rounds. The series is 2.0, 2.4, 2.2, 2.6, then a one-off drop to 0.4, then 2.3. We're scoring day 4, which reads 2.6.",
+     "speak": "Try one from the lesson's practice rounds. The series is two point nought, two point four, two point two, two point six, then a one-off drop to nought point four, then two point three. We're scoring day 4, which reads two point six.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 26
+      },
+      {
+       "box": "ser",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 60,
+       "text": "2.0 · 2.4 · 2.2 · 2.6 · 0.4 · 2.3",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "s4",
+       "x": 400,
+       "y": 160,
+       "text": "scoring day 4 (2.6); day 5 is a one-off drop",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "With all six days, the mean is 1.983 and the standard deviation 0.731. So the contaminated score is about 0.84.",
+     "speak": "With all six days, the mean is one point nine eight three and the standard deviation nought point seven three one. So the contaminated score is about nought point eight four.",
+     "do": [
+      {
+       "box": "rf",
+       "x": 60,
+       "y": 190,
+       "w": 330,
+       "h": 80,
+       "text": "full sample: 0.84",
+       "size": 22,
+       "sub": "µ 1.983, σ 0.731",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With days 1 to 4 only, the mean is 2.300 and the standard deviation 0.224. So the honest score is 2.6 minus 2.3, divided by 0.224. About 1.34.",
+     "speak": "With days 1 to 4 only, the mean is two point three nought nought and the standard deviation nought point two two four. So the honest score is two point six minus two point three, divided by nought point two two four. About one point three four.",
+     "do": [
+      {
+       "box": "rp",
+       "x": 410,
+       "y": 190,
+       "w": 330,
+       "h": 80,
+       "text": "days 1–4 only: 1.34",
+       "size": 22,
+       "sub": "(2.6 − 2.300) / 0.224",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Again the future muted the reading. The lesson's third round goes further: there the future spike flips the sign of the score altogether.",
+     "do": [
+      {
+       "box": "flip",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 70,
+       "text": "a future spike can even flip the sign",
+       "size": 22,
+       "sub": "try round 3 in the full lesson",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Not the same as the split leak",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You might ask: didn't the walk-forward class already cover this? Not quite. That leak lives at the boundary, where a window on one side of the train-test split reaches into the other.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why it's a separate problem",
+       "size": 26
+      },
+      {
+       "box": "wf",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 120,
+       "text": "split-boundary leak",
+       "size": 22,
+       "sub": "a window crosses the split",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Full-sample z-scoring is the same underlying mistake, using data from the wrong time. But it happens inside the feature column itself, one feature at a time.",
+     "do": [
+      {
+       "box": "fs",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 120,
+       "text": "feature-stage leak",
+       "size": 22,
+       "sub": "the future is inside the column",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So it can contaminate the data before any split is even applied. Every row has already baked in the full historical range, extremes that hadn't happened yet included.",
+     "do": [
+      {
+       "box": "pre",
+       "x": 40,
+       "y": 230,
+       "w": 720,
+       "h": 70,
+       "text": "it exists before any split is made",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's why fixing the split alone would not fix it. The cure is the same discipline, use data up to i only, applied one column at a time.",
+     "do": [
+      {
+       "note": "cure",
+       "x": 400,
+       "y": 345,
+       "text": "a perfect split downstream does not clean a leaked column",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "cure2",
+       "x": 400,
+       "y": 390,
+       "text": "cure: only-past statistics, every column, every day",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Leak 3: who is in the test?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The third leak is on a different axis entirely. Picture judging how risky small businesses are by interviewing only owners still in business today.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "leak 3: survivorship in the universe",
+       "size": 26
+      },
+      {
+       "icon": "shop",
+       "name": "house",
+       "x": 50,
+       "y": 80,
+       "s": 0.8,
+       "label": "still open",
+       "tone": "green"
+      },
+      {
+       "icon": "shop2",
+       "name": "house",
+       "x": 170,
+       "y": 80,
+       "s": 0.8,
+       "label": "still open",
+       "tone": "green"
+      },
+      {
+       "icon": "gone",
+       "name": "house",
+       "x": 290,
+       "y": 80,
+       "s": 0.8,
+       "label": "closed",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You'd miss everyone whose business already failed. And they are exactly the stories that would tell you most about the real risk.",
+     "do": [
+      {
+       "cross": "gone"
+      },
+      {
+       "box": "miss",
+       "x": 420,
+       "y": 90,
+       "w": 340,
+       "h": 90,
+       "text": "the failures are missing",
+       "size": 21,
+       "sub": "the most useful stories",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In trading, the universe is the list of instruments a test includes. A list of all currency pairs, built today, silently leaves out anything that was delisted, devalued in a peg collapse, defaulted or discontinued.",
+     "do": [
+      {
+       "box": "uni",
+       "x": 40,
+       "y": 230,
+       "w": 720,
+       "h": 80,
+       "text": "a universe built from 'what's tradeable today'",
+       "size": 22,
+       "sub": "drops the delisted, the collapsed pegs, the defaults",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This isn't a leak in what any row contains. It's a leak in which rows exist at all. The point-in-time data class covers survivorship bias in depth, so here we'll just see what it does to a strategy.",
+     "do": [
+      {
+       "note": "rows",
+       "x": 400,
+       "y": 350,
+       "text": "a leak in which rows exist, not in what they contain",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "cls",
+       "x": 400,
+       "y": 400,
+       "text": "more depth: the point-in-time data class",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The carry basket that missed its crises",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's scenario. A researcher builds an emerging-market carry strategy. Rank a basket of EM currencies by interest-rate gap. Go long the top three, short the bottom three, rebalance monthly.",
+     "speak": "Here's the lesson's scenario. A researcher builds an emerging-market carry strategy. Rank a basket of E M currencies by interest-rate gap. Go long the top three, short the bottom three, rebalance monthly.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a carry backtest that looked calm",
+       "size": 26
+      },
+      {
+       "box": "rk",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "rank EM currencies",
+       "size": 22,
+       "sub": "by interest-rate gap",
+       "tone": "blue"
+      },
+      {
+       "box": "ls",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "long top 3, short bottom 3",
+       "size": 21,
+       "sub": "rebalance monthly",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "rk",
+        "ls"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The currency list comes from a data vendor's current list of EM FX pairs. Over 20 years, the backtest shows a strong, steady Sharpe ratio, that's return per unit of risk, with only modest drawdowns.",
+     "speak": "The currency list comes from a data vendor's current list of E M F X pairs. Over 20 years, the backtest shows a strong, steady Sharpe ratio, that's return per unit of risk, with only modest drawdowns.",
+     "do": [
+      {
+       "box": "bt",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 90,
+       "text": "the backtest",
+       "size": 21,
+       "sub": "strong Sharpe, modest drawdowns",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But several currencies that really were in the carry universe are not on today's list. They were pegged then violently devalued, stopped trading freely, or were replaced after a crisis.",
+     "do": [
+      {
+       "box": "gone",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 90,
+       "text": "not on today's list",
+       "size": 21,
+       "sub": "collapsed pegs, replacements",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Those aren't random gaps. A peg collapsing after a spell of attractive carry is close to the textbook carry-trade failure. The backtest quietly excluded its own worst cases.",
+     "do": [
+      {
+       "arrow": [
+        "gone",
+        "bt"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "wc",
+       "x": 400,
+       "y": 335,
+       "text": "the worst cases never entered the test",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And notice: the feature maths and the validation split could both be entirely correct. The universe alone did it.",
+     "do": [
+      {
+       "note": "ok",
+       "x": 400,
+       "y": 400,
+       "text": "correct maths + correct split + wrong universe = flattering result",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reproducibility: pin all three",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second half of the lesson: reproducibility. Can this exact result be regenerated months later, by someone else, or by you after you've forgotten the details? It needs no new maths, just two habits.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "habit 1: version data, code and settings together",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A result depends on three things: which data, which code, and which parameter values, the settings.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 90,
+       "w": 220,
+       "h": 80,
+       "text": "data",
+       "size": 22,
+       "sub": "which version?",
+       "tone": "blue"
+      },
+      {
+       "box": "c",
+       "x": 290,
+       "y": 90,
+       "w": 220,
+       "h": 80,
+       "text": "code",
+       "size": 22,
+       "sub": "which commit?",
+       "tone": "blue"
+      },
+      {
+       "box": "p",
+       "x": 540,
+       "y": 90,
+       "w": 220,
+       "h": 80,
+       "text": "settings",
+       "size": 22,
+       "sub": "which values?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Version control tells you which script produced a number. But if the data is silently updated, say a vendor revises history or a bug fix changes a column, the same script gives a different answer, with no record of why.",
+     "do": [
+      {
+       "pulse": "d"
+      },
+      {
+       "box": "dr",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 70,
+       "text": "same code + quietly changed data = a different answer, no record why",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The habit: snapshot the exact data version, code commit and settings file together whenever you report a result. Then rerun this means something concrete, not rerun approximately this.",
+     "do": [
+      {
+       "box": "pin",
+       "x": 150,
+       "y": 300,
+       "w": 500,
+       "h": 80,
+       "text": "pin all three as one unit",
+       "size": 23,
+       "sub": "every time a result is reported",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reproducibility: keep the vintage",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second habit is about revisions. Many series change after the fact. A macro release gets a first print, then later revisions. Company financials get restated. Even prices get adjusted.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "habit 2: keep point-in-time snapshots",
+       "size": 26
+      },
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "first print",
+       "size": 21,
+       "sub": "what December saw",
+       "tone": "green"
+      },
+      {
+       "box": "v2",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "revision",
+       "size": 21,
+       "sub": "weeks later"
+      },
+      {
+       "box": "v3",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "today's version",
+       "size": 21,
+       "sub": "fully revised",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "v1",
+        "v2"
+       ]
+      },
+      {
+       "arrow": [
+        "v2",
+        "v3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A question from the lesson. Why isn't storing the current version of a historical series enough to reproduce a backtest? Pause and decide.",
+     "ask": {
+      "q": "Why isn't storing 'the current version' of a historical data series enough for reproducibility?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because a live system in December only had December's first, unrevised numbers. A feature computed as of December from today's revised data is not the feature that system could have computed.",
+     "do": [
+      {
+       "box": "dec",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 70,
+       "text": "today's version ≠ what December could see",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix is an archive of snapshots: the data exactly as it stood at each date. Not just the latest copy of the history.",
+     "do": [
+      {
+       "box": "arc",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 70,
+       "text": "keep every vintage, as it stood",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the trap. The data hasn't changed since I ran this is rarely true for macro series. Silent revisions are the norm, not the exception.",
+     "do": [
+      {
+       "note": "trap",
+       "x": 400,
+       "y": 400,
+       "text": "'the data hasn't changed' is usually false",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: the 90% debt line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The best-known case came from economics, not trading. In 2010, Carmen Reinhart and Kenneth Rogoff, two highly respected economists, published Growth in a Time of Debt.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2010 to 2013: the spreadsheet behind 90% debt",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Its headline: advanced economies with public debt above 90% of their output, or GDP, grew markedly slower. In their data, average growth was slightly negative, about −0.1% a year. After 2008, that 90% figure was cited widely as a threshold in the austerity debate.",
+     "speak": "Its headline: advanced economies with public debt above 90 percent of their output, or G D P, grew markedly slower. In their data, average growth was slightly negative, about minus nought point one percent a year. After 2008, that 90 percent figure was cited widely as a threshold in the austerity debate.",
+     "do": [
+      {
+       "box": "rr",
+       "x": 140,
+       "y": 75,
+       "w": 520,
+       "h": 80,
+       "text": "debt above 90% of GDP → about −0.1% growth",
+       "size": 21,
+       "sub": "cited widely as a threshold",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "In 2013, Thomas Herndon, a graduate student at the University of Massachusetts Amherst, tried to reproduce it for a class assignment, and couldn't. He asked for their spreadsheet.",
+     "do": [
+      {
+       "box": "ch0",
+       "x": 30,
+       "y": 190,
+       "w": 140,
+       "h": 100,
+       "text": "the authors",
+       "size": 16,
+       "sub": "data + formulas",
+       "tone": "blue"
+      },
+      {
+       "box": "ch1",
+       "x": 180,
+       "y": 190,
+       "w": 140,
+       "h": 100,
+       "text": "the sheet",
+       "size": 16,
+       "sub": "5 rows skipped",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With his professors Michael Ash and Robert Pollin, he found three things. An average left out the first five countries in the list: Australia, Austria, Belgium, Canada and Denmark. Some available years had been excluded.",
+     "do": [
+      {
+       "pulse": "ch1"
+      }
+     ]
+    },
+    {
+     "say": "And each country's high-debt episode counted equally, whatever its length. New Zealand's single year at −7.6% weighed as much as the United Kingdom's nineteen years.",
+     "speak": "And each country's high-debt episode counted equally, whatever its length. New Zealand's single year at minus seven point six percent weighed as much as the United Kingdom's nineteen years.",
+     "do": [
+      {
+       "box": "ch2",
+       "x": 330,
+       "y": 190,
+       "w": 140,
+       "h": 100,
+       "text": "★ this lesson",
+       "size": 16,
+       "sub": "not re-runnable",
+       "tone": "amber"
+      },
+      {
+       "box": "ch3",
+       "x": 480,
+       "y": 190,
+       "w": 140,
+       "h": 100,
+       "text": "policy debate",
+       "size": 16,
+       "sub": "cites −0.1%",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Corrected, average growth above 90% came out at about 2.2%: slower than at lower debt, but no cliff. Reinhart and Rogoff acknowledged the spreadsheet error, and defended their other choices.",
+     "speak": "Corrected, average growth above 90 percent came out at about two point two percent: slower than at lower debt, but no cliff. Reinhart and Rogoff acknowledged the spreadsheet error, and defended their other choices.",
+     "do": [
+      {
+       "box": "ch4",
+       "x": 630,
+       "y": 190,
+       "w": 140,
+       "h": 100,
+       "text": "outcome",
+       "size": 16,
+       "sub": "rebuilt: 2.2%",
+       "tone": "green"
+      },
+      {
+       "box": "res",
+       "x": 140,
+       "y": 325,
+       "w": 520,
+       "h": 80,
+       "text": "corrected: about 2.2% growth",
+       "size": 22,
+       "sub": "slower, but no cliff",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reproducible is not the same as right",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the twist. Reinhart and Rogoff could rerun their own spreadsheet and get −0.1% every single time. It was perfectly reproducible, and still wrong.",
+     "speak": "Here's the twist. Reinhart and Rogoff could rerun their own spreadsheet and get minus nought point one percent every single time. It was perfectly reproducible, and still wrong.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where the textbook version breaks",
+       "size": 26
+      },
+      {
+       "box": "rr",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "their own rerun: −0.1%, every time",
+       "size": 22,
+       "sub": "reproducible, and still wrong",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Reproducing your own result catches drift: data or code that changed. Only an independent rebuild from the raw data catches a mistake baked into the procedure itself.",
+     "do": [
+      {
+       "box": "own",
+       "x": 60,
+       "y": 190,
+       "w": 330,
+       "h": 100,
+       "text": "rerun your own",
+       "size": 22,
+       "sub": "catches drift",
+       "tone": "blue"
+      },
+      {
+       "box": "ind",
+       "x": 410,
+       "y": 190,
+       "w": 330,
+       "h": 100,
+       "text": "independent rebuild",
+       "size": 22,
+       "sub": "catches baked-in mistakes",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two of the three problems weren't errors at all. They were choices: which rows to include, and how to weight them. The same kind of choice as which currencies are in a carry universe. And they can only be argued about once someone else can see them.",
+     "do": [
+      {
+       "box": "ch",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 70,
+       "text": "choices, not typos: only visible if someone else can rerun them",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the unit that matters is the whole pipeline, handed to someone who can disagree with it.",
+     "do": [
+      {
+       "note": "hand",
+       "x": 400,
+       "y": 420,
+       "text": "hand the whole pipeline to someone who can disagree",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what does this desk's own record say? The evidence book files these under context: a base rate to check against, not a trading signal. The claim: a backtest that looks too good has a bug, usually in what it was allowed to see.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "v0",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 70,
+       "text": "Desk ledger: context, a base rate",
+       "size": 22,
+       "sub": "too good usually means it saw too much",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A volatility tool: 95% of its wins were scored before the trade was even entered. Another bot, the Fib Atlas, showed an 85.7% win rate in backtest, against 39.6% live.",
+     "speak": "A volatility tool: 95 percent of its wins were scored before the trade was even entered. Another bot, the Fib Atlas, showed an 85 point seven percent win rate in backtest, against 39 point six percent live.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 60,
+       "y": 155,
+       "w": 330,
+       "h": 85,
+       "text": "vol tool: 95%",
+       "size": 21,
+       "sub": "of 'wins' scored before entry",
+       "tone": "red"
+      },
+      {
+       "box": "v2",
+       "x": 410,
+       "y": 155,
+       "w": 330,
+       "h": 85,
+       "text": "85.7% backtest",
+       "size": 21,
+       "sub": "vs 39.6% live",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A voting system: a survivorship fix sat on top of a deeper lookahead. The honest edge was 0.23 times its cost. And one mean-reversion system's entire edge came from stops that weren't live for the first hour after entry.",
+     "speak": "A voting system: a survivorship fix sat on top of a deeper lookahead. The honest edge was nought point two three times its cost. And one mean-reversion system's entire edge came from stops that weren't live for the first hour after entry.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 60,
+       "y": 255,
+       "w": 330,
+       "h": 85,
+       "text": "voting system",
+       "size": 20,
+       "sub": "honest edge 0.23× cost",
+       "tone": "red"
+      },
+      {
+       "box": "v4",
+       "x": 410,
+       "y": 255,
+       "w": 330,
+       "h": 85,
+       "text": "mean-reversion edge",
+       "size": 21,
+       "sub": "stops not live in hour one",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each surfaced only when someone re-ran the engine against what it could actually see at the time. The same move that found the five missing rows. The desk's rule: audit what each filter dropped and what the engine could see when it decided.",
+     "do": [
+      {
+       "note": "aud",
+       "x": 400,
+       "y": 375,
+       "text": "re-run against what it could see at the time",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "aud2",
+       "x": 400,
+       "y": 415,
+       "text": "a way to read evidence, not a signal",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use this",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Serious research groups don't check this by hand, backtest by backtest. They build the data system to answer one question: what did we know, and when?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use this",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Every value carries two timestamps: its calendar date and its true availability time. Joins use the second. And any normalising, z-score or rank uses only data up to that point.",
+     "do": [
+      {
+       "box": "c0",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "two dates, not one",
+       "size": 22,
+       "sub": "join on the publication date",
+       "tone": "blue"
+      },
+      {
+       "box": "c1",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "only-past statistics",
+       "size": 22,
+       "sub": "expanding or rolling windows",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The universe is built to include delisted and discontinued instruments on purpose. And the data is kept as each vintage stood, not just the latest revised copy.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "include the delisted",
+       "size": 22,
+       "sub": "keep the failures in",
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 410,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "snapshot, don't just save",
+       "size": 22,
+       "sub": "keep each vintage as it stood",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "An as-of query, one that refuses to return data that wouldn't have been known yet, makes the honest version the easy one.",
+     "do": [
+      {
+       "note": "asof",
+       "x": 400,
+       "y": 350,
+       "text": "an as-of query refuses data that wasn't known yet",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 395,
+       "text": "not exotic: what did we know, and when?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Finally, the six common pitfalls. One: joining macro data by calendar period instead of publication date. Two: building a feature and its label from the same event.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 52,
+       "text": "joining by calendar period",
+       "size": 19,
+       "sub": "a month's release is rarely out on its last day",
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 126,
+       "w": 720,
+       "h": 52,
+       "text": "feature and label from one event",
+       "size": 19,
+       "sub": "separate columns, same outcome",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: normalising with whole-sample statistics, just for convenience. Four: building the universe from what's tradeable today.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 186,
+       "w": 720,
+       "h": 52,
+       "text": "global statistics 'for convenience'",
+       "size": 19,
+       "sub": "every future extreme leaks into every row",
+       "tone": "red"
+      },
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 246,
+       "w": 720,
+       "h": 52,
+       "text": "a universe from 'what's tradeable today'",
+       "size": 19,
+       "sub": "a leak in which rows exist",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: treating a familiar transformation as automatically stationary. Six: storing only the current data vintage, so a backtest can never be proven free of later revisions.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 306,
+       "w": 720,
+       "h": 52,
+       "text": "assuming a transform is stationary",
+       "size": 19,
+       "sub": "returns and z-scores still need checking",
+       "tone": "red"
+      },
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 366,
+       "w": 720,
+       "h": 52,
+       "text": "storing only the current vintage",
+       "size": 19,
+       "sub": "can never prove no revisions were used",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Every feature must be point-in-time: built only from what was known, in the version that existed, on the day it's dated. Join on publication dates, and build from changes, not drifting levels.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "Known as of the day",
+       "size": 22,
+       "sub": "publication dates; changes, not levels",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three leaks hide in plain sight. A feature that restates the label. A z-score built with the future in it: day 3 read −0.66 instead of −1.07. And a universe missing its failures.",
+     "speak": "Three leaks hide in plain sight. A feature that restates the label. A z-score built with the future in it: day 3 read minus nought point six six instead of minus one point nought seven. And a universe missing its failures.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 84,
+       "text": "Three leaks",
+       "size": 22,
+       "sub": "target · full-sample statistics · survivorship",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pin data, code and settings together, and keep every vintage. But reproducible isn't right: hand the whole pipeline to someone who can disagree with it.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 84,
+       "text": "Reproduce, then let someone rebuild it",
+       "size": 22,
+       "sub": "pin all three; keep vintages; outside eyes",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has all three practice rounds, the trading-scenario drill and the further reading. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: practice rounds, scenario drill, further reading",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

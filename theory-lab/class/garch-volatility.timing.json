@@ -1,0 +1,2048 @@
+{
+ "slug": "garch-volatility",
+ "hash": "d336c6bc",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1188.311,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.416,
+     "Here is a chart of daily moves in a market."
+    ],
+    [
+     5.696,
+     9.131,
+     "Each spike is one day: up above the line, down below it."
+    ]
+   ],
+   "end": 9.131
+  },
+  {
+   "start": 9.881,
+   "sents": [
+    [
+     9.881,
+     13.934,
+     "It's simulated with today's model, but real charts look just like it."
+    ],
+    [
+     14.214,
+     16.646,
+     "For a long stretch the moves are small."
+    ],
+    [
+     16.926,
+     21.342,
+     "Then the big days arrive together, in a bunch, and then things go quiet again."
+    ]
+   ],
+   "end": 21.342
+  },
+  {
+   "start": 22.092,
+   "sents": [
+    [
+     22.092,
+     24.588,
+     "This is called volatility clustering."
+    ],
+    [
+     24.868,
+     27.684,
+     "Volatility just means how big the moves are."
+    ],
+    [
+     27.964,
+     35.729,
+     "In 1963 Mandelbrot put it like this: large changes tend to be followed by large changes, of either sign."
+    ],
+    [
+     36.009,
+     38.953,
+     "A big up day counts as much as a big down day."
+    ]
+   ],
+   "end": 38.953
+  },
+  {
+   "start": 40.253,
+   "sents": [
+    [
+     40.253,
+     42.557,
+     "Here's the picture to keep in mind."
+    ],
+    [
+     42.837,
+     46.251,
+     "Which way the market moves tomorrow is like a coin flip."
+    ],
+    [
+     46.531,
+     49.795,
+     "Knowing today was heads tells you nothing about tomorrow."
+    ]
+   ],
+   "end": 49.795
+  },
+  {
+   "start": 50.545,
+   "sents": [
+    [
+     50.545,
+     53.297,
+     "But how big the move is behaves like the weather."
+    ],
+    [
+     53.577,
+     58.761,
+     "A stormy day makes another stormy day more likely, and a calm spell tends to stay calm."
+    ]
+   ],
+   "end": 58.761
+  },
+  {
+   "start": 59.511,
+   "sents": [
+    [
+     59.511,
+     64.631,
+     "Check it on a long run of the simulated market, comparing each day with the day before."
+    ]
+   ],
+   "end": 64.631
+  },
+  {
+   "start": 65.381,
+   "sents": [
+    [
+     65.381,
+     67.77,
+     "For direction, the link is zero."
+    ],
+    [
+     68.05,
+     71.954,
+     "For size, it is clearly positive, about 0.17."
+    ],
+    [
+     72.234,
+     76.629,
+     "You met correlation in the correlation primer: zero means no link at all."
+    ]
+   ],
+   "end": 76.629
+  },
+  {
+   "start": 77.379,
+   "sents": [
+    [
+     77.379,
+     79.747,
+     "That's the whole reason GARCH exists."
+    ],
+    [
+     80.027,
+     85.083,
+     "It never forecasts which way the price goes, only how big the swing is likely to be."
+    ]
+   ],
+   "end": 85.083
+  },
+  {
+   "start": 86.383,
+   "sents": [
+    [
+     86.383,
+     88.004,
+     "A little notation."
+    ],
+    [
+     88.284,
+     90.951,
+     "P is the closing price on day t."
+    ],
+    [
+     91.231,
+     97.332,
+     "The return, r, is the log of today's price over yesterday's: for small moves, just the percentage move."
+    ]
+   ],
+   "end": 97.332
+  },
+  {
+   "start": 98.082,
+   "sents": [
+    [
+     98.082,
+     100.365,
+     "We split the return into two parts."
+    ],
+    [
+     100.645,
+     104.25,
+     "Mu is the small average drift, usually close to zero."
+    ],
+    [
+     104.53,
+     107.389,
+     "Epsilon is the day's unpredictable shock."
+    ]
+   ],
+   "end": 107.389
+  },
+  {
+   "start": 108.139,
+   "sents": [
+    [
+     108.139,
+     112.043,
+     "The drift is so small that people often treat the shock as the return."
+    ],
+    [
+     112.323,
+     116.525,
+     "GARCH asks one question: how big should we expect today's shock to be?"
+    ]
+   ],
+   "end": 116.525
+  },
+  {
+   "start": 117.275,
+   "sents": [
+    [
+     117.275,
+     119.195,
+     "We write that as a variance."
+    ],
+    [
+     119.475,
+     127.539,
+     "Remember from the stats primer: variance is the average squared distance from the middle, and its square root, sigma, is the typical size of a move."
+    ]
+   ],
+   "end": 127.539
+  },
+  {
+   "start": 128.289,
+   "sents": [
+    [
+     128.289,
+     133.857,
+     "The bar means given.It's today's variance given everything we could see by yesterday's close."
+    ],
+    [
+     134.137,
+     138.895,
+     "So it is a forecast, not a historical average, and it can change every day."
+    ]
+   ],
+   "end": 138.895
+  },
+  {
+   "start": 140.195,
+   "sents": [
+    [
+     140.195,
+     146.083,
+     "Compare that with the simplest estimate, a 20-day historical volatility, called HV20."
+    ],
+    [
+     146.363,
+     148.752,
+     "Average the last twenty squared shocks."
+    ]
+   ],
+   "end": 148.752
+  },
+  {
+   "start": 149.502,
+   "sents": [
+    [
+     149.502,
+     152.894,
+     "Every day in the window gets the same weight, one twentieth."
+    ],
+    [
+     153.174,
+     156.609,
+     "Yesterday counts exactly as much as twenty days ago."
+    ]
+   ],
+   "end": 156.609
+  },
+  {
+   "start": 157.359,
+   "sents": [
+    [
+     157.359,
+     159.3,
+     "And it has a strange habit."
+    ],
+    [
+     159.58,
+     167.58,
+     "Twenty-one days after a big day, that day falls out of the window, and the estimate drops sharply, even though nothing happened in the market that day."
+    ],
+    [
+     167.86,
+     169.375,
+     "It's called ghosting."
+    ]
+   ],
+   "end": 169.375
+  },
+  {
+   "start": 170.125,
+   "sents": [
+    [
+     170.125,
+     171.213,
+     "Why care?"
+    ],
+    [
+     171.493,
+     177.85,
+     "Every band on this desk reading price plus or minus some multiple of sigma is only as good as that sigma."
+    ]
+   ],
+   "end": 177.85
+  },
+  {
+   "start": 178.6,
+   "sents": [
+    [
+     178.6,
+     186.813,
+     "A flat average is too narrow just after a shock, while the market is still hot, and too wide long afterwards, while the old big day sits in the window."
+    ],
+    [
+     187.093,
+     189.333,
+     "GARCH was built to fix that lag."
+    ]
+   ],
+   "end": 189.333
+  },
+  {
+   "start": 190.633,
+   "sents": [
+    [
+     190.633,
+     194.9,
+     "The first fix came from Robert Engle in 1982."
+    ],
+    [
+     195.18,
+     196.631,
+     "It's called ARCH."
+    ],
+    [
+     196.911,
+     200.58,
+     "The long name just means a variance that changes over time."
+    ]
+   ],
+   "end": 200.58
+  },
+  {
+   "start": 201.33,
+   "sents": [
+    [
+     201.33,
+     203.399,
+     "Start with a floor, omega."
+    ],
+    [
+     203.679,
+     208.074,
+     "Even in a perfectly quiet market, tomorrow's variance is never zero."
+    ],
+    [
+     208.354,
+     210.551,
+     "Omega must be above zero."
+    ]
+   ],
+   "end": 210.551
+  },
+  {
+   "start": 211.301,
+   "sents": [
+    [
+     211.301,
+     214.885,
+     "Then add a reaction: alpha times yesterday's shock, squared."
+    ],
+    [
+     215.165,
+     219.155,
+     "Alpha sets how hard one big day pushes tomorrow's forecast up."
+    ],
+    [
+     219.435,
+     221.035,
+     "It can't be negative."
+    ]
+   ],
+   "end": 221.035
+  },
+  {
+   "start": 221.785,
+   "sents": [
+    [
+     221.785,
+     224.515,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     224.795,
+     226.353,
+     "Why square the shock?"
+    ],
+    [
+     226.633,
+     229.491,
+     "Why not just use yesterday's move as it is?"
+    ],
+    [
+     229.771,
+     231.393,
+     "Pause and decide."
+    ]
+   ],
+   "end": 231.393,
+   "ask": {
+    "q": "Why does ARCH square yesterday's shock instead of using it directly?",
+    "at": 231.393,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 239.143,
+   "sents": [
+    [
+     239.143,
+     241.596,
+     "Because size doesn't care about sign."
+    ],
+    [
+     241.876,
+     249.065,
+     "A 2% fall and a 2% rise are equally good evidence of a jumpy market, and both square to the same 4."
+    ],
+    [
+     249.345,
+     253.143,
+     "Unsquared, they would cancel to zero and the model would learn nothing."
+    ]
+   ],
+   "end": 253.143
+  },
+  {
+   "start": 253.893,
+   "sents": [
+    [
+     253.893,
+     257.541,
+     "Squaring also keeps it positive, as a variance must be."
+    ],
+    [
+     257.821,
+     263.389,
+     "ARCH says: take yesterday's size, whichever way, and add a chunk of it to my baseline nervousness."
+    ]
+   ],
+   "end": 263.389
+  },
+  {
+   "start": 264.689,
+   "sents": [
+    [
+     264.689,
+     267.185,
+     "ARCH only remembers yesterday's shock."
+    ],
+    [
+     267.465,
+     270.793,
+     "It forgets how raised the variance has already been running."
+    ],
+    [
+     271.073,
+     276.15,
+     "In 1986 Tim Bollerslev added one more piece, and that's GARCH."
+    ]
+   ],
+   "end": 276.15
+  },
+  {
+   "start": 276.9,
+   "sents": [
+    [
+     276.9,
+     280.356,
+     "The new piece is beta times yesterday's own forecast."
+    ],
+    [
+     280.636,
+     285.863,
+     "It gives the model a memory of its own level, so a raised forecast stays raised for a while."
+    ]
+   ],
+   "end": 285.863
+  },
+  {
+   "start": 286.613,
+   "sents": [
+    [
+     286.613,
+     289.279,
+     "So tomorrow's variance has three pieces."
+    ],
+    [
+     289.559,
+     290.647,
+     "A floor."
+    ],
+    [
+     290.927,
+     293.359,
+     "A reaction to yesterday's fresh shock."
+    ],
+    [
+     293.639,
+     296.861,
+     "And inertia from wherever the forecast already was."
+    ]
+   ],
+   "end": 296.861
+  },
+  {
+   "start": 297.611,
+   "sents": [
+    [
+     297.611,
+     301.024,
+     "One one means one day of shock and one day of variance."
+    ],
+    [
+     301.304,
+     304.611,
+     "It's the most used version, and the one this desk runs."
+    ]
+   ],
+   "end": 304.611
+  },
+  {
+   "start": 305.361,
+   "sents": [
+    [
+     305.361,
+     314.001,
+     "Typical values for daily returns: alpha around 0.03 to 0.12, beta around 0.85 to 0.95."
+    ],
+    [
+     314.281,
+     320.275,
+     "Beta is much bigger, so most of today's forecast is inherited, and the newest shock only nudges it."
+    ]
+   ],
+   "end": 320.275
+  },
+  {
+   "start": 321.025,
+   "sents": [
+    [
+     321.025,
+     328.364,
+     "In plain words: GARCH asks how big yesterday's move was, and also how nervous it already felt yesterday, and blends the two."
+    ]
+   ],
+   "end": 328.364
+  },
+  {
+   "start": 329.664,
+   "sents": [
+    [
+     329.664,
+     332.437,
+     "Now add the two weights, alpha plus beta."
+    ],
+    [
+     332.717,
+     334.851,
+     "That sum is called the persistence."
+    ],
+    [
+     335.131,
+     339.952,
+     "Each day, that fraction of the extra variance above normal carries into tomorrow."
+    ]
+   ],
+   "end": 339.952
+  },
+  {
+   "start": 340.702,
+   "sents": [
+    [
+     340.702,
+     343.049,
+     "Below one, some of it always fades."
+    ],
+    [
+     343.329,
+     348.406,
+     "With persistence 0.9, the extra dies away within weeks, and calm returns."
+    ]
+   ],
+   "end": 348.406
+  },
+  {
+   "start": 349.156,
+   "sents": [
+    [
+     349.156,
+     351.161,
+     "Second self-test question."
+    ],
+    [
+     351.441,
+     355.388,
+     "What happens if alpha plus beta equals one, or goes above one?"
+    ],
+    [
+     355.668,
+     357.289,
+     "Pause and decide."
+    ]
+   ],
+   "end": 357.289,
+   "ask": {
+    "q": "What happens to a volatility shock if α + β is 1 or more?",
+    "at": 357.289,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 365.039,
+   "sents": [
+    [
+     365.039,
+     368.069,
+     "At exactly one, none of the extra ever fades."
+    ],
+    [
+     368.349,
+     371.037,
+     "A shock moves the variance level for good."
+    ],
+    [
+     371.317,
+     374.495,
+     "That case is called IGARCH, integrated GARCH."
+    ]
+   ],
+   "end": 374.495
+  },
+  {
+   "start": 375.245,
+   "sents": [
+    [
+     375.245,
+     377.869,
+     "Above one, it compounds and keeps climbing."
+    ],
+    [
+     378.149,
+     382.139,
+     "There's no finite long-run level at all, so the forecasts blow up."
+    ]
+   ],
+   "end": 382.139
+  },
+  {
+   "start": 382.889,
+   "sents": [
+    [
+     382.889,
+     386.921,
+     "So a sensible fitted model needs alpha plus beta below one."
+    ],
+    [
+     387.201,
+     389.206,
+     "It's the first sanity check."
+    ]
+   ],
+   "end": 389.206
+  },
+  {
+   "start": 390.506,
+   "sents": [
+    [
+     390.506,
+     394.709,
+     "If the persistence is below one, the forecast has a home to settle into."
+    ],
+    [
+     394.989,
+     396.247,
+     "Let's find it."
+    ],
+    [
+     396.527,
+     399.322,
+     "Call the long-run variance sigma bar squared."
+    ]
+   ],
+   "end": 399.322
+  },
+  {
+   "start": 400.072,
+   "sents": [
+    [
+     400.072,
+     401.224,
+     "First fact."
+    ],
+    [
+     401.504,
+     405.493,
+     "The shock is sigma times a standard shock whose average square is one."
+    ],
+    [
+     405.773,
+     409.016,
+     "So on average, the squared shock equals the variance."
+    ]
+   ],
+   "end": 409.016
+  },
+  {
+   "start": 409.766,
+   "sents": [
+    [
+     409.766,
+     411.046,
+     "Second fact."
+    ],
+    [
+     411.326,
+     415.849,
+     "Once things settle, the average variance today equals the average yesterday."
+    ],
+    [
+     416.129,
+     418.966,
+     "Both are the same number, sigma bar squared."
+    ]
+   ],
+   "end": 418.966
+  },
+  {
+   "start": 419.716,
+   "sents": [
+    [
+     419.716,
+     421.743,
+     "Put both into the recipe."
+    ],
+    [
+     422.023,
+     426.524,
+     "Every sigma squared and every epsilon squared becomes sigma bar squared."
+    ]
+   ],
+   "end": 426.524
+  },
+  {
+   "start": 427.274,
+   "sents": [
+    [
+     427.274,
+     429.877,
+     "Gather the sigma bar terms on one side."
+    ],
+    [
+     430.157,
+     435.127,
+     "You get sigma bar squared times one minus alpha minus beta equals omega."
+    ]
+   ],
+   "end": 435.127
+  },
+  {
+   "start": 435.877,
+   "sents": [
+    [
+     435.877,
+     438.523,
+     "Divide, and there's the long-run variance."
+    ],
+    [
+     438.803,
+     441.491,
+     "Omega over one minus the persistence."
+    ],
+    [
+     441.771,
+     448.469,
+     "Every GARCH forecast is this level, nudged up or down by how far the latest shock and the latest forecast sit from it."
+    ]
+   ],
+   "end": 448.469
+  },
+  {
+   "start": 449.219,
+   "sents": [
+    [
+     449.219,
+     452.782,
+     "Notice it only works if alpha plus beta is below one."
+    ],
+    [
+     453.062,
+     456.518,
+     "Otherwise you divide by zero or by a negative number."
+    ]
+   ],
+   "end": 456.518
+  },
+  {
+   "start": 457.818,
+   "sents": [
+    [
+     457.818,
+     460.186,
+     "Next, how fast does a spike fade?"
+    ],
+    [
+     460.466,
+     465.906,
+     "Subtract the long-run level from both sides of the recipe, and the algebra tidies into this."
+    ]
+   ],
+   "end": 465.906
+  },
+  {
+   "start": 466.656,
+   "sents": [
+    [
+     466.656,
+     470.453,
+     "On average, yesterday's squared shock equals yesterday's variance."
+    ],
+    [
+     470.733,
+     475.789,
+     "So, in expectation, the excess over normal shrinks by alpha plus beta every day."
+    ]
+   ],
+   "end": 475.789
+  },
+  {
+   "start": 476.539,
+   "sents": [
+    [
+     476.539,
+     481.254,
+     "After two days it's the persistence squared, after three days cubed, and so on."
+    ],
+    [
+     481.534,
+     485.225,
+     "That gives a half-life: the days for half the extra to wear off."
+    ]
+   ],
+   "end": 485.225
+  },
+  {
+   "start": 485.975,
+   "sents": [
+    [
+     485.975,
+     492.375,
+     "With persistence 0.98, the half-life is about 34 trading days, roughly a month and a half."
+    ],
+    [
+     492.655,
+     495.62,
+     "With 0.90, it's under 7 days."
+    ]
+   ],
+   "end": 495.62
+  },
+  {
+   "start": 496.37,
+   "sents": [
+    [
+     496.37,
+     499.122,
+     "Think of a jumpy dog after a loud bang."
+    ],
+    [
+     499.402,
+     502.111,
+     "Persistence is how long it stays on edge."
+    ],
+    [
+     502.391,
+     504.717,
+     "Close to one, it takes weeks to settle."
+    ]
+   ],
+   "end": 504.717
+  },
+  {
+   "start": 506.017,
+   "sents": [
+    [
+     506.017,
+     508.257,
+     "Now the lesson's worked example."
+    ],
+    [
+     508.537,
+     514.361,
+     "Alpha is 0.08, beta is 0.90, so the persistence is 0.98."
+    ],
+    [
+     514.641,
+     518.715,
+     "Omega is 0.000001, one millionth."
+    ]
+   ],
+   "end": 518.715
+  },
+  {
+   "start": 519.465,
+   "sents": [
+    [
+     519.465,
+     521.193,
+     "First, the quiet level."
+    ],
+    [
+     521.473,
+     526.743,
+     "Omega over one minus 0.98 is one millionth over 0.02."
+    ]
+   ],
+   "end": 526.743
+  },
+  {
+   "start": 527.493,
+   "sents": [
+    [
+     527.493,
+     531.439,
+     "That's 0.00005, five hundred-thousandths."
+    ],
+    [
+     531.719,
+     535.111,
+     "It's in squared-return units, which aren't easy to picture."
+    ]
+   ],
+   "end": 535.111
+  },
+  {
+   "start": 535.861,
+   "sents": [
+    [
+     535.861,
+     537.632,
+     "So take the square root."
+    ],
+    [
+     537.912,
+     542.947,
+     "That gives about 0.0071, or 0.71% a day."
+    ]
+   ],
+   "end": 542.947
+  },
+  {
+   "start": 543.697,
+   "sents": [
+    [
+     543.697,
+     550.63,
+     "So on a quiet day this model expects about 0.71%, a plausible size for a major currency pair."
+    ]
+   ],
+   "end": 550.63
+  },
+  {
+   "start": 551.93,
+   "sents": [
+    [
+     551.93,
+     557.626,
+     "Now suppose yesterday's forecast sat right at that quiet level, 0.00005."
+    ],
+    [
+     557.906,
+     561.874,
+     "But yesterday the market moved 2.5%, a big day."
+    ]
+   ],
+   "end": 561.874
+  },
+  {
+   "start": 562.624,
+   "sents": [
+    [
+     562.624,
+     564.523,
+     "Build today's forecast."
+    ],
+    [
+     564.803,
+     566.979,
+     "Start with the floor, one millionth."
+    ]
+   ],
+   "end": 566.979
+  },
+  {
+   "start": 567.729,
+   "sents": [
+    [
+     567.729,
+     569.179,
+     "Add the reaction."
+    ],
+    [
+     569.459,
+     575.497,
+     "0.08 times 0.000625 is 0.00005."
+    ]
+   ],
+   "end": 575.497
+  },
+  {
+   "start": 576.247,
+   "sents": [
+    [
+     576.247,
+     577.74,
+     "Add the inertia."
+    ],
+    [
+     578.02,
+     583.951,
+     "0.90 times 0.00005 is 0.000045."
+    ]
+   ],
+   "end": 583.951
+  },
+  {
+   "start": 584.701,
+   "sents": [
+    [
+     584.701,
+     587.581,
+     "Total: 0.000096."
+    ],
+    [
+     587.861,
+     592.447,
+     "Take the square root, and today's forecast is about 0.98%."
+    ]
+   ],
+   "end": 592.447
+  },
+  {
+   "start": 593.197,
+   "sents": [
+    [
+     593.197,
+     598.808,
+     "One big day pushed the forecast from 0.71% to 0.98%."
+    ],
+    [
+     599.088,
+     602.843,
+     "That's roughly 38% above the quiet level, overnight."
+    ]
+   ],
+   "end": 602.843
+  },
+  {
+   "start": 604.143,
+   "sents": [
+    [
+     604.143,
+     606.361,
+     "Let's predict before we calculate."
+    ],
+    [
+     606.641,
+     612.508,
+     "Keep everything else the same, but make yesterday's shock 5% instead of 2.5%."
+    ],
+    [
+     612.788,
+     614.175,
+     "Twice as big."
+    ],
+    [
+     614.455,
+     616.417,
+     "What's tomorrow's forecast?"
+    ],
+    [
+     616.697,
+     618.319,
+     "Pause and decide."
+    ]
+   ],
+   "end": 618.319,
+   "ask": {
+    "q": "Same model, but yesterday's shock is 5% instead of 2.5%. What is tomorrow's σ?",
+    "at": 618.319,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 626.069,
+   "sents": [
+    [
+     626.069,
+     628.479,
+     "It's easier in percent-squared units."
+    ],
+    [
+     628.759,
+     634.285,
+     "Omega becomes 0.01 and yesterday's variance becomes 0.50."
+    ],
+    [
+     634.565,
+     639.386,
+     "Now the reaction is 0.08 times 5 squared, which is 25."
+    ]
+   ],
+   "end": 639.386
+  },
+  {
+   "start": 640.136,
+   "sents": [
+    [
+     640.136,
+     645.64,
+     "That's 0.01, plus 2.00, plus 0.45: 2.46."
+    ],
+    [
+     645.92,
+     649.184,
+     "The square root is about 1.57%."
+    ]
+   ],
+   "end": 649.184
+  },
+  {
+   "start": 649.934,
+   "sents": [
+    [
+     649.934,
+     651.619,
+     "Notice what happened."
+    ],
+    [
+     651.899,
+     659.515,
+     "Doubling the shock made the reaction term four times bigger, from 0.50 to 2.00, because the shock is squared."
+    ]
+   ],
+   "end": 659.515
+  },
+  {
+   "start": 660.265,
+   "sents": [
+    [
+     660.265,
+     664.255,
+     "And a shock of minus 5% gives exactly the same answer."
+    ],
+    [
+     664.535,
+     666.369,
+     "The sign is squared away."
+    ]
+   ],
+   "end": 666.369
+  },
+  {
+   "start": 667.669,
+   "sents": [
+    [
+     667.669,
+     670.016,
+     "Back to the 2.5% day."
+    ],
+    [
+     670.296,
+     673.155,
+     "Here are the two forecasts for the days after it."
+    ]
+   ],
+   "end": 673.155
+  },
+  {
+   "start": 673.905,
+   "sents": [
+    [
+     673.905,
+     681.073,
+     "GARCH jumps to 0.98% straight away, then fades smoothly, keeping 0.98 of the extra each day."
+    ],
+    [
+     681.353,
+     685.001,
+     "Ten days later it's still about 0.94%."
+    ],
+    [
+     685.281,
+     689.782,
+     "After 34 days, the half-life, it's about 0.85%."
+    ]
+   ],
+   "end": 689.782
+  },
+  {
+   "start": 690.532,
+   "sents": [
+    [
+     690.532,
+     697.529,
+     "The flat 20-day average moves less, to about 0.89%, because the big day is only one of twenty."
+    ],
+    [
+     697.809,
+     703.1,
+     "GARCH put 0.08 on it; HV20 puts one twentieth, 0.05."
+    ]
+   ],
+   "end": 703.1
+  },
+  {
+   "start": 703.85,
+   "sents": [
+    [
+     703.85,
+     711.125,
+     "Then HV20 holds that level for twenty days and, on day 21, drops straight off a cliff, though nothing happened that day."
+    ],
+    [
+     711.405,
+     712.749,
+     "That's the ghost."
+    ]
+   ],
+   "end": 712.749
+  },
+  {
+   "start": 713.499,
+   "sents": [
+    [
+     713.499,
+     719.877,
+     "So right after a shock GARCH has usually moved more, and it lets the shock fade gradually instead of all at once."
+    ]
+   ],
+   "end": 719.877
+  },
+  {
+   "start": 721.177,
+   "sents": [
+    [
+     721.177,
+     723.737,
+     "Now let's run the model forward on its own."
+    ],
+    [
+     724.017,
+     731.953,
+     "This is the simulated market from the start, made with alpha 0.08 and beta 0.90 and random normal shocks."
+    ]
+   ],
+   "end": 731.953
+  },
+  {
+   "start": 732.703,
+   "sents": [
+    [
+     732.703,
+     736.245,
+     "Underneath is GARCH's own forecast, sigma, day by day."
+    ],
+    [
+     736.525,
+     740.578,
+     "The dashed line is the long-run level, 0.71%."
+    ]
+   ],
+   "end": 740.578
+  },
+  {
+   "start": 741.328,
+   "sents": [
+    [
+     741.328,
+     744.976,
+     "When the big days arrive, the forecast jumps within a day or two."
+    ],
+    [
+     745.256,
+     749.096,
+     "And because the forecast is high, the next shocks tend to be big too."
+    ],
+    [
+     749.376,
+     751.659,
+     "That's the clustering, made by the model."
+    ]
+   ],
+   "end": 751.659
+  },
+  {
+   "start": 752.409,
+   "sents": [
+    [
+     752.409,
+     756.142,
+     "Then, when the market goes quiet, the forecast doesn't snap back."
+    ],
+    [
+     756.422,
+     759.494,
+     "It slides down gradually towards the dashed line."
+    ],
+    [
+     759.774,
+     762.739,
+     "That slow slide is the persistence near one."
+    ],
+    [
+     763.019,
+     765.473,
+     "A higher beta would make it slower still."
+    ]
+   ],
+   "end": 765.473
+  },
+  {
+   "start": 766.773,
+   "sents": [
+    [
+     766.773,
+     769.994,
+     "This happened for real in March 2020."
+    ],
+    [
+     770.274,
+     777.378,
+     "On the nineteenth of February the S&P 500 closed at a record high, and the VIX was 14.38."
+    ]
+   ],
+   "end": 777.378
+  },
+  {
+   "start": 778.128,
+   "sents": [
+    [
+     778.128,
+     783.483,
+     "Any GARCH model fitted to those calm months forecast a quiet March: nothing to react to."
+    ]
+   ],
+   "end": 783.483
+  },
+  {
+   "start": 784.233,
+   "sents": [
+    [
+     784.233,
+     789.374,
+     "Then the virus spread outside China, and the big days came in a clump, in both directions."
+    ],
+    [
+     789.654,
+     792.427,
+     "Down 7.6% on the ninth."
+    ],
+    [
+     792.707,
+     795.523,
+     "Down 9.5% on the twelfth."
+    ],
+    [
+     795.803,
+     798.662,
+     "Up 9.3% on the thirteenth."
+    ],
+    [
+     798.942,
+     801.545,
+     "Down about 12% on the sixteenth."
+    ],
+    [
+     801.825,
+     804.683,
+     "Up more than 9% on the twenty-fourth."
+    ]
+   ],
+   "end": 804.683
+  },
+  {
+   "start": 805.433,
+   "sents": [
+    [
+     805.433,
+     811.855,
+     "Market-wide circuit breakers, which halt trading after a 7% fall, tripped on four days in two weeks."
+    ],
+    [
+     812.135,
+     818.407,
+     "On the sixteenth the VIX closed at 82.69, above its 2008 closing high."
+    ]
+   ],
+   "end": 818.407
+  },
+  {
+   "start": 819.157,
+   "sents": [
+    [
+     819.157,
+     820.778,
+     "Look at the up days."
+    ],
+    [
+     821.058,
+     829.975,
+     "A 9.3% rise enters the recipe squared, exactly like a 9.3% fall, and pushes the next forecast up just as hard."
+    ],
+    [
+     830.255,
+     834.863,
+     "And after the worst passed, volatility stayed raised for months: the slow fade."
+    ]
+   ],
+   "end": 834.863
+  },
+  {
+   "start": 836.163,
+   "sents": [
+    [
+     836.163,
+     838.403,
+     "Here's the chain, link by link."
+    ],
+    [
+     838.683,
+     841.094,
+     "The shock: growth repriced in days."
+    ]
+   ],
+   "end": 841.094
+  },
+  {
+   "start": 841.844,
+   "sents": [
+    [
+     841.844,
+     848.201,
+     "Volatility-targeting funds saw realised volatility jump, and their rules forced them to sell into the fall."
+    ],
+    [
+     848.481,
+     852.684,
+     "Dealers quoted wider and smaller, so each order moved the price further."
+    ]
+   ],
+   "end": 852.684
+  },
+  {
+   "start": 853.434,
+   "sents": [
+    [
+     853.434,
+     855.439,
+     "The starred link is this lesson."
+    ],
+    [
+     855.719,
+     859.559,
+     "Yesterday's big move, of either sign, raised today's forecast."
+    ],
+    [
+     859.839,
+     863.509,
+     "The outcome: four circuit-breaker days and a record VIX."
+    ]
+   ],
+   "end": 863.509
+  },
+  {
+   "start": 864.259,
+   "sents": [
+    [
+     864.259,
+     865.901,
+     "But notice the limit."
+    ],
+    [
+     866.181,
+     868.784,
+     "GARCH only learns from past returns."
+    ],
+    [
+     869.064,
+     875.677,
+     "The move from calm to storm came from news outside the price series, so it caught up only once the big days had printed."
+    ]
+   ],
+   "end": 875.677
+  },
+  {
+   "start": 876.427,
+   "sents": [
+    [
+     876.427,
+     880.566,
+     "Plain GARCH is also symmetric, and usually paired with normal shocks."
+    ],
+    [
+     880.846,
+     885.283,
+     "The March days were too big to be normal draws even around a raised sigma."
+    ],
+    [
+     885.563,
+     892.326,
+     "So practitioners use fat-tailed shocks, called Student-t, or lopsided versions called GJR and EGARCH."
+    ]
+   ],
+   "end": 892.326
+  },
+  {
+   "start": 893.076,
+   "sents": [
+    [
+     893.076,
+     895.7,
+     "The model describes how a storm persists."
+    ],
+    [
+     895.98,
+     897.623,
+     "Not when one starts."
+    ]
+   ],
+   "end": 897.623
+  },
+  {
+   "start": 898.923,
+   "sents": [
+    [
+     898.923,
+     900.864,
+     "Now a drill from the lesson."
+    ],
+    [
+     901.144,
+     904.621,
+     "It's the close on the twelfth of March 2020."
+    ],
+    [
+     904.901,
+     910.171,
+     "The S&P fell 7.6% on Monday and 9.5% today."
+    ],
+    [
+     910.451,
+     914.696,
+     "You size a position so its expected daily swing in dollars stays fixed."
+    ]
+   ],
+   "end": 914.696
+  },
+  {
+   "start": 915.446,
+   "sents": [
+    [
+     915.446,
+     918.411,
+     "Which volatility number do you use for tomorrow?"
+    ],
+    [
+     918.691,
+     920.313,
+     "Pause and decide."
+    ]
+   ],
+   "end": 920.313,
+   "ask": {
+    "q": "12 March 2020: which volatility number do you size with tomorrow?",
+    "at": 920.313,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 928.063,
+   "sents": [
+    [
+     928.063,
+     929.023,
+     "B."
+    ],
+    [
+     929.303,
+     934.529,
+     "The GARCH forecast has jumped with the two huge days, so a fixed-risk position has to shrink."
+    ],
+    [
+     934.809,
+     937.476,
+     "And it will fade gradually, not snap back."
+    ]
+   ],
+   "end": 937.476
+  },
+  {
+   "start": 938.226,
+   "sents": [
+    [
+     938.226,
+     941.49,
+     "A is the long-run level, and today is nowhere near it."
+    ],
+    [
+     941.77,
+     944.991,
+     "C bets on direction, which GARCH says nothing about."
+    ],
+    [
+     945.271,
+     949.645,
+     "D sees the shock but under-reacts, and will drop off a cliff three weeks later."
+    ]
+   ],
+   "end": 949.645
+  },
+  {
+   "start": 950.395,
+   "sents": [
+    [
+     950.395,
+     951.611,
+     "What happened?"
+    ],
+    [
+     951.891,
+     955.304,
+     "The next day the S&P rose 9.3%."
+    ],
+    [
+     955.584,
+     960.491,
+     "Big days kept coming in both directions, and volatility stayed raised for months."
+    ]
+   ],
+   "end": 960.491
+  },
+  {
+   "start": 961.791,
+   "sents": [
+    [
+     961.791,
+     969.748,
+     "In practice, omega, alpha and beta are fitted by maximum likelihood: the values that make the returns we actually saw most likely."
+    ],
+    [
+     970.028,
+     972.588,
+     "It's refitted as new data arrives."
+    ]
+   ],
+   "end": 972.588
+  },
+  {
+   "start": 973.338,
+   "sents": [
+    [
+     973.338,
+     976.239,
+     "Then the daily forecast feeds four kinds of job."
+    ],
+    [
+     976.519,
+     980.807,
+     "Vol targeting: shrink a position automatically when the market gets choppier."
+    ]
+   ],
+   "end": 980.807
+  },
+  {
+   "start": 981.557,
+   "sents": [
+    [
+     981.557,
+     986.485,
+     "Stop distances, and comparing against the volatility implied by option prices."
+    ],
+    [
+     986.765,
+     990.563,
+     "Value at risk, a daily estimate of how much a book could lose."
+    ]
+   ],
+   "end": 990.563
+  },
+  {
+   "start": 991.313,
+   "sents": [
+    [
+     991.313,
+     994.918,
+     "And price bands: the width of a forecast band around a level."
+    ],
+    [
+     995.198,
+     997.566,
+     "That's the use closest to this desk."
+    ]
+   ],
+   "end": 997.566
+  },
+  {
+   "start": 998.316,
+   "sents": [
+    [
+     998.316,
+     1000.215,
+     "Desks often extend it."
+    ],
+    [
+     1000.495,
+     1006.233,
+     "Asymmetric versions let a fall raise volatility more than an equal rise, the leverage effect."
+    ]
+   ],
+   "end": 1006.233
+  },
+  {
+   "start": 1006.983,
+   "sents": [
+    [
+     1006.983,
+     1012.167,
+     "Others use range-based estimators, built from the day's high, low, open and close."
+    ]
+   ],
+   "end": 1012.167
+  },
+  {
+   "start": 1013.467,
+   "sents": [
+    [
+     1013.467,
+     1020.038,
+     "This project runs GARCH one-one in production, for the index asset class, which is the Nasdaq future, NQ."
+    ]
+   ],
+   "end": 1020.038
+  },
+  {
+   "start": 1020.788,
+   "sents": [
+    [
+     1020.788,
+     1031.647,
+     "Alpha is 0.06, with an interim beta of 0.87 since June 2026: persistence 0.93, a half-life of about nine and a half days."
+    ],
+    [
+     1031.927,
+     1034.657,
+     "Much quicker to forget than the worked example."
+    ]
+   ],
+   "end": 1034.657
+  },
+  {
+   "start": 1035.407,
+   "sents": [
+    [
+     1035.407,
+     1039.567,
+     "The old beta, 0.91, is kept as a comparison column."
+    ],
+    [
+     1039.847,
+     1044.626,
+     "That's persistence 0.97 and a half-life of about 23 days."
+    ]
+   ],
+   "end": 1044.626
+  },
+  {
+   "start": 1045.376,
+   "sents": [
+    [
+     1045.376,
+     1049.899,
+     "Gold and currencies use a different estimator, Yang-Zhang, which is range-based."
+    ],
+    [
+     1050.179,
+     1055.128,
+     "Gold switched to it from HV20 at the end of June 2026."
+    ]
+   ],
+   "end": 1055.128
+  },
+  {
+   "start": 1055.878,
+   "sents": [
+    [
+     1055.878,
+     1058.033,
+     "None of this claims GARCH wins."
+    ],
+    [
+     1058.313,
+     1064.734,
+     "The Vol Horse Race scores it against HV, Yang-Zhang and HAR-RV, market by market, out of sample."
+    ]
+   ],
+   "end": 1064.734
+  },
+  {
+   "start": 1065.484,
+   "sents": [
+    [
+     1065.484,
+     1071.18,
+     "And the first forecasts start at the long-run level: the model's own best guess before it has seen anything."
+    ]
+   ],
+   "end": 1071.18
+  },
+  {
+   "start": 1072.48,
+   "sents": [
+    [
+     1072.48,
+     1074.229,
+     "Five common mistakes."
+    ],
+    [
+     1074.509,
+     1077.176,
+     "One: treating a spike as a permanent change."
+    ],
+    [
+     1077.456,
+     1080.443,
+     "Check the persistence to see how fast it should fade."
+    ]
+   ],
+   "end": 1080.443
+  },
+  {
+   "start": 1081.193,
+   "sents": [
+    [
+     1081.193,
+     1083.561,
+     "Two: treating the forecast as truth."
+    ],
+    [
+     1083.841,
+     1086.827,
+     "Judge it out of sample against what actually happened."
+    ]
+   ],
+   "end": 1086.827
+  },
+  {
+   "start": 1087.577,
+   "sents": [
+    [
+     1087.577,
+     1093.273,
+     "Three: tune loosely and alpha plus beta can slip to one or above, and the forecast stops coming home."
+    ]
+   ],
+   "end": 1093.273
+  },
+  {
+   "start": 1094.023,
+   "sents": [
+    [
+     1094.023,
+     1098.695,
+     "Four: too little history gives numbers that look fine in sample and travel badly."
+    ]
+   ],
+   "end": 1098.695
+  },
+  {
+   "start": 1099.445,
+   "sents": [
+    [
+     1099.445,
+     1105.163,
+     "Five: the basic model treats a rise and a fall the same, though markets often react more to falls."
+    ],
+    [
+     1105.443,
+     1107.853,
+     "A known simplification, not a bug."
+    ]
+   ],
+   "end": 1107.853
+  },
+  {
+   "start": 1109.153,
+   "sents": [
+    [
+     1109.153,
+     1111.564,
+     "What did this desk's own tests find?"
+    ],
+    [
+     1111.844,
+     1118.5,
+     "The lesson's claim, that the size of moves clusters, was tested at a much shorter clock: fifteen minutes to the next hour."
+    ]
+   ],
+   "end": 1118.5
+  },
+  {
+   "start": 1119.25,
+   "sents": [
+    [
+     1119.25,
+     1124.733,
+     "A slow fifteen-minute approach was followed by a slow hour, and a fast one by a fast hour."
+    ],
+    [
+     1125.013,
+     1130.367,
+     "That held in 68 of 68 cells, across 17 currency pairs and markets."
+    ]
+   ],
+   "end": 1130.367
+  },
+  {
+   "start": 1131.117,
+   "sents": [
+    [
+     1131.117,
+     1134.915,
+     "And it was the same at random prices, not just at chart levels."
+    ],
+    [
+     1135.195,
+     1138.48,
+     "So it is a property of the tape itself, not of levels."
+    ]
+   ],
+   "end": 1138.48
+  },
+  {
+   "start": 1139.23,
+   "sents": [
+    [
+     1139.23,
+     1141.683,
+     "That's GARCH's idea on a shorter clock."
+    ],
+    [
+     1141.963,
+     1147.041,
+     "But read it the way the desk does: it says how fast the next hour will run, never which way."
+    ]
+   ],
+   "end": 1147.041
+  },
+  {
+   "start": 1148.341,
+   "sents": [
+    [
+     1148.341,
+     1149.557,
+     "Let's recap."
+    ],
+    [
+     1149.837,
+     1151.693,
+     "Volatility clusters."
+    ],
+    [
+     1151.973,
+     1158.949,
+     "Big moves of either sign follow big moves, and calm follows calm, even though direction stays close to unpredictable."
+    ]
+   ],
+   "end": 1158.949
+  },
+  {
+   "start": 1159.699,
+   "sents": [
+    [
+     1159.699,
+     1168.595,
+     "GARCH one-one builds tomorrow's variance from three pieces: a floor, a reaction to yesterday's squared shock, and inertia from yesterday's own forecast."
+    ]
+   ],
+   "end": 1168.595
+  },
+  {
+   "start": 1169.345,
+   "sents": [
+    [
+     1169.345,
+     1171.819,
+     "Alpha plus beta is the persistence."
+    ],
+    [
+     1172.099,
+     1175.619,
+     "It must stay below one, and it sets the half-life of a spike."
+    ],
+    [
+     1175.899,
+     1179.206,
+     "It reacts to a storm at once, but it can't see one coming."
+    ]
+   ],
+   "end": 1179.206
+  },
+  {
+   "start": 1179.956,
+   "sents": [
+    [
+     1179.956,
+     1184.201,
+     "The full lesson has the calculator, the sliders and more practice rounds."
+    ],
+    [
+     1184.481,
+     1185.911,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1185.911
+  }
+ ]
+}

@@ -1,0 +1,3010 @@
+{
+ "slug": "time-value-of-money",
+ "title": "Time value of money, from scratch",
+ "lesson": "lessons/time-value-of-money.html",
+ "minutes": 18,
+ "blurb": "Why a dollar today beats a dollar next year: compounding, discount factors, e, real rates, and why a currency forward below spot is not a forecast.",
+ "sources": [
+  "lessons/time-value-of-money.html"
+ ],
+ "scenes": [
+  {
+   "title": "$100 now, or $100 in a year?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a choice. Someone offers you $100 in your hand right now, or a guaranteed $100 exactly one year from today. Which would you take?",
+     "speak": "Let's start with a choice. Someone offers you one hundred dollars in your hand right now, or a guaranteed one hundred dollars exactly one year from today. Which would you take?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "$100 now, or $100 in a year?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "now",
+       "name": "cash",
+       "x": 110,
+       "y": 80,
+       "s": 1.0,
+       "label": "$100 now",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "icon": "later",
+       "name": "clock",
+       "x": 590,
+       "y": 80,
+       "s": 1.0,
+       "label": "$100 in a year",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take it now. Not because you're impatient, but because of what you can do with it while you wait. Put it in a bank paying 5% interest, and in a year it has become $105.",
+     "speak": "Take it now. Not because you're impatient, but because of what you can do with it while you wait. Put it in a bank paying 5 percent interest, and in a year it has become one hundred and five dollars.",
+     "do": [
+      {
+       "icon": "bank",
+       "name": "bank",
+       "x": 355,
+       "y": 90,
+       "s": 0.9,
+       "label": "5% a year",
+       "tone": "amber",
+       "sym": "$"
+      },
+      {
+       "arrow": [
+        "now",
+        "bank"
+       ],
+       "tone": "green",
+       "bend": -20
+      },
+      {
+       "box": "b1",
+       "x": 50,
+       "y": 260,
+       "w": 300,
+       "h": 80,
+       "text": "you: $105",
+       "size": 22,
+       "sub": "$100 banked at 5%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The person who waited for their $100 is now $5 poorer than you, for a promise that looked identical. That's the whole idea of this lesson. Interest is the price the world pays you for the use of your money while you wait.",
+     "speak": "The person who waited for their one hundred dollars is now five dollars poorer than you, for a promise that looked identical. That's the whole idea of this lesson. Interest is the price the world pays you for the use of your money while you wait.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 450,
+       "y": 260,
+       "w": 300,
+       "h": 80,
+       "text": "they: $100",
+       "size": 22,
+       "sub": "waited a year",
+       "tone": "red"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "interest = the price of waiting",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This one idea hides inside a lot of other formulas. The Black-Scholes option formula has a term written K e to the minus r T. It means the strike price, discounted back to today. This lesson is where that comes from.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why this matters",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 85,
+       "text": "Black-Scholes: Ke⁻ʳᵀ",
+       "size": 24,
+       "sub": "the strike, discounted back to today",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's also the whole foundation of the next lesson, interest rate parity, which sets currency forward rates from two interest rates. That turns out to be this same idea run twice, once per currency.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 85,
+       "text": "interest rate parity: next lesson",
+       "size": 24,
+       "sub": "this same idea, run once per currency",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And it builds on the returns and compounding class. If you've watched that one, you've already met most of the tools. If not, don't worry. We'll build everything from scratch.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 85,
+       "text": "returns and compounding: before this",
+       "size": 24,
+       "sub": "log returns and multiplying growth",
+       "tone": "green"
+      },
+      {
+       "note": "d",
+       "x": 400,
+       "y": 412,
+       "text": "this lesson opens the rates and bonds stage",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One year of interest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's make it exact. Call the money you have today PV, for present value. And call the interest rate r, written as a decimal, so 6% is 0.06.",
+     "speak": "Let's make it exact. Call the money you have today P V, for present value. And call the interest rate r, written as a decimal, so 6 percent is nought point nought six.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one year of interest",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 150,
+       "size": 52,
+       "parts": [
+        [
+         "FV",
+         "fv",
+         null,
+         true
+        ],
+        [
+         " = ",
+         "is",
+         null,
+         true
+        ],
+        [
+         "PV",
+         "pv"
+        ],
+        [
+         " × (1 + r)",
+         "g",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "pv",
+       "tone": "blue"
+      },
+      {
+       "note": "pvn",
+       "x": 400,
+       "y": 210,
+       "text": "PV: the money in your hand today",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "After one year, you keep what you had, and you add the interest on it. That's PV plus PV times r. Pull out the PV, and it's PV times one plus r.",
+     "speak": "After one year, you keep what you had, and you add the interest on it. That's P V plus P V times r. Pull out the P V, and it's P V times one plus r.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "g"
+      },
+      {
+       "hl": "e",
+       "part": "g",
+       "tone": "amber"
+      },
+      {
+       "note": "gn",
+       "x": 400,
+       "y": 245,
+       "text": "(1 + r): keep it all, plus the interest",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What it grows into is called FV, the future value. With $1,000 at 6%, one year gives $1,060.",
+     "speak": "What it grows into is called F V, the future value. With one thousand dollars at 6 percent, one year gives one thousand and sixty dollars.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "fv",
+        "is"
+       ]
+      },
+      {
+       "hl": "e"
+      },
+      {
+       "pulse": "e"
+      },
+      {
+       "box": "x",
+       "x": 200,
+       "y": 300,
+       "w": 400,
+       "h": 90,
+       "text": "$1,000 × 1.06 = $1,060",
+       "size": 24,
+       "sub": "one year at 6%",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Interest earns interest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now year two, and here's the key step. The 6% in year two is paid on the whole balance, $1,060. Not just on the original $1,000.",
+     "speak": "Now year two, and here's the key step. The 6 percent in year two is paid on the whole balance, one thousand and sixty dollars. Not just on the original one thousand dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "year two: interest on the interest",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "y0",
+       "x": 40,
+       "y": 90,
+       "w": 200,
+       "h": 80,
+       "text": "$1,000",
+       "size": 22,
+       "sub": "today",
+       "tone": "blue"
+      },
+      {
+       "box": "y1",
+       "x": 300,
+       "y": 90,
+       "w": 200,
+       "h": 80,
+       "text": "$1,060",
+       "size": 22,
+       "sub": "1 year",
+       "tone": "blue"
+      },
+      {
+       "box": "y2",
+       "x": 560,
+       "y": 90,
+       "w": 200,
+       "h": 80,
+       "text": "$1,123.60",
+       "size": 22,
+       "sub": "2 years",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "y0",
+        "y1"
+       ],
+       "label": "× 1.06",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "y1",
+        "y2"
+       ],
+       "label": "× 1.06",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So year two ends at $1,123.60, not $1,120. That extra $3.60 is interest earned on last year's interest. That's all compounding means.",
+     "speak": "So year two ends at one thousand one hundred and twenty three dollars and sixty cents, not one thousand one hundred and twenty dollars. That extra three dollars and sixty cents is interest earned on last year's interest. That's all compounding means.",
+     "do": [
+      {
+       "box": "s",
+       "x": 40,
+       "y": 215,
+       "w": 340,
+       "h": 80,
+       "text": "just adding: $1,120",
+       "size": 22,
+       "sub": "$1,000 + $60 + $60",
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 420,
+       "y": 215,
+       "w": 340,
+       "h": 80,
+       "text": "compounding: $1,123.60",
+       "size": 22,
+       "sub": "$1,060 + $63.60",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Picture a snowball rolling down a hill. The snow it picks up doesn't just sit on top. It becomes part of the ball, and then picks up more snow of its own. Interest joins the pile, and starts earning interest itself.",
+     "do": [
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 360,
+       "text": "a snowball: what it gathers starts gathering too",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Repeat for t years",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Do that t times, one factor of one plus r for every year, and you get the future value formula.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 52,
+       "size": 44,
+       "parts": [
+        [
+         "FV = PV",
+         "a"
+        ],
+        [
+         "(1 + r)",
+         "g"
+        ],
+        [
+         "ᵗ",
+         "t",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The little t is the number of periods: years, if r is a yearly rate. It doesn't have to be a whole number. Three months is t equals 0.25, and we'll use exactly that later.",
+     "speak": "The little t is the number of periods: years, if r is a yearly rate. It doesn't have to be a whole number. Three months is t equals nought point two five, and we'll use exactly that later.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "t"
+      },
+      {
+       "hl": "e",
+       "part": "t",
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 100,
+       "w": 680,
+       "h": 320,
+       "title": "$1,000 at 6%, compounded once a year",
+       "xd": [
+        -0.6,
+        5.6
+       ],
+       "yd": [
+        0,
+        1500
+       ],
+       "yt": [
+        [
+         500,
+         "$500"
+        ],
+        [
+         1000,
+         "$1,000"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "today"
+        ],
+        [
+         1,
+         "1 yr"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5 yrs"
+        ]
+       ],
+       "pl": 60
+      }
+     ]
+    },
+    {
+     "say": "Here it is with our $1,000. Each year's gain is bigger than the last: $60, then $63.60, then $67.42. After five years, you have $1,338.23.",
+     "speak": "Here it is with our one thousand dollars. Each year's gain is bigger than the last: sixty dollars, then sixty three dollars and sixty cents, then sixty seven dollars and forty two cents. After five years, you have one thousand three hundred and thirty eight dollars and twenty three cents.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0,
+         1000.0,
+         "1,000",
+         "blue"
+        ],
+        [
+         1,
+         1060.0,
+         "1,060",
+         "blue"
+        ],
+        [
+         2,
+         1123.6,
+         "1,124",
+         "blue"
+        ],
+        [
+         3,
+         1191.02,
+         "1,191",
+         "blue"
+        ],
+        [
+         4,
+         1262.48,
+         "1,262",
+         "blue"
+        ],
+        [
+         5,
+         1338.23,
+         "$1,338.23",
+         "amber"
+        ]
+       ],
+       "bw": 56
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Adding versus multiplying",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why raise it to the power t? Why not just add r once a year? Adding is called simple interest: PV times one plus r t. It only ever pays interest on the original amount.",
+     "speak": "Why raise it to the power t? Why not just add r once a year? Adding is called simple interest: P V times one plus r t. It only ever pays interest on the original amount.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "simple versus compound",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "s",
+       "x": 210,
+       "y": 90,
+       "size": 28,
+       "parts": [
+        [
+         "simple: PV(1 + rt)",
+         "a",
+         "red"
+        ]
+       ]
+      },
+      {
+       "eq": "k",
+       "x": 590,
+       "y": 90,
+       "size": 28,
+       "parts": [
+        [
+         "compound: PV(1 + r)ᵗ",
+         "a",
+         "green"
+        ]
+       ]
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 120,
+       "w": 680,
+       "h": 305,
+       "title": "$1,000 at 6% over 30 years",
+       "xd": [
+        0,
+        30
+       ],
+       "yd": [
+        0,
+        6000
+       ],
+       "yt": [
+        [
+         2000,
+         "$2,000"
+        ],
+        [
+         4000,
+         "$4,000"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ]
+       ],
+       "pl": 60
+      },
+      {
+       "series": "si",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         1000.0
+        ],
+        [
+         1,
+         1060.0
+        ],
+        [
+         2,
+         1120.0
+        ],
+        [
+         3,
+         1180.0
+        ],
+        [
+         4,
+         1240.0
+        ],
+        [
+         5,
+         1300.0
+        ],
+        [
+         6,
+         1360.0
+        ],
+        [
+         7,
+         1420.0
+        ],
+        [
+         8,
+         1480.0
+        ],
+        [
+         9,
+         1540.0
+        ],
+        [
+         10,
+         1600.0
+        ],
+        [
+         11,
+         1660.0
+        ],
+        [
+         12,
+         1720.0
+        ],
+        [
+         13,
+         1780.0
+        ],
+        [
+         14,
+         1840.0
+        ],
+        [
+         15,
+         1900.0
+        ],
+        [
+         16,
+         1960.0
+        ],
+        [
+         17,
+         2020.0
+        ],
+        [
+         18,
+         2080.0
+        ],
+        [
+         19,
+         2140.0
+        ],
+        [
+         20,
+         2200.0
+        ],
+        [
+         21,
+         2260.0
+        ],
+        [
+         22,
+         2320.0
+        ],
+        [
+         23,
+         2380.0
+        ],
+        [
+         24,
+         2440.0
+        ],
+        [
+         25,
+         2500.0
+        ],
+        [
+         26,
+         2560.0
+        ],
+        [
+         27,
+         2620.0
+        ],
+        [
+         28,
+         2680.0
+        ],
+        [
+         29,
+         2740.0
+        ],
+        [
+         30,
+         2800.0
+        ]
+       ],
+       "tone": "red",
+       "label": "simple: a straight line",
+       "lat": [
+        20,
+        2900
+       ],
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "Compound interest multiplies the running balance every year, so it curves upward. The two agree after exactly one year, because there's no earlier interest yet to compound. After that, compounding pulls ahead, faster and faster.",
+     "do": [
+      {
+       "series": "co",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         1000.0
+        ],
+        [
+         1,
+         1060.0
+        ],
+        [
+         2,
+         1123.6
+        ],
+        [
+         3,
+         1191.0
+        ],
+        [
+         4,
+         1262.5
+        ],
+        [
+         5,
+         1338.2
+        ],
+        [
+         6,
+         1418.5
+        ],
+        [
+         7,
+         1503.6
+        ],
+        [
+         8,
+         1593.8
+        ],
+        [
+         9,
+         1689.5
+        ],
+        [
+         10,
+         1790.8
+        ],
+        [
+         11,
+         1898.3
+        ],
+        [
+         12,
+         2012.2
+        ],
+        [
+         13,
+         2132.9
+        ],
+        [
+         14,
+         2260.9
+        ],
+        [
+         15,
+         2396.6
+        ],
+        [
+         16,
+         2540.4
+        ],
+        [
+         17,
+         2692.8
+        ],
+        [
+         18,
+         2854.3
+        ],
+        [
+         19,
+         3025.6
+        ],
+        [
+         20,
+         3207.1
+        ],
+        [
+         21,
+         3399.6
+        ],
+        [
+         22,
+         3603.5
+        ],
+        [
+         23,
+         3819.7
+        ],
+        [
+         24,
+         4048.9
+        ],
+        [
+         25,
+         4291.9
+        ],
+        [
+         26,
+         4549.4
+        ],
+        [
+         27,
+         4822.3
+        ],
+        [
+         28,
+         5111.7
+        ],
+        [
+         29,
+         5418.4
+        ],
+        [
+         30,
+         5743.5
+        ]
+       ],
+       "tone": "green",
+       "label": "compound: curves up",
+       "lat": [
+        17,
+        4600
+       ],
+       "ms": 2000,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "One small catch. For a slice of a single year, simple interest actually gives slightly more. Short money-market deals, under a year, usually use the simple version.",
+     "do": []
+    },
+    {
+     "say": "If you watched the returns class, this is the same add-versus-multiply gap. There, multiplying volatile returns dragged growth down. Here, multiplying a fixed, certain rate makes money grow faster than adding. Same mechanism, opposite-looking result.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 260,
+       "y": 165,
+       "text": "the returns class's",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "rc2",
+       "x": 260,
+       "y": 192,
+       "text": "add-versus-multiply gap",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Running it backwards",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now flip the question around. If $100 today grows to $105 in a year, then $105 arriving in a year must be worth exactly $100 today. No more, and no less.",
+     "speak": "Now flip the question around. If one hundred dollars today grows to one hundred and five dollars in a year, then one hundred and five dollars arriving in a year must be worth exactly one hundred dollars today. No more, and no less.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "present value: run it in reverse",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 105,
+       "w": 260,
+       "h": 70,
+       "text": "$100 today",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 480,
+       "y": 105,
+       "w": 260,
+       "h": 70,
+       "text": "$105 in a year",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "× 1.05: grow",
+       "tone": "green",
+       "bend": -30
+      },
+      {
+       "arrow": [
+        "b",
+        "a"
+       ],
+       "label": "÷ 1.05: discount",
+       "tone": "amber",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "In symbols, divide both sides of the future value formula by the growth factor. Today's amount is the future amount, divided by one plus r, to the t.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 258,
+       "size": 40,
+       "parts": [
+        [
+         "PV = FV",
+         "a"
+        ],
+        [
+         " ÷ (1 + r)ᵗ",
+         "d",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The number you multiply a future amount by is called the discount factor, DF. It answers one question. What is one dollar, arriving t years from now, worth today?",
+     "speak": "The number you multiply a future amount by is called the discount factor, D F. It answers one question. What is one dollar, arriving t years from now, worth today?",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 315,
+       "size": 36,
+       "parts": [
+        [
+         "DF = 1 ÷ (1 + r)ᵗ",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Five years at 6% gives a discount factor of 0.74726. And $1,338.23 times 0.74726 is about $1,000. We're right back where we started.",
+     "speak": "Five years at 6 percent gives a discount factor of nought point seven four seven two six. And one thousand three hundred and thirty eight dollars and twenty three cents times nought point seven four seven two six is about one thousand dollars. We're right back where we started.",
+     "do": [
+      {
+       "box": "x",
+       "x": 150,
+       "y": 345,
+       "w": 500,
+       "h": 78,
+       "text": "$1,338.23 × 0.74726 ≈ $1,000",
+       "size": 24,
+       "sub": "five years back, at 6%",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Always between 0 and 1",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question for you. When the rate and the time are both positive, can a discount factor ever be bigger than one? And what happens to it as the wait gets longer and longer? Pause and decide.",
+     "ask": {
+      "q": "If r and t are positive, can DF = 1/(1+r)^t be above 1? What happens as t grows?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "can a discount factor beat 1?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 100,
+       "size": 36,
+       "parts": [
+        [
+         "DF = 1 ÷ (1 + r)ᵗ",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's always between zero and one. If r is positive, one plus r is bigger than one. Raise it to any positive power and it stays bigger than one. So one divided by it lands between zero and one.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 75,
+       "text": "r > 0 → (1 + r)ᵗ > 1 → 0 < DF < 1",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two limits are worth holding on to. With nothing to wait for, the discount factor is one: a dollar due now is worth a dollar. As the wait grows without end, it heads towards zero. A dollar due far enough away is worth almost nothing today, however big it looks.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 265,
+       "w": 320,
+       "h": 85,
+       "text": "no wait: DF = 1",
+       "size": 22,
+       "sub": "a dollar now is a dollar",
+       "tone": "blue"
+      },
+      {
+       "box": "c",
+       "x": 420,
+       "y": 265,
+       "w": 320,
+       "h": 85,
+       "text": "endless wait: DF → 0",
+       "size": 22,
+       "sub": "worth almost nothing now",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here it is over thirty years, at two rates. This chart uses the continuous version, which we'll meet in a moment. Both curves start at exactly one, and the higher rate shrinks much faster.",
+     "do": [
+      {
+       "hide": "t"
+      },
+      {
+       "hide": "d"
+      },
+      {
+       "hide": "a"
+      },
+      {
+       "hide": "b"
+      },
+      {
+       "hide": "c"
+      },
+      {
+       "chart": "c2",
+       "x": 60,
+       "y": 40,
+       "w": 680,
+       "h": 385,
+       "title": "discount factor vs years, at 3% and at 10%",
+       "xd": [
+        0,
+        30
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1.0"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "lo",
+       "chart": "c2",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         0.9704
+        ],
+        [
+         2,
+         0.9418
+        ],
+        [
+         3,
+         0.9139
+        ],
+        [
+         4,
+         0.8869
+        ],
+        [
+         5,
+         0.8607
+        ],
+        [
+         6,
+         0.8353
+        ],
+        [
+         7,
+         0.8106
+        ],
+        [
+         8,
+         0.7866
+        ],
+        [
+         9,
+         0.7634
+        ],
+        [
+         10,
+         0.7408
+        ],
+        [
+         11,
+         0.7189
+        ],
+        [
+         12,
+         0.6977
+        ],
+        [
+         13,
+         0.6771
+        ],
+        [
+         14,
+         0.657
+        ],
+        [
+         15,
+         0.6376
+        ],
+        [
+         16,
+         0.6188
+        ],
+        [
+         17,
+         0.6005
+        ],
+        [
+         18,
+         0.5827
+        ],
+        [
+         19,
+         0.5655
+        ],
+        [
+         20,
+         0.5488
+        ],
+        [
+         21,
+         0.5326
+        ],
+        [
+         22,
+         0.5169
+        ],
+        [
+         23,
+         0.5016
+        ],
+        [
+         24,
+         0.4868
+        ],
+        [
+         25,
+         0.4724
+        ],
+        [
+         26,
+         0.4584
+        ],
+        [
+         27,
+         0.4449
+        ],
+        [
+         28,
+         0.4317
+        ],
+        [
+         29,
+         0.419
+        ],
+        [
+         30,
+         0.4066
+        ]
+       ],
+       "tone": "blue",
+       "label": "r = 3%",
+       "lat": [
+        26,
+        0.53
+       ],
+       "ms": 1500,
+       "width": 3
+      },
+      {
+       "series": "hi",
+       "chart": "c2",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         0.9048
+        ],
+        [
+         2,
+         0.8187
+        ],
+        [
+         3,
+         0.7408
+        ],
+        [
+         4,
+         0.6703
+        ],
+        [
+         5,
+         0.6065
+        ],
+        [
+         6,
+         0.5488
+        ],
+        [
+         7,
+         0.4966
+        ],
+        [
+         8,
+         0.4493
+        ],
+        [
+         9,
+         0.4066
+        ],
+        [
+         10,
+         0.3679
+        ],
+        [
+         11,
+         0.3329
+        ],
+        [
+         12,
+         0.3012
+        ],
+        [
+         13,
+         0.2725
+        ],
+        [
+         14,
+         0.2466
+        ],
+        [
+         15,
+         0.2231
+        ],
+        [
+         16,
+         0.2019
+        ],
+        [
+         17,
+         0.1827
+        ],
+        [
+         18,
+         0.1653
+        ],
+        [
+         19,
+         0.1496
+        ],
+        [
+         20,
+         0.1353
+        ],
+        [
+         21,
+         0.1225
+        ],
+        [
+         22,
+         0.1108
+        ],
+        [
+         23,
+         0.1003
+        ],
+        [
+         24,
+         0.0907
+        ],
+        [
+         25,
+         0.0821
+        ],
+        [
+         26,
+         0.0743
+        ],
+        [
+         27,
+         0.0672
+        ],
+        [
+         28,
+         0.0608
+        ],
+        [
+         29,
+         0.055
+        ],
+        [
+         30,
+         0.0498
+        ]
+       ],
+       "tone": "red",
+       "label": "r = 10%",
+       "lat": [
+        26,
+        0.15
+       ],
+       "ms": 1500,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "At 10%, it falls to about 0.37 by year ten, and under 0.14 by year twenty. At 3%, it's still above 0.74 at year ten, and above 0.54 at year twenty.",
+     "speak": "At 10 percent, it falls to about nought point three seven by year ten, and under nought point one four by year twenty. At 3 percent, it's still above nought point seven four at year ten, and above nought point five four at year twenty.",
+     "do": [
+      {
+       "dot": "h10",
+       "chart": "c2",
+       "at": [
+        10,
+        0.368
+       ],
+       "text": "0.37",
+       "dx": -12,
+       "dy": 16,
+       "anchor": "end",
+       "tone": "red"
+      },
+      {
+       "dot": "h20",
+       "chart": "c2",
+       "at": [
+        20,
+        0.135
+       ],
+       "text": "0.14",
+       "dx": 0,
+       "dy": -14,
+       "anchor": "middle",
+       "tone": "red"
+      },
+      {
+       "dot": "l10",
+       "chart": "c2",
+       "at": [
+        10,
+        0.741
+       ],
+       "text": "0.74",
+       "dx": 0,
+       "dy": -14,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "dot": "l20",
+       "chart": "c2",
+       "at": [
+        20,
+        0.549
+       ],
+       "text": "0.55",
+       "dx": 0,
+       "dy": -14,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Waiting always costs something, and a higher rate makes it cost more. That's why long-dated bonds are far more sensitive to interest rate moves than short-dated ones.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Compounding more often",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far, interest is added once a year. But a bank could add it twice a year, or every month, or every day. If it's added n times a year, each time pays r over n.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "add the interest more often",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 100,
+       "size": 40,
+       "parts": [
+        [
+         "FV = PV(1 + ",
+         "a"
+        ],
+        [
+         "r/n",
+         "rn",
+         "amber"
+        ],
+        [
+         ")",
+         "b"
+        ],
+        [
+         "ⁿᵗ",
+         "nt",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's one year at 6%, as the additions get more frequent. Annual gives 1.06. Twice a year, 1.0609. Quarterly, 1.06136. Monthly, 1.06168.",
+     "speak": "Here's one year at 6 percent, as the additions get more frequent. Annual gives 1 point nought six. Twice a year, 1 point nought six nought nine. Quarterly, 1 point nought six one three six. Monthly, 1 point nought six one six eight.",
+     "do": [
+      {
+       "box": "n1",
+       "x": 60,
+       "y": 140,
+       "w": 320,
+       "h": 60,
+       "text": "annual: 1.06000",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "n2",
+       "x": 60,
+       "y": 210,
+       "w": 320,
+       "h": 60,
+       "text": "twice a year: 1.06090",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "n3",
+       "x": 60,
+       "y": 280,
+       "w": 320,
+       "h": 60,
+       "text": "quarterly: 1.06136",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "n4",
+       "x": 60,
+       "y": 350,
+       "w": 320,
+       "h": 60,
+       "text": "monthly: 1.06168",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Daily gives 1.06183. And infinitely often gives 1.06184. Daily is already within a thousandth of the limit. The growth stops growing.",
+     "speak": "Daily gives 1 point nought six one eight three. And infinitely often gives 1 point nought six one eight four. Daily is already within a thousandth of the limit. The growth stops growing.",
+     "do": [
+      {
+       "box": "n5",
+       "x": 420,
+       "y": 140,
+       "w": 320,
+       "h": 60,
+       "text": "daily: 1.06183",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "n6",
+       "x": 420,
+       "y": 210,
+       "w": 320,
+       "h": 60,
+       "text": "infinitely often: 1.06184",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "q",
+       "x": 580,
+       "y": 320,
+       "text": "it settles on a limit",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One word to keep straight. The stated 6% here is called the nominal rate: the quoted yearly rate, before you account for how often it compounds. Hold on to that, because the word nominal comes back later with a different meaning.",
+     "speak": "One word to keep straight. The stated 6 percent here is called the nominal rate: the quoted yearly rate, before you account for how often it compounds. Hold on to that, because the word nominal comes back later with a different meaning.",
+     "do": [
+      {
+       "note": "nm",
+       "x": 580,
+       "y": 375,
+       "text": "\"nominal\" here: the quoted rate",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The limit is e",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Push n all the way to infinity. Picture interest added in endless tiny drips, like a tap that never stops, instead of one bucket poured in once a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "compounding continuously",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "tp",
+       "x": 400,
+       "y": 90,
+       "text": "a tap that never stops, not one bucket a year",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "All those drips add up to one clean number, built from a special constant called e. The growth factor becomes e to the r t. This is a standard calculus limit, the same limit that defines e itself.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 450,
+       "y": 150,
+       "size": 44,
+       "parts": [
+        [
+         "(1 + r/n)ⁿᵗ",
+         "a"
+        ],
+        [
+         "  →  ",
+         "b"
+        ],
+        [
+         "eʳᵗ",
+         "e",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "en",
+       "x": 450,
+       "y": 205,
+       "text": "as n → ∞",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Run it backwards, and the discount factor becomes e to the minus r t. So present value is the future value, times e to the minus r t.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 290,
+       "size": 46,
+       "parts": [
+        [
+         "PV = FV × ",
+         "a"
+        ],
+        [
+         "e⁻ʳᵗ",
+         "d",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And there's the piece inside Black-Scholes. K e to the minus r T is just the strike price, K, run back to today with this discount factor.",
+     "do": [
+      {
+       "box": "b",
+       "x": 160,
+       "y": 340,
+       "w": 480,
+       "h": 80,
+       "text": "Ke⁻ʳᵀ = PV of the strike",
+       "size": 24,
+       "sub": "the same discount factor",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Annual or continuous: the gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to $1,000 at 6% for five years. Compounding once a year gave $1,338.23. Now compound the same 6% continuously: $1,000 times e to the 0.3.",
+     "speak": "Back to one thousand dollars at 6 percent for five years. Compounding once a year gave one thousand three hundred and thirty eight dollars and twenty three cents. Now compound the same 6 percent continuously: one thousand dollars times e to the nought point three.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "$1,000 at 6% for 5 years",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "annual: $1,338.23",
+       "size": 24,
+       "sub": "$1,000 × 1.06⁵",
+       "tone": "blue"
+      },
+      {
+       "box": "c",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "continuous: $1,349.86",
+       "size": 24,
+       "sub": "$1,000 × e^0.3",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That gives $1,349.86. An $11.63 gap, from the same stated 6%, purely from how often the interest is added. Continuous compounding lets interest start earning straight away, instead of waiting a full year.",
+     "speak": "That gives one thousand three hundred and forty nine dollars and eighty six cents. An eleven dollars and sixty three cents gap, from the same stated 6 percent, purely from how often the interest is added. Continuous compounding lets interest start earning straight away, instead of waiting a full year.",
+     "do": [
+      {
+       "box": "g",
+       "x": 200,
+       "y": 195,
+       "w": 400,
+       "h": 75,
+       "text": "gap: $11.63",
+       "size": 24,
+       "sub": "same rate, different frequency",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now predict. Double the time to ten years, same $1,000 and the same 6%. Does the gap simply double, to about $23? Or does it grow more than that? Pause and decide.",
+     "speak": "Now predict. Double the time to ten years, same one thousand dollars and the same 6 percent. Does the gap simply double, to about twenty three dollars? Or does it grow more than that? Pause and decide.",
+     "ask": {
+      "q": "At 10 years instead of 5, does the $11.63 gap double, or grow more?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It grows more: $31.27. Annual gives $1,790.85, and continuous gives $1,822.12. The gap nearly triples, because the extra growth itself compounds. By thirty years, it passes $300.",
+     "speak": "It grows more: thirty one dollars and twenty seven cents. Annual gives one thousand seven hundred and ninety dollars and eighty five cents, and continuous gives one thousand eight hundred and twenty two dollars and twelve cents. The gap nearly triples, because the extra growth itself compounds. By thirty years, it passes three hundred dollars.",
+     "do": [
+      {
+       "box": "g10",
+       "x": 200,
+       "y": 295,
+       "w": 400,
+       "h": 85,
+       "text": "10 years: gap $31.27",
+       "size": 24,
+       "sub": "$1,822.12 − $1,790.85",
+       "tone": "red"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 412,
+       "text": "the gap compounds too",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A rate is a log return",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the link back to the returns class. Take the natural log of both sides of FV equals PV times e to the r t.",
+     "speak": "Here's the link back to the returns class. Take the natural log of both sides of F V equals P V times e to the r t.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a continuous rate is a log return",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 52,
+       "parts": [
+        [
+         "ln(FV / PV)",
+         "l"
+        ],
+        [
+         " = ",
+         "is"
+        ],
+        [
+         "r t",
+         "rt"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The left side is exactly the log return from the returns class: the log of the end value over the start value. Here it's for a safe deposit, growing from PV to FV.",
+     "speak": "The left side is exactly the log return from the returns class: the log of the end value over the start value. Here it's for a safe deposit, growing from P V to F V.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "l",
+       "tone": "blue"
+      },
+      {
+       "note": "ln",
+       "x": 250,
+       "y": 180,
+       "text": "the log return over the whole stretch",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The right side says that log return builds up at a constant rate r, every year. So a continuously compounded rate isn't just like a log return. It is one, per unit of time.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "rt",
+       "tone": "amber"
+      },
+      {
+       "note": "rn",
+       "x": 560,
+       "y": 180,
+       "text": "rate × time",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's why these rates add up across time. Two years at 5% continuously grows exactly as much as one year at 5%, then another year at 5%, with no cross term. It's the same adding rule for logs you met in the returns class.",
+     "speak": "That's why these rates add up across time. Two years at 5 percent continuously grows exactly as much as one year at 5 percent, then another year at 5 percent, with no cross term. It's the same adding rule for logs you met in the returns class.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "a",
+       "x": 100,
+       "y": 270,
+       "w": 600,
+       "h": 90,
+       "text": "2 years at 5% = 5% + 5%",
+       "size": 24,
+       "sub": "logs add: ln(ab) = ln a + ln b",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "the same object, not an analogy",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nominal versus real",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Everything so far assumes that $105 next year really buys 5% more stuff than $100 today. That's only true if prices haven't risen. If inflation runs at 3%, part of your growth just keeps up with prices.",
+     "speak": "Everything so far assumes that one hundred and five dollars next year really buys 5 percent more stuff than one hundred dollars today. That's only true if prices haven't risen. If inflation runs at 3 percent, part of your growth just keeps up with prices.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how much richer did you really get?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 60,
+       "y": 70,
+       "s": 0.75,
+       "label": "prices rise too",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This is the Fisher equation, named after the economist Irving Fisher. One plus the nominal rate, the number you're quoted, equals one plus the real rate, times one plus inflation.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 450,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "(1 + i_nominal)",
+         "n",
+         "blue"
+        ],
+        [
+         " = ",
+         "is"
+        ],
+        [
+         "(1 + i_real)",
+         "r",
+         "green"
+        ],
+        [
+         "(1 + π)",
+         "p",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "fn",
+       "x": 450,
+       "y": 155,
+       "text": "quoted rate = real rate, then inflation on top",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "For small rates it's roughly just nominal minus inflation. A nominal 5% with 3% inflation gives an exact real rate of about 1.94%, close to the quick 2%.",
+     "speak": "For small rates it's roughly just nominal minus inflation. A nominal 5 percent with 3 percent inflation gives an exact real rate of about 1 point nine four percent, close to the quick 2 percent.",
+     "do": [
+      {
+       "box": "a",
+       "x": 160,
+       "y": 200,
+       "w": 480,
+       "h": 80,
+       "text": "5% and 3% inflation: real ≈ 1.94%",
+       "size": 22,
+       "sub": "quick guess: 5% − 3% = 2%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Try one. A nominal rate of 7%, with inflation at 4%. What's the quick real rate? And is the exact one a bit higher, or a bit lower? Pause and work it out.",
+     "speak": "Try one. A nominal rate of 7 percent, with inflation at 4 percent. What's the quick real rate? And is the exact one a bit higher, or a bit lower? Pause and work it out.",
+     "ask": {
+      "q": "Nominal 7%, inflation 4%: the quick real rate, and is the exact one higher or lower?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The quick answer is 3%. The exact one is 1.07 divided by 1.04, minus one: about 2.88%, a little lower. The nominal rate counts your extra dollars. The real rate counts what you can actually buy with them.",
+     "speak": "The quick answer is 3 percent. The exact one is 1 point nought seven divided by 1 point nought four, minus one: about 2 point eight eight percent, a little lower. The nominal rate counts your extra dollars. The real rate counts what you can actually buy with them.",
+     "do": [
+      {
+       "box": "b",
+       "x": 160,
+       "y": 305,
+       "w": 480,
+       "h": 80,
+       "text": "7% and 4%: real ≈ 2.88%",
+       "size": 22,
+       "sub": "quick guess 3% is a little high",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 418,
+       "text": "more on this later: the purchasing power parity lesson",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Comparing money on different dates is an old problem. A dollar due in five years and a dollar today are really two different things. Without a rule that brings both to one date, no bond, loan or swap can be priced.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "line": "tl",
+       "points": [
+        [
+         50,
+         230
+        ],
+        [
+         750,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Merchants met it first. Fibonacci's book Liber Abaci, from 1202, compares payments due on different dates. The economist William Goetzmann has called it the first written present value analysis.",
+     "speak": "Merchants met it first. Fibonacci's book Leeber Abbachy, from 1202, compares payments due on different dates. The economist William Getsman has called it the first written present value analysis.",
+     "do": [
+      {
+       "box": "f",
+       "x": 30,
+       "y": 90,
+       "w": 170,
+       "h": 90,
+       "text": "1202",
+       "size": 22,
+       "sub": "Fibonacci",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Irving Fisher's Theory of Interest, in 1930, and John Burr Williams in 1938, made discounting future cash the standard theory of what an asset is worth.",
+     "do": [
+      {
+       "box": "w",
+       "x": 215,
+       "y": 260,
+       "w": 210,
+       "h": 90,
+       "text": "1930 · 1938",
+       "size": 22,
+       "sub": "Fisher · Williams",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When the swap market took off after the 1981 currency swap between IBM and the World Bank, swaps were priced the same way: the present value of one side against the other.",
+     "speak": "When the swap market took off after the 1981 currency swap between I B M and the World Bank, swaps were priced the same way: the present value of one side against the other.",
+     "do": [
+      {
+       "box": "s",
+       "x": 420,
+       "y": 90,
+       "w": 180,
+       "h": 90,
+       "text": "1981",
+       "size": 22,
+       "sub": "first big swap",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And today, the live question is which interest rate curve to discount with. After 2008, dealers and clearing houses moved from LIBOR to overnight index rates, called OIS. LCH's SwapClear switched in 2010.",
+     "speak": "And today, the live question is which interest rate curve to discount with. After 2008, dealers and clearing houses moved from LIE-bor to overnight index rates, called O I S. L C H's Swap Clear switched in 2010.",
+     "do": [
+      {
+       "box": "o",
+       "x": 590,
+       "y": 260,
+       "w": 180,
+       "h": 90,
+       "text": "2010",
+       "size": 22,
+       "sub": "OIS discounting",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "every bond, swap and forward price is a present value",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On a real desk, this is the plumbing under almost all of fixed income. A bond's price is just its coupon payments and its final repayment, each one discounted back to today by the discount factor for its own date.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 85,
+       "text": "bond price",
+       "size": 22,
+       "sub": "every payment × the discount factor for its date, added up",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A company judging a new project does the same: future cash, discounted, minus the cost today. That's called net present value, NPV.",
+     "speak": "A company judging a new project does the same: future cash, discounted, minus the cost today. That's called net present value, N P V.",
+     "do": [
+      {
+       "box": "p",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 85,
+       "text": "project NPV",
+       "size": 22,
+       "sub": "future cash, discounted, minus the cost today",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And a yield curve is nothing more than a table of discount factors at different maturities, pulled out of real bond prices.",
+     "do": [
+      {
+       "box": "y",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 85,
+       "text": "yield curve",
+       "size": 22,
+       "sub": "a table of discount factors, one per maturity",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "None of this needs a forecast of where markets go. The real judgment is which rate to use, and how certain the future cash really is. The arithmetic itself isn't in dispute.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "no forecast needed: the rate and the cash flow are the judgment",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A forward with no view",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's take it to currencies. A forward is an exchange rate agreed today, for a swap of currencies that happens later.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a 3-month USD/JPY forward",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "us",
+       "name": "bank",
+       "x": 80,
+       "y": 75,
+       "s": 0.9,
+       "label": "dollars: 5% a year",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "icon": "jp",
+       "name": "bank",
+       "x": 620,
+       "y": 75,
+       "s": 0.9,
+       "label": "yen: 0.1% a year",
+       "tone": "blue",
+       "sym": "¥"
+      }
+     ]
+    },
+    {
+     "say": "Say USD/JPY spot is 150.00. That means 150 yen buys one dollar today. Dollar deposits pay 5% a year, and yen deposits just 0.1%.",
+     "speak": "Say dollar yen spot is 150 point nought nought. That means 150 yen buys one dollar today. Dollar deposits pay 5 percent a year, and yen deposits just nought point one percent.",
+     "do": [
+      {
+       "box": "s",
+       "x": 270,
+       "y": 240,
+       "w": 260,
+       "h": 80,
+       "text": "spot: 150.00",
+       "size": 22,
+       "sub": "150 yen = $1 today",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture two banks down the street. One pays almost nothing, one pays a lot. If you could borrow from the cheap one and park the money in the dear one for free, everyone would. The forward rate has to be set to close that loophole.",
+     "do": [
+      {
+       "arrow": [
+        "jp",
+        "us"
+       ],
+       "label": "borrow cheap, park dear?",
+       "tone": "purple",
+       "bend": -40
+      }
+     ]
+    },
+    {
+     "say": "So here's the question. With no opinion at all about where the dollar is heading, should the fair three-month forward sit above 150, at 150, or below it? Pause and decide.",
+     "ask": {
+      "q": "USD pays 5%, JPY 0.1%, spot 150. Is the fair 3-month forward above, at, or below 150?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 220,
+       "y": 340,
+       "w": 360,
+       "h": 80,
+       "text": "fair 3-month forward?",
+       "size": 22,
+       "sub": "above, equal to, or below 150?",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Free money at 150",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Below. To see why, pretend the forward were 150, the same as spot. Watch what a trader could do.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "if the forward were 150.00",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Borrow 150 yen for three months at 0.1%. Three months is a quarter of a year, so you owe back 150 times 1.00025: 150.0375 yen.",
+     "speak": "Borrow 150 yen for three months at nought point one percent. Three months is a quarter of a year, so you owe back 150 times 1 point nought nought nought two five: 150 point nought three seven five yen.",
+     "do": [
+      {
+       "box": "a",
+       "x": 30,
+       "y": 80,
+       "w": 330,
+       "h": 85,
+       "text": "borrow 150 yen",
+       "size": 22,
+       "sub": "owe 150.0375 yen",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Swap the 150 yen into $1 at spot. Put it on deposit at 5% for the quarter. It grows to $1.0125.",
+     "speak": "Swap the 150 yen into one dollar at spot. Put it on deposit at 5 percent for the quarter. It grows to 1 point nought one two five dollars.",
+     "do": [
+      {
+       "box": "b",
+       "x": 440,
+       "y": 80,
+       "w": 330,
+       "h": 85,
+       "text": "swap to $1, deposit at 5%",
+       "size": 22,
+       "sub": "grows to $1.0125",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Sell that $1.0125 back at the forward of 150, and you get 151.875 yen. Repay the 150.0375 yen loan, and 1.8375 yen is left over.",
+     "speak": "Sell that 1 point nought one two five dollars back at the forward of 150, and you get 151 point eight seven five yen. Repay the 150 point nought three seven five yen loan, and 1 point eight three seven five yen is left over.",
+     "do": [
+      {
+       "box": "c",
+       "x": 440,
+       "y": 210,
+       "w": 330,
+       "h": 85,
+       "text": "sell forward at 150",
+       "size": 22,
+       "sub": "151.875 yen",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "d",
+       "x": 30,
+       "y": 210,
+       "w": 330,
+       "h": 85,
+       "text": "repay the loan",
+       "size": 22,
+       "sub": "1.8375 yen left over",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c",
+        "d"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's riskless profit, using none of your own money. Every price was fixed today. So the forward cannot sit at 150.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "riskless profit, no money of your own",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 405,
+       "text": "so the market won't quote 150",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The fair forward",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fair forward is the rate where that trade earns exactly nothing. It's spot, times the yen growth factor, divided by the dollar growth factor.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the no-arbitrage forward",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "F = ",
+         "f"
+        ],
+        [
+         "150",
+         "s",
+         "blue"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "1.00025",
+         "jp",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "1.0125",
+         "us",
+         "green"
+        ],
+        [
+         " ≈ 148.19",
+         "ans",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The numerator is the low-rate currency, growing at 0.1% for a quarter. The denominator is the high-rate currency, growing at 5%.",
+     "speak": "The numerator is the low-rate currency, growing at nought point one percent for a quarter. The denominator is the high-rate currency, growing at 5 percent.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "jp",
+       "tone": "blue"
+      },
+      {
+       "note": "jn",
+       "x": 345,
+       "y": 165,
+       "text": "yen growth",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "hl": "f",
+       "part": "us",
+       "tone": "green"
+      },
+      {
+       "note": "un",
+       "x": 485,
+       "y": 165,
+       "text": "dollar growth",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That gives about 148.19. About 1.81 yen below spot, or roughly minus 181 forward points in the usual quoting units.",
+     "speak": "That gives about 148 point one nine. About 1 point eight one yen below spot, or roughly minus 181 forward points in the usual quoting units.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "ans"
+      },
+      {
+       "hl": "f",
+       "part": "ans",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 200,
+       "w": 330,
+       "h": 85,
+       "text": "F ≈ 148.19",
+       "size": 24,
+       "sub": "about −181 points",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Check it. Sell the $1.0125 at 148.185, and you get about 150.0375 yen. Exactly enough to repay the loan, with nothing left over. The loophole is closed.",
+     "speak": "Check it. Sell the 1 point nought one two five dollars at 148 point one eight five, and you get about 150 point nought three seven five yen. Exactly enough to repay the loan, with nothing left over. The loophole is closed.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 200,
+       "w": 330,
+       "h": 85,
+       "text": "$1.0125 × 148.185",
+       "size": 22,
+       "sub": "≈ 150.0375: loan repaid",
+       "tone": "green"
+      },
+      {
+       "hl": "f"
+      }
+     ]
+    },
+    {
+     "say": "A quick rule of thumb: minus spot, times the rate gap, times the time. Minus 150 times 0.049 times 0.25 is about minus 1.84 yen. Close to the exact answer, and handy for a sanity check.",
+     "speak": "A quick rule of thumb: minus spot, times the rate gap, times the time. Minus 150 times nought point nought four nine times nought point two five is about minus 1 point eight four yen. Close to the exact answer, and handy for a sanity check.",
+     "do": [
+      {
+       "box": "c",
+       "x": 110,
+       "y": 315,
+       "w": 580,
+       "h": 85,
+       "text": "rule of thumb: −150 × 0.049 × 0.25",
+       "size": 22,
+       "sub": "≈ −1.84 yen, close to the exact −1.81",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trap: it's not a forecast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a scene from an illustrative morning. The forward is quoted at 148.19, below spot. A colleague says the market is pricing the dollar to fall about 1.2% in three months, and wants to sell dollars forward as a market-implied bet.",
+     "speak": "Now a scene from an illustrative morning. The forward is quoted at 148 point one nine, below spot. A colleague says the market is pricing the dollar to fall about 1 point two percent in three months, and wants to sell dollars forward as a market-implied bet.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "\"the forward says the dollar will fall\"",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "icon": "col",
+       "name": "megaphone",
+       "x": 70,
+       "y": 80,
+       "s": 0.8,
+       "label": "a colleague",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's the trap. The forward contains no forecast at all. It's spot, adjusted for the interest gap between the two currencies. The discount tells you about interest rates, not about the future.",
+     "do": [
+      {
+       "box": "a",
+       "x": 230,
+       "y": 90,
+       "w": 510,
+       "h": 85,
+       "text": "the discount = the rate gap",
+       "size": 22,
+       "sub": "150 × 1.00025 ÷ 1.0125 ≈ 148.19",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the opposite idea is no bargain either. Buying dollars forward at 148.19 isn't a cheap deal. Buying dollars now and holding them earns 5% instead of 0.1%, and that extra interest is worth the same 1.81 yen.",
+     "speak": "And the opposite idea is no bargain either. Buying dollars forward at 148 point one nine isn't a cheap deal. Buying dollars now and holding them earns 5 percent instead of nought point one percent, and that extra interest is worth the same 1 point eight one yen.",
+     "do": [
+      {
+       "box": "b",
+       "x": 230,
+       "y": 200,
+       "w": 510,
+       "h": 85,
+       "text": "buy forward at 148.19: no bargain",
+       "size": 22,
+       "sub": "holding dollars earns the same 1.81 yen",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Whether the dollar actually falls is a separate question. That's taken up in the interest rate parity lesson.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "a forward discount is a present value adjustment,",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 375,
+       "text": "not a prediction",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common mistakes. First, reading a forward discount or premium as a forecast of direction. We've just seen why that's wrong.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 85,
+       "text": "forward ≠ forecast",
+       "size": 22,
+       "sub": "it's the rate gap, full stop",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, mixing up the two meanings of nominal. One is the quoted rate before compounding frequency. The other is the quoted rate before inflation. They're unrelated, and continuous compounding does nothing about inflation.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 85,
+       "text": "two kinds of \"nominal\"",
+       "size": 22,
+       "sub": "frequency ≠ inflation",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, forgetting how much a small rate gap grows over long horizons. At three years, 3% and 10% give discount factors of 0.914 and 0.741, fairly close. By twenty years it's 0.549 against 0.135: a four times gap.",
+     "speak": "Third, forgetting how much a small rate gap grows over long horizons. At three years, 3 percent and 10 percent give discount factors of nought point nine one four and nought point seven four one, fairly close. By twenty years it's nought point five four nine against nought point one three five: a four times gap.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 30,
+       "y": 185,
+       "w": 360,
+       "h": 105,
+       "text": "long horizons magnify\n3 yrs: 0.914 vs 0.741",
+       "size": 21,
+       "sub": "20 yrs: 0.549 vs 0.135",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, using simple and compound interest interchangeably. Deals under a year usually use simple interest, one plus r t. Multi-year investments almost always compound.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 185,
+       "w": 360,
+       "h": 105,
+       "text": "simple vs compound\nunder a year: (1 + rt)",
+       "size": 21,
+       "sub": "multi-year: (1 + r)ᵗ",
+       "tone": "red"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "30-year bonds, pensions, long forwards:",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 372,
+       "text": "the most sensitive to the discount rate",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why should a trader care? Because every forward point, bond price and option formula you look at is a present value.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why traders care",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "forward points, bond prices, option formulas",
+       "size": 22,
+       "sub": "all present values",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take K e to the minus r T in Black-Scholes again. Using only this lesson, it's the present value of the strike, which may be paid T years from now. Comparing a future amount with a price today, without discounting it first, is the $100 now versus $100 next year mistake again.",
+     "speak": "Take K e to the minus r T in Black-Scholes again. Using only this lesson, it's the present value of the strike, which may be paid T years from now. Comparing a future amount with a price today, without discounting it first, is the one hundred dollars now versus one hundred dollars next year mistake again.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 80,
+       "text": "Ke⁻ʳᵀ: the strike, moved to today",
+       "size": 22,
+       "sub": "never compare two dates without discounting",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On the desk, the Rate Differential Matrix shows today's short-rate gap for every major pair. Put one cell into the forward formula and you'll see roughly how far the three-month forward sits from spot.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 80,
+       "text": "Rate Differential Matrix",
+       "size": 22,
+       "sub": "a rate gap → roughly the forward's distance from spot",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "This is arithmetic, not a trading signal, and it hasn't been tested as an edge here. Reading a present value as a forecast is the classic, costly mistake.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "arithmetic, not a signal · description, not advice",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Money grows by compounding: interest earns interest, so future value is PV times one plus r, to the t.",
+     "speak": "Let's recap. Money grows by compounding: interest earns interest, so future value is P V times one plus r, to the t.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 85,
+       "text": "FV = PV(1 + r)ᵗ",
+       "size": 22,
+       "sub": "$1,000 at 6% → $1,338.23 in 5 years",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Present value runs it backwards, with a discount factor between zero and one. Compound continuously and that factor is e to the minus r t, and the rate is a log return per unit of time.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 85,
+       "text": "PV = FV × DF;  continuous DF = e⁻ʳᵗ",
+       "size": 22,
+       "sub": "always between 0 and 1",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a currency forward is priced by no free money, not by a forecast. The higher-rate currency trades forward at a discount: about 148.19 against a spot of 150.",
+     "speak": "And a currency forward is priced by no free money, not by a forecast. The higher-rate currency trades forward at a discount: about 148 point one nine against a spot of 150.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 85,
+       "text": "forward = no-arbitrage, not a forecast",
+       "size": 22,
+       "sub": "USD/JPY: 150 spot → 148.19 forward",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calculator, the practice rounds and every derivation in detail. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: the calculator, practice rounds and derivations",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

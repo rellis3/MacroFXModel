@@ -1,0 +1,4976 @@
+{
+ "slug": "hedging-with-options",
+ "title": "Hedging with options, from scratch",
+ "lesson": "lessons/hedging-with-options.html",
+ "minutes": 19,
+ "blurb": "Insurance on what you already own or owe: the protective put, the put spread and the collar, sizing by beta, the currency forward against the option and the seagull, and why cover costs most after the shock.",
+ "sources": [
+  "lessons/hedging-with-options.html"
+ ],
+ "scenes": [
+  {
+   "title": "Insurance on the house",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You don't insure your house because you expect a fire. You pay a small, known amount each year, so that one ruinous outcome stops being ruinous.",
+     "do": [
+      {
+       "icon": "house",
+       "name": "house",
+       "x": 80,
+       "y": 80,
+       "s": 1.2,
+       "label": "what you own",
+       "tone": "blue"
+      },
+      {
+       "icon": "ins",
+       "name": "shield",
+       "x": 600,
+       "y": 80,
+       "s": 1.2,
+       "label": "the insurer",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "house",
+        "ins"
+       ],
+       "label": "small, known premium",
+       "bend": -30,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "ins",
+        "house"
+       ],
+       "label": "pays if disaster",
+       "bend": -30,
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Most years the policy wastes your money, and nobody calls that a mistake. A hedge works the same way. You already own something, or owe something, and you're buying a better worst case. You are not forecasting.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 320,
+       "text": "a hedge buys a better WORST CASE, for a certain cost",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Options are the natural tool, because they pay only when the bad thing happens and leave the good outcome mostly open. Selling the asset also removes the risk, but it removes the benefit too.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 380,
+       "text": "options pay in the bad case and leave the good case open",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The class on the four option positions covers the basics. Here we mostly need one: a put, the right to sell at a fixed price, called the strike.",
+     "do": [
+      {
+       "note": "n4",
+       "x": 400,
+       "y": 40,
+       "text": "PUT = the right to SELL at the strike",
+       "size": 28,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where insurance goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The same house shows every trap in this lesson. A policy with a big excess is cheap, but pays little in a small disaster. Premium is a certain loss, and you can pay too much of it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four ways a hedge goes wrong",
+       "size": 28
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "paying too much",
+       "sub": "premium is a certain loss",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A policy that excludes flood is cheaper still, but silent exactly when the worst happens. That's a hole you didn't look for.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "a hole you didn't see",
+       "sub": "cheaper = something given up",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Insure the neighbour's house instead of yours, and it may not pay when yours burns. And a policy bought while the house is already burning costs the most.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "hedging the wrong thing",
+       "sub": "the hedge doesn't match you",
+       "tone": "red"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "hedging after the shock",
+       "sub": "cover costs most in a panic",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The failures are rarely in the arithmetic. They're these four.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 425,
+       "text": "the maths is easy; these four are where it goes wrong",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the floor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one piece at a time. Start with the shares alone. You bought at S nought, today's price. At expiry they're worth S T. Profit is the difference, and it falls one for one with the market.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "Π = ",
+         "pi"
+        ],
+        [
+         "S(T) − S₀",
+         "sh",
+         "blue"
+        ],
+        [
+         " + max(K − S(T), 0)",
+         "put",
+         null,
+         true
+        ],
+        [
+         " − P",
+         "prem",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "sh",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 120,
+       "text": "Π = profit at expiry · S₀ = price today · S(T) = price at expiry",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Add the put. It pays the strike, K, minus the price, whenever the shares end below the strike, and nothing otherwise. So below K, every point the shares lose, the put gives back.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "put"
+      },
+      {
+       "hl": "e",
+       "part": "put",
+       "tone": "green"
+      },
+      {
+       "box": "b1",
+       "x": 90,
+       "y": 170,
+       "w": 620,
+       "h": 70,
+       "text": "below K: share loss and put payoff cancel",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then subtract the premium, P, paid today. It's the one cost you can't avoid, and it shifts the whole line down by the same amount everywhere.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "prem"
+      },
+      {
+       "hl": "e",
+       "part": "prem",
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 90,
+       "y": 255,
+       "w": 620,
+       "h": 70,
+       "text": "the premium: paid in every outcome",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Below the strike the profit gets stuck. It can't go lower than K minus S nought minus P. That's the floor, and it's fixed the day you buy, whatever the market does next.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "fl",
+       "x": 140,
+       "y": 345,
+       "w": 520,
+       "h": 80,
+       "text": "floor = K − S₀ − P",
+       "sub": "the worst case, set on day one",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The protective put, in numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's numbers. A fund at 100, a six-month put struck at 95, 4 percent interest and 20 percent volatility. Black-Scholes prices the put at 2.68.",
+     "do": [
+      {
+       "box": "in",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 110,
+       "text": "S₀ = 100 · K = 95",
+       "sub": "six months · premium P = 2.68",
+       "tone": "blue"
+      }
+     ],
+     "speak": "The lesson's numbers. A fund at 100, a six-month put struck at 95, 4 percent interest and 20 percent volatility. Black-Scholes prices the put at 2 point six eight."
+    },
+    {
+     "say": "So the floor is 95 minus 100 minus 2.68: a worst case of 7.68, about 7.68 percent of the position, however far the market falls.",
+     "do": [
+      {
+       "box": "f",
+       "x": 40,
+       "y": 195,
+       "w": 330,
+       "h": 70,
+       "text": "floor −7.68",
+       "tone": "amber"
+      },
+      {
+       "chart": "pp",
+       "x": 400,
+       "y": 70,
+       "w": 370,
+       "h": 340,
+       "title": "profit at expiry, per 100",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        -40,
+        40
+       ],
+       "zero": true,
+       "pl": 46,
+       "yt": [
+        [
+         -30,
+         "−30"
+        ],
+        [
+         -15,
+         "−15"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         15,
+         "+15"
+        ],
+        [
+         30,
+         "+30"
+        ]
+       ],
+       "xt": [
+        [
+         70,
+         "70"
+        ],
+        [
+         85,
+         "85"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         130,
+         "130"
+        ]
+       ]
+      },
+      {
+       "series": "u",
+       "chart": "pp",
+       "pts": [
+        [
+         60,
+         -40
+        ],
+        [
+         62,
+         -38
+        ],
+        [
+         64,
+         -36
+        ],
+        [
+         66,
+         -34
+        ],
+        [
+         68,
+         -32
+        ],
+        [
+         70,
+         -30
+        ],
+        [
+         72,
+         -28
+        ],
+        [
+         74,
+         -26
+        ],
+        [
+         76,
+         -24
+        ],
+        [
+         78,
+         -22
+        ],
+        [
+         80,
+         -20
+        ],
+        [
+         82,
+         -18
+        ],
+        [
+         84,
+         -16
+        ],
+        [
+         86,
+         -14
+        ],
+        [
+         88,
+         -12
+        ],
+        [
+         90,
+         -10
+        ],
+        [
+         92,
+         -8
+        ],
+        [
+         94,
+         -6
+        ],
+        [
+         96,
+         -4
+        ],
+        [
+         98,
+         -2
+        ],
+        [
+         100,
+         0
+        ],
+        [
+         102,
+         2
+        ],
+        [
+         104,
+         4
+        ],
+        [
+         106,
+         6
+        ],
+        [
+         108,
+         8
+        ],
+        [
+         110,
+         10
+        ],
+        [
+         112,
+         12
+        ],
+        [
+         114,
+         14
+        ],
+        [
+         116,
+         16
+        ],
+        [
+         118,
+         18
+        ],
+        [
+         120,
+         20
+        ],
+        [
+         122,
+         22
+        ],
+        [
+         124,
+         24
+        ],
+        [
+         126,
+         26
+        ],
+        [
+         128,
+         28
+        ],
+        [
+         130,
+         30
+        ],
+        [
+         132,
+         32
+        ],
+        [
+         134,
+         34
+        ],
+        [
+         136,
+         36
+        ],
+        [
+         138,
+         38
+        ],
+        [
+         140,
+         40
+        ]
+       ],
+       "dash": true
+      },
+      {
+       "note": "ul",
+       "chart": "pp",
+       "at": [
+        122,
+        -26
+       ],
+       "text": "dashed: unhedged",
+       "size": 18
+      },
+      {
+       "series": "p",
+       "chart": "pp",
+       "pts": [
+        [
+         60,
+         -7.68
+        ],
+        [
+         62,
+         -7.68
+        ],
+        [
+         64,
+         -7.68
+        ],
+        [
+         66,
+         -7.68
+        ],
+        [
+         68,
+         -7.68
+        ],
+        [
+         70,
+         -7.68
+        ],
+        [
+         72,
+         -7.68
+        ],
+        [
+         74,
+         -7.68
+        ],
+        [
+         76,
+         -7.68
+        ],
+        [
+         78,
+         -7.68
+        ],
+        [
+         80,
+         -7.68
+        ],
+        [
+         82,
+         -7.68
+        ],
+        [
+         84,
+         -7.68
+        ],
+        [
+         86,
+         -7.68
+        ],
+        [
+         88,
+         -7.68
+        ],
+        [
+         90,
+         -7.68
+        ],
+        [
+         92,
+         -7.68
+        ],
+        [
+         94,
+         -7.68
+        ],
+        [
+         96,
+         -6.68
+        ],
+        [
+         98,
+         -4.68
+        ],
+        [
+         100,
+         -2.68
+        ],
+        [
+         102,
+         -0.68
+        ],
+        [
+         104,
+         1.32
+        ],
+        [
+         106,
+         3.32
+        ],
+        [
+         108,
+         5.32
+        ],
+        [
+         110,
+         7.32
+        ],
+        [
+         112,
+         9.32
+        ],
+        [
+         114,
+         11.32
+        ],
+        [
+         116,
+         13.32
+        ],
+        [
+         118,
+         15.32
+        ],
+        [
+         120,
+         17.32
+        ],
+        [
+         122,
+         19.32
+        ],
+        [
+         124,
+         21.32
+        ],
+        [
+         126,
+         23.32
+        ],
+        [
+         128,
+         25.32
+        ],
+        [
+         130,
+         27.32
+        ],
+        [
+         132,
+         29.32
+        ],
+        [
+         134,
+         31.32
+        ],
+        [
+         136,
+         33.32
+        ],
+        [
+         138,
+         35.32
+        ],
+        [
+         140,
+         37.32
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400
+      },
+      {
+       "note": "pl",
+       "chart": "pp",
+       "at": [
+        74,
+        -2
+       ],
+       "text": "with put",
+       "size": 19,
+       "tone": "green"
+      }
+     ],
+     "speak": "So the floor is 95 minus 100 minus 2 point six eight: a worst case of 7 point six eight, about 7 point six eight percent of the position, however far the market falls."
+    },
+    {
+     "say": "Breakeven is 100 plus 2.68. The shares must reach 102.68 before the hedged position is ahead. Above that, you keep every gain.",
+     "do": [
+      {
+       "box": "be",
+       "x": 40,
+       "y": 280,
+       "w": 330,
+       "h": 70,
+       "text": "breakeven 102.68",
+       "tone": "green"
+      },
+      {
+       "dot": "bd",
+       "chart": "pp",
+       "at": [
+        102.68,
+        0
+       ],
+       "text": "102.68",
+       "dy": -20,
+       "dx": -6,
+       "anchor": "end"
+      }
+     ],
+     "speak": "Breakeven is 100 plus 2 point six eight. The shares must reach 102 point six eight before the hedged position is ahead. Above that, you keep every gain."
+    },
+    {
+     "say": "Now one from the lesson's self-test. You own a share at 100 and buy a 90 put for 3. What's the most you can lose, and where do you break even? Pause and decide.",
+     "do": [
+      {
+       "box": "q",
+       "x": 40,
+       "y": 365,
+       "w": 330,
+       "h": 60,
+       "text": "S₀ 100 · 90 put for 3",
+       "sub": "worst? breakeven?",
+       "tone": "purple",
+       "size": 20
+      }
+     ],
+     "ask": {
+      "q": "Share at 100, a 90 put for 3. Worst case? Breakeven?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "A loss of 13, not 10. The gap to the strike is 10, and the premium sits on top. You break even at 103. The floor is never just the strike.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "worst −13 · breakeven 103"
+      },
+      {
+       "pulse": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cheaper: the put spread",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "2.68 for six months is a lot. Repeated every six months, that's over 5 percent a year. The only way to make it cheaper is to add a leg you sell.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "cheaper hedge = add a leg you SELL",
+       "size": 28,
+       "tone": "amber"
+      }
+     ],
+     "speak": "2 point six eight for six months is a lot. Repeated every six months, that's over 5 percent a year. The only way to make it cheaper is to add a leg you sell."
+    },
+    {
+     "say": "First, the put spread. Keep the 95 put, and sell an 85 put, worth 0.60. Net cost, 2.08. Between 95 and 85 the loss is capped at 7.08.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "buy 95 put, sell 85 put",
+       "sub": "net 2.68 − 0.60 = 2.08",
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 40,
+       "y": 205,
+       "w": 330,
+       "h": 70,
+       "text": "95 to 85: worst 7.08",
+       "tone": "green"
+      },
+      {
+       "chart": "sp",
+       "x": 400,
+       "y": 70,
+       "w": 370,
+       "h": 340,
+       "title": "profit at expiry, per 100",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        -40,
+        40
+       ],
+       "zero": true,
+       "pl": 46,
+       "yt": [
+        [
+         -30,
+         "−30"
+        ],
+        [
+         -15,
+         "−15"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         15,
+         "+15"
+        ],
+        [
+         30,
+         "+30"
+        ]
+       ],
+       "xt": [
+        [
+         70,
+         "70"
+        ],
+        [
+         85,
+         "85"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         130,
+         "130"
+        ]
+       ]
+      },
+      {
+       "series": "u",
+       "chart": "sp",
+       "pts": [
+        [
+         60,
+         -40
+        ],
+        [
+         62,
+         -38
+        ],
+        [
+         64,
+         -36
+        ],
+        [
+         66,
+         -34
+        ],
+        [
+         68,
+         -32
+        ],
+        [
+         70,
+         -30
+        ],
+        [
+         72,
+         -28
+        ],
+        [
+         74,
+         -26
+        ],
+        [
+         76,
+         -24
+        ],
+        [
+         78,
+         -22
+        ],
+        [
+         80,
+         -20
+        ],
+        [
+         82,
+         -18
+        ],
+        [
+         84,
+         -16
+        ],
+        [
+         86,
+         -14
+        ],
+        [
+         88,
+         -12
+        ],
+        [
+         90,
+         -10
+        ],
+        [
+         92,
+         -8
+        ],
+        [
+         94,
+         -6
+        ],
+        [
+         96,
+         -4
+        ],
+        [
+         98,
+         -2
+        ],
+        [
+         100,
+         0
+        ],
+        [
+         102,
+         2
+        ],
+        [
+         104,
+         4
+        ],
+        [
+         106,
+         6
+        ],
+        [
+         108,
+         8
+        ],
+        [
+         110,
+         10
+        ],
+        [
+         112,
+         12
+        ],
+        [
+         114,
+         14
+        ],
+        [
+         116,
+         16
+        ],
+        [
+         118,
+         18
+        ],
+        [
+         120,
+         20
+        ],
+        [
+         122,
+         22
+        ],
+        [
+         124,
+         24
+        ],
+        [
+         126,
+         26
+        ],
+        [
+         128,
+         28
+        ],
+        [
+         130,
+         30
+        ],
+        [
+         132,
+         32
+        ],
+        [
+         134,
+         34
+        ],
+        [
+         136,
+         36
+        ],
+        [
+         138,
+         38
+        ],
+        [
+         140,
+         40
+        ]
+       ],
+       "dash": true
+      },
+      {
+       "note": "ul",
+       "chart": "sp",
+       "at": [
+        122,
+        -26
+       ],
+       "text": "dashed: unhedged",
+       "size": 18
+      },
+      {
+       "series": "s",
+       "chart": "sp",
+       "pts": [
+        [
+         60,
+         -32.08
+        ],
+        [
+         62,
+         -30.08
+        ],
+        [
+         64,
+         -28.08
+        ],
+        [
+         66,
+         -26.08
+        ],
+        [
+         68,
+         -24.08
+        ],
+        [
+         70,
+         -22.08
+        ],
+        [
+         72,
+         -20.08
+        ],
+        [
+         74,
+         -18.08
+        ],
+        [
+         76,
+         -16.08
+        ],
+        [
+         78,
+         -14.08
+        ],
+        [
+         80,
+         -12.08
+        ],
+        [
+         82,
+         -10.08
+        ],
+        [
+         84,
+         -8.08
+        ],
+        [
+         86,
+         -7.08
+        ],
+        [
+         88,
+         -7.08
+        ],
+        [
+         90,
+         -7.08
+        ],
+        [
+         92,
+         -7.08
+        ],
+        [
+         94,
+         -7.08
+        ],
+        [
+         96,
+         -6.08
+        ],
+        [
+         98,
+         -4.08
+        ],
+        [
+         100,
+         -2.08
+        ],
+        [
+         102,
+         -0.08
+        ],
+        [
+         104,
+         1.92
+        ],
+        [
+         106,
+         3.92
+        ],
+        [
+         108,
+         5.92
+        ],
+        [
+         110,
+         7.92
+        ],
+        [
+         112,
+         9.92
+        ],
+        [
+         114,
+         11.92
+        ],
+        [
+         116,
+         13.92
+        ],
+        [
+         118,
+         15.92
+        ],
+        [
+         120,
+         17.92
+        ],
+        [
+         122,
+         19.92
+        ],
+        [
+         124,
+         21.92
+        ],
+        [
+         126,
+         23.92
+        ],
+        [
+         128,
+         25.92
+        ],
+        [
+         130,
+         27.92
+        ],
+        [
+         132,
+         29.92
+        ],
+        [
+         134,
+         31.92
+        ],
+        [
+         136,
+         33.92
+        ],
+        [
+         138,
+         35.92
+        ],
+        [
+         140,
+         37.92
+        ]
+       ],
+       "tone": "red",
+       "ms": 1400
+      },
+      {
+       "note": "sl",
+       "chart": "sp",
+       "at": [
+        118,
+        33
+       ],
+       "text": "put spread",
+       "size": 19,
+       "tone": "red"
+      }
+     ],
+     "speak": "First, the put spread. Keep the 95 put, and sell an 85 put, worth nought point six nought. Net cost, 2 point nought eight. Between 95 and 85 the loss is capped at 7 point nought eight."
+    },
+    {
+     "say": "But below 85, the put you sold cancels the one you bought, and the loss grows again. A crash to 70 costs 22.08. That's the flood exclusion: cover stops exactly where it hurts most.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 290,
+       "w": 330,
+       "h": 110,
+       "text": "below 85: the hole",
+       "sub": "crash to 70 → −22.08",
+       "tone": "red"
+      },
+      {
+       "dot": "h",
+       "chart": "sp",
+       "at": [
+        70,
+        -22.08
+       ]
+      },
+      {
+       "pulse": "s3"
+      }
+     ],
+     "speak": "But below 85, the put you sold cancels the one you bought, and the loss grows again. A crash to 70 costs 22 point nought eight. That's the flood exclusion: cover stops exactly where it hurts most."
+    }
+   ]
+  },
+  {
+   "title": "Cheaper: the collar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Second, the collar. Keep the 95 put, and sell a call at 110 instead. Selling that right to buy earns 2.76, so the net is a tiny credit of 0.08.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 110,
+       "text": "buy 95 put, sell 110 call",
+       "sub": "net 2.68 − 2.76 = −0.08",
+       "tone": "blue"
+      },
+      {
+       "chart": "cl",
+       "x": 400,
+       "y": 70,
+       "w": 370,
+       "h": 340,
+       "title": "profit at expiry, per 100",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        -40,
+        40
+       ],
+       "zero": true,
+       "pl": 46,
+       "yt": [
+        [
+         -30,
+         "−30"
+        ],
+        [
+         -15,
+         "−15"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         15,
+         "+15"
+        ],
+        [
+         30,
+         "+30"
+        ]
+       ],
+       "xt": [
+        [
+         70,
+         "70"
+        ],
+        [
+         85,
+         "85"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         130,
+         "130"
+        ]
+       ]
+      },
+      {
+       "series": "u",
+       "chart": "cl",
+       "pts": [
+        [
+         60,
+         -40
+        ],
+        [
+         62,
+         -38
+        ],
+        [
+         64,
+         -36
+        ],
+        [
+         66,
+         -34
+        ],
+        [
+         68,
+         -32
+        ],
+        [
+         70,
+         -30
+        ],
+        [
+         72,
+         -28
+        ],
+        [
+         74,
+         -26
+        ],
+        [
+         76,
+         -24
+        ],
+        [
+         78,
+         -22
+        ],
+        [
+         80,
+         -20
+        ],
+        [
+         82,
+         -18
+        ],
+        [
+         84,
+         -16
+        ],
+        [
+         86,
+         -14
+        ],
+        [
+         88,
+         -12
+        ],
+        [
+         90,
+         -10
+        ],
+        [
+         92,
+         -8
+        ],
+        [
+         94,
+         -6
+        ],
+        [
+         96,
+         -4
+        ],
+        [
+         98,
+         -2
+        ],
+        [
+         100,
+         0
+        ],
+        [
+         102,
+         2
+        ],
+        [
+         104,
+         4
+        ],
+        [
+         106,
+         6
+        ],
+        [
+         108,
+         8
+        ],
+        [
+         110,
+         10
+        ],
+        [
+         112,
+         12
+        ],
+        [
+         114,
+         14
+        ],
+        [
+         116,
+         16
+        ],
+        [
+         118,
+         18
+        ],
+        [
+         120,
+         20
+        ],
+        [
+         122,
+         22
+        ],
+        [
+         124,
+         24
+        ],
+        [
+         126,
+         26
+        ],
+        [
+         128,
+         28
+        ],
+        [
+         130,
+         30
+        ],
+        [
+         132,
+         32
+        ],
+        [
+         134,
+         34
+        ],
+        [
+         136,
+         36
+        ],
+        [
+         138,
+         38
+        ],
+        [
+         140,
+         40
+        ]
+       ],
+       "dash": true
+      },
+      {
+       "note": "ul",
+       "chart": "cl",
+       "at": [
+        122,
+        -26
+       ],
+       "text": "dashed: unhedged",
+       "size": 18
+      },
+      {
+       "series": "c",
+       "chart": "cl",
+       "pts": [
+        [
+         60,
+         -4.92
+        ],
+        [
+         62,
+         -4.92
+        ],
+        [
+         64,
+         -4.92
+        ],
+        [
+         66,
+         -4.92
+        ],
+        [
+         68,
+         -4.92
+        ],
+        [
+         70,
+         -4.92
+        ],
+        [
+         72,
+         -4.92
+        ],
+        [
+         74,
+         -4.92
+        ],
+        [
+         76,
+         -4.92
+        ],
+        [
+         78,
+         -4.92
+        ],
+        [
+         80,
+         -4.92
+        ],
+        [
+         82,
+         -4.92
+        ],
+        [
+         84,
+         -4.92
+        ],
+        [
+         86,
+         -4.92
+        ],
+        [
+         88,
+         -4.92
+        ],
+        [
+         90,
+         -4.92
+        ],
+        [
+         92,
+         -4.92
+        ],
+        [
+         94,
+         -4.92
+        ],
+        [
+         96,
+         -3.92
+        ],
+        [
+         98,
+         -1.92
+        ],
+        [
+         100,
+         0.08
+        ],
+        [
+         102,
+         2.08
+        ],
+        [
+         104,
+         4.08
+        ],
+        [
+         106,
+         6.08
+        ],
+        [
+         108,
+         8.08
+        ],
+        [
+         110,
+         10.08
+        ],
+        [
+         112,
+         10.08
+        ],
+        [
+         114,
+         10.08
+        ],
+        [
+         116,
+         10.08
+        ],
+        [
+         118,
+         10.08
+        ],
+        [
+         120,
+         10.08
+        ],
+        [
+         122,
+         10.08
+        ],
+        [
+         124,
+         10.08
+        ],
+        [
+         126,
+         10.08
+        ],
+        [
+         128,
+         10.08
+        ],
+        [
+         130,
+         10.08
+        ],
+        [
+         132,
+         10.08
+        ],
+        [
+         134,
+         10.08
+        ],
+        [
+         136,
+         10.08
+        ],
+        [
+         138,
+         10.08
+        ],
+        [
+         140,
+         10.08
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400
+      },
+      {
+       "note": "cn",
+       "chart": "cl",
+       "at": [
+        125,
+        4
+       ],
+       "text": "collar",
+       "size": 19,
+       "tone": "amber"
+      }
+     ],
+     "speak": "Second, the collar. Keep the 95 put, and sell a call at 110 instead. Selling that right to buy earns 2 point seven six, so the net is a tiny credit of nought point nought eight."
+    },
+    {
+     "say": "The worst case is a loss of 4.92, the best crash outcome of the three. But above 110 the call you sold takes back every extra point. Gains stop at 10.08. The hole is now above the market.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 195,
+       "w": 330,
+       "h": 70,
+       "text": "worst −4.92 · best +10.08",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "dot": "cap",
+       "chart": "cl",
+       "at": [
+        110,
+        10.08
+       ],
+       "text": "gains stop",
+       "dy": -22,
+       "anchor": "end",
+       "dx": -6
+      }
+     ],
+     "speak": "The worst case is a loss of 4 point nine two, the best crash outcome of the three. But above 110 the call you sold takes back every extra point. Gains stop at 10 point nought eight. The hole is now above the market."
+    },
+    {
+     "say": "Self-test time. A collar is advertised as zero cost. What has been paid instead? Pause and decide.",
+     "do": [
+      {
+       "box": "q",
+       "x": 40,
+       "y": 280,
+       "w": 330,
+       "h": 70,
+       "text": "\"zero cost\": paid with?",
+       "tone": "purple"
+      }
+     ],
+     "ask": {
+      "q": "A collar is advertised as \"zero cost\". What has been paid instead?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "Gains above the cap. The premium hasn't vanished, it's been swapped for the upside. And real puts trade at a higher volatility than calls, called skew, so a real collar needs a lower cap or a small payment.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 360,
+       "w": 330,
+       "h": 60,
+       "text": "the upside (worse with skew)",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The habit to keep: when a hedge looks cheap, ask where the hole is.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 40,
+       "text": "cheap hedge? ask where the hole is",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Lego view",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another way to see it. Put-call parity, from the covered-call class, says a call minus a put equals the share minus the cash that grows to the strike.",
+     "do": [
+      {
+       "eq": "pc",
+       "x": 400,
+       "y": 70,
+       "size": 32,
+       "parts": [
+        [
+         "C − P",
+         "cp"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "S₀ − cash(K)",
+         "sk"
+        ]
+       ]
+      },
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 125,
+       "text": "cash(K): money today that grows to K by expiry",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Rearrange, and a share plus a put equals a call plus cash. A protective put is a long call in disguise.",
+     "do": [
+      {
+       "eq": "pc2",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "S₀ + P",
+         "sp",
+         "green"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "C + cash(K)",
+         "cc",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "box": "b1",
+       "x": 50,
+       "y": 250,
+       "w": 280,
+       "h": 80,
+       "text": "share + put",
+       "sub": "protective put",
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 470,
+       "y": 250,
+       "w": 280,
+       "h": 80,
+       "text": "call + cash",
+       "sub": "same payoff",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ],
+       "label": "same thing"
+      }
+     ]
+    },
+    {
+     "say": "By the same reshuffle, a collar is a call spread plus cash. The four positions are the only bricks. Every hedge is a stack of them.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "collar = call spread + cash",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 420,
+       "text": "every hedge is a stack of the four bricks",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Real prices, real fear",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "2.68 is a model price. In a real market you pay the ask, the seller's price, plus commission. Say the put trades at 2.66 to 2.70, and commission is 65 cents a contract.",
+     "do": [
+      {
+       "box": "q",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "quote: 2.66 bid / 2.70 ask",
+       "sub": "+ $0.65 per contract",
+       "tone": "blue"
+      }
+     ],
+     "speak": "Two point six eight is a model price. In a real market you pay the ask, the seller's price, plus commission. Say the put trades at two point six six to two point seven nought, and commission is sixty five cents a contract."
+    },
+    {
+     "say": "On ten contracts that's $2,706.50, and the true floor becomes a loss of 7.71 percent. Small for a liquid fund. For a thinly traded option, the spread alone can eat the protection.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 195,
+       "w": 340,
+       "h": 110,
+       "text": "real cost $2,706.50",
+       "sub": "true floor: −7.71%",
+       "tone": "amber"
+      }
+     ],
+     "speak": "On ten contracts that's two thousand seven hundred and six dollars fifty, and the true floor becomes a loss of seven point seven one percent. Small for a liquid fund. For a thinly traded option, the spread alone can eat the protection."
+    },
+    {
+     "say": "The bigger driver is fear. The premium comes from implied volatility, the market's view of how far the price might move. If it jumped from 20 percent to 30, the same put would cost 5.17 percent.",
+     "do": [
+      {
+       "chart": "vb",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 320,
+       "title": "95 put, six months, % of position",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "vol 20%"
+        ],
+        [
+         2,
+         "vol 30%"
+        ]
+       ]
+      },
+      {
+       "bars": "vbb",
+       "chart": "vb",
+       "data": [
+        [
+         1,
+         2.68,
+         "2.68%",
+         "blue"
+        ],
+        [
+         2,
+         5.17,
+         "5.17%",
+         "red"
+        ]
+       ],
+       "bw": 60
+      }
+     ],
+     "speak": "The bigger driver is fear. The premium comes from implied volatility, the market's view of how far the price might move. If it jumped from 20 percent to 30, the same put would cost 5 point one seven percent."
+    },
+    {
+     "say": "Volatility rose by half, and the premium rose by 93 percent. A put below the market gains more than proportionally when a big fall starts to look likelier.",
+     "do": [
+      {
+       "box": "k",
+       "x": 40,
+       "y": 320,
+       "w": 340,
+       "h": 90,
+       "text": "vol +50% → premium +93%",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A limit of 8 percent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A real-world job from the lesson. A risk limit says the position may not lose more than 8 percent over the next six months. Which hedge keeps within it?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the limit: lose no more than 8% in six months",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The 95 put: worst case 7.68 percent, within the limit. A 94 put is cheaper, but its worst case is 8.37, which breaks it.",
+     "do": [
+      {
+       "box": "p",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "95 put: worst 7.68%  ✓",
+       "sub": "a 94 put: worst 8.37%  ✗",
+       "tone": "green"
+      }
+     ],
+     "speak": "The 95 put: worst case 7 point six eight percent, within the limit. A 94 put is cheaper, but its worst case is 8 point three seven, which breaks it."
+    },
+    {
+     "say": "The put spread: 7.08 percent, but only above 85. At 70 the loss is 22.08. It fails in the very scenario the limit exists for. The collar: worst 4.92, with gains capped at 10.08.",
+     "do": [
+      {
+       "box": "s",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 80,
+       "text": "put spread: 7.08% only above 85 — 22.08% at 70  ✗",
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 80,
+       "text": "collar: worst 4.92%  ✓",
+       "sub": "gains stop at +10.08%",
+       "tone": "green"
+      }
+     ],
+     "speak": "The put spread: 7 point nought eight percent, but only above 85. At 70 the loss is 22 point nought eight. It fails in the very scenario the limit exists for. The collar: worst 4 point nine two, with gains capped at 10 point nought eight."
+    },
+    {
+     "say": "A limit is about the worst case, so judge a structure by its worst case, not its premium. Paying 2.68 or giving up gains beyond 10 is then a choice, not a rule.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 405,
+       "text": "judge a hedge by its worst case, not its price",
+       "size": 24,
+       "tone": "amber"
+      }
+     ],
+     "speak": "A limit is about the worst case, so judge a structure by its worst case, not its premium. Paying 2 point six eight or giving up gains beyond 10 is then a choice, not a rule."
+    }
+   ]
+  },
+  {
+   "title": "How many contracts?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A hedge has two more dials: how much it covers, and how often you pay. Hedge the exact shares the option is written on, and it's one for one. Hedge a portfolio with an index option, and you scale by beta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "dial 1: how much of the exposure?",
+       "size": 28
+      },
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "N = ",
+         "a"
+        ],
+        [
+         "β",
+         "b",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "V",
+         "v",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(I × m)",
+         "im",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "n",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Beta is how much your portfolio tends to move for each 1 percent in the index. 1.2 means 1.2 percent. V is the value you're protecting. Index level times the multiplier is one contract's size.",
+     "do": [
+      {
+       "hl": "n",
+       "part": [
+        "v",
+        "im"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 160,
+       "text": "β: moves 1.2% per 1% in the index",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "nv",
+       "x": 400,
+       "y": 192,
+       "text": "V: your portfolio · I × m: one contract's size",
+       "size": 20
+      }
+     ],
+     "speak": "Beta is how much your portfolio tends to move for each 1 percent in the index. 1 point two means 1 point two percent. V is the value you're protecting. Index level times the multiplier is one contract's size."
+    },
+    {
+     "say": "$2m at beta 1.2, index at 5,000, 100 dollars a point. That's 2.4 million divided by half a million: 4.8 contracts, rounded to 5.",
+     "do": [
+      {
+       "hl": "n"
+      },
+      {
+       "box": "w",
+       "x": 140,
+       "y": 230,
+       "w": 520,
+       "h": 90,
+       "text": "1.2 × 2,000,000 ÷ 500,000 = 4.8",
+       "sub": "≈ 5 contracts",
+       "tone": "blue"
+      }
+     ],
+     "speak": "Two million dollars at beta one point two, index at five thousand, a hundred dollars a point. That's two point four million divided by half a million: four point eight contracts, rounded to five."
+    },
+    {
+     "say": "Your turn, from the self-test. A $3m portfolio, beta 0.9, the index at 4,000, multiplier 100. How many contracts? Pause and work it out.",
+     "do": [
+      {
+       "box": "q",
+       "x": 140,
+       "y": 340,
+       "w": 520,
+       "h": 80,
+       "text": "$3m · β 0.9 · index 4,000 · ×100 → N = ?",
+       "tone": "purple"
+      }
+     ],
+     "speak": "Your turn, from the self-test. A three million dollar portfolio, beta nought point nine, the index at four thousand, multiplier one hundred. How many contracts? Pause and work it out.",
+     "ask": {
+      "q": "$3m portfolio, beta 0.9, index 4,000, multiplier 100. How many contracts?",
+      "wait": 8
+     }
+    }
+   ]
+  },
+  {
+   "title": "Basis risk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "2.7 million over 400 thousand is 6.75, so 7 contracts. But even sized exactly, something is left over.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 70,
+       "text": "0.9 × 3,000,000 ÷ 400,000 = 6.75 → 7 contracts",
+       "tone": "green"
+      }
+     ],
+     "speak": "Two point seven million over four hundred thousand is six point seven five, so seven contracts. But even sized exactly, something is left over."
+    },
+    {
+     "say": "Beta comes from correlation, rho, times the ratio of the two volatilities. The share of your risk a perfect hedge can remove is rho squared.",
+     "do": [
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 175,
+       "size": 32,
+       "parts": [
+        [
+         "β = ",
+         "a"
+        ],
+        [
+         "ρ",
+         "r",
+         "amber"
+        ],
+        [
+         " × σ(you) ÷ σ(index)",
+         "s"
+        ],
+        [
+         "   ·   removed = ρ²",
+         "r2",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "h",
+       "part": "r",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At a correlation of 0.8, the hedge removes 64 percent of the variance, and 36 percent stays. That's basis risk: your holdings are not the index.",
+     "do": [
+      {
+       "reveal": "h",
+       "part": "r2"
+      },
+      {
+       "hl": "h",
+       "part": "r2",
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 70,
+       "text": "ρ = 0.8 → removes 64%, leaves 36%: basis risk",
+       "tone": "red"
+      }
+     ],
+     "speak": "At a correlation of nought point eight, the hedge removes 64 percent of the variance, and 36 percent stays. That's basis risk: your holdings are not the index."
+    },
+    {
+     "say": "In the lesson's example, if the index falls 20 percent and your shares fall 24, as beta says, the hedged loss is 8.60 percent. If your shares fall 24 while the index falls only 10, the loss is 21.10 percent. The hedge worked as designed and covered about a quarter.",
+     "do": [
+      {
+       "hl": "h"
+      },
+      {
+       "box": "ca",
+       "x": 40,
+       "y": 305,
+       "w": 350,
+       "h": 110,
+       "text": "A: index −20%",
+       "sub": "loss 8.60%",
+       "tone": "green"
+      },
+      {
+       "box": "cb",
+       "x": 410,
+       "y": 305,
+       "w": 350,
+       "h": 110,
+       "text": "B: index −10%, you −24%",
+       "sub": "loss 21.10%",
+       "tone": "red"
+      }
+     ],
+     "speak": "In the lesson's example, if the index falls 20 percent and your shares fall 24, as beta says, the hedged loss is 8 point six nought percent. If your shares fall 24 while the index falls only 10, the loss is 21 point one nought percent. The hedge worked as designed and covered about a quarter."
+    }
+   ]
+  },
+  {
+   "title": "The hedge budget",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second dial is how often you pay. Here's what a 95 put costs per year at 20 percent volatility, if you keep re-buying it and the market goes nowhere.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "dial 2: how often you pay",
+       "size": 28
+      },
+      {
+       "chart": "bu",
+       "x": 60,
+       "y": 80,
+       "w": 400,
+       "h": 320,
+       "title": "95 put, cost per year if nothing happens",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        7.5
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         2,
+         "2%"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         6,
+         "6%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1-mo"
+        ],
+        [
+         2,
+         "3-mo"
+        ],
+        [
+         3,
+         "6-mo"
+        ],
+        [
+         4,
+         "12-mo"
+        ]
+       ]
+      },
+      {
+       "bars": "bb",
+       "chart": "bu",
+       "data": [
+        [
+         1,
+         6.22,
+         "6.22",
+         "red"
+        ],
+        [
+         2,
+         6.4,
+         "6.40",
+         "red"
+        ],
+        [
+         3,
+         5.36,
+         "5.36",
+         "amber"
+        ],
+        [
+         4,
+         4.03,
+         "4.03",
+         "green"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "Shorter hedges are cheaper each time, but not per year. A one-month put costs 0.52 percent, but twelve of them add up to 6.22. Like monthly phone-screen insurance.",
+     "do": [
+      {
+       "box": "p",
+       "x": 490,
+       "y": 80,
+       "w": 270,
+       "h": 100,
+       "text": "1-month roll:",
+       "sub": "0.52% × 12 times",
+       "tone": "blue"
+      }
+     ],
+     "speak": "Shorter hedges are cheaper each time, but not per year. A one-month put costs nought point five two percent, but twelve of them add up to 6 point two two. Like monthly phone-screen insurance."
+    },
+    {
+     "say": "That cost is the decay you pay for being protected, the theta from the theta class. About $9.73 a day on 1,000 shares.",
+     "do": [
+      {
+       "box": "th",
+       "x": 490,
+       "y": 195,
+       "w": 270,
+       "h": 100,
+       "text": "decay $9.73 a day",
+       "sub": "on 1,000 shares",
+       "tone": "amber"
+      }
+     ],
+     "speak": "That cost is the decay you pay for being protected, the theta from the theta class. About nine dollars seventy three a day on one thousand shares."
+    },
+    {
+     "say": "Turn it round. A budget of 2 percent a year buys three-month puts struck near 89. The budget decides how much disaster you can insure.",
+     "do": [
+      {
+       "box": "bg",
+       "x": 490,
+       "y": 310,
+       "w": 270,
+       "h": 100,
+       "text": "2% a year buys",
+       "sub": "a strike near 89",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A company's currency bill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A different hedger. A US importer owes 10 million euros in six months. If the euro rises, the bill in dollars gets bigger.",
+     "do": [
+      {
+       "icon": "f",
+       "name": "factory",
+       "x": 60,
+       "y": 70,
+       "s": 1.1,
+       "label": "US importer",
+       "tone": "blue"
+      },
+      {
+       "icon": "s",
+       "name": "ship",
+       "x": 620,
+       "y": 70,
+       "s": 1.1,
+       "label": "euro supplier",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "f",
+        "s"
+       ],
+       "label": "€10m in six months",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Today a euro costs 1.0800 dollars. The dollar interest rate is 4.5 percent, the euro rate 3 percent. The simplest hedge is a forward: a deal today to swap on the payment date at a rate fixed now. No premium.",
+     "do": [
+      {
+       "box": "in",
+       "x": 230,
+       "y": 210,
+       "w": 340,
+       "h": 80,
+       "text": "spot EURUSD 1.0800",
+       "sub": "USD rate 4.5% · EUR rate 3.0%",
+       "tone": "blue"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 335,
+       "size": 32,
+       "parts": [
+        [
+         "F = S × e^(",
+         "a"
+        ],
+        [
+         "(USD rate − EUR rate)",
+         "g",
+         "amber"
+        ],
+        [
+         " × T)",
+         "t"
+        ],
+        [
+         " = 1.0881",
+         "v",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "g",
+       "tone": "amber"
+      }
+     ],
+     "speak": "Today a euro costs 1 point nought eight nought nought dollars. The dollar interest rate is 4 point five percent, the euro rate 3 percent. The simplest hedge is a forward: a deal today to swap on the payment date at a rate fixed now. No premium."
+    },
+    {
+     "say": "The forward comes out at 1.0881, above today's rate, though nobody is forecasting the euro to rise. Why? Pause and decide.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "reveal": "f",
+       "part": "v"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 400,
+       "text": "forward 1.0881 > spot 1.0800 — why?",
+       "size": 24,
+       "tone": "purple"
+      }
+     ],
+     "speak": "The forward comes out at 1 point nought eight eight one, above today's rate, though nobody is forecasting the euro to rise. Why? Pause and decide.",
+     "ask": {
+      "q": "Why is the forward rate (1.0881) above spot (1.0800) when nobody forecasts the euro to rise?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "Because dollar rates are higher. Buy euros today and you'd earn 3 percent instead of 4.5 on dollars. The 81.3 pips over spot pay for that gap: covered interest parity. Interest, not a fee, and not a forecast.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 400,
+       "text": "the points = the interest gap, not a fee",
+       "size": 24,
+       "tone": "amber"
+      }
+     ],
+     "speak": "Because dollar rates are higher. Buy euros today and you'd earn 3 percent instead of 4 point five on dollars. The 81 point three pips over spot pay for that gap: covered interest parity. Interest, not a fee, and not a forecast."
+    }
+   ]
+  },
+  {
+   "title": "Forward or option?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A forward is firm. If the euro falls to 1.00, the importer still pays 1.0881, an opportunity cost of $881,305. And as an obligation, the bank may ask for collateral if the rate moves against it.",
+     "do": [
+      {
+       "box": "fw",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "forward: euro to 1.00, still pay 1.0881",
+       "sub": "an obligation · may need collateral",
+       "tone": "blue"
+      }
+     ],
+     "speak": "A forward is firm. If the euro falls to one point nought nought, the importer still pays one point nought eight eight one, an opportunity cost of eight hundred and eighty one thousand, three hundred and five dollars. And as an obligation, the bank may ask for collateral if the rate moves against it."
+    },
+    {
+     "say": "A currency option is priced by Black-Scholes with the euro rate standing in for a dividend, the Garman-Kohlhagen form. The first piece is today's rate discounted at the euro rate. The second is the strike discounted at the dollar rate.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 200,
+       "size": 26,
+       "parts": [
+        [
+         "C = ",
+         "a"
+        ],
+        [
+         "S·e^(−r_f·T)·N(d₁)",
+         "s",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "K·e^(−r_d·T)·N(d₂)",
+         "k",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "s",
+       "tone": "blue"
+      },
+      {
+       "hl": "g",
+       "part": "k",
+       "tone": "green"
+      },
+      {
+       "note": "gn",
+       "x": 400,
+       "y": 245,
+       "text": "r_f: euro rate · r_d: dollar rate · N(): normal probabilities",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "At 8 percent volatility, a euro call struck at 1.10 costs 0.0188 dollars per euro. That's 1.74 percent of the amount, or $187,776 on 10 million euros.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "p",
+       "x": 140,
+       "y": 290,
+       "w": 520,
+       "h": 90,
+       "text": "1.10 call: 0.0188 per euro",
+       "sub": "1.74% · $187,776 on €10m",
+       "tone": "amber"
+      }
+     ],
+     "speak": "At eight percent volatility, a euro call struck at one point one nought costs nought point nought one eight eight dollars per euro. That's one point seven four percent of the amount, or a hundred and eighty seven thousand, seven hundred and seventy six dollars on ten million euros."
+    },
+    {
+     "say": "The rule of thumb: a forward for certainty, an option for contingency.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 415,
+       "text": "forward for certainty · option for contingency",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bill, whatever happens",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the bill per euro at the payment date. The forward is a flat line at 1.0881: no surprise either way.",
+     "do": [
+      {
+       "chart": "fx1",
+       "x": 60,
+       "y": 80,
+       "w": 430,
+       "h": 340,
+       "title": "dollars paid per euro, at payment",
+       "xd": [
+        1.0,
+        1.225
+       ],
+       "yd": [
+        0.99,
+        1.21
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.05,
+         "1.05"
+        ],
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ],
+       "xt": [
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.05,
+         "1.05"
+        ],
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ]
+      },
+      {
+       "series": "u",
+       "chart": "fx1",
+       "pts": [
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.005,
+         1.005
+        ],
+        [
+         1.01,
+         1.01
+        ],
+        [
+         1.015,
+         1.015
+        ],
+        [
+         1.02,
+         1.02
+        ],
+        [
+         1.025,
+         1.025
+        ],
+        [
+         1.03,
+         1.03
+        ],
+        [
+         1.035,
+         1.035
+        ],
+        [
+         1.04,
+         1.04
+        ],
+        [
+         1.045,
+         1.045
+        ],
+        [
+         1.05,
+         1.05
+        ],
+        [
+         1.055,
+         1.055
+        ],
+        [
+         1.06,
+         1.06
+        ],
+        [
+         1.065,
+         1.065
+        ],
+        [
+         1.07,
+         1.07
+        ],
+        [
+         1.075,
+         1.075
+        ],
+        [
+         1.08,
+         1.08
+        ],
+        [
+         1.085,
+         1.085
+        ],
+        [
+         1.09,
+         1.09
+        ],
+        [
+         1.095,
+         1.095
+        ],
+        [
+         1.1,
+         1.1
+        ],
+        [
+         1.105,
+         1.105
+        ],
+        [
+         1.11,
+         1.11
+        ],
+        [
+         1.115,
+         1.115
+        ],
+        [
+         1.12,
+         1.12
+        ],
+        [
+         1.125,
+         1.125
+        ],
+        [
+         1.13,
+         1.13
+        ],
+        [
+         1.135,
+         1.135
+        ],
+        [
+         1.14,
+         1.14
+        ],
+        [
+         1.145,
+         1.145
+        ],
+        [
+         1.15,
+         1.15
+        ],
+        [
+         1.155,
+         1.155
+        ],
+        [
+         1.16,
+         1.16
+        ],
+        [
+         1.165,
+         1.165
+        ],
+        [
+         1.17,
+         1.17
+        ],
+        [
+         1.175,
+         1.175
+        ],
+        [
+         1.18,
+         1.18
+        ],
+        [
+         1.185,
+         1.185
+        ],
+        [
+         1.19,
+         1.19
+        ],
+        [
+         1.195,
+         1.195
+        ],
+        [
+         1.2,
+         1.2
+        ]
+       ],
+       "dash": true
+      },
+      {
+       "note": "ul",
+       "chart": "fx1",
+       "at": [
+        1.165,
+        1.02
+       ],
+       "text": "dashed: unhedged",
+       "size": 18
+      },
+      {
+       "series": "fw",
+       "chart": "fx1",
+       "pts": [
+        [
+         1.0,
+         1.0881
+        ],
+        [
+         1.2,
+         1.0881
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1000
+      },
+      {
+       "note": "fl",
+       "chart": "fx1",
+       "at": [
+        1.16,
+        1.075
+       ],
+       "text": "forward",
+       "size": 19,
+       "tone": "blue"
+      }
+     ],
+     "speak": "Here is the bill per euro at the payment date. The forward is a flat line at 1 point nought eight eight one: no surprise either way."
+    },
+    {
+     "say": "The option pays the market rate below 1.10, and 1.10 above it, plus its premium either way.",
+     "do": [
+      {
+       "series": "v",
+       "chart": "fx1",
+       "pts": [
+        [
+         1.0,
+         1.0188
+        ],
+        [
+         1.005,
+         1.0238
+        ],
+        [
+         1.01,
+         1.0288
+        ],
+        [
+         1.015,
+         1.0338
+        ],
+        [
+         1.02,
+         1.0388
+        ],
+        [
+         1.025,
+         1.0438
+        ],
+        [
+         1.03,
+         1.0488
+        ],
+        [
+         1.035,
+         1.0538
+        ],
+        [
+         1.04,
+         1.0588
+        ],
+        [
+         1.045,
+         1.0638
+        ],
+        [
+         1.05,
+         1.0688
+        ],
+        [
+         1.055,
+         1.0738
+        ],
+        [
+         1.06,
+         1.0788
+        ],
+        [
+         1.065,
+         1.0838
+        ],
+        [
+         1.07,
+         1.0888
+        ],
+        [
+         1.075,
+         1.0938
+        ],
+        [
+         1.08,
+         1.0988
+        ],
+        [
+         1.085,
+         1.1038
+        ],
+        [
+         1.09,
+         1.1088
+        ],
+        [
+         1.095,
+         1.1138
+        ],
+        [
+         1.1,
+         1.1188
+        ],
+        [
+         1.105,
+         1.1188
+        ],
+        [
+         1.11,
+         1.1188
+        ],
+        [
+         1.115,
+         1.1188
+        ],
+        [
+         1.12,
+         1.1188
+        ],
+        [
+         1.125,
+         1.1188
+        ],
+        [
+         1.13,
+         1.1188
+        ],
+        [
+         1.135,
+         1.1188
+        ],
+        [
+         1.14,
+         1.1188
+        ],
+        [
+         1.145,
+         1.1188
+        ],
+        [
+         1.15,
+         1.1188
+        ],
+        [
+         1.155,
+         1.1188
+        ],
+        [
+         1.16,
+         1.1188
+        ],
+        [
+         1.165,
+         1.1188
+        ],
+        [
+         1.17,
+         1.1188
+        ],
+        [
+         1.175,
+         1.1188
+        ],
+        [
+         1.18,
+         1.1188
+        ],
+        [
+         1.185,
+         1.1188
+        ],
+        [
+         1.19,
+         1.1188
+        ],
+        [
+         1.195,
+         1.1188
+        ],
+        [
+         1.2,
+         1.1188
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400
+      },
+      {
+       "note": "vl",
+       "chart": "fx1",
+       "at": [
+        1.16,
+        1.133
+       ],
+       "text": "option",
+       "size": 19,
+       "tone": "green"
+      }
+     ],
+     "speak": "The option pays the market rate below 1 point one nought, and 1 point one nought above it, plus its premium either way."
+    },
+    {
+     "say": "Its worst case, 1.1188, is worse than the forward's 1.0881. An out-of-the-money option is insurance with an excess. What you get for that is the upside: if the euro falls, you buy it cheap.",
+     "do": [
+      {
+       "box": "w",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 110,
+       "text": "option worst 1.1188",
+       "sub": "vs forward 1.0881",
+       "tone": "red"
+      },
+      {
+       "box": "up",
+       "x": 520,
+       "y": 210,
+       "w": 250,
+       "h": 110,
+       "text": "euro falls:",
+       "sub": "option buys it cheap",
+       "tone": "green"
+      }
+     ],
+     "speak": "Its worst case, 1 point one one eight eight, is worse than the forward's 1 point nought eight eight one. An out-of-the-money option is insurance with an excess. What you get for that is the upside: if the euro falls, you buy it cheap."
+    },
+    {
+     "say": "Read every line against the dashed diagonal. Below it, the structure saves money compared with no hedge. Above it, it costs.",
+     "do": [
+      {
+       "note": "n",
+       "x": 645,
+       "y": 360,
+       "text": "below the diagonal",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 645,
+       "y": 388,
+       "text": "= saving vs no hedge",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "No-premium structures",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Companies often won't pay a premium, so they sell something to fund the option. The zero-cost collar buys the 1.10 call and sells a euro put at 1.0769. Protected above 1.10, but obliged to pay 1.0769 if the euro falls. Almost all the benefit is sold.",
+     "do": [
+      {
+       "chart": "fx2",
+       "x": 60,
+       "y": 80,
+       "w": 430,
+       "h": 340,
+       "title": "dollars paid per euro, at payment",
+       "xd": [
+        1.0,
+        1.225
+       ],
+       "yd": [
+        0.99,
+        1.21
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.05,
+         "1.05"
+        ],
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ],
+       "xt": [
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.05,
+         "1.05"
+        ],
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ]
+      },
+      {
+       "series": "u",
+       "chart": "fx2",
+       "pts": [
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.005,
+         1.005
+        ],
+        [
+         1.01,
+         1.01
+        ],
+        [
+         1.015,
+         1.015
+        ],
+        [
+         1.02,
+         1.02
+        ],
+        [
+         1.025,
+         1.025
+        ],
+        [
+         1.03,
+         1.03
+        ],
+        [
+         1.035,
+         1.035
+        ],
+        [
+         1.04,
+         1.04
+        ],
+        [
+         1.045,
+         1.045
+        ],
+        [
+         1.05,
+         1.05
+        ],
+        [
+         1.055,
+         1.055
+        ],
+        [
+         1.06,
+         1.06
+        ],
+        [
+         1.065,
+         1.065
+        ],
+        [
+         1.07,
+         1.07
+        ],
+        [
+         1.075,
+         1.075
+        ],
+        [
+         1.08,
+         1.08
+        ],
+        [
+         1.085,
+         1.085
+        ],
+        [
+         1.09,
+         1.09
+        ],
+        [
+         1.095,
+         1.095
+        ],
+        [
+         1.1,
+         1.1
+        ],
+        [
+         1.105,
+         1.105
+        ],
+        [
+         1.11,
+         1.11
+        ],
+        [
+         1.115,
+         1.115
+        ],
+        [
+         1.12,
+         1.12
+        ],
+        [
+         1.125,
+         1.125
+        ],
+        [
+         1.13,
+         1.13
+        ],
+        [
+         1.135,
+         1.135
+        ],
+        [
+         1.14,
+         1.14
+        ],
+        [
+         1.145,
+         1.145
+        ],
+        [
+         1.15,
+         1.15
+        ],
+        [
+         1.155,
+         1.155
+        ],
+        [
+         1.16,
+         1.16
+        ],
+        [
+         1.165,
+         1.165
+        ],
+        [
+         1.17,
+         1.17
+        ],
+        [
+         1.175,
+         1.175
+        ],
+        [
+         1.18,
+         1.18
+        ],
+        [
+         1.185,
+         1.185
+        ],
+        [
+         1.19,
+         1.19
+        ],
+        [
+         1.195,
+         1.195
+        ],
+        [
+         1.2,
+         1.2
+        ]
+       ],
+       "dash": true
+      },
+      {
+       "note": "ul",
+       "chart": "fx2",
+       "at": [
+        1.165,
+        1.02
+       ],
+       "text": "dashed: unhedged",
+       "size": 18
+      },
+      {
+       "series": "c",
+       "chart": "fx2",
+       "pts": [
+        [
+         1.0,
+         1.0769
+        ],
+        [
+         1.005,
+         1.0769
+        ],
+        [
+         1.01,
+         1.0769
+        ],
+        [
+         1.015,
+         1.0769
+        ],
+        [
+         1.02,
+         1.0769
+        ],
+        [
+         1.025,
+         1.0769
+        ],
+        [
+         1.03,
+         1.0769
+        ],
+        [
+         1.035,
+         1.0769
+        ],
+        [
+         1.04,
+         1.0769
+        ],
+        [
+         1.045,
+         1.0769
+        ],
+        [
+         1.05,
+         1.0769
+        ],
+        [
+         1.055,
+         1.0769
+        ],
+        [
+         1.06,
+         1.0769
+        ],
+        [
+         1.065,
+         1.0769
+        ],
+        [
+         1.07,
+         1.0769
+        ],
+        [
+         1.075,
+         1.0769
+        ],
+        [
+         1.08,
+         1.08
+        ],
+        [
+         1.085,
+         1.085
+        ],
+        [
+         1.09,
+         1.09
+        ],
+        [
+         1.095,
+         1.095
+        ],
+        [
+         1.1,
+         1.1
+        ],
+        [
+         1.105,
+         1.1
+        ],
+        [
+         1.11,
+         1.1
+        ],
+        [
+         1.115,
+         1.1
+        ],
+        [
+         1.12,
+         1.1
+        ],
+        [
+         1.125,
+         1.1
+        ],
+        [
+         1.13,
+         1.1
+        ],
+        [
+         1.135,
+         1.1
+        ],
+        [
+         1.14,
+         1.1
+        ],
+        [
+         1.145,
+         1.1
+        ],
+        [
+         1.15,
+         1.1
+        ],
+        [
+         1.155,
+         1.1
+        ],
+        [
+         1.16,
+         1.1
+        ],
+        [
+         1.165,
+         1.1
+        ],
+        [
+         1.17,
+         1.1
+        ],
+        [
+         1.175,
+         1.1
+        ],
+        [
+         1.18,
+         1.1
+        ],
+        [
+         1.185,
+         1.1
+        ],
+        [
+         1.19,
+         1.1
+        ],
+        [
+         1.195,
+         1.1
+        ],
+        [
+         1.2,
+         1.1
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400
+      },
+      {
+       "note": "cl",
+       "chart": "fx2",
+       "at": [
+        1.025,
+        1.088
+       ],
+       "text": "collar",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 110,
+       "text": "collar",
+       "sub": "pays 1.0769 to 1.10",
+       "tone": "amber"
+      }
+     ],
+     "speak": "Companies often won't pay a premium, so they sell something to fund the option. The zero-cost collar buys the one point one nought call and sells a euro put at one point nought seven six nine. Protected above one point one nought, but obliged to pay one point nought seven six nine if the euro falls. Almost all the benefit is sold."
+    },
+    {
+     "say": "The participating forward buys the same call, but sells the 1.10 put on only 61.8 percent of the amount. So below 1.10 it keeps a share of the benefit. At 1.00 it pays 1.0618.",
+     "do": [
+      {
+       "series": "pf",
+       "chart": "fx2",
+       "pts": [
+        [
+         1.0,
+         1.0618
+        ],
+        [
+         1.005,
+         1.0637
+        ],
+        [
+         1.01,
+         1.0656
+        ],
+        [
+         1.015,
+         1.0675
+        ],
+        [
+         1.02,
+         1.0694
+        ],
+        [
+         1.025,
+         1.0714
+        ],
+        [
+         1.03,
+         1.0733
+        ],
+        [
+         1.035,
+         1.0752
+        ],
+        [
+         1.04,
+         1.0771
+        ],
+        [
+         1.045,
+         1.079
+        ],
+        [
+         1.05,
+         1.0809
+        ],
+        [
+         1.055,
+         1.0828
+        ],
+        [
+         1.06,
+         1.0847
+        ],
+        [
+         1.065,
+         1.0866
+        ],
+        [
+         1.07,
+         1.0885
+        ],
+        [
+         1.075,
+         1.0905
+        ],
+        [
+         1.08,
+         1.0924
+        ],
+        [
+         1.085,
+         1.0943
+        ],
+        [
+         1.09,
+         1.0962
+        ],
+        [
+         1.095,
+         1.0981
+        ],
+        [
+         1.1,
+         1.1
+        ],
+        [
+         1.105,
+         1.1
+        ],
+        [
+         1.11,
+         1.1
+        ],
+        [
+         1.115,
+         1.1
+        ],
+        [
+         1.12,
+         1.1
+        ],
+        [
+         1.125,
+         1.1
+        ],
+        [
+         1.13,
+         1.1
+        ],
+        [
+         1.135,
+         1.1
+        ],
+        [
+         1.14,
+         1.1
+        ],
+        [
+         1.145,
+         1.1
+        ],
+        [
+         1.15,
+         1.1
+        ],
+        [
+         1.155,
+         1.1
+        ],
+        [
+         1.16,
+         1.1
+        ],
+        [
+         1.165,
+         1.1
+        ],
+        [
+         1.17,
+         1.1
+        ],
+        [
+         1.175,
+         1.1
+        ],
+        [
+         1.18,
+         1.1
+        ],
+        [
+         1.185,
+         1.1
+        ],
+        [
+         1.19,
+         1.1
+        ],
+        [
+         1.195,
+         1.1
+        ],
+        [
+         1.2,
+         1.1
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1400
+      },
+      {
+       "note": "pl",
+       "chart": "fx2",
+       "at": [
+        1.04,
+        1.035
+       ],
+       "text": "participating",
+       "size": 19,
+       "tone": "purple"
+      },
+      {
+       "box": "b",
+       "x": 520,
+       "y": 210,
+       "w": 250,
+       "h": 110,
+       "text": "participating fwd",
+       "sub": "at 1.00 pays 1.0618",
+       "tone": "purple"
+      }
+     ],
+     "speak": "The participating forward buys the same call, but sells the 1 point one nought put on only 61 point eight percent of the amount. So below 1 point one nought it keeps a share of the benefit. At 1 point nought nought it pays 1 point nought six one eight."
+    },
+    {
+     "say": "Both cap the bad outcome and keep part of the good one. Neither is free. The premium was paid in benefit given up.",
+     "do": [
+      {
+       "note": "n",
+       "x": 645,
+       "y": 370,
+       "text": "\"no premium\" ≠ free",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The seagull",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last, the seagull. Buy the 1.10 call, sell a 1.14 call, and sell a put at 1.0576, so the premiums net to zero. Where does a seagull stop protecting? Pause and decide.",
+     "do": [
+      {
+       "chart": "fx3",
+       "x": 60,
+       "y": 80,
+       "w": 430,
+       "h": 340,
+       "title": "dollars paid per euro, at payment",
+       "xd": [
+        1.0,
+        1.225
+       ],
+       "yd": [
+        0.99,
+        1.21
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.05,
+         "1.05"
+        ],
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ],
+       "xt": [
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.05,
+         "1.05"
+        ],
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ]
+      },
+      {
+       "series": "u",
+       "chart": "fx3",
+       "pts": [
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.005,
+         1.005
+        ],
+        [
+         1.01,
+         1.01
+        ],
+        [
+         1.015,
+         1.015
+        ],
+        [
+         1.02,
+         1.02
+        ],
+        [
+         1.025,
+         1.025
+        ],
+        [
+         1.03,
+         1.03
+        ],
+        [
+         1.035,
+         1.035
+        ],
+        [
+         1.04,
+         1.04
+        ],
+        [
+         1.045,
+         1.045
+        ],
+        [
+         1.05,
+         1.05
+        ],
+        [
+         1.055,
+         1.055
+        ],
+        [
+         1.06,
+         1.06
+        ],
+        [
+         1.065,
+         1.065
+        ],
+        [
+         1.07,
+         1.07
+        ],
+        [
+         1.075,
+         1.075
+        ],
+        [
+         1.08,
+         1.08
+        ],
+        [
+         1.085,
+         1.085
+        ],
+        [
+         1.09,
+         1.09
+        ],
+        [
+         1.095,
+         1.095
+        ],
+        [
+         1.1,
+         1.1
+        ],
+        [
+         1.105,
+         1.105
+        ],
+        [
+         1.11,
+         1.11
+        ],
+        [
+         1.115,
+         1.115
+        ],
+        [
+         1.12,
+         1.12
+        ],
+        [
+         1.125,
+         1.125
+        ],
+        [
+         1.13,
+         1.13
+        ],
+        [
+         1.135,
+         1.135
+        ],
+        [
+         1.14,
+         1.14
+        ],
+        [
+         1.145,
+         1.145
+        ],
+        [
+         1.15,
+         1.15
+        ],
+        [
+         1.155,
+         1.155
+        ],
+        [
+         1.16,
+         1.16
+        ],
+        [
+         1.165,
+         1.165
+        ],
+        [
+         1.17,
+         1.17
+        ],
+        [
+         1.175,
+         1.175
+        ],
+        [
+         1.18,
+         1.18
+        ],
+        [
+         1.185,
+         1.185
+        ],
+        [
+         1.19,
+         1.19
+        ],
+        [
+         1.195,
+         1.195
+        ],
+        [
+         1.2,
+         1.2
+        ]
+       ],
+       "dash": true
+      },
+      {
+       "note": "ul",
+       "chart": "fx3",
+       "at": [
+        1.165,
+        1.02
+       ],
+       "text": "dashed: unhedged",
+       "size": 18
+      },
+      {
+       "series": "sg",
+       "chart": "fx3",
+       "pts": [
+        [
+         1.0,
+         1.0576
+        ],
+        [
+         1.005,
+         1.0576
+        ],
+        [
+         1.01,
+         1.0576
+        ],
+        [
+         1.015,
+         1.0576
+        ],
+        [
+         1.02,
+         1.0576
+        ],
+        [
+         1.025,
+         1.0576
+        ],
+        [
+         1.03,
+         1.0576
+        ],
+        [
+         1.035,
+         1.0576
+        ],
+        [
+         1.04,
+         1.0576
+        ],
+        [
+         1.045,
+         1.0576
+        ],
+        [
+         1.05,
+         1.0576
+        ],
+        [
+         1.055,
+         1.0576
+        ],
+        [
+         1.06,
+         1.06
+        ],
+        [
+         1.065,
+         1.065
+        ],
+        [
+         1.07,
+         1.07
+        ],
+        [
+         1.075,
+         1.075
+        ],
+        [
+         1.08,
+         1.08
+        ],
+        [
+         1.085,
+         1.085
+        ],
+        [
+         1.09,
+         1.09
+        ],
+        [
+         1.095,
+         1.095
+        ],
+        [
+         1.1,
+         1.1
+        ],
+        [
+         1.105,
+         1.1
+        ],
+        [
+         1.11,
+         1.1
+        ],
+        [
+         1.115,
+         1.1
+        ],
+        [
+         1.12,
+         1.1
+        ],
+        [
+         1.125,
+         1.1
+        ],
+        [
+         1.13,
+         1.1
+        ],
+        [
+         1.135,
+         1.1
+        ],
+        [
+         1.14,
+         1.1
+        ],
+        [
+         1.145,
+         1.105
+        ],
+        [
+         1.15,
+         1.11
+        ],
+        [
+         1.155,
+         1.115
+        ],
+        [
+         1.16,
+         1.12
+        ],
+        [
+         1.165,
+         1.125
+        ],
+        [
+         1.17,
+         1.13
+        ],
+        [
+         1.175,
+         1.135
+        ],
+        [
+         1.18,
+         1.14
+        ],
+        [
+         1.185,
+         1.145
+        ],
+        [
+         1.19,
+         1.15
+        ],
+        [
+         1.195,
+         1.155
+        ],
+        [
+         1.2,
+         1.16
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600
+      },
+      {
+       "note": "sl",
+       "chart": "fx3",
+       "at": [
+        1.12,
+        1.085
+       ],
+       "text": "seagull",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "box": "a",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 110,
+       "text": "seagull",
+       "sub": "three legs, zero net",
+       "tone": "red"
+      }
+     ],
+     "speak": "Last, the seagull. Buy the one point one nought call, sell a one point one four call, and sell a put at one point nought five seven six, so the premiums net to zero. Where does a seagull stop protecting? Pause and decide.",
+     "ask": {
+      "q": "Seagull: buy a 1.10 call, sell a 1.14 call and a 1.0576 put. Where does it stop protecting?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "It protects only between 1.10 and 1.14. Above that, each extra cent costs the importer again. At 1.20 it pays 1.16. It's the only line that comes back up to meet the diagonal. That's the hole.",
+     "do": [
+      {
+       "dot": "d",
+       "chart": "fx3",
+       "at": [
+        1.2,
+        1.16
+       ],
+       "text": "1.16",
+       "dx": 10,
+       "dy": 0,
+       "anchor": "start"
+      },
+      {
+       "box": "b",
+       "x": 520,
+       "y": 205,
+       "w": 250,
+       "h": 90,
+       "text": "above 1.14:",
+       "sub": "cover runs out",
+       "tone": "red"
+      }
+     ],
+     "speak": "It protects only between one point one nought and one point one four. Above that, each extra cent costs the importer again. At one point two nought it pays one point one six. It's the only line that comes back up to meet the diagonal. That's the hole."
+    },
+    {
+     "say": "The moves that frighten a treasurer, a very big jump in the euro, are exactly where a seagull stops covering. Fair if you know it. A trap if you bought it for the tail.",
+     "do": [
+      {
+       "box": "c",
+       "x": 520,
+       "y": 310,
+       "w": 250,
+       "h": 100,
+       "text": "not tail cover",
+       "sub": "\"zero cost\" ≠ free",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two practical notes. Firms often hedge only part of a forecast payment and add in steps, because a hedge on money that never arrives is a bet. And accounting rules shape the choice, so the finance team belongs in the room.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 40,
+       "text": "hedge what's certain; add in steps as the date nears",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now proof that a hedge's price moves with fear. On 19 February 2020 the S&P 500 closed at a record, and the VIX, the market's gauge of thirty-day implied volatility, closed at 14.38. Protection was cheap, and few wanted it.",
+     "do": [
+      {
+       "box": "feb",
+       "x": 40,
+       "y": 70,
+       "w": 300,
+       "h": 110,
+       "text": "19 Feb 2020",
+       "sub": "S&P record · VIX 14.38",
+       "tone": "green"
+      }
+     ],
+     "speak": "Now proof that a hedge's price moves with fear. On 19 February 2020 the S and P 500 closed at a record, and the VIX, the market's gauge of thirty-day implied volatility, closed at 14 point three eight. Protection was cheap, and few wanted it."
+    },
+    {
+     "say": "By 16 March the index was 29.5 percent below that peak, and the VIX closed at 82.69, the highest close in a series going back to 1990.",
+     "do": [
+      {
+       "box": "mar",
+       "x": 460,
+       "y": 70,
+       "w": 300,
+       "h": 110,
+       "text": "16 Mar 2020",
+       "sub": "S&P −29.5% · VIX 82.69",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "feb",
+        "mar"
+       ],
+       "label": "4 weeks",
+       "tone": "red"
+      }
+     ],
+     "speak": "By 16 March the index was 29 point five percent below that peak, and the VIX closed at 82 point six nine, the highest close in a series going back to 1990."
+    },
+    {
+     "say": "Price the same three-month put, 10 percent below the market, in each world. At 15 percent volatility it costs 0.26 percent of the portfolio. At 60 percent, 7.01 percent. Same insurance, about 27 times the price.",
+     "do": [
+      {
+       "chart": "ep",
+       "x": 200,
+       "y": 200,
+       "w": 400,
+       "h": 220,
+       "title": "3-month 90% put, % of portfolio",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        8
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "vol 15%"
+        ],
+        [
+         2,
+         "vol 60%"
+        ]
+       ]
+      },
+      {
+       "bars": "eb",
+       "chart": "ep",
+       "data": [
+        [
+         1,
+         0.26,
+         "0.26%",
+         "green"
+        ],
+        [
+         2,
+         7.01,
+         "7.01%",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "note": "x27",
+       "x": 690,
+       "y": 300,
+       "text": "× 27",
+       "size": 34,
+       "tone": "amber"
+      }
+     ],
+     "speak": "Price the same three-month put, 10 percent below the market, in each world. At 15 percent volatility it costs nought point two six percent of the portfolio. At 60 percent, 7 point nought one percent. Same insurance, about 27 times the price."
+    },
+    {
+     "say": "The 60 is a round illustration, not 82.69, because the VIX measures thirty days and three-month options were priced lower: VIX3M closed at 67.70.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 40,
+       "text": "60% = an illustration for three months (VIX3M was 67.70)",
+       "size": 20
+      }
+     ],
+     "speak": "The 60 is a round illustration, not 82 point six nine, because the VIX measures thirty days and three-month options were priced lower: VIX three M closed at 67 point seven nought."
+    },
+    {
+     "say": "By 16 June the index was 31 percent above the March close. A put bought at the panic price would have expired worthless. Like umbrellas: a pound in the sunshine, ten pounds once it pours.",
+     "do": [
+      {
+       "icon": "um",
+       "name": "umbrella",
+       "x": 40,
+       "y": 250,
+       "s": 0.9,
+       "tone": "amber"
+      },
+      {
+       "note": "un",
+       "x": 100,
+       "y": 375,
+       "text": "the rain price",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: the committee wants cover",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stand in that moment, as the lesson's drill does. A $10m portfolio tracking the S&P 500, unhedged, at the close on 16 March 2020. The committee wants three months of cover. Assume a flat 60 percent volatility.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "16 March 2020 · down 29.5% · VIX at a record",
+       "size": 24,
+       "tone": "red"
+      }
+     ],
+     "speak": "Stand in that moment, as the lesson's drill does. A ten million dollar portfolio tracking the S and P five hundred, unhedged, at the close on sixteen March twenty twenty. The committee wants three months of cover. Assume a flat sixty percent volatility."
+    },
+    {
+     "say": "At-the-money puts cost about 11.9 percent of the portfolio. Puts 10 percent out cost about 7, for a worst case of about 17 percent more.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 70,
+       "text": "at-the-money puts: cost 11.9%",
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 70,
+       "text": "90% puts: cost 7.0% · worst case about −17%",
+       "tone": "amber"
+      }
+     ],
+     "speak": "At-the-money puts cost about 11 point nine percent of the portfolio. Puts 10 percent out cost about 7, for a worst case of about 17 percent more."
+    },
+    {
+     "say": "A collar, the 90 put and a sold 120 call, nets only about 1.6 percent, with a worst case of 11.6 more and gains capped at 20. When volatility is dear, the leg you sell pays well too, though real skew would make it cost more.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 70,
+       "text": "collar 90/120: net 1.6% · worst −11.6% · cap +20%",
+       "tone": "green"
+      }
+     ],
+     "speak": "A collar, the 90 put and a sold 120 call, nets only about 1 point six percent, with a worst case of 11 point six more and gains capped at 20. When volatility is dear, the leg you sell pays well too, though real skew would make it cost more."
+    },
+    {
+     "say": "Or wait for volatility to fall, fully exposed. A week later the index was another 6.2 percent lower, the VIX still 61.59. Hindsight favoured the unhedged, and that proves nothing. A decision is graded on the prices and the mandate at the time.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 70,
+       "text": "wait: a week later −6.2% more, VIX still 61.59",
+       "tone": "red"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 420,
+       "text": "grade the decision on what was known then",
+       "size": 24,
+       "tone": "amber"
+      }
+     ],
+     "speak": "Or wait for volatility to fall, fully exposed. A week later the index was another 6 point two percent lower, the VIX still 61 point five nine. Hindsight favoured the unhedged, and that proves nothing. A decision is graded on the prices and the mandate at the time."
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Treasurers hedge fixed currency bills mainly with forwards, and use options when the exposure is uncertain, like a bid that may not be won. Fund managers use put spreads and collars around a known window. Investors with one big holding use collars.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 70,
+       "text": "fixed invoice → forward",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 70,
+       "text": "uncertain bid → option",
+       "tone": "blue"
+      },
+      {
+       "box": "c",
+       "x": 40,
+       "y": 150,
+       "w": 350,
+       "h": 70,
+       "text": "hard limit → put",
+       "tone": "blue"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 150,
+       "w": 350,
+       "h": 70,
+       "text": "no budget → collar",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A hedge is also a position with Greeks. A bought put gains when volatility jumps and bleeds when markets are calm. That's why a hedge can look like a drag for years.",
+     "do": [
+      {
+       "box": "g",
+       "x": 40,
+       "y": 235,
+       "w": 720,
+       "h": 70,
+       "text": "bought put: gains on vol jumps, bleeds when calm",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Options tend to be poor value right after a spike, or when the exposure is certain and a forward does it for no premium. And always list the legs you're short: each sold leg has a tail where it behaves like the thing you hedged.",
+     "do": [
+      {
+       "box": "gv",
+       "x": 40,
+       "y": 320,
+       "w": 350,
+       "h": 100,
+       "text": "good value:",
+       "sub": "uncertain, hard limit, calm vol",
+       "tone": "green"
+      },
+      {
+       "box": "pv",
+       "x": 410,
+       "y": 320,
+       "w": 350,
+       "h": 100,
+       "text": "poor value:",
+       "sub": "after a spike, certain exposure",
+       "tone": "red"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 40,
+       "text": "always list the legs you are SHORT",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why care? Hedging is where options earn their keep, and where they cost the most when used carelessly. This lesson describes how hedges are built and priced. It hasn't been tested here as a strategy, and none of it is advice.",
+     "do": [
+      {
+       "hide": "a"
+      },
+      {
+       "hide": "b"
+      },
+      {
+       "hide": "c"
+      },
+      {
+       "hide": "d"
+      },
+      {
+       "hide": "z"
+      },
+      {
+       "note": "wc",
+       "x": 400,
+       "y": 40,
+       "text": "why traders care",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "w",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 150,
+       "text": "how hedges are built and priced",
+       "sub": "not tested here as a strategy · description, not advice",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A treasurer says: the option cost us $188,000 and expired unused, so it was a waste. The premium bought a defined worst case. The euro not rising is the outcome the hedge was meant to be wasted in.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 62,
+       "text": "calling an unused hedge a waste",
+       "tone": "red",
+       "size": 21
+      }
+     ],
+     "speak": "A treasurer says: the option cost us a hundred and eighty eight thousand dollars and expired unused, so it was a waste. The premium bought a defined worst case. The euro not rising is the outcome the hedge was meant to be wasted in."
+    },
+    {
+     "say": "Hedging a different date or thing: a one-month put against a six-month exposure leaves five months open. Pricing a collar at flat volatility. Hedging more than you have, which becomes a bet the other way.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 132,
+       "w": 720,
+       "h": 62,
+       "text": "hedging a different date or instrument",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "c",
+       "x": 40,
+       "y": 204,
+       "w": 720,
+       "h": 62,
+       "text": "pricing a collar at flat volatility",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "d",
+       "x": 40,
+       "y": 276,
+       "w": 720,
+       "h": 62,
+       "text": "hedging more than you have",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And treating the strike as the loss limit. The floor is the strike minus the premium, and with a put spread it stops at the lower strike.",
+     "do": [
+      {
+       "box": "e",
+       "x": 40,
+       "y": 348,
+       "w": 720,
+       "h": 62,
+       "text": "treating the strike as the loss limit",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A hedge buys a better worst case for a certain cost, and on average it costs money, as insurance does. The put's floor is the strike minus today's price minus the premium.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 85,
+       "text": "floor = K − S₀ − P, fixed on day one",
+       "sub": "a hedge buys a worst case; on average it costs",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every cheaper hedge is a different shape. The put spread has a hole below, the collar a cap above, and the seagull is not tail cover.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 85,
+       "text": "cheaper = a different shape",
+       "sub": "always ask where the hole is",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Size by beta and expect basis risk. Forward for certainty, option for contingency. And set the budget in calm, because the same cover cost about 27 times as much after the March 2020 spike.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 85,
+       "text": "size by beta · forward vs option",
+       "sub": "set the budget in calm, not panic",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The tail-risk class takes this to a whole portfolio, and the full lesson has live calculators and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: live calculators and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

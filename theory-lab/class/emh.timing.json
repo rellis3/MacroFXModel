@@ -1,0 +1,1880 @@
+{
+ "slug": "emh",
+ "hash": "6fcae89e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1081.94,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.605,
+     "Let's start with an old joke."
+    ],
+    [
+     4.885,
+     8.619,
+     "An economist walks past a twenty-dollar bill lying on the pavement."
+    ],
+    [
+     8.899,
+     12.44,
+     "He says it can't be real, or someone would have picked it up already."
+    ]
+   ],
+   "end": 12.44
+  },
+  {
+   "start": 13.19,
+   "sents": [
+    [
+     13.19,
+     14.513,
+     "It sounds silly."
+    ],
+    [
+     14.793,
+     17.331,
+     "But think about a truly crowded pavement."
+    ],
+    [
+     17.611,
+     19.723,
+     "A real bill wouldn't last long."
+    ],
+    [
+     20.003,
+     22.222,
+     "Someone would grab it within seconds."
+    ]
+   ],
+   "end": 22.222
+  },
+  {
+   "start": 22.972,
+   "sents": [
+    [
+     22.972,
+     26.748,
+     "A financial market is about the most crowded pavement there is."
+    ],
+    [
+     27.028,
+     32.895,
+     "Thousands of professional traders, each paid to spot free money, are staring at the same prices you are."
+    ]
+   ],
+   "end": 32.895
+  },
+  {
+   "start": 33.645,
+   "sents": [
+    [
+     33.645,
+     39.682,
+     "So if a pattern in prices reliably predicted the future, and cost nothing to use, they would trade it."
+    ],
+    [
+     39.962,
+     43.887,
+     "Their buying and selling would push the price until the pattern disappeared."
+    ]
+   ],
+   "end": 43.887
+  },
+  {
+   "start": 45.187,
+   "sents": [
+    [
+     45.187,
+     50.073,
+     "That idea has a name: the Efficient Market Hypothesis, or EMH for short."
+    ]
+   ],
+   "end": 50.073
+  },
+  {
+   "start": 50.823,
+   "sents": [
+    [
+     50.823,
+     55.239,
+     "It does not say prices are always right about what a company is truly worth."
+    ],
+    [
+     55.519,
+     57.353,
+     "The claim is narrower."
+    ]
+   ],
+   "end": 57.353
+  },
+  {
+   "start": 58.103,
+   "sents": [
+    [
+     58.103,
+     62.711,
+     "It says a price already reflects everything that is cheap and available to know."
+    ],
+    [
+     62.991,
+     66.554,
+     "So you can't use that information to predict the next surprise."
+    ]
+   ],
+   "end": 66.554
+  },
+  {
+   "start": 67.304,
+   "sents": [
+    [
+     67.304,
+     71.379,
+     "Nobody in quantitative finance thinks it is perfectly true."
+    ],
+    [
+     71.659,
+     74.688,
+     "It is used as the default, the null hypothesis."
+    ],
+    [
+     74.968,
+     81.155,
+     "That means the starting assumption you must argue your way past, with evidence, before you trust a new strategy."
+    ]
+   ],
+   "end": 81.155
+  },
+  {
+   "start": 81.905,
+   "sents": [
+    [
+     81.905,
+     85.489,
+     "And the interesting cases are where using an edge is not free."
+    ],
+    [
+     85.769,
+     90.121,
+     "When it needs capital, patience, leverage, or a risk other people won't carry."
+    ],
+    [
+     90.401,
+     92.683,
+     "That's where real effects tend to live."
+    ]
+   ],
+   "end": 92.683
+  },
+  {
+   "start": 93.983,
+   "sents": [
+    [
+     93.983,
+     96.65,
+     "Here's what efficiency looks like in a picture."
+    ],
+    [
+     96.93,
+     98.722,
+     "Each dot is one day."
+    ],
+    [
+     99.002,
+     102.693,
+     "Across is today's return, the percentage change in price."
+    ],
+    [
+     102.973,
+     104.957,
+     "Up is tomorrow's return."
+    ]
+   ],
+   "end": 104.957
+  },
+  {
+   "start": 105.707,
+   "sents": [
+    [
+     105.707,
+     109.931,
+     "If today's move told you about tomorrow's, the cloud would lean, like a slope."
+    ],
+    [
+     110.211,
+     112.493,
+     "Instead it is a shapeless blob."
+    ]
+   ],
+   "end": 112.493
+  },
+  {
+   "start": 113.243,
+   "sents": [
+    [
+     113.243,
+     117.617,
+     "Redraw it with fresh random points and you get a new blob, but never a pattern."
+    ],
+    [
+     117.897,
+     120.435,
+     "There's nothing to eventually stumble onto."
+    ]
+   ],
+   "end": 120.435
+  },
+  {
+   "start": 121.185,
+   "sents": [
+    [
+     121.185,
+     128.375,
+     "Finding a consistent slope here, after costs and on data you didn't use to find it, is what a real anomaly would look like."
+    ]
+   ],
+   "end": 128.375
+  },
+  {
+   "start": 129.675,
+   "sents": [
+    [
+     129.675,
+     131.787,
+     "Now look at prices over time."
+    ],
+    [
+     132.067,
+     138.04,
+     "These five paths all start at the same price, 100, and follow exactly the same random rule."
+    ]
+   ],
+   "end": 138.04
+  },
+  {
+   "start": 138.79,
+   "sents": [
+    [
+     138.79,
+     142.822,
+     "Each day adds a surprise that is just as likely to be up as down."
+    ],
+    [
+     143.102,
+     147.134,
+     "And by the end they have drifted apart: some above the start, some below."
+    ]
+   ],
+   "end": 147.134
+  },
+  {
+   "start": 147.884,
+   "sents": [
+    [
+     147.884,
+     149.975,
+     "Nothing changed partway through."
+    ],
+    [
+     150.255,
+     154.265,
+     "The spread is only unpredictable shocks, piling up step by step."
+    ],
+    [
+     154.545,
+     157.276,
+     "No one could have forecast which path would happen."
+    ]
+   ],
+   "end": 157.276
+  },
+  {
+   "start": 158.576,
+   "sents": [
+    [
+     158.576,
+     160.197,
+     "Let's write that down."
+    ],
+    [
+     160.477,
+     162.077,
+     "Call the price P."
+    ],
+    [
+     162.357,
+     166.987,
+     "Today's price is P sub t, and yesterday's is P sub t minus one."
+    ]
+   ],
+   "end": 166.987
+  },
+  {
+   "start": 167.737,
+   "sents": [
+    [
+     167.737,
+     171.683,
+     "The simplest model says today's price equals yesterday's price."
+    ]
+   ],
+   "end": 171.683
+  },
+  {
+   "start": 172.433,
+   "sents": [
+    [
+     172.433,
+     173.905,
+     "Plus a surprise."
+    ],
+    [
+     174.185,
+     176.66,
+     "We write it with the Greek letter epsilon."
+    ],
+    [
+     176.94,
+     181.185,
+     "It's the part of today's change that nobody could know at yesterday's close."
+    ]
+   ],
+   "end": 181.185
+  },
+  {
+   "start": 181.935,
+   "sents": [
+    [
+     181.935,
+     185.754,
+     "In words: tomorrow's price is today's price, plus a surprise."
+    ],
+    [
+     186.034,
+     187.015,
+     "That's it."
+    ],
+    [
+     187.295,
+     191.349,
+     "Everything the model says lives in what we assume about that surprise."
+    ]
+   ],
+   "end": 191.349
+  },
+  {
+   "start": 192.649,
+   "sents": [
+    [
+     192.649,
+     195.358,
+     "Here is the assumption EMH needs."
+    ],
+    [
+     195.638,
+     197.067,
+     "Two new symbols."
+    ],
+    [
+     197.347,
+     203.107,
+     "E, in square brackets, means the expected value: the average you'd predict before you see the outcome."
+    ]
+   ],
+   "end": 203.107
+  },
+  {
+   "start": 203.857,
+   "sents": [
+    [
+     203.857,
+     206.375,
+     "The curly F is the information set."
+    ],
+    [
+     206.655,
+     211.903,
+     "Everything knowable as of yesterday: past prices, news, filings, macro data, all of it."
+    ],
+    [
+     212.183,
+     213.996,
+     "The bar means given that."
+    ]
+   ],
+   "end": 213.996
+  },
+  {
+   "start": 214.746,
+   "sents": [
+    [
+     214.746,
+     216.431,
+     "And it equals zero."
+    ],
+    [
+     216.711,
+     220.615,
+     "Given everything you know, your best forecast of the surprise is zero."
+    ]
+   ],
+   "end": 220.615
+  },
+  {
+   "start": 221.365,
+   "sents": [
+    [
+     221.365,
+     224.629,
+     "Careful: that doesn't mean the surprise is always zero."
+    ],
+    [
+     224.909,
+     226.488,
+     "Prices do move."
+    ],
+    [
+     226.768,
+     230.181,
+     "It means you can't use what you already know to predict which way."
+    ]
+   ],
+   "end": 230.181
+  },
+  {
+   "start": 230.931,
+   "sents": [
+    [
+     230.931,
+     234.43,
+     "Its typical size, the volatility, can still be forecast."
+    ],
+    [
+     234.71,
+     236.737,
+     "Only its direction can't."
+    ],
+    [
+     237.017,
+     240.601,
+     "The weak form takes the information to be past prices only."
+    ],
+    [
+     240.881,
+     243.889,
+     "The semi-strong form, all public information."
+    ]
+   ],
+   "end": 243.889
+  },
+  {
+   "start": 245.189,
+   "sents": [
+    [
+     245.189,
+     249.434,
+     "Take the average of our first equation, using everything known yesterday."
+    ],
+    [
+     249.714,
+     253.234,
+     "The surprise averages to zero, so this is what is left."
+    ]
+   ],
+   "end": 253.234
+  },
+  {
+   "start": 253.984,
+   "sents": [
+    [
+     253.984,
+     257.781,
+     "Your best forecast of tomorrow's price is simply today's price."
+    ],
+    [
+     258.061,
+     260.835,
+     "A process like that is called a martingale."
+    ],
+    [
+     261.115,
+     264.059,
+     "It is the object EMH actually predicts."
+    ]
+   ],
+   "end": 264.059
+  },
+  {
+   "start": 264.809,
+   "sents": [
+    [
+     264.809,
+     268.585,
+     "Think of a fair coin that has landed heads ten times in a row."
+    ],
+    [
+     268.865,
+     272.129,
+     "The honest guess for the next flip is still fifty-fifty."
+    ],
+    [
+     272.409,
+     274.307,
+     "The coin has no memory."
+    ]
+   ],
+   "end": 274.307
+  },
+  {
+   "start": 275.057,
+   "sents": [
+    [
+     275.057,
+     278.428,
+     "A martingale is a bit looser than a pure random walk."
+    ],
+    [
+     278.708,
+     280.756,
+     "It only pins down the average."
+    ],
+    [
+     281.036,
+     284.599,
+     "The size of the surprises is allowed to change over time."
+    ]
+   ],
+   "end": 284.599
+  },
+  {
+   "start": 285.349,
+   "sents": [
+    [
+     285.349,
+     287.205,
+     "In real markets it does."
+    ],
+    [
+     287.485,
+     290.407,
+     "Calm spells and wild spells cluster together."
+    ],
+    [
+     290.687,
+     295.402,
+     "That's why volatility research is a separate job from any directional signal."
+    ]
+   ],
+   "end": 295.402
+  },
+  {
+   "start": 296.702,
+   "sents": [
+    [
+     296.702,
+     298.515,
+     "So how would you test this?"
+    ],
+    [
+     298.795,
+     303.105,
+     "Define the return, r, as the change in price from one day to the next."
+    ],
+    [
+     303.385,
+     306.585,
+     "In this simple model, the return is just the surprise."
+    ]
+   ],
+   "end": 306.585
+  },
+  {
+   "start": 307.335,
+   "sents": [
+    [
+     307.335,
+     310.492,
+     "Now ask: does yesterday's return predict today's?"
+    ],
+    [
+     310.772,
+     314.911,
+     "The measure for that is the lag-one autocorrelation, written rho one."
+    ]
+   ],
+   "end": 314.911
+  },
+  {
+   "start": 315.661,
+   "sents": [
+    [
+     315.661,
+     321.015,
+     "Correlation is a number from minus one to plus one that says how much two things move together."
+    ],
+    [
+     321.295,
+     323.962,
+     "Here, today's return against yesterday's."
+    ]
+   ],
+   "end": 323.962
+  },
+  {
+   "start": 324.712,
+   "sents": [
+    [
+     324.712,
+     327.571,
+     "If the weak form holds, the true value is zero."
+    ],
+    [
+     327.851,
+     332.672,
+     "Yesterday's up day tells you nothing about today, just like yesterday's coin flip."
+    ]
+   ],
+   "end": 332.672
+  },
+  {
+   "start": 333.422,
+   "sents": [
+    [
+     333.422,
+     335.235,
+     "This can actually be checked."
+    ],
+    [
+     335.515,
+     340.891,
+     "You compute it from data and test whether it differs from zero by more than noise would produce."
+    ],
+    [
+     341.171,
+     344.713,
+     "That test sits under decades of market-efficiency research."
+    ]
+   ],
+   "end": 344.713
+  },
+  {
+   "start": 346.013,
+   "sents": [
+    [
+     346.013,
+     351.389,
+     "Eugene Fama, in 1970, split the hypothesis into three forms."
+    ],
+    [
+     351.669,
+     356.575,
+     "Each one claims more than the one before, and each rules out a different kind of strategy."
+    ]
+   ],
+   "end": 356.575
+  },
+  {
+   "start": 357.325,
+   "sents": [
+    [
+     357.325,
+     361.315,
+     "The weak form: prices already reflect all past prices and volumes."
+    ],
+    [
+     361.595,
+     367.952,
+     "If true, chart patterns and momentum signals built only from price history can't give a free, riskless edge."
+    ],
+    [
+     368.232,
+     371.304,
+     "This is the form our autocorrelation test checks."
+    ]
+   ],
+   "end": 371.304
+  },
+  {
+   "start": 372.054,
+   "sents": [
+    [
+     372.054,
+     376.022,
+     "The semi-strong form: prices reflect all public information."
+    ],
+    [
+     376.302,
+     378.67,
+     "Earnings, macro releases, news."
+    ],
+    [
+     378.95,
+     382.534,
+     "If true, studying public data gives no free edge either."
+    ],
+    [
+     382.814,
+     387.294,
+     "It's tested by checking how fast prices adjust after news comes out."
+    ]
+   ],
+   "end": 387.294
+  },
+  {
+   "start": 388.044,
+   "sents": [
+    [
+     388.044,
+     392.396,
+     "The strong form: prices reflect everything, even secret information."
+    ],
+    [
+     392.676,
+     394.937,
+     "Nobody seriously believes that."
+    ],
+    [
+     395.217,
+     399.633,
+     "Insider trading really does make money, which is exactly why it's illegal."
+    ]
+   ],
+   "end": 399.633
+  },
+  {
+   "start": 400.383,
+   "sents": [
+    [
+     400.383,
+     403.114,
+     "Think of three levels of an unbeatable game."
+    ],
+    [
+     403.394,
+     405.613,
+     "You can't win with past scoreboards."
+    ],
+    [
+     405.893,
+     408.986,
+     "You can't win even reading every public report."
+    ],
+    [
+     409.266,
+     411.655,
+     "And the extreme: not even with secrets."
+    ]
+   ],
+   "end": 411.655
+  },
+  {
+   "start": 412.955,
+   "sents": [
+    [
+     412.955,
+     415.686,
+     "Now the most important idea in this lesson."
+    ],
+    [
+     415.966,
+     420.489,
+     "To say a return was abnormal, you first need a model of what normal looks like."
+    ]
+   ],
+   "end": 420.489
+  },
+  {
+   "start": 421.239,
+   "sents": [
+    [
+     421.239,
+     426.721,
+     "Think of checking a bathroom scale, when the only test is against a second scale that might also be off."
+    ],
+    [
+     427.001,
+     429.348,
+     "If they disagree, which one is wrong?"
+    ]
+   ],
+   "end": 429.348
+  },
+  {
+   "start": 430.098,
+   "sents": [
+    [
+     430.098,
+     431.805,
+     "Markets are the same."
+    ],
+    [
+     432.085,
+     436.586,
+     "Every test of efficiency is secretly a test of two things bundled together."
+    ]
+   ],
+   "end": 436.586
+  },
+  {
+   "start": 437.336,
+   "sents": [
+    [
+     437.336,
+     443.629,
+     "Fama made this point himself, in 1970 and again in 1991."
+    ],
+    [
+     443.909,
+     446.811,
+     "So here's a question from the lesson's self-test."
+    ],
+    [
+     447.091,
+     450.781,
+     "Why can't a single test ever prove the market inefficient?"
+    ],
+    [
+     451.061,
+     452.683,
+     "Pause and decide."
+    ]
+   ],
+   "end": 452.683,
+   "ask": {
+    "q": "Why can't EMH ever be conclusively falsified by a single empirical test?",
+    "at": 452.683,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 461.433,
+   "sents": [
+    [
+     461.433,
+     469.241,
+     "Because if you find abnormal returns, either the market is inefficient, or your model of normal missed a risk you were being paid to carry."
+    ],
+    [
+     469.521,
+     472.23,
+     "Both explanations are always available."
+    ],
+    [
+     472.51,
+     474.643,
+     "No test separates the two."
+    ]
+   ],
+   "end": 474.643
+  },
+  {
+   "start": 475.393,
+   "sents": [
+    [
+     475.393,
+     478.316,
+     "This really happened with the size and value effects."
+    ],
+    [
+     478.596,
+     481.86,
+     "They looked like free returns against a one-factor model."
+    ],
+    [
+     482.14,
+     485.447,
+     "Then bigger models with more risk factors swallowed them."
+    ]
+   ],
+   "end": 485.447
+  },
+  {
+   "start": 486.747,
+   "sents": [
+    [
+     486.747,
+     489.072,
+     "Let's work an example from the lesson."
+    ],
+    [
+     489.352,
+     492.573,
+     "You have 500 daily returns for a currency pair."
+    ],
+    [
+     492.853,
+     496.501,
+     "You measure the autocorrelation and get 0.03."
+    ],
+    [
+     496.781,
+     499.32,
+     "Is that evidence against efficiency?"
+    ]
+   ],
+   "end": 499.32
+  },
+  {
+   "start": 500.07,
+   "sents": [
+    [
+     500.07,
+     504.977,
+     "First you need to know how much the estimate wobbles even when the true value is zero."
+    ],
+    [
+     505.257,
+     507.411,
+     "So here, I simulated it."
+    ],
+    [
+     507.691,
+     511.745,
+     "Two thousand samples of 500 returns, with no link at all."
+    ]
+   ],
+   "end": 511.745
+  },
+  {
+   "start": 512.495,
+   "sents": [
+    [
+     512.495,
+     515.609,
+     "Even pure noise gives values scattered around zero."
+    ],
+    [
+     515.889,
+     520.86,
+     "The rule of thumb: the standard error, the typical wobble, is one over the square root of n."
+    ]
+   ],
+   "end": 520.86
+  },
+  {
+   "start": 521.61,
+   "sents": [
+    [
+     521.61,
+     525.898,
+     "With 500 returns, that's one over the square root of 500."
+    ],
+    [
+     526.178,
+     528.333,
+     "About 0.045."
+    ],
+    [
+     528.613,
+     534.885,
+     "The usual bar for a real signal is about two standard errors, so roughly 0.09 either side."
+    ]
+   ],
+   "end": 534.885
+  },
+  {
+   "start": 535.635,
+   "sents": [
+    [
+     535.635,
+     537.704,
+     "Now our 0.03."
+    ],
+    [
+     537.984,
+     541.227,
+     "It's less than one standard error, well inside the band."
+    ],
+    [
+     541.507,
+     543.192,
+     "That's routine noise."
+    ],
+    [
+     543.472,
+     546.16,
+     "Building a strategy on it would be a mistake."
+    ]
+   ],
+   "end": 546.16
+  },
+  {
+   "start": 547.46,
+   "sents": [
+    [
+     547.46,
+     552.324,
+     "Now suppose the same 500 returns gave 0.15 instead."
+    ],
+    [
+     552.604,
+     556.103,
+     "That's more than three standard errors out, far beyond the band."
+    ]
+   ],
+   "end": 556.103
+  },
+  {
+   "start": 556.853,
+   "sents": [
+    [
+     556.853,
+     559.818,
+     "That's a real statistical signal in this sample."
+    ],
+    [
+     560.098,
+     563.341,
+     "Past returns do seem to help predict future ones."
+    ],
+    [
+     563.621,
+     565.733,
+     "But notice what you still don't know."
+    ]
+   ],
+   "end": 565.733
+  },
+  {
+   "start": 566.483,
+   "sents": [
+    [
+     566.483,
+     570.365,
+     "One: does it hold out of sample, on data you didn't use to find it?"
+    ],
+    [
+     570.645,
+     573.184,
+     "Two: does it survive real trading costs?"
+    ],
+    [
+     573.464,
+     577.731,
+     "Three: is it a true inefficiency, or payment for a risk your model ignored?"
+    ]
+   ],
+   "end": 577.731
+  },
+  {
+   "start": 578.481,
+   "sents": [
+    [
+     578.481,
+     583.622,
+     "A significant autocorrelation is the start of a research question, not the end of one."
+    ]
+   ],
+   "end": 583.622
+  },
+  {
+   "start": 584.922,
+   "sents": [
+    [
+     584.922,
+     587.781,
+     "Your turn, with the lesson's first practice round."
+    ],
+    [
+     588.061,
+     594.141,
+     "A year of daily returns, 250 of them, gives an autocorrelation of 0.10."
+    ],
+    [
+     594.421,
+     595.743,
+     "That looks big."
+    ],
+    [
+     596.023,
+     602.253,
+     "The standard error is one over the square root of 250, which is 0.0632."
+    ]
+   ],
+   "end": 602.253
+  },
+  {
+   "start": 603.003,
+   "sents": [
+    [
+     603.003,
+     606.672,
+     "How many standard errors from zero is it, and is it a signal?"
+    ],
+    [
+     606.952,
+     608.637,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 608.637,
+   "ask": {
+    "q": "n = 250, ρ̂₁ = 0.10, SE = 0.0632. How many standard errors from zero? Signal or noise?",
+    "at": 608.637,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 618.387,
+   "sents": [
+    [
+     618.387,
+     621.886,
+     "Divide 0.10 by 0.0632."
+    ],
+    [
+     622.166,
+     625.067,
+     "You get about 1.58 standard errors."
+    ],
+    [
+     625.347,
+     629.55,
+     "Under two, so it's still noise, even though 0.10 looks large."
+    ]
+   ],
+   "end": 629.55
+  },
+  {
+   "start": 630.3,
+   "sents": [
+    [
+     630.3,
+     632.156,
+     "One more thing to notice."
+    ],
+    [
+     632.436,
+     638.9,
+     "Keep the estimate at 0.03, but quadruple the sample from 500 to 2,000."
+    ],
+    [
+     639.18,
+     645.9,
+     "The standard error halves, to about 0.0224, so the score only doubles, to about 1.34."
+    ]
+   ],
+   "end": 645.9
+  },
+  {
+   "start": 646.65,
+   "sents": [
+    [
+     646.65,
+     649.871,
+     "Noise shrinks with the square root of the sample size."
+    ],
+    [
+     650.151,
+     653.074,
+     "To trust a small effect, you need a lot of data."
+    ]
+   ],
+   "end": 653.074
+  },
+  {
+   "start": 654.374,
+   "sents": [
+    [
+     654.374,
+     657.446,
+     "Now a real-world test of the twenty-dollar bill."
+    ],
+    [
+     657.726,
+     666.771,
+     "Academic finance spent decades documenting anomalies: traits of stocks, like past returns or accounting ratios, that predicted which ones would do better."
+    ]
+   ],
+   "end": 666.771
+  },
+  {
+   "start": 667.521,
+   "sents": [
+    [
+     667.521,
+     673.495,
+     "David McLean and Jeffrey Pontiff asked what happens to the bill after someone publishes a map to it."
+    ],
+    [
+     673.775,
+     679.065,
+     "In 2016 they followed 97 published predictors through three periods."
+    ]
+   ],
+   "end": 679.065
+  },
+  {
+   "start": 679.815,
+   "sents": [
+    [
+     679.815,
+     687.133,
+     "In the gap after the original study's data ended, but before the paper came out, returns were about 26% lower."
+    ],
+    [
+     687.413,
+     691.551,
+     "They treat that as the most that luck in the original search could explain."
+    ]
+   ],
+   "end": 691.551
+  },
+  {
+   "start": 692.301,
+   "sents": [
+    [
+     692.301,
+     696.184,
+     "After publication, returns were about 58% lower."
+    ],
+    [
+     696.464,
+     702.885,
+     "The difference, roughly 32%, is the part they put down to investors reading the research and trading on it."
+    ]
+   ],
+   "end": 702.885
+  },
+  {
+   "start": 703.635,
+   "sents": [
+    [
+     703.635,
+     705.321,
+     "Two details matter."
+    ],
+    [
+     705.601,
+     710.187,
+     "The biggest in-sample winners fell the most: the most visible bills went first."
+    ],
+    [
+     710.467,
+     714.265,
+     "And returns held up better in stocks that are expensive to trade."
+    ]
+   ],
+   "end": 714.265
+  },
+  {
+   "start": 715.015,
+   "sents": [
+    [
+     715.015,
+     717.767,
+     "The bill gets picked up where bending down is cheap."
+    ],
+    [
+     718.047,
+     720.628,
+     "It lingers where bending down costs money."
+    ]
+   ],
+   "end": 720.628
+  },
+  {
+   "start": 721.928,
+   "sents": [
+    [
+     721.928,
+     724.957,
+     "The textbook version of EMH is a switch."
+    ],
+    [
+     725.237,
+     729.419,
+     "Information is either in the price or it isn't, and it gets there at once."
+    ]
+   ],
+   "end": 729.419
+  },
+  {
+   "start": 730.169,
+   "sents": [
+    [
+     730.169,
+     732.409,
+     "The evidence looks more like a dial."
+    ],
+    [
+     732.689,
+     736.529,
+     "Publication roughly halved returns rather than erasing them."
+    ],
+    [
+     736.809,
+     738.899,
+     "It took years, not an instant."
+    ],
+    [
+     739.179,
+     741.91,
+     "And what remained sat where trading is costly."
+    ]
+   ],
+   "end": 741.91
+  },
+  {
+   "start": 742.66,
+   "sents": [
+    [
+     742.66,
+     746.436,
+     "Andrew Lo's Adaptive Markets Hypothesis puts it this way."
+    ],
+    [
+     746.716,
+     748.679,
+     "Efficiency isn't fixed."
+    ],
+    [
+     748.959,
+     756.212,
+     "A market is more or less efficient depending on who is trading, how much money chases an effect, and how conditions change."
+    ]
+   ],
+   "end": 756.212
+  },
+  {
+   "start": 756.962,
+   "sents": [
+    [
+     756.962,
+     761.826,
+     "That explains why effects can appear, get traded away, and come back when conditions shift."
+    ],
+    [
+     762.106,
+     765.818,
+     "It doesn't overturn the core logic: still no easy free lunch."
+    ]
+   ],
+   "end": 765.818
+  },
+  {
+   "start": 767.118,
+   "sents": [
+    [
+     767.118,
+     772.174,
+     "Nobody on a real trading desk spends the day arguing whether EMH is true."
+    ],
+    [
+     772.454,
+     775.27,
+     "They use it as a working tool, in three ways."
+    ]
+   ],
+   "end": 775.27
+  },
+  {
+   "start": 776.02,
+   "sents": [
+    [
+     776.02,
+     778.516,
+     "First, as a prior, not a verdict."
+    ],
+    [
+     778.796,
+     785.815,
+     "When a backtest shows a pattern, assume it's noise, overfitting, or a known risk premium in disguise, until shown otherwise."
+    ],
+    [
+     786.095,
+     788.697,
+     "The burden of proof sits on the new idea."
+    ]
+   ],
+   "end": 788.697
+  },
+  {
+   "start": 789.447,
+   "sents": [
+    [
+     789.447,
+     791.943,
+     "Second, as a plausibility filter."
+    ],
+    [
+     792.223,
+     795.615,
+     "A lasting edge needs a reason it isn't traded away."
+    ],
+    [
+     795.895,
+     804.365,
+     "Funding limits, hard-to-read data, forced flows like hedging and rebalancing, rules that stop players taking the other side, or a real risk premium."
+    ]
+   ],
+   "end": 804.365
+  },
+  {
+   "start": 805.115,
+   "sents": [
+    [
+     805.115,
+     807.483,
+     "Third, as the benchmark, always."
+    ],
+    [
+     807.763,
+     812.307,
+     "Any claimed edge is judged against a no-skill baseline, like buy-and-hold."
+    ],
+    [
+     812.587,
+     816.747,
+     "Beating a bad strategy and beating efficient pricing are different bars."
+    ]
+   ],
+   "end": 816.747
+  },
+  {
+   "start": 817.497,
+   "sents": [
+    [
+     817.497,
+     819.843,
+     "This repo turns that into rules."
+    ],
+    [
+     820.123,
+     826.267,
+     "An out-of-sample split, at least thirty trades, a named no-skill benchmark, and costs switched on by default."
+    ]
+   ],
+   "end": 826.267
+  },
+  {
+   "start": 827.017,
+   "sents": [
+    [
+     827.017,
+     828.703,
+     "A self-test question."
+    ],
+    [
+     828.983,
+     837.111,
+     "A backtest shows a significant positive Sharpe ratio, a measure of return per unit of risk, but only in-sample, on the data it was built on."
+    ],
+    [
+     837.391,
+     839.524,
+     "Has it beaten EMH?"
+    ],
+    [
+     839.804,
+     841.425,
+     "Pause and decide."
+    ]
+   ],
+   "end": 841.425,
+   "ask": {
+    "q": "A backtest shows a significant positive Sharpe ratio in-sample. Has it beaten EMH?",
+    "at": 841.425,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 850.175,
+   "sents": [
+    [
+     850.175,
+     851.647,
+     "Not by itself."
+    ],
+    [
+     851.927,
+     854.935,
+     "Fitting a rule to noise produces exactly that."
+    ],
+    [
+     855.215,
+     860.741,
+     "It still needs fresh data, real costs, a stated benchmark, and ideally a reason to persist."
+    ]
+   ],
+   "end": 860.741
+  },
+  {
+   "start": 862.041,
+   "sents": [
+    [
+     862.041,
+     863.875,
+     "Now the common mistakes."
+    ],
+    [
+     864.155,
+     866.374,
+     "Here's the big one, as a question."
+    ],
+    [
+     866.654,
+     870.43,
+     "Does EMH forbid every profitable trading strategy?"
+    ],
+    [
+     870.71,
+     872.331,
+     "Pause and decide."
+    ]
+   ],
+   "end": 872.331,
+   "ask": {
+    "q": "Does EMH forbid all profitable trading strategies?",
+    "at": 872.331,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 880.081,
+   "sents": [
+    [
+     880.081,
+     880.935,
+     "No."
+    ],
+    [
+     881.215,
+     885.033,
+     "It forbids a free lunch: riskless profit that lasts after costs."
+    ],
+    [
+     885.313,
+     888.129,
+     "Getting paid for carrying a real risk is fine."
+    ],
+    [
+     888.409,
+     891.439,
+     "Like earning extra for driving a truck full of fireworks."
+    ]
+   ],
+   "end": 891.439
+  },
+  {
+   "start": 892.189,
+   "sents": [
+    [
+     892.189,
+     895.474,
+     "Two: treating one backtest as proof the market is wrong."
+    ],
+    [
+     895.754,
+     901.279,
+     "Because of the joint-hypothesis problem, it might just mean your model of normal was incomplete."
+    ],
+    [
+     901.559,
+     904.802,
+     "It needs to hold across periods, markets and setups."
+    ]
+   ],
+   "end": 904.802
+  },
+  {
+   "start": 905.552,
+   "sents": [
+    [
+     905.552,
+     908.069,
+     "Three: confusing efficient with rational."
+    ],
+    [
+     908.349,
+     911.741,
+     "Efficient means information gets into prices quickly."
+    ],
+    [
+     912.021,
+     918.208,
+     "Prices can still look absurd in hindsight, like bubbles, if the information at the time couldn't tell them apart."
+    ]
+   ],
+   "end": 918.208
+  },
+  {
+   "start": 918.958,
+   "sents": [
+    [
+     918.958,
+     920.857,
+     "Four: mixing up the forms."
+    ],
+    [
+     921.137,
+     924.891,
+     "A weak-form break means past prices alone predict the future."
+    ],
+    [
+     925.171,
+     929.715,
+     "That's a narrower, more surprising claim than news taking a while to be priced in."
+    ]
+   ],
+   "end": 929.715
+  },
+  {
+   "start": 931.015,
+   "sents": [
+    [
+     931.015,
+     933.725,
+     "Let's put it together with the lesson's scenario."
+    ],
+    [
+     934.005,
+     939.445,
+     "A journal has just published a stock-return predictor with an impressive record over decades."
+    ],
+    [
+     939.725,
+     943.885,
+     "A colleague wants to trade it next week, sized on the paper's returns."
+    ]
+   ],
+   "end": 943.885
+  },
+  {
+   "start": 944.635,
+   "sents": [
+    [
+     944.635,
+     946.64,
+     "Full size is a mistake."
+    ],
+    [
+     946.92,
+     950.995,
+     "The in-sample record is the most optimistic number you'll ever see."
+    ],
+    [
+     951.275,
+     954.923,
+     "Part of it is luck, and once published, other investors trade it."
+    ]
+   ],
+   "end": 954.923
+  },
+  {
+   "start": 955.673,
+   "sents": [
+    [
+     955.673,
+     958.467,
+     "The better plan: assume much of the edge has gone."
+    ],
+    [
+     958.747,
+     962.203,
+     "Test it on data from after the study's sample, with costs."
+    ],
+    [
+     962.483,
+     965.043,
+     "And ask what friction would let it survive."
+    ]
+   ],
+   "end": 965.043
+  },
+  {
+   "start": 965.793,
+   "sents": [
+    [
+     965.793,
+     968.311,
+     "And don't swing the other way and ignore it."
+    ],
+    [
+     968.591,
+     972.729,
+     "Published predictors lost a large share of their returns, not all of them."
+    ]
+   ],
+   "end": 972.729
+  },
+  {
+   "start": 974.029,
+   "sents": [
+    [
+     974.029,
+     979.021,
+     "Finally, this desk tested the trader's everyday version of efficiency: it's priced in."
+    ],
+    [
+     979.301,
+     980.453,
+     "Two ways."
+    ],
+    [
+     980.733,
+     982.205,
+     "Neither held up."
+    ]
+   ],
+   "end": 982.205
+  },
+  {
+   "start": 982.955,
+   "sents": [
+    [
+     982.955,
+     987.755,
+     "First: does what yields did into a data release tell you which way the release pushes price?"
+    ],
+    [
+     988.035,
+     993.518,
+     "A nearest-neighbour model using that lead-up state hit 49.3% of the time."
+    ]
+   ],
+   "end": 993.518
+  },
+  {
+   "start": 994.268,
+   "sents": [
+    [
+     994.268,
+     999.068,
+     "A placebo, with the state shuffled at random, scored 51.5%."
+    ],
+    [
+     999.348,
+     1002.441,
+     "Using the lead-up made the guess worse than ignoring it."
+    ],
+    [
+     1002.721,
+     1005.281,
+     "A second registered test failed too."
+    ]
+   ],
+   "end": 1005.281
+  },
+  {
+   "start": 1006.031,
+   "sents": [
+    [
+     1006.031,
+     1010.639,
+     "Second: does a Fed decision the market has already repriced move less on the day?"
+    ],
+    [
+     1010.919,
+     1020.391,
+     "Across 85 decision days, the day's range was about 1.3 ATR, a measure of a typical day's range, whether little or a lot had been repriced."
+    ]
+   ],
+   "end": 1020.391
+  },
+  {
+   "start": 1021.141,
+   "sents": [
+    [
+     1021.141,
+     1027.541,
+     "The differences ran from minus 0.11 to plus 0.07, and every interval crossed zero."
+    ],
+    [
+     1027.821,
+     1030.872,
+     "Nothing found, which is not the same as proven false."
+    ]
+   ],
+   "end": 1030.872
+  },
+  {
+   "start": 1031.622,
+   "sents": [
+    [
+     1031.622,
+     1037.339,
+     "So, read through this lesson, these results fit the efficient-markets view, and give you nothing to trade."
+    ],
+    [
+     1037.619,
+     1042.654,
+     "The prior repricing didn't make the day smaller, and it didn't say which way the day would go."
+    ]
+   ],
+   "end": 1042.654
+  },
+  {
+   "start": 1043.954,
+   "sents": [
+    [
+     1043.954,
+     1045.17,
+     "Let's recap."
+    ],
+    [
+     1045.45,
+     1047.327,
+     "Efficiency is the null."
+    ],
+    [
+     1047.607,
+     1052.983,
+     "Your best guess for tomorrow's price is today's, so yesterday's return shouldn't predict today's."
+    ]
+   ],
+   "end": 1052.983
+  },
+  {
+   "start": 1053.733,
+   "sents": [
+    [
+     1053.733,
+     1056.827,
+     "Noise has a size, one over the square root of n."
+    ],
+    [
+     1057.107,
+     1061.949,
+     "A small autocorrelation is noise, and a big one is only where research starts."
+    ]
+   ],
+   "end": 1061.949
+  },
+  {
+   "start": 1062.699,
+   "sents": [
+    [
+     1062.699,
+     1066.603,
+     "And every test is joint: efficiency plus your model of normal."
+    ],
+    [
+     1066.883,
+     1072.494,
+     "Free lunches get eaten, as the published predictors showed, but getting paid for real risk is allowed."
+    ]
+   ],
+   "end": 1072.494
+  },
+  {
+   "start": 1073.244,
+   "sents": [
+    [
+     1073.244,
+     1077.831,
+     "The full lesson has a live significance calculator and three practice rounds."
+    ],
+    [
+     1078.111,
+     1079.54,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1079.54
+  }
+ ]
+}

@@ -1,0 +1,3924 @@
+{
+ "slug": "options-spreads-and-structures",
+ "title": "Option spreads and structures, from scratch",
+ "lesson": "lessons/options-spreads-and-structures.html",
+ "minutes": 20,
+ "blurb": "Verticals, straddles, butterflies, condors, calendars, collars and risk reversals built from the same four bricks, with every cost, worst case and break-even worked out.",
+ "sources": [
+  "lessons/options-spreads-and-structures.html"
+ ],
+ "scenes": [
+  {
+   "title": "Four bricks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Iron condor. Butterfly. Straddle. Risk reversal. These names make options sound like a zoo of different products. They are not.",
+     "do": [
+      {
+       "chip": "n1",
+       "x": 150,
+       "y": 60,
+       "text": "iron condor",
+       "tone": "purple"
+      },
+      {
+       "chip": "n2",
+       "x": 330,
+       "y": 95,
+       "text": "butterfly",
+       "tone": "blue"
+      },
+      {
+       "chip": "n3",
+       "x": 500,
+       "y": 55,
+       "text": "straddle",
+       "tone": "green"
+      },
+      {
+       "chip": "n4",
+       "x": 660,
+       "y": 95,
+       "text": "risk reversal",
+       "tone": "red"
+      },
+      {
+       "chip": "n5",
+       "x": 150,
+       "y": 115,
+       "text": "calendar",
+       "tone": "amber"
+      },
+      {
+       "chip": "n6",
+       "x": 560,
+       "y": 125,
+       "text": "collar",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of Lego. There are only four bricks: buy a call, sell a call, buy a put, sell a put. A call is the right to buy at a fixed price, called the strike. A put is the right to sell at the strike.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 160,
+       "w": 170,
+       "h": 64,
+       "text": "buy a call",
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 225,
+       "y": 160,
+       "w": 170,
+       "h": 64,
+       "text": "sell a call",
+       "tone": "red"
+      },
+      {
+       "box": "b3",
+       "x": 410,
+       "y": 160,
+       "w": 170,
+       "h": 64,
+       "text": "buy a put",
+       "tone": "green"
+      },
+      {
+       "box": "b4",
+       "x": 595,
+       "y": 160,
+       "w": 170,
+       "h": 64,
+       "text": "sell a put",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Every fancy name is just a recipe: which bricks, at which strikes, with which expiry dates. Learn to read the recipe, and you can work out any structure's cost, worst case and break-even yourself.",
+     "do": [
+      {
+       "note": "rec",
+       "x": 400,
+       "y": 258,
+       "text": "every name is a recipe of the same four bricks",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why combine bricks at all? A single option pays for every point of upside, even points you don't expect. Structures exist for three reasons: to make a view cheaper, to cap the loss, or to be paid only for the precise move you expect.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "cheaper",
+       "sub": "sell the unneeded",
+       "tone": "green",
+       "size": 23
+      },
+      {
+       "box": "r2",
+       "x": 285,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "capped",
+       "sub": "known worst case",
+       "tone": "blue",
+       "size": 23
+      },
+      {
+       "box": "r3",
+       "x": 530,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "precise",
+       "sub": "paid for one move",
+       "tone": "purple",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "And keep one question in your pocket the whole way through. What did I sell to make this look attractive?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 425,
+       "text": "what did I sell to make this look attractive?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One made-up market",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every price in this class comes from one made-up market. The stock is at 100. The options have three months to run. Volatility, how much the price tends to swing, is 20% a year, and interest rates are 2%.",
+     "speak": "Every price in this class comes from one made-up market. The stock is at 100. The options have three months to run. Volatility, how much the price tends to swing, is 20 percent a year, and interest rates are 2 percent.",
+     "do": [
+      {
+       "note": "set",
+       "x": 400,
+       "y": 45,
+       "text": "spot 100 · 3 months · volatility 20% · rates 2%",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The prices come from the Black-Scholes model, from an earlier lesson. Here are the premiums, the price of each option, at seven strikes.",
+     "do": [
+      {
+       "note": "h0",
+       "x": 95,
+       "y": 130,
+       "text": "strike",
+       "size": 22
+      },
+      {
+       "note": "h1",
+       "x": 95,
+       "y": 210,
+       "text": "call",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "h2",
+       "x": 95,
+       "y": 290,
+       "text": "put",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "k80",
+       "x": 200,
+       "y": 130,
+       "text": "80",
+       "size": 24
+      },
+      {
+       "note": "k90",
+       "x": 290,
+       "y": 130,
+       "text": "90",
+       "size": 24
+      },
+      {
+       "note": "k95",
+       "x": 380,
+       "y": 130,
+       "text": "95",
+       "size": 24
+      },
+      {
+       "note": "k100",
+       "x": 470,
+       "y": 130,
+       "text": "100",
+       "size": 24
+      },
+      {
+       "note": "k105",
+       "x": 560,
+       "y": 130,
+       "text": "105",
+       "size": 24
+      },
+      {
+       "note": "k110",
+       "x": 650,
+       "y": 130,
+       "text": "110",
+       "size": 24
+      },
+      {
+       "note": "k120",
+       "x": 740,
+       "y": 130,
+       "text": "120",
+       "size": 24
+      },
+      {
+       "note": "c80",
+       "x": 200,
+       "y": 210,
+       "text": "20.43",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "c90",
+       "x": 290,
+       "y": 210,
+       "text": "11.09",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "c95",
+       "x": 380,
+       "y": 210,
+       "text": "7.21",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "c100",
+       "x": 470,
+       "y": 210,
+       "text": "4.23",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "c105",
+       "x": 560,
+       "y": 210,
+       "text": "2.22",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "c110",
+       "x": 650,
+       "y": 210,
+       "text": "1.04",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "c120",
+       "x": 740,
+       "y": 210,
+       "text": "0.17",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "p80",
+       "x": 200,
+       "y": 290,
+       "text": "0.03",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "p90",
+       "x": 290,
+       "y": 290,
+       "text": "0.64",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "p95",
+       "x": 380,
+       "y": 290,
+       "text": "1.74",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "p100",
+       "x": 470,
+       "y": 290,
+       "text": "3.73",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "p105",
+       "x": 560,
+       "y": 290,
+       "text": "6.70",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "p110",
+       "x": 650,
+       "y": 290,
+       "text": "10.50",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "p120",
+       "x": 740,
+       "y": 290,
+       "text": "19.57",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Calls get cheaper as the strike rises, because the stock must climb further before they pay. Puts do the opposite. The 100 call costs 4.23 and the 100 put costs 3.73.",
+     "speak": "Calls get cheaper as the strike rises, because the stock must climb further before they pay. Puts do the opposite. The 100 call costs 4 point two three and the 100 put costs 3 point seven three.",
+     "do": [
+      {
+       "pulse": "c100"
+      },
+      {
+       "pulse": "p100"
+      },
+      {
+       "note": "pat",
+       "x": 400,
+       "y": 380,
+       "text": "calls cheapen to the right · puts cheapen to the left",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The adding-up machine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths. Start with one brick. At expiry, a call with strike K pays the max of S minus K, and zero. S is the stock price on that day. Below the strike it pays nothing; above, one point for every point.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 80,
+       "size": 32,
+       "parts": [
+        [
+         "call pays  ",
+         "a"
+        ],
+        [
+         "max(S − K, 0)",
+         "m",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 125,
+       "text": "a put is the mirror image: max(K − S, 0)",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A structure is a list of bricks, each with a quantity, q. Plus one means bought, minus one sold, minus two sold two. The payoff is just the sum.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "payoff  =  ",
+         "a"
+        ],
+        [
+         "Σ q",
+         "q",
+         "blue"
+        ],
+        [
+         " × leg payoff",
+         "l"
+        ]
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": "q",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 245,
+       "text": "q = +1 bought · −1 sold · −2 sold two",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Last, take off what you paid. V nought is the net premium: each quantity times that leg's price, added up. If it is positive, you paid: a debit. If it is negative, you were paid: a credit.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "profit  =  payoff  ",
+         "a"
+        ],
+        [
+         "−  V₀",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e3",
+       "part": "v"
+      },
+      {
+       "hl": "e3",
+       "part": "v",
+       "tone": "amber"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 365,
+       "text": "V₀ > 0: a debit you pay · V₀ < 0: a credit you get",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "That's the whole engine: add the payoffs, subtract the net premium.",
+     "do": [
+      {
+       "hl": "e3"
+      },
+      {
+       "note": "eng",
+       "x": 400,
+       "y": 420,
+       "text": "add the bricks, subtract what you paid",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building a bull call spread",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build one. Buy the 100 call for 4.23. Here's its profit at expiry: a ramp that rises to the right.",
+     "speak": "Let's build one. Buy the 100 call for 4 point two three. Here's its profit at expiry: a ramp that rises to the right.",
+     "do": [
+      {
+       "chart": "bc",
+       "x": 50,
+       "y": 95,
+       "w": 700,
+       "h": 330,
+       "title": "profit at expiry",
+       "xd": [
+        85,
+        120
+       ],
+       "yd": [
+        -14,
+        17
+       ],
+       "zero": true,
+       "pl": 48,
+       "yt": [
+        [
+         -10,
+         "−10"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "+10"
+        ]
+       ],
+       "xt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ]
+      },
+      {
+       "series": "lc",
+       "chart": "bc",
+       "pts": [
+        [
+         85,
+         -4.232
+        ],
+        [
+         90,
+         -4.232
+        ],
+        [
+         95,
+         -4.232
+        ],
+        [
+         100,
+         -4.232
+        ],
+        [
+         105,
+         0.768
+        ],
+        [
+         110,
+         5.768
+        ],
+        [
+         115,
+         10.768
+        ],
+        [
+         120,
+         15.768
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "buy 100 call",
+       "lat": [
+        117,
+        12.77
+       ],
+       "ldx": -20,
+       "ldy": -18,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "Now sell the 105 call and collect 2.22. On its own that's a ramp falling to the right, starting at 105.",
+     "speak": "Now sell the 105 call and collect 2 point two two. On its own that's a ramp falling to the right, starting at 105.",
+     "do": [
+      {
+       "series": "sc",
+       "chart": "bc",
+       "pts": [
+        [
+         85,
+         2.223
+        ],
+        [
+         90,
+         2.223
+        ],
+        [
+         95,
+         2.223
+        ],
+        [
+         100,
+         2.223
+        ],
+        [
+         105,
+         2.223
+        ],
+        [
+         110,
+         -2.777
+        ],
+        [
+         115,
+         -7.777
+        ],
+        [
+         120,
+         -12.777
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "sell 105 call",
+       "lat": [
+        117,
+        -9.78
+       ],
+       "ldx": -20,
+       "ldy": 20,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "Add the two at every price. Above 105, one ramp climbs as fast as the other falls, so they cancel into a flat shelf. That's a bull call spread.",
+     "do": [
+      {
+       "series": "sum",
+       "chart": "bc",
+       "pts": [
+        [
+         85,
+         -2.009
+        ],
+        [
+         90,
+         -2.009
+        ],
+        [
+         95,
+         -2.009
+        ],
+        [
+         100,
+         -2.009
+        ],
+        [
+         105,
+         2.991
+        ],
+        [
+         110,
+         2.991
+        ],
+        [
+         115,
+         2.991
+        ],
+        [
+         120,
+         2.991
+        ]
+       ],
+       "tone": "amber",
+       "label": "the sum: bull call spread",
+       "lat": [
+        112,
+        2.99
+       ],
+       "ldx": 0,
+       "ldy": -18,
+       "ms": 1300
+      }
+     ]
+    },
+    {
+     "say": "Net cost: 4.23 minus 2.22, which is 2.01, less than half the price of the call alone. What did you give up? Every point above 105.",
+     "speak": "Net cost: 4 point two three minus 2 point two two, which is 2 point nought one, less than half the price of the call alone. What did you give up? Every point above 105.",
+     "do": [
+      {
+       "note": "nc",
+       "chart": "bc",
+       "at": [
+        93,
+        9
+       ],
+       "text": "net cost 2.01",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the shelf",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Written out, the spread pays the smaller of the call's payoff and the width, W, which is the gap between the strikes. Here the width is 5. Then subtract the 2.01 you paid.",
+     "speak": "Written out, the spread pays the smaller of the call's payoff and the width, W, which is the gap between the strikes. Here the width is 5. Then subtract the 2 point nought one you paid.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 70,
+       "size": 30,
+       "parts": [
+        [
+         "profit = min(",
+         "a"
+        ],
+        [
+         "max(S − 100, 0)",
+         "c",
+         "green"
+        ],
+        [
+         ", ",
+         "b"
+        ],
+        [
+         "W",
+         "w",
+         "blue"
+        ],
+        [
+         ")  −  2.01",
+         "v",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "w",
+       "tone": "blue"
+      },
+      {
+       "note": "wd",
+       "x": 400,
+       "y": 115,
+       "text": "W = 105 − 100 = 5",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. The spread costs 2.01 and is 5 wide. What's the most it can make, the most it can lose, and where does it break even? Pause and work it out.",
+     "speak": "Your turn. The spread costs 2 point nought one and is 5 wide. What's the most it can make, the most it can lose, and where does it break even? Pause and work it out.",
+     "ask": {
+      "q": "100/105 bull call spread, cost 2.01, width 5. Max gain, max loss, break-even?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "g",
+       "x": 40,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "max gain",
+       "sub": "?",
+       "tone": "green"
+      },
+      {
+       "box": "l",
+       "x": 285,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "max loss",
+       "sub": "?",
+       "tone": "red"
+      },
+      {
+       "box": "be",
+       "x": 530,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "break-even",
+       "sub": "?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The most you can lose is the 2.01 you paid, if the stock finishes at or below 100. The most you can make is the width minus the cost: 5 minus 2.01, which is 2.99. And you break even at 100 plus 2.01, which is 102.01.",
+     "speak": "The most you can lose is the 2 point nought one you paid, if the stock finishes at or below 100. The most you can make is the width minus the cost: 5 minus 2 point nought one, which is 2 point nine nine. And you break even at 100 plus 2 point nought one, which is 102 point nought one.",
+     "do": [
+      {
+       "sub": "l",
+       "text": "2.01 (at or below 100)"
+      },
+      {
+       "sub": "g",
+       "text": "5 − 2.01 = 2.99"
+      },
+      {
+       "sub": "be",
+       "text": "100 + 2.01 = 102.01"
+      }
+     ]
+    },
+    {
+     "say": "The plain 100 call breaks even at 104.23. So the spread loses less when you're wrong, and breaks even about two points sooner.",
+     "speak": "The plain 100 call breaks even at 104 point two three. So the spread loses less when you're wrong, and breaks even about two points sooner.",
+     "do": [
+      {
+       "box": "cmp",
+       "x": 90,
+       "y": 290,
+       "w": 620,
+       "h": 90,
+       "text": "plain call breaks even at 104.23",
+       "sub": "the spread: 102.01, about two points sooner",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A ceiling has a price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trade-off: profit at expiry for the plain call and the spread.",
+     "do": [
+      {
+       "note": "h",
+       "x": 125,
+       "y": 100,
+       "text": "spot at expiry",
+       "size": 20
+      },
+      {
+       "note": "r1",
+       "x": 125,
+       "y": 160,
+       "text": "100 call",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "r2",
+       "x": 125,
+       "y": 220,
+       "text": "100/105 spread",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "x0",
+       "x": 285,
+       "y": 100,
+       "text": "95",
+       "size": 22
+      },
+      {
+       "note": "x1",
+       "x": 375,
+       "y": 100,
+       "text": "100",
+       "size": 22
+      },
+      {
+       "note": "x2",
+       "x": 465,
+       "y": 100,
+       "text": "102",
+       "size": 22
+      },
+      {
+       "note": "x3",
+       "x": 555,
+       "y": 100,
+       "text": "105",
+       "size": 22
+      },
+      {
+       "note": "x4",
+       "x": 645,
+       "y": 100,
+       "text": "110",
+       "size": 22
+      },
+      {
+       "note": "x5",
+       "x": 735,
+       "y": 100,
+       "text": "120",
+       "size": 22
+      },
+      {
+       "note": "a0",
+       "x": 285,
+       "y": 160,
+       "text": "−4.23",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "a1",
+       "x": 375,
+       "y": 160,
+       "text": "−4.23",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "a2",
+       "x": 465,
+       "y": 160,
+       "text": "−2.23",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "a3",
+       "x": 555,
+       "y": 160,
+       "text": "+0.77",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "a4",
+       "x": 645,
+       "y": 160,
+       "text": "+5.77",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "a5",
+       "x": 735,
+       "y": 160,
+       "text": "+15.77",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "b0",
+       "x": 285,
+       "y": 220,
+       "text": "−2.01",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "b1",
+       "x": 375,
+       "y": 220,
+       "text": "−2.01",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "b2",
+       "x": 465,
+       "y": 220,
+       "text": "−0.01",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "b3",
+       "x": 555,
+       "y": 220,
+       "text": "+2.99",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "b4",
+       "x": 645,
+       "y": 220,
+       "text": "+2.99",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "b5",
+       "x": 735,
+       "y": 220,
+       "text": "+2.99",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If the stock rallies to 120, the plain call makes 15.77. The spread still makes only 2.99. Which is better depends entirely on how far you think the stock can go.",
+     "speak": "If the stock rallies to 120, the plain call makes 15 point seven seven. The spread still makes only 2 point nine nine. Which is better depends entirely on how far you think the stock can go.",
+     "do": [
+      {
+       "pulse": "a5"
+      },
+      {
+       "pulse": "b5"
+      }
+     ]
+    },
+    {
+     "say": "Say you expect about 108 in three months, and doubt it runs past 110. The 100/110 spread costs 3.19. At 108 it makes 4.81, more than the plain call's 3.77, because it cost less. At 120, the call makes more than twice as much.",
+     "speak": "Say you expect about 108 in three months, and doubt it runs past 110. The 100 110 spread costs 3 point one nine. At 108 it makes 4 point eight one, more than the plain call's 3 point seven seven, because it cost less. At 120, the call makes more than twice as much.",
+     "do": [
+      {
+       "box": "sv",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 80,
+       "text": "100/110 spread: cost 3.19 · at 108: +4.81",
+       "sub": "plain call at 108: +3.77 · at 120 the call wins",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You are not getting a better deal. You are choosing which outcomes you get paid for.",
+     "do": [
+      {
+       "note": "ch",
+       "x": 400,
+       "y": 395,
+       "text": "not a better deal: a choice of outcomes",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Credit spreads",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now turn it around. Sell the option nearer the money, and buy a cheaper one further out as protection. Sell the 95 put for 1.74, buy the 90 put for 0.64. That's a bull put spread, and you're paid up front.",
+     "speak": "Now turn it around. Sell the option nearer the money, and buy a cheaper one further out as protection. Sell the 95 put for 1 point seven four, buy the 90 put for 0 point six four. That's a bull put spread, and you're paid up front.",
+     "do": [
+      {
+       "chart": "bp",
+       "x": 50,
+       "y": 60,
+       "w": 700,
+       "h": 260,
+       "title": "profit at expiry",
+       "xd": [
+        80,
+        110
+       ],
+       "yd": [
+        -5,
+        2.5
+       ],
+       "zero": true,
+       "pl": 48,
+       "yt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         80,
+         "80"
+        ],
+        [
+         90,
+         "90"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         110,
+         "110"
+        ]
+       ]
+      },
+      {
+       "series": "s",
+       "chart": "bp",
+       "pts": [
+        [
+         80,
+         -3.904
+        ],
+        [
+         85,
+         -3.904
+        ],
+        [
+         90,
+         -3.904
+        ],
+        [
+         95,
+         1.096
+        ],
+        [
+         100,
+         1.096
+        ],
+        [
+         105,
+         1.096
+        ],
+        [
+         110,
+         1.096
+        ]
+       ],
+       "tone": "blue",
+       "label": "bull put spread",
+       "lat": [
+        104,
+        1.1
+       ],
+       "ldx": 0,
+       "ldy": -18,
+       "ms": 1300
+      }
+     ]
+    },
+    {
+     "say": "You collect 1.10. That's the most you can make, if the stock stays above 95. The bought 90 put is the floor. The worst case is the width less the credit: 5 minus 1.10, which is 3.90. You break even at 95 minus 1.10, which is 93.90.",
+     "speak": "You collect 1 point one nought. That's the most you can make, if the stock stays above 95. The bought 90 put is the floor. The worst case is the width less the credit: 5 minus 1 point one nought, which is 3 point nine nought. You break even at 95 minus 1 point one nought, which is 93 point nine nought.",
+     "do": [
+      {
+       "dot": "be",
+       "chart": "bp",
+       "at": [
+        93.9,
+        0
+       ],
+       "text": "break-even 93.90",
+       "dx": -10,
+       "dy": -18,
+       "anchor": "end"
+      },
+      {
+       "note": "mx",
+       "chart": "bp",
+       "at": [
+        85.5,
+        -3.1
+       ],
+       "text": "worst −3.90",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Notice the shape: a small best case, a bigger worst case. If every loss were the full 3.90, you'd need to win 78.1% of the time just to break even.",
+     "speak": "Notice the shape: a small best case, a bigger worst case. If every loss were the full 3 point nine nought, you'd need to win 78 point one percent of the time just to break even.",
+     "do": [
+      {
+       "note": "wr",
+       "x": 400,
+       "y": 360,
+       "text": "if every loss were −3.90: need to win 78.1%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The mirror trade, a bear call spread on 105 and 110, collects 1.18 and can lose 3.82.",
+     "speak": "The mirror trade, a bear call spread on 105 and 110, collects 1 point one eight and can lose 3 point eight two.",
+     "do": [
+      {
+       "note": "bc",
+       "x": 400,
+       "y": 405,
+       "text": "bear call 105/110: get 1.18, worst −3.82",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same bet, different clothes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a surprise. A 100/105 call spread you pay for, and a 100/105 put spread you get paid for, are the same bet.",
+     "speak": "Here's a surprise. A 100 105 call spread you pay for, and a 100 105 put spread you get paid for, are the same bet.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 70,
+       "w": 270,
+       "h": 90,
+       "text": "call spread",
+       "sub": "you pay 2.01",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 470,
+       "y": 70,
+       "w": 270,
+       "h": 90,
+       "text": "put spread",
+       "sub": "you get 2.97",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "same bet",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why? Put-call parity, from the first lesson, says a call and a put at the same strike differ by a straight line. Take two strikes, and the straight lines cancel to a fixed amount of cash.",
+     "do": [
+      {
+       "note": "par",
+       "x": 400,
+       "y": 205,
+       "text": "call − put = a straight line, so the difference is fixed cash",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So their prices must add up to the width, discounted for interest. The call spread costs 2.01. The put spread pays 2.97. Together that's 4.98: the width of 5, discounted at 2% for three months.",
+     "speak": "So their prices must add up to the width, discounted for interest. The call spread costs 2 point nought one. The put spread pays 2 point nine seven. Together that's 4 point nine eight: the width of 5, discounted at 2 percent for three months.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 275,
+       "size": 32,
+       "parts": [
+        [
+         "2.01",
+         "d",
+         "green"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "2.97",
+         "c",
+         "blue"
+        ],
+        [
+         "  =  5 × discount  =  4.98",
+         "w",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e",
+       "part": "w"
+      },
+      {
+       "hl": "e",
+       "part": "w",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Building with calls or puts is a choice about cash and margin, not about the bet. By the same logic, a collar is a bull call spread plus cash.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "cl",
+       "x": 400,
+       "y": 360,
+       "text": "calls or puts: a choice about cash, not the bet",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The straddle: a V",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add a call and a put at the same strike. Buy the 100 call and the 100 put. Together they cost 7.97. That's a long straddle.",
+     "speak": "Now add a call and a put at the same strike. Buy the 100 call and the 100 put. Together they cost 7 point nine seven. That's a long straddle.",
+     "do": [
+      {
+       "chart": "sd",
+       "x": 50,
+       "y": 95,
+       "w": 700,
+       "h": 330,
+       "title": "profit at expiry",
+       "xd": [
+        80,
+        120
+       ],
+       "yd": [
+        -10,
+        13
+       ],
+       "zero": true,
+       "pl": 48,
+       "yt": [
+        [
+         -8,
+         "−8"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         8,
+         "+8"
+        ]
+       ],
+       "xt": [
+        [
+         80,
+         "80"
+        ],
+        [
+         90,
+         "90"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ]
+      },
+      {
+       "series": "s",
+       "chart": "sd",
+       "pts": [
+        [
+         80,
+         12.034
+        ],
+        [
+         90,
+         2.034
+        ],
+        [
+         100,
+         -7.966
+        ],
+        [
+         110,
+         2.034
+        ],
+        [
+         120,
+         12.034
+        ]
+       ],
+       "tone": "green",
+       "label": "long straddle",
+       "lat": [
+        116,
+        8.03
+       ],
+       "ldx": -10,
+       "ldy": -18,
+       "ms": 1300
+      }
+     ]
+    },
+    {
+     "say": "The picture is a V: a bet on movement, in either direction.",
+     "do": [
+      {
+       "note": "v",
+       "chart": "sd",
+       "at": [
+        100,
+        9
+       ],
+       "text": "paid for movement, either way",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Question. The straddle cost 7.97. How far must the stock finish from 100, up or down, for you just to break even? Pause and decide.",
+     "speak": "Question. The straddle cost 7 point nine seven. How far must the stock finish from 100, up or down, for you just to break even? Pause and decide.",
+     "ask": {
+      "q": "Long 100 straddle costs 7.97. How far from 100 must spot finish to break even?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "7.97 points, either way. Above, the call pays point for point, so you're back to zero at 107.97. Below, the put does the same at 92.03. That's a move of about 8% in three months.",
+     "speak": "7 point nine seven points, either way. Above, the call pays point for point, so you're back to zero at 107 point nine seven. Below, the put does the same at 92 point nought three. That's a move of about 8 percent in three months.",
+     "do": [
+      {
+       "dot": "u",
+       "chart": "sd",
+       "at": [
+        107.97,
+        0
+       ],
+       "text": "107.97",
+       "dx": 8,
+       "dy": 22,
+       "anchor": "start"
+      },
+      {
+       "dot": "d",
+       "chart": "sd",
+       "at": [
+        92.03,
+        0
+       ],
+       "text": "92.03",
+       "dx": -8,
+       "dy": 22,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "A strangle uses an out-of-the-money call and put instead: the 105 call and the 95 put. It's cheaper, 3.96, but needs a bigger move, with break-evens at 91.04 and 108.96.",
+     "speak": "A strangle uses an out-of-the-money call and put instead: the 105 call and the 95 put. It's cheaper, 3 point nine six, but needs a bigger move, with break-evens at 91 point nought four and 108 point nine six.",
+     "do": [
+      {
+       "series": "g",
+       "chart": "sd",
+       "pts": [
+        [
+         80,
+         11.037
+        ],
+        [
+         85,
+         6.037
+        ],
+        [
+         90,
+         1.037
+        ],
+        [
+         95,
+         -3.963
+        ],
+        [
+         100,
+         -3.963
+        ],
+        [
+         105,
+         -3.963
+        ],
+        [
+         110,
+         1.037
+        ],
+        [
+         115,
+         6.037
+        ],
+        [
+         120,
+         11.037
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "long strangle",
+       "lat": [
+        100,
+        -3.96
+       ],
+       "ldx": 0,
+       "ldy": -16,
+       "ms": 1200
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The expected move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a neat shortcut for the straddle. For an at-the-money option, the call is worth about S times sigma root T, divided by root two pi.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 80,
+       "size": 32,
+       "parts": [
+        [
+         "call + put  ≈  ",
+         "a"
+        ],
+        [
+         "2",
+         "two",
+         "amber",
+         true
+        ],
+        [
+         " × S",
+         "s"
+        ],
+        [
+         "σ√T",
+         "v",
+         "blue"
+        ],
+        [
+         " / √(2π)",
+         "pi",
+         null
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Sigma root T is the volatility scaled to the option's life. Here that's 20% times the square root of a quarter, so 10%.",
+     "speak": "Sigma root T is the volatility scaled to the option's life. Here that's 20 percent times the square root of a quarter, so 10 percent.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "v",
+       "tone": "blue"
+      },
+      {
+       "note": "sv",
+       "x": 400,
+       "y": 135,
+       "text": "σ√T = 20% × √0.25 = 10%",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A straddle is a call plus a put, so double it. Two over root two pi is about 0.8.",
+     "speak": "A straddle is a call plus a put, so double it. Two over root two pi is about 0 point eight.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "two"
+      },
+      {
+       "hl": "e",
+       "part": [
+        "two",
+        "pi"
+       ],
+       "tone": "amber"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 205,
+       "size": 32,
+       "parts": [
+        [
+         "straddle  ≈  ",
+         "a"
+        ],
+        [
+         "0.8",
+         "k",
+         "amber"
+        ],
+        [
+         " × S × σ√T",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Plug in: 0.8 times 100 times 10% gives 8.0. The model says 7.97. Very close.",
+     "speak": "Plug in: 0 point eight times 100 times 10 percent gives 8 point nought. The model says 7 point nine seven. Very close.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "pl",
+       "x": 160,
+       "y": 245,
+       "w": 480,
+       "h": 80,
+       "text": "0.8 × 100 × 10% = 8.0",
+       "sub": "the model: 7.97",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's why traders read the straddle price as the market's own expected move. And it's the buyer's break-even: to profit, the stock must move more than the market already priced.",
+     "do": [
+      {
+       "note": "em",
+       "x": 400,
+       "y": 380,
+       "text": "straddle price = the market's expected move",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The butterfly: a tent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a bet that the price lands near one level. Buy the 95 call, sell two 100 calls, buy the 105 call. That's a long call butterfly, and it costs 0.97.",
+     "speak": "Now a bet that the price lands near one level. Buy the 95 call, sell two 100 calls, buy the 105 call. That's a long call butterfly, and it costs 0 point nine seven.",
+     "do": [
+      {
+       "chart": "fl",
+       "x": 50,
+       "y": 95,
+       "w": 700,
+       "h": 330,
+       "title": "profit at expiry",
+       "xd": [
+        86,
+        114
+       ],
+       "yd": [
+        -2,
+        6.2
+       ],
+       "zero": true,
+       "pl": 48,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         4,
+         "+4"
+        ]
+       ],
+       "xt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         110,
+         "110"
+        ]
+       ]
+      },
+      {
+       "series": "f",
+       "chart": "fl",
+       "pts": [
+        [
+         86,
+         -0.973
+        ],
+        [
+         87,
+         -0.973
+        ],
+        [
+         88,
+         -0.973
+        ],
+        [
+         89,
+         -0.973
+        ],
+        [
+         90,
+         -0.973
+        ],
+        [
+         91,
+         -0.973
+        ],
+        [
+         92,
+         -0.973
+        ],
+        [
+         93,
+         -0.973
+        ],
+        [
+         94,
+         -0.973
+        ],
+        [
+         95,
+         -0.973
+        ],
+        [
+         96,
+         0.027
+        ],
+        [
+         97,
+         1.027
+        ],
+        [
+         98,
+         2.027
+        ],
+        [
+         99,
+         3.027
+        ],
+        [
+         100,
+         4.027
+        ],
+        [
+         101,
+         3.027
+        ],
+        [
+         102,
+         2.027
+        ],
+        [
+         103,
+         1.027
+        ],
+        [
+         104,
+         0.027
+        ],
+        [
+         105,
+         -0.973
+        ],
+        [
+         106,
+         -0.973
+        ],
+        [
+         107,
+         -0.973
+        ],
+        [
+         108,
+         -0.973
+        ],
+        [
+         109,
+         -0.973
+        ],
+        [
+         110,
+         -0.973
+        ],
+        [
+         111,
+         -0.973
+        ],
+        [
+         112,
+         -0.973
+        ],
+        [
+         113,
+         -0.973
+        ],
+        [
+         114,
+         -0.973
+        ]
+       ],
+       "tone": "amber",
+       "label": "long butterfly",
+       "lat": [
+        110,
+        -0.97
+       ],
+       "ldx": 0,
+       "ldy": 20,
+       "ms": 1300
+      }
+     ]
+    },
+    {
+     "say": "The picture is a tent. The best case is the stock finishing exactly at 100. Then only the 95 call is worth anything, 5, so you make 5 minus 0.97, which is 4.03. Outside 95 to 105, you lose the 0.97.",
+     "speak": "The picture is a tent. The best case is the stock finishing exactly at 100. Then only the 95 call is worth anything, 5, so you make 5 minus 0 point nine seven, which is 4 point nought three. Outside 95 to 105, you lose the 0 point nine seven.",
+     "do": [
+      {
+       "dot": "top",
+       "chart": "fl",
+       "at": [
+        100,
+        4.03
+       ],
+       "text": "+4.03 at exactly 100",
+       "dx": 12,
+       "dy": -4,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "That's long odds: 4.03 for 0.97, about 4 to 1. The catch is the narrow tent. It breaks even at 95.97 and 104.03, and the model gives it about a 31% chance of any profit.",
+     "speak": "That's long odds: 4 point nought three for 0 point nine seven, about 4 to 1. The catch is the narrow tent. It breaks even at 95 point nine seven and 104 point nought three, and the model gives it about a 31 percent chance of any profit.",
+     "do": [
+      {
+       "dot": "b1",
+       "chart": "fl",
+       "at": [
+        95.97,
+        0
+       ],
+       "text": "95.97",
+       "dx": -6,
+       "dy": -14,
+       "anchor": "end"
+      },
+      {
+       "dot": "b2",
+       "chart": "fl",
+       "at": [
+        104.03,
+        0
+       ],
+       "text": "104.03",
+       "dx": 6,
+       "dy": -14,
+       "anchor": "start"
+      },
+      {
+       "note": "odds",
+       "chart": "fl",
+       "at": [
+        107.5,
+        5.7
+       ],
+       "text": "about 31% chance of profit",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Its twin, the short iron butterfly, sells the 100 call and put and buys the 95 put and 105 call. It's paid 4.00 up front and can lose at most 1.00. The two prices add up to the discounted width, 4.98.",
+     "speak": "Its twin, the short iron butterfly, sells the 100 call and put and buys the 95 put and 105 call. It's paid 4 point nought nought up front and can lose at most 1 point nought nought. The two prices add up to the discounted width, 4 point nine eight.",
+     "do": [
+      {
+       "note": "ifly",
+       "chart": "fl",
+       "at": [
+        92,
+        5.7
+       ],
+       "text": "iron fly: get 4.00, worst −1.00",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The iron condor: a plateau",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now sell a put spread below the market and a call spread above it. Sell the 90 put, buy the 80 put, sell the 110 call, buy the 120 call. That's a short iron condor, and you collect 1.49.",
+     "speak": "Now sell a put spread below the market and a call spread above it. Sell the 90 put, buy the 80 put, sell the 110 call, buy the 120 call. That's a short iron condor, and you collect 1 point four nine.",
+     "do": [
+      {
+       "chart": "ic",
+       "x": 50,
+       "y": 95,
+       "w": 700,
+       "h": 330,
+       "title": "profit at expiry",
+       "xd": [
+        70,
+        130
+       ],
+       "yd": [
+        -10,
+        3.5
+       ],
+       "zero": true,
+       "pl": 48,
+       "yt": [
+        [
+         -8,
+         "−8"
+        ],
+        [
+         -4,
+         "−4"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         70,
+         "70"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         90,
+         "90"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         130,
+         "130"
+        ]
+       ]
+      },
+      {
+       "series": "s",
+       "chart": "ic",
+       "pts": [
+        [
+         70,
+         -8.513
+        ],
+        [
+         80,
+         -8.513
+        ],
+        [
+         90,
+         1.487
+        ],
+        [
+         100,
+         1.487
+        ],
+        [
+         110,
+         1.487
+        ],
+        [
+         120,
+         -8.513
+        ],
+        [
+         130,
+         -8.513
+        ]
+       ],
+       "tone": "purple",
+       "label": "short iron condor",
+       "lat": [
+        100,
+        1.49
+       ],
+       "ldx": 0,
+       "ldy": -18,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "The picture is a plateau. Anywhere between 90 and 110 you keep all 1.49. It breaks even at 88.51 and 111.49.",
+     "speak": "The picture is a plateau. Anywhere between 90 and 110 you keep all 1 point four nine. It breaks even at 88 point five one and 111 point four nine.",
+     "do": [
+      {
+       "dot": "b1",
+       "chart": "ic",
+       "at": [
+        88.51,
+        0
+       ],
+       "text": "88.51",
+       "dx": -8,
+       "dy": -14,
+       "anchor": "end"
+      },
+      {
+       "dot": "b2",
+       "chart": "ic",
+       "at": [
+        111.49,
+        0
+       ],
+       "text": "111.49",
+       "dx": 8,
+       "dy": -14,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Beyond a bought wing, the loss stops at the width less the credit: 10 minus 1.49, which is 8.51. The worst case is 5.72 times the best.",
+     "speak": "Beyond a bought wing, the loss stops at the width less the credit: 10 minus 1 point four nine, which is 8 point five one. The worst case is 5 point seven two times the best.",
+     "do": [
+      {
+       "note": "w",
+       "chart": "ic",
+       "at": [
+        100,
+        -6
+       ],
+       "text": "worst −8.51 = 5.72 × the best",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A high win rate is not an edge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The model gives this condor about a 75% chance of making money. That sounds great.",
+     "speak": "The model gives this condor about a 75 percent chance of making money. That sounds great.",
+     "do": [
+      {
+       "box": "w",
+       "x": 200,
+       "y": 60,
+       "w": 400,
+       "h": 80,
+       "text": "wins about 75% of the time",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So, is that an edge? Pause and decide.",
+     "ask": {
+      "q": "The condor makes money about 75% of the time in the model. Is that an edge?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. When it wins, it makes 1.42 on average. When it loses, it loses 4.31 on average.",
+     "speak": "No. When it wins, it makes 1 point four two on average. When it loses, it loses 4 point three one on average.",
+     "do": [
+      {
+       "box": "aw",
+       "x": 60,
+       "y": 165,
+       "w": 320,
+       "h": 80,
+       "text": "average win",
+       "sub": "+1.42",
+       "tone": "green"
+      },
+      {
+       "box": "al",
+       "x": 420,
+       "y": 165,
+       "w": 320,
+       "h": 80,
+       "text": "average loss",
+       "sub": "−4.31",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three quarters times 1.42, minus one quarter times 4.31, is about minus 0.01. That's just the interest on the credit. Roughly zero.",
+     "speak": "Three quarters times 1 point four two, minus one quarter times 4 point three one, is about minus 0 point nought one. That's just the interest on the credit. Roughly zero.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 300,
+       "size": 30,
+       "parts": [
+        [
+         "0.75 × 1.42",
+         "a",
+         "green"
+        ],
+        [
+         "  −  0.25 × 4.31",
+         "b",
+         "red"
+        ],
+        [
+         "  ≈  −0.01",
+         "c",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e",
+       "part": "c"
+      },
+      {
+       "hl": "e",
+       "part": "c",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Small, frequent wins are the shape of selling insurance. In the model every leg is fairly priced, so no mix of fair legs is a bargain. A structure changes where you win, not whether you have an edge.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "a structure changes where you win, not whether you have an edge",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Greeks add up too",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Greeks add up too. Delta is how much the value moves when the stock moves one point. Gamma is how fast delta changes. Theta is the change per day from time passing. Vega is the change per point of volatility.",
+     "do": [
+      {
+       "box": "d",
+       "x": 30,
+       "y": 60,
+       "w": 175,
+       "h": 80,
+       "text": "delta",
+       "sub": "per point",
+       "tone": "blue"
+      },
+      {
+       "box": "g",
+       "x": 220,
+       "y": 60,
+       "w": 175,
+       "h": 80,
+       "text": "gamma",
+       "sub": "delta's speed",
+       "tone": "blue"
+      },
+      {
+       "box": "t",
+       "x": 410,
+       "y": 60,
+       "w": 175,
+       "h": 80,
+       "text": "theta",
+       "sub": "per day",
+       "tone": "blue"
+      },
+      {
+       "box": "v",
+       "x": 600,
+       "y": 60,
+       "w": 175,
+       "h": 80,
+       "text": "vega",
+       "sub": "per vol point",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They're all slopes of the structure's value, and the slope of a sum is the sum of the slopes. So each Greek of a structure is just the quantity-weighted sum of its legs' Greeks.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 190,
+       "size": 32,
+       "parts": [
+        [
+         "structure Greek  =  ",
+         "a"
+        ],
+        [
+         "Σ q",
+         "q",
+         "amber"
+        ],
+        [
+         " × leg Greek",
+         "l"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "q",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For example, the 100 call alone has a delta of 0.540. The bull call spread's delta is only 0.191, because the sold call cancels much of it.",
+     "speak": "For example, the 100 call alone has a delta of 0 point five four nought. The bull call spread's delta is only 0 point one nine one, because the sold call cancels much of it.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 240,
+       "text": "100 call: delta 0.540 · bull call spread: 0.191",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The signs are the structure's signature. A long straddle is long gamma and long vega, and pays theta: about 0.044 a day while it waits for a move.",
+     "speak": "The signs are the structure's signature. A long straddle is long gamma and long vega, and pays theta: about 0 point nought four four a day while it waits for a move.",
+     "do": [
+      {
+       "box": "ls",
+       "x": 40,
+       "y": 280,
+       "w": 340,
+       "h": 110,
+       "text": "long straddle",
+       "sub": "Γ + · ν + · pays θ 0.044/day",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A short iron condor is the mirror image: short gamma and vega, and it collects theta, about 0.020 a day. Butterflies and credit spreads sit on this side too. That's why one wants a big move and the other wants quiet.",
+     "speak": "A short iron condor is the mirror image: short gamma and vega, and it collects theta, about 0 point nought two nought a day. Butterflies and credit spreads sit on this side too. That's why one wants a big move and the other wants quiet.",
+     "do": [
+      {
+       "box": "ic",
+       "x": 420,
+       "y": 280,
+       "w": 340,
+       "h": 110,
+       "text": "short iron condor",
+       "sub": "Γ − · ν − · gets θ 0.020/day",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The diagram is the end of the road",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every picture so far shows the last day. Before then, the value can be very different.",
+     "do": [
+      {
+       "chart": "fh",
+       "x": 50,
+       "y": 95,
+       "w": 700,
+       "h": 330,
+       "title": "butterfly profit",
+       "xd": [
+        86,
+        114
+       ],
+       "yd": [
+        -2,
+        6.2
+       ],
+       "zero": true,
+       "pl": 48,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         4,
+         "+4"
+        ]
+       ],
+       "xt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         110,
+         "110"
+        ]
+       ]
+      },
+      {
+       "series": "f0",
+       "chart": "fh",
+       "pts": [
+        [
+         86,
+         -0.973
+        ],
+        [
+         87,
+         -0.973
+        ],
+        [
+         88,
+         -0.973
+        ],
+        [
+         89,
+         -0.973
+        ],
+        [
+         90,
+         -0.973
+        ],
+        [
+         91,
+         -0.973
+        ],
+        [
+         92,
+         -0.973
+        ],
+        [
+         93,
+         -0.973
+        ],
+        [
+         94,
+         -0.973
+        ],
+        [
+         95,
+         -0.973
+        ],
+        [
+         96,
+         0.027
+        ],
+        [
+         97,
+         1.027
+        ],
+        [
+         98,
+         2.027
+        ],
+        [
+         99,
+         3.027
+        ],
+        [
+         100,
+         4.027
+        ],
+        [
+         101,
+         3.027
+        ],
+        [
+         102,
+         2.027
+        ],
+        [
+         103,
+         1.027
+        ],
+        [
+         104,
+         0.027
+        ],
+        [
+         105,
+         -0.973
+        ],
+        [
+         106,
+         -0.973
+        ],
+        [
+         107,
+         -0.973
+        ],
+        [
+         108,
+         -0.973
+        ],
+        [
+         109,
+         -0.973
+        ],
+        [
+         110,
+         -0.973
+        ],
+        [
+         111,
+         -0.973
+        ],
+        [
+         112,
+         -0.973
+        ],
+        [
+         113,
+         -0.973
+        ],
+        [
+         114,
+         -0.973
+        ]
+       ],
+       "tone": "amber",
+       "label": "butterfly at expiry",
+       "lat": [
+        104,
+        1
+       ],
+       "ldx": 10,
+       "ldy": -6,
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "The butterfly's best case at expiry is 4.03. Halfway to expiry, with the stock sitting exactly at 100, what profit do you think it shows? Pause and guess.",
+     "speak": "The butterfly's best case at expiry is 4 point nought three. Halfway to expiry, with the stock sitting exactly at 100, what profit do you think it shows? Pause and guess.",
+     "ask": {
+      "q": "95/100/105 butterfly, best case 4.03 at expiry. Halfway there, spot at 100: what profit?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "dot": "top",
+       "chart": "fh",
+       "at": [
+        100,
+        4.03
+       ],
+       "text": "4.03 at expiry",
+       "dx": 12,
+       "dy": -2,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Only about 0.38. Before expiry every leg still has time value. The two sold at-the-money calls carry the most, and they cancel nearly all the value of the wings. Time pays a butterfly, and it pays at the end.",
+     "speak": "Only about 0 point three eight. Before expiry every leg still has time value. The two sold at-the-money calls carry the most, and they cancel nearly all the value of the wings. Time pays a butterfly, and it pays at the end.",
+     "do": [
+      {
+       "series": "fh2",
+       "chart": "fh",
+       "pts": [
+        [
+         86,
+         -0.804
+        ],
+        [
+         87,
+         -0.743
+        ],
+        [
+         88,
+         -0.669
+        ],
+        [
+         89,
+         -0.581
+        ],
+        [
+         90,
+         -0.481
+        ],
+        [
+         91,
+         -0.371
+        ],
+        [
+         92,
+         -0.254
+        ],
+        [
+         93,
+         -0.134
+        ],
+        [
+         94,
+         -0.016
+        ],
+        [
+         95,
+         0.094
+        ],
+        [
+         96,
+         0.192
+        ],
+        [
+         97,
+         0.272
+        ],
+        [
+         98,
+         0.332
+        ],
+        [
+         99,
+         0.368
+        ],
+        [
+         100,
+         0.379
+        ],
+        [
+         101,
+         0.365
+        ],
+        [
+         102,
+         0.328
+        ],
+        [
+         103,
+         0.27
+        ],
+        [
+         104,
+         0.195
+        ],
+        [
+         105,
+         0.107
+        ],
+        [
+         106,
+         0.01
+        ],
+        [
+         107,
+         -0.093
+        ],
+        [
+         108,
+         -0.196
+        ],
+        [
+         109,
+         -0.297
+        ],
+        [
+         110,
+         -0.394
+        ],
+        [
+         111,
+         -0.483
+        ],
+        [
+         112,
+         -0.564
+        ],
+        [
+         113,
+         -0.636
+        ],
+        [
+         114,
+         -0.699
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "halfway there",
+       "lat": [
+        91,
+        -0.25
+       ],
+       "ldx": -4,
+       "ldy": -16,
+       "ms": 1200
+      },
+      {
+       "dot": "hh",
+       "chart": "fh",
+       "at": [
+        100,
+        0.38
+       ],
+       "text": "+0.38 halfway",
+       "dx": 12,
+       "dy": 16,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "A long straddle is the other way round. Halfway there, with the stock unchanged, it's down 2.33 from time decay. But a 5 point rise in volatility on day one would put it up 1.98 straight away. Neither is an expiry value.",
+     "speak": "A long straddle is the other way round. Halfway there, with the stock unchanged, it's down 2 point three three from time decay. But a 5 point rise in volatility on day one would put it up 1 point nine eight straight away. Neither is an expiry value.",
+     "do": [
+      {
+       "note": "st",
+       "chart": "fh",
+       "at": [
+        92,
+        5.7
+       ],
+       "text": "straddle halfway: −2.33",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "st2",
+       "chart": "fh",
+       "at": [
+        92,
+        4.9
+       ],
+       "text": "vol +5 on day one: +1.98",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The calendar: two dates",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One structure lives on two dates. Sell the one-month 100 call for 2.39, and buy the three-month 100 call for 4.23. The debit is 1.85. That's a long calendar spread.",
+     "speak": "One structure lives on two dates. Sell the one-month 100 call for 2 point three nine, and buy the three-month 100 call for 4 point two three. The debit is 1 point eight five. That's a long calendar spread.",
+     "do": [
+      {
+       "note": "bld",
+       "x": 400,
+       "y": 45,
+       "text": "sell 1-month 100 call · buy 3-month 100 call · pay 1.85",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Near-dated options decay faster than far-dated ones. If the stock sits at 100 when the near call expires, the position shows a profit of about 1.57, if volatility hasn't changed.",
+     "speak": "Near-dated options decay faster than far-dated ones. If the stock sits at 100 when the near call expires, the position shows a profit of about 1 point five seven, if volatility hasn't changed.",
+     "do": [
+      {
+       "chart": "cl",
+       "x": 50,
+       "y": 95,
+       "w": 700,
+       "h": 330,
+       "title": "profit when the near call expires",
+       "xd": [
+        86,
+        114
+       ],
+       "yd": [
+        -2.5,
+        3
+       ],
+       "zero": true,
+       "pl": 48,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         110,
+         "110"
+        ]
+       ]
+      },
+      {
+       "series": "c20",
+       "chart": "cl",
+       "pts": [
+        [
+         86,
+         -1.741
+        ],
+        [
+         87,
+         -1.696
+        ],
+        [
+         88,
+         -1.635
+        ],
+        [
+         89,
+         -1.557
+        ],
+        [
+         90,
+         -1.456
+        ],
+        [
+         91,
+         -1.328
+        ],
+        [
+         92,
+         -1.171
+        ],
+        [
+         93,
+         -0.98
+        ],
+        [
+         94,
+         -0.75
+        ],
+        [
+         95,
+         -0.48
+        ],
+        [
+         96,
+         -0.165
+        ],
+        [
+         97,
+         0.197
+        ],
+        [
+         98,
+         0.606
+        ],
+        [
+         99,
+         1.065
+        ],
+        [
+         100,
+         1.573
+        ],
+        [
+         101,
+         1.13
+        ],
+        [
+         102,
+         0.734
+        ],
+        [
+         103,
+         0.383
+        ],
+        [
+         104,
+         0.076
+        ],
+        [
+         105,
+         -0.192
+        ],
+        [
+         106,
+         -0.422
+        ],
+        [
+         107,
+         -0.619
+        ],
+        [
+         108,
+         -0.786
+        ],
+        [
+         109,
+         -0.926
+        ],
+        [
+         110,
+         -1.043
+        ],
+        [
+         111,
+         -1.139
+        ],
+        [
+         112,
+         -1.218
+        ],
+        [
+         113,
+         -1.281
+        ],
+        [
+         114,
+         -1.333
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200
+      },
+      {
+       "dot": "pk",
+       "chart": "cl",
+       "at": [
+        100,
+        1.57
+       ],
+       "text": "+1.57",
+       "dx": 12,
+       "dy": 4,
+       "anchor": "start"
+      },
+      {
+       "note": "vu",
+       "chart": "cl",
+       "at": [
+        91,
+        2.3
+       ],
+       "text": "solid: vol unchanged",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But the far call is still alive, so its value depends on the volatility you assume. Volatility down 5 points, and the best case drops to 0.76. Up 5 points, and it grows to 2.38. The maximum is an estimate, not a number you can bank.",
+     "speak": "But the far call is still alive, so its value depends on the volatility you assume. Volatility down 5 points, and the best case drops to 0 point seven six. Up 5 points, and it grows to 2 point three eight. The maximum is an estimate, not a number you can bank.",
+     "do": [
+      {
+       "series": "c15",
+       "chart": "cl",
+       "pts": [
+        [
+         86,
+         -1.832
+        ],
+        [
+         87,
+         -1.821
+        ],
+        [
+         88,
+         -1.802
+        ],
+        [
+         89,
+         -1.774
+        ],
+        [
+         90,
+         -1.732
+        ],
+        [
+         91,
+         -1.67
+        ],
+        [
+         92,
+         -1.584
+        ],
+        [
+         93,
+         -1.466
+        ],
+        [
+         94,
+         -1.31
+        ],
+        [
+         95,
+         -1.109
+        ],
+        [
+         96,
+         -0.857
+        ],
+        [
+         97,
+         -0.547
+        ],
+        [
+         98,
+         -0.175
+        ],
+        [
+         99,
+         0.26
+        ],
+        [
+         100,
+         0.762
+        ],
+        [
+         101,
+         0.328
+        ],
+        [
+         102,
+         -0.044
+        ],
+        [
+         103,
+         -0.357
+        ],
+        [
+         104,
+         -0.616
+        ],
+        [
+         105,
+         -0.827
+        ],
+        [
+         106,
+         -0.996
+        ],
+        [
+         107,
+         -1.129
+        ],
+        [
+         108,
+         -1.232
+        ],
+        [
+         109,
+         -1.31
+        ],
+        [
+         110,
+         -1.369
+        ],
+        [
+         111,
+         -1.412
+        ],
+        [
+         112,
+         -1.444
+        ],
+        [
+         113,
+         -1.466
+        ],
+        [
+         114,
+         -1.482
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "vol −5",
+       "lat": [
+        104,
+        -0.5
+       ],
+       "ldx": 0,
+       "ldy": 22,
+       "ms": 1000
+      },
+      {
+       "series": "c25",
+       "chart": "cl",
+       "pts": [
+        [
+         86,
+         -1.534
+        ],
+        [
+         87,
+         -1.443
+        ],
+        [
+         88,
+         -1.333
+        ],
+        [
+         89,
+         -1.2
+        ],
+        [
+         90,
+         -1.042
+        ],
+        [
+         91,
+         -0.856
+        ],
+        [
+         92,
+         -0.64
+        ],
+        [
+         93,
+         -0.392
+        ],
+        [
+         94,
+         -0.109
+        ],
+        [
+         95,
+         0.21
+        ],
+        [
+         96,
+         0.567
+        ],
+        [
+         97,
+         0.962
+        ],
+        [
+         98,
+         1.397
+        ],
+        [
+         99,
+         1.871
+        ],
+        [
+         100,
+         2.385
+        ],
+        [
+         101,
+         1.938
+        ],
+        [
+         102,
+         1.528
+        ],
+        [
+         103,
+         1.156
+        ],
+        [
+         104,
+         0.819
+        ],
+        [
+         105,
+         0.515
+        ],
+        [
+         106,
+         0.244
+        ],
+        [
+         107,
+         0.002
+        ],
+        [
+         108,
+         -0.212
+        ],
+        [
+         109,
+         -0.401
+        ],
+        [
+         110,
+         -0.566
+        ],
+        [
+         111,
+         -0.71
+        ],
+        [
+         112,
+         -0.836
+        ],
+        [
+         113,
+         -0.944
+        ],
+        [
+         114,
+         -1.036
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "vol +5",
+       "lat": [
+        100,
+        2.38
+       ],
+       "ldx": 0,
+       "ldy": -16,
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "Its Greeks are an unusual mix: long theta and vega, but short gamma. It's a bet on how volatility differs between dates, as much as on price.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Collars and risk reversals",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A collar: own the shares at 100, buy the 95 put as a floor, and sell the 105 call to pay for it. At flat volatility, the two options net you a credit of 0.48.",
+     "speak": "A collar: own the shares at 100, buy the 95 put as a floor, and sell the 105 call to pay for it. At flat volatility, the two options net you a credit of 0 point four eight.",
+     "do": [
+      {
+       "box": "col",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 110,
+       "text": "collar",
+       "sub": "shares + 95 put − 105 call",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Against holding the shares alone, your loss is capped at 4.52 and your gain at 5.48. By parity, it's a bull call spread plus cash.",
+     "speak": "Against holding the shares alone, your loss is capped at 4 point five two and your gain at 5 point four eight. By parity, it's a bull call spread plus cash.",
+     "do": [
+      {
+       "note": "cn",
+       "x": 210,
+       "y": 200,
+       "text": "floor −4.52 · cap +5.48",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But puts usually cost more volatility than calls. That's called skew. Add skew and the credit shrinks: 0.31, then 0.13, and at minus 3 vol points per 10 strike points it flips to a debit of 0.04.",
+     "speak": "But puts usually cost more volatility than calls. That's called skew. Add skew and the credit shrinks: 0 point three one, then 0 point one three, and at minus 3 vol points per 10 strike points it flips to a debit of 0 point nought four.",
+     "do": [
+      {
+       "chip": "k0",
+       "x": 210,
+       "y": 250,
+       "text": "flat: +0.48",
+       "tone": "green"
+      },
+      {
+       "chip": "k1",
+       "x": 210,
+       "y": 295,
+       "text": "skew −1: +0.31",
+       "tone": "amber"
+      },
+      {
+       "chip": "k2",
+       "x": 210,
+       "y": 340,
+       "text": "skew −2: +0.13",
+       "tone": "amber"
+      },
+      {
+       "chip": "k3",
+       "x": 210,
+       "y": 385,
+       "text": "skew −3: pay 0.04",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A risk reversal drops the shares: buy the 105 call, sell the 95 put. It costs 0.48 and breaks even at 105.48. It behaves roughly like owning the stock with a dead zone between the strikes, but the sold put could lose 95.48 if the price went to zero.",
+     "speak": "A risk reversal drops the shares: buy the 105 call, sell the 95 put. It costs 0 point four eight and breaks even at 105 point four eight. It behaves roughly like owning the stock with a dead zone between the strikes, but the sold put could lose 95 point four eight if the price went to zero.",
+     "do": [
+      {
+       "box": "rr",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 110,
+       "text": "risk reversal",
+       "sub": "+105 call − 95 put",
+       "tone": "purple",
+       "size": 24
+      },
+      {
+       "note": "rn",
+       "x": 590,
+       "y": 200,
+       "text": "pay 0.48 · worst −95.48",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Zero-cost protection is paid for with the upside you gave away. Free in cash is not free in outcomes.",
+     "do": [
+      {
+       "note": "fr",
+       "x": 560,
+       "y": 320,
+       "text": "free in cash ≠ free in outcomes",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which shape for which view",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now match views to shapes. Up to a target: a bull call spread, hurt if the price stalls. Won't fall below a level: a bull put spread, hurt by a sharp fall.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 80,
+       "text": "up to a target",
+       "sub": "bull call spread",
+       "tone": "green"
+      },
+      {
+       "box": "v2",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 80,
+       "text": "won't fall below a level",
+       "sub": "bull put spread",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A big move, direction unknown: a straddle or strangle, hurt by quiet markets. Stays in a range: an iron condor, hurt by a breakout or a volatility spike.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 30,
+       "y": 155,
+       "w": 360,
+       "h": 80,
+       "text": "big move, either way",
+       "sub": "straddle or strangle",
+       "tone": "blue"
+      },
+      {
+       "box": "v4",
+       "x": 410,
+       "y": 155,
+       "w": 360,
+       "h": 80,
+       "text": "stays in a range",
+       "sub": "iron condor",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Settles near one level: a butterfly, hurt by almost any other outcome. Hold the asset but want a floor: a collar, hurt by a big rally above the cap.",
+     "do": [
+      {
+       "box": "v5",
+       "x": 30,
+       "y": 250,
+       "w": 360,
+       "h": 80,
+       "text": "settles near one level",
+       "sub": "butterfly",
+       "tone": "amber"
+      },
+      {
+       "box": "v6",
+       "x": 410,
+       "y": 250,
+       "w": 360,
+       "h": 80,
+       "text": "hold it, want a floor",
+       "sub": "collar",
+       "tone": "blue"
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 380,
+       "text": "a map of shapes, not advice",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: Barings, 1995",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A short straddle is the long straddle flipped upside down. You collect the premium, and the loss grows the further the price moves, either way.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 80,
+       "w": 160,
+       "h": 100,
+       "text": "short\nstraddle",
+       "sub": "no wings",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Barings was a London merchant bank. From January 1994, one of its traders in Singapore, Nick Leeson, built up a large book of short straddles on Nikkei 225 index options. In effect, a bet that the Japanese market wouldn't move much.",
+     "speak": "Barings was a London merchant bank. From January 1994, one of its traders in Singapore, Nick Leeson, built up a large book of short straddles on Nikkei two two five index options. In effect, a bet that the Japanese market wouldn't move much.",
+     "do": [
+      {
+       "note": "nk",
+       "x": 128,
+       "y": 210,
+       "text": "Nikkei options, from 1994",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The Kobe earthquake struck early on 17 January 1995. The Nikkei fell, and the short put side moved sharply against the position. Rather than cut it, he added to other positions, hoping for a recovery. It didn't come.",
+     "speak": "The Kobe earthquake struck early on the seventeenth of January 1995. The Nikkei fell, and the short put side moved sharply against the position. Rather than cut it, he added to other positions, hoping for a recovery. It didn't come.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 230,
+       "y": 80,
+       "w": 160,
+       "h": 100,
+       "text": "Kobe",
+       "sub": "17 Jan 1995",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "s4",
+       "x": 430,
+       "y": 80,
+       "w": 160,
+       "h": 100,
+       "text": "added to",
+       "sub": "hoping",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "s1",
+        "s3"
+       ]
+      },
+      {
+       "arrow": [
+        "s3",
+        "s4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The options book went from about 178 million dollars up at the end of 1994, to about 108 million dollars under water by the end of February. Administrators were appointed to the Barings parent company on 26 February, and by the 27th the unauthorised trading had lost about £827 million.",
+     "speak": "The options book went from about 178 million dollars up at the end of 1994, to about 108 million dollars under water by the end of February. Administrators were appointed to the Barings parent company on the twenty-sixth of February, and by the twenty-seventh the unauthorised trading had lost about 827 million pounds.",
+     "do": [
+      {
+       "box": "s5",
+       "x": 630,
+       "y": 80,
+       "w": 160,
+       "h": 100,
+       "text": "£827m lost",
+       "sub": "administration",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "s4",
+        "s5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Hidden positions and failed controls are the larger part of that story. The point here is narrow. Buy a put and a call further out, and the same short straddle becomes an iron butterfly, with a loss that can't exceed the wing width less the credit.",
+     "do": [
+      {
+       "box": "lsn",
+       "x": 90,
+       "y": 250,
+       "w": 620,
+       "h": 90,
+       "text": "the structure lesson: add wings",
+       "sub": "the loss is then capped at the width less the credit",
+       "tone": "amber"
+      },
+      {
+       "note": "ctl",
+       "x": 400,
+       "y": 385,
+       "text": "wings cap one position; they don't fix the controls",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use them",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Small accounts mostly trade defined-risk verticals, and the odd condor or butterfly, partly because that's how brokers set margin. The trap is treating a high win rate as an edge.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 90,
+       "text": "small accounts",
+       "sub": "verticals, condors, flies",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Dealers and funds trade whole packages at one net price. Butterflies and risk reversals trade the shape of the volatility smile; calendars trade volatility across dates.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 90,
+       "text": "dealers and funds",
+       "sub": "packages: smile and term",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Corporates and big holders use collars and risk reversals to put a floor under a position cheaply; in currencies, zero-cost versions are a staple.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 30,
+       "y": 165,
+       "w": 360,
+       "h": 90,
+       "text": "corporates, holders",
+       "sub": "collars, risk reversals",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Before trading one, the pros check the net price against the legs, the maximum loss as a share of the account, the Greek signature, and each event day. For any structure, ask four questions. What do I pay, what can I lose, where do I break even, and what did I sell?",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 165,
+       "w": 360,
+       "h": 90,
+       "text": "the pros' checks",
+       "sub": "price · loss · Greeks · events",
+       "tone": "amber"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 310,
+       "text": "what you pay · what you can lose",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 345,
+       "text": "where you break even · what you sold",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pitfall one: treating defined risk as low risk. Defined means you know the worst case in advance. It doesn't make it small.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 30,
+       "y": 55,
+       "w": 360,
+       "h": 80,
+       "text": "defined ≠ low risk",
+       "sub": "condor worst = 5.72 × best",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: forgetting what you sold. A cheap structure is cheap because you gave something up.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 410,
+       "y": 55,
+       "w": 360,
+       "h": 80,
+       "text": "forgetting what you sold",
+       "sub": "cheap = something given up",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: four legs pay four bid-offer spreads. At just 0.05 a leg, the condor's credit falls from 1.49 to 1.29, a cut of 13%.",
+     "speak": "Three: four legs pay four bid-offer spreads. At just 0 point nought five a leg, the condor's credit falls from 1 point four nine to 1 point two nine, a cut of 13 percent.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 30,
+       "y": 150,
+       "w": 360,
+       "h": 80,
+       "text": "four legs, four spreads",
+       "sub": "credit 1.49 → 1.29",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: on American-style options, like most stock options, a short leg can be exercised early. The long leg still caps the loss, but you can wake up holding shares.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 410,
+       "y": 150,
+       "w": 360,
+       "h": 80,
+       "text": "early assignment",
+       "sub": "short American legs",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: reading the expiry diagram as today's value. Six: trusting flat volatility, which is why a free collar often costs something.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 30,
+       "y": 245,
+       "w": 360,
+       "h": 80,
+       "text": "expiry ≠ today",
+       "sub": "butterfly 4.03 vs 0.38",
+       "tone": "red"
+      },
+      {
+       "box": "f6",
+       "x": 410,
+       "y": 245,
+       "w": 360,
+       "h": 80,
+       "text": "trusting flat vol",
+       "sub": "skew moves the price",
+       "tone": "red"
+      },
+      {
+       "note": "sz",
+       "x": 400,
+       "y": 380,
+       "text": "every price here is a model price, not a quote",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Every structure is four bricks added up. Payoff, net premium and Greeks are all sums over the legs.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Every structure is four bricks added up",
+       "sub": "payoff, premium and Greeks are sums",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each structure buys cheapness, a cap or precision, and each is paid for. In the model every leg is fair, so a high win rate is not an edge, and defined risk is not low risk.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "A high win rate is not an edge",
+       "sub": "the condor: wins 75%, expected value about zero",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the expiry diagram is the end of the road, not today's value. A short structure with no wings has no ceiling on its loss, as Barings showed.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "Expiry is not today · no wings, no ceiling",
+       "sub": "butterfly halfway: 0.38, not 4.03",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a payoff builder to play with, all twelve structures and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 408,
+       "text": "full lesson: the payoff builder, all twelve structures, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

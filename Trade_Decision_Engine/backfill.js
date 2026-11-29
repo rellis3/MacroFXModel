@@ -527,7 +527,10 @@ export function resetBackfillStore() {
 // history — the DIFFERENCE up to now is fetched live from OANDA M1 via the
 // m1GapFill brick, so the nightly top-up does NOT depend on the R2 store having
 // been refreshed. A gap-fill failure degrades to the stored history, never aborts.
-export async function runBackfill(pairs, { incremental = true, gapFill = true, cfg = {}, contextByDate = null, onLog = () => {} } = {}) {
+// skipFit (2026-11-27): the server's per-pair loop calls this once per pair, and every call re-read the WHOLE event log and re-fitted the model, so a 25-pair top-up fitted 25 times on a growing set
+// (20k, 40k ... 500k events) and held ~2 GB at 03:05 UTC. The loop now passes skipFit for every pair but the last: events and per-pair state are still written for each pair, and the final call fits
+// once on the full log, so the report and fit are the same as before.
+export async function runBackfill(pairs, { incremental = true, gapFill = true, cfg = {}, contextByDate = null, onLog = () => {}, skipFit = false } = {}) {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   const state = incremental ? readBackfillState() : {};
   if (!incremental) { try { fs.unlinkSync(EVENTS_FILE); } catch {} }
@@ -558,6 +561,7 @@ export async function runBackfill(pairs, { incremental = true, gapFill = true, c
     }
   }
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  if (skipFit) return { generatedAt: Date.now(), incremental, fitSkipped: true, perPair };
 
   const events = readEvents();
   onLog(`fitting candidate model on ${events.length} total events…`);

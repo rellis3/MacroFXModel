@@ -1,0 +1,2122 @@
+{
+ "slug": "process-vs-outcome-decision-journals",
+ "hash": "6cd99fac",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1171.687,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.093,
+     "Here's a story."
+    ],
+    [
+     4.373,
+     7.531,
+     "A trader follows his plan to the letter, and loses."
+    ],
+    [
+     7.811,
+     11.779,
+     "His mate breaks every rule he has, and makes four times his risk."
+    ]
+   ],
+   "end": 11.779
+  },
+  {
+   "start": 12.529,
+   "sents": [
+    [
+     12.529,
+     14.449,
+     "So who made the better trade?"
+    ],
+    [
+     14.729,
+     16.435,
+     "The money says the mate."
+    ]
+   ],
+   "end": 16.435
+  },
+  {
+   "start": 17.185,
+   "sents": [
+    [
+     17.185,
+     20.492,
+     "The trader who followed his plan made the better decision."
+    ],
+    [
+     20.772,
+     22.5,
+     "His mate got lucky."
+    ],
+    [
+     22.78,
+     27.708,
+     "Judging a decision by how it turned out has a name, and this whole lesson is about catching it."
+    ]
+   ],
+   "end": 27.708
+  },
+  {
+   "start": 29.008,
+   "sents": [
+    [
+     29.008,
+     31.973,
+     "Start with something everyone already agrees on."
+    ],
+    [
+     32.253,
+     36.499,
+     "Someone drives home after too many drinks, and arrives without incident."
+    ],
+    [
+     36.779,
+     38.635,
+     "Was that a good decision?"
+    ]
+   ],
+   "end": 38.635
+  },
+  {
+   "start": 39.385,
+   "sents": [
+    [
+     39.385,
+     40.835,
+     "Obviously not."
+    ],
+    [
+     41.115,
+     43.931,
+     "The outcome was fine, the decision was bad."
+    ]
+   ],
+   "end": 43.931
+  },
+  {
+   "start": 44.681,
+   "sents": [
+    [
+     44.681,
+     50.057,
+     "Now someone else drives home sober and careful, and is hit by a driver who ran a red light."
+    ],
+    [
+     50.337,
+     51.617,
+     "Bad outcome."
+    ],
+    [
+     51.897,
+     53.54,
+     "But a good decision."
+    ]
+   ],
+   "end": 53.54
+  },
+  {
+   "start": 54.29,
+   "sents": [
+    [
+     54.29,
+     57.703,
+     "Nobody struggles with these, because the luck is obvious."
+    ],
+    [
+     57.983,
+     61.013,
+     "Markets are the same, except the luck is invisible."
+    ]
+   ],
+   "end": 61.013
+  },
+  {
+   "start": 61.763,
+   "sents": [
+    [
+     61.763,
+     67.16,
+     "A trade made on a whim that wins looks exactly like a trade made on a tested plan that wins."
+    ],
+    [
+     67.44,
+     69.787,
+     "Your P&L can't tell them apart."
+    ],
+    [
+     70.067,
+     74.269,
+     "Only a record of why you did it, written before you knew the result, can."
+    ]
+   ],
+   "end": 74.269
+  },
+  {
+   "start": 75.569,
+   "sents": [
+    [
+     75.569,
+     77.66,
+     "Why does this matter so much?"
+    ],
+    [
+     77.94,
+     80.799,
+     "Every trader runs an informal feedback loop."
+    ],
+    [
+     81.079,
+     82.935,
+     "What worked, I do more of."
+    ],
+    [
+     83.215,
+     84.857,
+     "What failed, I stop."
+    ]
+   ],
+   "end": 84.857
+  },
+  {
+   "start": 85.607,
+   "sents": [
+    [
+     85.607,
+     90.002,
+     "The previous lesson showed that a real edge still produces long losing streaks."
+    ],
+    [
+     90.282,
+     92.223,
+     "Results are that noisy."
+    ]
+   ],
+   "end": 92.223
+  },
+  {
+   "start": 92.973,
+   "sents": [
+    [
+     92.973,
+     96.429,
+     "So when outcomes are mostly luck, that loop learns the luck."
+    ],
+    [
+     96.709,
+     100.592,
+     "Over a career it can talk you out of good habits, and into bad ones."
+    ]
+   ],
+   "end": 100.592
+  },
+  {
+   "start": 101.342,
+   "sents": [
+    [
+     101.342,
+     110.025,
+     "The biases from the earlier lessons, loss aversion, overconfidence, herding and the rest, are all easier to see if you wrote down what you were thinking first."
+    ]
+   ],
+   "end": 110.025
+  },
+  {
+   "start": 111.325,
+   "sents": [
+    [
+     111.325,
+     113.757,
+     "The first idea is outcome bias."
+    ],
+    [
+     114.037,
+     122.463,
+     "In a 1988 study, Jonathan Baron and John Hershey showed people decisions made under uncertainty, like a doctor's decision to operate."
+    ]
+   ],
+   "end": 122.463
+  },
+  {
+   "start": 123.213,
+   "sents": [
+    [
+     123.213,
+     125.411,
+     "Everyone had the same information."
+    ],
+    [
+     125.691,
+     128.571,
+     "Only one thing changed: how things turned out."
+    ]
+   ],
+   "end": 128.571
+  },
+  {
+   "start": 129.321,
+   "sents": [
+    [
+     129.321,
+     135.465,
+     "People rated the decision, and even the competence of the person who made it, higher when the outcome was good."
+    ]
+   ],
+   "end": 135.465
+  },
+  {
+   "start": 136.215,
+   "sents": [
+    [
+     136.215,
+     141.697,
+     "Annie Duke, a former poker professional, named the habit in Thinking in Bets, in 2018."
+    ],
+    [
+     141.977,
+     146.948,
+     "She calls it resulting: treating the quality of the result as the quality of the decision."
+    ]
+   ],
+   "end": 146.948
+  },
+  {
+   "start": 148.248,
+   "sents": [
+    [
+     148.248,
+     151.576,
+     "The cure for resulting is to grade two things separately."
+    ],
+    [
+     151.856,
+     154.501,
+     "Across the top, the decision: bad or good."
+    ],
+    [
+     154.781,
+     157.32,
+     "Down the side, the result: won or lost."
+    ]
+   ],
+   "end": 157.32
+  },
+  {
+   "start": 158.07,
+   "sents": [
+    [
+     158.07,
+     160.033,
+     "Good decision, and it won."
+    ],
+    [
+     160.313,
+     162.126,
+     "That's deserved success."
+    ]
+   ],
+   "end": 162.126
+  },
+  {
+   "start": 162.876,
+   "sents": [
+    [
+     162.876,
+     164.924,
+     "Bad decision, and it lost."
+    ],
+    [
+     165.204,
+     166.804,
+     "That's just deserts."
+    ]
+   ],
+   "end": 166.804
+  },
+  {
+   "start": 167.554,
+   "sents": [
+    [
+     167.554,
+     169.261,
+     "Those two are comfortable."
+    ],
+    [
+     169.541,
+     172.079,
+     "The other two are where learning goes wrong."
+    ],
+    [
+     172.359,
+     175.026,
+     "A good decision that lost is bad luck."
+    ],
+    [
+     175.306,
+     177.823,
+     "It tempts you to abandon a sound process."
+    ],
+    [
+     178.103,
+     179.362,
+     "Don't fix it."
+    ]
+   ],
+   "end": 179.362
+  },
+  {
+   "start": 180.112,
+   "sents": [
+    [
+     180.112,
+     182.736,
+     "And a bad decision that won is dumb luck."
+    ],
+    [
+     183.016,
+     187.581,
+     "It's the most dangerous box in trading, because it pays you to do the wrong thing."
+    ],
+    [
+     187.861,
+     190.677,
+     "Your mate's rule-break just taught him to do it again."
+    ]
+   ],
+   "end": 190.677
+  },
+  {
+   "start": 191.427,
+   "sents": [
+    [
+     191.427,
+     195.353,
+     "Each trade lands where its decision belongs, whatever its result."
+    ],
+    [
+     195.633,
+     200.113,
+     "If you feel a pull to move it because of how it ended, that pull is outcome bias."
+    ]
+   ],
+   "end": 200.113
+  },
+  {
+   "start": 201.413,
+   "sents": [
+    [
+     201.413,
+     202.522,
+     "Your turn."
+    ],
+    [
+     202.802,
+     209.074,
+     "A trader doubles their usual size on a hunch, to win back losses, and makes 4R, four times what they risked."
+    ],
+    [
+     209.354,
+     212.277,
+     "Where does this go on the grid, and why does it matter?"
+    ],
+    [
+     212.557,
+     214.178,
+     "Pause and decide."
+    ]
+   ],
+   "end": 214.178,
+   "ask": {
+    "q": "A trader doubles size on a hunch to win back losses and makes 4R. Which box, and why does it matter?",
+    "at": 214.178,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 222.928,
+   "sents": [
+    [
+     222.928,
+     224.251,
+     "It's dumb luck."
+    ],
+    [
+     224.531,
+     226.515,
+     "Bad decision, good outcome."
+    ]
+   ],
+   "end": 226.515
+  },
+  {
+   "start": 227.265,
+   "sents": [
+    [
+     227.265,
+     231.446,
+     "It matters because the reward teaches the trader to repeat a rule-break."
+    ],
+    [
+     231.726,
+     235.139,
+     "The cost of that lesson arrives later, and often larger."
+    ],
+    [
+     235.419,
+     238.747,
+     "And it's the box a results-only review never catches."
+    ]
+   ],
+   "end": 238.747
+  },
+  {
+   "start": 240.047,
+   "sents": [
+    [
+     240.047,
+     242.586,
+     "The second idea is hindsight bias."
+    ],
+    [
+     242.866,
+     246.194,
+     "Once you know the outcome, it feels as though you always knew."
+    ]
+   ],
+   "end": 246.194
+  },
+  {
+   "start": 246.944,
+   "sents": [
+    [
+     246.944,
+     254.56,
+     "In 1975, Baruch Fischhoff gave people an account of a little-known war: the British-Gurkha war of 1814."
+    ],
+    [
+     254.84,
+     257.955,
+     "He asked how likely each possible outcome had been."
+    ]
+   ],
+   "end": 257.955
+  },
+  {
+   "start": 258.705,
+   "sents": [
+    [
+     258.705,
+     261.713,
+     "Some people were told which outcome actually happened."
+    ],
+    [
+     261.993,
+     266.857,
+     "Those people rated that outcome as more likely, and judged they'd have seen it coming."
+    ],
+    [
+     267.137,
+     270.123,
+     "And they didn't realise their judgment had been changed."
+    ]
+   ],
+   "end": 270.123
+  },
+  {
+   "start": 270.873,
+   "sents": [
+    [
+     270.873,
+     281.22,
+     "In a companion study with Ruth Beyth, about President Nixon's 1972 trips to Beijing and Moscow, people later remembered giving higher chances to the things that then happened."
+    ]
+   ],
+   "end": 281.22
+  },
+  {
+   "start": 281.97,
+   "sents": [
+    [
+     281.97,
+     284.295,
+     "For a trader, this cuts both ways."
+    ],
+    [
+     284.575,
+     289.759,
+     "After a loss, the warning signs look obvious, and you blame yourself for missing what wasn't knowable."
+    ],
+    [
+     290.039,
+     293.559,
+     "After a win, you credit yourself for a call that was partly luck."
+    ]
+   ],
+   "end": 293.559
+  },
+  {
+   "start": 294.309,
+   "sents": [
+    [
+     294.309,
+     297.68,
+     "Either way, the memory of what you actually thought is gone."
+    ],
+    [
+     297.96,
+     300.776,
+     "It's replaced by a version that fits the ending."
+    ]
+   ],
+   "end": 300.776
+  },
+  {
+   "start": 302.076,
+   "sents": [
+    [
+     302.076,
+     304.593,
+     "The third idea is some arithmetic."
+    ],
+    [
+     304.873,
+     308.351,
+     "How much does one result actually tell you about yourself?"
+    ]
+   ],
+   "end": 308.351
+  },
+  {
+   "start": 309.101,
+   "sents": [
+    [
+     309.101,
+     315.053,
+     "Suppose a good process wins 55% of the time, and a poor one wins 45%."
+    ],
+    [
+     315.333,
+     318.618,
+     "Even the good one loses 45% of the time."
+    ]
+   ],
+   "end": 318.618
+  },
+  {
+   "start": 319.368,
+   "sents": [
+    [
+     319.368,
+     321.651,
+     "You have no idea which one you are."
+    ],
+    [
+     321.931,
+     324.213,
+     "So you start at 50-50."
+    ]
+   ],
+   "end": 324.213
+  },
+  {
+   "start": 324.963,
+   "sents": [
+    [
+     324.963,
+     328.995,
+     "We'll update that belief with Bayes' rule, in its simplest form: odds."
+    ],
+    [
+     329.275,
+     332.283,
+     "Odds of 1 to 1 just means equally likely."
+    ]
+   ],
+   "end": 332.283
+  },
+  {
+   "start": 333.583,
+   "sents": [
+    [
+     333.583,
+     337.274,
+     "Start with what you believed before any trades: the prior odds."
+    ],
+    [
+     337.554,
+     339.858,
+     "With no idea, that's 1 to 1."
+    ]
+   ],
+   "end": 339.858
+  },
+  {
+   "start": 340.608,
+   "sents": [
+    [
+     340.608,
+     345.131,
+     "Each win multiplies the odds by 55 divided by 45."
+    ],
+    [
+     345.411,
+     347.501,
+     "That's about 1.22."
+    ],
+    [
+     347.781,
+     351.28,
+     "The little hat means: multiply it in once for every win."
+    ]
+   ],
+   "end": 351.28
+  },
+  {
+   "start": 352.03,
+   "sents": [
+    [
+     352.03,
+     356.553,
+     "Each loss multiplies the odds by 45 divided by 55."
+    ],
+    [
+     356.833,
+     358.945,
+     "That's about 0.82."
+    ],
+    [
+     359.225,
+     362.297,
+     "Wins push the odds up, losses pull them back down."
+    ]
+   ],
+   "end": 362.297
+  },
+  {
+   "start": 363.047,
+   "sents": [
+    [
+     363.047,
+     364.668,
+     "Here's the neat part."
+    ],
+    [
+     364.948,
+     368.937,
+     "0.82 is about one divided by 1.22."
+    ],
+    [
+     369.217,
+     373.356,
+     "So each loss cancels one win, and only the surplus of wins counts."
+    ]
+   ],
+   "end": 373.356
+  },
+  {
+   "start": 374.656,
+   "sents": [
+    [
+     374.656,
+     376.064,
+     "Now the numbers."
+    ],
+    [
+     376.344,
+     380.419,
+     "One win takes the odds from 1 to 1, to 1.22 to 1."
+    ],
+    [
+     380.699,
+     383.472,
+     "That's 55%: just five points."
+    ]
+   ],
+   "end": 383.472
+  },
+  {
+   "start": 384.222,
+   "sents": [
+    [
+     384.222,
+     386.057,
+     "Seven wins in ten."
+    ],
+    [
+     386.337,
+     390.347,
+     "That's three losses, which cancel three wins, leaving a surplus of four."
+    ],
+    [
+     390.627,
+     394.403,
+     "1.22 to the fourth power is about 2.23."
+    ],
+    [
+     394.683,
+     398.907,
+     "So the odds are 2.23 to 1, which is 69% sure."
+    ],
+    [
+     399.187,
+     401.321,
+     "Shifted, but nowhere near certain."
+    ]
+   ],
+   "end": 401.321
+  },
+  {
+   "start": 402.071,
+   "sents": [
+    [
+     402.071,
+     408.812,
+     "Thirty wins in fifty: a surplus of ten wins, odds of about 7.4 to 1, so about 88%."
+    ],
+    [
+     409.092,
+     414.127,
+     "Even at a 60% hit rate, there's still about one chance in eight you're the poor trader."
+    ]
+   ],
+   "end": 414.127
+  },
+  {
+   "start": 414.877,
+   "sents": [
+    [
+     414.877,
+     417.927,
+     "Sixty wins in a hundred: 98%."
+    ],
+    [
+     418.207,
+     427.978,
+     "And on average, it takes about 150 trades for a genuinely 55% trader to reach 95% certainty from a 50-50 start."
+    ]
+   ],
+   "end": 427.978
+  },
+  {
+   "start": 428.728,
+   "sents": [
+    [
+     428.728,
+     433.357,
+     "So a single trade, the very thing outcome bias grades, barely moves the needle."
+    ]
+   ],
+   "end": 433.357
+  },
+  {
+   "start": 434.657,
+   "sents": [
+    [
+     434.657,
+     436.193,
+     "Try one yourself."
+    ],
+    [
+     436.473,
+     442.383,
+     "You start 50-50 between being a 55% trader and a 45% trader."
+    ],
+    [
+     442.663,
+     445.244,
+     "You win 12 of your first 20 trades."
+    ],
+    [
+     445.524,
+     448.809,
+     "How sure should you be that you're the 55% trader?"
+    ],
+    [
+     449.089,
+     450.775,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 450.775,
+   "ask": {
+    "q": "You start 50/50 between a 55% and a 45% trader, and win 12 of 20. How sure should you be you're the 55% trader?",
+    "at": 450.775,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 460.525,
+   "sents": [
+    [
+     460.525,
+     462.53,
+     "Twelve wins and eight losses."
+    ],
+    [
+     462.81,
+     466.522,
+     "The eight losses cancel eight wins, leaving a surplus of four."
+    ]
+   ],
+   "end": 466.522
+  },
+  {
+   "start": 467.272,
+   "sents": [
+    [
+     467.272,
+     472.712,
+     "That's the same as seven in ten: 1.22 to the fourth, about 2.23 to 1."
+    ],
+    [
+     472.992,
+     475.083,
+     "So about 69%."
+    ]
+   ],
+   "end": 475.083
+  },
+  {
+   "start": 475.833,
+   "sents": [
+    [
+     475.833,
+     479.075,
+     "Twenty trades have shifted you, but nowhere near certainty."
+    ],
+    [
+     479.355,
+     482.513,
+     "That's why you can't grade yourself on a handful of results."
+    ]
+   ],
+   "end": 482.513
+  },
+  {
+   "start": 483.813,
+   "sents": [
+    [
+     483.813,
+     486.159,
+     "The fourth idea is the base rate."
+    ],
+    [
+     486.439,
+     490.322,
+     "Someone tells you: this setup is right 54% of the time."
+    ],
+    [
+     490.602,
+     492.074,
+     "Sounds like an edge."
+    ]
+   ],
+   "end": 492.074
+  },
+  {
+   "start": 492.824,
+   "sents": [
+    [
+     492.824,
+     493.933,
+     "Your turn."
+    ],
+    [
+     494.213,
+     497.264,
+     "A signal is right 54% of the time."
+    ],
+    [
+     497.544,
+     501.085,
+     "What single extra number do you need before you call it an edge?"
+    ],
+    [
+     501.365,
+     502.987,
+     "Pause and decide."
+    ]
+   ],
+   "end": 502.987,
+   "ask": {
+    "q": "A signal 'is right 54% of the time'. What single extra number do you need before calling it an edge?",
+    "at": 502.987,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 510.737,
+   "sents": [
+    [
+     510.737,
+     515.43,
+     "You need the base rate: how often the market does that thing anyway, without the signal."
+    ]
+   ],
+   "end": 515.43
+  },
+  {
+   "start": 516.18,
+   "sents": [
+    [
+     516.18,
+     524.137,
+     "If the Nasdaq rises in 54% of hours regardless, then a signal that's right 54% of the time knows nothing at all."
+    ]
+   ],
+   "end": 524.137
+  },
+  {
+   "start": 524.887,
+   "sents": [
+    [
+     524.887,
+     530.178,
+     "Writing the base rate next to every hit rate is the simplest guard against fooling yourself."
+    ],
+    [
+     530.458,
+     533.338,
+     "It's a trap the desk measured in its own tests."
+    ]
+   ],
+   "end": 533.338
+  },
+  {
+   "start": 534.638,
+   "sents": [
+    [
+     534.638,
+     537.219,
+     "The fix for both biases is the same."
+    ],
+    [
+     537.499,
+     542.043,
+     "Capture your reasoning while it still belongs to the past you, who didn't know the outcome."
+    ]
+   ],
+   "end": 542.043
+  },
+  {
+   "start": 542.793,
+   "sents": [
+    [
+     542.793,
+     546.015,
+     "A journal entry is written before the trade resolves."
+    ],
+    [
+     546.295,
+     547.98,
+     "First: what I expect."
+    ],
+    [
+     548.26,
+     552.548,
+     "The outcome, the horizon and the size of move, concrete enough to be checked."
+    ]
+   ],
+   "end": 552.548
+  },
+  {
+   "start": 553.298,
+   "sents": [
+    [
+     553.298,
+     554.599,
+     "Second: why."
+    ],
+    [
+     554.879,
+     557.802,
+     "The reasons, the evidence for them, and the base rate."
+    ],
+    [
+     558.082,
+     560.407,
+     "How often does this happen anyway?"
+    ]
+   ],
+   "end": 560.407
+  },
+  {
+   "start": 561.157,
+   "sents": [
+    [
+     561.157,
+     562.885,
+     "Third: how confident."
+    ],
+    [
+     563.165,
+     564.936,
+     "A number, not a mood."
+    ],
+    [
+     565.216,
+     569.184,
+     "60% means you expect to be wrong on four in ten of these."
+    ]
+   ],
+   "end": 569.184
+  },
+  {
+   "start": 569.934,
+   "sents": [
+    [
+     569.934,
+     572.131,
+     "Fourth: what would change my mind."
+    ],
+    [
+     572.411,
+     577.83,
+     "The thing that would make you exit or reverse, decided now, so it can't be renegotiated later."
+    ]
+   ],
+   "end": 577.83
+  },
+  {
+   "start": 578.58,
+   "sents": [
+    [
+     578.58,
+     580.415,
+     "And fifth: a pre-mortem."
+    ],
+    [
+     580.695,
+     582.529,
+     "We'll look at that one next."
+    ]
+   ],
+   "end": 582.529
+  },
+  {
+   "start": 583.829,
+   "sents": [
+    [
+     583.829,
+     586.283,
+     "A pre-mortem asks you to imagine this."
+    ],
+    [
+     586.563,
+     589.187,
+     "It's a month from now, and this went badly."
+    ],
+    [
+     589.467,
+     591.515,
+     "What's the most likely reason?"
+    ]
+   ],
+   "end": 591.515
+  },
+  {
+   "start": 592.265,
+   "sents": [
+    [
+     592.265,
+     594.419,
+     "This is Gary Klein's technique."
+    ],
+    [
+     594.699,
+     600.267,
+     "Imagining that the failure has already happened makes people better at finding the reasons it might."
+    ]
+   ],
+   "end": 600.267
+  },
+  {
+   "start": 601.017,
+   "sents": [
+    [
+     601.017,
+     606.649,
+     "It draws on 1989 research by Mitchell, Russo and Pennington on prospective hindsight."
+    ],
+    [
+     606.929,
+     612.881,
+     "Imagining an event has already happened helps people find more reasons for it than asking whether it might."
+    ]
+   ],
+   "end": 612.881
+  },
+  {
+   "start": 613.631,
+   "sents": [
+    [
+     613.631,
+     615.274,
+     "Here's the clever bit."
+    ],
+    [
+     615.554,
+     622.103,
+     "The pre-mortem borrows hindsight's vividness without its distortion, because you use it before the result exists."
+    ]
+   ],
+   "end": 622.103
+  },
+  {
+   "start": 623.403,
+   "sents": [
+    [
+     623.403,
+     627.03,
+     "Over many entries, a journal also lets you score yourself."
+    ],
+    [
+     627.31,
+     633.283,
+     "The standard score for forecasts with a stated probability is the Brier score, from 1950."
+    ]
+   ],
+   "end": 633.283
+  },
+  {
+   "start": 634.033,
+   "sents": [
+    [
+     634.033,
+     637.34,
+     "f is the confidence you wrote down, as a probability."
+    ],
+    [
+     637.62,
+     640.415,
+     "70% becomes 0.7."
+    ]
+   ],
+   "end": 640.415
+  },
+  {
+   "start": 641.165,
+   "sents": [
+    [
+     641.165,
+     642.829,
+     "o is the outcome."
+    ],
+    [
+     643.109,
+     646.117,
+     "1 if what you expected happened, 0 if not."
+    ]
+   ],
+   "end": 646.117
+  },
+  {
+   "start": 646.867,
+   "sents": [
+    [
+     646.867,
+     649.917,
+     "Square the gap, and average it over every entry."
+    ],
+    [
+     650.197,
+     651.819,
+     "Zero is perfect."
+    ],
+    [
+     652.099,
+     655.469,
+     "Always saying 50% scores 0.25."
+    ],
+    [
+     655.749,
+     657.349,
+     "Lower is better."
+    ]
+   ],
+   "end": 657.349
+  },
+  {
+   "start": 658.099,
+   "sents": [
+    [
+     658.099,
+     665.459,
+     "Philip Tetlock's studies found the best forecasters tend to keep score, state probabilities precisely, and update in small steps."
+    ],
+    [
+     665.739,
+     668.406,
+     "Exactly what a journal forces you to do."
+    ]
+   ],
+   "end": 668.406
+  },
+  {
+   "start": 669.706,
+   "sents": [
+    [
+     669.706,
+     671.242,
+     "Let's score a journal."
+    ],
+    [
+     671.522,
+     674.893,
+     "You wrote 70% confidence on all ten entries."
+    ],
+    [
+     675.173,
+     677.455,
+     "Six came true, and four didn't."
+    ]
+   ],
+   "end": 677.455
+  },
+  {
+   "start": 678.205,
+   "sents": [
+    [
+     678.205,
+     679.955,
+     "Calibration first."
+    ],
+    [
+     680.235,
+     683.2,
+     "You said 70%, and got 60%."
+    ],
+    [
+     683.48,
+     687.981,
+     "On ten entries that's noise, but it's the direction overconfidence predicts."
+    ]
+   ],
+   "end": 687.981
+  },
+  {
+   "start": 688.731,
+   "sents": [
+    [
+     688.731,
+     690.374,
+     "The Brier score."
+    ],
+    [
+     690.654,
+     695.027,
+     "Each hit costs 0.7 minus 1, squared: 0.09."
+    ],
+    [
+     695.307,
+     699.062,
+     "Each miss costs 0.7 squared: 0.49."
+    ],
+    [
+     699.342,
+     704.739,
+     "Six times 0.09, plus four times 0.49, is 2.5."
+    ],
+    [
+     705.019,
+     707.494,
+     "Divide by ten: 0.25."
+    ],
+    [
+     707.774,
+     710.483,
+     "No better than always saying 50%."
+    ]
+   ],
+   "end": 710.483
+  },
+  {
+   "start": 711.233,
+   "sents": [
+    [
+     711.233,
+     713.964,
+     "And if those were ten trades with six wins?"
+    ],
+    [
+     714.244,
+     721.583,
+     "A surplus of two: 1.22 squared is about 1.49 to 1, so just 60% sure you're the good trader."
+    ]
+   ],
+   "end": 721.583
+  },
+  {
+   "start": 722.333,
+   "sents": [
+    [
+     722.333,
+     723.591,
+     "Now the grid."
+    ],
+    [
+     723.871,
+     730.655,
+     "Of the four losers, your own grading says three followed the plan, which is bad luck, and one broke it, which is just deserts."
+    ],
+    [
+     730.935,
+     733.794,
+     "Of the six winners, one broke the plan: dumb luck."
+    ]
+   ],
+   "end": 733.794
+  },
+  {
+   "start": 734.544,
+   "sents": [
+    [
+     734.544,
+     738.021,
+     "So two plan-breaks out of ten is the number to work on."
+    ],
+    [
+     738.301,
+     739.88,
+     "Not the four losses."
+    ]
+   ],
+   "end": 739.88
+  },
+  {
+   "start": 741.18,
+   "sents": [
+    [
+     741.18,
+     742.524,
+     "Your turn again."
+    ],
+    [
+     742.804,
+     747.263,
+     "You state 80% confidence on five entries, and three come true."
+    ],
+    [
+     747.543,
+     749.42,
+     "What's your Brier score?"
+    ],
+    [
+     749.7,
+     751.385,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 751.385,
+   "ask": {
+    "q": "You state 80% on five entries and three come true. What is your Brier score?",
+    "at": 751.385,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 762.135,
+   "sents": [
+    [
+     762.135,
+     766.338,
+     "Each hit costs 0.8 minus 1, squared: 0.04."
+    ],
+    [
+     766.618,
+     768.858,
+     "Three hits make 0.12."
+    ]
+   ],
+   "end": 768.858
+  },
+  {
+   "start": 769.608,
+   "sents": [
+    [
+     769.608,
+     773.256,
+     "Each miss costs 0.8 squared: 0.64."
+    ],
+    [
+     773.536,
+     775.776,
+     "Two misses make 1.28."
+    ]
+   ],
+   "end": 775.776
+  },
+  {
+   "start": 776.526,
+   "sents": [
+    [
+     776.526,
+     780.622,
+     "Add them, 1.40, and divide by five: 0.28."
+    ],
+    [
+     780.902,
+     785.297,
+     "That's worse than always saying 50%, which scores 0.25."
+    ],
+    [
+     785.577,
+     789.673,
+     "It's a sign of overconfidence, though five entries is a tiny sample."
+    ]
+   ],
+   "end": 789.673
+  },
+  {
+   "start": 790.973,
+   "sents": [
+    [
+     790.973,
+     792.551,
+     "Now a famous case."
+    ],
+    [
+     792.831,
+     796.181,
+     "Super Bowl XLIX, 1 February 2015."
+    ],
+    [
+     796.461,
+     802.797,
+     "Seattle trail New England 28–24, with under half a minute left, on New England's one-yard line."
+    ]
+   ],
+   "end": 802.797
+  },
+  {
+   "start": 803.547,
+   "sents": [
+    [
+     803.547,
+     805.573,
+     "Most people expect a run."
+    ],
+    [
+     805.853,
+     808.52,
+     "Instead, coach Pete Carroll calls a pass."
+    ],
+    [
+     808.8,
+     812.107,
+     "It's intercepted at the goal line, and New England wins."
+    ]
+   ],
+   "end": 812.107
+  },
+  {
+   "start": 812.857,
+   "sents": [
+    [
+     812.857,
+     817.273,
+     "By the next day, it was being called one of the worst calls in Super Bowl history."
+    ]
+   ],
+   "end": 817.273
+  },
+  {
+   "start": 818.023,
+   "sents": [
+    [
+     818.023,
+     821.052,
+     "Annie Duke opens Thinking in Bets with this play."
+    ],
+    [
+     821.332,
+     824.34,
+     "Her point isn't that the call was certainly right."
+    ],
+    [
+     824.62,
+     827.052,
+     "It's that the verdict was pure resulting."
+    ]
+   ],
+   "end": 827.052
+  },
+  {
+   "start": 827.802,
+   "sents": [
+    [
+     827.802,
+     829.85,
+     "Interceptions from there are rare."
+    ],
+    [
+     830.13,
+     832.455,
+     "An incomplete pass stops the clock."
+    ],
+    [
+     832.735,
+     837.237,
+     "And there's a reasonable case that passing gave Seattle more chances to score."
+    ]
+   ],
+   "end": 837.237
+  },
+  {
+   "start": 837.987,
+   "sents": [
+    [
+     837.987,
+     841.741,
+     "Had the pass been caught, the same call would be remembered as clever."
+    ],
+    [
+     842.021,
+     844.944,
+     "The decision didn't change between those two worlds."
+    ],
+    [
+     845.224,
+     847.037,
+     "Only the outcome did."
+    ]
+   ],
+   "end": 847.037
+  },
+  {
+   "start": 848.337,
+   "sents": [
+    [
+     848.337,
+     850.641,
+     "Now grade the decision yourself."
+    ],
+    [
+     850.921,
+     852.884,
+     "There are four ways to answer."
+    ]
+   ],
+   "end": 852.884
+  },
+  {
+   "start": 853.634,
+   "sents": [
+    [
+     853.634,
+     856.535,
+     "Calling it terrible because it lost is resulting."
+    ],
+    [
+     856.815,
+     859.461,
+     "The result is one draw, not a verdict."
+    ]
+   ],
+   "end": 859.461
+  },
+  {
+   "start": 860.211,
+   "sents": [
+    [
+     860.211,
+     864.691,
+     "Saying you'd have run the ball, as anyone could see, is hindsight bias talking."
+    ],
+    [
+     864.971,
+     868.811,
+     "Unless you wrote it down before the snap, you can't know what you'd have called."
+    ]
+   ],
+   "end": 868.811
+  },
+  {
+   "start": 869.561,
+   "sents": [
+    [
+     869.561,
+     874.638,
+     "Refusing to judge is better, but process over outcome doesn't mean nothing can be judged."
+    ]
+   ],
+   "end": 874.638
+  },
+  {
+   "start": 875.388,
+   "sents": [
+    [
+     875.388,
+     880.487,
+     "The sound answer: grade it on what was known before the snap, and note the outcome as an outcome."
+    ],
+    [
+     880.767,
+     884.479,
+     "If the reasoning was sound, the interception lands in bad luck."
+    ]
+   ],
+   "end": 884.479
+  },
+  {
+   "start": 885.779,
+   "sents": [
+    [
+     885.779,
+     887.912,
+     "It also happened on this desk."
+    ],
+    [
+     888.192,
+     894.955,
+     "Before any data is touched, the desk writes down the claim, the exact definitions and its own expectation, with the date."
+    ],
+    [
+     895.235,
+     899.032,
+     "Then it commits that document, so it can't be edited after the result."
+    ]
+   ],
+   "end": 899.032
+  },
+  {
+   "start": 899.782,
+   "sents": [
+    [
+     899.782,
+     903.963,
+     "In October 2026 it tested a popular plumbing warning."
+    ],
+    [
+     904.243,
+     913.886,
+     "When the Federal Reserve's Standing Repo Facility, an emergency cash window for banks, is actually drawn on, cash is scarce, and markets will get wider and weaker."
+    ]
+   ],
+   "end": 913.886
+  },
+  {
+   "start": 914.636,
+   "sents": [
+    [
+     914.636,
+     916.897,
+     "The written expectation was clear."
+    ],
+    [
+     917.177,
+     923.769,
+     "This would be real, and the strongest result in the study, with a wider S&P 500 range the following week."
+    ]
+   ],
+   "end": 923.769
+  },
+  {
+   "start": 924.519,
+   "sents": [
+    [
+     924.519,
+     926.674,
+     "The result came back the other way."
+    ],
+    [
+     926.954,
+     928.533,
+     "Calmer, not wider."
+    ]
+   ],
+   "end": 928.533
+  },
+  {
+   "start": 929.283,
+   "sents": [
+    [
+     929.283,
+     934.424,
+     "Without the written prior, it would be easy to say afterwards that this was expected all along."
+    ],
+    [
+     934.704,
+     939.803,
+     "With it, the record is plain: the expectation lost, and the null was reported as measured."
+    ],
+    [
+     940.083,
+     943.432,
+     "Hindsight bias, beaten by a dated piece of paper."
+    ]
+   ],
+   "end": 943.432
+  },
+  {
+   "start": 944.732,
+   "sents": [
+    [
+     944.732,
+     947.164,
+     "So what has the desk actually measured?"
+    ],
+    [
+     947.444,
+     949.833,
+     "Three things, from its evidence ledger."
+    ]
+   ],
+   "end": 949.833
+  },
+  {
+   "start": 950.583,
+   "sents": [
+    [
+     950.583,
+     952.354,
+     "First, the funding test."
+    ],
+    [
+     952.634,
+     963.663,
+     "Over 21 episodes, the S&P 500's range over the next five sessions was 0.561 ATR smaller than a control, ATR being a normal day's range."
+    ],
+    [
+     963.943,
+     965.863,
+     "Nothing found for the warning."
+    ],
+    [
+     966.143,
+     971.05,
+     "The facility is drawn on 31% of sessions: routine plumbing, not stress."
+    ]
+   ],
+   "end": 971.05
+  },
+  {
+   "start": 971.8,
+   "sents": [
+    [
+     971.8,
+     976.707,
+     "Second, the base-rate trap: does a confirmed turn in short-term rates lead the Nasdaq?"
+    ],
+    [
+     976.987,
+     980.997,
+     "Over 2,010 events, nothing found, in a well-powered test."
+    ],
+    [
+     981.277,
+     989.128,
+     "A confirmed rates low was followed by an up-move 54.1% of the time, and the base rate was 54.1%."
+    ]
+   ],
+   "end": 989.128
+  },
+  {
+   "start": 989.878,
+   "sents": [
+    [
+     989.878,
+     992.054,
+     "Third, hindsight in machines."
+    ],
+    [
+     992.334,
+     998.563,
+     "A backtest is a decision journal written by a program, and it can cheat like memory does, by seeing the outcome."
+    ],
+    [
+     998.843,
+     1006.523,
+     "One Fibonacci-level system showed an 85.7% backtest win rate, against 39.6% live."
+    ]
+   ],
+   "end": 1006.523
+  },
+  {
+   "start": 1007.273,
+   "sents": [
+    [
+     1007.273,
+     1012.201,
+     "And one thing is not tested here: that keeping a decision journal makes you a better trader."
+    ],
+    [
+     1012.481,
+     1018.028,
+     "The case for a journal rests on what it prevents, hindsight and resulting, not on a measured return."
+    ]
+   ],
+   "end": 1018.028
+  },
+  {
+   "start": 1019.328,
+   "sents": [
+    [
+     1019.328,
+     1021.525,
+     "How do professionals use all this?"
+    ],
+    [
+     1021.805,
+     1027.395,
+     "Research teams pre-register: they write the hypothesis, the test and the pass bar before running it."
+    ],
+    [
+     1027.675,
+     1030.512,
+     "It's the institutional version of a journal."
+    ]
+   ],
+   "end": 1030.512
+  },
+  {
+   "start": 1031.262,
+   "sents": [
+    [
+     1031.262,
+     1037.47,
+     "Process reviews ask whether the plan was followed, and was right given what was known, before asking about money."
+    ],
+    [
+     1037.75,
+     1041.526,
+     "Winners get reviewed too, because that's where lucky mistakes hide."
+    ]
+   ],
+   "end": 1041.526
+  },
+  {
+   "start": 1042.276,
+   "sents": [
+    [
+     1042.276,
+     1048.399,
+     "Pre-mortems run before a big position goes live, and the reasons become stop rules, not excuses."
+    ]
+   ],
+   "end": 1048.399
+  },
+  {
+   "start": 1049.149,
+   "sents": [
+    [
+     1049.149,
+     1053.671,
+     "And Brier scores turn, I'm usually right, into a number that can be checked."
+    ]
+   ],
+   "end": 1053.671
+  },
+  {
+   "start": 1054.421,
+   "sents": [
+    [
+     1054.421,
+     1059.392,
+     "On this desk, the journal is its pre-registration template and its evidence ledger."
+    ],
+    [
+     1059.672,
+     1065.709,
+     "The expectation is committed before the test runs, and every verdict lands in the ledger, nulls included."
+    ]
+   ],
+   "end": 1065.709
+  },
+  {
+   "start": 1067.009,
+   "sents": [
+    [
+     1067.009,
+     1068.993,
+     "Five ways this goes wrong."
+    ],
+    [
+     1069.273,
+     1071.556,
+     "One: writing the entry afterwards."
+    ],
+    [
+     1071.836,
+     1075.783,
+     "A journal filled in after the result is a hindsight generator."
+    ],
+    [
+     1076.063,
+     1078.687,
+     "If it isn't written before, it doesn't count."
+    ]
+   ],
+   "end": 1078.687
+  },
+  {
+   "start": 1079.437,
+   "sents": [
+    [
+     1079.437,
+     1081.357,
+     "Two: vague expectations."
+    ],
+    [
+     1081.637,
+     1084.069,
+     "The euro should do well can't be scored."
+    ],
+    [
+     1084.349,
+     1087.335,
+     "Name the level, the horizon and the probability."
+    ]
+   ],
+   "end": 1087.335
+  },
+  {
+   "start": 1088.085,
+   "sents": [
+    [
+     1088.085,
+     1090.859,
+     "Three: using process to excuse everything."
+    ],
+    [
+     1091.139,
+     1095.768,
+     "Over many trades, results are exactly how you test whether the process is good."
+    ],
+    [
+     1096.048,
+     1098.117,
+     "Just don't judge it on a handful."
+    ]
+   ],
+   "end": 1098.117
+  },
+  {
+   "start": 1098.867,
+   "sents": [
+    [
+     1098.867,
+     1100.702,
+     "Four: skipping the base rate."
+    ],
+    [
+     1100.982,
+     1108.257,
+     "A 54% hit rate means nothing until you know the market does the same thing 54% of the time anyway."
+    ]
+   ],
+   "end": 1108.257
+  },
+  {
+   "start": 1109.007,
+   "sents": [
+    [
+     1109.007,
+     1111.268,
+     "And five: only reviewing losers."
+    ],
+    [
+     1111.548,
+     1116.647,
+     "The bad decision that won never gets reviewed, unless you look at winners with the same care."
+    ]
+   ],
+   "end": 1116.647
+  },
+  {
+   "start": 1117.947,
+   "sents": [
+    [
+     1117.947,
+     1119.163,
+     "Let's recap."
+    ],
+    [
+     1119.443,
+     1122.429,
+     "Decision quality and outcome are different axes."
+    ],
+    [
+     1122.709,
+     1126.955,
+     "Grade them separately, and watch for the dangerous box: the lucky mistake."
+    ]
+   ],
+   "end": 1126.955
+  },
+  {
+   "start": 1127.705,
+   "sents": [
+    [
+     1127.705,
+     1129.945,
+     "One result is weak evidence."
+    ],
+    [
+     1130.225,
+     1136.625,
+     "At 55% against 45%, one win moves you from 50% to 55%."
+    ],
+    [
+     1136.905,
+     1141.769,
+     "It takes about 150 trades on average to reach 95%."
+    ],
+    [
+     1142.049,
+     1144.011,
+     "And always check the base rate."
+    ]
+   ],
+   "end": 1144.011
+  },
+  {
+   "start": 1144.761,
+   "sents": [
+    [
+     1144.761,
+     1147.428,
+     "Hindsight edits memory, so write first."
+    ],
+    [
+     1147.708,
+     1152.209,
+     "Expectation, reasons, base rate, confidence, and what would change your mind."
+    ],
+    [
+     1152.489,
+     1155.647,
+     "Add a pre-mortem before, and a Brier score after."
+    ]
+   ],
+   "end": 1155.647
+  },
+  {
+   "start": 1156.397,
+   "sents": [
+    [
+     1156.397,
+     1162.285,
+     "The full lesson has a journal you can fill in and seal, a live Bayes calculator, and practice rounds."
+    ],
+    [
+     1162.565,
+     1167.578,
+     "Grade the decision, not the result, and write your reasons down before the market answers."
+    ],
+    [
+     1167.858,
+     1169.287,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1169.287
+  }
+ ]
+}

@@ -1,0 +1,1888 @@
+{
+ "slug": "bootstrapping-monte-carlo",
+ "hash": "8b50d073",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1193.119,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.635,
+     "A backtest gives you one Sharpe ratio and one equity curve, from one slice of history."
+    ],
+    [
+     7.915,
+     11.328,
+     "A Sharpe ratio is a score: return per unit of risk."
+    ]
+   ],
+   "end": 11.328
+  },
+  {
+   "start": 12.078,
+   "sents": [
+    [
+     12.078,
+     14.105,
+     "So here's the honest question."
+    ],
+    [
+     14.385,
+     21.083,
+     "If history had gone slightly differently, a few different trades, a slightly different order, how much would that number have moved?"
+    ]
+   ],
+   "end": 21.083
+  },
+  {
+   "start": 21.833,
+   "sents": [
+    [
+     21.833,
+     24.457,
+     "You don't have a second history to check against."
+    ],
+    [
+     24.737,
+     30.177,
+     "This class is about two tools that manufacture many possible outcomes out of the one you have."
+    ],
+    [
+     30.457,
+     33.209,
+     "The bootstrap, and Monte Carlo simulation."
+    ]
+   ],
+   "end": 33.209
+  },
+  {
+   "start": 33.959,
+   "sents": [
+    [
+     33.959,
+     37.202,
+     "Both are legitimate, and widely used in finance."
+    ],
+    [
+     37.482,
+     43.306,
+     "But there's one easy-to-miss thing neither can tell you: whether a signal works on data it has never seen."
+    ],
+    [
+     43.586,
+     45.911,
+     "By the end, you'll see exactly why."
+    ]
+   ],
+   "end": 45.911
+  },
+  {
+   "start": 47.211,
+   "sents": [
+    [
+     47.211,
+     49.985,
+     "A backtest is a single path through history."
+    ],
+    [
+     50.265,
+     57.049,
+     "Its Sharpe ratio and its maximum drawdown, the worst fall from a peak, have no tidy formula for how much they'd wobble."
+    ],
+    [
+     57.329,
+     62.534,
+     "And an option whose payoff depends on the whole price path has no neat formula for its price."
+    ]
+   ],
+   "end": 62.534
+  },
+  {
+   "start": 63.284,
+   "sents": [
+    [
+     63.284,
+     69.3,
+     "In 1977, Phelim Boyle brought Monte Carlo simulation into option pricing."
+    ],
+    [
+     69.58,
+     73.911,
+     "In 1979, Bradley Efron invented the bootstrap."
+    ]
+   ],
+   "end": 73.911
+  },
+  {
+   "start": 74.661,
+   "sents": [
+    [
+     74.661,
+     84.047,
+     "In 1992, Brock, Lakonishok and LeBaron resampled returns to test whether technical trading rules beat what random-walk models produce."
+    ],
+    [
+     84.327,
+     90.791,
+     "And White's Reality Check in 2000 used block resampling to test the best of many rules, after the search."
+    ]
+   ],
+   "end": 90.791
+  },
+  {
+   "start": 91.541,
+   "sents": [
+    [
+     91.541,
+     96.085,
+     "On a desk today, the bootstrap puts error bars on a strategy's Sharpe and drawdown."
+    ],
+    [
+     96.365,
+     101.101,
+     "Monte Carlo generates the stress paths behind risk limits and option prices."
+    ]
+   ],
+   "end": 101.101
+  },
+  {
+   "start": 102.401,
+   "sents": [
+    [
+     102.401,
+     104.727,
+     "Here's the picture to keep in your head."
+    ],
+    [
+     105.007,
+     109.785,
+     "You have exactly one bag of marbles, pulled from some bigger, unknown population."
+    ],
+    [
+     110.065,
+     115.185,
+     "You want to know how much the average marble weight would bounce around if you'd drawn a different bag."
+    ]
+   ],
+   "end": 115.185
+  },
+  {
+   "start": 115.935,
+   "sents": [
+    [
+     115.935,
+     117.685,
+     "But you can't get more bags."
+    ],
+    [
+     117.965,
+     121.655,
+     "So the bootstrap pretends your one bag is the whole population."
+    ],
+    [
+     121.935,
+     125.285,
+     "Reach in, pull out a marble, note its weight, and put it back."
+    ],
+    [
+     125.565,
+     129.554,
+     "Repeat until you've filled a new bag the same size as the original."
+    ]
+   ],
+   "end": 129.554
+  },
+  {
+   "start": 130.304,
+   "sents": [
+    [
+     130.304,
+     134.016,
+     "Do that thousands of times, and you get thousands of averages."
+    ],
+    [
+     134.296,
+     139.395,
+     "A whole spread of plausible averages, built entirely from the one bag you actually have."
+    ],
+    [
+     139.675,
+     142.384,
+     "With a strategy, the marbles are its trades."
+    ]
+   ],
+   "end": 142.384
+  },
+  {
+   "start": 143.134,
+   "sents": [
+    [
+     143.134,
+     145.459,
+     "Monte Carlo starts somewhere else."
+    ],
+    [
+     145.739,
+     153.761,
+     "Instead of reaching into real marbles, you build a small dice machine designed to behave like your data, same average, same typical swings."
+    ],
+    [
+     154.041,
+     157.881,
+     "Then you run it thousands of times to make brand-new, made-up paths."
+    ]
+   ],
+   "end": 157.881
+  },
+  {
+   "start": 158.631,
+   "sents": [
+    [
+     158.631,
+     160.871,
+     "Neither needs new, real data."
+    ],
+    [
+     161.151,
+     163.391,
+     "That's their appeal, and their limit."
+    ]
+   ],
+   "end": 163.391
+  },
+  {
+   "start": 164.691,
+   "sents": [
+    [
+     164.691,
+     167.059,
+     "Now the maths, one step at a time."
+    ],
+    [
+     167.339,
+     170.731,
+     "You have one sample of n values, x 1 to x n."
+    ],
+    [
+     171.011,
+     174.744,
+     "They might be daily returns, or the profit of each closed trade."
+    ]
+   ],
+   "end": 174.744
+  },
+  {
+   "start": 175.494,
+   "sents": [
+    [
+     175.494,
+     181.403,
+     "They came from some true distribution, called F, the full pattern of outcomes the strategy could produce."
+    ],
+    [
+     181.683,
+     183.454,
+     "Nobody knows F."
+    ]
+   ],
+   "end": 183.454
+  },
+  {
+   "start": 184.204,
+   "sents": [
+    [
+     184.204,
+     186.615,
+     "You compute a statistic, called T."
+    ],
+    [
+     186.895,
+     190.82,
+     "It might be the mean, a Sharpe ratio, a max drawdown or a hit rate."
+    ],
+    [
+     191.1,
+     192.636,
+     "You get one number."
+    ]
+   ],
+   "end": 192.636
+  },
+  {
+   "start": 193.386,
+   "sents": [
+    [
+     193.386,
+     199.445,
+     "The question that matters is how much T would vary if you'd drawn a different sample of the same size from F."
+    ],
+    [
+     199.725,
+     202.839,
+     "That spread is called the sampling distribution of T."
+    ]
+   ],
+   "end": 202.839
+  },
+  {
+   "start": 203.589,
+   "sents": [
+    [
+     203.589,
+     209.349,
+     "The classic answers either assume F is a bell curve, or derive a special formula by hand."
+    ],
+    [
+     209.629,
+     214.579,
+     "Neither works cleanly for a Sharpe ratio or a drawdown on a short, lumpy run of trades."
+    ]
+   ],
+   "end": 214.579
+  },
+  {
+   "start": 215.879,
+   "sents": [
+    [
+     215.879,
+     221.191,
+     "Efron's insight in 1979 was to stop trying to know F at all."
+    ],
+    [
+     221.471,
+     224.436,
+     "Instead, use your own sample as a stand-in for it."
+    ]
+   ],
+   "end": 224.436
+  },
+  {
+   "start": 225.186,
+   "sents": [
+    [
+     225.186,
+     226.807,
+     "Here's how it's written."
+    ],
+    [
+     227.087,
+     233.509,
+     "F-hat n, the empirical distribution, puts probability one over n on each value you actually observed."
+    ],
+    [
+     233.789,
+     235.751,
+     "The hat means an estimate."
+    ]
+   ],
+   "end": 235.751
+  },
+  {
+   "start": 236.501,
+   "sents": [
+    [
+     236.501,
+     238.592,
+     "Let's use the lesson's example."
+    ],
+    [
+     238.872,
+     245.635,
+     "A strategy has closed exactly five trades, in percent: plus 2, minus 1, plus 3, minus 2 and plus 1."
+    ],
+    [
+     245.915,
+     250.224,
+     "Their mean is 3 divided by 5, which is 0.6 percent."
+    ]
+   ],
+   "end": 250.224
+  },
+  {
+   "start": 250.974,
+   "sents": [
+    [
+     250.974,
+     254.643,
+     "So each of those five trades gets probability one fifth."
+    ],
+    [
+     254.923,
+     259.681,
+     "As far as the bootstrap is concerned, this little bag of five is the whole world."
+    ]
+   ],
+   "end": 259.681
+  },
+  {
+   "start": 260.981,
+   "sents": [
+    [
+     260.981,
+     263.69,
+     "Next, draw n new values from that world."
+    ],
+    [
+     263.97,
+     268.578,
+     "Mechanically, that just means picking from your original values with replacement."
+    ],
+    [
+     268.858,
+     273.914,
+     "Each one is equally likely every single time, and goes back in the bag after it's picked."
+    ]
+   ],
+   "end": 273.914
+  },
+  {
+   "start": 274.664,
+   "sents": [
+    [
+     274.664,
+     277.331,
+     "The little star marks a resampled value."
+    ],
+    [
+     277.611,
+     282.624,
+     "Here's one legal resample: minus 2, minus 2, plus 1, minus 1, minus 2."
+    ]
+   ],
+   "end": 282.624
+  },
+  {
+   "start": 283.374,
+   "sents": [
+    [
+     283.374,
+     286.041,
+     "Some trades repeat and some are left out."
+    ],
+    [
+     286.321,
+     287.707,
+     "That's expected."
+    ],
+    [
+     287.987,
+     293.833,
+     "It's exactly what makes the resample a genuinely different sample, rather than the same five reshuffled."
+    ]
+   ],
+   "end": 293.833
+  },
+  {
+   "start": 294.583,
+   "sents": [
+    [
+     294.583,
+     296.567,
+     "Think of a hand of cards."
+    ],
+    [
+     296.847,
+     300.217,
+     "Shuffle those exact cards back into the deck and redraw."
+    ],
+    [
+     300.497,
+     302.78,
+     "Some come up twice, some not at all."
+    ],
+    [
+     303.06,
+     308.649,
+     "You get a feel for how much your hand could have differed, without ever getting a card you didn't already have."
+    ]
+   ],
+   "end": 308.649
+  },
+  {
+   "start": 309.949,
+   "sents": [
+    [
+     309.949,
+     313.128,
+     "Now compute the same statistic on each resample."
+    ],
+    [
+     313.408,
+     315.648,
+     "Here, the statistic is the mean."
+    ],
+    [
+     315.928,
+     320.408,
+     "The first resample is plus 2, plus 2, minus 1, plus 1, plus 3."
+    ],
+    [
+     320.688,
+     323.952,
+     "Its mean is 7 over 5, which is 1.4."
+    ]
+   ],
+   "end": 323.952
+  },
+  {
+   "start": 324.702,
+   "sents": [
+    [
+     324.702,
+     330.014,
+     "The second is the one we just drew: minus 2, minus 2, plus 1, minus 1, minus 2."
+    ],
+    [
+     330.294,
+     334.283,
+     "Its mean is minus 6 over 5, which is minus 1.2."
+    ]
+   ],
+   "end": 334.283
+  },
+  {
+   "start": 335.033,
+   "sents": [
+    [
+     335.033,
+     339.023,
+     "The third is plus 3, plus 1, plus 3, plus 2, minus 1."
+    ],
+    [
+     339.303,
+     342.503,
+     "Its mean is 8 over 5, which is 1.6."
+    ]
+   ],
+   "end": 342.503
+  },
+  {
+   "start": 343.253,
+   "sents": [
+    [
+     343.253,
+     345.045,
+     "Nothing new has entered."
+    ],
+    [
+     345.325,
+     356.269,
+     "Yet the means already range from minus 1.2 to plus 1.6, swinging past the original 0.6 in both directions, just from which trades repeated and which were left out."
+    ]
+   ],
+   "end": 356.269
+  },
+  {
+   "start": 357.569,
+   "sents": [
+    [
+     357.569,
+     364.438,
+     "Each of those numbers is called a bootstrap replicate, T star b: the statistic recomputed on resample number b."
+    ],
+    [
+     364.718,
+     367.939,
+     "You repeat the whole draw-and-compute step B times."
+    ],
+    [
+     368.219,
+     370.779,
+     "B is just how many resamples you draw."
+    ]
+   ],
+   "end": 370.779
+  },
+  {
+   "start": 371.529,
+   "sents": [
+    [
+     371.529,
+     376.82,
+     "In practice B is 1,000 to 10,000 or more, because a computer does it in a blink."
+    ],
+    [
+     377.1,
+     381.089,
+     "So I ran it for real: 10,000 resamples of our five trades."
+    ],
+    [
+     381.369,
+     383.823,
+     "Here is how often each mean came up."
+    ]
+   ],
+   "end": 383.823
+  },
+  {
+   "start": 384.573,
+   "sents": [
+    [
+     384.573,
+     390.418,
+     "The means swing from minus 2 to almost plus 3, piled up around the 0.6 you actually saw."
+    ],
+    [
+     390.698,
+     393.087,
+     "This spread is the bootstrap's answer."
+    ],
+    [
+     393.367,
+     400.279,
+     "It approximates the sampling distribution of the mean, built from nothing but five trades, with no assumption about F's shape."
+    ]
+   ],
+   "end": 400.279
+  },
+  {
+   "start": 401.579,
+   "sents": [
+    [
+     401.579,
+     403.734,
+     "Two outputs come off that pile."
+    ],
+    [
+     404.014,
+     412.035,
+     "The first is the bootstrap standard error: the ordinary standard deviation of the replicates, how far a typical one sits from their average."
+    ],
+    [
+     412.315,
+     416.475,
+     "For our 10,000, it comes out at about 0.84 percent."
+    ]
+   ],
+   "end": 416.475
+  },
+  {
+   "start": 417.225,
+   "sents": [
+    [
+     417.225,
+     420.511,
+     "The second is a 95 percent confidence interval."
+    ],
+    [
+     420.791,
+     428.641,
+     "Sort the replicates, and read off the value 2.5 percent of the way up and the value 97.5 percent of the way up."
+    ],
+    [
+     428.921,
+     432.548,
+     "Here that's minus 1.0 to plus 2.2 percent."
+    ]
+   ],
+   "end": 432.548
+  },
+  {
+   "start": 433.298,
+   "sents": [
+    [
+     433.298,
+     437.778,
+     "So the honest report isn't just an average trade of 0.6 percent."
+    ],
+    [
+     438.058,
+     443.37,
+     "It's 0.6 percent, with an interval from minus 1.0 to plus 2.2."
+    ],
+    [
+     443.65,
+     445.335,
+     "That's your error bar."
+    ]
+   ],
+   "end": 445.335
+  },
+  {
+   "start": 446.085,
+   "sents": [
+    [
+     446.085,
+     449.904,
+     "Notice that no formula for the mean's distribution was needed."
+    ],
+    [
+     450.184,
+     454.877,
+     "Swap the mean for a Sharpe ratio, or a max drawdown, and the steps are identical."
+    ],
+    [
+     455.157,
+     460.704,
+     "That generality is why the bootstrap spread so fast after 1979."
+    ]
+   ],
+   "end": 460.704
+  },
+  {
+   "start": 462.004,
+   "sents": [
+    [
+     462.004,
+     464.031,
+     "Let's see what drives the width."
+    ],
+    [
+     464.311,
+     469.431,
+     "Remember resample 2: it drew trade 4 three times, plus trade 5 and trade 2."
+    ],
+    [
+     469.711,
+     472.143,
+     "Its mean was minus 1.2."
+    ]
+   ],
+   "end": 472.143
+  },
+  {
+   "start": 472.893,
+   "sents": [
+    [
+     472.893,
+     477.458,
+     "Now change trade 4 from minus 2 to plus 2, and leave the others alone."
+    ],
+    [
+     477.738,
+     479.829,
+     "What is resample 2's mean now?"
+    ],
+    [
+     480.109,
+     481.453,
+     "Lock in a guess."
+    ],
+    [
+     481.733,
+     483.418,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 483.418,
+   "ask": {
+    "q": "Trade 4 changes from −2 to +2. Resample 2 drew trades 4, 4, 5, 2, 4. What is its mean now?",
+    "at": 483.418,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 493.168,
+   "sents": [
+    [
+     493.168,
+     495.088,
+     "It's 1.2 percent."
+    ],
+    [
+     495.368,
+     501.299,
+     "Resample 2 is now plus 2, plus 2, plus 1, minus 1, plus 2, which is 6 over 5."
+    ],
+    [
+     501.579,
+     505.867,
+     "One trade drawn three times moved the resample by 2.4 points."
+    ],
+    [
+     506.147,
+     510.307,
+     "The original mean only moved from 0.6 to 1.4."
+    ]
+   ],
+   "end": 510.307
+  },
+  {
+   "start": 511.057,
+   "sents": [
+    [
+     511.057,
+     513.873,
+     "Now make trade 4 a huge loss, minus 10."
+    ],
+    [
+     514.153,
+     517.182,
+     "Resample 2 collapses to minus 6 percent."
+    ],
+    [
+     517.462,
+     521.345,
+     "That's how a single outlier trade makes a bootstrap interval wide."
+    ],
+    [
+     521.625,
+     525.337,
+     "A tight interval means no single trade is carrying the result."
+    ]
+   ],
+   "end": 525.337
+  },
+  {
+   "start": 526.637,
+   "sents": [
+    [
+     526.637,
+     529.239,
+     "Here's a self-test question from the lesson."
+    ],
+    [
+     529.519,
+     533.487,
+     "You bootstrap 10,000 resamples from only 20 real trades."
+    ],
+    [
+     533.767,
+     535.538,
+     "What have you actually learned?"
+    ],
+    [
+     535.818,
+     538.229,
+     "And what's the limit of what you can learn?"
+    ],
+    [
+     538.509,
+     540.13,
+     "Pause and decide."
+    ]
+   ],
+   "end": 540.13,
+   "ask": {
+    "q": "10,000 resamples from only 20 trades: what have you learned, and what's the limit?",
+    "at": 540.13,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 549.88,
+   "sents": [
+    [
+     549.88,
+     557.496,
+     "You've learned a real thing: roughly how much a statistic, like the mean or the Sharpe, would vary for samples that look like those 20 trades."
+    ],
+    [
+     557.776,
+     560.549,
+     "An honest measure of sampling uncertainty."
+    ]
+   ],
+   "end": 560.549
+  },
+  {
+   "start": 561.299,
+   "sents": [
+    [
+     561.299,
+     565.843,
+     "The limit: every one of the 10,000 is built from the same 20 data points."
+    ],
+    [
+     566.123,
+     570.134,
+     "Twenty observations are a coarse, noisy stand-in for the true F."
+    ],
+    [
+     570.414,
+     573.486,
+     "Resampling faithfully reflects that uncertainty."
+    ],
+    [
+     573.766,
+     576.454,
+     "It can't shrink it, however big you make B."
+    ]
+   ],
+   "end": 576.454
+  },
+  {
+   "start": 577.204,
+   "sents": [
+    [
+     577.204,
+     582.473,
+     "It is not the same as collecting 10,000, or even 1,000, genuinely new trades."
+    ]
+   ],
+   "end": 582.473
+  },
+  {
+   "start": 583.773,
+   "sents": [
+    [
+     583.773,
+     588.893,
+     "The plain bootstrap has one hidden assumption: that each value was drawn independently."
+    ],
+    [
+     589.173,
+     592.331,
+     "Picking one day says nothing about which day comes next."
+    ]
+   ],
+   "end": 592.331
+  },
+  {
+   "start": 593.081,
+   "sents": [
+    [
+     593.081,
+     594.595,
+     "Markets break that."
+    ],
+    [
+     594.875,
+     599.334,
+     "Volatile days cluster together, prices trend in runs, and they bounce back."
+    ],
+    [
+     599.614,
+     604.457,
+     "That's called serial correlation: neighbouring days carry information about each other."
+    ],
+    [
+     604.737,
+     609.793,
+     "Here's a made-up practice series of 120 days with runs built in."
+    ]
+   ],
+   "end": 609.793
+  },
+  {
+   "start": 610.543,
+   "sents": [
+    [
+     610.543,
+     615.407,
+     "Now do a plain bootstrap: draw 120 single days with replacement."
+    ],
+    [
+     615.687,
+     618.631,
+     "This resample has almost the same average day."
+    ],
+    [
+     618.911,
+     622.153,
+     "But the runs are gone, shuffled away into a steady drift."
+    ]
+   ],
+   "end": 622.153
+  },
+  {
+   "start": 622.903,
+   "sents": [
+    [
+     622.903,
+     626.594,
+     "It's like tearing a movie into single frames and shuffling them."
+    ],
+    [
+     626.874,
+     631.973,
+     "What happens in frame 50 is tied to frame 49, so the story is destroyed."
+    ]
+   ],
+   "end": 631.973
+  },
+  {
+   "start": 632.723,
+   "sents": [
+    [
+     632.723,
+     634.707,
+     "Here's a self-test question."
+    ],
+    [
+     634.987,
+     640.149,
+     "Why does a plain bootstrap give the wrong answer on a series like this, and what would you change?"
+    ],
+    [
+     640.429,
+     642.051,
+     "Pause and decide."
+    ]
+   ],
+   "end": 642.051,
+   "ask": {
+    "q": "Why is a plain bootstrap wrong for time series, and what would you do instead?",
+    "at": 642.051,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 651.801,
+   "sents": [
+    [
+     651.801,
+     658.926,
+     "Because shuffling single days erases the runs, the resamples understate how a real stretch of bad days can compound."
+    ],
+    [
+     659.206,
+     662.897,
+     "So the interval comes out too narrow, quietly overconfident."
+    ],
+    [
+     663.177,
+     667.017,
+     "The fix is to resample blocks of consecutive days instead."
+    ]
+   ],
+   "end": 667.017
+  },
+  {
+   "start": 668.317,
+   "sents": [
+    [
+     668.317,
+     673.309,
+     "That fix is the block bootstrap, due to Hans Künsch in 1989."
+    ],
+    [
+     673.589,
+     677.706,
+     "Instead of single days, you resample runs of consecutive days."
+    ]
+   ],
+   "end": 677.706
+  },
+  {
+   "start": 678.456,
+   "sents": [
+    [
+     678.456,
+     680.483,
+     "First, fix a block length, l."
+    ],
+    [
+     680.763,
+     682.619,
+     "Say 10 trading days."
+    ],
+    [
+     682.899,
+     688.552,
+     "Every run of 10 in a row is a possible block: days 1 to 10, days 2 to 11, and so on."
+    ]
+   ],
+   "end": 688.552
+  },
+  {
+   "start": 689.302,
+   "sents": [
+    [
+     689.302,
+     693.675,
+     "Then draw k blocks with replacement, where k is n over l, rounded up."
+    ],
+    [
+     693.955,
+     697.945,
+     "With 120 days and blocks of 10, that's 12 blocks."
+    ]
+   ],
+   "end": 697.945
+  },
+  {
+   "start": 698.695,
+   "sents": [
+    [
+     698.695,
+     700.337,
+     "I drew them for real."
+    ],
+    [
+     700.617,
+     703.22,
+     "This resample's blocks start on these days."
+    ],
+    [
+     703.5,
+     709.431,
+     "Stick the 12 blocks end to end, trim to 120 days, and that's one resampled series."
+    ]
+   ],
+   "end": 709.431
+  },
+  {
+   "start": 710.181,
+   "sents": [
+    [
+     710.181,
+     713.999,
+     "Each block is a real, intact run, lifted straight out of history."
+    ],
+    [
+     714.279,
+     717.927,
+     "So whatever short-term dependence lived inside it survives."
+    ],
+    [
+     718.207,
+     723.37,
+     "Then compute the statistic, repeat B times, and read off the interval, exactly as before."
+    ]
+   ],
+   "end": 723.37
+  },
+  {
+   "start": 724.67,
+   "sents": [
+    [
+     724.67,
+     728.254,
+     "Here's the block resample, drawn on top of the real series."
+    ],
+    [
+     728.534,
+     731.585,
+     "It's a remix of real scenes, so it still has runs."
+    ]
+   ],
+   "end": 731.585
+  },
+  {
+   "start": 732.335,
+   "sents": [
+    [
+     732.335,
+     733.849,
+     "Now the intervals."
+    ],
+    [
+     734.129,
+     738.161,
+     "The statistic is the average day, which is 0.21 percent."
+    ],
+    [
+     738.441,
+     741.236,
+     "Both methods drew 2,000 resamples."
+    ]
+   ],
+   "end": 741.236
+  },
+  {
+   "start": 741.986,
+   "sents": [
+    [
+     741.986,
+     745.869,
+     "The plain bootstrap says 0.04 to 0.36."
+    ],
+    [
+     746.149,
+     752.165,
+     "The block bootstrap says −0.09 to 0.52, about 2 times as wide."
+    ]
+   ],
+   "end": 752.165
+  },
+  {
+   "start": 752.915,
+   "sents": [
+    [
+     752.915,
+     755.048,
+     "Same data, same statistic."
+    ],
+    [
+     755.328,
+     760.469,
+     "The plain version shuffled away the runs, and with them a lot of the real uncertainty."
+    ],
+    [
+     760.749,
+     762.904,
+     "It was quietly overconfident."
+    ]
+   ],
+   "end": 762.904
+  },
+  {
+   "start": 764.204,
+   "sents": [
+    [
+     764.204,
+     769.239,
+     "Now you can read a line like this one, the kind a research report prints next to a result."
+    ]
+   ],
+   "end": 769.239
+  },
+  {
+   "start": 769.989,
+   "sents": [
+    [
+     769.989,
+     773.359,
+     "B 2000 means 2,000 resamples were drawn."
+    ],
+    [
+     773.639,
+     783.239,
+     "21-session blocks means each block is a run of 21 consecutive sessions, kept in order, so the day-to-day dependence inside each run survives."
+    ]
+   ],
+   "end": 783.239
+  },
+  {
+   "start": 783.989,
+   "sents": [
+    [
+     783.989,
+     791.499,
+     "And the 95 percent interval is the middle 95 percent of those 2,000 replicates: the error bar on that one number."
+    ]
+   ],
+   "end": 791.499
+  },
+  {
+   "start": 792.249,
+   "sents": [
+    [
+     792.249,
+     794.595,
+     "Picking the block length is a trade-off."
+    ],
+    [
+     794.875,
+     798.417,
+     "Too short, and the correlation still leaks out at the block edges."
+    ],
+    [
+     798.697,
+     802.003,
+     "Too long, and there are too few distinct blocks to resample."
+    ],
+    [
+     802.283,
+     810.027,
+     "Politis and Romano's stationary bootstrap, from 1994, draws the block lengths at random to soften that choice."
+    ]
+   ],
+   "end": 810.027
+  },
+  {
+   "start": 811.327,
+   "sents": [
+    [
+     811.327,
+     813.034,
+     "Now the second tool."
+    ],
+    [
+     813.314,
+     816.365,
+     "Monte Carlo doesn't resample real days at all."
+    ],
+    [
+     816.645,
+     820.655,
+     "You fit a model to the data, and let the model invent brand-new days."
+    ]
+   ],
+   "end": 820.655
+  },
+  {
+   "start": 821.405,
+   "sents": [
+    [
+     821.405,
+     824.477,
+     "Mu-hat is the average day, fitted to the history."
+    ],
+    [
+     824.757,
+     828.064,
+     "For our practice series, that's 0.21 percent."
+    ]
+   ],
+   "end": 828.064
+  },
+  {
+   "start": 828.814,
+   "sents": [
+    [
+     828.814,
+     834.681,
+     "Sigma-hat is the typical size of a day's swing, also fitted, here 0.90 percent."
+    ],
+    [
+     834.961,
+     839.142,
+     "And z is a fresh random draw from a bell curve every single day."
+    ],
+    [
+     839.422,
+     840.979,
+     "That's the dice roll."
+    ]
+   ],
+   "end": 840.979
+  },
+  {
+   "start": 841.729,
+   "sents": [
+    [
+     841.729,
+     843.777,
+     "Fancier machines exist."
+    ],
+    [
+     844.057,
+     847.172,
+     "GARCH lets the swing size change from day to day."
+    ],
+    [
+     847.452,
+     851.804,
+     "Geometric Brownian motion is a random walk with drift for prices."
+    ],
+    [
+     852.084,
+     856.415,
+     "Here, I ran this simple machine 1,000 times, 60 days ahead."
+    ]
+   ],
+   "end": 856.415
+  },
+  {
+   "start": 857.165,
+   "sents": [
+    [
+     857.165,
+     861.751,
+     "Ninety percent of the 1,000 paths end between 25 and 48."
+    ],
+    [
+     862.031,
+     865.338,
+     "It's a spread of what this fitted machine considers plausible."
+    ]
+   ],
+   "end": 865.338
+  },
+  {
+   "start": 866.638,
+   "sents": [
+    [
+     866.638,
+     871.225,
+     "Monte Carlo is powerful, because you can make as many what-if paths as you like."
+    ],
+    [
+     871.505,
+     880.294,
+     "Desks price path-dependent options this way, like Asian and barrier options, by simulating thousands of price paths and averaging the discounted payoff."
+    ],
+    [
+     880.574,
+     884.691,
+     "Value-at-risk, a bad-day loss figure, is computed the same way."
+    ]
+   ],
+   "end": 884.691
+  },
+  {
+   "start": 885.441,
+   "sents": [
+    [
+     885.441,
+     888.577,
+     "But it's only as trustworthy as the machine's design."
+    ],
+    [
+     888.857,
+     892.804,
+     "If the dice were built wrong, every path inherits that same wrongness."
+    ]
+   ],
+   "end": 892.804
+  },
+  {
+   "start": 893.554,
+   "sents": [
+    [
+     893.554,
+     896.263,
+     "A GARCH model can understate tail risk."
+    ],
+    [
+     896.543,
+     899.381,
+     "Geometric Brownian motion ignores jumps."
+    ],
+    [
+     899.661,
+     902.541,
+     "Settings fitted over a calm period miss a storm."
+    ],
+    [
+     902.821,
+     908.517,
+     "Look at our own machine: it rolls each day independently, so it throws away the runs the history had."
+    ]
+   ],
+   "end": 908.517
+  },
+  {
+   "start": 909.267,
+   "sents": [
+    [
+     909.267,
+     913.32,
+     "Thousands of paths from a wrong model give a precise-looking, wrong answer."
+    ],
+    [
+     913.6,
+     916.416,
+     "More paths only cut the simulation noise."
+    ],
+    [
+     916.696,
+     918.36,
+     "They never fix the model."
+    ]
+   ],
+   "end": 918.36
+  },
+  {
+   "start": 919.66,
+   "sents": [
+    [
+     919.66,
+     922.369,
+     "Now the most important idea in the lesson."
+    ],
+    [
+     922.649,
+     924.932,
+     "Here's its own self-test question."
+    ],
+    [
+     925.212,
+     931.441,
+     "Why does bootstrapping a strategy's own historical trades not prove it will work on new, unseen data?"
+    ],
+    [
+     931.721,
+     933.343,
+     "Pause and decide."
+    ]
+   ],
+   "end": 933.343,
+   "ask": {
+    "q": "Why doesn't bootstrapping a strategy's own trades prove it will work on new, unseen data?",
+    "at": 933.343,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 943.093,
+   "sents": [
+    [
+     943.093,
+     949.578,
+     "Because every resample is drawn from the same fixed set of trades: made by the same signal, over the same period."
+    ],
+    [
+     949.858,
+     956.066,
+     "Reshuffling a fixed pool can't create information about a market, or a time, that the pool never contained."
+    ]
+   ],
+   "end": 956.066
+  },
+  {
+   "start": 956.816,
+   "sents": [
+    [
+     956.816,
+     958.992,
+     "Monte Carlo is no better."
+    ],
+    [
+     959.272,
+     966.461,
+     "Its settings were estimated from that same history, so every path shares the same blind spots, however many you generate."
+    ]
+   ],
+   "end": 966.461
+  },
+  {
+   "start": 967.211,
+   "sents": [
+    [
+     967.211,
+     972.737,
+     "Think of studying for an exam by rewriting your own class notes, over and over, in different orders."
+    ],
+    [
+     973.017,
+     975.278,
+     "It tells you how solid your notes are."
+    ],
+    [
+     975.558,
+     978.609,
+     "But you can never learn something the teacher never covered."
+    ]
+   ],
+   "end": 978.609
+  },
+  {
+   "start": 979.359,
+   "sents": [
+    [
+     979.359,
+     982.729,
+     "So resampling tells you how much your one sample wobbles."
+    ],
+    [
+     983.009,
+     986.081,
+     "It never tells you whether the signal works outside it."
+    ]
+   ],
+   "end": 986.081
+  },
+  {
+   "start": 987.381,
+   "sents": [
+    [
+     987.381,
+     989.515,
+     "Here's the lesson's scenario."
+    ],
+    [
+     989.795,
+     995.832,
+     "A researcher bootstraps a strategy's trades 10,000 times and computes the Sharpe ratio on each."
+    ],
+    [
+     996.112,
+     998.693,
+     "The 95 percent interval is tight."
+    ],
+    [
+     998.973,
+     1002.237,
+     "They want to tell the risk committee the strategy is robust."
+    ]
+   ],
+   "end": 1002.237
+  },
+  {
+   "start": 1002.987,
+   "sents": [
+    [
+     1002.987,
+     1006.166,
+     "The tight interval is genuine evidence of one thing."
+    ],
+    [
+     1006.446,
+     1011.801,
+     "The sample is internally consistent: no single outlier trade is carrying the result."
+    ],
+    [
+     1012.081,
+     1013.958,
+     "That's real and useful."
+    ],
+    [
+     1014.238,
+     1018.569,
+     "It's a different fact from whether the signal works on data it has never touched."
+    ]
+   ],
+   "end": 1018.569
+  },
+  {
+   "start": 1019.319,
+   "sents": [
+    [
+     1019.319,
+     1020.919,
+     "So what do you ask for?"
+    ],
+    [
+     1021.199,
+     1026.041,
+     "Asking for a block bootstrap is a real improvement, but it still never leaves the sample."
+    ],
+    [
+     1026.321,
+     1030.439,
+     "Asking for 100,000 resamples only cuts simulation noise."
+    ]
+   ],
+   "end": 1030.439
+  },
+  {
+   "start": 1031.189,
+   "sents": [
+    [
+     1031.189,
+     1036.245,
+     "The good answer: relabel the interval as sample consistency and expectation-setting."
+    ],
+    [
+     1036.525,
+     1041.73,
+     "Then require a walk-forward test on unseen data before anyone calls it robust."
+    ],
+    [
+     1042.01,
+     1046.831,
+     "Walk-forward fits on one period and tests on a later one the strategy never touched."
+    ]
+   ],
+   "end": 1046.831
+  },
+  {
+   "start": 1048.131,
+   "sents": [
+    [
+     1048.131,
+     1050.713,
+     "Used that way, both tools earn their place."
+    ],
+    [
+     1050.993,
+     1056.817,
+     "Risk desks routinely ask for bootstrap intervals on a Sharpe ratio, a max drawdown or a hit rate."
+    ],
+    [
+     1057.097,
+     1063.113,
+     "Block bootstrapping is the standard fix wherever a series' own correlation would otherwise be thrown away."
+    ]
+   ],
+   "end": 1063.113
+  },
+  {
+   "start": 1063.863,
+   "sents": [
+    [
+     1063.863,
+     1067.553,
+     "Monte Carlo prices options and computes value-at-risk."
+    ],
+    [
+     1067.833,
+     1073.529,
+     "And retirement planners simulate thousands of market paths to show a saver the range of outcomes."
+    ],
+    [
+     1073.809,
+     1076.796,
+     "That's expectation-setting, never a guarantee."
+    ]
+   ],
+   "end": 1076.796
+  },
+  {
+   "start": 1077.546,
+   "sents": [
+    [
+     1077.546,
+     1082.303,
+     "This lesson is a method, not a signal, so there's no desk test result to report."
+    ],
+    [
+     1082.583,
+     1085.143,
+     "But the project already runs these tools."
+    ],
+    [
+     1085.423,
+     1092.378,
+     "The backtest stats report a bootstrap interval on Sharpe and total return, and a trade-order Monte Carlo drawdown range."
+    ],
+    [
+     1092.658,
+     1095.517,
+     "The stats core has a stationary block bootstrap."
+    ]
+   ],
+   "end": 1095.517
+  },
+  {
+   "start": 1096.267,
+   "sents": [
+    [
+     1096.267,
+     1103.264,
+     "And the multi-spread sleeve bootstraps its out-of-sample trades 1,000 times, and shuffles their order for drawdown paths."
+    ],
+    [
+     1103.544,
+     1109.517,
+     "Its own text states the same limit: uncertainty within one sample, not proof the edge generalises."
+    ]
+   ],
+   "end": 1109.517
+  },
+  {
+   "start": 1110.817,
+   "sents": [
+    [
+     1110.817,
+     1112.524,
+     "Four common pitfalls."
+    ],
+    [
+     1112.804,
+     1116.26,
+     "One: reporting a tight interval as robustness evidence."
+    ],
+    [
+     1116.54,
+     1121.639,
+     "Always say which claim a number supports: sample consistency, or generalisation."
+    ]
+   ],
+   "end": 1121.639
+  },
+  {
+   "start": 1122.389,
+   "sents": [
+    [
+     1122.389,
+     1125.717,
+     "Two: a plain bootstrap on clustered, correlated data."
+    ],
+    [
+     1125.997,
+     1128.237,
+     "The interval looks tighter than it should."
+    ],
+    [
+     1128.517,
+     1131.354,
+     "Use blocks, long enough to hold the correlation."
+    ]
+   ],
+   "end": 1131.354
+  },
+  {
+   "start": 1132.104,
+   "sents": [
+    [
+     1132.104,
+     1136.051,
+     "Three: treating a Monte Carlo model's assumptions as settled fact."
+    ],
+    [
+     1136.331,
+     1138.741,
+     "More paths won't fix a wrong model."
+    ]
+   ],
+   "end": 1138.741
+  },
+  {
+   "start": 1139.491,
+   "sents": [
+    [
+     1139.491,
+     1144.611,
+     "Four: expecting the bootstrap to manufacture information that a small sample doesn't have."
+    ],
+    [
+     1144.891,
+     1147.131,
+     "Twenty trades stay twenty trades."
+    ]
+   ],
+   "end": 1147.131
+  },
+  {
+   "start": 1148.431,
+   "sents": [
+    [
+     1148.431,
+     1149.647,
+     "Let's recap."
+    ],
+    [
+     1149.927,
+     1154.685,
+     "The bootstrap resamples your one dataset with replacement, thousands of times."
+    ],
+    [
+     1154.965,
+     1159.295,
+     "The spread of the replicates is your error bar, with no assumption about shape."
+    ]
+   ],
+   "end": 1159.295
+  },
+  {
+   "start": 1160.045,
+   "sents": [
+    [
+     1160.045,
+     1165.592,
+     "For time series, resample blocks of consecutive days, so the runs and clustering survive."
+    ],
+    [
+     1165.872,
+     1168.176,
+     "Otherwise the interval is too narrow."
+    ]
+   ],
+   "end": 1168.176
+  },
+  {
+   "start": 1168.926,
+   "sents": [
+    [
+     1168.926,
+     1172.169,
+     "Monte Carlo generates new paths from a fitted model."
+    ],
+    [
+     1172.449,
+     1178.273,
+     "But neither tool can leave the sample it started from, so neither tests whether a signal generalises."
+    ]
+   ],
+   "end": 1178.273
+  },
+  {
+   "start": 1179.023,
+   "sents": [
+    [
+     1179.023,
+     1183.887,
+     "For that, you need walk-forward validation on data the strategy has never seen."
+    ],
+    [
+     1184.167,
+     1189.009,
+     "The full lesson has a live resampling calculator and practice rounds to try."
+    ],
+    [
+     1189.289,
+     1190.719,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1190.719
+  }
+ ]
+}

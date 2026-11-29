@@ -1,0 +1,5434 @@
+{
+ "slug": "sabr-model",
+ "title": "The SABR model, from scratch",
+ "lesson": "lessons/sabr-model.html",
+ "minutes": 19,
+ "blurb": "Four dials and one algebraic formula that turn three FX quotes into a vol for every strike, and why that speed beats realism on a live desk.",
+ "sources": [
+  "lessons/sabr-model.html",
+  "js/deskEvidence.js: none (concept lesson; the lesson says SABR is not built or tested here)"
+ ],
+ "scenes": [
+  {
+   "title": "Three numbers on a screen",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture an options trader on an FX desk. For each expiry, the broker screens show just three numbers: the at-the-money vol, the risk reversal and the butterfly.",
+     "speak": "Picture an options trader on an F X desk. For each expiry, the broker screens show just three numbers: the at-the-money vol, the risk reversal and the butterfly.",
+     "do": [
+      {
+       "icon": "tr",
+       "name": "person",
+       "x": 40,
+       "y": 60,
+       "s": 0.9,
+       "label": "the trader",
+       "tone": "blue"
+      },
+      {
+       "box": "scr",
+       "x": 200,
+       "y": 60,
+       "w": 400,
+       "h": 150,
+       "text": "",
+       "tone": "blue"
+      },
+      {
+       "chip": "c1",
+       "x": 400,
+       "y": 90,
+       "text": "ATM vol  10.00%",
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 400,
+       "y": 135,
+       "text": "risk reversal (the tilt)",
+       "tone": "amber"
+      },
+      {
+       "chip": "c3",
+       "x": 400,
+       "y": 180,
+       "text": "butterfly (the bend)",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "You met these in the FX options quoting class. Each is a volatility: how jumpy the market thinks the rate will be.",
+     "speak": "You met these in the F X options quoting class. Each is a volatility: how jumpy the market thinks the rate will be.",
+     "do": [
+      {
+       "note": "rb",
+       "x": 400,
+       "y": 238,
+       "text": "see the FX options quoting class",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Now a client asks for a price at a strike nobody is quoting. The strike is the fixed price written into the option. Where does its vol come from?",
+     "do": [
+      {
+       "icon": "cl",
+       "name": "person",
+       "x": 660,
+       "y": 60,
+       "s": 0.9,
+       "label": "a client",
+       "tone": "amber"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 290,
+       "text": "“a vol for strike 1.18, please”",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's like join the dots. You have three dots, and you need the whole curve through them, the smile: implied vol plotted against strike, for one expiry.",
+     "do": [
+      {
+       "box": "dots",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 80,
+       "text": "3 quotes → a vol for every strike",
+       "sub": "on most rates desks, and many FX desks: SABR",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why not Heston?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the Heston class, volatility got a random life of its own. That's a rich, serious model. So why not use it here?",
+     "do": [
+      {
+       "box": "hz",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 150,
+       "text": "Heston\n\nvariance pulls back\nto a long-run level",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Because every Heston price needs a numerical Fourier step, a heavy calculation. Fitting it to the market means doing that again and again inside a search. Fine overnight. Too slow when spot ticks every second.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 170,
+       "y": 230,
+       "s": 0.8,
+       "label": "fine overnight",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 2002, Hagan and his co-authors found an algebraic shortcut. Four numbers in, implied vol at any strike out. Logs, powers, a square root, no integration at all.",
+     "do": [
+      {
+       "box": "sz",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 150,
+       "text": "SABR\n\none written-down\nformula for the smile",
+       "tone": "amber"
+      },
+      {
+       "icon": "rk",
+       "name": "rocket",
+       "x": 550,
+       "y": 230,
+       "s": 0.8,
+       "label": "refit every tick",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So SABR is built to be fit fast, not to be the most correct. Speed, not realism, is its whole reason for existing.",
+     "speak": "So sabre is built to be fit fast, not to be the most correct. Speed, not realism, is its whole reason for existing.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 390,
+       "text": "built for speed of fit, not realism",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why was it invented? By the late 1990s, many desks fitted smiles with local volatility, from Dupire and from Derman and Kani in 1994. It can match any smile exactly.",
+     "speak": "Why was it invented? By the late 1990s, many desks fitted smiles with local volatility, from Dew peer and from Derman and Kani in 1994. It can match any smile exactly.",
+     "do": [
+      {
+       "box": "lv",
+       "x": 50,
+       "y": 50,
+       "w": 700,
+       "h": 80,
+       "text": "local volatility (1994): fits any smile exactly",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But Hagan, Kumar, Lesniewski and Woodward showed its flaw. When the underlying moves, local vol predicts the smile shifts the opposite way to the market. So its hedges could do worse than plain Black-Scholes.",
+     "speak": "But Hagan, Kumar, Lez nev ski and Woodward showed its flaw. When the underlying moves, local vol predicts the smile shifts the opposite way to the market. So its hedges could do worse than plain Black Scholes.",
+     "do": [
+      {
+       "box": "fl",
+       "x": 50,
+       "y": 150,
+       "w": 700,
+       "h": 80,
+       "text": "but its smile moves the wrong way",
+       "sub": "→ hedges can do worse than Black-Scholes",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Their fix was the simplest stochastic volatility model with a written-down smile formula. They published it in Wilmott, a practitioners' magazine, as Managing Smile Risk.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 50,
+       "y": 250,
+       "w": 700,
+       "h": 80,
+       "text": "2002: “Managing Smile Risk”, Wilmott",
+       "sub": "simple random vol + a formula for the smile",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It became the market standard for swaption and cap smiles, options on interest rates, and it is widely used in FX. Rates desks commonly store their whole vol cube as SABR parameters.",
+     "speak": "It became the market standard for swaption and cap smiles, options on interest rates, and it is widely used in F X. Rates desks commonly store their whole vol cube as sabre parameters.",
+     "do": [
+      {
+       "box": "us",
+       "x": 50,
+       "y": 350,
+       "w": 700,
+       "h": 70,
+       "text": "the rates-smile standard · widely used in FX",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 1: a forward with no drift",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the model, one piece at a time. First, a simple picture. SABR describes two things wiggling together: a price, and how jumpy that price is right now.",
+     "speak": "Now let's build the model, one piece at a time. First, a simple picture. sabre describes two things wiggling together: a price, and how jumpy that price is right now.",
+     "do": [
+      {
+       "icon": "a",
+       "name": "up",
+       "x": 170,
+       "y": 70,
+       "s": 0.9,
+       "label": "the price",
+       "tone": "blue"
+      },
+      {
+       "icon": "b",
+       "name": "bolt",
+       "x": 530,
+       "y": 70,
+       "s": 0.9,
+       "label": "its jumpiness",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "linked",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "The price is a forward, F: the rate agreed today for a trade at a later date, like the three-month EUR/USD forward.",
+     "speak": "The price is a forward, F: the rate agreed today for a trade at a later date, like the three-month euro dollar forward.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 270,
+       "size": 44,
+       "parts": [
+        [
+         "dF",
+         "df",
+         "blue"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "α",
+         "al",
+         "amber"
+        ],
+        [
+         " dW¹",
+         "w"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its change over a tiny moment, d F, is a volatility level, alpha, times a random kick, d W one. Alpha is how jumpy the forward is today.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "al",
+       "tone": "amber"
+      },
+      {
+       "note": "an",
+       "x": 400,
+       "y": 330,
+       "text": "α = today's volatility level",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice there's no drift, no steady push up or down. Under its own forward measure, a forward is already a fair game. The Girsanov lesson explains why.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "nd",
+       "x": 400,
+       "y": 390,
+       "text": "no drift term: the forward is already a fair game",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: the backbone, beta",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, the backbone, beta. We multiply by the forward raised to the power beta.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 44,
+       "size": 40,
+       "parts": [
+        [
+         "dF = α ",
+         "a"
+        ],
+        [
+         "F^β",
+         "fb",
+         "amber"
+        ],
+        [
+         " dW¹",
+         "w"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Beta answers one narrow question. As the forward rises or falls, does its jumpiness scale in percentages, or stay the same in absolute size?",
+     "do": [
+      {
+       "chart": "b",
+       "x": 60,
+       "y": 84,
+       "w": 440,
+       "h": 340,
+       "title": "typical move vs the forward's level",
+       "xd": [
+        0.25,
+        2
+       ],
+       "yd": [
+        0,
+        2.1
+       ],
+       "yt": [
+        [
+         1,
+         "1×"
+        ],
+        [
+         2,
+         "2×"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "half"
+        ],
+        [
+         1,
+         "today"
+        ],
+        [
+         2,
+         "double"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "b0",
+       "chart": "b",
+       "pts": [
+        [
+         0.25,
+         1
+        ],
+        [
+         0.3,
+         1
+        ],
+        [
+         0.35,
+         1
+        ],
+        [
+         0.4,
+         1
+        ],
+        [
+         0.45,
+         1
+        ],
+        [
+         0.5,
+         1
+        ],
+        [
+         0.55,
+         1
+        ],
+        [
+         0.6,
+         1
+        ],
+        [
+         0.65,
+         1
+        ],
+        [
+         0.7,
+         1
+        ],
+        [
+         0.75,
+         1
+        ],
+        [
+         0.8,
+         1
+        ],
+        [
+         0.85,
+         1
+        ],
+        [
+         0.9,
+         1
+        ],
+        [
+         0.95,
+         1
+        ],
+        [
+         1.0,
+         1
+        ],
+        [
+         1.05,
+         1
+        ],
+        [
+         1.1,
+         1
+        ],
+        [
+         1.15,
+         1
+        ],
+        [
+         1.2,
+         1
+        ],
+        [
+         1.25,
+         1
+        ],
+        [
+         1.3,
+         1
+        ],
+        [
+         1.35,
+         1
+        ],
+        [
+         1.4,
+         1
+        ],
+        [
+         1.45,
+         1
+        ],
+        [
+         1.5,
+         1
+        ],
+        [
+         1.55,
+         1
+        ],
+        [
+         1.6,
+         1
+        ],
+        [
+         1.65,
+         1
+        ],
+        [
+         1.7,
+         1
+        ],
+        [
+         1.75,
+         1
+        ],
+        [
+         1.8,
+         1
+        ],
+        [
+         1.85,
+         1
+        ],
+        [
+         1.9,
+         1
+        ],
+        [
+         1.95,
+         1
+        ],
+        [
+         2.0,
+         1
+        ]
+       ],
+       "tone": "blue",
+       "label": "β = 0",
+       "lat": [
+        1.75,
+        1
+       ],
+       "ldy": 24
+      },
+      {
+       "series": "b5",
+       "chart": "b",
+       "pts": [
+        [
+         0.25,
+         0.5
+        ],
+        [
+         0.3,
+         0.548
+        ],
+        [
+         0.35,
+         0.592
+        ],
+        [
+         0.4,
+         0.632
+        ],
+        [
+         0.45,
+         0.671
+        ],
+        [
+         0.5,
+         0.707
+        ],
+        [
+         0.55,
+         0.742
+        ],
+        [
+         0.6,
+         0.775
+        ],
+        [
+         0.65,
+         0.806
+        ],
+        [
+         0.7,
+         0.837
+        ],
+        [
+         0.75,
+         0.866
+        ],
+        [
+         0.8,
+         0.894
+        ],
+        [
+         0.85,
+         0.922
+        ],
+        [
+         0.9,
+         0.949
+        ],
+        [
+         0.95,
+         0.975
+        ],
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.05,
+         1.025
+        ],
+        [
+         1.1,
+         1.049
+        ],
+        [
+         1.15,
+         1.072
+        ],
+        [
+         1.2,
+         1.095
+        ],
+        [
+         1.25,
+         1.118
+        ],
+        [
+         1.3,
+         1.14
+        ],
+        [
+         1.35,
+         1.162
+        ],
+        [
+         1.4,
+         1.183
+        ],
+        [
+         1.45,
+         1.204
+        ],
+        [
+         1.5,
+         1.225
+        ],
+        [
+         1.55,
+         1.245
+        ],
+        [
+         1.6,
+         1.265
+        ],
+        [
+         1.65,
+         1.285
+        ],
+        [
+         1.7,
+         1.304
+        ],
+        [
+         1.75,
+         1.323
+        ],
+        [
+         1.8,
+         1.342
+        ],
+        [
+         1.85,
+         1.36
+        ],
+        [
+         1.9,
+         1.378
+        ],
+        [
+         1.95,
+         1.396
+        ],
+        [
+         2.0,
+         1.414
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "label": "β = 0.5",
+       "lat": [
+        1.85,
+        1.16
+       ],
+       "ldy": 0
+      },
+      {
+       "series": "b1",
+       "chart": "b",
+       "pts": [
+        [
+         0.25,
+         0.25
+        ],
+        [
+         0.3,
+         0.3
+        ],
+        [
+         0.35,
+         0.35
+        ],
+        [
+         0.4,
+         0.4
+        ],
+        [
+         0.45,
+         0.45
+        ],
+        [
+         0.5,
+         0.5
+        ],
+        [
+         0.55,
+         0.55
+        ],
+        [
+         0.6,
+         0.6
+        ],
+        [
+         0.65,
+         0.65
+        ],
+        [
+         0.7,
+         0.7
+        ],
+        [
+         0.75,
+         0.75
+        ],
+        [
+         0.8,
+         0.8
+        ],
+        [
+         0.85,
+         0.85
+        ],
+        [
+         0.9,
+         0.9
+        ],
+        [
+         0.95,
+         0.95
+        ],
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.05,
+         1.05
+        ],
+        [
+         1.1,
+         1.1
+        ],
+        [
+         1.15,
+         1.15
+        ],
+        [
+         1.2,
+         1.2
+        ],
+        [
+         1.25,
+         1.25
+        ],
+        [
+         1.3,
+         1.3
+        ],
+        [
+         1.35,
+         1.35
+        ],
+        [
+         1.4,
+         1.4
+        ],
+        [
+         1.45,
+         1.45
+        ],
+        [
+         1.5,
+         1.5
+        ],
+        [
+         1.55,
+         1.55
+        ],
+        [
+         1.6,
+         1.6
+        ],
+        [
+         1.65,
+         1.65
+        ],
+        [
+         1.7,
+         1.7
+        ],
+        [
+         1.75,
+         1.75
+        ],
+        [
+         1.8,
+         1.8
+        ],
+        [
+         1.85,
+         1.85
+        ],
+        [
+         1.9,
+         1.9
+        ],
+        [
+         1.95,
+         1.95
+        ],
+        [
+         2.0,
+         2.0
+        ]
+       ],
+       "tone": "amber",
+       "label": "β = 1",
+       "lat": [
+        1.3,
+        1.6
+       ],
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "Beta equal to one means percentage moves matter, just like Black-Scholes. A thousand dollar stock and a ten dollar stock swing very differently in dollars, even at the same volatility.",
+     "speak": "Beta equal to one means percentage moves matter, just like Black Scholes. A thousand dollar stock and a ten dollar stock swing very differently in dollars, even at the same volatility.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 530,
+       "y": 90,
+       "w": 240,
+       "h": 96,
+       "text": "β = 1",
+       "sub": "percentage moves",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Beta equal to zero means absolute moves matter, whatever the level. That's the normal model, which suits interest rates near or below zero.",
+     "do": [
+      {
+       "box": "k0",
+       "x": 530,
+       "y": 206,
+       "w": 240,
+       "h": 96,
+       "text": "β = 0",
+       "sub": "absolute moves",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In between, beta of a half is a square-root scaling. Desks usually just fix beta by convention: FX at or near one, and parts of the rates market at zero.",
+     "speak": "In between, beta of a half is a square-root scaling. Desks usually just fix beta by convention: F X at or near one, and parts of the rates market at zero.",
+     "do": [
+      {
+       "box": "cv",
+       "x": 530,
+       "y": 322,
+       "w": 240,
+       "h": 96,
+       "text": "fixed by convention",
+       "sub": "FX ≈ 1 · rates often 0",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 3: the vol moves too",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the key step: let alpha itself move. Its change is nu, times alpha, times a second random kick, d W two.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 44,
+       "size": 40,
+       "parts": [
+        [
+         "dα = ",
+         "a"
+        ],
+        [
+         "ν",
+         "nu",
+         "amber"
+        ],
+        [
+         " α dW²",
+         "w"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Nu is the vol of vol: how much the volatility itself jumps around. Here are two made-up years, both starting at 10%.",
+     "speak": "Nu is the vol of vol: how much the volatility itself jumps around. Here are two made-up years, both starting at 10 percent.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 70,
+       "y": 84,
+       "w": 660,
+       "h": 300,
+       "title": "the volatility level α over one simulated year",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        4,
+        20
+       ],
+       "yt": [
+        [
+         5,
+         "5%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         15,
+         "15%"
+        ],
+        [
+         20,
+         "20%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         0.5,
+         "6 months"
+        ],
+        [
+         1,
+         "1 year"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "p1",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         10.0
+        ],
+        [
+         0.008,
+         10.02
+        ],
+        [
+         0.016,
+         9.94
+        ],
+        [
+         0.024,
+         9.85
+        ],
+        [
+         0.032,
+         9.94
+        ],
+        [
+         0.04,
+         9.87
+        ],
+        [
+         0.048,
+         9.92
+        ],
+        [
+         0.056,
+         9.87
+        ],
+        [
+         0.064,
+         9.91
+        ],
+        [
+         0.072,
+         9.8
+        ],
+        [
+         0.08,
+         9.6
+        ],
+        [
+         0.088,
+         9.48
+        ],
+        [
+         0.096,
+         9.42
+        ],
+        [
+         0.104,
+         9.42
+        ],
+        [
+         0.112,
+         9.24
+        ],
+        [
+         0.12,
+         9.24
+        ],
+        [
+         0.128,
+         9.12
+        ],
+        [
+         0.136,
+         9.02
+        ],
+        [
+         0.144,
+         9.03
+        ],
+        [
+         0.152,
+         9.08
+        ],
+        [
+         0.16,
+         9.04
+        ],
+        [
+         0.168,
+         9.05
+        ],
+        [
+         0.176,
+         8.99
+        ],
+        [
+         0.184,
+         8.97
+        ],
+        [
+         0.192,
+         9.03
+        ],
+        [
+         0.2,
+         9.11
+        ],
+        [
+         0.208,
+         9.08
+        ],
+        [
+         0.216,
+         9.12
+        ],
+        [
+         0.224,
+         9.15
+        ],
+        [
+         0.232,
+         9.18
+        ],
+        [
+         0.24,
+         9.23
+        ],
+        [
+         0.248,
+         9.21
+        ],
+        [
+         0.256,
+         9.15
+        ],
+        [
+         0.264,
+         9.1
+        ],
+        [
+         0.272,
+         9.22
+        ],
+        [
+         0.28,
+         9.1
+        ],
+        [
+         0.288,
+         9.02
+        ],
+        [
+         0.296,
+         8.99
+        ],
+        [
+         0.304,
+         9.1
+        ],
+        [
+         0.312,
+         9.06
+        ],
+        [
+         0.32,
+         9.13
+        ],
+        [
+         0.328,
+         9.09
+        ],
+        [
+         0.336,
+         9.1
+        ],
+        [
+         0.344,
+         9.03
+        ],
+        [
+         0.352,
+         9.0
+        ],
+        [
+         0.36,
+         9.1
+        ],
+        [
+         0.368,
+         9.14
+        ],
+        [
+         0.376,
+         9.18
+        ],
+        [
+         0.384,
+         9.21
+        ],
+        [
+         0.392,
+         9.16
+        ],
+        [
+         0.4,
+         8.95
+        ],
+        [
+         0.408,
+         8.88
+        ],
+        [
+         0.416,
+         9.01
+        ],
+        [
+         0.424,
+         8.93
+        ],
+        [
+         0.432,
+         8.97
+        ],
+        [
+         0.44,
+         8.95
+        ],
+        [
+         0.448,
+         9.02
+        ],
+        [
+         0.456,
+         8.95
+        ],
+        [
+         0.464,
+         8.9
+        ],
+        [
+         0.472,
+         8.86
+        ],
+        [
+         0.48,
+         8.93
+        ],
+        [
+         0.488,
+         8.9
+        ],
+        [
+         0.496,
+         8.78
+        ],
+        [
+         0.504,
+         8.74
+        ],
+        [
+         0.512,
+         8.67
+        ],
+        [
+         0.52,
+         8.61
+        ],
+        [
+         0.528,
+         8.61
+        ],
+        [
+         0.536,
+         8.53
+        ],
+        [
+         0.544,
+         8.68
+        ],
+        [
+         0.552,
+         8.66
+        ],
+        [
+         0.56,
+         8.6
+        ],
+        [
+         0.568,
+         8.63
+        ],
+        [
+         0.576,
+         8.58
+        ],
+        [
+         0.584,
+         8.48
+        ],
+        [
+         0.592,
+         8.54
+        ],
+        [
+         0.6,
+         8.59
+        ],
+        [
+         0.608,
+         8.53
+        ],
+        [
+         0.616,
+         8.5
+        ],
+        [
+         0.624,
+         8.47
+        ],
+        [
+         0.632,
+         8.35
+        ],
+        [
+         0.64,
+         8.4
+        ],
+        [
+         0.648,
+         8.36
+        ],
+        [
+         0.656,
+         8.36
+        ],
+        [
+         0.664,
+         8.31
+        ],
+        [
+         0.672,
+         8.26
+        ],
+        [
+         0.68,
+         8.26
+        ],
+        [
+         0.688,
+         8.25
+        ],
+        [
+         0.696,
+         8.21
+        ],
+        [
+         0.704,
+         8.09
+        ],
+        [
+         0.712,
+         8.13
+        ],
+        [
+         0.72,
+         8.15
+        ],
+        [
+         0.728,
+         8.1
+        ],
+        [
+         0.736,
+         8.11
+        ],
+        [
+         0.744,
+         8.11
+        ],
+        [
+         0.752,
+         8.2
+        ],
+        [
+         0.76,
+         8.19
+        ],
+        [
+         0.768,
+         8.17
+        ],
+        [
+         0.776,
+         8.21
+        ],
+        [
+         0.784,
+         8.28
+        ],
+        [
+         0.792,
+         8.37
+        ],
+        [
+         0.8,
+         8.43
+        ],
+        [
+         0.808,
+         8.41
+        ],
+        [
+         0.816,
+         8.48
+        ],
+        [
+         0.824,
+         8.66
+        ],
+        [
+         0.832,
+         8.51
+        ],
+        [
+         0.84,
+         8.5
+        ],
+        [
+         0.848,
+         8.54
+        ],
+        [
+         0.856,
+         8.34
+        ],
+        [
+         0.864,
+         8.36
+        ],
+        [
+         0.872,
+         8.35
+        ],
+        [
+         0.88,
+         8.22
+        ],
+        [
+         0.888,
+         8.16
+        ],
+        [
+         0.896,
+         8.1
+        ],
+        [
+         0.904,
+         8.12
+        ],
+        [
+         0.912,
+         8.04
+        ],
+        [
+         0.92,
+         7.94
+        ],
+        [
+         0.928,
+         7.91
+        ],
+        [
+         0.936,
+         7.94
+        ],
+        [
+         0.944,
+         7.98
+        ],
+        [
+         0.952,
+         8.02
+        ],
+        [
+         0.96,
+         7.94
+        ],
+        [
+         0.968,
+         7.96
+        ],
+        [
+         0.976,
+         7.96
+        ],
+        [
+         0.984,
+         8.0
+        ],
+        [
+         0.992,
+         7.89
+        ],
+        [
+         1.0,
+         7.76
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "label": "ν = 0.1",
+       "lat": [
+        0.4,
+        8.95
+       ],
+       "ldy": 26
+      },
+      {
+       "series": "p8",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         10.0
+        ],
+        [
+         0.008,
+         9.35
+        ],
+        [
+         0.016,
+         9.04
+        ],
+        [
+         0.024,
+         9.26
+        ],
+        [
+         0.032,
+         9.45
+        ],
+        [
+         0.04,
+         9.64
+        ],
+        [
+         0.048,
+         8.49
+        ],
+        [
+         0.056,
+         8.5
+        ],
+        [
+         0.064,
+         9.1
+        ],
+        [
+         0.072,
+         9.62
+        ],
+        [
+         0.08,
+         10.17
+        ],
+        [
+         0.088,
+         10.57
+        ],
+        [
+         0.096,
+         10.32
+        ],
+        [
+         0.104,
+         10.26
+        ],
+        [
+         0.112,
+         9.34
+        ],
+        [
+         0.12,
+         8.95
+        ],
+        [
+         0.128,
+         8.92
+        ],
+        [
+         0.136,
+         9.25
+        ],
+        [
+         0.144,
+         10.59
+        ],
+        [
+         0.152,
+         11.24
+        ],
+        [
+         0.16,
+         10.89
+        ],
+        [
+         0.168,
+         10.86
+        ],
+        [
+         0.176,
+         11.37
+        ],
+        [
+         0.184,
+         12.38
+        ],
+        [
+         0.192,
+         11.45
+        ],
+        [
+         0.2,
+         11.11
+        ],
+        [
+         0.208,
+         11.49
+        ],
+        [
+         0.216,
+         11.07
+        ],
+        [
+         0.224,
+         11.68
+        ],
+        [
+         0.232,
+         12.19
+        ],
+        [
+         0.24,
+         11.31
+        ],
+        [
+         0.248,
+         11.43
+        ],
+        [
+         0.256,
+         12.16
+        ],
+        [
+         0.264,
+         10.71
+        ],
+        [
+         0.272,
+         11.54
+        ],
+        [
+         0.28,
+         11.79
+        ],
+        [
+         0.288,
+         11.62
+        ],
+        [
+         0.296,
+         12.49
+        ],
+        [
+         0.304,
+         12.53
+        ],
+        [
+         0.312,
+         12.19
+        ],
+        [
+         0.32,
+         12.14
+        ],
+        [
+         0.328,
+         11.46
+        ],
+        [
+         0.336,
+         11.35
+        ],
+        [
+         0.344,
+         10.81
+        ],
+        [
+         0.352,
+         11.95
+        ],
+        [
+         0.36,
+         12.82
+        ],
+        [
+         0.368,
+         13.33
+        ],
+        [
+         0.376,
+         14.16
+        ],
+        [
+         0.384,
+         14.23
+        ],
+        [
+         0.392,
+         14.17
+        ],
+        [
+         0.4,
+         16.25
+        ],
+        [
+         0.408,
+         15.65
+        ],
+        [
+         0.416,
+         14.75
+        ],
+        [
+         0.424,
+         15.6
+        ],
+        [
+         0.432,
+         17.55
+        ],
+        [
+         0.44,
+         17.73
+        ],
+        [
+         0.448,
+         16.79
+        ],
+        [
+         0.456,
+         16.51
+        ],
+        [
+         0.464,
+         14.45
+        ],
+        [
+         0.472,
+         13.04
+        ],
+        [
+         0.48,
+         13.49
+        ],
+        [
+         0.488,
+         13.16
+        ],
+        [
+         0.496,
+         12.9
+        ],
+        [
+         0.504,
+         13.38
+        ],
+        [
+         0.512,
+         12.26
+        ],
+        [
+         0.52,
+         12.71
+        ],
+        [
+         0.528,
+         11.96
+        ],
+        [
+         0.536,
+         11.6
+        ],
+        [
+         0.544,
+         11.08
+        ],
+        [
+         0.552,
+         11.4
+        ],
+        [
+         0.56,
+         12.28
+        ],
+        [
+         0.568,
+         13.1
+        ],
+        [
+         0.576,
+         12.02
+        ],
+        [
+         0.584,
+         11.37
+        ],
+        [
+         0.592,
+         11.44
+        ],
+        [
+         0.6,
+         11.47
+        ],
+        [
+         0.608,
+         11.26
+        ],
+        [
+         0.616,
+         9.42
+        ],
+        [
+         0.624,
+         9.72
+        ],
+        [
+         0.632,
+         10.74
+        ],
+        [
+         0.64,
+         11.64
+        ],
+        [
+         0.648,
+         11.12
+        ],
+        [
+         0.656,
+         12.21
+        ],
+        [
+         0.664,
+         10.78
+        ],
+        [
+         0.672,
+         11.31
+        ],
+        [
+         0.68,
+         11.2
+        ],
+        [
+         0.688,
+         10.35
+        ],
+        [
+         0.696,
+         11.09
+        ],
+        [
+         0.704,
+         10.59
+        ],
+        [
+         0.712,
+         10.5
+        ],
+        [
+         0.72,
+         10.7
+        ],
+        [
+         0.728,
+         10.62
+        ],
+        [
+         0.736,
+         9.28
+        ],
+        [
+         0.744,
+         8.38
+        ],
+        [
+         0.752,
+         8.29
+        ],
+        [
+         0.76,
+         7.41
+        ],
+        [
+         0.768,
+         7.67
+        ],
+        [
+         0.776,
+         6.98
+        ],
+        [
+         0.784,
+         6.6
+        ],
+        [
+         0.792,
+         6.59
+        ],
+        [
+         0.8,
+         6.77
+        ],
+        [
+         0.808,
+         7.08
+        ],
+        [
+         0.816,
+         6.77
+        ],
+        [
+         0.824,
+         6.57
+        ],
+        [
+         0.832,
+         6.72
+        ],
+        [
+         0.84,
+         6.84
+        ],
+        [
+         0.848,
+         6.71
+        ],
+        [
+         0.856,
+         6.82
+        ],
+        [
+         0.864,
+         7.57
+        ],
+        [
+         0.872,
+         8.4
+        ],
+        [
+         0.88,
+         7.61
+        ],
+        [
+         0.888,
+         8.22
+        ],
+        [
+         0.896,
+         9.08
+        ],
+        [
+         0.904,
+         9.5
+        ],
+        [
+         0.912,
+         10.04
+        ],
+        [
+         0.92,
+         9.63
+        ],
+        [
+         0.928,
+         9.44
+        ],
+        [
+         0.936,
+         8.36
+        ],
+        [
+         0.944,
+         9.11
+        ],
+        [
+         0.952,
+         9.28
+        ],
+        [
+         0.96,
+         9.19
+        ],
+        [
+         0.968,
+         8.53
+        ],
+        [
+         0.976,
+         8.34
+        ],
+        [
+         0.984,
+         7.68
+        ],
+        [
+         0.992,
+         7.95
+        ],
+        [
+         1.0,
+         7.32
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2400,
+       "width": 2.4,
+       "label": "ν = 0.8",
+       "lat": [
+        0.62,
+        17.5
+       ],
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "With low nu, the vol barely changes. With high nu, it wanders a long way.",
+     "do": [
+      {
+       "pulse": "p8"
+      }
+     ]
+    },
+    {
+     "say": "And notice what's missing. In Heston, variance is pulled back to a long-run level. In SABR there's no pull back at all. That's a deliberate simplification, to keep the formula simple.",
+     "speak": "And notice what's missing. In Heston, variance is pulled back to a long-run level. In sabre there's no pull back at all. That's a deliberate simplification, to keep the formula simple.",
+     "do": [
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 420,
+       "text": "no mean reversion, unlike Heston: on purpose",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 4: tie the shocks together",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last, link the two random kicks. Rho is the correlation between them, a number between minus one and one.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 60,
+       "size": 40,
+       "parts": [
+        [
+         "E[dW¹ dW²] = ",
+         "a"
+        ],
+        [
+         "ρ",
+         "rho",
+         "amber"
+        ],
+        [
+         " dt",
+         "w"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A negative rho means that when the forward falls, volatility tends to rise. That makes low strikes dearer than high ones. It tilts the smile.",
+     "do": [
+      {
+       "box": "neg",
+       "x": 120,
+       "y": 120,
+       "w": 560,
+       "h": 80,
+       "text": "ρ < 0: forward down → vol up",
+       "sub": "low strikes dearer: the smile tilts",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the full system is two equations and one correlation. SABR is just the initials: Stochastic Alpha, Beta, Rho. Nu is the fourth parameter, missing from the name.",
+     "speak": "So the full system is two equations and one correlation. sabre is just the initials: Stochastic Alpha, Beta, Rho. Nu is the fourth parameter, missing from the name.",
+     "do": [
+      {
+       "box": "s",
+       "x": 40,
+       "y": 230,
+       "w": 170,
+       "h": 76,
+       "text": "S",
+       "sub": "stochastic",
+       "tone": "blue"
+      },
+      {
+       "box": "aa",
+       "x": 225,
+       "y": 230,
+       "w": 170,
+       "h": 76,
+       "text": "A",
+       "sub": "alpha",
+       "tone": "blue"
+      },
+      {
+       "box": "bb",
+       "x": 410,
+       "y": 230,
+       "w": 170,
+       "h": 76,
+       "text": "B",
+       "sub": "beta",
+       "tone": "blue"
+      },
+      {
+       "box": "rr",
+       "x": 595,
+       "y": 230,
+       "w": 170,
+       "h": 76,
+       "text": "R",
+       "sub": "rho",
+       "tone": "blue"
+      },
+      {
+       "note": "nu",
+       "x": 400,
+       "y": 340,
+       "text": "+ ν, the vol of vol, not in the name",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Same basic idea as Heston, built with looser rules on purpose, so the answer fits on a whiteboard.",
+     "do": [
+      {
+       "note": "wb",
+       "x": 400,
+       "y": 400,
+       "text": "Heston's idea, simpler rules, a whiteboard formula",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four dials, four jobs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the most useful way to hold SABR in your head. Four parameters, and each one has a different job on the smile.",
+     "speak": "Here's the most useful way to hold sabre in your head. Four parameters, and each one has a different job on the smile.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four dials, four jobs",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Alpha sets the height, roughly the at-the-money vol. Raise it and the whole smile moves up.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 76,
+       "w": 350,
+       "h": 150,
+       "text": "α · level",
+       "sub": "the smile's height",
+       "tone": "blue",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Beta is the backbone, and desks usually pin it by convention.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 76,
+       "w": 350,
+       "h": 150,
+       "text": "β · backbone",
+       "sub": "pinned by convention",
+       "tone": "green",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Rho sets the skew: which side is dearer, puts or calls.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 246,
+       "w": 350,
+       "h": 150,
+       "text": "ρ · skew",
+       "sub": "the tilt",
+       "tone": "red",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "And nu sets the curvature: how deep the U is. They're not four knobs on the same thing.",
+     "do": [
+      {
+       "box": "n",
+       "x": 410,
+       "y": 246,
+       "w": 350,
+       "h": 150,
+       "text": "ν · curvature",
+       "sub": "the bend",
+       "tone": "purple",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Hagan formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the payoff. Using a technical method called singular perturbation, well beyond this class, Hagan's team got an approximate formula for the implied vol at any strike. It looks dense, so let's split it into three pieces.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "σ_B(K) ≈ ",
+         "l"
+        ],
+        [
+         "level",
+         "lv",
+         "blue",
+         true
+        ],
+        [
+         " × ",
+         "x1",
+         null,
+         true
+        ],
+        [
+         "shape",
+         "sh",
+         "amber",
+         true
+        ],
+        [
+         " × ",
+         "x2",
+         null,
+         true
+        ],
+        [
+         "time fix",
+         "tf",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The first piece is the level: alpha, scaled for how far the strike is from the forward. With beta at one, that scaling is exactly one.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "lv"
+      },
+      {
+       "hl": "f",
+       "part": "lv",
+       "tone": "blue"
+      },
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 130,
+       "w": 236,
+       "h": 110,
+       "text": "level",
+       "sub": "α / (FK)^((1−β)/2)",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The second piece carries the shape away from the money. It's a ratio called z over x of z, built from nu and rho.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "x1",
+        "sh"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "sh",
+       "tone": "amber"
+      },
+      {
+       "box": "p2",
+       "x": 282,
+       "y": 130,
+       "w": 236,
+       "h": 110,
+       "text": "shape",
+       "sub": "z / x(z)",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The third is a small correction that grows with time to expiry, T. For short options it shrinks towards one.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "x2",
+        "tf"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "tf",
+       "tone": "purple"
+      },
+      {
+       "box": "p3",
+       "x": 534,
+       "y": 130,
+       "w": 236,
+       "h": 110,
+       "text": "time fix",
+       "sub": "[1 + (…) T]",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Compare that with Heston. There, one vol needs a characteristic function, a numerical integral, then backing the vol out of a price, and all of it again for every trial. SABR is one line of algebra.",
+     "speak": "Compare that with Heston. There, one vol needs a characteristic function, a numerical integral, then backing the vol out of a price, and all of it again for every trial. sabre is one line of algebra.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "box": "h",
+       "x": 30,
+       "y": 270,
+       "w": 470,
+       "h": 76,
+       "text": "Heston: function → integral → price → invert",
+       "sub": "repeat for every trial",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "s",
+       "x": 530,
+       "y": 270,
+       "w": 240,
+       "h": 76,
+       "text": "SABR",
+       "sub": "one line of algebra",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "note": "cst",
+       "x": 400,
+       "y": 390,
+       "text": "costs essentially nothing at any strike",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "With beta at one, it collapses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "FX desks run beta at or near one, and then several terms simply vanish. Here's what's left.",
+     "speak": "F X desks run beta at or near one, and then several terms simply vanish. Here's what's left.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 56,
+       "size": 30,
+       "parts": [
+        [
+         "σ_B ≈ ",
+         "l"
+        ],
+        [
+         "α",
+         "a",
+         "blue"
+        ],
+        [
+         " · ",
+         "d1"
+        ],
+        [
+         "z/x(z)",
+         "zx",
+         "amber"
+        ],
+        [
+         " · ",
+         "d2"
+        ],
+        [
+         "[1 + (¼ρνα + (2−3ρ²)ν²/24) T]",
+         "br",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Inside the shape, z is nu over alpha, times the log of forward over strike. That log measures how far the strike sits from the forward.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "zx",
+       "tone": "amber"
+      },
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 140,
+       "size": 32,
+       "parts": [
+        [
+         "z = ",
+         "l"
+        ],
+        [
+         "(ν/α)",
+         "na",
+         "amber"
+        ],
+        [
+         " · ",
+         "d"
+        ],
+        [
+         "ln(F/K)",
+         "lm",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And x of z is a further twist of z, built from rho. That's where the tilt comes in.",
+     "do": [
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 210,
+       "size": 28,
+       "parts": [
+        [
+         "x(z) = ln( (√(1−2ρz+z²) + z − ρ) / (1−ρ) )",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "At the money, the strike equals the forward, so the log is zero, z is zero, and the ratio becomes exactly one. Only alpha and the time fix are left.",
+     "do": [
+      {
+       "hl": "z",
+       "part": "lm",
+       "tone": "green"
+      },
+      {
+       "box": "atm",
+       "x": 130,
+       "y": 260,
+       "w": 540,
+       "h": 80,
+       "text": "at the money: K = F → z = 0 → z/x(z) = 1",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Notice too that the shape piece doesn't depend on T. The smile's shape away from the money comes mainly from z over x of z.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "zx",
+       "tone": "amber"
+      },
+      {
+       "note": "nt",
+       "x": 400,
+       "y": 390,
+       "text": "shape: from z/x(z), not from T",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: find alpha",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. Three-month EUR/USD. The forward is 1.2000 and T is a quarter of a year. Beta is fixed at one, rho is minus 0.25 and nu is 0.40.",
+     "speak": "Now the lesson's worked example. Three-month euro dollar. The forward is 1 point two and T is a quarter of a year. Beta is fixed at one, rho is minus nought point two five and nu is nought point four.",
+     "do": [
+      {
+       "box": "in",
+       "x": 60,
+       "y": 40,
+       "w": 680,
+       "h": 80,
+       "text": "F = 1.2000 · T = 0.25 · β = 1 · ρ = −0.25 · ν = 0.40",
+       "sub": "the live 3-month ATM quote: 10.00%",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The live at-the-money quote is 10.00%. We need the alpha that makes the formula give exactly that.",
+     "speak": "The live at-the-money quote is 10 percent. We need the alpha that makes the formula give exactly that.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 180,
+       "size": 32,
+       "parts": [
+        [
+         "10.00% = ",
+         "q",
+         "blue"
+        ],
+        [
+         "α",
+         "al",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "[1 + (¼ρνα + (2−3ρ²)ν²/24) T]",
+         "br",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Start with a guess of alpha at 0.10. Put in the numbers, and the bracket comes out at about 1.0024, a tiny correction because T is short.",
+     "speak": "Start with a guess of alpha at nought point one. Put in the numbers, and the bracket comes out at about 1 point nought nought two four, a tiny correction because T is short.",
+     "do": [
+      {
+       "hl": "a",
+       "part": "br",
+       "tone": "purple"
+      },
+      {
+       "box": "b",
+       "x": 90,
+       "y": 230,
+       "w": 620,
+       "h": 72,
+       "text": "bracket ≈ 1.0024: a tiny correction",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So alpha is 10% divided by 1.0024. Repeat once or twice and it settles at 9.98%.",
+     "speak": "So alpha is 10 percent divided by 1 point nought nought two four. Repeat once or twice and it settles at 9 point nine eight percent.",
+     "do": [
+      {
+       "hl": "a",
+       "part": "al",
+       "tone": "amber"
+      },
+      {
+       "box": "r",
+       "x": 220,
+       "y": 322,
+       "w": 360,
+       "h": 80,
+       "text": "α ≈ 9.98%",
+       "tone": "amber",
+       "size": 32
+      }
+     ]
+    },
+    {
+     "say": "Alpha comes out only a touch below the quote. It would drift further away for a longer option, or a bigger nu.",
+     "do": [
+      {
+       "hl": "a"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 428,
+       "text": "close to the ATM vol, but not equal to it",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading off two strikes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "With alpha found, the desk wants the vol two hundred pips either side of the forward: 1.18, a put strike, and 1.22, a call strike.",
+     "speak": "With alpha found, the desk wants the vol two hundred pips either side of the forward: 1 point one eight, a put strike, and 1 point two two, a call strike.",
+     "do": [
+      {
+       "chart": "s",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "3-month EUR/USD smile · β = 1, ρ = −0.25, ν = 0.40",
+       "xd": [
+        1.1,
+        1.3
+       ],
+       "yd": [
+        9.6,
+        10.7
+       ],
+       "yt": [
+        [
+         9.75,
+         "9.75%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         10.25,
+         "10.25%"
+        ],
+        [
+         10.5,
+         "10.5%"
+        ]
+       ],
+       "xt": [
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ],
+        [
+         1.25,
+         "1.25"
+        ],
+        [
+         1.3,
+         "1.30"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "dot": "atm",
+       "chart": "s",
+       "at": [
+        1.2,
+        10.0
+       ],
+       "text": "ATM 10.00%",
+       "dx": 8,
+       "dy": -14,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Plug each strike into the same formula. One line of algebra each.",
+     "do": [
+      {
+       "series": "sm",
+       "chart": "s",
+       "pts": [
+        [
+         1.1,
+         10.597
+        ],
+        [
+         1.105,
+         10.559
+        ],
+        [
+         1.11,
+         10.522
+        ],
+        [
+         1.115,
+         10.486
+        ],
+        [
+         1.12,
+         10.45
+        ],
+        [
+         1.125,
+         10.415
+        ],
+        [
+         1.13,
+         10.382
+        ],
+        [
+         1.135,
+         10.349
+        ],
+        [
+         1.14,
+         10.316
+        ],
+        [
+         1.145,
+         10.285
+        ],
+        [
+         1.15,
+         10.255
+        ],
+        [
+         1.155,
+         10.225
+        ],
+        [
+         1.16,
+         10.197
+        ],
+        [
+         1.165,
+         10.169
+        ],
+        [
+         1.17,
+         10.142
+        ],
+        [
+         1.175,
+         10.116
+        ],
+        [
+         1.18,
+         10.091
+        ],
+        [
+         1.185,
+         10.067
+        ],
+        [
+         1.19,
+         10.044
+        ],
+        [
+         1.195,
+         10.021
+        ],
+        [
+         1.2,
+         10.0
+        ],
+        [
+         1.205,
+         9.98
+        ],
+        [
+         1.21,
+         9.96
+        ],
+        [
+         1.215,
+         9.942
+        ],
+        [
+         1.22,
+         9.924
+        ],
+        [
+         1.225,
+         9.907
+        ],
+        [
+         1.23,
+         9.891
+        ],
+        [
+         1.235,
+         9.877
+        ],
+        [
+         1.24,
+         9.863
+        ],
+        [
+         1.245,
+         9.85
+        ],
+        [
+         1.25,
+         9.838
+        ],
+        [
+         1.255,
+         9.827
+        ],
+        [
+         1.26,
+         9.816
+        ],
+        [
+         1.265,
+         9.807
+        ],
+        [
+         1.27,
+         9.799
+        ],
+        [
+         1.275,
+         9.791
+        ],
+        [
+         1.28,
+         9.784
+        ],
+        [
+         1.285,
+         9.779
+        ],
+        [
+         1.29,
+         9.774
+        ],
+        [
+         1.295,
+         9.77
+        ],
+        [
+         1.3,
+         9.766
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "The put strike comes out at 10.09%. The call strike at 9.92%.",
+     "speak": "The put strike comes out at 10 point nought nine percent. The call strike at 9 point nine two percent.",
+     "do": [
+      {
+       "dot": "p",
+       "chart": "s",
+       "at": [
+        1.18,
+        10.091
+       ],
+       "text": "put 1.18: 10.09%",
+       "dx": -12,
+       "dy": -8,
+       "anchor": "end",
+       "tone": "red"
+      },
+      {
+       "dot": "c",
+       "chart": "s",
+       "at": [
+        1.22,
+        9.924
+       ],
+       "text": "call 1.22: 9.92%",
+       "dx": -8,
+       "dy": 30,
+       "anchor": "end",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Puts are richer than calls, exactly the downward tilt a negative rho was chosen to give. No repricing loop, no numerical inversion.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "puts richer: the tilt from ρ = −0.25",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rho is the skew dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a prediction to try. Keep everything else the same, alpha included, but make rho twice as negative, minus 0.50. What does the put vol at 1.18 become? Pause and decide.",
+     "speak": "Here's a prediction to try. Keep everything else the same, alpha included, but make rho twice as negative, minus nought point five. What does the put vol at 1 point one eight become? Pause and decide.",
+     "ask": {
+      "q": "rho goes from −0.25 to −0.50, alpha and nu unchanged. What does the 1.18 put vol become?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "chart": "s",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "same α and ν, rho doubled",
+       "xd": [
+        1.1,
+        1.3
+       ],
+       "yd": [
+        9.2,
+        11.1
+       ],
+       "yt": [
+        [
+         9.5,
+         "9.5%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         10.5,
+         "10.5%"
+        ],
+        [
+         11,
+         "11%"
+        ]
+       ],
+       "xt": [
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ],
+        [
+         1.25,
+         "1.25"
+        ],
+        [
+         1.3,
+         "1.30"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "r25",
+       "chart": "s",
+       "pts": [
+        [
+         1.1,
+         10.597
+        ],
+        [
+         1.105,
+         10.559
+        ],
+        [
+         1.11,
+         10.522
+        ],
+        [
+         1.115,
+         10.486
+        ],
+        [
+         1.12,
+         10.45
+        ],
+        [
+         1.125,
+         10.415
+        ],
+        [
+         1.13,
+         10.382
+        ],
+        [
+         1.135,
+         10.349
+        ],
+        [
+         1.14,
+         10.316
+        ],
+        [
+         1.145,
+         10.285
+        ],
+        [
+         1.15,
+         10.255
+        ],
+        [
+         1.155,
+         10.225
+        ],
+        [
+         1.16,
+         10.197
+        ],
+        [
+         1.165,
+         10.169
+        ],
+        [
+         1.17,
+         10.142
+        ],
+        [
+         1.175,
+         10.116
+        ],
+        [
+         1.18,
+         10.091
+        ],
+        [
+         1.185,
+         10.067
+        ],
+        [
+         1.19,
+         10.044
+        ],
+        [
+         1.195,
+         10.021
+        ],
+        [
+         1.2,
+         10.0
+        ],
+        [
+         1.205,
+         9.98
+        ],
+        [
+         1.21,
+         9.96
+        ],
+        [
+         1.215,
+         9.942
+        ],
+        [
+         1.22,
+         9.924
+        ],
+        [
+         1.225,
+         9.907
+        ],
+        [
+         1.23,
+         9.891
+        ],
+        [
+         1.235,
+         9.877
+        ],
+        [
+         1.24,
+         9.863
+        ],
+        [
+         1.245,
+         9.85
+        ],
+        [
+         1.25,
+         9.838
+        ],
+        [
+         1.255,
+         9.827
+        ],
+        [
+         1.26,
+         9.816
+        ],
+        [
+         1.265,
+         9.807
+        ],
+        [
+         1.27,
+         9.799
+        ],
+        [
+         1.275,
+         9.791
+        ],
+        [
+         1.28,
+         9.784
+        ],
+        [
+         1.285,
+         9.779
+        ],
+        [
+         1.29,
+         9.774
+        ],
+        [
+         1.295,
+         9.77
+        ],
+        [
+         1.3,
+         9.766
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.6,
+       "label": "ρ = −0.25",
+       "lat": [
+        1.285,
+        9.779
+       ],
+       "ldy": -14
+      },
+      {
+       "dot": "p0",
+       "chart": "s",
+       "at": [
+        1.18,
+        10.091
+       ],
+       "text": "10.09%",
+       "dx": -8,
+       "dy": 22,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About 10.16%. The put rises from 10.09 to 10.16. The call falls from 9.92 to 9.82. And the at-the-money vol barely moves, from 10.00 to 9.98.",
+     "speak": "About 10 point one six percent. The put rises from 10 point nought nine to 10 point one six. The call falls from 9 point nine two to 9 point eight two. And the at-the-money vol barely moves, from 10 to 9 point nine eight.",
+     "do": [
+      {
+       "series": "r50",
+       "chart": "s",
+       "pts": [
+        [
+         1.1,
+         10.954
+        ],
+        [
+         1.105,
+         10.9
+        ],
+        [
+         1.11,
+         10.846
+        ],
+        [
+         1.115,
+         10.793
+        ],
+        [
+         1.12,
+         10.74
+        ],
+        [
+         1.125,
+         10.688
+        ],
+        [
+         1.13,
+         10.637
+        ],
+        [
+         1.135,
+         10.586
+        ],
+        [
+         1.14,
+         10.536
+        ],
+        [
+         1.145,
+         10.486
+        ],
+        [
+         1.15,
+         10.437
+        ],
+        [
+         1.155,
+         10.389
+        ],
+        [
+         1.16,
+         10.341
+        ],
+        [
+         1.165,
+         10.294
+        ],
+        [
+         1.17,
+         10.248
+        ],
+        [
+         1.175,
+         10.202
+        ],
+        [
+         1.18,
+         10.157
+        ],
+        [
+         1.185,
+         10.113
+        ],
+        [
+         1.19,
+         10.069
+        ],
+        [
+         1.195,
+         10.027
+        ],
+        [
+         1.2,
+         9.984
+        ],
+        [
+         1.205,
+         9.943
+        ],
+        [
+         1.21,
+         9.903
+        ],
+        [
+         1.215,
+         9.863
+        ],
+        [
+         1.22,
+         9.824
+        ],
+        [
+         1.225,
+         9.786
+        ],
+        [
+         1.23,
+         9.748
+        ],
+        [
+         1.235,
+         9.712
+        ],
+        [
+         1.24,
+         9.676
+        ],
+        [
+         1.245,
+         9.641
+        ],
+        [
+         1.25,
+         9.607
+        ],
+        [
+         1.255,
+         9.574
+        ],
+        [
+         1.26,
+         9.542
+        ],
+        [
+         1.265,
+         9.51
+        ],
+        [
+         1.27,
+         9.48
+        ],
+        [
+         1.275,
+         9.45
+        ],
+        [
+         1.28,
+         9.421
+        ],
+        [
+         1.285,
+         9.393
+        ],
+        [
+         1.29,
+         9.366
+        ],
+        [
+         1.295,
+         9.34
+        ],
+        [
+         1.3,
+         9.315
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 1600,
+       "label": "ρ = −0.50",
+       "lat": [
+        1.27,
+        9.48
+       ],
+       "ldy": 26
+      },
+      {
+       "dot": "p1",
+       "chart": "s",
+       "at": [
+        1.18,
+        10.157
+       ],
+       "text": "10.16%",
+       "dx": -8,
+       "dy": -10,
+       "anchor": "end",
+       "tone": "red"
+      },
+      {
+       "dot": "c1",
+       "chart": "s",
+       "at": [
+        1.22,
+        9.824
+       ],
+       "text": "9.82%",
+       "dx": -8,
+       "dy": 28,
+       "anchor": "end",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The gap between the two wings roughly doubles, from 0.17 to 0.33 vol points. The curve turned around the middle. That's what it means for rho to be the skew dial.",
+     "speak": "The gap between the two wings roughly doubles, from nought point one seven to nought point three three vol points. The curve turned around the middle. That's what it means for rho to be the skew dial.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "wing gap 0.17 → 0.33: ρ tilts the smile",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nu is the curvature dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now nu. Here, rho is set to zero, so there's no tilt at all. And alpha is re-solved for each curve so all three are 10% at the money.",
+     "speak": "Now nu. Here, rho is set to zero, so there's no tilt at all. And alpha is re-solved for each curve so all three are 10 percent at the money.",
+     "do": [
+      {
+       "chart": "n",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "only ν differs · ρ = 0 · all 10% at the money",
+       "xd": [
+        1.05,
+        1.35
+       ],
+       "yd": [
+        9.7,
+        11.8
+       ],
+       "yt": [
+        [
+         10,
+         "10%"
+        ],
+        [
+         10.5,
+         "10.5%"
+        ],
+        [
+         11,
+         "11%"
+        ],
+        [
+         11.5,
+         "11.5%"
+        ]
+       ],
+       "xt": [
+        [
+         1.05,
+         "0.875"
+        ],
+        [
+         1.125,
+         "0.94"
+        ],
+        [
+         1.2,
+         "K = F"
+        ],
+        [
+         1.275,
+         "1.06"
+        ],
+        [
+         1.35,
+         "1.125"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "note": "kf",
+       "x": 400,
+       "y": 392,
+       "text": "strike ÷ forward",
+       "size": 18
+      },
+      {
+       "series": "n1",
+       "chart": "n",
+       "pts": [
+        [
+         1.05,
+         10.03
+        ],
+        [
+         1.0575,
+         10.027
+        ],
+        [
+         1.065,
+         10.024
+        ],
+        [
+         1.0725,
+         10.021
+        ],
+        [
+         1.08,
+         10.018
+        ],
+        [
+         1.0875,
+         10.016
+        ],
+        [
+         1.095,
+         10.014
+        ],
+        [
+         1.1025,
+         10.012
+        ],
+        [
+         1.11,
+         10.01
+        ],
+        [
+         1.1175,
+         10.008
+        ],
+        [
+         1.125,
+         10.007
+        ],
+        [
+         1.1325,
+         10.006
+        ],
+        [
+         1.14,
+         10.004
+        ],
+        [
+         1.1475,
+         10.003
+        ],
+        [
+         1.155,
+         10.002
+        ],
+        [
+         1.1625,
+         10.002
+        ],
+        [
+         1.17,
+         10.001
+        ],
+        [
+         1.1775,
+         10.001
+        ],
+        [
+         1.185,
+         10.0
+        ],
+        [
+         1.1925,
+         10.0
+        ],
+        [
+         1.2,
+         10.0
+        ],
+        [
+         1.2075,
+         10.0
+        ],
+        [
+         1.215,
+         10.0
+        ],
+        [
+         1.2225,
+         10.001
+        ],
+        [
+         1.23,
+         10.001
+        ],
+        [
+         1.2375,
+         10.002
+        ],
+        [
+         1.245,
+         10.002
+        ],
+        [
+         1.2525,
+         10.003
+        ],
+        [
+         1.26,
+         10.004
+        ],
+        [
+         1.2675,
+         10.005
+        ],
+        [
+         1.275,
+         10.006
+        ],
+        [
+         1.2825,
+         10.007
+        ],
+        [
+         1.29,
+         10.009
+        ],
+        [
+         1.2975,
+         10.01
+        ],
+        [
+         1.305,
+         10.012
+        ],
+        [
+         1.3125,
+         10.013
+        ],
+        [
+         1.32,
+         10.015
+        ],
+        [
+         1.3275,
+         10.017
+        ],
+        [
+         1.335,
+         10.019
+        ],
+        [
+         1.3425,
+         10.021
+        ],
+        [
+         1.35,
+         10.023
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "label": "ν = 0.10",
+       "lat": [
+        1.3,
+        10.0
+       ],
+       "ldy": 18
+      }
+     ]
+    },
+    {
+     "say": "Low nu, 0.10: nearly flat, close to the one-vol world of Black-Scholes. Medium nu, 0.40: a mild smile. High nu, 0.80: a pronounced U.",
+     "speak": "Low nu, nought point one: nearly flat, close to the one-vol world of Black Scholes. Medium nu, nought point four: a mild smile. High nu, nought point eight: a pronounced U.",
+     "do": [
+      {
+       "series": "n4",
+       "chart": "n",
+       "pts": [
+        [
+         1.05,
+         10.445
+        ],
+        [
+         1.0575,
+         10.401
+        ],
+        [
+         1.065,
+         10.36
+        ],
+        [
+         1.0725,
+         10.321
+        ],
+        [
+         1.08,
+         10.284
+        ],
+        [
+         1.0875,
+         10.249
+        ],
+        [
+         1.095,
+         10.217
+        ],
+        [
+         1.1025,
+         10.187
+        ],
+        [
+         1.11,
+         10.159
+        ],
+        [
+         1.1175,
+         10.133
+        ],
+        [
+         1.125,
+         10.11
+        ],
+        [
+         1.1325,
+         10.089
+        ],
+        [
+         1.14,
+         10.07
+        ],
+        [
+         1.1475,
+         10.053
+        ],
+        [
+         1.155,
+         10.039
+        ],
+        [
+         1.1625,
+         10.027
+        ],
+        [
+         1.17,
+         10.017
+        ],
+        [
+         1.1775,
+         10.01
+        ],
+        [
+         1.185,
+         10.004
+        ],
+        [
+         1.1925,
+         10.001
+        ],
+        [
+         1.2,
+         10.0
+        ],
+        [
+         1.2075,
+         10.001
+        ],
+        [
+         1.215,
+         10.004
+        ],
+        [
+         1.2225,
+         10.009
+        ],
+        [
+         1.23,
+         10.016
+        ],
+        [
+         1.2375,
+         10.025
+        ],
+        [
+         1.245,
+         10.036
+        ],
+        [
+         1.2525,
+         10.049
+        ],
+        [
+         1.26,
+         10.063
+        ],
+        [
+         1.2675,
+         10.079
+        ],
+        [
+         1.275,
+         10.097
+        ],
+        [
+         1.2825,
+         10.116
+        ],
+        [
+         1.29,
+         10.137
+        ],
+        [
+         1.2975,
+         10.159
+        ],
+        [
+         1.305,
+         10.183
+        ],
+        [
+         1.3125,
+         10.208
+        ],
+        [
+         1.32,
+         10.234
+        ],
+        [
+         1.3275,
+         10.262
+        ],
+        [
+         1.335,
+         10.291
+        ],
+        [
+         1.3425,
+         10.32
+        ],
+        [
+         1.35,
+         10.351
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.6,
+       "ms": 1200,
+       "label": "ν = 0.40",
+       "lat": [
+        1.315,
+        10.208
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "n8",
+       "chart": "n",
+       "pts": [
+        [
+         1.05,
+         11.534
+        ],
+        [
+         1.0575,
+         11.402
+        ],
+        [
+         1.065,
+         11.274
+        ],
+        [
+         1.0725,
+         11.149
+        ],
+        [
+         1.08,
+         11.03
+        ],
+        [
+         1.0875,
+         10.915
+        ],
+        [
+         1.095,
+         10.805
+        ],
+        [
+         1.1025,
+         10.701
+        ],
+        [
+         1.11,
+         10.603
+        ],
+        [
+         1.1175,
+         10.511
+        ],
+        [
+         1.125,
+         10.425
+        ],
+        [
+         1.1325,
+         10.346
+        ],
+        [
+         1.14,
+         10.275
+        ],
+        [
+         1.1475,
+         10.212
+        ],
+        [
+         1.155,
+         10.156
+        ],
+        [
+         1.1625,
+         10.108
+        ],
+        [
+         1.17,
+         10.069
+        ],
+        [
+         1.1775,
+         10.039
+        ],
+        [
+         1.185,
+         10.017
+        ],
+        [
+         1.1925,
+         10.004
+        ],
+        [
+         1.2,
+         10.0
+        ],
+        [
+         1.2075,
+         10.004
+        ],
+        [
+         1.215,
+         10.017
+        ],
+        [
+         1.2225,
+         10.038
+        ],
+        [
+         1.23,
+         10.066
+        ],
+        [
+         1.2375,
+         10.102
+        ],
+        [
+         1.245,
+         10.145
+        ],
+        [
+         1.2525,
+         10.194
+        ],
+        [
+         1.26,
+         10.25
+        ],
+        [
+         1.2675,
+         10.311
+        ],
+        [
+         1.275,
+         10.378
+        ],
+        [
+         1.2825,
+         10.449
+        ],
+        [
+         1.29,
+         10.525
+        ],
+        [
+         1.2975,
+         10.605
+        ],
+        [
+         1.305,
+         10.688
+        ],
+        [
+         1.3125,
+         10.775
+        ],
+        [
+         1.32,
+         10.865
+        ],
+        [
+         1.3275,
+         10.957
+        ],
+        [
+         1.335,
+         11.051
+        ],
+        [
+         1.3425,
+         11.147
+        ],
+        [
+         1.35,
+         11.246
+        ]
+       ],
+       "tone": "purple",
+       "width": 3,
+       "ms": 1200,
+       "label": "ν = 0.80",
+       "lat": [
+        1.31,
+        10.775
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. All three curves share the same at-the-money level and the same rho. Why does only nu move the wings, and why don't the curves tilt? Pause and decide.",
+     "ask": {
+      "q": "Same ATM level, same rho of zero. Why does only nu move the wings, and why no tilt?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "With rho at zero, the tilting term is switched off. Higher nu means the volatility itself is more uncertain. That makes big moves more plausible in both directions, so deep puts and deep calls both get dearer, roughly equally.",
+     "do": [
+      {
+       "pulse": "n8"
+      }
+     ]
+    },
+    {
+     "say": "The wings lift together, and the middle stays pinned. A nonzero rho would lift one wing and lower the other instead.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 428,
+       "text": "ν lifts both wings · ρ tilts",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: the at-the-money vol",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, from the lesson's practice rounds. Use the at-the-money formula with beta at one.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 50,
+       "size": 30,
+       "parts": [
+        [
+         "σ_ATM ≈ α × [1 + (",
+         "a"
+        ],
+        [
+         "¼ρνα",
+         "t1",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(2−3ρ²)ν²/24",
+         "t2",
+         "purple"
+        ],
+        [
+         ") T]",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Alpha is 0.08, rho is minus 0.30, nu is 0.50 and T is half a year. The first term is minus 0.0030. The second term is 0.0180.",
+     "speak": "Alpha is nought point nought eight, rho is minus nought point three, nu is nought point five and T is half a year. The first term is minus nought point nought nought three. The second term is nought point nought one eight.",
+     "do": [
+      {
+       "box": "in",
+       "x": 80,
+       "y": 100,
+       "w": 640,
+       "h": 70,
+       "text": "α = 0.08 · ρ = −0.30 · ν = 0.50 · T = 0.5",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "t1",
+       "x": 80,
+       "y": 190,
+       "w": 300,
+       "h": 76,
+       "text": "first term",
+       "sub": "¼ρνα = −0.0030",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 190,
+       "w": 300,
+       "h": 76,
+       "text": "second term",
+       "sub": "(2−3ρ²)ν²/24 = 0.0180",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the bracket is one plus 0.0150 times 0.5, which is 1.0075. What is the at-the-money vol? Pause and work it out.",
+     "speak": "So the bracket is one plus nought point nought one five times nought point five, which is 1 point nought nought seven five. What is the at-the-money vol? Pause and work it out.",
+     "ask": {
+      "q": "alpha 0.08, bracket 1.0075. What is the at-the-money vol?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "br",
+       "x": 180,
+       "y": 286,
+       "w": 440,
+       "h": 60,
+       "text": "bracket = 1 + 0.0150 × 0.5 = 1.0075",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "0.08 times 1.0075 is 0.0806, or 8.06%. Again, just a touch above alpha, because the correction is small.",
+     "speak": "nought point nought eight times 1 point nought nought seven five is nought point nought eight nought six, or 8 point nought six percent. Again, just a touch above alpha, because the correction is small.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 220,
+       "y": 362,
+       "w": 360,
+       "h": 70,
+       "text": "σ_ATM ≈ 8.06%",
+       "tone": "green",
+       "size": 28
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three clues, and why beta is pinned",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why is calibration so fast? With beta pinned, only three unknowns are left: alpha, rho and nu. And the FX market quotes almost exactly three numbers.",
+     "speak": "Why is calibration so fast? With beta pinned, only three unknowns are left: alpha, rho and nu. And the F X market quotes almost exactly three numbers.",
+     "do": [
+      {
+       "chip": "q1",
+       "x": 170,
+       "y": 80,
+       "text": "ATM vol",
+       "tone": "blue"
+      },
+      {
+       "chip": "q2",
+       "x": 170,
+       "y": 160,
+       "text": "25-delta risk reversal",
+       "tone": "red"
+      },
+      {
+       "chip": "q3",
+       "x": 170,
+       "y": 240,
+       "text": "25-delta butterfly",
+       "tone": "purple"
+      },
+      {
+       "chip": "u1",
+       "x": 630,
+       "y": 80,
+       "text": "α · level",
+       "tone": "blue"
+      },
+      {
+       "chip": "u2",
+       "x": 630,
+       "y": 160,
+       "text": "ρ · skew",
+       "tone": "red"
+      },
+      {
+       "chip": "u3",
+       "x": 630,
+       "y": 240,
+       "text": "ν · curvature",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The at-the-money vol pins the level. The risk reversal, call vol minus put vol, pins the skew. The butterfly, how far the wings sit above the middle, pins the curvature.",
+     "do": [
+      {
+       "arrow": [
+        "q1",
+        "u1"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "q2",
+        "u2"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "q3",
+        "u3"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It's a quick three-clue crossword, not an open-ended search. Each trial is pure algebra, so the fit runs in effectively real time.",
+     "do": [
+      {
+       "box": "cw",
+       "x": 120,
+       "y": 290,
+       "w": 560,
+       "h": 70,
+       "text": "3 clues, 3 unknowns: a small, fast fit",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But why pin beta, rather than fit it as a fourth unknown? Here's the reason, drawn. The amber curve is our worked-example smile, with beta at one and rho at minus 0.25.",
+     "speak": "But why pin beta, rather than fit it as a fourth unknown? Here's the reason, drawn. The amber curve is our worked-example smile, with beta at one and rho at minus nought point two five.",
+     "do": [
+      {
+       "hide": "q1"
+      },
+      {
+       "hide": "q2"
+      },
+      {
+       "hide": "q3"
+      },
+      {
+       "hide": "u1"
+      },
+      {
+       "hide": "u2"
+      },
+      {
+       "hide": "u3"
+      },
+      {
+       "hide": "q1>u1"
+      },
+      {
+       "hide": "q2>u2"
+      },
+      {
+       "hide": "q3>u3"
+      },
+      {
+       "hide": "cw"
+      },
+      {
+       "chart": "s",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "two parameter sets, one smile",
+       "xd": [
+        1.1,
+        1.3
+       ],
+       "yd": [
+        9.6,
+        10.7
+       ],
+       "yt": [
+        [
+         9.75,
+         "9.75%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         10.25,
+         "10.25%"
+        ],
+        [
+         10.5,
+         "10.5%"
+        ]
+       ],
+       "xt": [
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.15,
+         "1.15"
+        ],
+        [
+         1.2,
+         "1.20"
+        ],
+        [
+         1.25,
+         "1.25"
+        ],
+        [
+         1.3,
+         "1.30"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "series": "b1",
+       "chart": "s",
+       "pts": [
+        [
+         1.1,
+         10.597
+        ],
+        [
+         1.105,
+         10.559
+        ],
+        [
+         1.11,
+         10.522
+        ],
+        [
+         1.115,
+         10.486
+        ],
+        [
+         1.12,
+         10.45
+        ],
+        [
+         1.125,
+         10.415
+        ],
+        [
+         1.13,
+         10.382
+        ],
+        [
+         1.135,
+         10.349
+        ],
+        [
+         1.14,
+         10.316
+        ],
+        [
+         1.145,
+         10.285
+        ],
+        [
+         1.15,
+         10.255
+        ],
+        [
+         1.155,
+         10.225
+        ],
+        [
+         1.16,
+         10.197
+        ],
+        [
+         1.165,
+         10.169
+        ],
+        [
+         1.17,
+         10.142
+        ],
+        [
+         1.175,
+         10.116
+        ],
+        [
+         1.18,
+         10.091
+        ],
+        [
+         1.185,
+         10.067
+        ],
+        [
+         1.19,
+         10.044
+        ],
+        [
+         1.195,
+         10.021
+        ],
+        [
+         1.2,
+         10.0
+        ],
+        [
+         1.205,
+         9.98
+        ],
+        [
+         1.21,
+         9.96
+        ],
+        [
+         1.215,
+         9.942
+        ],
+        [
+         1.22,
+         9.924
+        ],
+        [
+         1.225,
+         9.907
+        ],
+        [
+         1.23,
+         9.891
+        ],
+        [
+         1.235,
+         9.877
+        ],
+        [
+         1.24,
+         9.863
+        ],
+        [
+         1.245,
+         9.85
+        ],
+        [
+         1.25,
+         9.838
+        ],
+        [
+         1.255,
+         9.827
+        ],
+        [
+         1.26,
+         9.816
+        ],
+        [
+         1.265,
+         9.807
+        ],
+        [
+         1.27,
+         9.799
+        ],
+        [
+         1.275,
+         9.791
+        ],
+        [
+         1.28,
+         9.784
+        ],
+        [
+         1.285,
+         9.779
+        ],
+        [
+         1.29,
+         9.774
+        ],
+        [
+         1.295,
+         9.77
+        ],
+        [
+         1.3,
+         9.766
+        ]
+       ],
+       "tone": "amber",
+       "width": 5,
+       "label": "β = 1, ρ = −0.25",
+       "lat": [
+        1.135,
+        10.349
+       ],
+       "ldy": 44
+      }
+     ]
+    },
+    {
+     "say": "Now set beta to zero and refit with the same formula. Rho comes out at about zero, yet the smile is almost identical, within a hundredth of a vol point everywhere on this chart.",
+     "do": [
+      {
+       "series": "b0",
+       "chart": "s",
+       "pts": [
+        [
+         1.1,
+         10.601
+        ],
+        [
+         1.105,
+         10.562
+        ],
+        [
+         1.11,
+         10.524
+        ],
+        [
+         1.115,
+         10.486
+        ],
+        [
+         1.12,
+         10.45
+        ],
+        [
+         1.125,
+         10.415
+        ],
+        [
+         1.13,
+         10.38
+        ],
+        [
+         1.135,
+         10.347
+        ],
+        [
+         1.14,
+         10.315
+        ],
+        [
+         1.145,
+         10.283
+        ],
+        [
+         1.15,
+         10.253
+        ],
+        [
+         1.155,
+         10.223
+        ],
+        [
+         1.16,
+         10.195
+        ],
+        [
+         1.165,
+         10.167
+        ],
+        [
+         1.17,
+         10.14
+        ],
+        [
+         1.175,
+         10.115
+        ],
+        [
+         1.18,
+         10.09
+        ],
+        [
+         1.185,
+         10.066
+        ],
+        [
+         1.19,
+         10.043
+        ],
+        [
+         1.195,
+         10.021
+        ],
+        [
+         1.2,
+         10.0
+        ],
+        [
+         1.205,
+         9.98
+        ],
+        [
+         1.21,
+         9.961
+        ],
+        [
+         1.215,
+         9.943
+        ],
+        [
+         1.22,
+         9.925
+        ],
+        [
+         1.225,
+         9.909
+        ],
+        [
+         1.23,
+         9.893
+        ],
+        [
+         1.235,
+         9.879
+        ],
+        [
+         1.24,
+         9.865
+        ],
+        [
+         1.245,
+         9.852
+        ],
+        [
+         1.25,
+         9.84
+        ],
+        [
+         1.255,
+         9.828
+        ],
+        [
+         1.26,
+         9.818
+        ],
+        [
+         1.265,
+         9.808
+        ],
+        [
+         1.27,
+         9.8
+        ],
+        [
+         1.275,
+         9.792
+        ],
+        [
+         1.28,
+         9.784
+        ],
+        [
+         1.285,
+         9.778
+        ],
+        [
+         1.29,
+         9.772
+        ],
+        [
+         1.295,
+         9.767
+        ],
+        [
+         1.3,
+         9.763
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "width": 2.4,
+       "ms": 1600,
+       "label": "β = 0, ρ ≈ 0",
+       "lat": [
+        1.27,
+        9.8
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "Beta and rho both push the skew, so they're close to redundant. Leave both free, and very different settings fit today's quotes about equally well. The fitted rho, and any hedge built on it, jumps around from day to day.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 392,
+       "text": "β and ρ both move skew → a poorly identified fit",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fixing beta by convention removes that ambiguity. Then rho alone carries the skew, and nu alone the curvature. That's a deliberate fix, not a shortcut.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 428,
+       "text": "fix β → ρ carries skew, ν carries curvature",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A live USD/JPY smile",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how a desk uses it. An FX desk must quote a USD/JPY option expiring next week, at any strike a client asks for.",
+     "speak": "Here's how a desk uses it. An F X desk must quote a dollar yen option expiring next week, at any strike a client asks for.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 50,
+       "w": 330,
+       "h": 80,
+       "text": "brokers stream 3 quotes",
+       "sub": "ATM · risk reversal · butterfly",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Fix beta near one. Solve for alpha, rho and nu with a fast root finder, using the Hagan formula.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 430,
+       "y": 50,
+       "w": 330,
+       "h": 80,
+       "text": "fix β, solve α, ρ, ν",
+       "sub": "fast root finder",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then read the vol for any strike straight off the curve, including strikes nobody is making a market in. That same curve feeds the pricing engine.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 430,
+       "y": 220,
+       "w": 330,
+       "h": 80,
+       "text": "read any strike",
+       "sub": "feeds the pricing engine",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "As spot moves and the three quotes update, the desk solves again, and again, all session.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 40,
+       "y": 220,
+       "w": 330,
+       "h": 80,
+       "text": "quotes update",
+       "sub": "refit, all session",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "s3",
+        "s4"
+       ]
+      },
+      {
+       "arrow": [
+        "s4",
+        "s1"
+       ],
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "This is standard daily practice, not a research exercise, alongside alternatives such as vanna-volga and local stochastic vol.",
+     "do": [
+      {
+       "note": "alt",
+       "x": 400,
+       "y": 370,
+       "text": "standard practice · alternatives: vanna-volga, local-stochastic-vol",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfall: it is an approximation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. The first: the Hagan formula is an approximation, not an exact answer.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pitfall 1: treating the formula as exact",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's excellent near the money and at moderate maturities. It degrades for very low strikes, very long maturities, or unusually high nu.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "excellent",
+       "sub": "near the money, moderate T",
+       "tone": "green"
+      },
+      {
+       "box": "bad",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "degrades",
+       "sub": "far wings, long T, high ν",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In some settings it can even imply arbitrage: an implied probability that goes negative somewhere. A probability can never be below zero, so that's a sign the formula has broken.",
+     "do": [
+      {
+       "box": "arb",
+       "x": 40,
+       "y": 192,
+       "w": 720,
+       "h": 80,
+       "text": "can imply arbitrage",
+       "sub": "e.g. a negative implied probability density",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Hagan and his co-authors patched it themselves in 2014, with Arbitrage-Free SABR. It solves a PDE, a differential equation, numerically on a grid. Slower, but it removes the failure.",
+     "speak": "Hagan and his co-authors patched it themselves in 2014, with Arbitrage-Free sabre. It solves a P D E, a differential equation, numerically on a grid. Slower, but it removes the failure.",
+     "do": [
+      {
+       "box": "af",
+       "x": 40,
+       "y": 294,
+       "w": 720,
+       "h": 80,
+       "text": "2014: “Arbitrage-Free SABR”",
+       "sub": "a numerical PDE: slower, but no arbitrage",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Freely fitting beta alongside rho, as we just saw, is the second pitfall.",
+     "do": [
+      {
+       "note": "b2",
+       "x": 400,
+       "y": 410,
+       "text": "pitfall 2: free-fitting β with ρ (see above)",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfall: a good fit is not a good forecast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The third pitfall is subtle. A fresh fit always matches today's smile. That's a snapshot.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pitfall 3: a good fit is not a forecast",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "sn",
+       "x": 40,
+       "y": 80,
+       "w": 310,
+       "h": 100,
+       "text": "today's fit",
+       "sub": "a snapshot: always matches",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Whether the model predicts how the whole smile moves as the forward moves is a separate, harder question. And a documented critique is that SABR's backbone doesn't always match how real smiles shift.",
+     "speak": "Whether the model predicts how the whole smile moves as the forward moves is a separate, harder question. And a documented critique is that sabre's backbone doesn't always match how real smiles shift.",
+     "do": [
+      {
+       "box": "dy",
+       "x": 450,
+       "y": 80,
+       "w": 310,
+       "h": 100,
+       "text": "tomorrow's move",
+       "sub": "harder, not guaranteed",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "sn",
+        "dy"
+       ],
+       "label": "?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Refitting every day papers over that by construction. Refitting isn't evidence the model was right.",
+     "do": [
+      {
+       "note": "rf",
+       "x": 400,
+       "y": 222,
+       "text": "refitting ≠ evidence the dynamics are right",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fourth: F is a forward, and forwards are instrument specific. An FX option uses an FX forward measure, and a swaption a swap measure. Getting from the vol to a real price needs conventions this formula doesn't cover on its own.",
+     "speak": "Fourth: F is a forward, and forwards are instrument specific. An F X option uses an F X forward measure, and a swaption a swap measure. Getting from the vol to a real price needs conventions this formula doesn't cover on its own.",
+     "do": [
+      {
+       "box": "fw",
+       "x": 40,
+       "y": 262,
+       "w": 720,
+       "h": 90,
+       "text": "pitfall 4: F is a forward, and measures differ",
+       "sub": "FX forward measure · swap measure for swaptions",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: rates below zero",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A real episode. On 5 June 2014, the European Central Bank cut its deposit rate to minus 0.10%, below zero. Short euro forward rates were close to zero and could go below it.",
+     "speak": "A real episode. On 5 June 2014, the European Central Bank cut its deposit rate to minus nought point one percent, below zero. Short euro forward rates were close to zero and could go below it.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 40,
+       "text": "5 June 2014 · ECB deposit rate: −0.10%",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 40,
+       "y": 70,
+       "s": 0.85,
+       "label": "the ECB",
+       "tone": "blue",
+       "sym": "€"
+      }
+     ]
+    },
+    {
+     "say": "Your euro swaption smiles are fitted with SABR at a beta of 0.5. Remember beta's power of the forward. What do you do about the model? Pause and decide.",
+     "speak": "Your euro swaption smiles are fitted with sabre at a beta of nought point five. Remember beta's power of the forward. What do you do about the model? Pause and decide.",
+     "ask": {
+      "q": "Euro forwards could go negative and your SABR uses beta = 0.5. What do you do about the model?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 170,
+       "y": 80,
+       "w": 590,
+       "h": 80,
+       "text": "SABR fit with β = 0.5, forwards near zero",
+       "sub": "what do you do about the model?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If a forward goes negative, a fractional power of it isn't even defined. The model doesn't just misprice. It stops working on exactly the strikes the market now cares about. And flooring the forward at a tiny positive number just quietly misprices that tail.",
+     "do": [
+      {
+       "box": "br",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 76,
+       "text": "F^0.5 with F < 0: not defined",
+       "sub": "flooring F at a tiny number just misprices the tail",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The answer is to move to a model that allows negative forwards. A shifted SABR adds a constant so the shifted forward stays positive. Or use the normal model, beta at zero, which works at any rate level.",
+     "speak": "The answer is to move to a model that allows negative forwards. A shifted sabre adds a constant so the shifted forward stays positive. Or use the normal model, beta at zero, which works at any rate level.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 286,
+       "w": 720,
+       "h": 76,
+       "text": "shifted SABR, or β = 0 (normal), and refit",
+       "sub": "keeps the fast closed-form fit",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And that's what happened. Euro rates went negative in the mid-2010s. Desks moved to shifted SABR, and in parts of the rates market beta at zero became standard.",
+     "speak": "And that's what happened. Euro rates went negative in the mid-2010s. Desks moved to shifted sabre, and in parts of the rates market beta at zero became standard.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 400,
+       "text": "what desks did: shifted SABR and β = 0",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson closes the advanced stochastic calculus tier. Itô gives the calculus for random paths. Girsanov lets us price under a different measure. Heston makes volatility honestly random, and SABR makes that fast enough to use live.",
+     "speak": "This lesson closes the advanced stochastic calculus tier. Ito gives the calculus for random paths. Girsanov lets us price under a different measure. Heston makes volatility honestly random, and sabre makes that fast enough to use live.",
+     "do": [
+      {
+       "box": "i",
+       "x": 30,
+       "y": 60,
+       "w": 170,
+       "h": 80,
+       "text": "Itô",
+       "sub": "the calculus",
+       "tone": "blue"
+      },
+      {
+       "box": "g",
+       "x": 220,
+       "y": 60,
+       "w": 170,
+       "h": 80,
+       "text": "Girsanov",
+       "sub": "the measure",
+       "tone": "blue"
+      },
+      {
+       "box": "h",
+       "x": 410,
+       "y": 60,
+       "w": 170,
+       "h": 80,
+       "text": "Heston",
+       "sub": "random vol",
+       "tone": "purple"
+      },
+      {
+       "box": "s",
+       "x": 600,
+       "y": 60,
+       "w": 170,
+       "h": 80,
+       "text": "SABR",
+       "sub": "fit fast",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "i",
+        "g"
+       ]
+      },
+      {
+       "arrow": [
+        "g",
+        "h"
+       ]
+      },
+      {
+       "arrow": [
+        "h",
+        "s"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Neither Heston nor SABR is better in the abstract. Heston gives one consistent story across expiries. SABR, fitted expiry by expiry, trades that away for speed.",
+     "speak": "Neither Heston nor sabre is better in the abstract. Heston gives one consistent story across expiries. sabre, fitted expiry by expiry, trades that away for speed.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 180,
+       "text": "different questions, not better or worse",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why care? Any option quote away from the standard strikes was most likely read off a fitted smile. Knowing how it's built tells you where it can be wrong.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 215,
+       "w": 680,
+       "h": 80,
+       "text": "odd-strike quotes come from a fitted smile",
+       "sub": "know where it can be wrong",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One honest note. This project has no options pricing or smile calibration module today. So SABR hasn't been tested here. This is theory background, not a description of anything built or validated, and it isn't a trading signal.",
+     "speak": "One honest note. This project has no options pricing or smile calibration module today. So sabre hasn't been tested here. This is theory background, not a description of anything built or validated, and it isn't a trading signal.",
+     "do": [
+      {
+       "box": "n",
+       "x": 60,
+       "y": 315,
+       "w": 680,
+       "h": 90,
+       "text": "not tested here: theory background only",
+       "sub": "no smile-calibration module in this project",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. SABR has four dials with four jobs: alpha the height, rho the tilt, nu the bend, and beta pinned by convention.",
+     "speak": "Let's recap. sabre has four dials with four jobs: alpha the height, rho the tilt, nu the bend, and beta pinned by convention.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 74,
+       "w": 660,
+       "h": 84,
+       "text": "four dials: α height · ρ tilt · ν bend · β pinned",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its whole advantage is speed. One algebraic formula gives the whole smile, so a desk fits three quotes and refits every time the market moves.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 176,
+       "w": 660,
+       "h": 84,
+       "text": "one formula, three quotes: refit every tick",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it's an approximation. It can break in the far wings, and a good fit today doesn't prove it predicts tomorrow's smile.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 84,
+       "text": "an approximation: wings, and fit ≠ forecast",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator to try the dials yourself. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: a live Hagan-formula calculator",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

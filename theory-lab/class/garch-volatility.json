@@ -1,0 +1,8631 @@
+{
+ "slug": "garch-volatility",
+ "title": "GARCH and volatility clustering, from scratch",
+ "lesson": "lessons/garch-volatility.html",
+ "minutes": 20,
+ "blurb": "Why big moves come in clumps, and how GARCH turns yesterday's storm into tomorrow's volatility forecast. No maths background needed.",
+ "sources": [
+  "lessons/garch-volatility.html",
+  "js/deskEvidence.js: tape-speed-persistence"
+ ],
+ "scenes": [
+  {
+   "title": "Big moves come in clumps",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is a chart of daily moves in a market. Each spike is one day: up above the line, down below it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "daily moves, % (a simulated market)",
+       "size": 24
+      },
+      {
+       "chart": "r",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 320,
+       "title": "",
+       "xd": [
+        0,
+        400
+       ],
+       "yd": [
+        -4,
+        4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -3,
+         "−3%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "+3%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200"
+        ],
+        [
+         300,
+         "300"
+        ],
+        [
+         400,
+         "400"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "rs",
+       "chart": "r",
+       "pts": [
+        [
+         0,
+         -0.323
+        ],
+        [
+         1,
+         -0.096
+        ],
+        [
+         2,
+         0.469
+        ],
+        [
+         3,
+         1.194
+        ],
+        [
+         4,
+         -0.802
+        ],
+        [
+         5,
+         0.346
+        ],
+        [
+         6,
+         0.068
+        ],
+        [
+         7,
+         0.779
+        ],
+        [
+         8,
+         1.129
+        ],
+        [
+         9,
+         -0.0
+        ],
+        [
+         10,
+         -0.003
+        ],
+        [
+         11,
+         0.47
+        ],
+        [
+         12,
+         -0.581
+        ],
+        [
+         13,
+         -0.509
+        ],
+        [
+         14,
+         0.75
+        ],
+        [
+         15,
+         -0.083
+        ],
+        [
+         16,
+         -0.154
+        ],
+        [
+         17,
+         -0.926
+        ],
+        [
+         18,
+         -0.557
+        ],
+        [
+         19,
+         0.093
+        ],
+        [
+         20,
+         -0.545
+        ],
+        [
+         21,
+         -0.157
+        ],
+        [
+         22,
+         0.177
+        ],
+        [
+         23,
+         0.34
+        ],
+        [
+         24,
+         -0.669
+        ],
+        [
+         25,
+         -0.574
+        ],
+        [
+         26,
+         0.11
+        ],
+        [
+         27,
+         -0.642
+        ],
+        [
+         28,
+         0.248
+        ],
+        [
+         29,
+         0.083
+        ],
+        [
+         30,
+         0.265
+        ],
+        [
+         31,
+         -1.276
+        ],
+        [
+         32,
+         0.079
+        ],
+        [
+         33,
+         1.065
+        ],
+        [
+         34,
+         0.415
+        ],
+        [
+         35,
+         -0.241
+        ],
+        [
+         36,
+         0.301
+        ],
+        [
+         37,
+         0.075
+        ],
+        [
+         38,
+         -0.222
+        ],
+        [
+         39,
+         0.426
+        ],
+        [
+         40,
+         -0.366
+        ],
+        [
+         41,
+         -0.021
+        ],
+        [
+         42,
+         1.042
+        ],
+        [
+         43,
+         -0.433
+        ],
+        [
+         44,
+         0.27
+        ],
+        [
+         45,
+         -1.306
+        ],
+        [
+         46,
+         0.009
+        ],
+        [
+         47,
+         0.94
+        ],
+        [
+         48,
+         -0.846
+        ],
+        [
+         49,
+         -0.727
+        ],
+        [
+         50,
+         0.233
+        ],
+        [
+         51,
+         0.243
+        ],
+        [
+         52,
+         -0.19
+        ],
+        [
+         53,
+         0.073
+        ],
+        [
+         54,
+         0.043
+        ],
+        [
+         55,
+         0.326
+        ],
+        [
+         56,
+         0.124
+        ],
+        [
+         57,
+         -0.284
+        ],
+        [
+         58,
+         0.033
+        ],
+        [
+         59,
+         -0.28
+        ],
+        [
+         60,
+         -0.675
+        ],
+        [
+         61,
+         -0.321
+        ],
+        [
+         62,
+         0.167
+        ],
+        [
+         63,
+         0.976
+        ],
+        [
+         64,
+         -0.332
+        ],
+        [
+         65,
+         -0.231
+        ],
+        [
+         66,
+         0.01
+        ],
+        [
+         67,
+         -0.214
+        ],
+        [
+         68,
+         0.473
+        ],
+        [
+         69,
+         0.7
+        ],
+        [
+         70,
+         -0.832
+        ],
+        [
+         71,
+         -0.384
+        ],
+        [
+         72,
+         0.476
+        ],
+        [
+         73,
+         -0.037
+        ],
+        [
+         74,
+         -0.278
+        ],
+        [
+         75,
+         -1.346
+        ],
+        [
+         76,
+         0.198
+        ],
+        [
+         77,
+         0.431
+        ],
+        [
+         78,
+         -0.201
+        ],
+        [
+         79,
+         0.991
+        ],
+        [
+         80,
+         -1.64
+        ],
+        [
+         81,
+         -0.471
+        ],
+        [
+         82,
+         0.22
+        ],
+        [
+         83,
+         0.236
+        ],
+        [
+         84,
+         -0.528
+        ],
+        [
+         85,
+         -0.725
+        ],
+        [
+         86,
+         -1.149
+        ],
+        [
+         87,
+         0.088
+        ],
+        [
+         88,
+         -0.136
+        ],
+        [
+         89,
+         -0.049
+        ],
+        [
+         90,
+         -0.978
+        ],
+        [
+         91,
+         -0.215
+        ],
+        [
+         92,
+         0.175
+        ],
+        [
+         93,
+         -0.991
+        ],
+        [
+         94,
+         1.61
+        ],
+        [
+         95,
+         0.541
+        ],
+        [
+         96,
+         -0.155
+        ],
+        [
+         97,
+         -0.366
+        ],
+        [
+         98,
+         -0.174
+        ],
+        [
+         99,
+         0.408
+        ],
+        [
+         100,
+         -1.029
+        ],
+        [
+         101,
+         0.413
+        ],
+        [
+         102,
+         -0.239
+        ],
+        [
+         103,
+         0.033
+        ],
+        [
+         104,
+         0.678
+        ],
+        [
+         105,
+         -0.811
+        ],
+        [
+         106,
+         -0.742
+        ],
+        [
+         107,
+         0.601
+        ],
+        [
+         108,
+         0.603
+        ],
+        [
+         109,
+         0.95
+        ],
+        [
+         110,
+         0.183
+        ],
+        [
+         111,
+         0.079
+        ],
+        [
+         112,
+         -0.045
+        ],
+        [
+         113,
+         0.83
+        ],
+        [
+         114,
+         0.069
+        ],
+        [
+         115,
+         -0.035
+        ],
+        [
+         116,
+         0.344
+        ],
+        [
+         117,
+         -0.24
+        ],
+        [
+         118,
+         -0.409
+        ],
+        [
+         119,
+         0.757
+        ],
+        [
+         120,
+         -0.037
+        ],
+        [
+         121,
+         1.54
+        ],
+        [
+         122,
+         0.291
+        ],
+        [
+         123,
+         0.092
+        ],
+        [
+         124,
+         -1.025
+        ],
+        [
+         125,
+         -0.476
+        ],
+        [
+         126,
+         0.217
+        ],
+        [
+         127,
+         -1.286
+        ],
+        [
+         128,
+         -0.102
+        ],
+        [
+         129,
+         -0.093
+        ],
+        [
+         130,
+         0.172
+        ],
+        [
+         131,
+         0.248
+        ],
+        [
+         132,
+         0.223
+        ],
+        [
+         133,
+         -0.164
+        ],
+        [
+         134,
+         0.666
+        ],
+        [
+         135,
+         -0.457
+        ],
+        [
+         136,
+         -0.131
+        ],
+        [
+         137,
+         0.081
+        ],
+        [
+         138,
+         -0.19
+        ],
+        [
+         139,
+         -0.39
+        ],
+        [
+         140,
+         0.847
+        ],
+        [
+         141,
+         0.067
+        ],
+        [
+         142,
+         -0.653
+        ],
+        [
+         143,
+         -0.879
+        ],
+        [
+         144,
+         -0.579
+        ],
+        [
+         145,
+         -0.139
+        ],
+        [
+         146,
+         -0.252
+        ],
+        [
+         147,
+         0.443
+        ],
+        [
+         148,
+         0.553
+        ],
+        [
+         149,
+         0.219
+        ],
+        [
+         150,
+         0.685
+        ],
+        [
+         151,
+         -0.251
+        ],
+        [
+         152,
+         0.794
+        ],
+        [
+         153,
+         -1.331
+        ],
+        [
+         154,
+         0.612
+        ],
+        [
+         155,
+         1.126
+        ],
+        [
+         156,
+         -0.771
+        ],
+        [
+         157,
+         -0.018
+        ],
+        [
+         158,
+         0.705
+        ],
+        [
+         159,
+         0.72
+        ],
+        [
+         160,
+         -0.108
+        ],
+        [
+         161,
+         0.146
+        ],
+        [
+         162,
+         0.506
+        ],
+        [
+         163,
+         -0.313
+        ],
+        [
+         164,
+         -0.337
+        ],
+        [
+         165,
+         -0.256
+        ],
+        [
+         166,
+         1.029
+        ],
+        [
+         167,
+         -0.435
+        ],
+        [
+         168,
+         -0.107
+        ],
+        [
+         169,
+         -0.967
+        ],
+        [
+         170,
+         0.583
+        ],
+        [
+         171,
+         0.075
+        ],
+        [
+         172,
+         -0.501
+        ],
+        [
+         173,
+         0.387
+        ],
+        [
+         174,
+         0.219
+        ],
+        [
+         175,
+         0.815
+        ],
+        [
+         176,
+         0.541
+        ],
+        [
+         177,
+         -0.444
+        ],
+        [
+         178,
+         -0.409
+        ],
+        [
+         179,
+         -0.251
+        ],
+        [
+         180,
+         0.73
+        ],
+        [
+         181,
+         -0.19
+        ],
+        [
+         182,
+         0.617
+        ],
+        [
+         183,
+         -1.035
+        ],
+        [
+         184,
+         -1.011
+        ],
+        [
+         185,
+         -0.119
+        ],
+        [
+         186,
+         0.408
+        ],
+        [
+         187,
+         1.239
+        ],
+        [
+         188,
+         -0.764
+        ],
+        [
+         189,
+         0.789
+        ],
+        [
+         190,
+         -0.672
+        ],
+        [
+         191,
+         -0.711
+        ],
+        [
+         192,
+         0.836
+        ],
+        [
+         193,
+         0.191
+        ],
+        [
+         194,
+         -0.467
+        ],
+        [
+         195,
+         0.171
+        ],
+        [
+         196,
+         0.677
+        ],
+        [
+         197,
+         -1.0
+        ],
+        [
+         198,
+         1.577
+        ],
+        [
+         199,
+         1.125
+        ],
+        [
+         200,
+         1.035
+        ],
+        [
+         201,
+         -0.092
+        ],
+        [
+         202,
+         -0.032
+        ],
+        [
+         203,
+         1.075
+        ],
+        [
+         204,
+         -0.251
+        ],
+        [
+         205,
+         0.766
+        ],
+        [
+         206,
+         -0.368
+        ],
+        [
+         207,
+         -0.255
+        ],
+        [
+         208,
+         1.114
+        ],
+        [
+         209,
+         0.062
+        ],
+        [
+         210,
+         1.775
+        ],
+        [
+         211,
+         0.1
+        ],
+        [
+         212,
+         -1.088
+        ],
+        [
+         213,
+         -0.507
+        ],
+        [
+         214,
+         -0.526
+        ],
+        [
+         215,
+         0.841
+        ],
+        [
+         216,
+         0.631
+        ],
+        [
+         217,
+         -1.925
+        ],
+        [
+         218,
+         -1.54
+        ],
+        [
+         219,
+         2.046
+        ],
+        [
+         220,
+         0.662
+        ],
+        [
+         221,
+         -1.173
+        ],
+        [
+         222,
+         -1.641
+        ],
+        [
+         223,
+         0.471
+        ],
+        [
+         224,
+         3.069
+        ],
+        [
+         225,
+         -2.363
+        ],
+        [
+         226,
+         -2.989
+        ],
+        [
+         227,
+         1.283
+        ],
+        [
+         228,
+         1.367
+        ],
+        [
+         229,
+         0.915
+        ],
+        [
+         230,
+         -1.435
+        ],
+        [
+         231,
+         -0.294
+        ],
+        [
+         232,
+         0.002
+        ],
+        [
+         233,
+         -1.33
+        ],
+        [
+         234,
+         -0.489
+        ],
+        [
+         235,
+         1.708
+        ],
+        [
+         236,
+         -0.001
+        ],
+        [
+         237,
+         -0.547
+        ],
+        [
+         238,
+         1.442
+        ],
+        [
+         239,
+         -0.843
+        ],
+        [
+         240,
+         -1.385
+        ],
+        [
+         241,
+         -0.489
+        ],
+        [
+         242,
+         1.903
+        ],
+        [
+         243,
+         0.179
+        ],
+        [
+         244,
+         -1.197
+        ],
+        [
+         245,
+         -0.231
+        ],
+        [
+         246,
+         -0.425
+        ],
+        [
+         247,
+         -0.519
+        ],
+        [
+         248,
+         0.018
+        ],
+        [
+         249,
+         -1.296
+        ],
+        [
+         250,
+         0.062
+        ],
+        [
+         251,
+         0.246
+        ],
+        [
+         252,
+         -1.392
+        ],
+        [
+         253,
+         0.612
+        ],
+        [
+         254,
+         -0.844
+        ],
+        [
+         255,
+         0.343
+        ],
+        [
+         256,
+         0.112
+        ],
+        [
+         257,
+         1.134
+        ],
+        [
+         258,
+         -0.485
+        ],
+        [
+         259,
+         -0.896
+        ],
+        [
+         260,
+         0.032
+        ],
+        [
+         261,
+         0.284
+        ],
+        [
+         262,
+         0.913
+        ],
+        [
+         263,
+         2.073
+        ],
+        [
+         264,
+         0.934
+        ],
+        [
+         265,
+         1.256
+        ],
+        [
+         266,
+         -0.716
+        ],
+        [
+         267,
+         1.178
+        ],
+        [
+         268,
+         -0.382
+        ],
+        [
+         269,
+         1.212
+        ],
+        [
+         270,
+         0.183
+        ],
+        [
+         271,
+         -0.356
+        ],
+        [
+         272,
+         0.42
+        ],
+        [
+         273,
+         0.626
+        ],
+        [
+         274,
+         0.139
+        ],
+        [
+         275,
+         -2.028
+        ],
+        [
+         276,
+         1.225
+        ],
+        [
+         277,
+         0.027
+        ],
+        [
+         278,
+         -1.18
+        ],
+        [
+         279,
+         -0.74
+        ],
+        [
+         280,
+         -1.72
+        ],
+        [
+         281,
+         0.885
+        ],
+        [
+         282,
+         1.996
+        ],
+        [
+         283,
+         -0.077
+        ],
+        [
+         284,
+         1.745
+        ],
+        [
+         285,
+         -0.289
+        ],
+        [
+         286,
+         0.254
+        ],
+        [
+         287,
+         0.776
+        ],
+        [
+         288,
+         -0.629
+        ],
+        [
+         289,
+         1.268
+        ],
+        [
+         290,
+         -1.004
+        ],
+        [
+         291,
+         -1.303
+        ],
+        [
+         292,
+         0.256
+        ],
+        [
+         293,
+         0.092
+        ],
+        [
+         294,
+         0.381
+        ],
+        [
+         295,
+         -1.218
+        ],
+        [
+         296,
+         -0.969
+        ],
+        [
+         297,
+         0.127
+        ],
+        [
+         298,
+         0.032
+        ],
+        [
+         299,
+         0.816
+        ],
+        [
+         300,
+         0.77
+        ],
+        [
+         301,
+         1.678
+        ],
+        [
+         302,
+         -0.803
+        ],
+        [
+         303,
+         1.283
+        ],
+        [
+         304,
+         0.264
+        ],
+        [
+         305,
+         -0.017
+        ],
+        [
+         306,
+         0.793
+        ],
+        [
+         307,
+         0.72
+        ],
+        [
+         308,
+         0.447
+        ],
+        [
+         309,
+         0.304
+        ],
+        [
+         310,
+         -1.829
+        ],
+        [
+         311,
+         -0.544
+        ],
+        [
+         312,
+         0.214
+        ],
+        [
+         313,
+         1.189
+        ],
+        [
+         314,
+         -1.14
+        ],
+        [
+         315,
+         -0.874
+        ],
+        [
+         316,
+         -0.719
+        ],
+        [
+         317,
+         0.41
+        ],
+        [
+         318,
+         -1.031
+        ],
+        [
+         319,
+         0.547
+        ],
+        [
+         320,
+         2.357
+        ],
+        [
+         321,
+         -1.017
+        ],
+        [
+         322,
+         0.942
+        ],
+        [
+         323,
+         0.306
+        ],
+        [
+         324,
+         -0.404
+        ],
+        [
+         325,
+         1.785
+        ],
+        [
+         326,
+         -1.692
+        ],
+        [
+         327,
+         0.076
+        ],
+        [
+         328,
+         0.141
+        ],
+        [
+         329,
+         0.867
+        ],
+        [
+         330,
+         1.281
+        ],
+        [
+         331,
+         0.302
+        ],
+        [
+         332,
+         0.714
+        ],
+        [
+         333,
+         0.914
+        ],
+        [
+         334,
+         -1.018
+        ],
+        [
+         335,
+         0.851
+        ],
+        [
+         336,
+         0.034
+        ],
+        [
+         337,
+         -0.01
+        ],
+        [
+         338,
+         0.337
+        ],
+        [
+         339,
+         0.114
+        ],
+        [
+         340,
+         0.315
+        ],
+        [
+         341,
+         -0.541
+        ],
+        [
+         342,
+         1.763
+        ],
+        [
+         343,
+         0.107
+        ],
+        [
+         344,
+         0.24
+        ],
+        [
+         345,
+         -0.767
+        ],
+        [
+         346,
+         0.898
+        ],
+        [
+         347,
+         -0.162
+        ],
+        [
+         348,
+         0.086
+        ],
+        [
+         349,
+         0.818
+        ],
+        [
+         350,
+         0.845
+        ],
+        [
+         351,
+         0.995
+        ],
+        [
+         352,
+         -0.887
+        ],
+        [
+         353,
+         -0.905
+        ],
+        [
+         354,
+         -0.824
+        ],
+        [
+         355,
+         -0.114
+        ],
+        [
+         356,
+         -1.002
+        ],
+        [
+         357,
+         0.645
+        ],
+        [
+         358,
+         0.767
+        ],
+        [
+         359,
+         0.151
+        ],
+        [
+         360,
+         -0.077
+        ],
+        [
+         361,
+         0.814
+        ],
+        [
+         362,
+         -0.491
+        ],
+        [
+         363,
+         0.854
+        ],
+        [
+         364,
+         0.36
+        ],
+        [
+         365,
+         0.197
+        ],
+        [
+         366,
+         0.93
+        ],
+        [
+         367,
+         -0.205
+        ],
+        [
+         368,
+         -0.175
+        ],
+        [
+         369,
+         -0.407
+        ],
+        [
+         370,
+         0.873
+        ],
+        [
+         371,
+         0.149
+        ],
+        [
+         372,
+         -0.733
+        ],
+        [
+         373,
+         0.132
+        ],
+        [
+         374,
+         -0.562
+        ],
+        [
+         375,
+         0.408
+        ],
+        [
+         376,
+         -0.665
+        ],
+        [
+         377,
+         0.397
+        ],
+        [
+         378,
+         0.333
+        ],
+        [
+         379,
+         1.217
+        ],
+        [
+         380,
+         0.783
+        ],
+        [
+         381,
+         -0.614
+        ],
+        [
+         382,
+         0.434
+        ],
+        [
+         383,
+         1.191
+        ],
+        [
+         384,
+         -0.848
+        ],
+        [
+         385,
+         -0.829
+        ],
+        [
+         386,
+         0.245
+        ],
+        [
+         387,
+         -1.021
+        ],
+        [
+         388,
+         0.319
+        ],
+        [
+         389,
+         0.495
+        ],
+        [
+         390,
+         -0.492
+        ],
+        [
+         391,
+         0.803
+        ],
+        [
+         392,
+         -0.52
+        ],
+        [
+         393,
+         0.634
+        ],
+        [
+         394,
+         -0.015
+        ],
+        [
+         395,
+         0.419
+        ],
+        [
+         396,
+         0.741
+        ],
+        [
+         397,
+         -0.718
+        ],
+        [
+         398,
+         0.631
+        ],
+        [
+         399,
+         0.025
+        ]
+       ],
+       "tone": "blue",
+       "ms": 3000,
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "say": "It's simulated with today's model, but real charts look just like it. For a long stretch the moves are small. Then the big days arrive together, in a bunch, and then things go quiet again.",
+     "do": [
+      {
+       "note": "c1",
+       "chart": "r",
+       "at": [
+        80,
+        3.4
+       ],
+       "text": "calm",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "c2",
+       "chart": "r",
+       "at": [
+        227,
+        3.6
+       ],
+       "text": "storm",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "c3",
+       "chart": "r",
+       "at": [
+        365,
+        3.4
+       ],
+       "text": "calm again",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This is called volatility clustering. Volatility just means how big the moves are. In 1963 Mandelbrot put it like this: large changes tend to be followed by large changes, of either sign. A big up day counts as much as a big down day.",
+     "do": [
+      {
+       "pulse": "c2"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 418,
+       "text": "\"large changes follow large changes, of either sign\" (Mandelbrot, 1963)",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Weather, not a coin flip",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to keep in mind. Which way the market moves tomorrow is like a coin flip. Knowing today was heads tells you nothing about tomorrow.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "direction is a coin flip; size is the weather",
+       "size": 24
+      },
+      {
+       "icon": "dice",
+       "name": "coin",
+       "x": 70,
+       "y": 70,
+       "s": 0.9,
+       "label": "direction: no memory",
+       "tone": "red",
+       "sym": "?"
+      }
+     ]
+    },
+    {
+     "say": "But how big the move is behaves like the weather. A stormy day makes another stormy day more likely, and a calm spell tends to stay calm.",
+     "do": [
+      {
+       "icon": "umb",
+       "name": "umbrella",
+       "x": 70,
+       "y": 230,
+       "s": 0.9,
+       "label": "size: has memory",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Check it on a long run of the simulated market, comparing each day with the day before.",
+     "do": [
+      {
+       "chart": "m",
+       "x": 270,
+       "y": 70,
+       "w": 490,
+       "h": 330,
+       "title": "how much today resembles yesterday (correlation)",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -0.1,
+        0.3
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "direction"
+        ],
+        [
+         2,
+         "size"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "For direction, the link is zero. For size, it is clearly positive, about 0.17. You met correlation in the correlation primer: zero means no link at all.",
+     "speak": "For direction, the link is zero. For size, it is clearly positive, about nought point one seven. You met correlation in the correlation primer: zero means no link at all.",
+     "do": [
+      {
+       "bars": "mb",
+       "chart": "m",
+       "data": [
+        [
+         1,
+         0.0,
+         "0.00",
+         "red"
+        ],
+        [
+         2,
+         0.17,
+         "0.17",
+         "green"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "That's the whole reason GARCH exists. It never forecasts which way the price goes, only how big the swing is likely to be.",
+     "do": [
+      {
+       "note": "n",
+       "x": 515,
+       "y": 425,
+       "text": "GARCH forecasts the size, never the direction",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Returns, shocks and a forecast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A little notation. P is the closing price on day t. The return, r, is the log of today's price over yesterday's: for small moves, just the percentage move.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "notation, one piece at a time",
+       "size": 24
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 100,
+       "size": 36,
+       "parts": [
+        [
+         "rₜ = ln( Pₜ / Pₜ₋₁ )",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "We split the return into two parts. Mu is the small average drift, usually close to zero. Epsilon is the day's unpredictable shock.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 170,
+       "size": 36,
+       "parts": [
+        [
+         "rₜ = ",
+         "l"
+        ],
+        [
+         "μ",
+         "mu",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "εₜ",
+         "e",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 215,
+       "text": "μ: tiny drift   ·   ε: the shock GARCH models",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The drift is so small that people often treat the shock as the return. GARCH asks one question: how big should we expect today's shock to be?",
+     "do": [
+      {
+       "hl": "s",
+       "part": "e",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "We write that as a variance. Remember from the stats primer: variance is the average squared distance from the middle, and its square root, sigma, is the typical size of a move.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 290,
+       "size": 34,
+       "parts": [
+        [
+         "σ²ₜ = Var( εₜ ",
+         "a"
+        ],
+        [
+         "| everything up to yesterday",
+         "g",
+         "amber",
+         true
+        ],
+        [
+         " )",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The bar means given.It's today's variance given everything we could see by yesterday's close. So it is a forecast, not a historical average, and it can change every day.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "g"
+      },
+      {
+       "hl": "v",
+       "part": "g",
+       "tone": "amber"
+      },
+      {
+       "box": "cf",
+       "x": 160,
+       "y": 340,
+       "w": 480,
+       "h": 70,
+       "text": "a conditional forecast",
+       "size": 22,
+       "sub": "it updates every day",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The flat 20-day window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Compare that with the simplest estimate, a 20-day historical volatility, called HV20. Average the last twenty squared shocks.",
+     "speak": "Compare that with the simplest estimate, a 20-day historical volatility, called H V twenty. Average the last twenty squared shocks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the flat 20-day window (HV20)",
+       "size": 24
+      },
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 90,
+       "size": 34,
+       "parts": [
+        [
+         "σ² = ",
+         "a"
+        ],
+        [
+         "(1/20)",
+         "w",
+         "amber"
+        ],
+        [
+         " × (sum of the last 20 ε²)",
+         "s"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Every day in the window gets the same weight, one twentieth. Yesterday counts exactly as much as twenty days ago.",
+     "do": [
+      {
+       "chart": "wn",
+       "x": 60,
+       "y": 130,
+       "w": 680,
+       "h": 220,
+       "title": "weight on each past day",
+       "xd": [
+        -25,
+        0
+       ],
+       "yd": [
+        0,
+        0.07
+       ],
+       "yt": [
+        [
+         0.05,
+         "1/20"
+        ]
+       ],
+       "xt": [
+        [
+         -20,
+         "20 days ago"
+        ],
+        [
+         -10,
+         "10"
+        ],
+        [
+         -1,
+         "yesterday"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "wb",
+       "chart": "wn",
+       "data": [
+        [
+         -1,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -2,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -3,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -4,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -5,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -6,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -7,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -8,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -9,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -10,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -11,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -12,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -13,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -14,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -15,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -16,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -17,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -18,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -19,
+         0.05,
+         "",
+         "blue"
+        ],
+        [
+         -20,
+         0.05,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 18
+      },
+      {
+       "hl": "h",
+       "part": "w",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it has a strange habit. Twenty-one days after a big day, that day falls out of the window, and the estimate drops sharply, even though nothing happened in the market that day. It's called ghosting.",
+     "do": [
+      {
+       "dot": "gd",
+       "chart": "wn",
+       "at": [
+        -21,
+        0.0
+       ],
+       "text": "day 21: drops out",
+       "tone": "red",
+       "dy": -40
+      }
+     ]
+    },
+    {
+     "say": "Why care? Every band on this desk reading price plus or minus some multiple of sigma is only as good as that sigma.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 365,
+       "w": 330,
+       "h": 70,
+       "text": "right after a shock",
+       "size": 21,
+       "sub": "too narrow: still hot",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A flat average is too narrow just after a shock, while the market is still hot, and too wide long afterwards, while the old big day sits in the window. GARCH was built to fix that lag.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 365,
+       "w": 330,
+       "h": 70,
+       "text": "long after a shock",
+       "size": 21,
+       "sub": "too wide: a ghost",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ARCH: react to the last shock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first fix came from Robert Engle in 1982. It's called ARCH. The long name just means a variance that changes over time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "Engle, 1982: ARCH",
+       "size": 24
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "σ²ₜ = ",
+         "l"
+        ],
+        [
+         "ω",
+         "w",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "α · ε²ₜ₋₁",
+         "r",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Start with a floor, omega. Even in a perfectly quiet market, tomorrow's variance is never zero. Omega must be above zero.",
+     "do": [
+      {
+       "reveal": "a",
+       "part": "w"
+      },
+      {
+       "hl": "a",
+       "part": "w",
+       "tone": "blue"
+      },
+      {
+       "box": "af",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 80,
+       "text": "ω: the floor",
+       "size": 22,
+       "sub": "never zero",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then add a reaction: alpha times yesterday's shock, squared. Alpha sets how hard one big day pushes tomorrow's forecast up. It can't be negative.",
+     "do": [
+      {
+       "reveal": "a",
+       "part": [
+        "p",
+        "r"
+       ]
+      },
+      {
+       "hl": "a",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "box": "ar",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 80,
+       "text": "α · ε²: the reaction",
+       "size": 22,
+       "sub": "to yesterday's shock",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson's self-test. Why square the shock? Why not just use yesterday's move as it is? Pause and decide.",
+     "ask": {
+      "q": "Why does ARCH square yesterday's shock instead of using it directly?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "qq",
+       "x": 400,
+       "y": 310,
+       "text": "why square the shock?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because size doesn't care about sign. A 2% fall and a 2% rise are equally good evidence of a jumpy market, and both square to the same 4. Unsquared, they would cancel to zero and the model would learn nothing.",
+     "speak": "Because size doesn't care about sign. A 2 percent fall and a 2 percent rise are equally good evidence of a jumpy market, and both square to the same 4. Unsquared, they would cancel to zero and the model would learn nothing.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "eq": "sq",
+       "x": 400,
+       "y": 320,
+       "size": 34,
+       "parts": [
+        [
+         "(−2)² = 4",
+         "d",
+         "red"
+        ],
+        [
+         "   ·   ",
+         "g"
+        ],
+        [
+         "(+2)² = 4",
+         "u",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 385,
+       "text": "unsquared: −2 + 2 = 0, and nothing is learned",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Squaring also keeps it positive, as a variance must be. ARCH says: take yesterday's size, whichever way, and add a chunk of it to my baseline nervousness.",
+     "do": [
+      {
+       "note": "e5",
+       "x": 400,
+       "y": 425,
+       "text": "ARCH: baseline nervousness + a chunk of yesterday's size",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "GARCH: add inertia",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "ARCH only remembers yesterday's shock. It forgets how raised the variance has already been running. In 1986 Tim Bollerslev added one more piece, and that's GARCH.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "Bollerslev, 1986: GARCH(1,1)",
+       "size": 24
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "σ²ₜ = ",
+         "l"
+        ],
+        [
+         "ω",
+         "w"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "α · ε²ₜ₋₁",
+         "r"
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "β · σ²ₜ₋₁",
+         "b",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The new piece is beta times yesterday's own forecast. It gives the model a memory of its own level, so a raised forecast stays raised for a while.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "p2",
+        "b"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "b",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So tomorrow's variance has three pieces. A floor. A reaction to yesterday's fresh shock. And inertia from wherever the forecast already was.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "f",
+       "x": 40,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "the floor",
+       "size": 24,
+       "sub": "ω",
+       "tone": "blue"
+      },
+      {
+       "box": "re",
+       "x": 285,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "the reaction",
+       "size": 24,
+       "sub": "α · ε²",
+       "tone": "amber"
+      },
+      {
+       "box": "in",
+       "x": 530,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "the inertia",
+       "size": 24,
+       "sub": "β · σ²",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "One one means one day of shock and one day of variance. It's the most used version, and the one this desk runs.",
+     "do": [
+      {
+       "note": "o",
+       "x": 400,
+       "y": 300,
+       "text": "(1,1): one lag of the shock, one lag of the variance",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Typical values for daily returns: alpha around 0.03 to 0.12, beta around 0.85 to 0.95. Beta is much bigger, so most of today's forecast is inherited, and the newest shock only nudges it.",
+     "speak": "Typical values for daily returns: alpha around nought point nought three to nought point one two, beta around nought point eight five to nought point nine five. Beta is much bigger, so most of today's forecast is inherited, and the newest shock only nudges it.",
+     "do": [
+      {
+       "box": "ty",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 80,
+       "text": "α ≈ 0.03 – 0.12   ·   β ≈ 0.85 – 0.95",
+       "size": 22,
+       "sub": "most of the forecast is inertia",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In plain words: GARCH asks how big yesterday's move was, and also how nervous it already felt yesterday, and blends the two.",
+     "do": [
+      {
+       "pulse": "in"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Persistence must stay below one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add the two weights, alpha plus beta. That sum is called the persistence. Each day, that fraction of the extra variance above normal carries into tomorrow.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "persistence = α + β",
+       "size": 24
+      },
+      {
+       "chart": "p",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 300,
+       "title": "share of a shock's extra variance still there",
+       "xd": [
+        0,
+        40
+       ],
+       "yd": [
+        0,
+        2.2
+       ],
+       "yt": [
+        [
+         0.5,
+         "half"
+        ],
+        [
+         1,
+         "all"
+        ],
+        [
+         2,
+         "double"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "shock"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         40,
+         "40 days"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "series": "p90",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         0.9
+        ],
+        [
+         2,
+         0.81
+        ],
+        [
+         3,
+         0.729
+        ],
+        [
+         4,
+         0.6561
+        ],
+        [
+         5,
+         0.5905
+        ],
+        [
+         6,
+         0.5314
+        ],
+        [
+         7,
+         0.4783
+        ],
+        [
+         8,
+         0.4305
+        ],
+        [
+         9,
+         0.3874
+        ],
+        [
+         10,
+         0.3487
+        ],
+        [
+         11,
+         0.3138
+        ],
+        [
+         12,
+         0.2824
+        ],
+        [
+         13,
+         0.2542
+        ],
+        [
+         14,
+         0.2288
+        ],
+        [
+         15,
+         0.2059
+        ],
+        [
+         16,
+         0.1853
+        ],
+        [
+         17,
+         0.1668
+        ],
+        [
+         18,
+         0.1501
+        ],
+        [
+         19,
+         0.1351
+        ],
+        [
+         20,
+         0.1216
+        ],
+        [
+         21,
+         0.1094
+        ],
+        [
+         22,
+         0.0985
+        ],
+        [
+         23,
+         0.0886
+        ],
+        [
+         24,
+         0.0798
+        ],
+        [
+         25,
+         0.0718
+        ],
+        [
+         26,
+         0.0646
+        ],
+        [
+         27,
+         0.0581
+        ],
+        [
+         28,
+         0.0523
+        ],
+        [
+         29,
+         0.0471
+        ],
+        [
+         30,
+         0.0424
+        ],
+        [
+         31,
+         0.0382
+        ],
+        [
+         32,
+         0.0343
+        ],
+        [
+         33,
+         0.0309
+        ],
+        [
+         34,
+         0.0278
+        ],
+        [
+         35,
+         0.025
+        ],
+        [
+         36,
+         0.0225
+        ],
+        [
+         37,
+         0.0203
+        ],
+        [
+         38,
+         0.0182
+        ],
+        [
+         39,
+         0.0164
+        ],
+        [
+         40,
+         0.0148
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Below one, some of it always fades. With persistence 0.9, the extra dies away within weeks, and calm returns.",
+     "speak": "Below one, some of it always fades. With persistence nought point nine, the extra dies away within weeks, and calm returns.",
+     "do": [
+      {
+       "note": "l90",
+       "chart": "p",
+       "at": [
+        12,
+        0.42
+       ],
+       "text": "0.90: fades",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Second self-test question. What happens if alpha plus beta equals one, or goes above one? Pause and decide.",
+     "ask": {
+      "q": "What happens to a volatility shock if α + β is 1 or more?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "At exactly one, none of the extra ever fades. A shock moves the variance level for good. That case is called IGARCH, integrated GARCH.",
+     "speak": "At exactly one, none of the extra ever fades. A shock moves the variance level for good. That case is called I GARCH, integrated GARCH.",
+     "do": [
+      {
+       "series": "p100",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         1.0
+        ],
+        [
+         3,
+         1.0
+        ],
+        [
+         4,
+         1.0
+        ],
+        [
+         5,
+         1.0
+        ],
+        [
+         6,
+         1.0
+        ],
+        [
+         7,
+         1.0
+        ],
+        [
+         8,
+         1.0
+        ],
+        [
+         9,
+         1.0
+        ],
+        [
+         10,
+         1.0
+        ],
+        [
+         11,
+         1.0
+        ],
+        [
+         12,
+         1.0
+        ],
+        [
+         13,
+         1.0
+        ],
+        [
+         14,
+         1.0
+        ],
+        [
+         15,
+         1.0
+        ],
+        [
+         16,
+         1.0
+        ],
+        [
+         17,
+         1.0
+        ],
+        [
+         18,
+         1.0
+        ],
+        [
+         19,
+         1.0
+        ],
+        [
+         20,
+         1.0
+        ],
+        [
+         21,
+         1.0
+        ],
+        [
+         22,
+         1.0
+        ],
+        [
+         23,
+         1.0
+        ],
+        [
+         24,
+         1.0
+        ],
+        [
+         25,
+         1.0
+        ],
+        [
+         26,
+         1.0
+        ],
+        [
+         27,
+         1.0
+        ],
+        [
+         28,
+         1.0
+        ],
+        [
+         29,
+         1.0
+        ],
+        [
+         30,
+         1.0
+        ],
+        [
+         31,
+         1.0
+        ],
+        [
+         32,
+         1.0
+        ],
+        [
+         33,
+         1.0
+        ],
+        [
+         34,
+         1.0
+        ],
+        [
+         35,
+         1.0
+        ],
+        [
+         36,
+         1.0
+        ],
+        [
+         37,
+         1.0
+        ],
+        [
+         38,
+         1.0
+        ],
+        [
+         39,
+         1.0
+        ],
+        [
+         40,
+         1.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 900,
+       "width": 3
+      },
+      {
+       "note": "l100",
+       "chart": "p",
+       "at": [
+        26,
+        1.12
+       ],
+       "text": "1.00: never fades",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Above one, it compounds and keeps climbing. There's no finite long-run level at all, so the forecasts blow up.",
+     "do": [
+      {
+       "series": "p102",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         1.02
+        ],
+        [
+         2,
+         1.0404
+        ],
+        [
+         3,
+         1.0612
+        ],
+        [
+         4,
+         1.0824
+        ],
+        [
+         5,
+         1.1041
+        ],
+        [
+         6,
+         1.1262
+        ],
+        [
+         7,
+         1.1487
+        ],
+        [
+         8,
+         1.1717
+        ],
+        [
+         9,
+         1.1951
+        ],
+        [
+         10,
+         1.219
+        ],
+        [
+         11,
+         1.2434
+        ],
+        [
+         12,
+         1.2682
+        ],
+        [
+         13,
+         1.2936
+        ],
+        [
+         14,
+         1.3195
+        ],
+        [
+         15,
+         1.3459
+        ],
+        [
+         16,
+         1.3728
+        ],
+        [
+         17,
+         1.4002
+        ],
+        [
+         18,
+         1.4282
+        ],
+        [
+         19,
+         1.4568
+        ],
+        [
+         20,
+         1.4859
+        ],
+        [
+         21,
+         1.5157
+        ],
+        [
+         22,
+         1.546
+        ],
+        [
+         23,
+         1.5769
+        ],
+        [
+         24,
+         1.6084
+        ],
+        [
+         25,
+         1.6406
+        ],
+        [
+         26,
+         1.6734
+        ],
+        [
+         27,
+         1.7069
+        ],
+        [
+         28,
+         1.741
+        ],
+        [
+         29,
+         1.7758
+        ],
+        [
+         30,
+         1.8114
+        ],
+        [
+         31,
+         1.8476
+        ],
+        [
+         32,
+         1.8845
+        ],
+        [
+         33,
+         1.9222
+        ],
+        [
+         34,
+         1.9607
+        ],
+        [
+         35,
+         1.9999
+        ],
+        [
+         36,
+         2.0399
+        ],
+        [
+         37,
+         2.0807
+        ],
+        [
+         38,
+         2.1223
+        ],
+        [
+         39,
+         2.1647
+        ]
+       ],
+       "tone": "red",
+       "ms": 900,
+       "width": 3
+      },
+      {
+       "note": "l102",
+       "chart": "p",
+       "at": [
+        24,
+        1.85
+       ],
+       "text": "1.02: climbs",
+       "size": 20,
+       "tone": "red",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "So a sensible fitted model needs alpha plus beta below one. It's the first sanity check.",
+     "do": [
+      {
+       "box": "ck",
+       "x": 180,
+       "y": 380,
+       "w": 440,
+       "h": 56,
+       "text": "check first: α + β < 1",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The long-run level",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If the persistence is below one, the forecast has a home to settle into. Let's find it. Call the long-run variance sigma bar squared.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "where the forecast settles",
+       "size": 24
+      },
+      {
+       "note": "k1",
+       "x": 400,
+       "y": 88,
+       "text": "two facts:",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "First fact. The shock is sigma times a standard shock whose average square is one. So on average, the squared shock equals the variance.",
+     "do": [
+      {
+       "box": "fa",
+       "x": 60,
+       "y": 110,
+       "w": 330,
+       "h": 80,
+       "text": "average ε² = average σ²",
+       "size": 21,
+       "sub": "the shock is σ × z",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second fact. Once things settle, the average variance today equals the average yesterday. Both are the same number, sigma bar squared.",
+     "do": [
+      {
+       "box": "fb",
+       "x": 410,
+       "y": 110,
+       "w": 330,
+       "h": 80,
+       "text": "today's average = yesterday's",
+       "size": 21,
+       "sub": "call it σ̄²",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Put both into the recipe. Every sigma squared and every epsilon squared becomes sigma bar squared.",
+     "do": [
+      {
+       "eq": "l1",
+       "x": 400,
+       "y": 240,
+       "size": 34,
+       "parts": [
+        [
+         "σ̄² = ω + ",
+         "a"
+        ],
+        [
+         "α σ̄²",
+         "b",
+         "amber"
+        ],
+        [
+         " + ",
+         "c"
+        ],
+        [
+         "β σ̄²",
+         "d",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Gather the sigma bar terms on one side. You get sigma bar squared times one minus alpha minus beta equals omega.",
+     "do": [
+      {
+       "eq": "l2",
+       "x": 400,
+       "y": 305,
+       "size": 34,
+       "parts": [
+        [
+         "σ̄² (1 − α − β) = ω",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Divide, and there's the long-run variance. Omega over one minus the persistence. Every GARCH forecast is this level, nudged up or down by how far the latest shock and the latest forecast sit from it.",
+     "do": [
+      {
+       "eq": "l3",
+       "x": 400,
+       "y": 380,
+       "size": 40,
+       "parts": [
+        [
+         "σ̄² = ",
+         "a"
+        ],
+        [
+         "ω / (1 − α − β)",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice it only works if alpha plus beta is below one. Otherwise you divide by zero or by a negative number.",
+     "do": [
+      {
+       "hl": "l3",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Half-life: how fast it forgets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, how fast does a spike fade? Subtract the long-run level from both sides of the recipe, and the algebra tidies into this.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the excess decays at α + β per day",
+       "size": 24
+      },
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 90,
+       "size": 26,
+       "parts": [
+        [
+         "σ²ₜ − σ̄²  =  ",
+         "l"
+        ],
+        [
+         "α (ε²ₜ₋₁ − σ̄²)",
+         "a",
+         "amber"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "β (σ²ₜ₋₁ − σ̄²)",
+         "b",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On average, yesterday's squared shock equals yesterday's variance. So, in expectation, the excess over normal shrinks by alpha plus beta every day.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 100,
+       "y": 125,
+       "w": 600,
+       "h": 60,
+       "text": "excess tomorrow = (α + β) × excess today",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "After two days it's the persistence squared, after three days cubed, and so on. That gives a half-life: the days for half the extra to wear off.",
+     "do": [
+      {
+       "eq": "hl",
+       "x": 400,
+       "y": 225,
+       "size": 36,
+       "parts": [
+        [
+         "half-life = ",
+         "a"
+        ],
+        [
+         "ln(0.5) / ln(α + β)",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With persistence 0.98, the half-life is about 34 trading days, roughly a month and a half. With 0.90, it's under 7 days.",
+     "speak": "With persistence nought point nine eight, the half-life is about 34 trading days, roughly a month and a half. With nought point nine nought, it's under 7 days.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 90,
+       "y": 275,
+       "w": 290,
+       "h": 80,
+       "text": "α + β = 0.98",
+       "size": 24,
+       "sub": "half-life ≈ 34 days",
+       "tone": "purple"
+      },
+      {
+       "box": "h2",
+       "x": 420,
+       "y": 275,
+       "w": 290,
+       "h": 80,
+       "text": "α + β = 0.90",
+       "size": 24,
+       "sub": "half-life ≈ 6.6 days",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Think of a jumpy dog after a loud bang. Persistence is how long it stays on edge. Close to one, it takes weeks to settle.",
+     "do": [
+      {
+       "note": "dg",
+       "x": 400,
+       "y": 395,
+       "text": "close to 1: weeks to calm down · further from 1: days",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the quiet level",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. Alpha is 0.08, beta is 0.90, so the persistence is 0.98. Omega is 0.000001, one millionth.",
+     "speak": "Now the lesson's worked example. Alpha is nought point nought eight, beta is nought point nine nought, so the persistence is nought point nine eight. Omega is nought point nought nought nought nought nought one, one millionth.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "worked example",
+       "size": 24
+      },
+      {
+       "box": "pa",
+       "x": 60,
+       "y": 70,
+       "w": 210,
+       "h": 76,
+       "text": "α = 0.08",
+       "size": 24,
+       "sub": "reaction",
+       "tone": "amber"
+      },
+      {
+       "box": "pb",
+       "x": 295,
+       "y": 70,
+       "w": 210,
+       "h": 76,
+       "text": "β = 0.90",
+       "size": 24,
+       "sub": "inertia",
+       "tone": "purple"
+      },
+      {
+       "box": "pw",
+       "x": 530,
+       "y": 70,
+       "w": 210,
+       "h": 76,
+       "text": "ω = 0.000001",
+       "size": 22,
+       "sub": "floor",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "First, the quiet level. Omega over one minus 0.98 is one millionth over 0.02.",
+     "speak": "First, the quiet level. Omega over one minus nought point nine eight is one millionth over nought point nought two.",
+     "do": [
+      {
+       "eq": "q1",
+       "x": 400,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "σ̄² = 0.000001 / 0.02 = ",
+         "a"
+        ],
+        [
+         "0.00005",
+         "b",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's 0.00005, five hundred-thousandths. It's in squared-return units, which aren't easy to picture.",
+     "speak": "That's nought point nought nought nought nought five, five hundred thousandths. It's in squared return units, which aren't easy to picture.",
+     "do": [
+      {
+       "reveal": "q1",
+       "part": "b"
+      }
+     ]
+    },
+    {
+     "say": "So take the square root. That gives about 0.0071, or 0.71% a day.",
+     "speak": "So take the square root. That gives about nought point nought nought seven one, or nought point seven one percent a day.",
+     "do": [
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 275,
+       "size": 40,
+       "parts": [
+        [
+         "σ̄ = √0.00005 ≈ ",
+         "a"
+        ],
+        [
+         "0.71%",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So on a quiet day this model expects about 0.71%, a plausible size for a major currency pair.",
+     "speak": "So on a quiet day this model expects about nought point seven one percent, a plausible size for a major currency pair.",
+     "do": [
+      {
+       "box": "qd",
+       "x": 170,
+       "y": 330,
+       "w": 460,
+       "h": 76,
+       "text": "a quiet day: about 0.71%",
+       "size": 22,
+       "sub": "plausible for a major FX pair",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: a 2.5% shock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now suppose yesterday's forecast sat right at that quiet level, 0.00005. But yesterday the market moved 2.5%, a big day.",
+     "speak": "Now suppose yesterday's forecast sat right at that quiet level, nought point nought nought nought nought five. But yesterday the market moved 2 point five percent, a big day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "one big day: 2.5%",
+       "size": 24
+      },
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 76,
+       "text": "yesterday's forecast",
+       "size": 22,
+       "sub": "σ² = 0.00005",
+       "tone": "purple"
+      },
+      {
+       "box": "y2",
+       "x": 420,
+       "y": 70,
+       "w": 320,
+       "h": 76,
+       "text": "yesterday's shock",
+       "size": 22,
+       "sub": "0.025, squared = 0.000625",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Build today's forecast. Start with the floor, one millionth.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 200,
+       "size": 28,
+       "parts": [
+        [
+         "σ²ₜ = ",
+         "l"
+        ],
+        [
+         "0.000001",
+         "f",
+         "blue"
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "0.08 × 0.000625",
+         "r",
+         "amber",
+         true
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "0.90 × 0.00005",
+         "b",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add the reaction. 0.08 times 0.000625 is 0.00005.",
+     "speak": "Add the reaction. Nought point nought eight times nought point nought nought nought six two five is nought point nought nought nought nought five.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": [
+        "p1",
+        "r"
+       ]
+      },
+      {
+       "hl": "w",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "note": "wr",
+       "x": 455,
+       "y": 245,
+       "text": "= 0.00005",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add the inertia. 0.90 times 0.00005 is 0.000045.",
+     "speak": "Add the inertia. Nought point nine nought times nought point nought nought nought nought five is nought point nought nought nought nought four five.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": [
+        "p2",
+        "b"
+       ]
+      },
+      {
+       "hl": "w",
+       "part": "b",
+       "tone": "purple"
+      },
+      {
+       "note": "wb",
+       "x": 660,
+       "y": 245,
+       "text": "= 0.000045",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Total: 0.000096. Take the square root, and today's forecast is about 0.98%.",
+     "speak": "Total: nought point nought nought nought nought nine six. Take the square root, and today's forecast is about nought point nine eight percent.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "eq": "w2",
+       "x": 400,
+       "y": 305,
+       "size": 38,
+       "parts": [
+        [
+         "σ²ₜ = 0.000096  →  σₜ ≈ ",
+         "a"
+        ],
+        [
+         "0.98%",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One big day pushed the forecast from 0.71% to 0.98%. That's roughly 38% above the quiet level, overnight.",
+     "speak": "One big day pushed the forecast from nought point seven one percent to nought point nine eight percent. That's roughly 38 percent above the quiet level, overnight.",
+     "do": [
+      {
+       "box": "up",
+       "x": 200,
+       "y": 350,
+       "w": 400,
+       "h": 66,
+       "text": "0.71%  →  0.98%   (+38%)",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Twice the shock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's predict before we calculate. Keep everything else the same, but make yesterday's shock 5% instead of 2.5%. Twice as big. What's tomorrow's forecast? Pause and decide.",
+     "speak": "Let's predict before we calculate. Keep everything else the same, but make yesterday's shock 5 percent instead of 2 point five percent. Twice as big. What's tomorrow's forecast? Pause and decide.",
+     "ask": {
+      "q": "Same model, but yesterday's shock is 5% instead of 2.5%. What is tomorrow's σ?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "twice the shock: what happens?",
+       "size": 24
+      },
+      {
+       "box": "g1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "shock 2.5%",
+       "size": 24,
+       "sub": "forecast 0.98%",
+       "tone": "amber"
+      },
+      {
+       "box": "g2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "shock 5%",
+       "size": 24,
+       "sub": "forecast ?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's easier in percent-squared units. Omega becomes 0.01 and yesterday's variance becomes 0.50. Now the reaction is 0.08 times 5 squared, which is 25.",
+     "speak": "It's easier in percent squared units. Omega becomes nought point nought one and yesterday's variance becomes nought point five nought. Now the reaction is nought point nought eight times 5 squared, which is 25.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 220,
+       "size": 30,
+       "parts": [
+        [
+         "0.01",
+         "f",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.08 × 25",
+         "r",
+         "amber"
+        ],
+        [
+         " + ",
+         "p2"
+        ],
+        [
+         "0.90 × 0.50",
+         "b",
+         "purple"
+        ],
+        [
+         "  =  ",
+         "e"
+        ],
+        [
+         "2.46",
+         "t",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's 0.01, plus 2.00, plus 0.45: 2.46. The square root is about 1.57%.",
+     "speak": "That's nought point nought one, plus two point nought nought, plus nought point four five: two point four six. The square root is about one point five seven percent.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "t"
+      },
+      {
+       "hl": "f"
+      },
+      {
+       "sub": "g2",
+       "text": "forecast 1.57%"
+      },
+      {
+       "pulse": "g2"
+      }
+     ]
+    },
+    {
+     "say": "Notice what happened. Doubling the shock made the reaction term four times bigger, from 0.50 to 2.00, because the shock is squared.",
+     "speak": "Notice what happened. Doubling the shock made the reaction term four times bigger, from nought point five nought to two point nought nought, because the shock is squared.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "box": "x4",
+       "x": 170,
+       "y": 280,
+       "w": 460,
+       "h": 70,
+       "text": "2× the shock → 4× the reaction",
+       "size": 22,
+       "sub": "0.50 → 2.00",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a shock of minus 5% gives exactly the same answer. The sign is squared away.",
+     "speak": "And a shock of minus 5 percent gives exactly the same answer. The sign is squared away.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "note": "m5",
+       "x": 400,
+       "y": 390,
+       "text": "−5% gives the same 1.57%",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "GARCH against the 20-day window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the 2.5% day. Here are the two forecasts for the days after it.",
+     "speak": "Back to the 2 point five percent day. Here are the two forecasts for the days after it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "one 2.5% day, two forecasts",
+       "size": 24
+      },
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 330,
+       "title": "next-day volatility forecast, %",
+       "xd": [
+        0,
+        45
+       ],
+       "yd": [
+        0.62,
+        1.04
+       ],
+       "yt": [
+        [
+         0.71,
+         "0.71"
+        ],
+        [
+         0.89,
+         "0.89"
+        ],
+        [
+         0.98,
+         "0.98"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "shock"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         21,
+         "21"
+        ],
+        [
+         34,
+         "34"
+        ],
+        [
+         45,
+         "45 days"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "lr",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         0.7071
+        ],
+        [
+         45,
+         0.7071
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "long-run 0.71%",
+       "lat": [
+        38,
+        0.7071
+       ],
+       "ldy": 16
+      }
+     ]
+    },
+    {
+     "say": "GARCH jumps to 0.98% straight away, then fades smoothly, keeping 0.98 of the extra each day. Ten days later it's still about 0.94%. After 34 days, the half-life, it's about 0.85%.",
+     "speak": "GARCH jumps to nought point nine eight percent straight away, then fades smoothly, keeping nought point nine eight of the extra each day. Ten days later it's still about nought point nine four percent. After 34 days, the half-life, it's about nought point eight five percent.",
+     "do": [
+      {
+       "series": "gs",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         0.7071
+        ],
+        [
+         1,
+         0.9798
+        ],
+        [
+         2,
+         0.9751
+        ],
+        [
+         3,
+         0.9705
+        ],
+        [
+         4,
+         0.9659
+        ],
+        [
+         5,
+         0.9614
+        ],
+        [
+         6,
+         0.957
+        ],
+        [
+         7,
+         0.9526
+        ],
+        [
+         8,
+         0.9483
+        ],
+        [
+         9,
+         0.9441
+        ],
+        [
+         10,
+         0.94
+        ],
+        [
+         11,
+         0.9359
+        ],
+        [
+         12,
+         0.9318
+        ],
+        [
+         13,
+         0.9279
+        ],
+        [
+         14,
+         0.924
+        ],
+        [
+         15,
+         0.9201
+        ],
+        [
+         16,
+         0.9164
+        ],
+        [
+         17,
+         0.9127
+        ],
+        [
+         18,
+         0.909
+        ],
+        [
+         19,
+         0.9054
+        ],
+        [
+         20,
+         0.9019
+        ],
+        [
+         21,
+         0.8984
+        ],
+        [
+         22,
+         0.895
+        ],
+        [
+         23,
+         0.8916
+        ],
+        [
+         24,
+         0.8883
+        ],
+        [
+         25,
+         0.885
+        ],
+        [
+         26,
+         0.8818
+        ],
+        [
+         27,
+         0.8787
+        ],
+        [
+         28,
+         0.8756
+        ],
+        [
+         29,
+         0.8725
+        ],
+        [
+         30,
+         0.8695
+        ],
+        [
+         31,
+         0.8666
+        ],
+        [
+         32,
+         0.8637
+        ],
+        [
+         33,
+         0.8608
+        ],
+        [
+         34,
+         0.858
+        ],
+        [
+         35,
+         0.8552
+        ],
+        [
+         36,
+         0.8525
+        ],
+        [
+         37,
+         0.8499
+        ],
+        [
+         38,
+         0.8472
+        ],
+        [
+         39,
+         0.8447
+        ],
+        [
+         40,
+         0.8421
+        ],
+        [
+         41,
+         0.8397
+        ],
+        [
+         42,
+         0.8372
+        ],
+        [
+         43,
+         0.8348
+        ],
+        [
+         44,
+         0.8324
+        ],
+        [
+         45,
+         0.8301
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2200,
+       "width": 3
+      },
+      {
+       "dot": "d10",
+       "chart": "d",
+       "at": [
+        11,
+        0.9359
+       ],
+       "text": "0.94",
+       "tone": "amber",
+       "dy": -16
+      },
+      {
+       "dot": "d34",
+       "chart": "d",
+       "at": [
+        35.31,
+        0.8544
+       ],
+       "text": "0.85",
+       "tone": "amber",
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "say": "The flat 20-day average moves less, to about 0.89%, because the big day is only one of twenty. GARCH put 0.08 on it; HV20 puts one twentieth, 0.05.",
+     "speak": "The flat 20 day average moves less, to about nought point eight nine percent, because the big day is only one of twenty. GARCH put nought point nought eight on it; H V twenty puts one twentieth, nought point nought five.",
+     "do": [
+      {
+       "series": "hs",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         0.7071
+        ],
+        [
+         1,
+         0.8874
+        ],
+        [
+         20,
+         0.8874
+        ],
+        [
+         21,
+         0.7071
+        ],
+        [
+         45,
+         0.7071
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Then HV20 holds that level for twenty days and, on day 21, drops straight off a cliff, though nothing happened that day. That's the ghost.",
+     "speak": "Then H V twenty holds that level for twenty days and, on day 21, drops straight off a cliff, though nothing happened that day. That's the ghost.",
+     "do": [
+      {
+       "note": "cl",
+       "chart": "d",
+       "at": [
+        22,
+        0.8
+       ],
+       "text": "day 21: off a cliff",
+       "size": 20,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So right after a shock GARCH has usually moved more, and it lets the shock fade gradually instead of all at once.",
+     "do": [
+      {
+       "note": "gl",
+       "chart": "d",
+       "at": [
+        13,
+        1.0
+       ],
+       "text": "GARCH: reacts at once, fades slowly",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Clustering, simulated",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's run the model forward on its own. This is the simulated market from the start, made with alpha 0.08 and beta 0.90 and random normal shocks.",
+     "speak": "Now let's run the model forward on its own. This is the simulated market from the start, made with alpha nought point nought eight and beta nought point nine nought and random normal shocks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "the same simulated market, with its forecast",
+       "size": 22
+      },
+      {
+       "chart": "ra",
+       "x": 40,
+       "y": 48,
+       "w": 720,
+       "h": 180,
+       "title": "daily moves, %",
+       "xd": [
+        0,
+        400
+       ],
+       "yd": [
+        -4,
+        4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -3,
+         "−3"
+        ],
+        [
+         3,
+         "+3"
+        ]
+       ],
+       "xt": [],
+       "pl": 48
+      },
+      {
+       "series": "ras",
+       "chart": "ra",
+       "pts": [
+        [
+         0,
+         -0.323
+        ],
+        [
+         1,
+         -0.096
+        ],
+        [
+         2,
+         0.469
+        ],
+        [
+         3,
+         1.194
+        ],
+        [
+         4,
+         -0.802
+        ],
+        [
+         5,
+         0.346
+        ],
+        [
+         6,
+         0.068
+        ],
+        [
+         7,
+         0.779
+        ],
+        [
+         8,
+         1.129
+        ],
+        [
+         9,
+         -0.0
+        ],
+        [
+         10,
+         -0.003
+        ],
+        [
+         11,
+         0.47
+        ],
+        [
+         12,
+         -0.581
+        ],
+        [
+         13,
+         -0.509
+        ],
+        [
+         14,
+         0.75
+        ],
+        [
+         15,
+         -0.083
+        ],
+        [
+         16,
+         -0.154
+        ],
+        [
+         17,
+         -0.926
+        ],
+        [
+         18,
+         -0.557
+        ],
+        [
+         19,
+         0.093
+        ],
+        [
+         20,
+         -0.545
+        ],
+        [
+         21,
+         -0.157
+        ],
+        [
+         22,
+         0.177
+        ],
+        [
+         23,
+         0.34
+        ],
+        [
+         24,
+         -0.669
+        ],
+        [
+         25,
+         -0.574
+        ],
+        [
+         26,
+         0.11
+        ],
+        [
+         27,
+         -0.642
+        ],
+        [
+         28,
+         0.248
+        ],
+        [
+         29,
+         0.083
+        ],
+        [
+         30,
+         0.265
+        ],
+        [
+         31,
+         -1.276
+        ],
+        [
+         32,
+         0.079
+        ],
+        [
+         33,
+         1.065
+        ],
+        [
+         34,
+         0.415
+        ],
+        [
+         35,
+         -0.241
+        ],
+        [
+         36,
+         0.301
+        ],
+        [
+         37,
+         0.075
+        ],
+        [
+         38,
+         -0.222
+        ],
+        [
+         39,
+         0.426
+        ],
+        [
+         40,
+         -0.366
+        ],
+        [
+         41,
+         -0.021
+        ],
+        [
+         42,
+         1.042
+        ],
+        [
+         43,
+         -0.433
+        ],
+        [
+         44,
+         0.27
+        ],
+        [
+         45,
+         -1.306
+        ],
+        [
+         46,
+         0.009
+        ],
+        [
+         47,
+         0.94
+        ],
+        [
+         48,
+         -0.846
+        ],
+        [
+         49,
+         -0.727
+        ],
+        [
+         50,
+         0.233
+        ],
+        [
+         51,
+         0.243
+        ],
+        [
+         52,
+         -0.19
+        ],
+        [
+         53,
+         0.073
+        ],
+        [
+         54,
+         0.043
+        ],
+        [
+         55,
+         0.326
+        ],
+        [
+         56,
+         0.124
+        ],
+        [
+         57,
+         -0.284
+        ],
+        [
+         58,
+         0.033
+        ],
+        [
+         59,
+         -0.28
+        ],
+        [
+         60,
+         -0.675
+        ],
+        [
+         61,
+         -0.321
+        ],
+        [
+         62,
+         0.167
+        ],
+        [
+         63,
+         0.976
+        ],
+        [
+         64,
+         -0.332
+        ],
+        [
+         65,
+         -0.231
+        ],
+        [
+         66,
+         0.01
+        ],
+        [
+         67,
+         -0.214
+        ],
+        [
+         68,
+         0.473
+        ],
+        [
+         69,
+         0.7
+        ],
+        [
+         70,
+         -0.832
+        ],
+        [
+         71,
+         -0.384
+        ],
+        [
+         72,
+         0.476
+        ],
+        [
+         73,
+         -0.037
+        ],
+        [
+         74,
+         -0.278
+        ],
+        [
+         75,
+         -1.346
+        ],
+        [
+         76,
+         0.198
+        ],
+        [
+         77,
+         0.431
+        ],
+        [
+         78,
+         -0.201
+        ],
+        [
+         79,
+         0.991
+        ],
+        [
+         80,
+         -1.64
+        ],
+        [
+         81,
+         -0.471
+        ],
+        [
+         82,
+         0.22
+        ],
+        [
+         83,
+         0.236
+        ],
+        [
+         84,
+         -0.528
+        ],
+        [
+         85,
+         -0.725
+        ],
+        [
+         86,
+         -1.149
+        ],
+        [
+         87,
+         0.088
+        ],
+        [
+         88,
+         -0.136
+        ],
+        [
+         89,
+         -0.049
+        ],
+        [
+         90,
+         -0.978
+        ],
+        [
+         91,
+         -0.215
+        ],
+        [
+         92,
+         0.175
+        ],
+        [
+         93,
+         -0.991
+        ],
+        [
+         94,
+         1.61
+        ],
+        [
+         95,
+         0.541
+        ],
+        [
+         96,
+         -0.155
+        ],
+        [
+         97,
+         -0.366
+        ],
+        [
+         98,
+         -0.174
+        ],
+        [
+         99,
+         0.408
+        ],
+        [
+         100,
+         -1.029
+        ],
+        [
+         101,
+         0.413
+        ],
+        [
+         102,
+         -0.239
+        ],
+        [
+         103,
+         0.033
+        ],
+        [
+         104,
+         0.678
+        ],
+        [
+         105,
+         -0.811
+        ],
+        [
+         106,
+         -0.742
+        ],
+        [
+         107,
+         0.601
+        ],
+        [
+         108,
+         0.603
+        ],
+        [
+         109,
+         0.95
+        ],
+        [
+         110,
+         0.183
+        ],
+        [
+         111,
+         0.079
+        ],
+        [
+         112,
+         -0.045
+        ],
+        [
+         113,
+         0.83
+        ],
+        [
+         114,
+         0.069
+        ],
+        [
+         115,
+         -0.035
+        ],
+        [
+         116,
+         0.344
+        ],
+        [
+         117,
+         -0.24
+        ],
+        [
+         118,
+         -0.409
+        ],
+        [
+         119,
+         0.757
+        ],
+        [
+         120,
+         -0.037
+        ],
+        [
+         121,
+         1.54
+        ],
+        [
+         122,
+         0.291
+        ],
+        [
+         123,
+         0.092
+        ],
+        [
+         124,
+         -1.025
+        ],
+        [
+         125,
+         -0.476
+        ],
+        [
+         126,
+         0.217
+        ],
+        [
+         127,
+         -1.286
+        ],
+        [
+         128,
+         -0.102
+        ],
+        [
+         129,
+         -0.093
+        ],
+        [
+         130,
+         0.172
+        ],
+        [
+         131,
+         0.248
+        ],
+        [
+         132,
+         0.223
+        ],
+        [
+         133,
+         -0.164
+        ],
+        [
+         134,
+         0.666
+        ],
+        [
+         135,
+         -0.457
+        ],
+        [
+         136,
+         -0.131
+        ],
+        [
+         137,
+         0.081
+        ],
+        [
+         138,
+         -0.19
+        ],
+        [
+         139,
+         -0.39
+        ],
+        [
+         140,
+         0.847
+        ],
+        [
+         141,
+         0.067
+        ],
+        [
+         142,
+         -0.653
+        ],
+        [
+         143,
+         -0.879
+        ],
+        [
+         144,
+         -0.579
+        ],
+        [
+         145,
+         -0.139
+        ],
+        [
+         146,
+         -0.252
+        ],
+        [
+         147,
+         0.443
+        ],
+        [
+         148,
+         0.553
+        ],
+        [
+         149,
+         0.219
+        ],
+        [
+         150,
+         0.685
+        ],
+        [
+         151,
+         -0.251
+        ],
+        [
+         152,
+         0.794
+        ],
+        [
+         153,
+         -1.331
+        ],
+        [
+         154,
+         0.612
+        ],
+        [
+         155,
+         1.126
+        ],
+        [
+         156,
+         -0.771
+        ],
+        [
+         157,
+         -0.018
+        ],
+        [
+         158,
+         0.705
+        ],
+        [
+         159,
+         0.72
+        ],
+        [
+         160,
+         -0.108
+        ],
+        [
+         161,
+         0.146
+        ],
+        [
+         162,
+         0.506
+        ],
+        [
+         163,
+         -0.313
+        ],
+        [
+         164,
+         -0.337
+        ],
+        [
+         165,
+         -0.256
+        ],
+        [
+         166,
+         1.029
+        ],
+        [
+         167,
+         -0.435
+        ],
+        [
+         168,
+         -0.107
+        ],
+        [
+         169,
+         -0.967
+        ],
+        [
+         170,
+         0.583
+        ],
+        [
+         171,
+         0.075
+        ],
+        [
+         172,
+         -0.501
+        ],
+        [
+         173,
+         0.387
+        ],
+        [
+         174,
+         0.219
+        ],
+        [
+         175,
+         0.815
+        ],
+        [
+         176,
+         0.541
+        ],
+        [
+         177,
+         -0.444
+        ],
+        [
+         178,
+         -0.409
+        ],
+        [
+         179,
+         -0.251
+        ],
+        [
+         180,
+         0.73
+        ],
+        [
+         181,
+         -0.19
+        ],
+        [
+         182,
+         0.617
+        ],
+        [
+         183,
+         -1.035
+        ],
+        [
+         184,
+         -1.011
+        ],
+        [
+         185,
+         -0.119
+        ],
+        [
+         186,
+         0.408
+        ],
+        [
+         187,
+         1.239
+        ],
+        [
+         188,
+         -0.764
+        ],
+        [
+         189,
+         0.789
+        ],
+        [
+         190,
+         -0.672
+        ],
+        [
+         191,
+         -0.711
+        ],
+        [
+         192,
+         0.836
+        ],
+        [
+         193,
+         0.191
+        ],
+        [
+         194,
+         -0.467
+        ],
+        [
+         195,
+         0.171
+        ],
+        [
+         196,
+         0.677
+        ],
+        [
+         197,
+         -1.0
+        ],
+        [
+         198,
+         1.577
+        ],
+        [
+         199,
+         1.125
+        ],
+        [
+         200,
+         1.035
+        ],
+        [
+         201,
+         -0.092
+        ],
+        [
+         202,
+         -0.032
+        ],
+        [
+         203,
+         1.075
+        ],
+        [
+         204,
+         -0.251
+        ],
+        [
+         205,
+         0.766
+        ],
+        [
+         206,
+         -0.368
+        ],
+        [
+         207,
+         -0.255
+        ],
+        [
+         208,
+         1.114
+        ],
+        [
+         209,
+         0.062
+        ],
+        [
+         210,
+         1.775
+        ],
+        [
+         211,
+         0.1
+        ],
+        [
+         212,
+         -1.088
+        ],
+        [
+         213,
+         -0.507
+        ],
+        [
+         214,
+         -0.526
+        ],
+        [
+         215,
+         0.841
+        ],
+        [
+         216,
+         0.631
+        ],
+        [
+         217,
+         -1.925
+        ],
+        [
+         218,
+         -1.54
+        ],
+        [
+         219,
+         2.046
+        ],
+        [
+         220,
+         0.662
+        ],
+        [
+         221,
+         -1.173
+        ],
+        [
+         222,
+         -1.641
+        ],
+        [
+         223,
+         0.471
+        ],
+        [
+         224,
+         3.069
+        ],
+        [
+         225,
+         -2.363
+        ],
+        [
+         226,
+         -2.989
+        ],
+        [
+         227,
+         1.283
+        ],
+        [
+         228,
+         1.367
+        ],
+        [
+         229,
+         0.915
+        ],
+        [
+         230,
+         -1.435
+        ],
+        [
+         231,
+         -0.294
+        ],
+        [
+         232,
+         0.002
+        ],
+        [
+         233,
+         -1.33
+        ],
+        [
+         234,
+         -0.489
+        ],
+        [
+         235,
+         1.708
+        ],
+        [
+         236,
+         -0.001
+        ],
+        [
+         237,
+         -0.547
+        ],
+        [
+         238,
+         1.442
+        ],
+        [
+         239,
+         -0.843
+        ],
+        [
+         240,
+         -1.385
+        ],
+        [
+         241,
+         -0.489
+        ],
+        [
+         242,
+         1.903
+        ],
+        [
+         243,
+         0.179
+        ],
+        [
+         244,
+         -1.197
+        ],
+        [
+         245,
+         -0.231
+        ],
+        [
+         246,
+         -0.425
+        ],
+        [
+         247,
+         -0.519
+        ],
+        [
+         248,
+         0.018
+        ],
+        [
+         249,
+         -1.296
+        ],
+        [
+         250,
+         0.062
+        ],
+        [
+         251,
+         0.246
+        ],
+        [
+         252,
+         -1.392
+        ],
+        [
+         253,
+         0.612
+        ],
+        [
+         254,
+         -0.844
+        ],
+        [
+         255,
+         0.343
+        ],
+        [
+         256,
+         0.112
+        ],
+        [
+         257,
+         1.134
+        ],
+        [
+         258,
+         -0.485
+        ],
+        [
+         259,
+         -0.896
+        ],
+        [
+         260,
+         0.032
+        ],
+        [
+         261,
+         0.284
+        ],
+        [
+         262,
+         0.913
+        ],
+        [
+         263,
+         2.073
+        ],
+        [
+         264,
+         0.934
+        ],
+        [
+         265,
+         1.256
+        ],
+        [
+         266,
+         -0.716
+        ],
+        [
+         267,
+         1.178
+        ],
+        [
+         268,
+         -0.382
+        ],
+        [
+         269,
+         1.212
+        ],
+        [
+         270,
+         0.183
+        ],
+        [
+         271,
+         -0.356
+        ],
+        [
+         272,
+         0.42
+        ],
+        [
+         273,
+         0.626
+        ],
+        [
+         274,
+         0.139
+        ],
+        [
+         275,
+         -2.028
+        ],
+        [
+         276,
+         1.225
+        ],
+        [
+         277,
+         0.027
+        ],
+        [
+         278,
+         -1.18
+        ],
+        [
+         279,
+         -0.74
+        ],
+        [
+         280,
+         -1.72
+        ],
+        [
+         281,
+         0.885
+        ],
+        [
+         282,
+         1.996
+        ],
+        [
+         283,
+         -0.077
+        ],
+        [
+         284,
+         1.745
+        ],
+        [
+         285,
+         -0.289
+        ],
+        [
+         286,
+         0.254
+        ],
+        [
+         287,
+         0.776
+        ],
+        [
+         288,
+         -0.629
+        ],
+        [
+         289,
+         1.268
+        ],
+        [
+         290,
+         -1.004
+        ],
+        [
+         291,
+         -1.303
+        ],
+        [
+         292,
+         0.256
+        ],
+        [
+         293,
+         0.092
+        ],
+        [
+         294,
+         0.381
+        ],
+        [
+         295,
+         -1.218
+        ],
+        [
+         296,
+         -0.969
+        ],
+        [
+         297,
+         0.127
+        ],
+        [
+         298,
+         0.032
+        ],
+        [
+         299,
+         0.816
+        ],
+        [
+         300,
+         0.77
+        ],
+        [
+         301,
+         1.678
+        ],
+        [
+         302,
+         -0.803
+        ],
+        [
+         303,
+         1.283
+        ],
+        [
+         304,
+         0.264
+        ],
+        [
+         305,
+         -0.017
+        ],
+        [
+         306,
+         0.793
+        ],
+        [
+         307,
+         0.72
+        ],
+        [
+         308,
+         0.447
+        ],
+        [
+         309,
+         0.304
+        ],
+        [
+         310,
+         -1.829
+        ],
+        [
+         311,
+         -0.544
+        ],
+        [
+         312,
+         0.214
+        ],
+        [
+         313,
+         1.189
+        ],
+        [
+         314,
+         -1.14
+        ],
+        [
+         315,
+         -0.874
+        ],
+        [
+         316,
+         -0.719
+        ],
+        [
+         317,
+         0.41
+        ],
+        [
+         318,
+         -1.031
+        ],
+        [
+         319,
+         0.547
+        ],
+        [
+         320,
+         2.357
+        ],
+        [
+         321,
+         -1.017
+        ],
+        [
+         322,
+         0.942
+        ],
+        [
+         323,
+         0.306
+        ],
+        [
+         324,
+         -0.404
+        ],
+        [
+         325,
+         1.785
+        ],
+        [
+         326,
+         -1.692
+        ],
+        [
+         327,
+         0.076
+        ],
+        [
+         328,
+         0.141
+        ],
+        [
+         329,
+         0.867
+        ],
+        [
+         330,
+         1.281
+        ],
+        [
+         331,
+         0.302
+        ],
+        [
+         332,
+         0.714
+        ],
+        [
+         333,
+         0.914
+        ],
+        [
+         334,
+         -1.018
+        ],
+        [
+         335,
+         0.851
+        ],
+        [
+         336,
+         0.034
+        ],
+        [
+         337,
+         -0.01
+        ],
+        [
+         338,
+         0.337
+        ],
+        [
+         339,
+         0.114
+        ],
+        [
+         340,
+         0.315
+        ],
+        [
+         341,
+         -0.541
+        ],
+        [
+         342,
+         1.763
+        ],
+        [
+         343,
+         0.107
+        ],
+        [
+         344,
+         0.24
+        ],
+        [
+         345,
+         -0.767
+        ],
+        [
+         346,
+         0.898
+        ],
+        [
+         347,
+         -0.162
+        ],
+        [
+         348,
+         0.086
+        ],
+        [
+         349,
+         0.818
+        ],
+        [
+         350,
+         0.845
+        ],
+        [
+         351,
+         0.995
+        ],
+        [
+         352,
+         -0.887
+        ],
+        [
+         353,
+         -0.905
+        ],
+        [
+         354,
+         -0.824
+        ],
+        [
+         355,
+         -0.114
+        ],
+        [
+         356,
+         -1.002
+        ],
+        [
+         357,
+         0.645
+        ],
+        [
+         358,
+         0.767
+        ],
+        [
+         359,
+         0.151
+        ],
+        [
+         360,
+         -0.077
+        ],
+        [
+         361,
+         0.814
+        ],
+        [
+         362,
+         -0.491
+        ],
+        [
+         363,
+         0.854
+        ],
+        [
+         364,
+         0.36
+        ],
+        [
+         365,
+         0.197
+        ],
+        [
+         366,
+         0.93
+        ],
+        [
+         367,
+         -0.205
+        ],
+        [
+         368,
+         -0.175
+        ],
+        [
+         369,
+         -0.407
+        ],
+        [
+         370,
+         0.873
+        ],
+        [
+         371,
+         0.149
+        ],
+        [
+         372,
+         -0.733
+        ],
+        [
+         373,
+         0.132
+        ],
+        [
+         374,
+         -0.562
+        ],
+        [
+         375,
+         0.408
+        ],
+        [
+         376,
+         -0.665
+        ],
+        [
+         377,
+         0.397
+        ],
+        [
+         378,
+         0.333
+        ],
+        [
+         379,
+         1.217
+        ],
+        [
+         380,
+         0.783
+        ],
+        [
+         381,
+         -0.614
+        ],
+        [
+         382,
+         0.434
+        ],
+        [
+         383,
+         1.191
+        ],
+        [
+         384,
+         -0.848
+        ],
+        [
+         385,
+         -0.829
+        ],
+        [
+         386,
+         0.245
+        ],
+        [
+         387,
+         -1.021
+        ],
+        [
+         388,
+         0.319
+        ],
+        [
+         389,
+         0.495
+        ],
+        [
+         390,
+         -0.492
+        ],
+        [
+         391,
+         0.803
+        ],
+        [
+         392,
+         -0.52
+        ],
+        [
+         393,
+         0.634
+        ],
+        [
+         394,
+         -0.015
+        ],
+        [
+         395,
+         0.419
+        ],
+        [
+         396,
+         0.741
+        ],
+        [
+         397,
+         -0.718
+        ],
+        [
+         398,
+         0.631
+        ],
+        [
+         399,
+         0.025
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500,
+       "width": 1.4
+      }
+     ]
+    },
+    {
+     "say": "Underneath is GARCH's own forecast, sigma, day by day. The dashed line is the long-run level, 0.71%.",
+     "speak": "Underneath is GARCH's own forecast, sigma, day by day. The dashed line is the long-run level, nought point seven one percent.",
+     "do": [
+      {
+       "chart": "sg",
+       "x": 40,
+       "y": 238,
+       "w": 720,
+       "h": 190,
+       "title": "GARCH forecast σ, %",
+       "xd": [
+        0,
+        400
+       ],
+       "yd": [
+        0.4,
+        2.0
+       ],
+       "yt": [
+        [
+         0.71,
+         "0.71"
+        ],
+        [
+         1.5,
+         "1.5"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         200,
+         "200"
+        ],
+        [
+         400,
+         "400"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "lr2",
+       "chart": "sg",
+       "pts": [
+        [
+         0,
+         0.7071
+        ],
+        [
+         400,
+         0.7071
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true
+      },
+      {
+       "series": "sgs",
+       "chart": "sg",
+       "pts": [
+        [
+         0,
+         0.707
+        ],
+        [
+         1,
+         0.684
+        ],
+        [
+         2,
+         0.657
+        ],
+        [
+         3,
+         0.645
+        ],
+        [
+         4,
+         0.706
+        ],
+        [
+         5,
+         0.715
+        ],
+        [
+         6,
+         0.692
+        ],
+        [
+         7,
+         0.665
+        ],
+        [
+         8,
+         0.675
+        ],
+        [
+         9,
+         0.723
+        ],
+        [
+         10,
+         0.693
+        ],
+        [
+         11,
+         0.665
+        ],
+        [
+         12,
+         0.652
+        ],
+        [
+         13,
+         0.648
+        ],
+        [
+         14,
+         0.639
+        ],
+        [
+         15,
+         0.65
+        ],
+        [
+         16,
+         0.625
+        ],
+        [
+         17,
+         0.603
+        ],
+        [
+         18,
+         0.637
+        ],
+        [
+         19,
+         0.633
+        ],
+        [
+         20,
+         0.609
+        ],
+        [
+         21,
+         0.606
+        ],
+        [
+         22,
+         0.586
+        ],
+        [
+         23,
+         0.567
+        ],
+        [
+         24,
+         0.555
+        ],
+        [
+         25,
+         0.569
+        ],
+        [
+         26,
+         0.572
+        ],
+        [
+         27,
+         0.553
+        ],
+        [
+         28,
+         0.564
+        ],
+        [
+         29,
+         0.549
+        ],
+        [
+         30,
+         0.531
+        ],
+        [
+         31,
+         0.519
+        ],
+        [
+         32,
+         0.618
+        ],
+        [
+         33,
+         0.595
+        ],
+        [
+         34,
+         0.648
+        ],
+        [
+         35,
+         0.634
+        ],
+        [
+         36,
+         0.613
+        ],
+        [
+         37,
+         0.596
+        ],
+        [
+         38,
+         0.575
+        ],
+        [
+         39,
+         0.558
+        ],
+        [
+         40,
+         0.552
+        ],
+        [
+         41,
+         0.543
+        ],
+        [
+         42,
+         0.525
+        ],
+        [
+         43,
+         0.587
+        ],
+        [
+         44,
+         0.579
+        ],
+        [
+         45,
+         0.564
+        ],
+        [
+         46,
+         0.658
+        ],
+        [
+         47,
+         0.632
+        ],
+        [
+         48,
+         0.663
+        ],
+        [
+         49,
+         0.681
+        ],
+        [
+         50,
+         0.685
+        ],
+        [
+         51,
+         0.661
+        ],
+        [
+         52,
+         0.639
+        ],
+        [
+         53,
+         0.616
+        ],
+        [
+         54,
+         0.594
+        ],
+        [
+         55,
+         0.572
+        ],
+        [
+         56,
+         0.559
+        ],
+        [
+         57,
+         0.541
+        ],
+        [
+         58,
+         0.529
+        ],
+        [
+         59,
+         0.512
+        ],
+        [
+         60,
+         0.502
+        ],
+        [
+         61,
+         0.523
+        ],
+        [
+         62,
+         0.514
+        ],
+        [
+         63,
+         0.5
+        ],
+        [
+         64,
+         0.558
+        ],
+        [
+         65,
+         0.547
+        ],
+        [
+         66,
+         0.532
+        ],
+        [
+         67,
+         0.515
+        ],
+        [
+         68,
+         0.502
+        ],
+        [
+         69,
+         0.505
+        ],
+        [
+         70,
+         0.528
+        ],
+        [
+         71,
+         0.562
+        ],
+        [
+         72,
+         0.553
+        ],
+        [
+         73,
+         0.551
+        ],
+        [
+         74,
+         0.532
+        ],
+        [
+         75,
+         0.521
+        ],
+        [
+         76,
+         0.632
+        ],
+        [
+         77,
+         0.61
+        ],
+        [
+         78,
+         0.6
+        ],
+        [
+         79,
+         0.581
+        ],
+        [
+         80,
+         0.626
+        ],
+        [
+         81,
+         0.76
+        ],
+        [
+         82,
+         0.74
+        ],
+        [
+         83,
+         0.712
+        ],
+        [
+         84,
+         0.686
+        ],
+        [
+         85,
+         0.675
+        ],
+        [
+         86,
+         0.68
+        ],
+        [
+         87,
+         0.729
+        ],
+        [
+         88,
+         0.7
+        ],
+        [
+         89,
+         0.672
+        ],
+        [
+         90,
+         0.646
+        ],
+        [
+         91,
+         0.679
+        ],
+        [
+         92,
+         0.655
+        ],
+        [
+         93,
+         0.631
+        ],
+        [
+         94,
+         0.669
+        ],
+        [
+         95,
+         0.788
+        ],
+        [
+         96,
+         0.769
+        ],
+        [
+         97,
+         0.738
+        ],
+        [
+         98,
+         0.715
+        ],
+        [
+         99,
+         0.687
+        ],
+        [
+         100,
+         0.669
+        ],
+        [
+         101,
+         0.706
+        ],
+        [
+         102,
+         0.687
+        ],
+        [
+         103,
+         0.663
+        ],
+        [
+         104,
+         0.637
+        ],
+        [
+         105,
+         0.642
+        ],
+        [
+         106,
+         0.658
+        ],
+        [
+         107,
+         0.666
+        ],
+        [
+         108,
+         0.662
+        ],
+        [
+         109,
+         0.658
+        ],
+        [
+         110,
+         0.687
+        ],
+        [
+         111,
+         0.662
+        ],
+        [
+         112,
+         0.636
+        ],
+        [
+         113,
+         0.612
+        ],
+        [
+         114,
+         0.634
+        ],
+        [
+         115,
+         0.61
+        ],
+        [
+         116,
+         0.587
+        ],
+        [
+         117,
+         0.574
+        ],
+        [
+         118,
+         0.558
+        ],
+        [
+         119,
+         0.551
+        ],
+        [
+         120,
+         0.574
+        ],
+        [
+         121,
+         0.554
+        ],
+        [
+         122,
+         0.69
+        ],
+        [
+         123,
+         0.667
+        ],
+        [
+         124,
+         0.641
+        ],
+        [
+         125,
+         0.681
+        ],
+        [
+         126,
+         0.668
+        ],
+        [
+         127,
+         0.644
+        ],
+        [
+         128,
+         0.718
+        ],
+        [
+         129,
+         0.689
+        ],
+        [
+         130,
+         0.662
+        ],
+        [
+         131,
+         0.638
+        ],
+        [
+         132,
+         0.617
+        ],
+        [
+         133,
+         0.597
+        ],
+        [
+         134,
+         0.577
+        ],
+        [
+         135,
+         0.588
+        ],
+        [
+         136,
+         0.581
+        ],
+        [
+         137,
+         0.561
+        ],
+        [
+         138,
+         0.542
+        ],
+        [
+         139,
+         0.527
+        ],
+        [
+         140,
+         0.522
+        ],
+        [
+         141,
+         0.559
+        ],
+        [
+         142,
+         0.54
+        ],
+        [
+         143,
+         0.553
+        ],
+        [
+         144,
+         0.59
+        ],
+        [
+         145,
+         0.591
+        ],
+        [
+         146,
+         0.571
+        ],
+        [
+         147,
+         0.556
+        ],
+        [
+         148,
+         0.551
+        ],
+        [
+         149,
+         0.555
+        ],
+        [
+         150,
+         0.539
+        ],
+        [
+         151,
+         0.556
+        ],
+        [
+         152,
+         0.542
+        ],
+        [
+         153,
+         0.57
+        ],
+        [
+         154,
+         0.666
+        ],
+        [
+         155,
+         0.663
+        ],
+        [
+         156,
+         0.712
+        ],
+        [
+         157,
+         0.717
+        ],
+        [
+         158,
+         0.687
+        ],
+        [
+         159,
+         0.689
+        ],
+        [
+         160,
+         0.692
+        ],
+        [
+         161,
+         0.665
+        ],
+        [
+         162,
+         0.64
+        ],
+        [
+         163,
+         0.632
+        ],
+        [
+         164,
+         0.614
+        ],
+        [
+         165,
+         0.599
+        ],
+        [
+         166,
+         0.581
+        ],
+        [
+         167,
+         0.631
+        ],
+        [
+         168,
+         0.62
+        ],
+        [
+         169,
+         0.597
+        ],
+        [
+         170,
+         0.637
+        ],
+        [
+         171,
+         0.634
+        ],
+        [
+         172,
+         0.61
+        ],
+        [
+         173,
+         0.604
+        ],
+        [
+         174,
+         0.592
+        ],
+        [
+         175,
+         0.574
+        ],
+        [
+         176,
+         0.6
+        ],
+        [
+         177,
+         0.598
+        ],
+        [
+         178,
+         0.589
+        ],
+        [
+         179,
+         0.58
+        ],
+        [
+         180,
+         0.563
+        ],
+        [
+         181,
+         0.582
+        ],
+        [
+         182,
+         0.563
+        ],
+        [
+         183,
+         0.571
+        ],
+        [
+         184,
+         0.624
+        ],
+        [
+         185,
+         0.665
+        ],
+        [
+         186,
+         0.639
+        ],
+        [
+         187,
+         0.626
+        ],
+        [
+         188,
+         0.696
+        ],
+        [
+         189,
+         0.702
+        ],
+        [
+         190,
+         0.71
+        ],
+        [
+         191,
+         0.707
+        ],
+        [
+         192,
+         0.707
+        ],
+        [
+         193,
+         0.718
+        ],
+        [
+         194,
+         0.691
+        ],
+        [
+         195,
+         0.676
+        ],
+        [
+         196,
+         0.651
+        ],
+        [
+         197,
+         0.654
+        ],
+        [
+         198,
+         0.689
+        ],
+        [
+         199,
+         0.798
+        ],
+        [
+         200,
+         0.827
+        ],
+        [
+         201,
+         0.843
+        ],
+        [
+         202,
+         0.807
+        ],
+        [
+         203,
+         0.772
+        ],
+        [
+         204,
+         0.799
+        ],
+        [
+         205,
+         0.768
+        ],
+        [
+         206,
+         0.767
+        ],
+        [
+         207,
+         0.742
+        ],
+        [
+         208,
+         0.714
+        ],
+        [
+         209,
+         0.754
+        ],
+        [
+         210,
+         0.722
+        ],
+        [
+         211,
+         0.855
+        ],
+        [
+         212,
+         0.818
+        ],
+        [
+         213,
+         0.841
+        ],
+        [
+         214,
+         0.817
+        ],
+        [
+         215,
+         0.795
+        ],
+        [
+         216,
+         0.797
+        ],
+        [
+         217,
+         0.784
+        ],
+        [
+         218,
+         0.927
+        ],
+        [
+         219,
+         0.986
+        ],
+        [
+         220,
+         1.105
+        ],
+        [
+         221,
+         1.069
+        ],
+        [
+         222,
+         1.072
+        ],
+        [
+         223,
+         1.122
+        ],
+        [
+         224,
+         1.078
+        ],
+        [
+         225,
+         1.345
+        ],
+        [
+         226,
+         1.444
+        ],
+        [
+         227,
+         1.613
+        ],
+        [
+         228,
+         1.576
+        ],
+        [
+         229,
+         1.547
+        ],
+        [
+         230,
+         1.494
+        ],
+        [
+         231,
+         1.477
+        ],
+        [
+         232,
+         1.408
+        ],
+        [
+         233,
+         1.339
+        ],
+        [
+         234,
+         1.329
+        ],
+        [
+         235,
+         1.272
+        ],
+        [
+         236,
+         1.304
+        ],
+        [
+         237,
+         1.241
+        ],
+        [
+         238,
+         1.191
+        ],
+        [
+         239,
+         1.206
+        ],
+        [
+         240,
+         1.173
+        ],
+        [
+         241,
+         1.184
+        ],
+        [
+         242,
+         1.136
+        ],
+        [
+         243,
+         1.209
+        ],
+        [
+         244,
+         1.152
+        ],
+        [
+         245,
+         1.149
+        ],
+        [
+         246,
+         1.096
+        ],
+        [
+         247,
+         1.052
+        ],
+        [
+         248,
+         1.013
+        ],
+        [
+         249,
+         0.967
+        ],
+        [
+         250,
+         0.993
+        ],
+        [
+         251,
+         0.947
+        ],
+        [
+         252,
+         0.907
+        ],
+        [
+         253,
+         0.951
+        ],
+        [
+         254,
+         0.924
+        ],
+        [
+         255,
+         0.914
+        ],
+        [
+         256,
+         0.878
+        ],
+        [
+         257,
+         0.84
+        ],
+        [
+         258,
+         0.865
+        ],
+        [
+         259,
+         0.838
+        ],
+        [
+         260,
+         0.84
+        ],
+        [
+         261,
+         0.803
+        ],
+        [
+         262,
+         0.773
+        ],
+        [
+         263,
+         0.784
+        ],
+        [
+         264,
+         0.952
+        ],
+        [
+         265,
+         0.946
+        ],
+        [
+         266,
+         0.971
+        ],
+        [
+         267,
+         0.948
+        ],
+        [
+         268,
+         0.965
+        ],
+        [
+         269,
+         0.927
+        ],
+        [
+         270,
+         0.949
+        ],
+        [
+         271,
+         0.907
+        ],
+        [
+         272,
+         0.872
+        ],
+        [
+         273,
+         0.842
+        ],
+        [
+         274,
+         0.824
+        ],
+        [
+         275,
+         0.789
+        ],
+        [
+         276,
+         0.949
+        ],
+        [
+         277,
+         0.97
+        ],
+        [
+         278,
+         0.925
+        ],
+        [
+         279,
+         0.944
+        ],
+        [
+         280,
+         0.925
+        ],
+        [
+         281,
+         1.009
+        ],
+        [
+         282,
+         0.994
+        ],
+        [
+         283,
+         1.104
+        ],
+        [
+         284,
+         1.052
+        ],
+        [
+         285,
+         1.118
+        ],
+        [
+         286,
+         1.069
+        ],
+        [
+         287,
+         1.021
+        ],
+        [
+         288,
+         0.998
+        ],
+        [
+         289,
+         0.969
+        ],
+        [
+         290,
+         0.992
+        ],
+        [
+         291,
+         0.988
+        ],
+        [
+         292,
+         1.012
+        ],
+        [
+         293,
+         0.968
+        ],
+        [
+         294,
+         0.924
+        ],
+        [
+         295,
+         0.889
+        ],
+        [
+         296,
+         0.916
+        ],
+        [
+         297,
+         0.917
+        ],
+        [
+         298,
+         0.876
+        ],
+        [
+         299,
+         0.837
+        ],
+        [
+         300,
+         0.833
+        ],
+        [
+         301,
+         0.826
+        ],
+        [
+         302,
+         0.922
+        ],
+        [
+         303,
+         0.909
+        ],
+        [
+         304,
+         0.941
+        ],
+        [
+         305,
+         0.901
+        ],
+        [
+         306,
+         0.861
+        ],
+        [
+         307,
+         0.853
+        ],
+        [
+         308,
+         0.84
+        ],
+        [
+         309,
+         0.813
+        ],
+        [
+         310,
+         0.783
+        ],
+        [
+         311,
+         0.911
+        ],
+        [
+         312,
+         0.883
+        ],
+        [
+         313,
+         0.846
+        ],
+        [
+         314,
+         0.876
+        ],
+        [
+         315,
+         0.897
+        ],
+        [
+         316,
+         0.892
+        ],
+        [
+         317,
+         0.876
+        ],
+        [
+         318,
+         0.845
+        ],
+        [
+         319,
+         0.859
+        ],
+        [
+         320,
+         0.835
+        ],
+        [
+         321,
+         1.04
+        ],
+        [
+         322,
+         1.033
+        ],
+        [
+         323,
+         1.02
+        ],
+        [
+         324,
+         0.977
+        ],
+        [
+         325,
+         0.939
+        ],
+        [
+         326,
+         1.029
+        ],
+        [
+         327,
+         1.092
+        ],
+        [
+         328,
+         1.041
+        ],
+        [
+         329,
+         0.993
+        ],
+        [
+         330,
+         0.979
+        ],
+        [
+         331,
+         1.002
+        ],
+        [
+         332,
+         0.959
+        ],
+        [
+         333,
+         0.938
+        ],
+        [
+         334,
+         0.932
+        ],
+        [
+         335,
+         0.935
+        ],
+        [
+         336,
+         0.925
+        ],
+        [
+         337,
+         0.883
+        ],
+        [
+         338,
+         0.843
+        ],
+        [
+         339,
+         0.812
+        ],
+        [
+         340,
+         0.778
+        ],
+        [
+         341,
+         0.75
+        ],
+        [
+         342,
+         0.734
+        ],
+        [
+         343,
+         0.863
+        ],
+        [
+         344,
+         0.825
+        ],
+        [
+         345,
+         0.792
+        ],
+        [
+         346,
+         0.788
+        ],
+        [
+         347,
+         0.796
+        ],
+        [
+         348,
+         0.763
+        ],
+        [
+         349,
+         0.731
+        ],
+        [
+         350,
+         0.738
+        ],
+        [
+         351,
+         0.747
+        ],
+        [
+         352,
+         0.769
+        ],
+        [
+         353,
+         0.778
+        ],
+        [
+         354,
+         0.787
+        ],
+        [
+         355,
+         0.789
+        ],
+        [
+         356,
+         0.756
+        ],
+        [
+         357,
+         0.777
+        ],
+        [
+         358,
+         0.766
+        ],
+        [
+         359,
+         0.765
+        ],
+        [
+         360,
+         0.734
+        ],
+        [
+         361,
+         0.704
+        ],
+        [
+         362,
+         0.713
+        ],
+        [
+         363,
+         0.698
+        ],
+        [
+         364,
+         0.712
+        ],
+        [
+         365,
+         0.69
+        ],
+        [
+         366,
+         0.665
+        ],
+        [
+         367,
+         0.691
+        ],
+        [
+         368,
+         0.665
+        ],
+        [
+         369,
+         0.641
+        ],
+        [
+         370,
+         0.627
+        ],
+        [
+         371,
+         0.652
+        ],
+        [
+         372,
+         0.628
+        ],
+        [
+         373,
+         0.638
+        ],
+        [
+         374,
+         0.615
+        ],
+        [
+         375,
+         0.613
+        ],
+        [
+         376,
+         0.601
+        ],
+        [
+         377,
+         0.609
+        ],
+        [
+         378,
+         0.597
+        ],
+        [
+         379,
+         0.583
+        ],
+        [
+         380,
+         0.659
+        ],
+        [
+         381,
+         0.671
+        ],
+        [
+         382,
+         0.667
+        ],
+        [
+         383,
+         0.652
+        ],
+        [
+         384,
+         0.712
+        ],
+        [
+         385,
+         0.723
+        ],
+        [
+         386,
+         0.732
+        ],
+        [
+         387,
+         0.705
+        ],
+        [
+         388,
+         0.735
+        ],
+        [
+         389,
+         0.711
+        ],
+        [
+         390,
+         0.696
+        ],
+        [
+         391,
+         0.682
+        ],
+        [
+         392,
+         0.693
+        ],
+        [
+         393,
+         0.681
+        ],
+        [
+         394,
+         0.678
+        ],
+        [
+         395,
+         0.651
+        ],
+        [
+         396,
+         0.637
+        ],
+        [
+         397,
+         0.647
+        ],
+        [
+         398,
+         0.654
+        ],
+        [
+         399,
+         0.653
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2600,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "When the big days arrive, the forecast jumps within a day or two. And because the forecast is high, the next shocks tend to be big too. That's the clustering, made by the model.",
+     "do": [
+      {
+       "note": "s1",
+       "chart": "sg",
+       "at": [
+        215,
+        1.6126791317479363
+       ],
+       "text": "reacts at once",
+       "size": 19,
+       "tone": "red",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Then, when the market goes quiet, the forecast doesn't snap back. It slides down gradually towards the dashed line. That slow slide is the persistence near one. A higher beta would make it slower still.",
+     "do": [
+      {
+       "note": "s2",
+       "chart": "sg",
+       "at": [
+        257,
+        1.45
+       ],
+       "text": "fades slowly",
+       "size": 19,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: March 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This happened for real in March 2020. On the nineteenth of February the S&P 500 closed at a record high, and the VIX was 14.38.",
+     "speak": "This happened for real in March 2020. On the nineteenth of February the S and P 500 closed at a record high, and the VIX was fourteen point three eight.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "S&P 500 daily moves, March 2020",
+       "size": 24
+      },
+      {
+       "box": "f19",
+       "x": 30,
+       "y": 70,
+       "w": 250,
+       "h": 76,
+       "text": "19 Feb",
+       "size": 20,
+       "sub": "record high · VIX 14.38",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Any GARCH model fitted to those calm months forecast a quiet March: nothing to react to.",
+     "do": [
+      {
+       "box": "fq",
+       "x": 30,
+       "y": 160,
+       "w": 250,
+       "h": 76,
+       "text": "GARCH says:",
+       "size": 20,
+       "sub": "a quiet March",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the virus spread outside China, and the big days came in a clump, in both directions. Down 7.6% on the ninth. Down 9.5% on the twelfth. Up 9.3% on the thirteenth. Down about 12% on the sixteenth. Up more than 9% on the twenty-fourth.",
+     "speak": "Then the virus spread outside China, and the big days came in a clump, in both directions. Down 7 point six percent on the ninth. Down 9 point five percent on the twelfth. Up 9 point three percent on the thirteenth. Down about 12 percent on the sixteenth. Up more than 9 percent on the twenty fourth.",
+     "do": [
+      {
+       "chart": "mc",
+       "x": 300,
+       "y": 62,
+       "w": 470,
+       "h": 340,
+       "title": "",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        -14,
+        12
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -10,
+         "−10%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "+10%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "9 Mar"
+        ],
+        [
+         2,
+         "12"
+        ],
+        [
+         3,
+         "13"
+        ],
+        [
+         4,
+         "16"
+        ],
+        [
+         5,
+         "24"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "bars": "mcb",
+       "chart": "mc",
+       "data": [
+        [
+         1,
+         -7.6,
+         "−7.6",
+         "red"
+        ],
+        [
+         2,
+         -9.5,
+         "−9.5",
+         "red"
+        ],
+        [
+         3,
+         9.3,
+         "+9.3",
+         "green"
+        ],
+        [
+         4,
+         -12.0,
+         "−12",
+         "red"
+        ],
+        [
+         5,
+         9.4,
+         "+9.4",
+         "green"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "Market-wide circuit breakers, which halt trading after a 7% fall, tripped on four days in two weeks. On the sixteenth the VIX closed at 82.69, above its 2008 closing high.",
+     "speak": "Market wide circuit breakers, which halt trading after a 7 percent fall, tripped on four days in two weeks. On the sixteenth the VIX closed at eighty two point six nine, above its 2008 closing high.",
+     "do": [
+      {
+       "box": "cb",
+       "x": 30,
+       "y": 250,
+       "w": 250,
+       "h": 76,
+       "text": "4 circuit breakers",
+       "size": 20,
+       "sub": "in two weeks",
+       "tone": "red"
+      },
+      {
+       "box": "vx",
+       "x": 30,
+       "y": 340,
+       "w": 250,
+       "h": 76,
+       "text": "16 Mar: VIX 82.69",
+       "size": 20,
+       "sub": "a record close",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Look at the up days. A 9.3% rise enters the recipe squared, exactly like a 9.3% fall, and pushes the next forecast up just as hard. And after the worst passed, volatility stayed raised for months: the slow fade.",
+     "speak": "Look at the up days. A 9 point three percent rise enters the recipe squared, exactly like a 9 point three percent fall, and pushes the next forecast up just as hard. And after the worst passed, volatility stayed raised for months: the slow fade.",
+     "do": [
+      {
+       "pulse": "mcb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the chain, link by link. The shock: growth repriced in days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the chain, link by link",
+       "size": 24
+      },
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 70,
+       "w": 126,
+       "h": 96,
+       "text": "shock",
+       "size": 18,
+       "sub": "news",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Volatility-targeting funds saw realised volatility jump, and their rules forced them to sell into the fall. Dealers quoted wider and smaller, so each order moved the price further.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 180,
+       "y": 70,
+       "w": 126,
+       "h": 96,
+       "text": "vol funds",
+       "size": 18,
+       "sub": "must sell",
+       "tone": "blue"
+      },
+      {
+       "box": "k3",
+       "x": 330,
+       "y": 70,
+       "w": 126,
+       "h": 96,
+       "text": "dealers",
+       "size": 18,
+       "sub": "quote wider",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ]
+      },
+      {
+       "arrow": [
+        "k2",
+        "k3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The starred link is this lesson. Yesterday's big move, of either sign, raised today's forecast. The outcome: four circuit-breaker days and a record VIX.",
+     "do": [
+      {
+       "box": "k4",
+       "x": 480,
+       "y": 70,
+       "w": 126,
+       "h": 96,
+       "text": "★ clustering",
+       "size": 18,
+       "sub": "σ² climbs",
+       "tone": "amber"
+      },
+      {
+       "box": "k5",
+       "x": 630,
+       "y": 70,
+       "w": 126,
+       "h": 96,
+       "text": "outcome",
+       "size": 18,
+       "sub": "halts",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "k3",
+        "k4"
+       ]
+      },
+      {
+       "arrow": [
+        "k4",
+        "k5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But notice the limit. GARCH only learns from past returns. The move from calm to storm came from news outside the price series, so it caught up only once the big days had printed.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 76,
+       "text": "it can't see the first shock coming",
+       "size": 22,
+       "sub": "it learns only from past returns",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Plain GARCH is also symmetric, and usually paired with normal shocks. The March days were too big to be normal draws even around a raised sigma. So practitioners use fat-tailed shocks, called Student-t, or lopsided versions called GJR and EGARCH.",
+     "speak": "Plain GARCH is also symmetric, and usually paired with normal shocks. The March days were too big to be normal draws even around a raised sigma. So practitioners use fat tailed shocks, called Student t, or lopsided versions called G J R and E GARCH.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 76,
+       "text": "too big for normal shocks",
+       "size": 22,
+       "sub": "fixes: Student-t shocks, GJR, EGARCH",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The model describes how a storm persists. Not when one starts.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 405,
+       "text": "how a storm persists, not when one starts",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The 12 March drill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a drill from the lesson. It's the close on the twelfth of March 2020. The S&P fell 7.6% on Monday and 9.5% today. You size a position so its expected daily swing in dollars stays fixed.",
+     "speak": "Now a drill from the lesson. It's the close on the twelfth of March 2020. The S and P fell 7 point six percent on Monday and 9 point five percent today. You size a position so its expected daily swing in dollars stays fixed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "close, 12 March 2020: which volatility number?",
+       "size": 24
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "A: the calm pre-February",
+       "size": 20,
+       "sub": "volatility",
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "B: a GARCH forecast",
+       "size": 20,
+       "sub": "updated with today's close",
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "C: keep size, go long",
+       "size": 20,
+       "sub": "a bounce is due",
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "D: a 20-day average",
+       "size": 20,
+       "sub": "of squared returns",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Which volatility number do you use for tomorrow? Pause and decide.",
+     "ask": {
+      "q": "12 March 2020: which volatility number do you size with tomorrow?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "B. The GARCH forecast has jumped with the two huge days, so a fixed-risk position has to shrink. And it will fade gradually, not snap back.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "note": "ok",
+       "x": 585,
+       "y": 264,
+       "text": "✓ B: shrink the size",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A is the long-run level, and today is nowhere near it. C bets on direction, which GARCH says nothing about. D sees the shock but under-reacts, and will drop off a cliff three weeks later.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o3"
+      },
+      {
+       "dim": "o4"
+      }
+     ]
+    },
+    {
+     "say": "What happened? The next day the S&P rose 9.3%. Big days kept coming in both directions, and volatility stayed raised for months.",
+     "speak": "What happened? The next day the S and P rose 9 point three percent. Big days kept coming in both directions, and volatility stayed raised for months.",
+     "do": [
+      {
+       "box": "wh",
+       "x": 120,
+       "y": 290,
+       "w": 560,
+       "h": 76,
+       "text": "next day: +9.3%",
+       "size": 22,
+       "sub": "big days kept coming, both ways",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, omega, alpha and beta are fitted by maximum likelihood: the values that make the returns we actually saw most likely. It's refitted as new data arrives.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "fitted by maximum likelihood, then used for…",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Then the daily forecast feeds four kinds of job. Vol targeting: shrink a position automatically when the market gets choppier.",
+     "do": [
+      {
+       "icon": "i1",
+       "name": "scales",
+       "x": 40,
+       "y": 70,
+       "s": 0.85,
+       "label": "vol targeting",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Stop distances, and comparing against the volatility implied by option prices. Value at risk, a daily estimate of how much a book could lose.",
+     "do": [
+      {
+       "icon": "i2",
+       "name": "shield",
+       "x": 230,
+       "y": 70,
+       "s": 0.85,
+       "label": "stops & options",
+       "tone": "blue"
+      },
+      {
+       "icon": "i3",
+       "name": "warn",
+       "x": 420,
+       "y": 70,
+       "s": 0.85,
+       "label": "value at risk",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And price bands: the width of a forecast band around a level. That's the use closest to this desk.",
+     "do": [
+      {
+       "icon": "i4",
+       "name": "thermo",
+       "x": 610,
+       "y": 70,
+       "s": 0.85,
+       "label": "price bands",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Desks often extend it. Asymmetric versions let a fall raise volatility more than an equal rise, the leverage effect.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 76,
+       "text": "asymmetric versions (GJR, EGARCH)",
+       "size": 22,
+       "sub": "a fall raises volatility more than a rise",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Others use range-based estimators, built from the day's high, low, open and close.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 76,
+       "text": "range-based estimators",
+       "size": 22,
+       "sub": "high, low, open and close",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "On this desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This project runs GARCH one-one in production, for the index asset class, which is the Nasdaq future, NQ.",
+     "speak": "This project runs GARCH one one in production, for the index asset class, which is the Nasdaq future, N Q.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "this project's settings",
+       "size": 24
+      },
+      {
+       "box": "n1",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 76,
+       "text": "index (NQ): GARCH(1,1), α = 0.06, β = 0.87",
+       "size": 21,
+       "sub": "interim since 19 Jun 2026 · persistence 0.93 · half-life ≈ 9.5 d",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Alpha is 0.06, with an interim beta of 0.87 since June 2026: persistence 0.93, a half-life of about nine and a half days. Much quicker to forget than the worked example.",
+     "speak": "Alpha is nought point nought six, with an interim beta of nought point eight seven since June 2026: persistence nought point nine three, a half life of about nine and a half days. Much quicker to forget than the worked example.",
+     "do": [
+      {
+       "pulse": "n1"
+      }
+     ]
+    },
+    {
+     "say": "The old beta, 0.91, is kept as a comparison column. That's persistence 0.97 and a half-life of about 23 days.",
+     "speak": "The old beta, nought point nine one, is kept as a comparison column. That's persistence nought point nine seven and a half life of about 23 days.",
+     "do": [
+      {
+       "box": "n2",
+       "x": 40,
+       "y": 152,
+       "w": 720,
+       "h": 70,
+       "text": "legacy column: β = 0.91",
+       "size": 22,
+       "sub": "persistence 0.97 · half-life ≈ 23 days",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Gold and currencies use a different estimator, Yang-Zhang, which is range-based. Gold switched to it from HV20 at the end of June 2026.",
+     "speak": "Gold and currencies use a different estimator, Yang-Zhang, which is range-based. Gold switched to it from H V twenty at the end of June 2026.",
+     "do": [
+      {
+       "box": "n3",
+       "x": 40,
+       "y": 232,
+       "w": 720,
+       "h": 70,
+       "text": "gold and FX: Yang-Zhang",
+       "size": 22,
+       "sub": "gold switched from HV20 on 30 June 2026",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "None of this claims GARCH wins. The Vol Horse Race scores it against HV, Yang-Zhang and HAR-RV, market by market, out of sample.",
+     "speak": "None of this claims GARCH wins. The Vol Horse Race scores it against H V, Yang Zhang and HAR R V, market by market, out of sample.",
+     "do": [
+      {
+       "box": "n4",
+       "x": 40,
+       "y": 312,
+       "w": 720,
+       "h": 70,
+       "text": "not a claim GARCH wins",
+       "size": 22,
+       "sub": "the Vol Horse Race scores them out of sample",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And the first forecasts start at the long-run level: the model's own best guess before it has seen anything.",
+     "do": [
+      {
+       "note": "n5",
+       "x": 400,
+       "y": 412,
+       "text": "start value = the long-run level: the no-information guess",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five common mistakes. One: treating a spike as a permanent change. Check the persistence to see how fast it should fade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "five ways GARCH gets misread",
+       "size": 24
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 66,
+       "w": 350,
+       "h": 80,
+       "text": "1. a spike ≠ a new regime",
+       "size": 20,
+       "sub": "check α + β",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: treating the forecast as truth. Judge it out of sample against what actually happened.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 410,
+       "y": 66,
+       "w": 350,
+       "h": 80,
+       "text": "2. a forecast ≠ the truth",
+       "size": 20,
+       "sub": "score it out of sample",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: tune loosely and alpha plus beta can slip to one or above, and the forecast stops coming home.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 166,
+       "w": 350,
+       "h": 80,
+       "text": "3. α + β slips to ≥ 1",
+       "size": 20,
+       "sub": "the forecast never settles",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: too little history gives numbers that look fine in sample and travel badly.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 410,
+       "y": 166,
+       "w": 350,
+       "h": 80,
+       "text": "4. too short a history",
+       "size": 20,
+       "sub": "fits well, travels badly",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: the basic model treats a rise and a fall the same, though markets often react more to falls. A known simplification, not a bug.",
+     "do": [
+      {
+       "box": "m5",
+       "x": 225,
+       "y": 266,
+       "w": 350,
+       "h": 80,
+       "text": "5. it's symmetric",
+       "size": 20,
+       "sub": "falls often matter more",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did this desk's own tests find? The lesson's claim, that the size of moves clusters, was tested at a much shorter clock: fifteen minutes to the next hour.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "desk test: tape-speed-persistence",
+       "size": 24
+      },
+      {
+       "box": "v",
+       "x": 220,
+       "y": 70,
+       "w": 360,
+       "h": 70,
+       "text": "held up",
+       "size": 26,
+       "sub": "validated",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A slow fifteen-minute approach was followed by a slow hour, and a fast one by a fast hour. That held in 68 of 68 cells, across 17 currency pairs and markets.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 76,
+       "text": "slow → slow hour · fast → fast hour",
+       "size": 22,
+       "sub": "68 of 68 cells, across 17 pairs",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And it was the same at random prices, not just at chart levels. So it is a property of the tape itself, not of levels.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 76,
+       "text": "same at random prices",
+       "size": 22,
+       "sub": "a property of the tape, not of levels",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's GARCH's idea on a shorter clock. But read it the way the desk does: it says how fast the next hour will run, never which way.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 76,
+       "text": "pace, not direction",
+       "size": 22,
+       "sub": "a description, not a trade signal",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Volatility clusters. Big moves of either sign follow big moves, and calm follows calm, even though direction stays close to unpredictable.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 36,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "size has memory; direction doesn't",
+       "size": 22,
+       "sub": "big moves cluster, of either sign",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "GARCH one-one builds tomorrow's variance from three pieces: a floor, a reaction to yesterday's squared shock, and inertia from yesterday's own forecast.",
+     "speak": "GARCH one one builds tomorrow's variance from three pieces: a floor, a reaction to yesterday's squared shock, and inertia from yesterday's own forecast.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "σ²ₜ = ω + α ε²ₜ₋₁ + β σ²ₜ₋₁",
+       "size": 22,
+       "sub": "floor + reaction + inertia",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Alpha plus beta is the persistence. It must stay below one, and it sets the half-life of a spike. It reacts to a storm at once, but it can't see one coming.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "α + β < 1: the persistence",
+       "size": 22,
+       "sub": "sets the half-life · can't see the first shock",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calculator, the sliders and more practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the calculator, the sliders, and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

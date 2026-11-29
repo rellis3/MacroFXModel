@@ -1,0 +1,2072 @@
+{
+ "slug": "four-markets-four-questions",
+ "hash": "15fcefcd",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1194.751,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.117,
+     "Picture four screens on a trading desk."
+    ],
+    [
+     5.397,
+     8.341,
+     "Stocks, government bonds, the VIX, and currencies."
+    ]
+   ],
+   "end": 8.341
+  },
+  {
+   "start": 9.091,
+   "sents": [
+    [
+     9.091,
+     11.481,
+     "Some days they all seem to disagree."
+    ],
+    [
+     11.761,
+     15.131,
+     "And you can't tell whether today is a good day or a bad day."
+    ]
+   ],
+   "end": 15.131
+  },
+  {
+   "start": 15.881,
+   "sents": [
+    [
+     15.881,
+     17.161,
+     "That's the trap."
+    ],
+    [
+     17.441,
+     20.855,
+     "You're treating every number as a vote on the same question."
+    ],
+    [
+     21.135,
+     23.375,
+     "They aren't answering the same question."
+    ]
+   ],
+   "end": 23.375
+  },
+  {
+   "start": 24.125,
+   "sents": [
+    [
+     24.125,
+     26.087,
+     "Stocks price future earnings."
+    ],
+    [
+     26.367,
+     29.546,
+     "Bonds price the rate path and the demand for safety."
+    ],
+    [
+     29.826,
+     32.087,
+     "Options price the size of moves."
+    ],
+    [
+     32.367,
+     35.162,
+     "Currencies price one money against another."
+    ]
+   ],
+   "end": 35.162
+  },
+  {
+   "start": 35.912,
+   "sents": [
+    [
+     35.912,
+     41.608,
+     "Once you know which question each one answers, disagreement stops being noise and becomes information."
+    ],
+    [
+     41.888,
+     44.448,
+     "This lesson puts all four on one board."
+    ]
+   ],
+   "end": 44.448
+  },
+  {
+   "start": 45.748,
+   "sents": [
+    [
+     45.748,
+     48.329,
+     "Picture four witnesses to the same event."
+    ],
+    [
+     48.609,
+     50.017,
+     "A mood reader."
+    ],
+    [
+     50.297,
+     53.049,
+     "A banker who knows where interest rates are heading."
+    ],
+    [
+     53.329,
+     55.484,
+     "An insurer who prices risk."
+    ],
+    [
+     55.764,
+     59.519,
+     "And a money-changer who sees which currencies people are queuing for."
+    ]
+   ],
+   "end": 59.519
+  },
+  {
+   "start": 60.269,
+   "sents": [
+    [
+     60.269,
+     64.279,
+     "Ask the insurer, is it going up or down, and you'll get a useless answer."
+    ],
+    [
+     64.559,
+     66.543,
+     "That isn't their expertise."
+    ]
+   ],
+   "end": 66.543
+  },
+  {
+   "start": 67.293,
+   "sents": [
+    [
+     67.293,
+     71.923,
+     "Ask them, how big a move should I insure against, and they're the best witness you have."
+    ]
+   ],
+   "end": 71.923
+  },
+  {
+   "start": 72.673,
+   "sents": [
+    [
+     72.673,
+     75.361,
+     "Usually the four tell compatible stories."
+    ],
+    [
+     75.641,
+     83.214,
+     "When one contradicts the rest, like the banker selling the safest asset in the room while the mood reader panics, listen to that one most closely."
+    ],
+    [
+     83.494,
+     86.139,
+     "Something unusual is forcing their hand."
+    ]
+   ],
+   "end": 86.139
+  },
+  {
+   "start": 86.889,
+   "sents": [
+    [
+     86.889,
+     90.58,
+     "For a five-year-old: four friends watch one football match."
+    ],
+    [
+     90.86,
+     99.073,
+     "One reports how excited the crowd is, one how safe people want to be, one how wild the game might get, one which scarves everyone's buying."
+    ],
+    [
+     99.353,
+     101.593,
+     "Same match, four different questions."
+    ]
+   ],
+   "end": 101.593
+  },
+  {
+   "start": 102.893,
+   "sents": [
+    [
+     102.893,
+     104.621,
+     "Now one at a time."
+    ],
+    [
+     104.901,
+     107.163,
+     "First, equities, meaning stocks."
+    ],
+    [
+     107.443,
+     111.432,
+     "Their question: how do investors feel about growth and future earnings?"
+    ],
+    [
+     111.712,
+     113.248,
+     "In a word, mood."
+    ]
+   ],
+   "end": 113.248
+  },
+  {
+   "start": 113.998,
+   "sents": [
+    [
+     113.998,
+     116.835,
+     "You read it from the index level, and from breadth."
+    ],
+    [
+     117.115,
+     120.977,
+     "Breadth means: is the move in just a few big names, or in everything?"
+    ]
+   ],
+   "end": 120.977
+  },
+  {
+   "start": 121.727,
+   "sents": [
+    [
+     121.727,
+     123.903,
+     "What equities can't tell you is why."
+    ],
+    [
+     124.183,
+     129.623,
+     "A fall can be growth fear, rate fear, or forced selling, where someone has to sell to raise cash."
+    ]
+   ],
+   "end": 129.623
+  },
+  {
+   "start": 130.923,
+   "sents": [
+    [
+     130.923,
+     135.595,
+     "Second witness: Treasuries, the bonds the US government sells to borrow money."
+    ],
+    [
+     135.875,
+     138.456,
+     "Their yield is the interest rate they pay."
+    ],
+    [
+     138.736,
+     140.827,
+     "Their question is really two."
+    ],
+    [
+     141.107,
+     145.928,
+     "How much do people want safety, and what path do they expect interest rates to take?"
+    ]
+   ],
+   "end": 145.928
+  },
+  {
+   "start": 146.678,
+   "sents": [
+    [
+     146.678,
+     156.811,
+     "You read it from the 2-year yield, which mostly tracks the expected policy path, from the 10-year, from the gap between them, called the curve, and from the 10-year split in two, which we'll build shortly."
+    ]
+   ],
+   "end": 156.811
+  },
+  {
+   "start": 157.561,
+   "sents": [
+    [
+     157.561,
+     162.404,
+     "What Treasuries can't tell you on their own: is a move about growth, or about inflation?"
+    ],
+    [
+     162.684,
+     164.753,
+     "Not unless you split the yield."
+    ]
+   ],
+   "end": 164.753
+  },
+  {
+   "start": 166.053,
+   "sents": [
+    [
+     166.053,
+     170.512,
+     "Third witness: options, contracts that pay out if the market makes a big move."
+    ],
+    [
+     170.792,
+     173.181,
+     "So their price is a price for movement."
+    ],
+    [
+     173.461,
+     176.405,
+     "The number most people watch is the VIX."
+    ],
+    [
+     176.685,
+     179.373,
+     "Its question: how uncertain is everyone?"
+    ]
+   ],
+   "end": 179.373
+  },
+  {
+   "start": 180.123,
+   "sents": [
+    [
+     180.123,
+     188.721,
+     "You read it from the VIX level, from the VIX against its three-month cousin, VIX3M, and from implied volatility against realised."
+    ],
+    [
+     189.001,
+     191.411,
+     "Implied is what options price in."
+    ],
+    [
+     191.691,
+     194.443,
+     "Realised is what the market actually did."
+    ]
+   ],
+   "end": 194.443
+  },
+  {
+   "start": 195.193,
+   "sents": [
+    [
+     195.193,
+     197.753,
+     "And what it can never tell you is direction."
+    ],
+    [
+     198.033,
+     200.444,
+     "Volatility is size, never sign."
+    ],
+    [
+     200.724,
+     203.54,
+     "Lesson three covers this witness in depth."
+    ]
+   ],
+   "end": 203.54
+  },
+  {
+   "start": 204.84,
+   "sents": [
+    [
+     204.84,
+     209.213,
+     "Fourth witness: FX, the foreign-exchange market, where currencies are swapped."
+    ],
+    [
+     209.493,
+     212.139,
+     "Its question: whose money do people want?"
+    ],
+    [
+     212.419,
+     216.237,
+     "The answer comes from relative interest rates and flows of money."
+    ]
+   ],
+   "end": 216.237
+  },
+  {
+   "start": 216.987,
+   "sents": [
+    [
+     216.987,
+     219.675,
+     "You read it from the dollar against everything."
+    ],
+    [
+     219.955,
+     226.931,
+     "And from the haven currencies, the Japanese yen and the Swiss franc, against growth-linked currencies like the Australian dollar."
+    ]
+   ],
+   "end": 226.931
+  },
+  {
+   "start": 227.681,
+   "sents": [
+    [
+     227.681,
+     232.268,
+     "On its own, FX can't tell you whether a move is a rates story or a risk story."
+    ],
+    [
+     232.548,
+     234.809,
+     "You need the other witnesses for that."
+    ]
+   ],
+   "end": 234.809
+  },
+  {
+   "start": 236.109,
+   "sents": [
+    [
+     236.109,
+     238.392,
+     "Two more witnesses are worth knowing."
+    ],
+    [
+     238.672,
+     243.728,
+     "Gold answers more than one question at once, which is exactly why it's hard to read."
+    ]
+   ],
+   "end": 243.728
+  },
+  {
+   "start": 244.478,
+   "sents": [
+    [
+     244.478,
+     251.049,
+     "Across 689 rolling stretches of history, real yields drove gold in 19 percent of them."
+    ],
+    [
+     251.329,
+     253.419,
+     "The dollar in 18 percent."
+    ],
+    [
+     253.699,
+     255.363,
+     "Both in 16."
+    ],
+    [
+     255.643,
+     258.886,
+     "And neither, almost half the time, 45 percent."
+    ]
+   ],
+   "end": 258.886
+  },
+  {
+   "start": 259.636,
+   "sents": [
+    [
+     259.636,
+     266.676,
+     "Credit spreads, what companies pay to borrow above what the government pays, answer: how worried are lenders about getting paid back?"
+    ],
+    [
+     266.956,
+     270.903,
+     "This desk has a first, marginal reading, but nothing to act on yet."
+    ]
+   ],
+   "end": 270.903
+  },
+  {
+   "start": 271.653,
+   "sents": [
+    [
+     271.653,
+     276.559,
+     "Prediction markets quote explicit probabilities, but their macro contracts are thin."
+    ],
+    [
+     276.839,
+     281.853,
+     "A probability from a handful of trades isn't a consensus, so they're not on this board."
+    ]
+   ],
+   "end": 281.853
+  },
+  {
+   "start": 283.153,
+   "sents": [
+    [
+     283.153,
+     285.457,
+     "Now the most useful piece of maths."
+    ],
+    [
+     285.737,
+     289.193,
+     "Yields are up: is that strong growth, or coming inflation?"
+    ],
+    [
+     289.473,
+     291.99,
+     "The ordinary yield alone can't tell you."
+    ]
+   ],
+   "end": 291.99
+  },
+  {
+   "start": 292.74,
+   "sents": [
+    [
+     292.74,
+     294.169,
+     "Here's the picture."
+    ],
+    [
+     294.449,
+     296.007,
+     "A cake got bigger."
+    ],
+    [
+     296.287,
+     298.591,
+     "Was it more flour, or more icing?"
+    ],
+    [
+     298.871,
+     300.897,
+     "You'd want to weigh the two separately."
+    ]
+   ],
+   "end": 300.897
+  },
+  {
+   "start": 301.647,
+   "sents": [
+    [
+     301.647,
+     305.722,
+     "Start with the ordinary 10-year Treasury yield, called the nominal yield."
+    ],
+    [
+     306.002,
+     308.477,
+     "On its own it mixes the two stories."
+    ]
+   ],
+   "end": 308.477
+  },
+  {
+   "start": 309.227,
+   "sents": [
+    [
+     309.227,
+     313.259,
+     "The US also sells inflation-protected bonds, called TIPS."
+    ],
+    [
+     313.539,
+     317.251,
+     "Their yield is a real yield, the return after inflation."
+    ],
+    [
+     317.531,
+     321.136,
+     "It moves with growth and the expected path of policy rates."
+    ]
+   ],
+   "end": 321.136
+  },
+  {
+   "start": 321.886,
+   "sents": [
+    [
+     321.886,
+     327.689,
+     "What's left over is breakeven inflation: the inflation rate at which the two bonds would pay the same."
+    ],
+    [
+     327.969,
+     329.931,
+     "Breakeven is the icing."
+    ]
+   ],
+   "end": 329.931
+  },
+  {
+   "start": 330.681,
+   "sents": [
+    [
+     330.681,
+     332.388,
+     "One honest caveat."
+    ],
+    [
+     332.668,
+     338.94,
+     "Strictly, the breakeven also carries an inflation risk premium and a liquidity difference between the two bonds."
+    ],
+    [
+     339.22,
+     343.295,
+     "So it's market-implied expectations plus some noise, not a survey."
+    ]
+   ],
+   "end": 343.295
+  },
+  {
+   "start": 344.595,
+   "sents": [
+    [
+     344.595,
+     346.536,
+     "Apply it to one day's move."
+    ],
+    [
+     346.816,
+     349.397,
+     "The triangle, delta, means the change."
+    ],
+    [
+     349.677,
+     353.965,
+     "The nominal change is about the real change plus the breakeven change."
+    ]
+   ],
+   "end": 353.965
+  },
+  {
+   "start": 354.715,
+   "sents": [
+    [
+     354.715,
+     357.531,
+     "Say the 10-year is up 12 basis points."
+    ],
+    [
+     357.811,
+     361.161,
+     "A basis point is one hundredth of a percentage point."
+    ],
+    [
+     361.441,
+     365.259,
+     "The real yield is up 10 of those, and breakevens only 2."
+    ]
+   ],
+   "end": 365.259
+  },
+  {
+   "start": 366.009,
+   "sents": [
+    [
+     366.009,
+     369.103,
+     "The rule: whichever leg moved more names the story."
+    ],
+    [
+     369.383,
+     372.433,
+     "Here the real leg moved 10 and the breakeven 2."
+    ],
+    [
+     372.713,
+     376.553,
+     "So this is a growth or policy story, not an inflation scare."
+    ]
+   ],
+   "end": 376.553
+  },
+  {
+   "start": 377.303,
+   "sents": [
+    [
+     377.303,
+     378.882,
+     "One practical check."
+    ],
+    [
+     379.162,
+     382.106,
+     "Only compare legs that printed on the same day."
+    ],
+    [
+     382.386,
+     384.903,
+     "Otherwise you're splitting two different days."
+    ]
+   ],
+   "end": 384.903
+  },
+  {
+   "start": 385.653,
+   "sents": [
+    [
+     385.653,
+     386.763,
+     "Your turn."
+    ],
+    [
+     387.043,
+     390.008,
+     "The 10-year yield rose 15 basis points."
+    ],
+    [
+     390.288,
+     392.251,
+     "The real yield rose 3."
+    ],
+    [
+     392.531,
+     393.832,
+     "What drove it?"
+    ],
+    [
+     394.112,
+     395.733,
+     "Pause and decide."
+    ]
+   ],
+   "end": 395.733,
+   "ask": {
+    "q": "The 10-year rose 15bp and the real yield rose 3bp. Growth story or inflation story?",
+    "at": 395.733,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 403.483,
+   "sents": [
+    [
+     403.483,
+     407.131,
+     "Breakevens rose about 12, which is 15 minus 3."
+    ],
+    [
+     407.411,
+     413.555,
+     "The breakeven leg moved more, so it's an inflation-expectations story, not a growth or policy story."
+    ]
+   ],
+   "end": 413.555
+  },
+  {
+   "start": 414.855,
+   "sents": [
+    [
+     414.855,
+     418.29,
+     "The second piece of maths is the slope of the yield curve."
+    ],
+    [
+     418.57,
+     422.73,
+     "Traders call it tens-twos: the 10-year yield minus the 2-year yield."
+    ]
+   ],
+   "end": 422.73
+  },
+  {
+   "start": 423.48,
+   "sents": [
+    [
+     423.48,
+     428.109,
+     "The 2-year yield is mostly the expected policy rate over the next two years."
+    ],
+    [
+     428.389,
+     430.864,
+     "It answers: what will the central bank do?"
+    ]
+   ],
+   "end": 430.864
+  },
+  {
+   "start": 431.614,
+   "sents": [
+    [
+     431.614,
+     436.99,
+     "The 10-year yield is the longer path, plus a term premium, extra pay for lending for longer."
+    ],
+    [
+     437.27,
+     441.793,
+     "It mixes the policy path with growth, inflation and the demand for safety."
+    ]
+   ],
+   "end": 441.793
+  },
+  {
+   "start": 442.543,
+   "sents": [
+    [
+     442.543,
+     445.999,
+     "If tens-twos goes below zero, the curve is inverted."
+    ],
+    [
+     446.279,
+     449.351,
+     "The market expects rates to be lower later than now."
+    ]
+   ],
+   "end": 449.351
+  },
+  {
+   "start": 450.101,
+   "sents": [
+    [
+     450.101,
+     458.122,
+     "Lesson four covers the curve in depth, including this desk's verdict that the inversion's famous stock-market signal doesn't survive a control."
+    ],
+    [
+     458.402,
+     459.959,
+     "We'll come back to that."
+    ]
+   ],
+   "end": 459.959
+  },
+  {
+   "start": 461.259,
+   "sents": [
+    [
+     461.259,
+     464.203,
+     "The third piece turns the VIX into a size."
+    ],
+    [
+     464.483,
+     466.851,
+     "The VIX is a yearly number."
+    ],
+    [
+     467.131,
+     474.278,
+     "For a typical one-month move, one standard deviation, divide it by the square root of 12, since a year has 12 months."
+    ]
+   ],
+   "end": 474.278
+  },
+  {
+   "start": 475.028,
+   "sents": [
+    [
+     475.028,
+     480.191,
+     "At a VIX of 21, that's 21 divided by about 3.46."
+    ],
+    [
+     480.471,
+     483.159,
+     "Roughly 6.1 percent, either way."
+    ]
+   ],
+   "end": 483.159
+  },
+  {
+   "start": 483.909,
+   "sents": [
+    [
+     483.909,
+     486.277,
+     "For one day, divide by 16."
+    ],
+    [
+     486.557,
+     488.519,
+     "That's the rule of 16."
+    ],
+    [
+     488.799,
+     494.581,
+     "Sixteen is roughly the square root of 252, the number of trading days in a year."
+    ]
+   ],
+   "end": 494.581
+  },
+  {
+   "start": 495.331,
+   "sents": [
+    [
+     495.331,
+     497.912,
+     "Notice what both answers are measured in."
+    ],
+    [
+     498.192,
+     499.216,
+     "Percent."
+    ],
+    [
+     499.496,
+     501.096,
+     "Not up, not down."
+    ],
+    [
+     501.376,
+     504.64,
+     "The options witness answers how big, never which way."
+    ]
+   ],
+   "end": 504.64
+  },
+  {
+   "start": 505.94,
+   "sents": [
+    [
+     505.94,
+     508.372,
+     "Let's read one made-up practice day."
+    ],
+    [
+     508.652,
+     512.535,
+     "The S&P 500 is down 1.8%."
+    ],
+    [
+     512.815,
+     517.444,
+     "The 10-year yield is up 12 basis points: real up 10, breakeven up 2."
+    ],
+    [
+     517.724,
+     519.729,
+     "The 2-year is up 14."
+    ],
+    [
+     520.009,
+     527.049,
+     "The VIX goes from 16 to 21, VIX3M is 22, the dollar is up broadly, and the yen is flat."
+    ]
+   ],
+   "end": 527.049
+  },
+  {
+   "start": 527.799,
+   "sents": [
+    [
+     527.799,
+     529.25,
+     "Equities: mood?"
+    ],
+    [
+     529.53,
+     531.557,
+     "Down 1.8%."
+    ],
+    [
+     531.837,
+     533.117,
+     "Mood soured."
+    ],
+    [
+     533.397,
+     535.445,
+     "On its own, that's all it tells you."
+    ]
+   ],
+   "end": 535.445
+  },
+  {
+   "start": 536.195,
+   "sents": [
+    [
+     536.195,
+     537.347,
+     "Treasuries?"
+    ],
+    [
+     537.627,
+     541.104,
+     "Yields up on a down day for stocks: no flight to safety."
+    ],
+    [
+     541.384,
+     544.627,
+     "Real 10, breakeven 2, so it's real-rate driven."
+    ],
+    [
+     544.907,
+     549.813,
+     "And the 2-year rose most, so the market priced a more hawkish path, meaning higher rates."
+    ]
+   ],
+   "end": 549.813
+  },
+  {
+   "start": 550.563,
+   "sents": [
+    [
+     550.563,
+     551.651,
+     "Options?"
+    ],
+    [
+     551.931,
+     556.561,
+     "A VIX of 21 means about a 6.1% one-month move."
+    ],
+    [
+     556.841,
+     562.323,
+     "But 21 is still below VIX3M at 22, the normal shape, called contango."
+    ],
+    [
+     562.603,
+     566.059,
+     "So the inversion flag this desk validated hasn't fired."
+    ],
+    [
+     566.339,
+     569.774,
+     "More uncertainty, not a something-is-happening-now signal."
+    ]
+   ],
+   "end": 569.774
+  },
+  {
+   "start": 570.524,
+   "sents": [
+    [
+     570.524,
+     571.612,
+     "FX?"
+    ],
+    [
+     571.892,
+     577.033,
+     "The dollar up broadly with the yen flat fits relative rates, with US yields rising."
+    ],
+    [
+     577.313,
+     580.897,
+     "In a scramble for a haven, the yen would usually be bid too."
+    ]
+   ],
+   "end": 580.897
+  },
+  {
+   "start": 581.647,
+   "sents": [
+    [
+     581.647,
+     585.381,
+     "Four answers, one story: a hawkish rates shock, not a panic."
+    ],
+    [
+     585.661,
+     587.197,
+     "And then stop there."
+    ],
+    [
+     587.477,
+     595.434,
+     "This desk found a 2-year shock isn't followed by a volatile FX week, and yield moves don't predict the next move in FX or indices."
+    ]
+   ],
+   "end": 595.434
+  },
+  {
+   "start": 596.734,
+   "sents": [
+    [
+     596.734,
+     597.822,
+     "A puzzle."
+    ],
+    [
+     598.102,
+     601.793,
+     "Stocks are down 4% today, and the 10-year yield is up."
+    ],
+    [
+     602.073,
+     604.825,
+     "Why is that unusual, and what might it mean?"
+    ],
+    [
+     605.105,
+     606.726,
+     "Pause and decide."
+    ]
+   ],
+   "end": 606.726,
+   "ask": {
+    "q": "Stocks down 4% and the 10-year yield up. Why is that unusual, and what might it mean?",
+    "at": 606.726,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 614.476,
+   "sents": [
+    [
+     614.476,
+     619.895,
+     "In ordinary risk-off, investors sell stocks and buy Treasuries as a haven, so yields fall."
+    ],
+    [
+     620.175,
+     623.844,
+     "Yields rising in a crash means Treasuries are being sold too."
+    ],
+    [
+     624.124,
+     627.623,
+     "Either it's an inflation or rates scare, so check the split."
+    ],
+    [
+     627.903,
+     630.655,
+     "Or, in an extreme, it's a scramble for cash."
+    ]
+   ],
+   "end": 630.655
+  },
+  {
+   "start": 631.405,
+   "sents": [
+    [
+     631.405,
+     633.709,
+     "Here's the scramble, link by link."
+    ],
+    [
+     633.989,
+     636.335,
+     "A sudden global need for cash hits."
+    ],
+    [
+     636.615,
+     642.589,
+     "Funds must meet redemptions and margin calls, so they sell what's easiest to sell, including Treasuries."
+    ]
+   ],
+   "end": 642.589
+  },
+  {
+   "start": 643.339,
+   "sents": [
+    [
+     643.339,
+     648.757,
+     "Dealers, the banks that make markets in bonds, fill up and can't absorb it all, so prices widen."
+    ],
+    [
+     649.037,
+     652.792,
+     "The haven stops acting like one: yields rise while stocks fall."
+    ]
+   ],
+   "end": 652.792
+  },
+  {
+   "start": 653.542,
+   "sents": [
+    [
+     653.542,
+     658.747,
+     "Dollar borrowers must buy dollars to repay, so the dollar rises against almost everything."
+    ],
+    [
+     659.027,
+     663.443,
+     "Finally the central bank steps in, as buyer and lender of last resort."
+    ]
+   ],
+   "end": 663.443
+  },
+  {
+   "start": 664.743,
+   "sents": [
+    [
+     664.743,
+     666.258,
+     "It actually happened."
+    ],
+    [
+     666.538,
+     675.178,
+     "March 2020: as the pandemic hit, stocks fell hard, and on 16 March the VIX closed at a record, 82.69."
+    ]
+   ],
+   "end": 675.178
+  },
+  {
+   "start": 675.928,
+   "sents": [
+    [
+     675.928,
+     680.749,
+     "Two witnesses gave the expected answers: terrible mood, extreme uncertainty."
+    ],
+    [
+     681.029,
+     684.613,
+     "But for several days the Treasury market gave the wrong answer."
+    ],
+    [
+     684.893,
+     690.312,
+     "The 10-year yield rose while stocks fell, and the dollar surged against almost every currency."
+    ]
+   ],
+   "end": 690.312
+  },
+  {
+   "start": 691.062,
+   "sents": [
+    [
+     691.062,
+     694.625,
+     "That disagreement was the most important reading on the board."
+    ],
+    [
+     694.905,
+     701.198,
+     "Not an ordinary flight to safety, but a scramble for cash and dollars so severe that even Treasuries were sold."
+    ]
+   ],
+   "end": 701.198
+  },
+  {
+   "start": 701.948,
+   "sents": [
+    [
+     701.948,
+     704.401,
+     "The response targeted exactly that."
+    ],
+    [
+     704.681,
+     716.265,
+     "On 15 March the Federal Reserve cut rates to near zero, announced large purchases of Treasuries and mortgage securities, and enhanced its dollar swap lines, which lend dollars to other central banks."
+    ]
+   ],
+   "end": 716.265
+  },
+  {
+   "start": 717.015,
+   "sents": [
+    [
+     717.015,
+     720.727,
+     "Within days the swap lines were extended to more central banks."
+    ],
+    [
+     721.007,
+     725.893,
+     "And on 23 March the purchases were made open-ended, with no fixed limit."
+    ]
+   ],
+   "end": 725.893
+  },
+  {
+   "start": 726.643,
+   "sents": [
+    [
+     726.643,
+     730.867,
+     "The S&P 500's closing low came on 23 March."
+    ],
+    [
+     731.147,
+     733.216,
+     "Bonds didn't predict the bottom."
+    ],
+    [
+     733.496,
+     740.856,
+     "The Treasury market answered its own question, and its odd answer identified a liquidity problem, which needed a liquidity fix."
+    ]
+   ],
+   "end": 740.856
+  },
+  {
+   "start": 742.156,
+   "sents": [
+    [
+     742.156,
+     743.841,
+     "A second episode."
+    ],
+    [
+     744.121,
+     751.076,
+     "In mid-August 2019 the 10-year yield dipped below the 2-year, for the first time since 2007."
+    ],
+    [
+     751.356,
+     754.769,
+     "The curve inverted, and US stocks fell sharply that day."
+    ]
+   ],
+   "end": 754.769
+  },
+  {
+   "start": 755.519,
+   "sents": [
+    [
+     755.519,
+     760.618,
+     "The bond market answered its own question, where is the policy rate heading, with: lower."
+    ],
+    [
+     760.898,
+     767.661,
+     "A recession did follow: the NBER, which dates US recessions, put the peak in February 2020."
+    ],
+    [
+     767.941,
+     771.567,
+     "Though the cause was a pandemic no yield curve could have forecast."
+    ]
+   ],
+   "end": 771.567
+  },
+  {
+   "start": 772.317,
+   "sents": [
+    [
+     772.317,
+     773.939,
+     "Now the stock side."
+    ],
+    [
+     774.219,
+     780.469,
+     "On this desk's own count, the Nasdaq-100 rose 48.5% over the following year."
+    ],
+    [
+     780.749,
+     782.883,
+     "So was the bond market wrong?"
+    ],
+    [
+     783.163,
+     784.784,
+     "Pause and decide."
+    ]
+   ],
+   "end": 784.784,
+   "ask": {
+    "q": "The curve inverted, then the Nasdaq-100 rose 48.5% over the year. Was the bond market wrong?",
+    "at": 784.784,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 792.534,
+   "sents": [
+    [
+     792.534,
+     793.387,
+     "No."
+    ],
+    [
+     793.667,
+     797.294,
+     "The curve priced a lower future policy rate, and was right."
+    ],
+    [
+     797.574,
+     799.899,
+     "It never answered, what will stocks do?"
+    ],
+    [
+     800.179,
+     806.878,
+     "Both markets were right about their own question, and anyone who used the curve's answer for the stock question was badly wrong."
+    ]
+   ],
+   "end": 806.878
+  },
+  {
+   "start": 808.178,
+   "sents": [
+    [
+     808.178,
+     811.143,
+     "Now, the desk's tests of one market leading another."
+    ],
+    [
+     811.423,
+     815.071,
+     "The most famous: an inverted curve means trouble for stocks."
+    ]
+   ],
+   "end": 815.071
+  },
+  {
+   "start": 815.821,
+   "sents": [
+    [
+     815.821,
+     825.165,
+     "Over 12,581 daily readings, from 1976 to 2026, there were only ten inversion episodes."
+    ],
+    [
+     825.445,
+     826.256,
+     "Ten."
+    ],
+    [
+     826.536,
+     830.163,
+     "A recession within 24 months followed 6 of the 10."
+    ]
+   ],
+   "end": 830.163
+  },
+  {
+   "start": 830.913,
+   "sents": [
+    [
+     830.913,
+     832.854,
+     "Six of ten sounds strong."
+    ],
+    [
+     833.134,
+     841.347,
+     "But with ten cases, the 95 percent range of plausible values runs from 31 to 83 percent, which contains a coin flip."
+    ],
+    [
+     841.627,
+     844.166,
+     "Within 12 months, only 3 of 10."
+    ]
+   ],
+   "end": 844.166
+  },
+  {
+   "start": 844.916,
+   "sents": [
+    [
+     844.916,
+     846.26,
+     "Then the stocks."
+    ],
+    [
+     846.54,
+     850.636,
+     "The Nasdaq a year after inversions: up 10.5%."
+    ],
+    [
+     850.916,
+     855.076,
+     "Comparable months picked as a control: up 13.0%."
+    ],
+    [
+     855.356,
+     856.999,
+     "No real difference."
+    ]
+   ],
+   "end": 856.999
+  },
+  {
+   "start": 857.749,
+   "sents": [
+    [
+     857.749,
+     859.583,
+     "And the mirror test killed it."
+    ],
+    [
+     859.863,
+     866.818,
+     "Steepening episodes, the opposite shape, returned −1.1% over 12 months, worse than inversions."
+    ],
+    [
+     867.098,
+     869.018,
+     "Desk test: nothing found."
+    ]
+   ],
+   "end": 869.018
+  },
+  {
+   "start": 870.318,
+   "sents": [
+    [
+     870.318,
+     875.417,
+     "A trader says: the 2-year yield just made a confirmed low, so the Nasdaq will rally next."
+    ],
+    [
+     875.697,
+     877.531,
+     "What did this desk find?"
+    ],
+    [
+     877.811,
+     879.433,
+     "Pause and decide."
+    ]
+   ],
+   "end": 879.433,
+   "ask": {
+    "q": "The 2-year just made a confirmed low. Does the Nasdaq rally next? What did the desk find?",
+    "at": 879.433,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 887.183,
+   "sents": [
+    [
+     887.183,
+     888.143,
+     "Nothing."
+    ],
+    [
+     888.423,
+     897.425,
+     "Across 2,010 events, the Nasdaq's signed return an hour later averaged −0.005%, inside the control range."
+    ],
+    [
+     897.705,
+     901.481,
+     "Null at one, two and four hours, both directions, both halves."
+    ]
+   ],
+   "end": 901.481
+  },
+  {
+   "start": 902.231,
+   "sents": [
+    [
+     902.231,
+     903.981,
+     "Here's the telling number."
+    ],
+    [
+     904.261,
+     909.359,
+     "A confirmed rates low was followed by an up-move 54.1% of the time."
+    ],
+    [
+     909.639,
+     914.631,
+     "And the base rate, how often it went up anyway, is also 54.1%."
+    ]
+   ],
+   "end": 914.631
+  },
+  {
+   "start": 915.381,
+   "sents": [
+    [
+     915.381,
+     918.581,
+     "54 percent looked like an edge, and was nothing."
+    ],
+    [
+     918.861,
+     922.317,
+     "Rates and equities move in the same bar, not in sequence."
+    ]
+   ],
+   "end": 922.317
+  },
+  {
+   "start": 923.067,
+   "sents": [
+    [
+     923.067,
+     924.539,
+     "Currencies too."
+    ],
+    [
+     924.819,
+     928.787,
+     "The claim: a big jump in the 2-year means a volatile FX week."
+    ],
+    [
+     929.067,
+     932.438,
+     "On about 211 shocks per pair, nothing."
+    ],
+    [
+     932.718,
+     940.889,
+     "After an up shock, euro-dollar and pound-dollar ran calmer, by 0.34 and 0.28 ATR, a yardstick for a day's range."
+    ]
+   ],
+   "end": 940.889
+  },
+  {
+   "start": 941.639,
+   "sents": [
+    [
+     941.639,
+     945.116,
+     "And yield moves don't predict where a currency pair goes next."
+    ],
+    [
+     945.396,
+     948.212,
+     "They move together in the same bar, and that's all."
+    ]
+   ],
+   "end": 948.212
+  },
+  {
+   "start": 949.512,
+   "sents": [
+    [
+     949.512,
+     951.581,
+     "So what did survive testing?"
+    ],
+    [
+     951.861,
+     956.107,
+     "The survivors are all range findings, read inside a single market."
+    ]
+   ],
+   "end": 956.107
+  },
+  {
+   "start": 956.857,
+   "sents": [
+    [
+     956.857,
+     958.947,
+     "First, options on their own."
+    ],
+    [
+     959.227,
+     963.366,
+     "When the VIX rises above VIX3M, that's an inversion."
+    ],
+    [
+     963.646,
+     976.51,
+     "From its first day, the next five sessions ran wider than matched controls: S&P 500 +0.76 ATR, Nasdaq 100 +0.82, on 86 entries since 2008."
+    ],
+    [
+     976.79,
+     978.475,
+     "Desk test: held up."
+    ]
+   ],
+   "end": 978.475
+  },
+  {
+   "start": 979.225,
+   "sents": [
+    [
+     979.225,
+     981.359,
+     "Second, equities on their own."
+    ],
+    [
+     981.639,
+     994.865,
+     "After all six indices fell on one day, the next five sessions ran wider: S&P 500 +0.31 ATR, Nasdaq 100 +0.26, on 1,002 days since 2008."
+    ],
+    [
+     995.145,
+     996.191,
+     "Held up."
+    ]
+   ],
+   "end": 996.191
+  },
+  {
+   "start": 996.941,
+   "sents": [
+    [
+     996.941,
+     998.711,
+     "Neither says which way."
+    ],
+    [
+     998.991,
+     1005.989,
+     "Five sessions after a breadth wipe-out, the market was up 58 to 61 percent of the time, its ordinary drift."
+    ],
+    [
+     1006.269,
+     1007.783,
+     "Not a bounce call."
+    ]
+   ],
+   "end": 1007.783
+  },
+  {
+   "start": 1008.533,
+   "sents": [
+    [
+     1008.533,
+     1015.317,
+     "One more held up: when implied volatility sits far above realised, ranges widened afterwards, not narrowed."
+    ],
+    [
+     1015.597,
+     1021.443,
+     "A second check on the VIX finding, over a month, has since been re-run and is now too small to tell."
+    ]
+   ],
+   "end": 1021.443
+  },
+  {
+   "start": 1022.743,
+   "sents": [
+    [
+     1022.743,
+     1025.921,
+     "Put the verdicts side by side and a pattern jumps out."
+    ]
+   ],
+   "end": 1025.921
+  },
+  {
+   "start": 1026.671,
+   "sents": [
+    [
+     1026.671,
+     1029.423,
+     "Held up: range, read inside one market."
+    ]
+   ],
+   "end": 1029.423
+  },
+  {
+   "start": 1030.173,
+   "sents": [
+    [
+     1030.173,
+     1034.013,
+     "Null: one market forecasting another, every time it was tried."
+    ]
+   ],
+   "end": 1034.013
+  },
+  {
+   "start": 1034.763,
+   "sents": [
+    [
+     1034.763,
+     1036.705,
+     "Two more are context only."
+    ],
+    [
+     1036.985,
+     1045.198,
+     "Stocks and bonds falling together: 71 episodes since 2008, but only 36 clean flips, too few to test what follows."
+    ],
+    [
+     1045.478,
+     1049.595,
+     "And fear buys gold was re-tested: too small to tell either way."
+    ]
+   ],
+   "end": 1049.595
+  },
+  {
+   "start": 1050.345,
+   "sents": [
+    [
+     1050.345,
+     1052.009,
+     "The capstone finding."
+    ],
+    [
+     1052.289,
+     1055.788,
+     "Markets talk to each other at the same moment, not in a queue."
+    ],
+    [
+     1056.068,
+     1058.799,
+     "Read all four together to understand today."
+    ],
+    [
+     1059.079,
+     1062.748,
+     "Don't use one market's answer to forecast another's next move."
+    ]
+   ],
+   "end": 1062.748
+  },
+  {
+   "start": 1064.048,
+   "sents": [
+    [
+     1064.048,
+     1066.203,
+     "How do practitioners use this?"
+    ],
+    [
+     1066.483,
+     1069.128,
+     "One: label the question, not just the number."
+    ],
+    [
+     1069.408,
+     1072.352,
+     "It stops VIX up being read as stocks down."
+    ]
+   ],
+   "end": 1072.352
+  },
+  {
+   "start": 1073.102,
+   "sents": [
+    [
+     1073.102,
+     1075.043,
+     "Two: hunt for the disagreement."
+    ],
+    [
+     1075.323,
+     1079.675,
+     "Each morning ask: which market tells a different story, and what would force it to?"
+    ]
+   ],
+   "end": 1079.675
+  },
+  {
+   "start": 1080.425,
+   "sents": [
+    [
+     1080.425,
+     1082.516,
+     "Three: always split the yield."
+    ],
+    [
+     1082.796,
+     1087.063,
+     "A 10-year move without its real and breakeven split is half a reading."
+    ]
+   ],
+   "end": 1087.063
+  },
+  {
+   "start": 1087.813,
+   "sents": [
+    [
+     1087.813,
+     1090.117,
+     "Four: use range, not direction."
+    ],
+    [
+     1090.397,
+     1094.087,
+     "Size for a wider week, and don't turn it into a call on which way."
+    ]
+   ],
+   "end": 1094.087
+  },
+  {
+   "start": 1094.837,
+   "sents": [
+    [
+     1094.837,
+     1101.365,
+     "On this desk, the Rates and Policy page already does the split, and refuses to compare legs from different days."
+    ],
+    [
+     1101.645,
+     1104.717,
+     "Market View puts the four witnesses on one board."
+    ]
+   ],
+   "end": 1104.717
+  },
+  {
+   "start": 1106.017,
+   "sents": [
+    [
+     1106.017,
+     1107.489,
+     "Five pitfalls."
+    ],
+    [
+     1107.769,
+     1114.831,
+     "First, asking a market the wrong question: the VIX can't tell direction, and the curve can't tell you what stocks will do."
+    ]
+   ],
+   "end": 1114.831
+  },
+  {
+   "start": 1115.581,
+   "sents": [
+    [
+     1115.581,
+     1118.226,
+     "Second, reading a yield move without the split."
+    ],
+    [
+     1118.506,
+     1122.73,
+     "Growth and inflation stories mean different things for every other market."
+    ]
+   ],
+   "end": 1122.73
+  },
+  {
+   "start": 1123.48,
+   "sents": [
+    [
+     1123.48,
+     1127.213,
+     "Third, treating one market as a leading indicator of another."
+    ],
+    [
+     1127.493,
+     1132.763,
+     "Tested here three ways for rates into stocks and rates into FX, and null each time."
+    ]
+   ],
+   "end": 1132.763
+  },
+  {
+   "start": 1133.513,
+   "sents": [
+    [
+     1133.513,
+     1136.67,
+     "Fourth, assuming Treasuries always rally in a crash."
+    ],
+    [
+     1136.95,
+     1140.406,
+     "In a scramble for cash, the safest asset is sold too."
+    ],
+    [
+     1140.686,
+     1143.267,
+     "Remember March 2020."
+    ]
+   ],
+   "end": 1143.267
+  },
+  {
+   "start": 1144.017,
+   "sents": [
+    [
+     1144.017,
+     1147.047,
+     "And fifth, quoting a thin market's probability."
+    ],
+    [
+     1147.327,
+     1150.548,
+     "A price from a handful of trades isn't a consensus."
+    ]
+   ],
+   "end": 1150.548
+  },
+  {
+   "start": 1151.848,
+   "sents": [
+    [
+     1151.848,
+     1153.064,
+     "Let's recap."
+    ],
+    [
+     1153.344,
+     1155.733,
+     "Each market answers its own question."
+    ],
+    [
+     1156.013,
+     1157.443,
+     "Equities, mood."
+    ],
+    [
+     1157.723,
+     1160.069,
+     "Treasuries, safety and the rate path."
+    ],
+    [
+     1160.349,
+     1162.291,
+     "Options, the size of moves."
+    ],
+    [
+     1162.571,
+     1164.768,
+     "FX, whose money people want."
+    ]
+   ],
+   "end": 1164.768
+  },
+  {
+   "start": 1165.518,
+   "sents": [
+    [
+     1165.518,
+     1166.926,
+     "Split the yield."
+    ],
+    [
+     1167.206,
+     1172.177,
+     "Nominal is about real plus breakeven, and whichever leg moved more names the story."
+    ]
+   ],
+   "end": 1172.177
+  },
+  {
+   "start": 1172.927,
+   "sents": [
+    [
+     1172.927,
+     1176.532,
+     "Disagreement is the signal, like Treasuries sold in a crash."
+    ],
+    [
+     1176.812,
+     1179.009,
+     "Read the four at the same moment."
+    ],
+    [
+     1179.289,
+     1184.047,
+     "What tested well here is range inside one market, and it never says which way."
+    ]
+   ],
+   "end": 1184.047
+  },
+  {
+   "start": 1184.797,
+   "sents": [
+    [
+     1184.797,
+     1190.642,
+     "The full lesson has the scenario board, three rounds of practice and the March 2020 drill."
+    ],
+    [
+     1190.922,
+     1192.351,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1192.351
+  }
+ ]
+}

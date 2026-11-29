@@ -1,0 +1,1950 @@
+{
+ "slug": "market-microstructure",
+ "hash": "ffae6d3d",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1139.729,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.211,
+     "Picture yourself as a market maker in a currency pair: the one who always stands ready to buy or sell."
+    ],
+    [
+     8.491,
+     10.987,
+     "An order arrives: someone wants to buy."
+    ],
+    [
+     11.267,
+     13.869,
+     "You have no idea who they are, or why."
+    ]
+   ],
+   "end": 13.869
+  },
+  {
+   "start": 14.619,
+   "sents": [
+    [
+     14.619,
+     18.097,
+     "Maybe it's a company converting export money back home."
+    ],
+    [
+     18.377,
+     21.193,
+     "That has nothing to do with where the price is headed."
+    ],
+    [
+     21.473,
+     24.502,
+     "Call that a noise trader, or a liquidity trader."
+    ]
+   ],
+   "end": 24.502
+  },
+  {
+   "start": 25.252,
+   "sents": [
+    [
+     25.252,
+     32.996,
+     "Or maybe it's a trader who knows the fair price is higher than your quote: a faster news feed, a better model, or even inside knowledge."
+    ],
+    [
+     33.276,
+     35.281,
+     "Call that an informed trader."
+    ]
+   ],
+   "end": 35.281
+  },
+  {
+   "start": 36.031,
+   "sents": [
+    [
+     36.031,
+     37.439,
+     "Here's the catch."
+    ],
+    [
+     37.719,
+     39.874,
+     "They look exactly the same to you."
+    ],
+    [
+     40.154,
+     42.095,
+     "Every order is anonymous."
+    ],
+    [
+     42.375,
+     48.413,
+     "That single piece of uncertainty is where the bid-ask spread comes from, and why big orders move the price."
+    ]
+   ],
+   "end": 48.413
+  },
+  {
+   "start": 49.713,
+   "sents": [
+    [
+     49.713,
+     54.406,
+     "Suppose you quote one single best-guess price, and trade with anyone who shows up."
+    ]
+   ],
+   "end": 54.406
+  },
+  {
+   "start": 55.156,
+   "sents": [
+    [
+     55.156,
+     58.121,
+     "Against noise traders you do fine on average."
+    ],
+    [
+     58.401,
+     64.268,
+     "Their buys and sells have nothing to do with where the price is going, so you win about as often as you lose."
+    ]
+   ],
+   "end": 64.268
+  },
+  {
+   "start": 65.018,
+   "sents": [
+    [
+     65.018,
+     68.111,
+     "Against informed traders you lose, every time."
+    ],
+    [
+     68.391,
+     72.722,
+     "They only show up on the side that's bad for you, because they know something you don't."
+    ]
+   ],
+   "end": 72.722
+  },
+  {
+   "start": 73.472,
+   "sents": [
+    [
+     73.472,
+     76.608,
+     "So over time, one price is a losing strategy."
+    ],
+    [
+     76.888,
+     81.773,
+     "Without realising it, you're handing out free options to anyone with better information."
+    ]
+   ],
+   "end": 81.773
+  },
+  {
+   "start": 82.523,
+   "sents": [
+    [
+     82.523,
+     88.134,
+     "Think of a lemonade stand where a few customers secretly know the lemon crop is about to be ruined."
+    ],
+    [
+     88.414,
+     91.209,
+     "They only buy right before the price should rise."
+    ]
+   ],
+   "end": 91.209
+  },
+  {
+   "start": 92.509,
+   "sents": [
+    [
+     92.509,
+     94.855,
+     "The fix is to quote two prices."
+    ],
+    [
+     95.135,
+     98.229,
+     "The bid is where you buy, a little below your best guess."
+    ],
+    [
+     98.509,
+     101.154,
+     "The ask is where you sell, a little above it."
+    ]
+   ],
+   "end": 101.154
+  },
+  {
+   "start": 101.904,
+   "sents": [
+    [
+     101.904,
+     104.208,
+     "The gap between them is the spread."
+    ],
+    [
+     104.488,
+     107.411,
+     "Every noise trader who crosses it pays you a little."
+    ],
+    [
+     107.691,
+     111.637,
+     "That money covers what you lose, on average, to the informed traders."
+    ]
+   ],
+   "end": 111.637
+  },
+  {
+   "start": 112.387,
+   "sents": [
+    [
+     112.387,
+     114.606,
+     "This has a name: adverse selection."
+    ],
+    [
+     114.886,
+     120.603,
+     "The people most keen to trade with you, exactly when it's bad for you, are the people who know something you don't."
+    ]
+   ],
+   "end": 120.603
+  },
+  {
+   "start": 121.353,
+   "sents": [
+    [
+     121.353,
+     123.913,
+     "So a spread is not an arbitrary fee."
+    ],
+    [
+     124.193,
+     125.665,
+     "It's self-defence."
+    ],
+    [
+     125.945,
+     130.063,
+     "And the more of the flow you suspect is informed, the wider it has to be."
+    ],
+    [
+     130.343,
+     134.119,
+     "Glosten and Milgrom made that exact, in 1985."
+    ]
+   ],
+   "end": 134.119
+  },
+  {
+   "start": 135.419,
+   "sents": [
+    [
+     135.419,
+     137.019,
+     "Let's build their model."
+    ],
+    [
+     137.299,
+     139.987,
+     "There's a true value of the asset, called V."
+    ],
+    [
+     140.267,
+     145.621,
+     "To keep it simple, V is one of two numbers: a high value, V high, or a low value, V low."
+    ],
+    [
+     145.901,
+     149.699,
+     "Before any orders arrive, each is equally likely, fifty-fifty."
+    ]
+   ],
+   "end": 149.699
+  },
+  {
+   "start": 150.449,
+   "sents": [
+    [
+     150.449,
+     152.646,
+     "Orders arrive one at a time."
+    ],
+    [
+     152.926,
+     155.955,
+     "Each order is informed with probability alpha."
+    ],
+    [
+     156.235,
+     160.95,
+     "An informed trader knows V exactly: they buy if it's high, and sell if it's low."
+    ]
+   ],
+   "end": 160.95
+  },
+  {
+   "start": 161.7,
+   "sents": [
+    [
+     161.7,
+     165.711,
+     "Otherwise, with probability one minus alpha, the order is noise."
+    ],
+    [
+     165.991,
+     169.895,
+     "A noise trader buys or sells fifty-fifty, whatever V is."
+    ]
+   ],
+   "end": 169.895
+  },
+  {
+   "start": 170.645,
+   "sents": [
+    [
+     170.645,
+     173.503,
+     "Alpha, the informed share, is the whole story."
+    ],
+    [
+     173.783,
+     176.173,
+     "Everything about the spread will come from it."
+    ]
+   ],
+   "end": 176.173
+  },
+  {
+   "start": 176.923,
+   "sents": [
+    [
+     176.923,
+     178.267,
+     "One more rule."
+    ],
+    [
+     178.547,
+     182.707,
+     "Market makers compete, so each quote earns zero profit on average."
+    ],
+    [
+     182.987,
+     188.704,
+     "So the ask must be your best estimate of V after a buy, and the bid your best estimate after a sell."
+    ]
+   ],
+   "end": 188.704
+  },
+  {
+   "start": 190.004,
+   "sents": [
+    [
+     190.004,
+     192.18,
+     "So what does one buy order tell you?"
+    ],
+    [
+     192.46,
+     195.852,
+     "First, how likely is a buy if the value is really high?"
+    ]
+   ],
+   "end": 195.852
+  },
+  {
+   "start": 196.602,
+   "sents": [
+    [
+     196.602,
+     200.399,
+     "Every informed trader buys in that world: alpha times one."
+    ],
+    [
+     200.679,
+     203.986,
+     "Plus the noise traders who happen to buy, half of the rest."
+    ],
+    [
+     204.266,
+     206.719,
+     "Together, one plus alpha, over two."
+    ]
+   ],
+   "end": 206.719
+  },
+  {
+   "start": 207.469,
+   "sents": [
+    [
+     207.469,
+     209.155,
+     "Now the low world."
+    ],
+    [
+     209.435,
+     213.339,
+     "An informed trader never buys something they know is overpriced."
+    ],
+    [
+     213.619,
+     216.2,
+     "Only the noise half can produce a buy."
+    ],
+    [
+     216.48,
+     218.869,
+     "So it's one minus alpha, over two."
+    ]
+   ],
+   "end": 218.869
+  },
+  {
+   "start": 219.619,
+   "sents": [
+    [
+     219.619,
+     222.265,
+     "That gap is the engine of the whole model."
+    ],
+    [
+     222.545,
+     225.275,
+     "A buy is more likely when the value is high."
+    ],
+    [
+     225.555,
+     228.201,
+     "And how much more likely depends on alpha."
+    ]
+   ],
+   "end": 228.201
+  },
+  {
+   "start": 228.951,
+   "sents": [
+    [
+     228.951,
+     235.201,
+     "In plain words: a buy is slightly more likely when the value is high, because the people who know only buy then."
+    ],
+    [
+     235.481,
+     238.617,
+     "So just watching trades quietly shifts your best guess."
+    ]
+   ],
+   "end": 238.617
+  },
+  {
+   "start": 239.917,
+   "sents": [
+    [
+     239.917,
+     243.032,
+     "Now Bayes' theorem turns that clue into a new belief."
+    ],
+    [
+     243.312,
+     250.821,
+     "Your belief after the buy is the likelihood, times your fifty-fifty starting belief, divided by the overall chance of a buy."
+    ]
+   ],
+   "end": 250.821
+  },
+  {
+   "start": 251.571,
+   "sents": [
+    [
+     251.571,
+     256.051,
+     "Noise traders are symmetric, so overall a buy has a chance of one half."
+    ],
+    [
+     256.331,
+     259.553,
+     "The halves cancel, leaving one plus alpha, over two."
+    ]
+   ],
+   "end": 259.553
+  },
+  {
+   "start": 260.303,
+   "sents": [
+    [
+     260.303,
+     262.287,
+     "Here's a self-test question."
+    ],
+    [
+     262.567,
+     269.073,
+     "If alpha is zero, so nobody is ever informed, how far should one buy move your belief that the value is high?"
+    ],
+    [
+     269.353,
+     270.975,
+     "Pause and decide."
+    ]
+   ],
+   "end": 270.975,
+   "ask": {
+    "q": "Nobody is informed (α = 0). How far should one buy move the belief that value is high?",
+    "at": 270.975,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 278.725,
+   "sents": [
+    [
+     278.725,
+     279.898,
+     "Not at all."
+    ],
+    [
+     280.178,
+     285.426,
+     "With alpha at zero, both likelihoods are one half, and the belief stays at fifty percent."
+    ],
+    [
+     285.706,
+     287.455,
+     "A buy tells you nothing."
+    ]
+   ],
+   "end": 287.455
+  },
+  {
+   "start": 288.205,
+   "sents": [
+    [
+     288.205,
+     292.707,
+     "At alpha 0.3, one buy lifts the belief to 65%."
+    ],
+    [
+     292.987,
+     295.845,
+     "At alpha 0.6, to 80%."
+    ],
+    [
+     296.125,
+     299.368,
+     "The more of the flow is informed, the stronger the clue."
+    ],
+    [
+     299.648,
+     305.173,
+     "That's why prices move on trades even with no public news: the trade itself is the news."
+    ]
+   ],
+   "end": 305.173
+  },
+  {
+   "start": 306.473,
+   "sents": [
+    [
+     306.473,
+     308.692,
+     "Now turn the belief into a price."
+    ],
+    [
+     308.972,
+     316.737,
+     "The ask is the expected value of V after a buy: the updated chance of high times V high, plus the chance of low times V low."
+    ]
+   ],
+   "end": 316.737
+  },
+  {
+   "start": 317.487,
+   "sents": [
+    [
+     317.487,
+     319.13,
+     "Why exactly there?"
+    ],
+    [
+     319.41,
+     322.994,
+     "Set the ask any lower, and informed buyers eat you alive."
+    ],
+    [
+     323.274,
+     326.879,
+     "Set it any higher, and a competing market maker undercuts you."
+    ]
+   ],
+   "end": 326.879
+  },
+  {
+   "start": 327.629,
+   "sents": [
+    [
+     327.629,
+     329.635,
+     "The bid is the mirror image."
+    ],
+    [
+     329.915,
+     334.373,
+     "A sell is a clue that the value is low, so now the big weight goes on V low."
+    ]
+   ],
+   "end": 334.373
+  },
+  {
+   "start": 335.123,
+   "sents": [
+    [
+     335.123,
+     339.39,
+     "So the ask sits above the middle, and the bid sits below it, by the same amount."
+    ]
+   ],
+   "end": 339.39
+  },
+  {
+   "start": 340.69,
+   "sents": [
+    [
+     340.69,
+     342.589,
+     "Another self-test question."
+    ],
+    [
+     342.869,
+     348.373,
+     "Why does a market maker widen the spread when they believe more of the incoming flow is informed?"
+    ],
+    [
+     348.653,
+     350.274,
+     "Pause and decide."
+    ]
+   ],
+   "end": 350.274,
+   "ask": {
+    "q": "Why widen the spread when more of the flow is believed informed?",
+    "at": 350.274,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 359.024,
+   "sents": [
+    [
+     359.024,
+     363.824,
+     "Because each informed order is a sure loss for them, and the quotes must break even."
+    ],
+    [
+     364.104,
+     369.224,
+     "More informed flow means a bigger expected loss, so the gap must be bigger to cover it."
+    ],
+    [
+     369.504,
+     371.488,
+     "Watch it fall out of the maths."
+    ]
+   ],
+   "end": 371.488
+  },
+  {
+   "start": 372.238,
+   "sents": [
+    [
+     372.238,
+     374.35,
+     "Subtract the bid from the ask."
+    ],
+    [
+     374.63,
+     376.614,
+     "Almost everything cancels."
+    ]
+   ],
+   "end": 376.614
+  },
+  {
+   "start": 377.364,
+   "sents": [
+    [
+     377.364,
+     383.593,
+     "What's left is alpha, the informed share, times V high minus V low, the total uncertainty about value."
+    ],
+    [
+     383.873,
+     384.855,
+     "That's it."
+    ],
+    [
+     385.135,
+     388.377,
+     "The spread is the informed share times the uncertainty."
+    ]
+   ],
+   "end": 388.377
+  },
+  {
+   "start": 389.127,
+   "sents": [
+    [
+     389.127,
+     390.834,
+     "Two things to notice."
+    ],
+    [
+     391.114,
+     397.77,
+     "The midpoint is always the plain average of the two values, whatever alpha is: the quotes widen evenly around it."
+    ],
+    [
+     398.05,
+     402.615,
+     "And the spread grows in a straight line with alpha: double alpha, and the spread doubles."
+    ]
+   ],
+   "end": 402.615
+  },
+  {
+   "start": 403.915,
+   "sents": [
+    [
+     403.915,
+     406.177,
+     "Now real numbers, from the lesson."
+    ],
+    [
+     406.457,
+     412.43,
+     "V high is 101 and V low is 99, a band of one either side of 100."
+    ]
+   ],
+   "end": 412.43
+  },
+  {
+   "start": 413.18,
+   "sents": [
+    [
+     413.18,
+     417.639,
+     "Say 30% of the flow is informed, so alpha is 0.3."
+    ],
+    [
+     417.919,
+     421.289,
+     "After a buy, the chance of high is 0.65."
+    ],
+    [
+     421.569,
+     427.969,
+     "So the ask is 0.65 times 101 plus 0.35 times 99."
+    ],
+    [
+     428.249,
+     430.553,
+     "That's 100.30."
+    ]
+   ],
+   "end": 430.553
+  },
+  {
+   "start": 431.303,
+   "sents": [
+    [
+     431.303,
+     437.895,
+     "The bid flips the weights: 0.35 times 101 plus 0.65 times 99."
+    ],
+    [
+     438.175,
+     440.501,
+     "That's 99.70."
+    ]
+   ],
+   "end": 440.501
+  },
+  {
+   "start": 441.251,
+   "sents": [
+    [
+     441.251,
+     443.981,
+     "Ask minus bid is 0.60."
+    ],
+    [
+     444.261,
+     448.72,
+     "Check it against the formula: 0.3 times 2 is 0.60."
+    ],
+    [
+     449.0,
+     451.752,
+     "And the midpoint sits at exactly 100."
+    ]
+   ],
+   "end": 451.752
+  },
+  {
+   "start": 453.052,
+   "sents": [
+    [
+     453.052,
+     457.404,
+     "Now suppose the market maker thinks 60% of the flow is informed."
+    ],
+    [
+     457.684,
+     459.945,
+     "Alpha doubles to 0.6."
+    ]
+   ],
+   "end": 459.945
+  },
+  {
+   "start": 460.695,
+   "sents": [
+    [
+     460.695,
+     464.386,
+     "The weights become 0.80 and 0.20."
+    ],
+    [
+     464.666,
+     471.322,
+     "The ask is 100.60, the bid is 99.40, and the spread is 1.20."
+    ],
+    [
+     471.602,
+     473.053,
+     "Exactly double."
+    ]
+   ],
+   "end": 473.053
+  },
+  {
+   "start": 473.803,
+   "sents": [
+    [
+     473.803,
+     478.048,
+     "The formula agrees: 0.6 times 2 is 1.20."
+    ],
+    [
+     478.328,
+     480.952,
+     "And the midpoint is still pinned at 100."
+    ],
+    [
+     481.232,
+     483.387,
+     "The quotes just spread out evenly."
+    ]
+   ],
+   "end": 483.387
+  },
+  {
+   "start": 484.137,
+   "sents": [
+    [
+     484.137,
+     489.555,
+     "So the spread is the price of protection, sized exactly to the risk the market maker perceives."
+    ],
+    [
+     489.835,
+     492.459,
+     "Double the suspicion, double the protection."
+    ]
+   ],
+   "end": 492.459
+  },
+  {
+   "start": 493.759,
+   "sents": [
+    [
+     493.759,
+     498.069,
+     "Glosten and Milgrom price one order at a time, with no idea of size."
+    ],
+    [
+     498.349,
+     501.997,
+     "In the same year, Kyle extended the same logic to size."
+    ]
+   ],
+   "end": 501.997
+  },
+  {
+   "start": 502.747,
+   "sents": [
+    [
+     502.747,
+     505.52,
+     "His headline result is one short line."
+    ],
+    [
+     505.8,
+     508.403,
+     "Delta p equals lambda times Q."
+    ]
+   ],
+   "end": 508.403
+  },
+  {
+   "start": 509.153,
+   "sents": [
+    [
+     509.153,
+     511.307,
+     "Q is the signed order flow."
+    ],
+    [
+     511.587,
+     515.939,
+     "Positive for net buying, negative for net selling, and bigger for a bigger order."
+    ]
+   ],
+   "end": 515.939
+  },
+  {
+   "start": 516.689,
+   "sents": [
+    [
+     516.689,
+     522.151,
+     "Delta p is the price impact: how far the price moves as a direct result of that order."
+    ]
+   ],
+   "end": 522.151
+  },
+  {
+   "start": 522.901,
+   "sents": [
+    [
+     522.901,
+     527.594,
+     "And lambda, Kyle's lambda, is how much the price moves per unit of order flow."
+    ],
+    [
+     527.874,
+     530.946,
+     "It's the object the whole model exists to explain."
+    ]
+   ],
+   "end": 530.946
+  },
+  {
+   "start": 531.696,
+   "sents": [
+    [
+     531.696,
+     533.701,
+     "Picture stones and ponds."
+    ],
+    [
+     533.981,
+     536.669,
+     "A stone in a small pond ripples a lot."
+    ],
+    [
+     536.949,
+     539.701,
+     "The same stone in a big lake barely shows."
+    ],
+    [
+     539.981,
+     545.805,
+     "The order is the stone, the impact is the ripple, and lambda is how rippled this pond gets per stone."
+    ]
+   ],
+   "end": 545.805
+  },
+  {
+   "start": 547.105,
+   "sents": [
+    [
+     547.105,
+     552.161,
+     "Kyle's setup has an insider who knows the true value, and a crowd of noise traders."
+    ],
+    [
+     552.441,
+     556.26,
+     "The market maker only sees their total flow, mixed together."
+    ]
+   ],
+   "end": 556.26
+  },
+  {
+   "start": 557.01,
+   "sents": [
+    [
+     557.01,
+     559.911,
+     "Solving the equilibrium is beyond this lesson."
+    ],
+    [
+     560.191,
+     564.415,
+     "The answer is: lambda equals sigma v, over two times sigma u."
+    ]
+   ],
+   "end": 564.415
+  },
+  {
+   "start": 565.165,
+   "sents": [
+    [
+     565.165,
+     568.152,
+     "Sigma v is how uncertain the true value is."
+    ],
+    [
+     568.432,
+     574.128,
+     "More of it means more for an insider to know, so the market maker protects harder, and lambda rises."
+    ]
+   ],
+   "end": 574.128
+  },
+  {
+   "start": 574.878,
+   "sents": [
+    [
+     574.878,
+     576.457,
+     "Self-test question."
+    ],
+    [
+     576.737,
+     580.449,
+     "Sigma u is how much ordinary noise trading the market has."
+    ],
+    [
+     580.729,
+     582.67,
+     "Hold sigma v fixed."
+    ],
+    [
+     582.95,
+     586.15,
+     "Why is lambda higher in a thin market than a deep one?"
+    ],
+    [
+     586.43,
+     588.051,
+     "Pause and decide."
+    ]
+   ],
+   "end": 588.051,
+   "ask": {
+    "q": "Thin market, same value uncertainty: why is Kyle's lambda higher?",
+    "at": 588.051,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 596.801,
+   "sents": [
+    [
+     596.801,
+     601.047,
+     "Because a thin market has little ordinary trading to hide an order in."
+    ],
+    [
+     601.327,
+     606.724,
+     "Any order is more likely to be informed, so the market maker demands a bigger concession."
+    ],
+    [
+     607.004,
+     612.465,
+     "Kyle called one over lambda the market's depth: how much flow it takes to move the price one unit."
+    ]
+   ],
+   "end": 612.465
+  },
+  {
+   "start": 613.765,
+   "sents": [
+    [
+     613.765,
+     615.408,
+     "The lesson's numbers."
+    ],
+    [
+     615.688,
+     618.056,
+     "Hold the value uncertainty at 2."
+    ],
+    [
+     618.336,
+     621.899,
+     "A normal, liquid session has noise volume of 100."
+    ],
+    [
+     622.179,
+     625.016,
+     "A thin session has 20, a fifth as much."
+    ]
+   ],
+   "end": 625.016
+  },
+  {
+   "start": 625.766,
+   "sents": [
+    [
+     625.766,
+     631.185,
+     "So lambda is 0.01 in the liquid session, and 0.05 in the thin one."
+    ],
+    [
+     631.465,
+     633.15,
+     "Five times steeper."
+    ],
+    [
+     633.43,
+     636.758,
+     "Both lines start at zero: no order, no impact."
+    ]
+   ],
+   "end": 636.758
+  },
+  {
+   "start": 637.508,
+   "sents": [
+    [
+     637.508,
+     640.985,
+     "Now push the same order, 500 units, through both."
+    ],
+    [
+     641.265,
+     645.105,
+     "Liquid: 0.01 times 500 is $5."
+    ],
+    [
+     645.385,
+     649.396,
+     "Thin: 0.05 times 500 is $25."
+    ]
+   ],
+   "end": 649.396
+  },
+  {
+   "start": 650.146,
+   "sents": [
+    [
+     650.146,
+     652.45,
+     "Same order, five times the cost."
+    ],
+    [
+     652.73,
+     655.098,
+     "Only the depth of the market changed."
+    ],
+    [
+     655.378,
+     658.983,
+     "Halve the noise volume to 50, and it would cost $10."
+    ]
+   ],
+   "end": 658.983
+  },
+  {
+   "start": 660.283,
+   "sents": [
+    [
+     660.283,
+     661.862,
+     "Self-test question."
+    ],
+    [
+     662.142,
+     666.878,
+     "What's the practical difference between the spread and price impact, as costs of trading?"
+    ],
+    [
+     667.158,
+     668.779,
+     "Pause and decide."
+    ]
+   ],
+   "end": 668.779,
+   "ask": {
+    "q": "Spread versus price impact: how do the two costs differ?",
+    "at": 668.779,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 677.529,
+   "sents": [
+    [
+     677.529,
+     680.345,
+     "The spread is a roughly fixed cost per trade."
+    ],
+    [
+     680.625,
+     686.471,
+     "You pay it once, by crossing from bid to ask, and it barely depends on your size, at least for small orders."
+    ]
+   ],
+   "end": 686.471
+  },
+  {
+   "start": 687.221,
+   "sents": [
+    [
+     687.221,
+     689.823,
+     "Impact grows with the size of the order."
+    ],
+    [
+     690.103,
+     694.199,
+     "A bigger order moves the price further against you, on top of the spread."
+    ]
+   ],
+   "end": 694.199
+  },
+  {
+   "start": 694.949,
+   "sents": [
+    [
+     694.949,
+     697.979,
+     "So a small retail order mostly pays the spread."
+    ],
+    [
+     698.259,
+     701.8,
+     "A big institutional order can pay far more in impact."
+    ],
+    [
+     702.08,
+     707.989,
+     "That's why execution algorithms slice size over time: slicing manages impact, not the spread."
+    ]
+   ],
+   "end": 707.989
+  },
+  {
+   "start": 709.289,
+   "sents": [
+    [
+     709.289,
+     714.559,
+     "Now a day when both formulas went to extremes: the Flash Crash, on 6 May 2010."
+    ],
+    [
+     714.839,
+     717.292,
+     "Markets were already nervous and falling."
+    ]
+   ],
+   "end": 717.292
+  },
+  {
+   "start": 718.042,
+   "sents": [
+    [
+     718.042,
+     728.709,
+     "At 2:32 pm Eastern, a large mutual fund complex started selling 75,000 E-mini S&P 500 futures, about $4.1 billion."
+    ],
+    [
+     728.989,
+     734.599,
+     "It used an algorithm that sold a fixed share of recent volume, without regard to price or time."
+    ]
+   ],
+   "end": 734.599
+  },
+  {
+   "start": 735.349,
+   "sents": [
+    [
+     735.349,
+     742.005,
+     "High-frequency traders bought the first contracts, then sold them on, increasingly to each other: hot potato trading."
+    ],
+    [
+     742.285,
+     749.987,
+     "In one 14-second window they traded more than 27,000 contracts, while adding only about 200 to their position."
+    ]
+   ],
+   "end": 749.987
+  },
+  {
+   "start": 750.737,
+   "sents": [
+    [
+     750.737,
+     752.315,
+     "Volume was huge."
+    ],
+    [
+     752.595,
+     754.771,
+     "Real buying interest was not."
+    ],
+    [
+     755.051,
+     761.537,
+     "Buy-side depth in the E-mini fell to about $58 million, less than 1% of the morning's level."
+    ],
+    [
+     761.817,
+     765.742,
+     "The contract fell more than 5% in about four and a half minutes."
+    ]
+   ],
+   "end": 765.742
+  },
+  {
+   "start": 766.492,
+   "sents": [
+    [
+     766.492,
+     769.927,
+     "Then the exchange paused E-mini trading for five seconds."
+    ],
+    [
+     770.207,
+     774.047,
+     "Sellers thinned out, buyers came in, and prices began to recover."
+    ]
+   ],
+   "end": 774.047
+  },
+  {
+   "start": 774.797,
+   "sents": [
+    [
+     774.797,
+     776.951,
+     "In single stocks it was worse."
+    ],
+    [
+     777.231,
+     781.391,
+     "Many liquidity providers pulled out, doubting their own data feeds."
+    ]
+   ],
+   "end": 781.391
+  },
+  {
+   "start": 782.691,
+   "sents": [
+    [
+     782.691,
+     790.691,
+     "With them gone, some books held only stub quotes: placeholder bids at a penny and offers at $100,000, never meant to be hit."
+    ]
+   ],
+   "end": 790.691
+  },
+  {
+   "start": 791.441,
+   "sents": [
+    [
+     791.441,
+     793.361,
+     "Market sell orders hit them."
+    ],
+    [
+     793.641,
+     795.796,
+     "Accenture traded at one cent."
+    ],
+    [
+     796.076,
+     805.612,
+     "More than 20,000 trades, in over 300 securities, went off more than 60% away from their 2:40 pm prices, and were later cancelled."
+    ]
+   ],
+   "end": 805.612
+  },
+  {
+   "start": 806.362,
+   "sents": [
+    [
+     806.362,
+     811.418,
+     "The Dow fell nearly 1,000 points, and recovered most of it within about twenty minutes."
+    ],
+    [
+     811.698,
+     816.583,
+     "Afterwards, the SEC banned stub quotes and brought in single-stock circuit breakers."
+    ]
+   ],
+   "end": 816.583
+  },
+  {
+   "start": 817.333,
+   "sents": [
+    [
+     817.333,
+     819.488,
+     "Run it through our two formulas."
+    ],
+    [
+     819.768,
+     827.0,
+     "A market maker who can't tell why prices are falling has to assume alpha is high, and the value range has widened too."
+    ],
+    [
+     827.28,
+     829.051,
+     "So the spread blows out."
+    ],
+    [
+     829.331,
+     834.344,
+     "And sigma u, the ordinary flow, fell close to zero, so lambda became enormous."
+    ]
+   ],
+   "end": 834.344
+  },
+  {
+   "start": 835.644,
+   "sents": [
+    [
+     835.644,
+     838.716,
+     "Both models assume liquidity is always there."
+    ],
+    [
+     838.996,
+     842.217,
+     "Glosten and Milgrom's market maker always quotes."
+    ],
+    [
+     842.497,
+     845.143,
+     "Kyle's noise trading is a fixed amount."
+    ],
+    [
+     845.423,
+     847.364,
+     "On that day, neither held."
+    ]
+   ],
+   "end": 847.364
+  },
+  {
+   "start": 848.114,
+   "sents": [
+    [
+     848.114,
+     850.333,
+     "Market makers can simply leave."
+    ],
+    [
+     850.613,
+     856.053,
+     "And the depth that sets lambda disappears exactly when a big one-sided order needs it most."
+    ]
+   ],
+   "end": 856.053
+  },
+  {
+   "start": 856.803,
+   "sents": [
+    [
+     856.803,
+     859.704,
+     "The straight line also assumes a smooth book."
+    ],
+    [
+     859.984,
+     866.277,
+     "A book with nothing between the last real bid and a one-cent stub turns impact into a jump, not a slope."
+    ]
+   ],
+   "end": 866.277
+  },
+  {
+   "start": 867.027,
+   "sents": [
+    [
+     867.027,
+     875.283,
+     "If you had to sell that afternoon, a market order took whatever bids were left, and a stop-loss became a market order into the thinnest book of the day."
+    ],
+    [
+     875.563,
+     880.577,
+     "The calmer choice was a limit order, or standing aside until two-way quotes came back."
+    ]
+   ],
+   "end": 880.577
+  },
+  {
+   "start": 881.877,
+   "sents": [
+    [
+     881.877,
+     885.205,
+     "Nobody solves these models by hand before an order."
+    ],
+    [
+     885.485,
+     888.749,
+     "But they motivate three habits desks use all the time."
+    ]
+   ],
+   "end": 888.749
+  },
+  {
+   "start": 889.499,
+   "sents": [
+    [
+     889.499,
+     890.331,
+     "One."
+    ],
+    [
+     890.611,
+     892.936,
+     "Widen quotes around scheduled events."
+    ],
+    [
+     893.216,
+     899.637,
+     "Ahead of a rate decision or a jobs report, market makers know alpha, the informed share, is about to spike."
+    ]
+   ],
+   "end": 899.637
+  },
+  {
+   "start": 900.387,
+   "sents": [
+    [
+     900.387,
+     901.347,
+     "Two."
+    ],
+    [
+     901.627,
+     904.017,
+     "Slice large orders over time."
+    ],
+    [
+     904.297,
+     910.547,
+     "Algorithms like TWAP and VWAP exist to avoid dumping one big Q at once."
+    ],
+    [
+     910.827,
+     917.355,
+     "One big clip costs more than the same size spread over many small ones, each letting the market absorb and recover."
+    ]
+   ],
+   "end": 917.355
+  },
+  {
+   "start": 918.105,
+   "sents": [
+    [
+     918.105,
+     918.959,
+     "Three."
+    ],
+    [
+     919.239,
+     921.308,
+     "Estimate lambda from data."
+    ],
+    [
+     921.588,
+     929.033,
+     "Regress the price change on the order flow, bar by bar, to get a live, regime-specific estimate instead of a textbook constant."
+    ]
+   ],
+   "end": 929.033
+  },
+  {
+   "start": 929.783,
+   "sents": [
+    [
+     929.783,
+     931.767,
+     "All three are one idea."
+    ],
+    [
+     932.047,
+     937.679,
+     "Informed risk and thin liquidity both raise the true cost of demanding to trade right now."
+    ]
+   ],
+   "end": 937.679
+  },
+  {
+   "start": 938.979,
+   "sents": [
+    [
+     938.979,
+     940.451,
+     "An everyday case."
+    ],
+    [
+     940.731,
+     947.323,
+     "A retail trader sends a fairly large market order in a thin pair, in the quiet handover from Asia to London."
+    ],
+    [
+     947.603,
+     950.099,
+     "The fill comes back worse than the quote."
+    ]
+   ],
+   "end": 950.099
+  },
+  {
+   "start": 950.849,
+   "sents": [
+    [
+     950.849,
+     954.455,
+     "That's not a broken platform, a scam broker or bad luck."
+    ],
+    [
+     954.735,
+     956.356,
+     "It's Kyle's lambda."
+    ],
+    [
+     956.636,
+     961.137,
+     "In that window, sigma u, the ordinary depth, has collapsed, so lambda is high."
+    ]
+   ],
+   "end": 961.137
+  },
+  {
+   "start": 961.887,
+   "sents": [
+    [
+     961.887,
+     964.383,
+     "The takeaway isn't to avoid the market."
+    ],
+    [
+     964.663,
+     969.357,
+     "It's to size down, or avoid market and stop orders, in known thin windows."
+    ]
+   ],
+   "end": 969.357
+  },
+  {
+   "start": 970.107,
+   "sents": [
+    [
+     970.107,
+     975.035,
+     "It's also why this project charges extra slippage on stop and breakout entries."
+    ],
+    [
+     975.315,
+     979.411,
+     "They fire in fast moves, when depth thins: a high lambda moment."
+    ],
+    [
+     979.691,
+     985.067,
+     "The backtester charges it on every trade, as its records don't say which entries were stops."
+    ]
+   ],
+   "end": 985.067
+  },
+  {
+   "start": 986.367,
+   "sents": [
+    [
+     986.367,
+     988.18,
+     "Five common misreads."
+    ],
+    [
+     988.46,
+     991.297,
+     "First, treating lambda as fixed for an instrument."
+    ],
+    [
+     991.577,
+     997.679,
+     "The same pair has a low lambda in the London and New York overlap, and a high one at a thin session change."
+    ]
+   ],
+   "end": 997.679
+  },
+  {
+   "start": 998.429,
+   "sents": [
+    [
+     998.429,
+     1001.458,
+     "Second, treating the whole spread as adverse selection."
+    ],
+    [
+     1001.738,
+     1007.114,
+     "Real spreads also cover processing costs and the risk of holding unwanted inventory."
+    ]
+   ],
+   "end": 1007.114
+  },
+  {
+   "start": 1007.864,
+   "sents": [
+    [
+     1007.864,
+     1011.448,
+     "Third, assuming impact is a straight line at every size."
+    ],
+    [
+     1011.728,
+     1017.317,
+     "For very large orders, research finds impact grows more slowly, closer to a square-root law."
+    ],
+    [
+     1017.597,
+     1020.285,
+     "The straight line is a first approximation."
+    ]
+   ],
+   "end": 1020.285
+  },
+  {
+   "start": 1021.035,
+   "sents": [
+    [
+     1021.035,
+     1023.638,
+     "Fourth, treating all impact as permanent."
+    ],
+    [
+     1023.918,
+     1026.265,
+     "Kyle's lambda is the permanent part."
+    ],
+    [
+     1026.545,
+     1032.305,
+     "Real trades also have temporary impact, which partly comes back once the rush to trade is over."
+    ]
+   ],
+   "end": 1032.305
+  },
+  {
+   "start": 1033.055,
+   "sents": [
+    [
+     1033.055,
+     1037.044,
+     "Fifth, reading a wide spread as proof informed traders are present."
+    ],
+    [
+     1037.324,
+     1041.633,
+     "It shows a belief, which can be wrong, stale, or just nerves before an event."
+    ]
+   ],
+   "end": 1041.633
+  },
+  {
+   "start": 1042.933,
+   "sents": [
+    [
+     1042.933,
+     1045.856,
+     "So is the spread a real cost on our own data?"
+    ],
+    [
+     1046.136,
+     1048.803,
+     "The desk test is called the execution gate."
+    ]
+   ],
+   "end": 1048.803
+  },
+  {
+   "start": 1049.553,
+   "sents": [
+    [
+     1049.553,
+     1054.523,
+     "It measured the spread as a share of the day's typical range, called spread over ATR."
+    ],
+    [
+     1054.803,
+     1060.371,
+     "Above 0.15, none of 30 strategy and timeframe combinations was profitable."
+    ],
+    [
+     1060.651,
+     1062.443,
+     "Zero out of 30."
+    ]
+   ],
+   "end": 1062.443
+  },
+  {
+   "start": 1063.193,
+   "sents": [
+    [
+     1063.193,
+     1068.249,
+     "Cost outruns edge as the timeframe gets faster, the same way across strategies."
+    ],
+    [
+     1068.529,
+     1070.065,
+     "Verdict: held up."
+    ],
+    [
+     1070.345,
+     1074.911,
+     "The spread is real, and it decides whether a short-horizon idea survives."
+    ]
+   ],
+   "end": 1074.911
+  },
+  {
+   "start": 1075.661,
+   "sents": [
+    [
+     1075.661,
+     1080.034,
+     "How it's used: work out spread over ATR before any new intraday idea."
+    ],
+    [
+     1080.314,
+     1083.557,
+     "Above 0.15, it's dead before it starts."
+    ]
+   ],
+   "end": 1083.557
+  },
+  {
+   "start": 1084.307,
+   "sents": [
+    [
+     1084.307,
+     1086.077,
+     "Be clear about the limits."
+    ],
+    [
+     1086.357,
+     1089.685,
+     "This tests the ordinary quoted spread on normal days."
+    ],
+    [
+     1089.965,
+     1095.896,
+     "It says nothing about size-driven impact or a Flash Crash withdrawal, which this desk has never measured."
+    ]
+   ],
+   "end": 1095.896
+  },
+  {
+   "start": 1097.196,
+   "sents": [
+    [
+     1097.196,
+     1098.412,
+     "Let's recap."
+    ],
+    [
+     1098.692,
+     1101.935,
+     "The spread is self-defence against informed traders."
+    ],
+    [
+     1102.215,
+     1109.063,
+     "Spread equals alpha times V high minus V low: double the informed share, double the spread, around the same midpoint."
+    ]
+   ],
+   "end": 1109.063
+  },
+  {
+   "start": 1109.813,
+   "sents": [
+    [
+     1109.813,
+     1111.37,
+     "Size costs too."
+    ],
+    [
+     1111.65,
+     1116.685,
+     "Delta p equals lambda times Q, and lambda is sigma v over two sigma u."
+    ],
+    [
+     1116.965,
+     1119.567,
+     "A fifth the depth, five times the cost."
+    ]
+   ],
+   "end": 1119.567
+  },
+  {
+   "start": 1120.317,
+   "sents": [
+    [
+     1120.317,
+     1122.813,
+     "And liquidity leaves when you need it most."
+    ],
+    [
+     1123.093,
+     1129.003,
+     "On our data the spread alone held up as a real cost, deciding which short-horizon ideas survive."
+    ]
+   ],
+   "end": 1129.003
+  },
+  {
+   "start": 1129.753,
+   "sents": [
+    [
+     1129.753,
+     1135.619,
+     "The full lesson has the derivation in detail, a live lambda calculator and the Flash Crash drill."
+    ],
+    [
+     1135.899,
+     1137.329,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1137.329
+  }
+ ]
+}

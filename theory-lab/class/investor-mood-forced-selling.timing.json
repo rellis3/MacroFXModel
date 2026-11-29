@@ -1,0 +1,1946 @@
+{
+ "slug": "investor-mood-forced-selling",
+ "hash": "d806f579",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1163.012,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.589,
+     "A price is just where the last willing buyer met the last willing seller."
+    ],
+    [
+     6.869,
+     9.429,
+     "Most of the time, both of them are choosing."
+    ]
+   ],
+   "end": 9.429
+  },
+  {
+   "start": 10.179,
+   "sents": [
+    [
+     10.179,
+     12.782,
+     "In a crisis, one side stops choosing."
+    ],
+    [
+     13.062,
+     19.91,
+     "Margin calls, fund redemptions and risk limits turn sellers into people who must sell, at any price, whatever they can."
+    ]
+   ],
+   "end": 19.91
+  },
+  {
+   "start": 20.66,
+   "sents": [
+    [
+     20.66,
+     28.255,
+     "The days people remember, like March 2020, the UK gilt spiral and August 2024, were like that."
+    ],
+    [
+     28.535,
+     33.953,
+     "The move came less from people changing their minds than from people who no longer had a choice."
+    ]
+   ],
+   "end": 33.953
+  },
+  {
+   "start": 34.703,
+   "sents": [
+    [
+     34.703,
+     36.815,
+     "This class builds three things."
+    ],
+    [
+     37.095,
+     39.143,
+     "What a quoted price really is."
+    ],
+    [
+     39.423,
+     42.325,
+     "The rules that turn an investor into a forced seller."
+    ],
+    [
+     42.605,
+     47.554,
+     "And why forced selling makes the safest bond in the world fall on the same day as stocks."
+    ]
+   ],
+   "end": 47.554
+  },
+  {
+   "start": 48.854,
+   "sents": [
+    [
+     48.854,
+     50.731,
+     "Start with a car-boot sale."
+    ],
+    [
+     51.011,
+     55.769,
+     "The price of a lamp is whatever the keenest buyer and the most willing seller agree on."
+    ]
+   ],
+   "end": 55.769
+  },
+  {
+   "start": 56.519,
+   "sents": [
+    [
+     56.519,
+     61.041,
+     "If the seller is in no hurry and nobody offers enough, they take the lamp home."
+    ],
+    [
+     61.321,
+     63.817,
+     "That's a voluntary seller: they have a floor."
+    ]
+   ],
+   "end": 63.817
+  },
+  {
+   "start": 64.567,
+   "sents": [
+    [
+     64.567,
+     69.815,
+     "Now imagine the landlord is at the gate, demanding the rent in cash, in the next ten minutes."
+    ],
+    [
+     70.095,
+     72.442,
+     "The seller will take whatever is offered."
+    ]
+   ],
+   "end": 72.442
+  },
+  {
+   "start": 73.192,
+   "sents": [
+    [
+     73.192,
+     76.904,
+     "And they'll sell the thing people will actually pay cash for right now."
+    ],
+    [
+     77.184,
+     79.893,
+     "That might be their best item, not their worst."
+    ],
+    [
+     80.173,
+     82.264,
+     "Nothing about the lamp changed."
+    ],
+    [
+     82.544,
+     83.845,
+     "The seller did."
+    ],
+    [
+     84.125,
+     89.971,
+     "That's forced selling, and it's how a perfectly good asset can fall hard for reasons that have nothing to do with it."
+    ]
+   ],
+   "end": 89.971
+  },
+  {
+   "start": 91.271,
+   "sents": [
+    [
+     91.271,
+     92.892,
+     "Now the real thing."
+    ],
+    [
+     93.172,
+     95.924,
+     "An order book is a list of waiting orders."
+    ],
+    [
+     96.204,
+     99.02,
+     "Bids are buyers, each with a price and a size."
+    ],
+    [
+     99.3,
+     100.772,
+     "Asks are sellers."
+    ]
+   ],
+   "end": 100.772
+  },
+  {
+   "start": 101.522,
+   "sents": [
+    [
+     101.522,
+     104.487,
+     "The best bid and the best ask together are the quote."
+    ],
+    [
+     104.767,
+     107.071,
+     "The gap between them is the spread."
+    ]
+   ],
+   "end": 107.071
+  },
+  {
+   "start": 107.821,
+   "sents": [
+    [
+     107.821,
+     110.872,
+     "The price printed on your screen is the last trade."
+    ],
+    [
+     111.152,
+     115.696,
+     "One marginal buyer met one marginal seller, for whatever size they traded."
+    ],
+    [
+     115.976,
+     118.899,
+     "It says nothing about how much more would trade there."
+    ]
+   ],
+   "end": 118.899
+  },
+  {
+   "start": 119.649,
+   "sents": [
+    [
+     119.649,
+     122.358,
+     "Look at the best bid here: only 20 units."
+    ],
+    [
+     122.638,
+     127.203,
+     "A sell order bigger than that fills this level, then the next one down, and so on."
+    ],
+    [
+     127.483,
+     129.467,
+     "Traders say it walks the book."
+    ]
+   ],
+   "end": 129.467
+  },
+  {
+   "start": 130.217,
+   "sents": [
+    [
+     130.217,
+     134.569,
+     "Your average price is the size-weighted average of every level you touched."
+    ],
+    [
+     134.849,
+     139.863,
+     "Each price times the amount filled there, all added up, divided by the total amount."
+    ]
+   ],
+   "end": 139.863
+  },
+  {
+   "start": 140.613,
+   "sents": [
+    [
+     140.613,
+     147.973,
+     "And the impact is how far the deepest fill landed below the mid-price, the halfway point before you arrived, as a fraction of that mid."
+    ]
+   ],
+   "end": 147.973
+  },
+  {
+   "start": 149.273,
+   "sents": [
+    [
+     149.273,
+     151.15,
+     "Think of selling a mountain."
+    ],
+    [
+     151.43,
+     157.126,
+     "The first buyer only wants a little, so you keep going to buyers who pay less, and less, until it's gone."
+    ],
+    [
+     157.406,
+     161.033,
+     "The bigger the mountain, and the fewer the buyers, the lower you end up."
+    ]
+   ],
+   "end": 161.033
+  },
+  {
+   "start": 161.783,
+   "sents": [
+    [
+     161.783,
+     162.807,
+     "Quick check."
+    ],
+    [
+     163.087,
+     166.052,
+     "The screen shows a stock at 50.00."
+    ],
+    [
+     166.332,
+     170.3,
+     "Why might selling a million shares get an average price well below 50?"
+    ],
+    [
+     170.58,
+     172.201,
+     "Pause and decide."
+    ]
+   ],
+   "end": 172.201,
+   "ask": {
+    "q": "The screen shows 50.00. Why might selling 1 million shares average well below 50?",
+    "at": 172.201,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 180.951,
+   "sents": [
+    [
+     180.951,
+     184.727,
+     "Because 50.00 is where the last small trade happened."
+    ],
+    [
+     185.007,
+     187.909,
+     "The best bid may hold only a few thousand shares."
+    ],
+    [
+     188.189,
+     194.823,
+     "A big order fills that, then walks down through lower bids, so the average sits below the quote, and the last fill lower still."
+    ]
+   ],
+   "end": 194.823
+  },
+  {
+   "start": 195.573,
+   "sents": [
+    [
+     195.573,
+     204.555,
+     "Across many markets, the average impact of a large order grows roughly with the square root of its size relative to normal volume, scaled by volatility."
+    ],
+    [
+     204.835,
+     206.733,
+     "It's called the square-root law."
+    ]
+   ],
+   "end": 206.733
+  },
+  {
+   "start": 207.483,
+   "sents": [
+    [
+     207.483,
+     209.275,
+     "So two inputs matter."
+    ],
+    [
+     209.555,
+     212.926,
+     "How much you must trade, and how deep and calm the book is."
+    ]
+   ],
+   "end": 212.926
+  },
+  {
+   "start": 213.676,
+   "sents": [
+    [
+     213.676,
+     218.412,
+     "Forced selling makes the first one large at exactly the moment the second is thin."
+    ],
+    [
+     218.692,
+     221.103,
+     "The rest of the class explains why."
+    ]
+   ],
+   "end": 221.103
+  },
+  {
+   "start": 222.403,
+   "sents": [
+    [
+     222.403,
+     224.984,
+     "The everyday reading of a move is mood."
+    ],
+    [
+     225.264,
+     227.035,
+     "Buying is optimism."
+    ],
+    [
+     227.315,
+     228.787,
+     "Selling is fear."
+    ],
+    [
+     229.067,
+     233.888,
+     "Not knowing is uncertainty, which shows up as volatility: how much prices swing."
+    ]
+   ],
+   "end": 233.888
+  },
+  {
+   "start": 234.638,
+   "sents": [
+    [
+     234.638,
+     238.094,
+     "That framing is useful, but it's missing a fourth kind of move."
+    ],
+    [
+     238.374,
+     244.262,
+     "Systematic: selling that happens because a rule or a contract requires it, whatever the seller thinks."
+    ]
+   ],
+   "end": 244.262
+  },
+  {
+   "start": 245.012,
+   "sents": [
+    [
+     245.012,
+     250.089,
+     "Asking whether a move was forced is a different question from asking whether the market is scared."
+    ],
+    [
+     250.369,
+     252.481,
+     "And it often has a better answer."
+    ]
+   ],
+   "end": 252.481
+  },
+  {
+   "start": 253.781,
+   "sents": [
+    [
+     253.781,
+     255.893,
+     "Two sellers, side by side."
+    ],
+    [
+     256.173,
+     259.267,
+     "The voluntary seller sells because their view changed."
+    ],
+    [
+     259.547,
+     263.515,
+     "They have a reservation price, a floor below which they stop and wait."
+    ],
+    [
+     263.795,
+     268.68,
+     "They pick what to sell, usually what they like least, and can spread the sale over days."
+    ]
+   ],
+   "end": 268.68
+  },
+  {
+   "start": 269.43,
+   "sents": [
+    [
+     269.43,
+     277.11,
+     "The forced seller sells because a rule says so: a margin call, a redemption, a risk limit breached, or a volatility target cut."
+    ],
+    [
+     277.39,
+     278.947,
+     "They have no floor."
+    ],
+    [
+     279.227,
+     286.182,
+     "They sell whatever turns into cash fastest, often the most liquid or most profitable holding, and they must sell now."
+    ]
+   ],
+   "end": 286.182
+  },
+  {
+   "start": 287.482,
+   "sents": [
+    [
+     287.482,
+     290.127,
+     "The first forcing rule is the margin call."
+    ],
+    [
+     290.407,
+     294.546,
+     "A leveraged fund holds assets, A, paid for partly with a loan, L."
+    ],
+    [
+     294.826,
+     298.111,
+     "Here, 500 of assets and a 400 loan."
+    ]
+   ],
+   "end": 298.111
+  },
+  {
+   "start": 298.861,
+   "sents": [
+    [
+     298.861,
+     302.552,
+     "The fund's own money, the equity E, is assets minus loan."
+    ],
+    [
+     302.832,
+     305.968,
+     "500 minus 400 is 100."
+    ]
+   ],
+   "end": 305.968
+  },
+  {
+   "start": 306.718,
+   "sents": [
+    [
+     306.718,
+     309.982,
+     "Leverage, written lambda, is assets over equity."
+    ],
+    [
+     310.262,
+     312.971,
+     "500 over 100 is 5."
+    ],
+    [
+     313.251,
+     317.369,
+     "The lender allows at most 5 times, so the fund is right at its limit."
+    ]
+   ],
+   "end": 317.369
+  },
+  {
+   "start": 318.119,
+   "sents": [
+    [
+     318.119,
+     320.273,
+     "Now prices fall 10 percent."
+    ],
+    [
+     320.553,
+     323.903,
+     "Assets drop from 500 to 450."
+    ],
+    [
+     324.183,
+     326.103,
+     "But the loan doesn't move."
+    ],
+    [
+     326.383,
+     328.047,
+     "It's still 400."
+    ]
+   ],
+   "end": 328.047
+  },
+  {
+   "start": 328.797,
+   "sents": [
+    [
+     328.797,
+     331.975,
+     "So equity has halved, from 100 to 50."
+    ],
+    [
+     332.255,
+     336.245,
+     "A fall of x cuts equity by lambda times x, as a fraction."
+    ],
+    [
+     336.525,
+     338.957,
+     "Five times 10 percent is half."
+    ]
+   ],
+   "end": 338.957
+  },
+  {
+   "start": 339.707,
+   "sents": [
+    [
+     339.707,
+     344.144,
+     "And leverage has jumped to 450 over 50, which is 9."
+    ],
+    [
+     344.424,
+     346.771,
+     "The lender's limit is still 5."
+    ]
+   ],
+   "end": 346.771
+  },
+  {
+   "start": 348.071,
+   "sents": [
+    [
+     348.071,
+     350.695,
+     "To get back within the limit, the fund must sell."
+    ],
+    [
+     350.975,
+     356.564,
+     "The sale S is the assets now, minus the lender's maximum leverage times the equity now."
+    ]
+   ],
+   "end": 356.564
+  },
+  {
+   "start": 357.314,
+   "sents": [
+    [
+     357.314,
+     360.578,
+     "So 450 minus 5 times 50."
+    ],
+    [
+     360.858,
+     365.21,
+     "That's 450 minus 250, which is 200."
+    ]
+   ],
+   "end": 365.21
+  },
+  {
+   "start": 365.96,
+   "sents": [
+    [
+     365.96,
+     369.501,
+     "The fund must sell 200 of its 450."
+    ],
+    [
+     369.781,
+     374.325,
+     "That's 44 percent of everything it owns, because prices fell 10 percent."
+    ],
+    [
+     374.605,
+     376.525,
+     "And it sells at any price."
+    ]
+   ],
+   "end": 376.525
+  },
+  {
+   "start": 377.275,
+   "sents": [
+    [
+     377.275,
+     378.619,
+     "It gets worse."
+    ],
+    [
+     378.899,
+     383.209,
+     "Lenders tend to cut the maximum leverage when markets turn volatile."
+    ],
+    [
+     383.489,
+     388.011,
+     "That makes the required sale bigger, at the very moment selling is most costly."
+    ]
+   ],
+   "end": 388.011
+  },
+  {
+   "start": 388.761,
+   "sents": [
+    [
+     388.761,
+     393.156,
+     "Economists Brunnermeier and Pedersen describe this as a margin spiral."
+    ],
+    [
+     393.436,
+     397.319,
+     "Funding drying up and the market drying up, each draining the other."
+    ]
+   ],
+   "end": 397.319
+  },
+  {
+   "start": 398.619,
+   "sents": [
+    [
+     398.619,
+     399.728,
+     "Your turn."
+    ],
+    [
+     400.008,
+     404.595,
+     "A fund at its maximum leverage of 4 times holds 400 of assets."
+    ],
+    [
+     404.875,
+     406.795,
+     "Prices fall 5 percent."
+    ],
+    [
+     407.075,
+     408.739,
+     "How much must it sell?"
+    ],
+    [
+     409.019,
+     410.704,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 410.704,
+   "ask": {
+    "q": "A fund at its 4× maximum holds 400 of assets. Prices fall 5%. How much must it sell?",
+    "at": 410.704,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 421.454,
+   "sents": [
+    [
+     421.454,
+     427.577,
+     "Leverage of 4 on 400 of assets means equity is 100 and the loan is 300."
+    ],
+    [
+     427.857,
+     432.059,
+     "After the fall, assets are 380 and equity is 80."
+    ]
+   ],
+   "end": 432.059
+  },
+  {
+   "start": 432.809,
+   "sents": [
+    [
+     432.809,
+     436.457,
+     "The sale is 380 minus 4 times 80."
+    ],
+    [
+     436.737,
+     441.004,
+     "That's 380 minus 320, which is 60."
+    ]
+   ],
+   "end": 441.004
+  },
+  {
+   "start": 441.754,
+   "sents": [
+    [
+     441.754,
+     446.042,
+     "About 16 percent of its holdings, because prices fell 5 percent."
+    ],
+    [
+     446.322,
+     449.885,
+     "Less leverage, a smaller multiplier, but the same machine."
+    ]
+   ],
+   "end": 449.885
+  },
+  {
+   "start": 451.185,
+   "sents": [
+    [
+     451.185,
+     454.598,
+     "The second forcing rule lives inside banks and dealers."
+    ],
+    [
+     454.878,
+     460.041,
+     "A dealer is a firm that buys from sellers and sells to buyers, holding stock in between."
+    ],
+    [
+     460.321,
+     462.945,
+     "Dealers run under Value-at-Risk limits."
+    ]
+   ],
+   "end": 462.945
+  },
+  {
+   "start": 463.695,
+   "sents": [
+    [
+     463.695,
+     469.519,
+     "Value-at-Risk is a loss that should only be exceeded with small probability over a short horizon."
+    ],
+    [
+     469.799,
+     477.073,
+     "For a position of size Q, it's z, times the daily volatility sigma, times the square root of the horizon h, times Q."
+    ]
+   ],
+   "end": 477.073
+  },
+  {
+   "start": 477.823,
+   "sents": [
+    [
+     477.823,
+     482.623,
+     "z is the confidence multiplier, 2.33 for 99 percent."
+    ],
+    [
+     482.903,
+     485.143,
+     "h is the horizon in days."
+    ]
+   ],
+   "end": 485.143
+  },
+  {
+   "start": 485.893,
+   "sents": [
+    [
+     485.893,
+     487.493,
+     "Now flip it round."
+    ],
+    [
+     487.773,
+     492.68,
+     "The biggest position the limit allows is the limit divided by z sigma root h."
+    ],
+    [
+     492.96,
+     495.285,
+     "Volatility sits on the bottom."
+    ]
+   ],
+   "end": 495.285
+  },
+  {
+   "start": 496.035,
+   "sents": [
+    [
+     496.035,
+     500.793,
+     "So double sigma, keep the limit the same, and the dealer may hold only half as much."
+    ],
+    [
+     501.073,
+     506.918,
+     "Triple it, say from 0.5 percent a day to 1.5 percent, and they may hold a third."
+    ]
+   ],
+   "end": 506.918
+  },
+  {
+   "start": 507.668,
+   "sents": [
+    [
+     507.668,
+     512.319,
+     "Less inventory means smaller quotes and wider spreads, just when sellers arrive."
+    ]
+   ],
+   "end": 512.319
+  },
+  {
+   "start": 513.619,
+   "sents": [
+    [
+     513.619,
+     521.384,
+     "In a market run through dealers, like government bonds, liquidity depends on who is holding inventory, not on an anonymous exchange book."
+    ],
+    [
+     521.664,
+     525.739,
+     "So the risk limit is a direct cut in how much dealers can absorb."
+    ]
+   ],
+   "end": 525.739
+  },
+  {
+   "start": 526.489,
+   "sents": [
+    [
+     526.489,
+     528.643,
+     "Bond volatility rises."
+    ],
+    [
+     528.923,
+     533.467,
+     "With the same limit and a higher sigma, dealers are forced to hold less inventory."
+    ],
+    [
+     533.747,
+     536.585,
+     "So they quote smaller size, with wider spreads."
+    ]
+   ],
+   "end": 536.585
+  },
+  {
+   "start": 537.335,
+   "sents": [
+    [
+     537.335,
+     540.791,
+     "Each sale now walks a thinner book, so the price moves further."
+    ],
+    [
+     541.071,
+     543.844,
+     "And bigger moves raise volatility again."
+    ],
+    [
+     544.124,
+     545.681,
+     "The loop goes round."
+    ]
+   ],
+   "end": 545.681
+  },
+  {
+   "start": 546.431,
+   "sents": [
+    [
+     546.431,
+     550.485,
+     "The simple version: a shopkeeper may only keep so much risky stuff."
+    ],
+    [
+     550.765,
+     557.335,
+     "When things get jumpy, every item counts as riskier, so they keep fewer, and stop buying from sellers who walk in."
+    ],
+    [
+     557.615,
+     559.983,
+     "Those sellers accept worse prices."
+    ]
+   ],
+   "end": 559.983
+  },
+  {
+   "start": 561.283,
+   "sents": [
+    [
+     561.283,
+     563.993,
+     "The third rule is volatility targeting."
+    ],
+    [
+     564.273,
+     570.246,
+     "Many systematic funds size their exposure to keep their portfolio's volatility near a target."
+    ]
+   ],
+   "end": 570.246
+  },
+  {
+   "start": 570.996,
+   "sents": [
+    [
+     570.996,
+     576.841,
+     "Exposure, w, is the target volatility divided by the recently measured volatility."
+    ]
+   ],
+   "end": 576.841
+  },
+  {
+   "start": 577.591,
+   "sents": [
+    [
+     577.591,
+     580.642,
+     "If measured volatility doubles, exposure halves."
+    ],
+    [
+     580.922,
+     585.082,
+     "Mechanically, after the fact, and across everyone running the same rule."
+    ]
+   ],
+   "end": 585.082
+  },
+  {
+   "start": 585.832,
+   "sents": [
+    [
+     585.832,
+     591.208,
+     "Risk-parity portfolios behave the same way when bonds and stocks both turn volatile."
+    ],
+    [
+     591.488,
+     593.856,
+     "None of this selling expresses a view."
+    ],
+    [
+     594.136,
+     596.803,
+     "It's arithmetic on a rear-view-mirror number."
+    ]
+   ],
+   "end": 596.803
+  },
+  {
+   "start": 598.103,
+   "sents": [
+    [
+     598.103,
+     600.044,
+     "Now the lesson's toy book."
+    ],
+    [
+     600.324,
+     609.22,
+     "Twelve bid levels, from 99.95 down to 99.40, holding 1,032 units at normal volatility."
+    ],
+    [
+     609.5,
+     619.484,
+     "A forced seller dumps 300 units: 20 at 99.95, 32 at 99.90, and on down to 80 at 99.70."
+    ]
+   ],
+   "end": 619.484
+  },
+  {
+   "start": 620.234,
+   "sents": [
+    [
+     620.234,
+     625.738,
+     "The average fill is 99.79, about 21 basis points below the mid."
+    ],
+    [
+     626.018,
+     628.791,
+     "A basis point is a hundredth of a percent."
+    ],
+    [
+     629.071,
+     632.933,
+     "The last fill, 99.70, is 30 below."
+    ]
+   ],
+   "end": 632.933
+  },
+  {
+   "start": 633.683,
+   "sents": [
+    [
+     633.683,
+     635.709,
+     "Now volatility doubles."
+    ],
+    [
+     635.989,
+     639.552,
+     "Dealers quote half the size, and pull the level nearest the mid."
+    ],
+    [
+     639.832,
+     644.077,
+     "The same 300 units walk down to 99.50."
+    ],
+    [
+     644.357,
+     649.819,
+     "The average is 99.68, minus 32, and the last fill is minus 50."
+    ]
+   ],
+   "end": 649.819
+  },
+  {
+   "start": 650.569,
+   "sents": [
+    [
+     650.569,
+     656.969,
+     "A voluntary seller with a floor at 99.70 would sell 140 and stop, and wait."
+    ],
+    [
+     657.249,
+     658.934,
+     "The forced seller can't."
+    ]
+   ],
+   "end": 658.934
+  },
+  {
+   "start": 659.684,
+   "sents": [
+    [
+     659.684,
+     660.623,
+     "Predict."
+    ],
+    [
+     660.903,
+     663.42,
+     "Normal volatility, minus 30."
+    ],
+    [
+     663.7,
+     665.449,
+     "Double, minus 50."
+    ],
+    [
+     665.729,
+     667.777,
+     "Now volatility triples."
+    ],
+    [
+     668.057,
+     670.809,
+     "How far below the mid will the last fill land?"
+    ],
+    [
+     671.089,
+     672.711,
+     "Pause and decide."
+    ]
+   ],
+   "end": 672.711,
+   "ask": {
+    "q": "At 1× the last fill is −30bp, at 2× it is −50bp. At 3× volatility, where does it land?",
+    "at": 672.711,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 681.461,
+   "sents": [
+    [
+     681.461,
+     682.805,
+     "Minus 60."
+    ],
+    [
+     683.085,
+     692.706,
+     "Each level holds a third of its size, and dealers pull the top two levels, so the 300 units walk all the way to 99.40, the last level in view."
+    ],
+    [
+     692.986,
+     696.442,
+     "Push to four times, and the 300 no longer fit at all."
+    ]
+   ],
+   "end": 696.442
+  },
+  {
+   "start": 697.742,
+   "sents": [
+    [
+     697.742,
+     701.731,
+     "A forced seller needs cash, quickly, at the least cost per dollar raised."
+    ],
+    [
+     702.011,
+     707.643,
+     "That points them at the most liquid holdings: Treasuries, large-cap stocks, gold and index futures."
+    ]
+   ],
+   "end": 707.643
+  },
+  {
+   "start": 708.393,
+   "sents": [
+    [
+     708.393,
+     710.761,
+     "And often at the most profitable ones."
+    ],
+    [
+     711.041,
+     714.903,
+     "Selling a winner raises the most cash, and may not lock in a loss."
+    ]
+   ],
+   "end": 714.903
+  },
+  {
+   "start": 715.653,
+   "sents": [
+    [
+     715.653,
+     718.469,
+     "Consequence one: correlations go to one."
+    ],
+    [
+     718.749,
+     724.637,
+     "Assets with nothing in common fall together, because they share a holder who is selling, not a fundamental."
+    ]
+   ],
+   "end": 724.637
+  },
+  {
+   "start": 725.387,
+   "sents": [
+    [
+     725.387,
+     727.584,
+     "Consequence two is a claim."
+    ],
+    [
+     727.864,
+     734.712,
+     "The rally's leader may lead the decline: if everyone raises cash from their biggest winner, the winner falls first and hardest."
+    ],
+    [
+     734.992,
+     736.912,
+     "It's plausible and testable."
+    ],
+    [
+     737.192,
+     738.621,
+     "We'll come back to it."
+    ]
+   ],
+   "end": 738.621
+  },
+  {
+   "start": 739.921,
+   "sents": [
+    [
+     739.921,
+     741.436,
+     "It actually happened."
+    ],
+    [
+     741.716,
+     748.756,
+     "As COVID-19 spread in March 2020, investors of every kind scrambled for cash at the same time."
+    ]
+   ],
+   "end": 748.756
+  },
+  {
+   "start": 749.506,
+   "sents": [
+    [
+     749.506,
+     759.127,
+     "Funds faced redemptions, companies drew on credit lines, foreign holders sold dollar assets to raise dollars, and leveraged Treasury trades were forced to unwind."
+    ]
+   ],
+   "end": 759.127
+  },
+  {
+   "start": 759.877,
+   "sents": [
+    [
+     759.877,
+     765.936,
+     "For several days in mid-March, Treasury yields rose, which means Treasuries were being sold, while stocks fell too."
+    ],
+    [
+     766.216,
+     768.2,
+     "Even gold fell for a stretch."
+    ]
+   ],
+   "end": 768.2
+  },
+  {
+   "start": 768.95,
+   "sents": [
+    [
+     768.95,
+     771.873,
+     "Why would the world's safest bond fall with stocks?"
+    ],
+    [
+     772.153,
+     774.478,
+     "Because it was the easiest thing to sell."
+    ],
+    [
+     774.758,
+     779.195,
+     "The selling was about who was holding Treasuries, not about Treasuries themselves."
+    ]
+   ],
+   "end": 779.195
+  },
+  {
+   "start": 779.945,
+   "sents": [
+    [
+     779.945,
+     783.273,
+     "Dealers quoted less size: the dealer spiral in action."
+    ],
+    [
+     783.553,
+     792.3,
+     "The Fed cut rates to near zero on the 15th, with at least 700 billion dollars of bond buying, and on the 23rd made the buying open-ended."
+    ]
+   ],
+   "end": 792.3
+  },
+  {
+   "start": 793.05,
+   "sents": [
+    [
+     793.05,
+     796.25,
+     "The forced sellers had met a buyer with no risk limit."
+    ],
+    [
+     796.53,
+     798.471,
+     "And the scramble subsided."
+    ]
+   ],
+   "end": 798.471
+  },
+  {
+   "start": 799.771,
+   "sents": [
+    [
+     799.771,
+     802.694,
+     "A year later, March 2021."
+    ],
+    [
+     802.974,
+     810.846,
+     "Archegos, a family office, had built huge, concentrated positions in a handful of stocks, mostly through swaps with several banks."
+    ]
+   ],
+   "end": 810.846
+  },
+  {
+   "start": 811.596,
+   "sents": [
+    [
+     811.596,
+     816.289,
+     "Because the exposure sat on the banks' books, no single bank saw the whole position."
+    ]
+   ],
+   "end": 816.289
+  },
+  {
+   "start": 817.039,
+   "sents": [
+    [
+     817.039,
+     823.013,
+     "When ViacomCBS fell after announcing a share sale, Archegos couldn't meet its margin calls."
+    ],
+    [
+     823.293,
+     828.071,
+     "On Friday the 26th, banks began dumping huge blocks of the same stocks."
+    ]
+   ],
+   "end": 828.071
+  },
+  {
+   "start": 828.821,
+   "sents": [
+    [
+     828.821,
+     831.552,
+     "Banks that sold early limited their losses."
+    ],
+    [
+     831.832,
+     838.147,
+     "Credit Suisse later reported about 5.5 billion dollars lost, and Nomura close to 3 billion."
+    ]
+   ],
+   "end": 838.147
+  },
+  {
+   "start": 838.897,
+   "sents": [
+    [
+     838.897,
+     843.398,
+     "When several forced sellers hold the same thing, the liquidation becomes a race."
+    ],
+    [
+     843.678,
+     846.387,
+     "And the slowest seller walks the book the furthest."
+    ]
+   ],
+   "end": 846.387
+  },
+  {
+   "start": 847.687,
+   "sents": [
+    [
+     847.687,
+     851.079,
+     "Picture a day where every major index closes down."
+    ],
+    [
+     851.359,
+     853.919,
+     "Treasuries are down too, and gold is off."
+    ],
+    [
+     854.199,
+     856.119,
+     "The headlines say panic."
+    ],
+    [
+     856.399,
+     858.959,
+     "A trader runs a checklist instead."
+    ]
+   ],
+   "end": 858.959
+  },
+  {
+   "start": 859.709,
+   "sents": [
+    [
+     859.709,
+     862.227,
+     "Are safe assets falling with risky ones?"
+    ],
+    [
+     862.507,
+     865.173,
+     "Are the year's biggest winners falling hardest?"
+    ],
+    [
+     865.453,
+     868.355,
+     "Are spreads widening in normally deep markets?"
+    ]
+   ],
+   "end": 868.355
+  },
+  {
+   "start": 869.105,
+   "sents": [
+    [
+     869.105,
+     873.158,
+     "Yes on all three points to forced de-leveraging, not a change of view."
+    ]
+   ],
+   "end": 873.158
+  },
+  {
+   "start": 873.908,
+   "sents": [
+    [
+     873.908,
+     879.455,
+     "So, on this desk's evidence, what can you say about next week after a day when every index falls?"
+    ],
+    [
+     879.735,
+     881.356,
+     "Pause and decide."
+    ]
+   ],
+   "end": 881.356,
+   "ask": {
+    "q": "Every index closes down today. On this desk's evidence, what can you say about next week?",
+    "at": 881.356,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 890.656,
+   "sents": [
+    [
+     890.656,
+     892.597,
+     "It has tended to be wider."
+    ],
+    [
+     892.877,
+     906.253,
+     "After over a thousand all-down sessions since 2008, the next week's range was wider by about 0.31 of a typical day's range, called ATR, on the S&P 500, and 0.26 on the Nasdaq."
+    ],
+    [
+     906.533,
+     908.027,
+     "That one held up."
+    ]
+   ],
+   "end": 908.027
+  },
+  {
+   "start": 908.777,
+   "sents": [
+    [
+     908.777,
+     914.771,
+     "Two all-down days in a row was rarer, and wider still: 0.55 and 0.35."
+    ]
+   ],
+   "end": 914.771
+  },
+  {
+   "start": 915.521,
+   "sents": [
+    [
+     915.521,
+     917.42,
+     "But nothing about direction."
+    ],
+    [
+     917.7,
+     924.505,
+     "Five sessions later, the market was up 58 to 61 percent of the time, which is just the ordinary drift."
+    ]
+   ],
+   "end": 924.505
+  },
+  {
+   "start": 925.255,
+   "sents": [
+    [
+     925.255,
+     927.815,
+     "So it's a range fact, not a bounce call."
+    ],
+    [
+     928.095,
+     930.442,
+     "Expect the coming week to swing more."
+    ],
+    [
+     930.722,
+     932.962,
+     "Don't expect it to tell you which way."
+    ]
+   ],
+   "end": 932.962
+  },
+  {
+   "start": 934.262,
+   "sents": [
+    [
+     934.262,
+     936.374,
+     "Three other claims were tested."
+    ],
+    [
+     936.654,
+     940.537,
+     "First, a crowded, underwater retail position is squeeze fuel."
+    ],
+    [
+     940.817,
+     942.182,
+     "Nothing found."
+    ],
+    [
+     942.462,
+     950.398,
+     "Those days weren't wider on any of four instruments over nine years, and retail is about 60% long on every major, every day."
+    ]
+   ],
+   "end": 950.398
+  },
+  {
+   "start": 951.148,
+   "sents": [
+    [
+     951.148,
+     953.111,
+     "Second: fear buys gold."
+    ],
+    [
+     953.391,
+     954.905,
+     "Too small to tell."
+    ],
+    [
+     955.185,
+     966.108,
+     "After 63 VIX spikes, gold's extra return over five sessions was about +0.19%, with a band from minus 0.46 to plus 0.87."
+    ],
+    [
+     966.388,
+     971.359,
+     "An earlier finding that gold lags after a fear spike was withdrawn on the re-run."
+    ]
+   ],
+   "end": 971.359
+  },
+  {
+   "start": 972.109,
+   "sents": [
+    [
+     972.109,
+     975.095,
+     "Third: a drawn backstop warns of a wider tape."
+    ],
+    [
+     975.375,
+     976.741,
+     "Nothing found."
+    ],
+    [
+     977.021,
+     985.447,
+     "The Fed's Standing Repo Facility is drawn on 31% of sessions, so it's routine plumbing, and markets were calmer afterwards, not wider."
+    ],
+    [
+     985.727,
+     989.311,
+     "That sample has no 2008-style crisis in it."
+    ]
+   ],
+   "end": 989.311
+  },
+  {
+   "start": 990.061,
+   "sents": [
+    [
+     990.061,
+     992.472,
+     "And the rally's leader leading the decline?"
+    ],
+    [
+     992.752,
+     994.245,
+     "Not tested here."
+    ],
+    [
+     994.525,
+     1003.656,
+     "A fair test must control for beta, how much a sector moves with the market, because the leader is usually the high-beta sector that falls more in any sell-off."
+    ]
+   ],
+   "end": 1003.656
+  },
+  {
+   "start": 1004.406,
+   "sents": [
+    [
+     1004.406,
+     1006.731,
+     "None of these proves an idea false."
+    ],
+    [
+     1007.011,
+     1009.742,
+     "They're what the data here can and can't show."
+    ]
+   ],
+   "end": 1009.742
+  },
+  {
+   "start": 1011.042,
+   "sents": [
+    [
+     1011.042,
+     1013.303,
+     "So how do practitioners use this?"
+    ],
+    [
+     1013.583,
+     1017.978,
+     "First, label the move: fear, optimism, uncertainty or systematic."
+    ],
+    [
+     1018.258,
+     1022.119,
+     "Forced flows stop when the forcing stops, not when the news improves."
+    ]
+   ],
+   "end": 1022.119
+  },
+  {
+   "start": 1022.869,
+   "sents": [
+    [
+     1022.869,
+     1025.088,
+     "Second, watch what falls together."
+    ],
+    [
+     1025.368,
+     1032.664,
+     "Havens falling with risk assets, winners falling hardest, unrelated assets moving as one: the fingerprints of a shared seller."
+    ]
+   ],
+   "end": 1032.664
+  },
+  {
+   "start": 1033.414,
+   "sents": [
+    [
+     1033.414,
+     1035.27,
+     "Third, size for range."
+    ],
+    [
+     1035.55,
+     1042.867,
+     "Book depth thins exactly when you need it, so risk managers cut size and widen stops, and execution algorithms slow down."
+    ]
+   ],
+   "end": 1042.867
+  },
+  {
+   "start": 1043.617,
+   "sents": [
+    [
+     1043.617,
+     1045.58,
+     "Fourth, know who has no limit."
+    ],
+    [
+     1045.86,
+     1051.257,
+     "Spirals end when a buyer without a balance-sheet constraint appears, usually a central bank."
+    ],
+    [
+     1051.537,
+     1054.929,
+     "Knowing whether that buyer exists is half the analysis."
+    ]
+   ],
+   "end": 1054.929
+  },
+  {
+   "start": 1055.679,
+   "sents": [
+    [
+     1055.679,
+     1060.159,
+     "On this site, the board measures size and direction, not whether a move was forced."
+    ],
+    [
+     1060.439,
+     1067.565,
+     "Bond volatility is a disclosed gap, and margin data is only quarterly, so any test here works from the price fingerprint."
+    ]
+   ],
+   "end": 1067.565
+  },
+  {
+   "start": 1068.865,
+   "sents": [
+    [
+     1068.865,
+     1070.571,
+     "Four common pitfalls."
+    ],
+    [
+     1070.851,
+     1073.39,
+     "One: reading the last price as the price."
+    ],
+    [
+     1073.67,
+     1076.166,
+     "It's the price for the last small trade."
+    ],
+    [
+     1076.446,
+     1078.686,
+     "Ask what size stands behind it."
+    ]
+   ],
+   "end": 1078.686
+  },
+  {
+   "start": 1079.436,
+   "sents": [
+    [
+     1079.436,
+     1081.633,
+     "Two: calling every sell-off forced."
+    ],
+    [
+     1081.913,
+     1086.244,
+     "Most falls are people changing their minds, so the label needs evidence."
+    ]
+   ],
+   "end": 1086.244
+  },
+  {
+   "start": 1086.994,
+   "sents": [
+    [
+     1086.994,
+     1089.81,
+     "Three: treating visible positioning as the fuel."
+    ],
+    [
+     1090.09,
+     1096.639,
+     "The big forced sellers, like swaps at prime brokers or volatility-target funds, rarely show up on a free feed."
+    ]
+   ],
+   "end": 1096.639
+  },
+  {
+   "start": 1097.389,
+   "sents": [
+    [
+     1097.389,
+     1099.949,
+     "Four, the big one: assuming the reversal."
+    ],
+    [
+     1100.229,
+     1105.221,
+     "Forced selling always reverses, so buy the liquidation, sounds like the obvious trade."
+    ]
+   ],
+   "end": 1105.221
+  },
+  {
+   "start": 1105.971,
+   "sents": [
+    [
+     1105.971,
+     1111.859,
+     "But the evidence here supports a wider week after an all-down session, and nothing about which way it goes."
+    ],
+    [
+     1112.139,
+     1117.835,
+     "The reversal in March 2020 needed a central bank with an unlimited balance sheet."
+    ],
+    [
+     1118.115,
+     1119.886,
+     "You don't get to assume one."
+    ]
+   ],
+   "end": 1119.886
+  },
+  {
+   "start": 1121.186,
+   "sents": [
+    [
+     1121.186,
+     1122.402,
+     "Let's recap."
+    ],
+    [
+     1122.682,
+     1125.583,
+     "A quote is a meeting point for a small size."
+    ],
+    [
+     1125.863,
+     1130.962,
+     "A big order walks the book, and forced selling makes the order big just as the book is thin."
+    ]
+   ],
+   "end": 1130.962
+  },
+  {
+   "start": 1131.712,
+   "sents": [
+    [
+     1131.712,
+     1137.451,
+     "Margin calls, Value-at-Risk limits and volatility targets make selling forced, with no floor."
+    ],
+    [
+     1137.731,
+     1142.573,
+     "At 5 times leverage, a 10 percent fall forces a 44 percent sale."
+    ]
+   ],
+   "end": 1142.573
+  },
+  {
+   "start": 1143.323,
+   "sents": [
+    [
+     1143.323,
+     1147.931,
+     "Forced sellers sell what they can, not what they want, so correlations go to one."
+    ],
+    [
+     1148.211,
+     1153.033,
+     "And on this desk's evidence, an all-down day means a wider week, not a direction."
+    ]
+   ],
+   "end": 1153.033
+  },
+  {
+   "start": 1153.783,
+   "sents": [
+    [
+     1153.783,
+     1158.903,
+     "The full lesson has the order-book simulator, the Archegos drill and the full self-test."
+    ],
+    [
+     1159.183,
+     1160.612,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1160.612
+  }
+ ]
+}

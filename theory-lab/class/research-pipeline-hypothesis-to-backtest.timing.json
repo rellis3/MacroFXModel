@@ -1,0 +1,1946 @@
+{
+ "slug": "research-pipeline-hypothesis-to-backtest",
+ "hash": "77505357",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1152.408,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.44,
+     "Imagine someone hands you a lock and a bag of a thousand keys."
+    ],
+    [
+     6.72,
+     9.451,
+     "Your job is to find the key that opens it."
+    ]
+   ],
+   "end": 9.451
+  },
+  {
+   "start": 10.201,
+   "sents": [
+    [
+     10.201,
+     12.078,
+     "You try key after key."
+    ],
+    [
+     12.358,
+     15.473,
+     "On attempt 640, one of them turns."
+    ]
+   ],
+   "end": 15.473
+  },
+  {
+   "start": 16.223,
+   "sents": [
+    [
+     16.223,
+     19.337,
+     "So, was key 640 cut for this lock?"
+    ],
+    [
+     19.617,
+     20.855,
+     "Not really."
+    ],
+    [
+     21.135,
+     25.828,
+     "With a big enough bag, something was always going to turn, just from trying enough of them."
+    ],
+    [
+     26.108,
+     30.247,
+     "That's what a large search does, whether or not any key was made for that lock."
+    ]
+   ],
+   "end": 30.247
+  },
+  {
+   "start": 30.997,
+   "sents": [
+    [
+     30.997,
+     33.77,
+     "A careful locksmith works the other way round."
+    ],
+    [
+     34.05,
+     39.149,
+     "They study the lock first, reason about what key it needs, and try one motivated guess."
+    ],
+    [
+     39.429,
+     44.613,
+     "If it fails, they say so, instead of quietly reaching for key 641."
+    ]
+   ],
+   "end": 44.613
+  },
+  {
+   "start": 45.913,
+   "sents": [
+    [
+     45.913,
+     49.497,
+     "Every trading idea has to answer one question in the end."
+    ],
+    [
+     49.777,
+     53.126,
+     "Does it work on data it hasn't seen, after real costs?"
+    ]
+   ],
+   "end": 53.126
+  },
+  {
+   "start": 53.876,
+   "sents": [
+    [
+     53.876,
+     59.401,
+     "The gap between an idea and honest evidence is where almost all the damage in research happens."
+    ],
+    [
+     59.681,
+     61.409,
+     "And it happens quietly."
+    ]
+   ],
+   "end": 61.409
+  },
+  {
+   "start": 62.159,
+   "sents": [
+    [
+     62.159,
+     64.57,
+     "Nobody sets out to fool themselves."
+    ],
+    [
+     64.85,
+     70.503,
+     "They try a rule, tune it a little, try a slightly different version, tune that too, and report the best one."
+    ]
+   ],
+   "end": 70.503
+  },
+  {
+   "start": 71.253,
+   "sents": [
+    [
+     71.253,
+     73.195,
+     "Each step sounds reasonable."
+    ],
+    [
+     73.475,
+     79.363,
+     "Together, they can turn an idea with no edge into a backtest that looks fantastic, purely by accident."
+    ]
+   ],
+   "end": 79.363
+  },
+  {
+   "start": 80.113,
+   "sents": [
+    [
+     80.113,
+     85.745,
+     "This class is about the order of steps that stops that: an order of operations for research itself."
+    ]
+   ],
+   "end": 85.745
+  },
+  {
+   "start": 87.045,
+   "sents": [
+    [
+     87.045,
+     88.901,
+     "Here's the whole pipeline."
+    ],
+    [
+     89.181,
+     91.207,
+     "Five stages, in order."
+    ]
+   ],
+   "end": 91.207
+  },
+  {
+   "start": 91.957,
+   "sents": [
+    [
+     91.957,
+     92.789,
+     "One."
+    ],
+    [
+     93.069,
+     97.613,
+     "State the mechanism, the reason the effect should exist, before you look at any data."
+    ],
+    [
+     97.893,
+     98.853,
+     "Two."
+    ],
+    [
+     99.133,
+     101.949,
+     "Test the plainest version, with nothing to tune."
+    ]
+   ],
+   "end": 101.949
+  },
+  {
+   "start": 102.699,
+   "sents": [
+    [
+     102.699,
+     103.553,
+     "Three."
+    ],
+    [
+     103.833,
+     107.481,
+     "Add complexity one piece at a time, and count every try."
+    ],
+    [
+     107.761,
+     108.721,
+     "Four."
+    ],
+    [
+     109.001,
+     112.585,
+     "Test on data the rule has never seen, with real costs."
+    ]
+   ],
+   "end": 112.585
+  },
+  {
+   "start": 113.335,
+   "sents": [
+    [
+     113.335,
+     114.252,
+     "Five."
+    ],
+    [
+     114.532,
+     118.543,
+     "The verdict, judged against a bar you wrote down before stage four ran."
+    ],
+    [
+     118.823,
+     121.319,
+     "That bar is called a pre-registration."
+    ]
+   ],
+   "end": 121.319
+  },
+  {
+   "start": 122.069,
+   "sents": [
+    [
+     122.069,
+     123.647,
+     "And here's the trap."
+    ],
+    [
+     123.927,
+     128.898,
+     "A disappointing verdict, followed by quietly trying new variants on the same data."
+    ],
+    [
+     129.178,
+     133.253,
+     "That loop turns a disciplined pipeline back into an undisclosed search."
+    ]
+   ],
+   "end": 133.253
+  },
+  {
+   "start": 134.003,
+   "sents": [
+    [
+     134.003,
+     139.379,
+     "Each stage closes one specific way the earlier stages, done alone, would mislead you."
+    ],
+    [
+     139.659,
+     141.643,
+     "The order is the safeguard."
+    ]
+   ],
+   "end": 141.643
+  },
+  {
+   "start": 142.943,
+   "sents": [
+    [
+     142.943,
+     144.799,
+     "Think about a sports season."
+    ],
+    [
+     145.079,
+     149.644,
+     "Before any games, you say team A will do well, because of their roster and their coaching."
+    ],
+    [
+     149.924,
+     153.167,
+     "That's a mechanism: a reason, stated in advance."
+    ]
+   ],
+   "end": 153.167
+  },
+  {
+   "start": 153.917,
+   "sents": [
+    [
+     153.917,
+     159.783,
+     "Now picture someone who watches the whole season, points at the winner, and says, I always thought they'd do well."
+    ],
+    [
+     160.063,
+     161.727,
+     "That's not a prediction."
+    ],
+    [
+     162.007,
+     164.418,
+     "It's a description of what already happened."
+    ]
+   ],
+   "end": 164.418
+  },
+  {
+   "start": 165.168,
+   "sents": [
+    [
+     165.168,
+     167.835,
+     "In trading, a mechanism sounds like this."
+    ],
+    [
+     168.115,
+     175.155,
+     "Central banks defend an inflation target, so a widening gap between the policy rate and the target pushes on the currency."
+    ]
+   ],
+   "end": 175.155
+  },
+  {
+   "start": 175.905,
+   "sents": [
+    [
+     175.905,
+     177.697,
+     "A pattern sounds like this."
+    ],
+    [
+     177.977,
+     182.457,
+     "This 14-day moving-average crossover made money in the data I looked at."
+    ],
+    [
+     182.737,
+     186.705,
+     "A moving average is just the average price over the last few days."
+    ]
+   ],
+   "end": 186.705
+  },
+  {
+   "start": 187.455,
+   "sents": [
+    [
+     187.455,
+     188.991,
+     "Why does it matter?"
+    ],
+    [
+     189.271,
+     192.492,
+     "A mechanism can fail in a way that teaches you something."
+    ],
+    [
+     192.772,
+     198.255,
+     "A pattern read off the data is only a summary of that one sample, dressed up as a forecast."
+    ]
+   ],
+   "end": 198.255
+  },
+  {
+   "start": 199.555,
+   "sents": [
+    [
+     199.555,
+     205.72,
+     "Picture tasting a soup with just the one ingredient you think matters, before you throw in a dozen spices."
+    ]
+   ],
+   "end": 205.72
+  },
+  {
+   "start": 206.47,
+   "sents": [
+    [
+     206.47,
+     210.417,
+     "If the plain version already tastes of something, that's an honest signal."
+    ],
+    [
+     210.697,
+     213.982,
+     "Add the spices first, and you'll never know what made it good."
+    ]
+   ],
+   "end": 213.982
+  },
+  {
+   "start": 214.732,
+   "sents": [
+    [
+     214.732,
+     218.743,
+     "In research, the plain version is a rule with zero free parameters."
+    ],
+    [
+     219.023,
+     224.868,
+     "A parameter is a number you get to choose, like a lookback window, a threshold, or a smoothing constant."
+    ]
+   ],
+   "end": 224.868
+  },
+  {
+   "start": 225.618,
+   "sents": [
+    [
+     225.618,
+     227.794,
+     "Here's a question from the lesson."
+    ],
+    [
+     228.074,
+     232.447,
+     "Why measure the zero-parameter version before adding anything you can tune?"
+    ],
+    [
+     232.727,
+     234.071,
+     "Pause and think."
+    ]
+   ],
+   "end": 234.071,
+   "ask": {
+    "q": "Why measure a zero-parameter version of a rule before adding tunable parameters?",
+    "at": 234.071,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 241.821,
+   "sents": [
+    [
+     241.821,
+     248.115,
+     "Because overfitting means tuning a number until it flatters one stretch of history, and here there's nothing to tune."
+    ],
+    [
+     248.395,
+     253.365,
+     "So its result is the cleanest read on whether the mechanism has any real content."
+    ],
+    [
+     253.645,
+     257.656,
+     "It becomes the baseline, the number every later version has to beat."
+    ]
+   ],
+   "end": 257.656
+  },
+  {
+   "start": 258.956,
+   "sents": [
+    [
+     258.956,
+     266.785,
+     "Only once the baseline is measured and written down do you start adding things: a lookback length, an entry threshold, a filter, a sizing rule."
+    ]
+   ],
+   "end": 266.785
+  },
+  {
+   "start": 267.535,
+   "sents": [
+    [
+     267.535,
+     269.669,
+     "Each parameter is a purchase."
+    ],
+    [
+     269.949,
+     272.295,
+     "It buys a chance of a better fit."
+    ],
+    [
+     272.575,
+     276.906,
+     "And in the same deal, it buys a fresh chance that the better fit is just noise."
+    ]
+   ],
+   "end": 276.906
+  },
+  {
+   "start": 277.656,
+   "sents": [
+    [
+     277.656,
+     280.664,
+     "Most usable strategies need a few parameters."
+    ],
+    [
+     280.944,
+     284.357,
+     "So add them slowly, and record what each one changes."
+    ]
+   ],
+   "end": 284.357
+  },
+  {
+   "start": 285.107,
+   "sents": [
+    [
+     285.107,
+     288.627,
+     "And keep count of every try, even the ones you threw away."
+    ],
+    [
+     288.907,
+     290.593,
+     "We call that count N."
+    ]
+   ],
+   "end": 290.593
+  },
+  {
+   "start": 291.343,
+   "sents": [
+    [
+     291.343,
+     297.167,
+     "I tried twenty combinations and picked the best is a much weaker claim than the first one I tried worked."
+    ],
+    [
+     297.447,
+     302.225,
+     "The multiple-testing class showed why: the best of many tries looks good by chance."
+    ],
+    [
+     302.505,
+     304.745,
+     "N is what that correction needs."
+    ]
+   ],
+   "end": 304.745
+  },
+  {
+   "start": 306.045,
+   "sents": [
+    [
+     306.045,
+     310.867,
+     "Now picture a chef finally serving the dish to someone who never watched it being cooked."
+    ],
+    [
+     311.147,
+     314.901,
+     "No sneaking a taste, then re-seasoning based on what they say."
+    ]
+   ],
+   "end": 314.901
+  },
+  {
+   "start": 315.651,
+   "sents": [
+    [
+     315.651,
+     318.275,
+     "In research, you split the data by time."
+    ],
+    [
+     318.555,
+     321.713,
+     "The earlier part is where the rule was built and tuned."
+    ],
+    [
+     321.993,
+     325.086,
+     "The later part is never touched during development."
+    ],
+    [
+     325.366,
+     327.158,
+     "We call it out of sample."
+    ]
+   ],
+   "end": 327.158
+  },
+  {
+   "start": 327.908,
+   "sents": [
+    [
+     327.908,
+     332.729,
+     "You measure only on that untouched part, and with realistic costs and slippage included."
+    ],
+    [
+     333.009,
+     337.425,
+     "Slippage is the gap between the price you wanted and the price you actually got."
+    ]
+   ],
+   "end": 337.425
+  },
+  {
+   "start": 338.175,
+   "sents": [
+    [
+     338.175,
+     340.885,
+     "Two refinements you've met in other classes."
+    ],
+    [
+     341.165,
+     343.661,
+     "First, a clean split date isn't enough."
+    ],
+    [
+     343.941,
+     347.93,
+     "Features built from rolling windows can straddle the boundary and leak."
+    ],
+    [
+     348.21,
+     351.303,
+     "The walk-forward class showed how purging fixes that."
+    ]
+   ],
+   "end": 351.303
+  },
+  {
+   "start": 352.053,
+   "sents": [
+    [
+     352.053,
+     358.965,
+     "Second, if the rule is the survivor of N tries, it has to clear a bar that rises with N, not just beat zero."
+    ],
+    [
+     359.245,
+     361.4,
+     "That's the deflated Sharpe idea."
+    ]
+   ],
+   "end": 361.4
+  },
+  {
+   "start": 362.7,
+   "sents": [
+    [
+     362.7,
+     363.959,
+     "Last stage."
+    ],
+    [
+     364.239,
+     370.532,
+     "Before the out-of-sample test runs, write down exactly what counts as worked, and what counts as didn't work."
+    ]
+   ],
+   "end": 370.532
+  },
+  {
+   "start": 371.282,
+   "sents": [
+    [
+     371.282,
+     375.655,
+     "A Sharpe ratio, by the way, is return divided by how much it wobbles."
+    ],
+    [
+     375.935,
+     377.407,
+     "Bigger is better."
+    ],
+    [
+     377.687,
+     380.354,
+     "A drawdown is the worst fall from a peak."
+    ]
+   ],
+   "end": 380.354
+  },
+  {
+   "start": 381.104,
+   "sents": [
+    [
+     381.104,
+     382.299,
+     "Why first?"
+    ],
+    [
+     382.579,
+     389.811,
+     "Imagine seeing a Sharpe of 0.3 and only then deciding that 0.3 is actually pretty good for this market."
+    ],
+    [
+     390.091,
+     392.459,
+     "You've just turned a null into a maybe."
+    ]
+   ],
+   "end": 392.459
+  },
+  {
+   "start": 393.209,
+   "sents": [
+    [
+     393.209,
+     397.155,
+     "Worse, promising, needs more tuning quietly restarts stage three."
+    ],
+    [
+     397.435,
+     401.382,
+     "Only now, the test data is being used as a second round of tuning."
+    ],
+    [
+     401.662,
+     405.737,
+     "Writing the bar first is what keeps a null result a null result."
+    ]
+   ],
+   "end": 405.737
+  },
+  {
+   "start": 407.037,
+   "sents": [
+    [
+     407.037,
+     412.455,
+     "Let's run the whole pipeline on the lesson's example: a currency idea, stage by stage."
+    ]
+   ],
+   "end": 412.455
+  },
+  {
+   "start": 413.205,
+   "sents": [
+    [
+     413.205,
+     415.253,
+     "Stage one, the mechanism."
+    ],
+    [
+     415.533,
+     423.747,
+     "When one country's central bank rate sits well above another's, money tends to flow towards the higher-yielding currency, over medium horizons."
+    ],
+    [
+     424.027,
+     428.251,
+     "That's the textbook carry argument, stated before any data is pulled."
+    ]
+   ],
+   "end": 428.251
+  },
+  {
+   "start": 429.001,
+   "sents": [
+    [
+     429.001,
+     431.113,
+     "Stage two, the plainest rule."
+    ],
+    [
+     431.393,
+     436.065,
+     "Be long the higher-rate currency whenever the gap is positive, flat otherwise."
+    ],
+    [
+     436.345,
+     439.715,
+     "No lookback, no threshold, a fixed position size."
+    ]
+   ],
+   "end": 439.715
+  },
+  {
+   "start": 440.465,
+   "sents": [
+    [
+     440.465,
+     447.783,
+     "Measured over the full sample, with round-trip costs, suppose it gives a Sharpe of 0.35 over 40 holding periods."
+    ],
+    [
+     448.063,
+     450.196,
+     "That's trial one, written down."
+    ]
+   ],
+   "end": 450.196
+  },
+  {
+   "start": 450.946,
+   "sents": [
+    [
+     450.946,
+     454.658,
+     "Modest, but honest, because there was nothing in it to fit to noise."
+    ],
+    [
+     454.938,
+     460.911,
+     "A small edge in the bare form is a very different animal from one that only appears after a dozen tweaks."
+    ]
+   ],
+   "end": 460.911
+  },
+  {
+   "start": 462.211,
+   "sents": [
+    [
+     462.211,
+     463.534,
+     "Stage three."
+    ],
+    [
+     463.814,
+     468.251,
+     "Add one filter: only trade when the gap is bigger than 50 basis points."
+    ],
+    [
+     468.531,
+     471.305,
+     "A basis point is a hundredth of a percent."
+    ],
+    [
+     471.585,
+     473.078,
+     "That's trial two."
+    ]
+   ],
+   "end": 473.078
+  },
+  {
+   "start": 473.828,
+   "sents": [
+    [
+     473.828,
+     476.281,
+     "Sharpe rises to 0.52."
+    ],
+    [
+     476.561,
+     481.041,
+     "Now a second filter: skip trades in the most volatile tenth of the time."
+    ],
+    [
+     481.321,
+     482.623,
+     "Trial three."
+    ],
+    [
+     482.903,
+     485.676,
+     "Sharpe rises again, to 0.61."
+    ]
+   ],
+   "end": 485.676
+  },
+  {
+   "start": 486.426,
+   "sents": [
+    [
+     486.426,
+     490.373,
+     "Every change is logged, including anything tried and thrown away."
+    ],
+    [
+     490.653,
+     492.722,
+     "So N equals three here."
+    ]
+   ],
+   "end": 492.722
+  },
+  {
+   "start": 493.472,
+   "sents": [
+    [
+     493.472,
+     494.987,
+     "Notice the trap."
+    ],
+    [
+     495.267,
+     497.955,
+     "Growing bars look like a better idea."
+    ],
+    [
+     498.235,
+     501.733,
+     "Some of it may just be the rule fitting this particular history."
+    ]
+   ],
+   "end": 501.733
+  },
+  {
+   "start": 503.033,
+   "sents": [
+    [
+     503.033,
+     507.108,
+     "Now, before the out-of-sample test runs, stage five comes first."
+    ],
+    [
+     507.388,
+     510.417,
+     "Write the bar down while the number doesn't exist yet."
+    ]
+   ],
+   "end": 510.417
+  },
+  {
+   "start": 511.167,
+   "sents": [
+    [
+     511.167,
+     512.682,
+     "Then stage four."
+    ],
+    [
+     512.962,
+     518.487,
+     "Run the final three-part rule only on a later stretch the tuning never saw, with real costs."
+    ],
+    [
+     518.767,
+     524.037,
+     "The rate gap is built from a slow monthly series, so a purge is applied at the boundary too."
+    ]
+   ],
+   "end": 524.037
+  },
+  {
+   "start": 524.787,
+   "sents": [
+    [
+     524.787,
+     528.605,
+     "It comes back at a Sharpe of 0.40 on 34 trades."
+    ],
+    [
+     528.885,
+     532.491,
+     "Lower than the 0.61 in sample, as is usual."
+    ],
+    [
+     532.771,
+     535.352,
+     "But it clears a bar that was fixed in advance."
+    ],
+    [
+     535.632,
+     536.763,
+     "Supported."
+    ]
+   ],
+   "end": 536.763
+  },
+  {
+   "start": 537.513,
+   "sents": [
+    [
+     537.513,
+     542.27,
+     "Now suppose it had come back at 0.27 on 34 trades instead."
+    ],
+    [
+     542.55,
+     545.921,
+     "That's close to 0.30, and decent for currencies."
+    ],
+    [
+     546.201,
+     547.993,
+     "What's the honest verdict?"
+    ],
+    [
+     548.273,
+     549.894,
+     "Pause and decide."
+    ]
+   ],
+   "end": 549.894,
+   "ask": {
+    "q": "Bar: Sharpe above 0.30 on 30+ trades. Result: 0.27 on 34 trades. Supported, not supported, or 'promising'?",
+    "at": 549.894,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 557.644,
+   "sents": [
+    [
+     557.644,
+     560.097,
+     "Not supported, recorded as a null."
+    ],
+    [
+     560.377,
+     567.268,
+     "0.27 is below 0.30, and the bar was fixed before the number existed, so the verdict is fixed too."
+    ],
+    [
+     567.548,
+     574.033,
+     "Calling it close, or tuning it on the same holdout, is exactly the re-narration stage five exists to stop."
+    ]
+   ],
+   "end": 574.033
+  },
+  {
+   "start": 575.333,
+   "sents": [
+    [
+     575.333,
+     577.893,
+     "Two quick sums for stages four and five."
+    ],
+    [
+     578.173,
+     584.957,
+     "The haircut is how much of the in-sample Sharpe disappears out of sample: one, minus out of sample over in sample."
+    ]
+   ],
+   "end": 584.957
+  },
+  {
+   "start": 585.707,
+   "sents": [
+    [
+     585.707,
+     586.881,
+     "Round one."
+    ],
+    [
+     587.161,
+     592.11,
+     "In sample 0.80, out of sample 0.52 on 36 trades."
+    ],
+    [
+     592.39,
+     597.595,
+     "The haircut is one minus 0.52 over 0.80: 35 percent."
+    ],
+    [
+     597.875,
+     600.777,
+     "The margin over the bar is 0.22."
+    ],
+    [
+     601.057,
+     602.187,
+     "Supported."
+    ]
+   ],
+   "end": 602.187
+  },
+  {
+   "start": 602.937,
+   "sents": [
+    [
+     602.937,
+     604.153,
+     "Round two."
+    ],
+    [
+     604.433,
+     609.617,
+     "In sample 0.70, out of sample 0.25 on 33 trades."
+    ],
+    [
+     609.897,
+     612.201,
+     "Work out the haircut and the margin."
+    ],
+    [
+     612.481,
+     613.889,
+     "Pause and try."
+    ]
+   ],
+   "end": 613.889,
+   "ask": {
+    "q": "IS 0.70, OOS 0.25 on 33 trades. Haircut = 1 − OOS/IS = ? Margin over 0.30 = ? Verdict?",
+    "at": 613.889,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 623.639,
+   "sents": [
+    [
+     623.639,
+     630.487,
+     "0.25 over 0.70 is about 0.36, so the haircut is about 64 percent."
+    ],
+    [
+     630.767,
+     633.647,
+     "The margin is minus 0.05."
+    ],
+    [
+     633.927,
+     637.981,
+     "Below the bar, so not supported, whatever the in-sample number said."
+    ]
+   ],
+   "end": 637.981
+  },
+  {
+   "start": 638.731,
+   "sents": [
+    [
+     638.731,
+     644.64,
+     "And a third: 0.55 in sample, 0.33 out of sample on 31 trades."
+    ],
+    [
+     644.92,
+     648.312,
+     "Haircut 40 percent, margin 0.03."
+    ],
+    [
+     648.592,
+     651.216,
+     "Supported, with very little room to spare."
+    ]
+   ],
+   "end": 651.216
+  },
+  {
+   "start": 652.516,
+   "sents": [
+    [
+     652.516,
+     656.015,
+     "Now a story from the lesson, of how it usually goes wrong."
+    ],
+    [
+     656.295,
+     661.585,
+     "A researcher notices a moving-average crossover seemed to call a few recent turning points."
+    ],
+    [
+     661.865,
+     663.337,
+     "No mechanism."
+    ],
+    [
+     663.617,
+     665.089,
+     "It just looked right."
+    ]
+   ],
+   "end": 665.089
+  },
+  {
+   "start": 665.839,
+   "sents": [
+    [
+     665.839,
+     667.525,
+     "The backtest is flat."
+    ],
+    [
+     667.805,
+     670.535,
+     "They shorten the fast average: still flat."
+    ],
+    [
+     670.815,
+     673.845,
+     "Add a volatility filter: modestly positive."
+    ],
+    [
+     674.125,
+     676.237,
+     "A day-of-week filter: better."
+    ],
+    [
+     676.517,
+     679.93,
+     "A stop based on the average daily range: better still."
+    ]
+   ],
+   "end": 679.93
+  },
+  {
+   "start": 680.68,
+   "sents": [
+    [
+     680.68,
+     686.12,
+     "By the eighth adjustment, the write-up says: a crossover strategy with a Sharpe of 1.4."
+    ]
+   ],
+   "end": 686.12
+  },
+  {
+   "start": 686.87,
+   "sents": [
+    [
+     686.87,
+     688.598,
+     "Question from the lesson."
+    ],
+    [
+     688.878,
+     693.699,
+     "Name two of the five stages that were skipped or broken, and say what each one costs."
+    ],
+    [
+     693.979,
+     695.323,
+     "Pause and think."
+    ]
+   ],
+   "end": 695.323,
+   "ask": {
+    "q": "In the moving-average story, which two pipeline stages were skipped or broken, and what does each cost?",
+    "at": 695.323,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 704.073,
+   "sents": [
+    [
+     704.073,
+     705.844,
+     "Stage one was skipped."
+    ],
+    [
+     706.124,
+     711.415,
+     "There was never a mechanism, so the backtest just re-describes the sample the pattern was found in."
+    ],
+    [
+     711.695,
+     713.636,
+     "Stage three was broken."
+    ],
+    [
+     713.916,
+     719.079,
+     "Eight rounds of tweaking, none counted, so the 1.4 hides how much searching it took."
+    ]
+   ],
+   "end": 719.079
+  },
+  {
+   "start": 719.829,
+   "sents": [
+    [
+     719.829,
+     725.653,
+     "Stage two went too: the two flat results were the honest baseline, and were treated as failures to fix."
+    ],
+    [
+     725.933,
+     731.01,
+     "And there was no bar written first, so the process could never have said, this idea has nothing."
+    ]
+   ],
+   "end": 731.01
+  },
+  {
+   "start": 732.31,
+   "sents": [
+    [
+     732.31,
+     735.467,
+     "Writing the bar down first can sound like paperwork."
+    ],
+    [
+     735.747,
+     739.545,
+     "Medicine shows what it changes, at the scale of a whole field."
+    ]
+   ],
+   "end": 739.545
+  },
+  {
+   "start": 740.295,
+   "sents": [
+    [
+     740.295,
+     746.737,
+     "Robert Kaplan and Veronica Irvin looked at large heart, lung and blood trials funded by the US government."
+    ],
+    [
+     747.017,
+     753.823,
+     "From 2000, these trials had to register their main outcome in a public database before the results came in."
+    ]
+   ],
+   "end": 753.823
+  },
+  {
+   "start": 754.573,
+   "sents": [
+    [
+     754.573,
+     759.394,
+     "Before 2000, 17 of 30 trials reported a significant benefit."
+    ],
+    [
+     759.674,
+     761.615,
+     "That's 57 percent."
+    ]
+   ],
+   "end": 761.615
+  },
+  {
+   "start": 762.365,
+   "sents": [
+    [
+     762.365,
+     766.931,
+     "Once the outcome had to be declared in advance, it fell to 2 of 25."
+    ],
+    [
+     767.211,
+     768.811,
+     "Just 8 percent."
+    ],
+    [
+     769.091,
+     776.899,
+     "The authors pointed to registration as the likely reason: researchers could no longer pick which outcome counted after seeing the data."
+    ]
+   ],
+   "end": 776.899
+  },
+  {
+   "start": 778.199,
+   "sents": [
+    [
+     778.199,
+     782.188,
+     "Now one from this desk, in October 2026."
+    ],
+    [
+     782.468,
+     789.188,
+     "The folk claim: when overnight funding trades above the Fed's floor, cash is scarce, and markets get wider and rougher."
+    ]
+   ],
+   "end": 789.188
+  },
+  {
+   "start": 789.938,
+   "sents": [
+    [
+     789.938,
+     794.717,
+     "The desk wrote the pre-registration first, before a line of the test code existed."
+    ],
+    [
+     794.997,
+     801.269,
+     "The test harness checks the version history, and refuses to bank a result whose pre-registration came after it."
+    ]
+   ],
+   "end": 801.269
+  },
+  {
+   "start": 802.019,
+   "sents": [
+    [
+     802.019,
+     804.109,
+     "The written prior was specific."
+    ],
+    [
+     804.389,
+     812.752,
+     "When the Standing Repo Facility, the Fed's emergency cash window, is actually drawn, ranges on the S and P 500 should be wider."
+    ],
+    [
+     813.032,
+     814.909,
+     "Real, and the strongest cell."
+    ]
+   ],
+   "end": 814.909
+  },
+  {
+   "start": 815.659,
+   "sents": [
+    [
+     815.659,
+     816.769,
+     "The result."
+    ],
+    [
+     817.049,
+     818.905,
+     "21 episodes."
+    ],
+    [
+     819.185,
+     831.643,
+     "The S and P's next-five-session range came out 0.561 of an average daily range lower than a matched control, with an interval from minus 0.984 to minus 0.181."
+    ],
+    [
+     831.923,
+     834.483,
+     "Negative in both halves of the sample."
+    ],
+    [
+     834.763,
+     836.342,
+     "Calmer, not wider."
+    ]
+   ],
+   "end": 836.342
+  },
+  {
+   "start": 837.092,
+   "sents": [
+    [
+     837.092,
+     844.345,
+     "And the facility was drawn on 667 of 2,123 sessions, 31 percent of them."
+    ],
+    [
+     844.625,
+     846.78,
+     "Routine plumbing, not an alarm."
+    ],
+    [
+     847.06,
+     851.284,
+     "The prior lost, and it was banked as a null against the written expectation."
+    ]
+   ],
+   "end": 851.284
+  },
+  {
+   "start": 852.584,
+   "sents": [
+    [
+     852.584,
+     854.952,
+     "Here's where the textbook version breaks."
+    ],
+    [
+     855.232,
+     858.965,
+     "Stage five guards against a null being dressed up as promising."
+    ],
+    [
+     859.245,
+     861.763,
+     "This time the danger ran the other way."
+    ]
+   ],
+   "end": 861.763
+  },
+  {
+   "start": 862.513,
+   "sents": [
+    [
+     862.513,
+     866.822,
+     "The result was clean, clear of zero, but on the side nobody predicted."
+    ],
+    [
+     867.102,
+     870.942,
+     "A drawn facility means a calmer week would make a neat new signal."
+    ],
+    [
+     871.222,
+     873.291,
+     "That's the more tempting failure."
+    ]
+   ],
+   "end": 873.291
+  },
+  {
+   "start": 874.041,
+   "sents": [
+    [
+     874.041,
+     878.095,
+     "The desk's answer: a surprise is a new hypothesis, not a finding."
+    ],
+    [
+     878.375,
+     882.812,
+     "The calm is reported as measured, and not as evidence the backstop works."
+    ],
+    [
+     883.092,
+     887.807,
+     "Facility days are mostly ordinary days, and the sample has no crisis in it."
+    ],
+    [
+     888.087,
+     890.924,
+     "Trading it would need its own pre-registration."
+    ]
+   ],
+   "end": 890.924
+  },
+  {
+   "start": 891.674,
+   "sents": [
+    [
+     891.674,
+     893.722,
+     "The rest of the prior missed too."
+    ],
+    [
+     894.002,
+     902.002,
+     "The other setup, headline funding above the floor away from month-end, gave just 15 episodes, against a pre-registered floor of 20."
+    ],
+    [
+     902.282,
+     907.509,
+     "So it was untestable, and 12 of the 15 fell on the 14th to the 18th of a month."
+    ]
+   ],
+   "end": 907.509
+  },
+  {
+   "start": 908.809,
+   "sents": [
+    [
+     908.809,
+     911.902,
+     "Serious research groups do this under other names."
+    ],
+    [
+     912.182,
+     917.643,
+     "A research diary, or trial log, that records every variation tried, not just the winners."
+    ]
+   ],
+   "end": 917.643
+  },
+  {
+   "start": 918.393,
+   "sents": [
+    [
+     918.393,
+     924.388,
+     "A hard wall between a development dataset and a validation dataset that development never touches."
+    ],
+    [
+     924.668,
+     929.66,
+     "And a sign-off where the pre-registered criteria are checked before any money is committed."
+    ]
+   ],
+   "end": 929.66
+  },
+  {
+   "start": 930.41,
+   "sents": [
+    [
+     930.41,
+     933.333,
+     "Here's the self-test question that goes deepest."
+    ],
+    [
+     933.613,
+     939.607,
+     "Why isn't a correct out-of-sample test enough, if the hypothesis was found by searching the same data?"
+    ],
+    [
+     939.887,
+     941.231,
+     "Pause and think."
+    ]
+   ],
+   "end": 941.231,
+   "ask": {
+    "q": "Why isn't a correct out-of-sample test enough if the hypothesis was found by searching the same data?",
+    "at": 941.231,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 949.981,
+   "sents": [
+    [
+     949.981,
+     954.824,
+     "Because the out-of-sample test only guards against overfitting during validation."
+    ],
+    [
+     955.104,
+     957.941,
+     "It says nothing about where the idea came from."
+    ],
+    [
+     958.221,
+     965.624,
+     "If the rule was picked because it looked good on that data, the leak happened upstream, at stage one, and nothing at stage four can undo it."
+    ]
+   ],
+   "end": 965.624
+  },
+  {
+   "start": 966.924,
+   "sents": [
+    [
+     966.924,
+     970.337,
+     "The lesson lists six places a pipeline quietly breaks."
+    ],
+    [
+     970.617,
+     974.884,
+     "One: inventing a mechanism afterwards to fit a pattern you already found."
+    ],
+    [
+     975.164,
+     978.321,
+     "That's the pattern search wearing a mechanism's clothes."
+    ]
+   ],
+   "end": 978.321
+  },
+  {
+   "start": 979.071,
+   "sents": [
+    [
+     979.071,
+     985.13,
+     "Two: skipping the zero-parameter baseline, so you can't tell how much is mechanism and how much is tuning."
+    ]
+   ],
+   "end": 985.13
+  },
+  {
+   "start": 985.88,
+   "sents": [
+    [
+     985.88,
+     987.949,
+     "Three: undercounting trials."
+    ],
+    [
+     988.229,
+     991.984,
+     "Nudging a threshold by feel and rerunning is still a trial."
+    ],
+    [
+     992.264,
+     997.128,
+     "Four: setting the pass bar after seeing the result, which is just moving the goalposts."
+    ]
+   ],
+   "end": 997.128
+  },
+  {
+   "start": 997.878,
+   "sents": [
+    [
+     997.878,
+     1003.147,
+     "Five: a disappointing result sends you back to search for a better variant on the same data."
+    ],
+    [
+     1003.427,
+     1004.899,
+     "That's the red loop."
+    ],
+    [
+     1005.179,
+     1010.619,
+     "Six: reporting only the out-of-sample number, without the trial count, the baseline or the bar."
+    ]
+   ],
+   "end": 1010.619
+  },
+  {
+   "start": 1011.919,
+   "sents": [
+    [
+     1011.919,
+     1014.607,
+     "One last scenario, an illustrative one."
+    ],
+    [
+     1014.887,
+     1016.893,
+     "You followed every stage."
+    ],
+    [
+     1017.173,
+     1020.949,
+     "The bar was a Sharpe above 0.30 on at least 30 trades."
+    ],
+    [
+     1021.229,
+     1024.663,
+     "It comes back at 0.27 on 31 trades."
+    ]
+   ],
+   "end": 1024.663
+  },
+  {
+   "start": 1025.413,
+   "sents": [
+    [
+     1025.413,
+     1032.88,
+     "A colleague says 0.27 is respectable, and suggests adding a volatility filter and rerunning on the same holdout."
+    ],
+    [
+     1033.16,
+     1034.867,
+     "You have four choices."
+    ]
+   ],
+   "end": 1034.867
+  },
+  {
+   "start": 1035.617,
+   "sents": [
+    [
+     1035.617,
+     1037.878,
+     "Which one keeps the pipeline honest?"
+    ],
+    [
+     1038.158,
+     1039.673,
+     "Pause and choose."
+    ]
+   ],
+   "end": 1039.673,
+   "ask": {
+    "q": "A: call it supported. B: add the filter and rerun on the same holdout. C: bank it as a null, log the filter as trial 4 for fresh data. D: bank the null but don't write it up. Which?",
+    "at": 1039.673,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1048.423,
+   "sents": [
+    [
+     1048.423,
+     1049.212,
+     "C."
+    ],
+    [
+     1049.492,
+     1051.391,
+     "A moves the goalposts."
+    ],
+    [
+     1051.671,
+     1055.98,
+     "B uses the holdout to choose the rule, so it's no longer out of sample."
+    ],
+    [
+     1056.26,
+     1057.732,
+     "That's the red loop."
+    ]
+   ],
+   "end": 1057.732
+  },
+  {
+   "start": 1058.482,
+   "sents": [
+    [
+     1058.482,
+     1060.274,
+     "D is honest but hidden."
+    ],
+    [
+     1060.554,
+     1066.719,
+     "An unrecorded null is a hidden trial, so the next person to test a similar idea undercounts N."
+    ],
+    [
+     1066.999,
+     1073.549,
+     "C keeps the null visible, and treats the filter as a new idea, counted, on data the holdout never touched."
+    ]
+   ],
+   "end": 1073.549
+  },
+  {
+   "start": 1074.849,
+   "sents": [
+    [
+     1074.849,
+     1076.385,
+     "What our tests found."
+    ],
+    [
+     1076.665,
+     1080.59,
+     "This lesson is a method, not a signal, so there's no edge to report."
+    ],
+    [
+     1080.87,
+     1086.971,
+     "The one desk test it cites is the funding-stress study, and the evidence book still banks it as nothing found."
+    ]
+   ],
+   "end": 1086.971
+  },
+  {
+   "start": 1087.721,
+   "sents": [
+    [
+     1087.721,
+     1089.663,
+     "So the plain reading is this."
+    ],
+    [
+     1089.943,
+     1093.313,
+     "Don't read funding above the Fed's floor as a stress signal."
+    ],
+    [
+     1093.593,
+     1099.353,
+     "And don't claim a drawn facility warns of a wider market: the one clear interval points the other way."
+    ]
+   ],
+   "end": 1099.353
+  },
+  {
+   "start": 1100.103,
+   "sents": [
+    [
+     1100.103,
+     1103.154,
+     "The calm isn't evidence the backstop works either."
+    ],
+    [
+     1103.434,
+     1109.109,
+     "And the open question remains: whether funding stress matters when the facility isn't there to cap it."
+    ],
+    [
+     1109.389,
+     1111.287,
+     "That hasn't been tested here."
+    ]
+   ],
+   "end": 1111.287
+  },
+  {
+   "start": 1112.587,
+   "sents": [
+    [
+     1112.587,
+     1113.803,
+     "Let's recap."
+    ],
+    [
+     1114.083,
+     1118.585,
+     "First: write the mechanism and the plainest test down before the data can answer."
+    ],
+    [
+     1118.865,
+     1122.385,
+     "The zero-parameter baseline is your honest reference point."
+    ]
+   ],
+   "end": 1122.385
+  },
+  {
+   "start": 1123.135,
+   "sents": [
+    [
+     1123.135,
+     1127.913,
+     "Second: add parameters one at a time, and count every try, kept or discarded."
+    ],
+    [
+     1128.193,
+     1131.777,
+     "That count, N, is what the multiple-testing correction needs."
+    ]
+   ],
+   "end": 1131.777
+  },
+  {
+   "start": 1132.527,
+   "sents": [
+    [
+     1132.527,
+     1138.33,
+     "Third: write the pass bar before the out-of-sample test, then test on untouched data with real costs."
+    ],
+    [
+     1138.61,
+     1142.322,
+     "The order is the safeguard, and it's what lets a null stay a null."
+    ]
+   ],
+   "end": 1142.322
+  },
+  {
+   "start": 1143.072,
+   "sents": [
+    [
+     1143.072,
+     1148.299,
+     "The full lesson has the pipeline diagram, the practice rounds and the funding-stress details."
+    ],
+    [
+     1148.579,
+     1150.008,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1150.008
+  }
+ ]
+}

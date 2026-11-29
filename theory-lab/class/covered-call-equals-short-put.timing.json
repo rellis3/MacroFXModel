@@ -1,0 +1,1876 @@
+{
+ "slug": "covered-call-equals-short-put",
+ "hash": "c20da7af",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1136.027,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.147,
+     "An adviser tells you: owning a stock and selling a call against it is the safe way to earn income."
+    ],
+    [
+     8.427,
+     10.688,
+     "Selling a put is the risky one."
+    ]
+   ],
+   "end": 10.688
+  },
+  {
+   "start": 11.438,
+   "sents": [
+    [
+     11.438,
+     13.081,
+     "Here's the surprise."
+    ],
+    [
+     13.361,
+     16.902,
+     "At the same strike and expiry, those two are the same position."
+    ],
+    [
+     17.182,
+     18.398,
+     "Not similar."
+    ],
+    [
+     18.678,
+     21.494,
+     "The same, to the cent, on the day they expire."
+    ]
+   ],
+   "end": 21.494
+  },
+  {
+   "start": 22.244,
+   "sents": [
+    [
+     22.244,
+     25.039,
+     "Think of them as two doors into the same room."
+    ],
+    [
+     25.319,
+     27.601,
+     "Different names, different reputations."
+    ],
+    [
+     27.881,
+     31.508,
+     "But once you walk through, you're standing in exactly the same place."
+    ],
+    [
+     31.788,
+     36.865,
+     "And by the end, you'll see why this changes how you read open interest on an options screen."
+    ]
+   ],
+   "end": 36.865
+  },
+  {
+   "start": 38.165,
+   "sents": [
+    [
+     38.165,
+     39.957,
+     "First, in plain words."
+    ],
+    [
+     40.237,
+     44.056,
+     "A covered call means you own the stock, and sell someone a call on it."
+    ],
+    [
+     44.336,
+     47.877,
+     "A call is the right to buy at a fixed price, called the strike."
+    ]
+   ],
+   "end": 47.877
+  },
+  {
+   "start": 48.627,
+   "sents": [
+    [
+     48.627,
+     55.347,
+     "A cash-secured short put means you hold enough cash to buy the stock, and sell someone a put, the right to sell at the strike."
+    ],
+    [
+     55.627,
+     58.657,
+     "If they use it, you must buy the stock at that price."
+    ]
+   ],
+   "end": 58.657
+  },
+  {
+   "start": 59.407,
+   "sents": [
+    [
+     59.407,
+     61.86,
+     "Both sellers collect a premium today."
+    ],
+    [
+     62.14,
+     64.764,
+     "That's the price the buyer pays for the right."
+    ]
+   ],
+   "end": 64.764
+  },
+  {
+   "start": 65.514,
+   "sents": [
+    [
+     65.514,
+     70.826,
+     "Remember from the class on the four option positions: a sold put is a bullish position."
+    ],
+    [
+     71.106,
+     75.351,
+     "The put seller is the insurer, and wants nothing bad to happen to the price."
+    ],
+    [
+     75.631,
+     78.426,
+     "Keep that in mind, because it comes back later."
+    ]
+   ],
+   "end": 78.426
+  },
+  {
+   "start": 79.726,
+   "sents": [
+    [
+     79.726,
+     82.798,
+     "Let's build the covered call's ending, piece by piece."
+    ],
+    [
+     83.078,
+     84.977,
+     "Start with the share you own."
+    ],
+    [
+     85.257,
+     88.99,
+     "At expiry it's worth the stock price then, which we call S T."
+    ]
+   ],
+   "end": 88.99
+  },
+  {
+   "start": 89.74,
+   "sents": [
+    [
+     89.74,
+     92.556,
+     "Now subtract the call you sold, at strike K."
+    ],
+    [
+     92.836,
+     98.319,
+     "Its holder takes the max of S T minus K and zero: everything above the strike, or nothing."
+    ]
+   ],
+   "end": 98.319
+  },
+  {
+   "start": 99.069,
+   "sents": [
+    [
+     99.069,
+     100.221,
+     "What's left?"
+    ],
+    [
+     100.501,
+     106.751,
+     "Above the strike, you hold exactly K, 105 here, because your share is called away at that price."
+    ],
+    [
+     107.031,
+     109.805,
+     "Below the strike, you keep the share, worth S T."
+    ]
+   ],
+   "end": 109.805
+  },
+  {
+   "start": 110.555,
+   "sents": [
+    [
+     110.555,
+     115.077,
+     "So the covered call ends with the smaller of the two: the min of S T and K."
+    ],
+    [
+     115.357,
+     118.067,
+     "Plus the premium you pocketed on day one."
+    ]
+   ],
+   "end": 118.067
+  },
+  {
+   "start": 119.367,
+   "sents": [
+    [
+     119.367,
+     120.924,
+     "Now the other door."
+    ],
+    [
+     121.204,
+     126.047,
+     "The put writer parks just enough cash in safe bills to grow to K by expiry."
+    ]
+   ],
+   "end": 126.047
+  },
+  {
+   "start": 126.797,
+   "sents": [
+    [
+     126.797,
+     128.781,
+     "Subtract the put they sold."
+    ],
+    [
+     129.061,
+     132.709,
+     "Its holder takes the max of K minus S T and zero."
+    ],
+    [
+     132.989,
+     138.557,
+     "Below the strike, the writer must pay K for a share worth less, absorbing everything below K."
+    ]
+   ],
+   "end": 138.557
+  },
+  {
+   "start": 139.307,
+   "sents": [
+    [
+     139.307,
+     140.459,
+     "What's left?"
+    ],
+    [
+     140.739,
+     144.643,
+     "Above the strike, nobody uses the put, and they keep K in cash."
+    ],
+    [
+     144.923,
+     147.952,
+     "Below the strike, they're holding a share worth S T."
+    ]
+   ],
+   "end": 147.952
+  },
+  {
+   "start": 148.702,
+   "sents": [
+    [
+     148.702,
+     155.635,
+     "That's the min of S T and K again: the same line as door one, in every possible world, plus a premium on day one."
+    ]
+   ],
+   "end": 155.635
+  },
+  {
+   "start": 156.935,
+   "sents": [
+    [
+     156.935,
+     158.493,
+     "Here's the key step."
+    ],
+    [
+     158.773,
+     164.085,
+     "If two things pay exactly the same in every possible world, they must cost the same today."
+    ]
+   ],
+   "end": 164.085
+  },
+  {
+   "start": 164.835,
+   "sents": [
+    [
+     164.835,
+     166.733,
+     "Suppose one were cheaper."
+    ],
+    [
+     167.013,
+     169.637,
+     "You'd buy the cheap one and sell the dear one."
+    ],
+    [
+     169.917,
+     173.288,
+     "At expiry they cancel, and you keep the difference for nothing."
+    ],
+    [
+     173.568,
+     175.723,
+     "That's arbitrage: a free lunch."
+    ]
+   ],
+   "end": 175.723
+  },
+  {
+   "start": 176.473,
+   "sents": [
+    [
+     176.473,
+     180.099,
+     "Traders hunting free lunches close the gap, so it can't last."
+    ]
+   ],
+   "end": 180.099
+  },
+  {
+   "start": 180.849,
+   "sents": [
+    [
+     180.849,
+     182.897,
+     "Picture two shopping baskets."
+    ],
+    [
+     183.177,
+     188.873,
+     "Basket one: a share, minus a ticket you sold saying you can buy my share at 105."
+    ],
+    [
+     189.153,
+     196.812,
+     "Basket two: a jar of cash that grows to 105, minus a ticket saying you can make me buy a share at 105."
+    ],
+    [
+     197.092,
+     200.463,
+     "Whatever the stock does, they end up holding the same thing."
+    ],
+    [
+     200.743,
+     202.961,
+     "So they must cost the same at the till."
+    ]
+   ],
+   "end": 202.961
+  },
+  {
+   "start": 204.261,
+   "sents": [
+    [
+     204.261,
+     207.013,
+     "That idea has a name: put-call parity."
+    ],
+    [
+     207.293,
+     210.088,
+     "It's older than the famous Black-Scholes formula."
+    ],
+    [
+     210.368,
+     214.507,
+     "For a call and a put on the same stock, strike and expiry, it says this."
+    ]
+   ],
+   "end": 214.507
+  },
+  {
+   "start": 215.257,
+   "sents": [
+    [
+     215.257,
+     218.862,
+     "On the left, C minus P: owning a call and selling a put."
+    ],
+    [
+     219.142,
+     226.523,
+     "On the right, S minus K e to the minus r T: owning the stock today, paid for partly with borrowed money that grows to K."
+    ]
+   ],
+   "end": 226.523
+  },
+  {
+   "start": 227.273,
+   "sents": [
+    [
+     227.273,
+     231.455,
+     "That K e to the minus r T is the strike discounted to today."
+    ],
+    [
+     231.735,
+     236.855,
+     "It's the cash you'd put in safe bills now, which grows into exactly K by expiry."
+    ],
+    [
+     237.135,
+     241.572,
+     "r is the safe interest rate, and T is the time to expiry in years."
+    ]
+   ],
+   "end": 241.572
+  },
+  {
+   "start": 242.322,
+   "sents": [
+    [
+     242.322,
+     247.037,
+     "Now move the pieces around, so each side is a strategy someone actually runs."
+    ],
+    [
+     247.317,
+     249.749,
+     "S minus C: buy the stock, sell a call."
+    ],
+    [
+     250.029,
+     252.333,
+     "That's the covered call's cost today."
+    ]
+   ],
+   "end": 252.333
+  },
+  {
+   "start": 253.083,
+   "sents": [
+    [
+     253.083,
+     256.901,
+     "And on the right: park the discounted strike in bills, and sell a put."
+    ],
+    [
+     257.181,
+     259.933,
+     "That's the cash-secured short put's cost today."
+    ],
+    [
+     260.213,
+     262.859,
+     "Parity says the two price tags are equal."
+    ]
+   ],
+   "end": 262.859
+  },
+  {
+   "start": 264.159,
+   "sents": [
+    [
+     264.159,
+     267.615,
+     "Let's put real numbers on it, the lesson's worked example."
+    ],
+    [
+     267.895,
+     269.857,
+     "The stock is at 100."
+    ],
+    [
+     270.137,
+     272.569,
+     "The strike is 105."
+    ],
+    [
+     272.849,
+     280.103,
+     "Three months to expiry, a 4% interest rate and 20% volatility, which is how much the stock tends to swing."
+    ]
+   ],
+   "end": 280.103
+  },
+  {
+   "start": 280.853,
+   "sents": [
+    [
+     280.853,
+     288.981,
+     "The Black-Scholes formula, from its own class, prices the call at about $2.39, and the put at about $6.35."
+    ]
+   ],
+   "end": 288.981
+  },
+  {
+   "start": 289.731,
+   "sents": [
+    [
+     289.731,
+     290.84,
+     "Door one."
+    ],
+    [
+     291.12,
+     295.579,
+     "Buy the share for $100, sell the call for $2.39."
+    ],
+    [
+     295.859,
+     301.555,
+     "Your outlay is 100 minus 2.39, which is $97.61."
+    ]
+   ],
+   "end": 301.555
+  },
+  {
+   "start": 302.305,
+   "sents": [
+    [
+     302.305,
+     303.414,
+     "Door two."
+    ],
+    [
+     303.694,
+     310.371,
+     "The cash that grows to 105 in three months is about $103.96 today."
+    ],
+    [
+     310.651,
+     314.001,
+     "Park that, and sell the put for $6.35."
+    ],
+    [
+     314.281,
+     321.79,
+     "Your outlay is 103.96 minus 6.35, which is again $97.61."
+    ]
+   ],
+   "end": 321.79
+  },
+  {
+   "start": 322.54,
+   "sents": [
+    [
+     322.54,
+     325.249,
+     "Same number, exactly as parity promised."
+    ],
+    [
+     325.529,
+     328.388,
+     "Same cost today, same ending at expiry."
+    ]
+   ],
+   "end": 328.388
+  },
+  {
+   "start": 329.688,
+   "sents": [
+    [
+     329.688,
+     332.056,
+     "Now let's draw the profit at expiry."
+    ],
+    [
+     332.336,
+     337.115,
+     "Profit is what you hold, minus the $97.61 you put in."
+    ],
+    [
+     337.395,
+     341.384,
+     "The plain dashed line is just owning the stock, bought at 100."
+    ]
+   ],
+   "end": 341.384
+  },
+  {
+   "start": 342.134,
+   "sents": [
+    [
+     342.134,
+     344.31,
+     "Here's the covered call in blue."
+    ],
+    [
+     344.59,
+     347.385,
+     "And here's the short put drawn on top, dashed."
+    ],
+    [
+     347.665,
+     350.673,
+     "There's only one line, because they're one position."
+    ]
+   ],
+   "end": 350.673
+  },
+  {
+   "start": 351.423,
+   "sents": [
+    [
+     351.423,
+     354.687,
+     "Ending one: the stock finishes at 130."
+    ],
+    [
+     354.967,
+     359.767,
+     "Both doors hold 105, a profit of $7.39."
+    ],
+    [
+     360.047,
+     362.372,
+     "The stock alone made $30."
+    ],
+    [
+     362.652,
+     366.513,
+     "So $22.61 of the rally was sold away."
+    ]
+   ],
+   "end": 366.513
+  },
+  {
+   "start": 367.263,
+   "sents": [
+    [
+     367.263,
+     370.911,
+     "Ending two: the stock finishes where it started, at 100."
+    ],
+    [
+     371.191,
+     376.567,
+     "Both hold 100, and the profit is $2.39, just the call premium."
+    ]
+   ],
+   "end": 376.567
+  },
+  {
+   "start": 377.317,
+   "sents": [
+    [
+     377.317,
+     379.728,
+     "Ending three: the stock falls to 80."
+    ],
+    [
+     380.008,
+     384.339,
+     "Both hold a share worth 80, a loss of $17.61."
+    ],
+    [
+     384.619,
+     386.859,
+     "The stock alone lost $20."
+    ],
+    [
+     387.139,
+     389.912,
+     "The cushion was just $2.39."
+    ]
+   ],
+   "end": 389.912
+  },
+  {
+   "start": 391.212,
+   "sents": [
+    [
+     391.212,
+     393.58,
+     "A self-test question from the lesson."
+    ],
+    [
+     393.86,
+     399.257,
+     "Same example: stock 100, strike 105, call $2.39."
+    ],
+    [
+     399.537,
+     401.436,
+     "What's the maximum profit?"
+    ],
+    [
+     401.716,
+     403.401,
+     "Where's the breakeven?"
+    ],
+    [
+     403.681,
+     405.921,
+     "And what do you lose if the stock halves?"
+    ],
+    [
+     406.201,
+     407.887,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 407.887,
+   "ask": {
+    "q": "Stock 100, strike 105, call $2.39: max profit, breakeven, and the loss if the stock halves?",
+    "at": 407.887,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 416.637,
+   "sents": [
+    [
+     416.637,
+     420.135,
+     "The most you can hold is the strike, 105."
+    ],
+    [
+     420.415,
+     427.37,
+     "So the maximum profit is 105 minus 97.61, which is $7.39."
+    ]
+   ],
+   "end": 427.37
+  },
+  {
+   "start": 428.12,
+   "sents": [
+    [
+     428.12,
+     434.285,
+     "Breakeven is where what you hold equals what you paid: a stock price of $97.61."
+    ]
+   ],
+   "end": 434.285
+  },
+  {
+   "start": 435.035,
+   "sents": [
+    [
+     435.035,
+     438.47,
+     "If the stock halves to 50, you hold a share worth 50."
+    ],
+    [
+     438.75,
+     444.041,
+     "That's a loss of $47.61, against $50 for the stock alone."
+    ],
+    [
+     444.321,
+     448.139,
+     "The premium saved you $2.39, and nothing more."
+    ]
+   ],
+   "end": 448.139
+  },
+  {
+   "start": 448.889,
+   "sents": [
+    [
+     448.889,
+     451.556,
+     "That lopsided shape is the whole trade."
+    ]
+   ],
+   "end": 451.556
+  },
+  {
+   "start": 452.856,
+   "sents": [
+    [
+     452.856,
+     458.083,
+     "The lesson's interactive chart lets you move the strike, with the interest rate set to zero."
+    ],
+    [
+     458.363,
+     466.832,
+     "Each premium is then two parts: intrinsic value, what it would be worth if it expired now, plus time value, the extra paid for what might still happen."
+    ]
+   ],
+   "end": 466.832
+  },
+  {
+   "start": 467.582,
+   "sents": [
+    [
+     467.582,
+     474.259,
+     "At strike 105 the call is just the $2 of time value, and the most you can make is $7."
+    ]
+   ],
+   "end": 474.259
+  },
+  {
+   "start": 475.009,
+   "sents": [
+    [
+     475.009,
+     479.447,
+     "Now move the strike down to 95, below today's price of 100."
+    ],
+    [
+     479.727,
+     484.505,
+     "The call is $5 in the money, so it sells for 5 plus 2, $7."
+    ],
+    [
+     484.785,
+     489.244,
+     "Your outlay is $93, and the most you can hold is 95."
+    ],
+    [
+     489.524,
+     492.447,
+     "So the cap is just $2: the time value."
+    ],
+    [
+     492.727,
+     495.841,
+     "A lower strike pays more premium, and caps you sooner."
+    ]
+   ],
+   "end": 495.841
+  },
+  {
+   "start": 496.591,
+   "sents": [
+    [
+     496.591,
+     504.506,
+     "The other door: the 95 put is just $2 of time value, so its outlay, 95 minus 2, is $93 as well."
+    ],
+    [
+     504.786,
+     507.943,
+     "And a higher strike keeps more upside, for less income."
+    ]
+   ],
+   "end": 507.943
+  },
+  {
+   "start": 509.243,
+   "sents": [
+    [
+     509.243,
+     516.219,
+     "The match is exact at expiry, same strike, no dividends, for European options, ones used only on expiry day."
+    ]
+   ],
+   "end": 516.219
+  },
+  {
+   "start": 516.969,
+   "sents": [
+    [
+     516.969,
+     522.303,
+     "In real life, dividends separate them a little: the stock owner collects them, the put writer doesn't."
+    ]
+   ],
+   "end": 522.303
+  },
+  {
+   "start": 523.053,
+   "sents": [
+    [
+     523.053,
+     525.527,
+     "Financing and taxes differ a little."
+    ],
+    [
+     525.807,
+     529.69,
+     "And American options, which can be used any day, can be assigned early."
+    ]
+   ],
+   "end": 529.69
+  },
+  {
+   "start": 530.44,
+   "sents": [
+    [
+     530.44,
+     533.64,
+     "These are small differences, not a different risk profile."
+    ]
+   ],
+   "end": 533.64
+  },
+  {
+   "start": 534.94,
+   "sents": [
+    [
+     534.94,
+     537.436,
+     "So what does the covered-call writer own?"
+    ],
+    [
+     537.716,
+     540.361,
+     "They give up every dollar above the strike."
+    ],
+    [
+     540.641,
+     545.207,
+     "Profit is capped at K minus S plus C, no matter how far the stock runs."
+    ]
+   ],
+   "end": 545.207
+  },
+  {
+   "start": 545.957,
+   "sents": [
+    [
+     545.957,
+     548.623,
+     "In a sharp rally, the stock leaves without them."
+    ],
+    [
+     548.903,
+     554.279,
+     "And rolling the call up to a higher strike means buying back the old call at a loss each time."
+    ]
+   ],
+   "end": 554.279
+  },
+  {
+   "start": 555.029,
+   "sents": [
+    [
+     555.029,
+     559.083,
+     "What they keep: the full downside, all the way to zero, less the premium."
+    ],
+    [
+     559.363,
+     563.075,
+     "The premium is a cushion the size of the premium, and nothing more."
+    ]
+   ],
+   "end": 563.075
+  },
+  {
+   "start": 563.825,
+   "sents": [
+    [
+     563.825,
+     567.387,
+     "Selling a covered call is like renting out your bike's top speed."
+    ],
+    [
+     567.667,
+     572.766,
+     "Someone pays you a little now, and if the bike would have gone really fast, they get the fast part."
+    ],
+    [
+     573.046,
+     575.329,
+     "If it crashes, it's still your crash."
+    ],
+    [
+     575.609,
+     577.827,
+     "The rent only pays for a plaster."
+    ]
+   ],
+   "end": 577.827
+  },
+  {
+   "start": 578.577,
+   "sents": [
+    [
+     578.577,
+     583.911,
+     "So conservative is only true next to owning the stock outright, and only by one premium."
+    ]
+   ],
+   "end": 583.911
+  },
+  {
+   "start": 585.211,
+   "sents": [
+    [
+     585.211,
+     587.856,
+     "Here's how that looks when shopping for a fund."
+    ]
+   ],
+   "end": 587.856
+  },
+  {
+   "start": 588.606,
+   "sents": [
+    [
+     588.606,
+     594.131,
+     "One is an equity income fund that writes monthly index calls, marketed as lower risk."
+    ],
+    [
+     594.411,
+     598.934,
+     "The other sells monthly index puts against Treasury bills, which sounds racier."
+    ]
+   ],
+   "end": 598.934
+  },
+  {
+   "start": 599.684,
+   "sents": [
+    [
+     599.684,
+     607.279,
+     "If both write at the same strike and the same length of time, parity says they hold the same exposure, apart from dividends and fees."
+    ]
+   ],
+   "end": 607.279
+  },
+  {
+   "start": 608.029,
+   "sents": [
+    [
+     608.029,
+     610.055,
+     "So don't ask which sounds safer."
+    ],
+    [
+     610.335,
+     615.221,
+     "Ask which strike each sells, and how the premium compares with the upside given away."
+    ],
+    [
+     615.501,
+     622.391,
+     "A fund that sells at-the-money calls every month gives away every up-month above the strike, and keeps every down-month."
+    ]
+   ],
+   "end": 622.391
+  },
+  {
+   "start": 623.691,
+   "sents": [
+    [
+     623.691,
+     625.761,
+     "Now the second big idea."
+    ],
+    [
+     626.041,
+     630.051,
+     "Open interest is the number of contracts still open at a strike."
+    ],
+    [
+     630.331,
+     636.006,
+     "Every contract has a buyer and a seller, and the count goes up by one whichever of them started the trade."
+    ]
+   ],
+   "end": 636.006
+  },
+  {
+   "start": 636.756,
+   "sents": [
+    [
+     636.756,
+     638.292,
+     "So take one put."
+    ],
+    [
+     638.572,
+     641.281,
+     "A bought put is a bearish bet, or a hedge."
+    ],
+    [
+     641.561,
+     645.337,
+     "A sold put is bullish: the seller wins if the stock stays up."
+    ],
+    [
+     645.617,
+     649.159,
+     "Both add exactly one contract to put open interest."
+    ]
+   ],
+   "end": 649.159
+  },
+  {
+   "start": 649.909,
+   "sents": [
+    [
+     649.909,
+     651.253,
+     "And one call."
+    ],
+    [
+     651.533,
+     653.687,
+     "A bought call is a bullish bet."
+    ],
+    [
+     653.967,
+     659.386,
+     "A call sold against stock is a covered call: neutral to mildly bullish, with the upside capped."
+    ],
+    [
+     659.666,
+     662.802,
+     "Both add one contract to call open interest."
+    ]
+   ],
+   "end": 662.802
+  },
+  {
+   "start": 663.552,
+   "sents": [
+    [
+     663.552,
+     665.237,
+     "A self-test question."
+    ],
+    [
+     665.517,
+     670.915,
+     "Why is a sold put bullish, and what does that mean for reading a screen full of put open interest?"
+    ],
+    [
+     671.195,
+     672.816,
+     "Pause and decide."
+    ]
+   ],
+   "end": 672.816,
+   "ask": {
+    "q": "Why is a sold put bullish, and what does that mean for put-heavy open interest?",
+    "at": 672.816,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 681.566,
+   "sents": [
+    [
+     681.566,
+     686.131,
+     "The put seller keeps the premium if the stock stays up, and loses if it falls."
+    ],
+    [
+     686.411,
+     690.102,
+     "And by parity, a cash-secured short put is a covered call."
+    ],
+    [
+     690.382,
+     696.057,
+     "So put-heavy open interest fits bearish hedgers buying puts, or bullish sellers writing them."
+    ],
+    [
+     696.337,
+     699.387,
+     "Without the side of each trade, the data can't tell which."
+    ]
+   ],
+   "end": 699.387
+  },
+  {
+   "start": 700.687,
+   "sents": [
+    [
+     700.687,
+     706.575,
+     "Overwriting, selling calls against stock you own, is one of the largest, most mechanical option flows."
+    ],
+    [
+     706.855,
+     711.143,
+     "Income funds sell calls on a schedule, month after month, whatever their view."
+    ]
+   ],
+   "end": 711.143
+  },
+  {
+   "start": 711.893,
+   "sents": [
+    [
+     711.893,
+     713.067,
+     "Self-test."
+    ],
+    [
+     713.347,
+     716.504,
+     "A big income fund sells index calls every month."
+    ],
+    [
+     716.784,
+     722.245,
+     "What does that do to the put to call open interest ratio, and why is reading it as bullish wrong?"
+    ],
+    [
+     722.525,
+     724.147,
+     "Pause and decide."
+    ]
+   ],
+   "end": 724.147,
+   "ask": {
+    "q": "A fund sells index calls every month. What happens to the put/call OI ratio, and why isn't that bullish?",
+    "at": 724.147,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 732.897,
+   "sents": [
+    [
+     732.897,
+     736.225,
+     "It adds call open interest, so the ratio falls."
+    ],
+    [
+     736.505,
+     738.873,
+     "A naive reading calls that bullish."
+    ],
+    [
+     739.153,
+     744.529,
+     "But those calls were opened by a seller who owns the stock and deliberately gave up the upside."
+    ]
+   ],
+   "end": 744.529
+  },
+  {
+   "start": 745.279,
+   "sents": [
+    [
+     745.279,
+     749.844,
+     "Open interest can't separate this from someone buying calls to bet on a rally."
+    ],
+    [
+     750.124,
+     755.223,
+     "A big call strike can come from an overwriting programme, with no bulls involved at all."
+    ]
+   ],
+   "end": 755.223
+  },
+  {
+   "start": 756.523,
+   "sents": [
+    [
+     756.523,
+     760.981,
+     "There's a story usually attached to heavy overwriting: a chain of four links."
+    ]
+   ],
+   "end": 760.981
+  },
+  {
+   "start": 761.731,
+   "sents": [
+    [
+     761.731,
+     765.337,
+     "One: the fund writes calls on a schedule, against stock it owns."
+    ],
+    [
+     765.617,
+     768.113,
+     "That's an income mandate, not a view."
+    ],
+    [
+     768.393,
+     772.553,
+     "Two: a dealer, a bank that makes markets in options, buys those calls."
+    ],
+    [
+     772.833,
+     778.87,
+     "Now the dealer is long calls, which means long gamma: their hedge has to keep adjusting as the price moves."
+    ]
+   ],
+   "end": 778.87
+  },
+  {
+   "start": 779.62,
+   "sents": [
+    [
+     779.62,
+     785.871,
+     "Three: to stay neutral, the dealer sells stock as the price rises toward the strike, and buys as it falls."
+    ],
+    [
+     786.151,
+     791.015,
+     "Four: that hedging leans against moves near the strike, so the story says moves are damped."
+    ]
+   ],
+   "end": 791.015
+  },
+  {
+   "start": 791.765,
+   "sents": [
+    [
+     791.765,
+     794.005,
+     "The first three links are mechanics."
+    ],
+    [
+     794.285,
+     798.231,
+     "If a dealer is long the calls and hedges, it trades against the move."
+    ]
+   ],
+   "end": 798.231
+  },
+  {
+   "start": 798.981,
+   "sents": [
+    [
+     798.981,
+     804.72,
+     "Whether it's big enough to change how far the index travels needs data, and we'll see what our tests found."
+    ],
+    [
+     805.0,
+     809.395,
+     "And even if true, it's about range, how far price moves, not direction."
+    ]
+   ],
+   "end": 809.395
+  },
+  {
+   "start": 810.695,
+   "sents": [
+    [
+     810.695,
+     812.785,
+     "This played out in real funds."
+    ],
+    [
+     813.065,
+     818.761,
+     "By 2022 and 2023, covered-call funds held tens of billions of dollars."
+    ],
+    [
+     819.041,
+     825.143,
+     "One widely held fund owns the Nasdaq-100 and sells at-the-money index calls every month."
+    ]
+   ],
+   "end": 825.143
+  },
+  {
+   "start": 825.893,
+   "sents": [
+    [
+     825.893,
+     830.095,
+     "In 2022, the Nasdaq-100 fell 33%."
+    ],
+    [
+     830.375,
+     833.127,
+     "The covered-call funds fell too, but by less."
+    ],
+    [
+     833.407,
+     836.245,
+     "The monthly premium cushioned each down-month."
+    ],
+    [
+     836.525,
+     838.21,
+     "Cushioned, not protected."
+    ]
+   ],
+   "end": 838.21
+  },
+  {
+   "start": 838.96,
+   "sents": [
+    [
+     838.96,
+     842.949,
+     "In 2023, the index rose 53.8%."
+    ],
+    [
+     843.229,
+     846.301,
+     "The covered-call funds trailed it by a wide margin."
+    ],
+    [
+     846.581,
+     856.352,
+     "An at-the-money call each month hands over everything above that month's starting level, so in a market that goes up most months, the fund keeps the premium and gives away the trend."
+    ]
+   ],
+   "end": 856.352
+  },
+  {
+   "start": 857.102,
+   "sents": [
+    [
+     857.102,
+     861.262,
+     "Both years are the payoff picture from earlier, played out month by month."
+    ],
+    [
+     861.542,
+     864.251,
+     "Cushioned on the way down, capped on the way up."
+    ]
+   ],
+   "end": 864.251
+  },
+  {
+   "start": 865.001,
+   "sents": [
+    [
+     865.001,
+     872.788,
+     "That year also brought a much-aired argument that all this call selling left dealers long gamma and kept volatility low, the textbook chain."
+    ],
+    [
+     873.068,
+     875.287,
+     "It was argued, not demonstrated."
+    ]
+   ],
+   "end": 875.287
+  },
+  {
+   "start": 876.587,
+   "sents": [
+    [
+     876.587,
+     878.208,
+     "A scenario drill."
+    ],
+    [
+     878.488,
+     880.685,
+     "It's January 2023."
+    ],
+    [
+     880.965,
+     890.373,
+     "A friend points at that covered-call fund, which fell less than the index, and says: it held up better and pays a big income, so I'll move all my Nasdaq savings into it."
+    ]
+   ],
+   "end": 890.373
+  },
+  {
+   "start": 891.123,
+   "sents": [
+    [
+     891.123,
+     894.473,
+     "Switching to a put-writing fund just changes the label."
+    ],
+    [
+     894.753,
+     899.147,
+     "Buying both is two doors into the same room: it doubles one exposure."
+    ]
+   ],
+   "end": 899.147
+  },
+  {
+   "start": 899.897,
+   "sents": [
+    [
+     899.897,
+     906.041,
+     "The honest answer explains the trade: keep almost the whole downside, sell every up-month above the strike."
+    ],
+    [
+     906.321,
+     909.735,
+     "Only switch if you accept lagging badly in a strong rally."
+    ],
+    [
+     910.015,
+     913.279,
+     "Which, in 2023, is exactly what happened."
+    ]
+   ],
+   "end": 913.279
+  },
+  {
+   "start": 914.579,
+   "sents": [
+    [
+     914.579,
+     916.819,
+     "Professionals use this four ways."
+    ]
+   ],
+   "end": 916.819
+  },
+  {
+   "start": 917.569,
+   "sents": [
+    [
+     917.569,
+     919.489,
+     "One: buy-write benchmarks."
+    ],
+    [
+     919.769,
+     931.289,
+     "Index providers publish indices that run the strategy, the best known on the S&P 500, so overwriting funds are judged against the strategy, not the plain index they'll lag in rallies."
+    ]
+   ],
+   "end": 931.289
+  },
+  {
+   "start": 932.039,
+   "sents": [
+    [
+     932.039,
+     935.815,
+     "Two: because the two are equivalent, desks run whichever is cheaper."
+    ],
+    [
+     936.095,
+     939.124,
+     "The put version needs no stock and no borrowing."
+    ],
+    [
+     939.404,
+     942.54,
+     "The covered call keeps the dividends and voting rights."
+    ]
+   ],
+   "end": 942.54
+  },
+  {
+   "start": 943.29,
+   "sents": [
+    [
+     943.29,
+     946.341,
+     "Three: strike selection, the trade-off you saw earlier."
+    ]
+   ],
+   "end": 946.341
+  },
+  {
+   "start": 947.091,
+   "sents": [
+    [
+     947.091,
+     949.373,
+     "Four: reading the chain honestly."
+    ],
+    [
+     949.653,
+     954.752,
+     "Before calling a big call strike bullish conviction, ask who sells calls there on a schedule."
+    ]
+   ],
+   "end": 954.752
+  },
+  {
+   "start": 955.502,
+   "sents": [
+    [
+     955.502,
+     960.473,
+     "On our own desk, the AI prompt once labelled a low put to call ratio as bullish."
+    ],
+    [
+     960.753,
+     969.222,
+     "It now reports the tilt, and says open interest can't establish direction, because in our data overwriting looks exactly like call buying."
+    ]
+   ],
+   "end": 969.222
+  },
+  {
+   "start": 970.522,
+   "sents": [
+    [
+     970.522,
+     973.253,
+     "Four ways the covered call gets misread."
+    ],
+    [
+     973.533,
+     975.282,
+     "One: it's conservative."
+    ],
+    [
+     975.562,
+     978.997,
+     "Only next to the stock alone, and only by one premium."
+    ],
+    [
+     979.277,
+     982.69,
+     "The maximum loss is still nearly the whole stock position."
+    ]
+   ],
+   "end": 982.69
+  },
+  {
+   "start": 983.44,
+   "sents": [
+    [
+     983.44,
+     985.595,
+     "Two: the premium is free income."
+    ],
+    [
+     985.875,
+     987.005,
+     "It isn't."
+    ],
+    [
+     987.285,
+     993.771,
+     "It's the price of the upside you sold, and over a strong year, the upside given away can dwarf the premiums collected."
+    ]
+   ],
+   "end": 993.771
+  },
+  {
+   "start": 994.521,
+   "sents": [
+    [
+     994.521,
+     997.934,
+     "Three: short puts are dangerous and covered calls are safe."
+    ],
+    [
+     998.214,
+     1001.35,
+     "At the same strike and expiry, they're the same position."
+    ],
+    [
+     1001.63,
+     1003.934,
+     "If one frightens you, so should the other."
+    ]
+   ],
+   "end": 1003.934
+  },
+  {
+   "start": 1004.684,
+   "sents": [
+    [
+     1004.684,
+     1007.543,
+     "Four: call-heavy open interest means bullish."
+    ],
+    [
+     1007.823,
+     1010.959,
+     "Open interest carries no side, as we just saw."
+    ]
+   ],
+   "end": 1010.959
+  },
+  {
+   "start": 1012.259,
+   "sents": [
+    [
+     1012.259,
+     1014.136,
+     "Last self-test question."
+    ],
+    [
+     1014.416,
+     1018.064,
+     "Walk the chain from a fund writing calls to moves being damped."
+    ],
+    [
+     1018.344,
+     1021.16,
+     "Which part held up in testing, and which failed?"
+    ],
+    [
+     1021.44,
+     1023.061,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1023.061,
+   "ask": {
+    "q": "Fund writes calls → dealer long gamma → moves damped. Which part held up, which failed?",
+    "at": 1023.061,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1031.811,
+   "sents": [
+    [
+     1031.811,
+     1036.206,
+     "We tested dealer gamma in general, on Nasdaq and S&P futures."
+    ],
+    [
+     1036.486,
+     1041.137,
+     "Long-gamma days have been quieter, about nine tenths of a random walk's range."
+    ],
+    [
+     1041.417,
+     1047.262,
+     "But about half of the gap is recent market falls, and most of the rest was already priced into options."
+    ]
+   ],
+   "end": 1047.262
+  },
+  {
+   "start": 1048.012,
+   "sents": [
+    [
+     1048.012,
+     1052.023,
+     "A further check found no sign that each market's own dealers drive it."
+    ],
+    [
+     1052.303,
+     1056.996,
+     "So the honest sentence is: long gamma has coincided with quieter markets."
+    ],
+    [
+     1057.276,
+     1059.601,
+     "Not: dealer hedging damps the range."
+    ],
+    [
+     1059.881,
+     1062.185,
+     "It doesn't carry to currencies at all."
+    ]
+   ],
+   "end": 1062.185
+  },
+  {
+   "start": 1062.935,
+   "sents": [
+    [
+     1062.935,
+     1065.325,
+     "The direction half failed outright."
+    ],
+    [
+     1065.605,
+     1076.57,
+     "The idea that big strikes pull price toward them scored 48.8% on unseen data, against 49.9% for a placebo, a fake version with nothing behind it."
+    ],
+    [
+     1076.85,
+     1081.671,
+     "Pinning to max pain came back null too, though that's a weak test, so read it as not shown."
+    ]
+   ],
+   "end": 1081.671
+  },
+  {
+   "start": 1082.421,
+   "sents": [
+    [
+     1082.421,
+     1088.779,
+     "And covered-call overwriting itself hasn't been tested here, nor has reading the put to call tilt as direction."
+    ],
+    [
+     1089.059,
+     1091.853,
+     "The lesson sets out how a fair test would be run."
+    ]
+   ],
+   "end": 1091.853
+  },
+  {
+   "start": 1093.153,
+   "sents": [
+    [
+     1093.153,
+     1094.369,
+     "Let's recap."
+    ],
+    [
+     1094.649,
+     1097.679,
+     "A covered call is a short put in different clothes."
+    ],
+    [
+     1097.959,
+     1102.823,
+     "Parity makes them cost the same today, and both end with the min of S T and K."
+    ]
+   ],
+   "end": 1102.823
+  },
+  {
+   "start": 1103.573,
+   "sents": [
+    [
+     1103.573,
+     1106.218,
+     "You sell the upside and keep the downside."
+    ],
+    [
+     1106.498,
+     1112.749,
+     "The premium is a cushion the size of one premium, so conservative only means slightly less bad than the stock."
+    ]
+   ],
+   "end": 1112.749
+  },
+  {
+   "start": 1113.499,
+   "sents": [
+    [
+     1113.499,
+     1116.997,
+     "And open interest never records who opened a contract."
+    ],
+    [
+     1117.277,
+     1122.013,
+     "Call-heavy open interest isn't a crowd of bulls, and a sold put is bullish."
+    ],
+    [
+     1122.293,
+     1127.285,
+     "Long gamma has coincided with quieter markets, and none of it tells you direction."
+    ]
+   ],
+   "end": 1127.285
+  },
+  {
+   "start": 1128.035,
+   "sents": [
+    [
+     1128.035,
+     1131.918,
+     "The full lesson has the payoff chart to play with, and practice rounds."
+    ],
+    [
+     1132.198,
+     1133.627,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1133.627
+  }
+ ]
+}

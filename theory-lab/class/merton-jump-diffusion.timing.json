@@ -1,0 +1,1772 @@
+{
+ "slug": "merton-jump-diffusion",
+ "hash": "3693ea87",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1057.605,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.675,
+     "In the Black-Scholes class, prices moved as a smooth random wiggle."
+    ],
+    [
+     6.955,
+     9.963,
+     "Zoom in as far as you like, and the path never breaks."
+    ],
+    [
+     10.243,
+     14.019,
+     "Over a tiny slice of time, price can only move a tiny amount."
+    ]
+   ],
+   "end": 14.019
+  },
+  {
+   "start": 14.769,
+   "sents": [
+    [
+     14.769,
+     17.073,
+     "Now think about payrolls Friday."
+    ],
+    [
+     17.353,
+     21.854,
+     "NFP, the US jobs report, lands at a time known to the second."
+    ],
+    [
+     22.134,
+     29.366,
+     "In a few seconds a currency pair can move 50, 100, even 200 pips, with almost nothing trading in between."
+    ]
+   ],
+   "end": 29.366
+  },
+  {
+   "start": 30.116,
+   "sents": [
+    [
+     30.116,
+     32.015,
+     "That isn't fast wiggling."
+    ],
+    [
+     32.295,
+     36.348,
+     "It's a tear in the path, and Black-Scholes has no way to draw a tear."
+    ],
+    [
+     36.628,
+     41.492,
+     "In 1976, Robert Merton kept the wiggle and added the tear."
+    ],
+    [
+     41.772,
+     43.201,
+     "That's this lesson."
+    ]
+   ],
+   "end": 43.201
+  },
+  {
+   "start": 44.501,
+   "sents": [
+    [
+     44.501,
+     46.571,
+     "Picture a river's water level."
+    ],
+    [
+     46.851,
+     50.627,
+     "Most days it drifts up and down a little with rain and evaporation."
+    ],
+    [
+     50.907,
+     54.277,
+     "Small, smooth changes, an unbroken wiggly line."
+    ],
+    [
+     54.557,
+     56.307,
+     "That's the diffusion part."
+    ]
+   ],
+   "end": 56.307
+  },
+  {
+   "start": 57.057,
+   "sents": [
+    [
+     57.057,
+     58.934,
+     "Now add a dam upstream."
+    ],
+    [
+     59.214,
+     64.163,
+     "Every so often, rarely and without warning, the operators release a burst of water."
+    ],
+    [
+     64.443,
+     66.811,
+     "The level doesn't drift up over an hour."
+    ],
+    [
+     67.091,
+     68.201,
+     "It jumps."
+    ]
+   ],
+   "end": 68.201
+  },
+  {
+   "start": 68.951,
+   "sents": [
+    [
+     68.951,
+     71.959,
+     "A currency around a data release is that river."
+    ],
+    [
+     72.239,
+     74.436,
+     "Between releases it diffuses."
+    ],
+    [
+     74.716,
+     76.828,
+     "At the release, the dam opens."
+    ],
+    [
+     77.108,
+     79.583,
+     "Merton doesn't replace the smooth story."
+    ],
+    [
+     79.863,
+     82.337,
+     "He adds the flood story on top of it."
+    ]
+   ],
+   "end": 82.337
+  },
+  {
+   "start": 83.637,
+   "sents": [
+    [
+     83.637,
+     88.437,
+     "Here are two simulated prices from the same start, with the same random wiggles."
+    ],
+    [
+     88.717,
+     91.747,
+     "Blue is pure diffusion, the Black-Scholes kind."
+    ],
+    [
+     92.027,
+     94.117,
+     "The dashed line is a release."
+    ]
+   ],
+   "end": 94.117
+  },
+  {
+   "start": 94.867,
+   "sents": [
+    [
+     94.867,
+     96.809,
+     "Red is jump-diffusion."
+    ],
+    [
+     97.089,
+     99.862,
+     "Before you see it, picture red at the release line."
+    ],
+    [
+     100.142,
+     105.091,
+     "Between the last price before the jump and the first price after it, what does the red line do?"
+    ],
+    [
+     105.371,
+     106.95,
+     "Pause and predict."
+    ]
+   ],
+   "end": 106.95,
+   "ask": {
+    "q": "At the release, does the red line slope steeply, step straight down, or stay on top of blue?",
+    "at": 106.95,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 114.7,
+   "sents": [
+    [
+     114.7,
+     117.004,
+     "It steps straight down at one instant."
+    ],
+    [
+     117.284,
+     120.548,
+     "Two prices at the same moment, and nothing between them."
+    ],
+    [
+     120.828,
+     124.945,
+     "A stop-loss order resting inside that gap has no price to fill at."
+    ]
+   ],
+   "end": 124.945
+  },
+  {
+   "start": 125.695,
+   "sents": [
+    [
+     125.695,
+     128.618,
+     "Before the release, the two paths are identical."
+    ],
+    [
+     128.898,
+     132.482,
+     "Afterwards they keep wiggling the same way, just from a different level."
+    ]
+   ],
+   "end": 132.482
+  },
+  {
+   "start": 133.782,
+   "sents": [
+    [
+     133.782,
+     136.918,
+     "Let's build Merton's equation one piece at a time."
+    ],
+    [
+     137.198,
+     142.233,
+     "On the left, d S over S: the percentage return over the next tiny instant, d t."
+    ]
+   ],
+   "end": 142.233
+  },
+  {
+   "start": 142.983,
+   "sents": [
+    [
+     142.983,
+     144.412,
+     "First, the drift."
+    ],
+    [
+     144.692,
+     147.999,
+     "Mu times d t is the steady average direction."
+    ],
+    [
+     148.279,
+     150.86,
+     "On its own, it's a straight, riskless line."
+    ]
+   ],
+   "end": 150.86
+  },
+  {
+   "start": 151.61,
+   "sents": [
+    [
+     151.61,
+     153.551,
+     "Then the continuous noise."
+    ],
+    [
+     153.831,
+     158.695,
+     "Sigma, the volatility, times d W, the Brownian wiggle from the Itô class."
+    ],
+    [
+     158.975,
+     162.069,
+     "Mean zero, and its variance grows with d t."
+    ]
+   ],
+   "end": 162.069
+  },
+  {
+   "start": 162.819,
+   "sents": [
+    [
+     162.819,
+     166.829,
+     "Together, that's geometric Brownian motion, the Black-Scholes world."
+    ],
+    [
+     167.109,
+     172.016,
+     "The path wiggles but never breaks, so a big move in a short window is all but impossible."
+    ]
+   ],
+   "end": 172.016
+  },
+  {
+   "start": 173.316,
+   "sents": [
+    [
+     173.316,
+     176.281,
+     "Merton adds one new term on the end: d J."
+    ],
+    [
+     176.561,
+     182.044,
+     "It's zero on almost every instant, and a sudden jolt on the rare instant a jump lands."
+    ]
+   ],
+   "end": 182.044
+  },
+  {
+   "start": 182.794,
+   "sents": [
+    [
+     182.794,
+     185.631,
+     "Notice the bottom of the left side has changed."
+    ],
+    [
+     185.911,
+     189.197,
+     "S of t minus means the price just before the jump."
+    ],
+    [
+     189.477,
+     194.853,
+     "At a jump, the price before and after differ, so the return is measured off the pre-jump level."
+    ]
+   ],
+   "end": 194.853
+  },
+  {
+   "start": 195.603,
+   "sents": [
+    [
+     195.603,
+     199.805,
+     "Everything before the plus is exactly what Black-Scholes already had."
+    ],
+    [
+     200.085,
+     203.307,
+     "Everything new about the model lives inside d J."
+    ]
+   ],
+   "end": 203.307
+  },
+  {
+   "start": 204.607,
+   "sents": [
+    [
+     204.607,
+     207.508,
+     "d J is built from two random ingredients."
+    ],
+    [
+     207.788,
+     210.241,
+     "The first decides when a jump fires."
+    ],
+    [
+     210.521,
+     213.7,
+     "Think of an alarm clock that rings at random moments."
+    ]
+   ],
+   "end": 213.7
+  },
+  {
+   "start": 214.45,
+   "sents": [
+    [
+     214.45,
+     219.933,
+     "Its one dial is lambda, the jump intensity: the average number of jumps per unit of time."
+    ],
+    [
+     220.213,
+     224.97,
+     "Over a tiny slice d t, the chance of one jump is lambda times d t."
+    ],
+    [
+     225.25,
+     227.511,
+     "The chance of two is negligible."
+    ]
+   ],
+   "end": 227.511
+  },
+  {
+   "start": 228.261,
+   "sents": [
+    [
+     228.261,
+     230.757,
+     "A counter called N of t keeps score."
+    ],
+    [
+     231.037,
+     236.499,
+     "It's a Poisson process, a counter that ticks up by exactly one at each random jump arrival."
+    ]
+   ],
+   "end": 236.499
+  },
+  {
+   "start": 237.249,
+   "sents": [
+    [
+     237.249,
+     239.083,
+     "Bigger lambda, more ticks."
+    ],
+    [
+     239.363,
+     242.286,
+     "Set lambda to zero, and the clock never rings."
+    ]
+   ],
+   "end": 242.286
+  },
+  {
+   "start": 243.586,
+   "sents": [
+    [
+     243.586,
+     248.087,
+     "The second ingredient decides how big a jump is, once the alarm rings."
+    ],
+    [
+     248.367,
+     252.869,
+     "Y i is the percentage size of jump number i, drawn fresh each time."
+    ]
+   ],
+   "end": 252.869
+  },
+  {
+   "start": 253.619,
+   "sents": [
+    [
+     253.619,
+     257.48,
+     "Merton's choice: the log of one plus the jump is a bell curve."
+    ],
+    [
+     257.76,
+     262.56,
+     "So the jump size is lognormal, the same family Black-Scholes uses for the wiggle."
+    ],
+    [
+     262.84,
+     264.589,
+     "Convenient, not forced."
+    ],
+    [
+     264.869,
+     267.173,
+     "Later models swap in other shapes."
+    ]
+   ],
+   "end": 267.173
+  },
+  {
+   "start": 267.923,
+   "sents": [
+    [
+     267.923,
+     270.483,
+     "Mu J is the average log-size."
+    ],
+    [
+     270.763,
+     274.646,
+     "It sets whether jumps lean up or down, and roughly how large they are."
+    ],
+    [
+     274.926,
+     277.87,
+     "Zero means a gap is as likely up as down."
+    ],
+    [
+     278.15,
+     282.289,
+     "A currency that sells off harder on bad news could have it set negative."
+    ]
+   ],
+   "end": 282.289
+  },
+  {
+   "start": 283.039,
+   "sents": [
+    [
+     283.039,
+     285.876,
+     "Sigma J is the spread of jump sizes."
+    ],
+    [
+     286.156,
+     289.207,
+     "Small means every jump is about the same size."
+    ],
+    [
+     289.487,
+     293.412,
+     "Large means some releases barely move price and others are violent."
+    ],
+    [
+     293.692,
+     300.263,
+     "That matches payrolls: a print near forecast barely moves the pair, and a huge surprise moves it many times as far."
+    ]
+   ],
+   "end": 300.263
+  },
+  {
+   "start": 301.013,
+   "sents": [
+    [
+     301.013,
+     306.709,
+     "Because each event carries its own random size, d J is called a compound Poisson process."
+    ]
+   ],
+   "end": 306.709
+  },
+  {
+   "start": 308.009,
+   "sents": [
+    [
+     308.009,
+     311.486,
+     "Here's a simulated year with the jump dials turned on."
+    ],
+    [
+     311.766,
+     314.006,
+     "Red is the jump-diffusion path."
+    ],
+    [
+     314.286,
+     316.803,
+     "The big jumps show up as vertical steps."
+    ]
+   ],
+   "end": 316.803
+  },
+  {
+   "start": 317.553,
+   "sents": [
+    [
+     317.553,
+     321.927,
+     "The dashed path uses the very same wiggles, with lambda set to zero."
+    ],
+    [
+     322.207,
+     323.807,
+     "No jumps at all."
+    ],
+    [
+     324.087,
+     325.921,
+     "That's plain Black-Scholes."
+    ]
+   ],
+   "end": 325.921
+  },
+  {
+   "start": 326.671,
+   "sents": [
+    [
+     326.671,
+     330.426,
+     "So the full model stacks three independent sources of randomness."
+    ],
+    [
+     330.706,
+     332.925,
+     "Whether a jump happens: lambda."
+    ],
+    [
+     333.205,
+     335.786,
+     "How big it is: mu J and sigma J."
+    ],
+    [
+     336.066,
+     339.031,
+     "And the ordinary wiggle, running all the time: sigma."
+    ]
+   ],
+   "end": 339.031
+  },
+  {
+   "start": 340.331,
+   "sents": [
+    [
+     340.331,
+     342.059,
+     "Give the dial a number."
+    ],
+    [
+     342.339,
+     345.987,
+     "Say jumps arrive twice a year, so lambda is 2 per year."
+    ],
+    [
+     346.267,
+     349.019,
+     "Over half a year, lambda times T is 1."
+    ],
+    [
+     349.299,
+     351.049,
+     "You expect one jump."
+    ]
+   ],
+   "end": 351.049
+  },
+  {
+   "start": 351.799,
+   "sents": [
+    [
+     351.799,
+     356.065,
+     "Here are the Poisson odds of zero, one, two or three jumps in that half year."
+    ]
+   ],
+   "end": 356.065
+  },
+  {
+   "start": 356.815,
+   "sents": [
+    [
+     356.815,
+     359.546,
+     "Expecting one jump doesn't mean you get one."
+    ],
+    [
+     359.826,
+     363.047,
+     "The chance of at least one is about 63%."
+    ],
+    [
+     363.327,
+     367.509,
+     "So about one time in three, the half year passes with no jump at all."
+    ]
+   ],
+   "end": 367.509
+  },
+  {
+   "start": 368.259,
+   "sents": [
+    [
+     368.259,
+     369.816,
+     "Hold on to that."
+    ],
+    [
+     370.096,
+     374.533,
+     "A quiet half year is perfectly normal, even when the jump risk is real."
+    ]
+   ],
+   "end": 374.533
+  },
+  {
+   "start": 375.833,
+   "sents": [
+    [
+     375.833,
+     378.735,
+     "What do jumps do to the spread of daily returns?"
+    ],
+    [
+     379.015,
+     384.753,
+     "Under Black-Scholes, returns over a fixed time are exactly a bell curve, the normal distribution."
+    ],
+    [
+     385.033,
+     388.617,
+     "Its tails are thin: a huge move is astronomically rare."
+    ]
+   ],
+   "end": 388.617
+  },
+  {
+   "start": 389.367,
+   "sents": [
+    [
+     389.367,
+     390.562,
+     "Add jumps."
+    ],
+    [
+     390.842,
+     392.847,
+     "Now each day is a mixture."
+    ],
+    [
+     393.127,
+     399.314,
+     "Most days, with chance about one minus lambda times the interval, there's no jump, and you get a narrow bell."
+    ],
+    [
+     399.594,
+     403.946,
+     "On the rare jump day, you get the bell plus a jump, a much wider outcome."
+    ]
+   ],
+   "end": 403.946
+  },
+  {
+   "start": 404.696,
+   "sents": [
+    [
+     404.696,
+     407.427,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     407.707,
+     412.08,
+     "Why does that mixture give fat tails, instead of just a wider bell curve?"
+    ],
+    [
+     412.36,
+     413.704,
+     "Pause and think."
+    ]
+   ],
+   "end": 413.704,
+   "ask": {
+    "q": "Why does mixing in rare jumps give fat tails, not just a wider normal curve?",
+    "at": 413.704,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 422.454,
+   "sents": [
+    [
+     422.454,
+     425.355,
+     "Because the two groups pull in opposite directions."
+    ],
+    [
+     425.635,
+     430.713,
+     "The many no-jump days bunch tighter around zero, so the middle gets taller and narrower."
+    ],
+    [
+     430.993,
+     434.555,
+     "The rare jump days land far out, so the tails get fatter."
+    ]
+   ],
+   "end": 434.555
+  },
+  {
+   "start": 435.855,
+   "sents": [
+    [
+     435.855,
+     443.407,
+     "The tails are too thin to see on that scale, so let's zoom in on the right-hand tail, far out past two and a half standard deviations."
+    ]
+   ],
+   "end": 443.407
+  },
+  {
+   "start": 444.157,
+   "sents": [
+    [
+     444.157,
+     447.379,
+     "Out here, the curve with jumps sits clearly above the bell."
+    ],
+    [
+     447.659,
+     449.877,
+     "Those are the rare jump days."
+    ],
+    [
+     450.157,
+     454.573,
+     "A four-sd day that the bell calls almost impossible is far more common."
+    ]
+   ],
+   "end": 454.573
+  },
+  {
+   "start": 455.323,
+   "sents": [
+    [
+     455.323,
+     460.614,
+     "Tall middle plus fat tails has a name: excess kurtosis, also called leptokurtosis."
+    ],
+    [
+     460.894,
+     464.947,
+     "A bell curve scores 3 on kurtosis, or 0 in excess form."
+    ],
+    [
+     465.227,
+     467.489,
+     "Jump-diffusion scores above that."
+    ],
+    [
+     467.769,
+     470.393,
+     "Pure Black-Scholes can't, by construction."
+    ]
+   ],
+   "end": 470.393
+  },
+  {
+   "start": 471.143,
+   "sents": [
+    [
+     471.143,
+     473.788,
+     "Our own stats already measure this symptom."
+    ],
+    [
+     474.068,
+     486.121,
+     "Skewness, excess kurtosis, and historical VaR and CVaR, measures of how bad the worst days are, are computed on every trade-return series, without fitting a jump model at all."
+    ]
+   ],
+   "end": 486.121
+  },
+  {
+   "start": 487.421,
+   "sents": [
+    [
+     487.421,
+     488.787,
+     "Now options."
+    ],
+    [
+     489.067,
+     492.117,
+     "In Black-Scholes there's one sigma for every strike."
+    ],
+    [
+     492.397,
+     498.008,
+     "Take real option prices, back out the sigma that would produce each one, and you'd expect a flat line."
+    ],
+    [
+     498.288,
+     500.336,
+     "That's implied volatility."
+    ]
+   ],
+   "end": 500.336
+  },
+  {
+   "start": 501.086,
+   "sents": [
+    [
+     501.086,
+     502.985,
+     "Another self-test question."
+    ],
+    [
+     503.265,
+     509.217,
+     "Why would plain Black-Scholes underprice deep out-of-the-money options, when the market has real jump risk?"
+    ],
+    [
+     509.497,
+     510.841,
+     "Pause and think."
+    ]
+   ],
+   "end": 510.841,
+   "ask": {
+    "q": "Why does flat-σ Black-Scholes underprice deep out-of-the-money options when jumps are real?",
+    "at": 510.841,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 519.591,
+   "sents": [
+    [
+     519.591,
+     525.18,
+     "A deep out-of-the-money option only pays if a large, sudden move happens before expiry."
+    ],
+    [
+     525.46,
+     527.423,
+     "It's a bet on a surprise."
+    ],
+    [
+     527.703,
+     532.46,
+     "A smooth path makes that nearly impossible, so flat sigma prices it too cheap."
+    ]
+   ],
+   "end": 532.46
+  },
+  {
+   "start": 533.21,
+   "sents": [
+    [
+     533.21,
+     538.757,
+     "Here I priced options with Merton's formula, then backed out the flat sigma each price implies."
+    ],
+    [
+     539.037,
+     541.234,
+     "The line bends up at the edges."
+    ],
+    [
+     541.514,
+     545.013,
+     "That's the volatility smile, or the skew when it's lopsided."
+    ]
+   ],
+   "end": 545.013
+  },
+  {
+   "start": 545.763,
+   "sents": [
+    [
+     545.763,
+     549.219,
+     "Jumps are one of the two classic explanations of the smile."
+    ],
+    [
+     549.499,
+     555.365,
+     "The other is stochastic volatility, volatility that itself moves, which is the Heston lesson."
+    ]
+   ],
+   "end": 555.365
+  },
+  {
+   "start": 556.665,
+   "sents": [
+    [
+     556.665,
+     563.577,
+     "Merton's price comes out as an average of Black-Scholes prices, one for each possible number of jumps before expiry."
+    ],
+    [
+     563.857,
+     565.116,
+     "Let's build it."
+    ]
+   ],
+   "end": 565.116
+  },
+  {
+   "start": 565.866,
+   "sents": [
+    [
+     565.866,
+     570.666,
+     "The weight is the Poisson chance of exactly n jumps over the option's life T."
+    ],
+    [
+     570.946,
+     573.378,
+     "It's the same odds as our bar chart."
+    ],
+    [
+     573.658,
+     577.37,
+     "Lambda prime is a small adjustment from Merton's derivation."
+    ]
+   ],
+   "end": 577.37
+  },
+  {
+   "start": 578.12,
+   "sents": [
+    [
+     578.12,
+     584.968,
+     "Times a plain Black-Scholes price, the same formula as last class, but at a volatility bumped up for those n jumps."
+    ]
+   ],
+   "end": 584.968
+  },
+  {
+   "start": 585.718,
+   "sents": [
+    [
+     585.718,
+     590.475,
+     "The bump: each jump adds sigma J squared of variance, spread over the time T."
+    ],
+    [
+     590.755,
+     594.83,
+     "And the rate is adjusted so the drift stays consistent with n jumps."
+    ]
+   ],
+   "end": 594.83
+  },
+  {
+   "start": 595.58,
+   "sents": [
+    [
+     595.58,
+     599.74,
+     "Finally, add up over every n: zero jumps, one, two, and so on."
+    ],
+    [
+     600.02,
+     603.071,
+     "A probability-weighted average of what-if prices."
+    ]
+   ],
+   "end": 603.071
+  },
+  {
+   "start": 603.821,
+   "sents": [
+    [
+     603.821,
+     615.426,
+     "Because it pays for jump scenarios the flat model ignores, Merton's price is always at least as expensive as the zero-jump Black-Scholes price with the same sigma, and the extra sits at the far strikes."
+    ],
+    [
+     615.706,
+     618.266,
+     "That's the smile again, from another angle."
+    ]
+   ],
+   "end": 618.266
+  },
+  {
+   "start": 619.566,
+   "sents": [
+    [
+     619.566,
+     621.55,
+     "The lesson's worked example."
+    ],
+    [
+     621.83,
+     625.521,
+     "Take GBP/USD on an average Tuesday with no big release."
+    ],
+    [
+     625.801,
+     628.297,
+     "Moves come from ordinary order flow."
+    ],
+    [
+     628.577,
+     631.606,
+     "A fitted lambda for that day would be close to zero."
+    ]
+   ],
+   "end": 631.606
+  },
+  {
+   "start": 632.356,
+   "sents": [
+    [
+     632.356,
+     636.921,
+     "Now the two minutes around 8:30am ET on NFP Friday."
+    ],
+    [
+     637.201,
+     639.484,
+     "Everyone knows when the number lands."
+    ],
+    [
+     639.764,
+     641.855,
+     "Nobody knows what it will be."
+    ],
+    [
+     642.135,
+     645.761,
+     "A big share of the day's variance can land in that one window."
+    ]
+   ],
+   "end": 645.761
+  },
+  {
+   "start": 646.511,
+   "sents": [
+    [
+     646.511,
+     648.41,
+     "Another self-test question."
+    ],
+    [
+     648.69,
+     651.57,
+     "Should one flat lambda cover that whole Friday?"
+    ],
+    [
+     651.85,
+     653.77,
+     "Or should it change through the day?"
+    ],
+    [
+     654.05,
+     655.671,
+     "Pause and decide."
+    ]
+   ],
+   "end": 655.671,
+   "ask": {
+    "q": "Should λ be one flat number for NFP Friday, or vary through the day? Why?",
+    "at": 655.671,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 663.421,
+   "sents": [
+    [
+     663.421,
+     664.701,
+     "It should vary."
+    ],
+    [
+     664.981,
+     671.083,
+     "An honest model lets lambda spike for the few minutes around the release, and sit near zero the rest of the day."
+    ],
+    [
+     671.363,
+     676.824,
+     "One flat number would overstate the quiet hours and understate the release, describing neither."
+    ]
+   ],
+   "end": 676.824
+  },
+  {
+   "start": 677.574,
+   "sents": [
+    [
+     677.574,
+     679.878,
+     "That's why desks price event vol."
+    ],
+    [
+     680.158,
+     686.43,
+     "A one-week option that straddles a payrolls print trades at a higher implied vol than one over a quiet week."
+    ],
+    [
+     686.71,
+     689.654,
+     "And after the print, implied vol drops sharply."
+    ],
+    [
+     689.934,
+     693.561,
+     "That's vol crush: the event is over, so lambda falls back."
+    ]
+   ],
+   "end": 693.561
+  },
+  {
+   "start": 694.861,
+   "sents": [
+    [
+     694.861,
+     700.237,
+     "In September 2011, money was pouring into the Swiss franc as a safe haven."
+    ],
+    [
+     700.517,
+     709.455,
+     "The Swiss National Bank, the SNB, set a floor: one euro would cost at least 1.20 francs, and it would buy currency in unlimited amounts to defend it."
+    ]
+   ],
+   "end": 709.455
+  },
+  {
+   "start": 710.205,
+   "sents": [
+    [
+     710.205,
+     712.467,
+     "The floor held for more than three years."
+    ],
+    [
+     712.747,
+     718.528,
+     "EUR/CHF sat just above 1.20, and its day-to-day volatility shrank to almost nothing."
+    ],
+    [
+     718.808,
+     723.736,
+     "Many traders ran leveraged long positions, with stop-losses just under the floor."
+    ]
+   ],
+   "end": 723.736
+  },
+  {
+   "start": 724.486,
+   "sents": [
+    [
+     724.486,
+     734.385,
+     "On the morning of the 15th of January 2015, the SNB dropped the floor without warning, and cut its deposit rate to −0.75%."
+    ],
+    [
+     734.665,
+     738.291,
+     "Within minutes, EUR/CHF fell below 0.90."
+    ],
+    [
+     738.571,
+     741.238,
+     "It ended the day near parity, one to one."
+    ]
+   ],
+   "end": 741.238
+  },
+  {
+   "start": 741.988,
+   "sents": [
+    [
+     741.988,
+     744.484,
+     "Very little traded on the way down."
+    ],
+    [
+     744.764,
+     746.044,
+     "Quotes vanished."
+    ],
+    [
+     746.324,
+     751.807,
+     "Stops under 1.20 were filled far below, because there was no price in between to fill them at."
+    ]
+   ],
+   "end": 751.807
+  },
+  {
+   "start": 752.557,
+   "sents": [
+    [
+     752.557,
+     755.735,
+     "Many retail clients lost more than their whole account."
+    ],
+    [
+     756.015,
+     762.138,
+     "FXCM, a large US retail broker, needed an emergency $300 million loan."
+    ],
+    [
+     762.418,
+     764.743,
+     "Alpari UK went insolvent."
+    ]
+   ],
+   "end": 764.743
+  },
+  {
+   "start": 766.043,
+   "sents": [
+    [
+     766.043,
+     768.475,
+     "Read it in this lesson's notation."
+    ],
+    [
+     768.755,
+     773.47,
+     "The floor years had a tiny sigma, because the central bank was holding it down."
+    ],
+    [
+     773.75,
+     780.299,
+     "Nearly all the risk sat in lambda and mu J: a rare jump, of huge size, in a direction everyone could name."
+    ]
+   ],
+   "end": 780.299
+  },
+  {
+   "start": 781.049,
+   "sents": [
+    [
+     781.049,
+     790.031,
+     "Fit a jump model to the 2012 to 2014 path alone, and it would put both near zero, because no jump happened in the sample."
+    ]
+   ],
+   "end": 790.031
+  },
+  {
+   "start": 790.781,
+   "sents": [
+    [
+     790.781,
+     796.221,
+     "And the stop-losses assumed something stronger still: a continuous path that would trade through their level."
+    ],
+    [
+     796.501,
+     799.359,
+     "A stop is an order, not a guaranteed price."
+    ]
+   ],
+   "end": 799.359
+  },
+  {
+   "start": 800.109,
+   "sents": [
+    [
+     800.109,
+     802.2,
+     "Calm is not the same as safe."
+    ],
+    [
+     802.48,
+     807.707,
+     "On a pegged or floored rate, unusually quiet volatility is where the jump risk hides."
+    ],
+    [
+     807.987,
+     812.019,
+     "The quiet years were what it looks like when someone is holding a door shut."
+    ]
+   ],
+   "end": 812.019
+  },
+  {
+   "start": 813.319,
+   "sents": [
+    [
+     813.319,
+     816.561,
+     "Even Merton's model assumed things the franc broke."
+    ],
+    [
+     816.841,
+     821.535,
+     "It assumes jumps arrive at a constant rate, independent of everything else."
+    ],
+    [
+     821.815,
+     824.396,
+     "Here, lambda was a policy decision."
+    ]
+   ],
+   "end": 824.396
+  },
+  {
+   "start": 825.146,
+   "sents": [
+    [
+     825.146,
+     827.962,
+     "It assumes a neat lognormal jump size."
+    ],
+    [
+     828.242,
+     832.103,
+     "Here, the size was set by wherever buyers and sellers reappeared."
+    ]
+   ],
+   "end": 832.103
+  },
+  {
+   "start": 832.853,
+   "sents": [
+    [
+     832.853,
+     839.467,
+     "And its pricing formula assumes jump risk is diversifiable: different jumps cancel out in a big portfolio."
+    ],
+    [
+     839.747,
+     843.331,
+     "Here, the loss hit everyone positioned for the floor at once."
+    ]
+   ],
+   "end": 843.331
+  },
+  {
+   "start": 844.081,
+   "sents": [
+    [
+     844.081,
+     847.771,
+     "The model is a better map than Black-Scholes, not a perfect one."
+    ]
+   ],
+   "end": 847.771
+  },
+  {
+   "start": 849.071,
+   "sents": [
+    [
+     849.071,
+     853.594,
+     "The full Merton formula shows up less in practice than the idea behind it."
+    ],
+    [
+     853.874,
+     856.135,
+     "Three ways the idea is used."
+    ]
+   ],
+   "end": 856.135
+  },
+  {
+   "start": 856.885,
+   "sents": [
+    [
+     856.885,
+     863.755,
+     "One: richer models, local and stochastic volatility, and Lévy models, a family that mixes smooth and jump parts."
+    ],
+    [
+     864.035,
+     866.467,
+     "They're fitted straight to the observed smile."
+    ],
+    [
+     866.747,
+     869.755,
+     "Merton's is one of the earliest and simplest of them."
+    ]
+   ],
+   "end": 869.755
+  },
+  {
+   "start": 870.505,
+   "sents": [
+    [
+     870.505,
+     872.361,
+     "Two: just quote event vol."
+    ],
+    [
+     872.641,
+     876.673,
+     "Desks mark a separate implied vol for the days around known releases."
+    ],
+    [
+     876.953,
+     881.518,
+     "That respects jump risk without ever fitting lambda, mu J or sigma J."
+    ]
+   ],
+   "end": 881.518
+  },
+  {
+   "start": 882.268,
+   "sents": [
+    [
+     882.268,
+     891.953,
+     "Three: around known binary events in stocks, like earnings, drug-trial results or court rulings, a jump model separates ordinary daily variance from the event's own."
+    ],
+    [
+     892.233,
+     899.103,
+     "Kou's 2002 model gives up-jumps and down-jumps separate dials, since crashes tend to be bigger than melt-ups."
+    ]
+   ],
+   "end": 899.103
+  },
+  {
+   "start": 899.853,
+   "sents": [
+    [
+     899.853,
+     908.002,
+     "More broadly, the same framing, returns aren't normal and the excess sits in rare jumps, runs through VaR, stress tests and margin setting."
+    ]
+   ],
+   "end": 908.002
+  },
+  {
+   "start": 909.302,
+   "sents": [
+    [
+     909.302,
+     911.073,
+     "Five common pitfalls."
+    ],
+    [
+     911.353,
+     914.041,
+     "One: treating lambda as one flat constant."
+    ],
+    [
+     914.321,
+     920.401,
+     "Averaging over a month blurs payrolls Friday and the quiet Tuesday into one number that describes neither."
+    ],
+    [
+     920.681,
+     923.497,
+     "It's the most common misuse of the base model."
+    ]
+   ],
+   "end": 923.497
+  },
+  {
+   "start": 924.247,
+   "sents": [
+    [
+     924.247,
+     926.807,
+     "Two: trusting a single fit of the dials."
+    ],
+    [
+     927.087,
+     934.063,
+     "Lots of small jumps, high diffusion volatility, or a few big jumps can look statistically alike on realistic samples."
+    ],
+    [
+     934.343,
+     937.5,
+     "Check the fit is stable across sub-periods and methods."
+    ]
+   ],
+   "end": 937.5
+  },
+  {
+   "start": 938.25,
+   "sents": [
+    [
+     938.25,
+     940.895,
+     "Three: the diversifiability assumption."
+    ],
+    [
+     941.175,
+     943.97,
+     "A payrolls print doesn't move just one pair."
+    ],
+    [
+     944.25,
+     950.735,
+     "It can move stock indices, rates and other pairs at the same moment, which is closer to market-wide than one-off."
+    ]
+   ],
+   "end": 950.735
+  },
+  {
+   "start": 951.485,
+   "sents": [
+    [
+     951.485,
+     954.451,
+     "Four: a discrete jump is still an approximation."
+    ],
+    [
+     954.731,
+     963.456,
+     "Real releases are often a burst of very fast trading over a few seconds, so don't read a fitted jump as the exact price the market teleported to."
+    ]
+   ],
+   "end": 963.456
+  },
+  {
+   "start": 964.206,
+   "sents": [
+    [
+     964.206,
+     967.982,
+     "Five: fat tails in a trade-return series confirm the symptom."
+    ],
+    [
+     968.262,
+     972.507,
+     "They don't prove that building a jump model would improve anything out of sample."
+    ],
+    [
+     972.787,
+     975.305,
+     "That would have to be tested, not assumed."
+    ]
+   ],
+   "end": 975.305
+  },
+  {
+   "start": 976.605,
+   "sents": [
+    [
+     976.605,
+     979.399,
+     "First, what this project has and hasn't built."
+    ],
+    [
+     979.679,
+     983.839,
+     "Nothing here fits a jump-diffusion model or prices options with one."
+    ],
+    [
+     984.119,
+     985.954,
+     "This is a theory lesson."
+    ]
+   ],
+   "end": 985.954
+  },
+  {
+   "start": 986.704,
+   "sents": [
+    [
+     986.704,
+     994.0,
+     "The tempting claim to test was this: split moves into a jump part and a diffusion part, and that split predicts what comes next."
+    ]
+   ],
+   "end": 994.0
+  },
+  {
+   "start": 994.75,
+   "sents": [
+    [
+     994.75,
+     997.481,
+     "On our desk's data, the measurement held up."
+    ],
+    [
+     997.761,
+     1000.214,
+     "Jumps are real, and they can be picked out."
+    ],
+    [
+     1000.494,
+     1004.227,
+     "But the forward payoff was null: no forecasting edge was shown."
+    ]
+   ],
+   "end": 1004.227
+  },
+  {
+   "start": 1004.977,
+   "sents": [
+    [
+     1004.977,
+     1006.961,
+     "So the verdict is context."
+    ],
+    [
+     1007.241,
+     1011.529,
+     "Use the split to say what kind of move just happened, not to call the next one."
+    ],
+    [
+     1011.809,
+     1015.137,
+     "A floor like 1.20 tells you a jump is possible."
+    ],
+    [
+     1015.417,
+     1017.017,
+     "Nothing here dates it."
+    ]
+   ],
+   "end": 1017.017
+  },
+  {
+   "start": 1018.317,
+   "sents": [
+    [
+     1018.317,
+     1019.533,
+     "Let's recap."
+    ],
+    [
+     1019.813,
+     1026.555,
+     "Merton adds a rare jump term, d J, to the smooth Black-Scholes wiggle, so prices can tear, like a payrolls gap."
+    ]
+   ],
+   "end": 1026.555
+  },
+  {
+   "start": 1027.305,
+   "sents": [
+    [
+     1027.305,
+     1032.318,
+     "Three dials run the jump: lambda for how often, mu J and sigma J for how big."
+    ],
+    [
+     1032.598,
+     1035.691,
+     "Set lambda to zero and you're back to Black-Scholes."
+    ]
+   ],
+   "end": 1035.691
+  },
+  {
+   "start": 1036.441,
+   "sents": [
+    [
+     1036.441,
+     1040.857,
+     "Mixing in jumps gives a tall middle and fat tails, and options with a smile."
+    ],
+    [
+     1041.137,
+     1043.804,
+     "And as the franc showed, calm is not safe."
+    ],
+    [
+     1044.084,
+     1047.86,
+     "On our data, jumps can be measured, but the split doesn't forecast."
+    ]
+   ],
+   "end": 1047.86
+  },
+  {
+   "start": 1048.61,
+   "sents": [
+    [
+     1048.61,
+     1053.495,
+     "The full lesson has the jump simulator, the scenario drill and the full self-test."
+    ],
+    [
+     1053.775,
+     1055.205,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1055.205
+  }
+ ]
+}

@@ -1,0 +1,1981 @@
+{
+ "slug": "central-bank-policy",
+ "hash": "97cc3d78",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1181.745,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.72,
+     "A central bank, like America's Federal Reserve, regularly decides its interest rate."
+    ],
+    [
+     8.0,
+     12.992,
+     "Traders talk about it in a special language: hawkish, dovish, hike, hold, dot plot."
+    ]
+   ],
+   "end": 12.992
+  },
+  {
+   "start": 13.742,
+   "sents": [
+    [
+     13.742,
+     16.046,
+     "That language isn't decoration."
+    ],
+    [
+     16.326,
+     20.635,
+     "It's shorthand for a real argument a committee is having about two goals."
+    ],
+    [
+     20.915,
+     25.95,
+     "Learn the words, and you can read a press conference and see straight away where the disagreement sits."
+    ]
+   ],
+   "end": 25.95
+  },
+  {
+   "start": 26.7,
+   "sents": [
+    [
+     26.7,
+     32.46,
+     "Then comes the most useful idea of all: what moves a currency is the surprise, not the decision."
+    ]
+   ],
+   "end": 32.46
+  },
+  {
+   "start": 33.76,
+   "sents": [
+    [
+     33.76,
+     36.469,
+     "Picture someone with one dial and two jobs."
+    ],
+    [
+     36.749,
+     38.712,
+     "The Fed has exactly that."
+    ],
+    [
+     38.992,
+     46.139,
+     "Its founding law gives it two goals: maximum employment, meaning low unemployment, and price stability, meaning steady prices."
+    ]
+   ],
+   "end": 46.139
+  },
+  {
+   "start": 46.889,
+   "sents": [
+    [
+     46.889,
+     51.411,
+     "Price stability has a number attached: an inflation target of 2%."
+    ],
+    [
+     51.691,
+     54.87,
+     "Inflation just means how fast prices are rising."
+    ]
+   ],
+   "end": 54.87
+  },
+  {
+   "start": 55.62,
+   "sents": [
+    [
+     55.62,
+     58.415,
+     "This pair of goals is called the dual mandate."
+    ],
+    [
+     58.695,
+     61.127,
+     "For the Fed the two are equal by law."
+    ],
+    [
+     61.407,
+     69.279,
+     "The European Central Bank, the ECB, also aims for 2%, but price stability comes first and the other goals rank below it."
+    ]
+   ],
+   "end": 69.279
+  },
+  {
+   "start": 70.029,
+   "sents": [
+    [
+     70.029,
+     76.087,
+     "Every vote is, under the jargon, an argument about how those two goals weigh against each other right now."
+    ]
+   ],
+   "end": 76.087
+  },
+  {
+   "start": 77.387,
+   "sents": [
+    [
+     77.387,
+     80.225,
+     "The two most common words are hawkish and dovish."
+    ],
+    [
+     80.505,
+     82.702,
+     "Think of them as two different worries."
+    ]
+   ],
+   "end": 82.702
+  },
+  {
+   "start": 83.452,
+   "sents": [
+    [
+     83.452,
+     86.588,
+     "A hawk is worried that prices are climbing too fast."
+    ],
+    [
+     86.868,
+     91.924,
+     "A hawk wants higher interest rates to slow things down, even if that costs some jobs."
+    ]
+   ],
+   "end": 91.924
+  },
+  {
+   "start": 92.674,
+   "sents": [
+    [
+     92.674,
+     95.703,
+     "A dove is worried that people are losing their jobs."
+    ],
+    [
+     95.983,
+     101.615,
+     "A dove wants lower rates to help the economy along, even if that lets prices creep up a bit."
+    ]
+   ],
+   "end": 101.615
+  },
+  {
+   "start": 102.365,
+   "sents": [
+    [
+     102.365,
+     105.203,
+     "So the two words map straight onto the two jobs."
+    ],
+    [
+     105.483,
+     108.277,
+     "Hawkish is the price-stability half speaking."
+    ],
+    [
+     108.557,
+     111.053,
+     "Dovish is the employment half speaking."
+    ],
+    [
+     111.333,
+     116.752,
+     "Nearly every other term is just a more specific way of saying leaning hawk, or leaning dove."
+    ]
+   ],
+   "end": 116.752
+  },
+  {
+   "start": 118.052,
+   "sents": [
+    [
+     118.052,
+     119.567,
+     "Now the actions."
+    ],
+    [
+     119.847,
+     122.407,
+     "Rate moves are measured in basis points."
+    ],
+    [
+     122.687,
+     131.497,
+     "One basis point is one hundredth of a percent, so 25bp is a quarter of a percentage point, and 50bp is half a point."
+    ]
+   ],
+   "end": 131.497
+  },
+  {
+   "start": 132.247,
+   "sents": [
+    [
+     132.247,
+     134.999,
+     "A hike is one rate increase at one meeting."
+    ],
+    [
+     135.279,
+     137.178,
+     "A cut is one decrease."
+    ],
+    [
+     137.458,
+     140.786,
+     "A hold, or pause, means leaving the rate unchanged."
+    ]
+   ],
+   "end": 140.786
+  },
+  {
+   "start": 141.536,
+   "sents": [
+    [
+     141.536,
+     145.739,
+     "Tightening means raising rates to slow the economy and cool inflation."
+    ],
+    [
+     146.019,
+     147.747,
+     "Easing is the reverse."
+    ],
+    [
+     148.027,
+     152.635,
+     "A tightening cycle is a run of hikes over many meetings, not a single move."
+    ]
+   ],
+   "end": 152.635
+  },
+  {
+   "start": 153.385,
+   "sents": [
+    [
+     153.385,
+     157.075,
+     "And a pause in the middle of a cycle doesn't mean the cycle is over."
+    ],
+    [
+     157.355,
+     161.729,
+     "It says the committee is not yet ready to move again, not that it's done moving."
+    ]
+   ],
+   "end": 161.729
+  },
+  {
+   "start": 163.029,
+   "sents": [
+    [
+     163.029,
+     165.29,
+     "Imagine a car's accelerator."
+    ],
+    [
+     165.57,
+     169.175,
+     "Somewhere there's a point where you neither speed up nor slow down."
+    ],
+    [
+     169.455,
+     173.359,
+     "For interest rates, that point is called the neutral rate, or r*."
+    ]
+   ],
+   "end": 173.359
+  },
+  {
+   "start": 174.109,
+   "sents": [
+    [
+     174.109,
+     177.864,
+     "At neutral, policy neither pushes growth up nor holds it down."
+    ],
+    [
+     178.144,
+     180.213,
+     "It can't be observed directly."
+    ],
+    [
+     180.493,
+     182.904,
+     "It's estimated, and it drifts slowly."
+    ]
+   ],
+   "end": 182.904
+  },
+  {
+   "start": 183.654,
+   "sents": [
+    [
+     183.654,
+     189.649,
+     "When the policy rate sits above neutral, policy is restrictive: it's deliberately slowing the economy."
+    ],
+    [
+     189.929,
+     194.302,
+     "When it sits below, policy is accommodative: it's deliberately stimulating."
+    ]
+   ],
+   "end": 194.302
+  },
+  {
+   "start": 195.052,
+   "sents": [
+    [
+     195.052,
+     197.505,
+     "One more idea here: policy lag."
+    ],
+    [
+     197.785,
+     201.348,
+     "A rate change takes quarters to show up fully in the economy."
+    ],
+    [
+     201.628,
+     206.044,
+     "That's why central banks act on forecasts, before the data fully arrives."
+    ]
+   ],
+   "end": 206.044
+  },
+  {
+   "start": 207.344,
+   "sents": [
+    [
+     207.344,
+     209.52,
+     "A central bank doesn't just act."
+    ],
+    [
+     209.8,
+     212.979,
+     "It talks, on purpose, to shape what markets expect."
+    ]
+   ],
+   "end": 212.979
+  },
+  {
+   "start": 213.729,
+   "sents": [
+    [
+     213.729,
+     223.009,
+     "Forward guidance is talk about where policy is likely to go next, like rates will stay low for an extended period, or until inflation returns to target."
+    ]
+   ],
+   "end": 223.009
+  },
+  {
+   "start": 223.759,
+   "sents": [
+    [
+     223.759,
+     230.799,
+     "Data-dependent is the opposite: the bank refuses to commit to a path, and says the next move depends on incoming data."
+    ],
+    [
+     231.079,
+     232.529,
+     "It's often a tell."
+    ],
+    [
+     232.809,
+     235.988,
+     "A united committee can usually commit to a path."
+    ]
+   ],
+   "end": 235.988
+  },
+  {
+   "start": 236.738,
+   "sents": [
+    [
+     236.738,
+     241.346,
+     "Staff projections, the Tealbook, are the forecasts of the Fed's staff economists."
+    ],
+    [
+     241.626,
+     246.447,
+     "They're an input, separate from what the voters intend, and stay secret for five years."
+    ]
+   ],
+   "end": 246.447
+  },
+  {
+   "start": 247.197,
+   "sents": [
+    [
+     247.197,
+     252.211,
+     "And the reaction function is the bank's unwritten rule for how it responds to conditions."
+    ],
+    [
+     252.491,
+     254.112,
+     "It comes back later."
+    ]
+   ],
+   "end": 254.112
+  },
+  {
+   "start": 255.412,
+   "sents": [
+    [
+     255.412,
+     258.463,
+     "The Fed has one more famous tool: the dot plot."
+    ],
+    [
+     258.743,
+     265.143,
+     "Imagine asking every member of a committee to write their best guess on a sticky note, and pinning them all on a board."
+    ]
+   ],
+   "end": 265.143
+  },
+  {
+   "start": 265.893,
+   "sents": [
+    [
+     265.893,
+     267.407,
+     "That's the dot plot."
+    ],
+    [
+     267.687,
+     273.149,
+     "Each of up to 19 participants puts one dot where they think the rate should be at future year-ends."
+    ],
+    [
+     273.429,
+     282.73,
+     "It sits inside a quarterly release called the Summary of Economic Projections, the SEP, next to the committee's forecasts for growth, unemployment and inflation."
+    ]
+   ],
+   "end": 282.73
+  },
+  {
+   "start": 283.48,
+   "sents": [
+    [
+     283.48,
+     286.189,
+     "The middle dot, the median, gets the headlines."
+    ],
+    [
+     286.469,
+     288.005,
+     "But look at the spread."
+    ],
+    [
+     288.285,
+     291.571,
+     "When the dots are bunched together, the committee really agrees."
+    ]
+   ],
+   "end": 291.571
+  },
+  {
+   "start": 292.321,
+   "sents": [
+    [
+     292.321,
+     295.883,
+     "When they're scattered, the same median is hiding a real split."
+    ],
+    [
+     296.163,
+     298.958,
+     "Same headline number, very different committee."
+    ]
+   ],
+   "end": 298.958
+  },
+  {
+   "start": 299.708,
+   "sents": [
+    [
+     299.708,
+     305.02,
+     "And remember: the dots are a snapshot of opinion, revised almost every quarter, not a promise."
+    ],
+    [
+     305.3,
+     308.031,
+     "Only the Fed publishes each member's view."
+    ]
+   ],
+   "end": 308.031
+  },
+  {
+   "start": 309.331,
+   "sents": [
+    [
+     309.331,
+     314.088,
+     "Sometimes the rate is already near zero, and cutting further has run out of room."
+    ],
+    [
+     314.368,
+     316.821,
+     "Then the bank reaches for its balance sheet."
+    ]
+   ],
+   "end": 316.821
+  },
+  {
+   "start": 317.571,
+   "sents": [
+    [
+     317.571,
+     323.459,
+     "Quantitative easing, QE, means the bank creates money to buy assets, usually government bonds."
+    ],
+    [
+     323.739,
+     326.278,
+     "That pushes longer-term yields down."
+    ],
+    [
+     326.558,
+     327.838,
+     "It's stimulus."
+    ]
+   ],
+   "end": 327.838
+  },
+  {
+   "start": 328.588,
+   "sents": [
+    [
+     328.588,
+     335.223,
+     "Quantitative tightening, QT, is the reverse: the bank lets bonds mature without replacing them, or sells them."
+    ],
+    [
+     335.503,
+     336.74,
+     "It tightens."
+    ]
+   ],
+   "end": 336.74
+  },
+  {
+   "start": 337.49,
+   "sents": [
+    [
+     337.49,
+     341.095,
+     "Tapering means buying more slowly, without reversing yet."
+    ],
+    [
+     341.375,
+     346.282,
+     "It's still stimulus, but a taper announcement can still move markets as a hawkish signal."
+    ]
+   ],
+   "end": 346.282
+  },
+  {
+   "start": 347.032,
+   "sents": [
+    [
+     347.032,
+     349.208,
+     "Here's a question from the lesson."
+    ],
+    [
+     349.488,
+     355.035,
+     "When unemployment is jumping, why might a bank launch QE instead of just cutting rates further?"
+    ],
+    [
+     355.315,
+     356.936,
+     "Pause and decide."
+    ]
+   ],
+   "end": 356.936,
+   "ask": {
+    "q": "Why reach for QE rather than just cutting rates further?",
+    "at": 356.936,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 365.686,
+   "sents": [
+    [
+     365.686,
+     369.995,
+     "Because the rate is already near zero, so the ordinary lever has run out."
+    ],
+    [
+     370.275,
+     375.289,
+     "QE reaches the same goal, lower borrowing costs, by buying bonds directly."
+    ]
+   ],
+   "end": 375.289
+  },
+  {
+   "start": 376.589,
+   "sents": [
+    [
+     376.589,
+     378.829,
+     "A few terms you'll hear constantly."
+    ],
+    [
+     379.109,
+     384.933,
+     "Core inflation leaves out food and energy, whose prices jump around, to show the underlying trend."
+    ]
+   ],
+   "end": 384.933
+  },
+  {
+   "start": 385.683,
+   "sents": [
+    [
+     385.683,
+     394.387,
+     "Average inflation targeting, adopted by the Fed in 2020, let inflation run a bit above 2% to make up for a period below."
+    ],
+    [
+     394.667,
+     398.357,
+     "The Fed dropped that make-up part in 2025."
+    ]
+   ],
+   "end": 398.357
+  },
+  {
+   "start": 399.107,
+   "sents": [
+    [
+     399.107,
+     405.614,
+     "The terminal rate is where the cycle is expected to end: the peak in a hiking cycle, or the low in a cutting cycle."
+    ],
+    [
+     405.894,
+     410.481,
+     "Lift-off is the first hike after rates have sat near zero for a long time."
+    ]
+   ],
+   "end": 410.481
+  },
+  {
+   "start": 411.231,
+   "sents": [
+    [
+     411.231,
+     416.82,
+     "Jawboning means moving markets with words alone, a speech or a comment, without changing policy."
+    ],
+    [
+     417.1,
+     425.591,
+     "And the blackout period is the stretch before a meeting when officials stop speaking about policy, so the market gets no fresh signal right before the decision."
+    ]
+   ],
+   "end": 425.591
+  },
+  {
+   "start": 426.341,
+   "sents": [
+    [
+     426.341,
+     433.146,
+     "And most important: a hawkish or dovish surprise, when the decision comes out tighter or looser than the market had priced."
+    ]
+   ],
+   "end": 433.146
+  },
+  {
+   "start": 434.446,
+   "sents": [
+    [
+     434.446,
+     437.091,
+     "Now let's draw the dual mandate as a map."
+    ],
+    [
+     437.371,
+     440.422,
+     "Across the bottom, unemployment, from low to high."
+    ],
+    [
+     440.702,
+     443.539,
+     "Up the side, inflation, from low to high."
+    ]
+   ],
+   "end": 443.539
+  },
+  {
+   "start": 444.289,
+   "sents": [
+    [
+     444.289,
+     447.34,
+     "Top left: low unemployment and high inflation."
+    ],
+    [
+     447.62,
+     451.119,
+     "The economy is overheating, and both dials say tighten."
+    ],
+    [
+     451.399,
+     453.468,
+     "That's the clean hawkish case."
+    ]
+   ],
+   "end": 453.468
+  },
+  {
+   "start": 454.218,
+   "sents": [
+    [
+     454.218,
+     457.354,
+     "Bottom right: high unemployment and low inflation."
+    ],
+    [
+     457.634,
+     459.49,
+     "Both dials say ease."
+    ],
+    [
+     459.77,
+     461.583,
+     "The clean dovish case."
+    ]
+   ],
+   "end": 461.583
+  },
+  {
+   "start": 462.333,
+   "sents": [
+    [
+     462.333,
+     466.003,
+     "Bottom left: low unemployment, low inflation, near target."
+    ],
+    [
+     466.283,
+     467.819,
+     "The comfortable case."
+    ],
+    [
+     468.099,
+     469.976,
+     "Hold, and watch for drift."
+    ]
+   ],
+   "end": 469.976
+  },
+  {
+   "start": 470.726,
+   "sents": [
+    [
+     470.726,
+     474.758,
+     "And top right: high unemployment and high inflation at the same time."
+    ],
+    [
+     475.038,
+     477.363,
+     "That's stagflation, and it's a trap."
+    ],
+    [
+     477.643,
+     480.331,
+     "Inflation says tighten, jobs say ease."
+    ],
+    [
+     480.611,
+     482.83,
+     "The dials point opposite ways."
+    ]
+   ],
+   "end": 482.83
+  },
+  {
+   "start": 483.58,
+   "sents": [
+    [
+     483.58,
+     484.817,
+     "Why a trap?"
+    ],
+    [
+     485.097,
+     489.492,
+     "In stagflation, raising rates fixes one problem and makes the other worse."
+    ],
+    [
+     489.772,
+     492.503,
+     "No setting on the one dial fixes both."
+    ]
+   ],
+   "end": 492.503
+  },
+  {
+   "start": 493.803,
+   "sents": [
+    [
+     493.803,
+     498.837,
+     "Now one fictional bank, the FCB, with a Fed-style mandate, in three situations."
+    ],
+    [
+     499.117,
+     501.4,
+     "First, the economy runs hot."
+    ],
+    [
+     501.68,
+     509.893,
+     "Growth is strong, unemployment is low at 3.6%, but inflation has climbed to 5%, well above the 2% target."
+    ]
+   ],
+   "end": 509.893
+  },
+  {
+   "start": 510.643,
+   "sents": [
+    [
+     510.643,
+     512.286,
+     "Both halves agree."
+    ],
+    [
+     512.566,
+     516.577,
+     "Jobs are healthy, so braking costs little, and prices clearly need it."
+    ],
+    [
+     516.857,
+     518.798,
+     "The committee turns hawkish."
+    ]
+   ],
+   "end": 518.798
+  },
+  {
+   "start": 519.548,
+   "sents": [
+    [
+     519.548,
+     524.796,
+     "So it hikes 50bp, and the dots shift clearly up, signalling more hikes to come."
+    ],
+    [
+     525.076,
+     527.913,
+     "Policy moves from neutral into restrictive."
+    ],
+    [
+     528.193,
+     531.265,
+     "Guidance is firm, because the committee is united."
+    ]
+   ],
+   "end": 531.265
+  },
+  {
+   "start": 532.015,
+   "sents": [
+    [
+     532.015,
+     535.471,
+     "The market had priced only a 25bp hike."
+    ],
+    [
+     535.751,
+     541.469,
+     "So the surprise is 50 minus 25: plus 25bp, a hawkish surprise."
+    ],
+    [
+     541.749,
+     546.655,
+     "The currency rallies on the 25 nobody had priced, not on the fact of a hike."
+    ],
+    [
+     546.935,
+     550.199,
+     "When both halves agree, the committee acts decisively."
+    ]
+   ],
+   "end": 550.199
+  },
+  {
+   "start": 551.499,
+   "sents": [
+    [
+     551.499,
+     552.758,
+     "Now flip it."
+    ],
+    [
+     553.038,
+     554.702,
+     "A demand shock hits."
+    ],
+    [
+     554.982,
+     563.537,
+     "Growth stalls, unemployment jumps from 4% to 6% and is still rising, and inflation falls to 1.2%, below target."
+    ]
+   ],
+   "end": 563.537
+  },
+  {
+   "start": 564.287,
+   "sents": [
+    [
+     564.287,
+     567.295,
+     "Again both halves agree, now toward stimulus."
+    ],
+    [
+     567.575,
+     569.623,
+     "Nothing argues for restraint."
+    ],
+    [
+     569.903,
+     572.164,
+     "The committee turns dovish and cuts."
+    ]
+   ],
+   "end": 572.164
+  },
+  {
+   "start": 572.914,
+   "sents": [
+    [
+     572.914,
+     576.093,
+     "If rates are already near zero, it launches QE."
+    ],
+    [
+     576.373,
+     583.093,
+     "The dots drop, the stance moves from neutral to accommodative, and guidance promises low rates for an extended period."
+    ],
+    [
+     583.373,
+     585.869,
+     "Lift-off gets pushed far into the future."
+    ]
+   ],
+   "end": 585.869
+  },
+  {
+   "start": 586.619,
+   "sents": [
+    [
+     586.619,
+     592.699,
+     "A dovish surprise here, a bigger cut than priced, or QE sooner than expected, would weaken the currency."
+    ],
+    [
+     592.979,
+     596.136,
+     "Same model as Scenario 1, opposite direction."
+    ]
+   ],
+   "end": 596.136
+  },
+  {
+   "start": 597.436,
+   "sents": [
+    [
+     597.436,
+     599.484,
+     "Now the one that matters most."
+    ],
+    [
+     599.764,
+     602.879,
+     "A supply shock hits, say energy prices spike."
+    ],
+    [
+     603.159,
+     608.833,
+     "Unemployment rises to 5.5%, and inflation rises too, to 6%."
+    ]
+   ],
+   "end": 608.833
+  },
+  {
+   "start": 609.583,
+   "sents": [
+    [
+     609.583,
+     611.759,
+     "Here's a question from the lesson."
+    ],
+    [
+     612.039,
+     616.989,
+     "Why is this harder for the bank than fighting inflation alone, or unemployment alone?"
+    ],
+    [
+     617.269,
+     618.89,
+     "Pause and decide."
+    ]
+   ],
+   "end": 618.89,
+   "ask": {
+    "q": "Why is stagflation harder than fighting inflation or unemployment alone?",
+    "at": 618.89,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 627.64,
+   "sents": [
+    [
+     627.64,
+     630.093,
+     "Because there's only one interest rate."
+    ],
+    [
+     630.373,
+     637.328,
+     "High inflation argues for tightening, high unemployment argues for easing, and the bank can't do both with one tool."
+    ],
+    [
+     637.608,
+     640.552,
+     "It becomes a real trade-off between the two goals."
+    ]
+   ],
+   "end": 640.552
+  },
+  {
+   "start": 641.302,
+   "sents": [
+    [
+     641.302,
+     642.987,
+     "So the committee splits."
+    ],
+    [
+     643.267,
+     646.659,
+     "Hawks see 6% inflation and their dots go up."
+    ],
+    [
+     646.939,
+     651.739,
+     "Doves see 5.5% unemployment and their dots stay flat or fall."
+    ],
+    [
+     652.019,
+     657.438,
+     "Same staff forecast, opposite conclusions, because each side weights the two jobs differently."
+    ]
+   ],
+   "end": 657.438
+  },
+  {
+   "start": 658.188,
+   "sents": [
+    [
+     658.188,
+     661.324,
+     "The median dot becomes load-bearing but fragile."
+    ],
+    [
+     661.604,
+     665.785,
+     "Markets treat it as the Fed's view, yet it's just the midpoint of a split."
+    ]
+   ],
+   "end": 665.785
+  },
+  {
+   "start": 666.535,
+   "sents": [
+    [
+     666.535,
+     672.146,
+     "The vote lands on a reluctant hold or a small hike, and guidance goes vague and data-dependent."
+    ],
+    [
+     672.426,
+     676.117,
+     "A hot inflation print, and the dots converge hawkish fast."
+    ],
+    [
+     676.397,
+     678.914,
+     "A jump in unemployment, and the reverse."
+    ]
+   ],
+   "end": 678.914
+  },
+  {
+   "start": 680.214,
+   "sents": [
+    [
+     680.214,
+     682.795,
+     "Now the subtlest idea in the lesson."
+    ],
+    [
+     683.075,
+     686.681,
+     "Suppose the stagflation dots later converge upward."
+    ],
+    [
+     686.961,
+     688.155,
+     "Ask why."
+    ]
+   ],
+   "end": 688.155
+  },
+  {
+   "start": 688.905,
+   "sents": [
+    [
+     688.905,
+     690.825,
+     "Here's the lesson's question."
+    ],
+    [
+     691.105,
+     697.036,
+     "What's the difference between dots converging because of new data, and because the reaction function shifted?"
+    ],
+    [
+     697.316,
+     699.044,
+     "And why does it matter?"
+    ],
+    [
+     699.324,
+     700.945,
+     "Pause and decide."
+    ]
+   ],
+   "end": 700.945,
+   "ask": {
+    "q": "Dots converge: because of new data, or a reaction-function shift? Why does it matter?",
+    "at": 700.945,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 709.695,
+   "sents": [
+    [
+     709.695,
+     711.935,
+     "Reason one: the data settled it."
+    ],
+    [
+     712.215,
+     716.973,
+     "Inflation kept rising and unemployment steadied, so the doves lost their footing."
+    ],
+    [
+     717.253,
+     719.087,
+     "Same rule, new inputs."
+    ],
+    [
+     719.367,
+     721.799,
+     "That's predictable once you see the data."
+    ]
+   ],
+   "end": 721.799
+  },
+  {
+   "start": 722.549,
+   "sents": [
+    [
+     722.549,
+     725.344,
+     "Reason two: the committee re-weighted the mandate."
+    ],
+    [
+     725.624,
+     730.509,
+     "It decided to kill inflation even at the cost of jobs, whatever the next print says."
+    ],
+    [
+     730.789,
+     732.923,
+     "That's the rulebook itself changing."
+    ]
+   ],
+   "end": 732.923
+  },
+  {
+   "start": 733.673,
+   "sents": [
+    [
+     733.673,
+     736.553,
+     "The second is the far more violent repricing."
+    ],
+    [
+     736.833,
+     740.118,
+     "It catches a market that's still trading the old rulebook."
+    ]
+   ],
+   "end": 740.118
+  },
+  {
+   "start": 741.418,
+   "sents": [
+    [
+     741.418,
+     743.573,
+     "Now the most important idea."
+    ],
+    [
+     743.853,
+     747.714,
+     "If a class expects a hard quiz and it's hard, nobody reacts."
+    ],
+    [
+     747.994,
+     751.77,
+     "If they expected an easy one, that mismatch causes the reaction."
+    ]
+   ],
+   "end": 751.77
+  },
+  {
+   "start": 752.52,
+   "sents": [
+    [
+     752.52,
+     754.227,
+     "Markets are the same."
+    ],
+    [
+     754.507,
+     760.971,
+     "Before a meeting, rate futures and OIS curves, which are rate contracts, already price what traders expect."
+    ],
+    [
+     761.251,
+     763.555,
+     "So start with what the bank delivered."
+    ]
+   ],
+   "end": 763.555
+  },
+  {
+   "start": 764.305,
+   "sents": [
+    [
+     764.305,
+     768.913,
+     "On its own, that's the mistake: reading the stance and ignoring what was expected."
+    ],
+    [
+     769.193,
+     772.158,
+     "Subtract what was priced, and you get the surprise."
+    ],
+    [
+     772.438,
+     777.153,
+     "Positive means hawkish, negative means dovish, and a cut is a negative number."
+    ]
+   ],
+   "end": 777.153
+  },
+  {
+   "start": 777.903,
+   "sents": [
+    [
+     777.903,
+     780.079,
+     "Here's a question from the lesson."
+    ],
+    [
+     780.359,
+     784.433,
+     "The market priced a 25bp cut, and the bank holds."
+    ],
+    [
+     784.713,
+     787.316,
+     "Is that nothing happening, or a surprise?"
+    ],
+    [
+     787.596,
+     789.217,
+     "Pause and decide."
+    ]
+   ],
+   "end": 789.217,
+   "ask": {
+    "q": "Priced: a 25bp cut. The bank holds. Non-event, or a surprise?",
+    "at": 789.217,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 797.967,
+   "sents": [
+    [
+     797.967,
+     799.269,
+     "A surprise."
+    ],
+    [
+     799.549,
+     806.461,
+     "Zero minus minus 25 is plus 25bp: a hawkish hold, and the currency can rally."
+    ],
+    [
+     806.741,
+     810.367,
+     "A hold is only a non-event if it matches what was priced."
+    ]
+   ],
+   "end": 810.367
+  },
+  {
+   "start": 811.117,
+   "sents": [
+    [
+     811.117,
+     817.027,
+     "Priced 50bp, delivered 25: minus 25, so a hike can weaken a currency."
+    ],
+    [
+     817.307,
+     821.851,
+     "Priced a 40bp cut, delivered 15: plus 25, hawkish."
+    ],
+    [
+     822.131,
+     825.416,
+     "The decision and the surprise can point opposite ways."
+    ]
+   ],
+   "end": 825.416
+  },
+  {
+   "start": 826.716,
+   "sents": [
+    [
+     826.716,
+     829.489,
+     "Two real episodes show the two extremes."
+    ],
+    [
+     829.769,
+     832.244,
+     "First, summer 2012."
+    ],
+    [
+     832.524,
+     839.095,
+     "The euro-area debt crisis was at its worst, and Spain's 10-year government yield had climbed above 7%."
+    ]
+   ],
+   "end": 839.095
+  },
+  {
+   "start": 839.845,
+   "sents": [
+    [
+     839.845,
+     851.578,
+     "On 26 July 2012, at a conference in London, ECB President Mario Draghi said that within its mandate the ECB was ready to do whatever it takes to preserve the euro."
+    ]
+   ],
+   "end": 851.578
+  },
+  {
+   "start": 852.328,
+   "sents": [
+    [
+     852.328,
+     854.525,
+     "No policy changed that day."
+    ],
+    [
+     854.805,
+     862.208,
+     "In September the ECB announced a bond-buying programme called OMT, for countries that asked for support under conditions."
+    ],
+    [
+     862.488,
+     866.456,
+     "Spanish and Italian yields fell a long way over the following months."
+    ]
+   ],
+   "end": 866.456
+  },
+  {
+   "start": 867.206,
+   "sents": [
+    [
+     867.206,
+     869.723,
+     "And OMT has never been used."
+    ],
+    [
+     870.003,
+     877.107,
+     "That's forward guidance and jawboning at full strength: the market repriced on a credible promise, and the action was never needed."
+    ]
+   ],
+   "end": 877.107
+  },
+  {
+   "start": 878.407,
+   "sents": [
+    [
+     878.407,
+     882.247,
+     "The second episode is the opposite: an action that broke a promise."
+    ],
+    [
+     882.527,
+     888.287,
+     "In September 2011, investors were piling into the Swiss franc as a safe haven."
+    ],
+    [
+     888.567,
+     894.391,
+     "The Swiss National Bank, the SNB, set a minimum rate of 1.20 francs per euro."
+    ]
+   ],
+   "end": 894.391
+  },
+  {
+   "start": 895.141,
+   "sents": [
+    [
+     895.141,
+     899.109,
+     "It promised unlimited defence, and kept it for more than three years."
+    ],
+    [
+     899.389,
+     902.163,
+     "The market priced the floor as close to certain."
+    ]
+   ],
+   "end": 902.163
+  },
+  {
+   "start": 902.913,
+   "sents": [
+    [
+     902.913,
+     908.651,
+     "On the morning of 15 January 2015, the SNB scrapped the floor without warning."
+    ],
+    [
+     908.931,
+     918.574,
+     "EUR/CHF fell from 1.20 to below 0.90 within minutes, a move of more than 25% at the low, then recovered part of the way."
+    ]
+   ],
+   "end": 918.574
+  },
+  {
+   "start": 919.324,
+   "sents": [
+    [
+     919.324,
+     922.119,
+     "Stop-loss orders filled far beyond their levels."
+    ],
+    [
+     922.399,
+     929.588,
+     "The broker FXCM needed a rescue loan of $300 million, and Alpari UK went into insolvency."
+    ]
+   ],
+   "end": 929.588
+  },
+  {
+   "start": 930.338,
+   "sents": [
+    [
+     930.338,
+     934.157,
+     "In this lesson's words it was the largest possible surprise."
+    ],
+    [
+     934.437,
+     938.234,
+     "And a reaction-function shift: nothing in the Swiss data forced it."
+    ],
+    [
+     938.514,
+     941.458,
+     "The SNB changed what it was willing to do."
+    ]
+   ],
+   "end": 941.458
+  },
+  {
+   "start": 942.758,
+   "sents": [
+    [
+     942.758,
+     944.699,
+     "Why was it under strain?"
+    ],
+    [
+     944.979,
+     948.073,
+     "Keeping the floor meant buying euros on a vast scale."
+    ],
+    [
+     948.353,
+     955.414,
+     "And the ECB was expected to launch big bond buying, announced a week later, which would have forced even bigger purchases."
+    ]
+   ],
+   "end": 955.414
+  },
+  {
+   "start": 956.164,
+   "sents": [
+    [
+     956.164,
+     962.585,
+     "The surprise rule quietly assumes the price can move smoothly to its new level, and that there's always a next price."
+    ],
+    [
+     962.865,
+     964.764,
+     "On that morning there wasn't."
+    ],
+    [
+     965.044,
+     969.716,
+     "There were no bids in between, and stops became market orders filled far away."
+    ]
+   ],
+   "end": 969.716
+  },
+  {
+   "start": 970.466,
+   "sents": [
+    [
+     970.466,
+     974.413,
+     "It also assumes the reaction function is stable enough to price."
+    ],
+    [
+     974.693,
+     977.466,
+     "A promise that's costly to keep can be dropped."
+    ],
+    [
+     977.746,
+     981.373,
+     "And the more completely it's priced, the bigger the gap when it goes."
+    ]
+   ],
+   "end": 981.373
+  },
+  {
+   "start": 982.673,
+   "sents": [
+    [
+     982.673,
+     984.593,
+     "How do desks use all this?"
+    ],
+    [
+     984.873,
+     991.742,
+     "First, they track what's priced in rate futures and OIS curves before a meeting as closely as the meeting itself."
+    ],
+    [
+     992.022,
+     994.945,
+     "The decision only matters against that baseline."
+    ]
+   ],
+   "end": 994.945
+  },
+  {
+   "start": 995.695,
+   "sents": [
+    [
+     995.695,
+     1001.604,
+     "This site has a tool for that: Fed path odds turns fed funds futures into odds for the next decision."
+    ],
+    [
+     1001.884,
+     1003.953,
+     "That's the priced half of the rule."
+    ]
+   ],
+   "end": 1003.953
+  },
+  {
+   "start": 1004.703,
+   "sents": [
+    [
+     1004.703,
+     1009.738,
+     "Second, read the dot plot as current opinion, and look at the spread as well as the median."
+    ],
+    [
+     1010.018,
+     1012.023,
+     "Tight means real agreement."
+    ],
+    [
+     1012.303,
+     1013.925,
+     "Wide means a split."
+    ]
+   ],
+   "end": 1013.925
+  },
+  {
+   "start": 1014.675,
+   "sents": [
+    [
+     1014.675,
+     1018.685,
+     "Third, officials jawbone between meetings, so pricing keeps moving."
+    ],
+    [
+     1018.965,
+     1024.576,
+     "Then in the blackout they go quiet, and pricing tends to hold until the decision breaks the silence."
+    ]
+   ],
+   "end": 1024.576
+  },
+  {
+   "start": 1025.876,
+   "sents": [
+    [
+     1025.876,
+     1027.519,
+     "Four common mistakes."
+    ],
+    [
+     1027.799,
+     1030.593,
+     "One: treating the median dot as a commitment."
+    ],
+    [
+     1030.873,
+     1037.252,
+     "The dots are revised almost every quarter and have a documented history of missing the path rates actually took."
+    ]
+   ],
+   "end": 1037.252
+  },
+  {
+   "start": 1038.002,
+   "sents": [
+    [
+     1038.002,
+     1040.455,
+     "Two: treating a hold as nothing happened."
+    ],
+    [
+     1040.735,
+     1043.722,
+     "Against what was priced, a hold can be the news."
+    ]
+   ],
+   "end": 1043.722
+  },
+  {
+   "start": 1044.472,
+   "sents": [
+    [
+     1044.472,
+     1048.973,
+     "Three: mixing up a reaction-function shift with reacting inside the old rule."
+    ],
+    [
+     1049.253,
+     1051.941,
+     "One repricing is slow, the other violent."
+    ]
+   ],
+   "end": 1051.941
+  },
+  {
+   "start": 1052.691,
+   "sents": [
+    [
+     1052.691,
+     1055.486,
+     "Four: reading the stance instead of the surprise."
+    ],
+    [
+     1055.766,
+     1059.371,
+     "The bank hiked, and the bank surprised hawkish, are different claims."
+    ],
+    [
+     1059.651,
+     1062.937,
+     "You need to know what was priced, not just what the bank did."
+    ]
+   ],
+   "end": 1062.937
+  },
+  {
+   "start": 1063.687,
+   "sents": [
+    [
+     1063.687,
+     1067.505,
+     "All four come back to one habit: compare with what was expected."
+    ]
+   ],
+   "end": 1067.505
+  },
+  {
+   "start": 1068.805,
+   "sents": [
+    [
+     1068.805,
+     1075.632,
+     "This desk has tested three versions of the lesson on central bank days, none of them a 2015-style break."
+    ]
+   ],
+   "end": 1075.632
+  },
+  {
+   "start": 1076.382,
+   "sents": [
+    [
+     1076.382,
+     1077.833,
+     "First, the tone."
+    ],
+    [
+     1078.113,
+     1084.705,
+     "Across 82 Fed meetings, did the statement's tone, or the first 30-minute reaction, predict the next day's dollar?"
+    ],
+    [
+     1084.985,
+     1088.739,
+     "No: they agreed on direction just 46% of the time."
+    ],
+    [
+     1089.019,
+     1090.385,
+     "Nothing found."
+    ]
+   ],
+   "end": 1090.385
+  },
+  {
+   "start": 1091.135,
+   "sents": [
+    [
+     1091.135,
+     1094.121,
+     "The tone does get priced, but within half an hour."
+    ],
+    [
+     1094.401,
+     1097.068,
+     "So don't carry it into the next day as a lean."
+    ]
+   ],
+   "end": 1097.068
+  },
+  {
+   "start": 1097.818,
+   "sents": [
+    [
+     1097.818,
+     1099.61,
+     "Second, it's priced in."
+    ],
+    [
+     1099.89,
+     1104.626,
+     "On 85 Fed decision days, did repricing beforehand make the day calmer?"
+    ],
+    [
+     1104.906,
+     1105.759,
+     "No."
+    ],
+    [
+     1106.039,
+     1110.733,
+     "The range was about 1.3 times a typical day's, whatever the run-up."
+    ],
+    [
+     1111.013,
+     1112.378,
+     "Nothing found."
+    ]
+   ],
+   "end": 1112.378
+  },
+  {
+   "start": 1113.128,
+   "sents": [
+    [
+     1113.128,
+     1115.325,
+     "Third, the size of a surprise."
+    ],
+    [
+     1115.605,
+     1121.835,
+     "An earlier run said bigger surprises meant wider days, but it compared release days with ordinary days."
+    ],
+    [
+     1122.115,
+     1128.835,
+     "Re-run in November 2026, big surprises against small ones, none of 54 checks passed."
+    ],
+    [
+     1129.115,
+     1130.629,
+     "Too small to tell."
+    ]
+   ],
+   "end": 1130.629
+  },
+  {
+   "start": 1131.379,
+   "sents": [
+    [
+     1131.379,
+     1137.203,
+     "What does stand is simpler: release days, decision days included, run wider than ordinary days."
+    ],
+    [
+     1137.483,
+     1139.787,
+     "A range fact, never a direction."
+    ],
+    [
+     1140.067,
+     1141.945,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1141.945
+  },
+  {
+   "start": 1143.245,
+   "sents": [
+    [
+     1143.245,
+     1144.461,
+     "Let's recap."
+    ],
+    [
+     1144.741,
+     1148.581,
+     "A central bank like the Fed has two jobs, jobs and prices."
+    ],
+    [
+     1148.861,
+     1152.445,
+     "Hawkish leans toward prices, dovish leans toward jobs."
+    ]
+   ],
+   "end": 1152.445
+  },
+  {
+   "start": 1153.195,
+   "sents": [
+    [
+     1153.195,
+     1156.587,
+     "When the two jobs agree, the committee acts decisively."
+    ],
+    [
+     1156.867,
+     1161.709,
+     "In stagflation they fight, the dots scatter, and guidance goes vague and data-dependent."
+    ]
+   ],
+   "end": 1161.709
+  },
+  {
+   "start": 1162.459,
+   "sents": [
+    [
+     1162.459,
+     1167.814,
+     "And what moves a currency is the surprise, actual minus priced, not the decision itself."
+    ],
+    [
+     1168.094,
+     1171.017,
+     "A fully priced promise that breaks doesn't slide."
+    ],
+    [
+     1171.297,
+     1172.342,
+     "It gaps."
+    ]
+   ],
+   "end": 1172.342
+  },
+  {
+   "start": 1173.092,
+   "sents": [
+    [
+     1173.092,
+     1177.636,
+     "The full lesson has every term, the three scenarios and practice sums to try."
+    ],
+    [
+     1177.916,
+     1179.345,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1179.345
+  }
+ ]
+}

@@ -1,0 +1,4994 @@
+{
+ "slug": "kelly-criterion",
+ "title": "The Kelly criterion, from scratch",
+ "lesson": "lessons/kelly-criterion.html",
+ "minutes": 19,
+ "blurb": "How big to bet when you have a real edge: why betting everything goes broke, where the Kelly fraction comes from, why twice Kelly grows nothing, why half-Kelly is the practical default, and how LTCM showed what a calm-years variance does. No maths background needed.",
+ "sources": [
+  "lessons/kelly-criterion.html",
+  "js/deskEvidence.js: fx-factor-book-v2"
+ ],
+ "scenes": [
+  {
+   "title": "A coin with an edge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine someone offers you a coin that lands heads 55 percent of the time. It pays even money. Bet one dollar: heads wins you a dollar, tails loses it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a coin that lands heads 55% of the time",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "coin",
+       "name": "coin",
+       "x": 60,
+       "y": 75,
+       "s": 0.9,
+       "label": "55% heads",
+       "tone": "amber",
+       "sym": "$"
+      },
+      {
+       "box": "rule",
+       "x": 230,
+       "y": 90,
+       "w": 510,
+       "h": 76,
+       "text": "bet $1: win $1, or lose $1",
+       "sub": "even money",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's a genuine edge. Out of a hundred flips you expect 55 wins and 45 losses, so on average you make money every time you play.",
+     "do": [
+      {
+       "box": "edge",
+       "x": 60,
+       "y": 210,
+       "w": 680,
+       "h": 76,
+       "text": "55 wins against 45 losses per 100 flips",
+       "sub": "on average, every flip makes money",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So here's the one question. How much of your money should you bet on each flip? Every strategy has a direction, which way to bet, and a size, how much. This class is about the size.",
+     "do": [
+      {
+       "box": "q",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 76,
+       "text": "how much of your money, per flip?",
+       "sub": "sizing: the other half of every strategy",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The answer is called the Kelly criterion. It only makes sense once a real edge exists. It can't create one.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "Kelly sizes a real edge; it never makes one",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Too much, too little",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the tempting wrong answer. If every bet has an edge, why not bet everything, every time?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "between nothing and everything",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "all",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 76,
+       "text": "bet 100% every flip",
+       "sub": "the first tails: $0, forever",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Because the first tails wipes you out, and tails comes up 45 percent of the time. You'd have zero dollars. Zero stays zero forever, however good the coin is.",
+     "do": [
+      {
+       "pulse": "all"
+      }
+     ]
+    },
+    {
+     "say": "Here's the strange part. Betting everything gives the highest average wealth. After ten flips, the average all-in bettor has about 2.6 times their money. But only about one bettor in 400 is still alive. The average is carried by the one lucky path that never sees tails.",
+     "speak": "Here's the strange part. Betting everything gives the highest average wealth. After ten flips, the average all-in bettor has about 2 point six times their money. But only about one bettor in 400 is still alive. The average is carried by the one lucky path that never sees tails.",
+     "do": [
+      {
+       "box": "ev",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 100,
+       "text": "average after 10 flips:\nabout 2.6×",
+       "sub": "but only 1 bettor in 400 alive",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Bet too little, say 1 percent a flip, and you'll never go broke, but you barely use your edge.",
+     "do": [
+      {
+       "box": "tiny",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 76,
+       "text": "bet 1% every flip",
+       "sub": "safe, but barely grows",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Somewhere in between is the size that grows your money fastest over many flips, not the size that makes most on one flip. That gap is the whole lesson.",
+     "do": [
+      {
+       "box": "mid",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 90,
+       "text": "fastest growth over MANY flips",
+       "sub": "not the most on one flip",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wealth multiplies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If you watched the returns and compounding class, this will feel familiar. Each flip doesn't add a fixed amount to your money. It multiplies it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "each flip multiplies your money",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Bet 10 percent. Win, and 100 dollars becomes 110. Lose 10 percent of that, and you're at 99, not 100. Losses bite harder than gains help.",
+     "do": [
+      {
+       "box": "w0",
+       "x": 50,
+       "y": 75,
+       "w": 160,
+       "h": 70,
+       "text": "$100",
+       "tone": "blue"
+      },
+      {
+       "box": "w1",
+       "x": 320,
+       "y": 75,
+       "w": 160,
+       "h": 70,
+       "text": "$110",
+       "tone": "green"
+      },
+      {
+       "box": "w2",
+       "x": 590,
+       "y": 75,
+       "w": 160,
+       "h": 70,
+       "text": "$99",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "w0",
+        "w1"
+       ],
+       "label": "win: ×1.1",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "w1",
+        "w2"
+       ],
+       "label": "lose: ×0.9",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In symbols, your bankroll after n flips is your starting bankroll times one factor per flip. f is the fraction of your current bankroll you bet. X is plus one on a win and minus one on a loss.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "Wₙ = ",
+         "wn",
+         "blue"
+        ],
+        [
+         "W₀",
+         "w0"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "(1 + f·X₁)(1 + f·X₂) … (1 + f·Xₙ)",
+         "prod",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "w",
+       "part": "prod"
+      },
+      {
+       "hl": "w",
+       "part": "prod",
+       "tone": "amber"
+      },
+      {
+       "note": "x",
+       "x": 400,
+       "y": 250,
+       "text": "f = fraction bet · X = +1 win, −1 loss",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's a product, not a sum. Average wealth grows fastest when you bet everything, yet almost every real path ends at zero. The average can't see that a wipeout is permanent.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "box": "trap",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "average wealth says: bet everything",
+       "sub": "it can't see that a wipeout is permanent",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Logs turn products into sums",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Kelly's fix was to change what you maximise. A logarithm is a tool that turns multiplying into adding. Take the log of both sides, and the product becomes a sum.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "maximise the growth rate, not the average",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "ln Wₙ = ln W₀ + ",
+         "a",
+         "blue"
+        ],
+        [
+         "ln(1+fX₁) + … + ln(1+fXₙ)",
+         "s",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "l",
+       "part": "s"
+      },
+      {
+       "hl": "l",
+       "part": "s",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Divide by the number of flips to get the average log growth per flip. Over many flips, that average settles down to its expected value.",
+     "do": [
+      {
+       "hl": "l"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 190,
+       "size": 34,
+       "parts": [
+        [
+         "g(f) = ",
+         "gf",
+         "green"
+        ],
+        [
+         "E[ ln(1 + fX) ]",
+         "e",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "We call that g of f, the expected log-growth rate. It's how fast your bankroll actually compounds, per flip, when you bet the fraction f.",
+     "do": [
+      {
+       "hl": "g",
+       "part": "gf",
+       "tone": "green"
+      },
+      {
+       "note": "gn",
+       "x": 400,
+       "y": 245,
+       "text": "g(f): how fast you really compound",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "John Kelly proved in 1956 that this is the right thing to maximise. It's not a taste for logs: its maximum gives the fastest actual long-run growth, with probability one.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "k",
+       "x": 110,
+       "y": 300,
+       "w": 580,
+       "h": 90,
+       "text": "maximise g(f) = fastest real compounding",
+       "sub": "a fact about compounding, not a preference",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The growth curve is a hill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now build g of f for our coin. Start with the winning flips. With probability p, your bankroll is multiplied by one plus f.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "build g(f) one branch at a time",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "g(f) = ",
+         "gf"
+        ],
+        [
+         "p·ln(1+f)",
+         "win",
+         "green"
+        ],
+        [
+         " + ",
+         "plus",
+         null,
+         true
+        ],
+        [
+         "q·ln(1−f)",
+         "loss",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "win",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now add the losing flips. With probability q, which is one minus p, it's multiplied by one minus f. This term is negative, and it grows faster than the first one as f rises. That's the drag.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "plus",
+        "loss"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "loss",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's that curve for our 55 percent coin, computed exactly. It climbs to a peak, then falls, crossing zero near a bet of 20 percent.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 280,
+       "title": "growth per flip, % (55% coin, even money)",
+       "xd": [
+        0,
+        0.25
+       ],
+       "yd": [
+        -0.8,
+        0.65
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.5,
+         "−0.5"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "+0.5"
+        ]
+       ],
+       "xt": [
+        [
+         0.05,
+         "5%"
+        ],
+        [
+         0.1,
+         "10%"
+        ],
+        [
+         0.15,
+         "15%"
+        ],
+        [
+         0.2,
+         "20%"
+        ],
+        [
+         0.25,
+         "25%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "gc",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.005,
+         0.0488
+        ],
+        [
+         0.01,
+         0.095
+        ],
+        [
+         0.015,
+         0.1388
+        ],
+        [
+         0.02,
+         0.18
+        ],
+        [
+         0.025,
+         0.2188
+        ],
+        [
+         0.03,
+         0.2551
+        ],
+        [
+         0.035,
+         0.2889
+        ],
+        [
+         0.04,
+         0.3201
+        ],
+        [
+         0.045,
+         0.349
+        ],
+        [
+         0.05,
+         0.3753
+        ],
+        [
+         0.055,
+         0.3991
+        ],
+        [
+         0.06,
+         0.4204
+        ],
+        [
+         0.065,
+         0.4392
+        ],
+        [
+         0.07,
+         0.4555
+        ],
+        [
+         0.075,
+         0.4694
+        ],
+        [
+         0.08,
+         0.4807
+        ],
+        [
+         0.085,
+         0.4895
+        ],
+        [
+         0.09,
+         0.4958
+        ],
+        [
+         0.095,
+         0.4996
+        ],
+        [
+         0.1,
+         0.5008
+        ],
+        [
+         0.105,
+         0.4996
+        ],
+        [
+         0.11,
+         0.4958
+        ],
+        [
+         0.115,
+         0.4894
+        ],
+        [
+         0.12,
+         0.4806
+        ],
+        [
+         0.125,
+         0.4692
+        ],
+        [
+         0.13,
+         0.4552
+        ],
+        [
+         0.135,
+         0.4386
+        ],
+        [
+         0.14,
+         0.4195
+        ],
+        [
+         0.145,
+         0.3978
+        ],
+        [
+         0.15,
+         0.3736
+        ],
+        [
+         0.155,
+         0.3467
+        ],
+        [
+         0.16,
+         0.3172
+        ],
+        [
+         0.165,
+         0.2851
+        ],
+        [
+         0.17,
+         0.2504
+        ],
+        [
+         0.175,
+         0.213
+        ],
+        [
+         0.18,
+         0.173
+        ],
+        [
+         0.185,
+         0.1303
+        ],
+        [
+         0.19,
+         0.085
+        ],
+        [
+         0.195,
+         0.037
+        ],
+        [
+         0.2,
+         -0.0138
+        ],
+        [
+         0.205,
+         -0.0672
+        ],
+        [
+         0.21,
+         -0.1234
+        ],
+        [
+         0.215,
+         -0.1823
+        ],
+        [
+         0.22,
+         -0.244
+        ],
+        [
+         0.225,
+         -0.3084
+        ],
+        [
+         0.23,
+         -0.3756
+        ],
+        [
+         0.235,
+         -0.4457
+        ],
+        [
+         0.24,
+         -0.5185
+        ],
+        [
+         0.245,
+         -0.5942
+        ],
+        [
+         0.25,
+         -0.6728
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "So it's a hill. Let's find the top.",
+     "do": [
+      {
+       "dot": "top",
+       "chart": "c",
+       "at": [
+        0.1,
+        0.501
+       ],
+       "text": "the top",
+       "dy": -14,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Finding the top",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "At the top of a hill, the ground is flat: the slope is zero. In calculus, the slope is the derivative. So take the derivative of g and set it to zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the top is where the slope is zero",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 95,
+       "size": 32,
+       "parts": [
+        [
+         "g′(f) = ",
+         "gp"
+        ],
+        [
+         "p / (1+f)",
+         "a",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "q / (1−f)",
+         "b",
+         "red"
+        ],
+        [
+         " = 0",
+         "z",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "z",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Cross-multiply to clear the fractions. p times one minus f equals q times one plus f.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 170,
+       "size": 32,
+       "parts": [
+        [
+         "p(1 − f) = q(1 + f)",
+         "x",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Multiply out and gather the f terms on one side. p minus q equals f times p plus q. And p plus q is one, because win and lose are the only two outcomes.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 240,
+       "size": 32,
+       "parts": [
+        [
+         "p − q = f(",
+         "a",
+         "blue"
+        ],
+        [
+         "p + q",
+         "pq",
+         "amber"
+        ],
+        [
+         ")",
+         "c",
+         "blue"
+        ],
+        [
+         "   and p + q = 1",
+         "one",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e3",
+       "part": [
+        "pq",
+        "one"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the best bet is f star equals p minus q, which is two p minus one. The star means the best value. That's the classic Kelly formula for an even-money bet.",
+     "do": [
+      {
+       "hl": "e3"
+      },
+      {
+       "eq": "e4",
+       "x": 400,
+       "y": 320,
+       "size": 40,
+       "parts": [
+        [
+         "f* = p − q = ",
+         "a"
+        ],
+        [
+         "2p − 1",
+         "k",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "kn",
+       "x": 400,
+       "y": 390,
+       "text": "full Kelly, for an even-money bet",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bet your edge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Plug in our coin. Two times 0.55, minus one, is 0.10. Bet 10 percent.",
+     "speak": "Plug in our coin. Two times nought point five five, minus one, is nought point one nought. Bet 10 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "full Kelly: bet your edge over 50/50",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 100,
+       "size": 38,
+       "parts": [
+        [
+         "f* = 2(0.55) − 1 = ",
+         "a"
+        ],
+        [
+         "0.10",
+         "v",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "k",
+       "part": "v",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's ten percent of what you have now, resized after every flip. You never bet more than what's there, so in theory Kelly never reaches zero.",
+     "do": [
+      {
+       "hl": "k"
+      },
+      {
+       "box": "cur",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 76,
+       "text": "10% of what you have NOW",
+       "sub": "resized after every win and loss",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The formula is just: bet your edge. With no edge, p of a half, it says bet nothing. A sure win says bet everything, because there's no downside to protect against.",
+     "do": [
+      {
+       "box": "e0",
+       "x": 60,
+       "y": 250,
+       "w": 320,
+       "h": 70,
+       "text": "p = 0.5 → bet 0",
+       "sub": "no edge",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "e1",
+       "x": 420,
+       "y": 250,
+       "w": 320,
+       "h": 70,
+       "text": "p → 1 → bet it all",
+       "sub": "nothing to protect",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now predict. If the coin landed heads 60 percent of the time instead, still at even money, what would full Kelly be? Pause and decide.",
+     "ask": {
+      "q": "A 60% coin at even money: what's full Kelly?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "pr",
+       "x": 160,
+       "y": 345,
+       "w": 480,
+       "h": 70,
+       "text": "p = 0.60 → f* = ?",
+       "sub": "lock in a guess",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "20 percent. Two times 0.6 minus one is 0.2. The edge over 50/50 doubled, from 5 points to 10, so the bet doubled with it. A small error in your win rate becomes the same-sized error in your bet.",
+     "speak": "20 percent. Two times nought point six minus one is nought point two. The edge over 50/50 doubled, from 5 points to 10, so the bet doubled with it. A small error in your win rate becomes the same-sized error in your bet.",
+     "do": [
+      {
+       "sub": "pr",
+       "text": "f* = 0.20: the edge doubled, so did the bet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the odds aren't even",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Real bets rarely pay even money. Say a win pays b units per unit staked, and a loss costs the stake. The same trick gives this.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the general-odds version",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "f* = ",
+         "a"
+        ],
+        [
+         "(bp − q)",
+         "num",
+         "green"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "b",
+         "den",
+         "blue"
+        ],
+        [
+         " = p − q/b",
+         "alt",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read the top as the edge. b p minus q is what you expect to win per unit staked: win b with probability p, lose one with probability q.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "num",
+       "tone": "green"
+      },
+      {
+       "box": "nm",
+       "x": 60,
+       "y": 175,
+       "w": 330,
+       "h": 76,
+       "text": "bp − q",
+       "sub": "expected win per unit staked",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Dividing by b rescales it by the payoff size: a bigger payoff needs a smaller slice of bankroll.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "den",
+       "tone": "blue"
+      },
+      {
+       "box": "dn",
+       "x": 410,
+       "y": 175,
+       "w": 330,
+       "h": 76,
+       "text": "÷ b",
+       "sub": "rescaled by the payoff size",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two checks. Set b to one, and you get back two p minus one. And if the top is negative, there's no edge: f star is negative, so don't take the bet.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "reveal": "b",
+       "part": "alt"
+      },
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 290,
+       "w": 330,
+       "h": 76,
+       "text": "b = 1 → 2p − 1",
+       "sub": "the coin again",
+       "tone": "amber"
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 290,
+       "w": 330,
+       "h": 76,
+       "text": "bp − q < 0",
+       "sub": "no edge: don't bet",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Markets: edge over variance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Markets offer a stream of returns instead: an average excess return per period, the drift, mu, and a variance, sigma squared, how widely returns spread.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the trading form of Kelly",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "mu",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 70,
+       "text": "μ: the drift",
+       "sub": "your edge per period",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 70,
+       "w": 330,
+       "h": 70,
+       "text": "σ²: the variance",
+       "sub": "the risk per period",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Apply the same log-growth logic, with an approximation that holds when each period's return isn't too large. The best fraction of capital is the edge divided by the variance.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 190,
+       "size": 40,
+       "parts": [
+        [
+         "f* = ",
+         "a"
+        ],
+        [
+         "μ",
+         "m",
+         "green"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "σ²",
+         "v",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice: variance, not volatility. Volatility, sigma, is the square root of variance. So if you double volatility and keep the edge fixed, the right size falls by four, not two.",
+     "do": [
+      {
+       "hl": "c",
+       "part": "v",
+       "tone": "red"
+      },
+      {
+       "box": "x4",
+       "x": 110,
+       "y": 235,
+       "w": 580,
+       "h": 64,
+       "text": "double σ, same μ → one quarter the size",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It links to the Sharpe ratio, S, which is mu over sigma: return per unit of volatility. Swap that in, and f star becomes S over sigma. At the same Sharpe ratio, a wilder instrument gets less leverage.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "eq": "sh",
+       "x": 400,
+       "y": 345,
+       "size": 34,
+       "parts": [
+        [
+         "S = μ/σ  →  ",
+         "a",
+         "blue"
+        ],
+        [
+         "f* = S / σ",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So volatility targeting, cutting size as recent volatility rises, is in substance a rolling Kelly.",
+     "do": [
+      {
+       "note": "vt",
+       "x": 400,
+       "y": 410,
+       "text": "vol targeting ≈ a rolling Kelly",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Volatility drag",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You met this in the returns class: lose 50 percent, then gain 50 percent, and you're not back to even.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "volatility drag, again",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "v",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 330,
+       "title": "$100, down 50%, then up 50%",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        110
+       ],
+       "yt": [
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "start"
+        ],
+        [
+         2,
+         "−50%"
+        ],
+        [
+         3,
+         "+50%"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "vb",
+       "chart": "v",
+       "data": [
+        [
+         1,
+         100,
+         "100",
+         "blue"
+        ],
+        [
+         2,
+         50,
+         "50",
+         "red"
+        ],
+        [
+         3,
+         75,
+         "75",
+         "amber"
+        ]
+       ],
+       "bw": 54
+      }
+     ]
+    },
+    {
+     "say": "You're down 25 percent, because 0.5 times 1.5 is 0.75. The gain was taken on a smaller pile than the loss.",
+     "speak": "You're down 25 percent, because nought point five times 1 point five is nought point seven five. The gain was taken on a smaller pile than the loss.",
+     "do": [
+      {
+       "box": "m",
+       "x": 400,
+       "y": 80,
+       "w": 360,
+       "h": 70,
+       "text": "0.5 × 1.5 = 0.75",
+       "sub": "down 25%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The general rule: what your money actually grows at, the geometric growth rate g, is roughly the average return, mu, minus half the variance.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 580,
+       "y": 210,
+       "size": 36,
+       "parts": [
+        [
+         "g ≈ ",
+         "g",
+         "green"
+        ],
+        [
+         "μ",
+         "mu",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "σ²/2",
+         "dr",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "dr",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That gap is volatility drag. It's a real, mechanical cost of bumpiness, not a pessimistic fudge. A bumpy stream compounds slower than a steady one with the same average.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "box": "dg",
+       "x": 400,
+       "y": 270,
+       "w": 360,
+       "h": 100,
+       "text": "σ²/2 = volatility drag",
+       "sub": "bumpy compounds slower",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why overbetting backfires",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put a bet size into that rule. Bet twice as big, and your drift roughly doubles. But your variance quadruples, because variance grows with the square of position size.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the drift grows in a line, the drag in a square",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 100,
+       "size": 36,
+       "parts": [
+        [
+         "g(f) ≈ ",
+         "g"
+        ],
+        [
+         "f·μ",
+         "lin",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "f²·σ²/2",
+         "sq",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "q",
+       "part": [
+        "lin",
+        "sq"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the growth curve is an upside-down parabola. It rises from zero and peaks exactly at f star, mu over sigma squared, the same answer as before.",
+     "do": [
+      {
+       "hl": "q"
+      },
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 290,
+       "title": "share of the best growth rate",
+       "xd": [
+        0,
+        2.5
+       ],
+       "yd": [
+        -1.3,
+        1.15
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−100%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "½ Kelly"
+        ],
+        [
+         1,
+         "full Kelly"
+        ],
+        [
+         2,
+         "2× Kelly"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "series": "hc",
+       "chart": "h",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.05,
+         0.098
+        ],
+        [
+         0.1,
+         0.19
+        ],
+        [
+         0.15,
+         0.278
+        ],
+        [
+         0.2,
+         0.36
+        ],
+        [
+         0.25,
+         0.438
+        ],
+        [
+         0.3,
+         0.51
+        ],
+        [
+         0.35,
+         0.578
+        ],
+        [
+         0.4,
+         0.64
+        ],
+        [
+         0.45,
+         0.698
+        ],
+        [
+         0.5,
+         0.75
+        ],
+        [
+         0.55,
+         0.798
+        ],
+        [
+         0.6,
+         0.84
+        ],
+        [
+         0.65,
+         0.877
+        ],
+        [
+         0.7,
+         0.91
+        ],
+        [
+         0.75,
+         0.938
+        ],
+        [
+         0.8,
+         0.96
+        ],
+        [
+         0.85,
+         0.978
+        ],
+        [
+         0.9,
+         0.99
+        ],
+        [
+         0.95,
+         0.998
+        ],
+        [
+         1.0,
+         1.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "dot": "pk",
+       "chart": "h",
+       "at": [
+        1,
+        1
+       ],
+       "text": "peak: f*",
+       "dy": -14,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's self-test question. What happens to the long-run growth rate if you bet exactly twice the full Kelly fraction, on a bet with a genuine edge? Pause and decide.",
+     "ask": {
+      "q": "What is the growth rate at exactly 2× full Kelly, on a real edge?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "It falls to zero. At twice Kelly, the drag exactly cancels the drift. You churn up and down and go nowhere.",
+     "do": [
+      {
+       "series": "hc2",
+       "chart": "h",
+       "pts": [
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.05,
+         0.998
+        ],
+        [
+         1.1,
+         0.99
+        ],
+        [
+         1.15,
+         0.978
+        ],
+        [
+         1.2,
+         0.96
+        ],
+        [
+         1.25,
+         0.938
+        ],
+        [
+         1.3,
+         0.91
+        ],
+        [
+         1.35,
+         0.877
+        ],
+        [
+         1.4,
+         0.84
+        ],
+        [
+         1.45,
+         0.797
+        ],
+        [
+         1.5,
+         0.75
+        ],
+        [
+         1.55,
+         0.697
+        ],
+        [
+         1.6,
+         0.64
+        ],
+        [
+         1.65,
+         0.577
+        ],
+        [
+         1.7,
+         0.51
+        ],
+        [
+         1.75,
+         0.438
+        ],
+        [
+         1.8,
+         0.36
+        ],
+        [
+         1.85,
+         0.277
+        ],
+        [
+         1.9,
+         0.19
+        ],
+        [
+         1.95,
+         0.097
+        ],
+        [
+         2.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "dot": "z2",
+       "chart": "h",
+       "at": [
+        2,
+        0
+       ],
+       "text": "2×: zero growth",
+       "dy": -16,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bet any bigger and growth goes negative. Your account shrinks toward zero over time, even though every single bet still has a positive expected value. The edge never changed. Only the size did.",
+     "do": [
+      {
+       "series": "hc3",
+       "chart": "h",
+       "pts": [
+        [
+         2.0,
+         0.0
+        ],
+        [
+         2.05,
+         -0.103
+        ],
+        [
+         2.1,
+         -0.21
+        ],
+        [
+         2.15,
+         -0.322
+        ],
+        [
+         2.2,
+         -0.44
+        ],
+        [
+         2.25,
+         -0.562
+        ],
+        [
+         2.3,
+         -0.69
+        ],
+        [
+         2.35,
+         -0.823
+        ],
+        [
+         2.4,
+         -0.96
+        ],
+        [
+         2.45,
+         -1.103
+        ],
+        [
+         2.5,
+         -1.25
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "neg",
+       "chart": "h",
+       "at": [
+        1.95,
+        -0.85
+       ],
+       "text": "past 2×: you shrink",
+       "size": 20,
+       "tone": "red",
+       "anchor": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four bettors, same flips",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "I simulated four bettors on the same 55 percent coin, seeing exactly the same 500 flips. This run had 275 heads, exactly 55 percent. Only the bet size differs.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same coin, same 500 flips, four bet sizes",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "s",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 300,
+       "title": "wealth, as a multiple of the start (log scale)",
+       "xd": [
+        0,
+        560
+       ],
+       "yd": [
+        -4.2,
+        1.6
+       ],
+       "yt": [
+        [
+         1,
+         "10×"
+        ],
+        [
+         0,
+         "1×"
+        ],
+        [
+         -2,
+         "1/100"
+        ],
+        [
+         -4,
+         "1/10,000"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         250,
+         "250 flips"
+        ],
+        [
+         500,
+         "500"
+        ]
+       ],
+       "pl": 66,
+       "zero": true
+      }
+     ]
+    },
+    {
+     "say": "Ten percent, full Kelly, ends at about 12 times its money. Five percent, half-Kelly, ends at about 6.5 times. Slower, but a smoother ride.",
+     "speak": "Ten percent, full Kelly, ends at about 12 times its money. Five percent, half-Kelly, ends at about 6 point five times. Slower, but a smoother ride.",
+     "do": [
+      {
+       "series": "p10",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         5,
+         -0.054
+        ],
+        [
+         10,
+         0.065
+        ],
+        [
+         15,
+         -0.163
+        ],
+        [
+         20,
+         -0.131
+        ],
+        [
+         25,
+         -0.185
+        ],
+        [
+         30,
+         -0.414
+        ],
+        [
+         35,
+         -0.381
+        ],
+        [
+         40,
+         -0.523
+        ],
+        [
+         45,
+         -0.578
+        ],
+        [
+         50,
+         -0.458
+        ],
+        [
+         55,
+         -0.512
+        ],
+        [
+         60,
+         -0.48
+        ],
+        [
+         65,
+         -0.447
+        ],
+        [
+         70,
+         -0.414
+        ],
+        [
+         75,
+         -0.382
+        ],
+        [
+         80,
+         -0.262
+        ],
+        [
+         85,
+         -0.316
+        ],
+        [
+         90,
+         -0.458
+        ],
+        [
+         95,
+         -0.251
+        ],
+        [
+         100,
+         -0.305
+        ],
+        [
+         105,
+         -0.273
+        ],
+        [
+         110,
+         -0.24
+        ],
+        [
+         115,
+         -0.295
+        ],
+        [
+         120,
+         -0.262
+        ],
+        [
+         125,
+         -0.316
+        ],
+        [
+         130,
+         -0.371
+        ],
+        [
+         135,
+         -0.338
+        ],
+        [
+         140,
+         -0.567
+        ],
+        [
+         145,
+         -0.621
+        ],
+        [
+         150,
+         -0.676
+        ],
+        [
+         155,
+         -0.73
+        ],
+        [
+         160,
+         -0.785
+        ],
+        [
+         165,
+         -0.752
+        ],
+        [
+         170,
+         -0.632
+        ],
+        [
+         175,
+         -0.513
+        ],
+        [
+         180,
+         -0.393
+        ],
+        [
+         185,
+         -0.186
+        ],
+        [
+         190,
+         -0.24
+        ],
+        [
+         195,
+         -0.208
+        ],
+        [
+         200,
+         -0.001
+        ],
+        [
+         205,
+         0.032
+        ],
+        [
+         210,
+         0.152
+        ],
+        [
+         215,
+         0.097
+        ],
+        [
+         220,
+         0.13
+        ],
+        [
+         225,
+         0.075
+        ],
+        [
+         230,
+         0.195
+        ],
+        [
+         235,
+         0.228
+        ],
+        [
+         240,
+         0.173
+        ],
+        [
+         245,
+         0.119
+        ],
+        [
+         250,
+         0.239
+        ],
+        [
+         255,
+         0.271
+        ],
+        [
+         260,
+         0.391
+        ],
+        [
+         265,
+         0.598
+        ],
+        [
+         270,
+         0.718
+        ],
+        [
+         275,
+         0.751
+        ],
+        [
+         280,
+         0.783
+        ],
+        [
+         285,
+         0.729
+        ],
+        [
+         290,
+         0.5
+        ],
+        [
+         295,
+         0.62
+        ],
+        [
+         300,
+         0.478
+        ],
+        [
+         305,
+         0.598
+        ],
+        [
+         310,
+         0.805
+        ],
+        [
+         315,
+         0.838
+        ],
+        [
+         320,
+         0.696
+        ],
+        [
+         325,
+         0.554
+        ],
+        [
+         330,
+         0.5
+        ],
+        [
+         335,
+         0.62
+        ],
+        [
+         340,
+         0.478
+        ],
+        [
+         345,
+         0.336
+        ],
+        [
+         350,
+         0.456
+        ],
+        [
+         355,
+         0.576
+        ],
+        [
+         360,
+         0.696
+        ],
+        [
+         365,
+         0.729
+        ],
+        [
+         370,
+         0.936
+        ],
+        [
+         375,
+         0.881
+        ],
+        [
+         380,
+         1.001
+        ],
+        [
+         385,
+         1.034
+        ],
+        [
+         390,
+         1.066
+        ],
+        [
+         395,
+         1.186
+        ],
+        [
+         400,
+         1.044
+        ],
+        [
+         405,
+         1.077
+        ],
+        [
+         410,
+         1.197
+        ],
+        [
+         415,
+         1.229
+        ],
+        [
+         420,
+         1.349
+        ],
+        [
+         425,
+         1.295
+        ],
+        [
+         430,
+         1.415
+        ],
+        [
+         435,
+         1.534
+        ],
+        [
+         440,
+         1.48
+        ],
+        [
+         445,
+         1.338
+        ],
+        [
+         450,
+         1.371
+        ],
+        [
+         455,
+         1.316
+        ],
+        [
+         460,
+         1.349
+        ],
+        [
+         465,
+         1.382
+        ],
+        [
+         470,
+         1.414
+        ],
+        [
+         475,
+         1.36
+        ],
+        [
+         480,
+         1.131
+        ],
+        [
+         485,
+         1.077
+        ],
+        [
+         490,
+         1.109
+        ],
+        [
+         495,
+         1.142
+        ],
+        [
+         500,
+         1.088
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "label": "10%",
+       "lat": [
+        500,
+        1.088
+       ],
+       "ldy": -10
+      },
+      {
+       "series": "p05",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         5,
+         -0.024
+        ],
+        [
+         10,
+         0.038
+        ],
+        [
+         15,
+         -0.073
+        ],
+        [
+         20,
+         -0.054
+        ],
+        [
+         25,
+         -0.079
+        ],
+        [
+         30,
+         -0.19
+        ],
+        [
+         35,
+         -0.171
+        ],
+        [
+         40,
+         -0.239
+        ],
+        [
+         45,
+         -0.264
+        ],
+        [
+         50,
+         -0.201
+        ],
+        [
+         55,
+         -0.225
+        ],
+        [
+         60,
+         -0.206
+        ],
+        [
+         65,
+         -0.187
+        ],
+        [
+         70,
+         -0.168
+        ],
+        [
+         75,
+         -0.149
+        ],
+        [
+         80,
+         -0.087
+        ],
+        [
+         85,
+         -0.111
+        ],
+        [
+         90,
+         -0.179
+        ],
+        [
+         95,
+         -0.073
+        ],
+        [
+         100,
+         -0.098
+        ],
+        [
+         105,
+         -0.079
+        ],
+        [
+         110,
+         -0.06
+        ],
+        [
+         115,
+         -0.084
+        ],
+        [
+         120,
+         -0.065
+        ],
+        [
+         125,
+         -0.09
+        ],
+        [
+         130,
+         -0.114
+        ],
+        [
+         135,
+         -0.095
+        ],
+        [
+         140,
+         -0.206
+        ],
+        [
+         145,
+         -0.231
+        ],
+        [
+         150,
+         -0.255
+        ],
+        [
+         155,
+         -0.28
+        ],
+        [
+         160,
+         -0.304
+        ],
+        [
+         165,
+         -0.285
+        ],
+        [
+         170,
+         -0.223
+        ],
+        [
+         175,
+         -0.16
+        ],
+        [
+         180,
+         -0.098
+        ],
+        [
+         185,
+         0.008
+        ],
+        [
+         190,
+         -0.016
+        ],
+        [
+         195,
+         0.003
+        ],
+        [
+         200,
+         0.109
+        ],
+        [
+         205,
+         0.128
+        ],
+        [
+         210,
+         0.19
+        ],
+        [
+         215,
+         0.166
+        ],
+        [
+         220,
+         0.185
+        ],
+        [
+         225,
+         0.16
+        ],
+        [
+         230,
+         0.223
+        ],
+        [
+         235,
+         0.242
+        ],
+        [
+         240,
+         0.217
+        ],
+        [
+         245,
+         0.193
+        ],
+        [
+         250,
+         0.255
+        ],
+        [
+         255,
+         0.274
+        ],
+        [
+         260,
+         0.337
+        ],
+        [
+         265,
+         0.443
+        ],
+        [
+         270,
+         0.505
+        ],
+        [
+         275,
+         0.524
+        ],
+        [
+         280,
+         0.543
+        ],
+        [
+         285,
+         0.519
+        ],
+        [
+         290,
+         0.407
+        ],
+        [
+         295,
+         0.47
+        ],
+        [
+         300,
+         0.402
+        ],
+        [
+         305,
+         0.464
+        ],
+        [
+         310,
+         0.57
+        ],
+        [
+         315,
+         0.589
+        ],
+        [
+         320,
+         0.522
+        ],
+        [
+         325,
+         0.454
+        ],
+        [
+         330,
+         0.429
+        ],
+        [
+         335,
+         0.492
+        ],
+        [
+         340,
+         0.424
+        ],
+        [
+         345,
+         0.356
+        ],
+        [
+         350,
+         0.418
+        ],
+        [
+         355,
+         0.481
+        ],
+        [
+         360,
+         0.543
+        ],
+        [
+         365,
+         0.562
+        ],
+        [
+         370,
+         0.668
+        ],
+        [
+         375,
+         0.644
+        ],
+        [
+         380,
+         0.706
+        ],
+        [
+         385,
+         0.725
+        ],
+        [
+         390,
+         0.744
+        ],
+        [
+         395,
+         0.807
+        ],
+        [
+         400,
+         0.739
+        ],
+        [
+         405,
+         0.758
+        ],
+        [
+         410,
+         0.82
+        ],
+        [
+         415,
+         0.839
+        ],
+        [
+         420,
+         0.902
+        ],
+        [
+         425,
+         0.877
+        ],
+        [
+         430,
+         0.94
+        ],
+        [
+         435,
+         1.002
+        ],
+        [
+         440,
+         0.978
+        ],
+        [
+         445,
+         0.91
+        ],
+        [
+         450,
+         0.929
+        ],
+        [
+         455,
+         0.905
+        ],
+        [
+         460,
+         0.924
+        ],
+        [
+         465,
+         0.943
+        ],
+        [
+         470,
+         0.962
+        ],
+        [
+         475,
+         0.937
+        ],
+        [
+         480,
+         0.826
+        ],
+        [
+         485,
+         0.801
+        ],
+        [
+         490,
+         0.82
+        ],
+        [
+         495,
+         0.839
+        ],
+        [
+         500,
+         0.815
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.4,
+       "label": "5%",
+       "lat": [
+        500,
+        0.815
+       ],
+       "ldy": 10
+      }
+     ]
+    },
+    {
+     "say": "Twenty percent, double Kelly, swings far harder and ends at about where it started: 0.93 times. Thirty percent ends with a few hundredths of one percent of its money.",
+     "speak": "Twenty percent, double Kelly, swings far harder and ends at about where it started: nought point nine three times. Thirty percent ends with a few hundredths of one percent of its money.",
+     "do": [
+      {
+       "series": "p20",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         5,
+         -0.132
+        ],
+        [
+         10,
+         0.087
+        ],
+        [
+         15,
+         -0.397
+        ],
+        [
+         20,
+         -0.353
+        ],
+        [
+         25,
+         -0.486
+        ],
+        [
+         30,
+         -0.97
+        ],
+        [
+         35,
+         -0.927
+        ],
+        [
+         40,
+         -1.235
+        ],
+        [
+         45,
+         -1.367
+        ],
+        [
+         50,
+         -1.148
+        ],
+        [
+         55,
+         -1.28
+        ],
+        [
+         60,
+         -1.236
+        ],
+        [
+         65,
+         -1.193
+        ],
+        [
+         70,
+         -1.149
+        ],
+        [
+         75,
+         -1.105
+        ],
+        [
+         80,
+         -0.885
+        ],
+        [
+         85,
+         -1.018
+        ],
+        [
+         90,
+         -1.326
+        ],
+        [
+         95,
+         -0.93
+        ],
+        [
+         100,
+         -1.063
+        ],
+        [
+         105,
+         -1.019
+        ],
+        [
+         110,
+         -0.975
+        ],
+        [
+         115,
+         -1.107
+        ],
+        [
+         120,
+         -1.064
+        ],
+        [
+         125,
+         -1.196
+        ],
+        [
+         130,
+         -1.328
+        ],
+        [
+         135,
+         -1.285
+        ],
+        [
+         140,
+         -1.769
+        ],
+        [
+         145,
+         -1.902
+        ],
+        [
+         150,
+         -2.034
+        ],
+        [
+         155,
+         -2.166
+        ],
+        [
+         160,
+         -2.299
+        ],
+        [
+         165,
+         -2.255
+        ],
+        [
+         170,
+         -2.035
+        ],
+        [
+         175,
+         -1.815
+        ],
+        [
+         180,
+         -1.596
+        ],
+        [
+         185,
+         -1.2
+        ],
+        [
+         190,
+         -1.332
+        ],
+        [
+         195,
+         -1.288
+        ],
+        [
+         200,
+         -0.892
+        ],
+        [
+         205,
+         -0.849
+        ],
+        [
+         210,
+         -0.629
+        ],
+        [
+         215,
+         -0.761
+        ],
+        [
+         220,
+         -0.718
+        ],
+        [
+         225,
+         -0.85
+        ],
+        [
+         230,
+         -0.63
+        ],
+        [
+         235,
+         -0.586
+        ],
+        [
+         240,
+         -0.719
+        ],
+        [
+         245,
+         -0.851
+        ],
+        [
+         250,
+         -0.631
+        ],
+        [
+         255,
+         -0.588
+        ],
+        [
+         260,
+         -0.368
+        ],
+        [
+         265,
+         0.028
+        ],
+        [
+         270,
+         0.248
+        ],
+        [
+         275,
+         0.292
+        ],
+        [
+         280,
+         0.335
+        ],
+        [
+         285,
+         0.203
+        ],
+        [
+         290,
+         -0.281
+        ],
+        [
+         295,
+         -0.062
+        ],
+        [
+         300,
+         -0.37
+        ],
+        [
+         305,
+         -0.15
+        ],
+        [
+         310,
+         0.246
+        ],
+        [
+         315,
+         0.289
+        ],
+        [
+         320,
+         -0.019
+        ],
+        [
+         325,
+         -0.328
+        ],
+        [
+         330,
+         -0.46
+        ],
+        [
+         335,
+         -0.24
+        ],
+        [
+         340,
+         -0.549
+        ],
+        [
+         345,
+         -0.857
+        ],
+        [
+         350,
+         -0.637
+        ],
+        [
+         355,
+         -0.417
+        ],
+        [
+         360,
+         -0.198
+        ],
+        [
+         365,
+         -0.154
+        ],
+        [
+         370,
+         0.242
+        ],
+        [
+         375,
+         0.11
+        ],
+        [
+         380,
+         0.329
+        ],
+        [
+         385,
+         0.373
+        ],
+        [
+         390,
+         0.417
+        ],
+        [
+         395,
+         0.637
+        ],
+        [
+         400,
+         0.328
+        ],
+        [
+         405,
+         0.372
+        ],
+        [
+         410,
+         0.592
+        ],
+        [
+         415,
+         0.636
+        ],
+        [
+         420,
+         0.855
+        ],
+        [
+         425,
+         0.723
+        ],
+        [
+         430,
+         0.943
+        ],
+        [
+         435,
+         1.163
+        ],
+        [
+         440,
+         1.03
+        ],
+        [
+         445,
+         0.722
+        ],
+        [
+         450,
+         0.765
+        ],
+        [
+         455,
+         0.633
+        ],
+        [
+         460,
+         0.677
+        ],
+        [
+         465,
+         0.721
+        ],
+        [
+         470,
+         0.764
+        ],
+        [
+         475,
+         0.632
+        ],
+        [
+         480,
+         0.147
+        ],
+        [
+         485,
+         0.015
+        ],
+        [
+         490,
+         0.059
+        ],
+        [
+         495,
+         0.102
+        ],
+        [
+         500,
+         -0.03
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "label": "20%",
+       "lat": [
+        500,
+        -0.03
+       ]
+      },
+      {
+       "series": "p30",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         5,
+         -0.237
+        ],
+        [
+         10,
+         0.064
+        ],
+        [
+         15,
+         -0.71
+        ],
+        [
+         20,
+         -0.678
+        ],
+        [
+         25,
+         -0.915
+        ],
+        [
+         30,
+         -1.69
+        ],
+        [
+         35,
+         -1.658
+        ],
+        [
+         40,
+         -2.163
+        ],
+        [
+         45,
+         -2.4
+        ],
+        [
+         50,
+         -2.099
+        ],
+        [
+         55,
+         -2.336
+        ],
+        [
+         60,
+         -2.304
+        ],
+        [
+         65,
+         -2.272
+        ],
+        [
+         70,
+         -2.24
+        ],
+        [
+         75,
+         -2.208
+        ],
+        [
+         80,
+         -1.907
+        ],
+        [
+         85,
+         -2.144
+        ],
+        [
+         90,
+         -2.65
+        ],
+        [
+         95,
+         -2.08
+        ],
+        [
+         100,
+         -2.317
+        ],
+        [
+         105,
+         -2.285
+        ],
+        [
+         110,
+         -2.253
+        ],
+        [
+         115,
+         -2.49
+        ],
+        [
+         120,
+         -2.458
+        ],
+        [
+         125,
+         -2.694
+        ],
+        [
+         130,
+         -2.931
+        ],
+        [
+         135,
+         -2.899
+        ],
+        [
+         140,
+         -3.674
+        ],
+        [
+         145,
+         -3.91
+        ],
+        [
+         150,
+         -4.147
+        ],
+        [
+         155,
+         -4.384
+        ],
+        [
+         160,
+         -4.621
+        ],
+        [
+         165,
+         -4.589
+        ],
+        [
+         170,
+         -4.288
+        ],
+        [
+         175,
+         -3.987
+        ],
+        [
+         180,
+         -3.686
+        ],
+        [
+         185,
+         -3.117
+        ],
+        [
+         190,
+         -3.353
+        ],
+        [
+         195,
+         -3.321
+        ],
+        [
+         200,
+         -2.752
+        ],
+        [
+         205,
+         -2.72
+        ],
+        [
+         210,
+         -2.419
+        ],
+        [
+         215,
+         -2.656
+        ],
+        [
+         220,
+         -2.624
+        ],
+        [
+         225,
+         -2.86
+        ],
+        [
+         230,
+         -2.559
+        ],
+        [
+         235,
+         -2.527
+        ],
+        [
+         240,
+         -2.764
+        ],
+        [
+         245,
+         -3.001
+        ],
+        [
+         250,
+         -2.7
+        ],
+        [
+         255,
+         -2.668
+        ],
+        [
+         260,
+         -2.367
+        ],
+        [
+         265,
+         -1.798
+        ],
+        [
+         270,
+         -1.497
+        ],
+        [
+         275,
+         -1.465
+        ],
+        [
+         280,
+         -1.433
+        ],
+        [
+         285,
+         -1.669
+        ],
+        [
+         290,
+         -2.444
+        ],
+        [
+         295,
+         -2.143
+        ],
+        [
+         300,
+         -2.649
+        ],
+        [
+         305,
+         -2.348
+        ],
+        [
+         310,
+         -1.778
+        ],
+        [
+         315,
+         -1.746
+        ],
+        [
+         320,
+         -2.252
+        ],
+        [
+         325,
+         -2.758
+        ],
+        [
+         330,
+         -2.994
+        ],
+        [
+         335,
+         -2.693
+        ],
+        [
+         340,
+         -3.199
+        ],
+        [
+         345,
+         -3.705
+        ],
+        [
+         350,
+         -3.404
+        ],
+        [
+         355,
+         -3.103
+        ],
+        [
+         360,
+         -2.802
+        ],
+        [
+         365,
+         -2.77
+        ],
+        [
+         370,
+         -2.2
+        ],
+        [
+         375,
+         -2.437
+        ],
+        [
+         380,
+         -2.136
+        ],
+        [
+         385,
+         -2.104
+        ],
+        [
+         390,
+         -2.072
+        ],
+        [
+         395,
+         -1.771
+        ],
+        [
+         400,
+         -2.277
+        ],
+        [
+         405,
+         -2.245
+        ],
+        [
+         410,
+         -1.944
+        ],
+        [
+         415,
+         -1.912
+        ],
+        [
+         420,
+         -1.611
+        ],
+        [
+         425,
+         -1.848
+        ],
+        [
+         430,
+         -1.547
+        ],
+        [
+         435,
+         -1.246
+        ],
+        [
+         440,
+         -1.483
+        ],
+        [
+         445,
+         -1.989
+        ],
+        [
+         450,
+         -1.957
+        ],
+        [
+         455,
+         -2.194
+        ],
+        [
+         460,
+         -2.162
+        ],
+        [
+         465,
+         -2.13
+        ],
+        [
+         470,
+         -2.098
+        ],
+        [
+         475,
+         -2.334
+        ],
+        [
+         480,
+         -3.109
+        ],
+        [
+         485,
+         -3.346
+        ],
+        [
+         490,
+         -3.314
+        ],
+        [
+         495,
+         -3.282
+        ],
+        [
+         500,
+         -3.519
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4,
+       "label": "30%",
+       "lat": [
+        500,
+        -3.519
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One run could be luck, so I ran 10,000. At 20 percent, the middle bettor ended slightly below the start, and about half lost money. At 30 percent, 88 percent lost money.",
+     "speak": "One run could be luck, so I ran ten thousand. At 20 percent, the middle bettor ended slightly below the start, and about half lost money. At 30 percent, 88 percent lost money.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 378,
+       "w": 680,
+       "h": 64,
+       "text": "10,000 runs, middle bettor: 5% → 6.5× · 10% → 12× · 20% → 0.93×",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Half-Kelly: the flat top",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another self-test question. What does half-Kelly actually trade away, and what does it buy in return? Pause and decide.",
+     "ask": {
+      "q": "What does half-Kelly trade away, and what does it buy?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the top of the hill is flat",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The top of a smooth hill is flat, so stepping back costs very little height. Bet a fraction c of full Kelly, and you keep two c minus c squared of the best growth rate.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 90,
+       "size": 34,
+       "parts": [
+        [
+         "growth kept = ",
+         "a"
+        ],
+        [
+         "2c − c²",
+         "f",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "f",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At a half, that's one minus a quarter: 75 percent of the growth. Our simulation agrees. Half-Kelly's middle bettor grew at about 75 percent of full Kelly's compounding rate.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "eq": "c2",
+       "x": 400,
+       "y": 140,
+       "size": 30,
+       "parts": [
+        [
+         "at c = ½:  1 − ¼ = ",
+         "h"
+        ],
+        [
+         "75%",
+         "v",
+         "green"
+        ]
+       ]
+      },
+      {
+       "box": "keep",
+       "x": 60,
+       "y": 170,
+       "w": 330,
+       "h": 80,
+       "text": "gives up: ¼ of growth",
+       "sub": "in the flat part of the hill",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In return, the bet is halved, so each bet's variance falls to a quarter. And the drawdowns, the falls from a peak, shrink a lot.",
+     "do": [
+      {
+       "box": "buy",
+       "x": 410,
+       "y": 170,
+       "w": 330,
+       "h": 80,
+       "text": "buys: ¼ of the variance",
+       "sub": "and much smaller drawdowns",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In my 10,000 simulated runs of 100 flips, full Kelly fell 50 percent or more from a peak in 72 percent of runs. Half-Kelly did that in only 11 percent. Its typical deepest fall was 34 percent, against 59 for full Kelly.",
+     "speak": "In my ten thousand simulated runs of 100 flips, full Kelly fell 50 percent or more from a peak in 72 percent of runs. Half-Kelly did that in only 11 percent. Its typical deepest fall was 34 percent, against 59 for full Kelly.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 170,
+       "y": 265,
+       "w": 460,
+       "h": 170,
+       "title": "chance of a 50% fall from a peak, in 100 flips",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        118
+       ],
+       "xt": [
+        [
+         1,
+         "½ Kelly"
+        ],
+        [
+         2,
+         "full Kelly"
+        ]
+       ],
+       "yt": [
+        [
+         50,
+         "50%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "db",
+       "chart": "d",
+       "data": [
+        [
+         1,
+         11.0,
+         "11%",
+         "green"
+        ],
+        [
+         2,
+         72.0,
+         "72%",
+         "red"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your edge is a guess",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a second reason to bet less. That 55 percent is an estimate. Suppose the coin really lands heads 52.5 percent of the time.",
+     "speak": "There's a second reason to bet less. That 55 percent is an estimate. Suppose the coin really lands heads 52 point five percent of the time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Kelly amplifies the edge you feed it",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "th",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 76,
+       "text": "you think: 55%",
+       "sub": "so you bet 10%",
+       "tone": "blue"
+      },
+      {
+       "box": "tr",
+       "x": 410,
+       "y": 70,
+       "w": 330,
+       "h": 76,
+       "text": "really: 52.5%",
+       "sub": "true Kelly is 5%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then true Kelly is 5 percent, and your 10 percent is secretly double Kelly. Zero growth. Kelly amplifies whatever edge you feed it, including one you only imagined.",
+     "do": [
+      {
+       "box": "sx",
+       "x": 110,
+       "y": 170,
+       "w": 580,
+       "h": 64,
+       "text": "your 10% = secretly 2× Kelly = zero growth",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Self-test question. Why is a backtested win rate a risky number to plug straight into the Kelly formula? Pause and decide.",
+     "ask": {
+      "q": "Why is a backtested win rate risky to plug into Kelly?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "It's an estimate, with its own error, and a backtest on the data it was tuned on is optimistic. An inflated edge gives an oversized bet: the overbetting zone, where growth can turn negative even though the true, smaller edge is real.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 255,
+       "w": 330,
+       "h": 76,
+       "text": "an estimate",
+       "sub": "it has its own error",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 255,
+       "w": 330,
+       "h": 76,
+       "text": "in-sample is optimistic",
+       "sub": "so the bet comes out too big",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The desk's carry-basket test found that 5.7 years of out-of-sample data on 7 currency pairs gives a Sharpe ratio standard error of 0.41. That test was too small to tell. An edge known only to within a few tenths of a Sharpe point is exactly what makes full Kelly dangerous.",
+     "speak": "The desk's carry-basket test found that 5 point seven years of out-of-sample data on 7 currency pairs gives a Sharpe ratio standard error of nought point four one. That test was too small to tell. An edge known only to within a few tenths of a Sharpe point is exactly what makes full Kelly dangerous.",
+     "do": [
+      {
+       "box": "se",
+       "x": 60,
+       "y": 355,
+       "w": 680,
+       "h": 70,
+       "text": "carry-basket test: Sharpe error bar ±0.41",
+       "sub": "fx-factor-book-v2 · too small to tell",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "LTCM: small edges, calm years",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It actually happened. Long-Term Capital Management, LTCM, was founded in 1994 by John Meriwether. Its partners included Myron Scholes and Robert Merton, who shared the 1997 Nobel prize in economics.",
+     "speak": "It actually happened. Long-Term Capital Management, L T C M, was founded in 1994 by John Merry wether. Its partners included Myron Sholes and Robert Merton, who shared the 1997 Nobel prize in economics.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: LTCM",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "fund",
+       "name": "bank",
+       "x": 50,
+       "y": 70,
+       "s": 0.85,
+       "label": "LTCM, 1994",
+       "tone": "blue"
+      },
+      {
+       "box": "who",
+       "x": 200,
+       "y": 80,
+       "w": 550,
+       "h": 76,
+       "text": "Meriwether, Scholes, Merton",
+       "sub": "Nobel prize, 1997",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its core trades were convergence bets. Buy a slightly cheap bond, sell a near-identical slightly rich one, and wait for the small gap between them to close.",
+     "do": [
+      {
+       "box": "cv",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 76,
+       "text": "buy slightly cheap, sell near-identical slightly rich",
+       "sub": "wait for the small gap to close",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Each gap was tiny, and in the calm years the spreads barely moved. A tiny edge over a tiny measured variance recommends enormous leverage. The fund made roughly 40 percent a year after fees in 1995 and 1996.",
+     "do": [
+      {
+       "box": "lv",
+       "x": 60,
+       "y": 290,
+       "w": 330,
+       "h": 76,
+       "text": "tiny μ, tiny σ²",
+       "sub": "→ huge f*",
+       "tone": "amber"
+      },
+      {
+       "box": "rt",
+       "x": 410,
+       "y": 290,
+       "w": 330,
+       "h": 76,
+       "text": "about 40% a year",
+       "sub": "1995 and 1996",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In early 1998 it held well over 100 billion dollars of assets on under 5 billion of capital, roughly 25 to 1. It had handed capital back to outside investors at the end of 1997, which put more leverage on the same positions.",
+     "do": [
+      {
+       "note": "lev",
+       "x": 400,
+       "y": 405,
+       "text": "early 1998: over $100bn on under $5bn, about 25 to 1",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "August 1998",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On 17 August 1998, Russia devalued the rouble and defaulted on its domestic debt. Investors everywhere ran to the safest, most liquid assets.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the true variance arrives",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "Russia\ndefaults",
+       "sub": "17 Aug 1998",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The spreads LTCM was betting would narrow widened instead. Across markets and countries that had looked unrelated, all at the same time.",
+     "speak": "The spreads L T C M was betting would narrow widened instead. Across markets and countries that had looked unrelated, all at the same time.",
+     "do": [
+      {
+       "box": "b",
+       "x": 290,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "spreads\nwiden together",
+       "sub": "correlations jump",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Lenders demanded more collateral. Much of the market knew roughly what LTCM held, so selling into it was expensive.",
+     "speak": "Lenders demanded more collateral. Much of the market knew roughly what L T C M held, so selling into it was expensive.",
+     "do": [
+      {
+       "box": "c",
+       "x": 540,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "lenders want\ncollateral",
+       "sub": "forced selling",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It lost 1.8 billion dollars in August alone. Its capital fell to 2.3 billion, against 4.8 billion at the start of the year. By late September it had lost about 4.6 billion, most of its capital.",
+     "speak": "It lost 1 point eight billion dollars in August alone. Its capital fell to 2 point three billion, against 4 point eight billion at the start of the year. By late September it had lost about 4 point six billion, most of its capital.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 195,
+       "w": 420,
+       "h": 235,
+       "title": "capital, $ billion",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        5.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "start 1998"
+        ],
+        [
+         2,
+         "end Aug"
+        ],
+        [
+         3,
+         "late Sep"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "kb",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         4.8,
+         "4.8",
+         "blue"
+        ],
+        [
+         2,
+         2.3,
+         "2.3",
+         "amber"
+        ],
+        [
+         3,
+         0.2,
+         "most lost",
+         "red"
+        ]
+       ],
+       "bw": 56
+      }
+     ]
+    },
+    {
+     "say": "On 23 September, the New York Fed gathered fourteen banks and brokers, who put in about 3.6 billion dollars to take over the portfolio and wind it down. Many trades did converge later, after the fund could no longer hold them.",
+     "speak": "On 23 September, the New York Fed gathered fourteen banks and brokers, who put in about 3 point six billion dollars to take over the portfolio and wind it down. Many trades did converge later, after the fund could no longer hold them.",
+     "do": [
+      {
+       "box": "f",
+       "x": 490,
+       "y": 210,
+       "w": 270,
+       "h": 110,
+       "text": "23 Sep: 14 banks",
+       "sub": "about $3.6bn takeover",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "g",
+       "x": 490,
+       "y": 335,
+       "w": 270,
+       "h": 90,
+       "text": "trades converged",
+       "sub": "too late",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same edge, two variances",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's illustrative numbers, not LTCM's books. A convergence trade drifts 1 percent a year. Measured over calm years, its volatility is also 1 percent. So f star is 0.01 over 0.0001: 100 times leverage.",
+     "speak": "Now the lesson's illustrative numbers, not LTCM's books. A convergence trade drifts 1 percent a year. Measured over calm years, its volatility is also 1 percent. So f star is nought point nought one over nought point nought nought nought one: 100 times leverage.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "illustrative numbers, not LTCM's books",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "a",
+       "x": 210,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "calm σ = 1%:  f* = ",
+         "a",
+         "green"
+        ],
+        [
+         "100×",
+         "v",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On that estimate, 25 times leverage looks conservative, about quarter-Kelly. Its expected growth is about 21.9 percent a year.",
+     "speak": "On that estimate, 25 times leverage looks conservative, about quarter-Kelly. Its expected growth is about 21 point nine percent a year.",
+     "do": [
+      {
+       "chart": "l",
+       "x": 40,
+       "y": 130,
+       "w": 720,
+       "h": 300,
+       "title": "growth per year, % (drift 1% a year)",
+       "xd": [
+        0,
+        42
+       ],
+       "yd": [
+        -35,
+        35
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -30,
+         "−30"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         30,
+         "+30"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0×"
+        ],
+        [
+         11,
+         "11×"
+        ],
+        [
+         22,
+         "22×"
+        ],
+        [
+         25,
+         "25×"
+        ],
+        [
+         40,
+         "40×"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "cm",
+       "chart": "l",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         2,
+         1.98
+        ],
+        [
+         4,
+         3.92
+        ],
+        [
+         6,
+         5.82
+        ],
+        [
+         8,
+         7.68
+        ],
+        [
+         10,
+         9.5
+        ],
+        [
+         12,
+         11.28
+        ],
+        [
+         14,
+         13.02
+        ],
+        [
+         16,
+         14.72
+        ],
+        [
+         18,
+         16.38
+        ],
+        [
+         20,
+         18.0
+        ],
+        [
+         22,
+         19.58
+        ],
+        [
+         24,
+         21.12
+        ],
+        [
+         26,
+         22.62
+        ],
+        [
+         28,
+         24.08
+        ],
+        [
+         30,
+         25.5
+        ],
+        [
+         32,
+         26.88
+        ],
+        [
+         34,
+         28.22
+        ],
+        [
+         36,
+         29.52
+        ],
+        [
+         38,
+         30.78
+        ],
+        [
+         40,
+         32.0
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "label": "calm σ 1%",
+       "lat": [
+        34,
+        28.22
+       ],
+       "ldy": -18
+      },
+      {
+       "dot": "d1",
+       "chart": "l",
+       "at": [
+        25,
+        21.88
+       ],
+       "text": "25×: +21.9%",
+       "dy": -16,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose the true volatility, including the crisis states the calm sample left out, is 3 percent. Then f star is only about 11 times, and double Kelly is about 22 times.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 590,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "true σ = 3%:  f* ≈ ",
+         "a",
+         "red"
+        ],
+        [
+         "11×",
+         "v",
+         "red"
+        ]
+       ]
+      },
+      {
+       "series": "tr",
+       "chart": "l",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         2,
+         1.82
+        ],
+        [
+         4,
+         3.28
+        ],
+        [
+         6,
+         4.38
+        ],
+        [
+         8,
+         5.12
+        ],
+        [
+         10,
+         5.5
+        ],
+        [
+         12,
+         5.52
+        ],
+        [
+         14,
+         5.18
+        ],
+        [
+         16,
+         4.48
+        ],
+        [
+         18,
+         3.42
+        ],
+        [
+         20,
+         2.0
+        ],
+        [
+         22,
+         0.22
+        ],
+        [
+         24,
+         -1.92
+        ],
+        [
+         26,
+         -4.42
+        ],
+        [
+         28,
+         -7.28
+        ],
+        [
+         30,
+         -10.5
+        ],
+        [
+         32,
+         -14.08
+        ],
+        [
+         34,
+         -18.02
+        ],
+        [
+         36,
+         -22.32
+        ],
+        [
+         38,
+         -26.98
+        ],
+        [
+         40,
+         -32.0
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "label": "true σ 3%",
+       "lat": [
+        36,
+        -22.32
+       ],
+       "ldy": 18
+      }
+     ]
+    },
+    {
+     "say": "The same 25 times is now past the zero-growth point. Growth is about minus 3.1 percent a year. The edge didn't change. Only the variance estimate did. Tripling sigma cut f star ninefold.",
+     "speak": "The same 25 times is now past the zero-growth point. Growth is about minus 3 point one percent a year. The edge didn't change. Only the variance estimate did. Tripling sigma cut f star ninefold.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "l",
+       "at": [
+        25,
+        -3.12
+       ],
+       "text": "25×: −3.1%",
+       "dy": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Kelly's derivation assumes three things. You know your edge and variance. The bets are independent repeats. And you can keep betting after a loss.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three assumptions, all broken",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 70,
+       "w": 230,
+       "h": 120,
+       "text": "known\nμ and σ²",
+       "sub": "from a calm sample",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a2",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 120,
+       "text": "independent\nbets",
+       "sub": "one correlated bet",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a3",
+       "x": 530,
+       "y": 70,
+       "w": 230,
+       "h": 120,
+       "text": "keep playing\nafter losses",
+       "sub": "margin calls",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "LTCM broke all three: a calm-sample variance, positions that became one correlated bet, and margin calls before the long run arrived.",
+     "speak": "L T C M broke all three: a calm-sample variance, positions that became one correlated bet, and margin calls before the long run arrived.",
+     "do": [
+      {
+       "cross": "a1"
+      },
+      {
+       "cross": "a2"
+      },
+      {
+       "cross": "a3"
+      }
+     ]
+    },
+    {
+     "say": "Kelly never bets the whole bankroll, so in theory it never hits zero. In practice, ruin is a level above zero, set by your lenders.",
+     "do": [
+      {
+       "box": "ruin",
+       "x": 110,
+       "y": 215,
+       "w": 580,
+       "h": 64,
+       "text": "ruin is a level above zero, set by lenders",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The lesson's drill: it's 21 August 1998, your book is near full Kelly, and volatility has tripled. Because Kelly is one over the variance, the right size is now a ninth. You're holding about nine times Kelly.",
+     "do": [
+      {
+       "box": "nine",
+       "x": 60,
+       "y": 300,
+       "w": 330,
+       "h": 110,
+       "text": "σ ×3 → size ÷9",
+       "sub": "you hold about 9× Kelly",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Halving the book feels decisive, but half of nine times Kelly is still about four and a half times: growth still negative. The formula says re-estimate the volatility and cut toward the new Kelly size, taking the loss now, to stay alive. LTCM held its positions.",
+     "do": [
+      {
+       "box": "half",
+       "x": 410,
+       "y": 300,
+       "w": 330,
+       "h": 110,
+       "text": "halve it? still 4.5×",
+       "sub": "cut to the new size",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Kelly's 1956 paper, written at Bell Labs, was information theory, not investing: how fast a gambler with a noisy private edge could grow a bankroll.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a ceiling, not a target",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "1956: John Kelly",
+       "sub": "Bell Labs, information theory",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Ed Thorp carried it into blackjack, where card counting gave a computable edge, in Beat the Dealer. Then into investing, where he argued for fractional Kelly as a risk control.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "Ed Thorp",
+       "sub": "blackjack, then fractional Kelly",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Today, full Kelly is treated as a ceiling, not a target. Desks size well below it: the inputs are estimates, and Kelly ignores drawdown limits, redemptions, margin calls and correlation.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 90,
+       "text": "full Kelly = the ceiling; size well below",
+       "sub": "estimates, drawdown limits, margin calls, correlation",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Most systematic desks run volatility targeting, Kelly's robust cousin: scale down as recent volatility rises, so dollar risk stays roughly constant. Our own position sizer risks a fixed percent of equity off the volatility forecast, and that percent is the c times f star that should sit well under full Kelly.",
+     "do": [
+      {
+       "box": "vt",
+       "x": 60,
+       "y": 305,
+       "w": 330,
+       "h": 110,
+       "text": "vol targeting",
+       "sub": "Kelly's robust cousin",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "ps",
+       "x": 410,
+       "y": 305,
+       "w": 330,
+       "h": 110,
+       "text": "our position sizer",
+       "sub": "fixed % = c × f*",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common pitfalls. One: plugging in a backtested win rate or Sharpe ratio as if it were the true edge. It's optimistic, and Kelly turns it into an oversized bet.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four ways Kelly quietly goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "1. a backtested\nedge as the truth",
+       "sub": "too big a bet",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: sizing every position to its own Kelly fraction, then holding them all. Correlated positions move together, so the whole book is overbet.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "2. each position\nat its own Kelly",
+       "sub": "correlated book is overbet",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: growth-optimal says nothing about a smooth ride. Full Kelly's path routinely includes falls of 50 percent or worse, which few people will sit through.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "3. fastest growth\n≠ survivable ride",
+       "sub": "50% falls are normal",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: a volatility that misses fat tails. Real returns have bigger shocks than a plain historical sigma shows, which the next lesson, extreme value theory, measures.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "4. a σ that misses\nthe fat tails",
+       "sub": "size below the formula",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk tested? Kelly sizing itself has not been tested here. No strategy here has an out-of-sample edge measured precisely enough to feed the formula.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "nt",
+       "x": 110,
+       "y": 70,
+       "w": 580,
+       "h": 80,
+       "text": "Kelly sizing: not tested here",
+       "sub": "no edge measured precisely enough",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson sets out a test. Take the carry basket, daily from 2005, and estimate drift and variance walk-forward, using only earlier data each month.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 180,
+       "w": 220,
+       "h": 110,
+       "text": "carry basket\nfrom 2005",
+       "sub": "walk-forward μ, σ²",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Size it at a quarter, a half and full Kelly. Record growth and the worst drawdown after spread and financing costs.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 290,
+       "y": 180,
+       "w": 220,
+       "h": 110,
+       "text": "¼, ½, full\nKelly",
+       "sub": "after costs",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The gate is fixed in advance. Half-Kelly passes only if it beats volatility-targeted sizing on growth per unit of drawdown, at the same average risk. Full Kelly is expected to fail.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 540,
+       "y": 180,
+       "w": 220,
+       "h": 110,
+       "text": "gate: beat\nvol targeting",
+       "sub": "growth per drawdown",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The carry-basket test we do have was too small to tell, and its out-of-sample Sharpe shouldn't be quoted as an edge. So read all this as description, not advice.",
+     "do": [
+      {
+       "box": "u",
+       "x": 60,
+       "y": 325,
+       "w": 680,
+       "h": 80,
+       "text": "carry-basket test: too small to tell",
+       "sub": "not an edge to feed into Kelly",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Wealth multiplies, so maximise the long-run growth rate, not the average. For an even-money bet that gives f star equals two p minus one: bet your edge. For markets, edge over variance.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "maximise growth: f* = 2p − 1, or μ / σ²",
+       "sub": "bet your edge, over your variance",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Growth is a hill. It peaks at full Kelly, falls to zero at twice Kelly, and goes negative beyond, even with a real edge. Half-Kelly keeps about three quarters of the growth for far less pain.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "zero growth at 2× Kelly",
+       "sub": "half-Kelly keeps about 75% of the growth",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And your edge and your variance are guesses. A calm-years variance is how LTCM's leverage went from aggressive to fatal. Size well below full Kelly, on an edge tested out of sample.",
+     "speak": "And your edge and your variance are guesses. A calm-years variance is how L T C M's leverage went from aggressive to fatal. Size well below full Kelly, on an edge tested out of sample.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "the inputs are guesses",
+       "sub": "a calm σ made LTCM's 25 to 1 fatal",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live Kelly calculator, a growth-curve slider and practice rounds to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live calculator, the growth curve, practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

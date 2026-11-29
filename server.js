@@ -8941,7 +8941,9 @@ app.get('/api/residual-fx8-forward', async (_req, res) => {
     const raw = await kv.get('residual_fx8_forward_v1').catch(() => null), p = raw ? JSON.parse(raw) : null, payload = p?.data ?? p;
     if (!payload?.latest) return res.json({ ok: false, error: 'no record yet: the Railway recorder runs nightly at 22:40 London (service residualFx8Forward)' });
     const craw = await kv.get('residual_fx8_carry_forward_v1').catch(() => null), cp = craw ? JSON.parse(craw) : null;
-    res.json({ ok: true, ...payload, carryShadow: cp?.data ?? null });
+    // the last recorder run in this process (since the last deploy): what it printed or why it failed, so a broken night is visible
+    const lr = await kv.get('residual_fx8_forward_lastrun_v1').catch(() => null), lastRun = lr ? JSON.parse(lr) : null;
+    res.json({ ok: true, ...payload, carryShadow: cp?.data ?? null, lastRun });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Nightly recorder on Railway (owner 2026-11-28: nothing runs on the laptop, so the record stalled after 2026-11-12).
@@ -8958,7 +8960,11 @@ let _rfx8Run = null;
 function _rfx8Tick(source) {
   if (_rfx8Run && !_rfx8Run.done) return _rfx8Run;
   const run = { startedAt: Date.now(), done: false, source };
+  // progress is also written to KV (permanent), because Railway redeploys often and an in-memory note dies with the process
+  const note = stage => kv.put('residual_fx8_forward_lastrun_v1', JSON.stringify({ source, startedAt: new Date(run.startedAt).toISOString(),
+    at: new Date().toISOString(), stage, result: run.result ?? null, error: run.error ?? null })).catch(() => {});
   run.promise = (async () => {
+    await note('started');
     fs.mkdirSync(_RFX8_DIR, { recursive: true });
     for (const [name, key] of _RFX8_FILES) {
       const v = await kv.getStrict(key), file = path.join(_RFX8_DIR, name);
@@ -8974,6 +8980,7 @@ function _rfx8Tick(source) {
     const summary = JSON.parse(fs.readFileSync(path.join(_RFX8_DIR, 'summary.json'), 'utf8'));
     summary.recorder = 'railway';
     await kv.put('residual_fx8_forward_v1', JSON.stringify({ key: 'residual_fx8_forward_v1', data: summary, timestamp: Date.now() }));
+    await note('main record saved; carry shadow running');
     // The carry-guard shadow (forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md) runs after the main record, reading its
     // financing log. Its own files and summary live under residual_fx8_carry_forward_*; a failure here never touches the main record.
     let shadow = 'carry shadow: not run';
@@ -8998,7 +9005,7 @@ function _rfx8Tick(source) {
   })()
     .then(r => { run.result = r; console.log(`[residual-fx8-forward] ${source}: ${r}`); })
     .catch(e => { run.error = e?.message || String(e); console.error('[residual-fx8-forward]', run.error); })
-    .finally(() => { run.done = true; });
+    .finally(() => { run.done = true; return note(run.error ? 'failed' : 'done'); });
   _rfx8Run = run;
   return run;
 }
@@ -9010,7 +9017,9 @@ if (process.env.OANDA_KEY && process.env.OANDA_ACCOUNT_ID && svcEnabled('residua
   setTimeout(async () => {
     try {
       const raw = await kv.get('residual_fx8_forward_v1'), p = raw ? JSON.parse(raw) : null, asOf = Date.parse((p?.data ?? p)?.asOf ?? 0);
-      if (!(asOf > Date.now() - 24 * 3600_000)) svcRun('residualFx8Forward', () => _rfx8Tick('boot catch-up').promise);
+      const shadow = await kv.get('residual_fx8_carry_forward_v1');
+      // also when the carry shadow has never saved a summary (a re-run of the main record is idempotent: rows are de-duplicated by date)
+      if (!(asOf > Date.now() - 24 * 3600_000) || !shadow) svcRun('residualFx8Forward', () => _rfx8Tick(shadow ? 'boot catch-up' : 'boot: shadow missing').promise);
     } catch (e) { console.error('[residual-fx8-forward] boot check:', e.message); }
   }, 3 * 60_000);
   console.log('[residual-fx8-forward] nightly recorder armed at 22:40 London (SVC_RESIDUAL_FX8_FORWARD=0 to disable)');
@@ -46668,7 +46677,7 @@ function tdeStartBackfillJob(pairs, { incremental, gapFill = true, macro = true 
       if (!incremental) { tdeResetBackfillStore(); onLog('full rebuild — event log + state reset once (pairs accumulate)'); }
 
       let report = null;
-      for (const pair of runPairs) {
+      for (const [pairIdx, pair] of runPairs.entries()) {
         let contextByDate = fredHist ? _macroContextByDate(pair, fredHist) : null;
         if (fredHist) onLog(`${pair}: macro context ${contextByDate && Object.keys(contextByDate).length ? `${Object.keys(contextByDate).length} days` : 'none (no riskSens driver) — macro-neutral'}`);
         // oi context is a separate, narrower archive (NQ/gold realistically — CME OI
@@ -46681,7 +46690,7 @@ function tdeStartBackfillJob(pairs, { incremental, gapFill = true, macro = true 
           for (const [date, oi] of Object.entries(oiByDate)) contextByDate[date] = { ...(contextByDate[date] || {}), oi };
           onLog(`${pair}: oi context ${oiDays} day(s) (archive-limited — CME serves no OI history, forward-only)`);
         }
-        report = await tdeRunBackfill([pair], { incremental: true, gapFill, contextByDate, onLog });
+        report = await tdeRunBackfill([pair], { incremental: true, gapFill, contextByDate, onLog, skipFit: pairIdx < runPairs.length - 1 });   // fit once, on the last pair (see runBackfill)
       }
       job.status = 'done'; job.report = report;
     } catch (e) {
@@ -46796,7 +46805,10 @@ app.get('/api/trade-decision/macro-verdict', (_req, res) => {
 const TDE_CFG_KEY = 'trade_decision_cfg';
 const TDE_CFG_DEFAULTS = {
   backfill_utc: process.env.TDE_BACKFILL_UTC || '03:05',
-  backfill_daily: !['0', 'false', 'off'].includes(String(process.env.TDE_BACKFILL_DAILY ?? '').toLowerCase()),
+  // OFF by default (2026-11-27): the daily top-up replays years of M1 for every pair (its progress file does not survive a deploy) and refits a model whose own report says it cannot discriminate
+  // (Trade_Decision_Engine/FIT_FINDINGS.md); it held ~2-3 GB at 03:05 UTC. The stored modelV1 and the decide API are unaffected. The runtime config lives in a KV key Railway does not keep across
+  // restarts, so the default itself has to be off. TDE_BACKFILL_DAILY=on (or 1/true) turns it back on.
+  backfill_daily: ['1', 'true', 'on'].includes(String(process.env.TDE_BACKFILL_DAILY ?? '').toLowerCase()),
   gap_fill: true,   // top the parquet history up from live OANDA M1 before replaying
 };
 let _tdeCfgCache = null, _tdeCfgCacheAt = 0;

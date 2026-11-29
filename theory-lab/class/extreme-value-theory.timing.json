@@ -1,0 +1,1937 @@
+{
+ "slug": "extreme-value-theory",
+ "hash": "4668bb0e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1168.422,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.885,
+     "Here are five hundred days of losses from a trading book."
+    ],
+    [
+     6.165,
+     8.597,
+     "That's about two years of daily data."
+    ],
+    [
+     8.877,
+     11.267,
+     "Up means a loss, down means a gain."
+    ]
+   ],
+   "end": 11.267
+  },
+  {
+   "start": 12.017,
+   "sents": [
+    [
+     12.017,
+     14.811,
+     "It's simulated, but it looks like real markets."
+    ],
+    [
+     15.091,
+     16.798,
+     "Most days are small."
+    ],
+    [
+     17.078,
+     19.361,
+     "Now and then a big one sticks out."
+    ]
+   ],
+   "end": 19.361
+  },
+  {
+   "start": 20.111,
+   "sents": [
+    [
+     20.111,
+     22.308,
+     "Is that worst day your worst case?"
+    ],
+    [
+     22.588,
+     23.441,
+     "No."
+    ],
+    [
+     23.721,
+     26.985,
+     "It's your worst day so far, not your worst possible day."
+    ]
+   ],
+   "end": 26.985
+  },
+  {
+   "start": 27.735,
+   "sents": [
+    [
+     27.735,
+     36.247,
+     "Yet the rare day you haven't seen, a flash crash, a surprise central bank decision, is the one that decides whether a leveraged strategy survives."
+    ],
+    [
+     36.527,
+     41.285,
+     "Extreme value theory, EVT for short, is the honest way to talk about it."
+    ]
+   ],
+   "end": 41.285
+  },
+  {
+   "start": 42.585,
+   "sents": [
+    [
+     42.585,
+     44.867,
+     "Here's the everyday picture first."
+    ],
+    [
+     45.147,
+     47.537,
+     "Seismologists have the same problem."
+    ],
+    [
+     47.817,
+     54.387,
+     "The quakes that matter most are so rare that one region's history may hold none at all, yet insurers still need a number."
+    ]
+   ],
+   "end": 54.387
+  },
+  {
+   "start": 55.137,
+   "sents": [
+    [
+     55.137,
+     57.399,
+     "The trick: don't model every tremor."
+    ],
+    [
+     57.679,
+     60.345,
+     "Most behave nothing like a catastrophe."
+    ],
+    [
+     60.625,
+     63.249,
+     "Throw away everything below a high bar."
+    ]
+   ],
+   "end": 63.249
+  },
+  {
+   "start": 63.999,
+   "sents": [
+    [
+     63.999,
+     67.114,
+     "Then study only how far the big ones overshot it."
+    ],
+    [
+     67.394,
+     72.813,
+     "That pattern settles into one small family of shapes, almost whatever the full data looked like."
+    ]
+   ],
+   "end": 72.813
+  },
+  {
+   "start": 73.563,
+   "sents": [
+    [
+     73.563,
+     78.704,
+     "You met the bell curve in the stats primer: averages of almost anything end up bell shaped."
+    ],
+    [
+     78.984,
+     83.592,
+     "Extremes of almost anything end up in one small family of extreme shapes."
+    ]
+   ],
+   "end": 83.592
+  },
+  {
+   "start": 84.342,
+   "sents": [
+    [
+     84.342,
+     87.499,
+     "Then let the fitted shape reach a little past your data."
+    ],
+    [
+     87.779,
+     92.281,
+     "You're still stretching past what you've seen, but it's a principled stretch, not magic."
+    ]
+   ],
+   "end": 92.281
+  },
+  {
+   "start": 93.581,
+   "sents": [
+    [
+     93.581,
+     97.506,
+     "Before we fix anything, we need the two numbers we're trying to estimate."
+    ],
+    [
+     97.786,
+     100.111,
+     "First, VaR, short for value at risk."
+    ]
+   ],
+   "end": 100.111
+  },
+  {
+   "start": 100.861,
+   "sents": [
+    [
+     100.861,
+     103.592,
+     "Call a loss L, where a bigger number is worse."
+    ],
+    [
+     103.872,
+     108.672,
+     "Pick a confidence level, p, usually 0.95 or 0.99."
+    ]
+   ],
+   "end": 108.672
+  },
+  {
+   "start": 109.422,
+   "sents": [
+    [
+     109.422,
+     114.819,
+     "VaR at 0.99 is the loss level you only expect to beat one day in a hundred."
+    ],
+    [
+     115.099,
+     118.214,
+     "It's simply the 99th percentile of your losses."
+    ]
+   ],
+   "end": 118.214
+  },
+  {
+   "start": 118.964,
+   "sents": [
+    [
+     118.964,
+     123.764,
+     "Think of it as a line in the sand: past here, it's one of my worst one percent of days."
+    ],
+    [
+     124.044,
+     126.113,
+     "VaR draws the line and stops."
+    ],
+    [
+     126.393,
+     129.679,
+     "It says nothing about how bad things get once you're past it."
+    ]
+   ],
+   "end": 129.679
+  },
+  {
+   "start": 130.979,
+   "sents": [
+    [
+     130.979,
+     133.347,
+     "Picture two books with the same line."
+    ],
+    [
+     133.627,
+     135.973,
+     "In one, the bad days barely cross it."
+    ],
+    [
+     136.253,
+     139.197,
+     "In the other, now and then they run ten times further."
+    ],
+    [
+     139.477,
+     141.867,
+     "VaR gives both the identical number."
+    ]
+   ],
+   "end": 141.867
+  },
+  {
+   "start": 142.617,
+   "sents": [
+    [
+     142.617,
+     146.649,
+     "So we add a second number: CVaR, also called expected shortfall."
+    ]
+   ],
+   "end": 146.649
+  },
+  {
+   "start": 147.399,
+   "sents": [
+    [
+     147.399,
+     153.628,
+     "It's the average loss, given that you're already past the VaR line: how bad it typically gets once you're in the tail."
+    ]
+   ],
+   "end": 153.628
+  },
+  {
+   "start": 154.378,
+   "sents": [
+    [
+     154.378,
+     156.063,
+     "A self-test question."
+    ],
+    [
+     156.343,
+     159.821,
+     "Risk people call CVaR coherent, and plain VaR not."
+    ],
+    [
+     160.101,
+     160.954,
+     "Why?"
+    ],
+    [
+     161.234,
+     163.602,
+     "Think about combining two positions."
+    ],
+    [
+     163.882,
+     165.503,
+     "Pause and decide."
+    ]
+   ],
+   "end": 165.503,
+   "ask": {
+    "q": "Why is CVaR a coherent risk measure when plain VaR is not?",
+    "at": 165.503,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 175.253,
+   "sents": [
+    [
+     175.253,
+     181.824,
+     "One rule a sane risk measure must keep: combining two positions should never look riskier than the two risks added up."
+    ],
+    [
+     182.104,
+     184.045,
+     "That's called subadditivity."
+    ]
+   ],
+   "end": 184.045
+  },
+  {
+   "start": 184.795,
+   "sents": [
+    [
+     184.795,
+     191.195,
+     "VaR looks at one cutoff point and ignores the shape beyond it, so in constructed examples it can break that rule."
+    ],
+    [
+     191.475,
+     194.59,
+     "CVaR averages over the whole tail, so it can't."
+    ],
+    [
+     194.87,
+     200.779,
+     "After 2008, bank regulators moved their tail measure from VaR toward expected shortfall."
+    ]
+   ],
+   "end": 200.779
+  },
+  {
+   "start": 202.079,
+   "sents": [
+    [
+     202.079,
+     206.367,
+     "The direct way to get VaR is to sort your days and read the answer off."
+    ],
+    [
+     206.647,
+     210.573,
+     "VaR at p is the loss with a share one minus p of days beyond it."
+    ],
+    [
+     210.853,
+     213.413,
+     "CVaR is the average of those days."
+    ]
+   ],
+   "end": 213.413
+  },
+  {
+   "start": 214.163,
+   "sents": [
+    [
+     214.163,
+     221.117,
+     "That's honest, assumption-free, and exactly right, as long as you ask about a level well inside what your sample has seen."
+    ],
+    [
+     221.397,
+     223.232,
+     "The trouble is counting."
+    ],
+    [
+     223.512,
+     227.736,
+     "With n days, the level is built from about n times one minus p days."
+    ]
+   ],
+   "end": 227.736
+  },
+  {
+   "start": 228.486,
+   "sents": [
+    [
+     228.486,
+     234.587,
+     "With 500 days at 0.99, that's 500 times 0.01: five days."
+    ],
+    [
+     234.867,
+     236.617,
+     "Not many, but something."
+    ]
+   ],
+   "end": 236.617
+  },
+  {
+   "start": 237.367,
+   "sents": [
+    [
+     237.367,
+     242.401,
+     "At 0.995, a one-in-two-hundred-day loss, it's two and a half days."
+    ],
+    [
+     242.681,
+     246.095,
+     "The answer sits between your second and third worst days."
+    ]
+   ],
+   "end": 246.095
+  },
+  {
+   "start": 246.845,
+   "sents": [
+    [
+     246.845,
+     249.17,
+     "And a one-in-two-thousand-day loss?"
+    ],
+    [
+     249.45,
+     257.237,
+     "You'd need about 2,000 over 252, so roughly eight years of data, just to see one on average."
+    ]
+   ],
+   "end": 257.237
+  },
+  {
+   "start": 258.537,
+   "sents": [
+    [
+     258.537,
+     260.115,
+     "Self-test question."
+    ],
+    [
+     260.395,
+     266.774,
+     "Why can't two years of daily data give you a reliable one-in-two-thousand-day VaR by sorting and reading off?"
+    ],
+    [
+     267.054,
+     268.675,
+     "Pause and decide."
+    ]
+   ],
+   "end": 268.675,
+   "ask": {
+    "q": "Why can't 500 days of data give a reliable 1-in-2,000-day historical VaR?",
+    "at": 268.675,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 278.425,
+   "sents": [
+    [
+     278.425,
+     282.329,
+     "Because the event comes about once every eight years, and you have two."
+    ],
+    [
+     282.609,
+     286.535,
+     "The formula is asking for a data point past the edge of what you have."
+    ]
+   ],
+   "end": 286.535
+  },
+  {
+   "start": 287.285,
+   "sents": [
+    [
+     287.285,
+     291.637,
+     "Even the milder one-in-two-hundred level rests on about two and a half days."
+    ],
+    [
+     291.917,
+     299.746,
+     "In our simulated book, the three worst days were 5.68%, 3.69% and 3.48%."
+    ]
+   ],
+   "end": 299.746
+  },
+  {
+   "start": 300.496,
+   "sents": [
+    [
+     300.496,
+     304.507,
+     "Move the window a little, one of those days drops out, and the number swings."
+    ],
+    [
+     304.787,
+     306.664,
+     "Or think of Tuesdays."
+    ],
+    [
+     306.944,
+     312.363,
+     "A couple of hundred tell you what a typical Tuesday is like, not the worst one that could ever happen."
+    ]
+   ],
+   "end": 312.363
+  },
+  {
+   "start": 313.663,
+   "sents": [
+    [
+     313.663,
+     316.265,
+     "Why should extremes follow any pattern at all?"
+    ],
+    [
+     316.545,
+     318.252,
+     "Here's the foundation."
+    ],
+    [
+     318.532,
+     321.753,
+     "Take a big batch of draws and keep only the biggest."
+    ],
+    [
+     322.033,
+     324.849,
+     "Take another batch, keep its biggest, and so on."
+    ]
+   ],
+   "end": 324.849
+  },
+  {
+   "start": 325.599,
+   "sents": [
+    [
+     325.599,
+     338.335,
+     "Ronald Fisher and Leonard Tippett in 1928, made rigorous by Boris Gnedenko in 1943, showed that under fairly general conditions those maxima can only take one of three shapes."
+    ]
+   ],
+   "end": 338.335
+  },
+  {
+   "start": 339.085,
+   "sents": [
+    [
+     339.085,
+     344.973,
+     "The three are joined into one family, the generalized extreme value distribution, or GEV."
+    ],
+    [
+     345.253,
+     348.091,
+     "Averages of almost anything turn bell shaped."
+    ],
+    [
+     348.371,
+     351.784,
+     "Maxima of almost anything turn into a GEV shape."
+    ]
+   ],
+   "end": 351.784
+  },
+  {
+   "start": 352.534,
+   "sents": [
+    [
+     352.534,
+     356.246,
+     "So you don't have to know the full shape of daily currency returns."
+    ],
+    [
+     356.526,
+     359.833,
+     "The theorem pins the extremes to a small family for you."
+    ]
+   ],
+   "end": 359.833
+  },
+  {
+   "start": 361.133,
+   "sents": [
+    [
+     361.133,
+     365.783,
+     "The GEV works on block maxima, say the single worst day of each month."
+    ],
+    [
+     366.063,
+     368.901,
+     "That throws away every other day in the block."
+    ],
+    [
+     369.181,
+     374.087,
+     "Modern risk work prefers a thriftier method: peaks over threshold, or POT."
+    ]
+   ],
+   "end": 374.087
+  },
+  {
+   "start": 374.837,
+   "sents": [
+    [
+     374.837,
+     377.099,
+     "Pick a high bar, u, the threshold."
+    ],
+    [
+     377.379,
+     381.88,
+     "Here it's the 90th percentile of losses, about 1.0%."
+    ],
+    [
+     382.16,
+     385.061,
+     "Exactly fifty of our five hundred days clear it."
+    ]
+   ],
+   "end": 385.061
+  },
+  {
+   "start": 385.811,
+   "sents": [
+    [
+     385.811,
+     388.521,
+     "For each of those days, X is its loss."
+    ],
+    [
+     388.801,
+     393.259,
+     "The exceedance, Y, is how far past the bar it landed: X minus u."
+    ]
+   ],
+   "end": 393.259
+  },
+  {
+   "start": 394.009,
+   "sents": [
+    [
+     394.009,
+     408.729,
+     "A theorem by Balkema and de Haan, and independently Pickands, in 1974 and 1975, says that as the bar goes high enough, those overshoots follow one family: the generalized Pareto distribution, or GPD."
+    ]
+   ],
+   "end": 408.729
+  },
+  {
+   "start": 410.029,
+   "sents": [
+    [
+     410.029,
+     412.632,
+     "Here's the shape the overshoots settle into."
+    ],
+    [
+     412.912,
+     418.117,
+     "Start on the left: the chance the overshoot is bigger than y, given you already cleared the bar."
+    ]
+   ],
+   "end": 418.117
+  },
+  {
+   "start": 418.867,
+   "sents": [
+    [
+     418.867,
+     423.923,
+     "That's the given-it's-already-bad, how-much-worse question from the earthquakes, made precise."
+    ],
+    [
+     424.203,
+     425.761,
+     "The bar means given."
+    ]
+   ],
+   "end": 425.761
+  },
+  {
+   "start": 426.511,
+   "sents": [
+    [
+     426.511,
+     428.196,
+     "Beta is the scale."
+    ],
+    [
+     428.476,
+     433.084,
+     "It sets how big the overshoots typically run, a bit like a standard deviation."
+    ],
+    [
+     433.364,
+     435.113,
+     "It must be above zero."
+    ]
+   ],
+   "end": 435.113
+  },
+  {
+   "start": 435.863,
+   "sents": [
+    [
+     435.863,
+     437.421,
+     "Xi is the shape."
+    ],
+    [
+     437.701,
+     440.858,
+     "It appears twice: inside the bracket, and in the power."
+    ],
+    [
+     441.138,
+     444.359,
+     "It's the single most important number in the whole method."
+    ]
+   ],
+   "end": 444.359
+  },
+  {
+   "start": 445.109,
+   "sents": [
+    [
+     445.109,
+     446.88,
+     "Two more counts we'll need."
+    ],
+    [
+     447.16,
+     449.421,
+     "n is the total number of days."
+    ],
+    [
+     449.701,
+     451.877,
+     "n u is how many cleared the bar."
+    ],
+    [
+     452.157,
+     455.784,
+     "So n u over n estimates the chance of clearing it at all."
+    ]
+   ],
+   "end": 455.784
+  },
+  {
+   "start": 456.534,
+   "sents": [
+    [
+     456.534,
+     460.374,
+     "In our example that's fifty over five hundred, one day in ten."
+    ]
+   ],
+   "end": 460.374
+  },
+  {
+   "start": 461.674,
+   "sents": [
+    [
+     461.674,
+     465.109,
+     "The shape xi tells you what kind of tail you're facing."
+    ],
+    [
+     465.389,
+     469.463,
+     "Here are the three, each showing the chance an overshoot goes past y."
+    ]
+   ],
+   "end": 469.463
+  },
+  {
+   "start": 470.213,
+   "sents": [
+    [
+     470.213,
+     473.499,
+     "Xi above zero is a heavy tail, Pareto type."
+    ],
+    [
+     473.779,
+     479.048,
+     "The chance of a bigger loss fades only slowly, so huge losses stay possible far out."
+    ],
+    [
+     479.328,
+     482.912,
+     "That's the fat tail of market returns and insurance losses."
+    ]
+   ],
+   "end": 482.912
+  },
+  {
+   "start": 483.662,
+   "sents": [
+    [
+     483.662,
+     488.398,
+     "Xi equal to zero gives a plain exponential: a medium, textbook tail."
+    ]
+   ],
+   "end": 488.398
+  },
+  {
+   "start": 489.148,
+   "sents": [
+    [
+     489.148,
+     491.729,
+     "Xi below zero means a hard ceiling."
+    ],
+    [
+     492.009,
+     496.34,
+     "An overshoot can never pass a fixed limit, however much data you collect."
+    ],
+    [
+     496.62,
+     499.479,
+     "It's the least common case for financial losses."
+    ]
+   ],
+   "end": 499.479
+  },
+  {
+   "start": 500.779,
+   "sents": [
+    [
+     500.779,
+     502.357,
+     "Self-test question."
+    ],
+    [
+     502.637,
+     509.421,
+     "If a fit says xi is positive, what does that tell you about the tail, compared with xi below zero?"
+    ],
+    [
+     509.701,
+     511.323,
+     "Pause and decide."
+    ]
+   ],
+   "end": 511.323,
+   "ask": {
+    "q": "What does ξ > 0 tell you about the tail, and how is it different from ξ < 0?",
+    "at": 511.323,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 521.073,
+   "sents": [
+    [
+     521.073,
+     524.358,
+     "Positive xi is a genuinely heavy tail."
+    ],
+    [
+     524.638,
+     528.307,
+     "The chance of a bigger loss fades by a power, not exponentially."
+    ],
+    [
+     528.587,
+     532.235,
+     "Extreme outcomes stay meaningfully possible a long way out."
+    ]
+   ],
+   "end": 532.235
+  },
+  {
+   "start": 532.985,
+   "sents": [
+    [
+     532.985,
+     535.844,
+     "And if it's heavy enough, ordinary summaries break."
+    ],
+    [
+     536.124,
+     540.305,
+     "At xi of 0.5 or more there's no finite variance."
+    ],
+    [
+     540.585,
+     543.508,
+     "At 1 or more, there's not even a finite average."
+    ]
+   ],
+   "end": 543.508
+  },
+  {
+   "start": 544.258,
+   "sents": [
+    [
+     544.258,
+     549.421,
+     "Negative xi is the opposite: a hard ceiling on how big an overshoot can get."
+    ],
+    [
+     549.701,
+     552.645,
+     "Some physically capped quantities behave like that."
+    ],
+    [
+     552.925,
+     555.89,
+     "Financial losses have no strong reason to."
+    ]
+   ],
+   "end": 555.89
+  },
+  {
+   "start": 556.64,
+   "sents": [
+    [
+     556.64,
+     564.725,
+     "Fitting, by maximum likelihood, means picking the xi and beta that make the overshoots you actually saw as unsurprising as possible."
+    ]
+   ],
+   "end": 564.725
+  },
+  {
+   "start": 566.025,
+   "sents": [
+    [
+     566.025,
+     568.692,
+     "Choosing the threshold is a judgment call."
+    ],
+    [
+     568.972,
+     576.204,
+     "Push the bar from the 90th percentile up to the 98th, and with five hundred days you go from fifty overshoots down to ten."
+    ]
+   ],
+   "end": 576.204
+  },
+  {
+   "start": 576.954,
+   "sents": [
+    [
+     576.954,
+     583.333,
+     "Too low, and you break the theorem's premise: it only holds for a high enough bar, and ordinary days bias the fit."
+    ],
+    [
+     583.613,
+     587.559,
+     "Too high, and the fit rests on a handful of points and gets noisy."
+    ]
+   ],
+   "end": 587.559
+  },
+  {
+   "start": 588.309,
+   "sents": [
+    [
+     588.309,
+     595.669,
+     "So practitioners fit at a range of thresholds and look for a plateau, where xi and beta hardly change as the bar moves."
+    ],
+    [
+     595.949,
+     599.32,
+     "That's the sign the bar is high enough, with enough data left."
+    ]
+   ],
+   "end": 599.32
+  },
+  {
+   "start": 600.07,
+   "sents": [
+    [
+     600.07,
+     607.067,
+     "The fit is also checked with a diagnostic picture called a mean excess plot, never accepted blindly from one try."
+    ]
+   ],
+   "end": 607.067
+  },
+  {
+   "start": 608.367,
+   "sents": [
+    [
+     608.367,
+     610.842,
+     "Now turn the fitted tail into a VaR."
+    ],
+    [
+     611.122,
+     614.663,
+     "To be beyond u plus y, you first have to clear the bar at all."
+    ],
+    [
+     614.943,
+     618.527,
+     "So multiply by the chance of clearing it, n u over n."
+    ]
+   ],
+   "end": 618.527
+  },
+  {
+   "start": 619.277,
+   "sents": [
+    [
+     619.277,
+     623.416,
+     "VaR at confidence p is the loss beaten with chance one minus p."
+    ],
+    [
+     623.696,
+     626.917,
+     "So set this tail chance equal to one minus p."
+    ],
+    [
+     627.197,
+     632.253,
+     "For a one-in-two-thousand-day loss, one minus p is 0.0005."
+    ]
+   ],
+   "end": 632.253
+  },
+  {
+   "start": 633.003,
+   "sents": [
+    [
+     633.003,
+     635.499,
+     "Solve for y, and add the bar back on."
+    ],
+    [
+     635.779,
+     637.251,
+     "Here's the result."
+    ]
+   ],
+   "end": 637.251
+  },
+  {
+   "start": 638.001,
+   "sents": [
+    [
+     638.001,
+     644.103,
+     "It starts at u, the bar you already crossed, plus a correction built from the fitted shape, xi and beta."
+    ]
+   ],
+   "end": 644.103
+  },
+  {
+   "start": 644.853,
+   "sents": [
+    [
+     644.853,
+     649.077,
+     "This piece measures how far past the bar's own rate your chosen p sits."
+    ]
+   ],
+   "end": 649.077
+  },
+  {
+   "start": 649.827,
+   "sents": [
+    [
+     649.827,
+     654.584,
+     "Because it's smooth in p, you can plug in a p rarer than anything in your data."
+    ],
+    [
+     654.864,
+     657.893,
+     "That's the extrapolation, and also the assumption."
+    ]
+   ],
+   "end": 657.893
+  },
+  {
+   "start": 658.643,
+   "sents": [
+    [
+     658.643,
+     661.097,
+     "There's a matching CVaR formula too."
+    ],
+    [
+     661.377,
+     665.985,
+     "It only works for xi below one, where the tail has a finite average."
+    ]
+   ],
+   "end": 665.985
+  },
+  {
+   "start": 667.285,
+   "sents": [
+    [
+     667.285,
+     670.997,
+     "Now the lesson's own numbers, for a different, more volatile book."
+    ],
+    [
+     671.277,
+     673.687,
+     "Five hundred days, fifty overshoots."
+    ],
+    [
+     673.967,
+     679.727,
+     "The fit gives u of 2%, beta of 0.6% and xi of 0.2."
+    ],
+    [
+     680.007,
+     682.205,
+     "Losses are in percent of the book."
+    ]
+   ],
+   "end": 682.205
+  },
+  {
+   "start": 682.955,
+   "sents": [
+    [
+     682.955,
+     685.963,
+     "Start with p equals 0.995."
+    ],
+    [
+     686.243,
+     691.171,
+     "The rate piece is ten times 0.005, which is 0.05."
+    ]
+   ],
+   "end": 691.171
+  },
+  {
+   "start": 691.921,
+   "sents": [
+    [
+     691.921,
+     696.891,
+     "Raise that to the power minus 0.2, and you get 1.8206."
+    ]
+   ],
+   "end": 696.891
+  },
+  {
+   "start": 697.641,
+   "sents": [
+    [
+     697.641,
+     704.98,
+     "Now the VaR: 2.0, plus 0.6 over 0.2, which is 3, times 1.8206 minus 1."
+    ]
+   ],
+   "end": 704.98
+  },
+  {
+   "start": 705.73,
+   "sents": [
+    [
+     705.73,
+     711.127,
+     "That's 2 plus 3 times 0.8206: about 4.46%."
+    ],
+    [
+     711.407,
+     715.439,
+     "A one-in-two-hundred-day loss of about four and a half percent of the book."
+    ]
+   ],
+   "end": 715.439
+  },
+  {
+   "start": 716.739,
+   "sents": [
+    [
+     716.739,
+     723.011,
+     "Same fit, ten times rarer: the one-in-two-thousand-day level, p equals 0.9995."
+    ],
+    [
+     723.291,
+     728.582,
+     "The rate piece is ten times 0.0005, which is 0.005."
+    ]
+   ],
+   "end": 728.582
+  },
+  {
+   "start": 729.332,
+   "sents": [
+    [
+     729.332,
+     733.535,
+     "That to the power minus 0.2 is 2.8854."
+    ]
+   ],
+   "end": 733.535
+  },
+  {
+   "start": 734.285,
+   "sents": [
+    [
+     734.285,
+     740.834,
+     "So the VaR is 2.0 plus 3 times 1.8854, about 7.66%."
+    ]
+   ],
+   "end": 740.834
+  },
+  {
+   "start": 741.584,
+   "sents": [
+    [
+     741.584,
+     750.587,
+     "And the average loss on days beyond it, the CVaR: 7.66 over 0.8, plus 0.6 minus 0.4, over 0.8."
+    ],
+    [
+     750.867,
+     753.427,
+     "That's about 9.82%."
+    ]
+   ],
+   "end": 753.427
+  },
+  {
+   "start": 754.177,
+   "sents": [
+    [
+     754.177,
+     757.825,
+     "The historical method could only give your single worst day here."
+    ],
+    [
+     758.105,
+     762.179,
+     "The formula happily gave an answer, because it stretches a smooth curve."
+    ]
+   ],
+   "end": 762.179
+  },
+  {
+   "start": 763.479,
+   "sents": [
+    [
+     763.479,
+     768.642,
+     "Here's the fitted VaR for every rarity from one in ten days to one in ten thousand."
+    ],
+    [
+     768.922,
+     772.591,
+     "The dashed line is the edge of your data: five hundred days."
+    ]
+   ],
+   "end": 772.591
+  },
+  {
+   "start": 773.341,
+   "sents": [
+    [
+     773.341,
+     776.413,
+     "Left of the line you have real days to check against."
+    ],
+    [
+     776.693,
+     779.744,
+     "Right of it, every number is the fitted shape talking."
+    ]
+   ],
+   "end": 779.744
+  },
+  {
+   "start": 780.494,
+   "sents": [
+    [
+     780.494,
+     782.073,
+     "Self-test question."
+    ],
+    [
+     782.353,
+     787.622,
+     "The lesson calls the EVT estimate smoother, but not more true, than the historical one."
+    ],
+    [
+     787.902,
+     789.011,
+     "Why both?"
+    ],
+    [
+     789.291,
+     790.913,
+     "Pause and decide."
+    ]
+   ],
+   "end": 790.913,
+   "ask": {
+    "q": "Why is the EVT estimate 'smoother but not more true' than the historical one?",
+    "at": 790.913,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 800.663,
+   "sents": [
+    [
+     800.663,
+     806.615,
+     "Smoother, because it's built from the pattern across fifty overshoots, not the identity of one or two days."
+    ]
+   ],
+   "end": 806.615
+  },
+  {
+   "start": 807.365,
+   "sents": [
+    [
+     807.365,
+     813.231,
+     "Not more true, because it assumes the shape fitted near the bar carries on all the way out, where you've never looked."
+    ],
+    [
+     813.511,
+     818.013,
+     "A circuit breaker or a crisis-only mechanism out there: the fit can't know."
+    ]
+   ],
+   "end": 818.013
+  },
+  {
+   "start": 818.763,
+   "sents": [
+    [
+     818.763,
+     821.365,
+     "So report both numbers side by side."
+    ],
+    [
+     821.645,
+     824.973,
+     "The gap between them tells you how much you're leaning on the model."
+    ]
+   ],
+   "end": 824.973
+  },
+  {
+   "start": 826.273,
+   "sents": [
+    [
+     826.273,
+     827.895,
+     "Now the big picture."
+    ],
+    [
+     828.175,
+     832.527,
+     "Across the bottom, how bad a day is, in standard deviations, or sigmas."
+    ],
+    [
+     832.807,
+     835.9,
+     "Up the side, the chance of a day that bad or worse."
+    ],
+    [
+     836.18,
+     839.124,
+     "Above the dashed line you have real days to count."
+    ]
+   ],
+   "end": 839.124
+  },
+  {
+   "start": 839.874,
+   "sents": [
+    [
+     839.874,
+     843.159,
+     "The normal curve, the bell from the stats primer, plunges."
+    ],
+    [
+     843.439,
+     846.447,
+     "By about five sigma it's off the bottom of this chart."
+    ],
+    [
+     846.727,
+     849.821,
+     "Under a normal, a twenty-sigma day is impossible."
+    ]
+   ],
+   "end": 849.821
+  },
+  {
+   "start": 850.571,
+   "sents": [
+    [
+     850.571,
+     854.645,
+     "A heavy tail, with xi above zero, fades far more slowly."
+    ],
+    [
+     854.925,
+     856.952,
+     "This one is illustrative."
+    ],
+    [
+     857.232,
+     859.899,
+     "It makes a twenty-sigma day rare, but possible."
+    ]
+   ],
+   "end": 859.899
+  },
+  {
+   "start": 860.649,
+   "sents": [
+    [
+     860.649,
+     864.062,
+     "And here's a day that really happened at about twenty sigma."
+    ]
+   ],
+   "end": 864.062
+  },
+  {
+   "start": 865.362,
+   "sents": [
+    [
+     865.362,
+     867.687,
+     "You met this day in the stats primer."
+    ],
+    [
+     867.967,
+     875.391,
+     "On Monday, 19 October 1987, the S&P 500 fell about 20% in one session."
+    ],
+    [
+     875.671,
+     878.701,
+     "The Dow Jones fell 22.6%."
+    ]
+   ],
+   "end": 878.701
+  },
+  {
+   "start": 879.451,
+   "sents": [
+    [
+     879.451,
+     887.237,
+     "Before that, the Dow's worst modern days were the October 1929 crash, falls of about 12 to 13%."
+    ],
+    [
+     887.517,
+     890.653,
+     "1987 nearly doubled them."
+    ]
+   ],
+   "end": 890.653
+  },
+  {
+   "start": 891.403,
+   "sents": [
+    [
+     891.403,
+     894.774,
+     "Daily index moves before had run at about 1%."
+    ],
+    [
+     895.054,
+     899.641,
+     "So minus 20% was on the order of twenty standard deviations."
+    ],
+    [
+     899.921,
+     902.779,
+     "A normal model wouldn't have called it unlikely."
+    ],
+    [
+     903.059,
+     905.043,
+     "It would have called it impossible."
+    ]
+   ],
+   "end": 905.043
+  },
+  {
+   "start": 905.793,
+   "sents": [
+    [
+     905.793,
+     907.5,
+     "Nor did it come alone."
+    ],
+    [
+     907.78,
+     917.423,
+     "The Dow had fallen about 4.6% the Friday before, and won back 288 points, 57% of the Monday fall, within two sessions."
+    ]
+   ],
+   "end": 917.423
+  },
+  {
+   "start": 918.723,
+   "sents": [
+    [
+     918.723,
+     920.173,
+     "Here's the chain."
+    ],
+    [
+     920.453,
+     922.288,
+     "A week of heavy falls."
+    ],
+    [
+     922.568,
+     928.243,
+     "Portfolio insurers, whose hedging rules force them to sell index futures as prices fall."
+    ],
+    [
+     928.523,
+     930.741,
+     "Exchanges swamped by orders."
+    ]
+   ],
+   "end": 930.741
+  },
+  {
+   "start": 931.491,
+   "sents": [
+    [
+     931.491,
+     936.782,
+     "The starred link is this lesson's idea: one overshoot far beyond anything in the sample."
+    ]
+   ],
+   "end": 936.782
+  },
+  {
+   "start": 937.532,
+   "sents": [
+    [
+     937.532,
+     939.495,
+     "The normal model breaks first."
+    ],
+    [
+     939.775,
+     945.215,
+     "EVT does better, but 1987 strains two of its own assumptions."
+    ],
+    [
+     945.495,
+     949.036,
+     "The extremes came in a cluster, not as independent draws."
+    ],
+    [
+     949.316,
+     954.841,
+     "And a crisis-only mechanism switched on, so the shape fitted near the bar needn't hold further out."
+    ]
+   ],
+   "end": 954.841
+  },
+  {
+   "start": 955.591,
+   "sents": [
+    [
+     955.591,
+     960.882,
+     "Picture a ruler that says waves top out at five metres, and then a twenty-metre wave hits."
+    ],
+    [
+     961.162,
+     966.197,
+     "EVT is a better ruler for giant waves, but it can't tell you the day one will come."
+    ]
+   ],
+   "end": 966.197
+  },
+  {
+   "start": 967.497,
+   "sents": [
+    [
+     967.497,
+     973.619,
+     "In real risk management EVT is a specialist tool, not a replacement for the historical numbers."
+    ],
+    [
+     973.899,
+     975.265,
+     "One: capital."
+    ],
+    [
+     975.545,
+     986.062,
+     "Regulators want answers raw history can't reach: 99.5% for insurance solvency under Solvency II, 99.9% for bank credit capital."
+    ]
+   ],
+   "end": 986.062
+  },
+  {
+   "start": 986.812,
+   "sents": [
+    [
+     986.812,
+     990.908,
+     "Two: the threshold is picked with the plateau check, not one lucky choice."
+    ]
+   ],
+   "end": 990.908
+  },
+  {
+   "start": 991.658,
+   "sents": [
+    [
+     991.658,
+     993.194,
+     "Three: stress tests."
+    ],
+    [
+     993.474,
+     1003.138,
+     "A fitted tail suggests what a one-in-so-many-years loss might look like, set beside real crises like 2008 and 2020, not instead of them."
+    ]
+   ],
+   "end": 1003.138
+  },
+  {
+   "start": 1003.888,
+   "sents": [
+    [
+     1003.888,
+     1006.512,
+     "Four: never one number with false precision."
+    ],
+    [
+     1006.792,
+     1015.027,
+     "Serious users report ranges around xi and the VaR, and check how the answer moves with the threshold, the window and the model family."
+    ]
+   ],
+   "end": 1015.027
+  },
+  {
+   "start": 1016.327,
+   "sents": [
+    [
+     1016.327,
+     1019.1,
+     "Five ways EVT gets over-trusted."
+    ],
+    [
+     1019.38,
+     1021.897,
+     "One: forgetting the stretch is an assumption."
+    ],
+    [
+     1022.177,
+     1027.575,
+     "A one-in-ten-thousand-day number is not as solid as a one-in-twenty-day number you can check."
+    ]
+   ],
+   "end": 1027.575
+  },
+  {
+   "start": 1028.325,
+   "sents": [
+    [
+     1028.325,
+     1031.247,
+     "Two: trusting xi from too few overshoots."
+    ],
+    [
+     1031.527,
+     1036.775,
+     "A small change in which days sit over the bar can swing it from moderately to extremely heavy."
+    ]
+   ],
+   "end": 1036.775
+  },
+  {
+   "start": 1037.525,
+   "sents": [
+    [
+     1037.525,
+     1040.725,
+     "Three: treating threshold instability as a footnote."
+    ],
+    [
+     1041.005,
+     1046.168,
+     "If xi jumps around as you nudge the bar, that's the most important thing you've learned."
+    ]
+   ],
+   "end": 1046.168
+  },
+  {
+   "start": 1046.918,
+   "sents": [
+    [
+     1046.918,
+     1048.902,
+     "Four: assuming independence."
+    ],
+    [
+     1049.182,
+     1054.217,
+     "Volatility clusters, as the GARCH lesson shows, so extreme days arrive in clumps."
+    ],
+    [
+     1054.497,
+     1057.249,
+     "Declustering the overshoots is one fix."
+    ]
+   ],
+   "end": 1057.249
+  },
+  {
+   "start": 1057.999,
+   "sents": [
+    [
+     1057.999,
+     1062.308,
+     "Five: using EVT to make an in-sample number sound validated."
+    ],
+    [
+     1062.588,
+     1068.177,
+     "A fitted tail is a hypothesis until it's checked against what came next, slow as that is."
+    ]
+   ],
+   "end": 1068.177
+  },
+  {
+   "start": 1069.477,
+   "sents": [
+    [
+     1069.477,
+     1070.821,
+     "What's built here?"
+    ],
+    [
+     1071.101,
+     1075.709,
+     "The honest half ships: historical VaR and CVaR, plus skew and kurtosis."
+    ],
+    [
+     1075.989,
+     1081.771,
+     "A peaks-over-threshold fit runs alongside them, on daily returns of strategies and instruments."
+    ]
+   ],
+   "end": 1081.771
+  },
+  {
+   "start": 1082.521,
+   "sents": [
+    [
+     1082.521,
+     1087.406,
+     "Trade logs, often under a thousand trades, are far too small to fit xi."
+    ],
+    [
+     1087.686,
+     1093.297,
+     "Even daily series give only dozens of overshoots, so xi carries wide error bars."
+    ]
+   ],
+   "end": 1093.297
+  },
+  {
+   "start": 1094.047,
+   "sents": [
+    [
+     1094.047,
+     1097.652,
+     "Is a fitted VaR breached as often as it claims, out of sample?"
+    ],
+    [
+     1097.932,
+     1099.831,
+     "That hasn't been tested here."
+    ]
+   ],
+   "end": 1099.831
+  },
+  {
+   "start": 1100.581,
+   "sents": [
+    [
+     1100.581,
+     1104.741,
+     "The tempting next step was tested: after a rare move, does something follow?"
+    ],
+    [
+     1105.021,
+     1107.346,
+     "The pre-registered test found nothing."
+    ],
+    [
+     1107.626,
+     1117.119,
+     "The range that followed was plus 0.15 on the S&P 500 and on the Nasdaq, NQ, with both intervals crossing zero, on fifteen firings."
+    ]
+   ],
+   "end": 1117.119
+  },
+  {
+   "start": 1117.869,
+   "sents": [
+    [
+     1117.869,
+     1123.288,
+     "Direction went up 73% of the time, against 79% for the control."
+    ],
+    [
+     1123.568,
+     1126.32,
+     "A rare move is a measurement, not a forecast."
+    ]
+   ],
+   "end": 1126.32
+  },
+  {
+   "start": 1127.62,
+   "sents": [
+    [
+     1127.62,
+     1128.836,
+     "Let's recap."
+    ],
+    [
+     1129.116,
+     1132.444,
+     "Your worst day so far is not your worst possible day."
+    ],
+    [
+     1132.724,
+     1137.161,
+     "Far out in the tail, the historical number just names your worst day or two."
+    ]
+   ],
+   "end": 1137.161
+  },
+  {
+   "start": 1137.911,
+   "sents": [
+    [
+     1137.911,
+     1141.794,
+     "Peaks over threshold keeps only the overshoots past a high bar."
+    ],
+    [
+     1142.074,
+     1147.834,
+     "They settle into the generalized Pareto shape, and its xi says heavy, medium, or capped."
+    ]
+   ],
+   "end": 1147.834
+  },
+  {
+   "start": 1148.584,
+   "sents": [
+    [
+     1148.584,
+     1154.173,
+     "The fit lets you push VaR and CVaR past your data, but out there it's an assumption, not a measurement."
+    ],
+    [
+     1154.453,
+     1156.992,
+     "Report both numbers, and read the gap."
+    ]
+   ],
+   "end": 1156.992
+  },
+  {
+   "start": 1157.742,
+   "sents": [
+    [
+     1157.742,
+     1164.313,
+     "The full lesson has the practice rounds, the threshold slider and the 1987 scenario drill."
+    ],
+    [
+     1164.593,
+     1166.022,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1166.022
+  }
+ ]
+}

@@ -1,0 +1,2658 @@
+{
+ "slug": "covered-call-equals-short-put",
+ "title": "The covered call is a short put, from scratch",
+ "lesson": "lessons/covered-call-equals-short-put.html",
+ "minutes": 20,
+ "blurb": "Two doors into one room: why a covered call and a cash-secured short put are the same position, priced with real numbers, and why call-heavy open interest isn't a crowd of bulls.",
+ "sources": [
+  "lessons/covered-call-equals-short-put.html",
+  "js/deskEvidence.js: gex-range, gex-range-es, gex-range-iv, gex-split-book, oi-max-pain"
+ ],
+ "scenes": [
+  {
+   "title": "Two doors, one room",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An adviser tells you: owning a stock and selling a call against it is the safe way to earn income. Selling a put is the risky one.",
+     "do": [
+      {
+       "icon": "adv",
+       "name": "megaphone",
+       "x": 70,
+       "y": 70,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "the sales pitch"
+      },
+      {
+       "box": "cc",
+       "x": 300,
+       "y": 70,
+       "w": 440,
+       "h": 80,
+       "text": "covered call",
+       "sub": "\"safe, conservative income\"",
+       "tone": "green"
+      },
+      {
+       "box": "sp",
+       "x": 300,
+       "y": 170,
+       "w": 440,
+       "h": 80,
+       "text": "selling a put",
+       "sub": "\"risky, even reckless\"",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the surprise. At the same strike and expiry, those two are the same position. Not similar. The same, to the cent, on the day they expire.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 300,
+       "text": "same strike, same expiry = the same position",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of them as two doors into the same room. Different names, different reputations. But once you walk through, you're standing in exactly the same place. And by the end, you'll see why this changes how you read open interest on an options screen.",
+     "do": [
+      {
+       "icon": "d1",
+       "name": "house",
+       "x": 170,
+       "y": 330,
+       "s": 0.7,
+       "tone": "green",
+       "label": ""
+      },
+      {
+       "icon": "d2",
+       "name": "house",
+       "x": 560,
+       "y": 330,
+       "s": 0.7,
+       "tone": "red",
+       "label": ""
+      },
+      {
+       "note": "rm",
+       "x": 400,
+       "y": 375,
+       "text": "two doors, one room",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The two strategies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, in plain words. A covered call means you own the stock, and sell someone a call on it. A call is the right to buy at a fixed price, called the strike.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "COVERED CALL",
+       "sub": "own the stock + sell a call",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "A cash-secured short put means you hold enough cash to buy the stock, and sell someone a put, the right to sell at the strike. If they use it, you must buy the stock at that price.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "SHORT PUT",
+       "sub": "hold cash + sell a put",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Both sellers collect a premium today. That's the price the buyer pays for the right.",
+     "do": [
+      {
+       "note": "prem",
+       "x": 400,
+       "y": 220,
+       "text": "both sellers pocket a premium today",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Remember from the class on the four option positions: a sold put is a bullish position. The put seller is the insurer, and wants nothing bad to happen to the price. Keep that in mind, because it comes back later.",
+     "do": [
+      {
+       "box": "rb",
+       "x": 140,
+       "y": 270,
+       "w": 520,
+       "h": 90,
+       "text": "a sold put is bullish",
+       "sub": "from the four positions class",
+       "tone": "green"
+      },
+      {
+       "note": "mir",
+       "x": 400,
+       "y": 405,
+       "text": "two positions that look different, and are the same",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Door one, piece by piece",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the covered call's ending, piece by piece. Start with the share you own. At expiry it's worth the stock price then, which we call S T.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 50,
+       "size": 30,
+       "parts": [
+        [
+         "S_T",
+         "s",
+         "blue"
+        ],
+        [
+         "  −  max(S_T − K, 0)",
+         "c",
+         "red",
+         true
+        ],
+        [
+         "  =  min(S_T, K)",
+         "m",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "chart": "v1",
+       "x": 60,
+       "y": 100,
+       "w": 680,
+       "h": 330,
+       "title": "what you hold at expiry ($), by stock price at expiry",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        55,
+        145
+       ],
+       "pl": 48,
+       "yt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         105,
+         "strike 105"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ]
+      },
+      {
+       "series": "stk",
+       "chart": "v1",
+       "pts": [
+        [
+         60,
+         60
+        ],
+        [
+         140,
+         140
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "the share",
+       "lat": [
+        72,
+        72
+       ],
+       "ldx": -6,
+       "ldy": -26,
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "Now subtract the call you sold, at strike K. Its holder takes the max of S T minus K and zero: everything above the strike, or nothing.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "c"
+      },
+      {
+       "hl": "e",
+       "part": "c",
+       "tone": "red"
+      },
+      {
+       "gap": "take",
+       "chart": "v1",
+       "top": [
+        [
+         105,
+         105
+        ],
+        [
+         140,
+         140
+        ]
+       ],
+       "bot": [
+        [
+         105,
+         105
+        ],
+        [
+         140,
+         105
+        ]
+       ],
+       "tone": "red",
+       "op": 0.25
+      },
+      {
+       "note": "tk",
+       "chart": "v1",
+       "at": [
+        118,
+        129
+       ],
+       "text": "the call holder takes this",
+       "size": 19,
+       "tone": "red",
+       "dx": -40
+      }
+     ]
+    },
+    {
+     "say": "What's left? Above the strike, you hold exactly K, 105 here, because your share is called away at that price. Below the strike, you keep the share, worth S T.",
+     "do": [
+      {
+       "series": "mn",
+       "chart": "v1",
+       "pts": [
+        [
+         60,
+         60
+        ],
+        [
+         105,
+         105
+        ],
+        [
+         140,
+         105
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "So the covered call ends with the smaller of the two: the min of S T and K. Plus the premium you pocketed on day one.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "m"
+      },
+      {
+       "hl": "e",
+       "part": "m",
+       "tone": "amber"
+      },
+      {
+       "note": "mnl",
+       "chart": "v1",
+       "at": [
+        80,
+        112
+       ],
+       "text": "min(S_T, K)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Door two, piece by piece",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the other door. The put writer parks just enough cash in safe bills to grow to K by expiry.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 50,
+       "size": 30,
+       "parts": [
+        [
+         "K",
+         "k",
+         "green"
+        ],
+        [
+         "  −  max(K − S_T, 0)",
+         "p",
+         "red",
+         true
+        ],
+        [
+         "  =  min(S_T, K)",
+         "m",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "chart": "v2",
+       "x": 60,
+       "y": 100,
+       "w": 680,
+       "h": 330,
+       "title": "what you hold at expiry ($), by stock price at expiry",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        55,
+        145
+       ],
+       "pl": 48,
+       "yt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         105,
+         "strike 105"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ]
+      },
+      {
+       "series": "cash",
+       "chart": "v2",
+       "pts": [
+        [
+         60,
+         105
+        ],
+        [
+         140,
+         105
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "the cash",
+       "lat": [
+        128,
+        105
+       ],
+       "ldx": 0,
+       "ldy": -26,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Subtract the put they sold. Its holder takes the max of K minus S T and zero. Below the strike, the writer must pay K for a share worth less, absorbing everything below K.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "p"
+      },
+      {
+       "hl": "e",
+       "part": "p",
+       "tone": "red"
+      },
+      {
+       "gap": "take",
+       "chart": "v2",
+       "top": [
+        [
+         60,
+         105
+        ],
+        [
+         105,
+         105
+        ]
+       ],
+       "bot": [
+        [
+         60,
+         60
+        ],
+        [
+         105,
+         105
+        ]
+       ],
+       "tone": "red",
+       "op": 0.25
+      },
+      {
+       "note": "tk",
+       "chart": "v2",
+       "at": [
+        76,
+        96
+       ],
+       "text": "the put holder takes this",
+       "size": 19,
+       "tone": "red",
+       "dx": 30
+      }
+     ]
+    },
+    {
+     "say": "What's left? Above the strike, nobody uses the put, and they keep K in cash. Below the strike, they're holding a share worth S T.",
+     "do": [
+      {
+       "series": "mn",
+       "chart": "v2",
+       "pts": [
+        [
+         60,
+         60
+        ],
+        [
+         105,
+         105
+        ],
+        [
+         140,
+         105
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "That's the min of S T and K again: the same line as door one, in every possible world, plus a premium on day one.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "m"
+      },
+      {
+       "hl": "e",
+       "part": "m",
+       "tone": "amber"
+      },
+      {
+       "note": "mnl",
+       "chart": "v2",
+       "at": [
+        118,
+        124
+       ],
+       "text": "same line as door one",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same ending, same price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the key step. If two things pay exactly the same in every possible world, they must cost the same today.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 50,
+       "text": "same payoff everywhere → same price today",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Suppose one were cheaper. You'd buy the cheap one and sell the dear one. At expiry they cancel, and you keep the difference for nothing. That's arbitrage: a free lunch.",
+     "do": [
+      {
+       "box": "ch",
+       "x": 60,
+       "y": 95,
+       "w": 320,
+       "h": 80,
+       "text": "buy the cheap one",
+       "tone": "green"
+      },
+      {
+       "box": "dr",
+       "x": 420,
+       "y": 95,
+       "w": 320,
+       "h": 80,
+       "text": "sell the dear one",
+       "tone": "red"
+      },
+      {
+       "box": "fl",
+       "x": 160,
+       "y": 200,
+       "w": 480,
+       "h": 80,
+       "text": "keep the gap, risk-free",
+       "sub": "a free lunch",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Traders hunting free lunches close the gap, so it can't last.",
+     "do": [
+      {
+       "cross": "fl"
+      }
+     ]
+    },
+    {
+     "say": "Picture two shopping baskets. Basket one: a share, minus a ticket you sold saying you can buy my share at 105. Basket two: a jar of cash that grows to 105, minus a ticket saying you can make me buy a share at 105. Whatever the stock does, they end up holding the same thing. So they must cost the same at the till.",
+     "do": [
+      {
+       "icon": "b1",
+       "name": "scroll",
+       "x": 120,
+       "y": 300,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "share − call ticket"
+      },
+      {
+       "icon": "b2",
+       "name": "piggy",
+       "x": 560,
+       "y": 300,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "cash jar − put ticket",
+       "sym": "$"
+      },
+      {
+       "note": "eqs",
+       "x": 400,
+       "y": 350,
+       "text": "=",
+       "size": 48,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Put-call parity",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That idea has a name: put-call parity. It's older than the famous Black-Scholes formula. For a call and a put on the same stock, strike and expiry, it says this.",
+     "speak": "That idea has a name: put call parity. It's older than the famous Black Scholes formula. For a call and a put on the same stock, strike and expiry, it says this.",
+     "do": [
+      {
+       "eq": "pc",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "C − P",
+         "l",
+         "blue"
+        ],
+        [
+         "  =  ",
+         "q"
+        ],
+        [
+         "S − Ke",
+         "r",
+         "green"
+        ],
+        [
+         "^(−rT)",
+         "x",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left, C minus P: owning a call and selling a put. On the right, S minus K e to the minus r T: owning the stock today, paid for partly with borrowed money that grows to K.",
+     "do": [
+      {
+       "hl": "pc",
+       "part": "l",
+       "tone": "blue"
+      },
+      {
+       "box": "l",
+       "x": 40,
+       "y": 115,
+       "w": 340,
+       "h": 80,
+       "text": "C − P",
+       "sub": "long call, short put",
+       "tone": "blue"
+      },
+      {
+       "box": "rr",
+       "x": 420,
+       "y": 115,
+       "w": 340,
+       "h": 80,
+       "text": "S − Ke^(−rT)",
+       "sub": "stock, minus borrowed PV of K",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That K e to the minus r T is the strike discounted to today. It's the cash you'd put in safe bills now, which grows into exactly K by expiry. r is the safe interest rate, and T is the time to expiry in years.",
+     "do": [
+      {
+       "hl": "pc",
+       "part": [
+        "r",
+        "x"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "pv",
+       "x": 400,
+       "y": 230,
+       "text": "Ke^(−rT) = cash today that grows into K",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now move the pieces around, so each side is a strategy someone actually runs. S minus C: buy the stock, sell a call. That's the covered call's cost today.",
+     "do": [
+      {
+       "hl": "pc"
+      },
+      {
+       "eq": "p2",
+       "x": 400,
+       "y": 300,
+       "size": 34,
+       "parts": [
+        [
+         "S − C",
+         "cc",
+         "blue"
+        ],
+        [
+         "  =  ",
+         "q"
+        ],
+        [
+         "Ke",
+         "kp",
+         "amber",
+         true
+        ],
+        [
+         "^(−rT)",
+         "kx",
+         "amber",
+         true
+        ],
+        [
+         " − P",
+         "pp",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "p2",
+       "part": "cc",
+       "tone": "blue"
+      },
+      {
+       "note": "ccl",
+       "x": 220,
+       "y": 345,
+       "text": "covered call",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And on the right: park the discounted strike in bills, and sell a put. That's the cash-secured short put's cost today. Parity says the two price tags are equal.",
+     "do": [
+      {
+       "reveal": "p2",
+       "part": [
+        "kp",
+        "kx",
+        "pp"
+       ]
+      },
+      {
+       "hl": "p2",
+       "part": [
+        "kp",
+        "kx",
+        "pp"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "spl",
+       "x": 570,
+       "y": 345,
+       "text": "cash + short put",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "eqn",
+       "x": 400,
+       "y": 405,
+       "text": "two price tags, one number",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the price tags",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put real numbers on it, the lesson's worked example. The stock is at 100. The strike is 105. Three months to expiry, a 4% interest rate and 20% volatility, which is how much the stock tends to swing.",
+     "speak": "Let's put real numbers on it, the lesson's worked example. The stock is at 100. The strike is 105. Three months to expiry, a 4 percent interest rate and 20 percent volatility, which is how much the stock tends to swing.",
+     "do": [
+      {
+       "box": "in",
+       "x": 60,
+       "y": 55,
+       "w": 680,
+       "h": 70,
+       "text": "S = 100 · K = 105 · 3 months · r = 4% · σ = 20%",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The Black-Scholes formula, from its own class, prices the call at about $2.39, and the put at about $6.35.",
+     "speak": "The Black Scholes formula, from its own class, prices the call at about 2 point three nine dollars, and the put at about 6 point three five dollars.",
+     "do": [
+      {
+       "box": "cp",
+       "x": 60,
+       "y": 140,
+       "w": 330,
+       "h": 70,
+       "text": "call ≈ $2.39",
+       "tone": "green"
+      },
+      {
+       "box": "pp",
+       "x": 410,
+       "y": 140,
+       "w": 330,
+       "h": 70,
+       "text": "put ≈ $6.35",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Door one. Buy the share for $100, sell the call for $2.39. Your outlay is 100 minus 2.39, which is $97.61.",
+     "speak": "Door one. Buy the share for 100 dollars, sell the call for 2 point three nine dollars. Your outlay is 100 minus 2 point three nine, which is 97 point six one dollars.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 60,
+       "y": 225,
+       "w": 330,
+       "h": 110,
+       "text": "door 1: covered call",
+       "sub": "100 − 2.39 = 97.61",
+       "tone": "blue"
+      },
+      {
+       "count": "o1",
+       "from": 100,
+       "to": 97.61,
+       "dp": 2,
+       "pre": "outlay $"
+      }
+     ]
+    },
+    {
+     "say": "Door two. The cash that grows to 105 in three months is about $103.96 today. Park that, and sell the put for $6.35. Your outlay is 103.96 minus 6.35, which is again $97.61.",
+     "speak": "Door two. The cash that grows to 105 in three months is about 103 point nine six dollars today. Park that, and sell the put for 6 point three five dollars. Your outlay is 103 point nine six minus 6 point three five, which is again 97 point six one dollars.",
+     "do": [
+      {
+       "sub": "o1",
+       "text": "100 − 2.39 = 97.61"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 225,
+       "w": 330,
+       "h": 110,
+       "text": "door 2: short put",
+       "sub": "103.96 − 6.35 = 97.61",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Same number, exactly as parity promised. Same cost today, same ending at expiry.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 385,
+       "text": "both doors cost $97.61",
+       "size": 28,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three endings",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's draw the profit at expiry. Profit is what you hold, minus the $97.61 you put in. The plain dashed line is just owning the stock, bought at 100.",
+     "speak": "Now let's draw the profit at expiry. Profit is what you hold, minus the 97 point six one dollars you put in. The plain dashed line is just owning the stock, bought at 100.",
+     "do": [
+      {
+       "chart": "pl",
+       "x": 50,
+       "y": 95,
+       "w": 700,
+       "h": 335,
+       "title": "profit at expiry ($)",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        -44,
+        44
+       ],
+       "zero": true,
+       "pl": 48,
+       "yt": [
+        [
+         -40,
+         "−40"
+        ],
+        [
+         -20,
+         "−20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "+20"
+        ],
+        [
+         40,
+         "+40"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         130,
+         "130"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ]
+      },
+      {
+       "series": "stk",
+       "chart": "pl",
+       "pts": [
+        [
+         60,
+         -40
+        ],
+        [
+         140,
+         40
+        ]
+       ],
+       "dash": true,
+       "label": "stock alone",
+       "lat": [
+        134,
+        34
+       ],
+       "ldx": -20,
+       "ldy": -16,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Here's the covered call in blue. And here's the short put drawn on top, dashed. There's only one line, because they're one position.",
+     "do": [
+      {
+       "series": "cc",
+       "chart": "pl",
+       "pts": [
+        [
+         60,
+         -37.61
+        ],
+        [
+         65,
+         -32.61
+        ],
+        [
+         70,
+         -27.61
+        ],
+        [
+         75,
+         -22.61
+        ],
+        [
+         80,
+         -17.61
+        ],
+        [
+         85,
+         -12.61
+        ],
+        [
+         90,
+         -7.61
+        ],
+        [
+         95,
+         -2.61
+        ],
+        [
+         97.61,
+         0.0
+        ],
+        [
+         100,
+         2.39
+        ],
+        [
+         105,
+         7.39
+        ],
+        [
+         110,
+         7.39
+        ],
+        [
+         115,
+         7.39
+        ],
+        [
+         120,
+         7.39
+        ],
+        [
+         125,
+         7.39
+        ],
+        [
+         130,
+         7.39
+        ],
+        [
+         135,
+         7.39
+        ],
+        [
+         140,
+         7.39
+        ]
+       ],
+       "tone": "blue",
+       "width": 6,
+       "label": "covered call",
+       "lat": [
+        122,
+        7.39
+       ],
+       "ldx": 0,
+       "ldy": 20,
+       "ms": 1100
+      },
+      {
+       "series": "sp",
+       "chart": "pl",
+       "pts": [
+        [
+         60,
+         -37.61
+        ],
+        [
+         65,
+         -32.61
+        ],
+        [
+         70,
+         -27.61
+        ],
+        [
+         75,
+         -22.61
+        ],
+        [
+         80,
+         -17.61
+        ],
+        [
+         85,
+         -12.61
+        ],
+        [
+         90,
+         -7.61
+        ],
+        [
+         95,
+         -2.61
+        ],
+        [
+         97.61,
+         0.0
+        ],
+        [
+         100,
+         2.39
+        ],
+        [
+         105,
+         7.39
+        ],
+        [
+         110,
+         7.39
+        ],
+        [
+         115,
+         7.39
+        ],
+        [
+         120,
+         7.39
+        ],
+        [
+         125,
+         7.39
+        ],
+        [
+         130,
+         7.39
+        ],
+        [
+         135,
+         7.39
+        ],
+        [
+         140,
+         7.39
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "Ending one: the stock finishes at 130. Both doors hold 105, a profit of $7.39. The stock alone made $30. So $22.61 of the rally was sold away.",
+     "speak": "Ending one: the stock finishes at 130. Both doors hold 105, a profit of 7 point three nine dollars. The stock alone made 30 dollars. So 22 point six one dollars of the rally was sold away.",
+     "do": [
+      {
+       "dot": "d130",
+       "chart": "pl",
+       "at": [
+        130,
+        7.39
+       ],
+       "text": "130: +7.39",
+       "dx": -8,
+       "dy": -14,
+       "anchor": "end"
+      },
+      {
+       "gap": "sold",
+       "chart": "pl",
+       "top": [
+        [
+         105,
+         5
+        ],
+        [
+         140,
+         40
+        ]
+       ],
+       "bot": [
+        [
+         105,
+         7.39
+        ],
+        [
+         140,
+         7.39
+        ]
+       ],
+       "tone": "red",
+       "op": 0.18
+      }
+     ]
+    },
+    {
+     "say": "Ending two: the stock finishes where it started, at 100. Both hold 100, and the profit is $2.39, just the call premium.",
+     "speak": "Ending two: the stock finishes where it started, at 100. Both hold 100, and the profit is 2 point three nine dollars, just the call premium.",
+     "do": [
+      {
+       "dot": "d100",
+       "chart": "pl",
+       "at": [
+        100,
+        2.39
+       ],
+       "text": "100: +2.39",
+       "dx": -10,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Ending three: the stock falls to 80. Both hold a share worth 80, a loss of $17.61. The stock alone lost $20. The cushion was just $2.39.",
+     "speak": "Ending three: the stock falls to 80. Both hold a share worth 80, a loss of 17 point six one dollars. The stock alone lost 20 dollars. The cushion was just 2 point three nine dollars.",
+     "do": [
+      {
+       "dot": "d80",
+       "chart": "pl",
+       "at": [
+        80,
+        -17.61
+       ],
+       "text": "80: −17.61",
+       "dx": 12,
+       "dy": 14,
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Best case, breakeven, worst case",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A self-test question from the lesson. Same example: stock 100, strike 105, call $2.39. What's the maximum profit? Where's the breakeven? And what do you lose if the stock halves? Pause and work it out.",
+     "speak": "A self-test question from the lesson. Same example: stock 100, strike 105, call 2 point three nine dollars. What's the maximum profit? Where's the breakeven? And what do you lose if the stock halves? Pause and work it out.",
+     "ask": {
+      "q": "Stock 100, strike 105, call $2.39: max profit, breakeven, and the loss if the stock halves?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 45,
+       "text": "outlay $97.61 · strike 105",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "max profit?",
+       "tone": "green"
+      },
+      {
+       "box": "q2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "breakeven?",
+       "tone": "blue"
+      },
+      {
+       "box": "q3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "stock halves?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The most you can hold is the strike, 105. So the maximum profit is 105 minus 97.61, which is $7.39.",
+     "speak": "The most you can hold is the strike, 105. So the maximum profit is 105 minus 97 point six one, which is 7 point three nine dollars.",
+     "do": [
+      {
+       "sub": "q1",
+       "text": "105 − 97.61 = +7.39"
+      }
+     ]
+    },
+    {
+     "say": "Breakeven is where what you hold equals what you paid: a stock price of $97.61.",
+     "speak": "Breakeven is where what you hold equals what you paid: a stock price of 97 point six one dollars.",
+     "do": [
+      {
+       "sub": "q2",
+       "text": "S_T = 97.61"
+      }
+     ]
+    },
+    {
+     "say": "If the stock halves to 50, you hold a share worth 50. That's a loss of $47.61, against $50 for the stock alone. The premium saved you $2.39, and nothing more.",
+     "speak": "If the stock halves to 50, you hold a share worth 50. That's a loss of 47 point six one dollars, against 50 dollars for the stock alone. The premium saved you 2 point three nine dollars, and nothing more.",
+     "do": [
+      {
+       "sub": "q3",
+       "text": "50 − 97.61 = −47.61"
+      },
+      {
+       "box": "asym",
+       "x": 40,
+       "y": 230,
+       "w": 720,
+       "h": 90,
+       "text": "best case: +7.39 (about +7.4% in three months)",
+       "sub": "worst case: the whole $97.61, if the stock goes to zero",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That lopsided shape is the whole trade.",
+     "do": [
+      {
+       "note": "tr",
+       "x": 400,
+       "y": 370,
+       "text": "small capped upside · nearly the whole downside",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Choosing the strike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's interactive chart lets you move the strike, with the interest rate set to zero. Each premium is then two parts: intrinsic value, what it would be worth if it expired now, plus time value, the extra paid for what might still happen.",
+     "do": [
+      {
+       "box": "iv",
+       "x": 60,
+       "y": 60,
+       "w": 330,
+       "h": 90,
+       "text": "intrinsic value",
+       "sub": "worth if it expired now",
+       "tone": "blue"
+      },
+      {
+       "box": "tv",
+       "x": 410,
+       "y": 60,
+       "w": 330,
+       "h": 90,
+       "text": "time value",
+       "sub": "set to $2 here",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At strike 105 the call is just the $2 of time value, and the most you can make is $7.",
+     "speak": "At strike 105 the call is just the 2 dollars of time value, and the most you can make is 7 dollars.",
+     "do": [
+      {
+       "box": "k105",
+       "x": 60,
+       "y": 175,
+       "w": 330,
+       "h": 110,
+       "text": "strike 105",
+       "sub": "call 2 · outlay 98 · max +7",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now move the strike down to 95, below today's price of 100. The call is $5 in the money, so it sells for 5 plus 2, $7. Your outlay is $93, and the most you can hold is 95. So the cap is just $2: the time value. A lower strike pays more premium, and caps you sooner.",
+     "speak": "Now move the strike down to 95, below today's price of 100. The call is 5 dollars in the money, so it sells for 5 plus 2, 7 dollars. Your outlay is 93 dollars, and the most you can hold is 95. So the cap is just 2 dollars: the time value. A lower strike pays more premium, and caps you sooner.",
+     "do": [
+      {
+       "box": "k95",
+       "x": 410,
+       "y": 175,
+       "w": 330,
+       "h": 110,
+       "text": "strike 95",
+       "sub": "call 7 · outlay 93 · max +2",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The other door: the 95 put is just $2 of time value, so its outlay, 95 minus 2, is $93 as well. And a higher strike keeps more upside, for less income.",
+     "speak": "The other door: the 95 put is just 2 dollars of time value, so its outlay, 95 minus 2, is 93 dollars as well. And a higher strike keeps more upside, for less income.",
+     "do": [
+      {
+       "note": "chk",
+       "x": 400,
+       "y": 335,
+       "text": "95 put: 95 − 2 = 93, the same outlay",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "tro",
+       "x": 400,
+       "y": 385,
+       "text": "lower strike: more premium, earlier cap",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where identical stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The match is exact at expiry, same strike, no dividends, for European options, ones used only on expiry day.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 80,
+       "text": "exact: at expiry · same strike · European · no dividends",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In real life, dividends separate them a little: the stock owner collects them, the put writer doesn't.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 60,
+       "y": 165,
+       "w": 330,
+       "h": 70,
+       "text": "dividends",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Financing and taxes differ a little. And American options, which can be used any day, can be assigned early.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 410,
+       "y": 165,
+       "w": 330,
+       "h": 70,
+       "text": "financing, taxes",
+       "tone": "blue"
+      },
+      {
+       "box": "f3",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 70,
+       "text": "early assignment on American options",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "These are small differences, not a different risk profile.",
+     "do": [
+      {
+       "note": "so",
+       "x": 400,
+       "y": 370,
+       "text": "small gaps, not a different risk",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What you give up, what you keep",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what does the covered-call writer own? They give up every dollar above the strike. Profit is capped at K minus S plus C, no matter how far the stock runs.",
+     "do": [
+      {
+       "box": "gu",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 140,
+       "text": "GIVE UP",
+       "sub": "every dollar above K",
+       "tone": "red",
+       "size": 24
+      },
+      {
+       "note": "cap",
+       "x": 210,
+       "y": 225,
+       "text": "cap = K − S + C",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In a sharp rally, the stock leaves without them. And rolling the call up to a higher strike means buying back the old call at a loss each time.",
+     "do": [
+      {
+       "icon": "rk",
+       "name": "rocket",
+       "x": 160,
+       "y": 250,
+       "s": 0.8,
+       "tone": "red",
+       "label": "the stock leaves"
+      }
+     ]
+    },
+    {
+     "say": "What they keep: the full downside, all the way to zero, less the premium. The premium is a cushion the size of the premium, and nothing more.",
+     "do": [
+      {
+       "box": "kp",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 140,
+       "text": "KEEP",
+       "sub": "the downside, less a premium",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Selling a covered call is like renting out your bike's top speed. Someone pays you a little now, and if the bike would have gone really fast, they get the fast part. If it crashes, it's still your crash. The rent only pays for a plaster.",
+     "do": [
+      {
+       "icon": "bk",
+       "name": "bolt",
+       "x": 520,
+       "y": 225,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "rent buys a plaster"
+      }
+     ]
+    },
+    {
+     "say": "So conservative is only true next to owning the stock outright, and only by one premium.",
+     "do": [
+      {
+       "note": "cons",
+       "x": 400,
+       "y": 420,
+       "text": "\"conservative\" = slightly less bad than the stock alone",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same strategy, two sales pitches",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how that looks when shopping for a fund.",
+     "do": [
+      {
+       "icon": "inv",
+       "name": "person",
+       "x": 350,
+       "y": 50,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "the investor"
+      }
+     ]
+    },
+    {
+     "say": "One is an equity income fund that writes monthly index calls, marketed as lower risk. The other sells monthly index puts against Treasury bills, which sounds racier.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 90,
+       "text": "equity income fund",
+       "sub": "sells monthly calls",
+       "tone": "green"
+      },
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 90,
+       "text": "put-writing fund",
+       "sub": "sells monthly puts + bills",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "If both write at the same strike and the same length of time, parity says they hold the same exposure, apart from dividends and fees.",
+     "do": [
+      {
+       "arrow": [
+        "f1",
+        "f2"
+       ],
+       "label": "same exposure",
+       "bend": 30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So don't ask which sounds safer. Ask which strike each sells, and how the premium compares with the upside given away. A fund that sells at-the-money calls every month gives away every up-month above the strike, and keeps every down-month.",
+     "do": [
+      {
+       "note": "ask",
+       "x": 400,
+       "y": 370,
+       "text": "ask: which strike, and what upside is given away?",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Open interest counts, it doesn't vote",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second big idea. Open interest is the number of contracts still open at a strike. Every contract has a buyer and a seller, and the count goes up by one whichever of them started the trade.",
+     "do": [
+      {
+       "box": "oi",
+       "x": 140,
+       "y": 55,
+       "w": 520,
+       "h": 80,
+       "text": "open interest = contracts still open",
+       "sub": "one buyer + one seller each",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So take one put. A bought put is a bearish bet, or a hedge. A sold put is bullish: the seller wins if the stock stays up. Both add exactly one contract to put open interest.",
+     "do": [
+      {
+       "box": "pb",
+       "x": 40,
+       "y": 160,
+       "w": 340,
+       "h": 90,
+       "text": "bought put",
+       "sub": "bearish, or a hedge",
+       "tone": "red"
+      },
+      {
+       "box": "ps",
+       "x": 420,
+       "y": 160,
+       "w": 340,
+       "h": 90,
+       "text": "sold put",
+       "sub": "bullish",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And one call. A bought call is a bullish bet. A call sold against stock is a covered call: neutral to mildly bullish, with the upside capped. Both add one contract to call open interest.",
+     "do": [
+      {
+       "box": "cb",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 90,
+       "text": "bought call",
+       "sub": "bullish",
+       "tone": "green"
+      },
+      {
+       "box": "cs",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 90,
+       "text": "covered call",
+       "sub": "upside capped",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. Why is a sold put bullish, and what does that mean for reading a screen full of put open interest? Pause and decide.",
+     "ask": {
+      "q": "Why is a sold put bullish, and what does that mean for put-heavy open interest?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q4",
+       "x": 400,
+       "y": 405,
+       "text": "put-heavy open interest: bearish?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The put seller keeps the premium if the stock stays up, and loses if it falls. And by parity, a cash-secured short put is a covered call. So put-heavy open interest fits bearish hedgers buying puts, or bullish sellers writing them. Without the side of each trade, the data can't tell which.",
+     "do": [
+      {
+       "hide": "q4"
+      },
+      {
+       "note": "a4",
+       "x": 400,
+       "y": 405,
+       "text": "open interest is a count, not a vote",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The biggest call seller in the room",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Overwriting, selling calls against stock you own, is one of the largest, most mechanical option flows. Income funds sell calls on a schedule, month after month, whatever their view.",
+     "do": [
+      {
+       "icon": "fund",
+       "name": "bank",
+       "x": 70,
+       "y": 60,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "income fund"
+      },
+      {
+       "icon": "cal",
+       "name": "clock",
+       "x": 630,
+       "y": 60,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "every month"
+      },
+      {
+       "arrow": [
+        "fund",
+        "cal"
+       ],
+       "label": "sells calls on a schedule",
+       "tone": "blue",
+       "bend": -20
+      }
+     ]
+    },
+    {
+     "say": "Self-test. A big income fund sells index calls every month. What does that do to the put to call open interest ratio, and why is reading it as bullish wrong? Pause and decide.",
+     "ask": {
+      "q": "A fund sells index calls every month. What happens to the put/call OI ratio, and why isn't that bullish?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q3",
+       "x": 140,
+       "y": 220,
+       "w": 520,
+       "h": 80,
+       "text": "put/call open interest ratio",
+       "sub": "up, or down?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It adds call open interest, so the ratio falls. A naive reading calls that bullish. But those calls were opened by a seller who owns the stock and deliberately gave up the upside.",
+     "do": [
+      {
+       "sub": "q3",
+       "text": "falls: more calls on the screen"
+      },
+      {
+       "note": "nv",
+       "x": 400,
+       "y": 340,
+       "text": "looks bullish, comes from sellers with capped upside",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Open interest can't separate this from someone buying calls to bet on a rally. A big call strike can come from an overwriting programme, with no bulls involved at all.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 395,
+       "text": "a call wall with no bulls involved",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The chain the textbook tells",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a story usually attached to heavy overwriting: a chain of four links.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the textbook chain",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: the fund writes calls on a schedule, against stock it owns. That's an income mandate, not a view. Two: a dealer, a bank that makes markets in options, buys those calls. Now the dealer is long calls, which means long gamma: their hedge has to keep adjusting as the price moves.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 80,
+       "w": 170,
+       "h": 110,
+       "text": "fund",
+       "sub": "writes calls",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 220,
+       "y": 80,
+       "w": 170,
+       "h": 110,
+       "text": "dealer",
+       "sub": "long gamma",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: to stay neutral, the dealer sells stock as the price rises toward the strike, and buys as it falls. Four: that hedging leans against moves near the strike, so the story says moves are damped.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 410,
+       "y": 80,
+       "w": 170,
+       "h": 110,
+       "text": "hedge",
+       "sub": "leans on it",
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 600,
+       "y": 80,
+       "w": 170,
+       "h": 110,
+       "text": "outcome",
+       "sub": "moves damped?",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first three links are mechanics. If a dealer is long the calls and hedges, it trades against the move.",
+     "do": [
+      {
+       "line": "u",
+       "points": [
+        [
+         30,
+         210
+        ],
+        [
+         580,
+         210
+        ]
+       ],
+       "tone": "green",
+       "width": 3
+      },
+      {
+       "note": "mech",
+       "x": 305,
+       "y": 240,
+       "text": "mechanics",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Whether it's big enough to change how far the index travels needs data, and we'll see what our tests found. And even if true, it's about range, how far price moves, not direction.",
+     "do": [
+      {
+       "note": "emp",
+       "x": 685,
+       "y": 240,
+       "text": "needs data",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "rd",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 80,
+       "text": "a range claim, never a direction",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 2022 and 2023",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This played out in real funds. By 2022 and 2023, covered-call funds held tens of billions of dollars. One widely held fund owns the Nasdaq-100 and sells at-the-money index calls every month.",
+     "speak": "This played out in real funds. By twenty twenty-two and twenty twenty-three, covered-call funds held tens of billions of dollars. One widely held fund owns the Nasdaq one hundred and sells at-the-money index calls every month.",
+     "do": [
+      {
+       "chart": "yr",
+       "x": 40,
+       "y": 75,
+       "w": 360,
+       "h": 350,
+       "title": "Nasdaq-100, price only",
+       "xd": [
+        0.3,
+        2.7
+       ],
+       "yd": [
+        -45,
+        65
+       ],
+       "zero": true,
+       "pl": 50,
+       "yt": [
+        [
+         -30,
+         "−30%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         30,
+         "+30%"
+        ],
+        [
+         60,
+         "+60%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "2022"
+        ],
+        [
+         2,
+         "2023"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In 2022, the Nasdaq-100 fell 33%. The covered-call funds fell too, but by less. The monthly premium cushioned each down-month. Cushioned, not protected.",
+     "speak": "In twenty twenty-two, the Nasdaq one hundred fell 33 percent. The covered-call funds fell too, but by less. The monthly premium cushioned each down-month. Cushioned, not protected.",
+     "do": [
+      {
+       "bars": "b22",
+       "chart": "yr",
+       "data": [
+        [
+         1,
+         -33.0,
+         "−33.0%",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "y1",
+       "x": 430,
+       "y": 90,
+       "w": 330,
+       "h": 110,
+       "text": "2022: fund fell less",
+       "sub": "cushioned, not protected",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 2023, the index rose 53.8%. The covered-call funds trailed it by a wide margin. An at-the-money call each month hands over everything above that month's starting level, so in a market that goes up most months, the fund keeps the premium and gives away the trend.",
+     "speak": "In twenty twenty-three, the index rose 53 point eight percent. The covered-call funds trailed it by a wide margin. An at-the-money call each month hands over everything above that month's starting level, so in a market that goes up most months, the fund keeps the premium and gives away the trend.",
+     "do": [
+      {
+       "bars": "b23",
+       "chart": "yr",
+       "data": [
+        [
+         2,
+         53.8,
+         "+53.8%",
+         "green"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "y2",
+       "x": 430,
+       "y": 215,
+       "w": 330,
+       "h": 110,
+       "text": "2023: fund lagged",
+       "sub": "kept premium, sold the trend",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both years are the payoff picture from earlier, played out month by month. Cushioned on the way down, capped on the way up.",
+     "do": [
+      {
+       "note": "pp",
+       "x": 595,
+       "y": 370,
+       "text": "the payoff diagram,",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "pp2",
+       "x": 595,
+       "y": 400,
+       "text": "month by month",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That year also brought a much-aired argument that all this call selling left dealers long gamma and kept volatility low, the textbook chain. It was argued, not demonstrated.",
+     "do": [
+      {
+       "pulse": "y2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A friend asks for advice",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A scenario drill. It's January 2023. A friend points at that covered-call fund, which fell less than the index, and says: it held up better and pays a big income, so I'll move all my Nasdaq savings into it.",
+     "speak": "A scenario drill. It's January twenty twenty-three. A friend points at that covered-call fund, which fell less than the index, and says: it held up better and pays a big income, so I'll move all my Nasdaq savings into it.",
+     "do": [
+      {
+       "icon": "fr",
+       "name": "person",
+       "x": 60,
+       "y": 60,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "your friend"
+      },
+      {
+       "box": "say",
+       "x": 220,
+       "y": 70,
+       "w": 540,
+       "h": 90,
+       "text": "\"it fell less, so it's the safe one\"",
+       "sub": "January 2023",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Switching to a put-writing fund just changes the label. Buying both is two doors into the same room: it doubles one exposure.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 80,
+       "text": "switch to put-writing",
+       "sub": "same exposure",
+       "tone": "red"
+      },
+      {
+       "box": "w2",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 80,
+       "text": "buy both",
+       "sub": "doubles one exposure",
+       "tone": "red"
+      },
+      {
+       "cross": "w1"
+      },
+      {
+       "cross": "w2"
+      }
+     ]
+    },
+    {
+     "say": "The honest answer explains the trade: keep almost the whole downside, sell every up-month above the strike. Only switch if you accept lagging badly in a strong rally. Which, in 2023, is exactly what happened.",
+     "speak": "The honest answer explains the trade: keep almost the whole downside, sell every up-month above the strike. Only switch if you accept lagging badly in a strong rally. Which, in twenty twenty-three, is exactly what happened.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 90,
+       "text": "explain the trade: keep the downside, sell the up-months",
+       "sub": "only switch if lagging a strong rally is acceptable",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use this",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Professionals use this four ways.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: buy-write benchmarks. Index providers publish indices that run the strategy, the best known on the S&P 500, so overwriting funds are judged against the strategy, not the plain index they'll lag in rallies.",
+     "speak": "One: buy-write benchmarks. Index providers publish indices that run the strategy, the best known on the S and P five hundred, so overwriting funds are judged against the strategy, not the plain index they'll lag in rallies.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 95,
+       "text": "buy-write benchmarks",
+       "sub": "judge the strategy fairly",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: because the two are equivalent, desks run whichever is cheaper. The put version needs no stock and no borrowing. The covered call keeps the dividends and voting rights.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 95,
+       "text": "pick the cheaper door",
+       "sub": "put: no stock · call: dividends",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three: strike selection, the trade-off you saw earlier.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 95,
+       "text": "strike selection",
+       "sub": "income vs upside kept",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four: reading the chain honestly. Before calling a big call strike bullish conviction, ask who sells calls there on a schedule.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 95,
+       "text": "read the chain honestly",
+       "sub": "who sells calls here?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "On our own desk, the AI prompt once labelled a low put to call ratio as bullish. It now reports the tilt, and says open interest can't establish direction, because in our data overwriting looks exactly like call buying.",
+     "speak": "On our own desk, the A I prompt once labelled a low put to call ratio as bullish. It now reports the tilt, and says open interest can't establish direction, because in our data overwriting looks exactly like call buying.",
+     "do": [
+      {
+       "box": "desk",
+       "x": 40,
+       "y": 305,
+       "w": 720,
+       "h": 95,
+       "text": "desk prompt: \"bullish\" label removed",
+       "sub": "reports the tilt; open interest can't give direction",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways the covered call gets misread. One: it's conservative. Only next to the stock alone, and only by one premium. The maximum loss is still nearly the whole stock position.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 70,
+       "text": "1 · \"it's conservative\": by one premium only",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: the premium is free income. It isn't. It's the price of the upside you sold, and over a strong year, the upside given away can dwarf the premiums collected.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 145,
+       "w": 720,
+       "h": 70,
+       "text": "2 · \"free income\": it's the price of your upside",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: short puts are dangerous and covered calls are safe. At the same strike and expiry, they're the same position. If one frightens you, so should the other.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 230,
+       "w": 720,
+       "h": 70,
+       "text": "3 · \"puts risky, calls safe\": the same position",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: call-heavy open interest means bullish. Open interest carries no side, as we just saw.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 315,
+       "w": 720,
+       "h": 70,
+       "text": "4 · \"call-heavy = bullish\": open interest has no side",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last self-test question. Walk the chain from a fund writing calls to moves being damped. Which part held up in testing, and which failed? Pause and decide.",
+     "ask": {
+      "q": "Fund writes calls → dealer long gamma → moves damped. Which part held up, which failed?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our own tests found",
+       "size": 26
+      },
+      {
+       "box": "qr",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 70,
+       "text": "quieter range?",
+       "tone": "blue"
+      },
+      {
+       "box": "qd",
+       "x": 410,
+       "y": 70,
+       "w": 330,
+       "h": 70,
+       "text": "direction?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "We tested dealer gamma in general, on Nasdaq and S&P futures. Long-gamma days have been quieter, about nine tenths of a random walk's range. But about half of the gap is recent market falls, and most of the rest was already priced into options.",
+     "speak": "We tested dealer gamma in general, on Nasdaq and S and P futures. Long-gamma days have been quieter, about nine tenths of a random walk's range. But about half of the gap is recent market falls, and most of the rest was already priced into options.",
+     "do": [
+      {
+       "sub": "qr",
+       "text": "quieter, mostly explained"
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 80,
+       "text": "long gamma: quieter, partly falls, mostly already priced",
+       "sub": "a common market state, not shown to be dealer hedging",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A further check found no sign that each market's own dealers drive it. So the honest sentence is: long gamma has coincided with quieter markets. Not: dealer hedging damps the range. It doesn't carry to currencies at all.",
+     "do": [
+      {
+       "note": "hon",
+       "x": 400,
+       "y": 265,
+       "text": "\"coincided with quieter markets\", not \"hedging damps it\"",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The direction half failed outright. The idea that big strikes pull price toward them scored 48.8% on unseen data, against 49.9% for a placebo, a fake version with nothing behind it. Pinning to max pain came back null too, though that's a weak test, so read it as not shown.",
+     "speak": "The direction half failed outright. The idea that big strikes pull price toward them scored 48 point eight percent on unseen data, against 49 point nine percent for a placebo, a fake version with nothing behind it. Pinning to max pain came back null too, though that's a weak test, so read it as not shown.",
+     "do": [
+      {
+       "sub": "qd",
+       "text": "failed: 48.8% vs 49.9%"
+      },
+      {
+       "box": "m2",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 70,
+       "text": "direction: failed · max-pain pinning: not shown",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And covered-call overwriting itself hasn't been tested here, nor has reading the put to call tilt as direction. The lesson sets out how a fair test would be run.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 60,
+       "y": 375,
+       "w": 680,
+       "h": 60,
+       "text": "overwriting itself, and put/call as direction: not tested",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A covered call is a short put in different clothes. Parity makes them cost the same today, and both end with the min of S T and K.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Covered call = cash + short put",
+       "sub": "same cost, same min(S_T, K)",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You sell the upside and keep the downside. The premium is a cushion the size of one premium, so conservative only means slightly less bad than the stock.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Sell the upside, keep the downside",
+       "sub": "the cushion is one premium",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And open interest never records who opened a contract. Call-heavy open interest isn't a crowd of bulls, and a sold put is bullish. Long gamma has coincided with quieter markets, and none of it tells you direction.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "Open interest is a count, not a vote",
+       "sub": "no direction from calls, puts or gamma",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the payoff chart to play with, and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 408,
+       "text": "full lesson: the overlaid payoff chart and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

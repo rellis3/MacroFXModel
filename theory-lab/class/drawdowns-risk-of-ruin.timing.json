@@ -1,0 +1,1936 @@
+{
+ "slug": "drawdowns-risk-of-ruin",
+ "hash": "14995e54",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1133.503,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.549,
+     "Start with a coin that's weighted to land heads 55 times in every 100."
+    ],
+    [
+     7.829,
+     9.515,
+     "Heads, you win a pound."
+    ],
+    [
+     9.795,
+     11.672,
+     "Tails, you lose a pound."
+    ],
+    [
+     11.952,
+     14.0,
+     "So in the long run, you win."
+    ]
+   ],
+   "end": 14.0
+  },
+  {
+   "start": 14.75,
+   "sents": [
+    [
+     14.75,
+     17.033,
+     "Here are sixty flips of that coin."
+    ],
+    [
+     17.313,
+     19.531,
+     "Green is heads, red is tails."
+    ],
+    [
+     19.811,
+     22.307,
+     "More greens than reds, as you'd expect."
+    ]
+   ],
+   "end": 22.307
+  },
+  {
+   "start": 23.057,
+   "sents": [
+    [
+     23.057,
+     25.404,
+     "But look here: six tails in a row."
+    ],
+    [
+     25.684,
+     27.327,
+     "The coin didn't change."
+    ],
+    [
+     27.607,
+     31.297,
+     "Long sequences of a random thing just contain long runs."
+    ]
+   ],
+   "end": 31.297
+  },
+  {
+   "start": 32.047,
+   "sents": [
+    [
+     32.047,
+     34.33,
+     "Now imagine you can't see the coin."
+    ],
+    [
+     34.61,
+     38.13,
+     "All you see is your bank balance, and it's been falling for a month."
+    ],
+    [
+     38.41,
+     41.461,
+     "Is the coin still loaded, or did someone swap it?"
+    ]
+   ],
+   "end": 41.461
+  },
+  {
+   "start": 42.211,
+   "sents": [
+    [
+     42.211,
+     44.301,
+     "The balance alone can't tell you."
+    ],
+    [
+     44.581,
+     51.067,
+     "This class gives you the numbers for how bad a normal stretch gets, so you can decide in advance what counts as broken."
+    ]
+   ],
+   "end": 51.067
+  },
+  {
+   "start": 52.367,
+   "sents": [
+    [
+     52.367,
+     55.204,
+     "Most good strategies aren't killed by the market."
+    ],
+    [
+     55.484,
+     60.668,
+     "They're killed by the person running them, during a losing stretch that was always going to happen."
+    ]
+   ],
+   "end": 60.668
+  },
+  {
+   "start": 61.418,
+   "sents": [
+    [
+     61.418,
+     63.274,
+     "So let's draw a bad stretch."
+    ],
+    [
+     63.554,
+     65.837,
+     "This is one simulated trader."
+    ],
+    [
+     66.117,
+     72.623,
+     "Fifty-five percent winners, wins the same size as losses, and 2 percent of the account risked on every trade."
+    ]
+   ],
+   "end": 72.623
+  },
+  {
+   "start": 73.373,
+   "sents": [
+    [
+     73.373,
+     77.469,
+     "The dashed line is the peak: the highest the account has reached so far."
+    ],
+    [
+     77.749,
+     82.272,
+     "A drawdown is the fall from that peak to where you are now, as a fraction of the peak."
+    ]
+   ],
+   "end": 82.272
+  },
+  {
+   "start": 83.022,
+   "sents": [
+    [
+     83.022,
+     87.673,
+     "This trader's deepest hole was about 22 percent, on a system that wins."
+    ],
+    [
+     87.953,
+     91.153,
+     "And look how much of the time it sits below its old peak."
+    ],
+    [
+     91.433,
+     92.67,
+     "That's normal."
+    ]
+   ],
+   "end": 92.67
+  },
+  {
+   "start": 93.97,
+   "sents": [
+    [
+     93.97,
+     96.381,
+     "First piece of maths: the climb back."
+    ],
+    [
+     96.661,
+     98.09,
+     "Call the peak 1."
+    ],
+    [
+     98.37,
+     101.293,
+     "A drawdown, d, leaves you with 1 minus d."
+    ],
+    [
+     101.573,
+     104.047,
+     "Down 50 percent, you have half left."
+    ]
+   ],
+   "end": 104.047
+  },
+  {
+   "start": 104.797,
+   "sents": [
+    [
+     104.797,
+     108.893,
+     "Any recovery is a gain, g, on what is left, not on the old peak."
+    ],
+    [
+     109.173,
+     111.264,
+     "The base it grows from is smaller."
+    ]
+   ],
+   "end": 111.264
+  },
+  {
+   "start": 112.014,
+   "sents": [
+    [
+     112.014,
+     115.939,
+     "You are back when that smaller base has grown all the way to the peak again."
+    ]
+   ],
+   "end": 115.939
+  },
+  {
+   "start": 116.689,
+   "sents": [
+    [
+     116.689,
+     120.508,
+     "Solve for g, and the gain you need is d over 1 minus d."
+    ],
+    [
+     120.788,
+     125.78,
+     "At a 50 percent drawdown, that's 0.5 over 0.5, which is 1."
+    ],
+    [
+     126.06,
+     129.687,
+     "A 50 percent loss needs a 100 percent gain."
+    ]
+   ],
+   "end": 129.687
+  },
+  {
+   "start": 130.437,
+   "sents": [
+    [
+     130.437,
+     131.738,
+     "Think of sweets."
+    ],
+    [
+     132.018,
+     134.685,
+     "You have 10 and lose half, so you have 5."
+    ],
+    [
+     134.965,
+     138.335,
+     "Winning half of 5 only gets you to 7 and a half."
+    ],
+    [
+     138.615,
+     140.919,
+     "To get back to 10, you have to double."
+    ]
+   ],
+   "end": 140.919
+  },
+  {
+   "start": 142.219,
+   "sents": [
+    [
+     142.219,
+     147.19,
+     "Here's that rule as a curve: the drawdown along the bottom, the gain needed up the side."
+    ],
+    [
+     147.47,
+     151.502,
+     "The dashed line is what it would cost if losses and gains were symmetric."
+    ]
+   ],
+   "end": 151.502
+  },
+  {
+   "start": 152.252,
+   "sents": [
+    [
+     152.252,
+     154.769,
+     "Small drawdowns are almost symmetric."
+    ],
+    [
+     155.049,
+     158.377,
+     "Down 10 percent needs 11.1 percent."
+    ],
+    [
+     158.657,
+     160.769,
+     "Down 20 needs 25."
+    ]
+   ],
+   "end": 160.769
+  },
+  {
+   "start": 161.519,
+   "sents": [
+    [
+     161.519,
+     163.098,
+     "Big ones are not."
+    ],
+    [
+     163.378,
+     165.597,
+     "Down 50 needs 100."
+    ],
+    [
+     165.877,
+     168.437,
+     "Down 75 needs 300."
+    ],
+    [
+     168.717,
+     173.111,
+     "Down 90 percent needs 900, which is off the top of this chart."
+    ]
+   ],
+   "end": 173.111
+  },
+  {
+   "start": 173.861,
+   "sents": [
+    [
+     173.861,
+     179.835,
+     "It's the same lopsided arithmetic behind volatility drag, from the returns and compounding class."
+    ],
+    [
+     180.115,
+     184.552,
+     "So a trader's real job is to keep drawdowns where this curve is still flat."
+    ]
+   ],
+   "end": 184.552
+  },
+  {
+   "start": 185.302,
+   "sents": [
+    [
+     185.302,
+     186.411,
+     "Your turn."
+    ],
+    [
+     186.691,
+     189.657,
+     "Your account is down 40 percent from its peak."
+    ],
+    [
+     189.937,
+     191.75,
+     "What gain do you need to get back?"
+    ],
+    [
+     192.03,
+     193.715,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 193.715,
+   "ask": {
+    "q": "Down 40% from the peak. What gain gets you back?",
+    "at": 193.715,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 200.465,
+   "sents": [
+    [
+     200.465,
+     205.223,
+     "0.4 over 0.6: about 66.7 percent."
+    ],
+    [
+     205.503,
+     209.001,
+     "The 60 percent that's left has to grow by two thirds."
+    ]
+   ],
+   "end": 209.001
+  },
+  {
+   "start": 210.301,
+   "sents": [
+    [
+     210.301,
+     212.733,
+     "Second piece of maths: losing streaks."
+    ],
+    [
+     213.013,
+     215.552,
+     "Suppose each trade is independent."
+    ],
+    [
+     215.832,
+     221.165,
+     "It wins with probability p, and loses with probability q, which is 1 minus p."
+    ]
+   ],
+   "end": 221.165
+  },
+  {
+   "start": 221.915,
+   "sents": [
+    [
+     221.915,
+     228.337,
+     "The chance that one particular trade starts a run of k losses is q, multiplied by itself k times."
+    ],
+    [
+     228.617,
+     236.937,
+     "At a 55 percent win rate, q is 0.45, so a run of 8 starting right now is about 1 in 595."
+    ]
+   ],
+   "end": 236.937
+  },
+  {
+   "start": 237.687,
+   "sents": [
+    [
+     237.687,
+     246.647,
+     "So a colleague says: a run of 8 losses at a 55 percent win rate is a 1 in 595 event, so my system must be broken."
+    ],
+    [
+     246.927,
+     248.569,
+     "What's wrong with that?"
+    ],
+    [
+     248.849,
+     250.471,
+     "Pause and decide."
+    ]
+   ],
+   "end": 250.471,
+   "ask": {
+    "q": "“A run of 8 losses at 55% is 1 in 595, so my system is broken.” What's wrong?",
+    "at": 250.471,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 257.221,
+   "sents": [
+    [
+     257.221,
+     260.549,
+     "That's the chance a run starts at one particular trade."
+    ],
+    [
+     260.829,
+     262.685,
+     "But you don't take one trade."
+    ],
+    [
+     262.965,
+     269.663,
+     "Over 300 trades there are about 300 places a run can start, and you care whether it happens anywhere."
+    ]
+   ],
+   "end": 269.663
+  },
+  {
+   "start": 270.963,
+   "sents": [
+    [
+     270.963,
+     276.467,
+     "To count it exactly, call a-n the chance that n trades contain no losing run of k or more."
+    ],
+    [
+     276.747,
+     281.441,
+     "Then 1 minus a-n is the answer you want: the chance a run shows up somewhere."
+    ]
+   ],
+   "end": 281.441
+  },
+  {
+   "start": 282.191,
+   "sents": [
+    [
+     282.191,
+     285.455,
+     "Every sequence with no long run starts the same way."
+    ],
+    [
+     285.735,
+     288.252,
+     "Some losses, j of them, fewer than k."
+    ],
+    [
+     288.532,
+     290.644,
+     "Then the win that breaks the run."
+    ],
+    [
+     290.924,
+     293.121,
+     "That's p times q to the j."
+    ]
+   ],
+   "end": 293.121
+  },
+  {
+   "start": 293.871,
+   "sents": [
+    [
+     293.871,
+     298.437,
+     "After that win, the rest of the sequence has to stay clear of a long run too."
+    ],
+    [
+     298.717,
+     300.701,
+     "That's a of the shorter length."
+    ],
+    [
+     300.981,
+     304.031,
+     "Add it up over every j, and you have the whole count."
+    ]
+   ],
+   "end": 304.031
+  },
+  {
+   "start": 304.781,
+   "sents": [
+    [
+     304.781,
+     306.04,
+     "It's exact."
+    ],
+    [
+     306.32,
+     312.059,
+     "No simulation needed, and a computer runs it for any win rate and any number of trades in a blink."
+    ]
+   ],
+   "end": 312.059
+  },
+  {
+   "start": 313.359,
+   "sents": [
+    [
+     313.359,
+     321.828,
+     "Run it for a 55 percent win rate over 300 trades, and you get the chance of a losing run at least this long, somewhere in the 300."
+    ]
+   ],
+   "end": 321.828
+  },
+  {
+   "start": 322.578,
+   "sents": [
+    [
+     322.578,
+     325.181,
+     "A run of five losses is near-certain."
+    ],
+    [
+     325.461,
+     327.743,
+     "A run of six is three in four."
+    ],
+    [
+     328.023,
+     333.527,
+     "And a run of eight, our scary 1 in 595, turns up about one time in four."
+    ]
+   ],
+   "end": 333.527
+  },
+  {
+   "start": 334.277,
+   "sents": [
+    [
+     334.277,
+     338.992,
+     "A run of 8 becomes more likely than not by about 750 trades."
+    ],
+    [
+     339.272,
+     342.237,
+     "A run of 6, by about 152."
+    ]
+   ],
+   "end": 342.237
+  },
+  {
+   "start": 342.987,
+   "sents": [
+    [
+     342.987,
+     348.129,
+     "The longest run you should expect in 300 trades is about 6.6 losses."
+    ],
+    [
+     348.409,
+     352.59,
+     "A rule of thumb in the lesson gets 6.4, close enough to remember."
+    ]
+   ],
+   "end": 352.59
+  },
+  {
+   "start": 353.34,
+   "sents": [
+    [
+     353.34,
+     354.599,
+     "One warning."
+    ],
+    [
+     354.879,
+     359.807,
+     "Real trades aren't perfectly independent: losses cluster in bad market spells."
+    ],
+    [
+     360.087,
+     363.18,
+     "So real runs come longer than this, not shorter."
+    ],
+    [
+     363.46,
+     365.593,
+     "Treat these numbers as a floor."
+    ]
+   ],
+   "end": 365.593
+  },
+  {
+   "start": 366.893,
+   "sents": [
+    [
+     366.893,
+     369.112,
+     "Third piece: the deepest drawdown."
+    ],
+    [
+     369.392,
+     373.915,
+     "Call the account value V, and its running peak, the highest value so far, M."
+    ],
+    [
+     374.195,
+     377.139,
+     "The drawdown now is 1 minus V over M."
+    ]
+   ],
+   "end": 377.139
+  },
+  {
+   "start": 377.889,
+   "sents": [
+    [
+     377.889,
+     381.793,
+     "The maximum drawdown is the worst of those over the whole period."
+    ]
+   ],
+   "end": 381.793
+  },
+  {
+   "start": 382.543,
+   "sents": [
+    [
+     382.543,
+     384.612,
+     "Here's our trader from before."
+    ],
+    [
+     384.892,
+     388.604,
+     "Each point is the worst hole they had sat in, up to that trade."
+    ]
+   ],
+   "end": 388.604
+  },
+  {
+   "start": 389.354,
+   "sents": [
+    [
+     389.354,
+     392.938,
+     "See how it only climbs, in steps, and never comes back down."
+    ],
+    [
+     393.218,
+     397.933,
+     "Because it's a maximum, it can only stay the same or get worse as time goes on."
+    ]
+   ],
+   "end": 397.933
+  },
+  {
+   "start": 399.233,
+   "sents": [
+    [
+     399.233,
+     408.662,
+     "Researchers showed in 2004 that, with a positive drift, the typical worst drawdown grows like the square root of time at first, then keeps growing more slowly."
+    ]
+   ],
+   "end": 408.662
+  },
+  {
+   "start": 409.412,
+   "sents": [
+    [
+     409.412,
+     413.38,
+     "Its size is set by volatility squared, divided by the edge."
+    ],
+    [
+     413.66,
+     417.479,
+     "Double the volatility and the typical worst hole gets much deeper."
+    ],
+    [
+     417.759,
+     419.764,
+     "Halve the edge, and it does too."
+    ]
+   ],
+   "end": 419.764
+  },
+  {
+   "start": 420.514,
+   "sents": [
+    [
+     420.514,
+     424.162,
+     "Here's the 2 percent trader simulated two thousand times."
+    ],
+    [
+     424.442,
+     432.143,
+     "The median worst hole is 15 percent after 100 trades, 21 after 300, and nearly 30 after a thousand."
+    ]
+   ],
+   "end": 432.143
+  },
+  {
+   "start": 432.893,
+   "sents": [
+    [
+     432.893,
+     437.736,
+     "The longer you go, the surer you are to be up, and the deeper the worst hole you'll have sat in."
+    ],
+    [
+     438.016,
+     443.968,
+     "One trader in five is still underwater after 100 trades of a genuinely winning system."
+    ]
+   ],
+   "end": 443.968
+  },
+  {
+   "start": 444.718,
+   "sents": [
+    [
+     444.718,
+     448.195,
+     "A positive edge stops the drawdown growing without limit."
+    ],
+    [
+     448.475,
+     450.225,
+     "It doesn't stop it growing."
+    ]
+   ],
+   "end": 450.225
+  },
+  {
+   "start": 451.525,
+   "sents": [
+    [
+     451.525,
+     453.53,
+     "Fourth piece: risk of ruin."
+    ],
+    [
+     453.81,
+     457.735,
+     "Risking a fixed fraction of the account, you never literally hit zero."
+    ],
+    [
+     458.015,
+     463.157,
+     "But a fall to half is, for most people, the end: clients leave, limits trip, the trader quits."
+    ]
+   ],
+   "end": 463.157
+  },
+  {
+   "start": 463.907,
+   "sents": [
+    [
+     463.907,
+     465.293,
+     "Next, the edge."
+    ],
+    [
+     465.573,
+     468.816,
+     "The expectancy, E, is p times b, minus q."
+    ],
+    [
+     469.096,
+     473.853,
+     "Here b is the payoff ratio: the average win divided by the average loss."
+    ],
+    [
+     474.133,
+     477.44,
+     "E is counted in R, multiples of the amount you risk."
+    ]
+   ],
+   "end": 477.44
+  },
+  {
+   "start": 478.19,
+   "sents": [
+    [
+     478.19,
+     483.054,
+     "The bet that grows the account fastest in the long run is the Kelly fraction, f star."
+    ],
+    [
+     483.334,
+     485.574,
+     "It's p minus q over b."
+    ]
+   ],
+   "end": 485.574
+  },
+  {
+   "start": 486.324,
+   "sents": [
+    [
+     486.324,
+     489.801,
+     "For our coin, p is 0.55 and b is 1."
+    ],
+    [
+     490.081,
+     494.007,
+     "So E is 0.1 R, a tenth of the risk on each trade."
+    ],
+    [
+     494.287,
+     497.188,
+     "And Kelly says: risk 10 percent of the account."
+    ]
+   ],
+   "end": 497.188
+  },
+  {
+   "start": 498.488,
+   "sents": [
+    [
+     498.488,
+     499.683,
+     "Let's watch it."
+    ],
+    [
+     499.963,
+     505.659,
+     "Twenty simulated traders, the same coin, 300 trades each, risking 2 percent a trade."
+    ],
+    [
+     505.939,
+     509.331,
+     "The red line is the ruin line: half the starting money."
+    ]
+   ],
+   "end": 509.331
+  },
+  {
+   "start": 510.081,
+   "sents": [
+    [
+     510.081,
+     511.979,
+     "Nobody here touches it."
+    ],
+    [
+     512.259,
+     516.547,
+     "Now the same coin, the same trades, but risking 10 percent: full Kelly."
+    ],
+    [
+     516.827,
+     519.259,
+     "Paths that touched half are drawn in red."
+    ]
+   ],
+   "end": 519.259
+  },
+  {
+   "start": 520.009,
+   "sents": [
+    [
+     520.009,
+     521.695,
+     "Some end far higher."
+    ],
+    [
+     521.975,
+     529.292,
+     "But in the lesson's two thousand traders, 42 percent touched half along the way, against about one in a thousand at 2 percent."
+    ]
+   ],
+   "end": 529.292
+  },
+  {
+   "start": 530.042,
+   "sents": [
+    [
+     530.042,
+     532.581,
+     "Same coin, same 300 trades."
+    ],
+    [
+     532.861,
+     536.445,
+     "The only thing that changed is the bet: five times bigger."
+    ]
+   ],
+   "end": 536.445
+  },
+  {
+   "start": 537.745,
+   "sents": [
+    [
+     537.745,
+     540.241,
+     "Here's the whole range of bet sizes."
+    ],
+    [
+     540.521,
+     545.47,
+     "The red bars are the chance of touching half the start, somewhere in 300 trades."
+    ]
+   ],
+   "end": 545.47
+  },
+  {
+   "start": 546.22,
+   "sents": [
+    [
+     546.22,
+     549.015,
+     "The blue bars are where the median trader ends."
+    ],
+    [
+     549.295,
+     554.543,
+     "Growth climbs all the way to Kelly, at 10 percent, about 4.5 times the start."
+    ]
+   ],
+   "end": 554.543
+  },
+  {
+   "start": 555.293,
+   "sents": [
+    [
+     555.293,
+     558.13,
+     "Past Kelly, you take more danger for less growth."
+    ],
+    [
+     558.41,
+     565.471,
+     "At 20 percent, twice Kelly, the median trader ends roughly where they started, and 84 percent touched half on the way."
+    ]
+   ],
+   "end": 565.471
+  },
+  {
+   "start": 566.221,
+   "sents": [
+    [
+     566.221,
+     571.875,
+     "A continuous-time rule says that at full Kelly, the chance of ever falling to half is one half."
+    ],
+    [
+     572.155,
+     574.971,
+     "That's why practitioners bet a fraction of Kelly."
+    ]
+   ],
+   "end": 574.971
+  },
+  {
+   "start": 575.721,
+   "sents": [
+    [
+     575.721,
+     577.214,
+     "And there's a trap."
+    ],
+    [
+     577.494,
+     581.974,
+     "If your win rate is overstated, your half Kelly may really be full Kelly."
+    ]
+   ],
+   "end": 581.974
+  },
+  {
+   "start": 583.274,
+   "sents": [
+    [
+     583.274,
+     584.383,
+     "Your turn."
+    ],
+    [
+     584.663,
+     588.397,
+     "A system wins 60 percent of the time, with b equal to 1."
+    ],
+    [
+     588.677,
+     590.447,
+     "What's its Kelly fraction?"
+    ],
+    [
+     590.727,
+     593.394,
+     "And roughly what happens if you bet twice that?"
+    ],
+    [
+     593.674,
+     595.359,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 595.359,
+   "ask": {
+    "q": "Wins 60%, b = 1. What is the Kelly fraction, and what happens at twice it?",
+    "at": 595.359,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 602.109,
+   "sents": [
+    [
+     602.109,
+     606.909,
+     "Kelly is 0.6 minus 0.4 over 1, which is 20 percent."
+    ]
+   ],
+   "end": 606.909
+  },
+  {
+   "start": 607.659,
+   "sents": [
+    [
+     607.659,
+     612.395,
+     "Bet 40 percent, twice Kelly, and the long-run growth falls to about zero."
+    ],
+    [
+     612.675,
+     618.499,
+     "The median trader goes nowhere, through enormous drawdowns, with a high chance of touching half their start."
+    ]
+   ],
+   "end": 618.499
+  },
+  {
+   "start": 619.799,
+   "sents": [
+    [
+     619.799,
+     621.997,
+     "The maths says drawdowns are normal."
+    ],
+    [
+     622.277,
+     624.943,
+     "The person living through one feels something else."
+    ]
+   ],
+   "end": 624.943
+  },
+  {
+   "start": 625.693,
+   "sents": [
+    [
+     625.693,
+     627.229,
+     "First, recency."
+    ],
+    [
+     627.509,
+     630.048,
+     "Ten weeks of losses feel like evidence."
+    ],
+    [
+     630.328,
+     632.909,
+     "Ten years of backtest feel like a story."
+    ]
+   ],
+   "end": 632.909
+  },
+  {
+   "start": 633.659,
+   "sents": [
+    [
+     633.659,
+     635.515,
+     "Second, loss aversion."
+    ],
+    [
+     635.795,
+     639.571,
+     "Losses hurt roughly twice as much as equal gains please."
+    ],
+    [
+     639.851,
+     644.353,
+     "A drawdown is a long run of the painful kind, and pain asks for action."
+    ]
+   ],
+   "end": 644.353
+  },
+  {
+   "start": 645.103,
+   "sents": [
+    [
+     645.103,
+     650.201,
+     "Third, switching to whatever did well recently, just as its own good run may be ending."
+    ]
+   ],
+   "end": 650.201
+  },
+  {
+   "start": 650.951,
+   "sents": [
+    [
+     650.951,
+     652.807,
+     "It shows in real money."
+    ],
+    [
+     653.087,
+     663.349,
+     "Morningstar's Mind the Gap studies keep finding that the average dollar in funds earns less than the funds themselves, because money arrives after good runs and leaves after bad ones."
+    ]
+   ],
+   "end": 663.349
+  },
+  {
+   "start": 664.649,
+   "sents": [
+    [
+     664.649,
+     666.355,
+     "Here's how it plays out."
+    ],
+    [
+     666.635,
+     669.451,
+     "An ordinary losing streak deepens the hole."
+    ],
+    [
+     669.731,
+     674.873,
+     "At the low, the trader judges the system by recent results, not its tested record."
+    ],
+    [
+     675.153,
+     679.697,
+     "They switch off at the bottom, lock in the loss, and the recovery happens without them."
+    ]
+   ],
+   "end": 679.697
+  },
+  {
+   "start": 680.447,
+   "sents": [
+    [
+     680.447,
+     682.26,
+     "Think of planting seeds."
+    ],
+    [
+     682.54,
+     686.359,
+     "For two weeks nothing comes up, so you dig them out and plant different ones."
+    ],
+    [
+     686.639,
+     688.857,
+     "The first seeds were about to sprout."
+    ],
+    [
+     689.137,
+     692.295,
+     "Most plans that work have a nothing-is-happening stretch."
+    ]
+   ],
+   "end": 692.295
+  },
+  {
+   "start": 693.595,
+   "sents": [
+    [
+     693.595,
+     695.237,
+     "This really happened."
+    ],
+    [
+     695.517,
+     702.365,
+     "Value investing means buying cheap stocks and avoiding expensive ones, one of the most studied ideas in finance."
+    ]
+   ],
+   "end": 702.365
+  },
+  {
+   "start": 703.115,
+   "sents": [
+    [
+     703.115,
+     708.47,
+     "Measured by the standard academic value factor, it peaked in December 2006."
+    ],
+    [
+     708.75,
+     720.419,
+     "Then came the longest, deepest drawdown in its recorded history: about 58 percent below the peak by September 2020, the deepest fall in the series since 1926."
+    ]
+   ],
+   "end": 720.419
+  },
+  {
+   "start": 721.169,
+   "sents": [
+    [
+     721.169,
+     728.892,
+     "The worst leg was 2018 to 2020, as big growth and technology names kept outrunning everything cheap."
+    ],
+    [
+     729.172,
+     731.135,
+     "People declared value dead."
+    ],
+    [
+     731.415,
+     734.572,
+     "Managers saw years of outflows, and some closed."
+    ]
+   ],
+   "end": 734.572
+  },
+  {
+   "start": 735.322,
+   "sents": [
+    [
+     735.322,
+     741.679,
+     "In mid 2020, Cliff Asness of AQR asked in print whether systematic value was dead."
+    ],
+    [
+     741.959,
+     746.866,
+     "His answer: cheap stocks had become extremely cheap, not that the idea had broken."
+    ]
+   ],
+   "end": 746.866
+  },
+  {
+   "start": 747.616,
+   "sents": [
+    [
+     747.616,
+     761.141,
+     "Then, in November 2020, the first effective COVID-19 vaccine results were announced, and value rebounded sharply: up 22 percent in 2021 and 32 percent in 2022."
+    ],
+    [
+     761.421,
+     765.411,
+     "Those who left near the bottom took the whole loss and missed the recovery."
+    ]
+   ],
+   "end": 765.411
+  },
+  {
+   "start": 766.711,
+   "sents": [
+    [
+     766.711,
+     768.204,
+     "A second story."
+    ],
+    [
+     768.484,
+     776.889,
+     "Julian Robertson's Tiger Management was one of the most successful hedge funds of the 1980s and 1990s."
+    ]
+   ],
+   "end": 776.889
+  },
+  {
+   "start": 777.639,
+   "sents": [
+    [
+     777.639,
+     785.469,
+     "In the late 1990s tech boom it refused to chase internet stocks, and lagged badly, with heavy losses and redemptions."
+    ]
+   ],
+   "end": 785.469
+  },
+  {
+   "start": 786.219,
+   "sents": [
+    [
+     786.219,
+     793.301,
+     "In late March 2000, Robertson announced he was closing the funds, saying in effect that he no longer understood the market."
+    ],
+    [
+     793.581,
+     796.312,
+     "The Nasdaq had peaked earlier that same month."
+    ]
+   ],
+   "end": 796.312
+  },
+  {
+   "start": 797.062,
+   "sents": [
+    [
+     797.062,
+     802.182,
+     "Over the next years the bubble deflated, and the cheap stocks Tiger favoured did far better."
+    ],
+    [
+     802.462,
+     807.134,
+     "A long drawdown wore down a legend's conviction near the worst possible moment."
+    ]
+   ],
+   "end": 807.134
+  },
+  {
+   "start": 808.434,
+   "sents": [
+    [
+     808.434,
+     809.97,
+     "A worked example."
+    ],
+    [
+     810.25,
+     816.863,
+     "Your system tested at 55 percent winners, wins equal to losses: an edge of 0.1 R a trade."
+    ],
+    [
+     817.143,
+     820.471,
+     "You risk 2 percent, about 300 trades a year."
+    ],
+    [
+     820.751,
+     824.101,
+     "At trade 220, you lose 9 in a row."
+    ],
+    [
+     824.381,
+     825.511,
+     "Do you stop?"
+    ]
+   ],
+   "end": 825.511
+  },
+  {
+   "start": 826.261,
+   "sents": [
+    [
+     826.261,
+     827.691,
+     "First, the cost."
+    ],
+    [
+     827.971,
+     836.397,
+     "0.98 to the ninth is 0.834: a 16.6 percent drawdown, needing 19.9 percent to recover."
+    ],
+    [
+     836.677,
+     842.523,
+     "Painful, but inside the median worst drawdown of 21.2 percent for 300 trades."
+    ]
+   ],
+   "end": 842.523
+  },
+  {
+   "start": 843.273,
+   "sents": [
+    [
+     843.273,
+     845.086,
+     "Second, how rare is it?"
+    ],
+    [
+     845.366,
+     850.678,
+     "A run of 9 or more in 300 trades has an 11.5 percent chance."
+    ],
+    [
+     850.958,
+     854.073,
+     "Unusual, not damning: roughly one year in nine."
+    ]
+   ],
+   "end": 854.073
+  },
+  {
+   "start": 854.823,
+   "sents": [
+    [
+     854.823,
+     856.764,
+     "Third, what would be evidence?"
+    ],
+    [
+     857.044,
+     859.263,
+     "Not the streak, but the whole record."
+    ],
+    [
+     859.543,
+     868.972,
+     "After 220 trades at a true 55 percent, you'd expect 121 wins, with a standard deviation of about 7.4."
+    ]
+   ],
+   "end": 868.972
+  },
+  {
+   "start": 869.722,
+   "sents": [
+    [
+     869.722,
+     875.738,
+     "If you've won 115, that's under one standard deviation low: no evidence of anything."
+    ],
+    [
+     876.018,
+     882.503,
+     "If you'd won 99, you'd be about three standard deviations low, and that's the kind of number worth stopping for."
+    ]
+   ],
+   "end": 882.503
+  },
+  {
+   "start": 883.803,
+   "sents": [
+    [
+     883.803,
+     884.913,
+     "Your turn."
+    ],
+    [
+     885.193,
+     890.91,
+     "After 200 trades, a system tested at 55 percent has won 104."
+    ],
+    [
+     891.19,
+     893.089,
+     "That's 52 percent."
+    ],
+    [
+     893.369,
+     895.673,
+     "Is that evidence the edge has gone?"
+    ],
+    [
+     895.953,
+     897.638,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 897.638,
+   "ask": {
+    "q": "Tested at 55%, won 104 of 200 (52%). Is the edge gone?",
+    "at": 897.638,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 904.388,
+   "sents": [
+    [
+     904.388,
+     909.252,
+     "Expected wins are 110, with a standard deviation of about 7."
+    ],
+    [
+     909.532,
+     916.615,
+     "So 104 is under one standard deviation below: entirely consistent with a 55 percent system."
+    ]
+   ],
+   "end": 916.615
+  },
+  {
+   "start": 917.365,
+   "sents": [
+    [
+     917.365,
+     921.61,
+     "But it's also consistent with a 50 percent system, with no edge at all."
+    ],
+    [
+     921.89,
+     925.517,
+     "That's why a short record can't settle the question either way."
+    ]
+   ],
+   "end": 925.517
+  },
+  {
+   "start": 926.817,
+   "sents": [
+    [
+     926.817,
+     928.481,
+     "So here's the method."
+    ],
+    [
+     928.761,
+     931.363,
+     "Do it once, on a calm day, before you need it."
+    ]
+   ],
+   "end": 931.363
+  },
+  {
+   "start": 932.113,
+   "sents": [
+    [
+     932.113,
+     936.209,
+     "One: find the losing run with a 50 percent chance of turning up this year."
+    ],
+    [
+     936.489,
+     939.135,
+     "When it comes, it's Tuesday, not a crisis."
+    ]
+   ],
+   "end": 939.135
+  },
+  {
+   "start": 939.885,
+   "sents": [
+    [
+     939.885,
+     944.642,
+     "Two: simulate your system and write down the 90th percentile worst drawdown."
+    ],
+    [
+     944.922,
+     946.991,
+     "Anything shallower is normal."
+    ]
+   ],
+   "end": 946.991
+  },
+  {
+   "start": 947.741,
+   "sents": [
+    [
+     947.741,
+     950.216,
+     "Three: size so you can live with that number."
+    ],
+    [
+     950.496,
+     954.144,
+     "If you couldn't, the fix is a smaller bet now, not quitting later."
+    ],
+    [
+     954.424,
+     956.579,
+     "Stay at or below half Kelly."
+    ]
+   ],
+   "end": 956.579
+  },
+  {
+   "start": 957.329,
+   "sents": [
+    [
+     957.329,
+     960.87,
+     "Four: define broken in advance, with a test, not a feeling."
+    ],
+    [
+     961.15,
+     968.723,
+     "For example, a live win rate more than 2.5 standard deviations below the tested one, after at least 100 trades."
+    ],
+    [
+     969.003,
+     971.691,
+     "Only that rule gets to switch the system off."
+    ]
+   ],
+   "end": 971.691
+  },
+  {
+   "start": 972.441,
+   "sents": [
+    [
+     972.441,
+     974.297,
+     "Professionals do the same."
+    ],
+    [
+     974.577,
+     982.364,
+     "They simulate thousands of paths before launch, size from the drawdown they can bear, set review triggers in advance, and wait for enough trades."
+    ]
+   ],
+   "end": 982.364
+  },
+  {
+   "start": 983.664,
+   "sents": [
+    [
+     983.664,
+     985.541,
+     "What has our desk tested?"
+    ],
+    [
+     985.821,
+     989.171,
+     "First, the claim that a deep drawdown means the edge is gone."
+    ],
+    [
+     989.451,
+     997.92,
+     "That hasn't been tested here, and a drawdown alone can't judge it: systems with and without an edge make drawdowns that look the same for hundreds of trades."
+    ]
+   ],
+   "end": 997.92
+  },
+  {
+   "start": 998.67,
+   "sents": [
+    [
+     998.67,
+     1006.137,
+     "Second, the desk's yield-spread sleeve was first reported at a 63 percent win rate over about 109 trades."
+    ],
+    [
+     1006.417,
+     1010.449,
+     "At that rate, the recursion says expect a run of 4 to 5 losses."
+    ]
+   ],
+   "end": 1010.449
+  },
+  {
+   "start": 1011.199,
+   "sents": [
+    [
+     1011.199,
+     1013.311,
+     "But those figures didn't hold up."
+    ],
+    [
+     1013.591,
+     1020.716,
+     "Re-run on point-in-time data, using only what was known on each date, it won 46 percent, with no confirmed edge."
+    ],
+    [
+     1020.996,
+     1024.985,
+     "The streak maths stands; the edge it was applied to wasn't confirmed."
+    ]
+   ],
+   "end": 1024.985
+  },
+  {
+   "start": 1025.735,
+   "sents": [
+    [
+     1025.735,
+     1029.341,
+     "Third, the honest flip side: trend following on currencies."
+    ],
+    [
+     1029.621,
+     1032.949,
+     "The desk found nothing, checked with an independent rebuild."
+    ],
+    [
+     1033.229,
+     1036.407,
+     "Some long drawdowns aren't a premium waiting to pay."
+    ],
+    [
+     1036.687,
+     1038.415,
+     "They're no edge at all."
+    ]
+   ],
+   "end": 1038.415
+  },
+  {
+   "start": 1039.165,
+   "sents": [
+    [
+     1039.165,
+     1044.989,
+     "So stick with it is only good advice for an edge shown before the drawdown, out of sample, after costs."
+    ],
+    [
+     1045.269,
+     1048.107,
+     "Decide on evidence written down in advance."
+    ]
+   ],
+   "end": 1048.107
+  },
+  {
+   "start": 1049.407,
+   "sents": [
+    [
+     1049.407,
+     1052.009,
+     "Five ways drawdown thinking goes wrong."
+    ],
+    [
+     1052.289,
+     1054.337,
+     "One: quoting the per-trade odds."
+    ],
+    [
+     1054.617,
+     1060.697,
+     "One in 595 is true for one starting point, and irrelevant to a year of trading."
+    ]
+   ],
+   "end": 1060.697
+  },
+  {
+   "start": 1061.447,
+   "sents": [
+    [
+     1061.447,
+     1064.605,
+     "Two: treating the backtest's max drawdown as the max."
+    ],
+    [
+     1064.885,
+     1068.063,
+     "It's one sample, and the worst hole grows with time."
+    ]
+   ],
+   "end": 1068.063
+  },
+  {
+   "start": 1068.813,
+   "sents": [
+    [
+     1068.813,
+     1070.861,
+     "Three: assuming independence."
+    ],
+    [
+     1071.141,
+     1074.704,
+     "Losses cluster, so real streaks run longer than the formula."
+    ]
+   ],
+   "end": 1074.704
+  },
+  {
+   "start": 1075.454,
+   "sents": [
+    [
+     1075.454,
+     1078.035,
+     "Four: full Kelly on an estimated edge."
+    ],
+    [
+     1078.315,
+     1083.542,
+     "An overstated win rate turns it into over-betting, where growth falls and ruin climbs."
+    ]
+   ],
+   "end": 1083.542
+  },
+  {
+   "start": 1084.292,
+   "sents": [
+    [
+     1084.292,
+     1087.94,
+     "Five: using it's just a drawdown to excuse a dead system."
+    ],
+    [
+     1088.22,
+     1091.079,
+     "A drawdown doesn't tell you whether the edge exists."
+    ],
+    [
+     1091.359,
+     1094.9,
+     "Only the record against a test stated in advance does."
+    ]
+   ],
+   "end": 1094.9
+  },
+  {
+   "start": 1096.2,
+   "sents": [
+    [
+     1096.2,
+     1097.416,
+     "Let's recap."
+    ],
+    [
+     1097.696,
+     1102.496,
+     "The climb back is steeper than the fall: the gain you need is d over 1 minus d."
+    ],
+    [
+     1102.776,
+     1105.101,
+     "Down 50 needs up 100."
+    ]
+   ],
+   "end": 1105.101
+  },
+  {
+   "start": 1105.851,
+   "sents": [
+    [
+     1105.851,
+     1109.627,
+     "Losing streaks and deep holes are normal, even for a real edge."
+    ],
+    [
+     1109.907,
+     1113.598,
+     "Compute them before you trade, and expect them to grow with time."
+    ]
+   ],
+   "end": 1113.598
+  },
+  {
+   "start": 1114.348,
+   "sents": [
+    [
+     1114.348,
+     1117.164,
+     "And bet size, not win rate, decides ruin."
+    ],
+    [
+     1117.444,
+     1123.268,
+     "Size so you can live through a normal bad stretch, and decide in advance what really counts as broken."
+    ]
+   ],
+   "end": 1123.268
+  },
+  {
+   "start": 1124.018,
+   "sents": [
+    [
+     1124.018,
+     1129.394,
+     "The full lesson has an exact streak calculator and a simulator to try with your own numbers."
+    ],
+    [
+     1129.674,
+     1131.103,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1131.103
+  }
+ ]
+}

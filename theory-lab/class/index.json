@@ -1,18 +1,46 @@
 {
  "classes": [
   {
+   "slug": "bayesian-inference",
+   "title": "Bayesian inference, from scratch",
+   "minutes": 20,
+   "blurb": "Rain clouds and a trend-day flag: why an 80% accurate signal can leave you at a coin flip, and how to update a belief properly. No maths background needed.",
+   "lesson": "lessons/bayesian-inference.html"
+  },
+  {
    "slug": "black-scholes",
    "title": "Black-Scholes-Merton, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "How copying an option with stock and cash prices it with no forecast, the formula built piece by piece, the Greeks, and where it broke in 1987.",
    "lesson": "lessons/black-scholes.html"
   },
   {
    "slug": "bootstrapping-monte-carlo",
    "title": "Bootstrapping and Monte Carlo, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "How to put an error bar on a backtest number by resampling your own trades, why time series need the block bootstrap, what Monte Carlo simulates, and the one question neither can answer. No maths background needed.",
    "lesson": "lessons/bootstrapping-monte-carlo.html"
+  },
+  {
+   "slug": "central-bank-policy",
+   "title": "Central bank policy, from scratch",
+   "minutes": 20,
+   "blurb": "Hawks and doves, the dual mandate, the dot plot and stagflation, and why the surprise against what was priced, not the decision, moves a currency.",
+   "lesson": "lessons/central-bank-policy.html"
+  },
+  {
+   "slug": "cornish-fisher-expansion",
+   "title": "The Cornish-Fisher expansion, from scratch",
+   "minutes": 17,
+   "blurb": "Why the bell-curve VaR formula understates skewed, fat-tailed losses, and how one nudged number fixes it, until it doesn't. No maths background needed.",
+   "lesson": "lessons/cornish-fisher-expansion.html"
+  },
+  {
+   "slug": "covered-call-equals-short-put",
+   "title": "The covered call is a short put, from scratch",
+   "minutes": 19,
+   "blurb": "Two doors into one room: why a covered call and a cash-secured short put are the same position, priced with real numbers, and why call-heavy open interest isn't a crowd of bulls.",
+   "lesson": "lessons/covered-call-equals-short-put.html"
   },
   {
    "slug": "delta-hedging-gamma-scalping",
@@ -22,11 +50,116 @@
    "lesson": "lessons/delta-hedging-gamma-scalping.html"
   },
   {
+   "slug": "domino-chain-cross-asset",
+   "title": "The domino effect across markets, from scratch",
+   "minutes": 20,
+   "blurb": "How one hot inflation print reprices bonds, the dollar, gold, stocks and credit at once, how to read which link moved or broke, and why the chain is a diagnostic, not a queue.",
+   "lesson": "lessons/domino-chain-cross-asset.html"
+  },
+  {
+   "slug": "drawdowns-risk-of-ruin",
+   "title": "Drawdowns and risk of ruin, from scratch",
+   "minutes": 19,
+   "blurb": "Why the climb back is steeper than the fall, how long a normal losing streak gets, and why bet size, not win rate, decides ruin.",
+   "lesson": "lessons/drawdowns-risk-of-ruin.html"
+  },
+  {
+   "slug": "emh",
+   "title": "The Efficient Market Hypothesis, from scratch",
+   "minutes": 18,
+   "blurb": "Why a free edge rarely survives: the $20 bill, the martingale, the noise band, the joint-hypothesis problem and what happens to published predictors. No background needed.",
+   "lesson": "lessons/emh.html"
+  },
+  {
+   "slug": "event-trading-playbook",
+   "title": "The event-trading playbook, from scratch",
+   "minutes": 20,
+   "blurb": "Payrolls, CPI and central banks: how the options market prices the size of a release before it lands, why price moves on the surprise and not the number, and how to size for the gap, not the stop.",
+   "lesson": "lessons/event-trading-playbook.html"
+  },
+  {
+   "slug": "extreme-value-theory",
+   "title": "Extreme value theory and tail risk, from scratch",
+   "minutes": 19,
+   "blurb": "Why your worst day so far isn't your worst possible day, and how peaks-over-threshold says something honest about the losses you haven't seen. No maths background needed.",
+   "lesson": "lessons/extreme-value-theory.html"
+  },
+  {
+   "slug": "feature-engineering-leakage-reproducibility",
+   "title": "Feature engineering, leakage and reproducibility, from scratch",
+   "minutes": 18,
+   "blurb": "Why every model input must be computable on the day it is dated, the three quiet ways features leak, and why a result you can rerun is not yet a result you can trust. No background needed.",
+   "lesson": "lessons/feature-engineering-leakage-reproducibility.html"
+  },
+  {
+   "slug": "fed-corridor-iorb-srf-discount-window",
+   "title": "The Fed's corridor, from scratch",
+   "minutes": 18,
+   "blurb": "How the Fed keeps overnight cash in a lane with a floor and a ceiling, why mid-month jumps are the calendar, and the two times the walls were tested.",
+   "lesson": "lessons/fed-corridor-iorb-srf-discount-window.html"
+  },
+  {
+   "slug": "four-markets-four-questions",
+   "title": "Four markets, four questions, from scratch",
+   "minutes": 20,
+   "blurb": "Stocks, Treasuries, options and currencies each answer a different question; learn each one, split a yield move, and see why the disagreements matter most.",
+   "lesson": "lessons/four-markets-four-questions.html"
+  },
+  {
+   "slug": "fx-options-quoting-rr-bf",
+   "title": "FX options quoting, from scratch",
+   "minutes": 19,
+   "blurb": "Why an FX options screen shows vols instead of prices and deltas instead of strikes, and how three numbers rebuild a whole smile.",
+   "lesson": "lessons/fx-options-quoting-rr-bf.html"
+  },
+  {
    "slug": "gamma-exposure-dealer-hedging",
    "title": "Gamma exposure, explained",
    "minutes": 6,
    "blurb": "Why dealers' hedging can calm a market or feed it, and the one read that held up in our tests.",
    "lesson": "lessons/gamma-exposure-dealer-hedging.html"
+  },
+  {
+   "slug": "garch-volatility",
+   "title": "GARCH and volatility clustering, from scratch",
+   "minutes": 20,
+   "blurb": "Why big moves come in clumps, and how GARCH turns yesterday's storm into tomorrow's volatility forecast. No maths background needed.",
+   "lesson": "lessons/garch-volatility.html"
+  },
+  {
+   "slug": "hedging-with-options",
+   "title": "Hedging with options, from scratch",
+   "minutes": 19,
+   "blurb": "Insurance on what you already own or owe: the protective put, the put spread and the collar, sizing by beta, the currency forward against the option and the seagull, and why cover costs most after the shock.",
+   "lesson": "lessons/hedging-with-options.html"
+  },
+  {
+   "slug": "heston-model",
+   "title": "The Heston model, from scratch",
+   "minutes": 18,
+   "blurb": "Volatility gets its own rubber band and its own randomness, tied to price by one correlation: the two Heston equations built piece by piece, simulated, and turned into the skew.",
+   "lesson": "lessons/heston-model.html"
+  },
+  {
+   "slug": "hurst-variance-ratio",
+   "title": "The Hurst exponent and the variance ratio, from scratch",
+   "minutes": 19,
+   "blurb": "Is a market trending, wandering at random, or snapping back? Two ways to measure it, and why the variance ratio is the one to trust more. No maths background needed.",
+   "lesson": "lessons/hurst-variance-ratio.html"
+  },
+  {
+   "slug": "interest-rate-parity",
+   "title": "Interest rate parity, from scratch",
+   "minutes": 20,
+   "blurb": "Why the forward exchange rate is pinned by two interest rates, why the same idea fails as a forecast, and what the carry trade is really paid for.",
+   "lesson": "lessons/interest-rate-parity.html"
+  },
+  {
+   "slug": "investor-mood-forced-selling",
+   "title": "Mood, the quote and forced selling, from scratch",
+   "minutes": 19,
+   "blurb": "What a quoted price really is, the margin, risk-limit and volatility rules that turn investors into forced sellers, and why forced selling makes everything fall together.",
+   "lesson": "lessons/investor-mood-forced-selling.html"
   },
   {
    "slug": "ito-lemma",
@@ -36,9 +169,37 @@
    "lesson": "lessons/ito-lemma.html"
   },
   {
+   "slug": "kelly-criterion",
+   "title": "The Kelly criterion, from scratch",
+   "minutes": 19,
+   "blurb": "How big to bet when you have a real edge: why betting everything goes broke, where the Kelly fraction comes from, why twice Kelly grows nothing, why half-Kelly is the practical default, and how LTCM showed what a calm-years variance does. No maths background needed.",
+   "lesson": "lessons/kelly-criterion.html"
+  },
+  {
+   "slug": "loss-aversion-prospect-theory",
+   "title": "Why a loss hurts twice as much, from scratch",
+   "minutes": 20,
+   "blurb": "Prospect theory for beginners: the reference point, the S-shaped value curve, bent probabilities, the moved stop, and Barings. No maths background needed.",
+   "lesson": "lessons/loss-aversion-prospect-theory.html"
+  },
+  {
+   "slug": "market-microstructure",
+   "title": "Market microstructure, from scratch",
+   "minutes": 19,
+   "blurb": "Why there is a bid-ask spread at all and why bigger orders move the price: Glosten-Milgrom and Kyle's lambda by hand, the 2010 Flash Crash, and what our tests found.",
+   "lesson": "lessons/market-microstructure.html"
+  },
+  {
+   "slug": "merton-jump-diffusion",
+   "title": "Merton jump-diffusion, from scratch",
+   "minutes": 18,
+   "blurb": "Why prices sometimes tear instead of wiggle, Merton's jump term built piece by piece, fat tails, the smile, and the Swiss franc floor of 2015.",
+   "lesson": "lessons/merton-jump-diffusion.html"
+  },
+  {
    "slug": "multiple-testing",
    "title": "Multiple testing, from scratch",
-   "minutes": 16,
+   "minutes": 20,
    "blurb": "Why seventy tests of nothing still hand you a few winners, and how Bonferroni, Holm and the BH staircase keep you honest. No statistics background needed.",
    "lesson": "lessons/multiple-testing.html"
   },
@@ -52,7 +213,7 @@
   {
    "slug": "options-contract-mechanics",
    "title": "Options contract mechanics, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "What is actually printed on an option: per-share quotes and the multiplier, intrinsic and time value, the real cost of the spread, and how each market's contract ends.",
    "lesson": "lessons/options-contract-mechanics.html"
   },
@@ -64,9 +225,58 @@
    "lesson": "lessons/options-four-positions.html"
   },
   {
+   "slug": "options-spreads-and-structures",
+   "title": "Option spreads and structures, from scratch",
+   "minutes": 20,
+   "blurb": "Verticals, straddles, butterflies, condors, calendars, collars and risk reversals built from the same four bricks, with every cost, worst case and break-even worked out.",
+   "lesson": "lessons/options-spreads-and-structures.html"
+  },
+  {
+   "slug": "options-trade-selection",
+   "title": "From view to trade: choosing the expiry and strike",
+   "minutes": 20,
+   "blurb": "Why being right on direction isn't enough: read the market's expected move, score strikes by breakeven, let the expiry outlast your window, and check volatility and costs.",
+   "lesson": "lessons/options-trade-selection.html"
+  },
+  {
+   "slug": "options-trading-styles",
+   "title": "Five ways to trade options, from scratch",
+   "minutes": 19,
+   "blurb": "Buying direction, selling premium, trading volatility, hedging and relative value: what each bets on, how often it wins, and how it fails.",
+   "lesson": "lessons/options-trading-styles.html"
+  },
+  {
+   "slug": "ou-mean-reversion",
+   "title": "Mean reversion and the OU process, from scratch",
+   "minutes": 18,
+   "blurb": "A ball on a rubber band, the equation behind 'mean-reverting', and how a regression on daily closes becomes a half-life in days. No maths background needed.",
+   "lesson": "lessons/ou-mean-reversion.html"
+  },
+  {
+   "slug": "overconfidence-overtrading",
+   "title": "Overconfidence and overtrading, from scratch",
+   "minutes": 20,
+   "blurb": "A toy swap, six honest guesses and 66,465 brokerage accounts: how feeling sure turns into turnover, and how a small fee on every trade compounds into a large hole. No background needed.",
+   "lesson": "lessons/overconfidence-overtrading.html"
+  },
+  {
+   "slug": "payoff-shape-vs-greek-signs",
+   "title": "Same Greeks, different risk, from scratch",
+   "minutes": 19,
+   "blurb": "Why a short put and a short call show the same Greeks yet one can lose at most the strike and the other without limit: parity, local slopes, and the VW squeeze.",
+   "lesson": "lessons/payoff-shape-vs-greek-signs.html"
+  },
+  {
+   "slug": "point-in-time-data-survivorship-bias",
+   "title": "What did we know at the time? Point-in-time data and survivorship bias",
+   "minutes": 20,
+   "blurb": "Why a backtest must only use what was published by each day, how revised numbers leak the future, and how a database of survivors can invent an edge.",
+   "lesson": "lessons/point-in-time-data-survivorship-bias.html"
+  },
+  {
    "slug": "primer-correlation-regression",
    "title": "Correlation and regression, from scratch",
-   "minutes": 22,
+   "minutes": 21,
    "blurb": "Two friends' moods first: covariance, correlation, the best straight line, R squared, and what none of them can tell you. No maths background needed.",
    "lesson": "lessons/primer-correlation-regression.html"
   },
@@ -87,16 +297,93 @@
   {
    "slug": "primer-stats-normal",
    "title": "Mean, spread and the bell curve, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "What the mean and standard deviation really measure, why we square and divide by n minus 1, z-scores, the 68/95/99.7 rule, and where the bell curve breaks. No maths background needed.",
    "lesson": "lessons/primer-stats-normal.html"
   },
   {
+   "slug": "process-vs-outcome-decision-journals",
+   "title": "Judge the decision, not the result, from scratch",
+   "minutes": 20,
+   "blurb": "A drunk drive home, a Super Bowl pass and a few lines of odds arithmetic: why one result says almost nothing, and how a journal written first keeps you honest. No background needed.",
+   "lesson": "lessons/process-vs-outcome-decision-journals.html"
+  },
+  {
+   "slug": "research-pipeline-hypothesis-to-backtest",
+   "title": "The research pipeline, from scratch",
+   "minutes": 19,
+   "blurb": "Five stages, in order: a mechanism, the plainest test, counted tweaks, a bar written first, and an honest out-of-sample number.",
+   "lesson": "lessons/research-pipeline-hypothesis-to-backtest.html"
+  },
+  {
+   "slug": "sabr-model",
+   "title": "The SABR model, from scratch",
+   "minutes": 18,
+   "blurb": "Four dials and one algebraic formula that turn three FX quotes into a vol for every strike, and why that speed beats realism on a live desk.",
+   "lesson": "lessons/sabr-model.html"
+  },
+  {
+   "slug": "second-order-greeks",
+   "title": "Second-order Greeks, from scratch",
+   "minutes": 19,
+   "blurb": "How a vol move alone, or a day passing alone, forces a dealer to re-hedge: vanna, charm, vomma and the niche three, and the day the small terms became the loss.",
+   "lesson": "lessons/second-order-greeks.html"
+  },
+  {
+   "slug": "sharpe-family-deflated",
+   "title": "Sharpe, Sortino, Calmar and the Deflated Sharpe, from scratch",
+   "minutes": 20,
+   "blurb": "Three ways to divide return by risk, then how much of a best-of-50 Sharpe ratio is just luck. No statistics background needed.",
+   "lesson": "lessons/sharpe-family-deflated.html"
+  },
+  {
+   "slug": "short-premium-risk-and-sizing",
+   "title": "Short premium: risk, margin and sizing, from scratch",
+   "minutes": 19,
+   "blurb": "Selling options pays small amounts often and loses large amounts rarely: how to find the worst square before it arrives, why margin is not your worst case, and how to size so one bad night is survivable.",
+   "lesson": "lessons/short-premium-risk-and-sizing.html"
+  },
+  {
+   "slug": "tail-risk-hedging-convexity",
+   "title": "Tail-risk hedging and convexity, from scratch",
+   "minutes": 19,
+   "blurb": "Pennies in front of a steamroller: why the bend in a payoff matters more than its average, what a tail hedge costs every calm year, and what it paid in March 2020.",
+   "lesson": "lessons/tail-risk-hedging-convexity.html"
+  },
+  {
+   "slug": "taylor-rule",
+   "title": "The Taylor Rule, from scratch",
+   "minutes": 19,
+   "blurb": "A thermostat with two dials: how one simple formula turns inflation and the economy into a 'should-be' interest rate, and why traders watch the gap.",
+   "lesson": "lessons/taylor-rule.html"
+  },
+  {
    "slug": "theta-decay",
    "title": "Theta decay, from scratch",
-   "minutes": 16,
+   "minutes": 18,
    "blurb": "Why an option melts a little every quiet day, why the melt speeds up near expiry, and why that daily rent is the price of gamma.",
    "lesson": "lessons/theta-decay.html"
+  },
+  {
+   "slug": "time-value-of-money",
+   "title": "Time value of money, from scratch",
+   "minutes": 18,
+   "blurb": "Why a dollar today beats a dollar next year: compounding, discount factors, e, real rates, and why a currency forward below spot is not a forecast.",
+   "lesson": "lessons/time-value-of-money.html"
+  },
+  {
+   "slug": "trade-management-exits",
+   "title": "Managing the trade, from scratch",
+   "minutes": 20,
+   "blurb": "What happens after you click buy: counting trades in R, expectancy, where a stop really belongs, why no exit rule can create an edge from noise, what partial exits and trailing stops actually do, and how the Swiss franc showed that a stop is an order, not a guarantee. No maths background needed.",
+   "lesson": "lessons/trade-management-exits.html"
+  },
+  {
+   "slug": "variance-risk-premium",
+   "title": "The variance risk premium, from scratch",
+   "minutes": 20,
+   "blurb": "Why options have usually been priced for more movement than arrived, what that pays the seller, and why the average hides a tail. No maths background needed.",
+   "lesson": "lessons/variance-risk-premium.html"
   },
   {
    "slug": "vega-volatility-surface",
@@ -111,6 +398,20 @@
    "minutes": 20,
    "blurb": "What the VIX is built from, how to turn it into an expected move, and why it prices the size of moves but never their direction.",
    "lesson": "lessons/vix-uncertainty-not-fear.html"
+  },
+  {
+   "slug": "walk-forward-purged-cv",
+   "title": "Walk-forward and purged cross-validation, from scratch",
+   "minutes": 19,
+   "blurb": "Why shuffled tests cheat on price data, how walk-forward fixes it, and why the windows near a split still leak until you purge and embargo them. No statistics background needed.",
+   "lesson": "lessons/walk-forward-purged-cv.html"
+  },
+  {
+   "slug": "yield-curve-growth-expectations",
+   "title": "The yield curve and growth, from scratch",
+   "minutes": 18,
+   "blurb": "What the yield curve is, how to read its shape and pull out the cuts it prices, and why an inversion measures expectations rather than timing a recession.",
+   "lesson": "lessons/yield-curve-growth-expectations.html"
   }
  ]
 }

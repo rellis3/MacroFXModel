@@ -1,0 +1,1885 @@
+{
+ "slug": "tail-risk-hedging-convexity",
+ "hash": "8236f0a8",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1112.947,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.541,
+     "Here are two portfolios."
+    ],
+    [
+     4.821,
+     9.557,
+     "Over most years they make about the same return, and they wobble about the same amount."
+    ]
+   ],
+   "end": 9.557
+  },
+  {
+   "start": 10.307,
+   "sents": [
+    [
+     10.307,
+     14.297,
+     "Then a crisis comes, and one of them is cushioned while the other is wrecked."
+    ],
+    [
+     14.577,
+     16.07,
+     "How can that be?"
+    ]
+   ],
+   "end": 16.07
+  },
+  {
+   "start": 16.82,
+   "sents": [
+    [
+     16.82,
+     21.663,
+     "The answer is that the average and the wobble only describe the middle of the outcomes."
+    ],
+    [
+     21.943,
+     25.185,
+     "They say very little about what happens at the extremes."
+    ]
+   ],
+   "end": 25.185
+  },
+  {
+   "start": 25.935,
+   "sents": [
+    [
+     25.935,
+     29.135,
+     "The word for that extreme behaviour is convexity."
+    ],
+    [
+     29.415,
+     34.023,
+     "Does the loss speed up, slow down, or stay the same as the market move gets bigger?"
+    ],
+    [
+     34.303,
+     36.01,
+     "That's this whole lesson."
+    ]
+   ],
+   "end": 36.01
+  },
+  {
+   "start": 37.31,
+   "sents": [
+    [
+     37.31,
+     38.995,
+     "Let's start with a picture."
+    ],
+    [
+     39.275,
+     43.777,
+     "A slow steamroller is creeping down a road, and the road is covered in pennies."
+    ]
+   ],
+   "end": 43.777
+  },
+  {
+   "start": 44.527,
+   "sents": [
+    [
+     44.527,
+     48.153,
+     "One way to earn a living: walk in front of it and pick up the pennies."
+    ],
+    [
+     48.433,
+     52.807,
+     "Steady, easy money, day after day, as long as the steamroller stays slow."
+    ]
+   ],
+   "end": 52.807
+  },
+  {
+   "start": 53.557,
+   "sents": [
+    [
+     53.557,
+     58.357,
+     "The catch: on the rare day it suddenly speeds up, there's no time to get out of the way."
+    ],
+    [
+     58.637,
+     61.901,
+     "That one day can erase years of pennies, and then some."
+    ]
+   ],
+   "end": 61.901
+  },
+  {
+   "start": 62.651,
+   "sents": [
+    [
+     62.651,
+     64.955,
+     "That's a short-convexity strategy."
+    ],
+    [
+     65.235,
+     70.483,
+     "Small, steady gains, paid for by a small but real risk of an occasional huge loss."
+    ]
+   ],
+   "end": 70.483
+  },
+  {
+   "start": 71.783,
+   "sents": [
+    [
+     71.783,
+     75.175,
+     "Now the second way to earn a living near the same steamroller."
+    ],
+    [
+     75.455,
+     81.62,
+     "You pay a security guard a small fee every day to watch it, and to pull you clear the instant it speeds up."
+    ]
+   ],
+   "end": 81.62
+  },
+  {
+   "start": 82.37,
+   "sents": [
+    [
+     82.37,
+     84.546,
+     "Most days the fee is wasted."
+    ],
+    [
+     84.826,
+     88.218,
+     "The steamroller behaves, and you'd have been fine without the guard."
+    ]
+   ],
+   "end": 88.218
+  },
+  {
+   "start": 88.968,
+   "sents": [
+    [
+     88.968,
+     94.259,
+     "But on the one day it does speed up, the guard is worth more than every fee you ever paid, combined."
+    ],
+    [
+     94.539,
+     97.589,
+     "That's a long-convexity, tail-hedged strategy."
+    ]
+   ],
+   "end": 97.589
+  },
+  {
+   "start": 98.339,
+   "sents": [
+    [
+     98.339,
+     100.899,
+     "Neither way is correct in the abstract."
+    ],
+    [
+     101.179,
+     105.745,
+     "They're two different trades of calm-time cost against crisis-time protection."
+    ],
+    [
+     106.025,
+     110.334,
+     "The skill is choosing one on purpose, instead of finding out by accident."
+    ]
+   ],
+   "end": 110.334
+  },
+  {
+   "start": 111.634,
+   "sents": [
+    [
+     111.634,
+     114.066,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     114.346,
+     117.887,
+     "Call the portfolio's value V, and the market level S."
+    ],
+    [
+     118.167,
+     120.855,
+     "We want to know how V changes when S moves."
+    ]
+   ],
+   "end": 120.855
+  },
+  {
+   "start": 121.605,
+   "sents": [
+    [
+     121.605,
+     123.163,
+     "Start where you are."
+    ],
+    [
+     123.443,
+     127.581,
+     "Today the market is at S0, and the portfolio is worth V0."
+    ]
+   ],
+   "end": 127.581
+  },
+  {
+   "start": 128.331,
+   "sents": [
+    [
+     128.331,
+     130.443,
+     "Now add the straight-line part."
+    ],
+    [
+     130.723,
+     135.054,
+     "Delta is how much your value changes for each unit the market moves."
+    ],
+    [
+     135.334,
+     138.363,
+     "S minus S0 is the size of the move."
+    ]
+   ],
+   "end": 138.363
+  },
+  {
+   "start": 139.113,
+   "sents": [
+    [
+     139.113,
+     141.481,
+     "That's a plain, unhedged position."
+    ],
+    [
+     141.761,
+     146.113,
+     "Every extra point of bad news costs exactly the same as the last one."
+    ],
+    [
+     146.393,
+     149.167,
+     "Nothing speeds up, so there's no bend at all."
+    ]
+   ],
+   "end": 149.167
+  },
+  {
+   "start": 150.467,
+   "sents": [
+    [
+     150.467,
+     152.173,
+     "Next comes the bend."
+    ],
+    [
+     152.453,
+     157.253,
+     "Gamma is the curvature: how fast delta itself changes as the market moves."
+    ],
+    [
+     157.533,
+     160.904,
+     "Mathematicians call it the second derivative of value."
+    ]
+   ],
+   "end": 160.904
+  },
+  {
+   "start": 161.654,
+   "sents": [
+    [
+     161.654,
+     163.446,
+     "Look at what's inside."
+    ],
+    [
+     163.726,
+     165.326,
+     "The move is squared."
+    ],
+    [
+     165.606,
+     169.105,
+     "So when the move doubles, this term grows four times as big."
+    ]
+   ],
+   "end": 169.105
+  },
+  {
+   "start": 169.855,
+   "sents": [
+    [
+     169.855,
+     173.268,
+     "And a square is positive whichever way the market goes."
+    ],
+    [
+     173.548,
+     177.153,
+     "So the bend pushes the same way on a crash as on a rally."
+    ]
+   ],
+   "end": 177.153
+  },
+  {
+   "start": 177.903,
+   "sents": [
+    [
+     177.903,
+     181.615,
+     "If gamma is positive, big moves help you, faster and faster."
+    ],
+    [
+     181.895,
+     185.565,
+     "If gamma is negative, big moves hurt you, faster and faster."
+    ],
+    [
+     185.845,
+     187.935,
+     "That sign is the whole story."
+    ]
+   ],
+   "end": 187.935
+  },
+  {
+   "start": 189.235,
+   "sents": [
+    [
+     189.235,
+     191.049,
+     "Let's draw all three."
+    ],
+    [
+     191.329,
+     195.254,
+     "The grey straight line is the unhedged position: gamma is zero."
+    ]
+   ],
+   "end": 195.254
+  },
+  {
+   "start": 196.004,
+   "sents": [
+    [
+     196.004,
+     197.988,
+     "The red curve bows downward."
+    ],
+    [
+     198.268,
+     201.105,
+     "That's short convexity, gamma below zero."
+    ],
+    [
+     201.385,
+     205.887,
+     "Near the middle it sits a little above the line, which is the premium being collected."
+    ],
+    [
+     206.167,
+     208.961,
+     "Far out in a crash, it falls away sharply."
+    ],
+    [
+     209.241,
+     210.735,
+     "That's the steamroller."
+    ]
+   ],
+   "end": 210.735
+  },
+  {
+   "start": 211.485,
+   "sents": [
+    [
+     211.485,
+     213.533,
+     "The green curve bows upward."
+    ],
+    [
+     213.813,
+     216.757,
+     "That's long convexity, gamma above zero."
+    ],
+    [
+     217.037,
+     221.261,
+     "Near the middle it sits a little below the line: the small cost of the hedge."
+    ],
+    [
+     221.541,
+     224.463,
+     "In a crash it rises sharply above the line."
+    ],
+    [
+     224.743,
+     226.834,
+     "That's the guard pulling you clear."
+    ]
+   ],
+   "end": 226.834
+  },
+  {
+   "start": 227.584,
+   "sents": [
+    [
+     227.584,
+     230.165,
+     "Notice how alike they look near the middle."
+    ],
+    [
+     230.445,
+     234.563,
+     "All the difference lives at the edges, where the ordinary days never go."
+    ]
+   ],
+   "end": 234.563
+  },
+  {
+   "start": 235.863,
+   "sents": [
+    [
+     235.863,
+     237.548,
+     "There's one last piece."
+    ],
+    [
+     237.828,
+     239.663,
+     "Curvature isn't free."
+    ],
+    [
+     239.943,
+     244.999,
+     "Theta is time decay: the value an option loses, or earns, just from time passing."
+    ]
+   ],
+   "end": 244.999
+  },
+  {
+   "start": 245.749,
+   "sents": [
+    [
+     245.749,
+     248.906,
+     "If you own the bend, you pay theta every calm day."
+    ],
+    [
+     249.186,
+     251.383,
+     "If you sold the bend, you collect it."
+    ],
+    [
+     251.663,
+     254.778,
+     "It's the same money, moving from the hedger to the seller."
+    ]
+   ],
+   "end": 254.778
+  },
+  {
+   "start": 255.528,
+   "sents": [
+    [
+     255.528,
+     262.888,
+     "In the lesson's example, that's minus 1.5% a year for the tail hedge, and plus 3% a year for the put seller."
+    ]
+   ],
+   "end": 262.888
+  },
+  {
+   "start": 263.638,
+   "sents": [
+    [
+     263.638,
+     268.075,
+     "If you watched the class on the four option positions, you've met these two already."
+    ],
+    [
+     268.355,
+     270.723,
+     "A long put has a positive bend."
+    ],
+    [
+     271.003,
+     273.243,
+     "A sold put has a negative one."
+    ],
+    [
+     273.523,
+     276.638,
+     "And the theta class is all about that daily cost."
+    ]
+   ],
+   "end": 276.638
+  },
+  {
+   "start": 277.938,
+   "sents": [
+    [
+     277.938,
+     279.325,
+     "Here's the trap."
+    ],
+    [
+     279.605,
+     285.365,
+     "Look at the put seller's year-by-year returns from the lesson's example: four calm years, then one crash."
+    ]
+   ],
+   "end": 285.365
+  },
+  {
+   "start": 286.115,
+   "sents": [
+    [
+     286.115,
+     288.227,
+     "For four years it's the star."
+    ],
+    [
+     288.507,
+     290.811,
+     "Small, steady, reliable wins."
+    ],
+    [
+     291.091,
+     296.061,
+     "If you only had those four years of data, it would look like a brilliant, low-risk programme."
+    ]
+   ],
+   "end": 296.061
+  },
+  {
+   "start": 296.811,
+   "sents": [
+    [
+     296.811,
+     298.774,
+     "Then the fifth year arrives."
+    ]
+   ],
+   "end": 298.774
+  },
+  {
+   "start": 299.524,
+   "sents": [
+    [
+     299.524,
+     302.212,
+     "This shape has a name: negatively skewed."
+    ],
+    [
+     302.492,
+     305.265,
+     "Mostly small wins, and a rare big loss."
+    ],
+    [
+     305.545,
+     310.132,
+     "A calm track record can't show you the risk, because it simply hasn't happened yet."
+    ],
+    [
+     310.412,
+     312.161,
+     "That's not bad data."
+    ],
+    [
+     312.441,
+     314.681,
+     "It's the shape of the payoff itself."
+    ]
+   ],
+   "end": 314.681
+  },
+  {
+   "start": 315.431,
+   "sents": [
+    [
+     315.431,
+     317.394,
+     "Question one from the lesson."
+    ],
+    [
+     317.674,
+     324.842,
+     "What does it mean for a portfolio to be short convexity, and how is that different from simply having a negative expected return?"
+    ],
+    [
+     325.122,
+     326.743,
+     "Pause and decide."
+    ]
+   ],
+   "end": 326.743,
+   "ask": {
+    "q": "Short convexity vs a negative expected return: what's the difference?",
+    "at": 326.743,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 336.043,
+   "sents": [
+    [
+     336.043,
+     339.862,
+     "Short convexity is about the shape of the payoff, not its average."
+    ],
+    [
+     340.142,
+     345.198,
+     "A short-convexity book can have a strongly positive average return over most samples."
+    ],
+    [
+     345.478,
+     347.739,
+     "The small, steady gains are real."
+    ]
+   ],
+   "end": 347.739
+  },
+  {
+   "start": 348.489,
+   "sents": [
+    [
+     348.489,
+     353.14,
+     "What defines it is that the losses speed up as the market moves further against you."
+    ],
+    [
+     353.42,
+     357.431,
+     "The tail outcome is far bigger than the ordinary days would suggest."
+    ]
+   ],
+   "end": 357.431
+  },
+  {
+   "start": 358.181,
+   "sents": [
+    [
+     358.181,
+     360.698,
+     "And the tail hedge is the mirror image."
+    ],
+    [
+     360.978,
+     366.93,
+     "Small, steady losses most of the time, and a big gain exactly when the rest of the portfolio is losing."
+    ],
+    [
+     367.21,
+     371.327,
+     "Its calm-year record looks like a drag, because by design it is one."
+    ]
+   ],
+   "end": 371.327
+  },
+  {
+   "start": 372.077,
+   "sents": [
+    [
+     372.077,
+     376.685,
+     "So neither track record from calm years tells you what you actually need to know."
+    ],
+    [
+     376.965,
+     379.205,
+     "Which is: what happens in the tail?"
+    ]
+   ],
+   "end": 379.205
+  },
+  {
+   "start": 380.505,
+   "sents": [
+    [
+     380.505,
+     382.297,
+     "Let's put numbers on it."
+    ],
+    [
+     382.577,
+     386.609,
+     "A portfolio of $10,000,000 tracks a broad market index."
+    ],
+    [
+     386.889,
+     389.065,
+     "We'll compare three versions of it."
+    ],
+    [
+     389.345,
+     393.74,
+     "These numbers are illustrations to show the mechanism, not real history."
+    ]
+   ],
+   "end": 393.74
+  },
+  {
+   "start": 394.49,
+   "sents": [
+    [
+     394.49,
+     397.541,
+     "In a calm year the index makes plus 12%."
+    ],
+    [
+     397.821,
+     400.295,
+     "The unhedged book makes exactly that."
+    ]
+   ],
+   "end": 400.295
+  },
+  {
+   "start": 401.045,
+   "sents": [
+    [
+     401.045,
+     404.736,
+     "The put seller adds the premium it collected, plus 3%."
+    ],
+    [
+     405.016,
+     408.643,
+     "Its puts expire worthless, so it makes plus 15%."
+    ]
+   ],
+   "end": 408.643
+  },
+  {
+   "start": 409.393,
+   "sents": [
+    [
+     409.393,
+     413.83,
+     "The tail hedger paid 1.5% for puts that expired worthless."
+    ],
+    [
+     414.11,
+     417.801,
+     "So it makes plus 10.5%, the worst of the three."
+    ],
+    [
+     418.081,
+     421.345,
+     "In a calm year, picking up pennies looks like the clever choice."
+    ]
+   ],
+   "end": 421.345
+  },
+  {
+   "start": 422.645,
+   "sents": [
+    [
+     422.645,
+     426.165,
+     "Now the crash year: the index falls 35%."
+    ],
+    [
+     426.445,
+     428.471,
+     "Question three from the lesson."
+    ],
+    [
+     428.751,
+     433.466,
+     "Why does the short-convexity book look best in the calm year, but worst in the crash?"
+    ],
+    [
+     433.746,
+     436.221,
+     "And which book comes out on top this time?"
+    ],
+    [
+     436.501,
+     438.122,
+     "Pause and decide."
+    ]
+   ],
+   "end": 438.122,
+   "ask": {
+    "q": "In the crash year (index −35%), which of the three books does best, and which worst?",
+    "at": 438.122,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 446.872,
+   "sents": [
+    [
+     446.872,
+     450.968,
+     "The sold puts are now deep in the money, so the seller's losses accelerate."
+    ],
+    [
+     451.248,
+     456.624,
+     "An extra minus 25% on top of the index's minus 35%."
+    ],
+    [
+     456.904,
+     460.317,
+     "That's minus 60%, worse even than doing nothing."
+    ]
+   ],
+   "end": 460.317
+  },
+  {
+   "start": 461.067,
+   "sents": [
+    [
+     461.067,
+     464.587,
+     "The tail hedger's puts are deep in the money too, but it owns them."
+    ],
+    [
+     464.867,
+     466.851,
+     "They pay plus 40%."
+    ],
+    [
+     467.131,
+     471.697,
+     "So the hedged book makes plus 5%, the only one of the three in profit."
+    ]
+   ],
+   "end": 471.697
+  },
+  {
+   "start": 472.447,
+   "sents": [
+    [
+     472.447,
+     474.516,
+     "Same feature both times."
+    ],
+    [
+     474.796,
+     481.687,
+     "Being short the bend is what earned the extra income in the calm year, and it's exactly what caused the extra loss in the crash."
+    ],
+    [
+     481.967,
+     483.951,
+     "The ranking flips completely."
+    ]
+   ],
+   "end": 483.951
+  },
+  {
+   "start": 485.251,
+   "sents": [
+    [
+     485.251,
+     488.899,
+     "Now string the years together: four calm years, then one crash."
+    ],
+    [
+     489.179,
+     491.888,
+     "Returns multiply, so we compound them."
+    ]
+   ],
+   "end": 491.888
+  },
+  {
+   "start": 492.638,
+   "sents": [
+    [
+     492.638,
+     497.097,
+     "Unhedged: 1.12 to the power four, times 0.65."
+    ],
+    [
+     497.377,
+     502.539,
+     "That's about 1.0228, so plus 2.3% over five years."
+    ]
+   ],
+   "end": 502.539
+  },
+  {
+   "start": 503.289,
+   "sents": [
+    [
+     503.289,
+     506.703,
+     "The put seller leads for four years, then falls off a cliff."
+    ],
+    [
+     506.983,
+     512.849,
+     "1.15 to the power four, times 0.4, ends at about 0.70."
+    ],
+    [
+     513.129,
+     514.964,
+     "Minus 30%."
+    ]
+   ],
+   "end": 514.964
+  },
+  {
+   "start": 515.714,
+   "sents": [
+    [
+     515.714,
+     518.637,
+     "The tail hedger trails every single calm year."
+    ],
+    [
+     518.917,
+     525.807,
+     "But 1.105 to the power four, times 1.05, is about 1.5654."
+    ],
+    [
+     526.087,
+     529.437,
+     "Plus 56.5%, far ahead of both."
+    ]
+   ],
+   "end": 529.437
+  },
+  {
+   "start": 530.187,
+   "sents": [
+    [
+     530.187,
+     531.509,
+     "But be careful."
+    ],
+    [
+     531.789,
+     536.035,
+     "This is a made-up pattern, with a big crash chosen to show the mechanism."
+    ],
+    [
+     536.315,
+     539.493,
+     "It isn't a claim about how often real crashes happen."
+    ]
+   ],
+   "end": 539.493
+  },
+  {
+   "start": 540.793,
+   "sents": [
+    [
+     540.793,
+     542.201,
+     "So let's test it."
+    ],
+    [
+     542.481,
+     547.345,
+     "Suppose the puts pay only plus 20% in the crash, not plus 40%."
+    ],
+    [
+     547.625,
+     550.377,
+     "What's the tail hedger's five-year return now?"
+    ],
+    [
+     550.657,
+     552.343,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 552.343,
+   "ask": {
+    "q": "If the puts pay only +20% in the crash, what is the tail hedger's five-year return?",
+    "at": 552.343,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 561.093,
+   "sents": [
+    [
+     561.093,
+     564.911,
+     "Four calm years still compound to about 1.491."
+    ],
+    [
+     565.191,
+     567.922,
+     "The crash year is now 0.85."
+    ],
+    [
+     568.202,
+     573.578,
+     "Multiply them: about 1.267, so plus 26.7%."
+    ]
+   ],
+   "end": 573.578
+  },
+  {
+   "start": 574.328,
+   "sents": [
+    [
+     574.328,
+     577.357,
+     "Halving the payoff cut the result by more than half."
+    ],
+    [
+     577.637,
+     580.859,
+     "It still beats the unhedged plus 2.3%."
+    ]
+   ],
+   "end": 580.859
+  },
+  {
+   "start": 581.609,
+   "sents": [
+    [
+     581.609,
+     584.425,
+     "Now say the puts pay nothing at all in the crash."
+    ],
+    [
+     584.705,
+     590.443,
+     "Four years of premium, no payout, and the result falls to about minus 3.1%."
+    ],
+    [
+     590.723,
+     592.409,
+     "Worse than doing nothing."
+    ]
+   ],
+   "end": 592.409
+  },
+  {
+   "start": 593.159,
+   "sents": [
+    [
+     593.159,
+     598.321,
+     "A smaller crash, a dearer hedge, or no crash at all, and the ranking can easily reverse."
+    ],
+    [
+     598.601,
+     600.479,
+     "It's like home insurance."
+    ],
+    [
+     600.759,
+     606.689,
+     "Four quiet years of grumbling about the premium pay for themselves only if the fire actually comes."
+    ]
+   ],
+   "end": 606.689
+  },
+  {
+   "start": 607.989,
+   "sents": [
+    [
+     607.989,
+     611.04,
+     "This is the honest trade-off at the heart of the lesson."
+    ],
+    [
+     611.32,
+     614.733,
+     "A tail hedge is designed to lose money in calm years."
+    ],
+    [
+     615.013,
+     617.808,
+     "That bleed isn't a flaw to optimise away."
+    ],
+    [
+     618.088,
+     620.136,
+     "It's the premium for the protection."
+    ]
+   ],
+   "end": 620.136
+  },
+  {
+   "start": 620.886,
+   "sents": [
+    [
+     620.886,
+     629.59,
+     "If the calm stretch runs long enough, or the eventual crash is smaller than you assumed, the total premium can be bigger than whatever the hedge finally pays."
+    ],
+    [
+     629.87,
+     632.921,
+     "That's insurance working exactly as intended."
+    ]
+   ],
+   "end": 632.921
+  },
+  {
+   "start": 633.671,
+   "sents": [
+    [
+     633.671,
+     638.727,
+     "So a tail hedge is sized as a deliberate, budgeted cost, a small slice of the book."
+    ],
+    [
+     639.007,
+     642.868,
+     "Not bought on the promise that it will pay for itself on some fixed schedule."
+    ]
+   ],
+   "end": 642.868
+  },
+  {
+   "start": 643.618,
+   "sents": [
+    [
+     643.618,
+     648.354,
+     "A hedge that never costs anything in calm markets isn't really protecting you."
+    ]
+   ],
+   "end": 648.354
+  },
+  {
+   "start": 649.654,
+   "sents": [
+    [
+     649.654,
+     651.745,
+     "Here's how that looks in practice."
+    ],
+    [
+     652.025,
+     655.139,
+     "A macro fund runs trend and carry strategies."
+    ],
+    [
+     655.419,
+     662.097,
+     "Carry trades tend to profit in calm times and lose in sharp sell-offs, so the fund is quietly short volatility."
+    ]
+   ],
+   "end": 662.097
+  },
+  {
+   "start": 662.847,
+   "sents": [
+    [
+     662.847,
+     668.564,
+     "Its risk committee sets aside a fixed convexity budget, about 1–2% of assets a year."
+    ],
+    [
+     668.844,
+     676.268,
+     "That buys far out-of-the-money index puts and some volatility-linked instruments, and it's treated as an insurance cost, like rent."
+    ]
+   ],
+   "end": 676.268
+  },
+  {
+   "start": 677.018,
+   "sents": [
+    [
+     677.018,
+     681.199,
+     "In most years the hedge is the single worst line in the fund's report."
+    ],
+    [
+     681.479,
+     683.357,
+     "Exactly as designed."
+    ],
+    [
+     683.637,
+     690.015,
+     "In a year with a sudden volatility spike, it turns sharply positive just as the other strategies are hurting."
+    ]
+   ],
+   "end": 690.015
+  },
+  {
+   "start": 690.765,
+   "sents": [
+    [
+     690.765,
+     692.557,
+     "Now, the lesson's drill."
+    ],
+    [
+     692.837,
+     695.44,
+     "It's January 2020."
+    ],
+    [
+     695.72,
+     698.323,
+     "Stocks are near record highs and calm."
+    ],
+    [
+     698.603,
+     703.595,
+     "For years the puts expired worthless, and a colleague proposes cutting the hedge budget."
+    ],
+    [
+     703.875,
+     705.325,
+     "What do you decide?"
+    ],
+    [
+     705.605,
+     707.227,
+     "Pause and decide."
+    ]
+   ],
+   "end": 707.227,
+   "ask": {
+    "q": "January 2020: the hedge has been the worst line for years. Cut it, swap it for gold, or keep it?",
+    "at": 707.227,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 716.527,
+   "sents": [
+    [
+     716.527,
+     722.969,
+     "The lesson's answer: keep the puts at their fixed, budgeted size, and judge them on what they do for the whole portfolio."
+    ]
+   ],
+   "end": 722.969
+  },
+  {
+   "start": 723.719,
+   "sents": [
+    [
+     723.719,
+     729.309,
+     "Cutting the hedge after a calm run is the single most common way a tail-hedge programme fails."
+    ],
+    [
+     729.589,
+     735.37,
+     "A run of calm years doesn't make the next crash any less likely, and nobody knows when a crash will come."
+    ]
+   ],
+   "end": 735.37
+  },
+  {
+   "start": 736.12,
+   "sents": [
+    [
+     736.12,
+     737.635,
+     "Swapping to gold?"
+    ],
+    [
+     737.915,
+     742.011,
+     "Gold is a straight-line hedge that relies on a correlation holding."
+    ],
+    [
+     742.291,
+     745.427,
+     "Nothing in its contract makes it pay when stocks fall."
+    ]
+   ],
+   "end": 745.427
+  },
+  {
+   "start": 746.177,
+   "sents": [
+    [
+     746.177,
+     749.035,
+     "Switching to cheaper put spreads is defensible."
+    ],
+    [
+     749.315,
+     753.625,
+     "But it caps the payoff, so you sell back some of the convexity you were paying for."
+    ],
+    [
+     753.905,
+     756.507,
+     "And six weeks later, the test arrived."
+    ]
+   ],
+   "end": 756.507
+  },
+  {
+   "start": 757.807,
+   "sents": [
+    [
+     757.807,
+     762.458,
+     "The decade before 2020 was mostly kind to stock holders."
+    ],
+    [
+     762.738,
+     768.242,
+     "For a standing book of far out-of-the-money puts, that meant most years they expired worthless."
+    ]
+   ],
+   "end": 768.242
+  },
+  {
+   "start": 768.992,
+   "sents": [
+    [
+     768.992,
+     778.4,
+     "Then, from a record high on 19 February 2020, the S&P 500 fell about 34% in five weeks, to 23 March."
+    ],
+    [
+     778.68,
+     783.907,
+     "From 3,386 down to 2,237."
+    ]
+   ],
+   "end": 783.907
+  },
+  {
+   "start": 784.657,
+   "sents": [
+    [
+     784.657,
+     790.331,
+     "On 16 March, the VIX, the market's volatility index, closed at 82.69."
+    ],
+    [
+     790.611,
+     791.785,
+     "A record."
+    ]
+   ],
+   "end": 791.785
+  },
+  {
+   "start": 792.535,
+   "sents": [
+    [
+     792.535,
+     796.844,
+     "A put struck well below February's level was hit by both channels at once."
+    ],
+    [
+     797.124,
+     801.775,
+     "It went deep into the money, and the implied volatility it was priced on exploded."
+    ],
+    [
+     802.055,
+     804.38,
+     "Its value rose many times over."
+    ]
+   ],
+   "end": 804.38
+  },
+  {
+   "start": 805.13,
+   "sents": [
+    [
+     805.13,
+     812.383,
+     "Specialist tail-hedging funds reported very large gains for the month, just as their clients' main portfolios were losing."
+    ]
+   ],
+   "end": 812.383
+  },
+  {
+   "start": 813.683,
+   "sents": [
+    [
+     813.683,
+     818.569,
+     "Meanwhile, the assets people often think of as hedges didn't behave like convexity."
+    ],
+    [
+     818.849,
+     824.182,
+     "In the mid-March dash for cash, leveraged investors sold whatever they could to raise dollars."
+    ]
+   ],
+   "end": 824.182
+  },
+  {
+   "start": 824.932,
+   "sents": [
+    [
+     824.932,
+     828.047,
+     "Gold fell sharply alongside stocks for about a week."
+    ],
+    [
+     828.327,
+     836.071,
+     "Even US Treasuries sold off, with yields rising while stocks fell, until the Federal Reserve stepped in with very large purchases."
+    ]
+   ],
+   "end": 836.071
+  },
+  {
+   "start": 836.821,
+   "sents": [
+    [
+     836.821,
+     839.722,
+     "Those hedges depend on a correlation holding."
+    ],
+    [
+     840.002,
+     842.989,
+     "Under forced selling, correlations jumped together."
+    ],
+    [
+     843.269,
+     847.557,
+     "An option pays because of its contract, whatever the correlations do."
+    ],
+    [
+     847.837,
+     851.869,
+     "That's the whole case for paying for convexity rather than hoping for it."
+    ]
+   ],
+   "end": 851.869
+  },
+  {
+   "start": 852.619,
+   "sents": [
+    [
+     852.619,
+     854.539,
+     "Two more lessons from March."
+    ],
+    [
+     854.819,
+     860.92,
+     "Buying protection after the fall had started cost far more, because implied volatility had already jumped."
+    ],
+    [
+     861.2,
+     867.259,
+     "And much of the payoff came from that volatility jump, which our simple calm-year, crash-year table leaves out."
+    ]
+   ],
+   "end": 867.259
+  },
+  {
+   "start": 868.559,
+   "sents": [
+    [
+     868.559,
+     871.716,
+     "So how do practitioners actually buy convexity?"
+    ],
+    [
+     871.996,
+     877.287,
+     "The purest way is far out-of-the-money puts: puts struck well below today's market level."
+    ]
+   ],
+   "end": 877.287
+  },
+  {
+   "start": 878.037,
+   "sents": [
+    [
+     878.037,
+     880.597,
+     "Near today's price they barely move."
+    ],
+    [
+     880.877,
+     884.269,
+     "They only come alive once the market falls a long way."
+    ],
+    [
+     884.549,
+     889.754,
+     "That accelerating payoff far from the middle is exactly what positive convexity means."
+    ]
+   ],
+   "end": 889.754
+  },
+  {
+   "start": 890.504,
+   "sents": [
+    [
+     890.504,
+     892.915,
+     "The catch is the volatility skew."
+    ],
+    [
+     893.195,
+     901.365,
+     "Out-of-the-money puts usually trade at higher implied volatility than at-the-money options, because so many people want the same crash protection."
+    ]
+   ],
+   "end": 901.365
+  },
+  {
+   "start": 902.115,
+   "sents": [
+    [
+     902.115,
+     905.635,
+     "It's like flood insurance in a town everyone knows floods."
+    ],
+    [
+     905.915,
+     909.563,
+     "The insurer charges more than the raw odds alone would suggest."
+    ]
+   ],
+   "end": 909.563
+  },
+  {
+   "start": 910.863,
+   "sents": [
+    [
+     910.863,
+     913.615,
+     "Cheaper options trade some convexity away."
+    ],
+    [
+     913.895,
+     918.546,
+     "A put spread buys a put and sells a further out-of-the-money put against it."
+    ],
+    [
+     918.826,
+     923.477,
+     "Lower premium, but the payoff is capped once the market falls past the second strike."
+    ]
+   ],
+   "end": 923.477
+  },
+  {
+   "start": 924.227,
+   "sents": [
+    [
+     924.227,
+     927.597,
+     "A collar sells an out-of-the-money call to pay for the put."
+    ],
+    [
+     927.877,
+     931.76,
+     "Sized right, the net cost is near zero, a zero-cost collar."
+    ],
+    [
+     932.04,
+     934.835,
+     "But you give up the upside beyond the call's strike."
+    ]
+   ],
+   "end": 934.835
+  },
+  {
+   "start": 935.585,
+   "sents": [
+    [
+     935.585,
+     941.174,
+     "Volatility-linked hedges pay off from a rise in volatility itself, not just the price move."
+    ],
+    [
+     941.454,
+     946.787,
+     "Crashes have tended to come with volatility spikes, so this adds a second channel of protection."
+    ]
+   ],
+   "end": 946.787
+  },
+  {
+   "start": 947.537,
+   "sents": [
+    [
+     947.537,
+     955.345,
+     "And whatever the mix, the consistent practitioners size it as a fixed budget, an expense line, not a position that has to earn its cost back."
+    ],
+    [
+     955.625,
+     958.079,
+     "It's a spectrum, chosen deliberately."
+    ]
+   ],
+   "end": 958.079
+  },
+  {
+   "start": 959.379,
+   "sents": [
+    [
+     959.379,
+     962.088,
+     "Four ways tail hedging gets misapplied."
+    ],
+    [
+     962.368,
+     968.32,
+     "First, judging the hedge by its own Sharpe ratio, its return per unit of risk, over a calm stretch."
+    ],
+    [
+     968.6,
+     972.205,
+     "It's designed to lose most of the time, so of course that looks poor."
+    ],
+    [
+     972.485,
+     975.536,
+     "Judge the whole portfolio, across calm and crash."
+    ]
+   ],
+   "end": 975.536
+  },
+  {
+   "start": 976.286,
+   "sents": [
+    [
+     976.286,
+     979.401,
+     "Second, cutting the budget after a long calm stretch."
+    ],
+    [
+     979.681,
+     983.393,
+     "That removes the protection for no reason but its recent cost."
+    ]
+   ],
+   "end": 983.393
+  },
+  {
+   "start": 984.143,
+   "sents": [
+    [
+     984.143,
+     988.452,
+     "Third, thinking short volatility is bad and long volatility is good."
+    ],
+    [
+     988.732,
+     992.7,
+     "Many sensible strategies are short convexity by design."
+    ],
+    [
+     992.98,
+     996.607,
+     "They just need honest sizing, stop-outs and capital buffers."
+    ]
+   ],
+   "end": 996.607
+  },
+  {
+   "start": 997.357,
+   "sents": [
+    [
+     997.357,
+     1001.474,
+     "Fourth, comparing put prices to a normal-distribution fair value."
+    ],
+    [
+     1001.754,
+     1006.725,
+     "Every tail hedge looks overpriced that way, because real returns have fatter tails."
+    ],
+    [
+     1007.005,
+     1011.207,
+     "The extreme value theory class shows how to measure those tails properly."
+    ]
+   ],
+   "end": 1011.207
+  },
+  {
+   "start": 1012.507,
+   "sents": [
+    [
+     1012.507,
+     1015.11,
+     "Now, what has this desk actually tested?"
+    ],
+    [
+     1015.39,
+     1019.145,
+     "First, be clear: no tail-hedge overlay is built or backtested here."
+    ],
+    [
+     1019.425,
+     1021.878,
+     "This lesson explains the mechanism."
+    ],
+    [
+     1022.158,
+     1024.291,
+     "It isn't a validated edge."
+    ]
+   ],
+   "end": 1024.291
+  },
+  {
+   "start": 1025.041,
+   "sents": [
+    [
+     1025.041,
+     1029.799,
+     "What was tested is the cheap alternative to buying puts: does fear buy gold?"
+    ],
+    [
+     1030.079,
+     1038.484,
+     "Our test took 63 spikes in the VIX, of five points or more in five sessions, from 2010 to 2026."
+    ]
+   ],
+   "end": 1038.484
+  },
+  {
+   "start": 1039.234,
+   "sents": [
+    [
+     1039.234,
+     1051.202,
+     "Five sessions later, gold was 0.19% ahead of its ordinary drift, but the range of plausible values ran from minus 0.46% to plus 0.87%."
+    ],
+    [
+     1051.482,
+     1053.957,
+     "Twenty sessions later, about zero."
+    ],
+    [
+     1054.237,
+     1058.311,
+     "So it's too small to tell: no fear bid was shown, and none was ruled out."
+    ]
+   ],
+   "end": 1058.311
+  },
+  {
+   "start": 1059.061,
+   "sents": [
+    [
+     1059.061,
+     1062.368,
+     "An earlier run said gold lagged after fear spikes."
+    ],
+    [
+     1062.648,
+     1066.189,
+     "That came from mis-dated data, and it has been withdrawn."
+    ],
+    [
+     1066.469,
+     1070.181,
+     "Either way, holding gold carries no option-like convexity."
+    ]
+   ],
+   "end": 1070.181
+  },
+  {
+   "start": 1071.481,
+   "sents": [
+    [
+     1071.481,
+     1072.697,
+     "Let's recap."
+    ],
+    [
+     1072.977,
+     1075.516,
+     "Convexity is the bend in a payoff."
+    ],
+    [
+     1075.796,
+     1078.271,
+     "Positive gamma makes big moves help you."
+    ],
+    [
+     1078.551,
+     1081.729,
+     "Negative gamma makes them hurt, faster and faster."
+    ]
+   ],
+   "end": 1081.729
+  },
+  {
+   "start": 1082.479,
+   "sents": [
+    [
+     1082.479,
+     1085.807,
+     "Short convexity picks up pennies in front of a steamroller."
+    ],
+    [
+     1086.087,
+     1091.165,
+     "Its calm track record hides its tail, because the sample hasn't drawn the bad day yet."
+    ]
+   ],
+   "end": 1091.165
+  },
+  {
+   "start": 1091.915,
+   "sents": [
+    [
+     1091.915,
+     1097.696,
+     "A tail hedge pays a small, steady premium in exchange for a big payoff exactly when it's needed."
+    ],
+    [
+     1097.976,
+     1103.309,
+     "The bleed is the price, so budget for it, and don't cut it just because nothing has happened yet."
+    ]
+   ],
+   "end": 1103.309
+  },
+  {
+   "start": 1104.059,
+   "sents": [
+    [
+     1104.059,
+     1108.838,
+     "The full lesson has a calculator to change every assumption, and practice rounds."
+    ],
+    [
+     1109.118,
+     1110.547,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1110.547
+  }
+ ]
+}

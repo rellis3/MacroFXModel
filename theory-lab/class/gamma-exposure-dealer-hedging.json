@@ -84,7 +84,7 @@
         "speak": "So does any of this help you trade? We tested it ourselves on Nasdaq and S and P 500 futures, over several years of data.",
         "do": [ {"note":"t6","x":400,"y":38,"text":"what our own tests found","size":26} ] },
       { "say": "Long-gamma days have been quieter. The next day's range came in smaller than usual for that level of volatility. Part of that is because long gamma tends to come with calm, rising markets, but a real piece is left after allowing for that.",
-        "do": [ {"box":"good","x":60,"y":74,"w":680,"h":82,"text":"Long gamma → a smaller day than usual","sub":"held up on Nasdaq and S&P futures","tone":"green"} ] },
+        "do": [ {"box":"good","x":60,"y":74,"w":680,"h":82,"text":"Long gamma → a smaller day than usual","sub":"held up on S&P futures; Nasdaq too small to tell","tone":"green"} ] },
       { "say": "Short-gamma days were roughly ordinary. Not the explosions people talk about.",
         "do": [ {"box":"mid","x":60,"y":174,"w":680,"h":82,"text":"Short gamma → about an ordinary day","sub":"not the explosion it's sold as","tone":"amber"} ] },
       { "say": "And three popular ideas didn't hold up at all: walls stopping the price, gamma telling you the direction, and any of it working on currencies.",

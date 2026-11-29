@@ -1,0 +1,2112 @@
+{
+ "slug": "bayesian-inference",
+ "hash": "33cb8a5e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1173.45,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.227,
+     "Every trading idea asks the same question in disguise."
+    ],
+    [
+     6.507,
+     9.728,
+     "Given what just happened, how much should I believe something?"
+    ]
+   ],
+   "end": 9.728
+  },
+  {
+   "start": 10.478,
+   "sents": [
+    [
+     10.478,
+     13.294,
+     "That something might be: today is a trend day."
+    ],
+    [
+     13.574,
+     15.302,
+     "Or: this level will hold."
+    ],
+    [
+     15.582,
+     18.185,
+     "Or: my classifier's buy flag is real."
+    ]
+   ],
+   "end": 18.185
+  },
+  {
+   "start": 18.935,
+   "sents": [
+    [
+     18.935,
+     21.879,
+     "The honest answer is never just yes or no."
+    ],
+    [
+     22.159,
+     24.633,
+     "It's a number between 0 and 1."
+    ],
+    [
+     24.913,
+     27.601,
+     "And that number depends on two separate things."
+    ]
+   ],
+   "end": 27.601
+  },
+  {
+   "start": 28.351,
+   "sents": [
+    [
+     28.351,
+     31.679,
+     "One: how rare the thing was before the new evidence arrived."
+    ],
+    [
+     31.959,
+     34.583,
+     "Two: how strong the new evidence really is."
+    ]
+   ],
+   "end": 34.583
+  },
+  {
+   "start": 35.333,
+   "sents": [
+    [
+     35.333,
+     39.237,
+     "Bayesian inference is the exact rule for combining those two."
+    ],
+    [
+     39.517,
+     41.267,
+     "It's not an indicator."
+    ],
+    [
+     41.547,
+     45.899,
+     "It's the logic underneath any indicator that claims to update your belief."
+    ]
+   ],
+   "end": 45.899
+  },
+  {
+   "start": 47.199,
+   "sents": [
+    [
+     47.199,
+     48.671,
+     "Start with the weather."
+    ],
+    [
+     48.951,
+     52.193,
+     "Say you think there's a 20% chance of rain today."
+    ],
+    [
+     52.473,
+     55.631,
+     "That's your starting belief, before you've checked anything."
+    ]
+   ],
+   "end": 55.631
+  },
+  {
+   "start": 56.381,
+   "sents": [
+    [
+     56.381,
+     58.919,
+     "Then you look outside and see dark clouds."
+    ],
+    [
+     59.199,
+     62.698,
+     "Dark clouds are more common on rainy days than on dry ones."
+    ],
+    [
+     62.978,
+     65.303,
+     "So your belief in rain should go up."
+    ]
+   ],
+   "end": 65.303
+  },
+  {
+   "start": 66.053,
+   "sents": [
+    [
+     66.053,
+     68.613,
+     "But not all the way to 100%."
+    ],
+    [
+     68.893,
+     71.667,
+     "Dark clouds sometimes pass without a drop."
+    ],
+    [
+     71.947,
+     74.891,
+     "And on most days, cloudy or not, it doesn't rain."
+    ]
+   ],
+   "end": 74.891
+  },
+  {
+   "start": 75.641,
+   "sents": [
+    [
+     75.641,
+     82.467,
+     "Bayes gives the exact amount to move, set by how rare rain was and how much more common clouds are on rainy days."
+    ]
+   ],
+   "end": 82.467
+  },
+  {
+   "start": 83.217,
+   "sents": [
+    [
+     83.217,
+     87.377,
+     "And tomorrow, today's updated belief becomes your new starting point."
+    ],
+    [
+     87.657,
+     90.644,
+     "That's sequential updating, and we'll come back to it."
+    ]
+   ],
+   "end": 90.644
+  },
+  {
+   "start": 91.944,
+   "sents": [
+    [
+     91.944,
+     93.736,
+     "Now a trading version."
+    ],
+    [
+     94.016,
+     99.221,
+     "You've built a classifier, a tool that labels each day as a trend day or a reversion day."
+    ],
+    [
+     99.501,
+     101.848,
+     "A trend day keeps going one way."
+    ],
+    [
+     102.128,
+     104.176,
+     "A reversion day snaps back."
+    ]
+   ],
+   "end": 104.176
+  },
+  {
+   "start": 104.926,
+   "sents": [
+    [
+     104.926,
+     107.721,
+     "Its report says it's 80% accurate."
+    ],
+    [
+     108.001,
+     111.905,
+     "On real trend days it fires its flag 80% of the time."
+    ],
+    [
+     112.185,
+     116.473,
+     "On reversion days it correctly stays quiet 80% of the time."
+    ]
+   ],
+   "end": 116.473
+  },
+  {
+   "start": 117.223,
+   "sents": [
+    [
+     117.223,
+     118.588,
+     "One more fact."
+    ],
+    [
+     118.868,
+     122.921,
+     "In this market, only 20% of days are actually trend days."
+    ],
+    [
+     123.201,
+     124.929,
+     "Most days revert."
+    ]
+   ],
+   "end": 124.929
+  },
+  {
+   "start": 125.679,
+   "sents": [
+    [
+     125.679,
+     127.727,
+     "This morning, the flag fires."
+    ],
+    [
+     128.007,
+     130.887,
+     "Most people say: then I'm 80% sure."
+    ],
+    [
+     131.167,
+     133.066,
+     "Hold on to your own guess."
+    ],
+    [
+     133.346,
+     135.437,
+     "We'll work out the real number shortly."
+    ]
+   ],
+   "end": 135.437
+  },
+  {
+   "start": 136.737,
+   "sents": [
+    [
+     136.737,
+     139.105,
+     "First, a few words, defined once."
+    ],
+    [
+     139.385,
+     143.011,
+     "H stands for a hypothesis: a claim you're not sure is true."
+    ],
+    [
+     143.291,
+     145.126,
+     "Today is a trend day."
+    ]
+   ],
+   "end": 145.126
+  },
+  {
+   "start": 145.876,
+   "sents": [
+    [
+     145.876,
+     148.905,
+     "E stands for evidence: something you actually saw."
+    ],
+    [
+     149.185,
+     150.977,
+     "The classifier fired."
+    ]
+   ],
+   "end": 150.977
+  },
+  {
+   "start": 151.727,
+   "sents": [
+    [
+     151.727,
+     154.714,
+     "P of H is the probability that H is true."
+    ],
+    [
+     154.994,
+     158.599,
+     "And P of H and E is the chance that both are true together."
+    ],
+    [
+     158.879,
+     161.055,
+     "The little cap symbol means and."
+    ]
+   ],
+   "end": 161.055
+  },
+  {
+   "start": 161.805,
+   "sents": [
+    [
+     161.805,
+     164.28,
+     "The most important new word is given."
+    ],
+    [
+     164.56,
+     170.107,
+     "P of H given E, written with a vertical bar, means: once you know E happened, how likely is H?"
+    ]
+   ],
+   "end": 170.107
+  },
+  {
+   "start": 170.857,
+   "sents": [
+    [
+     170.857,
+     173.075,
+     "Think of it as shrinking your world."
+    ],
+    [
+     173.355,
+     175.062,
+     "Forget all the days."
+    ],
+    [
+     175.342,
+     177.881,
+     "Look only at the days when the flag fired."
+    ],
+    [
+     178.161,
+     180.571,
+     "Of those, what fraction were trend days?"
+    ]
+   ],
+   "end": 180.571
+  },
+  {
+   "start": 181.871,
+   "sents": [
+    [
+     181.871,
+     183.77,
+     "Here's the beautiful part."
+    ],
+    [
+     184.05,
+     186.93,
+     "Bayes' rule isn't a new law you have to accept."
+    ],
+    [
+     187.21,
+     190.623,
+     "It falls out of one definition, the definition of given."
+    ]
+   ],
+   "end": 190.623
+  },
+  {
+   "start": 191.373,
+   "sents": [
+    [
+     191.373,
+     195.789,
+     "Out of all the times E happens, the bottom, what share also have H, the top?"
+    ],
+    [
+     196.069,
+     200.101,
+     "Multiply both sides by P of E, and you get the chance of both."
+    ]
+   ],
+   "end": 200.101
+  },
+  {
+   "start": 200.851,
+   "sents": [
+    [
+     200.851,
+     204.521,
+     "But H and E is exactly the same event as E and H."
+    ],
+    [
+     204.801,
+     209.302,
+     "So the same definition, turned the other way round, gives a second way to write it."
+    ]
+   ],
+   "end": 209.302
+  },
+  {
+   "start": 210.052,
+   "sents": [
+    [
+     210.052,
+     213.551,
+     "Two expressions for the same thing must be equal to each other."
+    ]
+   ],
+   "end": 213.551
+  },
+  {
+   "start": 214.301,
+   "sents": [
+    [
+     214.301,
+     217.501,
+     "Divide both sides by P of E, and there it is."
+    ],
+    [
+     217.781,
+     221.791,
+     "Bayes' theorem, derived from nothing more than and working both ways round."
+    ]
+   ],
+   "end": 221.791
+  },
+  {
+   "start": 223.091,
+   "sents": [
+    [
+     223.091,
+     228.019,
+     "Every piece of this formula has a name, because in practice each comes from a different place."
+    ]
+   ],
+   "end": 228.019
+  },
+  {
+   "start": 228.769,
+   "sents": [
+    [
+     228.769,
+     230.668,
+     "P of H is the prior."
+    ],
+    [
+     230.948,
+     233.295,
+     "What you believed before this evidence."
+    ],
+    [
+     233.575,
+     237.159,
+     "Usually the base rate: how often is H true in general?"
+    ]
+   ],
+   "end": 237.159
+  },
+  {
+   "start": 237.909,
+   "sents": [
+    [
+     237.909,
+     240.533,
+     "P of E given H is the likelihood."
+    ],
+    [
+     240.813,
+     244.205,
+     "If H were true, how probable is this exact evidence?"
+    ],
+    [
+     244.485,
+     247.365,
+     "Careful: it's about the evidence, not about H."
+    ]
+   ],
+   "end": 247.365
+  },
+  {
+   "start": 248.115,
+   "sents": [
+    [
+     248.115,
+     250.291,
+     "P of E is the evidence term."
+    ],
+    [
+     250.571,
+     254.517,
+     "The overall chance of seeing E at all, whether H is true or not."
+    ]
+   ],
+   "end": 254.517
+  },
+  {
+   "start": 255.267,
+   "sents": [
+    [
+     255.267,
+     257.977,
+     "And P of H given E is the posterior."
+    ],
+    [
+     258.257,
+     259.985,
+     "Your updated belief."
+    ],
+    [
+     260.265,
+     262.142,
+     "That's the answer you want."
+    ]
+   ],
+   "end": 262.142
+  },
+  {
+   "start": 262.892,
+   "sents": [
+    [
+     262.892,
+     264.556,
+     "Picture a detective."
+    ],
+    [
+     264.836,
+     267.951,
+     "Before any clues, she has a rough idea who's guilty."
+    ],
+    [
+     268.231,
+     269.575,
+     "That's the prior."
+    ],
+    [
+     269.855,
+     274.1,
+     "A clue turns up, and she asks how often it would appear if this suspect did it."
+    ],
+    [
+     274.38,
+     275.959,
+     "That's the likelihood."
+    ],
+    [
+     276.239,
+     281.145,
+     "Adjust the starting guess by how strongly the clue points, and you have the updated guess."
+    ]
+   ],
+   "end": 281.145
+  },
+  {
+   "start": 282.445,
+   "sents": [
+    [
+     282.445,
+     286.093,
+     "The bottom of the formula, P of E, is where people get stuck."
+    ],
+    [
+     286.373,
+     288.208,
+     "Nobody hands it to you."
+    ],
+    [
+     288.488,
+     291.816,
+     "You have to build it from every way the evidence can happen."
+    ]
+   ],
+   "end": 291.816
+  },
+  {
+   "start": 292.566,
+   "sents": [
+    [
+     292.566,
+     295.553,
+     "Way one: H is true, and the evidence shows up."
+    ],
+    [
+     295.833,
+     298.926,
+     "That's the likelihood times how often H is true."
+    ]
+   ],
+   "end": 298.926
+  },
+  {
+   "start": 299.676,
+   "sents": [
+    [
+     299.676,
+     303.239,
+     "Way two: H is false, and the evidence shows up anyway."
+    ],
+    [
+     303.519,
+     308.319,
+     "That's how often the clue appears for the wrong reason, times how often H is false."
+    ],
+    [
+     308.599,
+     313.207,
+     "Not H just means H is false, and its chance is one minus P of H."
+    ]
+   ],
+   "end": 313.207
+  },
+  {
+   "start": 313.957,
+   "sents": [
+    [
+     313.957,
+     316.837,
+     "This second term is the one intuition forgets."
+    ],
+    [
+     317.117,
+     322.77,
+     "People look at how good the test is, and quietly skip how often they'd see the same thing by accident."
+    ]
+   ],
+   "end": 322.77
+  },
+  {
+   "start": 323.52,
+   "sents": [
+    [
+     323.52,
+     324.885,
+     "Back to the weather."
+    ],
+    [
+     325.165,
+     329.069,
+     "To judge dark clouds, you can't just count cloudy days that rained."
+    ],
+    [
+     329.349,
+     336.197,
+     "You also count cloudy days that stayed dry, because some share of every cloudy sky you'll ever see is a false alarm."
+    ]
+   ],
+   "end": 336.197
+  },
+  {
+   "start": 337.497,
+   "sents": [
+    [
+     337.497,
+     339.503,
+     "Now back to the classifier."
+    ],
+    [
+     339.783,
+     346.311,
+     "H is today is a trend day, so P of H is 0.20, and P of not H is 0.80."
+    ]
+   ],
+   "end": 346.311
+  },
+  {
+   "start": 347.061,
+   "sents": [
+    [
+     347.061,
+     352.991,
+     "The flag fires on 80% of real trend days, so P of E given H is 0.80."
+    ],
+    [
+     353.271,
+     359.479,
+     "And it fires wrongly on 20% of reversion days, so P of E given not H is 0.20."
+    ]
+   ],
+   "end": 359.479
+  },
+  {
+   "start": 360.229,
+   "sents": [
+    [
+     360.229,
+     362.064,
+     "Build the bottom first."
+    ],
+    [
+     362.344,
+     366.483,
+     "0.80 times 0.20 is 0.16."
+    ],
+    [
+     366.763,
+     371.755,
+     "Plus 0.20 times 0.80, which is also 0.16."
+    ],
+    [
+     372.035,
+     375.299,
+     "So the flag fires on 0.32 of all days."
+    ]
+   ],
+   "end": 375.299
+  },
+  {
+   "start": 376.049,
+   "sents": [
+    [
+     376.049,
+     377.329,
+     "Now the top."
+    ],
+    [
+     377.609,
+     382.75,
+     "The true alarms, 0.16, divided by all the alarms, 0.32."
+    ],
+    [
+     383.03,
+     384.993,
+     "That's 0.50."
+    ]
+   ],
+   "end": 384.993
+  },
+  {
+   "start": 385.743,
+   "sents": [
+    [
+     385.743,
+     387.129,
+     "Fifty percent."
+    ],
+    [
+     387.409,
+     388.817,
+     "A coin flip."
+    ],
+    [
+     389.097,
+     391.657,
+     "Not the 80% everyone quoted."
+    ]
+   ],
+   "end": 391.657
+  },
+  {
+   "start": 392.957,
+   "sents": [
+    [
+     392.957,
+     396.221,
+     "Percentages are slippery, so let's count days instead."
+    ],
+    [
+     396.501,
+     398.421,
+     "Picture 1,000 days."
+    ],
+    [
+     398.701,
+     401.752,
+     "20% of them, 200, are trend days."
+    ],
+    [
+     402.032,
+     404.059,
+     "The other 800 revert."
+    ]
+   ],
+   "end": 404.059
+  },
+  {
+   "start": 404.809,
+   "sents": [
+    [
+     404.809,
+     408.883,
+     "The classifier catches 80% of the 200 trend days."
+    ],
+    [
+     409.163,
+     412.854,
+     "That's 160 real flags, and 40 it misses."
+    ]
+   ],
+   "end": 412.854
+  },
+  {
+   "start": 413.604,
+   "sents": [
+    [
+     413.604,
+     418.233,
+     "But it also fires wrongly on 20% of the 800 reversion days."
+    ],
+    [
+     418.513,
+     422.631,
+     "20% of 800 is another 160 flags."
+    ]
+   ],
+   "end": 422.631
+  },
+  {
+   "start": 423.381,
+   "sents": [
+    [
+     423.381,
+     426.111,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     426.391,
+     431.021,
+     "Why did an 80% accurate classifier give only a 50% answer?"
+    ],
+    [
+     431.301,
+     433.37,
+     "Look at the two flagged boxes."
+    ],
+    [
+     433.65,
+     435.271,
+     "Pause and decide."
+    ]
+   ],
+   "end": 435.271,
+   "ask": {
+    "q": "Why did an '80% accurate' classifier give only a 50% posterior?",
+    "at": 435.271,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 444.021,
+   "sents": [
+    [
+     444.021,
+     447.072,
+     "Because the two flagged boxes are the same size."
+    ],
+    [
+     447.352,
+     452.173,
+     "Trend days are rare, so 80% of a small pool gives 160."
+    ],
+    [
+     452.453,
+     457.915,
+     "Reversion days are common, so 20% of a big pool also gives 160."
+    ],
+    [
+     458.195,
+     461.288,
+     "The flag alone can't tell which pool today came from."
+    ],
+    [
+     461.568,
+     466.517,
+     "160 real out of 320 flags is 50%."
+    ]
+   ],
+   "end": 466.517
+  },
+  {
+   "start": 467.817,
+   "sents": [
+    [
+     467.817,
+     470.804,
+     "This mistake has a name: the base-rate fallacy."
+    ],
+    [
+     471.084,
+     475.329,
+     "The base rate is how common the thing is to begin with, here 20%."
+    ]
+   ],
+   "end": 475.329
+  },
+  {
+   "start": 476.079,
+   "sents": [
+    [
+     476.079,
+     479.77,
+     "The flag lifts the belief from 20% to 50%."
+    ],
+    [
+     480.05,
+     481.65,
+     "That's a real move."
+    ]
+   ],
+   "end": 481.65
+  },
+  {
+   "start": 482.4,
+   "sents": [
+    [
+     482.4,
+     485.195,
+     "But it's well short of the quoted 80%."
+    ],
+    [
+     485.475,
+     488.717,
+     "The 80% describes each kind of day separately."
+    ],
+    [
+     488.997,
+     491.835,
+     "It is not the chance that a flagged day is real."
+    ]
+   ],
+   "end": 491.835
+  },
+  {
+   "start": 492.585,
+   "sents": [
+    [
+     492.585,
+     494.163,
+     "Not useless, then."
+    ],
+    [
+     494.443,
+     496.385,
+     "The flag moved your belief."
+    ],
+    [
+     496.665,
+     498.35,
+     "It just didn't settle it."
+    ],
+    [
+     498.63,
+     505.649,
+     "Reporting 80% accurate without the base rate badly overstates how confident you should be in any one flagged day."
+    ]
+   ],
+   "end": 505.649
+  },
+  {
+   "start": 506.949,
+   "sents": [
+    [
+     506.949,
+     511.237,
+     "Now keep the same classifier, and change only how rare trend days are."
+    ],
+    [
+     511.517,
+     514.653,
+     "This curve shows the answer for every possible prior."
+    ]
+   ],
+   "end": 514.653
+  },
+  {
+   "start": 515.403,
+   "sents": [
+    [
+     515.403,
+     517.323,
+     "Try this one from the lesson."
+    ],
+    [
+     517.603,
+     521.4,
+     "A quieter market, where only 5% of days are trend days."
+    ],
+    [
+     521.68,
+     524.069,
+     "Same 80% classifier."
+    ],
+    [
+     524.349,
+     525.8,
+     "The flag fires."
+    ],
+    [
+     526.08,
+     528.875,
+     "What's the chance today is really a trend day?"
+    ],
+    [
+     529.155,
+     530.563,
+     "Pause and guess."
+    ]
+   ],
+   "end": 530.563,
+   "ask": {
+    "q": "Same 80% classifier, but only 5% of days are trend days. The flag fires. Chance it's a trend day?",
+    "at": 530.563,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 539.313,
+   "sents": [
+    [
+     539.313,
+     541.659,
+     "About 17.4%."
+    ],
+    [
+     541.939,
+     547.273,
+     "True flags are 0.80 times 0.05, which is 0.04."
+    ],
+    [
+     547.553,
+     553.057,
+     "False flags are 0.20 times 0.95, which is 0.19."
+    ],
+    [
+     553.337,
+     556.345,
+     "So 0.04 out of 0.23."
+    ],
+    [
+     556.625,
+     559.91,
+     "More than four in five flags are now false alarms."
+    ]
+   ],
+   "end": 559.91
+  },
+  {
+   "start": 560.66,
+   "sents": [
+    [
+     560.66,
+     563.881,
+     "Now set the prior to 50%, an even split."
+    ],
+    [
+     564.161,
+     567.489,
+     "The same classifier lands exactly on 80%."
+    ],
+    [
+     567.769,
+     573.231,
+     "A fifty-fifty prior adds no distortion, so the posterior matches the quoted accuracy."
+    ]
+   ],
+   "end": 573.231
+  },
+  {
+   "start": 573.981,
+   "sents": [
+    [
+     573.981,
+     579.037,
+     "The rule: the rarer the prior, the further the posterior falls from the quoted accuracy."
+    ],
+    [
+     579.317,
+     581.514,
+     "The classifier never changed."
+    ],
+    [
+     581.794,
+     583.586,
+     "Only the prior did."
+    ]
+   ],
+   "end": 583.586
+  },
+  {
+   "start": 584.886,
+   "sents": [
+    [
+     584.886,
+     587.019,
+     "A practice round from the lesson."
+    ],
+    [
+     587.299,
+     589.838,
+     "Trend days are 30% of days."
+    ],
+    [
+     590.118,
+     595.025,
+     "The flag fires on 70% of trend days, and on 20% of other days."
+    ]
+   ],
+   "end": 595.025
+  },
+  {
+   "start": 595.775,
+   "sents": [
+    [
+     595.775,
+     600.681,
+     "True positives: 0.70 times 0.30 is 0.21."
+    ],
+    [
+     600.961,
+     606.017,
+     "False positives: 0.20 times 0.70 is 0.14."
+    ]
+   ],
+   "end": 606.017
+  },
+  {
+   "start": 606.767,
+   "sents": [
+    [
+     606.767,
+     609.562,
+     "Add them for P of E: 0.35."
+    ],
+    [
+     609.842,
+     616.093,
+     "Then the true share is 0.21 divided by 0.35, which is 0.60."
+    ]
+   ],
+   "end": 616.093
+  },
+  {
+   "start": 616.843,
+   "sents": [
+    [
+     616.843,
+     618.763,
+     "Always the same two moves."
+    ],
+    [
+     619.043,
+     622.136,
+     "Add up both kinds of alarm, then take the real share."
+    ]
+   ],
+   "end": 622.136
+  },
+  {
+   "start": 623.436,
+   "sents": [
+    [
+     623.436,
+     625.697,
+     "Now the next day, or the next signal."
+    ],
+    [
+     625.977,
+     628.644,
+     "Bayes doesn't care where your prior came from."
+    ],
+    [
+     628.924,
+     632.38,
+     "It can be a textbook base rate, or yesterday's posterior."
+    ]
+   ],
+   "end": 632.38
+  },
+  {
+   "start": 633.13,
+   "sents": [
+    [
+     633.13,
+     636.138,
+     "So today's posterior becomes tomorrow's prior."
+    ],
+    [
+     636.418,
+     640.173,
+     "When new evidence, E two, arrives, you apply the same rule again."
+    ]
+   ],
+   "end": 640.173
+  },
+  {
+   "start": 640.923,
+   "sents": [
+    [
+     640.923,
+     642.501,
+     "Self-test question."
+    ],
+    [
+     642.781,
+     647.112,
+     "What's the difference between updating a belief and re-deriving it from scratch?"
+    ],
+    [
+     647.392,
+     649.013,
+     "Pause and decide."
+    ]
+   ],
+   "end": 649.013,
+   "ask": {
+    "q": "What's the difference between 'updating' a belief and 're-deriving it from scratch'?",
+    "at": 649.013,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 657.763,
+   "sents": [
+    [
+     657.763,
+     662.286,
+     "Updating carries the old belief forward and nudges it by the new evidence."
+    ],
+    [
+     662.566,
+     667.793,
+     "Re-deriving throws it away and starts again from a default, using only the newest clue."
+    ],
+    [
+     668.073,
+     671.315,
+     "Like turning a dial, instead of resetting it to zero."
+    ]
+   ],
+   "end": 671.315
+  },
+  {
+   "start": 672.065,
+   "sents": [
+    [
+     672.065,
+     673.324,
+     "One condition."
+    ],
+    [
+     673.604,
+     678.575,
+     "The simple version assumes the new evidence is independent of the old, given H."
+    ],
+    [
+     678.855,
+     684.167,
+     "A second flag that is genuinely independent takes you from 50% to 80%."
+    ],
+    [
+     684.447,
+     688.884,
+     "A second flag that just re-reads the same thing is not new evidence at all."
+    ]
+   ],
+   "end": 688.884
+  },
+  {
+   "start": 690.184,
+   "sents": [
+    [
+     690.184,
+     693.341,
+     "Sometimes you want to compare two ideas head to head."
+    ],
+    [
+     693.621,
+     695.712,
+     "Trend day, or reversion day?"
+    ],
+    [
+     695.992,
+     697.955,
+     "Write Bayes in odds form."
+    ]
+   ],
+   "end": 697.955
+  },
+  {
+   "start": 698.705,
+   "sents": [
+    [
+     698.705,
+     701.627,
+     "On the right, the prior odds: how you felt before."
+    ],
+    [
+     701.907,
+     704.894,
+     "Here, 20 against 80, which is 1 to 4."
+    ]
+   ],
+   "end": 704.894
+  },
+  {
+   "start": 705.644,
+   "sents": [
+    [
+     705.644,
+     707.521,
+     "And K, the Bayes factor."
+    ],
+    [
+     707.801,
+     712.047,
+     "How many times more likely the evidence is under one idea than the other."
+    ],
+    [
+     712.327,
+     717.255,
+     "The flag fires on 80% of trend days and 20% of reversion days."
+    ],
+    [
+     717.535,
+     720.82,
+     "0.80 over 0.20 is 4."
+    ]
+   ],
+   "end": 720.82
+  },
+  {
+   "start": 721.57,
+   "sents": [
+    [
+     721.57,
+     724.727,
+     "Multiply: 1 to 4, times 4, is 1 to 1."
+    ],
+    [
+     725.007,
+     726.287,
+     "Even odds."
+    ],
+    [
+     726.567,
+     729.255,
+     "The same 50% we found before."
+    ]
+   ],
+   "end": 729.255
+  },
+  {
+   "start": 730.005,
+   "sents": [
+    [
+     730.005,
+     732.011,
+     "The point is the separation."
+    ],
+    [
+     732.291,
+     736.28,
+     "K measures what the clue itself is worth, with the prior taken out."
+    ],
+    [
+     736.56,
+     742.939,
+     "Two people who start from different priors can agree K is 4, and still, correctly, land on different answers."
+    ]
+   ],
+   "end": 742.939
+  },
+  {
+   "start": 744.239,
+   "sents": [
+    [
+     744.239,
+     748.527,
+     "Harold Jeffreys, in 1961, gave a rough scale for reading K."
+    ]
+   ],
+   "end": 748.527
+  },
+  {
+   "start": 749.277,
+   "sents": [
+    [
+     749.277,
+     751.858,
+     "One to three is barely worth mentioning."
+    ],
+    [
+     752.138,
+     754.229,
+     "Three to ten is substantial."
+    ],
+    [
+     754.509,
+     756.407,
+     "Ten to thirty is strong."
+    ],
+    [
+     756.687,
+     759.119,
+     "Thirty to a hundred, very strong."
+    ],
+    [
+     759.399,
+     761.49,
+     "Above a hundred, decisive."
+    ],
+    [
+     761.77,
+     764.117,
+     "Our flag, at 4, is substantial."
+    ],
+    [
+     764.397,
+     766.338,
+     "Real, but not decisive."
+    ]
+   ],
+   "end": 766.338
+  },
+  {
+   "start": 767.088,
+   "sents": [
+    [
+     767.088,
+     768.261,
+     "Self-test."
+    ],
+    [
+     768.541,
+     772.808,
+     "What does a Bayes factor of 3 mean, compared with a Bayes factor of 30?"
+    ],
+    [
+     773.088,
+     774.709,
+     "Pause and decide."
+    ]
+   ],
+   "end": 774.709,
+   "ask": {
+    "q": "What does a Bayes factor of 3 mean, versus a Bayes factor of 30?",
+    "at": 774.709,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 783.459,
+   "sents": [
+    [
+     783.459,
+     788.409,
+     "A factor of 3 means the evidence is 3 times more likely under the first idea."
+    ],
+    [
+     788.689,
+     792.337,
+     "A modest nudge, worth noting, not worth betting the account on."
+    ],
+    [
+     792.617,
+     797.566,
+     "A factor of 30 is 30 times more likely, strong evidence, a much bigger nudge."
+    ]
+   ],
+   "end": 797.566
+  },
+  {
+   "start": 798.316,
+   "sents": [
+    [
+     798.316,
+     801.196,
+     "But neither tells you the final answer on its own."
+    ],
+    [
+     801.476,
+     804.591,
+     "You still multiply by the prior odds to get there."
+    ]
+   ],
+   "end": 804.591
+  },
+  {
+   "start": 805.891,
+   "sents": [
+    [
+     805.891,
+     808.237,
+     "This arithmetic shows up everywhere."
+    ],
+    [
+     808.517,
+     810.288,
+     "First, medical testing."
+    ],
+    [
+     810.568,
+     817.288,
+     "A rare condition plus an imperfect test almost always means a positive result is less certain than it feels."
+    ]
+   ],
+   "end": 817.288
+  },
+  {
+   "start": 818.038,
+   "sents": [
+    [
+     818.038,
+     824.267,
+     "Second, spam filters and fraud detection, built as literal Bayesian classifiers called naive Bayes."
+    ],
+    [
+     824.547,
+     828.665,
+     "Each word is evidence that updates the chance of spam, one at a time."
+    ]
+   ],
+   "end": 828.665
+  },
+  {
+   "start": 829.415,
+   "sents": [
+    [
+     829.415,
+     832.849,
+     "Third, A/B testing, comparing two versions of something."
+    ],
+    [
+     833.129,
+     840.66,
+     "A Bayesian report says there's an 87% probability version B is better, because that's what people actually want to know."
+    ]
+   ],
+   "end": 840.66
+  },
+  {
+   "start": 841.41,
+   "sents": [
+    [
+     841.41,
+     850.242,
+     "And in quant finance, Bayesian updating sits under Kalman filters, which keep rolling estimates of things that drift, like a beta or a volatility."
+    ],
+    [
+     850.522,
+     854.618,
+     "It's also the formal reason not to trust a signal in isolation."
+    ]
+   ],
+   "end": 854.618
+  },
+  {
+   "start": 855.918,
+   "sents": [
+    [
+     855.918,
+     859.737,
+     "The two big schools of statistics don't just use different formulas."
+    ],
+    [
+     860.017,
+     862.811,
+     "They disagree about what probability means."
+    ]
+   ],
+   "end": 862.811
+  },
+  {
+   "start": 863.561,
+   "sents": [
+    [
+     863.561,
+     867.145,
+     "To a frequentist, probability is a long-run frequency."
+    ],
+    [
+     867.425,
+     871.415,
+     "Repeat the experiment forever: what share of trials show this outcome?"
+    ],
+    [
+     871.695,
+     876.495,
+     "A hypothesis is simply true or false, so it has no probability of its own."
+    ]
+   ],
+   "end": 876.495
+  },
+  {
+   "start": 877.245,
+   "sents": [
+    [
+     877.245,
+     880.381,
+     "To a Bayesian, probability is a degree of belief."
+    ],
+    [
+     880.661,
+     887.829,
+     "It's fine to say there's an 87% chance that this one particular day is a trend day, a day that will never repeat."
+    ]
+   ],
+   "end": 887.829
+  },
+  {
+   "start": 888.579,
+   "sents": [
+    [
+     888.579,
+     892.568,
+     "Picture one coin flip that has already landed, hidden under your hand."
+    ],
+    [
+     892.848,
+     896.027,
+     "The frequentist only talks about flips in general."
+    ],
+    [
+     896.307,
+     899.421,
+     "The Bayesian will say how sure they are about this one."
+    ]
+   ],
+   "end": 899.421
+  },
+  {
+   "start": 900.171,
+   "sents": [
+    [
+     900.171,
+     902.198,
+     "So they answer different questions."
+    ],
+    [
+     902.478,
+     907.47,
+     "A p-value asks: if nothing were going on, how surprising is data this extreme?"
+    ],
+    [
+     907.75,
+     911.398,
+     "A posterior asks: given this data, what should I believe?"
+    ],
+    [
+     911.678,
+     914.835,
+     "The posterior's price is that you must state a prior."
+    ],
+    [
+     915.115,
+     920.022,
+     "Treating a p-value as a posterior is the base-rate fallacy in a different costume."
+    ]
+   ],
+   "end": 920.022
+  },
+  {
+   "start": 921.322,
+   "sents": [
+    [
+     921.322,
+     923.541,
+     "How did this reach real money?"
+    ],
+    [
+     923.821,
+     925.847,
+     "Start with portfolio building."
+    ],
+    [
+     926.127,
+     929.669,
+     "An optimiser needs an expected return for every asset."
+    ],
+    [
+     929.949,
+     933.81,
+     "But a few years of data estimate those averages very badly."
+    ]
+   ],
+   "end": 933.81
+  },
+  {
+   "start": 934.56,
+   "sents": [
+    [
+     934.56,
+     940.576,
+     "Fed raw averages, the optimiser builds extreme portfolios that swing with every new month of data."
+    ],
+    [
+     940.856,
+     949.453,
+     "Research in the 1970s and 1980s showed that treating those averages as uncertain, a Bayesian move, gives more sensible weights."
+    ]
+   ],
+   "end": 949.453
+  },
+  {
+   "start": 950.203,
+   "sents": [
+    [
+     950.203,
+     956.241,
+     "Fischer Black and Robert Litterman made it a desk tool at Goldman Sachs, published 1990 to 92."
+    ],
+    [
+     956.521,
+     959.443,
+     "The prior is what the market's own weights imply."
+    ],
+    [
+     959.723,
+     964.715,
+     "The evidence is the manager's views, each weighted by how confident the manager is."
+    ]
+   ],
+   "end": 964.715
+  },
+  {
+   "start": 965.465,
+   "sents": [
+    [
+     965.465,
+     967.535,
+     "No view, you hold the market."
+    ],
+    [
+     967.815,
+     970.119,
+     "A strong view, you tilt towards it."
+    ],
+    [
+     970.399,
+     976.137,
+     "The same update now runs through modern desks, revising a signal's hit rate as trades come in."
+    ]
+   ],
+   "end": 976.137
+  },
+  {
+   "start": 977.437,
+   "sents": [
+    [
+     977.437,
+     978.995,
+     "Now the pitfalls."
+    ],
+    [
+     979.275,
+     981.835,
+     "Number one: mixing up the two directions."
+    ],
+    [
+     982.115,
+     986.04,
+     "80% accurate is the chance of the flag given the truth."
+    ],
+    [
+     986.32,
+     989.797,
+     "It gets misread as the chance of the truth given the flag."
+    ],
+    [
+     990.077,
+     993.469,
+     "In courtrooms, this has a name: the prosecutor's fallacy."
+    ]
+   ],
+   "end": 993.469
+  },
+  {
+   "start": 994.219,
+   "sents": [
+    [
+     994.219,
+     997.313,
+     "Number two: a prior that quietly does all the work."
+    ],
+    [
+     997.593,
+     1000.793,
+     "Too confident, and you'll barely update whatever you see."
+    ],
+    [
+     1001.073,
+     1003.313,
+     "Even a flat prior asserts something."
+    ],
+    [
+     1003.593,
+     1005.939,
+     "State your prior and where it came from."
+    ]
+   ],
+   "end": 1005.939
+  },
+  {
+   "start": 1006.689,
+   "sents": [
+    [
+     1006.689,
+     1009.825,
+     "Number three: chaining evidence that isn't independent."
+    ],
+    [
+     1010.105,
+     1018.959,
+     "Two level sources that both re-detect the same daily pivot get counted as two confirmations, and the posterior inflates past what the evidence supports."
+    ]
+   ],
+   "end": 1018.959
+  },
+  {
+   "start": 1019.709,
+   "sents": [
+    [
+     1019.709,
+     1022.759,
+     "Number four: treating a Bayes factor as a posterior."
+    ],
+    [
+     1023.039,
+     1028.266,
+     "A factor of 30 is strong evidence, but it doesn't mean you're 30 out of 31 sure."
+    ],
+    [
+     1028.546,
+     1033.09,
+     "Apply it to a very unlikely prior and you can still land somewhere modest."
+    ]
+   ],
+   "end": 1033.09
+  },
+  {
+   "start": 1034.39,
+   "sents": [
+    [
+     1034.39,
+     1038.358,
+     "Now the lesson's drill, an illustrative morning, not a dated event."
+    ],
+    [
+     1038.638,
+     1041.71,
+     "Your 80% classifier flags a trend day."
+    ],
+    [
+     1041.99,
+     1044.785,
+     "Only 20% of days are trend days."
+    ],
+    [
+     1045.065,
+     1046.43,
+     "Four choices."
+    ]
+   ],
+   "end": 1046.43
+  },
+  {
+   "start": 1047.18,
+   "sents": [
+    [
+     1047.18,
+     1050.7,
+     "Sizing up on 80% uses the wrong direction."
+    ],
+    [
+     1050.98,
+     1053.263,
+     "It badly overstates your edge."
+    ]
+   ],
+   "end": 1053.263
+  },
+  {
+   "start": 1054.013,
+   "sents": [
+    [
+     1054.013,
+     1056.295,
+     "Ignoring the flag is too harsh."
+    ],
+    [
+     1056.575,
+     1060.522,
+     "Going from 20% to 50% is real information."
+    ]
+   ],
+   "end": 1060.522
+  },
+  {
+   "start": 1061.272,
+   "sents": [
+    [
+     1061.272,
+     1066.285,
+     "And a second indicator built from the same daily pivots is one clue counted twice."
+    ]
+   ],
+   "end": 1066.285
+  },
+  {
+   "start": 1067.035,
+   "sents": [
+    [
+     1067.035,
+     1069.382,
+     "The sound reading is the posterior."
+    ],
+    [
+     1069.662,
+     1075.273,
+     "Treat it as roughly a coin flip, and look for genuinely independent evidence before leaning harder."
+    ],
+    [
+     1075.553,
+     1079.073,
+     "Description, not advice: this is what the arithmetic says."
+    ]
+   ],
+   "end": 1079.073
+  },
+  {
+   "start": 1080.373,
+   "sents": [
+    [
+     1080.373,
+     1082.421,
+     "What has the desk tested here?"
+    ],
+    [
+     1082.701,
+     1085.666,
+     "On this one, the honest answer is: nothing yet."
+    ],
+    [
+     1085.946,
+     1089.061,
+     "The lesson is a reasoning framework, not a signal."
+    ]
+   ],
+   "end": 1089.061
+  },
+  {
+   "start": 1089.811,
+   "sents": [
+    [
+     1089.811,
+     1096.04,
+     "The project scores setups with a fixed, weighted sum, like a 25, 25, 20, 20, 10 blend."
+    ],
+    [
+     1096.32,
+     1101.483,
+     "A Bayesian score, updating on each signal, is flagged as a genuine alternative."
+    ],
+    [
+     1101.763,
+     1105.24,
+     "But it is a hypothesis, not a validated improvement."
+    ]
+   ],
+   "end": 1105.24
+  },
+  {
+   "start": 1105.99,
+   "sents": [
+    [
+     1105.99,
+     1109.254,
+     "Sounding more principled isn't the same as being better."
+    ],
+    [
+     1109.534,
+     1115.017,
+     "To replace anything live, it would have to beat the current score out of sample, on trades it never saw."
+    ]
+   ],
+   "end": 1115.017
+  },
+  {
+   "start": 1115.767,
+   "sents": [
+    [
+     1115.767,
+     1120.716,
+     "And a naive Bayesian score has its own trap: counting correlated signals twice."
+    ],
+    [
+     1120.996,
+     1123.535,
+     "Neither approach is free of assumptions."
+    ],
+    [
+     1123.815,
+     1126.14,
+     "Both need testing, not asserting."
+    ]
+   ],
+   "end": 1126.14
+  },
+  {
+   "start": 1127.44,
+   "sents": [
+    [
+     1127.44,
+     1128.656,
+     "Let's recap."
+    ],
+    [
+     1128.936,
+     1131.453,
+     "Bayes' rule is derived, not assumed."
+    ],
+    [
+     1131.733,
+     1136.021,
+     "It falls out of the definition of given, applied two ways to the same and."
+    ]
+   ],
+   "end": 1136.021
+  },
+  {
+   "start": 1136.771,
+   "sents": [
+    [
+     1136.771,
+     1139.523,
+     "Evidence is not the probability it implies."
+    ],
+    [
+     1139.803,
+     1147.355,
+     "An 80% accurate flag on a 20% event gives 50%, because the false alarms from the big pool catch up."
+    ]
+   ],
+   "end": 1147.355
+  },
+  {
+   "start": 1148.105,
+   "sents": [
+    [
+     1148.105,
+     1150.089,
+     "And updating is a dial."
+    ],
+    [
+     1150.369,
+     1158.348,
+     "Yesterday's posterior is today's prior, the Bayes factor says what each clue is worth, and correlated clues must not be counted twice."
+    ]
+   ],
+   "end": 1158.348
+  },
+  {
+   "start": 1159.098,
+   "sents": [
+    [
+     1159.098,
+     1164.431,
+     "The full lesson has a live calculator, the thousand-day picture and two more practice rounds."
+    ],
+    [
+     1164.711,
+     1169.341,
+     "Before you trust any signal, ask how rare the thing it claims to detect really is."
+    ],
+    [
+     1169.621,
+     1171.05,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1171.05
+  }
+ ]
+}

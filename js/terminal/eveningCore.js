@@ -7,6 +7,7 @@
 //   isEvening(ms)                     true from 18:00 London (the programme's own evening)
 // DESCRIPTION ONLY: what printed and what the market did afterwards. A move after a release is not proof the release caused it; the script says "in the half hour after", never "because".
 import { londonParts, mergeDay, outlookScript, sayFig, sayRelease } from './dayAheadCore.js';
+import { voice } from './speech/phrasing.js';
 
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const STEP = 15 * 60e3, WIN = 30 * 60e3, DAY = 864e5;
@@ -110,24 +111,27 @@ export function reviewPick(day, react = {}, now, max = 3) {
  * HELIX MEMORY: the checkable claims in reviewScript's words (helixScoreCore.js): each printed number against its forecast (release_vs_expected) and the half-hour reaction
  * (release_reaction), each with the cue of its own sentence so the record knows it was spoken. Same picks as reviewScript; description, checked against the close.
  */
+/** The words that open the half hour after the i-th release time read out (the claim's cue follows them, so the record knows the sentence was spoken). */
+export const afterWords = i => (i % 2 === 0 ? 'In the half hour after' : 'Over the next thirty minutes');
 export function reviewClaims(day, react = {}, now, max = 3) {
   const { pick } = reviewPick(day, react, now, max), out = [];
-  for (const g of pick) {
+  for (const [i, g] of pick.entries()) {
     for (const e of g.ev.slice(0, 2)) {
       const a = sayFig(e.actual), f = sayFig(e.forecast), na = num(e.actual), nf = num(e.forecast); if (!a || f == null || na == null || nf == null) continue;
       out.push({ kind: 'release_vs_expected', ccy: g.ccy, hm: g.hm, ms: e.ms, name: e.name ?? e.short ?? '', actual: String(e.actual), forecast: String(e.forecast), dir: na > nf ? 'above' : na < nf ? 'below' : 'inline', cue: `${sayRelease(e)} came in at` });
     }
     const r = react[g.key], rp = REACT_PAIR[g.ccy];
-    if (r && rp && Number.isFinite(r.movePct) && Math.abs(r.movePct) >= 0.02) out.push({ kind: 'release_reaction', ccy: g.ccy, hm: g.hm, ms: g.ms, pair: rp[0], sign: rp[1], movePct: r.movePct, cue: `In the half hour after, ${CCY_WORD[g.ccy]}` });
+    if (r && rp && Number.isFinite(r.movePct) && Math.abs(r.movePct) >= 0.02) out.push({ kind: 'release_reaction', ccy: g.ccy, hm: g.hm, ms: g.ms, pair: rp[0], sign: rp[1], movePct: r.movePct, cue: `${afterWords(i)}, ${CCY_WORD[g.ccy]}` });
   }
   return out;
 }
 export function reviewScript(day, react = {}, now, max = 3, fam = {}) {
   const { groups, pick } = reviewPick(day, react, now, max); if (!groups.length) return null;
-  const lines = pick.map(g => {
+  const v = voice(day?.date ?? now, 'dayreview');
+  const lines = pick.map((g, i) => {
     const said = g.ev.slice(0, 2).map(printed).filter(Boolean); if (!said.length) return null;
     const r = react[g.key], who = CCY_WORD[g.ccy];
-    const after = r && who ? (Math.abs(r.movePct) < 0.02 ? ` ${cap(who)} barely moved in the half hour after.` : ` In the half hour after, ${who} ${r.movePct > 0 ? 'rose' : 'fell'} ${pctWords(r.movePct)}${timesWords(r.ratio)}.`) : '';
+    const after = r && who ? (Math.abs(r.movePct) < 0.02 ? ` ${cap(who)} barely moved in the half hour after.` : ` ${afterWords(i)}, ${who} ${v.move(r.movePct > 0 ? 'up' : 'down', r.ratio, pctWords(r.movePct))}${timesWords(r.ratio)}.`) : '';
     return `At ${g.hm}, ${said.join(', and ')}.${after}${familyWords(fam[g.key])}`;
   }).filter(Boolean);
   if (!lines.length) return null;

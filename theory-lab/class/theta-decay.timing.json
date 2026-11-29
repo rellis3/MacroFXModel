@@ -1,0 +1,1875 @@
+{
+ "slug": "theta-decay",
+ "hash": "3c3d2c35",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1051.769,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.104,
+     "Last time, we saw that an option buyer loses a little on every quiet day, and the seller collects it."
+    ],
+    [
+     8.384,
+     11.584,
+     "Today we find out how much, why, and who really wins."
+    ]
+   ],
+   "end": 11.584
+  },
+  {
+   "start": 12.334,
+   "sents": [
+    [
+     12.334,
+     15.534,
+     "That daily loss has a name: theta, or time decay."
+    ],
+    [
+     15.814,
+     20.891,
+     "Hold everything else fixed, and each day there's one less day for the price to move your way."
+    ],
+    [
+     21.171,
+     23.411,
+     "So the option is worth a bit less."
+    ]
+   ],
+   "end": 23.411
+  },
+  {
+   "start": 24.161,
+   "sents": [
+    [
+     24.161,
+     26.252,
+     "It's tempting to call it a tax."
+    ],
+    [
+     26.532,
+     28.26,
+     "A better word is rent."
+    ],
+    [
+     28.54,
+     33.191,
+     "The buyer is renting the right to gain extra from big moves, in either direction."
+    ],
+    [
+     33.471,
+     36.884,
+     "That right is called gamma, and nobody rents it out for free."
+    ]
+   ],
+   "end": 36.884
+  },
+  {
+   "start": 37.634,
+   "sents": [
+    [
+     37.634,
+     38.957,
+     "Flip it round."
+    ],
+    [
+     39.237,
+     41.989,
+     "The seller gave up gamma, and collects the rent."
+    ],
+    [
+     42.269,
+     46.365,
+     "By the end of this class, that pairing will be an equation, not just a pattern."
+    ]
+   ],
+   "end": 46.365
+  },
+  {
+   "start": 47.665,
+   "sents": [
+    [
+     47.665,
+     49.35,
+     "Let's take one option."
+    ],
+    [
+     49.63,
+     53.726,
+     "A call, the right to buy, with the price and the strike both at 100."
+    ],
+    [
+     54.006,
+     56.779,
+     "The strike is the fixed price in the contract."
+    ],
+    [
+     57.059,
+     60.387,
+     "Twenty percent volatility, two percent interest rates."
+    ]
+   ],
+   "end": 60.387
+  },
+  {
+   "start": 61.137,
+   "sents": [
+    [
+     61.137,
+     64.913,
+     "With thirty days left, it's worth about 2.37."
+    ],
+    [
+     65.193,
+     67.647,
+     "And it loses about four cents a day."
+    ]
+   ],
+   "end": 67.647
+  },
+  {
+   "start": 68.397,
+   "sents": [
+    [
+     68.397,
+     69.826,
+     "Here's a question."
+    ],
+    [
+     70.106,
+     73.669,
+     "Thirty days at four cents is about 1.20."
+    ],
+    [
+     73.949,
+     78.727,
+     "If the price never moves, does the option lose 1.20, or more, or less?"
+    ],
+    [
+     79.007,
+     80.629,
+     "Pause and decide."
+    ]
+   ],
+   "end": 80.629,
+   "ask": {
+    "q": "30 days × 4¢ ≈ 1.20. If the price never moves, does the option lose 1.20, more, or less?",
+    "at": 80.629,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 87.379,
+   "sents": [
+    [
+     87.379,
+     88.189,
+     "More."
+    ],
+    [
+     88.469,
+     93.675,
+     "It loses the whole 2.37, because at expiry this option is worth nothing."
+    ],
+    [
+     93.955,
+     96.984,
+     "It's at the money, meaning the price sits right on the strike."
+    ],
+    [
+     97.264,
+     100.976,
+     "The four cents is only today's rate, and the rate speeds up."
+    ]
+   ],
+   "end": 100.976
+  },
+  {
+   "start": 102.276,
+   "sents": [
+    [
+     102.276,
+     106.969,
+     "Here's that option's value, with the price stuck at 100, and only time passing."
+    ]
+   ],
+   "end": 106.969
+  },
+  {
+   "start": 107.719,
+   "sents": [
+    [
+     107.719,
+     111.261,
+     "The dashed line is the trap: four cents a day, every day."
+    ],
+    [
+     111.541,
+     115.487,
+     "The real curve melts slowly a month out, and fast in the last week."
+    ]
+   ],
+   "end": 115.487
+  },
+  {
+   "start": 116.237,
+   "sents": [
+    [
+     116.237,
+     121.208,
+     "With seven days left, it's worth 1.12 and losing about eight cents a day."
+    ],
+    [
+     121.488,
+     123.877,
+     "On the last day, about twenty-one cents."
+    ],
+    [
+     124.157,
+     126.739,
+     "That's five times the rate a month out."
+    ]
+   ],
+   "end": 126.739
+  },
+  {
+   "start": 128.039,
+   "sents": [
+    [
+     128.039,
+     130.023,
+     "Now, where does theta come from?"
+    ],
+    [
+     130.303,
+     135.167,
+     "The Black-Scholes model, the standard way to price an option, rests on one balance rule."
+    ],
+    [
+     135.447,
+     139.137,
+     "Every fairly priced option must obey it, at every instant."
+    ]
+   ],
+   "end": 139.137
+  },
+  {
+   "start": 139.887,
+   "sents": [
+    [
+     139.887,
+     141.85,
+     "It's written with three Greeks."
+    ],
+    [
+     142.13,
+     146.503,
+     "Delta is how much the option's value moves when the price moves by one."
+    ],
+    [
+     146.783,
+     149.685,
+     "Gamma is how fast delta itself changes."
+    ],
+    [
+     149.965,
+     153.335,
+     "Theta is how much value changes as time passes."
+    ]
+   ],
+   "end": 153.335
+  },
+  {
+   "start": 154.085,
+   "sents": [
+    [
+     154.085,
+     155.493,
+     "Here's the rule."
+    ],
+    [
+     155.773,
+     165.011,
+     "Theta, plus the rate times the price times delta, plus half the volatility squared times the price squared times gamma, minus the rate times the option's value."
+    ],
+    [
+     165.291,
+     167.125,
+     "It all adds to zero."
+    ]
+   ],
+   "end": 167.125
+  },
+  {
+   "start": 167.875,
+   "sents": [
+    [
+     167.875,
+     171.054,
+     "So theta isn't a separate fact someone tacked on."
+    ],
+    [
+     171.334,
+     174.662,
+     "It sits in the very same rule that gives delta and gamma."
+    ]
+   ],
+   "end": 174.662
+  },
+  {
+   "start": 175.962,
+   "sents": [
+    [
+     175.962,
+     179.653,
+     "Move everything else to the other side, and theta stands alone."
+    ],
+    [
+     179.933,
+     186.653,
+     "Theta equals the rate times the option's value, minus the rate times the price times delta, minus the gamma term."
+    ]
+   ],
+   "end": 186.653
+  },
+  {
+   "start": 187.403,
+   "sents": [
+    [
+     187.403,
+     191.776,
+     "The first piece is financing the option: its own value, earning interest."
+    ]
+   ],
+   "end": 191.776
+  },
+  {
+   "start": 192.526,
+   "sents": [
+    [
+     192.526,
+     194.809,
+     "The second is financing the hedge."
+    ],
+    [
+     195.089,
+     200.145,
+     "A hedger holds delta shares against the option, and those shares cost interest to carry."
+    ]
+   ],
+   "end": 200.145
+  },
+  {
+   "start": 200.895,
+   "sents": [
+    [
+     200.895,
+     203.903,
+     "The third is the convexity term, the gamma part."
+    ],
+    [
+     204.183,
+     207.169,
+     "It always works against someone who owns the option."
+    ],
+    [
+     207.449,
+     210.287,
+     "That's the piece the rest of this class is about."
+    ]
+   ],
+   "end": 210.287
+  },
+  {
+   "start": 211.037,
+   "sents": [
+    [
+     211.037,
+     212.743,
+     "Think of a triangle."
+    ],
+    [
+     213.023,
+     217.333,
+     "Fix two sides and the angle between them, and the third side is decided."
+    ],
+    [
+     217.613,
+     222.37,
+     "In the same way, if you know an option's value, delta and gamma, theta comes for free."
+    ],
+    [
+     222.65,
+     225.018,
+     "Nothing extra to measure or guess."
+    ]
+   ],
+   "end": 225.018
+  },
+  {
+   "start": 226.318,
+   "sents": [
+    [
+     226.318,
+     232.185,
+     "Solving the rule gives a formula for a plain European call, one that can only be used at expiry."
+    ],
+    [
+     232.465,
+     233.979,
+     "It has two parts."
+    ]
+   ],
+   "end": 233.979
+  },
+  {
+   "start": 234.729,
+   "sents": [
+    [
+     234.729,
+     236.948,
+     "The first part is the gamma part."
+    ],
+    [
+     237.228,
+     241.943,
+     "Tau is the time left, in years: thirty days is 0.0822."
+    ],
+    [
+     242.223,
+     244.633,
+     "Phi is the height of the bell curve."
+    ],
+    [
+     244.913,
+     248.369,
+     "And d one is an in-between number from the Black-Scholes price."
+    ]
+   ],
+   "end": 248.369
+  },
+  {
+   "start": 249.119,
+   "sents": [
+    [
+     249.119,
+     251.85,
+     "Notice the square root of tau underneath."
+    ],
+    [
+     252.13,
+     255.543,
+     "As time runs out, that gets small, so this part gets big."
+    ],
+    [
+     255.823,
+     257.381,
+     "Hold on to that."
+    ]
+   ],
+   "end": 257.381
+  },
+  {
+   "start": 258.131,
+   "sents": [
+    [
+     258.131,
+     260.669,
+     "The second part is the financing piece."
+    ],
+    [
+     260.949,
+     264.427,
+     "K is the strike, and N of d two is a probability."
+    ],
+    [
+     264.707,
+     267.437,
+     "With our round numbers it's exactly a half."
+    ]
+   ],
+   "end": 267.437
+  },
+  {
+   "start": 268.187,
+   "sents": [
+    [
+     268.187,
+     274.139,
+     "At thirty days, the first part is 13.89 a year, and the second is 1.00."
+    ],
+    [
+     274.419,
+     277.705,
+     "So theta is minus 14.89 a year."
+    ],
+    [
+     277.985,
+     282.678,
+     "Divide by 365 days, and that's about four cents a day."
+    ]
+   ],
+   "end": 282.678
+  },
+  {
+   "start": 283.428,
+   "sents": [
+    [
+     283.428,
+     285.199,
+     "Both parts are negative."
+    ],
+    [
+     285.479,
+     289.788,
+     "So under this model, a bought call always loses value as time passes."
+    ],
+    [
+     290.068,
+     292.841,
+     "That's what traders mean by a wasting asset."
+    ]
+   ],
+   "end": 292.841
+  },
+  {
+   "start": 294.141,
+   "sents": [
+    [
+     294.141,
+     295.933,
+     "Here's the key insight."
+    ],
+    [
+     296.213,
+     304.192,
+     "Picture a trader who owns the option and is hedged, meaning they hold shares that cancel its direction, so only the size of moves matters."
+    ],
+    [
+     304.472,
+     307.288,
+     "For them, the two financing pieces are small."
+    ]
+   ],
+   "end": 307.288
+  },
+  {
+   "start": 308.038,
+   "sents": [
+    [
+     308.038,
+     309.681,
+     "So set them aside."
+    ],
+    [
+     309.961,
+     314.057,
+     "What's left is this: theta is roughly minus a constant, times gamma."
+    ],
+    [
+     314.337,
+     318.411,
+     "The constant is half the volatility squared, times the price squared."
+    ]
+   ],
+   "end": 318.411
+  },
+  {
+   "start": 319.161,
+   "sents": [
+    [
+     319.161,
+     324.281,
+     "With our numbers, half of 0.2 squared, times 100 squared, is 200."
+    ],
+    [
+     324.561,
+     328.081,
+     "Gamma at thirty days is 0.0696."
+    ],
+    [
+     328.361,
+     331.775,
+     "Two hundred times that is 13.92 a year."
+    ]
+   ],
+   "end": 331.775
+  },
+  {
+   "start": 332.525,
+   "sents": [
+    [
+     332.525,
+     335.362,
+     "The full formula said 14.89."
+    ],
+    [
+     335.642,
+     339.781,
+     "The small gap, about one a year, is just the financing we set aside."
+    ],
+    [
+     340.061,
+     342.663,
+     "So theta really is the rent for gamma."
+    ],
+    [
+     342.943,
+     344.863,
+     "Two views of the same thing."
+    ]
+   ],
+   "end": 344.863
+  },
+  {
+   "start": 346.163,
+   "sents": [
+    [
+     346.163,
+     348.446,
+     "So is paying the rent a good deal?"
+    ],
+    [
+     348.726,
+     351.798,
+     "The rent was priced at twenty percent volatility."
+    ],
+    [
+     352.078,
+     356.451,
+     "That's the implied volatility, the move size baked into the option's price."
+    ]
+   ],
+   "end": 356.451
+  },
+  {
+   "start": 357.201,
+   "sents": [
+    [
+     357.201,
+     359.377,
+     "The hedged owner keeps re-hedging."
+    ],
+    [
+     359.657,
+     363.241,
+     "In effect, they buy a little on dips and sell a little on rallies."
+    ],
+    [
+     363.521,
+     368.961,
+     "Each re-hedge banks a small gain, sized by the move squared, the same shape as the gamma term."
+    ]
+   ],
+   "end": 368.961
+  },
+  {
+   "start": 369.711,
+   "sents": [
+    [
+     369.711,
+     375.877,
+     "If the market really moves as much as the rent assumed, those gains and the rent cancel out, on average."
+    ],
+    [
+     376.157,
+     377.565,
+     "A fair deal."
+    ]
+   ],
+   "end": 377.565
+  },
+  {
+   "start": 378.315,
+   "sents": [
+    [
+     378.315,
+     381.451,
+     "If it moves more, the re-hedging gains beat the rent."
+    ],
+    [
+     381.731,
+     383.032,
+     "Gamma wins."
+    ],
+    [
+     383.312,
+     387.941,
+     "If it moves less, the owner loses, even with no view on direction at all."
+    ],
+    [
+     388.221,
+     389.587,
+     "Theta wins."
+    ]
+   ],
+   "end": 389.587
+  },
+  {
+   "start": 390.337,
+   "sents": [
+    [
+     390.337,
+     393.814,
+     "The actual move size is called realised volatility."
+    ],
+    [
+     394.094,
+     398.51,
+     "So the whole contest is one comparison: realised against implied."
+    ]
+   ],
+   "end": 398.51
+  },
+  {
+   "start": 399.81,
+   "sents": [
+    [
+     399.81,
+     402.541,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     402.821,
+     405.317,
+     "Theta is gamma times a constant."
+    ],
+    [
+     405.597,
+     407.943,
+     "And gamma shoots up near expiry."
+    ],
+    [
+     408.223,
+     411.039,
+     "So what must theta do near expiry, and why?"
+    ],
+    [
+     411.319,
+     412.941,
+     "Pause and decide."
+    ]
+   ],
+   "end": 412.941,
+   "ask": {
+    "q": "Theta ≈ constant × gamma, and gamma shoots up near expiry. What must theta do, and why?",
+    "at": 412.941,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 420.691,
+   "sents": [
+    [
+     420.691,
+     422.269,
+     "It must shoot up too."
+    ],
+    [
+     422.549,
+     427.307,
+     "The price and the volatility are held fixed, so gamma is the only thing changing."
+    ],
+    [
+     427.587,
+     430.488,
+     "Whatever shape gamma has, theta inherits it."
+    ],
+    [
+     430.768,
+     434.309,
+     "Both grow like one over the square root of the time left."
+    ]
+   ],
+   "end": 434.309
+  },
+  {
+   "start": 435.059,
+   "sents": [
+    [
+     435.059,
+     437.726,
+     "Seven days is about a quarter of thirty."
+    ],
+    [
+     438.006,
+     440.502,
+     "The square root of a quarter is a half."
+    ],
+    [
+     440.782,
+     443.129,
+     "So the daily rent roughly doubles."
+    ]
+   ],
+   "end": 443.129
+  },
+  {
+   "start": 443.879,
+   "sents": [
+    [
+     443.879,
+     445.137,
+     "Now flip it."
+    ],
+    [
+     445.417,
+     448.34,
+     "Four times as long, a hundred and twenty days."
+    ],
+    [
+     448.62,
+     452.055,
+     "Does the call lose a quarter as much a day, about one cent?"
+    ],
+    [
+     452.335,
+     453.337,
+     "Or more?"
+    ],
+    [
+     453.617,
+     455.239,
+     "Pause and decide."
+    ]
+   ],
+   "end": 455.239,
+   "ask": {
+    "q": "120 days left, four times 30. Does it lose a quarter as much a day (≈1¢), or more?",
+    "at": 455.239,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 461.989,
+   "sents": [
+    [
+     461.989,
+     463.973,
+     "More: about 2.2 cents."
+    ],
+    [
+     464.253,
+     472.637,
+     "Four times the time only halves the gamma part, from about 13.9 to 6.9 a year, and the financing part stays near 1."
+    ],
+    [
+     472.917,
+     476.394,
+     "Theta never moves in a straight line, in either direction."
+    ]
+   ],
+   "end": 476.394
+  },
+  {
+   "start": 477.694,
+   "sents": [
+    [
+     477.694,
+     483.091,
+     "Let's work it through at three checkpoints: thirty days, seven days and one day before expiry."
+    ],
+    [
+     483.371,
+     485.355,
+     "Same option, same inputs."
+    ]
+   ],
+   "end": 485.355
+  },
+  {
+   "start": 486.105,
+   "sents": [
+    [
+     486.105,
+     490.457,
+     "At thirty days, the full formula gives minus 14.89 a year."
+    ],
+    [
+     490.737,
+     493.233,
+     "That's 4.08 cents a day."
+    ]
+   ],
+   "end": 493.233
+  },
+  {
+   "start": 493.983,
+   "sents": [
+    [
+     493.983,
+     499.103,
+     "At seven days, minus 29.80 a year, or 8.16 cents a day."
+    ],
+    [
+     499.383,
+     500.685,
+     "Roughly double."
+    ]
+   ],
+   "end": 500.685
+  },
+  {
+   "start": 501.435,
+   "sents": [
+    [
+     501.435,
+     507.131,
+     "At one day, minus 77.21 a year, or 21.15 cents a day."
+    ],
+    [
+     507.411,
+     512.275,
+     "Another 2.6 times jump, and 5.2 times the thirty-day rate."
+    ]
+   ],
+   "end": 512.275
+  },
+  {
+   "start": 513.025,
+   "sents": [
+    [
+     513.025,
+     519.51,
+     "The gamma lesson found the same steps for gamma itself: roughly 2.1 times, then 2.6 times."
+    ],
+    [
+     519.79,
+     521.475,
+     "Not by coincidence."
+    ],
+    [
+     521.755,
+     523.718,
+     "The identity forces it."
+    ]
+   ],
+   "end": 523.718
+  },
+  {
+   "start": 525.018,
+   "sents": [
+    [
+     525.018,
+     526.895,
+     "Now check the identity."
+    ],
+    [
+     527.175,
+     530.695,
+     "The gamma lesson worked out gamma at these same three expiries."
+    ],
+    [
+     530.975,
+     535.498,
+     "Multiply each by minus 200, and compare with the full formula."
+    ]
+   ],
+   "end": 535.498
+  },
+  {
+   "start": 536.248,
+   "sents": [
+    [
+     536.248,
+     543.523,
+     "Thirty days: gamma 0.0696 gives minus 13.92, against minus 14.89."
+    ]
+   ],
+   "end": 543.523
+  },
+  {
+   "start": 544.273,
+   "sents": [
+    [
+     544.273,
+     550.95,
+     "Seven days: gamma 0.1440 gives minus 28.80, against minus 29.80."
+    ],
+    [
+     551.23,
+     558.547,
+     "One day: gamma 0.3811 gives minus 76.22, against minus 77.21."
+    ]
+   ],
+   "end": 558.547
+  },
+  {
+   "start": 559.297,
+   "sents": [
+    [
+     559.297,
+     564.844,
+     "The gap is about minus one, every time, even though the gamma part grows more than five times."
+    ],
+    [
+     565.124,
+     567.535,
+     "Why doesn't the gap shrink or grow with it?"
+    ],
+    [
+     567.815,
+     570.225,
+     "Hint: the gap is the financing piece."
+    ],
+    [
+     570.505,
+     572.127,
+     "Pause and decide."
+    ]
+   ],
+   "end": 572.127,
+   "ask": {
+    "q": "The gap stays ≈ −1.0 a year at 30, 7 and 1 day. Why doesn't it grow with the gamma part?",
+    "at": 572.127,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 580.877,
+   "sents": [
+    [
+     580.877,
+     585.399,
+     "The gap is the financing piece: the rate, times the strike, times N of d two."
+    ],
+    [
+     585.679,
+     589.861,
+     "That's 0.02, times 100, times a half, which is 1."
+    ],
+    [
+     590.141,
+     596.391,
+     "With these round numbers, N of d two stays at exactly a half at every expiry, so the gap hardly moves."
+    ],
+    [
+     596.671,
+     599.85,
+     "That's a feature of these numbers, not a general law."
+    ]
+   ],
+   "end": 599.85
+  },
+  {
+   "start": 601.15,
+   "sents": [
+    [
+     601.15,
+     603.497,
+     "Here's how a trader might use this."
+    ],
+    [
+     603.777,
+     608.257,
+     "They own one at-the-money FX option, seven days from expiry, hedged."
+    ],
+    [
+     608.537,
+     614.105,
+     "Implied volatility priced it at twenty percent, and it bleeds about 8.2 cents a day."
+    ]
+   ],
+   "end": 614.105
+  },
+  {
+   "start": 614.855,
+   "sents": [
+    [
+     614.855,
+     618.076,
+     "Three days in, they've paid about 24 cents of rent."
+    ],
+    [
+     618.356,
+     623.668,
+     "And the market has been moving at about 27 percent, more than the twenty percent they paid for."
+    ]
+   ],
+   "end": 623.668
+  },
+  {
+   "start": 624.418,
+   "sents": [
+    [
+     624.418,
+     627.639,
+     "So the re-hedging gains have more than covered the rent."
+    ],
+    [
+     627.919,
+     630.33,
+     "At that pace, the rent looks worth paying."
+    ],
+    [
+     630.61,
+     633.362,
+     "Their view on direction never came into it."
+    ]
+   ],
+   "end": 633.362
+  },
+  {
+   "start": 634.112,
+   "sents": [
+    [
+     634.112,
+     638.592,
+     "Had the market moved at only 14 percent, the same maths says the opposite."
+    ],
+    [
+     638.872,
+     642.52,
+     "Holding on would be a bet that the quiet ends before expiry."
+    ],
+    [
+     642.8,
+     645.531,
+     "One comparison decides it, either way."
+    ]
+   ],
+   "end": 645.531
+  },
+  {
+   "start": 646.831,
+   "sents": [
+    [
+     646.831,
+     648.239,
+     "A quick detail."
+    ],
+    [
+     648.519,
+     652.444,
+     "The formula treats every calendar day the same, trading day or not."
+    ]
+   ],
+   "end": 652.444
+  },
+  {
+   "start": 653.194,
+   "sents": [
+    [
+     653.194,
+     658.207,
+     "But over a weekend, two days pass with no trading, and markets are often calmer then."
+    ],
+    [
+     658.487,
+     663.949,
+     "So some desks spread Friday's theta differently, instead of simply charging three days at once."
+    ]
+   ],
+   "end": 663.949
+  },
+  {
+   "start": 664.699,
+   "sents": [
+    [
+     664.699,
+     666.832,
+     "That's a convention, not a law."
+    ],
+    [
+     667.112,
+     671.187,
+     "Different platforms handle it differently, so check the source in front of you."
+    ]
+   ],
+   "end": 671.187
+  },
+  {
+   "start": 672.487,
+   "sents": [
+    [
+     672.487,
+     674.812,
+     "Here's a trade built on the speed-up."
+    ],
+    [
+     675.092,
+     680.084,
+     "Picture renting out a fast-melting ice cube, while holding a slow-melting one of your own."
+    ]
+   ],
+   "end": 680.084
+  },
+  {
+   "start": 680.834,
+   "sents": [
+    [
+     680.834,
+     686.338,
+     "A calendar spread sells a near-dated option and buys a longer-dated one, at the same strike."
+    ],
+    [
+     686.618,
+     688.538,
+     "Here's the lesson's question."
+    ],
+    [
+     688.818,
+     693.319,
+     "If the price stays near the strike, does time passing help you or hurt you, and why?"
+    ],
+    [
+     693.599,
+     695.221,
+     "Pause and decide."
+    ]
+   ],
+   "end": 695.221,
+   "ask": {
+    "q": "Sell the near expiry, buy the far one, same strike. Price stays put: does time help or hurt you, and why?",
+    "at": 695.221,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 703.971,
+   "sents": [
+    [
+     703.971,
+     704.952,
+     "It helps."
+    ],
+    [
+     705.232,
+     711.269,
+     "The near option has less time left, so one over the square root of time is bigger, and it melts much faster."
+    ],
+    [
+     711.549,
+     715.261,
+     "You collect its fast decay, and pay the far one's slow decay."
+    ],
+    [
+     715.541,
+     717.568,
+     "Your net theta is positive."
+    ]
+   ],
+   "end": 717.568
+  },
+  {
+   "start": 718.318,
+   "sents": [
+    [
+     718.318,
+     720.345,
+     "The risk is the same coin."
+    ],
+    [
+     720.625,
+     724.23,
+     "The sold near leg has more gamma, so the spread is short gamma."
+    ],
+    [
+     724.51,
+     728.649,
+     "A big move away from the strike can cost more than the decay you collected."
+    ]
+   ],
+   "end": 728.649
+  },
+  {
+   "start": 729.949,
+   "sents": [
+    [
+     729.949,
+     737.458,
+     "The gamma lesson turned open interest, the number of option contracts outstanding, into dealer gamma exposure, called GEX."
+    ],
+    [
+     737.738,
+     740.298,
+     "Where it's negative, dealers are short gamma."
+    ]
+   ],
+   "end": 740.298
+  },
+  {
+   "start": 741.048,
+   "sents": [
+    [
+     741.048,
+     744.909,
+     "Apply our rule to the dealer's book, and the price squared cancels out."
+    ],
+    [
+     745.189,
+     750.331,
+     "Theta exposure equals minus fifty, times volatility squared, times GEX."
+    ]
+   ],
+   "end": 750.331
+  },
+  {
+   "start": 751.081,
+   "sents": [
+    [
+     751.081,
+     754.259,
+     "Minus fifty sigma squared is always negative."
+    ],
+    [
+     754.539,
+     756.673,
+     "So here's the lesson's question."
+    ],
+    [
+     756.953,
+     760.067,
+     "If dealers are short gamma, what sign is their theta?"
+    ],
+    [
+     760.347,
+     761.969,
+     "Pause and decide."
+    ]
+   ],
+   "end": 761.969,
+   "ask": {
+    "q": "ThetaExp ≈ (always negative) × DealerGEX. If dealer GEX is negative, what sign is their theta?",
+    "at": 761.969,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 769.719,
+   "sents": [
+    [
+     769.719,
+     770.764,
+     "Positive."
+    ],
+    [
+     771.044,
+     773.284,
+     "A negative times a negative."
+    ],
+    [
+     773.564,
+     777.532,
+     "Short gamma and long theta aren't two separate facts about markets."
+    ],
+    [
+     777.812,
+     780.692,
+     "They're one fact, read off one rule two ways."
+    ]
+   ],
+   "end": 780.692
+  },
+  {
+   "start": 781.442,
+   "sents": [
+    [
+     781.442,
+     786.925,
+     "In the gamma lesson's toy book, dealers were short about 0.92 million of GEX."
+    ],
+    [
+     787.205,
+     791.578,
+     "Times minus two gives about 1.85 million a year of theta."
+    ],
+    [
+     791.858,
+     794.439,
+     "That's an illustration, not a real book."
+    ]
+   ],
+   "end": 794.439
+  },
+  {
+   "start": 795.739,
+   "sents": [
+    [
+     795.739,
+     799.387,
+     "Selling options for income sounds great, until it isn't."
+    ],
+    [
+     799.667,
+     806.345,
+     "In November 2018, a firm called OptionSellers ran accounts selling far out-of-the-money natural gas calls."
+    ]
+   ],
+   "end": 806.345
+  },
+  {
+   "start": 807.095,
+   "sents": [
+    [
+     807.095,
+     810.764,
+     "Every position was long theta, so by our rule, short gamma."
+    ],
+    [
+     811.044,
+     813.199,
+     "The rent came in daily, for months."
+    ],
+    [
+     813.479,
+     818.343,
+     "Then on the fourteenth of November, gas jumped by double digits in a single session."
+    ]
+   ],
+   "end": 818.343
+  },
+  {
+   "start": 819.093,
+   "sents": [
+    [
+     819.093,
+     822.378,
+     "Calls that had looked nearly worthless gained value fast."
+    ],
+    [
+     822.658,
+     827.351,
+     "The accounts couldn't meet the margin calls, and the broker sold them out into the move."
+    ]
+   ],
+   "end": 827.351
+  },
+  {
+   "start": 828.101,
+   "sents": [
+    [
+     828.101,
+     832.88,
+     "About three hundred accounts were wiped out, and some ended up owing their broker money."
+    ],
+    [
+     833.16,
+     836.552,
+     "Traders call it picking up nickels in front of a steamroller."
+    ]
+   ],
+   "end": 836.552
+  },
+  {
+   "start": 837.852,
+   "sents": [
+    [
+     837.852,
+     839.388,
+     "Was our rule wrong?"
+    ],
+    [
+     839.668,
+     840.521,
+     "No."
+    ],
+    [
+     840.801,
+     842.721,
+     "But it assumes two things."
+    ],
+    [
+     843.001,
+     845.668,
+     "Moves arrive smoothly, a little each day."
+    ],
+    [
+     845.948,
+     848.337,
+     "And the book is re-hedged as it goes."
+    ]
+   ],
+   "end": 848.337
+  },
+  {
+   "start": 849.087,
+   "sents": [
+    [
+     849.087,
+     852.565,
+     "Natural gas delivered months of movement in one session."
+    ],
+    [
+     852.845,
+     854.914,
+     "A jump, not a smooth drift."
+    ]
+   ],
+   "end": 854.914
+  },
+  {
+   "start": 855.664,
+   "sents": [
+    [
+     855.664,
+     860.016,
+     "And these positions weren't hedged at all, so the full price move hit the accounts."
+    ],
+    [
+     860.296,
+     864.776,
+     "Margin turned a paper loss into a forced sale, before any bounce could help."
+    ]
+   ],
+   "end": 864.776
+  },
+  {
+   "start": 865.526,
+   "sents": [
+    [
+     865.526,
+     867.809,
+     "The identity was never wrong."
+    ],
+    [
+     868.089,
+     870.158,
+     "Its premise was simply missing."
+    ]
+   ],
+   "end": 870.158
+  },
+  {
+   "start": 871.458,
+   "sents": [
+    [
+     871.458,
+     874.103,
+     "So how do professionals actually use this?"
+    ],
+    [
+     874.383,
+     875.599,
+     "Three ways."
+    ]
+   ],
+   "end": 875.599
+  },
+  {
+   "start": 876.349,
+   "sents": [
+    [
+     876.349,
+     877.757,
+     "Gamma scalping."
+    ],
+    [
+     878.037,
+     882.965,
+     "A hedged owner keeps re-hedging, and keeps comparing the gains against the theta paid."
+    ],
+    [
+     883.245,
+     886.445,
+     "Realised against implied, as a live decision."
+    ]
+   ],
+   "end": 886.445
+  },
+  {
+   "start": 887.195,
+   "sents": [
+    [
+     887.195,
+     888.625,
+     "Calendar spreads."
+    ],
+    [
+     888.905,
+     893.534,
+     "Selling the fast-melting near option against a slower one, to collect the difference."
+    ]
+   ],
+   "end": 893.534
+  },
+  {
+   "start": 894.284,
+   "sents": [
+    [
+     894.284,
+     896.161,
+     "And weekend conventions."
+    ],
+    [
+     896.441,
+     900.729,
+     "Knowing your platform's rule for charging theta across non-trading days."
+    ]
+   ],
+   "end": 900.729
+  },
+  {
+   "start": 901.479,
+   "sents": [
+    [
+     901.479,
+     908.114,
+     "On our own desk, the Vol-Carry Backtester sets futures-market implied vol against the desk's own realised vol."
+    ],
+    [
+     908.394,
+     910.463,
+     "That's the rent against the bill."
+    ]
+   ],
+   "end": 910.463
+  },
+  {
+   "start": 911.763,
+   "sents": [
+    [
+     911.763,
+     914.11,
+     "Four ways theta gets misread."
+    ],
+    [
+     914.39,
+     916.395,
+     "First, it isn't a straight line."
+    ],
+    [
+     916.675,
+     923.075,
+     "Multiplying today's rate by the days left understates the loss near the end, and overstates it near the start."
+    ]
+   ],
+   "end": 923.075
+  },
+  {
+   "start": 923.825,
+   "sents": [
+    [
+     923.825,
+     926.684,
+     "Second, weekend handling isn't universal."
+    ],
+    [
+     926.964,
+     928.351,
+     "Check your source."
+    ]
+   ],
+   "end": 928.351
+  },
+  {
+   "start": 929.101,
+   "sents": [
+    [
+     929.101,
+     932.898,
+     "Third, theta as gamma times a constant drops a real term."
+    ],
+    [
+     933.178,
+     938.789,
+     "For a deep in-the-money option, or a long time to expiry, the financing piece stops being small."
+    ],
+    [
+     939.069,
+     941.053,
+     "Use the full formula then."
+    ]
+   ],
+   "end": 941.053
+  },
+  {
+   "start": 941.803,
+   "sents": [
+    [
+     941.803,
+     946.091,
+     "Fourth, realised against implied is judged over the position's life."
+    ],
+    [
+     946.371,
+     949.037,
+     "One wild or quiet day settles nothing."
+    ],
+    [
+     949.317,
+     952.24,
+     "A single data point is not a track record."
+    ]
+   ],
+   "end": 952.24
+  },
+  {
+   "start": 953.54,
+   "sents": [
+    [
+     953.54,
+     956.42,
+     "We tested one piece of this on our own data."
+    ],
+    [
+     956.7,
+     958.812,
+     "Is rich-looking rent a gift?"
+    ],
+    [
+     959.092,
+     967.796,
+     "We took the days when implied volatility, from the VIX, sat furthest above what the S and P 500 had actually done over twenty sessions."
+    ],
+    [
+     968.076,
+     971.233,
+     "The top tenth: 88 first days, from 2010."
+    ]
+   ],
+   "end": 971.233
+  },
+  {
+   "start": 971.983,
+   "sents": [
+    [
+     971.983,
+     976.421,
+     "The idea tested was that the market is over-insured, and calms down."
+    ],
+    [
+     976.701,
+     978.45,
+     "The opposite held up."
+    ],
+    [
+     978.73,
+     980.97,
+     "Ranges ran wider afterwards."
+    ],
+    [
+     981.25,
+     985.026,
+     "Here, the extra range is measured in typical days' ranges."
+    ]
+   ],
+   "end": 985.026
+  },
+  {
+   "start": 985.776,
+   "sents": [
+    [
+     985.776,
+     989.936,
+     "The Nasdaq ran wider over the next five sessions and the next twenty."
+    ],
+    [
+     990.216,
+     992.883,
+     "The S and P ran wider over twenty."
+    ],
+    [
+     993.163,
+     996.107,
+     "Over five, its result was too small to tell."
+    ],
+    [
+     996.387,
+     998.755,
+     "Realised catches up to implied."
+    ]
+   ],
+   "end": 998.755
+  },
+  {
+   "start": 999.505,
+   "sents": [
+    [
+     999.505,
+     1004.582,
+     "So when theta looks most generous, bigger moves tend to follow, and the gamma bill is larger."
+    ],
+    [
+     1004.862,
+     1007.166,
+     "That's about range, not direction."
+    ],
+    [
+     1007.446,
+     1011.329,
+     "Whether selling that rent pays after costs hasn't been tested here."
+    ]
+   ],
+   "end": 1011.329
+  },
+  {
+   "start": 1012.629,
+   "sents": [
+    [
+     1012.629,
+     1013.845,
+     "Let's recap."
+    ],
+    [
+     1014.125,
+     1018.434,
+     "Theta is the rent an option buyer pays every day, and the seller collects."
+    ],
+    [
+     1018.714,
+     1022.234,
+     "It falls straight out of the same rule that gives delta and gamma."
+    ]
+   ],
+   "end": 1022.234
+  },
+  {
+   "start": 1022.984,
+   "sents": [
+    [
+     1022.984,
+     1027.656,
+     "The rent speeds up near expiry, like one over the square root of the time left."
+    ],
+    [
+     1027.936,
+     1030.667,
+     "Never stretch today's rate in a straight line."
+    ]
+   ],
+   "end": 1030.667
+  },
+  {
+   "start": 1031.417,
+   "sents": [
+    [
+     1031.417,
+     1033.742,
+     "And theta is the price of gamma."
+    ],
+    [
+     1034.022,
+     1036.134,
+     "Long theta means short gamma."
+    ],
+    [
+     1036.414,
+     1042.473,
+     "Who wins depends on one comparison: how much the market really moves, against what the rent assumed."
+    ]
+   ],
+   "end": 1042.473
+  },
+  {
+   "start": 1043.223,
+   "sents": [
+    [
+     1043.223,
+     1047.66,
+     "The full lesson has the formulas, a live calculator and practice rounds."
+    ],
+    [
+     1047.94,
+     1049.369,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1049.369
+  }
+ ]
+}

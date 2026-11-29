@@ -1,0 +1,1827 @@
+{
+ "slug": "taylor-rule",
+ "hash": "3bb03ad9",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1122.312,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.421,
+     "Almost every story about interest rates moving currencies rests on one assumption."
+    ],
+    [
+     7.701,
+     13.461,
+     "A central bank sets its interest rate in response to inflation, and to how the economy is doing."
+    ]
+   ],
+   "end": 13.461
+  },
+  {
+   "start": 14.211,
+   "sents": [
+    [
+     14.211,
+     20.889,
+     "In 1993, the Stanford economist John Taylor wrote that response down as one simple formula."
+    ],
+    [
+     21.169,
+     23.259,
+     "Today it's called the Taylor Rule."
+    ]
+   ],
+   "end": 23.259
+  },
+  {
+   "start": 24.009,
+   "sents": [
+    [
+     24.009,
+     26.356,
+     "No central bank is bound by it."
+    ],
+    [
+     26.636,
+     35.831,
+     "But it's close enough to how real committees think that the Fed publishes versions of it, and trading desks recompute it the moment an inflation or growth number lands."
+    ]
+   ],
+   "end": 35.831
+  },
+  {
+   "start": 36.581,
+   "sents": [
+    [
+     36.581,
+     40.293,
+     "If you're new to policy rates, the central bank class covers them."
+    ],
+    [
+     40.573,
+     45.629,
+     "For now you only need this: the policy rate is the short-term interest rate the bank sets."
+    ],
+    [
+     45.909,
+     47.658,
+     "It's the lever it pulls."
+    ]
+   ],
+   "end": 47.658
+  },
+  {
+   "start": 48.958,
+   "sents": [
+    [
+     48.958,
+     51.283,
+     "Here's the picture to keep in your head."
+    ],
+    [
+     51.563,
+     56.662,
+     "Think of the central bank as running a thermostat, but one with two sensors instead of one."
+    ]
+   ],
+   "end": 56.662
+  },
+  {
+   "start": 57.412,
+   "sents": [
+    [
+     57.412,
+     59.972,
+     "Sensor one reads the room temperature."
+    ],
+    [
+     60.252,
+     64.241,
+     "That's today's inflation, compared with the target the bank has promised."
+    ],
+    [
+     64.521,
+     68.916,
+     "For the Fed, the ECB and the Bank of England, the target is 2%."
+    ]
+   ],
+   "end": 68.916
+  },
+  {
+   "start": 69.666,
+   "sents": [
+    [
+     69.666,
+     75.789,
+     "Sensor two reads how hard the economy is already working, compared with what it can comfortably sustain."
+    ],
+    [
+     76.069,
+     78.479,
+     "Economists call that the output gap."
+    ]
+   ],
+   "end": 78.479
+  },
+  {
+   "start": 79.229,
+   "sents": [
+    [
+     79.229,
+     81.853,
+     "Room too hot, or the economy straining?"
+    ],
+    [
+     82.133,
+     85.141,
+     "The thermostat calls for cooling: raise the rate."
+    ],
+    [
+     85.421,
+     87.576,
+     "Too cold, or lots of slack?"
+    ],
+    [
+     87.856,
+     89.243,
+     "It cuts the rate."
+    ]
+   ],
+   "end": 89.243
+  },
+  {
+   "start": 89.993,
+   "sents": [
+    [
+     89.993,
+     94.003,
+     "The Taylor Rule is just that thermostat written down as an equation."
+    ],
+    [
+     94.283,
+     98.123,
+     "Two dials, one for each sensor, and one lever, the policy rate."
+    ]
+   ],
+   "end": 98.123
+  },
+  {
+   "start": 99.423,
+   "sents": [
+    [
+     99.423,
+     101.941,
+     "Let's build the rule one piece at a time."
+    ],
+    [
+     102.221,
+     105.549,
+     "On the left is i, the policy rate the rule prescribes."
+    ],
+    [
+     105.829,
+     107.898,
+     "It's the rule's single output."
+    ]
+   ],
+   "end": 107.898
+  },
+  {
+   "start": 108.648,
+   "sents": [
+    [
+     108.648,
+     111.72,
+     "The first piece is r-star, the neutral real rate."
+    ],
+    [
+     112.0,
+     115.648,
+     "A real rate is an interest rate with inflation taken out."
+    ],
+    [
+     115.928,
+     120.771,
+     "The neutral one is the rate that neither speeds the economy up nor slows it down."
+    ]
+   ],
+   "end": 120.771
+  },
+  {
+   "start": 121.521,
+   "sents": [
+    [
+     121.521,
+     123.718,
+     "Nobody can observe it directly."
+    ],
+    [
+     123.998,
+     127.817,
+     "It's estimated with models, and it drifts slowly over the years."
+    ],
+    [
+     128.097,
+     130.422,
+     "Taylor simply assumed 2%."
+    ]
+   ],
+   "end": 130.422
+  },
+  {
+   "start": 131.722,
+   "sents": [
+    [
+     131.722,
+     134.133,
+     "The rates you see quoted are nominal."
+    ],
+    [
+     134.413,
+     136.205,
+     "They include inflation."
+    ],
+    [
+     136.485,
+     141.882,
+     "So the rule adds today's inflation, called pi, to turn the real rate into a nominal one."
+    ]
+   ],
+   "end": 141.882
+  },
+  {
+   "start": 142.632,
+   "sents": [
+    [
+     142.632,
+     145.235,
+     "Economists call this the Fisher relation."
+    ],
+    [
+     145.515,
+     149.76,
+     "Taylor measured inflation with a broad price index over the past year."
+    ],
+    [
+     150.04,
+     153.901,
+     "Modern trackers often use consumer price inflation instead."
+    ]
+   ],
+   "end": 153.901
+  },
+  {
+   "start": 154.651,
+   "sents": [
+    [
+     154.651,
+     156.934,
+     "Say inflation is 3%."
+    ],
+    [
+     157.214,
+     160.286,
+     "Two plus three: the baseline is now 5%."
+    ]
+   ],
+   "end": 160.286
+  },
+  {
+   "start": 161.586,
+   "sents": [
+    [
+     161.586,
+     165.469,
+     "Next comes the inflation dial: a, times pi minus pi-star."
+    ],
+    [
+     165.749,
+     168.757,
+     "Pi-star is the inflation target, 2%."
+    ],
+    [
+     169.037,
+     174.349,
+     "So pi minus pi-star is the inflation gap: how far inflation sits from target."
+    ]
+   ],
+   "end": 174.349
+  },
+  {
+   "start": 175.099,
+   "sents": [
+    [
+     175.099,
+     177.595,
+     "The letter a is a response coefficient."
+    ],
+    [
+     177.875,
+     180.136,
+     "It says how hard the rule reacts."
+    ],
+    [
+     180.416,
+     186.389,
+     "Taylor set it at 0.5, so each point of inflation above target adds half a point to the rate."
+    ]
+   ],
+   "end": 186.389
+  },
+  {
+   "start": 187.139,
+   "sents": [
+    [
+     187.139,
+     191.001,
+     "Inflation is 3 and the target is 2, so the gap is 1 point."
+    ],
+    [
+     191.281,
+     193.606,
+     "Half of 1 is 0.5."
+    ],
+    [
+     193.886,
+     196.51,
+     "The rule is now 5.5%."
+    ]
+   ],
+   "end": 196.51
+  },
+  {
+   "start": 197.26,
+   "sents": [
+    [
+     197.26,
+     203.809,
+     "If inflation runs below target, the gap turns negative and the dial subtracts, calling for easier policy."
+    ],
+    [
+     204.089,
+     206.457,
+     "Why the gap, not inflation itself?"
+    ],
+    [
+     206.737,
+     213.073,
+     "Inflation already counts once, in the baseline, so the dial only switches on when inflation strays from target."
+    ]
+   ],
+   "end": 213.073
+  },
+  {
+   "start": 214.373,
+   "sents": [
+    [
+     214.373,
+     218.768,
+     "The last piece is the output-gap dial: b, times y minus y-star."
+    ],
+    [
+     219.048,
+     223.357,
+     "y is what the economy actually produces, its real GDP."
+    ],
+    [
+     223.637,
+     227.413,
+     "y-star is its potential: what it can produce without straining."
+    ]
+   ],
+   "end": 227.413
+  },
+  {
+   "start": 228.163,
+   "sents": [
+    [
+     228.163,
+     232.131,
+     "Positive means the economy is running hotter than it can sustain."
+    ],
+    [
+     232.411,
+     236.337,
+     "Negative means there's slack: idle workers and idle factories."
+    ]
+   ],
+   "end": 236.337
+  },
+  {
+   "start": 237.087,
+   "sents": [
+    [
+     237.087,
+     238.516,
+     "Here's a question."
+    ],
+    [
+     238.796,
+     241.399,
+     "Inflation already has its own dial."
+    ],
+    [
+     241.679,
+     245.22,
+     "So why should the rule also react to a positive output gap?"
+    ],
+    [
+     245.5,
+     247.121,
+     "Pause and decide."
+    ]
+   ],
+   "end": 247.121,
+   "ask": {
+    "q": "Inflation has its own dial. Why does the rule also react to a positive output gap?",
+    "at": 247.121,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 255.871,
+   "sents": [
+    [
+     255.871,
+     261.653,
+     "Because an overheating economy builds inflation pressure before it shows up in the inflation number."
+    ],
+    [
+     261.933,
+     266.178,
+     "Tight labour markets and stretched capacity push up wages and prices."
+    ],
+    [
+     266.458,
+     270.874,
+     "So the rule leans against it early, without waiting for the print to confirm it."
+    ]
+   ],
+   "end": 270.874
+  },
+  {
+   "start": 271.624,
+   "sents": [
+    [
+     271.624,
+     274.269,
+     "Taylor set b at 0.5 as well."
+    ],
+    [
+     274.549,
+     279.563,
+     "Our economy runs 1% above potential, so this dial adds another half point."
+    ],
+    [
+     279.843,
+     281.72,
+     "The rule says 6%."
+    ]
+   ],
+   "end": 281.72
+  },
+  {
+   "start": 283.02,
+   "sents": [
+    [
+     283.02,
+     285.132,
+     "What if nothing is out of line?"
+    ],
+    [
+     285.412,
+     290.127,
+     "Inflation sits exactly on target, and output sits exactly at potential."
+    ]
+   ],
+   "end": 290.127
+  },
+  {
+   "start": 290.877,
+   "sents": [
+    [
+     290.877,
+     293.991,
+     "Then both gaps are zero, so both dials vanish."
+    ],
+    [
+     294.271,
+     296.831,
+     "And today's inflation is the target."
+    ],
+    [
+     297.111,
+     300.077,
+     "The rule collapses to r-star plus pi-star."
+    ]
+   ],
+   "end": 300.077
+  },
+  {
+   "start": 300.827,
+   "sents": [
+    [
+     300.827,
+     303.984,
+     "With Taylor's numbers, that's 2 plus 2: 4%."
+    ],
+    [
+     304.264,
+     308.979,
+     "This is the neutral nominal rate, the everything's-fine setting on the thermostat."
+    ]
+   ],
+   "end": 308.979
+  },
+  {
+   "start": 309.729,
+   "sents": [
+    [
+     309.729,
+     311.435,
+     "It's a handy anchor."
+    ],
+    [
+     311.715,
+     317.39,
+     "Any rate the rule gives can be read as neutral, plus whatever the two gaps are adding or subtracting."
+    ],
+    [
+     317.67,
+     322.897,
+     "And the rule never looks at anything else, which is why anyone with a spreadsheet can rebuild it."
+    ]
+   ],
+   "end": 322.897
+  },
+  {
+   "start": 324.197,
+   "sents": [
+    [
+     324.197,
+     326.949,
+     "Let's put the whole worked example on one chart."
+    ],
+    [
+     327.229,
+     334.013,
+     "Neutral real rate 2, inflation 3, target 2, output gap plus 1, and both dials at 0.5."
+    ]
+   ],
+   "end": 334.013
+  },
+  {
+   "start": 334.763,
+   "sents": [
+    [
+     334.763,
+     336.768,
+     "Start with r-star at 2."
+    ],
+    [
+     337.048,
+     340.611,
+     "Add inflation at 3, and the baseline climbs to 5."
+    ]
+   ],
+   "end": 340.611
+  },
+  {
+   "start": 341.361,
+   "sents": [
+    [
+     341.361,
+     344.966,
+     "The inflation dial adds half a point, to 5.5."
+    ],
+    [
+     345.246,
+     348.019,
+     "The output dial adds another half, to 6."
+    ]
+   ],
+   "end": 348.019
+  },
+  {
+   "start": 348.769,
+   "sents": [
+    [
+     348.769,
+     351.223,
+     "Now compare with neutral, 4%."
+    ],
+    [
+     351.503,
+     353.551,
+     "The rule sits 2 points higher."
+    ],
+    [
+     353.831,
+     356.049,
+     "Half a point comes from each dial."
+    ],
+    [
+     356.329,
+     362.025,
+     "The other point is there because the baseline carries 3% inflation, not the 2% target."
+    ]
+   ],
+   "end": 362.025
+  },
+  {
+   "start": 362.775,
+   "sents": [
+    [
+     362.775,
+     366.509,
+     "Each of those additions does separate, identifiable work."
+    ],
+    [
+     366.789,
+     368.901,
+     "None of it is a fudge factor."
+    ]
+   ],
+   "end": 368.901
+  },
+  {
+   "start": 370.201,
+   "sents": [
+    [
+     370.201,
+     371.31,
+     "Your turn."
+    ],
+    [
+     371.59,
+     375.43,
+     "Same numbers, but inflation cools to 1.5%."
+    ],
+    [
+     375.71,
+     377.993,
+     "The output gap is still plus 1."
+    ],
+    [
+     378.273,
+     380.086,
+     "What does the rule say now?"
+    ],
+    [
+     380.366,
+     382.051,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 382.051,
+   "ask": {
+    "q": "Inflation cools to 1.5%, the output gap stays +1. What rate does the rule give?",
+    "at": 382.051,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 392.801,
+   "sents": [
+    [
+     392.801,
+     395.767,
+     "Two plus 1.5 is 3.5."
+    ],
+    [
+     396.047,
+     401.401,
+     "Inflation is now half a point below target, so the inflation dial subtracts a quarter point."
+    ],
+    [
+     401.681,
+     404.305,
+     "The output dial still adds half a point."
+    ],
+    [
+     404.585,
+     407.444,
+     "The answer is 3.75%."
+    ]
+   ],
+   "end": 407.444
+  },
+  {
+   "start": 408.194,
+   "sents": [
+    [
+     408.194,
+     412.098,
+     "The two dials pulled in opposite directions and partly cancelled."
+    ],
+    [
+     412.378,
+     417.541,
+     "Picture two warning lights on a dashboard: one for prices, one for an overworked economy."
+    ]
+   ],
+   "end": 417.541
+  },
+  {
+   "start": 418.291,
+   "sents": [
+    [
+     418.291,
+     422.941,
+     "Both can be on at once, pushing the rate up together, like our 6% example."
+    ],
+    [
+     423.221,
+     427.189,
+     "Or one can be on while the other is off, partly cancelling, like this one."
+    ],
+    [
+     427.469,
+     431.032,
+     "The rule just adds up which lights are lit, and by how much."
+    ]
+   ],
+   "end": 431.032
+  },
+  {
+   "start": 432.332,
+   "sents": [
+    [
+     432.332,
+     434.295,
+     "Now a real-world test."
+    ],
+    [
+     434.575,
+     440.441,
+     "In early 2022, a key US inflation measure was running above 5%."
+    ],
+    [
+     440.721,
+     444.839,
+     "Keep the lesson's dials, and generously set the output gap to zero."
+    ],
+    [
+     445.119,
+     448.596,
+     "Inflation at 5: what rate does the rule prescribe?"
+    ],
+    [
+     448.876,
+     450.497,
+     "Pause and decide."
+    ]
+   ],
+   "end": 450.497,
+   "ask": {
+    "q": "Early 2022: inflation 5%, output gap 0, same dials. What rate does the rule give?",
+    "at": 450.497,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 460.247,
+   "sents": [
+    [
+     460.247,
+     462.167,
+     "Two plus 5 is 7."
+    ],
+    [
+     462.447,
+     466.97,
+     "Inflation is 3 points over target, so the dial adds 1.5."
+    ],
+    [
+     467.25,
+     469.319,
+     "That's 8.5%."
+    ]
+   ],
+   "end": 469.319
+  },
+  {
+   "start": 470.069,
+   "sents": [
+    [
+     470.069,
+     474.997,
+     "Notice that inflation counts twice: once in the baseline, and again through the dial."
+    ],
+    [
+     475.277,
+     479.928,
+     "So each extra point of inflation lifts the rule by 1.5 points."
+    ]
+   ],
+   "end": 479.928
+  },
+  {
+   "start": 480.678,
+   "sents": [
+    [
+     480.678,
+     485.627,
+     "Even if you cut r-star to 0.5%, the rule still says 7%."
+    ],
+    [
+     485.907,
+     488.126,
+     "And the actual Fed rate at the time?"
+    ],
+    [
+     488.406,
+     490.326,
+     "Zero to a quarter percent."
+    ]
+   ],
+   "end": 490.326
+  },
+  {
+   "start": 491.076,
+   "sents": [
+    [
+     491.076,
+     495.279,
+     "That's an illustration with the lesson's inputs, not an official Fed figure."
+    ],
+    [
+     495.559,
+     499.484,
+     "But every reasonable version of the rule put the gap at several points."
+    ]
+   ],
+   "end": 499.484
+  },
+  {
+   "start": 500.784,
+   "sents": [
+    [
+     500.784,
+     504.987,
+     "So does anyone trade the 6%, or the 8.5%?"
+    ],
+    [
+     505.267,
+     506.12,
+     "No."
+    ],
+    [
+     506.4,
+     509.067,
+     "Nobody trades the rule's level on its own."
+    ],
+    [
+     509.347,
+     514.232,
+     "What desks watch is the gap: the rule's rate minus the rate the bank actually has."
+    ]
+   ],
+   "end": 514.232
+  },
+  {
+   "start": 514.982,
+   "sents": [
+    [
+     514.982,
+     516.433,
+     "Picture a cinema."
+    ],
+    [
+     516.713,
+     521.662,
+     "A formula says a ticket should cost $15, given how popular the film is."
+    ],
+    [
+     521.942,
+     524.395,
+     "But the cinema charges $12."
+    ]
+   ],
+   "end": 524.395
+  },
+  {
+   "start": 525.145,
+   "sents": [
+    [
+     525.145,
+     527.94,
+     "That gap doesn't mean the price changes today."
+    ],
+    [
+     528.22,
+     531.719,
+     "It means pressure is building toward a rise, sooner or later."
+    ]
+   ],
+   "end": 531.719
+  },
+  {
+   "start": 532.469,
+   "sents": [
+    [
+     532.469,
+     535.733,
+     "Real central banks routinely sit away from the rule."
+    ],
+    [
+     536.013,
+     543.97,
+     "They weigh other mandates, financial stability, promises already made to markets, and a floor near zero that the rule knows nothing about."
+    ]
+   ],
+   "end": 543.97
+  },
+  {
+   "start": 544.72,
+   "sents": [
+    [
+     544.72,
+     551.184,
+     "But history shows those gaps tend to get corrected as the data force the committee's hand, even if it takes months."
+    ],
+    [
+     551.464,
+     555.304,
+     "So the gap measures unresolved pressure, not next week's meeting."
+    ]
+   ],
+   "end": 555.304
+  },
+  {
+   "start": 556.604,
+   "sents": [
+    [
+     556.604,
+     559.079,
+     "Two names describe the two directions."
+    ],
+    [
+     559.359,
+     563.007,
+     "Here's a stylised cycle, not fitted to any real economy."
+    ],
+    [
+     563.287,
+     566.892,
+     "Amber is the rule's rate, blue is what the bank actually sets."
+    ]
+   ],
+   "end": 566.892
+  },
+  {
+   "start": 567.642,
+   "sents": [
+    [
+     567.642,
+     570.757,
+     "Behind the curve: the actual rate sits below the rule."
+    ],
+    [
+     571.037,
+     573.917,
+     "Policy is looser than the data justify."
+    ],
+    [
+     574.197,
+     577.013,
+     "Markets read it as more tightening still to come."
+    ]
+   ],
+   "end": 577.013
+  },
+  {
+   "start": 577.763,
+   "sents": [
+    [
+     577.763,
+     581.347,
+     "Now the other side, where the actual rate sits above the rule."
+    ],
+    [
+     581.627,
+     586.085,
+     "What does that tell you, and which way does the textbook say it leans for the currency?"
+    ],
+    [
+     586.365,
+     587.987,
+     "Pause and decide."
+    ]
+   ],
+   "end": 587.987,
+   "ask": {
+    "q": "The actual rate sits ABOVE the rule. What does that mean, and which way does it lean for the currency?",
+    "at": 587.987,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 596.737,
+   "sents": [
+    [
+     596.737,
+     598.465,
+     "That's ahead of the curve."
+    ],
+    [
+     598.745,
+     607.086,
+     "Policy is already tighter than the data justify, which often happens late in a hiking cycle, when inflation cools faster than rates are cut."
+    ],
+    [
+     607.366,
+     609.414,
+     "The risk leans toward cuts."
+    ],
+    [
+     609.694,
+     614.537,
+     "In the textbook that's a drag on the currency, while behind the curve tends to support it."
+    ]
+   ],
+   "end": 614.537
+  },
+  {
+   "start": 615.287,
+   "sents": [
+    [
+     615.287,
+     617.697,
+     "Behind and ahead aren't permanent states."
+    ],
+    [
+     617.977,
+     621.561,
+     "They're a gap that opens and closes as the data move."
+    ],
+    [
+     621.841,
+     628.391,
+     "Taylor himself argued the Fed sat well below his rule from about 2003 to 2005."
+    ]
+   ],
+   "end": 628.391
+  },
+  {
+   "start": 629.691,
+   "sents": [
+    [
+     629.691,
+     637.669,
+     "Because the rule is so simple, anyone with an inflation print, an output-gap estimate and a calculator can rebuild it in real time."
+    ],
+    [
+     637.949,
+     641.768,
+     "Regional Fed banks and bank economists keep running trackers."
+    ]
+   ],
+   "end": 641.768
+  },
+  {
+   "start": 642.518,
+   "sents": [
+    [
+     642.518,
+     646.806,
+     "The Fed's own report to Congress shows several versions side by side."
+    ],
+    [
+     647.086,
+     651.033,
+     "There's Taylor's classic rule, with both dials at 0.5."
+    ]
+   ],
+   "end": 651.033
+  },
+  {
+   "start": 651.783,
+   "sents": [
+    [
+     651.783,
+     654.641,
+     "There are first-difference and inertial rules."
+    ],
+    [
+     654.921,
+     661.023,
+     "They anchor on the previous rate, moving it only part of the way, to avoid sudden jumps from meeting to meeting."
+    ]
+   ],
+   "end": 661.023
+  },
+  {
+   "start": 661.773,
+   "sents": [
+    [
+     661.773,
+     665.933,
+     "And there's the balanced-approach rule, which doubles the output dial to 1."
+    ],
+    [
+     666.213,
+     669.135,
+     "It leans harder on slack in the labour market."
+    ]
+   ],
+   "end": 669.135
+  },
+  {
+   "start": 669.885,
+   "sents": [
+    [
+     669.885,
+     674.707,
+     "The Fed showing several rules, rather than one, is the practitioner's central caveat."
+    ],
+    [
+     674.987,
+     677.291,
+     "There's no single correct Taylor Rule."
+    ],
+    [
+     677.571,
+     683.544,
+     "So always ask which inflation measure, which output-gap estimate and which coefficients a number uses."
+    ]
+   ],
+   "end": 683.544
+  },
+  {
+   "start": 684.294,
+   "sents": [
+    [
+     684.294,
+     690.139,
+     "On a desk, the rule is most useful for two economies at once, say the US and the euro area."
+    ],
+    [
+     690.419,
+     697.545,
+     "If one country's gap widens against the other's, that's a candidate reason the yield spread between them might be about to move."
+    ],
+    [
+     697.825,
+     699.574,
+     "Candidate, not tested."
+    ]
+   ],
+   "end": 699.574
+  },
+  {
+   "start": 700.874,
+   "sents": [
+    [
+     700.874,
+     702.794,
+     "Let's watch it work on a desk."
+    ],
+    [
+     703.074,
+     706.274,
+     "Back to the worked example: the rule says 6%."
+    ],
+    [
+     706.554,
+     709.669,
+     "The bank's actual rate is 4.5%."
+    ]
+   ],
+   "end": 709.669
+  },
+  {
+   "start": 710.419,
+   "sents": [
+    [
+     710.419,
+     718.227,
+     "And the front end of the curve, the short-dated contracts where markets bet on rates, prices a peak of about 4.75%."
+    ],
+    [
+     718.507,
+     722.005,
+     "The market expects one more quarter-point move, then a pause."
+    ]
+   ],
+   "end": 722.005
+  },
+  {
+   "start": 722.755,
+   "sents": [
+    [
+     722.755,
+     731.374,
+     "So before any news, there's already a gap: 6 minus 4.75, which is 1.25 points of tightening the market isn't pricing."
+    ],
+    [
+     731.654,
+     735.473,
+     "Note that we compare with what's priced, not only with today's rate."
+    ]
+   ],
+   "end": 735.473
+  },
+  {
+   "start": 736.223,
+   "sents": [
+    [
+     736.223,
+     738.697,
+     "Now an inflation print lands hot."
+    ],
+    [
+     738.977,
+     743.735,
+     "Inflation jumps from 3 to 4%, and the output gap stays at plus 1."
+    ],
+    [
+     744.015,
+     745.871,
+     "Recompute, don't re-guess."
+    ],
+    [
+     746.151,
+     752.828,
+     "Two plus 4, plus a full point from the inflation dial, plus half a point from output: 7.5%."
+    ]
+   ],
+   "end": 752.828
+  },
+  {
+   "start": 753.578,
+   "sents": [
+    [
+     753.578,
+     756.33,
+     "The market still says 4.75."
+    ],
+    [
+     756.61,
+     763.437,
+     "So the gap has more than doubled, from 1.25 to 2.75 points, in the seconds after the print."
+    ]
+   ],
+   "end": 763.437
+  },
+  {
+   "start": 764.737,
+   "sents": [
+    [
+     764.737,
+     768.982,
+     "Read the gap as a signal of pressure, not a forecast of the next meeting."
+    ],
+    [
+     769.262,
+     772.718,
+     "The bank now looks more behind the curve than the market reflects."
+    ]
+   ],
+   "end": 772.718
+  },
+  {
+   "start": 773.468,
+   "sents": [
+    [
+     773.468,
+     781.703,
+     "So the risk to the front end leans toward a hawkish repricing: the market catching up to the 7.5% the trader just computed."
+    ]
+   ],
+   "end": 781.703
+  },
+  {
+   "start": 782.453,
+   "sents": [
+    [
+     782.453,
+     785.311,
+     "The lesson's last step links this to the currency."
+    ],
+    [
+     785.591,
+     795.319,
+     "Money tends to flow toward higher expected yields, so in the scenario a trader leans toward the currency, or expresses the view through short-dated rate futures instead."
+    ]
+   ],
+   "end": 795.319
+  },
+  {
+   "start": 796.069,
+   "sents": [
+    [
+     796.069,
+     801.019,
+     "Nothing here says the bank hikes at the next meeting, or that the currency rallies at once."
+    ],
+    [
+     801.299,
+     805.693,
+     "Repricing can take hours for fast money, and months for reserve managers."
+    ],
+    [
+     805.973,
+     808.043,
+     "Keep that last link in mind."
+    ],
+    [
+     808.323,
+     810.221,
+     "It's the one our tests checked."
+    ]
+   ],
+   "end": 810.221
+  },
+  {
+   "start": 811.521,
+   "sents": [
+    [
+     811.521,
+     814.06,
+     "Five ways the rule gets over-trusted."
+    ],
+    [
+     814.34,
+     818.649,
+     "First, r-star and the output gap aren't facts you can read off a thermometer."
+    ],
+    [
+     818.929,
+     823.239,
+     "They're estimates, more like a doctor's guess at your ideal resting heart rate."
+    ],
+    [
+     823.519,
+     828.681,
+     "Different estimates can move the rule by a full point or more, from the same inflation print."
+    ]
+   ],
+   "end": 828.681
+  },
+  {
+   "start": 829.431,
+   "sents": [
+    [
+     829.431,
+     832.546,
+     "Second, GDP gets revised after the fact."
+    ],
+    [
+     832.826,
+     839.93,
+     "The economist Athanasios Orphanides showed the same episode can look very different with the data as known at the time."
+    ]
+   ],
+   "end": 839.93
+  },
+  {
+   "start": 840.68,
+   "sents": [
+    [
+     840.68,
+     842.771,
+     "Third, the rule isn't binding."
+    ],
+    [
+     843.051,
+     849.899,
+     "Mandates, financial stability, the floor near zero and promises to markets all cause deliberate departures from it."
+    ]
+   ],
+   "end": 849.899
+  },
+  {
+   "start": 850.649,
+   "sents": [
+    [
+     850.649,
+     855.299,
+     "Fourth, Taylor's 0.5 dials described one era of Fed behaviour."
+    ],
+    [
+     855.579,
+     859.249,
+     "They're not a law, and the answer changes with the weights you pick."
+    ]
+   ],
+   "end": 859.249
+  },
+  {
+   "start": 859.999,
+   "sents": [
+    [
+     859.999,
+     863.583,
+     "And fifth, a wide gap is not a sign that a move is imminent."
+    ],
+    [
+     863.863,
+     866.657,
+     "It says pressure is building and unresolved."
+    ],
+    [
+     866.937,
+     868.516,
+     "It doesn't say when."
+    ]
+   ],
+   "end": 868.516
+  },
+  {
+   "start": 869.816,
+   "sents": [
+    [
+     869.816,
+     873.208,
+     "Now the clearest modern case of a gap opening wide."
+    ],
+    [
+     873.488,
+     880.08,
+     "Through 2021, US inflation climbed as economies reopened into jammed supply chains."
+    ]
+   ],
+   "end": 880.08
+  },
+  {
+   "start": 880.83,
+   "sents": [
+    [
+     880.83,
+     884.051,
+     "The Fed described the rise as largely transitory."
+    ],
+    [
+     884.331,
+     889.942,
+     "Its rate stayed at 0–0.25%, and it was still buying bonds every month."
+    ],
+    [
+     890.222,
+     894.403,
+     "Its own guidance said the buying had to wind down before rates could rise."
+    ]
+   ],
+   "end": 894.403
+  },
+  {
+   "start": 895.153,
+   "sents": [
+    [
+     895.153,
+     898.78,
+     "Tapering began in November 2021."
+    ],
+    [
+     899.06,
+     904.905,
+     "On 30 November, Chair Powell told the Senate it was probably time to retire the word transitory."
+    ]
+   ],
+   "end": 904.905
+  },
+  {
+   "start": 905.655,
+   "sents": [
+    [
+     905.655,
+     910.221,
+     "Meanwhile the rule, on this lesson's dials, said about 8.5%."
+    ],
+    [
+     910.501,
+     916.389,
+     "Every reasonable version put the gap at several points, and John Taylor was among those saying so publicly."
+    ]
+   ],
+   "end": 916.389
+  },
+  {
+   "start": 917.139,
+   "sents": [
+    [
+     917.139,
+     922.557,
+     "That gap was visible to anyone with a calculator, for most of a year before the first hike."
+    ]
+   ],
+   "end": 922.557
+  },
+  {
+   "start": 923.857,
+   "sents": [
+    [
+     923.857,
+     928.679,
+     "The Fed raised rates on 16 March 2022, by a quarter point."
+    ]
+   ],
+   "end": 928.679
+  },
+  {
+   "start": 929.429,
+   "sents": [
+    [
+     929.429,
+     931.37,
+     "Inflation didn't fade."
+    ],
+    [
+     931.65,
+     932.845,
+     "It broadened."
+    ],
+    [
+     933.125,
+     939.162,
+     "US CPI inflation peaked at 9.1% in June 2022."
+    ],
+    [
+     939.442,
+     946.503,
+     "That month the Fed raised by 75bp, its largest single move since 1994."
+    ],
+    [
+     946.783,
+     949.877,
+     "Three more 75s followed."
+    ]
+   ],
+   "end": 949.877
+  },
+  {
+   "start": 950.627,
+   "sents": [
+    [
+     950.627,
+     956.685,
+     "By July 2023 the range was 5.25–5.50%."
+    ],
+    [
+     956.965,
+     959.909,
+     "That's more than five points in about sixteen months."
+    ]
+   ],
+   "end": 959.909
+  },
+  {
+   "start": 960.659,
+   "sents": [
+    [
+     960.659,
+     964.222,
+     "And the currency side looked like the lesson's scenario at scale."
+    ],
+    [
+     964.502,
+     973.931,
+     "EUR/USD fell below parity in July 2022, for the first time in about twenty years, and the dollar index hit a twenty-year high that September."
+    ]
+   ],
+   "end": 973.931
+  },
+  {
+   "start": 975.231,
+   "sents": [
+    [
+     975.231,
+     978.197,
+     "The rule reacts mechanically to today's numbers."
+    ],
+    [
+     978.477,
+     983.895,
+     "In 2021 the committee reacted to its forecast, that inflation would fade."
+    ]
+   ],
+   "end": 983.895
+  },
+  {
+   "start": 984.645,
+   "sents": [
+    [
+     984.645,
+     990.064,
+     "It was also bound by its own promise about the order of things: finish buying bonds, then hike."
+    ],
+    [
+     990.344,
+     995.208,
+     "And after the pandemic, the output gap and r-star were unusually hard to estimate."
+    ],
+    [
+     995.488,
+     997.557,
+     "None of that is in the formula."
+    ]
+   ],
+   "end": 997.557
+  },
+  {
+   "start": 998.307,
+   "sents": [
+    [
+     998.307,
+     1002.169,
+     "So the rule was right about the direction, and silent on the timing."
+    ],
+    [
+     1002.449,
+     1007.59,
+     "The lesson's drill makes the point: betting on a hike at the very next meeting reads the clock wrong."
+    ],
+    [
+     1007.87,
+     1011.347,
+     "A view on this gap has to be sized to sit through a long wait."
+    ]
+   ],
+   "end": 1011.347
+  },
+  {
+   "start": 1012.647,
+   "sents": [
+    [
+     1012.647,
+     1015.229,
+     "So what has this desk actually tested?"
+    ],
+    [
+     1015.509,
+     1018.837,
+     "First, there's no Taylor Rule calculator built here yet."
+    ],
+    [
+     1019.117,
+     1023.298,
+     "This lesson is the theory behind the yield-spread notes, not a shipped tool."
+    ]
+   ],
+   "end": 1023.298
+  },
+  {
+   "start": 1024.048,
+   "sents": [
+    [
+     1024.048,
+     1028.592,
+     "Second, the Taylor gap itself, as a currency signal, hasn't been tested here."
+    ],
+    [
+     1028.872,
+     1033.864,
+     "And 2021 to 2022 is a single episode."
+    ],
+    [
+     1034.144,
+     1036.128,
+     "On its own, it proves nothing."
+    ]
+   ],
+   "end": 1036.128
+  },
+  {
+   "start": 1036.878,
+   "sents": [
+    [
+     1036.878,
+     1043.214,
+     "What has been tested is the last link of the chain: does a move in yields tell you where a currency pair goes next?"
+    ],
+    [
+     1043.494,
+     1047.718,
+     "Re-run in November 2026, the answer was no."
+    ],
+    [
+     1047.998,
+     1051.411,
+     "Fewer forward links passed than luck alone would produce."
+    ]
+   ],
+   "end": 1051.411
+  },
+  {
+   "start": 1052.161,
+   "sents": [
+    [
+     1052.161,
+     1055.468,
+     "Rates and currencies do move together in the same bar."
+    ],
+    [
+     1055.748,
+     1057.391,
+     "That part is real."
+    ],
+    [
+     1057.671,
+     1060.636,
+     "But on this desk's data, one doesn't lead the other."
+    ],
+    [
+     1060.916,
+     1065.865,
+     "So never read a yield move, or a wide gap, as a forecast of where a pair goes next."
+    ]
+   ],
+   "end": 1065.865
+  },
+  {
+   "start": 1066.615,
+   "sents": [
+    [
+     1066.615,
+     1076.578,
+     "The lesson sets out a fair test: build the gap monthly from first-print data for the US and the euro area, fix the rule in advance, and see if it beats the plain 2-year yield spread."
+    ],
+    [
+     1076.858,
+     1080.271,
+     "Until then, it's a way to describe pressure, not a signal."
+    ]
+   ],
+   "end": 1080.271
+  },
+  {
+   "start": 1081.571,
+   "sents": [
+    [
+     1081.571,
+     1082.787,
+     "Let's recap."
+    ],
+    [
+     1083.067,
+     1089.297,
+     "The Taylor Rule is a neutral baseline plus two dials: one for the inflation gap, one for the output gap."
+    ],
+    [
+     1089.577,
+     1093.374,
+     "With Taylor's numbers, it gives 6% in the worked example."
+    ]
+   ],
+   "end": 1093.374
+  },
+  {
+   "start": 1094.124,
+   "sents": [
+    [
+     1094.124,
+     1098.007,
+     "What markets watch is the gap between the rule and the actual rate."
+    ],
+    [
+     1098.287,
+     1100.74,
+     "Below the rule is behind the curve."
+    ],
+    [
+     1101.02,
+     1103.111,
+     "Above it is ahead of the curve."
+    ]
+   ],
+   "end": 1103.111
+  },
+  {
+   "start": 1103.861,
+   "sents": [
+    [
+     1103.861,
+     1107.381,
+     "The gap shows which way the pressure runs, not when it's released."
+    ],
+    [
+     1107.661,
+     1113.677,
+     "As an FX signal it hasn't been tested here, and our tests found that yield moves don't lead currencies."
+    ]
+   ],
+   "end": 1113.677
+  },
+  {
+   "start": 1114.427,
+   "sents": [
+    [
+     1114.427,
+     1118.203,
+     "The full lesson has a live calculator and three practice rounds."
+    ],
+    [
+     1118.483,
+     1119.912,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1119.912
+  }
+ ]
+}

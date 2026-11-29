@@ -1,0 +1,2042 @@
+{
+ "slug": "multiple-testing",
+ "hash": "aa524060",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1181.052,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.435,
+     "Let's start with a lottery."
+    ],
+    [
+     4.715,
+     8.555,
+     "Each ticket has a 5 percent chance of winning, purely by luck."
+    ],
+    [
+     8.835,
+     11.032,
+     "No skill is involved at all."
+    ]
+   ],
+   "end": 11.032
+  },
+  {
+   "start": 11.782,
+   "sents": [
+    [
+     11.782,
+     14.982,
+     "Buy one ticket and win, and you'd be a little surprised."
+    ],
+    [
+     15.262,
+     17.374,
+     "The odds were one in twenty."
+    ]
+   ],
+   "end": 17.374
+  },
+  {
+   "start": 18.124,
+   "sents": [
+    [
+     18.124,
+     20.087,
+     "Now buy seventy tickets."
+    ],
+    [
+     20.367,
+     22.585,
+     "A win is no surprise at all."
+    ],
+    [
+     22.865,
+     25.681,
+     "In fact you'd be a bit unlucky not to get one."
+    ],
+    [
+     25.961,
+     28.073,
+     "Here, four of the seventy won."
+    ]
+   ],
+   "end": 28.073
+  },
+  {
+   "start": 28.823,
+   "sents": [
+    [
+     28.823,
+     33.858,
+     "Now suppose someone hands you a folder of seventy tickets, but shows you only one winner."
+    ],
+    [
+     34.138,
+     36.357,
+     "Look, they say, my system works."
+    ],
+    [
+     36.637,
+     38.855,
+     "You'd ask how many tickets they bought."
+    ]
+   ],
+   "end": 38.855
+  },
+  {
+   "start": 39.605,
+   "sents": [
+    [
+     39.605,
+     46.731,
+     "Testing a trading idea on many slices of data, and reporting only the ones that passed, is exactly the same move."
+    ],
+    [
+     47.011,
+     49.101,
+     "That's what this class is about."
+    ]
+   ],
+   "end": 49.101
+  },
+  {
+   "start": 50.401,
+   "sents": [
+    [
+     50.401,
+     52.833,
+     "First, what is one statistical test?"
+    ],
+    [
+     53.113,
+     55.481,
+     "You start with a null hypothesis."
+    ],
+    [
+     55.761,
+     60.199,
+     "It's the boring story: nothing interesting is happening, this slice has no edge."
+    ]
+   ],
+   "end": 60.199
+  },
+  {
+   "start": 60.949,
+   "sents": [
+    [
+     60.949,
+     62.933,
+     "Then you compute a p-value."
+    ],
+    [
+     63.213,
+     68.93,
+     "It asks: if the boring story were true, how often would luck alone give a result at least this extreme?"
+    ]
+   ],
+   "end": 68.93
+  },
+  {
+   "start": 69.68,
+   "sents": [
+    [
+     69.68,
+     75.419,
+     "Then you compare it with a threshold called alpha, usually 0.05, or one in twenty."
+    ],
+    [
+     75.699,
+     79.304,
+     "If the p-value is below it, you call the result significant."
+    ]
+   ],
+   "end": 79.304
+  },
+  {
+   "start": 80.054,
+   "sents": [
+    [
+     80.054,
+     81.803,
+     "Here's the crucial part."
+    ],
+    [
+     82.083,
+     85.113,
+     "Alpha is the false alarm rate of one test."
+    ],
+    [
+     85.393,
+     89.915,
+     "If there's truly nothing there, the test still cries wolf 5 percent of the time."
+    ],
+    [
+     90.195,
+     91.518,
+     "That's built in."
+    ]
+   ],
+   "end": 91.518
+  },
+  {
+   "start": 92.268,
+   "sents": [
+    [
+     92.268,
+     95.361,
+     "A one in twenty shot happening once isn't spooky."
+    ],
+    [
+     95.641,
+     98.031,
+     "It's just what one in twenty shots do."
+    ],
+    [
+     98.311,
+     101.873,
+     "The question for today is what happens when you take lots of them."
+    ]
+   ],
+   "end": 101.873
+  },
+  {
+   "start": 103.173,
+   "sents": [
+    [
+     103.173,
+     104.923,
+     "Let's see real numbers."
+    ],
+    [
+     105.203,
+     107.848,
+     "I simulated twenty trading strategies."
+    ],
+    [
+     108.128,
+     112.821,
+     "Each one makes a random gain or loss every day for a year, like a coin flip."
+    ],
+    [
+     113.101,
+     115.32,
+     "None of them has any edge at all."
+    ]
+   ],
+   "end": 115.32
+  },
+  {
+   "start": 116.07,
+   "sents": [
+    [
+     116.07,
+     117.307,
+     "Here they are."
+    ],
+    [
+     117.587,
+     120.894,
+     "They wander up and down, some finishing ahead, some behind."
+    ],
+    [
+     121.174,
+     122.817,
+     "All of that is luck."
+    ]
+   ],
+   "end": 122.817
+  },
+  {
+   "start": 123.567,
+   "sents": [
+    [
+     123.567,
+     126.767,
+     "Now test each one at the usual 5 percent level."
+    ],
+    [
+     127.047,
+     131.399,
+     "If none has an edge, how many of the twenty would you expect to pass anyway?"
+    ],
+    [
+     131.679,
+     133.3,
+     "Pause and decide."
+    ]
+   ],
+   "end": 133.3,
+   "ask": {
+    "q": "20 strategies with no edge, each tested at 5%. How many do you expect to pass?",
+    "at": 133.3,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 141.05,
+   "sents": [
+    [
+     141.05,
+     144.506,
+     "About one, because twenty times 0.05 is one."
+    ],
+    [
+     144.786,
+     146.215,
+     "And here it is."
+    ],
+    [
+     146.495,
+     151.125,
+     "This strategy made 36 percent with a p-value of 0.02."
+    ],
+    [
+     151.405,
+     154.029,
+     "It looks like a discovery, and it's pure luck."
+    ]
+   ],
+   "end": 154.029
+  },
+  {
+   "start": 155.329,
+   "sents": [
+    [
+     155.329,
+     159.382,
+     "Here are all twenty p-values, sorted from smallest to largest."
+    ],
+    [
+     159.662,
+     162.606,
+     "Remember, every one of these strategies is noise."
+    ]
+   ],
+   "end": 162.606
+  },
+  {
+   "start": 163.356,
+   "sents": [
+    [
+     163.356,
+     167.324,
+     "Under pure noise, p-values are spread evenly between zero and one."
+    ],
+    [
+     167.604,
+     171.977,
+     "So about one in twenty lands below 0.05 just by chance."
+    ]
+   ],
+   "end": 171.977
+  },
+  {
+   "start": 172.727,
+   "sents": [
+    [
+     172.727,
+     175.245,
+     "Only the first one sneaked under the line."
+    ],
+    [
+     175.525,
+     178.597,
+     "If you'd shown only that one, it would look like a finding."
+    ],
+    [
+     178.877,
+     181.906,
+     "Shown with the other nineteen, it looks like what it is."
+    ]
+   ],
+   "end": 181.906
+  },
+  {
+   "start": 183.206,
+   "sents": [
+    [
+     183.206,
+     186.001,
+     "So how likely is at least one false alarm?"
+    ],
+    [
+     186.281,
+     189.054,
+     "Let's build the formula one piece at a time."
+    ],
+    [
+     189.334,
+     191.83,
+     "Start with one test on pure noise."
+    ],
+    [
+     192.11,
+     196.611,
+     "It stays quiet with probability one minus alpha: 95 percent."
+    ]
+   ],
+   "end": 196.611
+  },
+  {
+   "start": 197.361,
+   "sents": [
+    [
+     197.361,
+     201.521,
+     "For all of them to stay quiet, every single test has to stay quiet."
+    ],
+    [
+     201.801,
+     207.433,
+     "If the tests are independent, you multiply: 0.95 times itself, once per test."
+    ],
+    [
+     207.713,
+     210.145,
+     "That's the power m, the number of tests."
+    ]
+   ],
+   "end": 210.145
+  },
+  {
+   "start": 210.895,
+   "sents": [
+    [
+     210.895,
+     214.714,
+     "With seventy tests, that's only 0.0276."
+    ],
+    [
+     214.994,
+     216.594,
+     "Under 3 percent."
+    ]
+   ],
+   "end": 216.594
+  },
+  {
+   "start": 217.344,
+   "sents": [
+    [
+     217.344,
+     222.976,
+     "The family-wise error rate is the opposite: the chance at least one test raises a false alarm."
+    ],
+    [
+     223.256,
+     224.771,
+     "One minus that."
+    ],
+    [
+     225.051,
+     228.421,
+     "At seventy tests, it's 97.2 percent."
+    ]
+   ],
+   "end": 228.421
+  },
+  {
+   "start": 229.171,
+   "sents": [
+    [
+     229.171,
+     231.198,
+     "Notice what did not change."
+    ],
+    [
+     231.478,
+     235.851,
+     "Each test is still exactly as reliable as before, 5 percent each."
+    ],
+    [
+     236.131,
+     240.078,
+     "What changed is that you gave luck seventy chances instead of one."
+    ]
+   ],
+   "end": 240.078
+  },
+  {
+   "start": 241.378,
+   "sents": [
+    [
+     241.378,
+     244.962,
+     "Here's that formula as a curve, for one test up to a hundred."
+    ],
+    [
+     245.242,
+     249.146,
+     "It climbs steeply at first, then flattens near one hundred percent."
+    ]
+   ],
+   "end": 249.146
+  },
+  {
+   "start": 249.896,
+   "sents": [
+    [
+     249.896,
+     252.669,
+     "Seventy tests gives ninety seven percent."
+    ],
+    [
+     252.949,
+     256.192,
+     "Now a smaller study, just twenty tests of pure noise."
+    ],
+    [
+     256.472,
+     259.501,
+     "What's the chance at least one comes back significant?"
+    ],
+    [
+     259.781,
+     261.189,
+     "Pause and guess."
+    ]
+   ],
+   "end": 261.189,
+   "ask": {
+    "q": "20 tests of pure noise at 5% each. Chance at least one looks significant?",
+    "at": 261.189,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 268.939,
+   "sents": [
+    [
+     268.939,
+     270.859,
+     "About 64 percent."
+    ],
+    [
+     271.139,
+     278.009,
+     "Point nine five to the power twenty is 0.358, and one minus that is 0.642."
+    ],
+    [
+     278.289,
+     282.214,
+     "A modest study, and a false alarm is already more likely than not."
+    ]
+   ],
+   "end": 282.214
+  },
+  {
+   "start": 282.964,
+   "sents": [
+    [
+     282.964,
+     287.295,
+     "And you cross a coin flip, fifty percent, at only about fourteen tests."
+    ],
+    [
+     287.575,
+     289.729,
+     "Far sooner than intuition says."
+    ]
+   ],
+   "end": 289.729
+  },
+  {
+   "start": 291.029,
+   "sents": [
+    [
+     291.029,
+     295.659,
+     "A natural shortcut is to multiply: seventy tests times 5 percent."
+    ],
+    [
+     295.939,
+     297.859,
+     "Why isn't that the answer?"
+    ],
+    [
+     298.139,
+     300.443,
+     "Let's compare them side by side."
+    ]
+   ],
+   "end": 300.443
+  },
+  {
+   "start": 301.193,
+   "sents": [
+    [
+     301.193,
+     303.113,
+     "For one test they agree."
+    ],
+    [
+     303.393,
+     307.531,
+     "For ten, the shortcut says 50 percent, the real answer is 40."
+    ],
+    [
+     307.811,
+     310.926,
+     "At twenty the shortcut hits 100 percent."
+    ],
+    [
+     311.206,
+     316.006,
+     "At seventy it says 350 percent, which no probability can be."
+    ]
+   ],
+   "end": 316.006
+  },
+  {
+   "start": 316.756,
+   "sents": [
+    [
+     316.756,
+     318.868,
+     "The shortcut is an upper bound."
+    ],
+    [
+     319.148,
+     324.865,
+     "The chance of at least one event is never more than the sum of their chances, even when the tests are linked."
+    ],
+    [
+     325.145,
+     328.175,
+     "It's close when alpha is small and the tests are few."
+    ]
+   ],
+   "end": 328.175
+  },
+  {
+   "start": 328.925,
+   "sents": [
+    [
+     328.925,
+     331.314,
+     "But m times alpha is still useful."
+    ],
+    [
+     331.594,
+     334.346,
+     "It's the expected number of false alarms."
+    ],
+    [
+     334.626,
+     338.018,
+     "Seventy times 0.05 is three and a half."
+    ]
+   ],
+   "end": 338.018
+  },
+  {
+   "start": 339.318,
+   "sents": [
+    [
+     339.318,
+     341.793,
+     "Now a realistic research project."
+    ],
+    [
+     342.073,
+     349.497,
+     "You test an F X idea seventy ways: seven currency pairs, times five market regimes, times two holding periods."
+    ],
+    [
+     349.777,
+     352.081,
+     "In truth, none of them has any edge."
+    ]
+   ],
+   "end": 352.081
+  },
+  {
+   "start": 352.831,
+   "sents": [
+    [
+     352.831,
+     354.345,
+     "I simulated it."
+    ],
+    [
+     354.625,
+     357.825,
+     "Here are the seventy p-values, counted in bins."
+    ],
+    [
+     358.105,
+     361.199,
+     "They spread out roughly evenly, just as noise should."
+    ]
+   ],
+   "end": 361.199
+  },
+  {
+   "start": 361.949,
+   "sents": [
+    [
+     361.949,
+     365.703,
+     "And the first bin, below 0.05, holds four of them."
+    ],
+    [
+     365.983,
+     369.013,
+     "Four significant slices, and every one is luck."
+    ],
+    [
+     369.293,
+     373.261,
+     "Seventy times 0.05 says to expect three and a half."
+    ]
+   ],
+   "end": 373.261
+  },
+  {
+   "start": 374.011,
+   "sents": [
+    [
+     374.011,
+     376.421,
+     "That's why this desk has a house rule."
+    ],
+    [
+     376.701,
+     380.52,
+     "Finding a few winners among seventy slices is what noise does."
+    ],
+    [
+     380.8,
+     382.656,
+     "It is not a discovery."
+    ]
+   ],
+   "end": 382.656
+  },
+  {
+   "start": 383.406,
+   "sents": [
+    [
+     383.406,
+     386.201,
+     "Physicists call this the look-elsewhere effect."
+    ],
+    [
+     386.481,
+     391.835,
+     "Hunting for a new particle across many possible masses, a bump appears somewhere by chance."
+    ],
+    [
+     392.115,
+     397.747,
+     "Before announcing the Higgs boson in 2012, they corrected for every place they had looked."
+    ]
+   ],
+   "end": 397.747
+  },
+  {
+   "start": 399.047,
+   "sents": [
+    [
+     399.047,
+     400.733,
+     "Here's a common trap."
+    ],
+    [
+     401.013,
+     405.429,
+     "Your best slice out of seventy has a tiny p-value, say 0.01."
+    ],
+    [
+     405.709,
+     407.863,
+     "On its own, does that tell you much?"
+    ],
+    [
+     408.143,
+     409.765,
+     "Pause and decide."
+    ]
+   ],
+   "end": 409.765,
+   "ask": {
+    "q": "Your best slice out of 70 has p = 0.01. Is that impressive on its own?",
+    "at": 409.765,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 417.515,
+   "sents": [
+    [
+     417.515,
+     418.624,
+     "Not much."
+    ],
+    [
+     418.904,
+     421.784,
+     "Someone has to be the smallest of seventy draws."
+    ],
+    [
+     422.064,
+     427.227,
+     "I ran a thousand batches of seventy noise tests and kept the best p-value from each."
+    ]
+   ],
+   "end": 427.227
+  },
+  {
+   "start": 427.977,
+   "sents": [
+    [
+     427.977,
+     432.798,
+     "The best one landed below 0.05 in 97 percent of batches."
+    ],
+    [
+     433.078,
+     438.454,
+     "On average, the best of seventy is about 0.014, one over seventy one."
+    ],
+    [
+     438.734,
+     442.574,
+     "So 0.01 is roughly what the winner of nothing looks like."
+    ]
+   ],
+   "end": 442.574
+  },
+  {
+   "start": 443.324,
+   "sents": [
+    [
+     443.324,
+     446.119,
+     "It's like seventy people guessing coin flips."
+    ],
+    [
+     446.399,
+     448.575,
+     "One of them gets a lucky streak."
+    ],
+    [
+     448.855,
+     450.903,
+     "That person isn't psychic."
+    ],
+    [
+     451.183,
+     454.191,
+     "In a big enough crowd, someone was always going to."
+    ]
+   ],
+   "end": 454.191
+  },
+  {
+   "start": 455.491,
+   "sents": [
+    [
+     455.491,
+     457.069,
+     "So how do we fix it?"
+    ],
+    [
+     457.349,
+     460.123,
+     "The simplest fix is called Bonferroni."
+    ],
+    [
+     460.403,
+     463.923,
+     "If you'll take many shots, each shot must clear a stricter bar."
+    ]
+   ],
+   "end": 463.923
+  },
+  {
+   "start": 464.673,
+   "sents": [
+    [
+     464.673,
+     467.83,
+     "Divide your original alpha by the number of tests."
+    ],
+    [
+     468.11,
+     472.867,
+     "Then the total false alarm risk across all of them adds back up to about alpha."
+    ]
+   ],
+   "end": 472.867
+  },
+  {
+   "start": 473.617,
+   "sents": [
+    [
+     473.617,
+     480.423,
+     "For seventy tests, 0.05 divided by seventy is about 0.000714."
+    ],
+    [
+     480.703,
+     484.799,
+     "A slice needs a p-value below about 0.07 percent."
+    ],
+    [
+     485.079,
+     487.084,
+     "That's seventy times stricter."
+    ]
+   ],
+   "end": 487.084
+  },
+  {
+   "start": 487.834,
+   "sents": [
+    [
+     487.834,
+     490.053,
+     "Go back to our twenty strategies."
+    ],
+    [
+     490.333,
+     496.007,
+     "The bar becomes 0.05 divided by twenty, which is 0.0025."
+    ],
+    [
+     496.287,
+     498.954,
+     "Our lucky strategy had 0.02."
+    ],
+    [
+     499.234,
+     500.386,
+     "It fails."
+    ],
+    [
+     500.666,
+     502.671,
+     "Bonferroni caught the fluke."
+    ]
+   ],
+   "end": 502.671
+  },
+  {
+   "start": 503.421,
+   "sents": [
+    [
+     503.421,
+     506.408,
+     "Bonferroni works whether or not the tests are linked."
+    ],
+    [
+     506.688,
+     508.459,
+     "It's the safe worst case."
+    ],
+    [
+     508.739,
+     510.829,
+     "But safe can also mean blunt."
+    ]
+   ],
+   "end": 510.829
+  },
+  {
+   "start": 512.129,
+   "sents": [
+    [
+     512.129,
+     515.009,
+     "In F X, slices are rarely independent."
+    ],
+    [
+     515.289,
+     520.452,
+     "Euro dollar, pound dollar and Aussie dollar all move partly off the same thing: the US dollar."
+    ]
+   ],
+   "end": 520.452
+  },
+  {
+   "start": 521.202,
+   "sents": [
+    [
+     521.202,
+     524.829,
+     "So one dollar surprise can light up several slices at once."
+    ],
+    [
+     525.109,
+     527.797,
+     "Why does that make Bonferroni too strict?"
+    ],
+    [
+     528.077,
+     529.421,
+     "Pause and think."
+    ]
+   ],
+   "end": 529.421,
+   "ask": {
+    "q": "FX slices share the dollar. Why does that make Bonferroni too strict?",
+    "at": 529.421,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 537.171,
+   "sents": [
+    [
+     537.171,
+     541.757,
+     "Because linked tests carry less independent information than their count suggests."
+    ],
+    [
+     542.037,
+     545.941,
+     "Seventy linked slices are not seventy separate rolls of the dice."
+    ],
+    [
+     546.221,
+     549.336,
+     "But Bonferroni still divides by the full seventy."
+    ]
+   ],
+   "end": 549.336
+  },
+  {
+   "start": 550.086,
+   "sents": [
+    [
+     550.086,
+     553.265,
+     "So it can bury a real, shared effect along with the noise."
+    ],
+    [
+     553.545,
+     555.849,
+     "That's why gentler tools exist."
+    ]
+   ],
+   "end": 555.849
+  },
+  {
+   "start": 557.149,
+   "sents": [
+    [
+     557.149,
+     561.053,
+     "Bonferroni promises you'll almost never be fooled even once."
+    ],
+    [
+     561.333,
+     564.17,
+     "The false discovery rate makes a different promise."
+    ]
+   ],
+   "end": 564.17
+  },
+  {
+   "start": 564.92,
+   "sents": [
+    [
+     564.92,
+     570.659,
+     "It says: of the things I call discoveries, I'll keep the share that are flukes small, at a level called q."
+    ],
+    [
+     570.939,
+     572.837,
+     "For example 10 percent."
+    ]
+   ],
+   "end": 572.837
+  },
+  {
+   "start": 573.587,
+   "sents": [
+    [
+     573.587,
+     579.326,
+     "Think of a food inspector who accepts that maybe one in ten approved batches slips through with a defect."
+    ],
+    [
+     579.606,
+     582.785,
+     "A looser bar, but still honest, because you know the rate."
+    ]
+   ],
+   "end": 582.785
+  },
+  {
+   "start": 583.535,
+   "sents": [
+    [
+     583.535,
+     585.583,
+     "Be careful what it doesn't promise."
+    ],
+    [
+     585.863,
+     588.657,
+     "It doesn't say any one flagged slice is real."
+    ],
+    [
+     588.937,
+     591.54,
+     "It doesn't cap the number of false alarms."
+    ],
+    [
+     591.82,
+     596.385,
+     "It's an average rate over your discoveries, not a certificate on one result."
+    ]
+   ],
+   "end": 596.385
+  },
+  {
+   "start": 597.685,
+   "sents": [
+    [
+     597.685,
+     603.701,
+     "The standard way to control it comes from Benjamini and Hochberg, in 1995."
+    ],
+    [
+     603.981,
+     608.589,
+     "Step one: run all the tests, and sort the p-values from smallest to largest."
+    ],
+    [
+     608.869,
+     610.875,
+     "The smallest has rank one."
+    ]
+   ],
+   "end": 610.875
+  },
+  {
+   "start": 611.625,
+   "sents": [
+    [
+     611.625,
+     615.827,
+     "Step two: each p-value gets its own bar, which depends on its rank, k."
+    ],
+    [
+     616.107,
+     618.326,
+     "Rank k over m, times q."
+    ],
+    [
+     618.606,
+     621.23,
+     "Find the largest rank that clears its bar."
+    ],
+    [
+     621.51,
+     624.753,
+     "That one and everything above it count as discoveries."
+    ]
+   ],
+   "end": 624.753
+  },
+  {
+   "start": 625.503,
+   "sents": [
+    [
+     625.503,
+     629.001,
+     "Compare Bonferroni's flat bar, the same for every rank."
+    ],
+    [
+     629.281,
+     636.876,
+     "Rank one must beat 0.1 divided by seventy, about 0.00143, close to Bonferroni's strictness."
+    ]
+   ],
+   "end": 636.876
+  },
+  {
+   "start": 637.626,
+   "sents": [
+    [
+     637.626,
+     641.765,
+     "But the tenth smallest only has to beat 0.0143."
+    ],
+    [
+     642.045,
+     644.178,
+     "That's twenty times more lenient."
+    ],
+    [
+     644.458,
+     647.85,
+     "That staircase is the whole difference between the two fixes."
+    ]
+   ],
+   "end": 647.85
+  },
+  {
+   "start": 648.6,
+   "sents": [
+    [
+     648.6,
+     650.072,
+     "One fine print."
+    ],
+    [
+     650.352,
+     658.096,
+     "Its guarantee holds when tests are independent or move together in the same direction, which is the usual case for F X slices."
+    ],
+    [
+     658.376,
+     662.579,
+     "For any other kind of link, there's a stricter version, Benjamini-Yekutieli."
+    ]
+   ],
+   "end": 662.579
+  },
+  {
+   "start": 663.879,
+   "sents": [
+    [
+     663.879,
+     665.777,
+     "Let's practise on a review."
+    ],
+    [
+     666.057,
+     668.852,
+     "You tested an idea on seventy slices."
+    ],
+    [
+     669.132,
+     678.391,
+     "Four came back below 0.05, with p-values of 0.003, 0.012, 0.031 and 0.044."
+    ],
+    [
+     678.671,
+     680.996,
+     "A colleague wants to trade all four."
+    ]
+   ],
+   "end": 680.996
+  },
+  {
+   "start": 681.746,
+   "sents": [
+    [
+     681.746,
+     682.983,
+     "What do you do?"
+    ],
+    [
+     683.263,
+     687.658,
+     "Trade all four, trade only the best, or correct for the seventy looks first?"
+    ],
+    [
+     687.938,
+     689.559,
+     "Pause and decide."
+    ]
+   ],
+   "end": 689.559,
+   "ask": {
+    "q": "70 slices, 4 winners at 0.003, 0.012, 0.031, 0.044. Trade them, trade the best, or correct first?",
+    "at": 689.559,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 697.309,
+   "sents": [
+    [
+     697.309,
+     698.568,
+     "Correct first."
+    ],
+    [
+     698.848,
+     704.075,
+     "Bonferroni's bar is 0.000714, and none comes close."
+    ],
+    [
+     704.355,
+     715.683,
+     "The Benjamini-Hochberg steps for ranks one to four are 0.00143, 0.00286, 0.00429 and 0.00571."
+    ],
+    [
+     715.963,
+     718.117,
+     "Every p-value misses its step."
+    ]
+   ],
+   "end": 718.117
+  },
+  {
+   "start": 718.867,
+   "sents": [
+    [
+     718.867,
+     721.001,
+     "So treat it as no finding."
+    ],
+    [
+     721.281,
+     725.419,
+     "Four winners is about what nothing looks like: three and a half were expected."
+    ],
+    [
+     725.699,
+     729.795,
+     "Only fresh data the search never touched could show a real effect."
+    ]
+   ],
+   "end": 729.795
+  },
+  {
+   "start": 730.545,
+   "sents": [
+    [
+     730.545,
+     735.495,
+     "And adding more slices until one clears the bar only buys more lottery tickets."
+    ],
+    [
+     735.775,
+     739.465,
+     "The number of tests grows, and the correction gets even harsher."
+    ]
+   ],
+   "end": 739.465
+  },
+  {
+   "start": 740.765,
+   "sents": [
+    [
+     740.765,
+     742.877,
+     "This isn't a classroom puzzle."
+    ],
+    [
+     743.157,
+     745.205,
+     "It happened to a whole field."
+    ],
+    [
+     745.485,
+     753.187,
+     "Cheap data and fast computers made it easy to test idea after idea on the same few decades of US stock returns."
+    ]
+   ],
+   "end": 753.187
+  },
+  {
+   "start": 753.937,
+   "sents": [
+    [
+     753.937,
+     760.806,
+     "Each paper ran its test honestly, at the usual bar: a t-statistic of about two, roughly the 5 percent level."
+    ],
+    [
+     761.086,
+     763.39,
+     "Ideas that cleared it were published."
+    ],
+    [
+     763.67,
+     765.419,
+     "Most that didn't, weren't."
+    ]
+   ],
+   "end": 765.419
+  },
+  {
+   "start": 766.169,
+   "sents": [
+    [
+     766.169,
+     770.393,
+     "In 2011, John Cochrane called the pile a zoo of factors."
+    ],
+    [
+     770.673,
+     776.561,
+     "In 2016, Harvey, Liu and Zhu counted it: 316 published factors."
+    ]
+   ],
+   "end": 776.561
+  },
+  {
+   "start": 777.311,
+   "sents": [
+    [
+     777.311,
+     780.511,
+     "Their point was this lesson at the scale of a profession."
+    ],
+    [
+     780.791,
+     784.503,
+     "A t of two is the bar for one test, not for the three hundredth."
+    ],
+    [
+     784.783,
+     790.309,
+     "They argued a new factor should clear about three, and that many published findings are likely false."
+    ]
+   ],
+   "end": 790.309
+  },
+  {
+   "start": 791.059,
+   "sents": [
+    [
+     791.059,
+     792.936,
+     "Nobody had to cheat."
+    ],
+    [
+     793.216,
+     795.691,
+     "The error lived in m, the number of looks."
+    ],
+    [
+     795.971,
+     801.219,
+     "And here's where the textbook breaks: the failed tests sat in drawers, so nobody could count m."
+    ],
+    [
+     801.499,
+     805.211,
+     "A correction can only be as honest as the count fed into it."
+    ]
+   ],
+   "end": 805.211
+  },
+  {
+   "start": 806.511,
+   "sents": [
+    [
+     806.511,
+     808.644,
+     "It happened on this desk too."
+    ],
+    [
+     808.924,
+     815.58,
+     "A teaching video suggested that when short-term interest rates make a confirmed low, the Nasdaq rallies afterwards."
+    ],
+    [
+     815.86,
+     818.548,
+     "It was offered as a hypothesis to test."
+    ]
+   ],
+   "end": 818.548
+  },
+  {
+   "start": 819.298,
+   "sents": [
+    [
+     819.298,
+     822.413,
+     "The desk wrote the test down before writing any code."
+    ],
+    [
+     822.693,
+     830.351,
+     "It used 360 days of 15 minute bars, and 2,430 confirmed turns in the US two year yield."
+    ],
+    [
+     830.631,
+     836.455,
+     "The headline: after a confirmed rates low, the Nasdaq rose 54.1 percent of the time."
+    ]
+   ],
+   "end": 836.455
+  },
+  {
+   "start": 837.205,
+   "sents": [
+    [
+     837.205,
+     840.0,
+     "The number a slide leaves out is the control."
+    ],
+    [
+     840.28,
+     845.912,
+     "With no rates turn anywhere near, the Nasdaq also rose 54.1 percent of the time."
+    ],
+    [
+     846.192,
+     848.24,
+     "Identical to the decimal."
+    ],
+    [
+     848.52,
+     852.189,
+     "The index just drifts up, and the setup inherited the drift."
+    ]
+   ],
+   "end": 852.189
+  },
+  {
+   "start": 852.939,
+   "sents": [
+    [
+     852.939,
+     858.955,
+     "The study scored fifteen cells: three horizons, each pooled, by direction, and by half of the sample."
+    ],
+    [
+     859.235,
+     864.291,
+     "If all fifteen were tests of nothing, you'd expect 0.75 false passes."
+    ],
+    [
+     864.571,
+     868.177,
+     "And the chance of at least one is a little better than a coin flip."
+    ]
+   ],
+   "end": 868.177
+  },
+  {
+   "start": 868.927,
+   "sents": [
+    [
+     868.927,
+     870.143,
+     "None passed."
+    ],
+    [
+     870.423,
+     875.543,
+     "And the rule, written in advance, demanded agreement in both directions and both halves."
+    ],
+    [
+     875.823,
+     879.449,
+     "So a lone lucky cell could never have been written up as a finding."
+    ]
+   ],
+   "end": 879.449
+  },
+  {
+   "start": 880.749,
+   "sents": [
+    [
+     880.749,
+     884.547,
+     "In quant finance this problem has a name: backtest overfitting."
+    ],
+    [
+     884.827,
+     890.651,
+     "You try many versions of a strategy on the same history and report only the ones that looked good."
+    ]
+   ],
+   "end": 890.651
+  },
+  {
+   "start": 891.401,
+   "sents": [
+    [
+     891.401,
+     894.921,
+     "Marcos López de Prado and colleagues built tools for it."
+    ],
+    [
+     895.201,
+     902.753,
+     "The probability of backtest overfitting, and the deflated Sharpe ratio, which discounts a Sharpe ratio for how many trials you ran."
+    ],
+    [
+     903.033,
+     906.297,
+     "Same idea as Bonferroni, built for strategies."
+    ]
+   ],
+   "end": 906.297
+  },
+  {
+   "start": 907.047,
+   "sents": [
+    [
+     907.047,
+     908.817,
+     "And four habits follow."
+    ],
+    [
+     909.097,
+     913.193,
+     "Log every test, including the failures, so you can count m honestly."
+    ],
+    [
+     913.473,
+     916.588,
+     "Decide what counts as a discovery before you look."
+    ]
+   ],
+   "end": 916.588
+  },
+  {
+   "start": 917.338,
+   "sents": [
+    [
+     917.338,
+     922.885,
+     "Distrust the single best slice, because the best of many noise draws is expected to look good."
+    ],
+    [
+     923.165,
+     926.045,
+     "And confirm on fresh out-of-sample data."
+    ],
+    [
+     926.325,
+     929.013,
+     "Corrections tidy up a search you already ran."
+    ],
+    [
+     929.293,
+     932.898,
+     "They can't create the new evidence a real effect would produce."
+    ]
+   ],
+   "end": 932.898
+  },
+  {
+   "start": 934.198,
+   "sents": [
+    [
+     934.198,
+     936.289,
+     "Let's collect the common mistakes."
+    ],
+    [
+     936.569,
+     942.115,
+     "The biggest is simply hiding m: showing three winning slices without saying the study checked seventy."
+    ]
+   ],
+   "end": 942.115
+  },
+  {
+   "start": 942.865,
+   "sents": [
+    [
+     942.865,
+     945.617,
+     "Next, treating the best of many as significant."
+    ],
+    [
+     945.897,
+     951.231,
+     "And applying Bonferroni to heavily linked slices and burying real effects with the noise."
+    ]
+   ],
+   "end": 951.231
+  },
+  {
+   "start": 951.981,
+   "sents": [
+    [
+     951.981,
+     958.274,
+     "Then p-hacking: trying lookback windows, thresholds or filters on the same slice until one clears the bar."
+    ],
+    [
+     958.554,
+     962.373,
+     "It feels like refining one idea, but every try adds to m."
+    ]
+   ],
+   "end": 962.373
+  },
+  {
+   "start": 963.123,
+   "sents": [
+    [
+     963.123,
+     966.685,
+     "And last, mixing up statistical and economic significance."
+    ],
+    [
+     966.965,
+     971.467,
+     "Surviving a correction only says the effect is unlikely to be pure noise."
+    ],
+    [
+     971.747,
+     976.291,
+     "It still has to survive costs, be big enough to trade, and hold up out of sample."
+    ]
+   ],
+   "end": 976.291
+  },
+  {
+   "start": 977.591,
+   "sents": [
+    [
+     977.591,
+     981.004,
+     "Now you can read the words in this desk's research reports."
+    ],
+    [
+     981.284,
+     982.905,
+     "You'll often see Holm."
+    ],
+    [
+     983.185,
+     985.959,
+     "It's a step-by-step cousin of Bonferroni."
+    ]
+   ],
+   "end": 985.959
+  },
+  {
+   "start": 986.709,
+   "sents": [
+    [
+     986.709,
+     988.287,
+     "Sort the p-values."
+    ],
+    [
+     988.567,
+     992.535,
+     "The smallest must beat alpha over m, exactly like Bonferroni."
+    ],
+    [
+     992.815,
+     995.738,
+     "The next must beat alpha over m minus one."
+    ],
+    [
+     996.018,
+     998.877,
+     "Then alpha over m minus two, and so on."
+    ],
+    [
+     999.157,
+     1001.311,
+     "Stop at the first one that misses."
+    ]
+   ],
+   "end": 1001.311
+  },
+  {
+   "start": 1002.061,
+   "sents": [
+    [
+     1002.061,
+     1008.355,
+     "It gives the same promise as Bonferroni, almost never fooled even once, but it never passes fewer tests."
+    ],
+    [
+     1008.635,
+     1014.928,
+     "Our studies use Holm at 0.05 on the few scored cells, the main questions written down in advance."
+    ]
+   ],
+   "end": 1014.928
+  },
+  {
+   "start": 1015.678,
+   "sents": [
+    [
+     1015.678,
+     1020.051,
+     "B H means Benjamini-Hochberg, the staircase, at q of 10 percent."
+    ],
+    [
+     1020.331,
+     1023.339,
+     "Our studies use it on the many smaller slices."
+    ],
+    [
+     1023.619,
+     1027.737,
+     "A slice that survives B H is a candidate for its own new test."
+    ],
+    [
+     1028.017,
+     1029.489,
+     "Never a result."
+    ]
+   ],
+   "end": 1029.489
+  },
+  {
+   "start": 1030.239,
+   "sents": [
+    [
+     1030.239,
+     1034.015,
+     "And anything that goes live needs a t-statistic of at least three."
+    ],
+    [
+     1034.295,
+     1037.175,
+     "That's the same raised bar as the factor zoo."
+    ]
+   ],
+   "end": 1037.175
+  },
+  {
+   "start": 1038.475,
+   "sents": [
+    [
+     1038.475,
+     1040.416,
+     "The next word is placebo."
+    ],
+    [
+     1040.696,
+     1046.733,
+     "It's the same test run where nothing should be happening: on shifted dates, or on matched moments with no event."
+    ],
+    [
+     1047.013,
+     1049.232,
+     "The real result has to beat it."
+    ]
+   ],
+   "end": 1049.232
+  },
+  {
+   "start": 1049.982,
+   "sents": [
+    [
+     1049.982,
+     1051.603,
+     "You've already seen one."
+    ],
+    [
+     1051.883,
+     1058.347,
+     "The Nasdaq rose 54.1 percent after a rates low, and 54.1 percent in the control."
+    ],
+    [
+     1058.627,
+     1061.145,
+     "It didn't beat the placebo, so it's nothing."
+    ]
+   ],
+   "end": 1061.145
+  },
+  {
+   "start": 1061.895,
+   "sents": [
+    [
+     1061.895,
+     1064.796,
+     "Then two verdict words that sound alike but aren't."
+    ],
+    [
+     1065.076,
+     1069.577,
+     "NULL means the test was big enough to see a useful effect, and didn't see one."
+    ],
+    [
+     1069.857,
+     1079.564,
+     "The rates test was well powered: its uncertainty was about plus or minus 0.12 of a typical range, inside the desk's 0.15 cost gate."
+    ]
+   ],
+   "end": 1079.564
+  },
+  {
+   "start": 1080.314,
+   "sents": [
+    [
+     1080.314,
+     1083.663,
+     "UNDERPOWERED means too few examples to tell either way."
+    ],
+    [
+     1083.943,
+     1090.599,
+     "One desk study of oil round trips had only 26 to 30 events, so only a large effect could have shown up."
+    ],
+    [
+     1090.879,
+     1094.677,
+     "An underpowered test that finds nothing is never called a null."
+    ]
+   ],
+   "end": 1094.677
+  },
+  {
+   "start": 1095.427,
+   "sents": [
+    [
+     1095.427,
+     1100.419,
+     "Power is decided in advance, by asking how small an effect the test could detect."
+    ],
+    [
+     1100.699,
+     1105.157,
+     "If that's bigger than the effect you'd need, the test is underpowered by design."
+    ]
+   ],
+   "end": 1105.157
+  },
+  {
+   "start": 1106.457,
+   "sents": [
+    [
+     1106.457,
+     1109.7,
+     "So what has this desk's own testing found on this topic?"
+    ],
+    [
+     1109.98,
+     1115.015,
+     "The lesson's example, the rates pivot, is banked in the evidence book as nothing found."
+    ]
+   ],
+   "end": 1115.015
+  },
+  {
+   "start": 1115.765,
+   "sents": [
+    [
+     1115.765,
+     1120.543,
+     "Null at one, two and four hours, in both directions and both halves of the sample."
+    ],
+    [
+     1120.823,
+     1123.789,
+     "And well powered, so anything tradeable would have shown."
+    ]
+   ],
+   "end": 1123.789
+  },
+  {
+   "start": 1124.539,
+   "sents": [
+    [
+     1124.539,
+     1128.187,
+     "The lesson to carry: never quote a hit rate without its base rate."
+    ],
+    [
+     1128.467,
+     1133.139,
+     "In the ledger's words, 54 percent looked like an edge and was exactly nothing."
+    ]
+   ],
+   "end": 1133.139
+  },
+  {
+   "start": 1133.889,
+   "sents": [
+    [
+     1133.889,
+     1136.598,
+     "And remember, this is a way to check results."
+    ],
+    [
+     1136.878,
+     1138.734,
+     "It is not a trading signal."
+    ]
+   ],
+   "end": 1138.734
+  },
+  {
+   "start": 1140.034,
+   "sents": [
+    [
+     1140.034,
+     1141.25,
+     "Let's recap."
+    ],
+    [
+     1141.53,
+     1145.05,
+     "Run enough tests and a false alarm becomes near certain."
+    ],
+    [
+     1145.33,
+     1150.706,
+     "At seventy tests it's 97 percent, and you should expect three and a half lucky winners."
+    ]
+   ],
+   "end": 1150.706
+  },
+  {
+   "start": 1151.456,
+   "sents": [
+    [
+     1151.456,
+     1152.693,
+     "Two fixes."
+    ],
+    [
+     1152.973,
+     1157.56,
+     "Bonferroni and Holm raise the bar so you're almost never fooled even once."
+    ],
+    [
+     1157.84,
+     1162.64,
+     "Benjamini-Hochberg's staircase keeps the share of flukes among your discoveries small."
+    ]
+   ],
+   "end": 1162.64
+  },
+  {
+   "start": 1163.39,
+   "sents": [
+    [
+     1163.39,
+     1165.673,
+     "And the best of many always looks good."
+    ],
+    [
+     1165.953,
+     1171.158,
+     "Count every look, beat the placebo, and confirm on fresh data before believing anything."
+    ]
+   ],
+   "end": 1171.158
+  },
+  {
+   "start": 1171.908,
+   "sents": [
+    [
+     1171.908,
+     1176.943,
+     "The full lesson has a live calculator, a three-round practice drill and the further reading."
+    ],
+    [
+     1177.223,
+     1178.652,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1178.652
+  }
+ ]
+}

@@ -20,12 +20,12 @@ export const SPEAKERS = ['HOST', 'ANALYST'];
 // the target length of each programme in spoken words (about 150 words a minute for two British voices at the default rate)
 export const WORDS = { daily: [1200, 1500], weekly: [3000, 3700], flash: [300, 550] };
 export const CHAPTERS = {
-  intro: 'Welcome', story: 'The story', news: 'News and how markets reacted', priced: 'What is priced', upcoming: 'What is coming up',
+  intro: 'Welcome', lookback: 'Last week we said…', story: 'The story', news: 'News and how markets reacted', priced: 'What is priced', upcoming: 'What is coming up',
   concept: 'The idea', scorecard: 'How did Helix do', change: 'What would change the picture', release: 'The release', signoff: 'Sign-off',
 };
 export const PLAN = {
   daily: ['intro', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
-  weekly: ['intro', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
+  weekly: ['intro', 'lookback', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
   flash: ['intro', 'release', 'priced', 'upcoming', 'signoff'],
 };
 export const SIGNOFF = 'Everything in this programme was description and education: not a forecast, not advice, and not a trade call.';
@@ -300,15 +300,19 @@ const median = a => { const s = a.filter(fin).sort((x, y) => x - y); if (!s.leng
  * release (flash: { key, ccy, ms, name }) }. Returns { kind, builtAt, date, facts: [{ id, seg, say, src, asOf }], concept, glossary: [terms], plan, sources, missing }.
  * Every number the episode may say is inside a fact's `say`, a full spoken sentence; the template speaks these sentences and the model may only rephrase them.
  */
-export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scorecard = null, evidence = [], release = null } = {}) {
+export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scorecard = null, evidence = [], release = null, lookback = null, weekRanges = null } = {}) {
   if (!KINDS[kind]) throw new Error(`unknown kind ${kind}`);
   const facts = [], sources = new Map(), missing = [];
   const L = london(nowMs);
   // a fact that would trip the lint (an Evidence Book note quoting a banned word, a headline) is dropped and listed, so the template always passes the gate
-  const push = (seg, id, say, src, asOf) => { let s = clip(say, 600); if (!s) return; s = s.charAt(0).toUpperCase() + s.slice(1); if (lint(s).length) { missing.push(`${id}: dropped (${lint(s).map(x => x.rule).join(', ')})`); return; } facts.push({ id, seg, say: s, src, asOf: asOf ?? null }); if (src) sources.set(src, asOf ?? null); };
+  // `data` (optional) is the fact's machine-readable form: what js/jarvis/helixPodcastLookback.js forwardItems() stores, so the next weekly can check it (never parsed from prose)
+  const push = (seg, id, say, src, asOf, data = null) => { let s = clip(say, 600); if (!s) return; s = s.charAt(0).toUpperCase() + s.slice(1); if (lint(s).length) { missing.push(`${id}: dropped (${lint(s).map(x => x.rule).join(', ')})`); return; } facts.push({ id, seg, say: s, src, asOf: asOf ?? null, ...(data ? { data } : {}) }); if (src) sources.set(src, asOf ?? null); };
   const weekly = kind === 'weekly', flash = kind === 'flash';
 
   push('intro', 'date', `It is ${L.weekday} ${L.day} ${L.month}.`, 'clock', L.date);
+
+  // LAST WEEK WE SAID (weekly): the previous episode's forward items checked against what happened (js/jarvis/helixPodcastLookback.js lookbackFacts; already spoken sentences)
+  if (weekly) for (const f of (Array.isArray(lookback?.facts) ? lookback.facts : []).slice(0, 12)) { push('lookback', f.id, f.say, f.src, f.asOf ?? null); if (f.speaker && facts.at(-1)?.id === f.id) facts.at(-1).speaker = f.speaker; }
 
   // THE STORY (questions 1-3, 5, 7): the Trader's Read on the chain
   const idea = weekly ? tr?.stories?.byWin?.[5] ?? tr?.idea : tr?.idea;
@@ -319,7 +323,8 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
     const a = idea.steps[0], b = idea.steps[1];
     push('story', 'link', idea.broken
       ? `That link is broken: ${nodeSay(a)} moved, but ${nodeSay(b)} went the other way from the textbook, so the market is not passing it on the usual way.`
-      : `That link is holding: ${nodeSay(b)} followed ${nodeSay(a)} the textbook way.`, 'the macro chain', L.date);
+      : `That link is holding: ${nodeSay(b)} followed ${nodeSay(a)} the textbook way.`, 'the macro chain', L.date,
+      a?.key && b?.key ? { kind: 'chain_watch', link: `${a.key}-${b.key}`, from: a.key, to: b.key, state: idea.broken ? 'broken' : 'holding', window: weekly ? 5 : tr?.win ?? 1 } : null);
     const q3 = /(\d+) of (\d+) testable links/.exec(idea.q?.find(q => q.n === 3)?.body ?? '');
     if (q3) push('story', 'agree', `Across the whole chain, ${q3[1]} of ${q3[2]} testable links are holding ${winWord}.`, 'the macro chain', L.date);
     const w = idea.weakest;
@@ -394,12 +399,14 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
     const b = banks[c]; if (!b) continue;
     const m0 = b.path?.meetings?.[0];
     if (m0 && fin(m0.stepBp) && fin(m0.probMove)) {
-      push('priced', `path-${c}`, `For ${BANK[c]}'s meeting on ${isoDayWords(m0.date)}, futures price about ${bpWords(m0.stepBp)} of ${m0.direction === 'cut' ? 'cutting' : 'hiking'}, and put the chance of a move at roughly ${earNum(m0.probMove * 100)} percent.`, `/api/cb-expectations (${clip(b.source, 60)})`, raw.cb?.asOf ?? null);
+      push('priced', `path-${c}`, `For ${BANK[c]}'s meeting on ${isoDayWords(m0.date)}, futures price about ${bpWords(m0.stepBp)} of ${m0.direction === 'cut' ? 'cutting' : 'hiking'}, and put the chance of a move at roughly ${earNum(m0.probMove * 100)} percent.`, `/api/cb-expectations (${clip(b.source, 60)})`, raw.cb?.asOf ?? null,
+        { kind: 'cb_meeting', ccy: c, date: String(m0.date).slice(0, 10), pricedBp: r((m0.direction === 'cut' ? -1 : 1) * Math.abs(m0.stepBp), 1), probMove: r(m0.probMove, 3), policy: fin(b.policy) ? +b.policy : null });
     }
     if (fin(b.m12?.bp)) push('priced', `m12-${c}`, `Over the next twelve months, ${c === 'USD' ? 'US' : CCY_NAME[c]} rate futures price about ${bpWords(b.m12.bp)} of ${b.m12.bp < 0 ? 'cuts' : 'hikes'} from today's policy rate${fin(b.policy) ? ` of ${rateNum(b.policy)} percent` : ''}.`, `/api/cb-expectations (${clip(b.source, 60)})`, raw.cb?.asOf ?? null);
   }
   const fw = raw.fed?.ok ? raw.fed.windows?.[0] : null;
-  if (fw && fin(fw.hike) && fin(fw.cut) && (!flash || release?.ccy === 'USD')) push('priced', 'fed-window', `Options on US short-rate futures put about ${earNum(fw.hike)} percent on the Fed's rate being higher by ${isoDayWords(fw.ref)}, and about ${earNum(fw.cut)} percent on lower, from a current range of ${String(raw.fed.currentRange ?? '').replace(/bps/g, ' basis points').replace(' - ', ' to ')}.`, '/api/fed-path (Atlanta Fed market probability tracker)', raw.fed.asOf ?? null);
+  if (fw && fin(fw.hike) && fin(fw.cut) && (!flash || release?.ccy === 'USD')) push('priced', 'fed-window', `Options on US short-rate futures put about ${earNum(fw.hike)} percent on the Fed's rate being higher by ${isoDayWords(fw.ref)}, and about ${earNum(fw.cut)} percent on lower, from a current range of ${String(raw.fed.currentRange ?? '').replace(/bps/g, ' basis points').replace(' - ', ' to ')}.`, '/api/fed-path (Atlanta Fed market probability tracker)', raw.fed.asOf ?? null,
+    { kind: 'cb_meeting', ccy: 'USD', date: String(fw.ref).slice(0, 10), probHike: r(fw.hike, 1), probCut: r(fw.cut, 1), policy: fin(banks.USD?.policy) ? +banks.USD.policy : null });
   const vixS = raw.fred?.vix, vixL = Array.isArray(vixS) ? vixS.at(-1) : null;
   if (vixL && fin(vixL.value) && !flash) push('priced', 'vix', `The VIX, the implied volatility of the S&P 500 over the next month, closed at ${earNum(vixL.value)} on ${isoDayWords(vixL.date)}.`, '/api/fredhistory (VIXCLS)', vixL.date);
   const mv = raw.extra?.series?.move, mvL = Array.isArray(mv) ? mv.at(-1) : null;
@@ -410,7 +417,8 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   if (ry && fin(ry.value) && !flash) push('priced', 'real10', `The US ten-year real yield is ${rateNum(ry.value)} percent${fin(ry.chg5dBp) ? `, ${upDown(ry.chg5dBp)} ${bpWords(ry.chg5dBp)} over five sessions` : ''}.`, `/api/real-yields (${clip(ry.source, 30)})`, ry.date ?? null);
   const cot = raw.cot?.ok !== false ? raw.cot : null;
   const crowded = Object.entries(cot?.instruments ?? {}).filter(([, v]) => v && v.crowd).slice(0, 4);
-  if (crowded.length && !flash) push('priced', 'crowd', `In the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}, speculators are crowded in ${crowded.map(([k, v]) => `${PAIR_SAY[k] ?? k}, positioned for it to go ${v.crowd > 0 ? 'higher' : 'lower'}`).join('; ')}. That says who would have to act if they were wrong, not which way price goes.`, '/api/cot-state', cot.reportDate ?? null);
+  if (crowded.length && !flash) push('priced', 'crowd', `In the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}, speculators are crowded in ${crowded.map(([k, v]) => `${PAIR_SAY[k] ?? k}, positioned for it to go ${v.crowd > 0 ? 'higher' : 'lower'}`).join('; ')}. That says who would have to act if they were wrong, not which way price goes.`, '/api/cot-state', cot.reportDate ?? null,
+    { kind: 'crowding', markets: crowded.map(([k, v]) => ({ key: k, crowd: v.crowd > 0 ? 1 : -1 })) });
   else if (cot && !flash) push('priced', 'crowd', `Nothing is crowded in the latest CFTC report, for the week to ${isoDayWords(cot.reportDate)}.`, '/api/cot-state', cot.reportDate ?? null);
 
   // WHAT IS COMING UP (question 6): the calendar, why it matters, the usual first half hour, the tested base rates with grades
@@ -422,18 +430,24 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   for (const gr of [...grouped.values()].slice(0, weekly ? 8 : 4)) {
     const when = london(gr.ms), main = gr.rows[0], fam = gr.rows.map(e => familyOf(e.event, e.country)).find(Boolean) ?? null;
     const names = gr.rows.slice(0, 3).map(e => `${e.event}${e.estimate ? `, forecast ${e.estimate}` : ''}${e.prev ? `, last time ${e.prev}` : ''}`).join('; ');
-    push('upcoming', `up-${nUp}`, `${when.weekday} ${when.day} ${when.month} at ${when.hm} London time: ${CCY_NAME[CTRY_CCY[gr.country]] ?? gr.country} ${names}.`, '/api/events (ForexFactory)', new Date(gr.ms).toISOString());
+    push('upcoming', `up-${nUp}`, `${when.weekday} ${when.day} ${when.month} at ${when.hm} London time: ${CCY_NAME[CTRY_CCY[gr.country]] ?? gr.country} ${names}.`, '/api/events (ForexFactory)', new Date(gr.ms).toISOString(),
+      { kind: 'release_priced', country: gr.country, ccy: CTRY_CCY[gr.country] ?? null, ms: gr.ms, family: fam, rows: gr.rows.slice(0, 3).map(e => ({ event: clip(e.event, 80), forecast: e.estimate ? clip(e.estimate, 20) : null, prev: e.prev ? clip(e.prev, 20) : null })) });
     if (fam && WHY_FAMILY[fam] && !fams.has(fam)) {
       push('upcoming', `why-${fam}`, `Why it matters: ${main.event.replace(/\s*\(.*\)$/, '')} is ${WHY_FAMILY[fam]}.`, 'desk notes (js/jarvis/helixPodcastCore.js WHY_FAMILY)', null);
       const past = allRx.filter(x => x.family === fam);
       const byMk = {};
       for (const x of past) for (const m of x.markets ?? []) if (fin(m.m30)) (byMk[m.label] ??= { unit: m.unit, v: [] }).v.push(Math.abs(m.m30));
       const top = Object.entries(byMk).filter(([, o]) => o.v.length >= 3).map(([k, o]) => [k, o.unit, median(o.v), o.v.length]).sort((a, b) => b[3] - a[3]).slice(0, 2);
-      if (top.length) push('upcoming', `usual-${fam}`, `On the desk's record of the last ${past.length} of these, the typical first half hour moved ${top.map(([k, u, v]) => `${k} about ${u === 'bp' ? bpWords(v) : pctWords(v)}, either way`).join(', and ')}. That is a description of past prints, a base rate, not a prediction.`, '/api/release-reactions (history by family)', null);
+      if (top.length) push('upcoming', `usual-${fam}`, `On the desk's record of the last ${past.length} of these, the typical first half hour moved ${top.map(([k, u, v]) => `${k} about ${u === 'bp' ? bpWords(v) : pctWords(v)}, either way`).join(', and ')}. That is a description of past prints, a base rate, not a prediction.`, '/api/release-reactions (history by family)', null,
+        { kind: 'release_reaction_base', family: fam, country: gr.country, ms: gr.ms, markets: top.map(([k, u, v, n]) => ({ market: k, unit: u, usualMove: r(v, 4), n })) });
       fams.add(fam);
     }
     nUp++;
   }
+  // the usual WEEKLY range (weekly only): each market's median high-to-low week over the previous six months (js/jarvis/helixPodcastLookback.js weeklyRanges, point-in-time)
+  const wr = weekly && Array.isArray(weekRanges) ? weekRanges.filter(x => x && fin(x.typicalRangePct) && x.typicalRangePct > 0).slice(0, 5) : [];
+  if (wr.length) push('upcoming', 'week-ranges', `For size, not direction: over the last ${Math.min(...wr.map(x => x.weeks))} weeks, an ordinary week's high-to-low range has been about ${wr.map(x => `${pctWords(x.typicalRangePct)} for ${x.say}`).join(', ').replace(/, ([^,]+)$/, ', and $1')}. That is a description of past weeks, a base rate, not a prediction.`, '/api/ohlc (daily bars, median weekly range)', L.date,
+    { kind: 'weekly_range', from: wr[0].from, to: wr[0].to, markets: wr.map(x => ({ market: x.key, say: x.say, typicalRangePct: x.typicalRangePct, weeks: x.weeks })) });
   if (!nUp && !flash) push('upcoming', 'none', `There is no high-impact release on the calendar ${weekly ? 'this coming week' : 'in the next day or so'}.`, '/api/events (ForexFactory)', L.date);
   const rates = [];
   for (const [id, b] of Object.entries(BASE_RATES)) {
@@ -452,7 +466,8 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
     c.lines.forEach((l, i) => push('concept', `concept-${i}`, l, c.evidence ? `js/deskEvidence.js (${c.evidence})` : 'desk notes', e?.date ?? null));
     if (e) push('concept', 'concept-grade', `The desk tested the claim that ${clip(e.claim, 280).replace(/^./, c => c.toLowerCase()).replace(/\.$/, '')}. ${gradeLine(e)}.`, `js/deskEvidence.js (${e.id})`, e.date);
     else push('concept', 'concept-grade', 'This one is explanation, not a tested result: there is no Evidence Book entry behind it.', 'js/deskEvidence.js', null);
-    if (c.pattern) push('concept', 'concept-pattern', `There is a way traders think about this, which the hosts of The Macro Trading Floor call "${c.pattern.name}": ${c.pattern.plain}. It is a way of thinking, not a tested signal; none of their patterns is tested in the desk's Evidence Book.`, 'education/podcast_transcripts/HOW_THEY_THINK.md', null);
+    if (c.pattern) push('concept', 'concept-pattern', `There is a way traders think about this, which the hosts of The Macro Trading Floor call "${c.pattern.name}": ${c.pattern.plain}. It is a way of thinking, not a tested signal; none of their patterns is tested in the desk's Evidence Book.`, 'education/podcast_transcripts/HOW_THEY_THINK.md', null,
+      { kind: 'pattern_watch', patternId: c.pattern.code, name: c.pattern.name, label: 'untested' });
     if (c.lesson) push('concept', 'concept-lesson', 'There is a Theory Lab lesson on this for anyone who wants to go deeper.', `theory-lab/lessons/${c.lesson}.html`, null);
   }
 
@@ -489,6 +504,7 @@ const ASK = {
   news: ['What was on the wire?', 'And how did markets actually take it?'],
   priced: ['So what does the market already believe?', 'And positioning? Who is already on which side?'],
   upcoming: ['What is coming up that could force the issue?', 'And what usually happens around it?'],
+  lookback: ['Before the new week: last week we said a few things about the week ahead. Did they hold?'],
   concept: ['Time for the idea. What are we explaining today?'],
   scorecard: ['And the honest bit: how did Helix do?'],
   change: ['So what would change the picture?'],
@@ -517,15 +533,15 @@ export function templateDialogue(pack) {
   say('HOST', `Welcome to the H.E.L.I.X. podcast, the ${pack.kind === 'weekly' ? 'weekly deep dive' : flash ? 'release flash' : 'daily briefing'} built for the ear. ${date?.say ?? ''}`, 'intro');
   const rel = pack.facts.find(f => f.id === 'release-name'); if (rel) say('HOST', rel.say, 'intro');
   say('ANALYST', flash ? 'A quick one: what printed, how markets took it, and what is priced now.'
-    : 'We will go through what happened and why, the news and how markets actually reacted, what is coming up and what is priced, one idea explained properly, and how our own descriptions scored.', 'intro');
+    : `We will go through ${by('lookback').length ? 'what we said last week and whether it held, then ' : ''}what happened and why, the news and how markets actually reacted, what is coming up and what is priced, one idea explained properly, and how our own descriptions scored.`, 'intro');
   for (const seg of pack.plan) {
     if (seg === 'intro' || seg === 'signoff') continue;
     const fs = by(seg); if (!fs.length) continue;
-    const asks = ASK[seg] ?? [];
-    if (asks[0]) say('HOST', asks[0], seg);
+    const asks = ASK[seg] ?? [], short = seg === 'lookback' && fs.some(f => f.id === 'lb-normally');      // nothing scorable yet: one short exchange
+    if (asks[0] && !short) say('HOST', asks[0], seg);
     fs.forEach((f, i) => {
       // the analyst carries the mechanism, the host carries the narrative and pushes back; alternate within a segment
-      const who = seg === 'concept' ? (i % 3 === 2 ? 'HOST' : 'ANALYST') : (i % 2 === 0 ? 'ANALYST' : 'HOST');
+      const who = f.speaker ?? (seg === 'concept' ? (i % 3 === 2 ? 'HOST' : 'ANALYST') : (i % 2 === 0 ? 'ANALYST' : 'HOST'));
       say(who, f.say, seg);
       if (seg === 'story' && f.id === 'link') { say('HOST', asks[1] ?? 'And why?', seg); say('ANALYST', EXEMPLAR_REPLY.link, seg); explain('noise band', seg); }
       if (seg === 'priced' && i === 0) { explain('basis point', seg); explain('rates path', seg); say('ANALYST', EXEMPLAR_REPLY.priced, seg); }
@@ -541,6 +557,7 @@ export function templateDialogue(pack) {
       if (seg === 'concept' && f.id === 'concept-grade') explain('Evidence Book', seg);
     });
     if (seg === 'change') say('HOST', 'So the line to watch is clear, and none of it says which way anything goes next.', seg);
+    if (seg === 'lookback' && !short) say('HOST', 'Misses count as much as hits. Saying them plainly is how you learn what a way of framing the week is actually worth.', seg);
   }
   say('HOST', `That is the H.E.L.I.X. podcast for ${pack.dayWords ?? 'today'}. ${SIGNOFF}`, 'signoff');
   say('ANALYST', 'Thanks for listening.', 'signoff');
@@ -573,6 +590,7 @@ export const SYSTEM_RULES = [
   'Explain every piece of jargon in plain English the first time it appears, with a short "why this matters" for a learner, using the glossary given.',
   'Follow the reasoning spine of the eight questions: the story, what it rests on (the weak link), whether the data agrees now, what the market already prices and how it is positioned, how price reacted to news, what is on the calendar, the horizon, and what would change the picture. For us "expression" means how the market is pricing and positioned, never what to do.',
   'A named way of thinking from The Macro Trading Floor may be used only as "a way traders think about this", and you must say it is not a tested signal here.',
+  'The chapter "Last week we said…" (weekly) checks what the previous episode said against what happened: say every miss as plainly as every hit, keep each outcome word (held, did not hold, not yet, could not check) as the fact gives it, and frame any trader pattern as one anecdote, not a test.',
   'Do not write a sign-off; the programme adds its own.',
   'Reply with JSON only: {"segments":[{"chapter":"<one of the chapter titles given>","speaker":"HOST"|"ANALYST","text":"..."}]}.',
 ].join('\n');
@@ -599,9 +617,10 @@ export function parseDialogue(reply, parseJson = null) {
   let j = null;
   if (reply && typeof reply === 'object' && Array.isArray(reply.segments)) j = reply;
   if (!j) { try { j = parseJson ? parseJson(text) : JSON.parse(String(text).replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { j = null; } }
-  const known = new Set(Object.values(CHAPTERS));
+  const norm = c => String(c ?? '').replace(/…|\.\.\./g, '').trim().toLowerCase();
+  const known = new Map(Object.values(CHAPTERS).map(c => [norm(c), c]));
   let chapter = CHAPTERS.intro;
-  const fix = (sp, t, ch) => { const speaker = String(sp ?? '').trim().toUpperCase(); if (ch && known.has(ch)) chapter = ch; const tx = clip(t, 1200); return SPEAKERS.includes(speaker) && tx ? { speaker, text: tx, chapter } : null; };
+  const fix = (sp, t, ch) => { const speaker = String(sp ?? '').trim().toUpperCase(); if (ch && known.has(norm(ch))) chapter = known.get(norm(ch)); const tx = clip(t, 1200); return SPEAKERS.includes(speaker) && tx ? { speaker, text: tx, chapter } : null; };
   if (Array.isArray(j?.segments)) return j.segments.map(s => fix(s?.speaker, s?.text, s?.chapter)).filter(Boolean).slice(0, 400);
   return String(text).split(/\r?\n/).map(l => /^\s*\**(HOST|ANALYST)\**\s*:\s*(.+)$/i.exec(l)).filter(Boolean).map(m => fix(m[1], m[2])).filter(Boolean).slice(0, 400);
 }
