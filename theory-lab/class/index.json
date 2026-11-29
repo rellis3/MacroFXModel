@@ -309,6 +309,13 @@
    "lesson": "lessons/fed-corridor-iorb-srf-discount-window.html"
   },
   {
+   "slug": "fft-option-pricing-carr-madan",
+   "title": "FFT option pricing (Carr-Madan), from scratch",
+   "minutes": 20,
+   "blurb": "Why a call price needs damping before it has a Fourier transform, and how one FFT then prices a whole row of strikes: 500 calls instead of 100,000 integrations. No maths background needed.",
+   "lesson": "lessons/fft-option-pricing-carr-madan.html"
+  },
+  {
    "slug": "fokker-planck-equation",
    "title": "The Fokker-Planck equation, from scratch",
    "minutes": 20,
