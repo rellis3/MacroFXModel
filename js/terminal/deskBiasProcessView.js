@@ -183,7 +183,7 @@ export function bookChip(bookCard) {
 }
 /** The process against the book: "the process: agrees / disagrees (Bearish 3/5) / stands aside / leans short; the book is flat because …". */
 function verdictRow(market, c, bookCard) {
-  const d = sideOf(c?.dir), det = `${WORD[c?.dir] ?? 'Neutral'}${d && fin(c?.conviction) ? ` ${c.conviction}/5` : ''}`;
+  const d = sideOf(c?.dir), det = d ? `${WORD[c?.dir]}${fin(c?.conviction) ? ` ${c.conviction}/5` : ''}` : '';
   return COR().evidenceRow('the process', c?.dir ? d : null, det, { call: bookCall(market, bookCard), title: 'The Desk Bias Process (rules, reviewed by an AI step) is an input with no forward record yet.' });
 }
 /**

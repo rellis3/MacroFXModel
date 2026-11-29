@@ -243,7 +243,7 @@ html[data-role="owner"] .disclaimer{display:none}
 /* one voice (js/terminal/callOfRecord.js): an engine shown as evidence under the book's call, one plain line that wraps */
 .chip.ev-row{white-space:normal;max-width:100%;font-size:11.5px;line-height:1.35;text-align:left}
 .gr-ev{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
-.be-evl{font-size:11px}.be-evl.gold{color:var(--gold)}
+.be-evl{font-size:11px}.be-evl.gold{color:var(--gold)}.sbox.be-ev > span{display:block}
 .be-ring{display:inline-flex;flex-direction:column;align-items:center;gap:0;margin-left:4px}
 .be-ring small{font:600 9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
 .be-rank .sbox{position:relative}
@@ -1472,8 +1472,8 @@ function applyTw() {
     el.hidden = false; el.style.left = `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100))}%`; el.title = `live ${px(v)}`;
   });
 }
-// a session update on the card, as one chip beside the call: "updated 08:07 London at the London open update, was short" (callOfRecord.sinceText)
-const lonHm = iso => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? `${new Date(t).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })} London` : ''; };
+// a session update on the card, as one chip beside the call: "updated 08:07, was short" (London time; callOfRecord.sinceText), the update in its title
+const lonHm = iso => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? new Date(t).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : ''; };
 const updChip = n => { const k = callOf(n); return k?.source === 'session update' ? `<span class="chip gold" title="${esc(`The call as it stands now: the morning card was ${ratingWord(k.was)}${D.book?.[n]?.size != null ? ` ${D.book[n].size}` : ''}; the ${k.label} changed it. ${k.why ?? ''}`)}">${esc(COR().sinceText(k, lonHm))}</span>` : ''; };
 globalThis.deskUpdChip = updChip;
 function assetCard(n, c, full = false) {

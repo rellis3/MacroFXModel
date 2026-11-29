@@ -38,7 +38,8 @@ test('callOf: rating, direction, size, since and source', () => {
   assert.equal(R.callOf('X', null), null);
   assert.equal(R.callWord(R.callOf('GOLD', cur.GOLD)), 'short 0.15');
   assert.equal(R.callWord(b), 'flat');
-  assert.equal(R.sinceText(k, iso => iso.slice(11, 16)), 'updated 08:07 at the London open update, was short');
+  assert.equal(R.sinceText(k, iso => iso.slice(11, 16)), 'updated 08:07, was short');
+  assert.equal(R.sinceText(k), 'updated at the London open update, was short');
   assert.equal(R.sinceText(b), '');
   assert.deepEqual(R.callOfCcy(-1.5), { dir: -1, bias: -1.5, source: 'book' }); assert.equal(R.callOfCcy(null), null);
 });

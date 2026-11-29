@@ -129,11 +129,11 @@
     if (t.leans) rest.push('leans where the book is flat on ' + t.leans);
     return label + ' agrees with the book on ' + t.agrees + ' of ' + t.total + (what ? ' ' + what : '') + (rest.length ? ' (' + rest.join(', ') + ')' : '');
   }
-  /** "since 08:05 London (London open update, was SHORT)" or '' for a morning card. */
+  /** "updated 08:07, was short" (or "updated at the London open update, was short" with no time); '' for a morning card. The slot is in the chip's title. */
   function sinceText(call, fmt) {
     if (!call || call.source !== 'session update') return '';
     var t = call.since && /T\d\d:\d\d/.test(String(call.since)) && typeof fmt === 'function' ? fmt(call.since) : '';
-    return 'updated' + (t ? ' ' + t : '') + ' at the ' + call.label + (call.was ? ', was ' + String(call.was).replace('_', ' ').toLowerCase() : '');
+    return 'updated ' + (t ? t : 'at the ' + call.label) + (call.was ? ', was ' + String(call.was).replace('_', ' ').toLowerCase() : '');
   }
 
   g.callOfRecord = { DIR: DIR, dirOf: dirOf, dirOfRating: dirOfRating, currentCard: currentCard, currentCards: currentCards, callOf: callOf, callOfCcy: callOfCcy, callWord: callWord,

@@ -8508,7 +8508,11 @@ async function _mlTiltTurns(date) {   // the macro tilt's hourly re-run: markets
   const raw = await kv.get(_BEVI_KEY(date)).catch(() => null); if (!raw) return [];
   const slots = Object.entries(JSON.parse(raw).slots ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)); if (slots.length < 2) return [];
   const [[sl, cur], [, prev]] = [slots.at(-1), slots.at(-2)], out = [];
-  for (const [m, c] of Object.entries(cur.v1r ?? {})) { const p = prev.v1r?.[m]; if (p && p[0] !== c[0] && _ml.cards[m] && !_ml.cards[m].extra) out.push({ key: `tilt:${m}:${sl}`, text: `Macro tilt on ${m} turned ${String(c[0]).toLowerCase()} at the ${sl} re-run (score ${c[1] > 0 ? '+' : ''}${c[1]}; was ${String(p[0]).toLowerCase()})` }); }
+  // one voice (owner 2026-11-29): the tilt is an input; the alert says how it now stands against the book's current call (book + session updates)
+  const run = await _drLoad(date).catch(() => null), view = run?.head?.ok ? _duLiveView(run.head.book, await _duLoad(date).catch(() => ({}))) : {};
+  const SIDE = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 }, rel = (m, d) => { const v = view[m], b = SIDE[v?.rating] ?? 0, t = d === 'BULLISH' ? 1 : d === 'BEARISH' ? -1 : 0, w = String(v?.rating ?? '').replace('STRONG_', 'strong ').toLowerCase();
+    return !v ? '' : !b ? (t ? `; the book is flat on ${m}` : '') : !t ? `; it now stands aside from the book's ${w}` : t === b ? `; it agrees with the book's ${w}` : `; it now disagrees with the book's ${w}`; };
+  for (const [m, c] of Object.entries(cur.v1r ?? {})) { const p = prev.v1r?.[m]; if (p && p[0] !== c[0] && _ml.cards[m] && !_ml.cards[m].extra) out.push({ key: `tilt:${m}:${sl}`, text: `Hourly tilt (bias engine, an input) on ${m} turned ${String(c[0]).toLowerCase()} at the ${sl} re-run (score ${c[1] > 0 ? '+' : ''}${c[1]}; was ${String(p[0]).toLowerCase()})${rel(m, c[0])}. The book's call stands.` }); }
   return out;
 }
 async function _mlTick() {
