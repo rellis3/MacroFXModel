@@ -40643,6 +40643,55 @@ app.get('/api/world-monitor', async (_req, res) => {
     }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
+// GET /api/fx-factors: the G10 FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprises, risk beta;
+// an equal-weight composite with coverage) for the Currencies tab, built in js/terminal/factorScorecardCore.js from data this server already
+// holds: /api/policy-rates, the /api/global-yields series, /api/fair-value (BIS REER), the OANDA daily closes the World tab caches, the COT
+// state, the surprise store and the OANDA retail book, plus FRED VIXCLS for the VIX beta. Every input carries its as-of date. Descriptive only:
+// each column cites its Evidence Book verdict. `composite` per currency is exposed for later readers. Cached 15 minutes.
+let _fxfCache = { at: 0, data: null };
+async function _fxFactorsBuild() {
+  const FS = await import('./js/terminal/factorScorecardCore.js');
+  const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
+  const syms = [...Object.values(FS.USD_LEG).map(([s]) => s), 'SPX500_USD'];
+  const [pr, yields, fv, cot, surprise, retail, vix, ...bars] = await Promise.all([
+    safe('policy rates', () => _policyRatesNow()),
+    safe('yields', () => _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw)),
+    safe('fair value', async () => { const r = await _dpFetchFeed({ path: 'fair-value', timeoutMs: 120_000 }); if (!r.json?.ok) throw new Error(r.json?.error ?? r.error ?? `HTTP ${r.httpStatus}`); return r.json; }),
+    safe('COT', () => _buildCotState()),
+    safe('surprise', async () => _buildSurpriseIndex(await _readSurpriseStore())),
+    safe('retail', async () => {
+      const st = _bookParse(await kv.getStrict(BOOK_HISTORY_KV)); if (!st) return null;
+      const i = (st.cols ?? []).indexOf('longPct'), out = {}, at = {};
+      for (const [k, x] of Object.entries(st.byInstrument ?? {})) { const f = x.fine?.at(-1); if (f && i >= 0 && Number.isFinite(+f[i])) { out[k] = +f[i]; at[k] = new Date(f[0]).toISOString(); } }
+      return { longPct: out, at };
+    }),
+    safe('VIX', () => _mbCached('fxf_vix', 6, () => _mbFred('VIXCLS', 0.6))),
+    ...syms.map(s => safe(`OANDA ${s}`, () => _wbBars(s))),
+  ]);
+  const fxBars = Object.fromEntries(syms.slice(0, -1).map((s, i) => [s, bars[i] ?? []]));
+  const b = FS.buildScorecard({ policyRates: pr?.rates, y2: Object.fromEntries(Object.entries(yields?.series ?? {}).map(([c, v]) => [c, v.y2])), fairValueRows: fv?.rows, fxBars,
+    spx: bars.at(-1) ?? [], vix, cot, retail: retail?.longPct, surprise: surprise?.byCcy }, { evidence: _DESK_EVIDENCE, now: new Date().toISOString() });
+  const sources = {
+    carry: { from: '/api/policy-rates', fetchedAt: pr?.fetchedAt ?? null, note: 'each bank\'s own published policy rate; the Fed is the midpoint of its target range' },
+    ratesMom: { from: '/api/global-yields series', fetchedAt: yields?.at ? new Date(yields.at).toISOString() : null, note: 'FRED DGS2 (US), Bundesbank 2y (EUR), BoE 5y par (UK), MoF (JP), Bank of Canada, RBA; none for NZ or CH' },
+    value: { from: '/api/fair-value', fetchedAt: fv?.fetchedAt ?? null, period: fv?.asOf ?? null, note: fv?.source ?? 'BIS WS_EER' },
+    priceMom: { from: 'OANDA daily closes (17:00 New York), the World tab cache', lastClose: b.asOf.priceMom.USD },
+    positioning: { from: '/api/cot-state', reportDate: cot?.reportDate ?? null, retailAt: retail?.at ?? null, note: 'CFTC, percentile against its own history; retail = OANDA position book, % of accounts long' },
+    surprise: { from: '/api/econ-surprise index', note: 'ForexFactory consensus; FRED vintage actuals for the US' },
+    risk: { from: 'OANDA daily closes (FX legs and SPX500_USD); FRED VIXCLS', days: b.riskDays, vixLast: Array.isArray(vix) ? vix.at(-1)?.date ?? null : null },
+  };
+  return { ...b, sources, errors };
+}
+app.get('/api/fx-factors', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_fxfCache.data || Date.now() - _fxfCache.at > 15 * 60_000) {
+      try { const data = await _fxFactorsBuild(); _fxfCache = { at: Date.now(), data }; }
+      catch (e) { if (!_fxfCache.data) throw e; return res.json({ ..._fxfCache.data, warning: e.message }); }
+    }
+    res.json(_fxfCache.data);
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
 // The grid's window is the week +- a few days (?back=0..10, ?ahead=0..14 days). Five minutes in memory: an actual appears minutes after the print.
 let _wbEcoCache = { at: 0, key: '', data: null };
 /** The /api/eco-grid payload for a window (cached five minutes); /api/moved-why reads its rows (held-back rows marked) the same way. */

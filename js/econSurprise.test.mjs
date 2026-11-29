@@ -226,3 +226,16 @@ test('canonicalReleases folds renamed series and keeps the current-name row', ()
   assert.equal(rows[1].event, 'BOC Interest Rate Decision', 'input rows are not mutated');
   assert.ok(Object.keys(SERIES_ALIASES).every(k => /^[A-Z]{2}\|[a-z]/.test(k)));
 });
+
+// 2026-11-29: floating-point residue in actual - consensus ("2.4%" - "2.3%" = 0.10000000000000009) gave a series that always misses by one
+// tick a MAD of ~1e-16, and CAD / EUR / CHF read +-1e12 sigma. Raws are rounded to 1e-9 before the scale is taken.
+test('a one-tick-miss series does not blow up the z (floating-point residue)', () => {
+  // before the fix this fixture scored the 1.0-point miss at z = 2.2e16 (the six one-tick misses differ only by ~1e-17 residue)
+  const ticks = [['0.0%', '-0.1%'], ['0.3%', '0.2%'], ['0.4%', '0.3%'], ['0.2%', '0.1%'], ['0.5%', '0.4%'], ['0.6%', '0.5%'], ['3.0%', '2.0%']];
+  const evs = ticks.map(([a, e], i) => ({ country: 'CA', event: 'CPI y/y', impact: 'high', ms: NOW - (200 - i * 20) * DAY, time: '', actual: a, estimate: e }));
+  const { scored } = scoreReleases(evs, { now: NOW });
+  assert.ok(scored.length > 0);
+  for (const r of scored) assert.ok(Math.abs(r.z) < 1e3, `z ${r.z} is a floating-point blow-up`);
+  const idx = buildSurpriseIndex(evs, { now: NOW, minRecentObs: 1 });
+  assert.ok(idx.byCcy.CAD.score == null || Math.abs(idx.byCcy.CAD.score) < 1e3);
+});
