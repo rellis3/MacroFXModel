@@ -13,9 +13,9 @@ Not included: backtests, bots, systems, shadows, research pages and the per-asse
 - **Fed path odds** (laptop): The per-meeting path comes from a laptop pull; if the laptop is off the server shows the last copy with an old date.
 - **Policy rates and priced path** (laptop): Central-bank expectations come from a laptop pull (scripts/rates_line/run_cb_expectations.bat, to be scheduled at 07:30 and 17:30, see plans/LAPTOP_TASKS.md); if the laptop is off the server shows the last copy with an old date.
 - **Cross-currency basis** (laptop): The live board is a laptop pull in the same scheduled run as the central-bank futures (run_cb_expectations.bat); it was never scheduled until 2026-11-16, so it read as old. If the laptop is off the server shows the last copy with an old date.
-- **Risk state** (stale): One of the six flags (EVZ, the euro vol index) ends 2025-03-11 on FRED.
-- **Vol forecast family** (stale): The CME CVOL export is frozen at 2026-08-21 (a manual export).
-- **VIX complex and Surface Lab** (stale): The CME CVOL export is frozen at 2026-08-21 (a manual export).
+- **Risk state** (retired): retired: source ended 2025-03-11 (EVZ, the euro vol index, one of the six lights). The light is left off the Overview risk card and the Insight Risk flags board with that one line; its code and history ribbon are kept.
+- **Vol forecast family** (retired): retired: CME CVOL feed frozen since 21 Aug 2026 (a manual export; /api/cvol last print 2026-08-20). No terminal board draws it; the fear complex board says so in one line; the loader is kept.
+- **VIX complex and Surface Lab** (retired): retired: CME CVOL feed frozen since 21 Aug 2026 (a manual export; /api/cvol last print 2026-08-20). No terminal board draws it; the fear complex board says so in one line; the loader is kept.
 - **Hedge and beta alerts** (retired): The hedge signals (v1 and v2) were retired on 2026-11-06; the Hedge finder lives in the terminal, on Correlations and hedges.
 - **OI Lab** (laptop): QuikStrike open interest is captured on a laptop; if the laptop is off the server shows the last copy with an old date.
 - **Options skew and IV term** (laptop): Options skew is a laptop pull in the same scheduled run as the central-bank futures (run_cb_expectations.bat, refresh_options_skew.py); it was never scheduled until 2026-11-16. If the laptop is off the server shows the last copy with an old date.

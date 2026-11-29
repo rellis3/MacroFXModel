@@ -818,6 +818,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbSummaryCore.js",
      "js/terminal/mapLayers.js",
      "js/terminal/ratePathsCore.js"
     ],
@@ -915,6 +916,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbSummaryCore.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/mapLayers.js"
     ],
@@ -1002,6 +1004,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbSummaryCore.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/mapLayers.js"
     ],
@@ -1065,6 +1068,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbSummaryCore.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/mapLayers.js"
     ],
@@ -1120,6 +1124,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbSummaryCore.js",
      "js/terminal/mapLayers.js"
     ],
     "today": [],
@@ -1258,6 +1263,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbSummaryCore.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/dataAge.js",
      "js/terminal/helixFactCheckCore.js",
@@ -4443,6 +4449,7 @@ export const DERIVED = {
      "js/terminal/analogueView.js",
      "js/terminal/analyticsSplit.js",
      "js/terminal/assetFavourites.js",
+     "js/terminal/biasLead.js",
      "js/terminal/boePathView.js",
      "js/terminal/bookPanels.js",
      "js/terminal/broadcastHeadline.js",
@@ -4517,6 +4524,7 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
+     "desk-terminal.html",
      "js/terminal/asofClock.js",
      "js/terminal/ccyStrengthView.js",
      "js/terminal/flowView.js",
@@ -4892,6 +4900,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbSummaryCore.js",
      "js/terminal/dataAge.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/jarvisViewRatePaths.js",
