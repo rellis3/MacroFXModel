@@ -71,6 +71,12 @@ function isAllowedKVKey(key) {
     'xccy_basis_hist',
     'options_skew_v1',
     'options_skew_hist',
+    'index_book_ibkr_spx_v1',
+    'index_book_ibkr_ndx_v1',
+    'index_book_ibkr_rut_v1',
+    'index_book_ibkr_spy_v1',
+    'index_book_ibkr_qqq_v1',
+    'index_book_ibkr_iwm_v1',
     'terminal_stress_snaps_v1',
     'analyst_scorecard_v1',
     'thesis_reality_v1',
@@ -1135,6 +1141,13 @@ export default {
             // options_skew_*: the laptop's IBKR options-skew pull and its daily history (scripts/rates_line/refresh_options_skew.py).
             'options_skew_v1',
             'options_skew_hist',
+            // index_book_ibkr_*_v1: the laptop's IBKR pull of the SPX/NDX/RUT (and SPY/QQQ/IWM) option chains, used when Cboe refuses (scripts/ibkr/refresh_index_smile.py).
+            'index_book_ibkr_spx_v1',
+            'index_book_ibkr_ndx_v1',
+            'index_book_ibkr_rut_v1',
+            'index_book_ibkr_spy_v1',
+            'index_book_ibkr_qqq_v1',
+            'index_book_ibkr_iwm_v1',
             // analyst_scorecard_v1: the desk analyst scorecard's day rows (js/analystScorecard.js); a forward record.
             'analyst_scorecard_v1',
             // thesis_reality_v1: the morning thesis laid against the evening, one compact row per scored day (js/thesisReality.js); a forward record.

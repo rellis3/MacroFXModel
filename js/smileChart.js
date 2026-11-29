@@ -2,7 +2,9 @@
  * The IV smile chart: one fitted curve per expiry (implied vol against strike) over the raw out-of-the-money points, the
  * spot line, and the at-the-money IV30/60/90 and realised HV10/30/60 reference lines. Built 2026-11-09 for OI Lab and the
  * Desk Terminal's Options tab (one module, two pages). Data is the live Cboe chain (/api/cboe-contracts, 15 minutes
- * delayed), so it covers SPX, NDX and RUT only. Display only; it changes no level.
+ * delayed), so it covers SPX, NDX and RUT only. When Cboe refuses (403 since Nov 2026) the route serves the owner's own IBKR
+ * pull of the same chains from the laptop (scripts/ibkr/refresh_index_smile.py, js/indexBookSource.js), and the note says
+ * which source and how old. Display only; it changes no level.
  *
  *   smilePanelHtml()                -> markup (controls, canvas, legend)
  *   mountSmile(root, { px })        -> { setSym(sym) }   fetches, fits and draws; expiry window, hover, click-a-legend-row-for-solo
@@ -11,6 +13,7 @@
  * points (puts below spot, calls above), drawn only across the strikes that expiry actually has. It is a picture of the
  * smile, not a vol surface model: nothing downstream reads it.
  */
+import { bookSourceLabel } from './indexBookSource.js';
 export const SMILE_SYMS = ['SPX500_USD', 'NAS100_USD', 'US2000_USD'];
 const CACHE = {}, HVC = {};
 const PRESETS = [['week', 0, 7], ['month', 0, 30], ['quarter', 0, 91], ['0-30', 0, 30], ['31-60', 31, 60], ['61+', 61, 1e9], ['to 98 days', 0, 98], ['all', 0, 1e9]];
@@ -57,7 +60,7 @@ const colorFor = (rank, n) => { const f = n > 1 ? rank / (n - 1) : 0; return `hs
 async function loadChain(sym) {
   const h = CACHE[sym]; if (h && Date.now() - h.at < 300_000) return h;
   const r = await fetch(`/api/cboe-contracts?pair=${encodeURIComponent(sym)}&maxDte=400&window=0.15`); const j = await r.json();
-  if (!j.ok) throw new Error(j.error || 'Cboe unavailable');
+  if (!j.ok) throw Object.assign(new Error(j.error || 'Cboe unavailable'), { plain: !!j.plain });
   return (CACHE[sym] = { at: Date.now(), j, curves: buildCurves(j) });
 }
 async function loadHV(sym) {                              // close-to-close realised vol from OANDA daily bars, annualised, in %
@@ -159,10 +162,16 @@ export function smilePanelHtml() {
 <label class="muted" style="font-size:12px">Market <select data-sm="sym" style="${sty}">${SMILE_SYMS.map(s => `<option value="${s}">${{ SPX500_USD: 'SPX', NAS100_USD: 'NDX', US2000_USD: 'RUT' }[s]}</option>`).join('')}</select></label>
 <label class="muted" style="font-size:12px">Expiries <select data-sm="from" style="${sty}"></select> to <select data-sm="to" style="${sty}"></select></label>
 <span data-sm="presets" style="display:flex;flex-wrap:wrap;gap:5px">${PRESETS.map(([t], i) => `<button type="button" data-pi="${i}" style="cursor:pointer;${sty};border-radius:999px;padding:3px 10px;font-size:12px">${t}</button>`).join('')}</span></div>
-<div data-sm="desc" class="muted" style="font-size:12px;margin-bottom:6px">Hover reads the lines; a legend row opens that expiry alone. Dots are the out-of-the-money strikes (puts below spot, calls above); each line is a fit across them. Live Cboe chain, 15 minutes delayed. SPX, NDX and RUT only: CME books carry one vol per expiry, so they have no smile.</div>
+<div data-sm="desc" class="muted" style="font-size:12px;margin-bottom:6px">Hover reads the lines; a legend row opens that expiry alone. Dots are the out-of-the-money strikes (puts below spot, calls above); each line is a fit across them. Cboe chain (15 minutes delayed), or the owner's IBKR pull from the laptop when Cboe refuses; the note below says which. SPX, NDX and RUT only: CME books carry one vol per expiry, so they have no smile.</div>
 <canvas data-sm="cv" style="width:100%;height:520px;display:block;border-radius:8px;background:#090e13"></canvas>
 <div data-sm="leg" style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;margin-top:8px;font-family:ui-monospace,Consolas,monospace"></div>
 <div data-sm="note" class="muted" style="font-size:12px;margin-top:6px"></div></div>`;
+}
+
+/** The note's first words: where the chain came from and, for the laptop's IBKR pull, how old it is (route fields source / ageH). */
+export function smileSourceLine(j) {
+  if (j?.source === 'ibkr') return `Source: ${bookSourceLabel('ibkr', j.ageH)}, because Cboe did not serve its chain.`;
+  return 'Source: Cboe delayed chain.';
 }
 
 let TIP = null;
@@ -172,7 +181,8 @@ const hideTipDefault = () => { if (TIP) TIP.style.display = 'none'; };
 
 //   fallback(sym) (optional) -> { points: [[dte, iv %]], asOf } : the CME at-the-money term structure, drawn with a clear label
 //   when the Cboe chain does not load; with none (or no points) the canvas is collapsed to one plain line.
-export function mountSmile(root, { px, sym = 'NAS100_USD', showTip = showTipDefault, hideTip = hideTipDefault, fixed = false, fallback = null } = {}) {
+//   sourceHtml(j) (optional) -> html shown before the note: the source and age chip (js/terminal/optionsView.js smileSourceHtml).
+export function mountSmile(root, { px, sym = 'NAS100_USD', showTip = showTipDefault, hideTip = hideTipDefault, fixed = false, fallback = null, sourceHtml = null } = {}) {
   const q = k => root.querySelector(`[data-sm="${k}"]`), cv = q('cv'), selSym = q('sym'), selFrom = q('from'), selTo = q('to'), leg = q('leg'), note = q('note');
   // fixed: the page picks the market for every panel at once (the Desk Terminal's Options tab), so this panel shows no picker of its own
   if (fixed) { const l = selSym.closest('label'); if (l) l.style.display = 'none'; }
@@ -194,22 +204,25 @@ export function mountSmile(root, { px, sym = 'NAS100_USD', showTip = showTipDefa
     selFrom.value = f; selTo.value = t;
   };
   const load = async s => {
-    const tok = ++my.tok; S.sym = s; S.solo = null; selSym.value = s; note.textContent = 'loading the Cboe chain…'; S.curves = []; S.term = null; cv.style.display = 'block'; cv.style.height = '520px'; ctl(true); redraw();
+    const tok = ++my.tok; S.sym = s; S.solo = null; selSym.value = s; note.textContent = 'loading the option chain…'; S.curves = []; S.term = null; cv.style.display = 'block'; cv.style.height = '520px'; ctl(true); redraw();
     try {
       const [ch, hv] = await Promise.all([loadChain(s), loadHV(s)]); if (tok !== my.tok) return;
       S.curves = ch.curves; S.hv = hv; fillSelects(); redraw();
-      note.textContent = S.curves.length ? `${S.curves.length} expiries, spot ${S.px(ch.j.spot + (Number.isFinite(ch.j.cfdOffset) ? ch.j.cfdOffset : 0))} (CFD terms). Chain fetched ${new Date(ch.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` : 'No expiries with enough strikes.';
+      note.textContent = `${smileSourceLine(ch.j)} ` + (S.curves.length ? `${S.curves.length} expiries, spot ${S.px(ch.j.spot + (Number.isFinite(ch.j.cfdOffset) ? ch.j.cfdOffset : 0))} (CFD terms). Chain fetched ${new Date(ch.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` : 'No expiries with enough strikes.');
+      if (sourceHtml) { try { const h = sourceHtml(ch.j); if (h) note.insertAdjacentHTML('afterbegin', `${h} `); } catch { /* the text line already names the source */ } }
     } catch (e) {
       if (tok !== my.tok) return;
-      const why = /403/.test(e.message) ? 'Cboe refused the request for its options chain today' : `the Cboe chain did not load (${e.message})`;
+      // the route's own plain line (neither Cboe nor the laptop's IBKR book) is a sentence already; older replies are reworded here
+      const plain = e.plain ? e.message.replace(/\.$/, '') : null;
+      const why = plain ? null : /403/.test(e.message) ? 'Cboe refused the request for its options chain today' : `the Cboe chain did not load (${e.message})`;
       const fb = (() => { try { return fallback?.(s) ?? null; } catch { return null; } })();
       leg.innerHTML = ''; ctl(false);
       if (fb?.points?.length >= 2) {
         cv.style.height = '320px';
         S.term = { points: fb.points, label: 'NO SMILE TODAY · CME AT-THE-MONEY IV BY DAYS TO EXPIRY' };
         const n = drawTerm(cv, S.term.points, S.term);
-        note.textContent = `No IV smile: ${why}. Shown instead: the CME at-the-money implied vol for ${n} expiries from the nightly capture${fb.asOf ? ` (${fb.asOf})` : ''}. One vol per expiry, so this is the term structure, not a smile.`;
-      } else { cv.style.display = 'none'; note.textContent = `No IV smile: ${why}, and no CME term structure is stored for this market.`; }
+        note.textContent = `${plain ?? `No IV smile: ${why}`}. Shown instead: the CME at-the-money implied vol for ${n} expiries from the nightly capture${fb.asOf ? ` (${fb.asOf})` : ''}. One vol per expiry, so this is the term structure, not a smile.`;
+      } else { cv.style.display = 'none'; note.textContent = plain ? `${plain}. No CME term structure is stored for this market either.` : `No IV smile: ${why}, and no CME term structure is stored for this market.`; }
     }
   };
   selSym.onchange = () => load(selSym.value);

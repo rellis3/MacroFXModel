@@ -391,6 +391,7 @@ import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, o
 import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // OI bot zones → TradingView block (pine/OI Bot Trades.pine)
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
+import { chooseIndexBook as _chooseIndexBook, IBKR_BOOK_KEYS as _IBKR_BOOK_KEYS } from './js/indexBookSource.js';   // Cboe chain first, else the laptop's IBKR book from KV (scripts/ibkr/refresh_index_smile.py)
 import { CBOE_PAIRS as _CBOE_PAIRS, cboeUrl as _cboeUrl, parseCboeChain as _parseCboeChain, cboeLadder as _cboeLadder, cboeSnapshotRow as _cboeSnapshotRow, cboeOverlayInst as _cboeOverlayInst, cfdCashOffset as _cfdCashOffset, cboeShift as _cboeShift, cashRefTime as _cashRefTime } from './js/cboeChain.js';   // free delayed Cboe index-options chain (additive to CME; dashboard toggle + tracking)   // per-expiry strike ladder for oi-dashboard (built on read, never stored)
 import { meetingProbabilities as _zqMeetingProbs } from './js/fedPathZq.js';
 import { buildDocument as _boeBuildDoc, mergeHistory as _boeMergeHist, snapOnOrBefore as _boeSnapBefore, compactRates as _boeCompactRates, fetchLatestCurve as _boeFetchCurve, fetchArchiveSince as _boeFetchArchive, fetchBankRates as _boeFetchRates, fetchMpcDates as _boeFetchMpc, MPC_DATES as _BOE_MPC_DATES } from './js/boePath.js';   // the Bank of England OIS path (route /api/cb-path/boe)
@@ -22337,7 +22338,7 @@ async function _buildDataHealth() {
   const _MANUAL_BY_DESIGN = { eodReview: 'Written only when you press its button (a paid model call).', 'kv:eod_review_v1': 'Written only when you press its button (a paid model call).',
     'kv:morning_brief_v1': 'The morning brief is written by hand, by design (a paid model call).', 'kv:morning_brief_intel_v1': 'The market intelligence brief is written by hand, by design (a paid model call).',
     'kv:chain_read_v1': 'The chain read is written only when you press its button (a paid model call).' };
-  const _LAPTOP_FED = ['kv:cb_rate_futures_v1', 'kv:options_skew_v1', 'kv:xccy_basis_v1', 'kv:xccy_basis_hist', 'kv:release_layer2_v1', 'kv:zq_path_v1', 'kv:cog_line_live_v1'];
+  const _LAPTOP_FED = ['kv:cb_rate_futures_v1', 'kv:options_skew_v1', 'kv:index_book_ibkr_spx_v1', 'kv:index_book_ibkr_ndx_v1', 'kv:index_book_ibkr_rut_v1', 'kv:index_book_ibkr_spy_v1', 'kv:index_book_ibkr_qqq_v1', 'kv:index_book_ibkr_iwm_v1', 'kv:xccy_basis_v1', 'kv:xccy_basis_hist', 'kv:release_layer2_v1', 'kv:zq_path_v1', 'kv:cog_line_live_v1'];
   for (const s of srcs) {
     if (_MANUAL_BY_DESIGN[s.id]) { s.kind = 'manual'; s.manualNote = _MANUAL_BY_DESIGN[s.id]; }
     else if (_LAPTOP_FED.includes(s.id)) s.updatedBy = 'a task on your laptop (IBKR)';
@@ -30234,14 +30235,18 @@ const _cboeBookCache = new Map();   // sym -> { at, j }
 // strikes scaled by index ÷ ETF spot and OI by ETF ÷ index spot, so every contract keeps its dollar delta
 // and dollar gamma. On 2026-10-16 QQQ held ~3x NDX's net dealer gamma, so NQ without it is a small slice.
 const _CBOE_ETF = { SPX500_USD: 'SPY', NAS100_USD: 'QQQ', US2000_USD: 'IWM' };
+// Cboe first; when Cboe fails (403 since Nov 2026), the laptop's IBKR pull of the same chain from KV (index_book_ibkr_*_v1,
+// scripts/ibkr/refresh_index_smile.py), marked source 'ibkr' with its age (js/indexBookSource.js). Neither: a plain-language Error.
 async function _cboeBookFor(sym) {
   let hit = _cboeBookCache.get(sym);
   if (!hit || Date.now() - hit.at > _CBOE_TTL_MS) {
-    const r = await fetch(_cboeUrl(sym), { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
-      redirect: 'follow', signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`Cboe ${sym} ${r.status}`);
-    hit = { at: Date.now(), j: _parseCboeChain(await r.json()) };
-    if (!hit.j) throw new Error(`Cboe ${sym} chain empty or unparseable`);
+    hit = await _chooseIndexBook({ sym, now: Date.now(), readKv: k => _kvJson(k),
+      fetchCboe: async s => {
+        const r = await fetch(_cboeUrl(s), { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+          redirect: 'follow', signal: AbortSignal.timeout(30_000) });
+        if (!r.ok) throw new Error(`Cboe ${s} ${r.status}`);
+        return _parseCboeChain(await r.json());
+      } });
     _cboeBookCache.set(sym, hit);
   }
   return hit;
@@ -30257,27 +30262,30 @@ app.get('/api/cboe-contracts', async (req, res) => {
     const hit = await _cboeBookFor(cfg.sym);
     const { spot, asOfMs, contracts } = hit.j;
     const lo = spot * (1 - window), hi = spot * (1 + window);
-    const keep = (c, k) => c.oi > 0 && c.iv > 0 && k >= lo && k <= hi && c.dte <= maxDte;
-    const rows = contracts.filter(c => keep(c, c.K)).map(c => [c.K, +c.T.toFixed(6), c.cp, c.oi, +c.iv.toFixed(4), c.dte, cfg.label]);
+    // an IBKR row whose open interest was not sent (oi null) is kept for the smile with OI 0, so it weighs nothing in the hedging maths
+    const keep = (c, k) => (c.oi > 0 || c.oi == null) && c.iv > 0 && k >= lo && k <= hi && c.dte <= maxDte;
+    const rows = contracts.filter(c => keep(c, c.K)).map(c => [c.K, +c.T.toFixed(6), c.cp, c.oi ?? 0, +c.iv.toFixed(4), c.dte, cfg.label]);
     let etf = null;
     if (etfSym) {
       try {
-        const e = (await _cboeBookFor(etfSym)).j;
+        const eh = await _cboeBookFor(etfSym), e = eh.j;
         const ratio = spot / e.spot;                         // index points per ETF dollar
         let n = 0;
         for (const c of e.contracts) {
           const K = c.K * ratio;
           if (!keep(c, K)) continue;
-          rows.push([+K.toFixed(2), +c.T.toFixed(6), c.cp, +(c.oi / ratio).toFixed(3), +c.iv.toFixed(4), c.dte, etfSym]);
+          rows.push([+K.toFixed(2), +c.T.toFixed(6), c.cp, +((c.oi ?? 0) / ratio).toFixed(3), +c.iv.toFixed(4), c.dte, etfSym]);
           n++;
         }
-        etf = { sym: etfSym, spot: e.spot, ratio: +ratio.toFixed(4), contracts: n, asOfMs: e.asOfMs };
+        etf = { sym: etfSym, spot: e.spot, ratio: +ratio.toFixed(4), contracts: n, asOfMs: e.asOfMs, source: eh.source };
       } catch (err) { etf = { sym: etfSym, error: err.message }; }
     }
     const cfdOffset = await _cboeCfdOffset(pair, asOfMs, spot);
     res.json({ ok: true, pair, index: cfg.label, fut: cfg.fut, optMult: 100, spot, asOfMs, cfdOffset, etf,
+      source: hit.source, ageH: Number.isFinite(hit.ageH) ? +hit.ageH.toFixed(2) : null, cboeError: hit.cboeError ?? null,
+      ...(hit.source === 'ibkr' ? { ibkr: { data: hit.j.data ?? null, kvKey: _IBKR_BOOK_KEYS[cfg.sym] } } : {}),
       fields: ['K', 'T', 'cp', 'oi', 'iv', 'dte', 'src'], rows, fetchedAt: hit.at });
-  } catch (e) { res.status(502).json({ ok: false, pair, error: e.message }); }
+  } catch (e) { res.status(502).json({ ok: false, pair, error: e.message, plain: !!e.plain, ...(e.cboeError ? { cboeError: e.cboeError } : {}) }); }
 });
 
 // ── Dealer hedging, plain English, every market at once (oi-dashboard-v2.html "This morning") ──────────
@@ -30322,8 +30330,8 @@ async function _buildHedgingSummary() {
   const out = [];
   for (const m of _HS_MARKETS) {
     try {
-      const I = m.idx ? (await _cboeBookFor(m.idx)).j : null;
-      const E = (await _cboeBookFor(m.etf)).j;
+      const Ih = m.idx ? await _cboeBookFor(m.idx) : null, Eh = await _cboeBookFor(m.etf);
+      const I = Ih?.j ?? null, E = Eh.j, bookSource = (Ih ?? Eh).source;   // 'cboe' or 'ibkr' (the laptop's pull when Cboe refuses)
       const base = I || E;                                     // the price everything is quoted against
       const cfdThen = await _cfdAtCash(m.pair, base.asOfMs);
       const nowBars = await _oandaM1(m.pair, 'count=2');
@@ -30343,7 +30351,7 @@ async function _buildHedgingSummary() {
       const z = sc.zeroGamma[0];
       const calmAbove = z ? z.dir === 'short->long' : sc.atSpot.regime === 'long';
       const calmNow = z ? (now >= z.price) === calmAbove : sc.atSpot.regime === 'long';
-      out.push({ pair: m.pair, name: m.name, sources: [m.idx?.replace(/^_/, ''), m.etf].filter(Boolean), asOf: base.asOfMs,
+      out.push({ pair: m.pair, name: m.name, sources: [m.idx?.replace(/^_/, ''), m.etf].filter(Boolean), bookSource, asOf: base.asOfMs,
         cfdAtQuote: +S.toFixed(2), cfdNow: now, contracts: sc.n, state: calmNow ? 'calms' : 'speeds',
         switchPoint: z ? +z.price.toFixed(2) : null, switchDir: z?.dir ?? null, regimeAtQuote: sc.atSpot.regime, switchDistPct: z ? +((z.price / now - 1) * 100).toFixed(2) : null,
         flowUp1pct: Math.round(sc.atSpot.hedgeUp1pct), flowDown1pct: Math.round(sc.atSpot.hedgeDown1pct), unit: m.unit,

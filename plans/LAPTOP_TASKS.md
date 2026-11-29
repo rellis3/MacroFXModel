@@ -20,6 +20,7 @@ Get-ScheduledTask | Where-Object { $_.Actions.Execute -like '*MacroFXModel*' -or
 |---|---|---|---|---|
 | **Bias Engine V2: B0 base rates for d20 (one-off, before the V2 freeze)**: `python scripts/bias-scoreboard/b0.py --d20` (needs the research M1 cache, as b0.py) | `js/biasScoreboardBaselinesD20.json` (commit it): the d20 base rates the V2 scoreboard rows score against (plans/BIAS_ENGINE_V2_SPEC.md §6.4) | Not yet run (added 2026-11-19). Without it, the V2 file's d20 rows are not written | Once, after the technical trial and before the freeze | the JSON exists with version `b0-sameday-d20-20260821` and a d20 p0 for all 13 instruments |
 | **Central-bank futures, cross-currency basis, options skew**: `scripts\rates_line\run_cb_expectations.bat` (one script runs all three pulls) | `/api/cb-expectations` (what each bank's futures price), `/api/xccy-basis`, `/api/options-skew`; the desk analysts' rates, credit and vol reads | **NOT SCHEDULED.** All three are about 12 days old (`kv:cb_rate_futures_v1` 11.9 days, `kv:options_skew_v1` 11.9 days, `xccy-basis` empty). The last good push was around 4 Nov. | 07:30 and 17:30 UK, daily, IB Gateway logged in | `/api/data-health` rows `kv:cb_rate_futures_v1` and `kv:options_skew_v1` go `fresh`; log in `scripts\rates_line\logs\cb_expectations_YYYY-MM-DD.log` |
+| **Index option chains (IV smile, dealer map) when Cboe refuses**: `python scripts/ibkr/refresh_index_smile.py --push`, run by the same `scripts\rates_line\run_cb_expectations.bat` after the skew step (added 2026-11-29) | `/api/cboe-contracts` (the Options tab IV smile for SPX, NDX, RUT; OI Lab's smile and hedging map) and the dealer-hedging summary, only when Cboe's chain fails (403 since Nov 2026). KV `index_book_ibkr_{spx,ndx,rut,spy,qqq,iwm}_v1`, one per symbol | New: never run yet, so the smile says "no IBKR pull from the laptop is stored yet" | 07:30 and 17:30 UK with the task above (adds about 10 minutes: 1-2 minutes a symbol). Needs OPRA (options) and the index feeds for live data; without them IBKR's delayed data is used and labelled | `/api/cboe-contracts?pair=SPX500_USD` answers `ok: true, source: "ibkr"` with an `ageH` under 12; `/api/data-health` rows `kv:index_book_ibkr_spx_v1` etc. go `fresh`; the smile note reads "Source: IBKR (laptop pull, Nh old)"; the log line `INDEX OPTION CHAINS: OK` |
 | **Fed funds path (ZQ)**: `fedwatch\run_zq.bat` ("download ZQ data") | `/api/fed-path` per-meeting strip, the Fed path boards and the time machine | Running: `kv:zq_path_v1` is 2.7 days old, i.e. Friday's settle. A Monday afternoon reads old because the next run is 22:30 UK tonight; weekends are correct no-ops. | 22:30 UK, daily | `kv:zq_path_v1` age under 1 day after 22:30; `fedwatch\logs\zq_*.log` |
 | **Atlanta Fed rate-probability file**: `fedwatch\run_daily.bat` ("Rate hike pull") | `/api/fed-path` window odds (`mpt`) | `mpt` is 4.6 days old on a 2-day rhythm: either the laptop was off on Friday and Monday or the file has not changed (the script uses the ETag, so an early run costs nothing). Check the log. | 16:30, 18:30, 20:30 UK on business days | `/api/data-health` row `mpt`; `fedwatch\logs\*.log` shows 304 (unchanged) or the new rows |
 | **OI capture**: `oi_recon\run_daily.bat`, then `oi_recon\run_secondary.bat` | `/api/oi-store`, OI levels, IV term structure, the terrain, the ghost walk | Healthy: `oi_store` 0.3 days. | 06:30 UK or later (run_daily), 07:30 UK (run_secondary); not just after midnight | `oi_store`, `kv:oi_capture_freshness` fresh |
@@ -64,6 +65,28 @@ schtasks /Create /TN "MacroFX Release layer2 1800" /TR "`"$bat2`"" /SC DAILY /ST
 - Scheduling: the single task above (`run_cb_expectations.bat`, 07:30 and 17:30 weekdays or daily) is the right cadence. Do not run it every 30 minutes: each rung is one historical
   request at the IBKR pacing of one per 10.5 seconds (about 10 to 12 minutes a run for all banks), shared with the 30-minute CogLegs task. For only the three banks, `--only EUR,GBP,JPY`
   takes about 3 to 4 minutes (the .bat passes extra arguments through).
+
+## Index option chains from IBKR (added 2026-11-29)
+
+Cboe's delayed chain (`cdn.cboe.com`, used for the IV smile and the dealer map) answers the server with 403, and the owner decided to take the
+same chains from IBKR instead. `scripts/ibkr/refresh_index_smile.py` pulls SPX, NDX and RUT (and SPY, QQQ, IWM, which the dealer map adds to
+the index book): every listed expiry up to 400 days reduced to at most 14 (the three nearest, then one near each of 1w to 1y), at most 50 strikes
+within 25% of spot, calls and puts, IBKR's model IV and greeks, open interest from generic tick 101. Market data type 4: live where subscribed,
+else delayed, frozen outside the session; the book says which. At most 90 lines open at once. The server still tries Cboe first and uses these
+only when Cboe fails; the response carries `source: "ibkr"` and `ageH`, and the smile shows both.
+
+Run it once by hand first (TWS or IB Gateway logged in on port 4002):
+
+```powershell
+cd 'C:\Users\relli\OneDrive\Documents\Programming\Trading\v2 trading model\MacroFXModel'
+.venv\Scripts\python.exe scripts\ibkr\refresh_index_smile.py              # prints what it would push, pushes nothing
+.venv\Scripts\python.exe scripts\ibkr\refresh_index_smile.py --push       # pushes one KV key per symbol
+.venv\Scripts\python.exe scripts\ibkr\refresh_index_smile.py --only SPX --push   # one symbol
+```
+
+After that it rides the two `MacroFX CB expectations` scheduled tasks above (no new task). If the account has no options data for a symbol, the
+script says so and does not overwrite the last good book (`--min-contracts`, default 40). If IBKR sends no open interest (it can, on delayed data),
+the smile is unaffected and the dealer map counts those contracts as having none; the error list in the push says so.
 
 ## Not a laptop task, but needs you
 

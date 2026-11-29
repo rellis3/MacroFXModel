@@ -55,6 +55,7 @@ export const LAPTOP_TILES = {
   'options-skew': { what: 'skew pulled', warnH: 48, badH: 120 },          // pushed by run_cb_expectations.bat; no scheduled task existed until the owner creates one (plans/LAPTOP_TASKS.md)
   'oi-store': { what: 'open interest saved', warnH: 36, badH: 96 },       // nightly QuikStrike capture
   'xccy-basis': { what: 'basis pulled', warnH: 48, badH: 120 },
+  'index-smile': { what: 'chain pulled', warnH: 48, badH: 120 },       // SPX/NDX/RUT (+ SPY/QQQ/IWM) chains, scripts/ibkr/refresh_index_smile.py via run_cb_expectations.bat (plans/LAPTOP_TASKS.md); used when Cboe refuses
 };
 export const tileChip = (id, o = {}) => ageChip({ ...(LAPTOP_TILES[id] ?? {}), ...o });
 
