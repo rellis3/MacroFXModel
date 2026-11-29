@@ -442,6 +442,13 @@
    "lesson": "lessons/payoff-shape-vs-greek-signs.html"
   },
   {
+   "slug": "pca-factors",
+   "title": "PCA and factor regimes, from scratch",
+   "minutes": 18,
+   "blurb": "Why six currency pairs can be one bet, how PCA measures it, and why a crisis merges your bets into one. No maths background needed.",
+   "lesson": "lessons/pca-factors.html"
+  },
+  {
    "slug": "point-in-time-data-survivorship-bias",
    "title": "What did we know at the time? Point-in-time data and survivorship bias",
    "minutes": 20,
