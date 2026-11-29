@@ -460,6 +460,7 @@ Answers narrow the search families, which cuts the multiplicity penalty.
 | 2026-11-29 | Phase 1 started on the laptop (register row `vol-term-structure-surface`, EXPLORATORY). **A1 done**: surface at 5m-4w plus bipower and Parkinson for EURUSD, GBPUSD, GOLD, NQ, 2016-10-03 to 2026-08-20 (the 2026-08-21 session is a 1-hour stub in the local cache, dropped). Gate 0 passes; the rules that failed as written are explained (missing minutes in quiet years = no-tick minutes; short Fridays in US/UK clock-mismatch weeks). **A2 built, validation FAILED**: the 5-minute max/min fell from 32-54x to 1.75 / 1.75 / 1.69 / 3.02 against a 1.5 rule, and the leftover is the 13:30 tails, Moderate releases pooled across clock times, calendar gaps and NQ open/close smoothing. Stopped before A3 as instructed; A3/A4 not started. Page: [vol-term-structure.html](../vol-term-structure.html). Report: `analysis/output/vol-term-structure-surface/REPORT.md`. Needs owner: how to fix A2 (questions box on the page). Note: the §4 data-access blocker applies to cloud sessions only; the laptop cache has all four instruments. |
 | 2026-11-29 | **Data checks D1-D6 and A2 run 3 (owner go).** Prices match an independent download (`data/m1_bidask`, read only to 2026-08-20) on 100% of shared minutes (NQ 99.9999%); no impossible bars, no crossed quotes; calendar clock right wherever releases move price (45/47, 56/59, 33/40, 27/42 clear-reaction type-years; misses explained: NQ peaks at the 14:30 cash open, the FOMC group includes the press conference, 2020 CPI timestamps hand-checked correct). Fixed: five NQ US full-closure days removed. A2 run 3 FAILED the pre-written rule (top-1%-trimmed 5-min max/min <= 1.5 and daily-cycle bump < 0.05): EURUSD 1.41/0.053, GBPUSD 1.35/0.055, GOLD 1.54/0.098, NQ 3.91/0.151. As briefed: the 5-minute horizon is dropped and recorded as a limit of the method; A3 starts from 30 minutes. A3 brief written (section 11), waiting for go. |
 | 2026-11-29 | **C.OG coverage review (owner request: "make sure we are testing all his ideas").** Every line of §0.1 checked against the plan (§12). Four gaps fixed as amendments: (1) his "1-5 min" short end is restored as a same-time-slot version of 5-minute vol (A2's whole-day flattening is not needed for it); (2) "pre positioning" gets a build-up variable (the short/long gap's speed rising while the gap is still small), since the B1 ignition fires only after the jump; (3) the baseline is tested two ways, longer-window realised vol and our forecaster's expected vol; (4) the A5 kill gate no longer stops Track B. Also: a 2-week horizon, and A1's distribution at each horizon is now described (`a1_distribution.py`). New briefs: A1b (how the timeframes relate) and A3 revised, both waiting for go. |
+| 2026-11-29 | **A1b run (owner go).** Same-slot 5m passes its pre-written rule on all four (bump 0.029/0.030/0.037/0.037, hours 0.73-1.37), so 5m returns to A3 as slot-relative. Neighbouring timeframes correlate 0.6-0.8 and the shared-minutes arithmetic explains little; in high-4w regimes short vol is higher and wider; the ignition shape occurs on 0.5-1.6% of snapshots (5% if unrelated). B1's k family to be stated in vol-ratio units (1.5x ≈ top 5%, 2x ≈ top 1-1.7% at 30m+). |
 
 ---
 
@@ -715,6 +716,82 @@ minutes are part of the last day. So a high 30m-to-1d correlation is partly arit
 interesting where the short horizon moves *more* than that overlap explains.
 
 **Cost.** About 30-45 minutes on the laptop.
+
+### A1b outcome (2026-11-29, owner go)
+
+Script `scripts/vol-term-structure/a1b_cross_horizon.py` → `tables/a1b_cross_horizon_<INSTR>.json`. Same-moment
+description only. Snapshots every 30 minutes 07:00-21:30 London (about 75,000 per instrument) and at each day's end.
+
+**Step 5, slot-relative 5 minutes: PASSES on all four**, so 5m returns to A3 in this form (slope pair 5m-slot/2h-slot).
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| daily-cycle bump, slot-relative 5m/2h (< 0.05) | 0.029 | 0.030 | 0.037 | 0.037 |
+| same statistic on raw vol | 0.092 | 0.082 | 0.450 | 0.607 |
+| hour share of top-10% readings, min-max (0.5-2) | 0.77-1.29 | 0.73-1.37 | 0.80-1.34 | 0.73-1.18 |
+| **pass** | **yes** | **yes** | **yes** | **yes** |
+
+**Steps 1-2, how tightly the timeframes move together** (log vol, run-3 adjusted; "without shared minutes" correlates
+the short window with the rest of the long window only):
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| 5m/2h: together / without shared minutes | 0.61 / 0.57 | 0.60 / 0.56 | 0.66 / 0.63 | 0.74 / 0.71 |
+| 30m/1d: together / without shared minutes | 0.70 / 0.68 | 0.68 / 0.66 | 0.70 / 0.68 | 0.80 / 0.78 |
+| 2h/1w: together / without shared minutes | 0.73 / 0.72 | 0.71 / 0.69 | 0.69 / 0.67 | 0.77 / 0.75 |
+| 1d/4w: together / without shared minutes | 0.78 / 0.74 | 0.74 / 0.70 | 0.73 / 0.69 | 0.72 / 0.67 |
+| 1d/2w: together / without shared minutes | 0.83 / 0.77 | 0.80 / 0.75 | 0.78 / 0.72 | 0.79 / 0.74 |
+| 1w/4w: together / without shared minutes | 0.90 / 0.79 | 0.88 / 0.77 | 0.89 / 0.76 | 0.84 / 0.68 |
+
+Neighbouring timeframes correlate 0.6-0.8, and removing the shared minutes lowers that only slightly (except 1w/4w,
+0.84-0.90 → 0.68-0.79). So the overlap arithmetic is small, and about half of a short timeframe's variation is not
+explained by the next longer one. There is room for the gap C.OG describes. The same-slot 5m reading correlates much
+less with the long timeframes than adjusted 5m does:
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| slot-relative 5m with adjusted 1d | 0.24 | 0.23 | 0.30 | 0.42 |
+| adjusted 5m with adjusted 1d | 0.52 | 0.49 | 0.55 | 0.66 |
+
+That's expected: its reference is the last 60 sessions at that time slot, so it already measures "short vs a
+~3-month baseline" and has the regime level largely taken out. In A3 it is used only inside its slope pair, never as
+a level.
+
+**Step 3, short given long** (4w quintile from its trailing year, read at the previous session's end):
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| 30m (adjusted) median, top ÷ bottom 4w quintile | 1.68 | 1.50 | 1.65 | 1.98 |
+| 30m width p90/p10, bottom → top quintile | 2.39 → 2.84 | 2.30 → 3.23 | 2.64 → 4.22 | 3.37 → 4.43 |
+| 1d median, top ÷ bottom quintile | 1.61 | 1.48 | 1.51 | 1.79 |
+| 1d width p90/p10, bottom → top quintile | 1.98 → 2.24 | 1.89 → 2.63 | 1.98 → 3.07 | 2.53 → 3.25 |
+
+In a high-vol regime short vol is higher, and its distribution is also **wider** (most clearly on gold and GBPUSD).
+It doesn't just scale up. A fixed multiple of "normal" means different things in calm and busy regimes, which A3's
+level percentile and A4's level × slope cells have to respect.
+
+**Step 4, how often short and long disagree:**
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| 5m/2h: ignition shape / cooling shape (5% if unrelated) | 3.0% / 2.5% | 2.9% / 2.4% | 1.8% / 2.3% | 1.4% / 1.2% |
+| 30m/1d: ignition shape / cooling shape (5% if unrelated) | 1.1% / 0.9% | 0.9% / 1.2% | 1.2% / 1.2% | 0.5% / 0.5% |
+| 2h/1w: ignition shape / cooling shape (5% if unrelated) | 1.1% / 0.7% | 0.9% / 0.9% | 1.0% / 1.1% | 0.5% / 0.6% |
+| 1d/4w: ignition shape / cooling shape (5% if unrelated) | 1.1% / 0.2% | 1.0% / 0.8% | 1.6% / 0.9% | 0.7% / 0.5% |
+| 5m/2h: short/long vol ratio p95; share >= 2x | 1.94; 4.4% | 1.99; 4.9% | 1.99; 4.9% | 1.98; 4.8% |
+| 30m/1d: short/long vol ratio p95; share >= 2x | 1.50; 1.2% | 1.49; 1.1% | 1.56; 1.4% | 1.60; 1.7% |
+| 2h/1w: short/long vol ratio p95; share >= 2x | 1.43; 0.8% | 1.42; 0.9% | 1.49; 1.1% | 1.60; 1.6% |
+| 1d/4w: short/long vol ratio p95; share >= 2x | 1.38; 0.5% | 1.37; 0.9% | 1.42; 1.1% | 1.62; 1.6% |
+
+The ignition shape (short in its own top 10% while long is in its bottom half) occurs on 0.5-1.6% of snapshots for
+30m and up, and 1.4-3% for same-slot 5m, against 5% if the timeframes were unrelated. Genuine short-vs-long divergences
+are rare, which is what makes them candidates. **Input for the B1 prereg (from the distribution, not from outcomes):**
+a short/long vol ratio of 1.5x is about the top 5% for 30m and up, 2x is about the top 1-1.7%, and 2.5x-3x are rarer
+still. At same-slot 5m, 2x is about the top 5%. The registered k family {1.5, 2, 2.5, 3} should be stated in these
+vol-ratio units, and 2.5-3 will have few events at 30m and up.
+
+Limit: the same-slot reference doesn't know about releases, so a payrolls 13:30 reads hot against ordinary 13:30s.
+That is wanted for detecting a vol event; B4 keeps scheduled-event ignitions as their own block anyway.
 
 ### A3 brief, revised for the coverage review (replaces the A3 brief in §11; PROPOSED, waiting for go)
 

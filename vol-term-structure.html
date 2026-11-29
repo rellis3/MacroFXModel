@@ -75,16 +75,16 @@
 
   <div class="card">
     <h2>Where we are</h2>
-    <div class="lead">So far this has been preparation: building the vol numbers and making sure they're right. Nothing has been tested against what happens next. After a line-by-line check of C.OG's message (new card below), the plan has four fixes, and two short runs are waiting for your go: <b>A1b</b> (how the timeframes relate to each other) and a revised <b>A3</b>.</div>
+    <div class="lead">So far this has been preparation: building the vol numbers and making sure they're right. Nothing has been tested against what happens next. After a line-by-line check of C.OG's message (new card below), the plan has four fixes, A1b (how the timeframes relate to each other) is done, and C.OG's 5-minute short end passed in its new form. A3 is running.</div>
     <div class="p">New today: the <b>vol distribution at each timeframe</b> (A1 card) and the <b>C.OG coverage check</b>. The short end ("1-5 min") comes back in a simpler form, there's a "build-up" variable for his "pre-positioning", a second baseline (our forecast), and the fade-or-continuation tests no longer depend on beating the HAR model first. Earlier:</div>
     <div class="p">A1 is done: ten years of 1-minute prices for EURUSD, GBPUSD, gold and NQ were turned into volatility at six horizons. A second round of data checks found the prices match a separately downloaded copy on 100% of shared minutes, with no impossible bars or crossed quotes, and the release calendar's clock is right. The only fix was taking five NQ days when US markets were shut out of the data. A2 got three tries at removing the daily rhythm. The third, with the top 1% of surprise days set aside, came close on FX (EURUSD 1.41, GBPUSD 1.35 against a 1.5 limit) but missed the daily-cycle check by a hair (0.053 and 0.055 against 0.05). Gold (1.54) and NQ (3.91) missed clearly. We said run 3 was the last, so the 5-minute horizon is recorded as too clock-driven to use in that form.</div>
     <div class="steps">
       <div class="step"><b>A1 · Build the vol surface</b><span class="chip c-done">done + distribution shown</span></div>
       <div class="step"><b>C.OG coverage check</b><span class="chip c-done">done: 4 fixes</span></div>
-      <div class="step"><b>A1b · Timeframes against each other</b><span class="chip c-wait">brief ready, waiting for go</span></div>
+      <div class="step"><b>A1b · Timeframes against each other</b><span class="chip c-done">done: 5 min back</span></div>
       <div class="step"><b>Data checks, round 2</b><span class="chip c-done">done: prices clean</span></div>
       <div class="step"><b>A2 · Remove the time-of-day pattern</b><span class="chip c-fail">closed: 5-min horizon dropped</span></div>
-      <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-wait">brief revised, waiting for go</span></div>
+      <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-wait">running</span></div>
       <div class="step"><b>A4 · Vol states and transitions</b><span class="chip c-wait">not started</span></div>
     </div>
     <div class="note">Programme: <code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code> (the plan, built from C.OG's message: "from 1-5 min all the way to 1-4 weeks… first derivatives… second derivative"). Register row <code>vol-term-structure-surface</code>. Data window 2016-10-03 to 2026-08-20; the lockbox after 2026-08-21 is untouched.</div>
@@ -157,6 +157,24 @@
     </div>
   </div>
 
+  <!-- A1b -->
+  <div class="card" id="a1b">
+    <h2>Step A1b · The timeframes against each other <span class="chip c-done">done: 5-min short end is back</span></h2>
+    <div class="four">
+      <div class="part"><div class="k">What we did</div><div class="p">Every 30 minutes from 07:00 to 21:30 London (about 75,000 moments per instrument), and at each day's end, we read vol on all seven timeframes at once. Then we measured how tightly each pair moves together, how short-term vol looks in calm versus busy regimes, and how often short and long vol disagree. We also built the new <b>same-slot 5-minute</b> reading (this 13:30 against the last 60 days' 13:30s) and ran it through the clock check that failed in A2. Same-moment description only: nothing is scored against what happens next.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p" id="a1bFound"></div></div>
+      <div class="part"><div class="k">Why it matters</div><div class="p">C.OG's short end is back, so A3 can use the full range he described, 5 minutes to 4 weeks. The timeframes are related but far from identical, so the gap between short and long vol is a real quantity, not noise. And a big gap is rare, which is what makes it worth watching. These figures also fix what "2× normal" means before we look at any outcome, so later tests can't pick a threshold that happens to work.</div></div>
+    </div>
+    <h3>How tightly each pair of timeframes moves together</h3>
+    <div class="tabs" id="tabsA1b"></div>
+    <div class="tw"><table id="tbCorr"></table></div>
+    <div class="look">Correlation of vol between timeframes at the same moment (1 = move as one, 0 = unrelated), after the time-of-day adjustment. Darker cells move more together. Neighbours sit around 0.6–0.8, so about half of what a short timeframe does isn't explained by the next one up. Far-apart timeframes (5 minutes against 4 weeks) are much looser.</div>
+    <div class="part" style="margin-top:10px"><div class="k">Evidence, all four</div>
+      <div class="tw"><table id="tbA1b"></table></div>
+      <div class="note" id="a1bNotes"></div>
+    </div>
+  </div>
+
   <!-- Data checks round 2 -->
   <div class="card" id="dchecks">
     <h2>Data checks, round 2 <span class="chip c-done">done</span></h2>
@@ -214,10 +232,10 @@
 
   <!-- A3 -->
   <div class="card" id="a3">
-    <h2>Step A3 · Level, slope, speed and acceleration <span class="chip c-wait">brief revised, waiting for go</span></h2>
+    <h2>Step A3 · Level, slope, speed and acceleration <span class="chip c-wait">running</span></h2>
     <div class="four">
       <div class="part"><div class="k">What we will do</div><div class="p">For each horizon from 30 minutes up (30m, 2h, 1d, 1w, 2w, 4w, plus a same-time-slot 5-minute version if A1b passes): where vol sits against its own past year (level), short vol compared with long vol (slope), how fast vol is changing (speed), and whether that change is speeding up (acceleration). We'll try a small family of smoothing choices, check how much the four overlap, and confirm each one can be computed live without changing after the fact. New after the coverage check: a <b>build-up</b> reading (the short/long gap widening fast while still small) and a check that we have a past record of our forecast to use as a second baseline. The brief is in the blue card below.</div></div>
-      <div class="part"><div class="k">What we found</div><div class="p">Nothing yet: waiting for your go.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p">Running now (your go, 29 Nov).</div></div>
       <div class="part"><div class="k">Why it matters</div><div class="p">This is the first cheap place the idea can fail. If acceleration turns out to be mostly speed and level in disguise, it isn't a separate signal and gets dropped. The only earlier second-derivative test in this repo (VIX, daily) found nothing.</div></div>
       <div class="part"><div class="k">Evidence</div><div class="p">The settings are planned in the book (§5 A3) and listed in <code>scripts/vol-term-structure/common.py</code>: horizons 30m/2h/1d/1w/2w/4w (5m dropped after A2, may return slot-relative); slope pairs 30m/1d, 2h/1w, 1d/4w (5m/2h dropped); lag ½, 1 or 2 × the horizon; smoothing 3, 5 or 10 steps.</div></div>
     </div>
@@ -239,36 +257,13 @@
   </div>
 
   <div class="card" id="nextrun" style="border-color:var(--blue)">
-    <h2>Next run 1: A1b, the timeframes against each other <span class="chip c-wait">waiting for your go</span></h2>
-    <div class="lead">At the same moment, how does vol on each timeframe relate to vol on every other? And does the 5-minute short end come back if each window is only compared with the same time slot on past days?</div>
-    <div class="four">
-      <div class="part"><div class="k">Why it matters</div><div class="p">C.OG's signal is the gap between short and long vol. If two timeframes move almost together (say 1 week and 4 weeks at 0.95), the gap between them is mostly noise. If they are loosely tied (say 30 minutes and 4 weeks at 0.4), there's room for the gap he describes. Seeing how often, and how far, short vol runs away from long vol also lets us set sensible "ignition" thresholds <i>before</i> any outcome is looked at, so later tests can't be tuned to the answer.</div></div>
-      <div class="part"><div class="k">What we'll do, in order</div><ul class="p">
-        <li><b>Snapshot every 30 minutes</b> (07:00–21:30 London, and at the end of each day for 1 day and up): vol on every timeframe.</li>
-        <li><b>Correlation table:</b> how closely each timeframe moves with every other, per instrument.</li>
-        <li><b>Short given long:</b> the 30-minute and 1-day distributions split into five groups by how high 4-week vol is. Does short vol just scale up in a busy regime, or change shape too?</li>
-        <li><b>How often they disagree:</b> short in its own top 10% while long is in its bottom half (the raw "ignition" shape), and the reverse ("cooling").</li>
-        <li><b>Same-slot 5 minutes:</b> the daily-cycle check that failed in A2, run on the new version.</li>
-      </ul></div>
-      <div class="part"><div class="k">Pass rules, fixed before the run</div><ul class="p">
-        <li>The first four steps are description only: nothing to pass or fail.</li>
-        <li><b>Same-slot 5 minutes comes back</b> only if its daily-cycle bump is &lt; 0.05 <b>and</b> every London hour from 01:00 to 21:00 holds between 0.5× and 2× its fair share of the busiest 10% of readings, per instrument. Otherwise 5 minutes stays out for that instrument.</li>
-        <li>Percentiles use past data only.</li>
-      </ul></div>
-      <div class="part"><div class="k">What we won't do</div><div class="p">Nothing is scored against what happens <i>next</i> ("does high 4-week vol lead to a busy tomorrow?"). That's the forecast test (A5), and it waits for your go.</div></div>
-      <div class="part"><div class="k">The idea worth learning</div><div class="p">Two timeframes that overlap are partly correlated just by arithmetic: the last 30 minutes are part of the last day. So a high 30-minute-to-1-day correlation doesn't by itself mean they tell you the same thing. The gap C.OG watches only matters where the short timeframe moves <i>more</i> than that overlap explains.</div></div>
-      <div class="part"><div class="k">Cost</div><div class="p">About 30–45 minutes on the laptop. Full brief: book &sect;12.</div></div>
-    </div>
-  </div>
-
-  <div class="card" id="nextrun2" style="border-color:var(--blue)">
-    <h2>Next run 2: A3, level, slope, speed and acceleration (revised) <span class="chip c-wait">waiting for your go</span></h2>
+    <h2>Running now: A3, level, slope, speed and acceleration (revised) <span class="chip c-wait">your go, 29 Nov</span></h2>
     <div class="lead">Can level, slope, speed and acceleration of vol be measured reliably, live, from 30 minutes up, and are they really four different things?</div>
     <div class="four">
       <div class="part"><div class="k">Why it matters</div><div class="p">This is the cheapest place C.OG's idea can fail. If acceleration is just speed and level in disguise, it isn't a second derivative worth having. If a variable changes its story when the smoothing changes slightly, or would have read differently live than in hindsight, nothing built on it can be trusted. No forward outcome is scored: this only checks that the measuring tools work.</div></div>
       <div class="part"><div class="k">What we'll do, in order</div><ul class="p">
         <li><b>First, is 30 minutes clean of the clock?</b> The same daily-cycle check that failed at 5 minutes, on the 30-minute vs 1-day gap. An instrument that fails is flagged and its intraday readings are labelled "partly clock" (daily and up unaffected).</li>
-        <li><b>Build the variables</b> at 30m, 2h, 1d, 1w, <b>2w</b> and 4w (plus same-slot 5m if A1b passed): level, slope (30m/1d, 2h/1w, 1d/4w), speed and acceleration, each over 3 lags × 3 smoothings.</li>
+        <li><b>Build the variables</b> at 30m, 2h, 1d, 1w, <b>2w</b> and 4w (plus same-slot 5m, which passed A1b on all four): level, slope (30m/1d, 2h/1w, 1d/4w), speed and acceleration, each over 3 lags × 3 smoothings.</li>
         <li><b>New: the build-up reading</b> (fix 2): the gap's speed in its own top 20% while the gap itself is still below its usual top 20%. We report how often it's on, and how often it's followed by the gap actually opening up. That's a property of the reading itself, not a price outcome.</li>
         <li><b>New: forecast-baseline check</b> (fix 3): does a past record of our expected vol exist for all four from 2016, or can it be rebuilt using only data available at the time?</li>
         <li><b>Live test:</b> recompute on data cut off at three past dates; values must be identical.</li>
@@ -289,7 +284,7 @@
   <div class="qbox">
     <h2>Questions for the owner</h2>
     <ol>
-      <li><b>Go for A1b, then A3 (revised)?</b> The two blue cards above. A1b runs first because it decides whether 5 minutes comes back into A3. Neither scores anything against future prices.</li>
+      <li><b>A1b and A3:</b> you said go on 29 Nov. A1b is done; A3 is running. Nothing is scored against future prices until you say so.</li>
       <li><b>NQ.</b> Its problems sit at the 13:30 data minute and the hour after the cash close. Later, would you like a cash-hours-only NQ version (14:30–21:00 London) as its own small brief, or keep NQ on the 23-hour CFD clock with the "partly clock" label?</li>
       <li><b>Gold's weekday effect</b> looks large lately (Mondays about 1.3×, Wednesdays about 0.8× the average). Keep the weekday factor trailing one year, as now, or shorten it?</li>
       <li><b>The integrity script</b> (<code>node scripts/data_integrity.mjs</code>) hung for 90 minutes on this laptop with no output, and I stopped it. Its last report (2026-11-14) and a direct file check agree that the M1 cache ends 2026-08-20 23:59 UTC. Do you want that script looked at separately?</li>
@@ -495,6 +490,35 @@ function dgMap() {
       document.getElementById('tbDist').innerHTML = `<thead><tr><th>${NAME[n]}</th>${HZ.map(h => `<th>${HN[h]}</th>`).join('')}</tr></thead><tbody>` + rows.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${HZ.map(h => `<td>${fn(h)}</td>`).join('')}</tr>`).join('') + '</tbody>';
     });
     document.getElementById('distNotes').innerHTML = `What it says, on all four. <b>Short windows vary far more:</b> a busy 5-minute window is about 6× a quiet one (9× on NQ); at 4 weeks it's about 2× (3× on NQ). <b>Short windows have fatter tails.</b> <b>Vol clusters at every timeframe:</b> a busy window tends to be followed by another (correlation 0.6–0.85). Speed and acceleration depend on that clustering, but it's the starting fact, not an edge. Much of the 5- and 30-minute spread is the time of day, which A1b's same-slot version takes out. <b>Correcting my first read in chat:</b> "typical vol scaled to a day" rises with the timeframe, but "average vol scaled to a day" is the same on every timeframe, as it has to be. The rise only happens because a median sits below the average when there are big outliers, so it isn't a market effect. Script <code>scripts/vol-term-structure/a1_distribution.py</code>, file <code>tables/a1_distribution_&lt;INSTR&gt;.json</code>.`;
+  }
+
+
+  // ---- A1b ----
+  if (I.EURUSD.a1b) {
+    const A = n => I[n].a1b, HN = ['5 min', '30 min', '2 h', '1 day', '1 wk', '2 wk', '4 wk'];
+    const pass = ok => ok ? '<span class="chip c-done">pass</span>' : '<span class="chip c-fail">fail</span>';
+    tabs(document.getElementById('tabsA1b'), INS, n => NAME[n], n => {
+      const C = A(n).corr.corr;
+      document.getElementById('tbCorr').innerHTML = `<thead><tr><th>${NAME[n]}</th>${HN.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+        C.map((row, i) => `<tr><td>${HN[i]}</td>${row.map((v, j) => `<td style="background:color-mix(in srgb, var(--s1) ${i === j ? 0 : Math.round(Math.max(0, v) * 70)}%, transparent)">${i === j ? '–' : f(v, 2)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    });
+    const S5 = n => A(n).step5_slot_relative_5m, OV = (n, p) => A(n).overlap_check[p], DI = (n, p) => A(n).disagreement[p], SG = n => A(n).sgl.summary;
+    document.getElementById('a1bFound').innerHTML = `<b>The 5-minute short end passes in its same-slot form, on all four</b> (clock check ${INS.map(n => f(S5(n).bump_slot_relative, 3)).join(' / ')} against a 0.05 limit; raw vol scores ${INS.map(n => f(S5(n).bump_raw_same_stat, 2)).join(' / ')}). Neighbouring timeframes move together at about 0.6–0.8. Taking out the minutes they share barely changes that, so it isn't just arithmetic. When 4-week vol is in its top fifth, 30-minute vol is ${INS.map(n => f(SG(n).vol30_adjusted_bp_per_min.median_Q5_over_Q1, 1) + '×').join(' / ')} higher than in the bottom fifth, <b>and more spread out</b>. The "ignition shape" (short vol in its top 10% while long vol is in its bottom half) shows up on only ${INS.map(n => pc(DI(n, '30m/1d').ignition_shape, 1)).join(' / ')} of moments for 30 minutes against 1 day, against 5% if the two were unrelated.`;
+    const rows = [
+      ['Same-slot 5 min: clock check (< 0.05)', n => `${f(S5(n).bump_slot_relative, 3)} ${pass(S5(n).pass_bump)}`],
+      ['…busiest-10% share by hour (each within 0.5–2× of even)', n => `${f(S5(n).hour_ratio_min, 2)}–${f(S5(n).hour_ratio_max, 2)} ${pass(S5(n).pass_hours)}`],
+      ['30 min vs 1 day: together / without shared minutes', n => f(OV(n, '30m/1d').overlapping) + ' / ' + f(OV(n, '30m/1d').non_overlapping)],
+      ['1 day vs 4 weeks: together / without shared minutes', n => f(OV(n, '1d/4w').overlapping) + ' / ' + f(OV(n, '1d/4w').non_overlapping)],
+      ['1 week vs 4 weeks: together / without shared minutes', n => f(OV(n, '1w/4w').overlapping) + ' / ' + f(OV(n, '1w/4w').non_overlapping)],
+      ['30 min, busy vs calm regime (top ÷ bottom 4-week fifth)', n => f(SG(n).vol30_adjusted_bp_per_min.median_Q5_over_Q1) + '×'],
+      ['…its spread (busy ÷ quiet window), calm → busy regime', n => f(SG(n).vol30_adjusted_bp_per_min.width_Q1) + ' → ' + f(SG(n).vol30_adjusted_bp_per_min.width_Q5)],
+      ['Ignition shape: same-slot 5 min / 30 min vs 1 day / 1 day vs 4 weeks', n => ['5m/2h', '30m/1d', '1d/4w'].map(p => pc(DI(n, p).ignition_shape, 1)).join(' / ')],
+      ['Cooling shape (long high, short low), same pairs', n => ['5m/2h', '30m/1d', '1d/4w'].map(p => pc(DI(n, p).cooling_shape, 1)).join(' / ')],
+      ['30 min vol ÷ 1 day vol: top 5% starts at', n => f(DI(n, '30m/1d').ratio_quantiles.p95) + '×'],
+      ['…share of moments at 2× or more', n => pc(DI(n, '30m/1d').share_ratio_ge['2.0'], 1)],
+      ['Same-slot 5 min ÷ 2 h: share at 2× or more', n => pc(DI(n, '5m/2h').share_ratio_ge['2.0'], 1)]];
+    document.getElementById('tbA1b').innerHTML = `<thead><tr><th>Measure</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rows.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    document.getElementById('a1bNotes').innerHTML = `How to read it. "Without shared minutes" compares the short window with the <i>rest</i> of the long window, so the overlap can't inflate the number. The regime split uses the 4-week reading from the <i>previous</i> day's end, ranked against its own past year, so it only uses what was known at the time. <b>Fixed now for the later ignition test:</b> 30-minute vol at 1.5× the 1-day level is roughly the top 5% of moments, and 2× is roughly the top 1–2%. Thresholds of 2.5–3× will give few events. <b>One limit:</b> the same-slot reading doesn't know about scheduled releases, so payrolls at 13:30 reads hot against ordinary 13:30s. That's what we want when detecting a vol event, and the ignition tests keep release-time events in their own group anyway. The same-slot 5-minute reading already compares with the last ~3 months, so it's used only inside its short-vs-long pair, never as a level. Script <code>scripts/vol-term-structure/a1b_cross_horizon.py</code>, files <code>tables/a1b_cross_horizon_&lt;INSTR&gt;.json</code>, full write-up book &sect;12.`;
   }
 
   // ---- A2 ----

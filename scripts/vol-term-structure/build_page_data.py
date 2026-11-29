@@ -49,6 +49,13 @@ for name in INSTRUMENTS:
             "horizons": {h: {k: v[k] for k in ("pct", "p90_p10", "p99_p50", "median_per_day", "mean_per_day",
                                                 "acf1_logvol", "hist_share", "n_windows")}
                          for h, v in dd["horizons"].items()}}
+    bp = TABLES / f"a1b_cross_horizon_{name}.json"
+    if bp.exists():
+        b = json.loads(bp.read_text())
+        page["instruments"][name]["a1b"] = {k: b[k] for k in ("step5_slot_relative_5m", "overlap_check", "disagreement")}
+        page["instruments"][name]["a1b"]["corr"] = b["correlation"]["intraday_adjusted"]
+        page["instruments"][name]["a1b"]["corr_raw"] = b["correlation"]["intraday_raw"]
+        page["instruments"][name]["a1b"]["sgl"] = {q: v for q, v in b["short_given_long"].items()}
     r3p = TABLES / f"a2_validation_{name}_run3.json"
     if r3p.exists():
         r3 = json.loads(r3p.read_text())
