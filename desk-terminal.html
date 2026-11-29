@@ -834,7 +834,13 @@ async function load() {
   }
   const ok = run?.ok && run.head?.ok;
   D.book = ok ? run.head.book.instruments : {};   // the morning book as written (the record; never edited)
-  D.ccy = ok ? (run.debate?.currency?.view?.currencies ?? Object.fromEntries(Object.entries(run.head.book.currencies ?? {}).map(([k, v]) => [k, { bias: v.bias, why: v.why }]))) : {};
+  // single voice: the Head's book is the currency call (it carries the stability hold, prereg A20); the Currency Manager's ruling only adds
+  // its detail (conviction, drivers, what would flip it) where the two agree on the bias
+  D.ccy = ok ? Object.fromEntries([...new Set([...Object.keys(run.head.book.currencies ?? {}), ...Object.keys(run.debate?.currency?.view?.currencies ?? {})])].map(k => {
+    const hb = run.head.book.currencies?.[k], cm = run.debate?.currency?.view?.currencies?.[k];
+    if (!hb || hb.bias == null) return [k, cm ?? {}];
+    return [k, { ...(cm && cm.bias === hb.bias ? cm : {}), bias: hb.bias, why: hb.why ?? cm?.why, ...(hb.held ? { held: hb.held } : {}), ...(hb.changedBecause ? { changedBecause: hb.changedBecause } : {}), ...(cm && cm.bias !== hb.bias ? { managerBias: cm.bias } : {}) }];
+  })) : {};
   D.ranking = ok ? (run.debate?.currency?.view?.ranking ?? CCYS) : CCYS;
   // the session updates applied on top of the morning book (the live view, /api/desk-update `live`: { INST: { rating, size, from, was, why } }).
   // D.cards is the CURRENT card per market (book + session updates, js/terminal/callOfRecord.js): the one call every tab shows. Before
