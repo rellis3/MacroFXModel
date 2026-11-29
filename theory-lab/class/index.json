@@ -204,6 +204,13 @@
    "lesson": "lessons/decision-trees-random-forests.html"
   },
   {
+   "slug": "deep-q-networks",
+   "title": "Deep Q-Networks, from scratch",
+   "minutes": 20,
+   "blurb": "When the Q-table gets too big to write down: a neural network takes its place, experience replay and a frozen target network keep training stable, and one target and squared error are worked by hand. No maths background needed.",
+   "lesson": "lessons/deep-q-networks.html"
+  },
+  {
    "slug": "delta-hedging-gamma-scalping",
    "title": "Delta hedging and gamma scalping, from scratch",
    "minutes": 20,
