@@ -365,6 +365,13 @@
    "lesson": "lessons/implied-vol-smile-skew.html"
   },
   {
+   "slug": "institutional-kyle-obizhaeva-invariance",
+   "title": "Market microstructure invariance, from scratch",
+   "minutes": 16,
+   "blurb": "Why a giant stock and a tiny one follow the same rule once you measure bets in risk, and how that lets a cost model travel to a thin market. No maths background needed.",
+   "lesson": "lessons/institutional-kyle-obizhaeva-invariance.html"
+  },
+  {
    "slug": "interest-rate-parity",
    "title": "Interest rate parity, from scratch",
    "minutes": 20,

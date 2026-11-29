@@ -1,0 +1,3096 @@
+{
+ "slug": "institutional-kyle-obizhaeva-invariance",
+ "title": "Market microstructure invariance, from scratch",
+ "lesson": "lessons/institutional-kyle-obizhaeva-invariance.html",
+ "minutes": 16,
+ "blurb": "Why a giant stock and a tiny one follow the same rule once you measure bets in risk, and how that lets a cost model travel to a thin market. No maths background needed.",
+ "sources": [
+  "lessons/institutional-kyle-obizhaeva-invariance.html",
+  "js/deskEvidence.js: no entry (lesson badge 'CONCEPT, absent from this codebase', still current)"
+ ],
+ "scenes": [
+  {
+   "title": "Two different worlds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture two stocks. Stock A is a giant. It trades fifty million shares every day. Stock B is small. It trades two hundred thousand.",
+     "do": [
+      {
+       "box": "A",
+       "x": 50,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "A: a mega-cap",
+       "sub": "50,000,000 shares a day",
+       "tone": "blue"
+      },
+      {
+       "box": "B",
+       "x": 430,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "B: a small-cap",
+       "sub": "200,000 shares a day",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "In A, big funds trade blocks of hundreds of thousands of shares, for a few basis points. A basis point is one hundredth of one percent. In B, trading the same share of its daily volume costs many times more.",
+     "do": [
+      {
+       "note": "an",
+       "x": 210,
+       "y": 225,
+       "text": "huge blocks, a few bp",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "bn",
+       "x": 590,
+       "y": 225,
+       "text": "same share of volume:\nmany times the cost",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So the obvious conclusion is that these are two different worlds. You'd calibrate a cost model for each one separately, from its own trading history.",
+     "do": [
+      {
+       "note": "obv",
+       "x": 400,
+       "y": 320,
+       "text": "\"different markets: calibrate each one\"",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "In 2016, Albert Kyle and Anna Obizhaeva asked a sharper question. Are these markets really different? Or are we just measuring them with the wrong ruler?",
+     "speak": "In twenty sixteen, Albert Kyle and Anna Obizhaeva asked a sharper question. Are these markets really different? Or are we just measuring them with the wrong ruler?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 390,
+       "text": "really different, or the wrong ruler?",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The wrong ruler",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an everyday picture. Drop a bowling ball into a bathtub, and a pebble into a swimming pool. Now measure only the height of each splash, in inches.",
+     "do": [
+      {
+       "box": "bb",
+       "x": 60,
+       "y": 70,
+       "w": 310,
+       "h": 90,
+       "text": "bowling ball",
+       "sub": "→ bathtub",
+       "tone": "blue"
+      },
+      {
+       "box": "pb",
+       "x": 430,
+       "y": 70,
+       "w": 310,
+       "h": 90,
+       "text": "pebble",
+       "sub": "→ swimming pool",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The two splashes tell you almost nothing you can compare. The ruler ignores how big the object was, and how big the pool was.",
+     "do": [
+      {
+       "note": "rn",
+       "x": 400,
+       "y": 190,
+       "text": "inches of splash: the wrong unit",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Or think about hearts. A mouse's heart races many times faster than an elephant's. But count in the right unit, beats over a whole lifetime, and most mammals come out roughly the same.",
+     "do": [
+      {
+       "box": "ms",
+       "x": 50,
+       "y": 230,
+       "w": 280,
+       "h": 90,
+       "text": "per minute",
+       "sub": "mouse ≫ elephant",
+       "tone": "purple"
+      },
+      {
+       "box": "lf",
+       "x": 470,
+       "y": 230,
+       "w": 280,
+       "h": 90,
+       "text": "per lifetime",
+       "sub": "roughly the same",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "ms",
+        "lf"
+       ],
+       "label": "right unit",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Kyle and Obizhaeva say trading has the same problem. Shares and dollars are the wrong ruler. The right ruler is risk.",
+     "do": [
+      {
+       "note": "rr",
+       "x": 400,
+       "y": 380,
+       "text": "the right ruler: risk",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where Kyle's lambda stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If you've watched the market microstructure class, you've met Kyle's lambda, from 1985. It says how far the price moves for each unit you trade, in one market.",
+     "speak": "If you've watched the market microstructure class, you've met Kyle's lambda, from nineteen eighty-five. It says how far the price moves for each unit you trade, in one market.",
+     "do": [
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "Δp = λ Q",
+         "a"
+        ],
+        [
+         ",   λ = σv / (2 σu)",
+         "b",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its inputs are the uncertainty about the asset's true value, and the depth of noise trading. Both are simply taken as given, for that one asset.",
+     "do": [
+      {
+       "reveal": "k",
+       "part": "b"
+      },
+      {
+       "hl": "k",
+       "part": "b",
+       "tone": "blue"
+      },
+      {
+       "note": "kn",
+       "x": 400,
+       "y": 125,
+       "text": "inputs taken as given, asset by asset",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So it says nothing about how lambda, or the sizes traders choose, should compare from one asset to the next.",
+     "do": [
+      {
+       "hl": "k"
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 170,
+       "w": 290,
+       "h": 120,
+       "text": "Kyle's lambda",
+       "sub": "one market at a time",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Invariance fills that gap. It's a theory across many assets at once. So it extends Kyle's model. It doesn't replace it, and it doesn't contradict it.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 470,
+       "y": 170,
+       "w": 290,
+       "h": 120,
+       "text": "Invariance",
+       "sub": "across all markets",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ],
+       "label": "extends",
+       "tone": "amber"
+      },
+      {
+       "note": "k3",
+       "x": 400,
+       "y": 350,
+       "text": "an extension, not a replacement",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A bet, measured in risk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, a word. A bet is one decision to buy or sell a position. In practice it's often sliced into many smaller child orders, as in the execution algorithms class.",
+     "do": [
+      {
+       "note": "bt",
+       "x": 400,
+       "y": 40,
+       "text": "a bet = one decision to buy or sell",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 120,
+       "size": 46,
+       "parts": [
+        [
+         "L = ",
+         "l"
+        ],
+        [
+         "Q",
+         "q"
+        ],
+        [
+         " × P",
+         "p",
+         null,
+         true
+        ],
+        [
+         " × σ",
+         "s",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Start with the share count, Q. Ten thousand shares means nothing comparable across a five dollar stock and a five hundred dollar stock.",
+     "do": [
+      {
+       "hl": "L",
+       "part": "q",
+       "tone": "amber"
+      },
+      {
+       "note": "qn",
+       "x": 400,
+       "y": 190,
+       "text": "Q: shares. 10,000 of a $5 stock ≠ 10,000 of a $500 stock",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So multiply by the price, P, to get dollars. That's better.",
+     "do": [
+      {
+       "reveal": "L",
+       "part": "p"
+      },
+      {
+       "hl": "L",
+       "part": "p",
+       "tone": "amber"
+      },
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 235,
+       "text": "× P: now it's dollars",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "But is a dollar size good enough? Think of a million dollars in a calm utility stock, and a million dollars in a wild small-cap. Pause and decide whether they're the same bet.",
+     "speak": "But is a dollar size good enough? Think of a million dollars in a calm utility stock, and a million dollars in a wild small cap. Pause and decide whether they're the same bet.",
+     "ask": {
+      "q": "A million dollars in a calm utility, and a million in a wild small-cap. Same bet?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "They're not. The wild one can lose far more on an ordinary day. It's like ten thousand dollars in a savings account, against ten thousand on one spin of a roulette wheel. So multiply by sigma, the daily volatility: how much the price typically moves in a day.",
+     "do": [
+      {
+       "reveal": "L",
+       "part": "s"
+      },
+      {
+       "hl": "L",
+       "part": "s",
+       "tone": "amber"
+      },
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 280,
+       "text": "× σ: how much it typically moves in a day",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Now L is the bet in dollars of risk transferred. It's how much genuine price risk you're asking someone else to carry. Two bets with the same L carry the same risk, whatever the stock.",
+     "do": [
+      {
+       "hl": "L"
+      },
+      {
+       "box": "Lb",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 90,
+       "text": "L = the bet in dollars of risk",
+       "sub": "same L → same risk, any stock",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "W: the market's fire hose",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now apply the same recipe to the whole market. Price, times V, the average daily volume, times the daily volatility.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 70,
+       "size": 46,
+       "parts": [
+        [
+         "W = P × ",
+         "a"
+        ],
+        [
+         "V",
+         "v",
+         "amber"
+        ],
+        [
+         " × σ",
+         "s"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's W, which they call trading activity. It's how much dollar risk the market transfers on an ordinary day, just from everyone's regular buying and selling.",
+     "do": [
+      {
+       "note": "wn",
+       "x": 400,
+       "y": 130,
+       "text": "W = dollar risk the market moves per day",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of it as the size of a hose. A fire-hose market swallows a big bet without much fuss. A garden-hose market chokes on the same bet.",
+     "do": [
+      {
+       "box": "fh",
+       "x": 60,
+       "y": 180,
+       "w": 310,
+       "h": 100,
+       "text": "high W: fire hose",
+       "sub": "swallows a big bet",
+       "tone": "green"
+      },
+      {
+       "box": "gh",
+       "x": 430,
+       "y": 180,
+       "w": 310,
+       "h": 100,
+       "text": "low W: garden hose",
+       "sub": "chokes on it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Kyle and Obizhaeva also describe W as the speed of the market's own business-time clock. And here's the bold part. W is the only number about the asset that the theory needs.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 80,
+       "y": 300,
+       "s": 0.85,
+       "tone": "blue",
+       "label": "business time"
+      },
+      {
+       "note": "wo",
+       "x": 450,
+       "y": 350,
+       "text": "the only asset-specific input",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two stocks, in numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use the lesson's numbers. Stock A: a price of 150 dollars, fifty million shares a day, and 25% volatility a year.",
+     "speak": "Let's use the lesson's numbers. Stock A: a price of 150 dollars, fifty million shares a day, and 25 percent volatility a year.",
+     "do": [
+      {
+       "box": "A",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 120,
+       "text": "A: $150 · 50,000,000 a day\n25% a year",
+       "size": 21,
+       "tone": "blue",
+       "sub": "σ = ?"
+      }
+     ]
+    },
+    {
+     "say": "To get daily volatility, divide the yearly figure by the square root of 252, the trading days in a year. For A, that's about 1.575% a day.",
+     "speak": "To get daily volatility, divide the yearly figure by the square root of 252, the trading days in a year. For A, that's about 1 point five seven five percent a day.",
+     "do": [
+      {
+       "sub": "A",
+       "text": "σ = 0.25 / √252 ≈ 1.575% a day"
+      }
+     ]
+    },
+    {
+     "say": "So W for A is 150, times fifty million, times 0.01575. That's about 118 million dollars of risk a day.",
+     "speak": "So W for A is 150, times fifty million, times nought point nought one five seven five. That's about 118 million dollars of risk a day.",
+     "do": [
+      {
+       "note": "wa",
+       "x": 215,
+       "y": 225,
+       "text": "W(A) ≈ 1.181 × 10⁸",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Stock B: 20 dollars, two hundred thousand shares a day, and 45% a year, which is 2.835% a day. W for B is about 113 thousand dollars.",
+     "speak": "Stock B: 20 dollars, two hundred thousand shares a day, and 45 percent a year, which is 2 point eight three five percent a day. W for B is about 113 thousand dollars.",
+     "do": [
+      {
+       "box": "B",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 120,
+       "text": "B: $20 · 200,000 a day\n45% a year",
+       "size": 21,
+       "tone": "purple",
+       "sub": "σ ≈ 2.835% a day"
+      },
+      {
+       "note": "wb",
+       "x": 585,
+       "y": 225,
+       "text": "W(B) ≈ 1.134 × 10⁵",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Divide one by the other. Stock A is roughly 1,042 times as active as stock B.",
+     "speak": "Divide one by the other. Stock A is roughly one thousand and forty-two times as active as stock B.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 330,
+       "size": 44,
+       "tone": "amber",
+       "parts": [
+        [
+         "W(A) / W(B) ≈ 1,042",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How the gap splits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the big question. A is about a thousand times as active. Common sense says its typical bet should be about a thousand times bigger. Is it? Pause and decide.",
+     "ask": {
+      "q": "A market is 1,000 times as active. Is its typical bet 1,000 times bigger?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 50,
+       "text": "1,000× the activity → 1,000× bigger bets?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No. Invariance says the typical bet grows only as W to the power one-third, the cube root. And the number of bets per day grows as W to the power two-thirds.",
+     "speak": "No. Invariance says the typical bet grows only as W to the power one third, the cube root. And the number of bets per day grows as W to the power two thirds.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 130,
+       "size": 40,
+       "parts": [
+        [
+         "γ ∝ W^⅔",
+         "g",
+         "blue"
+        ],
+        [
+         "   and   ",
+         "sp"
+        ],
+        [
+         "L* ∝ W^⅓",
+         "l",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Gamma is the number of separate bets placed in a day. L star is the typical bet size, in dollars of risk.",
+     "do": [
+      {
+       "note": "gn",
+       "x": 225,
+       "y": 185,
+       "text": "γ: bets per day",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "ln",
+       "x": 580,
+       "y": 185,
+       "text": "L*: typical bet, in risk",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The two powers add up to one. So bets per day, times the typical bet, still grows exactly in step with W.",
+     "do": [
+      {
+       "note": "add",
+       "x": 400,
+       "y": 245,
+       "text": "⅔ + ⅓ = 1:  γ × L* grows like W",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "For a thousand, the cube root is ten, and ten squared is a hundred. So bets about ten times bigger, and about a hundred times more of them. Ten times a hundred is a thousand.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 90,
+       "y": 300,
+       "w": 290,
+       "h": 100,
+       "text": "bets 10× bigger",
+       "sub": "1,000^⅓ = 10",
+       "tone": "purple"
+      },
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 300,
+       "w": 290,
+       "h": 100,
+       "text": "100× more bets",
+       "sub": "1,000^⅔ = 100",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The scaling picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here it is on a chart. Both axes are on a log scale, so each step is ten times bigger than the last.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 30,
+       "w": 520,
+       "h": 395,
+       "title": "relative scale vs. trading activity W",
+       "xd": [
+        4,
+        9.2
+       ],
+       "yd": [
+        0,
+        5.3
+       ],
+       "pl": 62,
+       "yt": [
+        [
+         0,
+         "1×"
+        ],
+        [
+         1,
+         "10×"
+        ],
+        [
+         2,
+         "100×"
+        ],
+        [
+         3,
+         "1,000×"
+        ],
+        [
+         4,
+         "10⁴×"
+        ],
+        [
+         5,
+         "10⁵×"
+        ]
+       ],
+       "xt": [
+        [
+         4,
+         "10⁴"
+        ],
+        [
+         5,
+         "10⁵"
+        ],
+        [
+         6,
+         "10⁶"
+        ],
+        [
+         7,
+         "10⁷"
+        ],
+        [
+         8,
+         "10⁸"
+        ],
+        [
+         9,
+         "10⁹"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If bets grew one for one with activity, you'd follow this dashed line.",
+     "do": [
+      {
+       "series": "n",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         0
+        ],
+        [
+         9,
+         5
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "naive 1-to-1",
+       "lat": [
+        6.9,
+        2.9
+       ],
+       "ldx": -62,
+       "ldy": -4
+      }
+     ]
+    },
+    {
+     "say": "The bets-per-day line climbs at two-thirds of that slope. The typical bet line climbs at only one-third.",
+     "speak": "The bets-per-day line climbs at two thirds of that slope. The typical bet line climbs at only one third.",
+     "do": [
+      {
+       "series": "g",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         0
+        ],
+        [
+         9,
+         3.333
+        ]
+       ],
+       "tone": "blue",
+       "label": "bets per day: ⅔",
+       "lat": [
+        6.6,
+        1.73
+       ],
+       "ldx": -14,
+       "ldy": -20
+      },
+      {
+       "series": "l",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         0
+        ],
+        [
+         9,
+         1.667
+        ]
+       ],
+       "tone": "purple",
+       "label": "typical bet: ⅓",
+       "lat": [
+        6.6,
+        0.87
+       ],
+       "ldx": 10,
+       "ldy": -20
+      }
+     ]
+    },
+    {
+     "say": "Now mark our two stocks. B sits here, and A about three powers of ten further right. Across that gap, the typical bet rises about 10.1 times, and bets per day about 102.8 times. And 10.1 times 102.8 is about 1,042.",
+     "speak": "Now mark our two stocks. B sits here, and A about three powers of ten further right. Across that gap, the typical bet rises about 10 point one times, and bets per day about 102 point eight times. And 10 point one times 102 point eight is about one thousand and forty-two.",
+     "do": [
+      {
+       "dot": "gb",
+       "chart": "c",
+       "at": [
+        5.054613054556888,
+        0.703
+       ],
+       "text": "B",
+       "tone": "blue"
+      },
+      {
+       "dot": "ga",
+       "chart": "c",
+       "at": [
+        8.07234182151732,
+        2.715
+       ],
+       "text": "A",
+       "tone": "blue"
+      },
+      {
+       "dot": "lb",
+       "chart": "c",
+       "at": [
+        5.054613054556888,
+        0.352
+       ],
+       "text": "",
+       "tone": "purple"
+      },
+      {
+       "dot": "la",
+       "chart": "c",
+       "at": [
+        8.07234182151732,
+        1.357
+       ],
+       "text": "",
+       "tone": "purple"
+      },
+      {
+       "box": "r1",
+       "x": 580,
+       "y": 80,
+       "w": 190,
+       "h": 80,
+       "text": "bet size",
+       "sub": "× 10.1",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "r2",
+       "x": 580,
+       "y": 180,
+       "w": 190,
+       "h": 80,
+       "text": "bets a day",
+       "sub": "× 102.8",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "r3",
+       "x": 580,
+       "y": 280,
+       "w": 190,
+       "h": 80,
+       "text": "activity",
+       "sub": "× 1,042",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Even doubling activity shows it. Bets get only 1.26 times bigger, but there are 1.587 times as many. Most of a busier market's extra activity is more bets, not bigger ones.",
+     "speak": "Even doubling activity shows it. Bets get only 1 point two six times bigger, but there are 1 point five eight seven times as many. Most of a busier market's extra activity is more bets, not bigger ones.",
+     "do": [
+      {
+       "note": "dbl",
+       "x": 675,
+       "y": 400,
+       "text": "more bets,\nnot bigger ones",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the thirds come from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where do one-third and two-thirds come from? Start from business time. A busy market's clock ticks faster, with one tick per bet.",
+     "speak": "Where do one third and two thirds come from? Start from business time. A busy market's clock ticks faster, with one tick per bet.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 40,
+       "y": 50,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "one tick per bet"
+      }
+     ]
+    },
+    {
+     "say": "Over one tick, the price moves about sigma divided by the square root of gamma, not a whole day's sigma.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 470,
+       "y": 80,
+       "size": 32,
+       "parts": [
+        [
+         "move per tick ≈ σ / √γ",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The hypothesis is that the risk a bet carries per tick, L over the square root of gamma, has the same distribution in every market.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 470,
+       "y": 150,
+       "size": 32,
+       "parts": [
+        [
+         "L / √γ",
+         "a",
+         "amber"
+        ],
+        [
+         "  = the same everywhere",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add one accounting fact. A day's activity is the number of bets times the typical bet, so W is proportional to gamma times L star.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 225,
+       "size": 32,
+       "parts": [
+        [
+         "W ∝ γ × L*",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If L star grows like the square root of gamma, then W grows like gamma to the power three-halves. Turn that around. Gamma grows as W to the two-thirds, and L star as W to the one-third.",
+     "speak": "If L star grows like the square root of gamma, then W grows like gamma to the power three halves. Turn that around. Gamma grows as W to the two thirds, and L star as W to the one third.",
+     "do": [
+      {
+       "eq": "e4",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "L* ∝ √γ",
+         "a"
+        ],
+        [
+         "  →  W ∝ γ^1.5",
+         "b"
+        ],
+        [
+         "  →  γ ∝ W^⅔,  L* ∝ W^⅓",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Be honest about what that is. The powers follow from the hypothesis, but the hypothesis itself is an empirical claim, tested on data rather than proven. Their later work reaches the same powers another way: relabelling units, as a stock split does, shouldn't change the answer.",
+     "do": [
+      {
+       "note": "hon",
+       "x": 400,
+       "y": 360,
+       "text": "the powers follow from the hypothesis;",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "hon2",
+       "x": 400,
+       "y": 395,
+       "text": "the hypothesis is tested, not proven",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A bigger slice of a thin day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now divide a typical bet by the whole day's volume. That gives its share of the day.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 70,
+       "size": 38,
+       "parts": [
+        [
+         "Q* / V",
+         "a"
+        ],
+        [
+         " = L* / W",
+         "b",
+         null,
+         true
+        ],
+        [
+         "  ∝  W^(−⅔)",
+         "c",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Multiply top and bottom by price and volatility, and it becomes L star over W.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "b"
+      },
+      {
+       "hl": "v",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "L star grows as W to the one-third, so dividing by W leaves W to the minus two-thirds. The share shrinks as the market gets busier.",
+     "speak": "L star grows as W to the one third, so dividing by W leaves W to the minus two thirds. The share shrinks as the market gets busier.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "c"
+      },
+      {
+       "hl": "v",
+       "part": "c",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So in a busy market, a typical bet is a tiny slice of the day. In a thin market, it's a much bigger slice.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "box": "sa",
+       "x": 60,
+       "y": 150,
+       "w": 310,
+       "h": 110,
+       "text": "busy A",
+       "sub": "a tiny slice of the day",
+       "tone": "blue"
+      },
+      {
+       "box": "sb",
+       "x": 430,
+       "y": 150,
+       "w": 310,
+       "h": 110,
+       "text": "thin B",
+       "sub": "a much bigger slice",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "For our two stocks, B's typical bet is about 103 times as large a share of B's volume as A's typical bet is of A's.",
+     "do": [
+      {
+       "note": "103",
+       "x": 400,
+       "y": 330,
+       "text": "B's typical bet: ≈ 103× bigger share of its day",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One shape, everywhere",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far we've only placed the typical bet. The full hypothesis is stronger. It's about the whole spread of bet sizes, including the rare giant ones. Take each bet's L, and divide it by its own market's W to the one-third. Call that z, the standardized bet size.",
+     "speak": "So far we've only placed the typical bet. The full hypothesis is stronger. It's about the whole spread of bet sizes, including the rare giant ones. Take each bet's L, and divide it by its own market's W to the one third. Call that z, the standardized bet size.",
+     "do": [
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 180,
+       "size": 44,
+       "parts": [
+        [
+         "z = L / W^⅓",
+         "a",
+         "amber"
+        ],
+        [
+         "  = (Q/V) × W^⅔",
+         "b"
+        ]
+       ]
+      },
+      {
+       "note": "zn",
+       "x": 400,
+       "y": 250,
+       "text": "z: a bet sized against its own market",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Measured in dollars, bets from three markets sit in completely different places. A micro-cap, a mid-cap and a mega-cap have no common scale.",
+     "speak": "Measured in dollars, bets from three markets sit in completely different places. A micro-cap, a mid cap and a mega cap have no common scale.",
+     "do": [
+      {
+       "hide": "z"
+      },
+      {
+       "hide": "zn"
+      },
+      {
+       "chart": "t",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 190,
+       "title": "raw bet size in dollars (stylized)",
+       "xd": [
+        1.5,
+        8
+       ],
+       "yd": [
+        0,
+        1.25
+       ],
+       "pl": 30,
+       "yt": [],
+       "xt": [
+        [
+         2,
+         "smaller"
+        ],
+        [
+         7.6,
+         "bigger"
+        ]
+       ]
+      },
+      {
+       "series": "t1",
+       "chart": "t",
+       "pts": [
+        [
+         1.6,
+         0.0198
+        ],
+        [
+         1.67,
+         0.0291
+        ],
+        [
+         1.74,
+         0.0418
+        ],
+        [
+         1.81,
+         0.0589
+        ],
+        [
+         1.88,
+         0.0814
+        ],
+        [
+         1.95,
+         0.1103
+        ],
+        [
+         2.02,
+         0.1465
+        ],
+        [
+         2.09,
+         0.1909
+        ],
+        [
+         2.16,
+         0.2439
+        ],
+        [
+         2.23,
+         0.3055
+        ],
+        [
+         2.3,
+         0.3753
+        ],
+        [
+         2.37,
+         0.4521
+        ],
+        [
+         2.44,
+         0.5341
+        ],
+        [
+         2.51,
+         0.6187
+        ],
+        [
+         2.58,
+         0.7027
+        ],
+        [
+         2.65,
+         0.7827
+        ],
+        [
+         2.72,
+         0.8549
+        ],
+        [
+         2.79,
+         0.9156
+        ],
+        [
+         2.86,
+         0.9616
+        ],
+        [
+         2.93,
+         0.9902
+        ],
+        [
+         3.0,
+         1.0
+        ],
+        [
+         3.07,
+         0.9902
+        ],
+        [
+         3.14,
+         0.9616
+        ],
+        [
+         3.21,
+         0.9156
+        ],
+        [
+         3.28,
+         0.8549
+        ],
+        [
+         3.35,
+         0.7827
+        ],
+        [
+         3.42,
+         0.7027
+        ],
+        [
+         3.49,
+         0.6187
+        ],
+        [
+         3.56,
+         0.5341
+        ],
+        [
+         3.63,
+         0.4521
+        ],
+        [
+         3.7,
+         0.3753
+        ],
+        [
+         3.77,
+         0.3055
+        ],
+        [
+         3.84,
+         0.2439
+        ],
+        [
+         3.91,
+         0.1909
+        ],
+        [
+         3.98,
+         0.1465
+        ],
+        [
+         4.05,
+         0.1103
+        ],
+        [
+         4.12,
+         0.0814
+        ],
+        [
+         4.19,
+         0.0589
+        ],
+        [
+         4.26,
+         0.0418
+        ],
+        [
+         4.33,
+         0.0291
+        ],
+        [
+         4.4,
+         0.0198
+        ]
+       ],
+       "tone": "purple",
+       "label": "micro-cap",
+       "lat": [
+        3.0,
+        1.0
+       ]
+      },
+      {
+       "series": "t2",
+       "chart": "t",
+       "pts": [
+        [
+         3.3,
+         0.0198
+        ],
+        [
+         3.37,
+         0.0291
+        ],
+        [
+         3.44,
+         0.0418
+        ],
+        [
+         3.51,
+         0.0589
+        ],
+        [
+         3.58,
+         0.0814
+        ],
+        [
+         3.65,
+         0.1103
+        ],
+        [
+         3.72,
+         0.1465
+        ],
+        [
+         3.79,
+         0.1909
+        ],
+        [
+         3.86,
+         0.2439
+        ],
+        [
+         3.93,
+         0.3055
+        ],
+        [
+         4.0,
+         0.3753
+        ],
+        [
+         4.07,
+         0.4521
+        ],
+        [
+         4.14,
+         0.5341
+        ],
+        [
+         4.21,
+         0.6187
+        ],
+        [
+         4.28,
+         0.7027
+        ],
+        [
+         4.35,
+         0.7827
+        ],
+        [
+         4.42,
+         0.8549
+        ],
+        [
+         4.49,
+         0.9156
+        ],
+        [
+         4.56,
+         0.9616
+        ],
+        [
+         4.63,
+         0.9902
+        ],
+        [
+         4.7,
+         1.0
+        ],
+        [
+         4.77,
+         0.9902
+        ],
+        [
+         4.84,
+         0.9616
+        ],
+        [
+         4.91,
+         0.9156
+        ],
+        [
+         4.98,
+         0.8549
+        ],
+        [
+         5.05,
+         0.7827
+        ],
+        [
+         5.12,
+         0.7027
+        ],
+        [
+         5.19,
+         0.6187
+        ],
+        [
+         5.26,
+         0.5341
+        ],
+        [
+         5.33,
+         0.4521
+        ],
+        [
+         5.4,
+         0.3753
+        ],
+        [
+         5.47,
+         0.3055
+        ],
+        [
+         5.54,
+         0.2439
+        ],
+        [
+         5.61,
+         0.1909
+        ],
+        [
+         5.68,
+         0.1465
+        ],
+        [
+         5.75,
+         0.1103
+        ],
+        [
+         5.82,
+         0.0814
+        ],
+        [
+         5.89,
+         0.0589
+        ],
+        [
+         5.96,
+         0.0418
+        ],
+        [
+         6.03,
+         0.0291
+        ],
+        [
+         6.1,
+         0.0198
+        ]
+       ],
+       "tone": "blue",
+       "label": "mid-cap",
+       "lat": [
+        4.7,
+        1.0
+       ]
+      },
+      {
+       "series": "t3",
+       "chart": "t",
+       "pts": [
+        [
+         5.0,
+         0.0198
+        ],
+        [
+         5.07,
+         0.0291
+        ],
+        [
+         5.14,
+         0.0418
+        ],
+        [
+         5.21,
+         0.0589
+        ],
+        [
+         5.28,
+         0.0814
+        ],
+        [
+         5.35,
+         0.1103
+        ],
+        [
+         5.42,
+         0.1465
+        ],
+        [
+         5.49,
+         0.1909
+        ],
+        [
+         5.56,
+         0.2439
+        ],
+        [
+         5.63,
+         0.3055
+        ],
+        [
+         5.7,
+         0.3753
+        ],
+        [
+         5.77,
+         0.4521
+        ],
+        [
+         5.84,
+         0.5341
+        ],
+        [
+         5.91,
+         0.6187
+        ],
+        [
+         5.98,
+         0.7027
+        ],
+        [
+         6.05,
+         0.7827
+        ],
+        [
+         6.12,
+         0.8549
+        ],
+        [
+         6.19,
+         0.9156
+        ],
+        [
+         6.26,
+         0.9616
+        ],
+        [
+         6.33,
+         0.9902
+        ],
+        [
+         6.4,
+         1.0
+        ],
+        [
+         6.47,
+         0.9902
+        ],
+        [
+         6.54,
+         0.9616
+        ],
+        [
+         6.61,
+         0.9156
+        ],
+        [
+         6.68,
+         0.8549
+        ],
+        [
+         6.75,
+         0.7827
+        ],
+        [
+         6.82,
+         0.7027
+        ],
+        [
+         6.89,
+         0.6187
+        ],
+        [
+         6.96,
+         0.5341
+        ],
+        [
+         7.03,
+         0.4521
+        ],
+        [
+         7.1,
+         0.3753
+        ],
+        [
+         7.17,
+         0.3055
+        ],
+        [
+         7.24,
+         0.2439
+        ],
+        [
+         7.31,
+         0.1909
+        ],
+        [
+         7.38,
+         0.1465
+        ],
+        [
+         7.45,
+         0.1103
+        ],
+        [
+         7.52,
+         0.0814
+        ],
+        [
+         7.59,
+         0.0589
+        ],
+        [
+         7.66,
+         0.0418
+        ],
+        [
+         7.73,
+         0.0291
+        ],
+        [
+         7.8,
+         0.0198
+        ]
+       ],
+       "tone": "green",
+       "label": "mega-cap",
+       "lat": [
+        6.4,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now divide each bet by its own market's W to the one-third. The claim is they land on one shared shape: the same centre, spread and tails, across stocks, venues and decades.",
+     "speak": "Now divide each bet by its own market's W to the one third. The claim is they land on one shared shape: the same centre, spread and tails, across stocks, venues and decades.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 40,
+       "y": 235,
+       "w": 720,
+       "h": 190,
+       "title": "standardized bet size z (stylized)",
+       "xd": [
+        1.5,
+        8
+       ],
+       "yd": [
+        0,
+        1.25
+       ],
+       "pl": 30,
+       "yt": [],
+       "xt": [
+        [
+         2,
+         "smaller"
+        ],
+        [
+         7.6,
+         "bigger"
+        ]
+       ]
+      },
+      {
+       "series": "b1",
+       "chart": "b",
+       "pts": [
+        [
+         3.1,
+         0.014
+        ],
+        [
+         3.178,
+         0.0213
+        ],
+        [
+         3.255,
+         0.0319
+        ],
+        [
+         3.333,
+         0.0466
+        ],
+        [
+         3.41,
+         0.0667
+        ],
+        [
+         3.488,
+         0.0933
+        ],
+        [
+         3.565,
+         0.1277
+        ],
+        [
+         3.643,
+         0.1709
+        ],
+        [
+         3.72,
+         0.2236
+        ],
+        [
+         3.798,
+         0.2862
+        ],
+        [
+         3.875,
+         0.3583
+        ],
+        [
+         3.953,
+         0.4387
+        ],
+        [
+         4.03,
+         0.5254
+        ],
+        [
+         4.107,
+         0.6153
+        ],
+        [
+         4.185,
+         0.7048
+        ],
+        [
+         4.263,
+         0.7895
+        ],
+        [
+         4.34,
+         0.865
+        ],
+        [
+         4.418,
+         0.927
+        ],
+        [
+         4.495,
+         0.9715
+        ],
+        [
+         4.572,
+         0.9958
+        ],
+        [
+         4.65,
+         0.9983
+        ],
+        [
+         4.728,
+         0.9789
+        ],
+        [
+         4.805,
+         0.9387
+        ],
+        [
+         4.883,
+         0.8804
+        ],
+        [
+         4.96,
+         0.8075
+        ],
+        [
+         5.037,
+         0.7245
+        ],
+        [
+         5.115,
+         0.6357
+        ],
+        [
+         5.193,
+         0.5455
+        ],
+        [
+         5.27,
+         0.4578
+        ],
+        [
+         5.348,
+         0.3758
+        ],
+        [
+         5.425,
+         0.3017
+        ],
+        [
+         5.503,
+         0.2369
+        ],
+        [
+         5.58,
+         0.1819
+        ],
+        [
+         5.658,
+         0.1366
+        ],
+        [
+         5.735,
+         0.1004
+        ],
+        [
+         5.812,
+         0.0721
+        ],
+        [
+         5.89,
+         0.0507
+        ],
+        [
+         5.968,
+         0.0348
+        ],
+        [
+         6.045,
+         0.0234
+        ],
+        [
+         6.123,
+         0.0154
+        ],
+        [
+         6.2,
+         0.0099
+        ]
+       ],
+       "tone": "purple"
+      },
+      {
+       "series": "b2",
+       "chart": "b",
+       "pts": [
+        [
+         3.2,
+         0.0111
+        ],
+        [
+         3.275,
+         0.0172
+        ],
+        [
+         3.35,
+         0.0261
+        ],
+        [
+         3.425,
+         0.0387
+        ],
+        [
+         3.5,
+         0.0561
+        ],
+        [
+         3.575,
+         0.0796
+        ],
+        [
+         3.65,
+         0.1103
+        ],
+        [
+         3.725,
+         0.1494
+        ],
+        [
+         3.8,
+         0.1979
+        ],
+        [
+         3.875,
+         0.2563
+        ],
+        [
+         3.95,
+         0.3247
+        ],
+        [
+         4.025,
+         0.402
+        ],
+        [
+         4.1,
+         0.4868
+        ],
+        [
+         4.175,
+         0.5762
+        ],
+        [
+         4.25,
+         0.667
+        ],
+        [
+         4.325,
+         0.7548
+        ],
+        [
+         4.4,
+         0.8353
+        ],
+        [
+         4.475,
+         0.9037
+        ],
+        [
+         4.55,
+         0.956
+        ],
+        [
+         4.625,
+         0.9888
+        ],
+        [
+         4.7,
+         1.0
+        ],
+        [
+         4.775,
+         0.9888
+        ],
+        [
+         4.85,
+         0.956
+        ],
+        [
+         4.925,
+         0.9037
+        ],
+        [
+         5.0,
+         0.8353
+        ],
+        [
+         5.075,
+         0.7548
+        ],
+        [
+         5.15,
+         0.667
+        ],
+        [
+         5.225,
+         0.5762
+        ],
+        [
+         5.3,
+         0.4868
+        ],
+        [
+         5.375,
+         0.402
+        ],
+        [
+         5.45,
+         0.3247
+        ],
+        [
+         5.525,
+         0.2563
+        ],
+        [
+         5.6,
+         0.1979
+        ],
+        [
+         5.675,
+         0.1494
+        ],
+        [
+         5.75,
+         0.1103
+        ],
+        [
+         5.825,
+         0.0796
+        ],
+        [
+         5.9,
+         0.0561
+        ],
+        [
+         5.975,
+         0.0387
+        ],
+        [
+         6.05,
+         0.0261
+        ],
+        [
+         6.125,
+         0.0172
+        ],
+        [
+         6.2,
+         0.0111
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "series": "b3",
+       "chart": "b",
+       "pts": [
+        [
+         3.3,
+         0.0092
+        ],
+        [
+         3.375,
+         0.0146
+        ],
+        [
+         3.45,
+         0.0225
+        ],
+        [
+         3.525,
+         0.0339
+        ],
+        [
+         3.6,
+         0.0498
+        ],
+        [
+         3.675,
+         0.0717
+        ],
+        [
+         3.75,
+         0.1007
+        ],
+        [
+         3.825,
+         0.1381
+        ],
+        [
+         3.9,
+         0.1851
+        ],
+        [
+         3.975,
+         0.2423
+        ],
+        [
+         4.05,
+         0.3099
+        ],
+        [
+         4.125,
+         0.3872
+        ],
+        [
+         4.2,
+         0.4725
+        ],
+        [
+         4.275,
+         0.5633
+        ],
+        [
+         4.35,
+         0.6559
+        ],
+        [
+         4.425,
+         0.7461
+        ],
+        [
+         4.5,
+         0.8291
+        ],
+        [
+         4.575,
+         0.8999
+        ],
+        [
+         4.65,
+         0.9542
+        ],
+        [
+         4.725,
+         0.9884
+        ],
+        [
+         4.8,
+         1.0
+        ],
+        [
+         4.875,
+         0.9884
+        ],
+        [
+         4.95,
+         0.9542
+        ],
+        [
+         5.025,
+         0.8999
+        ],
+        [
+         5.1,
+         0.8291
+        ],
+        [
+         5.175,
+         0.7461
+        ],
+        [
+         5.25,
+         0.6559
+        ],
+        [
+         5.325,
+         0.5633
+        ],
+        [
+         5.4,
+         0.4725
+        ],
+        [
+         5.475,
+         0.3872
+        ],
+        [
+         5.55,
+         0.3099
+        ],
+        [
+         5.625,
+         0.2423
+        ],
+        [
+         5.7,
+         0.1851
+        ],
+        [
+         5.775,
+         0.1381
+        ],
+        [
+         5.85,
+         0.1007
+        ],
+        [
+         5.925,
+         0.0717
+        ],
+        [
+         6.0,
+         0.0498
+        ],
+        [
+         6.075,
+         0.0339
+        ],
+        [
+         6.15,
+         0.0225
+        ],
+        [
+         6.225,
+         0.0146
+        ],
+        [
+         6.3,
+         0.0092
+        ]
+       ],
+       "tone": "green",
+       "label": "one shared shape",
+       "lat": [
+        6.3,
+        0.75
+       ],
+       "ldx": 70,
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "These pictures are stylized, not fitted to real trades. Real data shows genuine scatter around the overlap, not a perfect match.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "What it means for cost",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now cost. The market impact class gave us the square-root law. Cost grows with sigma, times the square root of trade size over daily volume.",
+     "speak": "Now cost. The market impact class gave us the square root law. Cost grows with sigma, times the square root of trade size over daily volume.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 50,
+       "size": 36,
+       "parts": [
+        [
+         "cost ≈ ",
+         "a"
+        ],
+        [
+         "Y",
+         "y"
+        ],
+        [
+         " × σ × √(Q / V)",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Y is a constant a desk would calibrate. The lesson sets it to one, for illustration. In Kyle and Obizhaeva's own version, the W terms cancel and leave this same benchmark.",
+     "do": [
+      {
+       "hl": "c",
+       "part": "y",
+       "tone": "blue"
+      },
+      {
+       "note": "yn",
+       "x": 400,
+       "y": 100,
+       "text": "Y = 1 here, for illustration",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Trade 1% of a day's volume in each stock. In A, that's 10,000 times 0.01575 times the square root of 0.01. About 15.7 basis points.",
+     "speak": "Trade 1 percent of a day's volume in each stock. In A, that's 10,000 times nought point nought one five seven five times the square root of nought point nought one. About 15 point seven basis points.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 125,
+       "w": 330,
+       "h": 300,
+       "title": "cost at 1% of volume (bp)",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        34
+       ],
+       "pl": 40,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "A"
+        ],
+        [
+         2,
+         "B"
+        ]
+       ]
+      },
+      {
+       "bars": "ka",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         15.7,
+         "15.7",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "In B, it's about 28.3 basis points. The thin, volatile name costs about 1.8 times as much, before invariance even enters.",
+     "speak": "In B, it's about 28 point three basis points. The thin, volatile name costs about 1 point eight times as much, before invariance even enters.",
+     "do": [
+      {
+       "bars": "kb",
+       "chart": "k",
+       "data": [
+        [
+         2,
+         28.3,
+         "28.3",
+         "purple"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Here's what invariance adds. The same 1% of volume is not the same-sized bet. Measured by z, an order of 1% of volume is about 103 times bigger in A than in B.",
+     "speak": "Here's what invariance adds. The same 1 percent of volume is not the same-sized bet. Measured by z, an order of 1 percent of volume is about 103 times bigger in A than in B.",
+     "do": [
+      {
+       "box": "z1",
+       "x": 400,
+       "y": 140,
+       "w": 360,
+       "h": 100,
+       "text": "1% of volume, by z:",
+       "sub": "≈ 103× bigger in A",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So in thin B, it's an ordinary, everyday bet. In busy A, it sits far out in the tail.",
+     "do": [
+      {
+       "box": "z2",
+       "x": 400,
+       "y": 270,
+       "w": 360,
+       "h": 70,
+       "text": "in B: an ordinary bet",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "z3",
+       "x": 400,
+       "y": 355,
+       "w": 360,
+       "h": 70,
+       "text": "in A: far out in the tail",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Try the calculator",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a calculator. Its default is a mid-cap: 50,000 shares out of a five million share day, which is 1% of volume, at 30% volatility a year. The benchmark cost is about 18.90 basis points.",
+     "speak": "The lesson has a calculator. Its default is a mid cap: 50,000 shares out of a five million share day, which is 1 percent of volume, at 30 percent volatility a year. The benchmark cost is about 18 point nine nought basis points.",
+     "do": [
+      {
+       "box": "d",
+       "x": 120,
+       "y": 60,
+       "w": 560,
+       "h": 110,
+       "text": "50,000 of 5,000,000 shares · 30% a year",
+       "sub": "≈ 18.90 bp",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now quadruple the trade to 200,000 shares, and change nothing else. What will the cost be? Pause and work it out.",
+     "ask": {
+      "q": "Quadruple the trade from 50,000 to 200,000 shares. What happens to the 18.90 bp cost?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 215,
+       "text": "4× the shares → cost = ?",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About 37.80 basis points. Cost grows with the square root of size relative to volume. The square root of four is two, so four times the shares costs twice as much per unit.",
+     "speak": "About 37 point eight nought basis points. Cost grows with the square root of size relative to volume. The square root of four is two, so four times the shares costs twice as much per unit.",
+     "do": [
+      {
+       "box": "a",
+       "x": 120,
+       "y": 250,
+       "w": 560,
+       "h": 80,
+       "text": "√4 = 2  →  ≈ 37.80 bp",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Put the size back to 50,000, and double volatility from 30% to 60%. Then both the cost and the risk-sized bet L double.",
+     "speak": "Put the size back to 50,000, and double volatility from 30 percent to 60 percent. Then both the cost and the risk-sized bet L double.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 380,
+       "text": "2× volatility → 2× cost and 2× L",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before this, pre-trade cost models had to be calibrated stock by stock. That needs a history of large orders, which thin names, new listings and unfamiliar markets just don't have.",
+     "speak": "Before this, pre trade cost models had to be calibrated stock by stock. That needs a history of large orders, which thin names, new listings and unfamiliar markets just don't have.",
+     "do": [
+      {
+       "box": "p",
+       "x": 60,
+       "y": 55,
+       "w": 680,
+       "h": 80,
+       "text": "the problem: no history in thin names",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 2016, Kyle and Obizhaeva tested invariance on a large dataset of US equity portfolio-transition orders. Once rescaled by activity, order sizes and implied costs lined up across stocks.",
+     "speak": "In twenty sixteen, Kyle and Obizhaeva tested invariance on a large dataset of U S equity portfolio transition orders. Once rescaled by activity, order sizes and implied costs lined up across stocks.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 80,
+       "text": "2016: US portfolio-transition orders line up",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Later, Andersen, Bondarenko, Kyle and Obizhaeva found the same scaling within the day in E-mini S&P 500 futures. And Kyle and Obizhaeva used it to judge how large the sales behind historical crashes were, compared with normal bets.",
+     "speak": "Later, Andersen, Bondarenko, Kyle and Obizhaeva found the same scaling within the day in E mini S and P 500 futures. And Kyle and Obizhaeva used it to judge how large the sales behind historical crashes were, compared with normal bets.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 80,
+       "text": "later: E-mini futures, and sizing crash sales",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Today it serves as a scaling template for pre-trade cost estimates. It matters most when sizing an entry or exit in a thin instrument.",
+     "speak": "Today it serves as a scaling template for pre trade cost estimates. It matters most when sizing an entry or exit in a thin instrument.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 80,
+       "text": "today: a template for pre-trade cost",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The big practical payoff is in the name. It lets a desk carry conclusions across assets, instead of working them out from scratch for every one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "carry it across assets",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One: cross-asset cost prediction. From only a price, a volume and a volatility, you get an expected bet size and cost profile, with no history of that name needed.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "1. cost for a new name",
+       "sub": "from P, V and σ only",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: sizing order slices. Don't judge every order by one fixed share of volume. The same share is routine in a thin name and outsized in a busy one, so compare orders by z.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "2. size slices by z",
+       "sub": "not one %-of-volume rule",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: it extends Kyle's lambda across a whole universe of assets, as a theory you can actually check. Four: a sanity check on outliers. A trade's z tells you whether it's routine for that market, or genuinely unusual.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 255,
+       "w": 350,
+       "h": 150,
+       "text": "3. Kyle's lambda,\nacross a universe",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 255,
+       "w": 350,
+       "h": 150,
+       "text": "4. flag outlier trades",
+       "sub": "routine or unusual?",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your first order in B",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a drill from the lesson. Your desk trades stock A every day, with a cost model built on years of its fills. Today it must buy 2,000 shares of stock B for the first time, with no history in B at all.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 80,
+       "text": "buy 2,000 B: 1% of its day, no history",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Which way would you set the expected cost? Copy A's cost per 1% of volume? Run tiny test orders for weeks? Or rescale the liquid-name model to B's activity? Pause and decide.",
+     "speak": "Which way would you set the expected cost? Copy A's cost per 1 percent of volume? Run tiny test orders for weeks? Or rescale the liquid-name model to B's activity? Pause and decide.",
+     "ask": {
+      "q": "No history in stock B. How do you set the expected cost of your first order?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 60,
+       "y": 150,
+       "w": 210,
+       "h": 90,
+       "text": "copy A's cost",
+       "tone": "none",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 295,
+       "y": 150,
+       "w": 210,
+       "h": 90,
+       "text": "tiny tests",
+       "tone": "none",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 530,
+       "y": 150,
+       "w": 210,
+       "h": 90,
+       "text": "rescale to B",
+       "tone": "none",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Rescale. Work out B's activity from its price, volume and volatility, carry the calibrated shape across, and treat the answer as a starting estimate to check against your first fills.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "note": "y",
+       "x": 635,
+       "y": 270,
+       "text": "✓ this one",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Copying A's cost is wrong. At the same share of volume, B costs nearly twice as much. Tiny tests are safe but slow, and they tell you little about a real-sized bet.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "dim": "o2"
+      },
+      {
+       "note": "n1",
+       "x": 165,
+       "y": 270,
+       "text": "B ≈ 2× the cost",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 270,
+       "text": "slow, tells you little",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "It's a principled starting point, not a guarantee. And it's an illustration built on the lesson's two stocks, not a real order.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 370,
+       "text": "a starting point, not a guarantee",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pitfall one: treating invariance as an exact law. It's an empirical regularity, with real scatter in Kyle and Obizhaeva's own data. Outliers, market quirks and a noisy estimate of W in a thin name can all break the pattern.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 55,
+       "w": 350,
+       "h": 150,
+       "text": "1. not an exact law",
+       "sub": "a regularity, with scatter",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Pitfall two: confusing it with the square-root law. That law is about one asset's cost against one trade's size. Invariance compares typical bets across different assets.",
+     "speak": "Pitfall two: confusing it with the square root law. That law is about one asset's cost against one trade's size. Invariance compares typical bets across different assets.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 55,
+       "w": 350,
+       "h": 150,
+       "text": "2. not the √ law",
+       "sub": "across assets, not one",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Pitfall three. Invariance sets the scale of a typical bet. What does it say nothing about? Pause and think.",
+     "ask": {
+      "q": "Invariance sets the size of a typical bet. What does it say nothing about?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It's silent on short-run dynamics: how impact decays once a bet stops trading, and how quickly a price concession reverts. That's the next lesson in this category, Obizhaeva-Wang transient price impact.",
+     "speak": "It's silent on short-run dynamics: how impact decays once a bet stops trading, and how quickly a price concession reverts. That's the next lesson in this category, Obizhaeva Wang transient price impact.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 230,
+       "w": 350,
+       "h": 160,
+       "text": "3. silent on decay",
+       "sub": "see Obizhaeva-Wang",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Pitfall four: most of the evidence is from US equities. In FX there isn't even one central volume figure, so carry it across with real caution.",
+     "speak": "Pitfall four: most of the evidence is from U S equities. In F X there isn't even one central volume figure, so carry it across with real caution.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 230,
+       "w": 350,
+       "h": 160,
+       "text": "4. mostly equity evidence",
+       "sub": "FX: no single volume",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk found? Nothing yet, because it hasn't been tested here.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 50,
+       "text": "not tested here",
+       "size": 34,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson labels it a concept only. A search found no invariance or bet-size code anywhere in the project. And the Evidence Book has no entry for it, so that label is still current.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 60,
+       "y": 100,
+       "w": 680,
+       "h": 80,
+       "text": "lesson label: concept, no code in the project",
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 80,
+       "text": "Evidence Book: no entry. Label still current",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's not a verdict against it. It only means none of our own data has been checked against it.",
+     "do": [
+      {
+       "note": "nv",
+       "x": 400,
+       "y": 320,
+       "text": "untested is not the same as wrong",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "And if it ever is tested in FX, the lesson's own warning applies. There's no single clean volume number there to build W from.",
+     "speak": "And if it ever is tested in F X, the lesson's own warning applies. There's no single clean volume number there to build W from.",
+     "do": [
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 385,
+       "text": "FX caveat: no single clean volume figure",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Measure a bet in dollars of risk: shares, times price, times volatility. And measure the market the same way, as W.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "bet L = Q·P·σ,   activity W = P·V·σ",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A busier market mostly has more bets, not bigger ones. Bets per day grow as W to the two-thirds, the typical bet only as W to the one-third.",
+     "speak": "A busier market mostly has more bets, not bigger ones. Bets per day grow as W to the two thirds, the typical bet only as W to the one third.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "γ ∝ W^⅔,  L* ∝ W^⅓:  1,042× → 103× and 10×",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Rescale every bet by its own market's activity, and the claim is one shared shape everywhere. That lets a cost model travel to a thin name, as a starting point with real scatter.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "z = L / W^⅓: one shape, a model that travels",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calculator, three practice rounds and the drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the calculator, practice rounds and the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
