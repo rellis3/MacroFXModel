@@ -1,0 +1,3010 @@
+{
+ "slug": "institutional-triple-barrier-labeling",
+ "title": "Triple-barrier labels and meta-labelling, from scratch",
+ "lesson": "lessons/institutional-triple-barrier-labeling.html",
+ "minutes": 17,
+ "blurb": "Label each trade the way it would really end: the first of a target, a stop or a time limit. Then a second model that only decides how much to trust a signal.",
+ "sources": [
+  "lessons/institutional-triple-barrier-labeling.html",
+  "js/deskEvidence.js: meta-label-proper, meta-label-long, meta-labelling, vol-line-touch-layers-meta"
+ ],
+ "scenes": [
+  {
+   "title": "Grading a trade by a snapshot",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you want to grade a trader's decision to buy. Your rule is simple: check the price exactly ten days later.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "grading a decision by a snapshot",
+       "size": 26
+      },
+      {
+       "icon": "person",
+       "name": "person",
+       "x": 40,
+       "y": 80,
+       "s": 0.95,
+       "tone": "blue",
+       "label": "the trader buys"
+      },
+      {
+       "icon": "clock",
+       "name": "clock",
+       "x": 640,
+       "y": 80,
+       "s": 0.95,
+       "tone": "amber",
+       "label": "check on day 10"
+      },
+      {
+       "arrow": [
+        "person",
+        "clock"
+       ],
+       "label": "ignore everything in between",
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "But the trader had a stop-loss, an order that closes the trade if price falls too far. Maybe it was hit on day 3, and they were safely out for the other seven days.",
+     "do": [
+      {
+       "box": "d3",
+       "x": 60,
+       "y": 240,
+       "w": 320,
+       "h": 96,
+       "text": "stop hit on day 3",
+       "sub": "out, and flat, for 7 days",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Or their take-profit, an order that banks a gain at a set price, filled on day 2. The day-10 price might have given that gain back, by coincidence.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 420,
+       "y": 240,
+       "w": 320,
+       "h": 96,
+       "text": "target hit on day 2",
+       "sub": "gain already banked",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Either way, the price ten days later is not what this trade actually earned. That gap is what this whole class is about.",
+     "do": [
+      {
+       "note": "gap",
+       "x": 400,
+       "y": 390,
+       "text": "the price on day 10 ≠ what the trade earned",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The obvious label",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the same problem inside a trading model. To train a model, you show it many past examples, each with an answer attached. That answer is called the label.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the label: the answer each example teaches",
+       "size": 26
+      },
+      {
+       "box": "ex",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "an entry in the past",
+       "sub": "what the model sees",
+       "tone": "blue"
+      },
+      {
+       "box": "lb",
+       "x": 440,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "its label",
+       "sub": "what the model learns",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "ex",
+        "lb"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The most common label is the fixed-horizon label. Pick a number of bars, N, ahead. If the price is higher N bars later, the label is +1. Otherwise it's −1.",
+     "speak": "The most common label is the fixed-horizon label. Pick a number of bars, N, ahead. If the price is higher N bars later, the label is plus one. Otherwise it's minus one.",
+     "do": [
+      {
+       "eq": "fh",
+       "x": 400,
+       "y": 250,
+       "size": 28,
+       "parts": [
+        [
+         "label = ",
+         "a"
+        ],
+        [
+         "+1",
+         "up",
+         "green"
+        ],
+        [
+         " if price higher after N bars, else ",
+         "b"
+        ],
+        [
+         "−1",
+         "dn",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's simple. And it describes a trade nobody with any risk control actually places. A real trade isn't held blindly for exactly N bars.",
+     "do": [
+      {
+       "box": "real",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 96,
+       "text": "a real trade ends at the stop, the target or a time limit",
+       "sub": "whichever comes first",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One path, two labels",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's picture. You buy euro dollar at 1.0850. The target is 20 pips above, the stop 10 pips below, and the time limit is 10 bars. A pip is the smallest usual price step, 0.0001.",
+     "speak": "Here's the lesson's picture. You buy euro dollar at one point nought eight five nought. The target is 20 pips above, the stop 10 pips below, and the time limit is 10 bars. A pip is the smallest usual price step, nought point nought nought nought one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one path, two labels",
+       "size": 26
+      },
+      {
+       "chart": "s",
+       "x": 30,
+       "y": 70,
+       "w": 640,
+       "h": 350,
+       "title": "pips from the 1.0850 entry",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -20,
+        28
+       ],
+       "yt": [
+        [
+         20,
+         "+20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         -10,
+         "−10"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10 bars"
+        ]
+       ],
+       "pl": 48,
+       "zero": true
+      },
+      {
+       "series": "u",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         20
+        ],
+        [
+         10,
+         20
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "ms": 500,
+       "label": "target",
+       "lat": [
+        10,
+        20
+       ],
+       "ldx": 8,
+       "ldy": 0,
+       "lanchor": "start",
+       "lsize": 17
+      },
+      {
+       "series": "l",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         -10
+        ],
+        [
+         10,
+         -10
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500,
+       "label": "stop",
+       "lat": [
+        10,
+        -10
+       ],
+       "ldx": 8,
+       "ldy": 0,
+       "lanchor": "start",
+       "lsize": 17
+      },
+      {
+       "series": "v",
+       "chart": "s",
+       "pts": [
+        [
+         10,
+         -20
+        ],
+        [
+         10,
+         28
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 400,
+       "label": "time",
+       "lat": [
+        10,
+        25
+       ],
+       "ldx": 8,
+       "ldy": 0,
+       "lanchor": "start",
+       "lsize": 17
+      }
+     ]
+    },
+    {
+     "say": "The price drops. By bar 5 it is 14 pips down, through the stop.",
+     "do": [
+      {
+       "series": "q5",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         -4
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         -9
+        ],
+        [
+         5,
+         -14
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Then it recovers, to 9 pips up at bar 10. So, what does the 10-bar label say? And what happened to your real trade? Pause and decide.",
+     "ask": {
+      "q": "The 10-bar label checks bar 10, where price is +9 pips. What does it say, and what did the real trade with a 10-pip stop do?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "series": "q10",
+       "chart": "s",
+       "pts": [
+        [
+         5,
+         -14
+        ],
+        [
+         6,
+         -7
+        ],
+        [
+         7,
+         -11
+        ],
+        [
+         8,
+         -3
+        ],
+        [
+         9,
+         5
+        ],
+        [
+         10,
+         9
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "The 10-bar label only checks bar 10, sees 9 pips up, and calls it a win, +1. But your real trade was stopped out at bar 5. A loss, −1.",
+     "speak": "The 10-bar label only checks bar 10, sees 9 pips up, and calls it a win, plus one. But your real trade was stopped out at bar 5. A loss, minus one.",
+     "do": [
+      {
+       "dot": "f10",
+       "chart": "s",
+       "at": [
+        10,
+        9
+       ],
+       "text": "10-bar label: +1",
+       "tone": "amber",
+       "dx": -10,
+       "dy": -20,
+       "anchor": "end"
+      },
+      {
+       "dot": "t5",
+       "chart": "s",
+       "at": [
+        5,
+        -14
+       ],
+       "text": "real trade: −1 at bar 5",
+       "tone": "red",
+       "dy": 24
+      }
+     ]
+    },
+    {
+     "say": "Train on labels like this, and the model learns from wins that were really losses. Worse, the errors aren't random. Every path that hits the stop and then recovers is called a win.",
+     "do": [
+      {
+       "note": "warn",
+       "x": 400,
+       "y": 40,
+       "text": "the model learns to like exactly the entries your stop turns into losses",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "hide": "t"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "When machine learning reached trading research, most models were trained this way: predict the sign of the return over a fixed horizon.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 86,
+       "text": "early ML for trading: sign of a fixed-horizon return",
+       "sub": "a trade nobody places",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Marcos López de Prado set out the fix in his 2018 book, Advances in Financial Machine Learning. Label each event by which of three barriers the price touches first.",
+     "speak": "Marcos Lopez de Prado set out the fix in his twenty eighteen book, Advances in Financial Machine Learning. Label each event by which of three barriers the price touches first.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 60,
+       "y": 186,
+       "w": 680,
+       "h": 86,
+       "text": "López de Prado, 2018: first barrier touched",
+       "sub": "plus meta-labelling, a second model for bet size",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Stops and targets are old desk practice. The book's move was to turn them into the training target. It's now a standard step in machine-learning research pipelines for trading.",
+     "speak": "Stops and targets are old desk practice. The book's move was to turn them into the training target. It's now a standard step in machine learning research pipelines for trading.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 60,
+       "y": 292,
+       "w": 680,
+       "h": 86,
+       "text": "stops and targets became the training label",
+       "sub": "now a standard pipeline step",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "If you watched the trade plan class, this is the same plan: a stop, a target and a time limit, written down before you enter.",
+     "do": [
+      {
+       "note": "tp",
+       "x": 400,
+       "y": 410,
+       "text": "same as a trade plan: stop, target, time limit, set before entry",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A ball in a hallway",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture the lesson uses for a child. A ball rolls down a hallway. A tape is stretched high on one wall, another low on the other wall, and there's a clock on the far wall.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a ball in a hallway",
+       "size": 26
+      },
+      {
+       "line": "top",
+       "points": [
+        [
+         60,
+         110
+        ],
+        [
+         700,
+         110
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "line": "bot",
+       "points": [
+        [
+         60,
+         330
+        ],
+        [
+         700,
+         330
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "line": "end",
+       "points": [
+        [
+         700,
+         90
+        ],
+        [
+         700,
+         350
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "note": "tl",
+       "x": 380,
+       "y": 96,
+       "text": "high tape",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "bl",
+       "x": 380,
+       "y": 360,
+       "text": "low tape",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "icon": "clock",
+       "name": "clock",
+       "x": 712,
+       "y": 170,
+       "s": 0.6,
+       "tone": "amber",
+       "label": "clock"
+      }
+     ]
+    },
+    {
+     "say": "You don't care which tape the ball is closest to after some fixed number of seconds. You just watch.",
+     "do": [
+      {
+       "line": "ball",
+       "points": [
+        [
+         60,
+         220
+        ],
+        [
+         130,
+         200
+        ],
+        [
+         200,
+         240
+        ],
+        [
+         270,
+         180
+        ],
+        [
+         340,
+         210
+        ],
+        [
+         410,
+         150
+        ],
+        [
+         470,
+         170
+        ],
+        [
+         520,
+         108
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "The very first tape the ball actually touches, or the clock running out first, decides the story. That's the whole rule.",
+     "do": [
+      {
+       "note": "hit",
+       "x": 560,
+       "y": 140,
+       "text": "touch!",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 410,
+       "text": "the first thing that actually happens decides the label",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The upper barrier",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real thing, one piece at a time. Start with an entry price, P nought, at an entry time, t nought.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "building the barriers",
+       "size": 26
+      },
+      {
+       "eq": "U",
+       "x": 400,
+       "y": 120,
+       "size": 40,
+       "parts": [
+        [
+         "U",
+         "u",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "P₀",
+         "p"
+        ],
+        [
+         " × (1 + ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "k-up",
+         "k",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "σ",
+         "s",
+         null,
+         true
+        ],
+        [
+         ")",
+         "c",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "U",
+       "part": "p",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "We also need a volatility estimate, sigma: how much the price typically moves per bar. It must use only data from before the entry.",
+     "do": [
+      {
+       "reveal": "U",
+       "part": [
+        "o",
+        "s",
+        "x",
+        "c"
+       ]
+      },
+      {
+       "hl": "U",
+       "part": "s",
+       "tone": "amber"
+      },
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 190,
+       "text": "σ: typical move per bar, known at entry",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The upper barrier U is the take-profit. It sits a multiple, k-up, of that volatility above the entry.",
+     "speak": "The upper barrier U is the take-profit. It sits a multiple, k up, of that volatility above the entry.",
+     "do": [
+      {
+       "reveal": "U",
+       "part": "k"
+      },
+      {
+       "hl": "U",
+       "part": [
+        "u",
+        "k"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's numbers. Entry 1.0850. Sigma is 5 pips a bar, 0.0005. And k-up is 4. Four times 5 pips is 20 pips, so U is 1.0870.",
+     "speak": "The lesson's numbers. Entry one point nought eight five nought. Sigma is 5 pips a bar, nought point nought nought nought five. And k up is 4. Four times 5 pips is 20 pips, so U is one point nought eight seven nought.",
+     "do": [
+      {
+       "hl": "U"
+      },
+      {
+       "box": "un",
+       "x": 150,
+       "y": 250,
+       "w": 500,
+       "h": 110,
+       "text": "1.0850 + 4 × 0.0005",
+       "sub": "U = 1.0870  (20 pips up)",
+       "tone": "green",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The stop and the clock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lower barrier L is the stop-loss. It sits its own multiple, k-down, below the entry.",
+     "speak": "The lower barrier L is the stop-loss. It sits its own multiple, k down, below the entry.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the stop and the clock",
+       "size": 26
+      },
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "L",
+         "l",
+         "red"
+        ],
+        [
+         " = P₀ × (1 − ",
+         "o"
+        ],
+        [
+         "k-down",
+         "k",
+         "red"
+        ],
+        [
+         " × σ)",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With k-down of 3, that's 15 pips down: 1.0835. The two widths don't have to match. A wider target than stop is a common choice, not a rule.",
+     "speak": "With k down of 3, that's 15 pips down: one point nought eight three five. The two widths don't have to match. A wider target than stop is a common choice, not a rule.",
+     "do": [
+      {
+       "box": "ln",
+       "x": 60,
+       "y": 170,
+       "w": 330,
+       "h": 110,
+       "text": "1.0850 − 3 × 0.0005",
+       "sub": "L = 1.0835 (15 pips)",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "The third barrier is vertical: a time limit. V is the entry time plus h bars. In the example, 10.",
+     "do": [
+      {
+       "eq": "V",
+       "x": 590,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "V = t₀ + ",
+         "a"
+        ],
+        [
+         "h",
+         "h",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "vn",
+       "x": 590,
+       "y": 250,
+       "text": "h = 10 bars",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And here's the key discipline. All three barriers are fixed before you look at how the path unfolds.",
+     "do": [
+      {
+       "box": "fix",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 86,
+       "text": "U, L and V are set before the path is seen",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why scale by volatility?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why tie the barriers to volatility, instead of just using a fixed 20 pips every time? Think about a quiet day and a wild one. Pause and decide.",
+     "ask": {
+      "q": "Why scale the barrier widths to a volatility estimate rather than a fixed pip distance?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why scale the barriers by volatility?",
+       "size": 26
+      },
+      {
+       "box": "q",
+       "x": 120,
+       "y": 90,
+       "w": 560,
+       "h": 90,
+       "text": "a fixed 20-pip target and stop, every day?",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Because 20 pips is huge on a quiet day and nothing on a wild one. A fixed stop that is comfortably wide when it's calm gets touched by ordinary noise when it's busy.",
+     "do": [
+      {
+       "box": "calm",
+       "x": 60,
+       "y": 210,
+       "w": 330,
+       "h": 100,
+       "text": "quiet day",
+       "sub": "20 pips: hard to reach",
+       "tone": "blue"
+      },
+      {
+       "box": "wild",
+       "x": 410,
+       "y": 210,
+       "w": 330,
+       "h": 100,
+       "text": "wild day",
+       "sub": "20 pips: plain noise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Scaling by volatility keeps each barrier about equally hard to reach in both. So labels from calm and violent periods stay comparable over time.",
+     "do": [
+      {
+       "note": "keep",
+       "x": 400,
+       "y": 360,
+       "text": "scaled barriers: equally hard to reach in any regime",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "src",
+       "x": 400,
+       "y": 400,
+       "text": "σ from GARCH, EWMA, or Garman-Klass / Yang-Zhang",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "First touch decides",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now walk forward from the entry, bar by bar. Tau is the first bar where any barrier is reached.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the first touch decides the label",
+       "size": 26
+      },
+      {
+       "eq": "tau",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "τ",
+         "t",
+         "amber"
+        ],
+        [
+         " = first of (",
+         "o"
+        ],
+        [
+         "hit U",
+         "u",
+         "green"
+        ],
+        [
+         ", ",
+         "c1"
+        ],
+        [
+         "hit L",
+         "l",
+         "red"
+        ],
+        [
+         ", ",
+         "c2"
+        ],
+        [
+         "reach V",
+         "v",
+         "amber"
+        ],
+        [
+         ")",
+         "c3"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then the label y is simply which barrier fired first. Upper first: +1. Lower first: −1.",
+     "speak": "Then the label y is simply which barrier fired first. Upper first: plus one. Lower first: minus one.",
+     "do": [
+      {
+       "box": "yp",
+       "x": 40,
+       "y": 180,
+       "w": 230,
+       "h": 80,
+       "text": "U first",
+       "sub": "y = +1",
+       "tone": "green"
+      },
+      {
+       "box": "ym",
+       "x": 285,
+       "y": 180,
+       "w": 230,
+       "h": 80,
+       "text": "L first",
+       "sub": "y = −1",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And if the clock runs out first, the label is 0. Or, as an alternative, the small return actually banked at the time limit, called r.",
+     "do": [
+      {
+       "box": "yz",
+       "x": 530,
+       "y": 180,
+       "w": 230,
+       "h": 80,
+       "text": "V first",
+       "sub": "y = 0, or r",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice it's a race, not a comparison of all three at some later moment. Whatever happens after the first touch doesn't count, exactly as a closed trade never sees it.",
+     "do": [
+      {
+       "box": "race",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 96,
+       "text": "a race: stop at the first touch",
+       "sub": "later bars never count",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The recipe in five steps",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the method as five steps. One: pick an entry and a volatility estimate known at that moment.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the recipe",
+       "size": 26
+      },
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 80,
+       "w": 140,
+       "h": 110,
+       "text": "1\nentry + σ",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: set the three barriers. Three: walk forward bar by bar, in the order the bars happened.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 185,
+       "y": 80,
+       "w": 140,
+       "h": 110,
+       "text": "2\nset U, L, V",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "r3",
+       "x": 340,
+       "y": 80,
+       "w": 140,
+       "h": 110,
+       "text": "3\nwalk bar\nby bar",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: stop at the first touch. Five: assign +1, −1, or the time-out label.",
+     "speak": "Four: stop at the first touch. Five: assign plus one, minus one, or the time-out label.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 495,
+       "y": 80,
+       "w": 140,
+       "h": 110,
+       "text": "4\nstop at\nfirst touch",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "r5",
+       "x": 650,
+       "y": 80,
+       "w": 120,
+       "h": 110,
+       "text": "5\nlabel",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The walk itself is just the path a real open position would experience. Nothing more.",
+     "do": [
+      {
+       "note": "rn",
+       "x": 400,
+       "y": 280,
+       "text": "the walk = what a live position would have lived through",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the walk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's walk the lesson's example. Entry 1.0850, target 1.0870, stop 1.0835, time limit 10 bars. The chart is in pips from entry.",
+     "speak": "Let's walk the lesson's example. Entry one point nought eight five nought, target one point nought eight seven nought, stop one point nought eight three five, time limit 10 bars. The chart is in pips from entry.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: walk one entry to its label",
+       "size": 26
+      },
+      {
+       "chart": "w",
+       "x": 30,
+       "y": 70,
+       "w": 630,
+       "h": 350,
+       "title": "pips from the 1.0850 entry",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -20,
+        28
+       ],
+       "yt": [
+        [
+         20,
+         "+20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         -15,
+         "−15"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         10,
+         "10 bars"
+        ]
+       ],
+       "pl": 48,
+       "zero": true
+      },
+      {
+       "series": "u",
+       "chart": "w",
+       "pts": [
+        [
+         0,
+         20
+        ],
+        [
+         10,
+         20
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "ms": 500,
+       "label": "U 1.0870",
+       "lat": [
+        10,
+        20
+       ],
+       "ldx": 8,
+       "ldy": 0,
+       "lanchor": "start",
+       "lsize": 17
+      },
+      {
+       "series": "l",
+       "chart": "w",
+       "pts": [
+        [
+         0,
+         -15
+        ],
+        [
+         10,
+         -15
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500,
+       "label": "L 1.0835",
+       "lat": [
+        10,
+        -15
+       ],
+       "ldx": 8,
+       "ldy": 0,
+       "lanchor": "start",
+       "lsize": 17
+      },
+      {
+       "series": "v",
+       "chart": "w",
+       "pts": [
+        [
+         10,
+         -20
+        ],
+        [
+         10,
+         28
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 400,
+       "label": "V",
+       "lat": [
+        10,
+        25
+       ],
+       "ldx": 8,
+       "ldy": 0,
+       "lanchor": "start",
+       "lsize": 17
+      }
+     ]
+    },
+    {
+     "say": "First check the stop across every bar. The lowest price is 1.0848 at bar 2, still 13 pips clear of the stop. It's never touched.",
+     "speak": "First check the stop across every bar. The lowest price is one point nought eight four eight at bar 2, still 13 pips clear of the stop. It's never touched.",
+     "do": [
+      {
+       "series": "p6",
+       "chart": "w",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         5
+        ],
+        [
+         2,
+         -2
+        ],
+        [
+         3,
+         7
+        ],
+        [
+         4,
+         12
+        ],
+        [
+         5,
+         0
+        ],
+        [
+         6,
+         15
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500
+      },
+      {
+       "dot": "lo",
+       "chart": "w",
+       "at": [
+        2,
+        -2
+       ],
+       "text": "low 1.0848",
+       "dy": 22
+      }
+     ]
+    },
+    {
+     "say": "Now the target, bar by bar. Through bar 6, the price stays below it. The highest so far is 1.0865.",
+     "speak": "Now the target, bar by bar. Through bar 6, the price stays below it. The highest so far is one point nought eight six five.",
+     "do": [
+      {
+       "dot": "h6",
+       "chart": "w",
+       "at": [
+        6,
+        15
+       ],
+       "text": "1.0865",
+       "dx": -6,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "At bar 7 the price reaches 1.0872, at or above the target for the first time. Bar 7 comes well before bar 10, so the time limit never comes into play.",
+     "speak": "At bar 7 the price reaches one point nought eight seven two, at or above the target for the first time. Bar 7 comes well before bar 10, so the time limit never comes into play.",
+     "do": [
+      {
+       "series": "p7",
+       "chart": "w",
+       "pts": [
+        [
+         6,
+         15
+        ],
+        [
+         7,
+         22
+        ]
+       ],
+       "tone": "blue",
+       "ms": 500
+      },
+      {
+       "dot": "t7",
+       "chart": "w",
+       "at": [
+        7,
+        22
+       ],
+       "text": "1.0872",
+       "tone": "green",
+       "dx": -8,
+       "dy": -14,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "So tau is 7, the barrier touched is the upper one, and the label is +1.",
+     "speak": "So tau is 7, the barrier touched is the upper one, and the label is plus one.",
+     "do": [
+      {
+       "note": "lab",
+       "chart": "w",
+       "at": [
+        8.6,
+        6
+       ],
+       "text": "τ = 7\nlabel +1",
+       "tone": "green",
+       "size": 24,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the label ignores",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Notice what the label doesn't depend on. It doesn't care what price does at bars 8, 9 or 10.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what the label ignores",
+       "size": 26
+      },
+      {
+       "box": "moot",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 90,
+       "text": "bars 8, 9 and 10: irrelevant",
+       "sub": "the trade closed at bar 7",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Those bars are irrelevant, exactly as they would be to a real position already closed by its take-profit order.",
+     "do": [
+      {
+       "icon": "shield",
+       "name": "shield",
+       "x": 350,
+       "y": 185,
+       "s": 0.8,
+       "tone": "green",
+       "label": "closed at +20"
+      }
+     ]
+    },
+    {
+     "say": "And the other way round: had the path first dipped to 1.0834 before bar 7, the stop would have fired first. The label would be −1, whatever the price did afterwards.",
+     "speak": "And the other way round: had the path first dipped to one point nought eight three four before bar 7, the stop would have fired first. The label would be minus one, whatever the price did afterwards.",
+     "do": [
+      {
+       "box": "alt",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 90,
+       "text": "dip to 1.0834 first → label −1",
+       "sub": "no matter what happens next",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with the lesson's first practice round. Entry 1.2700, sigma 0.0006, k-up 3, k-down 2. So the target is 1.2718 and the stop is 1.2688.",
+     "speak": "Your turn, with the lesson's first practice round. Entry one point two seven nought nought, sigma nought point nought nought nought six, k up 3, k down 2. So the target is one point two seven one eight and the stop is one point two six eight eight.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 26
+      },
+      {
+       "box": "in",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "entry 1.2700 · σ = 0.0006 · k-up 3 · k-down 2",
+       "sub": "U = 1.2718 · L = 1.2688 · time limit 10 bars",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The path from bar 1 is: 1.2705, 1.2696, 1.2690, 1.2686, 1.2720. Bar 5 is above the target. What's the label? Pause and work it out.",
+     "speak": "The path from bar 1 is: one point two seven nought five, one point two six nine six, one point two six nine nought, one point two six eight six, one point two seven two nought. Bar 5 is above the target. What's the label? Pause and work it out.",
+     "ask": {
+      "q": "Target 1.2718, stop 1.2688. Path 1.2705, 1.2696, 1.2690, 1.2686, 1.2720. What is the label?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "pth",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 80,
+       "text": "1.2705 · 1.2696 · 1.2690 · 1.2686 · 1.2720",
+       "tone": "none",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Minus one. Bar 4, at 1.2686, is the first price at or beyond a barrier, and it's the stop. Bar 5's 1.2720 never counts, because the trade was already closed.",
+     "speak": "Minus one. Bar 4, at one point two six eight six, is the first price at or beyond a barrier, and it's the stop. Bar 5's one point two seven two nought never counts, because the trade was already closed.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 100,
+       "text": "bar 4: 1.2686 ≤ 1.2688 → label −1",
+       "sub": "bar 5 never counts",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Move the barriers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a slider chart on a longer, 20-bar path. With the default barriers, 4 sigma up, 3 sigma down and 10 bars, nothing is touched. The clock runs out at bar 10 with the price 9 pips up: a time-out label.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "move the barriers, change the label",
+       "size": 26
+      },
+      {
+       "chart": "m",
+       "x": 30,
+       "y": 70,
+       "w": 500,
+       "h": 350,
+       "title": "the lesson's 20-bar path, pips from entry",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        -20,
+        36
+       ],
+       "yt": [
+        [
+         20,
+         "+20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         -10,
+         "−10"
+        ],
+        [
+         -15,
+         "−15"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "pl": 48,
+       "zero": true
+      },
+      {
+       "series": "path",
+       "chart": "m",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         -4
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         -9
+        ],
+        [
+         5,
+         -14
+        ],
+        [
+         6,
+         -7
+        ],
+        [
+         7,
+         -11
+        ],
+        [
+         8,
+         -3
+        ],
+        [
+         9,
+         5
+        ],
+        [
+         10,
+         9
+        ],
+        [
+         11,
+         14
+        ],
+        [
+         12,
+         10
+        ],
+        [
+         13,
+         18
+        ],
+        [
+         14,
+         22
+        ],
+        [
+         15,
+         28
+        ],
+        [
+         16,
+         24
+        ],
+        [
+         17,
+         30
+        ],
+        [
+         18,
+         26
+        ],
+        [
+         19,
+         33
+        ],
+        [
+         20,
+         29
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600
+      },
+      {
+       "series": "u",
+       "chart": "m",
+       "pts": [
+        [
+         0,
+         20
+        ],
+        [
+         20,
+         20
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "series": "l15",
+       "chart": "m",
+       "pts": [
+        [
+         0,
+         -15
+        ],
+        [
+         20,
+         -15
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "series": "v10",
+       "chart": "m",
+       "pts": [
+        [
+         10,
+         -20
+        ],
+        [
+         10,
+         36
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 400
+      },
+      {
+       "box": "a",
+       "x": 550,
+       "y": 75,
+       "w": 220,
+       "h": 100,
+       "text": "4σ · 3σ · 10 bars",
+       "sub": "time-out: 0 or +9",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Tighten the stop to 2 sigma, 10 pips. The dip to 14 pips down at bar 5 now hits it first. Label −1.",
+     "speak": "Tighten the stop to 2 sigma, 10 pips. The dip to 14 pips down at bar 5 now hits it first. Label minus one.",
+     "do": [
+      {
+       "hide": "l15"
+      },
+      {
+       "series": "l10",
+       "chart": "m",
+       "pts": [
+        [
+         0,
+         -10
+        ],
+        [
+         20,
+         -10
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "dot": "d5",
+       "chart": "m",
+       "at": [
+        5,
+        -14
+       ],
+       "tone": "red",
+       "text": "−1",
+       "dy": 22
+      },
+      {
+       "box": "b",
+       "x": 550,
+       "y": 190,
+       "w": 220,
+       "h": 100,
+       "text": "stop at 2σ",
+       "sub": "−1 at bar 5",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Put the stop back, and give the trade 20 bars instead. Now the price reaches the target at bar 14. Label +1.",
+     "speak": "Put the stop back, and give the trade 20 bars instead. Now the price reaches the target at bar 14. Label plus one.",
+     "do": [
+      {
+       "hide": "l10"
+      },
+      {
+       "hide": "d5"
+      },
+      {
+       "series": "l15b",
+       "chart": "m",
+       "pts": [
+        [
+         0,
+         -15
+        ],
+        [
+         20,
+         -15
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "hide": "v10"
+      },
+      {
+       "series": "v20",
+       "chart": "m",
+       "pts": [
+        [
+         20,
+         -20
+        ],
+        [
+         20,
+         36
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 400
+      },
+      {
+       "dot": "d14",
+       "chart": "m",
+       "at": [
+        14,
+        22
+       ],
+       "tone": "green",
+       "text": "+1",
+       "dy": -16
+      },
+      {
+       "box": "c",
+       "x": 550,
+       "y": 305,
+       "w": 220,
+       "h": 100,
+       "text": "time limit 20",
+       "sub": "+1 at bar 14",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Same path, three different labels. That's why the barriers must match the trade you will actually run.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 40,
+       "text": "same path, three labels: match the trade you'll run",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "hide": "t"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Meta-labelling: two jobs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a second, separate idea: meta-labelling. Triple barriers answer how to label one entry. Meta-labelling asks: given a signal that already fired, should we take this trade, and how big?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "meta-labelling: two separate jobs",
+       "size": 26
+      },
+      {
+       "box": "pm",
+       "x": 30,
+       "y": 80,
+       "w": 320,
+       "h": 120,
+       "text": "primary model",
+       "sub": "direction only: long or short",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "mm",
+       "x": 450,
+       "y": 80,
+       "w": 320,
+       "h": 120,
+       "text": "meta model",
+       "sub": "confidence only: will it win?",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "pm",
+        "mm"
+       ],
+       "label": "fired",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The primary model is some rule that picks direction. It can be simple, and even weak and noisy. Its only job is to fire on candidates.",
+     "do": [
+      {
+       "pulse": "pm"
+      }
+     ]
+    },
+    {
+     "say": "The meta model is trained only on the times the primary fired. Using the same triple-barrier labels, it predicts the chance that this trade hits its target before its stop. It never picks direction.",
+     "do": [
+      {
+       "pulse": "mm"
+      },
+      {
+       "box": "use",
+       "x": 120,
+       "y": 240,
+       "w": 560,
+       "h": 90,
+       "text": "its output: one probability",
+       "sub": "skip low ones, or size up high ones",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The lesson's picture: a friend who picks stocks and is right 52% of the time. Not good enough to trust blindly. But when they sound confident, they're right much more often. So you only listen when they sound confident.",
+     "speak": "The lesson's picture: a friend who picks stocks and is right 52 percent of the time. Not good enough to trust blindly. But when they sound confident, they're right much more often. So you only listen when they sound confident.",
+     "do": [
+      {
+       "icon": "person",
+       "name": "person",
+       "x": 90,
+       "y": 340,
+       "s": 0.55,
+       "tone": "blue",
+       "label": ""
+      },
+      {
+       "note": "fr",
+       "x": 470,
+       "y": 395,
+       "text": "the friend = primary · when to trust them = meta",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the split helps",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why split the problem in two? Because finding real edge from raw market data is hard, and mostly unsolved.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why the split helps",
+       "size": 26
+      },
+      {
+       "box": "hard",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 90,
+       "text": "find edge from raw market data",
+       "sub": "hard, mostly unsolved",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "But this question is narrower. Given that a signal already flagged this case, is it more or less likely than an average flagged case to win?",
+     "do": [
+      {
+       "box": "easy",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 90,
+       "text": "is this flagged case better than average?",
+       "sub": "narrower, easier, separable",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The meta model never has to find opportunities from scratch. It only ranks the ones the primary has already surfaced.",
+     "do": [
+      {
+       "note": "rk",
+       "x": 400,
+       "y": 340,
+       "text": "rank what was flagged, never search from scratch",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ten signals, filtered",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's worked example. A primary signal fired 10 times. Each bar is the meta model's win probability. Green bars won, red bars lost.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ten fired signals",
+       "size": 26
+      },
+      {
+       "chart": "b",
+       "x": 30,
+       "y": 70,
+       "w": 520,
+       "h": 350,
+       "title": "meta-probability per signal",
+       "xd": [
+        0.4,
+        10.6
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.50"
+        ],
+        [
+         0.6,
+         "0.60"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "sb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         0.82,
+         "",
+         "green"
+        ],
+        [
+         2,
+         0.71,
+         "",
+         "green"
+        ],
+        [
+         3,
+         0.65,
+         "",
+         "green"
+        ],
+        [
+         4,
+         0.61,
+         "",
+         "red"
+        ],
+        [
+         5,
+         0.58,
+         "",
+         "green"
+        ],
+        [
+         6,
+         0.54,
+         "",
+         "red"
+        ],
+        [
+         7,
+         0.47,
+         "",
+         "red"
+        ],
+        [
+         8,
+         0.39,
+         "",
+         "green"
+        ],
+        [
+         9,
+         0.33,
+         "",
+         "red"
+        ],
+        [
+         10,
+         0.22,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 30
+      }
+     ]
+    },
+    {
+     "say": "Take every signal, and 5 of 10 win. Fifty percent: a coin flip.",
+     "do": [
+      {
+       "box": "all",
+       "x": 570,
+       "y": 80,
+       "w": 200,
+       "h": 100,
+       "text": "take all",
+       "sub": "5 / 10 = 50%",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now only take signals above 0.60. Four clear it, and three of those win. Seventy five percent, but on 4 trades instead of 10.",
+     "speak": "Now only take signals above nought point six nought. Four clear it, and three of those win. Seventy five percent, but on 4 trades instead of 10.",
+     "do": [
+      {
+       "series": "th",
+       "chart": "b",
+       "pts": [
+        [
+         0.4,
+         0.6
+        ],
+        [
+         10.6,
+         0.6
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "box": "f60",
+       "x": 570,
+       "y": 195,
+       "w": 200,
+       "h": 100,
+       "text": "above 0.60",
+       "sub": "3 / 4 = 75%",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now lower the threshold to 0.50. What will the filtered win rate be? Pause and work it out.",
+     "speak": "Now lower the threshold to nought point five nought. What will the filtered win rate be? Pause and work it out.",
+     "ask": {
+      "q": "At a 0.50 threshold, which signals clear it, and what is the filtered win rate?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Two more clear it: signal 5 at 0.58, a win, and signal 6 at 0.54, a loss. Six taken, four wins: 66.7%. A looser filter takes more trades at lower precision.",
+     "speak": "Two more clear it: signal 5 at nought point five eight, a win, and signal 6 at nought point five four, a loss. Six taken, four wins: sixty six point seven percent. A looser filter takes more trades at lower precision.",
+     "do": [
+      {
+       "hide": "th"
+      },
+      {
+       "series": "th5",
+       "chart": "b",
+       "pts": [
+        [
+         0.4,
+         0.5
+        ],
+        [
+         10.6,
+         0.5
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "box": "f50",
+       "x": 570,
+       "y": 310,
+       "w": 200,
+       "h": 100,
+       "text": "above 0.50",
+       "sub": "4 / 6 = 66.7%",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The price of precision",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what did the filter at 0.60 really show, and what did it cost? Pause and decide.",
+     "speak": "So what did the filter at nought point six nought really show, and what did it cost? Pause and decide.",
+     "ask": {
+      "q": "Filtering raised the win rate from 50% to 75% while taking 4 of 10 signals. What does this show, and what is the tradeoff?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the price of precision",
+       "size": 26
+      },
+      {
+       "box": "q",
+       "x": 100,
+       "y": 80,
+       "w": 600,
+       "h": 90,
+       "text": "50% on 10 trades  →  75% on 4 trades",
+       "tone": "blue",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "It shows the meta probability carried real information about which signals were better. Precision on the trades taken went up.",
+     "do": [
+      {
+       "box": "gain",
+       "x": 60,
+       "y": 200,
+       "w": 330,
+       "h": 100,
+       "text": "precision up",
+       "sub": "50% → 75%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The cost is trade count: six of the ten were dropped, a 60% cut. The filter didn't create six new winners. It picked the better four and left the rest on the table.",
+     "speak": "The cost is trade count: six of the ten were dropped, a 60 percent cut. The filter didn't create six new winners. It picked the better four and left the rest on the table.",
+     "do": [
+      {
+       "box": "cost",
+       "x": 410,
+       "y": 200,
+       "w": 330,
+       "h": 100,
+       "text": "trades down",
+       "sub": "10 → 4: a 60% cut",
+       "tone": "red"
+      },
+      {
+       "note": "nf",
+       "x": 400,
+       "y": 360,
+       "text": "a tradeoff, not a free lunch",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfall: a volatility that peeks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two things quietly go wrong. The first is in the label itself. The volatility that sets the barrier widths must be point-in-time: known at the entry.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pitfall 1: a volatility estimate that peeks",
+       "size": 26
+      },
+      {
+       "box": "pit",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 90,
+       "text": "σ must use only data from before the entry",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "If you use a full-sample volatility, it knows how volatile the future turned out to be. That leaks the future into where today's barriers sit.",
+     "do": [
+      {
+       "box": "leak",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 90,
+       "text": "full-sample σ = knowledge of the future",
+       "sub": "the barriers are placed with hindsight",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "The walk itself is safe. It uses future prices exactly in order, as a live position would. The risk sits entirely in how sigma is computed before the walk begins. The feature engineering class covers this discipline in full.",
+     "do": [
+      {
+       "box": "safe",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "the walk is safe: the risk is all in σ",
+       "sub": "see the feature-engineering and leakage class",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which label do you train on?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's scenario drill. Your model will trade euro dollar with a stop 3 sigma below, a target 4 sigma above and a 10-bar limit. Which labels should you train on?",
+     "ask": {
+      "q": "Sign of the 10-bar return, barriers with full-sample sigma, the trade's real multiples with a point-in-time sigma, or fixed pips?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "which label do you train on?",
+       "size": 26
+      },
+      {
+       "box": "o1",
+       "x": 30,
+       "y": 75,
+       "w": 365,
+       "h": 90,
+       "text": "A: sign of the 10-bar return",
+       "sub": "quicker",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 405,
+       "y": 75,
+       "w": 365,
+       "h": 90,
+       "text": "B: barriers, full-sample σ",
+       "sub": "\"more accurate\"",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 30,
+       "y": 180,
+       "w": 365,
+       "h": 90,
+       "text": "C: 4σ, 3σ, 10 bars,",
+       "sub": "σ from before each entry",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o4",
+       "x": 405,
+       "y": 180,
+       "w": 365,
+       "h": 90,
+       "text": "D: fixed 20 and 15 pips",
+       "sub": "every entry",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "C. The label then describes the trade you'll actually run, and nothing in it peeks past the entry. That's the lesson's recipe.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "sub": "o3",
+       "text": "σ from before each entry ✓"
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 300,
+       "text": "C: the real trade, nothing peeks",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A teaches the model to like the entries your stop turns into losses. B leaks the future through sigma. D keeps the first-touch race, but fixed widths make labels from calm and wild days incomparable.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      },
+      {
+       "dim": "o4"
+      },
+      {
+       "note": "why",
+       "x": 400,
+       "y": 360,
+       "text": "A: wrong payoff · B: leaks the future · D: not comparable",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfall: no edge to filter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second pitfall is about meta-labelling. Suppose the primary signal has truly zero information. Its fired cases are no better than random entries. Can a meta model still find a profitable filtered subset, out of sample? Pause and decide.",
+     "ask": {
+      "q": "If a primary signal's fired cases are no better than random, can a meta model find a filtered subset that holds up out of sample?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pitfall 2: nothing to filter",
+       "size": 26
+      },
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 340,
+       "y": 70,
+       "s": 0.9,
+       "tone": "red",
+       "label": "a primary with no information"
+      }
+     ]
+    },
+    {
+     "say": "No. Meta-labelling can only filter and rank structure that already exists. It cannot manufacture information that isn't there.",
+     "do": [
+      {
+       "box": "no",
+       "x": 60,
+       "y": 215,
+       "w": 680,
+       "h": 80,
+       "text": "it can rank an edge, never create one",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The trap is that it will still look good in-sample. With ten, or even a few hundred cases, a model can always find some split that seems to separate winners from losers. That split fits the noise, and collapses on new data.",
+     "speak": "The trap is that it will still look good in sample. With ten, or even a few hundred cases, a model can always find some split that seems to separate winners from losers. That split fits the noise, and collapses on new data.",
+     "do": [
+      {
+       "box": "ins",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 90,
+       "text": "in-sample: always finds a split",
+       "sub": "out-of-sample: it collapses",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "So a filtered improvement needs the same honest out-of-sample testing as any other backtest. It's the Reality Check idea, one layer deeper.",
+     "speak": "So a filtered improvement needs the same honest out of sample testing as any other backtest. It's the Reality Check idea, one layer deeper.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 425,
+       "text": "a filter's gain gets the same honest test as any backtest",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "On this desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How does the desk use this? The lesson checked the code. The desk's barrier walker runs exactly this first-touch race: a target, a stop and a timeout, whichever comes first.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26
+      },
+      {
+       "box": "br",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 86,
+       "text": "barrier walker: target, stop, timeout race",
+       "sub": "reused by the ML walk-forward and the bots",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And the bot's confidence layer is a real two-stage design. Direction comes from upstream signal modules. A separate XGBoost and LightGBM pair predicts a win probability.",
+     "speak": "And the bot's confidence layer is a real two-stage design. Direction comes from upstream signal modules. A separate X G Boost and Light G B M pair predicts a win probability.",
+     "do": [
+      {
+       "box": "ml",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 86,
+       "text": "confidence layer: direction from upstream",
+       "sub": "a separate model predicts the win chance",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "One honest difference from the textbook. It never blocks a trade. It only scales size down when the win probability is below 0.5, to a floor of 0.4×.",
+     "speak": "One honest difference from the textbook. It never blocks a trade. It only scales size down when the win probability is below nought point five, to a floor of nought point four times.",
+     "do": [
+      {
+       "box": "sz",
+       "x": 60,
+       "y": 275,
+       "w": 680,
+       "h": 86,
+       "text": "never skips a trade: only sizes down",
+       "sub": "below 0.5 → down to 0.4× size",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Two more desk links. The Fixed SL/TP Distribution page runs this race on real minute paths: the baseline any barrier-labelled strategy must beat. And overlapping barrier labels leak between folds, which the purged cross-validation class deals with.",
+     "speak": "Two more desk links. The Fixed S L, T P Distribution page runs this race on real minute paths: the baseline any barrier labelled strategy must beat. And overlapping barrier labels leak between folds, which the purged cross validation class deals with.",
+     "do": [
+      {
+       "note": "pc",
+       "x": 400,
+       "y": 400,
+       "text": "baseline: Fixed SL/TP Distribution · folds: purged cross-validation",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So, what have our own tests found? The lesson page doesn't list these yet, so here is the current evidence book. Meta-labelling has been tested on this desk four times, and none held up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "note": "od",
+       "x": 400,
+       "y": 72,
+       "text": "the lesson page is out of date: it lists no desk tests",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Built by the book on the yield-spread trades, with triple-barrier labels and purged walk-forward, it was no better than the primary: 52.6% against 51.6%. That test failed its own sanity check, so it couldn't tell much.",
+     "speak": "Built by the book on the yield-spread trades, with triple-barrier labels and purged walk-forward, it was no better than the primary: 52 point six percent against 51 point six percent. That test failed its own sanity check, so it couldn't tell much.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 92,
+       "w": 740,
+       "h": 72,
+       "text": "by the book, yield-spread: 52.6% vs 51.6%",
+       "sub": "nothing found; the sanity check failed",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Re-run with about twice the data, and the sanity check passed. Precision was 51.0% for both. Meta-labelling was closed on that book.",
+     "speak": "Re-run with about twice the data, and the sanity check passed. Precision was 51 point nought percent for both. Meta-labelling was closed on that book.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 30,
+       "y": 174,
+       "w": 740,
+       "h": 72,
+       "text": "twice the data: 51.0% vs 51.0%",
+       "sub": "nothing found, and this time it could tell",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On the daily bias call, nearly 25,000 calls, the filter picked days no better than chance. It mostly learned to trade the indices. And on volatility-line touches, it avoided some losers but picked no winners.",
+     "speak": "On the daily bias call, nearly twenty five thousand calls, the filter picked days no better than chance. It mostly learned to trade the indices. And on volatility line touches, it avoided some losers but picked no winners.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 30,
+       "y": 256,
+       "w": 740,
+       "h": 72,
+       "text": "bias call and line touches: too small to tell",
+       "sub": "no better than chance · avoids losses, picks no winners",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The common thread is the lesson's own warning. A filter can only rank a primary that already has skill. The desk's rule: reopen meta-labelling only on a primary with demonstrated skill. That's a finding about our signals, not a verdict on the method.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 30,
+       "y": 338,
+       "w": 740,
+       "h": 72,
+       "text": "rule: first a primary with real skill",
+       "sub": "a finding about our signals, not the method",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two kinds of honesty",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last idea from the lesson. The previous lesson, the Reality Check, asks if a backtested edge survives having tried many strategies.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two kinds of honesty",
+       "size": 26
+      },
+      {
+       "box": "rc",
+       "x": 60,
+       "y": 90,
+       "w": 320,
+       "h": 110,
+       "text": "tried too many things?",
+       "sub": "the Reality Check",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This lesson asks something earlier: did the label ever describe a real, tradable payoff at all?",
+     "do": [
+      {
+       "box": "lb",
+       "x": 420,
+       "y": 90,
+       "w": 320,
+       "h": 110,
+       "text": "measured the wrong thing?",
+       "sub": "the label itself",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both exist because a backtest can look convincing for reasons that have nothing to do with a real, lasting market relationship.",
+     "do": [
+      {
+       "note": "both",
+       "x": 400,
+       "y": 290,
+       "text": "a convincing backtest can be wrong two ways",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A fixed-horizon label describes a trade nobody places. Label by the first barrier touched: target +1, stop −1, time-out 0.",
+     "speak": "Let's recap. A fixed-horizon label describes a trade nobody places. Label by the first barrier touched: target plus one, stop minus one, time-out 0.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 84,
+       "text": "Label by the first barrier touched",
+       "sub": "target +1 · stop −1 · time-out 0",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Set the barrier widths by a volatility estimate known at the entry, so labels stay comparable and nothing peeks at the future.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 177,
+       "w": 680,
+       "h": 84,
+       "text": "Scale by a point-in-time σ",
+       "sub": "comparable across regimes, no peeking",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Meta-labelling splits direction from confidence. It raises precision by taking fewer trades, and it can only rank an edge that's already there.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 279,
+       "w": 680,
+       "h": 84,
+       "text": "Meta-labelling ranks, never creates",
+       "sub": "more precision, fewer trades",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the slider chart, the threshold tool, three practice rounds and the further reading. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: barrier sliders, threshold tool, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

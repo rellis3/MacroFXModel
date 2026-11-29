@@ -512,6 +512,13 @@
    "lesson": "lessons/institutional-trade-classification.html"
   },
   {
+   "slug": "institutional-triple-barrier-labeling",
+   "title": "Triple-barrier labels and meta-labelling, from scratch",
+   "minutes": 17,
+   "blurb": "Label each trade the way it would really end: the first of a target, a stop or a time limit. Then a second model that only decides how much to trust a signal.",
+   "lesson": "lessons/institutional-triple-barrier-labeling.html"
+  },
+  {
    "slug": "institutional-vecm",
    "title": "Vector error correction models, from scratch",
    "minutes": 19,
