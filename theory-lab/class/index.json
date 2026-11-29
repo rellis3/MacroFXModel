@@ -386,6 +386,13 @@
    "lesson": "lessons/graph-theory-centrality.html"
   },
   {
+   "slug": "hamiltonian-monte-carlo-nuts",
+   "title": "Hamiltonian Monte Carlo and NUTS, from scratch",
+   "minutes": 20,
+   "blurb": "Stop stumbling around blind: give the sampler a push and let the slope steer it, check the energy once, and let the path itself say when to stop. No maths background needed.",
+   "lesson": "lessons/hamiltonian-monte-carlo-nuts.html"
+  },
+  {
    "slug": "hedging-with-options",
    "title": "Hedging with options, from scratch",
    "minutes": 19,

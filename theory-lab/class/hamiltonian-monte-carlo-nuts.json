@@ -1,0 +1,5820 @@
+{
+ "slug": "hamiltonian-monte-carlo-nuts",
+ "title": "Hamiltonian Monte Carlo and NUTS, from scratch",
+ "lesson": "lessons/hamiltonian-monte-carlo-nuts.html",
+ "minutes": 20,
+ "blurb": "Stop stumbling around blind: give the sampler a push and let the slope steer it, check the energy once, and let the path itself say when to stop. No maths background needed.",
+ "sources": [
+  "lessons/hamiltonian-monte-carlo-nuts.html",
+  "js/deskEvidence.js: none (the lesson is CONCEPT and cites no desk test; no HMC/NUTS sampler in the repo)"
+ ],
+ "scenes": [
+  {
+   "title": "Where we left off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the last lesson, on Metropolis-Hastings, a sampler explored a posterior by walking on it. Propose a random nearby step, check how plausible it is, maybe take it, and repeat thousands of times.",
+     "speak": "In the last lesson, on Metropolis Hastings, a sampler explored a posterior by walking on it. Propose a random nearby step, check how plausible it is, maybe take it, and repeat thousands of times.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "last lesson: the random-walk sampler",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 76,
+       "w": 680,
+       "h": 86,
+       "text": "propose a random step → check → maybe take it",
+       "sub": "repeat thousands of times",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That works. But it never looks before it leaps. The proposal is a blind jitter, with no idea which way the plausible region runs.",
+     "do": [
+      {
+       "icon": "blind",
+       "name": "dice",
+       "x": 110,
+       "y": 196,
+       "s": 1.0,
+       "label": "a blind stumble",
+       "tone": "red"
+      },
+      {
+       "note": "q",
+       "x": 210,
+       "y": 360,
+       "text": "no idea which way to go",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This lesson gives the sampler two things it lacked: a push, called momentum, and the slope of the landscape to steer by. That's Hamiltonian Monte Carlo, or HMC.",
+     "speak": "This lesson gives the sampler two things it lacked: a push, called momentum, and the slope of the landscape to steer by. That's Hamiltonian Monte Carlo, or H M C.",
+     "do": [
+      {
+       "icon": "ball",
+       "name": "rocket",
+       "x": 500,
+       "y": 196,
+       "s": 1.0,
+       "label": "a push + the slope",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "blind",
+        "ball"
+       ],
+       "label": "HMC",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then NUTS, the No-U-Turn Sampler, removes the one dial that made HMC hard to drive. It's the default sampler in Stan and PyMC.",
+     "speak": "Then nuts, the No-U-Turn Sampler, removes the one dial that made H M C hard to drive. It's the default sampler in Stan and Pie M C.",
+     "do": [
+      {
+       "note": "n",
+       "x": 590,
+       "y": 360,
+       "text": "NUTS: the default in Stan and PyMC",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why blind steps crawl",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the problem. Real models have many parameters, and they're often tied together. Then the plausible region isn't a round blob. It's a long, thin ridge.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 40,
+       "y": 60,
+       "w": 380,
+       "h": 370,
+       "title": "two parameters that move together",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        -3,
+        3
+       ],
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "re1",
+       "chart": "r",
+       "pts": [
+        [
+         0.987,
+         0.987
+        ],
+        [
+         0.997,
+         0.97
+        ],
+        [
+         1.0,
+         0.945
+        ],
+        [
+         0.995,
+         0.913
+        ],
+        [
+         0.982,
+         0.874
+        ],
+        [
+         0.962,
+         0.828
+        ],
+        [
+         0.934,
+         0.776
+        ],
+        [
+         0.9,
+         0.718
+        ],
+        [
+         0.858,
+         0.655
+        ],
+        [
+         0.81,
+         0.586
+        ],
+        [
+         0.756,
+         0.514
+        ],
+        [
+         0.696,
+         0.437
+        ],
+        [
+         0.631,
+         0.357
+        ],
+        [
+         0.561,
+         0.274
+        ],
+        [
+         0.486,
+         0.189
+        ],
+        [
+         0.408,
+         0.103
+        ],
+        [
+         0.327,
+         0.016
+        ],
+        [
+         0.244,
+         -0.071
+        ],
+        [
+         0.158,
+         -0.158
+        ],
+        [
+         0.071,
+         -0.244
+        ],
+        [
+         -0.016,
+         -0.327
+        ],
+        [
+         -0.103,
+         -0.408
+        ],
+        [
+         -0.189,
+         -0.486
+        ],
+        [
+         -0.274,
+         -0.561
+        ],
+        [
+         -0.357,
+         -0.631
+        ],
+        [
+         -0.437,
+         -0.696
+        ],
+        [
+         -0.514,
+         -0.756
+        ],
+        [
+         -0.586,
+         -0.81
+        ],
+        [
+         -0.655,
+         -0.858
+        ],
+        [
+         -0.718,
+         -0.9
+        ],
+        [
+         -0.776,
+         -0.934
+        ],
+        [
+         -0.828,
+         -0.962
+        ],
+        [
+         -0.874,
+         -0.982
+        ],
+        [
+         -0.913,
+         -0.995
+        ],
+        [
+         -0.945,
+         -1.0
+        ],
+        [
+         -0.97,
+         -0.997
+        ],
+        [
+         -0.987,
+         -0.987
+        ],
+        [
+         -0.997,
+         -0.97
+        ],
+        [
+         -1.0,
+         -0.945
+        ],
+        [
+         -0.995,
+         -0.913
+        ],
+        [
+         -0.982,
+         -0.874
+        ],
+        [
+         -0.962,
+         -0.828
+        ],
+        [
+         -0.934,
+         -0.776
+        ],
+        [
+         -0.9,
+         -0.718
+        ],
+        [
+         -0.858,
+         -0.655
+        ],
+        [
+         -0.81,
+         -0.586
+        ],
+        [
+         -0.756,
+         -0.514
+        ],
+        [
+         -0.696,
+         -0.437
+        ],
+        [
+         -0.631,
+         -0.357
+        ],
+        [
+         -0.561,
+         -0.274
+        ],
+        [
+         -0.486,
+         -0.189
+        ],
+        [
+         -0.408,
+         -0.103
+        ],
+        [
+         -0.327,
+         -0.016
+        ],
+        [
+         -0.244,
+         0.071
+        ],
+        [
+         -0.158,
+         0.158
+        ],
+        [
+         -0.071,
+         0.244
+        ],
+        [
+         0.016,
+         0.327
+        ],
+        [
+         0.103,
+         0.408
+        ],
+        [
+         0.189,
+         0.486
+        ],
+        [
+         0.274,
+         0.561
+        ],
+        [
+         0.357,
+         0.631
+        ],
+        [
+         0.437,
+         0.696
+        ],
+        [
+         0.514,
+         0.756
+        ],
+        [
+         0.586,
+         0.81
+        ],
+        [
+         0.655,
+         0.858
+        ],
+        [
+         0.718,
+         0.9
+        ],
+        [
+         0.776,
+         0.934
+        ],
+        [
+         0.828,
+         0.962
+        ],
+        [
+         0.874,
+         0.982
+        ],
+        [
+         0.913,
+         0.995
+        ],
+        [
+         0.945,
+         1.0
+        ],
+        [
+         0.97,
+         0.997
+        ],
+        [
+         0.987,
+         0.987
+        ]
+       ],
+       "tone": "chalk",
+       "width": 1.6,
+       "ms": 500
+      },
+      {
+       "series": "re2",
+       "chart": "r",
+       "pts": [
+        [
+         1.975,
+         1.975
+        ],
+        [
+         1.995,
+         1.94
+        ],
+        [
+         2.0,
+         1.89
+        ],
+        [
+         1.989,
+         1.826
+        ],
+        [
+         1.964,
+         1.748
+        ],
+        [
+         1.923,
+         1.656
+        ],
+        [
+         1.868,
+         1.552
+        ],
+        [
+         1.799,
+         1.436
+        ],
+        [
+         1.716,
+         1.31
+        ],
+        [
+         1.62,
+         1.173
+        ],
+        [
+         1.512,
+         1.027
+        ],
+        [
+         1.392,
+         0.874
+        ],
+        [
+         1.261,
+         0.714
+        ],
+        [
+         1.121,
+         0.548
+        ],
+        [
+         0.973,
+         0.378
+        ],
+        [
+         0.817,
+         0.206
+        ],
+        [
+         0.654,
+         0.032
+        ],
+        [
+         0.487,
+         -0.143
+        ],
+        [
+         0.316,
+         -0.316
+        ],
+        [
+         0.143,
+         -0.487
+        ],
+        [
+         -0.032,
+         -0.654
+        ],
+        [
+         -0.206,
+         -0.817
+        ],
+        [
+         -0.378,
+         -0.973
+        ],
+        [
+         -0.548,
+         -1.121
+        ],
+        [
+         -0.714,
+         -1.261
+        ],
+        [
+         -0.874,
+         -1.392
+        ],
+        [
+         -1.027,
+         -1.512
+        ],
+        [
+         -1.173,
+         -1.62
+        ],
+        [
+         -1.31,
+         -1.716
+        ],
+        [
+         -1.436,
+         -1.799
+        ],
+        [
+         -1.552,
+         -1.868
+        ],
+        [
+         -1.656,
+         -1.923
+        ],
+        [
+         -1.748,
+         -1.964
+        ],
+        [
+         -1.826,
+         -1.989
+        ],
+        [
+         -1.89,
+         -2.0
+        ],
+        [
+         -1.94,
+         -1.995
+        ],
+        [
+         -1.975,
+         -1.975
+        ],
+        [
+         -1.995,
+         -1.94
+        ],
+        [
+         -2.0,
+         -1.89
+        ],
+        [
+         -1.989,
+         -1.826
+        ],
+        [
+         -1.964,
+         -1.748
+        ],
+        [
+         -1.923,
+         -1.656
+        ],
+        [
+         -1.868,
+         -1.552
+        ],
+        [
+         -1.799,
+         -1.436
+        ],
+        [
+         -1.716,
+         -1.31
+        ],
+        [
+         -1.62,
+         -1.173
+        ],
+        [
+         -1.512,
+         -1.027
+        ],
+        [
+         -1.392,
+         -0.874
+        ],
+        [
+         -1.261,
+         -0.714
+        ],
+        [
+         -1.121,
+         -0.548
+        ],
+        [
+         -0.973,
+         -0.378
+        ],
+        [
+         -0.817,
+         -0.206
+        ],
+        [
+         -0.654,
+         -0.032
+        ],
+        [
+         -0.487,
+         0.143
+        ],
+        [
+         -0.316,
+         0.316
+        ],
+        [
+         -0.143,
+         0.487
+        ],
+        [
+         0.032,
+         0.654
+        ],
+        [
+         0.206,
+         0.817
+        ],
+        [
+         0.378,
+         0.973
+        ],
+        [
+         0.548,
+         1.121
+        ],
+        [
+         0.714,
+         1.261
+        ],
+        [
+         0.874,
+         1.392
+        ],
+        [
+         1.027,
+         1.512
+        ],
+        [
+         1.173,
+         1.62
+        ],
+        [
+         1.31,
+         1.716
+        ],
+        [
+         1.436,
+         1.799
+        ],
+        [
+         1.552,
+         1.868
+        ],
+        [
+         1.656,
+         1.923
+        ],
+        [
+         1.748,
+         1.964
+        ],
+        [
+         1.826,
+         1.989
+        ],
+        [
+         1.89,
+         2.0
+        ],
+        [
+         1.94,
+         1.995
+        ],
+        [
+         1.975,
+         1.975
+        ]
+       ],
+       "tone": "chalk",
+       "width": 1.2,
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "a long, thin ridge",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Imagine standing on that ridge and taking a random step in any direction. What usually happens? Pause and decide.",
+     "ask": {
+      "q": "On a long, thin ridge, you take a blind random step in any direction. What usually happens?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "You usually fall off it. Most directions point off the thin ridge, so the step lands somewhere implausible and gets rejected.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 450,
+       "y": 70,
+       "w": 310,
+       "h": 84,
+       "text": "most directions: off it",
+       "sub": "→ rejected",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So you shrink the step to keep it on the ridge. Then you crawl. Here are 25 blind steps, and the walker ends almost where it began.",
+     "do": [
+      {
+       "series": "rw",
+       "chart": "r",
+       "pts": [
+        [
+         -1.7,
+         -1.75
+        ],
+        [
+         -1.603,
+         -1.52
+        ],
+        [
+         -1.603,
+         -1.52
+        ],
+        [
+         -1.603,
+         -1.52
+        ],
+        [
+         -1.521,
+         -1.512
+        ],
+        [
+         -1.727,
+         -1.558
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.374,
+         -1.69
+        ],
+        [
+         -1.327,
+         -1.66
+        ],
+        [
+         -1.518,
+         -1.68
+        ],
+        [
+         -1.546,
+         -1.653
+        ],
+        [
+         -1.687,
+         -1.487
+        ],
+        [
+         -1.598,
+         -1.716
+        ],
+        [
+         -1.598,
+         -1.716
+        ],
+        [
+         -1.342,
+         -1.722
+        ],
+        [
+         -1.429,
+         -1.707
+        ],
+        [
+         -1.704,
+         -2.017
+        ],
+        [
+         -1.835,
+         -1.951
+        ],
+        [
+         -1.835,
+         -1.951
+        ],
+        [
+         -1.835,
+         -1.951
+        ]
+       ],
+       "tone": "red",
+       "width": 2.2,
+       "ms": 2200
+      },
+      {
+       "dot": "s0",
+       "chart": "r",
+       "at": [
+        -1.7,
+        -1.75
+       ],
+       "text": "start",
+       "tone": "chalk",
+       "dx": 34,
+       "dy": 16
+      },
+      {
+       "box": "b2",
+       "x": 450,
+       "y": 172,
+       "w": 310,
+       "h": 84,
+       "text": "so shrink the step",
+       "sub": "→ tiny moves, a crawl",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each sample is then much like the last. Statisticians say the samples are highly autocorrelated. You need a huge number of them to learn as much as a handful of truly independent draws.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 450,
+       "y": 274,
+       "w": 310,
+       "h": 100,
+       "text": "each sample ≈ the last",
+       "sub": "high autocorrelation",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Flip the landscape upside down",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "HMC turns sampling into physics. Start with the posterior: high where a value is plausible, low where it isn't. Here's a simple bell-shaped one.",
+     "speak": "H M C turns sampling into physics. Start with the posterior: high where a value is plausible, low where it isn't. Here's a simple bell-shaped one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "turn the posterior into a landscape",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "pc",
+       "x": 60,
+       "y": 60,
+       "w": 330,
+       "h": 300,
+       "title": "posterior π(θ): a peak",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "pp",
+       "chart": "pc",
+       "pts": [
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ]
+       ],
+       "tone": "green",
+       "width": 2.6,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Now flip it upside down. The peak becomes a valley. The most plausible spot is now the bottom of a bowl.",
+     "do": [
+      {
+       "chart": "uc",
+       "x": 420,
+       "y": 60,
+       "w": 330,
+       "h": 300,
+       "title": "flipped: a valley",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        4.5
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "uu",
+       "chart": "uc",
+       "pts": [
+        [
+         -3.0,
+         4.5
+        ],
+        [
+         -2.9,
+         4.205
+        ],
+        [
+         -2.8,
+         3.92
+        ],
+        [
+         -2.7,
+         3.645
+        ],
+        [
+         -2.6,
+         3.38
+        ],
+        [
+         -2.5,
+         3.125
+        ],
+        [
+         -2.4,
+         2.88
+        ],
+        [
+         -2.3,
+         2.645
+        ],
+        [
+         -2.2,
+         2.42
+        ],
+        [
+         -2.1,
+         2.205
+        ],
+        [
+         -2.0,
+         2.0
+        ],
+        [
+         -1.9,
+         1.805
+        ],
+        [
+         -1.8,
+         1.62
+        ],
+        [
+         -1.7,
+         1.445
+        ],
+        [
+         -1.6,
+         1.28
+        ],
+        [
+         -1.5,
+         1.125
+        ],
+        [
+         -1.4,
+         0.98
+        ],
+        [
+         -1.3,
+         0.845
+        ],
+        [
+         -1.2,
+         0.72
+        ],
+        [
+         -1.1,
+         0.605
+        ],
+        [
+         -1.0,
+         0.5
+        ],
+        [
+         -0.9,
+         0.405
+        ],
+        [
+         -0.8,
+         0.32
+        ],
+        [
+         -0.7,
+         0.245
+        ],
+        [
+         -0.6,
+         0.18
+        ],
+        [
+         -0.5,
+         0.125
+        ],
+        [
+         -0.4,
+         0.08
+        ],
+        [
+         -0.3,
+         0.045
+        ],
+        [
+         -0.2,
+         0.02
+        ],
+        [
+         -0.1,
+         0.005
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.1,
+         0.005
+        ],
+        [
+         0.2,
+         0.02
+        ],
+        [
+         0.3,
+         0.045
+        ],
+        [
+         0.4,
+         0.08
+        ],
+        [
+         0.5,
+         0.125
+        ],
+        [
+         0.6,
+         0.18
+        ],
+        [
+         0.7,
+         0.245
+        ],
+        [
+         0.8,
+         0.32
+        ],
+        [
+         0.9,
+         0.405
+        ],
+        [
+         1.0,
+         0.5
+        ],
+        [
+         1.1,
+         0.605
+        ],
+        [
+         1.2,
+         0.72
+        ],
+        [
+         1.3,
+         0.845
+        ],
+        [
+         1.4,
+         0.98
+        ],
+        [
+         1.5,
+         1.125
+        ],
+        [
+         1.6,
+         1.28
+        ],
+        [
+         1.7,
+         1.445
+        ],
+        [
+         1.8,
+         1.62
+        ],
+        [
+         1.9,
+         1.805
+        ],
+        [
+         2.0,
+         2.0
+        ],
+        [
+         2.1,
+         2.205
+        ],
+        [
+         2.2,
+         2.42
+        ],
+        [
+         2.3,
+         2.645
+        ],
+        [
+         2.4,
+         2.88
+        ],
+        [
+         2.5,
+         3.125
+        ],
+        [
+         2.6,
+         3.38
+        ],
+        [
+         2.7,
+         3.645
+        ],
+        [
+         2.8,
+         3.92
+        ],
+        [
+         2.9,
+         4.205
+        ],
+        [
+         3.0,
+         4.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.6,
+       "ms": 900
+      },
+      {
+       "arrow": [
+        "pc",
+        "uc"
+       ],
+       "label": "flip",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Put a marble at your current point, give it a random flick, and let it roll. The slope steers it, so it follows the ground instead of hopping blindly.",
+     "do": [
+      {
+       "dot": "m",
+       "chart": "uc",
+       "at": [
+        1.6,
+        1.28
+       ],
+       "text": "marble",
+       "tone": "blue",
+       "dy": -18,
+       "r": 8
+      }
+     ]
+    },
+    {
+     "say": "And a marble naturally lingers near the bottom of a valley. That's exactly where a sampler should spend most of its time.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "marble lingers in the valley = sampler lingers where it's plausible",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Height is potential energy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one piece at a time. Theta is the parameter we're sampling. Pi of theta is the target, the posterior.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "building the Hamiltonian, one piece at a time",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 104,
+       "size": 38,
+       "parts": [
+        [
+         "H(θ, p) = ",
+         "H",
+         null,
+         true
+        ],
+        [
+         "U(θ)",
+         "U"
+        ],
+        [
+         " = −log π(θ)",
+         "def"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 160,
+       "text": "θ: the parameter  ·  π(θ): the target density",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The height of the flipped landscape is called the potential energy, U. It's defined as minus the log of the posterior.",
+     "do": [
+      {
+       "hl": "h",
+       "part": [
+        "U",
+        "def"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why does a peak of the posterior become a valley of U? Pause and decide.",
+     "ask": {
+      "q": "U(θ) = −log π(θ). Why is a posterior peak a valley (low point) of U?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Where pi is high, its log is large, so minus the log is small. High probability means low potential energy, the bottom of a valley.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 70,
+       "y": 200,
+       "w": 310,
+       "h": 96,
+       "text": "π high → log π large",
+       "sub": "→ U small: a valley",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 200,
+       "w": 310,
+       "h": 96,
+       "text": "π low → log π very negative",
+       "sub": "→ U large: a hillside",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For a standard bell curve, U is just a half times theta squared, plus a constant. A perfect bowl.",
+     "do": [
+      {
+       "hl": "h"
+      },
+      {
+       "box": "b3",
+       "x": 170,
+       "y": 322,
+       "w": 460,
+       "h": 80,
+       "text": "bell curve:  U(θ) = ½θ² + const",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Adding a push: momentum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, the push. HMC invents a new variable, p, the momentum. It has one entry per parameter, and no meaning in the original problem. It's purely a computing device.",
+     "speak": "Next, the push. H M C invents a new variable, p, the momentum. It has one entry per parameter, and no meaning in the original problem. It's purely a computing device.",
+     "do": [
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "H(θ, p) = ",
+         "H"
+        ],
+        [
+         "U(θ)",
+         "U"
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "½ pᵀ M⁻¹ p",
+         "K",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "box": "p",
+       "x": 60,
+       "y": 130,
+       "w": 680,
+       "h": 80,
+       "text": "p: momentum, one entry per parameter",
+       "sub": "invented to drive the motion, not part of the model",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Momentum carries kinetic energy, the energy of speed. This term, a half p M-inverse p, is borrowed straight from classical mechanics.",
+     "speak": "Momentum carries kinetic energy, the energy of speed. This term, a half p M inverse p, is borrowed straight from classical mechanics.",
+     "do": [
+      {
+       "reveal": "h",
+       "part": [
+        "pl",
+        "K"
+       ]
+      },
+      {
+       "hl": "h",
+       "part": "K",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "M is the mass matrix, a tuning setting, often just one scale per parameter. With M equal to one, kinetic energy is simply a half p squared.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 80,
+       "text": "M: the mass matrix (a tuning setting)",
+       "sub": "M = 1 → kinetic energy = ½p²",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Add the two and you get H, the Hamiltonian: total energy, potential plus kinetic. At the start of every iteration, a fresh momentum is drawn at random, from a Normal with spread set by M.",
+     "do": [
+      {
+       "hl": "h",
+       "part": [
+        "H",
+        "U",
+        "pl",
+        "K"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "d",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 80,
+       "text": "each iteration: draw a fresh p ~ N(0, M)",
+       "sub": "the random flick of the marble",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Trading height for speed",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let it move. Under exact physics, the total energy H never changes. The marble just trades one kind for the other.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "total energy H stays (about) the same",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chart": "v",
+       "x": 60,
+       "y": 60,
+       "w": 420,
+       "h": 360,
+       "title": "the valley U(θ) = ½θ²",
+       "xd": [
+        -2.2,
+        2.2
+       ],
+       "yd": [
+        -0.25,
+        2.6
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "vu",
+       "chart": "v",
+       "pts": [
+        [
+         -2.2,
+         2.42
+        ],
+        [
+         -2.1,
+         2.205
+        ],
+        [
+         -2.0,
+         2.0
+        ],
+        [
+         -1.9,
+         1.805
+        ],
+        [
+         -1.8,
+         1.62
+        ],
+        [
+         -1.7,
+         1.445
+        ],
+        [
+         -1.6,
+         1.28
+        ],
+        [
+         -1.5,
+         1.125
+        ],
+        [
+         -1.4,
+         0.98
+        ],
+        [
+         -1.3,
+         0.845
+        ],
+        [
+         -1.2,
+         0.72
+        ],
+        [
+         -1.1,
+         0.605
+        ],
+        [
+         -1.0,
+         0.5
+        ],
+        [
+         -0.9,
+         0.405
+        ],
+        [
+         -0.8,
+         0.32
+        ],
+        [
+         -0.7,
+         0.245
+        ],
+        [
+         -0.6,
+         0.18
+        ],
+        [
+         -0.5,
+         0.125
+        ],
+        [
+         -0.4,
+         0.08
+        ],
+        [
+         -0.3,
+         0.045
+        ],
+        [
+         -0.2,
+         0.02
+        ],
+        [
+         -0.1,
+         0.005
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.1,
+         0.005
+        ],
+        [
+         0.2,
+         0.02
+        ],
+        [
+         0.3,
+         0.045
+        ],
+        [
+         0.4,
+         0.08
+        ],
+        [
+         0.5,
+         0.125
+        ],
+        [
+         0.6,
+         0.18
+        ],
+        [
+         0.7,
+         0.245
+        ],
+        [
+         0.8,
+         0.32
+        ],
+        [
+         0.9,
+         0.405
+        ],
+        [
+         1.0,
+         0.5
+        ],
+        [
+         1.1,
+         0.605
+        ],
+        [
+         1.2,
+         0.72
+        ],
+        [
+         1.3,
+         0.845
+        ],
+        [
+         1.4,
+         0.98
+        ],
+        [
+         1.5,
+         1.125
+        ],
+        [
+         1.6,
+         1.28
+        ],
+        [
+         1.7,
+         1.445
+        ],
+        [
+         1.8,
+         1.62
+        ],
+        [
+         1.9,
+         1.805
+        ],
+        [
+         2.0,
+         2.0
+        ],
+        [
+         2.1,
+         2.205
+        ],
+        [
+         2.2,
+         2.42
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.6,
+       "ms": 800
+      }
+     ]
+    },
+    {
+     "say": "Up the side, it's high and slow: lots of potential energy, little speed.",
+     "do": [
+      {
+       "dot": "hi",
+       "chart": "v",
+       "at": [
+        1.8,
+        1.62
+       ],
+       "text": "high, slow",
+       "tone": "red",
+       "dx": -10,
+       "dy": -20,
+       "r": 8
+      },
+      {
+       "box": "b1",
+       "x": 510,
+       "y": 80,
+       "w": 250,
+       "h": 84,
+       "text": "up the side",
+       "sub": "high U, low speed",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At the bottom, it's low and fast: little potential energy, lots of speed. Then it climbs the other side and slows again.",
+     "do": [
+      {
+       "dot": "lo",
+       "chart": "v",
+       "at": [
+        0,
+        0
+       ],
+       "text": "low, fast",
+       "tone": "green",
+       "dy": -20,
+       "r": 8
+      },
+      {
+       "box": "b2",
+       "x": 510,
+       "y": 184,
+       "w": 250,
+       "h": 84,
+       "text": "at the bottom",
+       "sub": "low U, high speed",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Because the energy is fixed, a path that starts in a plausible region stays in sensible territory. It sweeps across the landscape instead of inching along it.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 510,
+       "y": 288,
+       "w": 250,
+       "h": 110,
+       "text": "energy fixed",
+       "sub": "→ sweeps, doesn't inch",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The leapfrog step",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A computer can't solve this motion exactly, except for the simplest targets. So HMC simulates it in small steps, with a recipe called the leapfrog integrator.",
+     "speak": "A computer can't solve this motion exactly, except for the simplest targets. So H M C simulates it in small steps, with a recipe called the leapfrog integrator.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "one leapfrog step: half kick, move, half kick",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "First, a half kick. Nudge the momentum downhill, using the slope at the current spot. The slope is the gradient of U, and epsilon is the step size.",
+     "do": [
+      {
+       "eq": "k1",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "p ← p − ",
+         "a"
+        ],
+        [
+         "(ε/2)",
+         "e",
+         "purple"
+        ],
+        [
+         " ∇U(θ)",
+         "g",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 146,
+       "text": "∇U: the slope (gradient)  ·  ε: the step size",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Second, a full move. Shift the position, using that half-updated momentum as the speed.",
+     "do": [
+      {
+       "eq": "mv",
+       "x": 400,
+       "y": 210,
+       "size": 32,
+       "parts": [
+        [
+         "θ ← θ + ",
+         "a"
+        ],
+        [
+         "ε",
+         "e",
+         "purple"
+        ],
+        [
+         " M⁻¹p",
+         "v",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 256,
+       "text": "M⁻¹p: the velocity",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, another half kick, this time using the slope at the new spot.",
+     "do": [
+      {
+       "eq": "k2",
+       "x": 400,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "p ← p − ",
+         "a"
+        ],
+        [
+         "(ε/2)",
+         "e",
+         "purple"
+        ],
+        [
+         " ∇U(θ_new)",
+         "g",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Half nudge, move, half nudge. That order is not an accident. It makes the simulation reversible, like a flipbook: play the pages backward and you retrace the exact same path. It also preserves volume, and the final check depends on both.",
+     "do": [
+      {
+       "box": "r",
+       "x": 150,
+       "y": 362,
+       "w": 500,
+       "h": 70,
+       "text": "reversible + volume-preserving",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Chain L steps into one proposal",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One leapfrog step is a small, cheap move. HMC chains L of them together, so the momentum drawn at the start carries the point along a long, connected path.",
+     "speak": "One leapfrog step is a small, cheap move. H M C chains L of them together, so the momentum drawn at the start carries the point along a long, connected path.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "one proposal = a whole journey",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "s0",
+       "x": 40,
+       "y": 80,
+       "w": 120,
+       "h": 70,
+       "text": "step 1",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "s1",
+       "x": 190,
+       "y": 80,
+       "w": 120,
+       "h": 70,
+       "text": "step 2",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 340,
+       "y": 80,
+       "w": 120,
+       "h": 70,
+       "text": "step 3",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "s3",
+       "x": 490,
+       "y": 80,
+       "w": 120,
+       "h": 70,
+       "text": "step 4",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "s4",
+       "x": 640,
+       "y": 80,
+       "w": 120,
+       "h": 70,
+       "text": "step L",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "s0",
+        "s1"
+       ]
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "arrow": [
+        "s3",
+        "s4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In practice, the trailing half kick of one step and the leading half kick of the next are merged into one full kick. So it runs: half kick, then move and full kick, again and again, and a half kick to finish.",
+     "do": [
+      {
+       "box": "fold",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 84,
+       "text": "½ kick · (move, full kick) × L · last kick is ½",
+       "sub": "two half kicks in a row = one full kick",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The end of that path, a new position and momentum, is the proposal. It's not one small jitter. It's the endpoint of a whole journey, shaped by the slope the entire way.",
+     "do": [
+      {
+       "box": "end",
+       "x": 150,
+       "y": 290,
+       "w": 500,
+       "h": 92,
+       "text": "proposal: (θ*, p*)",
+       "sub": "the end of the simulated path",
+       "size": 23,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "fold",
+        "end"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the setup",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's roll one by hand, with the lesson's numbers. The target is the standard bell curve, so U is a half theta squared, and its slope is simply theta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "worked example: one leapfrog trajectory by hand",
+       "size": 23,
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 84,
+       "text": "target N(0, 1)",
+       "sub": "U = ½θ²,  slope ∇U = θ",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 84,
+       "text": "M = 1,  ε = 0.3,  L = 3",
+       "sub": "mass, step size, steps",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Take mass one, step size 0.3, and three leapfrog steps. Start at theta equals 1.0, with a drawn momentum of 0.5.",
+     "speak": "Take mass one, step size nought point three, and three leapfrog steps. Start at theta equals 1 point nought, with a drawn momentum of nought point five.",
+     "do": [
+      {
+       "box": "c",
+       "x": 230,
+       "y": 176,
+       "w": 340,
+       "h": 84,
+       "text": "start: θ₀ = 1.0, p₀ = 0.5",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. At theta equals one, the slope is one. The half kick subtracts 0.15 times the slope. What's the momentum after the first half kick? Pause and work it out.",
+     "speak": "Here's a question. At theta equals one, the slope is one. The half kick subtracts nought point one five times the slope. What's the momentum after the first half kick? Pause and work it out.",
+     "ask": {
+      "q": "p₀ = 0.5, slope at θ = 1 is 1, and the half kick is p − 0.15 × slope. What is the new p?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "It's 0.5 minus 0.15, which is 0.35. The slope pulls the marble back toward the valley floor at zero, so its outward speed drops.",
+     "speak": "It's nought point five minus nought point one five, which is nought point three five. The slope pulls the marble back toward the valley floor at zero, so its outward speed drops.",
+     "do": [
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 310,
+       "size": 34,
+       "parts": [
+        [
+         "p = 0.5 − 0.15 × 1.0 = ",
+         "a"
+        ],
+        [
+         "0.35",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "the slope pulls it back toward the floor at 0",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rolling up, and turning round",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Leapfrog step one. Move: 1.0 plus 0.3 times 0.35 gives 1.105. Full kick with the slope at the new spot: 0.35 minus 0.3 times 1.105 leaves 0.0185.",
+     "speak": "Leapfrog step one. Move: 1 point nought plus nought point three times nought point three five gives 1 point one nought five. Full kick with the slope at the new spot: nought point three five minus nought point three times 1 point one nought five leaves nought point nought one eight five.",
+     "do": [
+      {
+       "chart": "t",
+       "x": 40,
+       "y": 56,
+       "w": 370,
+       "h": 360,
+       "title": "position θ after each step",
+       "xd": [
+        0,
+        3.3
+       ],
+       "yd": [
+        0.9,
+        1.2
+       ],
+       "yt": [
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.1,
+         "1.10"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "dot": "d0",
+       "chart": "t",
+       "at": [
+        0,
+        1.0
+       ],
+       "text": "1.0",
+       "tone": "chalk",
+       "dx": 26,
+       "dy": 18,
+       "r": 6
+      },
+      {
+       "series": "s1",
+       "chart": "t",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         1.105
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "ms": 600
+      },
+      {
+       "dot": "d1",
+       "chart": "t",
+       "at": [
+        1,
+        1.105
+       ],
+       "text": "1.105",
+       "tone": "blue",
+       "dx": 26,
+       "dy": 24,
+       "r": 6
+      },
+      {
+       "box": "b1",
+       "x": 440,
+       "y": 60,
+       "w": 320,
+       "h": 84,
+       "text": "step 1: θ = 1.105",
+       "sub": "p = 0.0185, almost stopped",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step two. Move: 1.105 plus 0.3 times 0.0185 gives about 1.1106, the highest point of the roll. Full kick: 0.0185 minus 0.3 times 1.1106 gives minus 0.3147.",
+     "speak": "Step two. Move: 1 point one nought five plus nought point three times nought point nought one eight five gives about 1 point one one nought six, the highest point of the roll. Full kick: nought point nought one eight five minus nought point three times 1 point one one nought six gives minus nought point three one four seven.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "t",
+       "pts": [
+        [
+         1,
+         1.105
+        ],
+        [
+         2,
+         1.1105
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "ms": 600
+      },
+      {
+       "dot": "d2",
+       "chart": "t",
+       "at": [
+        2,
+        1.1105
+       ],
+       "text": "1.1106 top",
+       "tone": "red",
+       "dy": -18,
+       "r": 6
+      },
+      {
+       "box": "b2",
+       "x": 440,
+       "y": 160,
+       "w": 320,
+       "h": 84,
+       "text": "step 2: θ = 1.1106",
+       "sub": "p = −0.3147: it flipped!",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The momentum has flipped sign. That's exactly what rolling up one side of a valley and starting to fall back looks like.",
+     "do": [
+      {
+       "pulse": "b2"
+      }
+     ]
+    },
+    {
+     "say": "Step three. Move: 1.1106 plus 0.3 times minus 0.3147 gives 1.0162. Final half kick: minus 0.3147 minus 0.15 times 1.0162 gives minus 0.4671.",
+     "speak": "Step three. Move: 1 point one one nought six plus nought point three times minus nought point three one four seven gives 1 point nought one six two. Final half kick: minus nought point three one four seven minus nought point one five times 1 point nought one six two gives minus nought point four six seven one.",
+     "do": [
+      {
+       "series": "s3",
+       "chart": "t",
+       "pts": [
+        [
+         2,
+         1.1105
+        ],
+        [
+         3,
+         1.0162
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "ms": 600
+      },
+      {
+       "dot": "d3",
+       "chart": "t",
+       "at": [
+        3,
+        1.0162
+       ],
+       "text": "1.0162",
+       "tone": "green",
+       "dy": 24,
+       "r": 6
+      },
+      {
+       "box": "b3",
+       "x": 440,
+       "y": 260,
+       "w": 320,
+       "h": 84,
+       "text": "step 3: θ* = 1.0162",
+       "sub": "p* = −0.4671, rolling back",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the proposal is theta 1.0162, momentum minus 0.4671. The point topped out near 1.11 and is now rolling back down, picking up speed toward the floor.",
+     "speak": "So the proposal is theta 1 point nought one six two, momentum minus nought point four six seven one. The point topped out near 1 point one one and is now rolling back down, picking up speed toward the floor.",
+     "do": [
+      {
+       "note": "n",
+       "x": 600,
+       "y": 380,
+       "text": "proposal (θ*, p*) = (1.0162, −0.4671)",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One honesty check at the end",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Leapfrog is an approximation, so it doesn't keep the energy perfectly fixed. Small errors build up over the steps. Like a video-game marble that gains or loses a little oomph from rounding.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the energy leaks a little, so check it once",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So HMC treats the whole path as one proposal and accepts its end with this probability.",
+     "speak": "So H M C treats the whole path as one proposal and accepts its end with this probability.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "α = min(1, exp(",
+         "m"
+        ],
+        [
+         "H(θ, p)",
+         "h0",
+         "blue"
+        ],
+        [
+         " − ",
+         "mi"
+        ],
+        [
+         "H(θ*, p*)",
+         "h1",
+         "purple"
+        ],
+        [
+         "))",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This is the energy at the start of the path.",
+     "do": [
+      {
+       "hl": "a",
+       "part": "h0",
+       "tone": "blue"
+      },
+      {
+       "note": "n0",
+       "x": 300,
+       "y": 160,
+       "text": "energy at the start",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And this is the energy at the end, after L leapfrog steps. The difference is exactly how much energy leaked.",
+     "do": [
+      {
+       "hl": "a",
+       "part": "h1",
+       "tone": "purple"
+      },
+      {
+       "note": "n1",
+       "x": 560,
+       "y": 160,
+       "text": "energy at the end",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. Suppose leapfrog were perfect, so the energy didn't leak at all. What would alpha be? Pause and decide.",
+     "ask": {
+      "q": "If leapfrog conserved H exactly, so start and end energy were equal, what would α be?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It would be one, every time. Equal energies make the exponent zero, e to the zero is one, and every proposal is accepted. Because leapfrog only nearly conserves H, alpha sits close to one, not always at it.",
+     "do": [
+      {
+       "hl": "a"
+      },
+      {
+       "box": "b",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 80,
+       "text": "no leak → exp(0) = 1 → always accept",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Accept, and the chain moves to the end point; the momentum is thrown away and redrawn next time. Reject, and the chain stays put, just like plain Metropolis-Hastings. Leapfrog's reversibility is what makes this one check enough for an exact sample.",
+     "speak": "Accept, and the chain moves to the end point; the momentum is thrown away and redrawn next time. Reject, and the chain stays put, just like plain Metropolis Hastings. Leapfrog's reversibility is what makes this one check enough for an exact sample.",
+     "do": [
+      {
+       "box": "y",
+       "x": 60,
+       "y": 300,
+       "w": 330,
+       "h": 96,
+       "text": "accept: move to θ*",
+       "sub": "drop p*, redraw next time",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "n",
+       "x": 410,
+       "y": 300,
+       "w": 330,
+       "h": 96,
+       "text": "reject: stay at θ",
+       "sub": "as in Metropolis-Hastings",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked check: 0.9996",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our example. At the start, H is a half times 1.0 squared, plus a half times 0.5 squared. That's 0.5 plus 0.125, or 0.625.",
+     "speak": "Back to our example. At the start, H is a half times 1 point nought squared, plus a half times nought point five squared. That's nought point five plus nought point one two five, or nought point six two five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "worked example: accept or reject?",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "e0",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "H start = ½(1.0)² + ½(0.5)² = ",
+         "a"
+        ],
+        [
+         "0.625",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "At the end, a half times 1.0162 squared, plus a half times 0.4671 squared. That's 0.5163 plus 0.1091, about 0.6254.",
+     "speak": "At the end, a half times 1 point nought one six two squared, plus a half times nought point four six seven one squared. That's nought point five one six three plus nought point one nought nine one, about nought point six two five four.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 170,
+       "size": 30,
+       "parts": [
+        [
+         "H end = 0.5163 + 0.1091 = ",
+         "a"
+        ],
+        [
+         "0.6254",
+         "r",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The gap is minus 0.00037. So alpha is e to the minus 0.00037, which is 0.9996. Better than a 99% chance of accepting.",
+     "speak": "The gap is minus nought point nought nought nought three seven. So alpha is e to the minus nought point nought nought nought three seven, which is nought point nine nine nine six. Better than a 99 percent chance of accepting.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 250,
+       "size": 34,
+       "parts": [
+        [
+         "α = e^(−0.00037) = ",
+         "a"
+        ],
+        [
+         "0.9996",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That tiny gap is the leapfrog error, and this check corrects for it. One more thing: the net move here is small, 1.0 to 1.02, only because three steps is a short roll. The point turned round and is already heading back.",
+     "speak": "That tiny gap is the leapfrog error, and this check corrects for it. One more thing: the net move here is small, 1 point nought to 1 point nought two, only because three steps is a short roll. The point turned round and is already heading back.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 100,
+       "text": "high acceptance, but a small net move (1.0 → 1.02)",
+       "sub": "three steps is a short roll: keep that in mind",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why this beats a random walk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now back to the ridge. Here are those 25 blind random-walk steps again, in red. Direction-blind, they barely leave their corner.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 40,
+       "y": 60,
+       "w": 400,
+       "h": 370,
+       "title": "same start, same narrow target",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        -3,
+        3
+       ],
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "re1",
+       "chart": "r",
+       "pts": [
+        [
+         0.987,
+         0.987
+        ],
+        [
+         0.997,
+         0.97
+        ],
+        [
+         1.0,
+         0.945
+        ],
+        [
+         0.995,
+         0.913
+        ],
+        [
+         0.982,
+         0.874
+        ],
+        [
+         0.962,
+         0.828
+        ],
+        [
+         0.934,
+         0.776
+        ],
+        [
+         0.9,
+         0.718
+        ],
+        [
+         0.858,
+         0.655
+        ],
+        [
+         0.81,
+         0.586
+        ],
+        [
+         0.756,
+         0.514
+        ],
+        [
+         0.696,
+         0.437
+        ],
+        [
+         0.631,
+         0.357
+        ],
+        [
+         0.561,
+         0.274
+        ],
+        [
+         0.486,
+         0.189
+        ],
+        [
+         0.408,
+         0.103
+        ],
+        [
+         0.327,
+         0.016
+        ],
+        [
+         0.244,
+         -0.071
+        ],
+        [
+         0.158,
+         -0.158
+        ],
+        [
+         0.071,
+         -0.244
+        ],
+        [
+         -0.016,
+         -0.327
+        ],
+        [
+         -0.103,
+         -0.408
+        ],
+        [
+         -0.189,
+         -0.486
+        ],
+        [
+         -0.274,
+         -0.561
+        ],
+        [
+         -0.357,
+         -0.631
+        ],
+        [
+         -0.437,
+         -0.696
+        ],
+        [
+         -0.514,
+         -0.756
+        ],
+        [
+         -0.586,
+         -0.81
+        ],
+        [
+         -0.655,
+         -0.858
+        ],
+        [
+         -0.718,
+         -0.9
+        ],
+        [
+         -0.776,
+         -0.934
+        ],
+        [
+         -0.828,
+         -0.962
+        ],
+        [
+         -0.874,
+         -0.982
+        ],
+        [
+         -0.913,
+         -0.995
+        ],
+        [
+         -0.945,
+         -1.0
+        ],
+        [
+         -0.97,
+         -0.997
+        ],
+        [
+         -0.987,
+         -0.987
+        ],
+        [
+         -0.997,
+         -0.97
+        ],
+        [
+         -1.0,
+         -0.945
+        ],
+        [
+         -0.995,
+         -0.913
+        ],
+        [
+         -0.982,
+         -0.874
+        ],
+        [
+         -0.962,
+         -0.828
+        ],
+        [
+         -0.934,
+         -0.776
+        ],
+        [
+         -0.9,
+         -0.718
+        ],
+        [
+         -0.858,
+         -0.655
+        ],
+        [
+         -0.81,
+         -0.586
+        ],
+        [
+         -0.756,
+         -0.514
+        ],
+        [
+         -0.696,
+         -0.437
+        ],
+        [
+         -0.631,
+         -0.357
+        ],
+        [
+         -0.561,
+         -0.274
+        ],
+        [
+         -0.486,
+         -0.189
+        ],
+        [
+         -0.408,
+         -0.103
+        ],
+        [
+         -0.327,
+         -0.016
+        ],
+        [
+         -0.244,
+         0.071
+        ],
+        [
+         -0.158,
+         0.158
+        ],
+        [
+         -0.071,
+         0.244
+        ],
+        [
+         0.016,
+         0.327
+        ],
+        [
+         0.103,
+         0.408
+        ],
+        [
+         0.189,
+         0.486
+        ],
+        [
+         0.274,
+         0.561
+        ],
+        [
+         0.357,
+         0.631
+        ],
+        [
+         0.437,
+         0.696
+        ],
+        [
+         0.514,
+         0.756
+        ],
+        [
+         0.586,
+         0.81
+        ],
+        [
+         0.655,
+         0.858
+        ],
+        [
+         0.718,
+         0.9
+        ],
+        [
+         0.776,
+         0.934
+        ],
+        [
+         0.828,
+         0.962
+        ],
+        [
+         0.874,
+         0.982
+        ],
+        [
+         0.913,
+         0.995
+        ],
+        [
+         0.945,
+         1.0
+        ],
+        [
+         0.97,
+         0.997
+        ],
+        [
+         0.987,
+         0.987
+        ]
+       ],
+       "tone": "chalk",
+       "width": 1.6,
+       "ms": 500
+      },
+      {
+       "series": "re2",
+       "chart": "r",
+       "pts": [
+        [
+         1.975,
+         1.975
+        ],
+        [
+         1.995,
+         1.94
+        ],
+        [
+         2.0,
+         1.89
+        ],
+        [
+         1.989,
+         1.826
+        ],
+        [
+         1.964,
+         1.748
+        ],
+        [
+         1.923,
+         1.656
+        ],
+        [
+         1.868,
+         1.552
+        ],
+        [
+         1.799,
+         1.436
+        ],
+        [
+         1.716,
+         1.31
+        ],
+        [
+         1.62,
+         1.173
+        ],
+        [
+         1.512,
+         1.027
+        ],
+        [
+         1.392,
+         0.874
+        ],
+        [
+         1.261,
+         0.714
+        ],
+        [
+         1.121,
+         0.548
+        ],
+        [
+         0.973,
+         0.378
+        ],
+        [
+         0.817,
+         0.206
+        ],
+        [
+         0.654,
+         0.032
+        ],
+        [
+         0.487,
+         -0.143
+        ],
+        [
+         0.316,
+         -0.316
+        ],
+        [
+         0.143,
+         -0.487
+        ],
+        [
+         -0.032,
+         -0.654
+        ],
+        [
+         -0.206,
+         -0.817
+        ],
+        [
+         -0.378,
+         -0.973
+        ],
+        [
+         -0.548,
+         -1.121
+        ],
+        [
+         -0.714,
+         -1.261
+        ],
+        [
+         -0.874,
+         -1.392
+        ],
+        [
+         -1.027,
+         -1.512
+        ],
+        [
+         -1.173,
+         -1.62
+        ],
+        [
+         -1.31,
+         -1.716
+        ],
+        [
+         -1.436,
+         -1.799
+        ],
+        [
+         -1.552,
+         -1.868
+        ],
+        [
+         -1.656,
+         -1.923
+        ],
+        [
+         -1.748,
+         -1.964
+        ],
+        [
+         -1.826,
+         -1.989
+        ],
+        [
+         -1.89,
+         -2.0
+        ],
+        [
+         -1.94,
+         -1.995
+        ],
+        [
+         -1.975,
+         -1.975
+        ],
+        [
+         -1.995,
+         -1.94
+        ],
+        [
+         -2.0,
+         -1.89
+        ],
+        [
+         -1.989,
+         -1.826
+        ],
+        [
+         -1.964,
+         -1.748
+        ],
+        [
+         -1.923,
+         -1.656
+        ],
+        [
+         -1.868,
+         -1.552
+        ],
+        [
+         -1.799,
+         -1.436
+        ],
+        [
+         -1.716,
+         -1.31
+        ],
+        [
+         -1.62,
+         -1.173
+        ],
+        [
+         -1.512,
+         -1.027
+        ],
+        [
+         -1.392,
+         -0.874
+        ],
+        [
+         -1.261,
+         -0.714
+        ],
+        [
+         -1.121,
+         -0.548
+        ],
+        [
+         -0.973,
+         -0.378
+        ],
+        [
+         -0.817,
+         -0.206
+        ],
+        [
+         -0.654,
+         -0.032
+        ],
+        [
+         -0.487,
+         0.143
+        ],
+        [
+         -0.316,
+         0.316
+        ],
+        [
+         -0.143,
+         0.487
+        ],
+        [
+         0.032,
+         0.654
+        ],
+        [
+         0.206,
+         0.817
+        ],
+        [
+         0.378,
+         0.973
+        ],
+        [
+         0.548,
+         1.121
+        ],
+        [
+         0.714,
+         1.261
+        ],
+        [
+         0.874,
+         1.392
+        ],
+        [
+         1.027,
+         1.512
+        ],
+        [
+         1.173,
+         1.62
+        ],
+        [
+         1.31,
+         1.716
+        ],
+        [
+         1.436,
+         1.799
+        ],
+        [
+         1.552,
+         1.868
+        ],
+        [
+         1.656,
+         1.923
+        ],
+        [
+         1.748,
+         1.964
+        ],
+        [
+         1.826,
+         1.989
+        ],
+        [
+         1.89,
+         2.0
+        ],
+        [
+         1.94,
+         1.995
+        ],
+        [
+         1.975,
+         1.975
+        ]
+       ],
+       "tone": "chalk",
+       "width": 1.2,
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "series": "rw",
+       "chart": "r",
+       "pts": [
+        [
+         -1.7,
+         -1.75
+        ],
+        [
+         -1.603,
+         -1.52
+        ],
+        [
+         -1.603,
+         -1.52
+        ],
+        [
+         -1.603,
+         -1.52
+        ],
+        [
+         -1.521,
+         -1.512
+        ],
+        [
+         -1.727,
+         -1.558
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.559,
+         -1.546
+        ],
+        [
+         -1.374,
+         -1.69
+        ],
+        [
+         -1.327,
+         -1.66
+        ],
+        [
+         -1.518,
+         -1.68
+        ],
+        [
+         -1.546,
+         -1.653
+        ],
+        [
+         -1.687,
+         -1.487
+        ],
+        [
+         -1.598,
+         -1.716
+        ],
+        [
+         -1.598,
+         -1.716
+        ],
+        [
+         -1.342,
+         -1.722
+        ],
+        [
+         -1.429,
+         -1.707
+        ],
+        [
+         -1.704,
+         -2.017
+        ],
+        [
+         -1.835,
+         -1.951
+        ],
+        [
+         -1.835,
+         -1.951
+        ],
+        [
+         -1.835,
+         -1.951
+        ]
+       ],
+       "tone": "red",
+       "width": 2.2,
+       "ms": 900
+      },
+      {
+       "dot": "s0",
+       "chart": "r",
+       "at": [
+        -1.7,
+        -1.75
+       ],
+       "text": "start",
+       "tone": "chalk",
+       "dx": 34,
+       "dy": 16
+      },
+      {
+       "box": "b1",
+       "x": 470,
+       "y": 70,
+       "w": 290,
+       "h": 84,
+       "text": "random walk: 25 steps",
+       "sub": "ends near the start",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And here is one single HMC proposal, 36 leapfrog steps, from the same start. The slope steers it along the ridge, so it travels the whole length.",
+     "speak": "And here is one single H M C proposal, 36 leapfrog steps, from the same start. The slope steers it along the ridge, so it travels the whole length.",
+     "do": [
+      {
+       "series": "hm",
+       "chart": "r",
+       "pts": [
+        [
+         -1.7,
+         -1.75
+        ],
+        [
+         -1.571,
+         -1.626
+        ],
+        [
+         -1.439,
+         -1.482
+        ],
+        [
+         -1.301,
+         -1.322
+        ],
+        [
+         -1.157,
+         -1.148
+        ],
+        [
+         -1.004,
+         -0.968
+        ],
+        [
+         -0.837,
+         -0.785
+        ],
+        [
+         -0.658,
+         -0.604
+        ],
+        [
+         -0.466,
+         -0.426
+        ],
+        [
+         -0.264,
+         -0.25
+        ],
+        [
+         -0.059,
+         -0.075
+        ],
+        [
+         0.144,
+         0.103
+        ],
+        [
+         0.341,
+         0.287
+        ],
+        [
+         0.527,
+         0.475
+        ],
+        [
+         0.702,
+         0.668
+        ],
+        [
+         0.868,
+         0.86
+        ],
+        [
+         1.025,
+         1.047
+        ],
+        [
+         1.179,
+         1.223
+        ],
+        [
+         1.329,
+         1.384
+        ],
+        [
+         1.478,
+         1.527
+        ],
+        [
+         1.623,
+         1.652
+        ],
+        [
+         1.76,
+         1.761
+        ],
+        [
+         1.884,
+         1.856
+        ],
+        [
+         1.99,
+         1.942
+        ],
+        [
+         2.075,
+         2.019
+        ],
+        [
+         2.136,
+         2.09
+        ],
+        [
+         2.176,
+         2.152
+        ],
+        [
+         2.196,
+         2.201
+        ],
+        [
+         2.201,
+         2.233
+        ],
+        [
+         2.194,
+         2.245
+        ],
+        [
+         2.177,
+         2.232
+        ],
+        [
+         2.153,
+         2.195
+        ],
+        [
+         2.119,
+         2.136
+        ],
+        [
+         2.071,
+         2.059
+        ],
+        [
+         2.006,
+         1.968
+        ],
+        [
+         1.922,
+         1.869
+        ],
+        [
+         1.815,
+         1.762
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "ms": 2400
+      },
+      {
+       "dot": "e",
+       "chart": "r",
+       "at": [
+        1.815,
+        1.762
+       ],
+       "text": "one proposal",
+       "tone": "blue",
+       "dx": -80,
+       "dy": 6,
+       "r": 7
+      },
+      {
+       "box": "b2",
+       "x": 470,
+       "y": 172,
+       "w": 290,
+       "h": 84,
+       "text": "HMC: one proposal",
+       "sub": "36 leapfrog steps",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And it's still accepted with high probability. In this simulation, alpha is about 0.9997, close to one.",
+     "speak": "And it's still accepted with high probability. In this simulation, alpha is about nought point nine nine nine seven, close to one.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 470,
+       "y": 274,
+       "w": 290,
+       "h": 84,
+       "text": "α ≈ 0.9997",
+       "sub": "far move, still accepted",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "More distance per proposal, at a similar high acceptance rate, means far less autocorrelation for the same computing budget. That's the problem we started with, fixed.",
+     "do": [
+      {
+       "note": "n",
+       "x": 615,
+       "y": 395,
+       "text": "more ground per proposal",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Look at the far tip, though. The path reached the end of the ridge and started back. Hold that thought.",
+     "do": [
+      {
+       "dot": "tip",
+       "chart": "r",
+       "at": [
+        2.194,
+        2.245
+       ],
+       "text": "turns back",
+       "tone": "red",
+       "dx": 4,
+       "dy": 40,
+       "r": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How long should it roll?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "HMC still has a hard dial: the trajectory length, L, the number of leapfrog steps. Too short, and the path barely gets going, so the proposal lands near the start. The slope's information is wasted.",
+     "speak": "H M C still has a hard dial: the trajectory length, L, the number of leapfrog steps. Too short, and the path barely gets going, so the proposal lands near the start. The slope's information is wasted.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the hard dial: trajectory length L",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "s",
+       "x": 40,
+       "y": 66,
+       "w": 340,
+       "h": 84,
+       "text": "L too short",
+       "sub": "lands near the start",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Too long, and it loops back, like a ball that rolls up one side of a bowl, down, and up the other side. Every extra step is a real gradient calculation, spent retracing ground.",
+     "do": [
+      {
+       "box": "l",
+       "x": 420,
+       "y": 66,
+       "w": 340,
+       "h": 84,
+       "text": "L too long",
+       "sub": "loops back, wastes steps",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Try the lesson's own puzzle. Same start, same step size, but roll for seven steps instead of three. Where does the proposal land? Further up the slope, back through the valley floor, or exactly at the start? Pause and decide.",
+     "ask": {
+      "q": "Same start (θ = 1, p = 0.5, ε = 0.3) but L = 7 steps. Further up the slope, back through the valley near 0, or exactly back at 1.0?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Back through the valley. Theta star is about minus 0.08, with momentum about minus 1.11. The point topped out near 1.11, rolled back past its start, and just crossed the floor at close to full speed.",
+     "speak": "Back through the valley. Theta star is about minus nought point nought eight, with momentum about minus 1 point one one. The point topped out near 1 point one one, rolled back past its start, and just crossed the floor at close to full speed.",
+     "do": [
+      {
+       "chart": "c7",
+       "x": 60,
+       "y": 168,
+       "w": 690,
+       "h": 262,
+       "title": "position θ, rolling for 7 steps",
+       "xd": [
+        0,
+        7.4
+       ],
+       "yd": [
+        -0.4,
+        1.4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1.0"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         7,
+         "7"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "series": "p7",
+       "chart": "c7",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         1.105
+        ],
+        [
+         2,
+         1.1105
+        ],
+        [
+         3,
+         1.0162
+        ],
+        [
+         4,
+         0.8303
+        ],
+        [
+         5,
+         0.5697
+        ],
+        [
+         6,
+         0.2579
+        ],
+        [
+         7,
+         -0.0772
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "ms": 1800
+      },
+      {
+       "dot": "q3",
+       "chart": "c7",
+       "at": [
+        3,
+        1.0162
+       ],
+       "text": "L = 3 stops here",
+       "tone": "chalk",
+       "dx": 30,
+       "dy": -16,
+       "anchor": "start",
+       "r": 6
+      },
+      {
+       "dot": "q7",
+       "chart": "c7",
+       "at": [
+        7,
+        -0.0772
+       ],
+       "text": "L = 7: −0.08",
+       "tone": "amber",
+       "dx": -30,
+       "dy": 24,
+       "r": 7
+      }
+     ]
+    },
+    {
+     "say": "The path started heading back toward where it began after only two steps. The extra steps just carry it through and away on the other side. And the right L changes from place to place in the landscape, so one fixed number rarely works everywhere.",
+     "do": [
+      {
+       "dot": "u",
+       "chart": "c7",
+       "at": [
+        2,
+        1.1105
+       ],
+       "text": "turned back here",
+       "tone": "red",
+       "dy": -20,
+       "r": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "NUTS: stop at the U-turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The No-U-Turn Sampler removes that dial. Instead of a fixed number of steps, it grows the path, forward and backward in simulated time, doubling its length each round.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "NUTS: grow the path until it turns back",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "d0",
+       "x": 40,
+       "y": 70,
+       "w": 145,
+       "h": 76,
+       "text": "1 step",
+       "sub": "check",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "d1",
+       "x": 235,
+       "y": 70,
+       "w": 145,
+       "h": 76,
+       "text": "2 steps",
+       "sub": "check",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "d2",
+       "x": 430,
+       "y": 70,
+       "w": 145,
+       "h": 76,
+       "text": "4 steps",
+       "sub": "check",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "d3",
+       "x": 625,
+       "y": 70,
+       "w": 145,
+       "h": 76,
+       "text": "8 steps",
+       "sub": "check",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "d0",
+        "d1"
+       ],
+       "label": "×2"
+      },
+      {
+       "arrow": [
+        "d1",
+        "d2"
+       ],
+       "label": "×2"
+      },
+      {
+       "arrow": [
+        "d2",
+        "d3"
+       ],
+       "label": "×2"
+      }
+     ]
+    },
+    {
+     "say": "After each doubling, it asks one question: has the path started turning back toward where it began?",
+     "do": [
+      {
+       "box": "q",
+       "x": 110,
+       "y": 170,
+       "w": 580,
+       "h": 76,
+       "text": "is the path turning back on itself?",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It checks with a dot product: compare the direction the path has travelled with the momentum at its ends. Still pointing outward, keep going. Pointing back, that's a U-turn.",
+     "do": [
+      {
+       "box": "o",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 84,
+       "text": "momentum points outward",
+       "sub": "keep growing",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 84,
+       "text": "momentum points back",
+       "sub": "U-turn: stop",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then it picks the proposal from the states already on the path, weighted so the whole procedure still samples exactly from the target. The proof of that weighting is the hard part of the original paper. The lesson, and this class, take it as given.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 392,
+       "text": "pick a state from the path, weighted to stay exact",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In plain words: nobody guesses the rolling time in advance. The marble's own path tells NUTS when to stop.",
+     "speak": "In plain words: nobody guesses the rolling time in advance. The marble's own path tells nuts when to stop.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 428,
+       "text": "the path itself says when to stop",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What practitioners tune and check",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, nobody runs HMC with a hand-picked L any more. NUTS has replaced it. Here's what people actually tune and check.",
+     "speak": "In practice, nobody runs H M C with a hand-picked L any more. nuts has replaced it. Here's what people actually tune and check.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "how practitioners use it",
+       "size": 25,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One, the step size. Stan and PyMC both run an automatic warm-up that adjusts epsilon to hit a target acceptance rate, commonly around 0.8, before real sampling starts.",
+     "speak": "One, the step size. Stan and Pie M C both run an automatic warm-up that adjusts epsilon to hit a target acceptance rate, commonly around nought point eight, before real sampling starts.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 345,
+       "h": 150,
+       "text": "step size ε",
+       "sub": "auto-tuned to ~0.8 acceptance",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two, the mass matrix. It's estimated from early draws, so momentum weighs each parameter roughly in line with how that parameter's posterior is actually scaled.",
+     "do": [
+      {
+       "box": "b",
+       "x": 415,
+       "y": 70,
+       "w": 345,
+       "h": 150,
+       "text": "mass matrix M",
+       "sub": "estimated from early draws",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Three, divergences. When the leapfrog energy error blows up mid-path, usually where the curvature is very sharp, the sampler flags a divergent transition. Plain Metropolis and Gibbs have no such warning.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 240,
+       "w": 345,
+       "h": 150,
+       "text": "divergences",
+       "sub": "energy error blew up: a warning",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four, the same checks as before: trace plots, R-hat and effective sample size. NUTS changes how proposals are made, not what a trustworthy chain means.",
+     "speak": "Four, the same checks as before: trace plots, R hat and effective sample size. nuts changes how proposals are made, not what a trustworthy chain means.",
+     "do": [
+      {
+       "box": "d",
+       "x": 415,
+       "y": 240,
+       "w": 345,
+       "h": 150,
+       "text": "trace · R̂ · ESS",
+       "sub": "same convergence checks",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The funnel Gibbs can't cross",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where does this matter most? Recall the hierarchical model: several groups, each with its own parameter, theta j, all drawn from a shared bell curve with spread tau.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "hierarchical model: θⱼ ~ N(μ, τ²)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "f",
+       "x": 40,
+       "y": 60,
+       "w": 440,
+       "h": 370,
+       "title": "the funnel: θⱼ (up) against τ (across)",
+       "xd": [
+        -3,
+        1.4
+       ],
+       "yd": [
+        -9,
+        9
+       ],
+       "yt": [
+        [
+         -6,
+         "−6"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         6,
+         "+6"
+        ]
+       ],
+       "xt": [
+        [
+         -2.6,
+         "small τ"
+        ],
+        [
+         1,
+         "large τ"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      }
+     ]
+    },
+    {
+     "say": "Its posterior often has a funnel shape. When tau, the spread between groups, is small, every group's value is pinned in a very narrow range. When tau is larger, the range opens wide.",
+     "do": [
+      {
+       "gap": "fg",
+       "chart": "f",
+       "top": [
+        [
+         -3.0,
+         0.1
+        ],
+        [
+         -2.9,
+         0.11
+        ],
+        [
+         -2.8,
+         0.122
+        ],
+        [
+         -2.7,
+         0.134
+        ],
+        [
+         -2.6,
+         0.149
+        ],
+        [
+         -2.5,
+         0.164
+        ],
+        [
+         -2.4,
+         0.181
+        ],
+        [
+         -2.3,
+         0.201
+        ],
+        [
+         -2.2,
+         0.222
+        ],
+        [
+         -2.1,
+         0.245
+        ],
+        [
+         -2.0,
+         0.271
+        ],
+        [
+         -1.9,
+         0.299
+        ],
+        [
+         -1.8,
+         0.331
+        ],
+        [
+         -1.7,
+         0.365
+        ],
+        [
+         -1.6,
+         0.404
+        ],
+        [
+         -1.5,
+         0.446
+        ],
+        [
+         -1.4,
+         0.493
+        ],
+        [
+         -1.3,
+         0.545
+        ],
+        [
+         -1.2,
+         0.602
+        ],
+        [
+         -1.1,
+         0.666
+        ],
+        [
+         -1.0,
+         0.736
+        ],
+        [
+         -0.9,
+         0.813
+        ],
+        [
+         -0.8,
+         0.899
+        ],
+        [
+         -0.7,
+         0.993
+        ],
+        [
+         -0.6,
+         1.098
+        ],
+        [
+         -0.5,
+         1.213
+        ],
+        [
+         -0.4,
+         1.341
+        ],
+        [
+         -0.3,
+         1.482
+        ],
+        [
+         -0.2,
+         1.637
+        ],
+        [
+         -0.1,
+         1.81
+        ],
+        [
+         0.0,
+         2.0
+        ],
+        [
+         0.1,
+         2.21
+        ],
+        [
+         0.2,
+         2.443
+        ],
+        [
+         0.3,
+         2.7
+        ],
+        [
+         0.4,
+         2.984
+        ],
+        [
+         0.5,
+         3.297
+        ],
+        [
+         0.6,
+         3.644
+        ],
+        [
+         0.7,
+         4.028
+        ],
+        [
+         0.8,
+         4.451
+        ],
+        [
+         0.9,
+         4.919
+        ],
+        [
+         1.0,
+         5.437
+        ],
+        [
+         1.1,
+         6.008
+        ],
+        [
+         1.2,
+         6.64
+        ],
+        [
+         1.3,
+         7.339
+        ],
+        [
+         1.4,
+         8.11
+        ]
+       ],
+       "bot": [
+        [
+         -3.0,
+         -0.1
+        ],
+        [
+         -2.9,
+         -0.11
+        ],
+        [
+         -2.8,
+         -0.122
+        ],
+        [
+         -2.7,
+         -0.134
+        ],
+        [
+         -2.6,
+         -0.149
+        ],
+        [
+         -2.5,
+         -0.164
+        ],
+        [
+         -2.4,
+         -0.181
+        ],
+        [
+         -2.3,
+         -0.201
+        ],
+        [
+         -2.2,
+         -0.222
+        ],
+        [
+         -2.1,
+         -0.245
+        ],
+        [
+         -2.0,
+         -0.271
+        ],
+        [
+         -1.9,
+         -0.299
+        ],
+        [
+         -1.8,
+         -0.331
+        ],
+        [
+         -1.7,
+         -0.365
+        ],
+        [
+         -1.6,
+         -0.404
+        ],
+        [
+         -1.5,
+         -0.446
+        ],
+        [
+         -1.4,
+         -0.493
+        ],
+        [
+         -1.3,
+         -0.545
+        ],
+        [
+         -1.2,
+         -0.602
+        ],
+        [
+         -1.1,
+         -0.666
+        ],
+        [
+         -1.0,
+         -0.736
+        ],
+        [
+         -0.9,
+         -0.813
+        ],
+        [
+         -0.8,
+         -0.899
+        ],
+        [
+         -0.7,
+         -0.993
+        ],
+        [
+         -0.6,
+         -1.098
+        ],
+        [
+         -0.5,
+         -1.213
+        ],
+        [
+         -0.4,
+         -1.341
+        ],
+        [
+         -0.3,
+         -1.482
+        ],
+        [
+         -0.2,
+         -1.637
+        ],
+        [
+         -0.1,
+         -1.81
+        ],
+        [
+         0.0,
+         -2.0
+        ],
+        [
+         0.1,
+         -2.21
+        ],
+        [
+         0.2,
+         -2.443
+        ],
+        [
+         0.3,
+         -2.7
+        ],
+        [
+         0.4,
+         -2.984
+        ],
+        [
+         0.5,
+         -3.297
+        ],
+        [
+         0.6,
+         -3.644
+        ],
+        [
+         0.7,
+         -4.028
+        ],
+        [
+         0.8,
+         -4.451
+        ],
+        [
+         0.9,
+         -4.919
+        ],
+        [
+         1.0,
+         -5.437
+        ],
+        [
+         1.1,
+         -6.008
+        ],
+        [
+         1.2,
+         -6.64
+        ],
+        [
+         1.3,
+         -7.339
+        ],
+        [
+         1.4,
+         -8.11
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "ft",
+       "chart": "f",
+       "pts": [
+        [
+         -3.0,
+         0.1
+        ],
+        [
+         -2.9,
+         0.11
+        ],
+        [
+         -2.8,
+         0.122
+        ],
+        [
+         -2.7,
+         0.134
+        ],
+        [
+         -2.6,
+         0.149
+        ],
+        [
+         -2.5,
+         0.164
+        ],
+        [
+         -2.4,
+         0.181
+        ],
+        [
+         -2.3,
+         0.201
+        ],
+        [
+         -2.2,
+         0.222
+        ],
+        [
+         -2.1,
+         0.245
+        ],
+        [
+         -2.0,
+         0.271
+        ],
+        [
+         -1.9,
+         0.299
+        ],
+        [
+         -1.8,
+         0.331
+        ],
+        [
+         -1.7,
+         0.365
+        ],
+        [
+         -1.6,
+         0.404
+        ],
+        [
+         -1.5,
+         0.446
+        ],
+        [
+         -1.4,
+         0.493
+        ],
+        [
+         -1.3,
+         0.545
+        ],
+        [
+         -1.2,
+         0.602
+        ],
+        [
+         -1.1,
+         0.666
+        ],
+        [
+         -1.0,
+         0.736
+        ],
+        [
+         -0.9,
+         0.813
+        ],
+        [
+         -0.8,
+         0.899
+        ],
+        [
+         -0.7,
+         0.993
+        ],
+        [
+         -0.6,
+         1.098
+        ],
+        [
+         -0.5,
+         1.213
+        ],
+        [
+         -0.4,
+         1.341
+        ],
+        [
+         -0.3,
+         1.482
+        ],
+        [
+         -0.2,
+         1.637
+        ],
+        [
+         -0.1,
+         1.81
+        ],
+        [
+         0.0,
+         2.0
+        ],
+        [
+         0.1,
+         2.21
+        ],
+        [
+         0.2,
+         2.443
+        ],
+        [
+         0.3,
+         2.7
+        ],
+        [
+         0.4,
+         2.984
+        ],
+        [
+         0.5,
+         3.297
+        ],
+        [
+         0.6,
+         3.644
+        ],
+        [
+         0.7,
+         4.028
+        ],
+        [
+         0.8,
+         4.451
+        ],
+        [
+         0.9,
+         4.919
+        ],
+        [
+         1.0,
+         5.437
+        ],
+        [
+         1.1,
+         6.008
+        ],
+        [
+         1.2,
+         6.64
+        ],
+        [
+         1.3,
+         7.339
+        ],
+        [
+         1.4,
+         8.11
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 700
+      },
+      {
+       "series": "fb",
+       "chart": "f",
+       "pts": [
+        [
+         -3.0,
+         -0.1
+        ],
+        [
+         -2.9,
+         -0.11
+        ],
+        [
+         -2.8,
+         -0.122
+        ],
+        [
+         -2.7,
+         -0.134
+        ],
+        [
+         -2.6,
+         -0.149
+        ],
+        [
+         -2.5,
+         -0.164
+        ],
+        [
+         -2.4,
+         -0.181
+        ],
+        [
+         -2.3,
+         -0.201
+        ],
+        [
+         -2.2,
+         -0.222
+        ],
+        [
+         -2.1,
+         -0.245
+        ],
+        [
+         -2.0,
+         -0.271
+        ],
+        [
+         -1.9,
+         -0.299
+        ],
+        [
+         -1.8,
+         -0.331
+        ],
+        [
+         -1.7,
+         -0.365
+        ],
+        [
+         -1.6,
+         -0.404
+        ],
+        [
+         -1.5,
+         -0.446
+        ],
+        [
+         -1.4,
+         -0.493
+        ],
+        [
+         -1.3,
+         -0.545
+        ],
+        [
+         -1.2,
+         -0.602
+        ],
+        [
+         -1.1,
+         -0.666
+        ],
+        [
+         -1.0,
+         -0.736
+        ],
+        [
+         -0.9,
+         -0.813
+        ],
+        [
+         -0.8,
+         -0.899
+        ],
+        [
+         -0.7,
+         -0.993
+        ],
+        [
+         -0.6,
+         -1.098
+        ],
+        [
+         -0.5,
+         -1.213
+        ],
+        [
+         -0.4,
+         -1.341
+        ],
+        [
+         -0.3,
+         -1.482
+        ],
+        [
+         -0.2,
+         -1.637
+        ],
+        [
+         -0.1,
+         -1.81
+        ],
+        [
+         0.0,
+         -2.0
+        ],
+        [
+         0.1,
+         -2.21
+        ],
+        [
+         0.2,
+         -2.443
+        ],
+        [
+         0.3,
+         -2.7
+        ],
+        [
+         0.4,
+         -2.984
+        ],
+        [
+         0.5,
+         -3.297
+        ],
+        [
+         0.6,
+         -3.644
+        ],
+        [
+         0.7,
+         -4.028
+        ],
+        [
+         0.8,
+         -4.451
+        ],
+        [
+         0.9,
+         -4.919
+        ],
+        [
+         1.0,
+         -5.437
+        ],
+        [
+         1.1,
+         -6.008
+        ],
+        [
+         1.2,
+         -6.64
+        ],
+        [
+         1.3,
+         -7.339
+        ],
+        [
+         1.4,
+         -8.11
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 700
+      },
+      {
+       "box": "b1",
+       "x": 500,
+       "y": 70,
+       "w": 260,
+       "h": 84,
+       "text": "narrow neck",
+       "sub": "small τ: θⱼ pinned",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 500,
+       "y": 170,
+       "w": 260,
+       "h": 84,
+       "text": "wide mouth",
+       "sub": "larger τ: θⱼ free",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Gibbs sampling moves one parameter at a time, holding the rest fixed. In the narrow neck, each one-at-a-time update is nearly stuck. The chain can sit for thousands of iterations, R-hat never settling near one.",
+     "speak": "Gibbs sampling moves one parameter at a time, holding the rest fixed. In the narrow neck, each one-at-a-time update is nearly stuck. The chain can sit for thousands of iterations, R hat never settling near one.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 500,
+       "y": 270,
+       "w": 260,
+       "h": 70,
+       "text": "Gibbs: stuck in the neck",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "NUTS sees the whole funnel through its gradient, so a path can follow the neck's curve instead of hitting it edge-on. It reaches a usable effective sample size in a small fraction of the iterations. That's the mechanics, not a model built here.",
+     "speak": "nuts sees the whole funnel through its gradient, so a path can follow the neck's curve instead of hitting it edge-on. It reaches a usable effective sample size in a small fraction of the iterations. That's the mechanics, not a model built here.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 500,
+       "y": 356,
+       "w": 260,
+       "h": 70,
+       "text": "NUTS: follows the curve",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: a warning about divergences",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A practice scenario, not a real event. You fit a hierarchical model pooling a dozen currency pairs' carry returns. NUTS finishes, but reports several divergences, mostly in the funnel's narrow neck. The averages look sensible.",
+     "speak": "A practice scenario, not a real event. You fit a hierarchical model pooling a dozen currency pairs' carry returns. nuts finishes, but reports several divergences, mostly in the funnel's narrow neck. The averages look sensible.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "drill: NUTS finished, with divergences",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "s",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 84,
+       "text": "divergences, clustered in the neck",
+       "sub": "posterior means look sensible",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Ignore it? Switch to Gibbs? Run four times longer? Or treat the fit as untrusted and fix the neck? Pause and decide.",
+     "ask": {
+      "q": "Divergences cluster in the funnel's neck. Ignore, switch to Gibbs, run 4× longer, or treat the fit as untrusted and fix the neck?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 170,
+       "w": 170,
+       "h": 70,
+       "text": "ignore it",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 225,
+       "y": 170,
+       "w": 170,
+       "h": 70,
+       "text": "use Gibbs",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 410,
+       "y": 170,
+       "w": 170,
+       "h": 70,
+       "text": "run 4× longer",
+       "size": 20
+      },
+      {
+       "box": "o4",
+       "x": 595,
+       "y": 170,
+       "w": 170,
+       "h": 70,
+       "text": "fix the neck",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Treat it as untrusted. Lower the step size by targeting a higher acceptance rate, or rewrite the model so the neck is easier to cross, then check divergences, R-hat and effective sample size again.",
+     "speak": "Treat it as untrusted. Lower the step size by targeting a higher acceptance rate, or rewrite the model so the neck is easier to cross, then check divergences, R hat and effective sample size again.",
+     "do": [
+      {
+       "pulse": "o4"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 262,
+       "w": 680,
+       "h": 70,
+       "text": "smaller step, or reparameterise → re-check",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The others fail. It ran is not it worked. Gibbs struggles with exactly this funnel, it just doesn't report it. And more draws don't fix a geometry problem.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      },
+      {
+       "cross": "o3"
+      },
+      {
+       "box": "w",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 70,
+       "text": "silent ≠ fine  ·  longer runs don't fix geometry",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it quietly goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four pitfalls. First, the step size. Too small, and every path needs many more gradient steps to reach its U-turn. Too large, and energy stops being conserved, acceptance collapses, or the sampler reports divergences.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "common pitfalls",
+       "size": 25,
+       "tone": "blue"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 345,
+       "h": 150,
+       "text": "step size wrong",
+       "sub": "small: slow · big: divergences",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second, a badly scaled mass matrix. Treat a parameter that varies by thousands like one that varies by hundredths, and the momentum flies off in the badly scaled direction.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 70,
+       "w": 345,
+       "h": 150,
+       "text": "mass matrix mis-scaled",
+       "sub": "momentum flies the wrong way",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Third, it needs a smooth landscape. No gradient, no marble. Discrete parameters, or a likelihood with a hard kink, need a different sampler or a rewrite.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 240,
+       "w": 345,
+       "h": 150,
+       "text": "needs a gradient",
+       "sub": "no kinks, no discrete params",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, ran without error is not the posterior is correct. The diagnostics reduce risk. They don't prove the model is right, or that it predicts anything.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 240,
+       "w": 345,
+       "h": 150,
+       "text": "\"no error\" ≠ \"correct\"",
+       "sub": "diagnostics reduce risk only",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where did this come from? HMC was invented for lattice physics in 1987. For years it stayed an expert's tool, because of those hand-tuned dials.",
+     "speak": "Where did this come from? H M C was invented for lattice physics in nineteen eighty seven. For years it stayed an expert's tool, because of those hand-tuned dials.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "from physics to quant research",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "y1",
+       "x": 40,
+       "y": 70,
+       "w": 165,
+       "h": 96,
+       "text": "1987",
+       "sub": "HMC, physics",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Hoffman and Gelman's No-U-Turn Sampler, from 2011 to 2014, removed most of the tuning. It became the default engine of Stan in 2012 and of PyMC3 in 2016.",
+     "speak": "Hoffman and Gelman's No-U-Turn Sampler, from twenty eleven to twenty fourteen, removed most of the tuning. It became the default engine of Stan in twenty twelve and of Pie M C three in twenty sixteen.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 225,
+       "y": 70,
+       "w": 165,
+       "h": 96,
+       "text": "2011–14",
+       "sub": "NUTS",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "y3",
+       "x": 410,
+       "y": 70,
+       "w": 165,
+       "h": 96,
+       "text": "2012",
+       "sub": "Stan",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "y4",
+       "x": 595,
+       "y": 70,
+       "w": 165,
+       "h": 96,
+       "text": "2016",
+       "sub": "PyMC3",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "y1",
+        "y2"
+       ]
+      },
+      {
+       "arrow": [
+        "y2",
+        "y3"
+       ]
+      },
+      {
+       "arrow": [
+        "y3",
+        "y4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Those open-source tools are how it reached quant research. Quantopian's open-source pyfolio, for example, shipped a Bayesian tear sheet for strategy returns built on PyMC3.",
+     "speak": "Those open-source tools are how it reached quant research. Quantopian's open-source pie folio, for example, shipped a Bayesian tear sheet for strategy returns built on Pie M C three.",
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 76,
+       "text": "via open-source tools: e.g. pyfolio's Bayesian tear sheet",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why it mattered: once a desk's models grew, pooling dozens of instruments, or tracking a hidden volatility path as long as the data, older samplers slowed to a crawl. Sometimes they even looked converged when they weren't.",
+     "do": [
+      {
+       "box": "w",
+       "x": 60,
+       "y": 284,
+       "w": 680,
+       "h": 70,
+       "text": "bigger models → older samplers crawled",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Today it's a research-stage tool. It fits hierarchical, stochastic-volatility and regime models fast enough to refit regularly, and its diagnostics say when a fit shouldn't be trusted.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 370,
+       "w": 680,
+       "h": 66,
+       "text": "research tool: fits big models, flags bad fits",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care, and this desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson is marked concept. It's explained, not something this project has built or validated. A search of the code finds no HMC or NUTS sampler here, and no ledger entry. There's no desk test to report.",
+     "speak": "The lesson is marked concept. It's explained, not something this project has built or validated. A search of the code finds no H M C or nuts sampler here, and no ledger entry. There's no desk test to report.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "c",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 84,
+       "text": "concept: not built, not tested here",
+       "sub": "no sampler in the code, no ledger entry",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it's a sampling algorithm, not a trading signal. Whatever model you fit with it still has to earn its keep out of sample, like every other idea.",
+     "do": [
+      {
+       "box": "s",
+       "x": 150,
+       "y": 180,
+       "w": 500,
+       "h": 84,
+       "text": "a way to sample, not a signal",
+       "sub": "the model must still pass out of sample",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why care, then? The models that describe markets best, with hidden volatility, regimes and many pooled instruments, are the ones older samplers fit badly. NUTS is what makes them usable.",
+     "speak": "Why care, then? The models that describe markets best, with hidden volatility, regimes and many pooled instruments, are the ones older samplers fit badly. nuts is what makes them usable.",
+     "do": [
+      {
+       "box": "w",
+       "x": 150,
+       "y": 290,
+       "w": 500,
+       "h": 84,
+       "text": "hidden vol, regimes, pooling",
+       "sub": "NUTS makes them practical to fit",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 412,
+       "text": "next: regime-switching state space, the particle filter",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Flip the posterior into a valley, add a random push, and let the slope steer. One HMC proposal travels far, where a blind random walk crawls.",
+     "speak": "Let's recap. Flip the posterior into a valley, add a random push, and let the slope steer. One H M C proposal travels far, where a blind random walk crawls.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 72,
+       "w": 660,
+       "h": 86,
+       "text": "H = U(θ) + ½pᵀM⁻¹p: roll, don't stumble",
+       "sub": "the gradient steers a long proposal",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Leapfrog simulates the roll: half kick, move, half kick. One energy check at the end makes it exact. In our example, 0.625 to 0.6254, so alpha is 0.9996.",
+     "speak": "Leapfrog simulates the roll: half kick, move, half kick. One energy check at the end makes it exact. In our example, nought point six two five to nought point six two five four, so alpha is nought point nine nine nine six.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 176,
+       "w": 660,
+       "h": 86,
+       "text": "leapfrog + one check: α = min(1, e^(H₀ − H*))",
+       "sub": "worked: 0.625 → 0.6254, α = 0.9996",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And NUTS stops the roll at the U-turn, so nobody picks L. Step size and mass matrix still matter, and divergences are a warning to heed.",
+     "speak": "And nuts stops the roll at the U-turn, so nobody picks L. Step size and mass matrix still matter, and divergences are a warning to heed.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 280,
+       "w": 660,
+       "h": 86,
+       "text": "NUTS: stop at the U-turn",
+       "sub": "heed divergences · R̂ · ESS",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live leapfrog calculator you can edit, and three practice rounds with less help each time. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: live leapfrog calculator, three practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
