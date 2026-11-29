@@ -421,6 +421,13 @@
    "lesson": "lessons/walk-forward-purged-cv.html"
   },
   {
+   "slug": "yield-curve-construction",
+   "title": "Bootstrapping the yield curve, from scratch",
+   "minutes": 19,
+   "blurb": "Why one bond's yield is the wrong rate for most payments, and how to unpick bond prices into one true rate per maturity, plus the forward rates hidden inside. No background needed.",
+   "lesson": "lessons/yield-curve-construction.html"
+  },
+  {
    "slug": "yield-curve-growth-expectations",
    "title": "The yield curve and growth, from scratch",
    "minutes": 18,
