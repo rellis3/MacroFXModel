@@ -386,6 +386,13 @@
    "lesson": "lessons/institutional-fama-french-carhart.html"
   },
   {
+   "slug": "institutional-glosten-milgrom",
+   "title": "Glosten-Milgrom, from scratch",
+   "minutes": 16,
+   "blurb": "Why a market maker quotes a gap at all: every order is a clue, Bayes' rule turns it into a bid and an ask, and the spread breathes trade by trade.",
+   "lesson": "lessons/institutional-glosten-milgrom.html"
+  },
+  {
    "slug": "institutional-har-rv",
    "title": "HAR-RV and realized volatility, from scratch",
    "minutes": 22,

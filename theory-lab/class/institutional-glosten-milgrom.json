@@ -1,0 +1,2713 @@
+{
+ "slug": "institutional-glosten-milgrom",
+ "title": "Glosten-Milgrom, from scratch",
+ "lesson": "lessons/institutional-glosten-milgrom.html",
+ "minutes": 16,
+ "blurb": "Why a market maker quotes a gap at all: every order is a clue, Bayes' rule turns it into a bid and an ask, and the spread breathes trade by trade.",
+ "sources": [
+  "lessons/institutional-glosten-milgrom.html",
+  "js/deskEvidence.js: line-touch-limit-unseen"
+ ],
+ "scenes": [
+  {
+   "title": "Who sent this order?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a market maker sitting at a little window. They have no chart, no news screen, no price feed. All they ever see is a stream of orders, arriving one at a time.",
+     "do": [
+      {
+       "icon": "mm",
+       "name": "bank",
+       "x": 560,
+       "y": 120,
+       "s": 1.5,
+       "label": "the market maker",
+       "tone": "blue"
+      },
+      {
+       "chip": "o1",
+       "x": 60,
+       "y": 150,
+       "text": "BUY",
+       "tone": "green"
+      },
+      {
+       "chip": "o2",
+       "x": 60,
+       "y": 220,
+       "text": "SELL",
+       "tone": "red"
+      },
+      {
+       "chip": "o3",
+       "x": 60,
+       "y": 290,
+       "text": "BUY",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each order says only one thing: buy, or sell. It never says who sent it.",
+     "do": [
+      {
+       "move": "o1",
+       "x": 400,
+       "y": 190
+      },
+      {
+       "note": "q1",
+       "x": 250,
+       "y": 100,
+       "text": "who sent this?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A market maker is the one who always stands ready to trade. They post a bid, the price they'll pay you, and an ask, the price they'll sell to you at. The gap between the two is the spread.",
+     "do": [
+      {
+       "box": "bid",
+       "x": 120,
+       "y": 350,
+       "w": 200,
+       "h": 70,
+       "text": "bid",
+       "sub": "what they pay you",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "ask",
+       "x": 480,
+       "y": 350,
+       "w": 200,
+       "h": 70,
+       "text": "ask",
+       "sub": "what they sell at",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "bid",
+        "ask"
+       ],
+       "label": "the spread",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This lesson's big claim is surprising. From that one bit of information, buy or sell, plus Bayes' rule, you can derive the spread from scratch. And see why it moves during the day.",
+     "do": [
+      {
+       "note": "big",
+       "x": 400,
+       "y": 40,
+       "text": "one bit per order + Bayes' rule → the spread",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two kinds of trader",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In this model, every arrival is one of two kinds. The first kind is the informed trader. They know what the asset is really worth.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two kinds of trader",
+       "size": 28
+      },
+      {
+       "icon": "inf",
+       "name": "key",
+       "x": 90,
+       "y": 80,
+       "s": 1.1,
+       "label": "informed",
+       "tone": "amber"
+      },
+      {
+       "box": "ib",
+       "x": 40,
+       "y": 240,
+       "w": 330,
+       "h": 110,
+       "text": "knows the true value",
+       "sub": "buys only if it's worth more",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "An informed trader only ever buys when the asset is really worth more. And only ever sells when it's really worth less. They always trade the right way.",
+     "do": [
+      {
+       "sub": "ib",
+       "text": "buys if high · sells if low"
+      }
+     ]
+    },
+    {
+     "say": "The second kind is the noise trader. A treasury desk converting cash flows, a retail order, a fund rebalancing. They trade for reasons that have nothing to do with the true value. Buy or sell, it's a coin flip.",
+     "do": [
+      {
+       "icon": "noi",
+       "name": "crowd",
+       "x": 520,
+       "y": 80,
+       "s": 1.1,
+       "label": "noise",
+       "tone": "blue"
+      },
+      {
+       "box": "nb",
+       "x": 430,
+       "y": 240,
+       "w": 330,
+       "h": 110,
+       "text": "trades for other reasons",
+       "sub": "buy or sell: 50 / 50",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "We call the informed share mu. If mu is 30%, three arrivals in ten are informed, and the other seven are noise.",
+     "speak": "We call the informed share mu. If mu is 30 percent, three arrivals in ten are informed, and the other seven are noise.",
+     "do": [
+      {
+       "eq": "mx",
+       "x": 400,
+       "y": 400,
+       "size": 30,
+       "parts": [
+        [
+         "informed share = ",
+         "a"
+        ],
+        [
+         "μ",
+         "m",
+         "amber"
+        ],
+        [
+         "  ·  noise share = ",
+         "b"
+        ],
+        [
+         "1 − μ",
+         "n",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One price is a losing game",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now suppose the market maker quotes one flat price, their best guess. Who turns up?",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "one flat price",
+       "size": 28
+      },
+      {
+       "box": "flat",
+       "x": 280,
+       "y": 90,
+       "w": 240,
+       "h": 70,
+       "text": "one price: 100",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When the asset is really worth more, the informed traders buy from you, too cheap. When it's worth less, they sell to you, too dear. They only ever show up on the side that's bad for you.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 50,
+       "y": 210,
+       "w": 330,
+       "h": 90,
+       "text": "worth more?",
+       "sub": "informed buy from you",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "l2",
+       "x": 420,
+       "y": 210,
+       "w": 330,
+       "h": 90,
+       "text": "worth less?",
+       "sub": "informed sell to you",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "flat",
+        "l1"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "flat",
+        "l2"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix is two prices. A bid below your best guess and an ask above it. What you earn from noise traders crossing the gap pays for what you lose to the informed ones.",
+     "do": [
+      {
+       "box": "fix",
+       "x": 150,
+       "y": 330,
+       "w": 500,
+       "h": 80,
+       "text": "fix: bid below, ask above",
+       "sub": "noise traders pay for the informed",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "We met that idea in the market microstructure class. What Glosten and Milgrom add is the exact machinery. How wide the gap must be, and how it should change, quote by quote.",
+     "do": [
+      {
+       "note": "ref",
+       "x": 400,
+       "y": 432,
+       "text": "first met in: Market microstructure",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Not Kyle's lambda again",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's another famous model from the same year, 1985: Kyle's lambda. The two are easy to blur, so let's separate them now.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two 1985 models",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "In Kyle, one insider chooses how big an order to send, and hides it inside noise volume. Price moves smoothly with the size of the order. Change in price equals lambda times the order size.",
+     "do": [
+      {
+       "box": "ky",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 170,
+       "text": "Kyle's lambda\none insider\nchooses SIZE\nsmooth impact",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "eq": "kq",
+       "x": 210,
+       "y": 300,
+       "size": 30,
+       "parts": [
+        [
+         "Δp = λ Q",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Glosten-Milgrom has no size at all. Traders arrive one at a time. Each is simply informed, or noise. And the only thing the market maker does is set a bid and an ask before the next one arrives.",
+     "do": [
+      {
+       "box": "gm",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 170,
+       "text": "Glosten-Milgrom\none order at a time\nno size\na bid and an ask",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Kyle explains why a bigger order costs more. Glosten-Milgrom explains something more basic: why there's a gap between bid and ask at all, for an order of any size. And with no inventory cost and no fees anywhere in the model.",
+     "do": [
+      {
+       "note": "k2",
+       "x": 210,
+       "y": 350,
+       "text": "why bigger costs more",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "g2",
+       "x": 590,
+       "y": 300,
+       "text": "why a gap exists at all",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Setting up the model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the set-up. The asset has a true value, V. It's one of two numbers: high, or low. In our example, 105 or 95.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the set-up",
+       "size": 28
+      },
+      {
+       "box": "vh",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 76,
+       "text": "V_H = 105",
+       "sub": "the high value",
+       "tone": "green"
+      },
+      {
+       "box": "vl",
+       "x": 60,
+       "y": 176,
+       "w": 300,
+       "h": 76,
+       "text": "V_L = 95",
+       "sub": "the low value",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The market maker doesn't know which. Their belief that it's the high value is called delta. It starts at some prior, and it moves after every trade.",
+     "do": [
+      {
+       "box": "dl",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 76,
+       "text": "δ = belief V is high",
+       "sub": "moves after every trade",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Mu, the informed share, is different. It's a fixed setting for the whole sequence. Only delta moves. Keep those two apart. Mixing them up is a common trap.",
+     "do": [
+      {
+       "box": "mu",
+       "x": 420,
+       "y": 176,
+       "w": 320,
+       "h": 76,
+       "text": "μ = informed share",
+       "sub": "fixed for the sequence",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One more rule. Rival market makers compete, so on average no quote makes a profit. That pins the ask and the bid to the market maker's best estimate of the value, given the trade about to happen.",
+     "do": [
+      {
+       "box": "zp",
+       "x": 100,
+       "y": 300,
+       "w": 600,
+       "h": 90,
+       "text": "competition → zero expected profit",
+       "sub": "quote = best estimate of V, given the trade",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A trade is a clue",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a question. Suppose the value is truly low. Would an informed trader ever buy? So who could have sent a buy? Pause and decide.",
+     "ask": {
+      "q": "If the value is truly low, who could have sent a buy?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how likely is a buy?",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Only a noise trader. An informed trader never buys something they know is overvalued. If the value is high, though, a buy can come from either kind. That difference is the whole engine of the model.",
+     "do": [
+      {
+       "eq": "lk",
+       "x": 400,
+       "y": 130,
+       "size": 32,
+       "parts": [
+        [
+         "P(buy | V_H) = ",
+         "l"
+        ],
+        [
+         "μ·1",
+         "i",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "(1−μ)·½",
+         "n",
+         null,
+         true
+        ],
+        [
+         " = 0.65",
+         "v",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "eq": "lk2",
+       "x": 400,
+       "y": 250,
+       "size": 32,
+       "parts": [
+        [
+         "P(buy | V_L) = ",
+         "l"
+        ],
+        [
+         "μ·0",
+         "i",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "(1−μ)·½",
+         "n",
+         null,
+         true
+        ],
+        [
+         " = 0.35",
+         "v",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Let's build it. If the value is high, an informed trader buys every time. That's mu times one.",
+     "do": [
+      {
+       "reveal": "lk",
+       "part": "i"
+      },
+      {
+       "hl": "lk",
+       "part": "i",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Plus the noise traders, one minus mu of the flow, who buy half the time. With mu at 0.3, that's 0.3 plus 0.35. So 0.65.",
+     "speak": "Plus the noise traders, one minus mu of the flow, who buy half the time. With mu at nought point three, that's nought point three plus nought point three five. So nought point six five.",
+     "do": [
+      {
+       "reveal": "lk",
+       "part": [
+        "p",
+        "n",
+        "v"
+       ]
+      },
+      {
+       "hl": "lk",
+       "part": [
+        "n",
+        "v"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the value is low, informed traders never buy, so that's mu times zero. Only the noise half is left: 0.35.",
+     "speak": "If the value is low, informed traders never buy, so that's mu times zero. Only the noise half is left: nought point three five.",
+     "do": [
+      {
+       "hl": "lk"
+      },
+      {
+       "reveal": "lk2",
+       "part": [
+        "i",
+        "p",
+        "n",
+        "v"
+       ]
+      },
+      {
+       "hl": "lk2",
+       "part": [
+        "i",
+        "v"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "0.65 against 0.35. A buy is more common in the high world than in the low world. So a buy is evidence, whether the market maker wants it or not.",
+     "speak": "nought point six five against nought point three five. A buy is more common in the high world than in the low world. So a buy is evidence, whether the market maker wants it or not.",
+     "do": [
+      {
+       "hl": "lk2"
+      },
+      {
+       "note": "ev",
+       "x": 400,
+       "y": 360,
+       "text": "0.65 vs 0.35 → a buy is a clue for 'high'",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bayes' rule, one buy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now turn the clue into a belief. This is exactly the Bayes' rule from the Bayesian inference class. Nothing new is assumed.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "update the belief",
+       "size": 28
+      },
+      {
+       "eq": "pb",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "P(buy) = ",
+         "l"
+        ],
+        [
+         "0.65 × δ",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "0.35 × (1−δ)",
+         "b",
+         null,
+         true
+        ],
+        [
+         " = 0.50",
+         "v",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "eq": "by",
+       "x": 400,
+       "y": 230,
+       "size": 32,
+       "parts": [
+        [
+         "P(V_H | buy) = ",
+         "l"
+        ],
+        [
+         "0.65 × δ",
+         "num",
+         null,
+         true
+        ],
+        [
+         " ÷ ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "P(buy)",
+         "den",
+         null,
+         true
+        ],
+        [
+         " = 0.65",
+         "v",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, how likely is a buy at all? Add up both worlds. The chance of a buy if high, times the belief in high. Plus the chance if low, times the belief in low.",
+     "do": [
+      {
+       "reveal": "pb",
+       "part": [
+        "a",
+        "p",
+        "b"
+       ]
+      },
+      {
+       "hl": "pb",
+       "part": [
+        "a",
+        "b"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Starting from a fifty-fifty belief, delta is 0.5. That gives 0.65 times 0.5 plus 0.35 times 0.5. Exactly 0.50.",
+     "speak": "Starting from a fifty-fifty belief, delta is nought point five. That gives nought point six five times nought point five plus nought point three five times nought point five. Exactly nought point five.",
+     "do": [
+      {
+       "reveal": "pb",
+       "part": "v"
+      },
+      {
+       "hl": "pb",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Bayes' rule: the likelihood times the prior, divided by that total. 0.65 times 0.5, over 0.5.",
+     "speak": "Bayes' rule: the likelihood times the prior, divided by that total. nought point six five times nought point five, over nought point five.",
+     "do": [
+      {
+       "hl": "pb"
+      },
+      {
+       "reveal": "by",
+       "part": [
+        "num",
+        "d",
+        "den"
+       ]
+      },
+      {
+       "hl": "by",
+       "part": [
+        "num",
+        "den"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So one buy lifts the belief that the value is high from 0.50 to 0.65. A sell is the mirror image. It drops the belief from 0.50 to 0.35.",
+     "speak": "So one buy lifts the belief that the value is high from nought point five to nought point six five. A sell is the mirror image. It drops the belief from nought point five to nought point three five.",
+     "do": [
+      {
+       "reveal": "by",
+       "part": "v"
+      },
+      {
+       "hl": "by",
+       "part": "v",
+       "tone": "amber"
+      },
+      {
+       "box": "bu",
+       "x": 110,
+       "y": 320,
+       "w": 260,
+       "h": 76,
+       "text": "after a buy",
+       "sub": "δ: 0.50 → 0.65",
+       "tone": "green"
+      },
+      {
+       "box": "se",
+       "x": 430,
+       "y": 320,
+       "w": 260,
+       "h": 76,
+       "text": "after a sell",
+       "sub": "δ: 0.50 → 0.35",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From belief to the ask",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the price. The ask is the price the market maker sells at. And they sell only when a buy arrives. So set the ask at what the asset is worth, given that a buy is arriving.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the ask = worth, given a buy",
+       "size": 28
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         200,
+         90
+        ],
+        [
+         200,
+         420
+        ]
+       ],
+       "tone": null,
+       "width": 3
+      },
+      {
+       "line": "t_lh",
+       "points": [
+        [
+         185,
+         108.3
+        ],
+        [
+         215,
+         108.3
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "n_lh",
+       "x": 230,
+       "y": 115.3,
+       "text": "V_H = 105",
+       "size": 22,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "line": "t_ll",
+       "points": [
+        [
+         185,
+         391.7
+        ],
+        [
+         215,
+         391.7
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "n_ll",
+       "x": 230,
+       "y": 398.7,
+       "text": "V_L = 95",
+       "size": 22,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Here's one to try. After a buy, the belief in high is 0.65, and in low is 0.35. The values are 105 and 95. What's the ask? Pause and work it out.",
+     "speak": "Here's one to try. After a buy, the belief in high is nought point six five, and in low is nought point three five. The values are 105 and 95. What's the ask? Pause and work it out.",
+     "ask": {
+      "q": "Belief after a buy: 0.65 high (105), 0.35 low (95). What is the ask?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "0.65 times 105 is 68.25. 0.35 times 95 is 33.25. Add them: the ask is 101.50.",
+     "speak": "nought point six five times 105 is sixty-eight point two five. nought point three five times 95 is thirty-three point two five. Add them: the ask is a hundred and one fifty.",
+     "do": [
+      {
+       "eq": "ae",
+       "x": 590,
+       "y": 120,
+       "size": 24,
+       "parts": [
+        [
+         "0.65(105) + 0.35(95)",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "ae2",
+       "x": 590,
+       "y": 160,
+       "size": 24,
+       "parts": [
+        [
+         "= 68.25 + 33.25 = 101.50",
+         "a",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "line": "t_la",
+       "points": [
+        [
+         185,
+         207.5
+        ],
+        [
+         215,
+         207.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "note": "n_la",
+       "x": 230,
+       "y": 214.5,
+       "text": "Ask = 101.50",
+       "size": 22,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The bid is the mirror image: what it's worth given a sell. 0.35 times 105 plus 0.65 times 95. That's 98.50.",
+     "speak": "The bid is the mirror image: what it's worth given a sell. nought point three five times 105 plus nought point six five times 95. That's ninety-eight fifty.",
+     "do": [
+      {
+       "eq": "be",
+       "x": 590,
+       "y": 330,
+       "size": 24,
+       "parts": [
+        [
+         "0.35(105) + 0.65(95)",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "be2",
+       "x": 590,
+       "y": 370,
+       "size": 24,
+       "parts": [
+        [
+         "= 98.50",
+         "a",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "line": "t_lb",
+       "points": [
+        [
+         185,
+         292.5
+        ],
+        [
+         215,
+         292.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "note": "n_lb",
+       "x": 230,
+       "y": 299.5,
+       "text": "Bid = 98.50",
+       "size": 22,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And right in the middle sits the plain expected value, 100.00, with no trade assumed. Ask above it, bid below it. A spread of 3.00.",
+     "speak": "And right in the middle sits the plain expected value, a hundred, with no trade assumed. Ask above it, bid below it. A spread of three.",
+     "do": [
+      {
+       "line": "t_le",
+       "points": [
+        [
+         185,
+         250.0
+        ],
+        [
+         215,
+         250.0
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n_le",
+       "x": 230,
+       "y": 257.0,
+       "text": "E[V] = 100.00",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "spr",
+       "x": 590,
+       "y": 252,
+       "text": "spread = 3.00",
+       "size": 28,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the gap must exist",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why exactly there? Set the ask any lower, and informed buyers eat the market maker alive. Set it any higher, and a rival undercuts the quote. Break-even is the only price that survives.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "why exactly there?",
+       "size": 28
+      },
+      {
+       "box": "lo",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 86,
+       "text": "ask lower?",
+       "sub": "informed buyers win",
+       "tone": "red"
+      },
+      {
+       "box": "hi",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 86,
+       "text": "ask higher?",
+       "sub": "a rival undercuts",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And here's the key inequality. Whenever mu is above zero, a buy is more likely in the high world than the low one.",
+     "do": [
+      {
+       "eq": "iq",
+       "x": 400,
+       "y": 220,
+       "size": 30,
+       "parts": [
+        [
+         "P(buy | V_H)",
+         "a"
+        ],
+        [
+         "  >  ",
+         "g",
+         "amber"
+        ],
+        [
+         "P(buy | V_L)",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So a buy can only raise the belief, and a sell can only lower it. That forces the ask above the expected value, and the bid below it. Every time.",
+     "do": [
+      {
+       "eq": "or",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "parts": [
+        [
+         "Bid",
+         "b",
+         "blue"
+        ],
+        [
+         "  ≤  ",
+         "x"
+        ],
+        [
+         "E[V]",
+         "e"
+        ],
+        [
+         "  ≤  ",
+         "y"
+        ],
+        [
+         "Ask",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice what's missing. No cost of holding stock. No fee for handling the order. Adverse selection, being picked off by people who know more, is enough on its own to create a spread.",
+     "do": [
+      {
+       "note": "as",
+       "x": 400,
+       "y": 390,
+       "text": "adverse selection alone → a spread",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "No informed traders, no spread",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The edge case is the whole proof. Set mu to zero. No informed traders at all.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "set μ = 0",
+       "size": 28
+      },
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "P(buy | V_H) = P(buy | V_L) = ½",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now a buy is equally likely in both worlds. It tells you nothing. The belief never moves, and the ask equals the bid equals the expected value. Zero spread.",
+     "do": [
+      {
+       "box": "zs",
+       "x": 200,
+       "y": 150,
+       "w": 400,
+       "h": 76,
+       "text": "Ask = Bid = E[V]",
+       "sub": "spread = 0",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At a fifty-fifty belief, there's a neat shortcut. The spread is just mu times the gap between the two values. 0.3 times 10 is 3.00, our spread.",
+     "speak": "At a fifty-fifty belief, there's a neat shortcut. The spread is just mu times the gap between the two values. nought point three times 10 is three, our spread.",
+     "do": [
+      {
+       "eq": "sc",
+       "x": 400,
+       "y": 262,
+       "size": 34,
+       "parts": [
+        [
+         "Spread",
+         "s"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "μ",
+         "m",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "(V_H − V_L)",
+         "g",
+         "blue"
+        ],
+        [
+         "  = 0.3 × 10 = 3.00",
+         "v",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "sc",
+       "part": "v"
+      }
+     ]
+    },
+    {
+     "say": "So, a prediction for you. Keep the belief at fifty-fifty and the values at 105 and 95. Double the informed share, to 60%. What's the opening spread now? Pause and decide.",
+     "speak": "So, a prediction for you. Keep the belief at fifty-fifty and the values at 105 and 95. Double the informed share, to 60 percent. What's the opening spread now? Pause and decide.",
+     "ask": {
+      "q": "Belief 50/50, values 105 and 95, informed share doubled to 60%. What is the opening spread?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "6.00. That's 0.6 times 10. The quote moves out to 103.00 and 97.00. Twice the informed flow means twice the insurance.",
+     "speak": "six. That's nought point six times 10. The quote moves out to a hundred and three and ninety-seven. Twice the informed flow means twice the insurance.",
+     "do": [
+      {
+       "box": "six",
+       "x": 220,
+       "y": 305,
+       "w": 360,
+       "h": 76,
+       "text": "μ = 60% → spread 6.00",
+       "sub": "quote 103.00 / 97.00",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Put simply: if nobody trading with you ever knows more than you, you'd quote one price and be fine. The more of them who might, the wider the gap you need to survive.",
+     "do": [
+      {
+       "hide": "zs"
+      },
+      {
+       "note": "eli",
+       "x": 400,
+       "y": 418,
+       "text": "the spread is a read on how many might know more",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Requote after every trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the part that makes this model interesting. After a trade, the market maker updates delta, then posts a brand-new bid and ask for the next arrival.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "today's posterior = the next prior",
+       "size": 28
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 200,
+       "h": 70,
+       "text": "quote",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 300,
+       "y": 80,
+       "w": 200,
+       "h": 70,
+       "text": "trade arrives",
+       "tone": "amber"
+      },
+      {
+       "box": "c3",
+       "x": 560,
+       "y": 80,
+       "w": 200,
+       "h": 70,
+       "text": "update δ",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      },
+      {
+       "arrow": [
+        "c3",
+        "c1"
+       ],
+       "bend": -60,
+       "label": "requote",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Bayes' rule doesn't care where delta came from. Each posterior just becomes the next quote's prior. That's the sequential updating from the Bayesian inference class.",
+     "do": [
+      {
+       "chart": "sp",
+       "x": 120,
+       "y": 248,
+       "w": 560,
+       "h": 180,
+       "title": "spread vs belief (μ = 30%)",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        3.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "δ = 0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "Plot the spread against the belief, and you get a hill. It's widest, 3.00, at fifty-fifty, when the market maker is most unsure.",
+     "speak": "Plot the spread against the belief, and you get a hill. It's widest, three, at fifty-fifty, when the market maker is most unsure.",
+     "do": [
+      {
+       "series": "cv",
+       "chart": "sp",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.025,
+         0.318
+        ],
+        [
+         0.05,
+         0.615
+        ],
+        [
+         0.075,
+         0.89
+        ],
+        [
+         0.1,
+         1.146
+        ],
+        [
+         0.125,
+         1.382
+        ],
+        [
+         0.15,
+         1.601
+        ],
+        [
+         0.175,
+         1.801
+        ],
+        [
+         0.2,
+         1.984
+        ],
+        [
+         0.225,
+         2.151
+        ],
+        [
+         0.25,
+         2.302
+        ],
+        [
+         0.275,
+         2.437
+        ],
+        [
+         0.3,
+         2.557
+        ],
+        [
+         0.325,
+         2.662
+        ],
+        [
+         0.35,
+         2.752
+        ],
+        [
+         0.375,
+         2.828
+        ],
+        [
+         0.4,
+         2.89
+        ],
+        [
+         0.425,
+         2.938
+        ],
+        [
+         0.45,
+         2.973
+        ],
+        [
+         0.475,
+         2.993
+        ],
+        [
+         0.5,
+         3.0
+        ],
+        [
+         0.525,
+         2.993
+        ],
+        [
+         0.55,
+         2.973
+        ],
+        [
+         0.575,
+         2.938
+        ],
+        [
+         0.6,
+         2.89
+        ],
+        [
+         0.625,
+         2.828
+        ],
+        [
+         0.65,
+         2.752
+        ],
+        [
+         0.675,
+         2.662
+        ],
+        [
+         0.7,
+         2.557
+        ],
+        [
+         0.725,
+         2.437
+        ],
+        [
+         0.75,
+         2.302
+        ],
+        [
+         0.775,
+         2.151
+        ],
+        [
+         0.8,
+         1.984
+        ],
+        [
+         0.825,
+         1.801
+        ],
+        [
+         0.85,
+         1.601
+        ],
+        [
+         0.875,
+         1.382
+        ],
+        [
+         0.9,
+         1.146
+        ],
+        [
+         0.925,
+         0.89
+        ],
+        [
+         0.95,
+         0.615
+        ],
+        [
+         0.975,
+         0.318
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1800,
+       "width": 3
+      },
+      {
+       "dot": "top",
+       "chart": "sp",
+       "at": [
+        0.5,
+        3.0
+       ],
+       "text": "3.00",
+       "dy": -12
+      }
+     ]
+    },
+    {
+     "say": "And it shrinks toward zero as the belief nears zero or one. A market maker who's nearly certain has little left to be picked off on.",
+     "do": [
+      {
+       "note": "nc",
+       "chart": "sp",
+       "at": [
+        0.84,
+        3.2
+       ],
+       "text": "nearly sure → tight",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: buy, buy, sell",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run a whole sequence by hand. Same numbers: start at fifty-fifty, mu 30%, values 105 and 95. Opening quote, 101.50 and 98.50. Spread 3.00.",
+     "speak": "Let's run a whole sequence by hand. Same numbers: start at fifty-fifty, mu 30 percent, values 105 and 95. Opening quote, a hundred and one fifty and ninety-eight fifty. Spread three.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "buy, buy, sell",
+       "size": 28
+      },
+      {
+       "chart": "bc",
+       "x": 40,
+       "y": 80,
+       "w": 380,
+       "h": 330,
+       "title": "the spread",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        3.4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [],
+       "pl": 44
+      },
+      {
+       "bars": "b0",
+       "chart": "bc",
+       "data": [
+        [
+         1,
+         3.0,
+         "3.00",
+         "blue"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "box": "r0",
+       "x": 450,
+       "y": 80,
+       "w": 320,
+       "h": 70,
+       "text": "open δ 0.50",
+       "sub": "101.50 / 98.50",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Trade one is a buy. We already worked it out: delta goes to 0.65. Requote from there. The ask is 102.75, the bid 100.00. Spread 2.75.",
+     "speak": "Trade one is a buy. We already worked it out: delta goes to nought point six five. Requote from there. The ask is a hundred and two seventy-five, the bid a hundred. Spread two seventy-five.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "bc",
+       "data": [
+        [
+         2,
+         2.75,
+         "2.75",
+         "green"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "box": "r1",
+       "x": 450,
+       "y": 165,
+       "w": 320,
+       "h": 70,
+       "text": "buy δ 0.65",
+       "sub": "102.75 / 100.00",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Trade two, another buy. Updating from 0.65, delta rises to 0.7752. The quote is 103.65 and 101.50. Spread 2.15. Two confirming buys, two tighter spreads.",
+     "speak": "Trade two, another buy. Updating from nought point six five, delta rises to nought point seven seven five two. The quote is a hundred and three sixty-five and a hundred and one fifty. Spread two fifteen. Two confirming buys, two tighter spreads.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "bc",
+       "data": [
+        [
+         3,
+         2.15,
+         "2.15",
+         "green"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "box": "r2",
+       "x": 450,
+       "y": 250,
+       "w": 320,
+       "h": 70,
+       "text": "buy δ 0.7752",
+       "sub": "103.65 / 101.50",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Trade three is a sell. Contrary evidence. Delta falls back to 0.65, and the quote is 102.75 and 100.00 again. The spread widens back to 2.75.",
+     "speak": "Trade three is a sell. Contrary evidence. Delta falls back to nought point six five, and the quote is a hundred and two seventy-five and a hundred again. The spread widens back to two seventy-five.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "bc",
+       "data": [
+        [
+         4,
+         2.75,
+         "2.75",
+         "red"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "box": "r3",
+       "x": 450,
+       "y": 335,
+       "w": 320,
+       "h": 70,
+       "text": "sell δ 0.65",
+       "sub": "102.75 / 100.00",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So spreads breathe with the evidence. They narrow as clues pile up one way, and widen again when a clue points the other way. It's not a one-way ratchet.",
+     "do": [
+      {
+       "pulse": "b3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the sell lands at 0.65",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a puzzle. Two buys, then one sell. Why didn't the sell send delta all the way back to 0.50, where we started? Pause and think about it.",
+     "speak": "Here's a puzzle. Two buys, then one sell. Why didn't the sell send delta all the way back to nought point five, where we started? Pause and think about it.",
+     "ask": {
+      "q": "After buy, buy, sell, why is δ back at 0.65 and not at the starting 0.50?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "why not back to 0.50?",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Think in odds instead: the belief in high, divided by the belief in low. Fifty-fifty is odds of one.",
+     "do": [
+      {
+       "eq": "od",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "odds = ",
+         "l"
+        ],
+        [
+         "δ ÷ (1 − δ)",
+         "o",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each buy multiplies the odds by the same fixed factor, 0.65 over 0.35. Each sell multiplies by the exact reverse, 0.35 over 0.65.",
+     "speak": "Each buy multiplies the odds by the same fixed factor, nought point six five over nought point three five. Each sell multiplies by the exact reverse, nought point three five over nought point six five.",
+     "do": [
+      {
+       "box": "fb",
+       "x": 100,
+       "y": 170,
+       "w": 280,
+       "h": 76,
+       "text": "each buy",
+       "sub": "odds × 0.65/0.35",
+       "tone": "green"
+      },
+      {
+       "box": "fs",
+       "x": 420,
+       "y": 170,
+       "w": 280,
+       "h": 76,
+       "text": "each sell",
+       "sub": "odds × 0.35/0.65",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a buy and a sell cancel out exactly. Buy, buy, sell nets out to one buy's worth of evidence. That's why delta lands precisely where it was after the first buy: 0.65.",
+     "speak": "So a buy and a sell cancel out exactly. Buy, buy, sell nets out to one buy's worth of evidence. That's why delta lands precisely where it was after the first buy: nought point six five.",
+     "do": [
+      {
+       "eq": "net",
+       "x": 400,
+       "y": 310,
+       "size": 30,
+       "parts": [
+        [
+         "buy",
+         "b1",
+         "green"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "buy",
+         "b2",
+         "green"
+        ],
+        [
+         " + ",
+         "q"
+        ],
+        [
+         "sell",
+         "s",
+         "red"
+        ],
+        [
+         "  =  one buy",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "net",
+       "part": [
+        "b2",
+        "s"
+       ],
+       "tone": "purple"
+      },
+      {
+       "note": "eq65",
+       "x": 400,
+       "y": 380,
+       "text": "δ = 0.65 again, same quote",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The prediction: spreads around events",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This gives a real, testable prediction. What should happen to spreads around a scheduled event, like a central bank decision or a jobs report? Pause and decide, before and after.",
+     "ask": {
+      "q": "Around a scheduled central bank decision, what should spreads do before it, and after it?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "before and after a scheduled event",
+       "size": 28
+      },
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 350,
+       "y": 70,
+       "s": 1.0,
+       "label": "the release",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Before the event, more of the flow is trading on a private forecast, a faster model, or a guess at the outcome. In this model, that's a rise in mu. So spreads widen.",
+     "do": [
+      {
+       "box": "bf",
+       "x": 50,
+       "y": 210,
+       "w": 290,
+       "h": 110,
+       "text": "before: μ rises",
+       "sub": "spread widens",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Right after, trades surge, and they're one-sided: real reactions to the news. Each is a strong clue. Delta moves fast away from fifty-fifty, and the spread compresses, often within minutes.",
+     "do": [
+      {
+       "box": "af",
+       "x": 460,
+       "y": 210,
+       "w": 290,
+       "h": 110,
+       "text": "after: δ settles",
+       "sub": "spread compresses",
+       "tone": "green",
+       "size": 23
+      },
+      {
+       "arrow": [
+        "bf",
+        "af"
+       ],
+       "label": "the news",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of it as turning a dial, not flipping a switch. And the lesson notes this is a documented pattern in real markets, not just a curiosity of the maths.",
+     "do": [
+      {
+       "note": "dial",
+       "x": 400,
+       "y": 380,
+       "text": "a dial, not a switch",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A rate-decision hour",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how it looks on a desk. An hour before a central bank decision, a market maker in a major FX pair widens their spread well beyond normal.",
+     "speak": "Here's how it looks on a desk. An hour before a central bank decision, a market maker in a major F X pair widens their spread well beyond normal.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a G10 FX pair, around a rate decision",
+       "size": 28
+      },
+      {
+       "chart": "rd",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 300,
+       "title": "the spread through the hour (a sketch)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        4
+       ],
+       "yt": [
+        [
+         1,
+         "normal"
+        ],
+        [
+         3,
+         "wide"
+        ]
+       ],
+       "xt": [
+        [
+         2,
+         "−1h"
+        ],
+        [
+         6,
+         "decision"
+        ],
+        [
+         9,
+         "+minutes"
+        ]
+       ],
+       "pl": 70
+      },
+      {
+       "series": "rs",
+       "chart": "rd",
+       "pts": [
+        [
+         0,
+         1
+        ],
+        [
+         2,
+         1.1
+        ],
+        [
+         3,
+         2.2
+        ],
+        [
+         5.8,
+         3.1
+        ],
+        [
+         6.2,
+         3.2
+        ],
+        [
+         6.8,
+         2.2
+        ],
+        [
+         7.5,
+         1.5
+        ],
+        [
+         9,
+         1.1
+        ],
+        [
+         10,
+         1
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2200,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Not because liquidity has vanished. Because they believe more of the flow in this window is trading on a private read of the outcome. Their perceived mu has risen.",
+     "do": [
+      {
+       "note": "pm",
+       "chart": "rd",
+       "at": [
+        4.1,
+        3.6
+       ],
+       "text": "perceived μ up",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then the decision lands. Flow surges, and it's no longer a coin flip. The early trades are heavily one-sided, so the belief settles fast, and the spread comes back in.",
+     "do": [
+      {
+       "note": "ds",
+       "chart": "rd",
+       "at": [
+        8.3,
+        2.4
+       ],
+       "text": "δ settles fast",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This picture is a sketch of the idea, not real data. The lesson gives it as an illustrative scenario, not a dated episode.",
+     "do": [
+      {
+       "note": "sk",
+       "x": 400,
+       "y": 420,
+       "text": "illustrative sketch, not market data",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where did this come from? Before 1985, the spread was explained in two ways. The price of immediacy, from Demsetz in 1968. And the cost of carrying inventory, from Stoll, and Ho and Stoll.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 86,
+       "text": "price of immediacy",
+       "sub": "Demsetz, 1968",
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 86,
+       "text": "cost of inventory",
+       "sub": "Stoll 1978; Ho & Stoll 1981",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Neither explained why a dealer with no inventory problem still quotes wide. Or why spreads blow out before an earnings release.",
+     "do": [
+      {
+       "note": "gap",
+       "x": 400,
+       "y": 205,
+       "text": "but why wide before earnings?",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bagehot in 1971, and Copeland and Galai in 1983, pointed at the answer: some of the people you trade with know more than you do. Glosten and Milgrom's 1985 paper made that a working model.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 90,
+       "y": 240,
+       "w": 620,
+       "h": 86,
+       "text": "1985: Glosten & Milgrom (and Kyle)",
+       "sub": "the spread = break-even charge for being picked off",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "After that, adverse selection got its own line in every breakdown of the spread that followed. From Glosten and Harris in 1988, to Huang and Stoll in 1997.",
+     "do": [
+      {
+       "note": "dec",
+       "x": 400,
+       "y": 370,
+       "text": "then: its own line in every spread breakdown",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: thirty minutes to go",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a drill. You make prices in a major FX pair. A rate decision is due in thirty minutes, and the outcome is genuinely uncertain. Lately, flow just before these decisions has tended to be right more often than usual.",
+     "speak": "Now a drill. You make prices in a major F X pair. A rate decision is due in thirty minutes, and the outcome is genuinely uncertain. Lately, flow just before these decisions has tended to be right more often than usual.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "thirty minutes to a rate decision",
+       "size": 28
+      },
+      {
+       "box": "A",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "A. keep the normal spread",
+       "sub": "volume is high",
+       "size": 20
+      },
+      {
+       "box": "B",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "B. widen, then tighten",
+       "sub": "step by step after the news",
+       "size": 20
+      },
+      {
+       "box": "C",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "C. pull quotes entirely",
+       "sub": "until an hour after",
+       "size": 20
+      },
+      {
+       "box": "D",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "D. widen, stay wide",
+       "sub": "all afternoon, to be safe",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Which one fits the model? Pause and choose.",
+     "ask": {
+      "q": "Keep normal, widen then tighten, pull quotes, or widen and stay wide?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "B. The informed share is higher right now, so the break-even spread is wider. Then the one-sided trades after the release settle your belief, and a tighter quote is break-even again.",
+     "do": [
+      {
+       "pulse": "B"
+      },
+      {
+       "dim": "A"
+      },
+      {
+       "dim": "C"
+      },
+      {
+       "dim": "D"
+      },
+      {
+       "box": "why",
+       "x": 100,
+       "y": 310,
+       "w": 600,
+       "h": 90,
+       "text": "B: widen before, tighten as trades reveal the news",
+       "sub": "A gets picked off · C loses the flow · D prices you out",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A gets picked off by traders with a view. C avoids that, but skips the window where trades quickly resolve the doubt. D stays wide after the danger has passed, and loses business that's safe again.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "How desks use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Nobody on a real desk runs this update by hand. But the idea shows up everywhere, under other names.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how desks use it",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "One: toxicity measures, like VPIN, from an earlier class. Estimate how informed the flow looks from its imbalance, and widen when it looks more toxic. It's the practical cousin of watching mu rise.",
+     "speak": "One: toxicity measures, like V PIN, from an earlier class. Estimate how informed the flow looks from its imbalance, and widen when it looks more toxic. It's the practical cousin of watching mu rise.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "toxicity measures",
+       "sub": "VPIN: watching μ rise",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: electronic market makers requote after essentially every print, not on a fixed clock. That's the requote after every arrival, straight from this model.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "requote every print",
+       "sub": "not on a fixed clock",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: desks widen ahead of scheduled releases and watch spreads compress in the minutes after.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "event schedules",
+       "sub": "wide before, tight after",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And four: toxic flow. Dealers check how prices move after each client's trades, called markouts, and quote wider to flow that keeps being right. In this model, that's the break-even response to being picked off, not a punishment.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "markouts by client",
+       "sub": "wider for flow that's right",
+       "tone": "amber"
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 360,
+       "text": "break-even, not punishment",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways this model gets misread. One: confusing mu and delta. Mu is fixed, the informed share. Delta is the belief that moves.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "five pitfalls",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 58,
+       "text": "1. μ is fixed; δ is the belief that moves",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: treating Glosten-Milgrom and Kyle as rivals. One explains the gap, the other how cost grows with size. Both can be at work at once.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 58,
+       "text": "2. not rivals: the gap vs the size effect",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: assuming the spread narrows every trade. We just saw one sell widen it back.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 58,
+       "text": "3. narrowing is not a one-way ratchet",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: reading the whole spread as adverse selection. Real spreads also include order-handling costs and inventory risk. This model isolates one real piece, not all of it.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 58,
+       "text": "4. the spread also holds costs and inventory risk",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: treating mu and the starting belief as known. Nobody hands them to you. They're estimated, from past flow, the event calendar, or measures like VPIN, and every conclusion inherits that uncertainty.",
+     "speak": "Five: treating mu and the starting belief as known. Nobody hands them to you. They're estimated, from past flow, the event calendar, or measures like V PIN, and every conclusion inherits that uncertainty.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 58,
+       "text": "5. μ and δ₀ are estimates, not givens",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. This model hasn't been built here, and it hasn't been tested here. The lesson marks it as a concept.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 76,
+       "text": "Glosten-Milgrom quoting: not built, not tested here",
+       "sub": "the lesson's status: concept",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "There is a different Bayesian scoring method in the code. But it scores trading signals, not quotes.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 40,
+       "y": 176,
+       "w": 720,
+       "h": 76,
+       "text": "a Bayesian scorer exists, for signals, not quotes",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The closest result comes from the other side of the trade. In one test, we left resting limit orders at fresh price extremes on seventeen currency pairs. That means we were the passive side, like a market maker.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 272,
+       "w": 720,
+       "h": 76,
+       "text": "closest: resting limit orders at fresh extremes",
+       "sub": "17 FX pairs, real bid and ask",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The signals whose orders never filled would have made about 1.6 units of risk each, before costs. The ones that did fill made about nothing. The orders that got filled were the ones you'd rather have missed. That's adverse selection: the passive side pays.",
+     "speak": "The signals whose orders never filled would have made about one point six units of risk each, before costs. The ones that did fill made about nothing. The orders that got filled were the ones you'd rather have missed. That's adverse selection: the passive side pays.",
+     "do": [
+      {
+       "note": "t4",
+       "x": 400,
+       "y": 400,
+       "text": "unfilled ≈ +1.6R · filled ≈ 0 → the passive side pays",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Every order is a clue. Informed traders only trade the right way, so a buy is more likely when the value is high, and Bayes' rule turns that into a new belief.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "every order is a clue → Bayes' rule updates δ",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The ask is the value given a buy, the bid the value given a sell. The spread is pure insurance against being picked off. At fifty-fifty it's mu times the gap, and with no informed traders it's zero.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "spread = insurance · at δ = ½: μ(V_H − V_L)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And quotes move. Requote after every trade: spreads tighten as evidence piles up, widen on a contrary clue, widen into scheduled events, and compress after.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "requote every trade · wide before news, tight after",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator to requote trade by trade, and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a live requoting calculator",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
