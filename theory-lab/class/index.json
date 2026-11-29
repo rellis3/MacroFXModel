@@ -162,6 +162,13 @@
    "lesson": "lessons/cornish-fisher-expansion.html"
   },
   {
+   "slug": "correlation-networks-mst",
+   "title": "Correlation networks and minimum spanning trees, from scratch",
+   "minutes": 20,
+   "blurb": "Turn a wall of correlations into a map: flip each one into a distance, keep the shortest links with no loops, and read the tree. No maths background needed.",
+   "lesson": "lessons/correlation-networks-mst.html"
+  },
+  {
    "slug": "covered-call-equals-short-put",
    "title": "The covered call is a short put, from scratch",
    "minutes": 19,

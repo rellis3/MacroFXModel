@@ -1,0 +1,4599 @@
+{
+ "slug": "correlation-networks-mst",
+ "title": "Correlation networks and minimum spanning trees, from scratch",
+ "lesson": "lessons/correlation-networks-mst.html",
+ "minutes": 20,
+ "blurb": "Turn a wall of correlations into a map: flip each one into a distance, keep the shortest links with no loops, and read the tree. No maths background needed.",
+ "sources": [
+  "lessons/correlation-networks-mst.html",
+  "js/deskEvidence.js: breadth-all-down (validated, range only), dispersion-crowded-week (null; re-run 2026-11-28, numbers updated), connectedness-range (null, nearest network test)",
+  "js/terminal/netCore.js (the distance is used in the terminal network view, descriptive only)"
+ ],
+ "scenes": [
+  {
+   "title": "A wall of numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a table of correlations for five currencies: the euro, sterling, the Swiss franc, the yen and the Australian dollar.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 36,
+       "text": "five currencies, one correlation table",
+       "size": 24
+      },
+      {
+       "note": "mr0",
+       "x": 64,
+       "y": 125.0,
+       "text": "EUR",
+       "size": 18
+      },
+      {
+       "note": "mc0",
+       "x": 115.0,
+       "y": 86,
+       "text": "EUR",
+       "size": 18
+      },
+      {
+       "box": "m00",
+       "x": 90,
+       "y": 100,
+       "w": 50,
+       "h": 50,
+       "text": "1",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "box": "m01",
+       "x": 140,
+       "y": 100,
+       "w": 50,
+       "h": 50,
+       "text": ".80",
+       "size": 17
+      },
+      {
+       "box": "m02",
+       "x": 190,
+       "y": 100,
+       "w": 50,
+       "h": 50,
+       "text": ".70",
+       "size": 17
+      },
+      {
+       "box": "m03",
+       "x": 240,
+       "y": 100,
+       "w": 50,
+       "h": 50,
+       "text": ".30",
+       "size": 17
+      },
+      {
+       "box": "m04",
+       "x": 290,
+       "y": 100,
+       "w": 50,
+       "h": 50,
+       "text": ".50",
+       "size": 17
+      },
+      {
+       "note": "mr1",
+       "x": 64,
+       "y": 175.0,
+       "text": "GBP",
+       "size": 18
+      },
+      {
+       "note": "mc1",
+       "x": 165.0,
+       "y": 86,
+       "text": "GBP",
+       "size": 18
+      },
+      {
+       "box": "m10",
+       "x": 90,
+       "y": 150,
+       "w": 50,
+       "h": 50,
+       "text": ".80",
+       "size": 17
+      },
+      {
+       "box": "m11",
+       "x": 140,
+       "y": 150,
+       "w": 50,
+       "h": 50,
+       "text": "1",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "box": "m12",
+       "x": 190,
+       "y": 150,
+       "w": 50,
+       "h": 50,
+       "text": ".60",
+       "size": 17
+      },
+      {
+       "box": "m13",
+       "x": 240,
+       "y": 150,
+       "w": 50,
+       "h": 50,
+       "text": ".25",
+       "size": 17
+      },
+      {
+       "box": "m14",
+       "x": 290,
+       "y": 150,
+       "w": 50,
+       "h": 50,
+       "text": ".45",
+       "size": 17
+      },
+      {
+       "note": "mr2",
+       "x": 64,
+       "y": 225.0,
+       "text": "CHF",
+       "size": 18
+      },
+      {
+       "note": "mc2",
+       "x": 215.0,
+       "y": 86,
+       "text": "CHF",
+       "size": 18
+      },
+      {
+       "box": "m20",
+       "x": 90,
+       "y": 200,
+       "w": 50,
+       "h": 50,
+       "text": ".70",
+       "size": 17
+      },
+      {
+       "box": "m21",
+       "x": 140,
+       "y": 200,
+       "w": 50,
+       "h": 50,
+       "text": ".60",
+       "size": 17
+      },
+      {
+       "box": "m22",
+       "x": 190,
+       "y": 200,
+       "w": 50,
+       "h": 50,
+       "text": "1",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "box": "m23",
+       "x": 240,
+       "y": 200,
+       "w": 50,
+       "h": 50,
+       "text": ".20",
+       "size": 17
+      },
+      {
+       "box": "m24",
+       "x": 290,
+       "y": 200,
+       "w": 50,
+       "h": 50,
+       "text": ".35",
+       "size": 17
+      },
+      {
+       "note": "mr3",
+       "x": 64,
+       "y": 275.0,
+       "text": "JPY",
+       "size": 18
+      },
+      {
+       "note": "mc3",
+       "x": 265.0,
+       "y": 86,
+       "text": "JPY",
+       "size": 18
+      },
+      {
+       "box": "m30",
+       "x": 90,
+       "y": 250,
+       "w": 50,
+       "h": 50,
+       "text": ".30",
+       "size": 17
+      },
+      {
+       "box": "m31",
+       "x": 140,
+       "y": 250,
+       "w": 50,
+       "h": 50,
+       "text": ".25",
+       "size": 17
+      },
+      {
+       "box": "m32",
+       "x": 190,
+       "y": 250,
+       "w": 50,
+       "h": 50,
+       "text": ".20",
+       "size": 17
+      },
+      {
+       "box": "m33",
+       "x": 240,
+       "y": 250,
+       "w": 50,
+       "h": 50,
+       "text": "1",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "box": "m34",
+       "x": 290,
+       "y": 250,
+       "w": 50,
+       "h": 50,
+       "text": ".40",
+       "size": 17
+      },
+      {
+       "note": "mr4",
+       "x": 64,
+       "y": 325.0,
+       "text": "AUD",
+       "size": 18
+      },
+      {
+       "note": "mc4",
+       "x": 315.0,
+       "y": 86,
+       "text": "AUD",
+       "size": 18
+      },
+      {
+       "box": "m40",
+       "x": 90,
+       "y": 300,
+       "w": 50,
+       "h": 50,
+       "text": ".50",
+       "size": 17
+      },
+      {
+       "box": "m41",
+       "x": 140,
+       "y": 300,
+       "w": 50,
+       "h": 50,
+       "text": ".45",
+       "size": 17
+      },
+      {
+       "box": "m42",
+       "x": 190,
+       "y": 300,
+       "w": 50,
+       "h": 50,
+       "text": ".35",
+       "size": 17
+      },
+      {
+       "box": "m43",
+       "x": 240,
+       "y": 300,
+       "w": 50,
+       "h": 50,
+       "text": ".40",
+       "size": 17
+      },
+      {
+       "box": "m44",
+       "x": 290,
+       "y": 300,
+       "w": 50,
+       "h": 50,
+       "text": "1",
+       "size": 17,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A correlation says how much two prices move together. One means in perfect step. Zero means no link at all. Minus one means exact opposites.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 400,
+       "y": 100,
+       "w": 370,
+       "h": 100,
+       "text": "correlation, ρ (rho)",
+       "sub": "+1 together · 0 no link · −1 opposite",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The ones down the middle are each currency against itself. Each pair appears twice, once on each side, so there are ten different numbers.",
+     "do": [
+      {
+       "pulse": "m00"
+      },
+      {
+       "pulse": "m11"
+      },
+      {
+       "pulse": "m22"
+      },
+      {
+       "pulse": "m33"
+      },
+      {
+       "pulse": "m44"
+      },
+      {
+       "box": "k2",
+       "x": 400,
+       "y": 220,
+       "w": 370,
+       "h": 70,
+       "text": "5 currencies → 10 pairs",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Ten is already hard to read. With twenty instruments there are 190 pairs. The information is all there, but nobody can see its shape.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 400,
+       "y": 305,
+       "w": 370,
+       "h": 70,
+       "text": "20 instruments → 190 pairs",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "This class turns that table into a picture. A map where the currencies that move together sit close, and the loners sit far away.",
+     "do": [
+      {
+       "note": "k4",
+       "x": 585,
+       "y": 410,
+       "text": "goal: a table → a picture",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A third way to look",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are already two ways to study a table like this. Principal component analysis, or PCA, squeezes the whole table into a few big factors, such as how much of the basket is really one trade.",
+     "speak": "There are already two ways to study a table like this. Principal component analysis, or P C A, squeezes the whole table into a few big factors, such as how much of the basket is really one trade.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 90,
+       "w": 230,
+       "h": 120,
+       "text": "PCA",
+       "sub": "whole basket at once",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Cointegration goes the other way. It tests just one pair, to see whether their gap keeps snapping back.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 530,
+       "y": 90,
+       "w": 230,
+       "h": 120,
+       "text": "cointegration",
+       "sub": "one pair at a time",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In between sits a third view. Every pair, all at once, but kept as separate links instead of squeezed into factors. That's a network.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 285,
+       "y": 90,
+       "w": 230,
+       "h": 120,
+       "text": "network",
+       "sub": "every pair, kept apart",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "note": "vn",
+       "x": 400,
+       "y": 260,
+       "text": "this lesson: the middle view",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It needs two new ideas. How to turn a correlation into a distance, and how to find the skeleton of a network: the minimum spanning tree.",
+     "do": [
+      {
+       "box": "i1",
+       "x": 110,
+       "y": 300,
+       "w": 270,
+       "h": 80,
+       "text": "1. correlation → distance",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "i2",
+       "x": 420,
+       "y": 300,
+       "w": 270,
+       "h": 80,
+       "text": "2. prune to a tree",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The cheapest road network",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with an everyday picture. You're a planner. There are five towns, and you know what a road between any two of them would cost.",
+     "do": [
+      {
+       "icon": "t0",
+       "name": "house",
+       "x": 70,
+       "y": 80,
+       "s": 0.55,
+       "tone": "blue"
+      },
+      {
+       "icon": "t1",
+       "name": "house",
+       "x": 330,
+       "y": 70,
+       "s": 0.55,
+       "tone": "blue"
+      },
+      {
+       "icon": "t2",
+       "name": "house",
+       "x": 600,
+       "y": 100,
+       "s": 0.55,
+       "tone": "blue"
+      },
+      {
+       "icon": "t3",
+       "name": "house",
+       "x": 180,
+       "y": 300,
+       "s": 0.55,
+       "tone": "blue"
+      },
+      {
+       "icon": "t4",
+       "name": "house",
+       "x": 480,
+       "y": 310,
+       "s": 0.55,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Your job is to connect every town, for the least total cost. You don't need every possible road. Each town only has to reach the network once.",
+     "do": [
+      {
+       "line": "rd1",
+       "points": [
+        [
+         125,
+         110
+        ],
+        [
+         330,
+         100
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "line": "rd2",
+       "points": [
+        [
+         385,
+         105
+        ],
+        [
+         600,
+         125
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "line": "rd3",
+       "points": [
+        [
+         100,
+         140
+        ],
+        [
+         195,
+         300
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "line": "rd4",
+       "points": [
+        [
+         365,
+         130
+        ],
+        [
+         495,
+         310
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      }
+     ]
+    },
+    {
+     "say": "Now look at this extra road. Every town it joins can already reach the other. It closes a loop, so it's one road too many.",
+     "do": [
+      {
+       "line": "rd5",
+       "points": [
+        [
+         235,
+         330
+        ],
+        [
+         480,
+         335
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "note": "lp",
+       "x": 357,
+       "y": 380,
+       "text": "a loop = a wasted road",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The cheapest way to connect everyone, with no loops, is called a minimum spanning tree. Swap towns for currencies, and road cost for how differently two prices move. That's the whole plan.",
+     "do": [
+      {
+       "box": "mst",
+       "x": 520,
+       "y": 200,
+       "w": 250,
+       "h": 80,
+       "text": "minimum spanning tree",
+       "sub": "cheapest, no loops",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Correlation points the wrong way",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So, can we just use the correlation as the distance between two currencies?",
+     "do": [
+      {
+       "line": "ax",
+       "points": [
+        [
+         80,
+         200
+        ],
+        [
+         720,
+         200
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "a1",
+       "x": 80,
+       "y": 232,
+       "text": "−1",
+       "size": 22
+      },
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 232,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "a3",
+       "x": 720,
+       "y": 232,
+       "text": "+1",
+       "size": 22
+      },
+      {
+       "note": "at",
+       "x": 400,
+       "y": 150,
+       "text": "correlation",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think about what a distance should do. Two things that are identical should be zero distance apart. Pause and decide: does correlation behave like that?",
+     "ask": {
+      "q": "Two currencies that move identically have correlation 1. Can 1 work as their distance?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 70,
+       "text": "identical pair → distance should be 0",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It doesn't. The most alike pair has the biggest number, one. The most opposite pair has the smallest, minus one. Correlation runs backwards.",
+     "do": [
+      {
+       "note": "b1",
+       "x": 720,
+       "y": 290,
+       "text": "most alike\n= biggest",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "b2",
+       "x": 80,
+       "y": 290,
+       "text": "most opposite\n= smallest",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Used straight, it would put tightly linked currencies far apart on the map. So we need a way to flip it into a real distance.",
+     "do": [
+      {
+       "box": "fix",
+       "x": 220,
+       "y": 350,
+       "w": 360,
+       "h": 64,
+       "text": "need: flip it into a distance",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the distance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix comes from a physicist, Rosario Mantegna, in 1999. Start with the correlation, written rho.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 110,
+       "size": 46,
+       "parts": [
+        [
+         "d = ",
+         "dd",
+         "green",
+         true
+        ],
+        [
+         "√(",
+         "sq",
+         "green",
+         true
+        ],
+        [
+         "2",
+         "two",
+         "amber",
+         true
+        ],
+        [
+         "(1 − ",
+         "one",
+         "amber",
+         true
+        ],
+        [
+         "ρ",
+         "r",
+         "amber"
+        ],
+        [
+         ")",
+         "cl",
+         "amber",
+         true
+        ],
+        [
+         ")",
+         "sqc",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "r",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Subtract it from one. That flips the direction. Now an identical pair scores zero, and a perfectly opposite pair scores two.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "one",
+        "cl"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": [
+        "one",
+        "r",
+        "cl"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 190,
+       "w": 330,
+       "h": 80,
+       "text": "1 − ρ",
+       "sub": "ρ=1 → 0 · ρ=−1 → 2",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Double it. Here's why two. If you rescale both price series so each has average zero and spread one, the average squared gap between them is one, plus one, minus two rho. That's exactly two times one minus rho.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "two"
+      },
+      {
+       "hl": "m",
+       "part": [
+        "two",
+        "one",
+        "r",
+        "cl"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 190,
+       "w": 330,
+       "h": 80,
+       "text": "average squared gap",
+       "sub": "1 + 1 − 2ρ = 2(1 − ρ)",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So it measures how far apart their moves really are. Last, take the square root. That gives the distance, d.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "dd",
+        "sq",
+        "sqc"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": [
+        "dd",
+        "sq",
+        "two",
+        "one",
+        "r",
+        "cl",
+        "sqc"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "s3",
+       "x": 400,
+       "y": 320,
+       "text": "d = how far apart two prices' moves are",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why a square root? Because it makes d a proper distance, one that never takes a short cut through a third point. We'll see what that means in a moment.",
+     "do": [
+      {
+       "note": "s4",
+       "x": 400,
+       "y": 380,
+       "text": "√ makes it a proper distance (coming up)",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three checkpoints",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the distance for every correlation from minus one to one.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 370,
+       "title": "distance d = √(2(1 − ρ))",
+       "xd": [
+        -1,
+        1
+       ],
+       "yd": [
+        0,
+        2.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         1.414,
+         "1.41"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "cv",
+       "chart": "c",
+       "pts": [
+        [
+         -1.0,
+         2.0
+        ],
+        [
+         -0.95,
+         1.975
+        ],
+        [
+         -0.9,
+         1.949
+        ],
+        [
+         -0.85,
+         1.924
+        ],
+        [
+         -0.8,
+         1.897
+        ],
+        [
+         -0.75,
+         1.871
+        ],
+        [
+         -0.7,
+         1.844
+        ],
+        [
+         -0.65,
+         1.817
+        ],
+        [
+         -0.6,
+         1.789
+        ],
+        [
+         -0.55,
+         1.761
+        ],
+        [
+         -0.5,
+         1.732
+        ],
+        [
+         -0.45,
+         1.703
+        ],
+        [
+         -0.4,
+         1.673
+        ],
+        [
+         -0.35,
+         1.643
+        ],
+        [
+         -0.3,
+         1.612
+        ],
+        [
+         -0.25,
+         1.581
+        ],
+        [
+         -0.2,
+         1.549
+        ],
+        [
+         -0.15,
+         1.517
+        ],
+        [
+         -0.1,
+         1.483
+        ],
+        [
+         -0.05,
+         1.449
+        ],
+        [
+         0.0,
+         1.414
+        ],
+        [
+         0.05,
+         1.378
+        ],
+        [
+         0.1,
+         1.342
+        ],
+        [
+         0.15,
+         1.304
+        ],
+        [
+         0.2,
+         1.265
+        ],
+        [
+         0.25,
+         1.225
+        ],
+        [
+         0.3,
+         1.183
+        ],
+        [
+         0.35,
+         1.14
+        ],
+        [
+         0.4,
+         1.095
+        ],
+        [
+         0.45,
+         1.049
+        ],
+        [
+         0.5,
+         1.0
+        ],
+        [
+         0.55,
+         0.949
+        ],
+        [
+         0.6,
+         0.894
+        ],
+        [
+         0.65,
+         0.837
+        ],
+        [
+         0.7,
+         0.775
+        ],
+        [
+         0.75,
+         0.707
+        ],
+        [
+         0.8,
+         0.632
+        ],
+        [
+         0.85,
+         0.548
+        ],
+        [
+         0.9,
+         0.447
+        ],
+        [
+         0.93,
+         0.374
+        ],
+        [
+         0.95,
+         0.316
+        ],
+        [
+         0.97,
+         0.245
+        ],
+        [
+         0.98,
+         0.2
+        ],
+        [
+         0.99,
+         0.141
+        ],
+        [
+         0.995,
+         0.1
+        ],
+        [
+         0.999,
+         0.045
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "Perfect step, correlation one: the square root of zero is zero. Identical moves, zero distance, as it should be.",
+     "do": [
+      {
+       "dot": "p1",
+       "chart": "c",
+       "at": [
+        1,
+        0
+       ],
+       "text": "ρ=1 → 0",
+       "dx": -10,
+       "dy": -18,
+       "anchor": "end"
+      },
+      {
+       "box": "c1",
+       "x": 540,
+       "y": 70,
+       "w": 230,
+       "h": 70,
+       "text": "ρ = 1",
+       "sub": "d = 0",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "No link, correlation zero: the square root of two, about 1.41. That's the neutral distance.",
+     "speak": "No link, correlation zero: the square root of two, about one point four one. That's the neutral distance.",
+     "do": [
+      {
+       "dot": "p2",
+       "chart": "c",
+       "at": [
+        0,
+        1.414
+       ],
+       "text": "ρ=0 → 1.41",
+       "dx": 10,
+       "dy": -18,
+       "anchor": "start"
+      },
+      {
+       "box": "c2",
+       "x": 540,
+       "y": 155,
+       "w": 230,
+       "h": 70,
+       "text": "ρ = 0",
+       "sub": "d = √2 ≈ 1.41",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Exact opposites, correlation minus one: one minus minus one is two, doubled is four, and the square root of four is two. The furthest apart two series can be.",
+     "do": [
+      {
+       "dot": "p3",
+       "chart": "c",
+       "at": [
+        -1,
+        2
+       ],
+       "text": "ρ=−1 → 2",
+       "dx": 12,
+       "dy": 2,
+       "anchor": "start"
+      },
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 240,
+       "w": 230,
+       "h": 70,
+       "text": "ρ = −1",
+       "sub": "d = √4 = 2",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And one real pair from our table. Euro and sterling at 0.80. One minus 0.80 is 0.20. Doubled, 0.40. The square root is about 0.63.",
+     "speak": "And one real pair from our table. Euro and sterling at nought point eight. One minus nought point eight is nought point two. Doubled, nought point four. The square root is about nought point six three.",
+     "do": [
+      {
+       "dot": "p4",
+       "chart": "c",
+       "at": [
+        0.8,
+        0.6324555320336758
+       ],
+       "text": "EUR–GBP 0.63",
+       "dx": -12,
+       "dy": -20,
+       "anchor": "end"
+      },
+      {
+       "box": "c4",
+       "x": 540,
+       "y": 325,
+       "w": 230,
+       "h": 90,
+       "text": "EUR–GBP ρ = 0.80",
+       "sub": "√0.40 ≈ 0.63",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the square root",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, the square root. A proper distance has to obey the triangle rule: going straight from A to C is never longer than going through B.",
+     "do": [
+      {
+       "box": "A",
+       "x": 90,
+       "y": 300,
+       "w": 70,
+       "h": 46,
+       "text": "A",
+       "size": 24
+      },
+      {
+       "box": "B",
+       "x": 365,
+       "y": 90,
+       "w": 70,
+       "h": 46,
+       "text": "B",
+       "size": 24
+      },
+      {
+       "box": "Cc",
+       "x": 640,
+       "y": 300,
+       "w": 70,
+       "h": 46,
+       "text": "C",
+       "size": 24
+      },
+      {
+       "line": "ab",
+       "points": [
+        [
+         150,
+         296
+        ],
+        [
+         370,
+         140
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "line": "bc",
+       "points": [
+        [
+         430,
+         140
+        ],
+        [
+         650,
+         296
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "line": "ac",
+       "points": [
+        [
+         165,
+         323
+        ],
+        [
+         635,
+         323
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "tr",
+       "x": 400,
+       "y": 380,
+       "text": "straight A→C  ≤  A→B + B→C",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Try a made-up trio. A and B have correlation 0.7, B and C have 0.7, but A and C have zero. That's a perfectly possible set of correlations.",
+     "speak": "Try a made-up trio. A and B have correlation nought point seven, B and C have nought point seven, but A and C have zero. That's a perfectly possible set of correlations.",
+     "do": [
+      {
+       "note": "r1",
+       "x": 230,
+       "y": 200,
+       "text": "ρ 0.7",
+       "size": 20
+      },
+      {
+       "note": "r2",
+       "x": 570,
+       "y": 200,
+       "text": "ρ 0.7",
+       "size": 20
+      },
+      {
+       "note": "r3",
+       "x": 400,
+       "y": 300,
+       "text": "ρ 0",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Use plain one minus rho as the distance. A to B is 0.3, B to C is 0.3, total 0.6. But straight from A to C is one. The detour is shorter than the straight road. That breaks the rule.",
+     "speak": "Use plain one minus rho as the distance. A to B is nought point three, B to C is nought point three, total nought point six. But straight from A to C is one. The detour is shorter than the straight road. That breaks the rule.",
+     "do": [
+      {
+       "box": "bad",
+       "x": 40,
+       "y": 50,
+       "w": 290,
+       "h": 74,
+       "text": "1 − ρ: 0.3 + 0.3 < 1",
+       "sub": "rule broken",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now Mantegna's version. A to B is about 0.77, so the detour is about 1.55. Straight A to C is 1.41. The straight road wins, as it should. Tree-building relies on that.",
+     "speak": "Now Mantegna's version. A to B is about nought point seven seven, so the detour is about one point five five. Straight A to C is one point four one. The straight road wins, as it should. Tree-building relies on that.",
+     "do": [
+      {
+       "box": "good",
+       "x": 470,
+       "y": 50,
+       "w": 290,
+       "h": 74,
+       "text": "√ form: 0.77 + 0.77 ≥ 1.41",
+       "sub": "rule kept",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A bent curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a prediction to test yourself. Euro and sterling have correlation 0.80 and distance 0.63. If the correlation halved to 0.40, would the distance double, to about 1.26? Pause and decide.",
+     "speak": "Here's a prediction to test yourself. Euro and sterling have correlation nought point eight and distance nought point six three. If the correlation halved to nought point four, would the distance double, to about one point two six? Pause and decide.",
+     "ask": {
+      "q": "EUR–GBP correlation halves from 0.80 to 0.40. Does the distance double from 0.63 to about 1.26?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 370,
+       "title": "distance d = √(2(1 − ρ))",
+       "xd": [
+        -1,
+        1
+       ],
+       "yd": [
+        0,
+        2.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.63,
+         "0.63"
+        ],
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.8,
+         "0.8"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "cv",
+       "chart": "c",
+       "pts": [
+        [
+         -1.0,
+         2.0
+        ],
+        [
+         -0.95,
+         1.975
+        ],
+        [
+         -0.9,
+         1.949
+        ],
+        [
+         -0.85,
+         1.924
+        ],
+        [
+         -0.8,
+         1.897
+        ],
+        [
+         -0.75,
+         1.871
+        ],
+        [
+         -0.7,
+         1.844
+        ],
+        [
+         -0.65,
+         1.817
+        ],
+        [
+         -0.6,
+         1.789
+        ],
+        [
+         -0.55,
+         1.761
+        ],
+        [
+         -0.5,
+         1.732
+        ],
+        [
+         -0.45,
+         1.703
+        ],
+        [
+         -0.4,
+         1.673
+        ],
+        [
+         -0.35,
+         1.643
+        ],
+        [
+         -0.3,
+         1.612
+        ],
+        [
+         -0.25,
+         1.581
+        ],
+        [
+         -0.2,
+         1.549
+        ],
+        [
+         -0.15,
+         1.517
+        ],
+        [
+         -0.1,
+         1.483
+        ],
+        [
+         -0.05,
+         1.449
+        ],
+        [
+         0.0,
+         1.414
+        ],
+        [
+         0.05,
+         1.378
+        ],
+        [
+         0.1,
+         1.342
+        ],
+        [
+         0.15,
+         1.304
+        ],
+        [
+         0.2,
+         1.265
+        ],
+        [
+         0.25,
+         1.225
+        ],
+        [
+         0.3,
+         1.183
+        ],
+        [
+         0.35,
+         1.14
+        ],
+        [
+         0.4,
+         1.095
+        ],
+        [
+         0.45,
+         1.049
+        ],
+        [
+         0.5,
+         1.0
+        ],
+        [
+         0.55,
+         0.949
+        ],
+        [
+         0.6,
+         0.894
+        ],
+        [
+         0.65,
+         0.837
+        ],
+        [
+         0.7,
+         0.775
+        ],
+        [
+         0.75,
+         0.707
+        ],
+        [
+         0.8,
+         0.632
+        ],
+        [
+         0.85,
+         0.548
+        ],
+        [
+         0.9,
+         0.447
+        ],
+        [
+         0.93,
+         0.374
+        ],
+        [
+         0.95,
+         0.316
+        ],
+        [
+         0.97,
+         0.245
+        ],
+        [
+         0.98,
+         0.2
+        ],
+        [
+         0.99,
+         0.141
+        ],
+        [
+         0.995,
+         0.1
+        ],
+        [
+         0.999,
+         0.045
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 900
+      },
+      {
+       "dot": "p4",
+       "chart": "c",
+       "at": [
+        0.8,
+        0.6324555320336758
+       ],
+       "text": "0.80 → 0.63",
+       "dx": -12,
+       "dy": -20,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "No. It goes to about 1.10. One minus rho goes from 0.2 to 0.6, three times bigger. But the square root of three is about 1.73, so the distance grows about 1.73 times, not two.",
+     "speak": "No. It goes to about one point one. One minus rho goes from nought point two to nought point six, three times bigger. But the square root of three is about one point seven three, so the distance grows about one point seven three times, not two.",
+     "do": [
+      {
+       "dot": "p5",
+       "chart": "c",
+       "at": [
+        0.4,
+        1.0954451150103321
+       ],
+       "text": "0.40 → 1.10",
+       "dx": -12,
+       "dy": -20,
+       "anchor": "end"
+      },
+      {
+       "box": "h1",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 96,
+       "text": "ρ halves",
+       "sub": "d × 1.73, not × 2",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The curve is bent, not straight. The same change in correlation moves the distance by different amounts depending on where you start.",
+     "do": [
+      {
+       "note": "h2",
+       "x": 655,
+       "y": 215,
+       "text": "bent, not straight",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One more point to remember. At 0.90 the distance falls to about 0.45, shorter than any link in our calm table. We'll need that number later.",
+     "speak": "One more point to remember. At nought point nine the distance falls to about nought point four five, shorter than any link in our calm table. We'll need that number later.",
+     "do": [
+      {
+       "dot": "p6",
+       "chart": "c",
+       "at": [
+        0.9,
+        0.44721359549995787
+       ],
+       "text": "0.90 → 0.45",
+       "dx": 6,
+       "dy": 30,
+       "anchor": "end"
+      },
+      {
+       "box": "h3",
+       "x": 540,
+       "y": 260,
+       "w": 230,
+       "h": 90,
+       "text": "ρ = 0.90",
+       "sub": "d ≈ 0.45",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Everyone connected to everyone",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now work out the distance for every pair. Put each currency on the board as a dot, and draw a line for every pair.",
+     "do": [
+      {
+       "box": "nEUR",
+       "x": 210.0,
+       "y": 162.0,
+       "w": 80,
+       "h": 46,
+       "text": "EUR",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nGBP",
+       "x": 55.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "GBP",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nCHF",
+       "x": 55.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "CHF",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nJPY",
+       "x": 410.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "JPY",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nAUD",
+       "x": 360.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "AUD",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "line": "eEURGBP",
+       "points": [
+        [
+         205.0,
+         163.2
+        ],
+        [
+         140.0,
+         131.8
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eEURCHF",
+       "points": [
+        [
+         221.1,
+         213.0
+        ],
+        [
+         123.9,
+         307.0
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eGBPCHF",
+       "points": [
+        [
+         95.0,
+         138.0
+        ],
+        [
+         95.0,
+         307.0
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eEURAUD",
+       "points": [
+        [
+         278.0,
+         213.0
+        ],
+        [
+         372.0,
+         307.0
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eGBPAUD",
+       "points": [
+        [
+         133.0,
+         138.0
+        ],
+        [
+         362.0,
+         307.0
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eJPYAUD",
+       "points": [
+        [
+         443.8,
+         138.0
+        ],
+        [
+         406.2,
+         307.0
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eCHFAUD",
+       "points": [
+        [
+         140.0,
+         335.0
+        ],
+        [
+         355.0,
+         335.0
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eEURJPY",
+       "points": [
+        [
+         295.0,
+         168.1
+        ],
+        [
+         405.0,
+         126.9
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eGBPJPY",
+       "points": [
+        [
+         140.0,
+         110.0
+        ],
+        [
+         405.0,
+         110.0
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "eCHFJPY",
+       "points": [
+        [
+         139.2,
+         307.0
+        ],
+        [
+         405.8,
+         138.0
+        ]
+       ],
+       "width": 2,
+       "ms": 350
+      }
+     ]
+    },
+    {
+     "say": "Every currency touches every other one. That's called a complete graph. Five dots, ten lines.",
+     "do": [
+      {
+       "box": "cg",
+       "x": 540,
+       "y": 120,
+       "w": 230,
+       "h": 90,
+       "text": "complete graph",
+       "sub": "5 dots, 10 lines",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It's the same table, drawn as lines instead of numbers. Closeness is now well defined, but it's still a tangle.",
+     "do": [
+      {
+       "note": "cg2",
+       "x": 655,
+       "y": 250,
+       "text": "still a tangle",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With twenty instruments it would be 190 lines. Nobody sees clusters in that. So the next job is pruning: which few lines do we really need?",
+     "do": [
+      {
+       "box": "cg3",
+       "x": 540,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "20 instruments",
+       "sub": "190 lines",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What a spanning tree is",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A spanning tree is any set of lines that does three things. It touches every dot. It has no loops. And so it uses exactly one line fewer than the number of dots.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 64,
+       "text": "1. touches every dot",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 40,
+       "y": 150,
+       "w": 330,
+       "h": 64,
+       "text": "2. no loops",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 230,
+       "w": 330,
+       "h": 64,
+       "text": "3. N − 1 lines",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Five dots, so four lines. Four is the fewest that can still join five dots at all.",
+     "do": [
+      {
+       "box": "t4",
+       "x": 40,
+       "y": 320,
+       "w": 330,
+       "h": 80,
+       "text": "5 dots → 4 lines",
+       "sub": "the fewest that connect",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "There are many different spanning trees. Here's one: a simple chain, each dot holding the next.",
+     "do": [
+      {
+       "box": "x0",
+       "x": 430,
+       "y": 120,
+       "w": 50,
+       "h": 40,
+       "text": "•",
+       "size": 22
+      },
+      {
+       "box": "x1",
+       "x": 500,
+       "y": 120,
+       "w": 50,
+       "h": 40,
+       "text": "•",
+       "size": 22
+      },
+      {
+       "box": "x2",
+       "x": 570,
+       "y": 120,
+       "w": 50,
+       "h": 40,
+       "text": "•",
+       "size": 22
+      },
+      {
+       "box": "x3",
+       "x": 640,
+       "y": 120,
+       "w": 50,
+       "h": 40,
+       "text": "•",
+       "size": 22
+      },
+      {
+       "box": "x4",
+       "x": 710,
+       "y": 120,
+       "w": 50,
+       "h": 40,
+       "text": "•",
+       "size": 22
+      },
+      {
+       "line": "xl0",
+       "points": [
+        [
+         480,
+         140
+        ],
+        [
+         500,
+         140
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "ms": 300
+      },
+      {
+       "line": "xl1",
+       "points": [
+        [
+         550,
+         140
+        ],
+        [
+         570,
+         140
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "ms": 300
+      },
+      {
+       "line": "xl2",
+       "points": [
+        [
+         620,
+         140
+        ],
+        [
+         640,
+         140
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "ms": 300
+      },
+      {
+       "line": "xl3",
+       "points": [
+        [
+         690,
+         140
+        ],
+        [
+         710,
+         140
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "ms": 300
+      },
+      {
+       "note": "xn",
+       "x": 600,
+       "y": 90,
+       "text": "a chain: also a spanning tree",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The minimum spanning tree is the one particular spanning tree whose lines add up to the smallest total distance.",
+     "do": [
+      {
+       "box": "t5",
+       "x": 430,
+       "y": 220,
+       "w": 340,
+       "h": 100,
+       "text": "minimum spanning tree",
+       "sub": "smallest total distance",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ten distances, sorted",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our five currencies. Apply the formula to all ten correlations, and sort the distances from shortest to longest.",
+     "do": [
+      {
+       "note": "sh",
+       "x": 400,
+       "y": 40,
+       "text": "d = √(2(1 − ρ)) for all ten pairs, shortest first",
+       "size": 22
+      },
+      {
+       "note": "q0",
+       "x": 160,
+       "y": 100,
+       "text": "EUR–GBP   ρ 0.80  →  0.63",
+       "size": 21,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "q1",
+       "x": 160,
+       "y": 162,
+       "text": "EUR–CHF   ρ 0.70  →  0.77",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "q2",
+       "x": 160,
+       "y": 224,
+       "text": "GBP–CHF   ρ 0.60  →  0.89",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "q3",
+       "x": 160,
+       "y": 286,
+       "text": "EUR–AUD   ρ 0.50  →  1.00",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "q4",
+       "x": 160,
+       "y": 348,
+       "text": "GBP–AUD   ρ 0.45  →  1.05",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "q5",
+       "x": 480,
+       "y": 100,
+       "text": "JPY–AUD   ρ 0.40  →  1.10",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "q6",
+       "x": 480,
+       "y": 162,
+       "text": "CHF–AUD   ρ 0.35  →  1.14",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "q7",
+       "x": 480,
+       "y": 224,
+       "text": "EUR–JPY   ρ 0.30  →  1.18",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "q8",
+       "x": 480,
+       "y": 286,
+       "text": "GBP–JPY   ρ 0.25  →  1.22",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "q9",
+       "x": 480,
+       "y": 348,
+       "text": "CHF–JPY   ρ 0.20  →  1.26",
+       "size": 21,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The shortest is euro and sterling at 0.63, the pair with the highest correlation.",
+     "speak": "The shortest is euro and sterling at nought point six three, the pair with the highest correlation.",
+     "do": [
+      {
+       "pulse": "q0"
+      }
+     ]
+    },
+    {
+     "say": "The longest is the Swiss franc and the yen at 1.26, the pair with the lowest correlation, 0.20.",
+     "speak": "The longest is the Swiss franc and the yen at one point two six, the pair with the lowest correlation, nought point two.",
+     "do": [
+      {
+       "pulse": "q9"
+      }
+     ]
+    },
+    {
+     "say": "Notice the yen. Its distances are all at the long end, between 1.10 and 1.26. Hold that thought.",
+     "speak": "Notice the yen. Its distances are all at the long end, between one point one and one point two six. Hold that thought.",
+     "do": [
+      {
+       "note": "yn",
+       "x": 400,
+       "y": 420,
+       "text": "every yen link: 1.10 to 1.26",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Kruskal's first moves",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now build the tree, the way Joseph Kruskal did. Walk down the sorted list. Keep each line, unless it would close a loop.",
+     "do": [
+      {
+       "box": "nEUR",
+       "x": 210.0,
+       "y": 162.0,
+       "w": 80,
+       "h": 46,
+       "text": "EUR",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nGBP",
+       "x": 55.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "GBP",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nCHF",
+       "x": 55.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "CHF",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nJPY",
+       "x": 410.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "JPY",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nAUD",
+       "x": 360.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "AUD",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "kh",
+       "x": 660,
+       "y": 50,
+       "text": "sorted, shortest first",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "r0",
+       "x": 560,
+       "y": 92,
+       "text": "EUR–GBP  0.63",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r1",
+       "x": 560,
+       "y": 123,
+       "text": "EUR–CHF  0.77",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r2",
+       "x": 560,
+       "y": 154,
+       "text": "GBP–CHF  0.89",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r3",
+       "x": 560,
+       "y": 185,
+       "text": "EUR–AUD  1.00",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r4",
+       "x": 560,
+       "y": 216,
+       "text": "GBP–AUD  1.05",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r5",
+       "x": 560,
+       "y": 247,
+       "text": "JPY–AUD  1.10",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r6",
+       "x": 560,
+       "y": 278,
+       "text": "CHF–AUD  1.14",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r7",
+       "x": 560,
+       "y": 309,
+       "text": "EUR–JPY  1.18",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r8",
+       "x": 560,
+       "y": 340,
+       "text": "GBP–JPY  1.22",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r9",
+       "x": 560,
+       "y": 371,
+       "text": "CHF–JPY  1.26",
+       "size": 20,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "First, euro and sterling, 0.63. Nothing is connected yet, so there's no loop risk. Keep it.",
+     "speak": "First, euro and sterling, nought point six three. Nothing is connected yet, so there's no loop risk. Keep it.",
+     "do": [
+      {
+       "line": "eEURGBP",
+       "points": [
+        [
+         205.0,
+         163.2
+        ],
+        [
+         140.0,
+         131.8
+        ]
+       ],
+       "width": 4,
+       "ms": 700,
+       "tone": "green"
+      },
+      {
+       "note": "lEURGBP",
+       "x": 178,
+       "y": 126,
+       "text": "0.63",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "k0",
+       "x": 710,
+       "y": 92,
+       "text": "✓ keep",
+       "size": 18,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Next, euro and Swiss franc, 0.77. That brings the franc into the group. Keep it.",
+     "speak": "Next, euro and Swiss franc, nought point seven seven. That brings the franc into the group. Keep it.",
+     "do": [
+      {
+       "line": "eEURCHF",
+       "points": [
+        [
+         221.1,
+         213.0
+        ],
+        [
+         123.9,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 700,
+       "tone": "green"
+      },
+      {
+       "note": "lEURCHF",
+       "x": 142,
+       "y": 260,
+       "text": "0.77",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "k1",
+       "x": 710,
+       "y": 123,
+       "text": "✓ keep",
+       "size": 18,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Third on the list is sterling and franc, 0.89. It's shorter than lots of lines further down. Keep it or skip it? Pause and decide.",
+     "speak": "Third on the list is sterling and franc, nought point eight nine. It's shorter than lots of lines further down. Keep it or skip it? Pause and decide.",
+     "ask": {
+      "q": "Next is GBP–CHF at 0.89. Both are already joined through EUR. Keep it or skip it?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "pulse": "r2"
+      }
+     ]
+    },
+    {
+     "say": "Skip it. Sterling and the franc can already reach each other through the euro. Adding it would close the euro, sterling, franc triangle, a loop, and join no new currency. How short it is doesn't matter.",
+     "do": [
+      {
+       "line": "eGBPCHF",
+       "points": [
+        [
+         95.0,
+         138.0
+        ],
+        [
+         95.0,
+         307.0
+        ]
+       ],
+       "width": 2,
+       "ms": 700,
+       "tone": "red"
+      },
+      {
+       "note": "lGBPCHF",
+       "x": 125,
+       "y": 222,
+       "text": "0.89",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "k2",
+       "x": 710,
+       "y": 154,
+       "text": "✗ loop",
+       "size": 18,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Finishing the tree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's where we were. Next on the list is euro and Aussie dollar, at 1.00. The Aussie isn't connected yet, so keep it.",
+     "speak": "Here's where we were. Next on the list is euro and Aussie dollar, at one. The Aussie isn't connected yet, so keep it.",
+     "do": [
+      {
+       "box": "nEUR",
+       "x": 210.0,
+       "y": 162.0,
+       "w": 80,
+       "h": 46,
+       "text": "EUR",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nGBP",
+       "x": 55.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "GBP",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nCHF",
+       "x": 55.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "CHF",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nJPY",
+       "x": 410.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "JPY",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nAUD",
+       "x": 360.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "AUD",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "line": "eEURGBP",
+       "points": [
+        [
+         205.0,
+         163.2
+        ],
+        [
+         140.0,
+         131.8
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "eEURCHF",
+       "points": [
+        [
+         221.1,
+         213.0
+        ],
+        [
+         123.9,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "note": "lEURGBP",
+       "x": 178,
+       "y": 126,
+       "text": "0.63",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "lEURCHF",
+       "x": 142,
+       "y": 260,
+       "text": "0.77",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "kh",
+       "x": 660,
+       "y": 50,
+       "text": "sorted, shortest first",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "r0",
+       "x": 560,
+       "y": 92,
+       "text": "EUR–GBP  0.63",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r1",
+       "x": 560,
+       "y": 123,
+       "text": "EUR–CHF  0.77",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r2",
+       "x": 560,
+       "y": 154,
+       "text": "GBP–CHF  0.89",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r3",
+       "x": 560,
+       "y": 185,
+       "text": "EUR–AUD  1.00",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r4",
+       "x": 560,
+       "y": 216,
+       "text": "GBP–AUD  1.05",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r5",
+       "x": 560,
+       "y": 247,
+       "text": "JPY–AUD  1.10",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r6",
+       "x": 560,
+       "y": 278,
+       "text": "CHF–AUD  1.14",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r7",
+       "x": 560,
+       "y": 309,
+       "text": "EUR–JPY  1.18",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r8",
+       "x": 560,
+       "y": 340,
+       "text": "GBP–JPY  1.22",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "r9",
+       "x": 560,
+       "y": 371,
+       "text": "CHF–JPY  1.26",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "k0",
+       "x": 710,
+       "y": 92,
+       "text": "✓ keep",
+       "size": 18,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "k1",
+       "x": 710,
+       "y": 123,
+       "text": "✓ keep",
+       "size": 18,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "k2",
+       "x": 710,
+       "y": 154,
+       "text": "✗ loop",
+       "size": 18,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "line": "eEURAUD",
+       "points": [
+        [
+         278.0,
+         213.0
+        ],
+        [
+         372.0,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 700,
+       "tone": "green"
+      },
+      {
+       "note": "lEURAUD",
+       "x": 359,
+       "y": 254,
+       "text": "1.00",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "k3",
+       "x": 710,
+       "y": 185,
+       "text": "✓ keep",
+       "size": 18,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Sterling and Aussie, 1.05. Both are already in the group, so it would close a loop. Skip.",
+     "speak": "Sterling and Aussie, one point nought five. Both are already in the group, so it would close a loop. Skip.",
+     "do": [
+      {
+       "line": "eGBPAUD",
+       "points": [
+        [
+         133.0,
+         138.0
+        ],
+        [
+         362.0,
+         307.0
+        ]
+       ],
+       "width": 2,
+       "ms": 700,
+       "tone": "red"
+      },
+      {
+       "note": "lGBPAUD",
+       "x": 264,
+       "y": 256,
+       "text": "1.05",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "k4",
+       "x": 710,
+       "y": 216,
+       "text": "✗ loop",
+       "size": 18,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Yen and Aussie, 1.10. The yen is the last one outside, so keep it. That's four lines for five currencies. Done.",
+     "speak": "Yen and Aussie, one point one. The yen is the last one outside, so keep it. That's four lines for five currencies. Done.",
+     "do": [
+      {
+       "line": "eJPYAUD",
+       "points": [
+        [
+         443.8,
+         138.0
+        ],
+        [
+         406.2,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 700,
+       "tone": "green"
+      },
+      {
+       "note": "lJPYAUD",
+       "x": 459,
+       "y": 222,
+       "text": "1.10",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "k5",
+       "x": 710,
+       "y": 247,
+       "text": "✓ keep",
+       "size": 18,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Add up the four kept lines. 0.63, plus 0.77, plus 1.00, plus 1.10, is 3.50. No other spanning tree of these five is shorter.",
+     "speak": "Add up the four kept lines. nought point six three, plus nought point seven seven, plus one, plus one point one, is three point five. No other spanning tree of these five is shorter.",
+     "do": [
+      {
+       "hide": "eGBPAUD"
+      },
+      {
+       "hide": "lGBPAUD"
+      },
+      {
+       "box": "tot",
+       "x": 130,
+       "y": 395,
+       "w": 300,
+       "h": 46,
+       "text": "4 lines, total 3.50",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Prim's way, and why greedy is safe",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a second recipe, from Robert Prim. Instead of sorting everything first, start from one currency and grow outward.",
+     "do": [
+      {
+       "box": "nEUR",
+       "x": 210.0,
+       "y": 162.0,
+       "w": 80,
+       "h": 46,
+       "text": "EUR",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nGBP",
+       "x": 55.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "GBP",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nCHF",
+       "x": 55.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "CHF",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nJPY",
+       "x": 410.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "JPY",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nAUD",
+       "x": 360.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "AUD",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "ph",
+       "x": 620,
+       "y": 70,
+       "text": "Prim: grow from one seed",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Start at the euro. Its nearest neighbour is sterling, 0.63. Then the nearest outsider to the group is the franc, 0.77. Then the Aussie, 1.00. Then the yen, through the Aussie, 1.10.",
+     "speak": "Start at the euro. Its nearest neighbour is sterling, nought point six three. Then the nearest outsider to the group is the franc, nought point seven seven. Then the Aussie, one. Then the yen, through the Aussie, one point one.",
+     "do": [
+      {
+       "line": "eEURGBP",
+       "points": [
+        [
+         205.0,
+         163.2
+        ],
+        [
+         140.0,
+         131.8
+        ]
+       ],
+       "width": 4,
+       "ms": 600,
+       "tone": "green"
+      },
+      {
+       "line": "eEURCHF",
+       "points": [
+        [
+         221.1,
+         213.0
+        ],
+        [
+         123.9,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 600,
+       "tone": "green"
+      },
+      {
+       "line": "eEURAUD",
+       "points": [
+        [
+         278.0,
+         213.0
+        ],
+        [
+         372.0,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 600,
+       "tone": "green"
+      },
+      {
+       "line": "eJPYAUD",
+       "points": [
+        [
+         443.8,
+         138.0
+        ],
+        [
+         406.2,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 600,
+       "tone": "green"
+      },
+      {
+       "note": "lEURGBP",
+       "x": 178,
+       "y": 126,
+       "text": "0.63",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "lEURCHF",
+       "x": 142,
+       "y": 260,
+       "text": "0.77",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "lEURAUD",
+       "x": 359,
+       "y": 254,
+       "text": "1.00",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "lJPYAUD",
+       "x": 459,
+       "y": 222,
+       "text": "1.10",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "po0",
+       "x": 560,
+       "y": 120,
+       "text": "1. EUR–GBP  0.63",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "po1",
+       "x": 560,
+       "y": 154,
+       "text": "2. EUR–CHF  0.77",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "po2",
+       "x": 560,
+       "y": 188,
+       "text": "3. EUR–AUD  1.00",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "po3",
+       "x": 560,
+       "y": 222,
+       "text": "4. JPY–AUD  1.10",
+       "size": 20,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Same tree as Kruskal's. Here you get the same four lines whichever currency you start from.",
+     "do": [
+      {
+       "box": "same",
+       "x": 540,
+       "y": 270,
+       "w": 230,
+       "h": 64,
+       "text": "same tree",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Both recipes are greedy. They grab the cheapest choice in front of them and never go back. For most problems, greedy just gives a decent answer. For spanning trees it's proven to give the very best one.",
+     "do": [
+      {
+       "box": "gr",
+       "x": 500,
+       "y": 350,
+       "w": 270,
+       "h": 74,
+       "text": "greedy = provably best",
+       "sub": "here, not in general",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the tree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the finished tree. Now count the lines that touch each currency. Which one is the hub? Pause and decide.",
+     "ask": {
+      "q": "Count the tree lines touching each currency. Which one is the hub?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "nEUR",
+       "x": 210.0,
+       "y": 162.0,
+       "w": 80,
+       "h": 46,
+       "text": "EUR",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nGBP",
+       "x": 55.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "GBP",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nCHF",
+       "x": 55.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "CHF",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nJPY",
+       "x": 410.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "JPY",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nAUD",
+       "x": 360.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "AUD",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "line": "eEURGBP",
+       "points": [
+        [
+         205.0,
+         163.2
+        ],
+        [
+         140.0,
+         131.8
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "eEURCHF",
+       "points": [
+        [
+         221.1,
+         213.0
+        ],
+        [
+         123.9,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "eEURAUD",
+       "points": [
+        [
+         278.0,
+         213.0
+        ],
+        [
+         372.0,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "eJPYAUD",
+       "points": [
+        [
+         443.8,
+         138.0
+        ],
+        [
+         406.2,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "note": "lEURGBP",
+       "x": 178,
+       "y": 126,
+       "text": "0.63",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "lEURCHF",
+       "x": 142,
+       "y": 260,
+       "text": "0.77",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "lEURAUD",
+       "x": 359,
+       "y": 254,
+       "text": "1.00",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "lJPYAUD",
+       "x": 459,
+       "y": 222,
+       "text": "1.10",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The euro. Three of the four lines touch it. It's the structural centre of this basket.",
+     "do": [
+      {
+       "pulse": "nEUR"
+      },
+      {
+       "note": "hub",
+       "x": 320,
+       "y": 128,
+       "text": "hub: 3 of 4 lines",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the yen doesn't touch the hub at all. It hangs off the Aussie dollar, by the longest line in the tree, 1.10.",
+     "speak": "And the yen doesn't touch the hub at all. It hangs off the Aussie dollar, by the longest line in the tree, one point one.",
+     "do": [
+      {
+       "pulse": "nJPY"
+      },
+      {
+       "note": "out",
+       "x": 640,
+       "y": 110,
+       "text": "outlier, via AUD",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The table did hold this. The yen's correlations are the lowest, 0.20 to 0.40, against 0.35 to 0.80 among the others. But it's buried in ten numbers. The tree makes you see it.",
+     "speak": "The table did hold this. The yen's correlations are the lowest, nought point two to nought point four, against nought point three five to nought point eight among the others. But it's buried in ten numbers. The tree makes you see it.",
+     "do": [
+      {
+       "box": "rd",
+       "x": 540,
+       "y": 250,
+       "w": 230,
+       "h": 110,
+       "text": "yen ρ 0.20–0.40",
+       "sub": "others 0.35–0.80",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Should we add the yen?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a use. A desk holds positions in the euro, sterling, the franc and the Aussie dollar, and is thinking of adding the yen to diversify.",
+     "do": [
+      {
+       "box": "nEUR",
+       "x": 210.0,
+       "y": 162.0,
+       "w": 80,
+       "h": 46,
+       "text": "EUR",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nGBP",
+       "x": 55.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "GBP",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nCHF",
+       "x": 55.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "CHF",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "nAUD",
+       "x": 360.0,
+       "y": 312.0,
+       "w": 80,
+       "h": 46,
+       "text": "AUD",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "line": "eEURGBP",
+       "points": [
+        [
+         205.0,
+         163.2
+        ],
+        [
+         140.0,
+         131.8
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "eEURCHF",
+       "points": [
+        [
+         221.1,
+         213.0
+        ],
+        [
+         123.9,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "eEURAUD",
+       "points": [
+        [
+         278.0,
+         213.0
+        ],
+        [
+         372.0,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "note": "q",
+       "x": 620,
+       "y": 60,
+       "text": "add JPY as a fifth?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The tree gives a fast, honest read. The yen's only way in is one long line through the Aussie. It really is the most distinct currency in the basket.",
+     "do": [
+      {
+       "box": "nJPY",
+       "x": 410.0,
+       "y": 87.0,
+       "w": 80,
+       "h": 46,
+       "text": "JPY",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "line": "eJPYAUD",
+       "points": [
+        [
+         443.8,
+         138.0
+        ],
+        [
+         406.2,
+         307.0
+        ]
+       ],
+       "width": 4,
+       "ms": 700,
+       "tone": "amber"
+      },
+      {
+       "note": "lJPYAUD",
+       "x": 459,
+       "y": 222,
+       "text": "1.10",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's a real diversification argument about structure. But it isn't evidence that adding the yen gives a better return for the risk. That still needs a proper test of the whole book, with costs.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 520,
+       "y": 190,
+       "w": 250,
+       "h": 110,
+       "text": "structure read: yes",
+       "sub": "better returns: untested",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A picture of the backbone tells you about structure. It doesn't replace a backtest.",
+     "do": [
+      {
+       "note": "nb2",
+       "x": 645,
+       "y": 340,
+       "text": "a picture,\nnot a backtest",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The dash for cash, March 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. As COVID-19 spread in March 2020, the outlook for earnings, credit and funding collapsed together. The S&P 500 fell about a third from its February peak to its low on 23 March.",
+     "speak": "Now a real episode. As COVID nineteen spread in March 2020, the outlook for earnings, credit and funding collapsed together. The S and P five hundred fell about a third from its February peak to its low on 23 March.",
+     "do": [
+      {
+       "icon": "fire",
+       "name": "fire",
+       "x": 40,
+       "y": 80,
+       "s": 0.8,
+       "tone": "red",
+       "label": "shock"
+      },
+      {
+       "box": "e1",
+       "x": 160,
+       "y": 90,
+       "w": 270,
+       "h": 74,
+       "text": "S&P 500 down ~⅓",
+       "sub": "peak to 23 March",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The VIX, a measure of expected stock market swings, closed at a record 82.69 on 16 March.",
+     "speak": "The vix, a measure of expected stock market swings, closed at a record 82 point six nine on 16 March.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 460,
+       "y": 90,
+       "w": 300,
+       "h": 74,
+       "text": "VIX record close",
+       "sub": "82.69 on 16 March",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Then the selling spread to the hedges. Leveraged funds faced margin calls and investors pulled money out. Both needed cash, preferably dollars, right away.",
+     "do": [
+      {
+       "icon": "cash",
+       "name": "cash",
+       "x": 40,
+       "y": 210,
+       "s": 0.8,
+       "tone": "amber",
+       "sym": "$",
+       "label": "need cash"
+      }
+     ]
+    },
+    {
+     "say": "So they sold what could still be sold, including US Treasuries and gold. Long Treasury yields rose while stocks fell, gold fell with stocks, and the dollar surged.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 160,
+       "y": 215,
+       "w": 600,
+       "h": 74,
+       "text": "sold anyway: Treasuries and gold",
+       "sub": "the hedges fell with the risk",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The Federal Reserve cut rates to zero on 15 March, bought Treasuries in very large amounts, widened its dollar swap lines, and on 23 March made its purchases open-ended. Only then did the old relationships start to come back.",
+     "do": [
+      {
+       "icon": "fed",
+       "name": "bank",
+       "x": 40,
+       "y": 330,
+       "s": 0.7,
+       "tone": "blue",
+       "label": "Fed"
+      },
+      {
+       "box": "e4",
+       "x": 160,
+       "y": 340,
+       "w": 600,
+       "h": 74,
+       "text": "Fed: zero rates 15 Mar · open-ended 23 Mar",
+       "sub": "then relationships returned",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When every distance shrinks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put that through our formula. When everything is sold together, correlations climb toward one. Suppose every correlation in our basket went to 0.9. What's each distance? Pause and work it out.",
+     "speak": "Put that through our formula. When everything is sold together, correlations climb toward one. Suppose every correlation in our basket went to nought point nine. What's each distance? Pause and work it out.",
+     "ask": {
+      "q": "Every correlation goes to 0.9. What is each distance √(2(1 − 0.9))?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "c1",
+       "x": 200,
+       "y": 60,
+       "text": "calm tree",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "aEUR",
+       "x": 157.0,
+       "y": 210.0,
+       "w": 58,
+       "h": 34,
+       "text": "EUR",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "box": "aGBP",
+       "x": 61.0,
+       "y": 164.0,
+       "w": 58,
+       "h": 34,
+       "text": "GBP",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "box": "aCHF",
+       "x": 61.0,
+       "y": 303.0,
+       "w": 58,
+       "h": 34,
+       "text": "CHF",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "box": "aJPY",
+       "x": 281.0,
+       "y": 164.0,
+       "w": 58,
+       "h": 34,
+       "text": "JPY",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "box": "aAUD",
+       "x": 250.0,
+       "y": 303.0,
+       "w": 58,
+       "h": 34,
+       "text": "AUD",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "line": "aeEURGBP",
+       "points": [
+        [
+         152.0,
+         210.7
+        ],
+        [
+         124.0,
+         197.3
+        ]
+       ],
+       "width": 3,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "aeEURCHF",
+       "points": [
+        [
+         163.3,
+         249.0
+        ],
+        [
+         112.7,
+         298.0
+        ]
+       ],
+       "width": 3,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "aeEURAUD",
+       "points": [
+        [
+         208.0,
+         249.0
+        ],
+        [
+         257.0,
+         298.0
+        ]
+       ],
+       "width": 3,
+       "ms": 300,
+       "tone": "green"
+      },
+      {
+       "line": "aeJPYAUD",
+       "points": [
+        [
+         305.1,
+         203.0
+        ],
+        [
+         283.9,
+         298.0
+        ]
+       ],
+       "width": 3,
+       "ms": 300,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One minus 0.9 is 0.1. Doubled, 0.2. The square root is about 0.45. Every single line is now shorter than the tightest calm link, euro and sterling at 0.63.",
+     "speak": "One minus nought point nine is nought point one. Doubled, nought point two. The square root is about nought point four five. Every single line is now shorter than the tightest calm link, euro and sterling at nought point six three.",
+     "do": [
+      {
+       "note": "c2",
+       "x": 600,
+       "y": 60,
+       "text": "every ρ = 0.9",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "bEUR",
+       "x": 571.0,
+       "y": 151.0,
+       "w": 58,
+       "h": 34,
+       "text": "EUR",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "box": "bGBP",
+       "x": 503.0,
+       "y": 201.0,
+       "w": 58,
+       "h": 34,
+       "text": "GBP",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "box": "bCHF",
+       "x": 529.0,
+       "y": 281.0,
+       "w": 58,
+       "h": 34,
+       "text": "CHF",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "box": "bJPY",
+       "x": 639.0,
+       "y": 201.0,
+       "w": 58,
+       "h": 34,
+       "text": "JPY",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "box": "bAUD",
+       "x": 613.0,
+       "y": 281.0,
+       "w": 58,
+       "h": 34,
+       "text": "AUD",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "line": "beEURGBP",
+       "points": [
+        [
+         570.1,
+         190.0
+        ],
+        [
+         561.9,
+         196.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beEURCHF",
+       "points": [
+        [
+         592.9,
+         190.0
+        ],
+        [
+         565.1,
+         276.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beGBPCHF",
+       "points": [
+        [
+         539.1,
+         240.0
+        ],
+        [
+         550.9,
+         276.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beEURAUD",
+       "points": [
+        [
+         607.1,
+         190.0
+        ],
+        [
+         634.9,
+         276.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beGBPAUD",
+       "points": [
+        [
+         562.2,
+         240.0
+        ],
+        [
+         611.8,
+         276.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beJPYAUD",
+       "points": [
+        [
+         660.9,
+         240.0
+        ],
+        [
+         649.1,
+         276.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beCHFAUD",
+       "points": [
+        [
+         592.0,
+         298.0
+        ],
+        [
+         608.0,
+         298.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beEURJPY",
+       "points": [
+        [
+         629.9,
+         190.0
+        ],
+        [
+         638.1,
+         196.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beGBPJPY",
+       "points": [
+        [
+         566.0,
+         218.0
+        ],
+        [
+         634.0,
+         218.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "line": "beCHFJPY",
+       "points": [
+        [
+         588.2,
+         276.0
+        ],
+        [
+         637.8,
+         240.0
+        ]
+       ],
+       "width": 2,
+       "ms": 200,
+       "tone": "red"
+      },
+      {
+       "box": "c3",
+       "x": 470,
+       "y": 340,
+       "w": 260,
+       "h": 74,
+       "text": "every d ≈ 0.45",
+       "sub": "< calm best 0.63",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The hub and the outlier are gone. The whole tree collapses toward one clump.",
+     "do": [
+      {
+       "note": "c4",
+       "x": 600,
+       "y": 120,
+       "text": "one clump",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And notice who moved. The far-away currencies, the diversifiers, moved in, at exactly the moment the book needed them to stay away.",
+     "do": [
+      {
+       "pulse": "bJPY"
+      },
+      {
+       "note": "c5",
+       "x": 200,
+       "y": 420,
+       "text": "the outlier moved in",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook version breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the weak spot. The tree is built from one correlation table, measured over a past window of days. It quietly assumes those correlations hold until the window rolls on.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 74,
+       "text": "tree = one past window of correlations",
+       "sub": "assumes they hold",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "In March 2020 the common need for cash hit every asset in the same week. That's a change faster than any window can track. A tree built on January's data described a market that was gone by mid March.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 74,
+       "text": "regime change faster than the window",
+       "sub": "January's tree ≠ March's market",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The lesson turns this into a drill. It's 16 March, and your calm tree says the yen is far away. Trusting it fails: the outlier has moved in. A full year of data is steadier only because it's mostly calm. And Treasuries and gold were being sold too.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 40,
+       "y": 240,
+       "w": 350,
+       "h": 90,
+       "text": "trust the calm tree? no",
+       "sub": "longer window? mostly calm",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "w4",
+       "x": 410,
+       "y": 240,
+       "w": 350,
+       "h": 90,
+       "text": "calm-tree hedges?",
+       "sub": "sold for cash too",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's reading: assume the distances have collapsed, and treat the book as closer to one trade until you can measure again on recent days. The calm tree is not the crisis tree.",
+     "do": [
+      {
+       "box": "w5",
+       "x": 120,
+       "y": 350,
+       "w": 560,
+       "h": 74,
+       "text": "the calm tree is not the crisis tree",
+       "sub": "five positions can act like one",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it comes from, how it's used",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Mantegna's 1999 paper used stocks in the Dow Jones Industrial Average. With no industry labels fed in, the tree grouped tech stocks with tech, and banks with banks. It discovered the sectors from prices alone.",
+     "do": [
+      {
+       "box": "u0",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 74,
+       "text": "Mantegna 1999: Dow Jones stocks",
+       "sub": "the tree found the sectors on its own",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That's a stock market result. Running it on currencies is a natural extension, since the maths doesn't care about the asset. But nobody has checked here whether a currency tree finds anything as clean or useful.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 64,
+       "text": "FX tree: a fair hypothesis, not tested here",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Practitioners use it in a few ways. It's often drawn next to a dendrogram, a family tree made by merging the closest clusters. It's a quick diversification check: one long chain looks very different from a dense hub. And some track how the tree's shape changes, since it flattens toward one hub in stressed markets.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 230,
+       "w": 230,
+       "h": 90,
+       "text": "dendrogram",
+       "sub": "same backbone",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "u3",
+       "x": 285,
+       "y": 230,
+       "w": 230,
+       "h": 90,
+       "text": "chain or hub?",
+       "sub": "quick check",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "u4",
+       "x": 530,
+       "y": 230,
+       "w": 230,
+       "h": 90,
+       "text": "shape over time",
+       "sub": "flattens in stress",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "And it isn't a rival to PCA. PCA asks how many independent bets you really have. The tree asks which pairs are closest, and how everything connects. Same table, different questions.",
+     "speak": "And it isn't a rival to P C A. P C A asks how many independent bets you really have. The tree asks which pairs are closest, and how everything connects. Same table, different questions.",
+     "do": [
+      {
+       "box": "u5",
+       "x": 40,
+       "y": 340,
+       "w": 720,
+       "h": 74,
+       "text": "PCA: how many bets?  ·  tree: who sits next to whom?",
+       "sub": "same table, two lenses",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways this goes wrong. One: treating the tree as fixed. It's built on one window, and a calm tree and a crisis tree can disagree about which currency is the hub.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 84,
+       "text": "1. tree treated as fixed",
+       "sub": "calm hub ≠ crisis hub",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Two: confusing a natural extension with a proven one. The currency version runs correctly, but whether it means anything is a separate question.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 84,
+       "text": "2. 'runs' ≠ 'proven'",
+       "sub": "the FX version is untested",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three: reading hops as closeness. A currency two lines from the hub isn't half as correlated. The tree throws away the exact value of every line it dropped. For a pair's real number, go back to the table.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 160,
+       "w": 350,
+       "h": 84,
+       "text": "3. hops ≠ correlation",
+       "sub": "check the table",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Four: small baskets are touchy. With few currencies and a short history, two lines of nearly equal length can swap places with only a small change in the data.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 410,
+       "y": 160,
+       "w": 350,
+       "h": 84,
+       "text": "4. small baskets wobble",
+       "sub": "near-ties can swap",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "One correction to the lesson here. Its example pairs sterling and franc, 0.89, against euro and Aussie, 1.00. Those two can't swap: sterling and franc would only get in by beating the euro and franc line, at 0.77.",
+     "speak": "One correction to the lesson here. Its example pairs sterling and franc, nought point eight nine, against euro and Aussie, one. Those two can't swap: sterling and franc would only get in by beating the euro and franc line, at nought point seven seven.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 40,
+       "y": 262,
+       "w": 720,
+       "h": 70,
+       "text": "lesson's example: GBP–CHF 0.89 vs EUR–AUD 1.00 cannot swap",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The real near-tie is euro and Aussie at 1.00 against sterling and Aussie at 1.05. Both compete to bring the Aussie in. Nudge the sterling and Aussie correlation from 0.45 to 0.52, its distance drops to 0.98, and the tree swaps that line.",
+     "speak": "The real near-tie is euro and Aussie at one against sterling and Aussie at one point nought five. Both compete to bring the Aussie in. Nudge the sterling and Aussie correlation from nought point four five to nought point five two, its distance drops to nought point nine eight, and the tree swaps that line.",
+     "do": [
+      {
+       "box": "f6",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 74,
+       "text": "real near-tie: EUR–AUD 1.00 vs GBP–AUD 1.05",
+       "sub": "GBP–AUD ρ 0.45 → 0.52 (d 0.98): the tree swaps",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, what this desk has actually tested. The tree itself: nothing. No minimum spanning tree is built here, and no tree has been tested.",
+     "do": [
+      {
+       "box": "z0",
+       "x": 40,
+       "y": 50,
+       "w": 720,
+       "h": 64,
+       "text": "the tree itself: not built, not tested here",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One update to the lesson's badge, which says none of this is built. The distance is. The terminal's network view places markets at exactly this distance from each other, but only as a picture, never as a forecast.",
+     "do": [
+      {
+       "box": "z1",
+       "x": 40,
+       "y": 126,
+       "w": 720,
+       "h": 70,
+       "text": "update: the distance is used in the terminal network view",
+       "sub": "a picture only, not a signal",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The lesson's nearest test is about breadth. On days when all six stock indices fell together, the next week ran wider: S&P 500 by 0.31 ATR [0.17, 0.45], from 1,002 days since 2008. That held up. But direction a week later was just the ordinary drift. It's a range fact, not a call.",
+     "speak": "The lesson's nearest test is about breadth. On days when all six stock indices fell together, the next week ran wider: S and P five hundred by nought point three one A T R, interval nought point one seven to nought point four five, from 1,002 days since 2008. That held up. But direction a week later was just the ordinary drift. It's a range fact, not a call.",
+     "do": [
+      {
+       "box": "z2",
+       "x": 40,
+       "y": 208,
+       "w": 720,
+       "h": 74,
+       "text": "everything-down day → wider week: held up",
+       "sub": "SPX500 +0.31 ATR [+0.17, +0.45] · direction: ordinary drift",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The opposite state, stocks spread far apart while the index stays calm, wasn't followed by a wider week. Nothing found. Its numbers were re-run on 28 November: 70 setups now, not the lesson's 68, and still nothing.",
+     "do": [
+      {
+       "box": "z3",
+       "x": 40,
+       "y": 294,
+       "w": 720,
+       "h": 70,
+       "text": "high dispersion → wider week: nothing found",
+       "sub": "re-run: 70 setups, SPX500 +0.07 [−0.06, +0.22]",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Both are stock index tests, not tree tests. A related network test, on how tightly ten markets were connected, didn't predict the next day's range either.",
+     "do": [
+      {
+       "note": "z4",
+       "x": 400,
+       "y": 400,
+       "text": "index tests, not tree tests · connectedness: nothing found",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Correlation runs the wrong way for a distance. Mantegna's formula flips it: zero for identical, 1.41 for unrelated, two for opposites.",
+     "speak": "Let's recap. Correlation runs the wrong way for a distance. Mantegna's formula flips it: zero for identical, one point four one for unrelated, two for opposites.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "d = √(2(1 − ρ)):  0 · 1.41 · 2",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The minimum spanning tree keeps the shortest lines that join everyone with no loops. Kruskal and Prim both find it, greedily, and provably. Ours showed the euro as hub and the yen as outlier.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "shortest lines, no loops → hub EUR, outlier JPY",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It's a picture, not a backtest, and the calm tree is not the crisis tree. When correlations rush toward one, every distance shrinks together.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "a picture, not a backtest; calm ≠ crisis",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and practice rounds, and Systemic Risk and Contagion Networks comes next. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: live calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
