@@ -337,6 +337,20 @@
    "lesson": "lessons/process-vs-outcome-decision-journals.html"
   },
   {
+   "slug": "purchasing-power-parity",
+   "title": "Purchasing power parity, from scratch",
+   "minutes": 21,
+   "blurb": "Why a basket of goods should cost the same everywhere, why currencies take years to get there, and why 'cheap' is not a timing signal.",
+   "lesson": "lessons/purchasing-power-parity.html"
+  },
+  {
+   "slug": "rehypothecation-collateral-chains",
+   "title": "Rehypothecation and collateral chains, from scratch",
+   "minutes": 21,
+   "blurb": "What a broker may do with your collateral, why one asset can back three loans, and what Lehman and MF Global showed about 'my collateral'.",
+   "lesson": "lessons/rehypothecation-collateral-chains.html"
+  },
+  {
    "slug": "research-pipeline-hypothesis-to-backtest",
    "title": "The research pipeline, from scratch",
    "minutes": 19,
