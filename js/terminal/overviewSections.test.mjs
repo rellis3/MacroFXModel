@@ -11,15 +11,16 @@ import { mountOverviewSections } from './overviewSections.js';
 import { LS_KEY, HERO_LS } from './overviewSubtabs.js';
 
 const BLOCK = (id, body = '<div class="card">x</div>') => `<div class="sfc" data-surface="${id}">${body}</div>`;
-// the real Overview's shape: the glance wrapper and the flag card (drawn by their own modules, at the top), the map, the headline, a two-column grid (regime | a column of
-// four blocks), a heading and a wire/releases grid, and #xo with the injected blocks
+// the real Overview's shape (2026-11-29 declutter): the glance wrapper and the flag card (drawn by their own modules, at the top), the headline, the desk's views, a two-column
+// grid (regime | releases), a heading and the wire; then the "More on the day" fold holding the map and every other block (a column grid of four, #xo with the injected blocks)
 const OVERVIEW = `<div class="rfs-compact" data-rfs-compact data-surface="panel.risk.strip">flags</div><div class="fl-host" data-surface="panel.ov.glance"><div class="fl-glance">glance</div></div>
-${BLOCK('panel.ov.hero', '<div class="card hero"><div class="hhead"><span class="lbl">The desk\'s world · 2026-11-16</span><h2>USD strongest, NZD weakest</h2></div></div>')}${BLOCK('panel.ov.book')}${BLOCK('panel.ov.bookintel', '<div id="bkintel">book intel</div>')}
-<div class="grid g2" id="g-top">${BLOCK('panel.ov.regime')}<div class="grid" id="g-col">${BLOCK('panel.ov.strength')}${BLOCK('panel.ov.engine')}${BLOCK('panel.ov.exposure')}${BLOCK('panel.ov.record')}</div></div>
+${BLOCK('panel.ov.book')}${BLOCK('panel.ov.playbooks')}
+<div class="grid g2" id="g-top">${BLOCK('panel.ov.regime')}${BLOCK('panel.ov.releases')}</div>
+<div class="sec" id="h-news"><h2>News and events</h2></div>${BLOCK('panel.ov.wire')}
+<div class="ov-more" id="ovmore"><button type="button" class="ov-more-btn" data-ovmore>More on the day</button><div class="ov-more-body" id="ovmorebody">${BLOCK('panel.ov.hero', '<div class="card hero"><div class="hhead"><span class="lbl">The desk\'s world · 2026-11-16</span><h2>USD strongest, NZD weakest</h2></div></div>')}${BLOCK('panel.ov.booktape')}${BLOCK('panel.ov.bookintel', '<div id="bkintel">book intel</div>')}
+<div class="grid g2" id="g-col">${BLOCK('panel.ov.strength')}${BLOCK('panel.ov.engine')}${BLOCK('panel.ov.exposure')}${BLOCK('panel.ov.record')}</div>
 ${BLOCK('panel.ov.week')}${BLOCK('panel.ov.bestpairs')}<div id="xo">${BLOCK('panel.ov.riskstate')}${BLOCK('panel.ov.em')}${BLOCK('panel.ov.alerts')}${BLOCK('panel.ov.ccystrength')}${BLOCK('panel.ov.priceread')}</div>${BLOCK('panel.ov.dayshape')}
-${BLOCK('panel.ov.tradewatch')}${BLOCK('panel.ov.playbooks')}
-<div class="sec" id="h-news"><h2>News, releases and risks</h2></div>
-<div class="grid g2" id="g-news">${BLOCK('panel.ov.wire')}<div class="grid" id="g-col2">${BLOCK('panel.ov.releases')}${BLOCK('panel.ov.riskwarn')}</div></div>`;
+${BLOCK('panel.ov.tradewatch')}${BLOCK('panel.ov.riskwarn')}</div></div>`;
 
 function setup({ isOn = () => true, hash = '', saved = null, hero = null, phone = false } = {}) {
   const doc = makePage();
@@ -40,14 +41,16 @@ const folded = sec => (sec.querySelector('[data-surface="panel.ov.hero"]').attrs
 
 test('the pill row follows the map in the page, offers all five sections, and Today is open showing only its blocks; the map is in no section', () => {
   const { sec, shown, open } = setup();
-  const order = kids(sec).map(k => k.attrs.class ?? '');
-  const iHero = kids(sec).findIndex(k => k.attrs['data-surface'] === 'panel.ov.hero');
-  assert.ok(order[iHero - 1].includes('ovs-herobar'), 'the fold bar sits right above the map');
-  assert.ok(order[iHero + 1].includes('ovs-pills'), 'the pills come right after the map');
+  // the map sits inside the More on the day fold: the fold bar goes right above it there, the pills right after the fold (the css order puts both on top)
+  const body = sec.querySelector('#ovmorebody'), inner = kids(body).map(k => k.attrs.class ?? '');
+  const iHero = kids(body).findIndex(k => k.attrs['data-surface'] === 'panel.ov.hero');
+  assert.ok(inner[iHero - 1].includes('ovs-herobar'), 'the fold bar sits right above the map');
+  const order = kids(sec).map(k => k.attrs.class ?? ''), iMore = kids(sec).findIndex(k => k.attrs.id === 'ovmore');
+  assert.ok(order[iMore + 1].includes('ovs-pills'), 'the pills come right after the fold that holds the map');
   assert.equal(sec.querySelectorAll('[data-ovsub]').length, 5);
-  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.regime', 'panel.ov.riskwarn', 'panel.ov.week'].sort());
+  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire'].sort());
   assert.equal(shown('panel.ov.hero'), true);
-  assert.equal(shown('panel.ov.wire'), false);
+  assert.equal(shown('panel.ov.week'), false);
   assert.equal(shown('panel.ov.strength'), false);
 });
 
@@ -122,15 +125,13 @@ test('choosing a section shows its blocks only, remembers it, and puts it in the
 test('a grid that holds only hidden blocks is hidden; a grid left with one visible child takes the whole row', () => {
   const { sec, doc } = setup();
   assert.ok(sec.querySelector('#g-col').attrs.class.includes('ovs-off'));
-  assert.ok(sec.querySelector('#g-top').attrs.class.includes('ovs-solo'));
-  assert.ok(!sec.querySelector('#g-col2').attrs.class.includes('ovs-off'));
-  assert.ok(sec.querySelector('#g-news').attrs.class.includes('ovs-solo'));
-  doc.fire('click', sec.querySelector('[data-ovsub="news"]'));
-  assert.ok(!sec.querySelector('#g-news').attrs.class.includes('ovs-solo'), 'wire beside releases: two columns again');
-  assert.ok(!sec.querySelector('#g-news').attrs.class.includes('ovs-off'));
+  assert.ok(!sec.querySelector('#g-top').attrs.class.includes('ovs-solo'), 'regime beside releases: two columns on Today');
+  assert.ok(!sec.querySelector('#g-top').attrs.class.includes('ovs-off'));
+  doc.fire('click', sec.querySelector('[data-ovsub="desk"]'));
+  assert.ok(sec.querySelector('#g-col').attrs.class.includes('ovs-solo'), 'only the record of that column belongs to The desk: it takes the whole row');
   doc.fire('click', sec.querySelector('[data-ovsub="risk"]'));
-  assert.ok(sec.querySelector('#g-news').attrs.class.includes('ovs-off'), 'nothing of the news grid belongs to Risk and markets');
-  assert.ok(sec.querySelector('#g-top').attrs.class.includes('ovs-off'));
+  assert.ok(sec.querySelector('#g-top').attrs.class.includes('ovs-off'), 'nothing of the top grid belongs to Risk and markets');
+  assert.ok(sec.querySelector('#g-col').attrs.class.includes('ovs-off'));
 });
 
 test('the heading Overview draws between blocks is hidden while sections are on', () => {
@@ -149,14 +150,14 @@ test('a section whose blocks are all off for the session is not offered; with on
   const deskOff = new Set(['panel.ov.record', 'panel.ov.bestpairs', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts']);   // what a desk login does not get
   const a = setup({ isOn: id => !deskOff.has(id) });
   assert.equal(a.sec.querySelectorAll('[data-ovsub]').length, 5, 'The desk keeps book intelligence, so it is still offered');
-  const keep = new Set(['panel.ov.book', 'panel.ov.regime', 'panel.ov.week', 'panel.ov.riskwarn', 'panel.ov.hero']);
+  const keep = new Set(['panel.ov.book', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire', 'panel.ov.hero']);
   const b = setup({ isOn: id => keep.has(id) });
   assert.equal(b.sec.querySelectorAll('.ovs-pills').length, 0, 'one section: no row');
   assert.equal(b.sec.querySelectorAll('.ovs-herobar').length, 0, 'one section: no fold bar');
   assert.ok([...b.sec.querySelectorAll('.sfc, .grid, .sec')].every(e => !(e.attrs.class ?? '').includes('ovs-')), 'one section: nothing carries a hiding class');
   assert.ok(!(b.sec.attrs.class ?? '').includes('ovs-on'), 'and the Overview is not turned into the flex column');
-  const c = setup({ isOn: id => !['panel.ov.wire', 'panel.ov.releases'].includes(id) });
-  assert.equal(c.sec.querySelector('[data-ovsub="news"]'), null, 'News and events is not offered when both its blocks are off');
+  const c = setup({ isOn: id => !['panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn'].includes(id) });
+  assert.equal(c.sec.querySelector('[data-ovsub="news"]'), null, 'More on the day is not offered when its blocks are off');
 });
 
 test('keys: arrows move along the pills, Home and End jump, and the arrow keys are consumed', () => {
@@ -181,9 +182,9 @@ test('the hook: openOverviewSection takes a section id or a block id, and opens 
   const tab = doc.querySelector('#tabs [data-t="overview"]'); tab.attrs['aria-selected'] = 'false';
   assert.equal(win.openOverviewSection('news'), true);
   assert.equal(tab.attrs['aria-selected'], 'true', 'the tab was opened');
-  assert.ok(open().includes('panel.ov.wire'));
+  assert.ok(open().includes('panel.ov.week'));
   assert.equal(win.openOverviewSection('priceread'), true);
-  assert.ok(open().includes('panel.ov.priceread') && !open().includes('panel.ov.wire'));
+  assert.ok(open().includes('panel.ov.priceread') && !open().includes('panel.ov.week'));
   assert.equal(win.openOverviewSection('panel.ov.dayshape'), true);
   assert.ok(open().includes('panel.ov.dayshape'));
   assert.equal(win.openOverviewSection('nonsense'), false);

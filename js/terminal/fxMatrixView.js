@@ -38,9 +38,10 @@ export function matrixHtml(m, hz) {
 
 export function fxHtml(payload, hz) { return `<h3 class="in-h">The eight currencies, four windows</h3>${tableHtml(strengthTable(payload))}<h3 class="in-h">Who has out-run whom</h3>${matrixHtml(pairMatrix(payload, hz), hz)}`; }
 
-export function mountFx(host, ctx) {
+/** `matrixOnly` (the Currencies tab's strength board, 2026-11-29): only "who has out-run whom", since the board above it already draws the four windows. */
+export function mountFx(host, ctx, { matrixOnly = false } = {}) {
   const state = { hz: '1D' }; let payload = null, alive = true, timer = null;
-  const draw = () => { if (payload) host.innerHTML = fxHtml(payload, state.hz); };
+  const draw = () => { if (payload) host.innerHTML = matrixOnly ? `<h3 class="in-h">Who has out-run whom</h3>${matrixHtml(pairMatrix(payload, state.hz), state.hz)}` : fxHtml(payload, state.hz); };
   const onClick = e => {
     const t = e.target.closest?.('[data-hz],[data-go]'); if (!t || !host.contains(t)) return;
     if (t.dataset.hz) { state.hz = t.dataset.hz; draw(); return; }
@@ -59,4 +60,20 @@ export function mountFx(host, ctx) {
   const doc = ctx.doc ?? document;
   timer = (ctx.win ?? window).setInterval(() => { if (alive && !host.hidden && doc.visibilityState !== 'hidden' && !host.closest?.('[hidden]')) load(); }, 90_000);
   return { destroy() { alive = false; (ctx.win ?? window).clearInterval(timer); host.removeEventListener('click', onClick); host.removeEventListener('keydown', onKey); } };
+}
+
+/** The Insight pill since 2026-11-29 (declutter): a one-line summary and the link to the one currency strength board on the Currencies tab, which draws this matrix
+ *  under the live four-window board. mountFx is kept (the Currencies board uses it). */
+export function mountFxPointer(host, ctx) {
+  let alive = true;
+  const win = ctx.win ?? window;
+  const onClick = e => { if (e.target.closest?.('[data-open-strength]')) { e.preventDefault(); win.openCcyStrength?.(); } };
+  host.addEventListener('click', onClick);
+  host.innerHTML = '<div class="in-empty">Reading the price bars…</div>';
+  Promise.resolve(ctx.fetchJson('/api/ccy-strength')).catch(() => null).then(async p => {
+    if (!alive) return;
+    const { summaryLineHtml } = await import('./ccyStrengthView.js');
+    host.innerHTML = `${summaryLineHtml(p)}<p class="in-cap muted">The currency matrix moved to the Currencies tab (2026-11-29): one board for currency strength, the eight currencies over 1H, 4H, 1D and 1W, live, with who has out-run whom under it.</p>`;
+  });
+  return { destroy() { alive = false; host.removeEventListener('click', onClick); } };
 }
