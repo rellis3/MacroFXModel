@@ -1,0 +1,2572 @@
+{
+ "slug": "institutional-vecm",
+ "title": "Vector error correction models, from scratch",
+ "lesson": "lessons/institutional-vecm.html",
+ "minutes": 19,
+ "blurb": "Two prices on a leash: when the gap stretches, which one walks back, and how fast. No maths background needed.",
+ "sources": [
+  "lessons/institutional-vecm.html",
+  "js/deskEvidence.js: ou-bands-fx-crosses, residual-reversion-fx"
+ ],
+ "scenes": [
+  {
+   "title": "Who walks home?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the cointegration class, we met a drunk walking home with her dog on a leash. Each of them wanders at random. But the leash stops them drifting far apart.",
+     "do": [
+      {
+       "icon": "dr",
+       "name": "person",
+       "x": 110,
+       "y": 90,
+       "s": 1.1,
+       "label": "the drunk (price Y)",
+       "tone": "blue"
+      },
+      {
+       "icon": "dg",
+       "name": "pawn",
+       "x": 580,
+       "y": 110,
+       "s": 0.9,
+       "label": "the dog (price X)",
+       "tone": "purple"
+      },
+      {
+       "line": "lsh",
+       "points": [
+        [
+         225,
+         160
+        ],
+        [
+         300,
+         185
+        ],
+        [
+         380,
+         150
+        ],
+        [
+         460,
+         190
+        ],
+        [
+         575,
+         165
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "That leash is the spread between two prices. Cointegration proved the leash exists: the spread always comes home.",
+     "do": [
+      {
+       "note": "ln",
+       "x": 400,
+       "y": 120,
+       "text": "the leash = the spread Z",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But it never asked a simple question. When the leash goes tight, who gets pulled? Does the drunk get yanked back? Does the dog trot forward? Or a bit of both?",
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 265,
+       "w": 230,
+       "h": 56,
+       "text": "drunk yanked back?",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "q2",
+       "x": 285,
+       "y": 265,
+       "w": 230,
+       "h": 56,
+       "text": "dog pulled forward?",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "box": "q3",
+       "x": 530,
+       "y": 265,
+       "w": 230,
+       "h": 56,
+       "text": "a bit of both?",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A vector error correction model, a VECM for short, answers that. It gives each side a number: how hard it gets pulled back. That's this whole class.",
+     "speak": "A vector error correction model, a V E C M for short, answers that. It gives each side a number: how hard it gets pulled back. That's this whole class.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 140,
+       "y": 350,
+       "w": 520,
+       "h": 70,
+       "text": "VECM: one number for each side",
+       "sub": "how hard each one gets pulled back",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A fact versus a forecast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Cointegration is a static statement. This particular mix of the two prices is stationary: it has a home level it keeps returning to.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "static versus dynamic",
+       "size": 26
+      },
+      {
+       "box": "co",
+       "x": 50,
+       "y": 75,
+       "w": 330,
+       "h": 100,
+       "text": "cointegration",
+       "sub": "a home level exists",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "A VECM is a dynamic statement. It's a regression for how each price's next move depends on how far the pair sits from home right now.",
+     "speak": "A V E C M is a dynamic statement. It's a regression for how each price's next move depends on how far the pair sits from home right now.",
+     "do": [
+      {
+       "box": "ve",
+       "x": 420,
+       "y": 75,
+       "w": 330,
+       "h": 100,
+       "text": "VECM",
+       "sub": "who moves next, how much",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "co",
+        "ve"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A spread that's too wide can close three ways. The first price falls back. The second price rises to meet it. Or some of each.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 50,
+       "y": 215,
+       "w": 210,
+       "h": 75,
+       "text": "Y falls back",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "w2",
+       "x": 295,
+       "y": 215,
+       "w": 210,
+       "h": 75,
+       "text": "X rises to meet it",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "box": "w3",
+       "x": 540,
+       "y": 215,
+       "w": 210,
+       "h": 75,
+       "text": "some of each",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A plain z-score trade on the spread doesn't care which. A VECM tells you, with a number for each price. And that number is a first handle on which price leads and which one follows.",
+     "speak": "A plain z score trade on the spread doesn't care which. A V E C M tells you, with a number for each price. And that number is a first handle on which price leads and which one follows.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 345,
+       "text": "a z-score says: the gap is wide",
+       "size": 22
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 390,
+       "text": "a VECM says: who will close it",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Lots of prices are tied together like this. Futures and spot. A fund and the basket of shares inside it. Two points on a yield curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "prices that can't drift apart forever",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 225,
+       "h": 70,
+       "text": "futures ↔ spot",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "p2",
+       "x": 288,
+       "y": 75,
+       "w": 225,
+       "h": 70,
+       "text": "fund ↔ its basket",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "p3",
+       "x": 536,
+       "y": 75,
+       "w": 225,
+       "h": 70,
+       "text": "two curve points",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Each one wanders on its own. So you might look only at changes, to make them stationary. But that throws away exactly the long-run tie a relative-value trader cares about.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 185,
+       "text": "only changes?  you lose the tie you wanted",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1987, Robert Engle and Clive Granger showed that cointegrated prices always have an error-correction form. Søren Johansen extended it to systems of several prices, in 1988 and 1991.",
+     "speak": "In 1987, Robert Engle and Clive Granger showed that cointegrated prices always have an error-correction form. Soren Johansen extended it to systems of several prices, in 1988 and 1991.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 225,
+       "w": 345,
+       "h": 80,
+       "text": "1987  Engle & Granger",
+       "sub": "an error-correction form",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "h2",
+       "x": 415,
+       "y": 225,
+       "w": 345,
+       "h": 80,
+       "text": "1988, 1991  Johansen",
+       "sub": "many prices at once",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Engle and Granger shared the 2003 Nobel prize. And in 1995, Joel Hasbrouck built his information share on a VECM of one asset trading in several places. That has its own class.",
+     "speak": "Engle and Granger shared the 2003 Nobel prize. And in 1995, Joel Hasbrouck built his information share on a V E C M of one asset trading in several places. That has its own class.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 330,
+       "w": 345,
+       "h": 80,
+       "text": "2003  Nobel prize",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "h4",
+       "x": 415,
+       "y": 330,
+       "w": 345,
+       "h": 80,
+       "text": "1995  Hasbrouck",
+       "sub": "price discovery on a VECM",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Naming the pieces",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's name the pieces. Y and X are the two prices. In our example, Y will be AUD/USD, the Australian dollar, and X will be NZD/USD, the New Zealand dollar.",
+     "speak": "Let's name the pieces. Y and X are the two prices. In our example, Y will be A U D U S D, the Australian dollar, and X will be N Z D U S D, the New Zealand dollar.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the pieces",
+       "size": 26
+      },
+      {
+       "box": "b1",
+       "x": 50,
+       "y": 75,
+       "w": 330,
+       "h": 150,
+       "text": "Y and X",
+       "sub": "AUD/USD and NZD/USD",
+       "tone": "blue",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Beta is the hedge ratio: how many units of X match one unit of Y. The cointegration test already estimated it, so here it's an input.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 75,
+       "w": 330,
+       "h": 150,
+       "text": "β  (beta)",
+       "sub": "the hedge ratio, known",
+       "tone": "blue",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "c is the intercept. The cointegration lesson called it alpha. We rename it c, only to free up the word alpha for the two new numbers in this class.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 50,
+       "y": 250,
+       "w": 330,
+       "h": 150,
+       "text": "c",
+       "sub": "the intercept (was α)",
+       "tone": "blue",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "And the triangle, delta, just means change. Delta Y is this period's Y minus last period's Y.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 420,
+       "y": 250,
+       "w": 330,
+       "h": 150,
+       "text": "Δ  (delta)",
+       "sub": "ΔY = Y now − Y before",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 1: the error-correction term",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the first piece of the model. Take last period's spread: Y, minus beta times X, minus c. We call it Z, at time t minus one.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 70,
+       "size": 38,
+       "parts": [
+        [
+         "Z(t−1)",
+         "z",
+         "amber"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "Y(t−1)",
+         "y",
+         null,
+         true
+        ],
+        [
+         " − ",
+         "m1",
+         null,
+         true
+        ],
+        [
+         "β X(t−1)",
+         "bx",
+         null,
+         true
+        ],
+        [
+         " − c",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Y at t minus one is last period's price. Beta times X is the amount of Y that X's price implies. And c is the constant.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "y",
+        "m1",
+        "bx",
+        "c"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": [
+        "y",
+        "bx"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 130,
+       "text": "last period's levels, the known β and c",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Quick question from the lesson. Is this Z something new, or have you met it before? Pause and decide.",
+     "ask": {
+      "q": "Is Z(t−1) a new quantity, or something the cointegration lesson already built?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "hl": "e"
+      }
+     ]
+    },
+    {
+     "say": "You've met it. It's exactly the spread the cointegration test already proved is stationary. Nothing new in the arithmetic.",
+     "do": [
+      {
+       "box": "old",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 100,
+       "text": "the same spread",
+       "sub": "already proved stationary",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "What's new is its job. There, it was only tested. Here, last period's value becomes a predictor of what happens next. It's called the error-correction term.",
+     "do": [
+      {
+       "box": "new",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 100,
+       "text": "a new job",
+       "sub": "it predicts the next move",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "old",
+        "new"
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 350,
+       "text": "Z(t−1) = the error-correction term",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: Y's equation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now write Y's next change. Delta Y equals alpha Y, times last period's spread.",
+     "do": [
+      {
+       "eq": "y",
+       "x": 400,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "ΔY(t)",
+         "d"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "αY",
+         "a",
+         "amber"
+        ],
+        [
+         " · ",
+         "dot"
+        ],
+        [
+         "Z(t−1)",
+         "z"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Alpha Y is Y's adjustment speed. It's the share of the gap that Y closes in one period.",
+     "do": [
+      {
+       "hl": "y",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 135,
+       "text": "αY = the share of the gap Y closes per period",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think about the sign. If the spread is positive, Y sits too high compared with X. To correct, Y has to fall. So a correcting Y needs alpha Y to be zero or negative.",
+     "do": [
+      {
+       "hl": "y"
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 190,
+       "w": 280,
+       "h": 90,
+       "text": "Z(t−1) > 0",
+       "sub": "Y is too high",
+       "tone": "blue",
+       "size": 26
+      },
+      {
+       "box": "s2",
+       "x": 460,
+       "y": 190,
+       "w": 280,
+       "h": 90,
+       "text": "αY ≤ 0",
+       "sub": "so Y falls back",
+       "tone": "green",
+       "size": 26
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ],
+       "label": "to correct"
+      }
+     ]
+    },
+    {
+     "say": "A positive spread times a negative alpha gives a negative change. Y moves down, and the gap shrinks.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 340,
+       "text": "(+ gap) × (negative αY) = Y moves down",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 3: the ordinary momentum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A real model adds a bit more. Recent changes in Y, and recent changes in X, can feed into Y's next move. Plus a shock nobody predicted.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 75,
+       "size": 27,
+       "parts": [
+        [
+         "ΔY(t) = ",
+         "l"
+        ],
+        [
+         "αY Z(t−1)",
+         "ec",
+         "amber"
+        ],
+        [
+         " + ",
+         "p1"
+        ],
+        [
+         "Σ φ ΔY(past)",
+         "fy",
+         "blue"
+        ],
+        [
+         " + ",
+         "p2"
+        ],
+        [
+         "Σ ψ ΔX(past)",
+         "fx",
+         "blue"
+        ],
+        [
+         " + ",
+         "p3"
+        ],
+        [
+         "εY",
+         "e",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "These middle sums are ordinary lag terms. They're the same thing the ARIMA and VAR class built from scratch, so we won't redo them.",
+     "speak": "These middle sums are ordinary lag terms. They're the same thing the arima and V A R class built from scratch, so we won't redo them.",
+     "do": [
+      {
+       "hl": "f",
+       "part": [
+        "fy",
+        "fx"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 130,
+       "text": "short-run lags: plain VAR momentum",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The last piece, epsilon, is the shock: whatever is left over after everything else.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "e",
+       "tone": "purple"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 165,
+       "text": "εY: the leftover shock",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So each price's next move has two kinds of memory. Was the whole pair out of balance last period? That's new. Was I, or my partner, moving recently? That's old momentum.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "ec",
+       "tone": "amber"
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 230,
+       "w": 320,
+       "h": 110,
+       "text": "out of balance?",
+       "sub": "error correction: new",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "box": "m2",
+       "x": 420,
+       "y": 230,
+       "w": 320,
+       "h": 110,
+       "text": "moving recently?",
+       "sub": "momentum: the VAR class",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "This class, like the lesson, focuses on the new part, the error-correction term. The lag terms matter in a real fit, and we'll come back to that.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 395,
+       "text": "focus: αY Z(t−1).  The lags still matter in a real fit.",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 4: X's equation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second equation has exactly the same shape. Same spread, same kinds of lags. But X gets its own speed, alpha X.",
+     "do": [
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 80,
+       "size": 32,
+       "parts": [
+        [
+         "ΔY(t) = ",
+         "l"
+        ],
+        [
+         "αY",
+         "a",
+         "amber"
+        ],
+        [
+         " Z(t−1) + lags + εY",
+         "r"
+        ]
+       ]
+      },
+      {
+       "eq": "x2",
+       "x": 400,
+       "y": 140,
+       "size": 32,
+       "parts": [
+        [
+         "ΔX(t) = ",
+         "l"
+        ],
+        [
+         "αX",
+         "a",
+         "amber"
+        ],
+        [
+         " Z(t−1) + lags + εX",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the sign flips. A positive spread means X sits too low compared with Y. To correct, X has to rise. So a correcting X needs alpha X to be zero or positive.",
+     "do": [
+      {
+       "hl": "x2",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 200,
+       "w": 280,
+       "h": 90,
+       "text": "Z(t−1) > 0",
+       "sub": "X is too low",
+       "tone": "blue",
+       "size": 26
+      },
+      {
+       "box": "s2",
+       "x": 460,
+       "y": 200,
+       "w": 280,
+       "h": 90,
+       "text": "αX ≥ 0",
+       "sub": "so X rises",
+       "tone": "green",
+       "size": 26
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ],
+       "label": "to correct"
+      }
+     ]
+    },
+    {
+     "say": "So that's the whole model: two equations, one shared spread, and two speeds. Alpha Y and alpha X are the heart of this class.",
+     "do": [
+      {
+       "hl": "x2"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 350,
+       "text": "two equations · one spread · two speeds",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "αY ≤ 0 and/or αX ≥ 0",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two kids and a rubber band",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a picture for what the two speeds mean. Two kids hold the ends of a stretched rubber band. Then it snaps back.",
+     "do": [
+      {
+       "icon": "k1",
+       "name": "person",
+       "x": 80,
+       "y": 80,
+       "s": 1.0,
+       "label": "kid Y",
+       "tone": "blue"
+      },
+      {
+       "icon": "k2",
+       "name": "person",
+       "x": 620,
+       "y": 80,
+       "s": 1.0,
+       "label": "kid X",
+       "tone": "purple"
+      },
+      {
+       "line": "rb",
+       "points": [
+        [
+         185,
+         130
+        ],
+        [
+         400,
+         125
+        ],
+        [
+         615,
+         130
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Maybe the left kid gets yanked hard, and the right kid barely moves. Maybe the other way round. Or maybe they meet in the middle.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 215,
+       "w": 230,
+       "h": 56,
+       "text": "Y yanked, X still",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 215,
+       "w": 230,
+       "h": 56,
+       "text": "X yanked, Y still",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "box": "c3",
+       "x": 530,
+       "y": 215,
+       "w": 230,
+       "h": 56,
+       "text": "meet in the middle",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Watching who moves, and by how much, is exactly what comparing alpha Y and alpha X tells you about two tied prices.",
+     "do": [
+      {
+       "box": "k",
+       "x": 120,
+       "y": 310,
+       "w": 560,
+       "h": 90,
+       "text": "compare |αY| with |αX|",
+       "sub": "who moves, and by how much",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Anchor and follower",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The useful move is to compare the two sizes, not to read either one alone.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "compare the sizes",
+       "size": 26
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 300,
+       "title": "size of each speed",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        0.7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.35,
+         "0.35"
+        ],
+        [
+         0.7,
+         "0.7"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "|αY|"
+        ],
+        [
+         2,
+         "|αX|"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "If alpha Y is big and alpha X is small, almost all the correcting happens through Y. X behaves like the steady anchor, and Y is the follower that does the moving.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         0.6,
+         "big",
+         "blue"
+        ],
+        [
+         2,
+         0.02,
+         "≈ 0",
+         "purple"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "box": "f",
+       "x": 430,
+       "y": 75,
+       "w": 320,
+       "h": 80,
+       "text": "big |αY|",
+       "sub": "Y = the follower",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 430,
+       "y": 175,
+       "w": 320,
+       "h": 80,
+       "text": "small |αX|",
+       "sub": "X = the anchor",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "If the two sizes are closer, both share the work. And there's a textbook special case. If alpha X is exactly zero, X ignores the gap completely, and Y absorbs the whole correction. That's called weak exogeneity.",
+     "do": [
+      {
+       "box": "we",
+       "x": 430,
+       "y": 275,
+       "w": 320,
+       "h": 95,
+       "text": "αX = 0 exactly",
+       "sub": "weak exogeneity",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "A self-test from the lesson. A fit gives alpha Y of minus 0.60, and alpha X of minus 0.02, which is statistically no different from zero. Which price is the anchor, and which is the follower? Pause and decide.",
+     "speak": "A self-test from the lesson. A fit gives alpha Y of minus nought point six nought, and alpha X of minus nought point nought two, which is statistically no different from zero. Which price is the anchor, and which is the follower? Pause and decide.",
+     "ask": {
+      "q": "αY = −0.60 and αX = −0.02 (no different from zero). Which is the anchor, which the follower?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 410,
+       "text": "αY = −0.60,  αX = −0.02 (≈ 0):  who's the anchor?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Y is the follower, and X is close to the anchor. Y's large negative speed means Y does almost all the correcting. X barely responds at all. It's nearly the weak exogeneity case.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 410,
+       "text": "Y follows (−0.60);  X ≈ the anchor (≈ 0)",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Granger Representation Theorem",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why should a cointegrated pair have this form at all? Engle and Granger's 1987 paper, the same one that defined cointegration, proved a second result.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the formal bridge",
+       "size": 26
+      },
+      {
+       "box": "l",
+       "x": 50,
+       "y": 110,
+       "w": 280,
+       "h": 100,
+       "text": "cointegrated",
+       "sub": "a home level exists",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "box": "r",
+       "x": 470,
+       "y": 110,
+       "w": 280,
+       "h": 100,
+       "text": "error correction",
+       "sub": "speeds pull it home",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Any cointegrated pair must have an error-correction form like ours. And the reverse: a valid error-correction form means the pair is cointegrated.",
+     "do": [
+      {
+       "arrow": [
+        "l",
+        "r"
+       ],
+       "label": "must have",
+       "bend": -30
+      },
+      {
+       "arrow": [
+        "r",
+        "l"
+       ],
+       "label": "implies",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "So they aren't two separate facts. They're one fact, seen two ways. The lesson takes the theorem as given, and cites its source rather than re-deriving the proof.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 264,
+       "text": "one fact, two descriptions",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a puzzle. Could both speeds be zero at the same time, in a pair that really is cointegrated? Pause and decide.",
+     "ask": {
+      "q": "Could αY and αX both be zero in a genuinely cointegrated pair?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 308,
+       "text": "αY = 0 and αX = 0 together?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "No. If neither price ever responded to the gap, nothing would pull the spread back home. It wouldn't be stationary, so the pair couldn't be cointegrated. At least one speed has to do real work. The question a fit answers is which one, and how much.",
+     "do": [
+      {
+       "box": "no",
+       "x": 120,
+       "y": 338,
+       "w": 560,
+       "h": 85,
+       "text": "no: at least one speed is not zero",
+       "sub": "the fit tells you which, and how much",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the toy history",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. It picks up the cointegration lesson's numbers: AUD/USD against NZD/USD, with a hedge ratio of 1.10, and the intercept netted out to zero.",
+     "speak": "Now the lesson's worked example. It picks up the cointegration lesson's numbers: A U D U S D against N Z D U S D, with a hedge ratio of 1 point one nought, and the intercept netted out to zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Z = AUD/USD − 1.10 × NZD/USD",
+       "size": 24
+      },
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "the spread Z, in pips",
+       "xd": [
+        0.6,
+        5.4
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      }
+     ]
+    },
+    {
+     "say": "Here's a toy five-period history. At the start, AUD/USD is 0.6600 and NZD/USD is 0.6000. The spread is exactly zero.",
+     "speak": "Here's a toy five-period history. At the start, A U D U S D is nought point six six nought nought and N Z D U S D is nought point six nought nought nought. The spread is exactly zero.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "h",
+       "at": [
+        1,
+        0
+       ],
+       "text": "0",
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "say": "Then the Aussie runs up faster than the Kiwi. The spread widens to 49 pips, then peaks at 83.5 pips in period three.",
+     "speak": "Then the Aussie runs up faster than the Kiwi. The spread widens to 49 pips, then peaks at 83 point five pips in period three.",
+     "do": [
+      {
+       "series": "zs",
+       "chart": "h",
+       "pts": [
+        [
+         1,
+         0.0
+        ],
+        [
+         2,
+         49.0
+        ],
+        [
+         3,
+         83.5
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "dot": "d3",
+       "chart": "h",
+       "at": [
+        3,
+        83.5
+       ],
+       "text": "83.5 peak",
+       "dy": -16,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then it pulls back in. 57 pips, then 50 pips in period five. It's correcting, not drifting off to a new level.",
+     "do": [
+      {
+       "series": "zs2",
+       "chart": "h",
+       "pts": [
+        [
+         3,
+         83.5
+        ],
+        [
+         4,
+         57.0
+        ],
+        [
+         5,
+         50.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200,
+       "width": 3
+      },
+      {
+       "dot": "d5",
+       "chart": "h",
+       "at": [
+        5,
+        50
+       ],
+       "text": "50",
+       "dy": -16,
+       "tone": "amber"
+      },
+      {
+       "box": "zt",
+       "x": 530,
+       "y": 120,
+       "w": 245,
+       "h": 110,
+       "text": "last spread",
+       "sub": "Z = 0.0050 = 50 pips",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "That last value, 0.0050, is our error-correction term for forecasting period six. These are illustrative numbers, not a real fit for this pair.",
+     "speak": "That last value, nought point nought nought five nought, is our error-correction term for forecasting period six. These are illustrative numbers, not a real fit for this pair.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 650,
+       "y": 290,
+       "text": "→ forecast period 6",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 650,
+       "y": 330,
+       "text": "toy numbers,",
+       "size": 19
+      },
+      {
+       "note": "n3",
+       "x": 650,
+       "y": 355,
+       "text": "not a real fit",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: who moves",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suppose the fit gives alpha Y of minus 0.35 for the Aussie, and alpha X of plus 0.15 for the Kiwi. We switch the lag terms off, as the lesson does.",
+     "speak": "Suppose the fit gives alpha Y of minus nought point three five for the Aussie, and alpha X of plus nought point one five for the Kiwi. We switch the lag terms off, as the lesson does.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "lags off, worked numbers in",
+       "size": 26
+      },
+      {
+       "box": "i1",
+       "x": 110,
+       "y": 70,
+       "w": 270,
+       "h": 70,
+       "text": "αY = −0.35",
+       "sub": "AUD/USD",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "box": "i2",
+       "x": 420,
+       "y": 70,
+       "w": 270,
+       "h": 70,
+       "text": "αX = +0.15",
+       "sub": "NZD/USD",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Before the arithmetic, a check. With a positive spread, which way should each one move? Pause and decide.",
+     "ask": {
+      "q": "Spread is +50 pips, αY = −0.35, αX = +0.15. Which way should each price move?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Y's change is minus 0.35 times 0.0050. That's minus 0.00175: the Aussie falls 17.5 pips.",
+     "speak": "Y's change is minus nought point three five times nought point nought nought five nought. That's minus nought point nought nought one seven five: the Aussie falls 17 point five pips.",
+     "do": [
+      {
+       "eq": "fy",
+       "x": 400,
+       "y": 195,
+       "size": 32,
+       "parts": [
+        [
+         "ΔY = ",
+         "l"
+        ],
+        [
+         "(−0.35)",
+         "a",
+         "blue"
+        ],
+        [
+         "(0.0050)",
+         "z"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "−0.00175",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "p1",
+       "x": 400,
+       "y": 235,
+       "text": "AUD/USD falls 17.5 pips",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "X's change is plus 0.15 times 0.0050. That's plus 0.00075: the Kiwi rises 7.5 pips.",
+     "speak": "X's change is plus nought point one five times nought point nought nought five nought. That's plus nought point nought nought nought seven five: the Kiwi rises 7 point five pips.",
+     "do": [
+      {
+       "eq": "fx",
+       "x": 400,
+       "y": 290,
+       "size": 32,
+       "parts": [
+        [
+         "ΔX = ",
+         "l"
+        ],
+        [
+         "(+0.15)",
+         "a",
+         "purple"
+        ],
+        [
+         "(0.0050)",
+         "z"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "+0.00075",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "p2",
+       "x": 400,
+       "y": 330,
+       "text": "NZD/USD rises 7.5 pips",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Both move to close the gap: Y down, X up. That's the sign check passing. And 0.35 over 0.15 is about 2.3. The Aussie does about 2.3 times as much of the correcting. It's the follower; the Kiwi sits closer to the anchor.",
+     "speak": "Both move to close the gap: Y down, X up. That's the sign check passing. And nought point three five over nought point one five is about 2 point three. The Aussie does about 2 point three times as much of the correcting. It's the follower; the Kiwi sits closer to the anchor.",
+     "do": [
+      {
+       "box": "rt",
+       "x": 150,
+       "y": 365,
+       "w": 500,
+       "h": 65,
+       "text": "0.35 / 0.15 ≈ 2.3",
+       "sub": "AUD follows, NZD is nearer the anchor",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What's left of the gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If both forecasts came true, what's left of the gap? The Aussie's fall takes 17.5 pips off. The Kiwi's rise takes 1.10 times 7.5 off. About 24 pips are left, from 50.",
+     "speak": "If both forecasts came true, what's left of the gap? The Aussie's fall takes 17 point five pips off. The Kiwi's rise takes 1 point one nought times 7 point five off. About 24 pips are left, from 50.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the gap shrinks period by period",
+       "size": 26
+      },
+      {
+       "chart": "d",
+       "x": 60,
+       "y": 70,
+       "w": 480,
+       "h": 340,
+       "title": "spread Z in pips, lags off",
+       "xd": [
+        -0.3,
+        6.3
+       ],
+       "yd": [
+        0,
+        55
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "now"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         3,
+         "+3"
+        ],
+        [
+         6,
+         "+6"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "bars": "db",
+       "chart": "d",
+       "data": [
+        [
+         0,
+         50,
+         "50",
+         "amber"
+        ],
+        [
+         1,
+         24.25,
+         "24.25",
+         "amber"
+        ]
+       ],
+       "bw": 38
+      }
+     ]
+    },
+    {
+     "say": "Keep going, and each period keeps just under half of the gap. It shrinks by the same fraction every time.",
+     "do": [
+      {
+       "bars": "db2",
+       "chart": "d",
+       "data": [
+        [
+         2,
+         11.76,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         5.7,
+         "",
+         "amber"
+        ],
+        [
+         4,
+         2.77,
+         "",
+         "amber"
+        ],
+        [
+         5,
+         1.34,
+         "",
+         "amber"
+        ],
+        [
+         6,
+         0.65,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 38
+      }
+     ]
+    },
+    {
+     "say": "That steady fractional decay is the same idea as a half-life, from the cointegration and mean reversion lessons.",
+     "do": [
+      {
+       "box": "hl",
+       "x": 570,
+       "y": 120,
+       "w": 200,
+       "h": 110,
+       "text": "same fraction\nevery period",
+       "sub": "→ a half-life",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And this repo's dashboard really does this. Its single-equation model, fitVECM in arma.js, shrinks the remaining gap by a fixed factor at each forecast step.",
+     "speak": "And this repo's dashboard really does this. Its single-equation model, fit V E C M in arma dot J S, shrinks the remaining gap by a fixed factor at each forecast step.",
+     "do": [
+      {
+       "box": "fv",
+       "x": 570,
+       "y": 260,
+       "w": 200,
+       "h": 110,
+       "text": "arma.js\nfitVECM",
+       "sub": "one equation, live",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Turn the dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a live calculator. Try this with it. Keep alpha Y at minus 0.35 and the spread at 50 pips. Cut alpha X from 0.15 to 0.05. How many times faster is Y adjusting now? Pause and work it out.",
+     "speak": "The lesson has a live calculator. Try this with it. Keep alpha Y at minus nought point three five and the spread at 50 pips. Cut alpha X from nought point one five to nought point nought five. How many times faster is Y adjusting now? Pause and work it out.",
+     "ask": {
+      "q": "αY = −0.35, αX cut from 0.15 to 0.05. How many times as fast as X is Y adjusting now?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the calculator, one dial at a time",
+       "size": 26
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 90,
+       "text": "αX: 0.15 → 0.05",
+       "sub": "αY and Z unchanged",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Seven times. 0.35 over 0.05 is 7. Y's forecast is unchanged at minus 0.00175. X's forecast shrinks to plus 0.00025.",
+     "speak": "Seven times. nought point three five over nought point nought five is 7. Y's forecast is unchanged at minus nought point nought nought one seven five. X's forecast shrinks to plus nought point nought nought nought two five.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 90,
+       "text": "0.35 / 0.05 = 7×",
+       "sub": "ΔX: +0.00075 → +0.00025",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "X is drifting toward the pure anchor. Set alpha X to zero, and X ignores the gap entirely: weak exogeneity. Y then does all the work.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 80,
+       "text": "αX = 0:  X ignores the gap, Y does all of it",
+       "sub": "weak exogeneity",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The sizes tell you who leads the correcting. The signs tell you whether it's correcting at all. That's the next scene.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "sizes: who corrects.  signs: whether it corrects.",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wrong signs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another self-test from the lesson. Alpha Y is plus 0.40, alpha X is minus 0.10, and the spread is 0.02. Work out both changes, and say what's wrong. Pause and work it out.",
+     "speak": "Another self-test from the lesson. Alpha Y is plus nought point four nought, alpha X is minus nought point one nought, and the spread is nought point nought two. Work out both changes, and say what's wrong. Pause and work it out.",
+     "ask": {
+      "q": "αY = +0.40, αX = −0.10, Z = 0.02. Compute ΔY and ΔX. What's wrong?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a self-test: check the signs",
+       "size": 26
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 90,
+       "size": 30,
+       "parts": [
+        [
+         "αY = +0.40",
+         "a",
+         "red"
+        ],
+        [
+         ",   ",
+         "c1"
+        ],
+        [
+         "αX = −0.10",
+         "b",
+         "red"
+        ],
+        [
+         ",   ",
+         "c2"
+        ],
+        [
+         "Z(t−1) = 0.02",
+         "z"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Y's change is 0.40 times 0.02, which is plus 0.008. X's change is minus 0.10 times 0.02, which is minus 0.002.",
+     "speak": "Y's change is nought point four nought times nought point nought two, which is plus nought point nought nought eight. X's change is minus nought point one nought times nought point nought two, which is minus nought point nought nought two.",
+     "do": [
+      {
+       "box": "y",
+       "x": 60,
+       "y": 145,
+       "w": 320,
+       "h": 85,
+       "text": "ΔY = +0.008",
+       "sub": "Y rises",
+       "tone": "red",
+       "size": 26
+      },
+      {
+       "box": "x",
+       "x": 420,
+       "y": 145,
+       "w": 320,
+       "h": 85,
+       "text": "ΔX = −0.002",
+       "sub": "X falls",
+       "tone": "red",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "But Y was already too high. Now it's forecast to rise further, and X to fall further. The gap grows instead of shrinking.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 275,
+       "text": "Y up, X down: the gap gets wider",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's not error correction at all, and it doesn't fit a cointegrated pair. One warning: everything here assumes Z is Y minus beta X. Define the spread the other way round, and every sign flips with it.",
+     "do": [
+      {
+       "box": "cv",
+       "x": 100,
+       "y": 315,
+       "w": 600,
+       "h": 90,
+       "text": "with Z = Y − βX − c:  need αY ≤ 0 and/or αX ≥ 0",
+       "sub": "flip the spread and every sign flips",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Spot against a fair value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's real-world scenario. A desk builds X not from a second currency, but from interest rates: a slow-moving fair value for the Aussie, built from the gap between Australian and US rates.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "spot AUD/USD vs a carry-implied fair value",
+       "size": 24
+      },
+      {
+       "box": "fv",
+       "x": 430,
+       "y": 75,
+       "w": 320,
+       "h": 100,
+       "text": "X: rate-implied fair value",
+       "sub": "built from slow policy rates",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "sp",
+       "x": 50,
+       "y": 75,
+       "w": 320,
+       "h": 100,
+       "text": "Y: spot AUD/USD",
+       "sub": "the traded price",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Suppose the pair passes a cointegration test. A fitted VECM very plausibly finds alpha Y clearly negative, and alpha X close to zero.",
+     "speak": "Suppose the pair passes a cointegration test. A fitted V E C M very plausibly finds alpha Y clearly negative, and alpha X close to zero.",
+     "do": [
+      {
+       "sub": "sp",
+       "text": "αY clearly negative"
+      },
+      {
+       "sub": "fv",
+       "text": "αX close to zero"
+      }
+     ]
+    },
+    {
+     "say": "That makes sense. Policy rates move slowly, so the fair value barely reacts to a day's trading noise. It behaves like a weakly exogenous anchor.",
+     "do": [
+      {
+       "box": "an",
+       "x": 460,
+       "y": 210,
+       "w": 290,
+       "h": 90,
+       "text": "the anchor",
+       "sub": "rates move slowly",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Spot, meanwhile, is pushed around by order flow, risk mood and positioning. So spot does almost all the visible correcting, back toward the rate-implied level.",
+     "do": [
+      {
+       "box": "fo",
+       "x": 50,
+       "y": 210,
+       "w": 290,
+       "h": 90,
+       "text": "the follower",
+       "sub": "flow, mood, positioning",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "fo",
+        "an"
+       ],
+       "label": "corrects"
+      }
+     ]
+    },
+    {
+     "say": "A desk could use that asymmetry to pick which series makes the better fair-value anchor for a mean-reversion signal. It's a scenario from the lesson, not a result from our data.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "an illustrative scenario, not a desk result",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use this? First, pairs trading with a forecast. A plain z-score rule says the spread is wide. A VECM adds how big the next move should be, and which leg should make it.",
+     "speak": "How do practitioners use this? First, pairs trading with a forecast. A plain z score rule says the spread is wide. A V E C M adds how big the next move should be, and which leg should make it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how desks use it",
+       "size": 26
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 105,
+       "text": "dynamic pairs trading",
+       "sub": "move size + which leg moves",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That helps split a trade's expected profit between the two legs, or decide which leg to fill first when both can't be filled at once.",
+     "do": [
+      {
+       "note": "u1n",
+       "x": 215,
+       "y": 200,
+       "text": "split the P&L · fill order",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, a cheap first look at who leads. Compare the two speeds, before reaching for the full information share model.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 105,
+       "text": "anchor or follower?",
+       "sub": "a cheap first pass at who leads",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, the half-life. If one price does nearly all the correcting, its speed works like the decay rate of the spread, the same idea as in the mean reversion lesson.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 235,
+       "w": 350,
+       "h": 105,
+       "text": "speed → half-life",
+       "sub": "as in the mean-reversion lesson",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And on our own site, Hedge Signals v2 lists the currency pairs that pass a cointegration test today, with each spread's current z-score. That spread is this class's Z. The dashboard's fitVECM is a single equation, though, not the full two-equation system.",
+     "speak": "And on our own site, Hedge Signals version 2 lists the currency pairs that pass a cointegration test today, with each spread's current z score. That spread is this class's Z. The dashboard's fit V E C M is a single equation, though, not the full two-equation system.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 235,
+       "w": 350,
+       "h": 105,
+       "text": "on our desk",
+       "sub": "Hedge Signals v2 · fitVECM",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "the full αY / αX system isn't in the code yet",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways this goes quietly wrong. One: fitting it without first confirming cointegration. If the spread was never shown to be stationary, the speeds carry no guaranteed meaning.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 105,
+       "text": "no cointegration test first",
+       "sub": "the speeds mean nothing",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: reading a bigger speed as leadership without checking it. In a small, noisy sample, a bigger alpha is a hypothesis to test, not proof of who follows.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 105,
+       "text": "bigger |α| = leader?",
+       "sub": "check its standard error first",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: the sign convention. Flip how the spread is defined, and every sign flips. Wrong-way signs mean the gap would grow, which isn't error correction.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 105,
+       "text": "signs depend on Z's definition",
+       "sub": "flip Z, flip every sign",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: dropping the lag terms in a real fit. We switched them off to teach the idea. But leaving out real short-run momentum biases the estimated speed itself.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 105,
+       "text": "lags off in a live fit",
+       "sub": "biases the speed itself",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "fine for teaching; not fine for fitting",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: one leg first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An illustrative drill from the lesson, not a real trading day. You trade AUD/USD against NZD/USD, hedge ratio 1.10. The spread has stretched to 50 pips: the Aussie is rich.",
+     "speak": "An illustrative drill from the lesson, not a real trading day. You trade A U D U S D against N Z D U S D, hedge ratio 1 point one nought. The spread has stretched to 50 pips: the Aussie is rich.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "drill: you can only fill one leg first",
+       "size": 26
+      },
+      {
+       "box": "set",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "trade: sell AUD/USD, buy 1.10 × NZD/USD",
+       "sub": "spread 50 pips · αY = −0.35 · αX = +0.15, both significant",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Your fitted model gives the same speeds as before, both checked as significant on a pair that passed a cointegration test. But liquidity is thin. You can work one leg now; the other waits a period.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 185,
+       "text": "thin liquidity: one leg now, one next period",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Which leg do you fill first? Sell the Aussie first? Buy the Kiwi first? Buy the Aussie? Or wait until both can be done together? Pause and decide.",
+     "ask": {
+      "q": "One leg now, one next period. Which do you fill first?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 225,
+       "text": "sell AUD?   buy NZD?   buy AUD?   wait?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sell the Aussie first. It's the follower, forecast to fall about 17.5 pips next period, so waiting on it gives away the most. The Kiwi is forecast to rise only about 7.5, so delaying it costs less than half as much.",
+     "speak": "Sell the Aussie first. It's the follower, forecast to fall about 17 point five pips next period, so waiting on it gives away the most. The Kiwi is forecast to rise only about 7 point five, so delaying it costs less than half as much.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 255,
+       "w": 680,
+       "h": 70,
+       "text": "sell AUD/USD first: the follower moves most",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Buying the Kiwi first leaves the fast leg open. Buying the Aussie reads the sign backwards. Waiting is clean, but most of the gap may be gone. And on real data, check that the gap between the speeds survives its standard errors.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 360,
+       "text": "NZD first: the slow leg · buy AUD: backwards · wait: gap may be gone",
+       "size": 18
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "real data: check the speeds' standard errors",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. The two-equation model in this lesson hasn't been built or tested here. The lesson's box says the code has a single-equation version, and that is still accurate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "c",
+       "x": 50,
+       "y": 65,
+       "w": 700,
+       "h": 75,
+       "text": "two-equation VECM: not built, not tested here",
+       "sub": "the lesson's box is still accurate: fitVECM is one equation",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The closest tests asked whether these tied spreads revert enough to trade. First, mean-reversion bands on crosses like the Aussie against the Kiwi. Too few trades to tell. Of 68 closed trades, only 4 reached the target. Most drifted part of the way back, then hit the time stop.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 50,
+       "y": 160,
+       "w": 700,
+       "h": 75,
+       "text": "mean-reversion bands on crosses (incl. AUD/NZD)",
+       "sub": "too few trades to tell · only 4 of 68 reached the target",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, price against a macro fair value, the shape of the lesson's spot-versus-fair-value scenario. Nothing found: only one of six markets showed a real edge, which reads as chance.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 50,
+       "y": 255,
+       "w": 700,
+       "h": 75,
+       "text": "FX price vs a macro fair value",
+       "sub": "nothing found · 1 of 6 markets, chance level",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the adjustment speeds themselves are still open here. A tied spread is real, but closing it on a trading horizon wasn't shown. That's description, not advice.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "the speeds are untested here; trading the reversion wasn't shown",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Cointegration proves a leash exists. A VECM says who gets pulled: each price's next move depends on last period's spread, through its own speed.",
+     "speak": "Let's recap. Cointegration proves a leash exists. A V E C M says who gets pulled: each price's next move depends on last period's spread, through its own speed.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "ΔY = αY Z(t−1) + lags,  ΔX = αX Z(t−1) + lags",
+       "sub": "the spread you already had, used as a predictor",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Compare the speeds. The bigger one is the follower; the one near zero is the anchor. In the worked example, the Aussie does about 2.3 times the Kiwi's correcting.",
+     "speak": "Compare the speeds. The bigger one is the follower; the one near zero is the anchor. In the worked example, the Aussie does about 2 point three times the Kiwi's correcting.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "big |α| = follower,  α near 0 = anchor",
+       "sub": "−17.5 pips vs +7.5 pips: about 2.3×",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Cointegration and error correction are one fact, by the Granger Representation Theorem. So both speeds can't be zero, and the signs must close the gap.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "cointegration = error correction",
+       "sub": "not both zero · signs must close the gap",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, three practice rounds and the drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: a live calculator, practice rounds, the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

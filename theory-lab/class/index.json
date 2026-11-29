@@ -505,6 +505,13 @@
    "lesson": "lessons/institutional-trade-classification.html"
   },
   {
+   "slug": "institutional-vecm",
+   "title": "Vector error correction models, from scratch",
+   "minutes": 19,
+   "blurb": "Two prices on a leash: when the gap stretches, which one walks back, and how fast. No maths background needed.",
+   "lesson": "lessons/institutional-vecm.html"
+  },
+  {
    "slug": "interest-rate-parity",
    "title": "Interest rate parity, from scratch",
    "minutes": 20,
