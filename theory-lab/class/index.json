@@ -150,14 +150,14 @@
   {
    "slug": "clustering-market-structure",
    "title": "Clustering for market structure, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Which things behave alike, with no answer key: k-means worked by hand from a bad start, choosing k, building and cutting a tree, linkage rules, and why a clean split of the data proves nothing on its own. No maths background needed.",
    "lesson": "lessons/clustering-market-structure.html"
   },
   {
    "slug": "coherent-risk-measures",
    "title": "VaR, CVaR and coherent risk, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "Why one cutoff line can make diversifying look dangerous, and why the average past the line can't be fooled that way. No maths background needed.",
    "lesson": "lessons/coherent-risk-measures.html"
   },

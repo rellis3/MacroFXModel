@@ -1,0 +1,1836 @@
+{
+ "slug": "coherent-risk-measures",
+ "hash": "d984574c",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1111.438,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.357,
+     "Imagine you're told a bridge is rated to survive a one-in-a-hundred-year flood."
+    ],
+    [
+     7.637,
+     9.301,
+     "Sounds reassuring."
+    ]
+   ],
+   "end": 9.301
+  },
+  {
+   "start": 10.051,
+   "sents": [
+    [
+     10.051,
+     13.038,
+     "But what happens in a one-in-two-hundred-year flood?"
+    ],
+    [
+     13.318,
+     15.281,
+     "That rating tells you nothing."
+    ]
+   ],
+   "end": 15.281
+  },
+  {
+   "start": 16.031,
+   "sents": [
+    [
+     16.031,
+     18.889,
+     "Two bridges can share the exact same rating."
+    ],
+    [
+     19.169,
+     21.367,
+     "One shrugs off anything worse."
+    ],
+    [
+     21.647,
+     25.551,
+     "The other collapses the moment the water rises one inch further."
+    ]
+   ],
+   "end": 25.551
+  },
+  {
+   "start": 26.301,
+   "sents": [
+    [
+     26.301,
+     29.245,
+     "Value at risk, VaR for short, is that rating."
+    ],
+    [
+     29.525,
+     33.727,
+     "It tells you where bad territory starts, and nothing about how bad it gets."
+    ]
+   ],
+   "end": 33.727
+  },
+  {
+   "start": 35.027,
+   "sents": [
+    [
+     35.027,
+     43.646,
+     "Every risk limit, every capital charge, every how-much-could-we-lose conversation ends up as one number, worked out from a spread of possible losses."
+    ]
+   ],
+   "end": 43.646
+  },
+  {
+   "start": 44.396,
+   "sents": [
+    [
+     44.396,
+     50.988,
+     "A number that behaves well for one position on its own can behave nonsensically the moment you combine positions."
+    ]
+   ],
+   "end": 50.988
+  },
+  {
+   "start": 51.738,
+   "sents": [
+    [
+     51.738,
+     55.77,
+     "And combining positions is the whole point of running a portfolio."
+    ],
+    [
+     56.05,
+     61.746,
+     "So this lesson is about one failure: VaR can make diversification look worse than concentration."
+    ]
+   ],
+   "end": 61.746
+  },
+  {
+   "start": 63.046,
+   "sents": [
+    [
+     63.046,
+     64.305,
+     "Let's set up."
+    ],
+    [
+     64.585,
+     66.078,
+     "Call a loss L."
+    ],
+    [
+     66.358,
+     69.622,
+     "Positive L means you lost money, so bigger is worse."
+    ],
+    [
+     69.902,
+     74.702,
+     "Pick a confidence level, p, usually 0.95 or 0.99."
+    ]
+   ],
+   "end": 74.702
+  },
+  {
+   "start": 75.452,
+   "sents": [
+    [
+     75.452,
+     80.679,
+     "VaR at 95% is the loss you expect to beat only 5% of the time."
+    ],
+    [
+     80.959,
+     84.073,
+     "It's simply the 95th percentile of your losses."
+    ],
+    [
+     84.353,
+     90.113,
+     "For a normal curve that's 1.65σ, 1.65 standard deviations."
+    ]
+   ],
+   "end": 90.113
+  },
+  {
+   "start": 90.863,
+   "sents": [
+    [
+     90.863,
+     96.41,
+     "Think of a weather forecast that only says: there's a 5% chance it rains harder than this."
+    ],
+    [
+     96.69,
+     100.615,
+     "It never says whether that unlucky day brings a drizzle or a flood."
+    ]
+   ],
+   "end": 100.615
+  },
+  {
+   "start": 101.915,
+   "sents": [
+    [
+     101.915,
+     103.899,
+     "Here's how the lesson writes it."
+    ],
+    [
+     104.179,
+     106.398,
+     "We'll build it one piece at a time."
+    ]
+   ],
+   "end": 106.398
+  },
+  {
+   "start": 107.148,
+   "sents": [
+    [
+     107.148,
+     109.772,
+     "The little ℓ is a candidate loss level."
+    ],
+    [
+     110.052,
+     113.679,
+     "P of L bigger than ℓ is the chance you lose more than that."
+    ]
+   ],
+   "end": 113.679
+  },
+  {
+   "start": 114.429,
+   "sents": [
+    [
+     114.429,
+     117.501,
+     "One minus p is the tail chance you'll put up with."
+    ],
+    [
+     117.781,
+     120.895,
+     "At p of 0.95, that's 5%."
+    ]
+   ],
+   "end": 120.895
+  },
+  {
+   "start": 121.645,
+   "sents": [
+    [
+     121.645,
+     123.864,
+     "And inf just means the smallest."
+    ],
+    [
+     124.144,
+     128.795,
+     "So VaR is the smallest loss level you exceed at most 5% of the time."
+    ],
+    [
+     129.075,
+     131.464,
+     "One point on the curve, nothing more."
+    ]
+   ],
+   "end": 131.464
+  },
+  {
+   "start": 132.764,
+   "sents": [
+    [
+     132.764,
+     134.193,
+     "Back to the curve."
+    ],
+    [
+     134.473,
+     136.649,
+     "Here's a question from the lesson."
+    ],
+    [
+     136.929,
+     139.575,
+     "VaR at 99% gives you a number."
+    ],
+    [
+     139.855,
+     142.969,
+     "What exactly does it tell you, and what does it NOT tell you?"
+    ],
+    [
+     143.249,
+     144.871,
+     "Pause and decide."
+    ]
+   ],
+   "end": 144.871,
+   "ask": {
+    "q": "VaR at 99%: what does it tell you, and what does it NOT tell you?",
+    "at": 144.871,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 153.621,
+   "sents": [
+    [
+     153.621,
+     158.613,
+     "It tells you the loss you exceed only 1% of the time, the 99th percentile."
+    ],
+    [
+     158.893,
+     161.879,
+     "It does not tell you how bad losses get past it."
+    ],
+    [
+     162.159,
+     166.234,
+     "One tail barely crosses the line, another runs many times past it."
+    ]
+   ],
+   "end": 166.234
+  },
+  {
+   "start": 166.984,
+   "sents": [
+    [
+     166.984,
+     168.84,
+     "So add a second number."
+    ],
+    [
+     169.12,
+     172.768,
+     "Conditional VaR, CVaR, also called expected shortfall."
+    ],
+    [
+     173.048,
+     176.547,
+     "It's the average loss, given you're already past the VaR line."
+    ]
+   ],
+   "end": 176.547
+  },
+  {
+   "start": 177.297,
+   "sents": [
+    [
+     177.297,
+     181.99,
+     "For our normal curve, CVaR at 95% is 2.06σ."
+    ],
+    [
+     182.27,
+     183.913,
+     "VaR reads one point."
+    ],
+    [
+     184.193,
+     186.795,
+     "CVaR averages everything past it."
+    ],
+    [
+     187.075,
+     192.985,
+     "On the weather forecast, CVaR answers the skipped question: on the bad days, how bad does it get on average?"
+    ]
+   ],
+   "end": 192.985
+  },
+  {
+   "start": 194.285,
+   "sents": [
+    [
+     194.285,
+     197.122,
+     "Now let's build CVaR the way the lesson does."
+    ],
+    [
+     197.402,
+     200.175,
+     "Start with VaR at one confidence level, u."
+    ]
+   ],
+   "end": 200.175
+  },
+  {
+   "start": 200.925,
+   "sents": [
+    [
+     200.925,
+     202.824,
+     "Now sweep past the cutoff."
+    ],
+    [
+     203.104,
+     207.157,
+     "Add up the loss at every confidence level from p all the way to 1."
+    ],
+    [
+     207.437,
+     211.491,
+     "That collects every outcome in the worst 5%, not just its edge."
+    ]
+   ],
+   "end": 211.491
+  },
+  {
+   "start": 212.241,
+   "sents": [
+    [
+     212.241,
+     215.505,
+     "Then divide by the width of the tail, one minus p."
+    ],
+    [
+     215.785,
+     220.777,
+     "A sum divided by its width is an average: the typical loss on one of the bad days."
+    ]
+   ],
+   "end": 220.777
+  },
+  {
+   "start": 221.527,
+   "sents": [
+    [
+     221.527,
+     225.879,
+     "For a smooth loss curve, that's simply the average loss given you're past VaR."
+    ],
+    [
+     226.159,
+     233.604,
+     "For lumpy losses, like defaults, the lesson keeps the integral form, because the plain conditional average can break the rules too."
+    ],
+    [
+     233.884,
+     236.977,
+     "Acerbi and Tasche showed that in 2002."
+    ]
+   ],
+   "end": 236.977
+  },
+  {
+   "start": 238.277,
+   "sents": [
+    [
+     238.277,
+     246.789,
+     "In 1999, Artzner, Delbaen, Eber & Heath asked: what rules should any sensible risk measure keep, whatever formula it uses?"
+    ],
+    [
+     247.069,
+     248.371,
+     "They named four."
+    ],
+    [
+     248.651,
+     251.317,
+     "Think of them as rules for a fair scoreboard."
+    ]
+   ],
+   "end": 251.317
+  },
+  {
+   "start": 252.067,
+   "sents": [
+    [
+     252.067,
+     254.094,
+     "Rule one, monotonicity."
+    ],
+    [
+     254.374,
+     259.003,
+     "A position that can never lose more than another, in any outcome, shouldn't be scored riskier."
+    ]
+   ],
+   "end": 259.003
+  },
+  {
+   "start": 259.753,
+   "sents": [
+    [
+     259.753,
+     261.865,
+     "Rule two, sub-additivity."
+    ],
+    [
+     262.145,
+     266.561,
+     "Two positions put together shouldn't score riskier than their two scores added up."
+    ],
+    [
+     266.841,
+     270.212,
+     "Diversification should never look like it makes things worse."
+    ]
+   ],
+   "end": 270.212
+  },
+  {
+   "start": 270.962,
+   "sents": [
+    [
+     270.962,
+     273.458,
+     "Rule three, positive homogeneity."
+    ],
+    [
+     273.738,
+     275.85,
+     "Double the bet, double the score."
+    ],
+    [
+     276.13,
+     278.925,
+     "No bonus or penalty just for size."
+    ]
+   ],
+   "end": 278.925
+  },
+  {
+   "start": 279.675,
+   "sents": [
+    [
+     279.675,
+     282.256,
+     "Rule four, translation invariance."
+    ],
+    [
+     282.536,
+     289.341,
+     "Bolt on a guaranteed extra loss, a fixed amount with no uncertainty, and the score rises by exactly that amount."
+    ],
+    [
+     289.621,
+     292.629,
+     "A measure that keeps all four is called coherent."
+    ]
+   ],
+   "end": 292.629
+  },
+  {
+   "start": 293.929,
+   "sents": [
+    [
+     293.929,
+     295.828,
+     "Another self-test question."
+    ],
+    [
+     296.108,
+     302.103,
+     "State sub-additivity in your own words, and say why it means diversification should never look worse."
+    ],
+    [
+     302.383,
+     304.004,
+     "Pause and decide."
+    ]
+   ],
+   "end": 304.004,
+   "ask": {
+    "q": "Sub-additivity: say it in your own words. Why is it 'diversification never looks worse'?",
+    "at": 304.004,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 312.754,
+   "sents": [
+    [
+     312.754,
+     318.066,
+     "The risk of the combined position can never be more than the two risks taken separately, added up."
+    ],
+    [
+     318.346,
+     322.058,
+     "Combining positions is exactly what diversifying is."
+    ],
+    [
+     322.338,
+     328.397,
+     "So a measure that breaks this can call a diversified portfolio riskier than holding the pieces apart."
+    ]
+   ],
+   "end": 328.397
+  },
+  {
+   "start": 329.147,
+   "sents": [
+    [
+     329.147,
+     330.768,
+     "Here's the headline."
+    ],
+    [
+     331.048,
+     337.0,
+     "VaR keeps three of the four rules: monotonicity, positive homogeneity and translation invariance."
+    ],
+    [
+     337.28,
+     340.011,
+     "It fails exactly one, sub-additivity."
+    ],
+    [
+     340.291,
+     342.189,
+     "CVaR keeps all four."
+    ]
+   ],
+   "end": 342.189
+  },
+  {
+   "start": 343.489,
+   "sents": [
+    [
+     343.489,
+     345.132,
+     "Why does VaR fail?"
+    ],
+    [
+     345.412,
+     347.012,
+     "Picture two friends."
+    ],
+    [
+     347.292,
+     350.727,
+     "Each has only a small chance of catching a cold this week."
+    ],
+    [
+     351.007,
+     354.42,
+     "On their own, neither looks risky by a simple cutoff rule."
+    ]
+   ],
+   "end": 354.42
+  },
+  {
+   "start": 355.17,
+   "sents": [
+    [
+     355.17,
+     360.482,
+     "But the chance that at least one of them catches a cold is bigger than either one's chance alone."
+    ],
+    [
+     360.762,
+     365.669,
+     "A rule that looks at one cutoff point gets caught off guard by that combined chance."
+    ]
+   ],
+   "end": 365.669
+  },
+  {
+   "start": 366.419,
+   "sents": [
+    [
+     366.419,
+     368.253,
+     "That's the whole mechanism."
+    ],
+    [
+     368.533,
+     371.861,
+     "VaR reads one point and throws away the shape beyond it."
+    ],
+    [
+     372.141,
+     377.603,
+     "Combining positions lets two rare bad events happen together, which moves the combined cutoff."
+    ],
+    [
+     377.883,
+     383.707,
+     "CVaR averages every bad outcome, including both at once, so it has no such blind spot."
+    ]
+   ],
+   "end": 383.707
+  },
+  {
+   "start": 385.007,
+   "sents": [
+    [
+     385.007,
+     388.463,
+     "Now let's make it concrete, with the lesson's worked example."
+    ],
+    [
+     388.743,
+     392.071,
+     "Two corporate bonds, A and B, independent of each other."
+    ]
+   ],
+   "end": 392.071
+  },
+  {
+   "start": 392.821,
+   "sents": [
+    [
+     392.821,
+     395.338,
+     "Each has a 4% chance of default."
+    ],
+    [
+     395.618,
+     399.671,
+     "If it defaults, it loses its full $100 face value."
+    ],
+    [
+     399.951,
+     401.914,
+     "Otherwise it loses nothing."
+    ],
+    [
+     402.194,
+     406.397,
+     "We use 95% confidence, so the tail is 5%."
+    ]
+   ],
+   "end": 406.397
+  },
+  {
+   "start": 407.147,
+   "sents": [
+    [
+     407.147,
+     408.832,
+     "Pause and work it out."
+    ],
+    [
+     409.112,
+     412.675,
+     "What's the VaR at 95% of one bond on its own?"
+    ]
+   ],
+   "end": 412.675,
+   "ask": {
+    "q": "One bond: 4% chance of losing $100. What is its VaR at 95%?",
+    "at": 412.675,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 420.425,
+   "sents": [
+    [
+     420.425,
+     421.833,
+     "Zero dollars."
+    ],
+    [
+     422.113,
+     427.446,
+     "The chance of losing more than nothing is 4%, which is inside the 5% tail."
+    ],
+    [
+     427.726,
+     431.801,
+     "So the 95th percentile outcome for one bond is no default."
+    ],
+    [
+     432.081,
+     433.318,
+     "Same for B."
+    ],
+    [
+     433.598,
+     436.158,
+     "Added up, zero plus zero is zero."
+    ]
+   ],
+   "end": 436.158
+  },
+  {
+   "start": 437.458,
+   "sents": [
+    [
+     437.458,
+     438.909,
+     "Now hold both."
+    ],
+    [
+     439.189,
+     441.045,
+     "There are three outcomes."
+    ],
+    [
+     441.325,
+     447.405,
+     "Both fine: 0.96 times 0.96, which is 92.16%."
+    ],
+    [
+     447.685,
+     449.071,
+     "You lose nothing."
+    ]
+   ],
+   "end": 449.071
+  },
+  {
+   "start": 449.821,
+   "sents": [
+    [
+     449.821,
+     456.819,
+     "Exactly one defaults: 2 times 0.04 times 0.96, which is 7.68%."
+    ],
+    [
+     457.099,
+     459.168,
+     "You lose $100."
+    ]
+   ],
+   "end": 459.168
+  },
+  {
+   "start": 459.918,
+   "sents": [
+    [
+     459.918,
+     464.377,
+     "Both default: 0.04 squared, just 0.16%."
+    ],
+    [
+     464.657,
+     466.662,
+     "You lose $200."
+    ]
+   ],
+   "end": 466.662
+  },
+  {
+   "start": 467.412,
+   "sents": [
+    [
+     467.412,
+     469.673,
+     "Now test the VaR rule at zero."
+    ],
+    [
+     469.953,
+     477.036,
+     "The chance of losing more than zero is 7.68 plus 0.16, which is 7.84%."
+    ],
+    [
+     477.316,
+     480.153,
+     "That's over 5%, so zero fails."
+    ]
+   ],
+   "end": 480.153
+  },
+  {
+   "start": 480.903,
+   "sents": [
+    [
+     480.903,
+     482.973,
+     "Test at $100."
+    ],
+    [
+     483.253,
+     488.33,
+     "The chance of losing more is just 0.16%, inside 5%."
+    ],
+    [
+     488.61,
+     491.298,
+     "So the pair's VaR is $100."
+    ]
+   ],
+   "end": 491.298
+  },
+  {
+   "start": 492.048,
+   "sents": [
+    [
+     492.048,
+     497.936,
+     "Two positions with zero risk each, and together VaR says you've created $100 of risk."
+    ],
+    [
+     498.216,
+     500.349,
+     "Sub-additivity is broken."
+    ]
+   ],
+   "end": 500.349
+  },
+  {
+   "start": 501.649,
+   "sents": [
+    [
+     501.649,
+     503.825,
+     "Same setup, now with CVaR."
+    ],
+    [
+     504.105,
+     507.497,
+     "CVaR averages the worst 5% of outcomes."
+    ]
+   ],
+   "end": 507.497
+  },
+  {
+   "start": 508.247,
+   "sents": [
+    [
+     508.247,
+     516.674,
+     "For one bond, the worst 5% is the 4% default, losing $100, plus 1% taken from no default, losing nothing."
+    ]
+   ],
+   "end": 516.674
+  },
+  {
+   "start": 517.424,
+   "sents": [
+    [
+     517.424,
+     521.947,
+     "So multiply each loss by its share, add, and divide by the 5%."
+    ]
+   ],
+   "end": 521.947
+  },
+  {
+   "start": 522.697,
+   "sents": [
+    [
+     522.697,
+     526.665,
+     "That's 4 divided by 0.05, which is $80."
+    ],
+    [
+     526.945,
+     529.398,
+     "Bond B is the same, $80."
+    ],
+    [
+     529.678,
+     532.217,
+     "Added up, $160."
+    ]
+   ],
+   "end": 532.217
+  },
+  {
+   "start": 533.517,
+   "sents": [
+    [
+     533.517,
+     534.797,
+     "Now the pair."
+    ],
+    [
+     535.077,
+     545.914,
+     "Its worst 5% is the 0.16% where both default, losing $200, plus 4.84% from the one-default outcome, losing $100."
+    ]
+   ],
+   "end": 545.914
+  },
+  {
+   "start": 546.664,
+   "sents": [
+    [
+     546.664,
+     549.885,
+     "Multiply, add, divide by 0.05."
+    ]
+   ],
+   "end": 549.885
+  },
+  {
+   "start": 550.635,
+   "sents": [
+    [
+     550.635,
+     558.849,
+     "That's 0.32 plus 4.84, which is 5.16, over 0.05: $103.20."
+    ]
+   ],
+   "end": 558.849
+  },
+  {
+   "start": 559.599,
+   "sents": [
+    [
+     559.599,
+     564.548,
+     "And $103.20 is less than the $160 sum."
+    ],
+    [
+     564.828,
+     566.727,
+     "Sub-additivity holds."
+    ],
+    [
+     567.007,
+     571.807,
+     "Combining the bonds actually lowers the measured risk, as diversification should."
+    ]
+   ],
+   "end": 571.807
+  },
+  {
+   "start": 573.107,
+   "sents": [
+    [
+     573.107,
+     576.755,
+     "Here's the lesson's picture of all four numbers side by side."
+    ],
+    [
+     577.035,
+     578.528,
+     "On the left, VaR."
+    ],
+    [
+     578.808,
+     580.92,
+     "The sum of the parts is zero."
+    ]
+   ],
+   "end": 580.92
+  },
+  {
+   "start": 581.67,
+   "sents": [
+    [
+     581.67,
+     584.529,
+     "And the pair's VaR jumps to $100."
+    ],
+    [
+     584.809,
+     587.561,
+     "Diversifying looks like it made things worse."
+    ]
+   ],
+   "end": 587.561
+  },
+  {
+   "start": 588.311,
+   "sents": [
+    [
+     588.311,
+     589.911,
+     "On the right, CVaR."
+    ],
+    [
+     590.191,
+     596.036,
+     "The parts add up to $160, and the pair comes to $103.20."
+    ],
+    [
+     596.316,
+     598.065,
+     "Lower, as it should be."
+    ]
+   ],
+   "end": 598.065
+  },
+  {
+   "start": 598.815,
+   "sents": [
+    [
+     598.815,
+     600.906,
+     "Same bonds, same arithmetic."
+    ],
+    [
+     601.186,
+     604.578,
+     "One measure says combining created risk out of nothing."
+    ],
+    [
+     604.858,
+     608.015,
+     "The other says the pair is less risky than its parts."
+    ]
+   ],
+   "end": 608.015
+  },
+  {
+   "start": 609.315,
+   "sents": [
+    [
+     609.315,
+     611.683,
+     "The lesson lets you change the inputs."
+    ],
+    [
+     611.963,
+     613.926,
+     "Here's its prediction question."
+    ],
+    [
+     614.206,
+     620.734,
+     "Cut each bond's default chance from 4% to 2%, same $100 and 95%."
+    ],
+    [
+     621.014,
+     622.998,
+     "What does the pair's VaR become?"
+    ],
+    [
+     623.278,
+     626.819,
+     "$0, $100, or $200?"
+    ],
+    [
+     627.099,
+     628.721,
+     "Pause and decide."
+    ]
+   ],
+   "end": 628.721,
+   "ask": {
+    "q": "Each bond now defaults 2% of the time. What is VaR(A+B) at 95%: $0, $100 or $200?",
+    "at": 628.721,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 637.471,
+   "sents": [
+    [
+     637.471,
+     638.879,
+     "$0."
+    ],
+    [
+     639.159,
+     645.815,
+     "The chance that at least one defaults is 1 minus 0.98 squared, which is 3.96%."
+    ],
+    [
+     646.095,
+     651.513,
+     "That's inside the 5% tail, so the pair's 95th percentile is still no default."
+    ],
+    [
+     651.793,
+     653.884,
+     "The violation disappears."
+    ]
+   ],
+   "end": 653.884
+  },
+  {
+   "start": 654.634,
+   "sents": [
+    [
+     654.634,
+     656.469,
+     "Now try 3%."
+    ],
+    [
+     656.749,
+     662.189,
+     "1 minus 0.97 squared is 5.91%, over the line."
+    ],
+    [
+     662.469,
+     667.951,
+     "VaR of the pair jumps back to $100, while each bond alone still shows $0."
+    ]
+   ],
+   "end": 667.951
+  },
+  {
+   "start": 668.701,
+   "sents": [
+    [
+     668.701,
+     673.117,
+     "So the break only appears once the joint chance crosses the 5% tail."
+    ],
+    [
+     673.397,
+     676.213,
+     "It's all about where one cutoff happens to fall."
+    ]
+   ],
+   "end": 676.213
+  },
+  {
+   "start": 677.513,
+   "sents": [
+    [
+     677.513,
+     679.54,
+     "Why is CVaR safe from this?"
+    ],
+    [
+     679.82,
+     682.785,
+     "Because it's built from an average over the whole tail."
+    ],
+    [
+     683.065,
+     688.207,
+     "Averages of losses add up nicely: the average of a sum is the sum of the averages."
+    ]
+   ],
+   "end": 688.207
+  },
+  {
+   "start": 688.957,
+   "sents": [
+    [
+     688.957,
+     697.661,
+     "And looking at the pair's own tail, instead of each bond's separate tail, only ever pulls the combined average down toward the separate ones, never above them."
+    ]
+   ],
+   "end": 697.661
+  },
+  {
+   "start": 698.411,
+   "sents": [
+    [
+     698.411,
+     700.395,
+     "That has a practical payoff."
+    ],
+    [
+     700.675,
+     704.429,
+     "CVaR is convex in the portfolio weights, a bowl shape."
+    ],
+    [
+     704.709,
+     710.363,
+     "So standard optimisers can find, say, the lowest-CVaR portfolio for a return target."
+    ],
+    [
+     710.643,
+     714.205,
+     "Rockafellar and Uryasev wrote it as a linear programme."
+    ]
+   ],
+   "end": 714.205
+  },
+  {
+   "start": 715.505,
+   "sents": [
+    [
+     715.505,
+     717.916,
+     "Here's the lesson's trading scenario."
+    ],
+    [
+     718.196,
+     721.759,
+     "A firm runs two small, independent market-making desks."
+    ],
+    [
+     722.039,
+     726.113,
+     "One trades commodity futures, one trades credit default swaps."
+    ]
+   ],
+   "end": 726.113
+  },
+  {
+   "start": 726.863,
+   "sents": [
+    [
+     726.863,
+     736.783,
+     "Each desk has its own 95% one-day VaR limit, and each sits comfortably inside it, because each one's chance of a really bad day is just under 5%."
+    ]
+   ],
+   "end": 736.783
+  },
+  {
+   "start": 737.533,
+   "sents": [
+    [
+     737.533,
+     742.76,
+     "Then a reorganisation merges the books, with one limit set at the sum of the old two."
+    ],
+    [
+     743.04,
+     747.541,
+     "The chance that at least one desk has a bad day is now higher than either alone."
+    ],
+    [
+     747.821,
+     750.701,
+     "So the combined VaR comes back above the limit."
+    ]
+   ],
+   "end": 750.701
+  },
+  {
+   "start": 751.451,
+   "sents": [
+    [
+     751.451,
+     754.374,
+     "Nothing about either desk's risk-taking changed."
+    ],
+    [
+     754.654,
+     758.814,
+     "A VaR-only reader says merging made the firm riskier, which is backwards."
+    ],
+    [
+     759.094,
+     762.891,
+     "A CVaR check on the same book doesn't produce that artefact."
+    ]
+   ],
+   "end": 762.891
+  },
+  {
+   "start": 764.191,
+   "sents": [
+    [
+     764.191,
+     767.349,
+     "Now a real episode, from 2012."
+    ],
+    [
+     767.629,
+     775.202,
+     "JPMorgan's Chief Investment Office in London ran a large book of credit derivative indices, which the bank called a hedge."
+    ]
+   ],
+   "end": 775.202
+  },
+  {
+   "start": 775.952,
+   "sents": [
+    [
+     775.952,
+     779.408,
+     "The book grew so big it moved the very indices it traded."
+    ],
+    [
+     779.688,
+     783.187,
+     "Other traders nicknamed the person running it the London Whale."
+    ]
+   ],
+   "end": 783.187
+  },
+  {
+   "start": 783.937,
+   "sents": [
+    [
+     783.937,
+     787.947,
+     "In January 2012 the book was over its VaR limit."
+    ],
+    [
+     788.227,
+     793.283,
+     "Late that month the office switched to a new VaR model, and the reported VaR roughly halved."
+    ],
+    [
+     793.563,
+     796.657,
+     "Back inside the limit, with not one position cut."
+    ]
+   ],
+   "end": 796.657
+  },
+  {
+   "start": 797.407,
+   "sents": [
+    [
+     797.407,
+     803.188,
+     "The bank's own task force later found the new model ran on spreadsheets filled by copying and pasting."
+    ],
+    [
+     803.468,
+     809.868,
+     "One formula divided by a sum where it should have divided by an average, which muted the volatility it measured."
+    ]
+   ],
+   "end": 809.868
+  },
+  {
+   "start": 810.618,
+   "sents": [
+    [
+     810.618,
+     817.039,
+     "In May the bank disclosed losses and went back to the old model, under which first-quarter VaR was roughly double."
+    ],
+    [
+     817.319,
+     820.135,
+     "Losses for the year passed $6 billion."
+    ],
+    [
+     820.415,
+     825.941,
+     "A US Senate subcommittee investigated, and US and UK regulators fined the bank."
+    ]
+   ],
+   "end": 825.941
+  },
+  {
+   "start": 827.241,
+   "sents": [
+    [
+     827.241,
+     829.139,
+     "Read that against the maths."
+    ],
+    [
+     829.419,
+     835.777,
+     "VaR is one quantile, so the whole gap between over the limit and inside the limit was one number, from one model."
+    ]
+   ],
+   "end": 835.777
+  },
+  {
+   "start": 836.527,
+   "sents": [
+    [
+     836.527,
+     839.449,
+     "Would switching the limit to CVaR have saved the bank?"
+    ],
+    [
+     839.729,
+     841.201,
+     "Not on its own."
+    ],
+    [
+     841.481,
+     845.876,
+     "The same spreadsheet feeding an expected shortfall would have understated that too."
+    ]
+   ],
+   "end": 845.876
+  },
+  {
+   "start": 846.626,
+   "sents": [
+    [
+     846.626,
+     852.365,
+     "The lesson's picture: your bathroom scale says you're over your limit, so you buy a new scale and it says half."
+    ],
+    [
+     852.645,
+     854.202,
+     "You didn't get lighter."
+    ],
+    [
+     854.482,
+     858.301,
+     "And a better kind of scale, built the same wrong way, wouldn't help either."
+    ]
+   ],
+   "end": 858.301
+  },
+  {
+   "start": 859.051,
+   "sents": [
+    [
+     859.051,
+     862.123,
+     "The four rules take the loss distribution as given."
+    ],
+    [
+     862.403,
+     871.576,
+     "In 2012 the distribution was itself a model output, chosen by the office the limit was meant to constrain, and estimated with an error."
+    ],
+    [
+     871.856,
+     875.013,
+     "The model risk sits upstream of VaR versus CVaR."
+    ]
+   ],
+   "end": 875.013
+  },
+  {
+   "start": 876.313,
+   "sents": [
+    [
+     876.313,
+     878.383,
+     "How is this used in practice?"
+    ],
+    [
+     878.663,
+     880.305,
+     "First, bank capital."
+    ],
+    [
+     880.585,
+     891.124,
+     "The Basel Committee's Fundamental Review of the Trading Book, FRTB, replaced VaR-based market-risk capital with expected shortfall at 97.5% confidence."
+    ]
+   ],
+   "end": 891.124
+  },
+  {
+   "start": 891.874,
+   "sents": [
+    [
+     891.874,
+     893.922,
+     "Second, portfolio building."
+    ],
+    [
+     894.202,
+     898.405,
+     "Because CVaR is convex, you can hand it to a standard optimiser."
+    ],
+    [
+     898.685,
+     903.421,
+     "Minimising VaR directly is harder and can jump around as the weights change."
+    ]
+   ],
+   "end": 903.421
+  },
+  {
+   "start": 904.171,
+   "sents": [
+    [
+     904.171,
+     907.563,
+     "Third, adding up many desks into one firm-wide number."
+    ],
+    [
+     907.843,
+     913.688,
+     "That adding-up needs sub-additivity, exactly where a VaR-only total can mislead a risk committee."
+    ]
+   ],
+   "end": 913.688
+  },
+  {
+   "start": 914.438,
+   "sents": [
+    [
+     914.438,
+     916.486,
+     "And VaR hasn't disappeared."
+    ],
+    [
+     916.766,
+     920.243,
+     "It's simple, cheap and easy to say, a one-in-twenty-day loss."
+    ],
+    [
+     920.523,
+     926.091,
+     "It's just reported alongside expected shortfall, so readers see the line and what lies past it."
+    ]
+   ],
+   "end": 926.091
+  },
+  {
+   "start": 927.391,
+   "sents": [
+    [
+     927.391,
+     928.778,
+     "Four pitfalls."
+    ],
+    [
+     929.058,
+     932.045,
+     "One: thinking VaR is wrong rather than incomplete."
+    ],
+    [
+     932.325,
+     934.927,
+     "The arithmetic in our example was right."
+    ],
+    [
+     935.207,
+     938.13,
+     "VaR just can't see tail events that happen together."
+    ]
+   ],
+   "end": 938.13
+  },
+  {
+   "start": 938.88,
+   "sents": [
+    [
+     938.88,
+     942.4,
+     "Two: forgetting the break needs a lumpy or tail-heavy shape."
+    ],
+    [
+     942.68,
+     948.376,
+     "With smooth, normal-like losses, or perfectly correlated positions, VaR often adds up fine."
+    ],
+    [
+     948.656,
+     954.629,
+     "The violation needs defaults, jump risk, or other mostly-fine, sometimes-catastrophic exposures."
+    ]
+   ],
+   "end": 954.629
+  },
+  {
+   "start": 955.379,
+   "sents": [
+    [
+     955.379,
+     957.662,
+     "Here's the last self-test question."
+    ],
+    [
+     957.942,
+     962.763,
+     "A colleague says: CVaR is coherent, so it's always the more accurate risk number."
+    ],
+    [
+     963.043,
+     964.686,
+     "What's wrong with that?"
+    ],
+    [
+     964.966,
+     966.587,
+     "Pause and decide."
+    ]
+   ],
+   "end": 966.587,
+   "ask": {
+    "q": "'CVaR is coherent, so it's always the more accurate number.' What's wrong with that?",
+    "at": 966.587,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 975.337,
+   "sents": [
+    [
+     975.337,
+     980.244,
+     "Coherence is about how a measure behaves when you combine, scale and shift positions."
+    ],
+    [
+     980.524,
+     984.385,
+     "It says nothing about whether the losses feeding it were estimated well."
+    ],
+    [
+     984.665,
+     987.823,
+     "A CVaR from a thin tail sample is still shaky."
+    ],
+    [
+     988.103,
+     991.729,
+     "That's pitfall three, and the EVT class covers the fix."
+    ]
+   ],
+   "end": 991.729
+  },
+  {
+   "start": 992.479,
+   "sents": [
+    [
+     992.479,
+     995.295,
+     "Four: using the rules outside their assumptions."
+    ],
+    [
+     995.575,
+     998.455,
+     "They assume a fixed, known set of probabilities."
+    ],
+    [
+     998.735,
+     1004.837,
+     "When the loss distribution itself is uncertain, model risk on top, the four rules alone don't cover you."
+    ]
+   ],
+   "end": 1004.837
+  },
+  {
+   "start": 1006.137,
+   "sents": [
+    [
+     1006.137,
+     1008.142,
+     "What's built and tested here?"
+    ],
+    [
+     1008.422,
+     1011.025,
+     "This project does compute both numbers."
+    ],
+    [
+     1011.305,
+     1018.963,
+     "Historical VaR and CVaR, reported as VaR 95, VaR 99 and CVaR 95 on strategy profit and loss."
+    ],
+    [
+     1019.243,
+     1022.465,
+     "And tail-fitted versions, from the EVT tools."
+    ]
+   ],
+   "end": 1022.465
+  },
+  {
+   "start": 1023.215,
+   "sents": [
+    [
+     1023.215,
+     1027.097,
+     "On the desk, the Bot Audit page shows those tiles for the live bots."
+    ],
+    [
+     1027.377,
+     1031.793,
+     "The gap between the VaR and CVaR tiles is the tail this lesson is about."
+    ]
+   ],
+   "end": 1031.793
+  },
+  {
+   "start": 1032.543,
+   "sents": [
+    [
+     1032.543,
+     1038.602,
+     "But no risk limit or sizing is set on either number, and the pipeline hasn't been audited for coherence."
+    ],
+    [
+     1038.882,
+     1045.069,
+     "So the claim, size and limit on expected shortfall and the tail is under control, hasn't been tested here."
+    ],
+    [
+     1045.349,
+     1048.293,
+     "The evidence ledger has no entry on it either."
+    ]
+   ],
+   "end": 1048.293
+  },
+  {
+   "start": 1049.043,
+   "sents": [
+    [
+     1049.043,
+     1060.84,
+     "The lesson sets out how it could be: forecast next-day VaR and expected shortfall out of sample on a rolling 500-day window, count how often they're breached, and re-run the counts after any model change."
+    ],
+    [
+     1061.12,
+     1064.939,
+     "Because a model change is where 2012 went wrong."
+    ]
+   ],
+   "end": 1064.939
+  },
+  {
+   "start": 1066.239,
+   "sents": [
+    [
+     1066.239,
+     1067.455,
+     "Let's recap."
+    ],
+    [
+     1067.735,
+     1071.852,
+     "VaR marks a line: the loss you exceed only 1 minus p of the time."
+    ],
+    [
+     1072.132,
+     1075.033,
+     "CVaR averages everything past that line."
+    ]
+   ],
+   "end": 1075.033
+  },
+  {
+   "start": 1075.783,
+   "sents": [
+    [
+     1075.783,
+     1078.215,
+     "A coherent measure keeps four rules."
+    ],
+    [
+     1078.495,
+     1084.895,
+     "VaR breaks one, sub-additivity: two safe bonds, $0 plus $0, become $100."
+    ],
+    [
+     1085.175,
+     1090.914,
+     "CVaR keeps all four: $103.20, under the $160 sum."
+    ]
+   ],
+   "end": 1090.914
+  },
+  {
+   "start": 1091.664,
+   "sents": [
+    [
+     1091.664,
+     1095.312,
+     "And coherence is a property of the formula, not the data."
+    ],
+    [
+     1095.592,
+     1099.795,
+     "The London Whale shows a limit is only as honest as the model under it."
+    ]
+   ],
+   "end": 1099.795
+  },
+  {
+   "start": 1100.545,
+   "sents": [
+    [
+     1100.545,
+     1107.329,
+     "The full lesson has the live two-bond calculator, three practice rounds, and the 2012 scenario drill."
+    ],
+    [
+     1107.609,
+     1109.038,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1109.038
+  }
+ ]
+}

@@ -1,0 +1,1956 @@
+{
+ "slug": "clustering-market-structure",
+ "hash": "d462559d",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1161.573,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.829,
+     "Most tools in this Theory Lab have an answer key: a return to predict, or labels to check guesses against."
+    ],
+    [
+     9.109,
+     11.157,
+     "That's called supervised learning."
+    ]
+   ],
+   "end": 11.157
+  },
+  {
+   "start": 11.907,
+   "sents": [
+    [
+     11.907,
+     13.678,
+     "Clustering is different."
+    ],
+    [
+     13.958,
+     21.382,
+     "You start with a pile of things, say instruments or trading days, with no labels at all, and ask one question: which of these look alike?"
+    ]
+   ],
+   "end": 21.382
+  },
+  {
+   "start": 22.132,
+   "sents": [
+    [
+     22.132,
+     24.82,
+     "That's good for finding groups you hadn't thought of."
+    ]
+   ],
+   "end": 24.82
+  },
+  {
+   "start": 25.57,
+   "sents": [
+    [
+     25.57,
+     28.002,
+     "It also makes it easy to misuse."
+    ],
+    [
+     28.282,
+     34.597,
+     "It will confidently hand you groups from any input, even pure noise, and nothing inside it says they mean nothing."
+    ]
+   ],
+   "end": 34.597
+  },
+  {
+   "start": 35.897,
+   "sents": [
+    [
+     35.897,
+     38.99,
+     "Picture a box of mixed buttons tipped onto a table."
+    ],
+    [
+     39.27,
+     42.961,
+     "No instructions, and no picture of the right way to sort them."
+    ]
+   ],
+   "end": 42.961
+  },
+  {
+   "start": 43.711,
+   "sents": [
+    [
+     43.711,
+     47.209,
+     "One way: decide up front that you want exactly four piles."
+    ],
+    [
+     47.489,
+     51.201,
+     "Put each button in the pile whose typical button it most resembles."
+    ],
+    [
+     51.481,
+     54.553,
+     "Keep moving buttons until the piles stop changing."
+    ],
+    [
+     54.833,
+     56.945,
+     "That's the idea of k-means."
+    ]
+   ],
+   "end": 56.945
+  },
+  {
+   "start": 57.695,
+   "sents": [
+    [
+     57.695,
+     60.831,
+     "Another way: push the two most similar buttons together."
+    ],
+    [
+     61.111,
+     65.165,
+     "Then the next most similar two things, which could be a button and that pair."
+    ],
+    [
+     65.445,
+     68.858,
+     "Keep merging until it's one pile, writing down the order."
+    ],
+    [
+     69.138,
+     71.143,
+     "That's hierarchical clustering."
+    ]
+   ],
+   "end": 71.143
+  },
+  {
+   "start": 71.893,
+   "sents": [
+    [
+     71.893,
+     74.731,
+     "So: k-means picks the number of boxes first."
+    ],
+    [
+     75.011,
+     78.872,
+     "Hierarchical clustering tapes things together now and cuts later."
+    ]
+   ],
+   "end": 78.872
+  },
+  {
+   "start": 80.172,
+   "sents": [
+    [
+     80.172,
+     81.985,
+     "Why would a trader care?"
+    ],
+    [
+     82.265,
+     86.34,
+     "Assets were long grouped by label: industry, country, asset class."
+    ],
+    [
+     86.62,
+     89.82,
+     "But a label can be wrong about how things actually move."
+    ]
+   ],
+   "end": 89.82
+  },
+  {
+   "start": 90.57,
+   "sents": [
+    [
+     90.57,
+     97.034,
+     "In 1999 a physicist, Rosario Mantegna, grouped US stocks by how they really moved."
+    ],
+    [
+     97.314,
+     101.154,
+     "He turned every correlation into a distance, with this formula."
+    ]
+   ],
+   "end": 101.154
+  },
+  {
+   "start": 101.904,
+   "sents": [
+    [
+     101.904,
+     103.355,
+     "Start inside."
+    ],
+    [
+     103.635,
+     107.197,
+     "Rho is the correlation, from minus one to plus one."
+    ],
+    [
+     107.477,
+     111.616,
+     "One minus rho flips it, so a big correlation gives a small number."
+    ],
+    [
+     111.896,
+     114.861,
+     "The two and the square root make it a proper distance."
+    ]
+   ],
+   "end": 114.861
+  },
+  {
+   "start": 115.611,
+   "sents": [
+    [
+     115.611,
+     119.046,
+     "His tree recovered the industry groups from prices alone."
+    ],
+    [
+     119.326,
+     126.579,
+     "In 2016, López de Prado's Hierarchical Risk Parity used the same kind of tree to share out risk."
+    ]
+   ],
+   "end": 126.579
+  },
+  {
+   "start": 127.879,
+   "sents": [
+    [
+     127.879,
+     129.735,
+     "k-means works on points."
+    ],
+    [
+     130.015,
+     134.197,
+     "Each point is a short list of numbers, two features of a trading day, say."
+    ],
+    [
+     134.477,
+     137.058,
+     "Here we'll just use x and y on a grid."
+    ]
+   ],
+   "end": 137.058
+  },
+  {
+   "start": 137.808,
+   "sents": [
+    [
+     137.808,
+     143.461,
+     "To measure how far apart two points are, take the gap across, square it, then the gap up, square it, and add."
+    ],
+    [
+     143.741,
+     146.813,
+     "It's Pythagoras, without bothering with the square root."
+    ]
+   ],
+   "end": 146.813
+  },
+  {
+   "start": 147.563,
+   "sents": [
+    [
+     147.563,
+     155.051,
+     "For point B at one, two, and a centre at 4.4, 5.0: across is 3.4, squared 11.56."
+    ],
+    [
+     155.331,
+     157.294,
+     "Up is 3, squared 9."
+    ],
+    [
+     157.574,
+     159.686,
+     "Total, 20.56."
+    ]
+   ],
+   "end": 159.686
+  },
+  {
+   "start": 160.436,
+   "sents": [
+    [
+     160.436,
+     164.745,
+     "Against a second centre at one, one, B is only 1.00 away."
+    ],
+    [
+     165.025,
+     167.884,
+     "The assign step simply picks the smaller number."
+    ],
+    [
+     168.164,
+     170.084,
+     "So B joins that one."
+    ]
+   ],
+   "end": 170.084
+  },
+  {
+   "start": 171.384,
+   "sents": [
+    [
+     171.384,
+     173.645,
+     "Now, what is k-means trying to do?"
+    ],
+    [
+     173.925,
+     177.936,
+     "We'll build it one piece at a time, starting with one point and one centre."
+    ],
+    [
+     178.216,
+     181.971,
+     "Mu i is the centre, the average position, of cluster i."
+    ]
+   ],
+   "end": 181.971
+  },
+  {
+   "start": 182.721,
+   "sents": [
+    [
+     182.721,
+     186.817,
+     "Next, add that up over every point in cluster i, the set C i."
+    ],
+    [
+     187.097,
+     191.065,
+     "This sum is smallest when the centre sits exactly at their average."
+    ],
+    [
+     191.345,
+     192.603,
+     "Remember that."
+    ]
+   ],
+   "end": 192.603
+  },
+  {
+   "start": 193.353,
+   "sents": [
+    [
+     193.353,
+     195.679,
+     "Then add over all k clusters."
+    ],
+    [
+     195.959,
+     202.231,
+     "This total has a name: the within-cluster sum of squares, WCSS for short, also called inertia."
+    ],
+    [
+     202.511,
+     206.607,
+     "For the final answer in our worked example, it comes to 4.0."
+    ]
+   ],
+   "end": 206.607
+  },
+  {
+   "start": 207.357,
+   "sents": [
+    [
+     207.357,
+     213.223,
+     "Finally, choose the centres, and who belongs to whom, to make WCSS as small as possible."
+    ],
+    [
+     213.503,
+     214.783,
+     "That's the goal."
+    ]
+   ],
+   "end": 214.783
+  },
+  {
+   "start": 215.533,
+   "sents": [
+    [
+     215.533,
+     220.909,
+     "Solving that exactly is hard: you'd have to try every way of splitting the points into k groups."
+    ],
+    [
+     221.189,
+     225.029,
+     "So in practice we use a simple loop that gets a good answer fast."
+    ]
+   ],
+   "end": 225.029
+  },
+  {
+   "start": 226.329,
+   "sents": [
+    [
+     226.329,
+     230.916,
+     "The name k-means comes from MacQueen, in 1967."
+    ],
+    [
+     231.196,
+     240.092,
+     "The loop almost every program actually runs is Stuart Lloyd's, written in 1957 and published in 1982."
+    ],
+    [
+     240.372,
+     241.524,
+     "Four steps."
+    ]
+   ],
+   "end": 241.524
+  },
+  {
+   "start": 242.274,
+   "sents": [
+    [
+     242.274,
+     250.125,
+     "One, initialise: pick k starting centres, often k random data points, or a smarter spread-out start called k-means++."
+    ]
+   ],
+   "end": 250.125
+  },
+  {
+   "start": 250.875,
+   "sents": [
+    [
+     250.875,
+     254.715,
+     "Two, assign: every point joins whichever centre is nearest."
+    ]
+   ],
+   "end": 254.715
+  },
+  {
+   "start": 255.465,
+   "sents": [
+    [
+     255.465,
+     260.073,
+     "Three, update: move each centre to the average position of the points that joined it."
+    ]
+   ],
+   "end": 260.073
+  },
+  {
+   "start": 260.823,
+   "sents": [
+    [
+     260.823,
+     264.428,
+     "Four, repeat two and three until no point changes its group."
+    ],
+    [
+     264.708,
+     266.18,
+     "It has converged."
+    ],
+    [
+     266.46,
+     272.049,
+     "Picture flags on a map, towns joining the nearest flag, flags moving to the middle of their towns."
+    ]
+   ],
+   "end": 272.049
+  },
+  {
+   "start": 273.349,
+   "sents": [
+    [
+     273.349,
+     275.525,
+     "Here are the lesson's six points."
+    ],
+    [
+     275.805,
+     278.024,
+     "A, B and C sit bottom left."
+    ],
+    [
+     278.304,
+     280.331,
+     "D, E and F sit top right."
+    ],
+    [
+     280.611,
+     282.659,
+     "By eye, two obvious groups."
+    ]
+   ],
+   "end": 282.659
+  },
+  {
+   "start": 283.409,
+   "sents": [
+    [
+     283.409,
+     286.758,
+     "We ask for two clusters, and start badly on purpose."
+    ],
+    [
+     287.038,
+     291.091,
+     "Both centres go inside the left group: mu one on A, mu two on B."
+    ]
+   ],
+   "end": 291.091
+  },
+  {
+   "start": 291.841,
+   "sents": [
+    [
+     291.841,
+     292.908,
+     "Assign."
+    ],
+    [
+     293.188,
+     295.641,
+     "A sits on mu one, distance zero."
+    ],
+    [
+     295.921,
+     299.228,
+     "Every other point is a little closer to B than to A."
+    ],
+    [
+     299.508,
+     302.004,
+     "Even C is: 1 from B, 2 from A."
+    ]
+   ],
+   "end": 302.004
+  },
+  {
+   "start": 302.754,
+   "sents": [
+    [
+     302.754,
+     306.551,
+     "So cluster one is just A, and cluster two is the other five."
+    ],
+    [
+     306.831,
+     308.602,
+     "A clearly wrong split."
+    ],
+    [
+     308.882,
+     314.151,
+     "D, E and F only land with B and C because both centres began on the same side."
+    ]
+   ],
+   "end": 314.151
+  },
+  {
+   "start": 315.451,
+   "sents": [
+    [
+     315.451,
+     316.774,
+     "Now update."
+    ],
+    [
+     317.054,
+     320.574,
+     "Mu one is the average of just A, so it stays at one, one."
+    ],
+    [
+     320.854,
+     323.969,
+     "Mu two is the average of B, C, D, E and F."
+    ]
+   ],
+   "end": 323.969
+  },
+  {
+   "start": 324.719,
+   "sents": [
+    [
+     324.719,
+     330.329,
+     "Across: one plus two plus six plus seven plus six is 22, over five, 4.4."
+    ],
+    [
+     330.609,
+     333.383,
+     "Up: 25 over five, 5.0."
+    ],
+    [
+     333.663,
+     339.252,
+     "So mu two jumps to 4.4, 5.0, dragged up and to the right by D, E and F."
+    ]
+   ],
+   "end": 339.252
+  },
+  {
+   "start": 340.002,
+   "sents": [
+    [
+     340.002,
+     341.218,
+     "Reassign."
+    ],
+    [
+     341.498,
+     346.447,
+     "B is 1.00 from mu one but 20.56 from the new mu two."
+    ],
+    [
+     346.727,
+     348.925,
+     "So B switches to cluster one."
+    ]
+   ],
+   "end": 348.925
+  },
+  {
+   "start": 349.675,
+   "sents": [
+    [
+     349.675,
+     350.784,
+     "Your turn."
+    ],
+    [
+     351.064,
+     352.643,
+     "C is at two, two."
+    ],
+    [
+     352.923,
+     357.616,
+     "What is its squared distance to the new mu two, at 4.4, 5.0?"
+    ],
+    [
+     357.896,
+     359.581,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 359.581,
+   "ask": {
+    "q": "C = (2, 2). What is its squared distance to μ₂ = (4.4, 5.0)?",
+    "at": 359.581,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 370.331,
+   "sents": [
+    [
+     370.331,
+     374.299,
+     "Across is minus 2.4, squared 5.76."
+    ],
+    [
+     374.579,
+     376.883,
+     "Up is minus 3, squared 9."
+    ],
+    [
+     377.163,
+     382.155,
+     "Total, 14.76, against only 2 to mu one, so C switches too."
+    ],
+    [
+     382.435,
+     387.001,
+     "D is 50 from mu one and 3.56 from mu two, so it stays."
+    ]
+   ],
+   "end": 387.001
+  },
+  {
+   "start": 388.301,
+   "sents": [
+    [
+     388.301,
+     392.503,
+     "The groups are now A, B, C and D, E, F: exactly the split your eye saw."
+    ]
+   ],
+   "end": 392.503
+  },
+  {
+   "start": 393.253,
+   "sents": [
+    [
+     393.253,
+     394.789,
+     "Update once more."
+    ],
+    [
+     395.069,
+     400.083,
+     "Mu one moves to the average of A, B and C: 1.33, 1.67."
+    ],
+    [
+     400.363,
+     405.461,
+     "Mu two moves to the average of D, E and F: 6.33, 7.0."
+    ]
+   ],
+   "end": 405.461
+  },
+  {
+   "start": 406.211,
+   "sents": [
+    [
+     406.211,
+     409.262,
+     "Reassign against those, and nothing changes."
+    ],
+    [
+     409.542,
+     412.955,
+     "Every point is still closest to the centre it already had."
+    ],
+    [
+     413.235,
+     415.646,
+     "Nobody switches, so the loop stops."
+    ]
+   ],
+   "end": 415.646
+  },
+  {
+   "start": 416.396,
+   "sents": [
+    [
+     416.396,
+     424.055,
+     "The final WCSS: 1.33 from the left group plus 2.67 from the right, which is 4.0."
+    ],
+    [
+     424.335,
+     427.236,
+     "Two rounds, even from a deliberately bad start."
+    ]
+   ],
+   "end": 427.236
+  },
+  {
+   "start": 428.536,
+   "sents": [
+    [
+     428.536,
+     430.157,
+     "Why must the loop stop?"
+    ],
+    [
+     430.437,
+     434.469,
+     "Each step can only lower WCSS, or leave it the same."
+    ],
+    [
+     434.749,
+     437.075,
+     "Here's our example, step by step."
+    ]
+   ],
+   "end": 437.075
+  },
+  {
+   "start": 437.825,
+   "sents": [
+    [
+     437.825,
+     442.902,
+     "Assigning each point to its nearest centre is the best you can do with the centres fixed."
+    ],
+    [
+     443.182,
+     447.022,
+     "And the mean is the spot with the smallest squared distance to its points."
+    ],
+    [
+     447.302,
+     450.865,
+     "So the total never goes up, and eventually nobody switches."
+    ]
+   ],
+   "end": 450.865
+  },
+  {
+   "start": 451.615,
+   "sents": [
+    [
+     451.615,
+     452.703,
+     "A puzzle."
+    ],
+    [
+     452.983,
+     458.679,
+     "Two people run k-means on the identical data, with the identical k, and get different groups."
+    ],
+    [
+     458.959,
+     460.601,
+     "How can that happen?"
+    ],
+    [
+     460.881,
+     462.503,
+     "Pause and decide."
+    ]
+   ],
+   "end": 462.503,
+   "ask": {
+    "q": "Same data, same k, two runs of k-means, different final clusters. How?",
+    "at": 462.503,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 471.253,
+   "sents": [
+    [
+     471.253,
+     474.197,
+     "Stopping is guaranteed; the best answer isn't."
+    ],
+    [
+     474.477,
+     479.639,
+     "Depending on where the centres start, the loop can settle in a poorer spot, a local optimum."
+    ],
+    [
+     479.919,
+     484.911,
+     "So real software runs it several times and keeps the lowest WCSS."
+    ]
+   ],
+   "end": 484.911
+  },
+  {
+   "start": 486.211,
+   "sents": [
+    [
+     486.211,
+     488.707,
+     "k-means needs k before it starts."
+    ],
+    [
+     488.987,
+     494.811,
+     "So why not just pick the k with the lowest WCSS, like picking the model with the lowest error?"
+    ],
+    [
+     495.091,
+     496.713,
+     "Pause and decide."
+    ]
+   ],
+   "end": 496.713,
+   "ask": {
+    "q": "Why can't you just choose the k with the lowest WCSS?",
+    "at": 496.713,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 505.463,
+   "sents": [
+    [
+     505.463,
+     511.201,
+     "Because WCSS always falls as k grows: more centres hug the points more tightly."
+    ],
+    [
+     511.481,
+     514.532,
+     "With one cluster per point, it's exactly zero."
+    ],
+    [
+     514.812,
+     519.292,
+     "Here's the best possible WCSS at each k for our six points."
+    ]
+   ],
+   "end": 519.292
+  },
+  {
+   "start": 520.042,
+   "sents": [
+    [
+     520.042,
+     524.373,
+     "So instead you look for the elbow: the point where adding a group stops buying much."
+    ],
+    [
+     524.653,
+     529.517,
+     "Here it's sharp, at k equals two, from 84.2 down to 4.0."
+    ],
+    [
+     529.797,
+     531.567,
+     "After that, very little."
+    ]
+   ],
+   "end": 531.567
+  },
+  {
+   "start": 532.317,
+   "sents": [
+    [
+     532.317,
+     538.056,
+     "The catch: real data often gives a smooth curve with no clear bend, and people read it differently."
+    ],
+    [
+     538.336,
+     542.795,
+     "The lesson's own chart bends near three, yet two or four could be defended."
+    ]
+   ],
+   "end": 542.795
+  },
+  {
+   "start": 544.095,
+   "sents": [
+    [
+     544.095,
+     549.556,
+     "The second heuristic is the silhouette score, from Rousseeuw in 1987."
+    ]
+   ],
+   "end": 549.556
+  },
+  {
+   "start": 550.306,
+   "sents": [
+    [
+     550.306,
+     554.359,
+     "For each point, a is its average distance to the rest of its own cluster."
+    ],
+    [
+     554.639,
+     557.967,
+     "b is its average distance to the nearest other cluster."
+    ]
+   ],
+   "end": 557.967
+  },
+  {
+   "start": 558.717,
+   "sents": [
+    [
+     558.717,
+     562.429,
+     "The score is b minus a, divided by the bigger of the two."
+    ],
+    [
+     562.709,
+     566.379,
+     "It runs from minus one, badly matched, to plus one, well matched."
+    ]
+   ],
+   "end": 566.379
+  },
+  {
+   "start": 567.129,
+   "sents": [
+    [
+     567.129,
+     569.219,
+     "Point B, in the final split."
+    ],
+    [
+     569.499,
+     572.422,
+     "It is 1 from A and 1 from C, so a is 1."
+    ],
+    [
+     572.702,
+     579.934,
+     "It is 6.40, 7.81 and 7.81 from D, E and F, so b is 7.34."
+    ],
+    [
+     580.214,
+     585.697,
+     "Then 7.34 minus 1, over 7.34, is 0.86."
+    ],
+    [
+     585.977,
+     587.513,
+     "A very good fit."
+    ]
+   ],
+   "end": 587.513
+  },
+  {
+   "start": 588.263,
+   "sents": [
+    [
+     588.263,
+     592.785,
+     "Average the score over all points for each k, and pick the k with the highest."
+    ],
+    [
+     593.065,
+     600.041,
+     "The catch: it can disagree with the elbow, and it can favour a small k, even two, that is tidy but useless for your question."
+    ]
+   ],
+   "end": 600.041
+  },
+  {
+   "start": 601.341,
+   "sents": [
+    [
+     601.341,
+     603.389,
+     "Now hierarchical clustering."
+    ],
+    [
+     603.669,
+     607.403,
+     "It skips choosing k by building every level of grouping at once."
+    ],
+    [
+     607.683,
+     610.157,
+     "Start with each point as its own cluster."
+    ]
+   ],
+   "end": 610.157
+  },
+  {
+   "start": 610.907,
+   "sents": [
+    [
+     610.907,
+     614.299,
+     "Merge the two closest clusters and record the distance."
+    ],
+    [
+     614.579,
+     620.254,
+     "A and B are exactly 1 apart, and so are B and C, so all three join at 1.00."
+    ]
+   ],
+   "end": 620.254
+  },
+  {
+   "start": 621.004,
+   "sents": [
+    [
+     621.004,
+     626.188,
+     "Next, D and E are 1.41 apart, and E and F are 1.41 apart too."
+    ],
+    [
+     626.468,
+     629.241,
+     "So the right group forms at 1.41."
+    ]
+   ],
+   "end": 629.241
+  },
+  {
+   "start": 629.991,
+   "sents": [
+    [
+     629.991,
+     631.933,
+     "Last, the two groups join."
+    ],
+    [
+     632.213,
+     637.631,
+     "Using single linkage, their distance is their closest pair, C and D, at 5.66."
+    ],
+    [
+     637.911,
+     639.703,
+     "One cluster remains."
+    ]
+   ],
+   "end": 639.703
+  },
+  {
+   "start": 640.453,
+   "sents": [
+    [
+     640.453,
+     642.501,
+     "That tree is a dendrogram."
+    ],
+    [
+     642.781,
+     647.581,
+     "The leaves are the points, and every join is labelled with the distance at which it happened."
+    ],
+    [
+     647.861,
+     650.293,
+     "Like a family tree of similarity."
+    ]
+   ],
+   "end": 650.293
+  },
+  {
+   "start": 651.593,
+   "sents": [
+    [
+     651.593,
+     654.729,
+     "You choose k only at the end, by cutting the tree."
+    ],
+    [
+     655.009,
+     656.993,
+     "Draw a flat line across it."
+    ],
+    [
+     657.273,
+     660.9,
+     "The number of branches the line crosses is your number of clusters."
+    ]
+   ],
+   "end": 660.9
+  },
+  {
+   "start": 661.65,
+   "sents": [
+    [
+     661.65,
+     663.357,
+     "Cut at a height of 3."
+    ],
+    [
+     663.637,
+     665.77,
+     "The line crosses two branches."
+    ],
+    [
+     666.05,
+     670.231,
+     "Two clusters: A, B, C and D, E, F, the same split k-means found."
+    ]
+   ],
+   "end": 670.231
+  },
+  {
+   "start": 670.981,
+   "sents": [
+    [
+     670.981,
+     673.093,
+     "Cut lower, at 1.2."
+    ],
+    [
+     673.373,
+     678.301,
+     "Now it crosses four branches: A, B and C together, then D, E and F on their own."
+    ]
+   ],
+   "end": 678.301
+  },
+  {
+   "start": 679.051,
+   "sents": [
+    [
+     679.051,
+     682.827,
+     "Different heights give different k, all from one tree, computed once."
+    ]
+   ],
+   "end": 682.827
+  },
+  {
+   "start": 684.127,
+   "sents": [
+    [
+     684.127,
+     686.559,
+     "One choice hides inside that tree."
+    ],
+    [
+     686.839,
+     689.933,
+     "How far apart are two groups, rather than two points?"
+    ],
+    [
+     690.213,
+     692.687,
+     "The rule you pick is called the linkage."
+    ]
+   ],
+   "end": 692.687
+  },
+  {
+   "start": 693.437,
+   "sents": [
+    [
+     693.437,
+     697.192,
+     "Single linkage uses the closest pair, one from each group."
+    ],
+    [
+     697.472,
+     700.139,
+     "Complete linkage uses the farthest pair."
+    ],
+    [
+     700.419,
+     703.768,
+     "Average linkage uses the average over every pair."
+    ]
+   ],
+   "end": 703.768
+  },
+  {
+   "start": 704.518,
+   "sents": [
+    [
+     704.518,
+     707.334,
+     "Take our two groups, A, B, C and D, E, F."
+    ],
+    [
+     707.614,
+     711.625,
+     "Which rule gives the biggest distance between them, and which the smallest?"
+    ],
+    [
+     711.905,
+     713.526,
+     "Pause and decide."
+    ]
+   ],
+   "end": 713.526,
+   "ask": {
+    "q": "Between {A,B,C} and {D,E,F}: which linkage gives the biggest distance, which the smallest?",
+    "at": 713.526,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 722.276,
+   "sents": [
+    [
+     722.276,
+     727.375,
+     "Single is always the smallest: the closest pair, C to D, is 5.66."
+    ],
+    [
+     727.655,
+     732.476,
+     "Complete is always the biggest: the farthest pair, A to F, is 8.60."
+    ],
+    [
+     732.756,
+     737.065,
+     "Average sits between, at 7.35, over all nine pairs."
+    ]
+   ],
+   "end": 737.065
+  },
+  {
+   "start": 737.815,
+   "sents": [
+    [
+     737.815,
+     739.245,
+     "Why it matters."
+    ],
+    [
+     739.525,
+     744.645,
+     "Under single linkage one close pair is enough to merge, which can build straggly chains."
+    ],
+    [
+     744.925,
+     750.343,
+     "Complete linkage merges only when even the most different members are close, so groups are tighter."
+    ],
+    [
+     750.623,
+     752.351,
+     "Average sits between."
+    ]
+   ],
+   "end": 752.351
+  },
+  {
+   "start": 753.101,
+   "sents": [
+    [
+     753.101,
+     756.813,
+     "So the same distances can give a different tree under a different rule."
+    ],
+    [
+     757.093,
+     759.547,
+     "A dendrogram is not the dendrogram."
+    ],
+    [
+     759.827,
+     762.067,
+     "State your linkage, and say why."
+    ]
+   ],
+   "end": 762.067
+  },
+  {
+   "start": 763.367,
+   "sents": [
+    [
+     763.367,
+     768.017,
+     "The Hierarchical Risk Parity class uses this tree to split portfolio weight."
+    ],
+    [
+     768.297,
+     771.455,
+     "But the tree itself knows nothing about portfolios."
+    ]
+   ],
+   "end": 771.455
+  },
+  {
+   "start": 772.205,
+   "sents": [
+    [
+     772.205,
+     778.263,
+     "Here's the lesson's picture of five equity sectors, grouped by behaviour, with no portfolio in sight."
+    ],
+    [
+     778.543,
+     781.551,
+     "Tech and Financials join first, then Healthcare."
+    ],
+    [
+     781.831,
+     783.986,
+     "Energy and Utilities pair up."
+    ],
+    [
+     784.266,
+     786.57,
+     "The two blocs only meet at the top."
+    ]
+   ],
+   "end": 786.57
+  },
+  {
+   "start": 787.32,
+   "sents": [
+    [
+     787.32,
+     791.629,
+     "Cutting it would answer how many behavioural groups there are, and who belongs where."
+    ],
+    [
+     791.909,
+     794.512,
+     "Nothing about how much money to put in each."
+    ]
+   ],
+   "end": 794.512
+  },
+  {
+   "start": 795.262,
+   "sents": [
+    [
+     795.262,
+     803.731,
+     "The same machinery groups trading days into regimes, many instruments into a few baskets, or near-duplicate signals before they go into a model."
+    ],
+    [
+     804.011,
+     807.51,
+     "It doesn't care whether the points are assets, days or signals."
+    ]
+   ],
+   "end": 807.51
+  },
+  {
+   "start": 808.81,
+   "sents": [
+    [
+     808.81,
+     811.519,
+     "Now the most important idea in the lesson."
+    ],
+    [
+     811.799,
+     817.709,
+     "Suppose I scatter thirty points completely at random, pure noise, and ask k-means for three groups."
+    ],
+    [
+     817.989,
+     819.311,
+     "What comes back?"
+    ],
+    [
+     819.591,
+     821.213,
+     "Pause and decide."
+    ]
+   ],
+   "end": 821.213,
+   "ask": {
+    "q": "Thirty points of pure random noise, k-means asked for 3 groups. What do you get back?",
+    "at": 821.213,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 829.963,
+   "sents": [
+    [
+     829.963,
+     831.157,
+     "Three groups."
+    ],
+    [
+     831.437,
+     832.696,
+     "Every time."
+    ],
+    [
+     832.976,
+     839.163,
+     "Asking for k groups means you always get k groups, and here they even look tidy, each with its own centre."
+    ]
+   ],
+   "end": 839.163
+  },
+  {
+   "start": 839.913,
+   "sents": [
+    [
+     839.913,
+     844.243,
+     "That's why validating clustering differs from validating a classifier."
+    ],
+    [
+     844.523,
+     847.979,
+     "A classifier is scored against labels that really exist."
+    ],
+    [
+     848.259,
+     853.251,
+     "Clustering only measures how tight its own groups are, and can improve that on any input."
+    ]
+   ],
+   "end": 853.251
+  },
+  {
+   "start": 854.001,
+   "sents": [
+    [
+     854.001,
+     857.5,
+     "So a clean-looking split proves only that the algorithm ran."
+    ],
+    [
+     857.78,
+     861.236,
+     "The only real check is evidence the clustering never saw."
+    ]
+   ],
+   "end": 861.236
+  },
+  {
+   "start": 862.536,
+   "sents": [
+    [
+     862.536,
+     864.989,
+     "Here's the lesson's research scenario."
+    ],
+    [
+     865.269,
+     872.416,
+     "Each day gets a list of features: realised volatility, trend strength, cross-asset correlation, and credit spread momentum."
+    ],
+    [
+     872.696,
+     874.936,
+     "No day has a regime label."
+    ]
+   ],
+   "end": 874.936
+  },
+  {
+   "start": 875.686,
+   "sents": [
+    [
+     875.686,
+     879.291,
+     "Run k-means with k equals three on two years of these."
+    ],
+    [
+     879.571,
+     884.222,
+     "Out come clusters that look like calm trending, calm range-bound, and stressed days."
+    ]
+   ],
+   "end": 884.222
+  },
+  {
+   "start": 884.972,
+   "sents": [
+    [
+     884.972,
+     886.828,
+     "That feels satisfying."
+    ],
+    [
+     887.108,
+     892.847,
+     "And it's exactly the moment to remember that k-means would have given three clusters of some kind regardless."
+    ]
+   ],
+   "end": 892.847
+  },
+  {
+   "start": 893.597,
+   "sents": [
+    [
+     893.597,
+     897.522,
+     "The honest next step: check it against things the clustering never saw."
+    ],
+    [
+     897.802,
+     903.391,
+     "Do the stressed days match dates known to be volatile, from news, VIX levels or known events?"
+    ],
+    [
+     903.671,
+     907.81,
+     "Does the split hold if the features shift a little, or with k equals four?"
+    ]
+   ],
+   "end": 907.81
+  },
+  {
+   "start": 908.56,
+   "sents": [
+    [
+     908.56,
+     911.44,
+     "A map that survives that is a real discovery."
+    ],
+    [
+     911.72,
+     917.608,
+     "A map only checked against the clustering that produced it is the algorithm confirming its own output."
+    ]
+   ],
+   "end": 917.608
+  },
+  {
+   "start": 918.908,
+   "sents": [
+    [
+     918.908,
+     919.996,
+     "A drill."
+    ],
+    [
+     920.276,
+     927.103,
+     "That researcher's three regimes look beautifully separated, and the proposal is to switch strategies by cluster from Monday."
+    ],
+    [
+     927.383,
+     929.025,
+     "What do you ask for first?"
+    ],
+    [
+     929.305,
+     931.161,
+     "Pause and pick one of four."
+    ]
+   ],
+   "end": 931.161,
+   "ask": {
+    "q": "Three clean regimes, switch strategies Monday. What do you ask for first?",
+    "at": 931.161,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 941.911,
+   "sents": [
+    [
+     941.911,
+     943.213,
+     "Answer two."
+    ],
+    [
+     943.493,
+     949.551,
+     "Groups that line up with evidence the clustering never saw, and that hold when the inputs shift a little, are a finding."
+    ],
+    [
+     949.831,
+     952.199,
+     "Anything less is a hypothesis."
+    ]
+   ],
+   "end": 952.199
+  },
+  {
+   "start": 952.949,
+   "sents": [
+    [
+     952.949,
+     957.557,
+     "Answer one is the trap: a clean picture only proves the objective went down."
+    ],
+    [
+     957.837,
+     962.189,
+     "Answer three is good practice, but it makes the clusters stable, not meaningful."
+    ],
+    [
+     962.469,
+     965.157,
+     "Answer four swaps one heuristic for another."
+    ]
+   ],
+   "end": 965.157
+  },
+  {
+   "start": 965.907,
+   "sents": [
+    [
+     965.907,
+     969.107,
+     "This case is illustrative, not a historical event."
+    ]
+   ],
+   "end": 969.107
+  },
+  {
+   "start": 970.407,
+   "sents": [
+    [
+     970.407,
+     974.098,
+     "In practice, clustering is a first pass, not a final answer."
+    ],
+    [
+     974.378,
+     980.458,
+     "Run k-means over a few values of k, and a tree too, and look at the elbow, the silhouette and the tree together."
+    ]
+   ],
+   "end": 980.458
+  },
+  {
+   "start": 981.208,
+   "sents": [
+    [
+     981.208,
+     983.149,
+     "That gives a hypothesis."
+    ],
+    [
+     983.429,
+     990.427,
+     "Then check it against something the algorithm never had: known event dates, a separate classification, or an expert's judgment."
+    ]
+   ],
+   "end": 990.427
+  },
+  {
+   "start": 991.177,
+   "sents": [
+    [
+     991.177,
+     1002.505,
+     "On desks, it's used for risk buckets and diversification checks, to shortlist pairs for cointegration tests, to spot crowded trades, and to label market regimes by grouping dates instead of assets."
+    ]
+   ],
+   "end": 1002.505
+  },
+  {
+   "start": 1003.255,
+   "sents": [
+    [
+     1003.255,
+     1006.775,
+     "And as in the LASSO and Ridge class, scale your features first."
+    ],
+    [
+     1007.055,
+     1013.903,
+     "Both methods measure distance directly, so a feature with a bigger raw range dominates, whether or not it matters more."
+    ]
+   ],
+   "end": 1013.903
+  },
+  {
+   "start": 1015.203,
+   "sents": [
+    [
+     1015.203,
+     1017.187,
+     "Five ways this goes wrong."
+    ],
+    [
+     1017.467,
+     1022.501,
+     "First, and most important: treating a clean-looking plot as proof the clusters are real."
+    ]
+   ],
+   "end": 1022.501
+  },
+  {
+   "start": 1023.251,
+   "sents": [
+    [
+     1023.251,
+     1027.134,
+     "Second, k-means assumes roughly round blobs of similar size."
+    ],
+    [
+     1027.414,
+     1035.158,
+     "Give it stretched shapes, very unequal sizes, or one group nested inside another, and it mis-sorts, even when your eye finds it obvious."
+    ]
+   ],
+   "end": 1035.158
+  },
+  {
+   "start": 1035.908,
+   "sents": [
+    [
+     1035.908,
+     1038.66,
+     "Third, forgetting to standardise the features."
+    ]
+   ],
+   "end": 1038.66
+  },
+  {
+   "start": 1039.41,
+   "sents": [
+    [
+     1039.41,
+     1041.991,
+     "Fourth, trusting a single k-means run."
+    ],
+    [
+     1042.271,
+     1045.621,
+     "Our example recovered cleanly, but that isn't guaranteed."
+    ],
+    [
+     1045.901,
+     1050.466,
+     "Compare several restarts, or use a smarter start like k-means++."
+    ]
+   ],
+   "end": 1050.466
+  },
+  {
+   "start": 1051.216,
+   "sents": [
+    [
+     1051.216,
+     1056.443,
+     "Fifth, forgetting that the linkage rule, single, complete, average or Ward, changes the tree."
+    ],
+    [
+     1056.723,
+     1058.792,
+     "State it and justify it."
+    ]
+   ],
+   "end": 1058.792
+  },
+  {
+   "start": 1060.092,
+   "sents": [
+    [
+     1060.092,
+     1065.127,
+     "The lesson's badge says this is a concept, not built or tested anywhere in this repo."
+    ],
+    [
+     1065.407,
+     1067.519,
+     "That's now partly out of date."
+    ]
+   ],
+   "end": 1067.519
+  },
+  {
+   "start": 1068.269,
+   "sents": [
+    [
+     1068.269,
+     1074.05,
+     "k-means now appears in a few of the repo's research tools, describing day types and chart shapes."
+    ],
+    [
+     1074.33,
+     1076.997,
+     "Those are descriptions, not banked verdicts."
+    ]
+   ],
+   "end": 1076.997
+  },
+  {
+   "start": 1077.747,
+   "sents": [
+    [
+     1077.747,
+     1085.299,
+     "The one clustering idea with a ledger verdict is rule A's risk budget, where legs correlated 0.30 or more share one budget."
+    ],
+    [
+     1085.579,
+     1092.875,
+     "The Sharpe gain was plus 0.28, but its interval runs from minus 0.05 to plus 0.68."
+    ],
+    [
+     1093.155,
+     1094.669,
+     "Too small to tell."
+    ]
+   ],
+   "end": 1094.669
+  },
+  {
+   "start": 1095.419,
+   "sents": [
+    [
+     1095.419,
+     1102.929,
+     "It did pass this lesson's kind of outside check, beating 99.5% of 200 random-cluster placebos."
+    ],
+    [
+     1103.209,
+     1111.102,
+     "The ledger reads NQ, SPX500 and US30 as about one bet, and EURUSD with USDCHF as about one."
+    ]
+   ],
+   "end": 1111.102
+  },
+  {
+   "start": 1111.852,
+   "sents": [
+    [
+     1111.852,
+     1116.311,
+     "Hierarchical clustering as a market-structure map hasn't been tested here."
+    ],
+    [
+     1116.591,
+     1121.86,
+     "The desk's Correlation Lab shows live risk clusters: ask whether they'd survive these checks."
+    ]
+   ],
+   "end": 1121.86
+  },
+  {
+   "start": 1123.16,
+   "sents": [
+    [
+     1123.16,
+     1124.376,
+     "Let's recap."
+    ],
+    [
+     1124.656,
+     1129.691,
+     "k-means loops: assign each point to its nearest centre, move each centre to the mean."
+    ],
+    [
+     1129.971,
+     1134.088,
+     "It always stops, not always at the best answer, and you choose k first."
+    ]
+   ],
+   "end": 1134.088
+  },
+  {
+   "start": 1134.838,
+   "sents": [
+    [
+     1134.838,
+     1141.067,
+     "Hierarchical clustering merges the closest groups into a tree, and you choose k at the end by cutting it."
+    ],
+    [
+     1141.347,
+     1143.459,
+     "The linkage rule shapes the tree."
+    ]
+   ],
+   "end": 1143.459
+  },
+  {
+   "start": 1144.209,
+   "sents": [
+    [
+     1144.209,
+     1146.599,
+     "And clustering is unsupervised."
+    ],
+    [
+     1146.879,
+     1152.724,
+     "It finds groups in anything, so a clean split proves nothing until it survives evidence it never saw."
+    ]
+   ],
+   "end": 1152.724
+  },
+  {
+   "start": 1153.474,
+   "sents": [
+    [
+     1153.474,
+     1157.463,
+     "The full lesson has a live distance calculator and practice rounds."
+    ],
+    [
+     1157.743,
+     1159.173,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1159.173
+  }
+ ]
+}
