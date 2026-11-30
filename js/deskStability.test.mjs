@@ -41,3 +41,12 @@ test('yesterday section: compact biases and cards', () => {
   assert.equal(s.cards.SILVER, 'SHORT 0.2');
   assert.equal(yesterdaySection(null), null);
 });
+
+test('stability: a card held at FLAT carries no size and no plan (30 Nov: FLAT 0.3 cards)', () => {
+  const prev = { book: { instruments: { SILVER: { rating: 'FLAT', size: 0 } } } };
+  const book = { instruments: { SILVER: { rating: 'SHORT', size: 0.4, plan: { zone: '', invalidation: '45.327', timing: 'London' } } } };
+  holdUnexplained(prev, book);
+  const c = book.instruments.SILVER;
+  assert.equal(c.rating, 'FLAT'); assert.equal(c.size, 0); assert.equal(c.plan, null);
+  assert.equal(c.held.wanted, 'SHORT'); assert.equal(c.held.size, 0.4);
+});

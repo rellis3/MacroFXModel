@@ -47,3 +47,11 @@ test('the model\'s own plan is kept for audit, its timing carried over', () => {
   assert.equal(c.USDJPY.modelPlan.plan.zone, '158.95-159.62 only after a hold of the flip'); assert.equal(c.USDJPY.plan.timing, 'Asia/London handover');
   assert.equal(c.USDJPY.plan.zone, '158.67-158.95');
 });
+
+test('timing loses price levels, keeps clock times and percentages (30 Nov)', async () => {
+  const { stripLevels } = await import('./planBuilder.js');
+  assert.equal(stripLevels('London, only on a re-take of 1.0935-1.0941; day budget 71% used'), "London, only on a re-take of the plan's zone; day budget 71% used");
+  assert.equal(stripLevels('London, only on a pullback to 159.5-159.6 or a hold above the wall'), "London, only on a pullback to the plan's zone or a hold above the wall");
+  assert.equal(stripLevels('London only, small into 13:30'), 'London only, small into 13:30');
+  assert.equal(stripLevels(null), null);
+});

@@ -52,6 +52,16 @@ export function buildPlan(card, price = null) {
 }
 
 /**
+ * The Head's timing text without price levels: the plan's numbers are code-built, so a level in the timing would disagree with them
+ * (30 Nov: EURUSD timing "only on a re-take of 1.0935-1.0941" beside a built zone of 1.09545-1.0972). Clock times (13:30), percentages
+ * and small counts stay; a decimal price, or a range of them, becomes "the plan's zone".
+ */
+export function stripLevels(t) {
+  if (typeof t !== 'string' || !t) return t ?? null;
+  return t.replace(/\b\d+\.\d+(?:\s*[-–]\s*\d+(?:\.\d+)?)?(?![\d%:])/g, "the plan's zone").replace(/(the plan's zone)(?:\s*(?:or|\/|,)\s*the plan's zone)+/g, '$1');
+}
+
+/**
  * Applies buildPlan to every card of a book (mutates and returns the instruments). The model's own plan is kept as `modelPlan` for audit; the
  * card's `plan` and `invalidation` carry the built numbers in the text shape every reader already parses (js/tradeWatch.js cardPlan):
  * plan.zone "lo-hi", plan.invalidation "x". A no-entry card keeps its call and says why there is no plan. prices: { instrument: mid }.
@@ -60,7 +70,7 @@ export function buildBookPlans(instruments, prices = {}) {
   for (const [n, c] of Object.entries(instruments ?? {})) {
     const p = buildPlan(c, prices?.[n] ?? null); if (!p) continue;
     if (c.plan != null || c.invalidation != null) c.modelPlan = { plan: c.plan ?? null, invalidation: c.invalidation ?? null };
-    const timing = c.plan && typeof c.plan === 'object' ? c.plan.timing ?? null : null;
+    const timing = c.plan && typeof c.plan === 'object' ? stripLevels(c.plan.timing ?? null) : null;
     c.plan = p.zone
       ? { zone: `${p.zone[0]}-${p.zone[1]}`, invalidation: String(p.invalid), target: String(p.target), timing, state: p.state, why: p.why, builtBy: 'code', basis: p.basis }
       : { state: 'no-entry', why: p.why, timing, builtBy: 'code', basis: p.basis };

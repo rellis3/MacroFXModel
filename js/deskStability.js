@@ -47,6 +47,8 @@ export function holdUnexplained(prev, book) {
     if (has(c.changedBecause)) { changed.push({ kind: 'card', name: n, from: was, to: c.rating, because: c.changedBecause }); continue; }
     c.held = { wanted: c.rating, why: 'changed direction with no changed input named' };
     c.rating = was; if (c.size == null) c.size = 0;
+    // held at FLAT: no view, so no position and no plan (30 Nov: 20 held-FLAT cards kept the size the Head gave the trade it wanted)
+    if (was === 'FLAT') { c.held.size = c.size; c.size = 0; if (c.plan != null) { c.held.plan = c.plan; c.plan = null; } }
     c.why = `${c.why ? `${c.why} ` : ''}(The call stays ${was} from yesterday: no changed input was named${c.size > 0 ? '' : '; no new position today'}.)`;
     held.push({ kind: 'card', name: n, from: was, wanted: c.held.wanted, size: c.size });
   }
