@@ -411,7 +411,7 @@ import { buildOIZones, explainNoZones, oiSizeCalibrationStats as _oiSizeCalibrat
 import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummary } from './js/gammaFlow.js';
 import { buildRangeZones } from './js/rangeLineZones.js';
 import { learnAndFreeze as learnAndFreezeV2, deriveBands as deriveBandsV2, flattenPolicy as flattenPolicyV2 } from './js/levelsV2Learn.js';
-import { TG_ALL_KEY as _TG_ALL_KEY, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
+import { TG_ALL_KEY as _TG_ALL_KEY, applySenderSwitch as _tgApplySwitch, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
 import { refreshAllPairsV2, checkV2AlertsNow, loadV2Creds, sendV2Test, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
 import { ledgerStats as ledgerStatsV2, refitFromLedger as refitFromLedgerV2 } from './js/entryLedgerV2.js';
 import { DEFAULT_V2_ALERT_CFG } from './js/alertV2Core.js';
@@ -2122,6 +2122,11 @@ const TG_SENDERS = {
   aiSpend:           'Model spend: a note at every £5 (or the step set on Bot Config → AI models) spent on model calls in a UTC day, with the dearest jobs and the last call',
   deskAlertRules:    'Desk alert rules you set yourself: range used, Fed path move, data gone stale, a level touched, a weekend gap closed (one note per episode, at most 12 a day, descriptions not trade instructions)',
   deskAlerts:        'Desk alerts: world stress colour, options-skew extremes, fair value beyond 10%, carry/vol collapse, leading-indicator phase, speaker drift (context, not a signal)',
+  deskWatch:         'Desk watch: an early-warning state started, stopped or is getting close (a chain link broken, VIX above VIX3M, a claim firing; described state, not a call)',
+  releaseScorecard:  'Just printed: the release scorecard line for each scheduled print, from Railway (history, not a forecast)',
+  fiscalEvents:      'Fiscal events: the read of a new Treasury refunding or budget document (stance and supply, once per document)',
+  digest:            'Daily digest: the end-of-day summary note (the board, the lean record and the ranges)',
+  signalJournal:     'Signal journal: hourly digest of forecast-line touches, yield-spread entries and exits, and the 22:15 day summary (a journal, no orders)',
   qlikeLevels:       'QLIKE level alerts: price reached a QLIKE per-line p75/p90 level (once per level per session, quiet 22:00-07:00 London, at most 20 a day; a description of the range, not a signal)',
   // volatility_bot_v2 (the Python bot) checks this directly via ai_alert_cfg
   // (see its own tg_master_on doc) — unlike every other sender above, this
@@ -3512,9 +3517,26 @@ app.get('/api/telegram/senders', (_req, res) => {
     ok: true,
     master: { on: tgAllOn(), at: state.tgAll?.at ?? null },
     senders: Object.entries(TG_SENDERS).map(([key, label]) => ({
-      key, label, on: tgOn(key),
+      key, label, on: tgOn(key), switch: state.cfg?.tgMaster?.[key] !== false,
     })),
   });
+});
+
+// POST /api/telegram/senders { key, on } → flip ONE sender's switch (the Desk Terminal's Telegram feeds panel). Owner only. Merged into
+// ai_alert_cfg.tgMaster in KV (the same store the ⚙ Alerts modal writes) and applied at once, not at the next 60 s reload.
+app.post('/api/telegram/senders', async (req, res) => {
+  if (deskSessionRole(req) !== 'owner') return res.status(403).json({ ok: false, error: 'owner only' });
+  const { key, on } = req.body ?? {};
+  if (!Object.hasOwn(TG_SENDERS, key) || typeof on !== 'boolean') return res.status(400).json({ ok: false, error: 'send { "key": <a sender>, "on": true|false }' });
+  try {
+    let env = {}; try { env = JSON.parse(await kv.get('ai_alert_cfg') ?? '{}') ?? {}; } catch { env = {}; }
+    const data = { ...(env.data ?? {}) };
+    data.tgMaster = _tgApplySwitch(data.tgMaster, key, on);
+    await kv.put('ai_alert_cfg', JSON.stringify({ ...env, data, timestamp: Date.now() }));
+    state.cfg = { ...(state.cfg ?? {}), tgMaster: data.tgMaster };
+    console.log(`[TG] ${key} switched ${on ? 'ON' : 'OFF'} (terminal)`);
+    res.json({ ok: true, key, on, master: tgAllOn() });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
 // GET /api/telegram/master → { ok, on, at }: the master kill switch for every Telegram message (default on).
@@ -4565,7 +4587,7 @@ async function _releaseScorecardTick() {
       g.at = new Date().toISOString();
       await _snapUpdateDay(day, async r => { r.scorecards = [...(r.scorecards ?? []).filter(c => c.key !== g.key), g].slice(-20); if (call) { r.calls = r.calls ?? {}; r.calls[g.key] = call; } });
       // one Telegram line per event, from Railway
-      if (state.tg?.token && state.tg?.chatId && svcEnabled('releaseScorecard')) {
+      if (state.tg?.token && state.tg?.chatId && svcEnabled('releaseScorecard') && tgOn('releaseScorecard')) {
         const txt = `📊 <b>Just printed</b> · ${new Date(g.ms).toISOString().slice(11, 16)} UTC\n` + _scFormat(g, { html: true });
         await sendTelegram(state.tg.token, state.tg.chatId, txt);
       }
@@ -4789,7 +4811,7 @@ async function _deskWatchTick(opts = {}) {
     let sent = false;
     if (!firstPass && (started.length || stopped.length || approaching.length) && !opts.silent) {
       const msg = _formatWatchTelegram({ started, stopped, approaching });
-      if (msg && state.tg?.token && state.tg?.chatId) sent = await sendTelegram(state.tg.token, state.tg.chatId, msg);
+      if (msg && tgOn('deskWatch') && state.tg?.token && state.tg?.chatId) sent = await sendTelegram(state.tg.token, state.tg.chatId, msg);
     }
     await kv.put(_WATCH_KV, JSON.stringify({ states, gauges, log: store.log, updatedAt: nowIso }));
     _watchLast = { at: Date.now(), states, started: started.map(t => t.id), stopped: stopped.map(t => t.id), approaching: approaching.map(t => t.id), sent, firstPass, error: null };
@@ -14262,7 +14284,7 @@ async function _fiscalCheck(reason, { force = false, only = null } = {}) {
     const errorRetry = !!st?.error && (force || Date.now() - (Date.parse(st.generatedAt) || 0) > 6 * 3600_000);
     if (rd.ready && (newSinceRead || errorRetry)) {
       const out = await _fiscalAnalyse(ev, docs); row.analysed = true; row.analysisError = out.error;
-      if (state.tg?.token && state.tg?.chatId && svcEnabled('fiscalEvents') && out.analysis?.headline && !st?.analysis && Date.now() - ev.ms < 2 * 86400_000) {
+      if (state.tg?.token && state.tg?.chatId && svcEnabled('fiscalEvents') && tgOn('fiscalEvents') && out.analysis?.headline && !st?.analysis && Date.now() - ev.ms < 2 * 86400_000) {
         const nums = out.rows.slice(0, 4).map(r => `${r.label}: <b>${r.value}</b>${r.change ? ` (${r.change})` : ''}`).join('\n');
         await sendTelegram(state.tg.token, state.tg.chatId, `🏛 <b>${ev.title}</b>: ${out.analysis.stance ?? ''} · supply ${out.analysis.supply ?? '?'}\n${out.analysis.headline}\n${nums}\nfiscal-events.html`).catch(() => {});
       }
@@ -23759,7 +23781,7 @@ async function _sendDigest({ dry = false } = {}) {
   const d = await _buildDigest();
   if (!dry) {
     await _snapUpdateDay(d.day, async r => { r.digest = d.text; r.digestAt = new Date().toISOString(); if (!r.ranges?.length) r.ranges = d.ranges; });
-    if (state.tg?.token && state.tg?.chatId && svcEnabled('digest')) await sendTelegram(state.tg.token, state.tg.chatId, d.text);
+    if (state.tg?.token && state.tg?.chatId && svcEnabled('digest') && tgOn('digest')) await sendTelegram(state.tg.token, state.tg.chatId, d.text);
     _digestSentDay = d.day;
   }
   return d;
@@ -32897,7 +32919,7 @@ function _sjTradingDays(fromDate, toDate) {
   return n;
 }
 async function _sjSend(text) {
-  if (!text || !state.tg?.token || !state.tg?.chatId || state.cfg?.serverEnabled === false) return false;
+  if (!text || !tgOn('signalJournal') || !state.tg?.token || !state.tg?.chatId || state.cfg?.serverEnabled === false) return false;
   return sendTelegram(state.tg.token, state.tg.chatId, text).catch(() => false);
 }
 const _sjSessionBars = (bars, date) => bars.filter(b => { const p = _lrLondonParts(b.t); return p.date === date && p.hour < 22; });

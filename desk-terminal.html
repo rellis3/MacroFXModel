@@ -838,6 +838,7 @@ if (/^#media/.test(location.hash)) document.querySelector('#tabs [data-t="media"
 // ── modal ──
 function openModal(html) { const m = $('modal'); m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; m.querySelectorAll('[data-aa]').forEach(b => globalThis.mountAnalyse?.(b)); m.querySelector('.x')?.focus(); globalThis.liveLayer?.patch(); m.querySelector('.x')?.addEventListener('click', closeModal); }
 function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+globalThis.deskTelegram = { open: () => import('./js/terminal/telegramSwitchView.js').then(m => m.mount({ open: openModal }).show()).catch(e => console.warn('telegram feeds', e)) };   // the Telegram feeds panel (News tab button, TELEGRAM command)
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 

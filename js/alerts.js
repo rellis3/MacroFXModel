@@ -655,7 +655,7 @@ async function renderTgMasterRows(saved) {
   host.innerHTML = senders.map(s => `
     <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:3px 0">
       <input type="checkbox" class="tg-master-cb" data-sender="${s.key}"
-             style="width:14px;height:14px;cursor:pointer"${saved[s.key] === false ? '' : ' checked'}>
+             style="width:14px;height:14px;cursor:pointer"${(typeof s.switch === 'boolean' ? s.switch : saved[s.key] !== false) ? ' checked' : ''}>
       <span>${s.label}</span>
     </label>`).join('');
 }
