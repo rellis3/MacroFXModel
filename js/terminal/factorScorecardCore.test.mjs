@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   G10, FACTORS, EVIDENCE_FOR, COMPOSITE_KEYS, zScores, monthsBack, valueOnOrBefore, carryFactor, ratesMomentum, valueFactor, ccyLevels, basketReturns,
-  priceMomentum, cotLongPct, positioningFactor, surpriseFactor, riskBeta, composite, compositeDir, factorRelation, evidenceTags, buildScorecard,
+  priceMomentum, cotLongPct, positioningFactor, surpriseFactor, riskBeta, totFactor, appliesTo, composite, compositeDir, factorRelation, evidenceTags, buildScorecard,
 } from './factorScorecardCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import './callOfRecord.js';
@@ -125,12 +125,30 @@ test('surprise: a broken (|score| > 10) index is left out and named, not ranked'
   assert.equal(s.z.EUR, null); assert.ok(s.z.NZD > 0 && s.z.JPY < 0);
 });
 
-test('composite: equal-weight mean of the oriented z with coverage n of 6; below 3 inputs no composite', () => {
-  const zBy = { carry: { USD: 1 }, ratesMom: { USD: 0.5 }, value: { USD: -1 }, priceMom: {}, positioning: { USD: 2 }, surprise: {}, risk: { USD: 3 } };
+test('composite: equal-weight mean of the oriented z with coverage n of 6 (7 for AUD, NZD, CAD); below 3 inputs no composite', () => {
+  const zBy = { carry: { USD: 1, AUD: 1 }, ratesMom: { USD: 0.5, AUD: 0.5 }, value: { USD: -1, AUD: -1 }, priceMom: {}, positioning: { USD: 2, AUD: 2 }, surprise: {}, risk: { USD: 3 }, tot: { USD: 9, AUD: 1.5 } };
   const c = composite(zBy);
-  near(c.USD.z, (1 + 0.5 - 1 - 2) / 4, 0.006, 'positioning contrarian, risk beta excluded'); assert.equal(c.USD.n, 4); assert.equal(c.USD.of, 6);
-  assert.equal(COMPOSITE_KEYS.length, 6); assert.ok(!COMPOSITE_KEYS.includes('risk'));
+  near(c.USD.z, (1 + 0.5 - 1 - 2) / 4, 0.006, 'positioning contrarian, risk beta excluded, a stray ToT z on USD ignored'); assert.equal(c.USD.n, 4); assert.equal(c.USD.of, 6);
+  near(c.AUD.z, (1 + 0.5 - 1 - 2 + 1.5) / 5, 0.006, 'terms of trade enters + for AUD'); assert.equal(c.AUD.n, 5); assert.equal(c.AUD.of, 7);
+  assert.equal(COMPOSITE_KEYS.length, 7); assert.ok(!COMPOSITE_KEYS.includes('risk') && COMPOSITE_KEYS.includes('tot'));
   assert.equal(composite({ carry: { EUR: 1 }, value: { EUR: 1 } }).EUR.z, null);
+});
+
+test('terms of trade: the ToT board\'s own 3-year index z for AUD, NZD, CAD; NOK dropped (not G10 here); the rest "not a commodity currency"', () => {
+  const f = FACTORS.find(x => x.key === 'tot');
+  assert.deepEqual(appliesTo(f), ['AUD', 'NZD', 'CAD']); assert.equal(f.orient, 1); assert.ok(f.inComposite); assert.deepEqual(EVIDENCE_FOR.tot, [], 'no Evidence Book test: untested');
+  const t = totFactor([
+    { ccy: 'AUD', ok: true, z: 1.234, index: 112.3, chg3m: 4.1, asOf: '2026-11-27', zWindow: 756, coverage: 1 },
+    { ccy: 'NZD', ok: true, z: -0.5, index: 97, asOf: '2026-11-27', coverage: 0.5 },
+    { ccy: 'CAD', ok: false, error: 'USD_CAD history too short (12 sessions)' },
+    { ccy: 'NOK', ok: true, z: 2, index: 120, asOf: '2026-11-27' },
+  ]);
+  assert.equal(t.z.AUD, 1.23); assert.equal(t.z.NZD, -0.5); assert.equal(t.asOf.AUD, '2026-11-27'); assert.match(t.detail.AUD, /112\.3, \+4\.1% over 3 months; z \+1\.23 vs its own 756 sessions/);
+  assert.equal(t.z.CAD, null); assert.match(t.detail.CAD, /too short/);
+  for (const c of ['USD', 'EUR', 'GBP', 'JPY', 'CHF']) { assert.equal(t.z[c], null); assert.equal(t.detail[c], 'not a commodity currency'); }
+  assert.ok(!('NOK' in t.z), 'NOK is not a row of the G10 scorecard');
+  assert.equal(totFactor([{ ccy: 'AUD', ok: true, z: 7 }]).z.AUD, 3, 'clipped at +3');
+  assert.equal(totFactor(null).z.AUD, null);
 });
 
 test('the chip: the factors against the book in callOfRecord\'s five words, with a dead band', () => {
@@ -158,6 +176,7 @@ test('buildScorecard: one row per G10 currency, every factor column, as-of per i
     fairValueRows: G10.map((c, i) => ({ ccy: c, z: i / 4 - 1, devPct: i * 2 - 8, period: '2026-10' })),
     fxBars: bars, spx,
     cot: { reportDate: '2026-11-17', instruments: { EURUSD: { sym: 'EUR', pct: 1 }, GBPUSD: { sym: 'GBP', pct: 37 }, AUDUSD: { sym: 'AUD', pct: 68 }, NZDUSD: { sym: 'NZD', pct: 20 }, USDJPY: { sym: 'JPY', pct: 26 }, USDCAD: { sym: 'CAD', pct: 51 }, USDCHF: { sym: 'CHF', pct: 91 } } },
+    totRows: [{ ccy: 'AUD', ok: true, z: 0.8, index: 104, asOf: '2026-11-27' }, { ccy: 'NZD', ok: true, z: -1.1, index: 95, asOf: '2026-11-27' }, { ccy: 'CAD', ok: false, error: 'no series' }, { ccy: 'NOK', ok: true, z: 1 }],
     surprise: { USD: { score: 0.36, lastAsOf: '2026-11-25 13:30:00' }, EUR: { score: 0.1 }, JPY: { score: -0.19 }, AUD: { score: -0.08 }, GBP: { score: 0.24 }, NZD: { score: 0.43 }, CHF: { score: -0.3 }, CAD: { score: 0.2 } },
   }, { evidence: DESK_EVIDENCE, now: '2026-11-29T12:00:00Z' });
   assert.ok(out.ok); assert.deepEqual(out.rows.map(r => r.ccy), G10);
@@ -166,9 +185,13 @@ test('buildScorecard: one row per G10 currency, every factor column, as-of per i
   assert.equal(out.asOf.carry.USD, '2026-11-29'); assert.equal(out.asOf.positioning.EUR, '2026-11-17'); assert.equal(out.asOf.surprise.USD, '2026-11-25'); assert.equal(out.asOf.value.JPY, '2026-10');
   assert.equal(out.asOf.priceMom.EUR, '2026-11-27');
   assert.deepEqual(out.columns.find(c => c.key === 'ratesMom').missing, ['NZD', 'CHF']);
-  assert.ok(out.notes.some(n => /NZD, CHF/.test(n)) && out.notes.some(n => /Terms of trade/.test(n)));
-  assert.ok(G10.every(c => out.composite[c] && 'z' in out.composite[c] && out.composite[c].of === 6));
-  assert.equal(out.composite.NZD.n, 5, 'NZD has no 2y: 5 of 6');
+  assert.ok(out.notes.some(n => /NZD, CHF/.test(n)) && !out.notes.some(n => /Terms of trade/.test(n)), 'the "not a column yet" note is gone');
+  assert.ok(G10.every(c => out.composite[c] && 'z' in out.composite[c] && out.composite[c].of === (['AUD', 'NZD', 'CAD'].includes(c) ? 7 : 6)));
+  assert.equal(out.composite.NZD.n, 6, 'NZD has no 2y but has terms of trade: 6 of 7');
+  assert.equal(out.composite.USD.n, 6, 'USD: 6 of 6');
+  const tc = out.columns.find(c => c.key === 'tot');
+  assert.deepEqual(tc.appliesTo, ['AUD', 'NZD', 'CAD']); assert.equal(tc.of, 3); assert.equal(tc.coverage, 2); assert.deepEqual(tc.missing, ['CAD']);
+  assert.equal(out.rows.find(r => r.ccy === 'AUD').factors.tot.z, 0.8); assert.equal(out.rows.find(r => r.ccy === 'EUR').factors.tot.detail, 'not a commodity currency');
   assert.ok(out.compositeEvidence.length && out.compositeEvidence[0].id === 'fx-factor-stack');
   assert.match(out.label, /descriptive/i);
 });

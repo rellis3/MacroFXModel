@@ -5245,7 +5245,7 @@ async function _deskTrial(date, n, job) {
   for (let i = 0; i < n; i++) {
     job.stage = `run ${i + 1} of ${n}`;
     const run = await _runDesk({
-      pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
+      pack, roles, ledger: _DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
       bookRisk: _bkrDraftRead, exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4), styleExamples: [],
       parseJson: (txt, label) => _parseModelJson(txt, label),
       callModel: async ({ task, system, prompt, maxTokens, label }) => {
@@ -9027,7 +9027,8 @@ _mbRoute('/api/copper-gold', 'coppergold', 6, async () => {
 // js/terminal/macroModelsView.js. Only series the server already fetches elsewhere (OANDA daily closes, FRED incl. the IMF commodity table,
 // BIS EER, Bundesbank, MoF, BoE) and the KV stores the CPI and labour engines keep. Description, not signals: never in the Desk Pack.
 // GET /api/tot-board: AUD, NZD, CAD, NOK against an export-weighted commodity index (js/termsOfTradeCore.js). Cached 12 h.
-_mbRoute('/api/tot-board', 'totboard', 12, async () => {
+// _totBoardBuild is also read in-process by /api/fx-factors (the Terms of trade column), through the same 'totboard' cache.
+const _totBoardBuild = async () => {
   const TOT = await import('./js/termsOfTradeCore.js'), errors = {}, series = {}, fx = {};
   const keys = [...new Set(Object.values(TOT.TOT_BASKETS).flatMap(b => b.parts.map(p => p.series)).filter(Boolean))];
   await Promise.all(keys.map(async k => {
@@ -9037,7 +9038,8 @@ _mbRoute('/api/tot-board', 'totboard', 12, async () => {
   await Promise.all(Object.values(TOT.TOT_BASKETS).map(async b => { try { fx[b.fx.sym] = await _gbD1(b.fx.sym, 1300); } catch (e) { errors[b.fx.sym] = e.message; } }));
   const board = TOT.totBoard({ series, fx, today: _dpLondonDate(Date.now()), errors });
   return { ok: board.rows.some(r => r.ok), fetchedAt: new Date().toISOString(), ...board };
-});
+};
+_mbRoute('/api/tot-board', 'totboard', 12, _totBoardBuild);
 // GET /api/fci-board: financial conditions for the US, the euro area, the UK and Japan (js/financialConditionsCore.js). Cached 6 h.
 _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
   const FCI = await import('./js/financialConditionsCore.js'), errors = {}, series = {};
@@ -40749,7 +40751,8 @@ app.get('/api/world-monitor', async (_req, res) => {
     }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
-// GET /api/fx-factors: the G10 FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprises, risk beta;
+// GET /api/fx-factors: the G10 FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprises, risk beta,
+// terms of trade for AUD/NZD/CAD from the /api/tot-board build;
 // an equal-weight composite with coverage) for the Currencies tab, built in js/terminal/factorScorecardCore.js from data this server already
 // holds: /api/policy-rates, the /api/global-yields series, /api/fair-value (BIS REER), the OANDA daily closes the World tab caches, the COT
 // state, the surprise store and the OANDA retail book, plus FRED VIXCLS for the VIX beta. Every input carries its as-of date. Descriptive only:
@@ -40759,7 +40762,7 @@ async function _fxFactorsBuild() {
   const FS = await import('./js/terminal/factorScorecardCore.js');
   const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
   const syms = [...Object.values(FS.USD_LEG).map(([s]) => s), 'SPX500_USD'];
-  const [pr, yields, fv, cot, surprise, retail, vix, ...bars] = await Promise.all([
+  const [pr, yields, fv, cot, surprise, retail, vix, tot, ...bars] = await Promise.all([
     safe('policy rates', () => _policyRatesNow()),
     safe('yields', () => _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw)),
     safe('fair value', async () => { const r = await _dpFetchFeed({ path: 'fair-value', timeoutMs: 120_000 }); if (!r.json?.ok) throw new Error(r.json?.error ?? r.error ?? `HTTP ${r.httpStatus}`); return r.json; }),
@@ -40772,11 +40775,12 @@ async function _fxFactorsBuild() {
       return { longPct: out, at };
     }),
     safe('VIX', () => _mbCached('fxf_vix', 6, () => _mbFred('VIXCLS', 0.6))),
+    safe('terms of trade', () => _mbCached('totboard', 12, _totBoardBuild)),
     ...syms.map(s => safe(`OANDA ${s}`, () => _wbBars(s))),
   ]);
   const fxBars = Object.fromEntries(syms.slice(0, -1).map((s, i) => [s, bars[i] ?? []]));
   const b = FS.buildScorecard({ policyRates: pr?.rates, y2: Object.fromEntries(Object.entries(yields?.series ?? {}).map(([c, v]) => [c, v.y2])), fairValueRows: fv?.rows, fxBars,
-    spx: bars.at(-1) ?? [], vix, cot, retail: retail?.longPct, surprise: surprise?.byCcy }, { evidence: _DESK_EVIDENCE, now: new Date().toISOString() });
+    spx: bars.at(-1) ?? [], vix, cot, retail: retail?.longPct, surprise: surprise?.byCcy, totRows: tot?.rows }, { evidence: _DESK_EVIDENCE, now: new Date().toISOString() });
   const sources = {
     carry: { from: '/api/policy-rates', fetchedAt: pr?.fetchedAt ?? null, note: 'each bank\'s own published policy rate; the Fed is the midpoint of its target range' },
     ratesMom: { from: '/api/global-yields series', fetchedAt: yields?.at ? new Date(yields.at).toISOString() : null, note: 'FRED DGS2 (US), Bundesbank 2y (EUR), BoE 5y par (UK), MoF (JP), Bank of Canada, RBA; none for NZ or CH' },
@@ -40785,6 +40789,7 @@ async function _fxFactorsBuild() {
     positioning: { from: '/api/cot-state', reportDate: cot?.reportDate ?? null, retailAt: retail?.at ?? null, note: 'CFTC, percentile against its own history; retail = OANDA position book, % of accounts long' },
     surprise: { from: '/api/econ-surprise index', note: 'ForexFactory consensus; FRED vintage actuals for the US' },
     risk: { from: 'OANDA daily closes (FX legs and SPX500_USD); FRED VIXCLS', days: b.riskDays, vixLast: Array.isArray(vix) ? vix.at(-1)?.date ?? null : null },
+    tot: { from: '/api/tot-board (js/termsOfTradeCore.js), read in-process', fetchedAt: tot?.fetchedAt ?? null, note: 'export-weighted commodity index, z against its own three years; AUD, NZD, CAD only' },
   };
   return { ...b, sources, errors };
 }
