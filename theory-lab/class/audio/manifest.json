@@ -535,6 +535,12 @@
    "md5": "bef16523bfd011eec3dc665111ce27d3",
    "timing": "b7a2fc39"
   },
+  "institutional-jump-detection-tests": {
+   "bytes": 7548191,
+   "sha256": "3f1868e0b1c8e26488e382c4a3ef20ee500b344183229c9fa2b86072a8060dda",
+   "md5": "96726b31455b15322de9424bf32d3595",
+   "timing": "2e06e2c5"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
