@@ -409,7 +409,7 @@
   {
    "slug": "fractional-brownian-motion",
    "title": "Fractional Brownian motion and long memory, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "A random walk with a memory dial: the one covariance formula behind the Hurst number, why long memory means correlations that never add up, why no ARMA model can fake it, and ARFIMA's d = H − 0.5. No maths background needed.",
    "lesson": "lessons/fractional-brownian-motion.html"
   },
