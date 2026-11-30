@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Tree — Theory Lab — MacroFX</title>
+<link rel="stylesheet" href="assets/theory.css">
+<link rel="stylesheet" href="assets/tree.css?v=1">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body class="tl-wide tl-tree-page">
+<div id="page">
+  <div class="tl-crumb"><a href="index.html">Theory Lab</a> · Skill tree</div>
+
+  <header class="tt-head">
+    <div class="tl-lbl">Follow a route, or go your own way</div>
+    <h1>Skill tree</h1>
+    <p class="tt-dek"><b>Follow a route:</b> pick a route and its line draws in up to where you are, with the rest of it ahead of you as a dashed line. <b>Go my own way:</b> every route is shown, everything you have read is lit wherever it appears, and green pulses mark the lessons that are open next. Nothing is locked. Click any lesson to open it.</p>
+  </header>
+
+  <div class="tt-bar">
+    <div class="tt-modes" role="tablist" aria-label="Tree mode">
+      <button type="button" id="tt-m-route" role="tab" aria-selected="true" class="on">Follow a route</button>
+      <button type="button" id="tt-m-free" role="tab" aria-selected="false">Go my own way</button>
+    </div>
+    <div class="tt-legend" aria-hidden="true">
+      <span><i class="lg-done"></i>done</span><span><i class="lg-started"></i>started</span><span><i class="lg-open"></i>open next</span><span><i class="lg-ahead"></i>ahead</span><span><i class="lg-gate"></i>stage</span>
+    </div>
+  </div>
+
+  <div class="tt-wrap">
+    <div class="tt-tree" id="tt-tree">
+      <div class="tt-lanes" id="tt-lanes"></div>
+      <div class="tt-scroll" id="tt-scroll"><p class="tt-loading">Loading the routes…</p></div>
+    </div>
+    <aside class="tt-side" id="tt-side" aria-live="polite"></aside>
+  </div>
+
+  <p class="tt-note">A lesson counts as done once you have read 90% of it, the full lesson or its visual guide, the same rule the routes page uses. A lesson that sits on several routes counts on all of them. Progress is kept in this browser; to carry it to another device, use <a href="paths.html#sync">Sync across devices</a>. Each route ends in a capstone you build: see <a href="paths.html">Route deliverables &amp; capstones</a>.</p>
+
+  <div class="tl-footer-nav"><a href="index.html">← Theory Lab start page</a><a href="paths.html">Route deliverables &amp; capstones →</a></div>
+</div>
+<!-- DESK:START --><script>window.TL_DESK = 1;</script><!-- DESK:END -->
+<script src="assets/paths-data.js"></script>
+<!-- DESK:START --><script src="assets/paths-admin.js"></script><!-- DESK:END -->
+<script src="assets/lesson-index.js"></script>
+<script src="assets/tree.js?v=1" defer></script>
+<script src="assets/vark.js?v=2" defer></script>
+</body>
+</html>

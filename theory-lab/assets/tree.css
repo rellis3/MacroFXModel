@@ -1,0 +1,127 @@
+/* Theory Lab skill tree (tree.html, assets/tree.js). Terminal tokens only (terminal-themes.css via theory.css).
+   Colour meanings: purple = done / pressable, green = open next, gold = stage gates, dashed grey = ahead. */
+.tt-head h1{margin:6px 0 10px}
+.tt-dek{color:var(--tx2);max-width:var(--tl-measure);margin:0 0 18px}
+.tt-dek b{color:var(--tx)}
+.tt-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tt-modes{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:3px;flex-wrap:wrap}
+.tt-modes button{all:unset;cursor:pointer;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border-radius:6px;color:var(--tx3)}
+.tt-modes button:hover{color:var(--tx)}
+.tt-modes button.on{background:var(--purbg);color:var(--pur2)}
+.tt-modes button:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.tt-legend{display:flex;gap:6px 14px;flex-wrap:wrap;font:11px/1.4 var(--mono);color:var(--tx3);align-items:center}
+.tt-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-sizing:border-box}
+.tt-legend .lg-done{background:var(--pur)}
+.tt-legend .lg-started{border:2px solid var(--pur)}
+.tt-legend .lg-open{background:var(--up)}
+.tt-legend .lg-ahead{border:2px solid var(--line3)}
+.tt-legend .lg-gate{background:var(--gold);border-radius:2px;transform:rotate(45deg);width:8px;height:8px}
+
+.tt-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+.tt-tree{display:grid;grid-template-columns:112px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0;
+  background:radial-gradient(100% 70% at 0% 0%,rgba(var(--purrgb),.07),transparent 60%),var(--bg1)}
+.tt-lanes{display:flex;flex-direction:column;border-right:1px solid var(--line);background:rgba(var(--bgrgb),.35);min-width:0}
+.tt-lane-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 10px 0 12px;border-left:3px solid transparent;min-width:0;transition:opacity .3s}
+.tt-lane-btn b{font:600 11px/1.2 var(--mono);letter-spacing:.06em;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-lane-btn span{font:10px/1.2 var(--mono);color:var(--tx3);white-space:nowrap}
+.tt-lane-btn:hover b{color:var(--pur2)}
+.tt-lane-btn.sel{border-left-color:var(--lc);background:rgba(var(--purrgb),.08)}
+.tt-lane-btn.sel b{color:var(--tx)}
+.tt-lane-btn.dim{opacity:.45}
+.tt-lane-btn:focus-visible{outline:2px solid var(--pur);outline-offset:-2px}
+.tt-scroll{overflow-x:auto;overflow-y:hidden;min-width:0;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-overflow-scrolling:touch}
+.tt-scroll svg{display:block}
+.tt-loading{font:12px var(--mono);color:var(--tx3);padding:16px}
+
+/* lanes */
+.tt-lane{transition:opacity .3s}
+.tt-lane.dim{opacity:.28}
+.tt-lane.half{opacity:.6}
+.tt-lane-bg{fill:transparent}
+.tt-lane.dim .tt-lane-bg{cursor:pointer}
+.tt-lane.sel .tt-lane-bg{fill:rgba(var(--purrgb),.07)}
+.tt-ghost{fill:none;stroke:var(--tx3);stroke-opacity:.35;stroke-width:1.4;stroke-dasharray:4 5}
+.tt-drawn{fill:none;stroke:var(--lc);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--lcg))}
+.tt-gate line{stroke:var(--gold);stroke-opacity:.28;stroke-dasharray:3 4}
+.tt-gate rect{fill:var(--bg1);stroke:var(--gold);stroke-opacity:.7}
+.tt-gate.lit rect{fill:var(--gold)}
+
+/* nodes */
+.tt-node{cursor:pointer;outline:none}
+.tt-dot{fill:var(--bg1);stroke:var(--line3);stroke-width:2;transition:fill .25s}
+.tt-node.done .tt-dot{fill:var(--lc);stroke:var(--lc)}
+.tt-node.done.pre .tt-dot{fill:var(--bg1)}
+.tt-node.started .tt-dot{stroke:var(--pur)}
+.tt-node.open .tt-dot{fill:var(--up);stroke:var(--up)}
+.tt-ring{fill:none;stroke:var(--lc);stroke-opacity:.35}
+.tt-pulse{fill:none;stroke:var(--up);stroke-width:2;animation:tt-pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tt-pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+.tt-sel{fill:none;stroke:transparent;stroke-width:1.5}
+.tt-hit{fill:transparent}
+.tt-node:hover .tt-dot{stroke:var(--tx)}
+.tt-node.focus .tt-sel,.tt-node:focus-visible .tt-sel{stroke:var(--tx)}
+@media (prefers-reduced-motion:reduce){
+  .tt-pulse{animation:none;opacity:.35}
+  .tt-lane,.tt-lane-btn,.tt-dot{transition:none}
+}
+
+/* sidebar */
+.tt-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tt-box{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg2);display:flex;flex-direction:column;gap:8px;min-width:0}
+.tt-box h3{font:600 15px/1.3 var(--sans);margin:0;color:var(--tx)}
+.tt-box .tl-lbl.up{color:var(--up)}
+.tt-box .tl-lbl.gold{color:var(--gold)}
+.tt-small{font:12px/1.5 var(--sans);color:var(--tx3);margin:0}
+.tt-row{display:flex;justify-content:space-between;gap:8px;font:12px/1.4 var(--mono);color:var(--tx2);align-items:center}
+.tt-row b{color:var(--tx);font-weight:600}
+.tt-row>span:first-child{min-width:0}
+.tt-stage .tt-gem{display:inline-block;width:7px;height:7px;margin-right:8px;transform:rotate(45deg);border:1px solid var(--gold);vertical-align:1px}
+.tt-stage.full .tt-gem{background:var(--gold)}
+.tt-meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.tt-meter i{display:block;height:100%;background:var(--lc,var(--pur));transition:width .8s}
+.tt-stack{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px}
+.tt-stack i{display:block;height:100%;background:var(--lc)}
+.tt-sw{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--lc);margin-right:7px}
+.tt-nx{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);min-width:0}
+.tt-nx:hover{border-color:var(--up)}
+.tt-nx:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+.tt-nx b{font:600 13px/1.35 var(--sans);color:var(--tx)}
+.tt-nx span{font:11px/1.4 var(--mono);color:var(--tx3)}
+.tt-nx span:first-child{color:var(--up)}
+.tt-box .tt-nx{background:transparent}
+.tt-chips{display:flex;gap:6px;flex-wrap:wrap}
+.tt-route-chip{cursor:pointer;background:transparent;text-transform:none;letter-spacing:.02em}
+.tt-route-chip:hover{border-color:var(--pur);color:var(--pur2)}
+.tt-detail{border-color:var(--pur);background:linear-gradient(180deg,rgba(var(--purrgb),.12),var(--bg2))}
+.tt-detail-h{display:flex;justify-content:space-between;align-items:center}
+.tt-x{all:unset;cursor:pointer;font:16px/1 var(--mono);color:var(--tx3);padding:2px 6px;border-radius:5px}
+.tt-x:hover{color:var(--tx);background:var(--bg3)}
+.tt-x:focus-visible{outline:2px solid var(--pur)}
+.tt-fmts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tt-fmt{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;text-decoration:none;min-width:0}
+.tt-fmt b{font:600 13px/1.2 var(--sans);color:var(--pur2)}
+.tt-fmt span{font:10.5px/1.3 var(--mono);color:var(--tx3)}
+.tt-fmt:hover{border-color:var(--pur);background:var(--purbg)}
+.tt-fmt.main{border-color:var(--pur);background:var(--purbg)}
+.tt-fmt:focus-visible,.tt-cap:focus-visible,.tt-paths-link:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.tt-cap{text-decoration:none;gap:5px}
+.tt-cap b{font:600 13.5px/1.35 var(--sans);color:var(--tx)}
+.tt-cap:hover{border-color:var(--gold)}
+.tt-paths-link{font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pur2);text-decoration:none;padding:4px 2px}
+.tt-paths-link:hover{color:var(--tx)}
+.tt-note{font:12px/1.6 var(--sans);color:var(--tx3);max-width:var(--tl-measure);margin:18px 0 0}
+.tt-note a{color:var(--pur2)}
+
+@media (max-width:860px){
+  .tt-wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .tt-tree{grid-template-columns:84px minmax(0,1fr)}
+  .tt-lane-btn{padding:0 6px 0 8px}
+  .tt-lane-btn b{font-size:10px;letter-spacing:.02em}
+  .tt-lane-btn span{font-size:9.5px}
+  .tt-legend{font-size:10.5px;gap:4px 10px}
+  .tt-modes{flex:1 1 100%}
+  .tt-modes button{flex:1;text-align:center}
+  .tl-tree-page .tl-footer-nav{flex-direction:column}
+}

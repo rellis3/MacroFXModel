@@ -18,8 +18,7 @@
   var src = (me && me.src) || '';
   // .../theory-lab/assets/topbar.js -> .../theory-lab/
   var base = src ? src.replace(/assets\/[^\/]*$/, '') : (/\/lessons\//.test(location.pathname) ? '../' : '');
-  // TODO(tree): the Skill tree page (theory-lab/tree.html) is built in a later phase; repoint this to 'tree.html' then.
-  var TREE_HREF = 'paths.html';
+  var TREE_HREF = 'tree.html';
   var DESK_HREF = '/desk-terminal';
   var root = document.documentElement;
 
@@ -113,7 +112,8 @@
   var PAGES = [
     { title: 'Start page', section: 'Theory Lab', href: 'index.html' },
     { title: 'New here? How the Lab works', section: 'Theory Lab', href: 'start.html' },
-    { title: 'Learning paths', section: 'Skill tree', href: 'paths.html' },
+    { title: 'Skill tree: follow a route or go your own way', section: 'Skill tree', href: 'tree.html' },
+    { title: 'Route deliverables & capstones (learning paths)', section: 'Skill tree', href: 'paths.html' },
     { title: 'Practice: the daily drill', section: 'Practice Lab', href: 'practice.html' },
     { title: 'Spot the error', section: 'Practice Lab', href: 'errors.html' },
     { title: 'Trade journal', section: 'Practice Lab', href: 'journal.html' },
