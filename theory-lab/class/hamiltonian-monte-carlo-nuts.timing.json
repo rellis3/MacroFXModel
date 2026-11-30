@@ -1,0 +1,1892 @@
+{
+ "slug": "hamiltonian-monte-carlo-nuts",
+ "hash": "bcf54ca7",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1163.385,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.296,
+     "In the last lesson, on Metropolis-Hastings, a sampler explored a posterior by walking on it."
+    ],
+    [
+     8.576,
+     14.592,
+     "Propose a random nearby step, check how plausible it is, maybe take it, and repeat thousands of times."
+    ]
+   ],
+   "end": 14.592
+  },
+  {
+   "start": 15.342,
+   "sents": [
+    [
+     15.342,
+     16.473,
+     "That works."
+    ],
+    [
+     16.753,
+     18.865,
+     "But it never looks before it leaps."
+    ],
+    [
+     19.145,
+     24.329,
+     "The proposal is a blind jitter, with no idea which way the plausible region runs."
+    ]
+   ],
+   "end": 24.329
+  },
+  {
+   "start": 25.079,
+   "sents": [
+    [
+     25.079,
+     31.756,
+     "This lesson gives the sampler two things it lacked: a push, called momentum, and the slope of the landscape to steer by."
+    ],
+    [
+     32.036,
+     35.257,
+     "That's Hamiltonian Monte Carlo, or HMC."
+    ]
+   ],
+   "end": 35.257
+  },
+  {
+   "start": 36.007,
+   "sents": [
+    [
+     36.007,
+     41.639,
+     "Then NUTS, the No-U-Turn Sampler, removes the one dial that made HMC hard to drive."
+    ],
+    [
+     41.919,
+     45.013,
+     "It's the default sampler in Stan and PyMC."
+    ]
+   ],
+   "end": 45.013
+  },
+  {
+   "start": 46.313,
+   "sents": [
+    [
+     46.313,
+     47.763,
+     "Here's the problem."
+    ],
+    [
+     48.043,
+     51.883,
+     "Real models have many parameters, and they're often tied together."
+    ],
+    [
+     52.163,
+     55.193,
+     "Then the plausible region isn't a round blob."
+    ],
+    [
+     55.473,
+     57.371,
+     "It's a long, thin ridge."
+    ]
+   ],
+   "end": 57.371
+  },
+  {
+   "start": 58.121,
+   "sents": [
+    [
+     58.121,
+     62.665,
+     "Imagine standing on that ridge and taking a random step in any direction."
+    ],
+    [
+     62.945,
+     64.652,
+     "What usually happens?"
+    ],
+    [
+     64.932,
+     66.553,
+     "Pause and decide."
+    ]
+   ],
+   "end": 66.553,
+   "ask": {
+    "q": "On a long, thin ridge, you take a blind random step in any direction. What usually happens?",
+    "at": 66.553,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 74.303,
+   "sents": [
+    [
+     74.303,
+     76.053,
+     "You usually fall off it."
+    ],
+    [
+     76.333,
+     82.007,
+     "Most directions point off the thin ridge, so the step lands somewhere implausible and gets rejected."
+    ]
+   ],
+   "end": 82.007
+  },
+  {
+   "start": 82.757,
+   "sents": [
+    [
+     82.757,
+     85.296,
+     "So you shrink the step to keep it on the ridge."
+    ],
+    [
+     85.576,
+     86.963,
+     "Then you crawl."
+    ],
+    [
+     87.243,
+     91.68,
+     "Here are 25 blind steps, and the walker ends almost where it began."
+    ]
+   ],
+   "end": 91.68
+  },
+  {
+   "start": 92.43,
+   "sents": [
+    [
+     92.43,
+     94.883,
+     "Each sample is then much like the last."
+    ],
+    [
+     95.163,
+     98.961,
+     "Statisticians say the samples are highly autocorrelated."
+    ],
+    [
+     99.241,
+     104.489,
+     "You need a huge number of them to learn as much as a handful of truly independent draws."
+    ]
+   ],
+   "end": 104.489
+  },
+  {
+   "start": 105.789,
+   "sents": [
+    [
+     105.789,
+     108.391,
+     "HMC turns sampling into physics."
+    ],
+    [
+     108.671,
+     112.853,
+     "Start with the posterior: high where a value is plausible, low where it isn't."
+    ],
+    [
+     113.133,
+     115.351,
+     "Here's a simple bell-shaped one."
+    ]
+   ],
+   "end": 115.351
+  },
+  {
+   "start": 116.101,
+   "sents": [
+    [
+     116.101,
+     118.064,
+     "Now flip it upside down."
+    ],
+    [
+     118.344,
+     120.2,
+     "The peak becomes a valley."
+    ],
+    [
+     120.48,
+     123.829,
+     "The most plausible spot is now the bottom of a bowl."
+    ]
+   ],
+   "end": 123.829
+  },
+  {
+   "start": 124.579,
+   "sents": [
+    [
+     124.579,
+     128.526,
+     "Put a marble at your current point, give it a random flick, and let it roll."
+    ],
+    [
+     128.806,
+     132.817,
+     "The slope steers it, so it follows the ground instead of hopping blindly."
+    ]
+   ],
+   "end": 132.817
+  },
+  {
+   "start": 133.567,
+   "sents": [
+    [
+     133.567,
+     136.937,
+     "And a marble naturally lingers near the bottom of a valley."
+    ],
+    [
+     137.217,
+     140.46,
+     "That's exactly where a sampler should spend most of its time."
+    ]
+   ],
+   "end": 140.46
+  },
+  {
+   "start": 141.76,
+   "sents": [
+    [
+     141.76,
+     144.192,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     144.472,
+     147.011,
+     "Theta is the parameter we're sampling."
+    ],
+    [
+     147.291,
+     150.085,
+     "Pi of theta is the target, the posterior."
+    ]
+   ],
+   "end": 150.085
+  },
+  {
+   "start": 150.835,
+   "sents": [
+    [
+     150.835,
+     154.846,
+     "The height of the flipped landscape is called the potential energy, U."
+    ],
+    [
+     155.126,
+     158.134,
+     "It's defined as minus the log of the posterior."
+    ]
+   ],
+   "end": 158.134
+  },
+  {
+   "start": 158.884,
+   "sents": [
+    [
+     158.884,
+     162.127,
+     "Why does a peak of the posterior become a valley of U?"
+    ],
+    [
+     162.407,
+     164.028,
+     "Pause and decide."
+    ]
+   ],
+   "end": 164.028,
+   "ask": {
+    "q": "U(θ) = −log π(θ). Why is a posterior peak a valley (low point) of U?",
+    "at": 164.028,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 171.778,
+   "sents": [
+    [
+     171.778,
+     175.874,
+     "Where pi is high, its log is large, so minus the log is small."
+    ],
+    [
+     176.154,
+     180.421,
+     "High probability means low potential energy, the bottom of a valley."
+    ]
+   ],
+   "end": 180.421
+  },
+  {
+   "start": 181.171,
+   "sents": [
+    [
+     181.171,
+     185.907,
+     "For a standard bell curve, U is just a half times theta squared, plus a constant."
+    ],
+    [
+     186.187,
+     187.637,
+     "A perfect bowl."
+    ]
+   ],
+   "end": 187.637
+  },
+  {
+   "start": 188.937,
+   "sents": [
+    [
+     188.937,
+     190.281,
+     "Next, the push."
+    ],
+    [
+     190.561,
+     194.209,
+     "HMC invents a new variable, p, the momentum."
+    ],
+    [
+     194.489,
+     198.713,
+     "It has one entry per parameter, and no meaning in the original problem."
+    ],
+    [
+     198.993,
+     201.127,
+     "It's purely a computing device."
+    ]
+   ],
+   "end": 201.127
+  },
+  {
+   "start": 201.877,
+   "sents": [
+    [
+     201.877,
+     205.439,
+     "Momentum carries kinetic energy, the energy of speed."
+    ],
+    [
+     205.719,
+     210.647,
+     "This term, a half p M-inverse p, is borrowed straight from classical mechanics."
+    ]
+   ],
+   "end": 210.647
+  },
+  {
+   "start": 211.397,
+   "sents": [
+    [
+     211.397,
+     216.261,
+     "M is the mass matrix, a tuning setting, often just one scale per parameter."
+    ],
+    [
+     216.541,
+     220.765,
+     "With M equal to one, kinetic energy is simply a half p squared."
+    ]
+   ],
+   "end": 220.765
+  },
+  {
+   "start": 221.515,
+   "sents": [
+    [
+     221.515,
+     226.358,
+     "Add the two and you get H, the Hamiltonian: total energy, potential plus kinetic."
+    ],
+    [
+     226.638,
+     232.739,
+     "At the start of every iteration, a fresh momentum is drawn at random, from a Normal with spread set by M."
+    ]
+   ],
+   "end": 232.739
+  },
+  {
+   "start": 234.039,
+   "sents": [
+    [
+     234.039,
+     235.575,
+     "Now let it move."
+    ],
+    [
+     235.855,
+     239.589,
+     "Under exact physics, the total energy H never changes."
+    ],
+    [
+     239.869,
+     242.45,
+     "The marble just trades one kind for the other."
+    ]
+   ],
+   "end": 242.45
+  },
+  {
+   "start": 243.2,
+   "sents": [
+    [
+     243.2,
+     247.531,
+     "Up the side, it's high and slow: lots of potential energy, little speed."
+    ]
+   ],
+   "end": 247.531
+  },
+  {
+   "start": 248.281,
+   "sents": [
+    [
+     248.281,
+     252.611,
+     "At the bottom, it's low and fast: little potential energy, lots of speed."
+    ],
+    [
+     252.891,
+     255.707,
+     "Then it climbs the other side and slows again."
+    ]
+   ],
+   "end": 255.707
+  },
+  {
+   "start": 256.457,
+   "sents": [
+    [
+     256.457,
+     262.217,
+     "Because the energy is fixed, a path that starts in a plausible region stays in sensible territory."
+    ],
+    [
+     262.497,
+     265.761,
+     "It sweeps across the landscape instead of inching along it."
+    ]
+   ],
+   "end": 265.761
+  },
+  {
+   "start": 267.061,
+   "sents": [
+    [
+     267.061,
+     271.669,
+     "A computer can't solve this motion exactly, except for the simplest targets."
+    ],
+    [
+     271.949,
+     277.667,
+     "So HMC simulates it in small steps, with a recipe called the leapfrog integrator."
+    ]
+   ],
+   "end": 277.667
+  },
+  {
+   "start": 278.417,
+   "sents": [
+    [
+     278.417,
+     280.059,
+     "First, a half kick."
+    ],
+    [
+     280.339,
+     284.137,
+     "Nudge the momentum downhill, using the slope at the current spot."
+    ],
+    [
+     284.417,
+     288.299,
+     "The slope is the gradient of U, and epsilon is the step size."
+    ]
+   ],
+   "end": 288.299
+  },
+  {
+   "start": 289.049,
+   "sents": [
+    [
+     289.049,
+     290.756,
+     "Second, a full move."
+    ],
+    [
+     291.036,
+     295.26,
+     "Shift the position, using that half-updated momentum as the speed."
+    ]
+   ],
+   "end": 295.26
+  },
+  {
+   "start": 296.01,
+   "sents": [
+    [
+     296.01,
+     299.978,
+     "Third, another half kick, this time using the slope at the new spot."
+    ]
+   ],
+   "end": 299.978
+  },
+  {
+   "start": 300.728,
+   "sents": [
+    [
+     300.728,
+     302.797,
+     "Half nudge, move, half nudge."
+    ],
+    [
+     303.077,
+     305.189,
+     "That order is not an accident."
+    ],
+    [
+     305.469,
+     311.869,
+     "It makes the simulation reversible, like a flipbook: play the pages backward and you retrace the exact same path."
+    ],
+    [
+     312.149,
+     316.053,
+     "It also preserves volume, and the final check depends on both."
+    ]
+   ],
+   "end": 316.053
+  },
+  {
+   "start": 317.353,
+   "sents": [
+    [
+     317.353,
+     320.169,
+     "One leapfrog step is a small, cheap move."
+    ],
+    [
+     320.449,
+     327.532,
+     "HMC chains L of them together, so the momentum drawn at the start carries the point along a long, connected path."
+    ]
+   ],
+   "end": 327.532
+  },
+  {
+   "start": 328.282,
+   "sents": [
+    [
+     328.282,
+     334.597,
+     "In practice, the trailing half kick of one step and the leading half kick of the next are merged into one full kick."
+    ],
+    [
+     334.877,
+     339.655,
+     "So it runs: half kick, then move and full kick, again and again, and a half kick to finish."
+    ]
+   ],
+   "end": 339.655
+  },
+  {
+   "start": 340.405,
+   "sents": [
+    [
+     340.405,
+     344.459,
+     "The end of that path, a new position and momentum, is the proposal."
+    ],
+    [
+     344.739,
+     346.68,
+     "It's not one small jitter."
+    ],
+    [
+     346.96,
+     351.312,
+     "It's the endpoint of a whole journey, shaped by the slope the entire way."
+    ]
+   ],
+   "end": 351.312
+  },
+  {
+   "start": 352.612,
+   "sents": [
+    [
+     352.612,
+     355.684,
+     "Let's roll one by hand, with the lesson's numbers."
+    ],
+    [
+     355.964,
+     361.831,
+     "The target is the standard bell curve, so U is a half theta squared, and its slope is simply theta."
+    ]
+   ],
+   "end": 361.831
+  },
+  {
+   "start": 362.581,
+   "sents": [
+    [
+     362.581,
+     366.549,
+     "Take mass one, step size 0.3, and three leapfrog steps."
+    ],
+    [
+     366.829,
+     371.735,
+     "Start at theta equals 1.0, with a drawn momentum of 0.5."
+    ]
+   ],
+   "end": 371.735
+  },
+  {
+   "start": 372.485,
+   "sents": [
+    [
+     372.485,
+     373.915,
+     "Here's a question."
+    ],
+    [
+     374.195,
+     376.819,
+     "At theta equals one, the slope is one."
+    ],
+    [
+     377.099,
+     380.555,
+     "The half kick subtracts 0.15 times the slope."
+    ],
+    [
+     380.835,
+     383.587,
+     "What's the momentum after the first half kick?"
+    ],
+    [
+     383.867,
+     385.552,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 385.552,
+   "ask": {
+    "q": "p₀ = 0.5, slope at θ = 1 is 1, and the half kick is p − 0.15 × slope. What is the new p?",
+    "at": 385.552,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 394.302,
+   "sents": [
+    [
+     394.302,
+     399.038,
+     "It's 0.5 minus 0.15, which is 0.35."
+    ],
+    [
+     399.318,
+     404.459,
+     "The slope pulls the marble back toward the valley floor at zero, so its outward speed drops."
+    ]
+   ],
+   "end": 404.459
+  },
+  {
+   "start": 405.759,
+   "sents": [
+    [
+     405.759,
+     407.317,
+     "Leapfrog step one."
+    ],
+    [
+     407.597,
+     413.378,
+     "Move: 1.0 plus 0.3 times 0.35 gives 1.105."
+    ],
+    [
+     413.658,
+     422.106,
+     "Full kick with the slope at the new spot: 0.35 minus 0.3 times 1.105 leaves 0.0185."
+    ]
+   ],
+   "end": 422.106
+  },
+  {
+   "start": 422.856,
+   "sents": [
+    [
+     422.856,
+     423.944,
+     "Step two."
+    ],
+    [
+     424.224,
+     433.312,
+     "Move: 1.105 plus 0.3 times 0.0185 gives about 1.1106, the highest point of the roll."
+    ],
+    [
+     433.592,
+     441.656,
+     "Full kick: 0.0185 minus 0.3 times 1.1106 gives minus 0.3147."
+    ]
+   ],
+   "end": 441.656
+  },
+  {
+   "start": 442.406,
+   "sents": [
+    [
+     442.406,
+     444.454,
+     "The momentum has flipped sign."
+    ],
+    [
+     444.734,
+     449.47,
+     "That's exactly what rolling up one side of a valley and starting to fall back looks like."
+    ]
+   ],
+   "end": 449.47
+  },
+  {
+   "start": 450.22,
+   "sents": [
+    [
+     450.22,
+     451.393,
+     "Step three."
+    ],
+    [
+     451.673,
+     459.332,
+     "Move: 1.1106 plus 0.3 times minus 0.3147 gives 1.0162."
+    ],
+    [
+     459.612,
+     469.041,
+     "Final half kick: minus 0.3147 minus 0.15 times 1.0162 gives minus 0.4671."
+    ]
+   ],
+   "end": 469.041
+  },
+  {
+   "start": 469.791,
+   "sents": [
+    [
+     469.791,
+     475.999,
+     "So the proposal is theta 1.0162, momentum minus 0.4671."
+    ],
+    [
+     476.279,
+     482.039,
+     "The point topped out near 1.11 and is now rolling back down, picking up speed toward the floor."
+    ]
+   ],
+   "end": 482.039
+  },
+  {
+   "start": 483.339,
+   "sents": [
+    [
+     483.339,
+     487.841,
+     "Leapfrog is an approximation, so it doesn't keep the energy perfectly fixed."
+    ],
+    [
+     488.121,
+     490.531,
+     "Small errors build up over the steps."
+    ],
+    [
+     490.811,
+     495.249,
+     "Like a video-game marble that gains or loses a little oomph from rounding."
+    ]
+   ],
+   "end": 495.249
+  },
+  {
+   "start": 495.999,
+   "sents": [
+    [
+     495.999,
+     501.972,
+     "So HMC treats the whole path as one proposal and accepts its end with this probability."
+    ]
+   ],
+   "end": 501.972
+  },
+  {
+   "start": 502.722,
+   "sents": [
+    [
+     502.722,
+     505.389,
+     "This is the energy at the start of the path."
+    ]
+   ],
+   "end": 505.389
+  },
+  {
+   "start": 506.139,
+   "sents": [
+    [
+     506.139,
+     509.872,
+     "And this is the energy at the end, after L leapfrog steps."
+    ],
+    [
+     510.152,
+     513.117,
+     "The difference is exactly how much energy leaked."
+    ]
+   ],
+   "end": 513.117
+  },
+  {
+   "start": 513.867,
+   "sents": [
+    [
+     513.867,
+     515.297,
+     "Here's a question."
+    ],
+    [
+     515.577,
+     519.374,
+     "Suppose leapfrog were perfect, so the energy didn't leak at all."
+    ],
+    [
+     519.654,
+     521.254,
+     "What would alpha be?"
+    ],
+    [
+     521.534,
+     523.155,
+     "Pause and decide."
+    ]
+   ],
+   "end": 523.155,
+   "ask": {
+    "q": "If leapfrog conserved H exactly, so start and end energy were equal, what would α be?",
+    "at": 523.155,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 530.905,
+   "sents": [
+    [
+     530.905,
+     532.911,
+     "It would be one, every time."
+    ],
+    [
+     533.191,
+     539.057,
+     "Equal energies make the exponent zero, e to the zero is one, and every proposal is accepted."
+    ],
+    [
+     539.337,
+     544.692,
+     "Because leapfrog only nearly conserves H, alpha sits close to one, not always at it."
+    ]
+   ],
+   "end": 544.692
+  },
+  {
+   "start": 545.442,
+   "sents": [
+    [
+     545.442,
+     551.181,
+     "Accept, and the chain moves to the end point; the momentum is thrown away and redrawn next time."
+    ],
+    [
+     551.461,
+     555.727,
+     "Reject, and the chain stays put, just like plain Metropolis-Hastings."
+    ],
+    [
+     556.007,
+     560.594,
+     "Leapfrog's reversibility is what makes this one check enough for an exact sample."
+    ]
+   ],
+   "end": 560.594
+  },
+  {
+   "start": 561.894,
+   "sents": [
+    [
+     561.894,
+     563.43,
+     "Back to our example."
+    ],
+    [
+     563.71,
+     569.449,
+     "At the start, H is a half times 1.0 squared, plus a half times 0.5 squared."
+    ],
+    [
+     569.729,
+     574.55,
+     "That's 0.5 plus 0.125, or 0.625."
+    ]
+   ],
+   "end": 574.55
+  },
+  {
+   "start": 575.3,
+   "sents": [
+    [
+     575.3,
+     582.02,
+     "At the end, a half times 1.0162 squared, plus a half times 0.4671 squared."
+    ],
+    [
+     582.3,
+     588.38,
+     "That's 0.5163 plus 0.1091, about 0.6254."
+    ]
+   ],
+   "end": 588.38
+  },
+  {
+   "start": 589.13,
+   "sents": [
+    [
+     589.13,
+     592.501,
+     "The gap is minus 0.00037."
+    ],
+    [
+     592.781,
+     598.989,
+     "So alpha is e to the minus 0.00037, which is 0.9996."
+    ],
+    [
+     599.269,
+     602.383,
+     "Better than a 99% chance of accepting."
+    ]
+   ],
+   "end": 602.383
+  },
+  {
+   "start": 603.133,
+   "sents": [
+    [
+     603.133,
+     606.888,
+     "That tiny gap is the leapfrog error, and this check corrects for it."
+    ],
+    [
+     607.168,
+     614.208,
+     "One more thing: the net move here is small, 1.0 to 1.02, only because three steps is a short roll."
+    ],
+    [
+     614.488,
+     617.368,
+     "The point turned round and is already heading back."
+    ]
+   ],
+   "end": 617.368
+  },
+  {
+   "start": 618.668,
+   "sents": [
+    [
+     618.668,
+     620.332,
+     "Now back to the ridge."
+    ],
+    [
+     620.612,
+     624.644,
+     "Here are those 25 blind random-walk steps again, in red."
+    ],
+    [
+     624.924,
+     627.761,
+     "Direction-blind, they barely leave their corner."
+    ]
+   ],
+   "end": 627.761
+  },
+  {
+   "start": 628.511,
+   "sents": [
+    [
+     628.511,
+     634.058,
+     "And here is one single HMC proposal, 36 leapfrog steps, from the same start."
+    ],
+    [
+     634.338,
+     638.071,
+     "The slope steers it along the ridge, so it travels the whole length."
+    ]
+   ],
+   "end": 638.071
+  },
+  {
+   "start": 638.821,
+   "sents": [
+    [
+     638.821,
+     641.616,
+     "And it's still accepted with high probability."
+    ],
+    [
+     641.896,
+     646.675,
+     "In this simulation, alpha is about 0.9997, close to one."
+    ]
+   ],
+   "end": 646.675
+  },
+  {
+   "start": 647.425,
+   "sents": [
+    [
+     647.425,
+     654.827,
+     "More distance per proposal, at a similar high acceptance rate, means far less autocorrelation for the same computing budget."
+    ],
+    [
+     655.107,
+     657.497,
+     "That's the problem we started with, fixed."
+    ]
+   ],
+   "end": 657.497
+  },
+  {
+   "start": 658.247,
+   "sents": [
+    [
+     658.247,
+     660.081,
+     "Look at the far tip, though."
+    ],
+    [
+     660.361,
+     663.455,
+     "The path reached the end of the ridge and started back."
+    ],
+    [
+     663.735,
+     665.185,
+     "Hold that thought."
+    ]
+   ],
+   "end": 665.185
+  },
+  {
+   "start": 666.485,
+   "sents": [
+    [
+     666.485,
+     671.669,
+     "HMC still has a hard dial: the trajectory length, L, the number of leapfrog steps."
+    ],
+    [
+     671.949,
+     676.472,
+     "Too short, and the path barely gets going, so the proposal lands near the start."
+    ],
+    [
+     676.752,
+     679.12,
+     "The slope's information is wasted."
+    ]
+   ],
+   "end": 679.12
+  },
+  {
+   "start": 679.87,
+   "sents": [
+    [
+     679.87,
+     685.587,
+     "Too long, and it loops back, like a ball that rolls up one side of a bowl, down, and up the other side."
+    ],
+    [
+     685.867,
+     690.646,
+     "Every extra step is a real gradient calculation, spent retracing ground."
+    ]
+   ],
+   "end": 690.646
+  },
+  {
+   "start": 691.396,
+   "sents": [
+    [
+     691.396,
+     693.401,
+     "Try the lesson's own puzzle."
+    ],
+    [
+     693.681,
+     698.055,
+     "Same start, same step size, but roll for seven steps instead of three."
+    ],
+    [
+     698.335,
+     700.404,
+     "Where does the proposal land?"
+    ],
+    [
+     700.684,
+     704.609,
+     "Further up the slope, back through the valley floor, or exactly at the start?"
+    ],
+    [
+     704.889,
+     706.511,
+     "Pause and decide."
+    ]
+   ],
+   "end": 706.511,
+   "ask": {
+    "q": "Same start (θ = 1, p = 0.5, ε = 0.3) but L = 7 steps. Further up the slope, back through the valley near 0, or exactly back at 1.0?",
+    "at": 706.511,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 715.261,
+   "sents": [
+    [
+     715.261,
+     716.818,
+     "Back through the valley."
+    ],
+    [
+     717.098,
+     722.922,
+     "Theta star is about minus 0.08, with momentum about minus 1.11."
+    ],
+    [
+     723.202,
+     729.922,
+     "The point topped out near 1.11, rolled back past its start, and just crossed the floor at close to full speed."
+    ]
+   ],
+   "end": 729.922
+  },
+  {
+   "start": 730.672,
+   "sents": [
+    [
+     730.672,
+     734.789,
+     "The path started heading back toward where it began after only two steps."
+    ],
+    [
+     735.069,
+     738.76,
+     "The extra steps just carry it through and away on the other side."
+    ],
+    [
+     739.04,
+     744.971,
+     "And the right L changes from place to place in the landscape, so one fixed number rarely works everywhere."
+    ]
+   ],
+   "end": 744.971
+  },
+  {
+   "start": 746.271,
+   "sents": [
+    [
+     746.271,
+     748.959,
+     "The No-U-Turn Sampler removes that dial."
+    ],
+    [
+     749.239,
+     756.215,
+     "Instead of a fixed number of steps, it grows the path, forward and backward in simulated time, doubling its length each round."
+    ]
+   ],
+   "end": 756.215
+  },
+  {
+   "start": 756.965,
+   "sents": [
+    [
+     756.965,
+     762.554,
+     "After each doubling, it asks one question: has the path started turning back toward where it began?"
+    ]
+   ],
+   "end": 762.554
+  },
+  {
+   "start": 763.304,
+   "sents": [
+    [
+     763.304,
+     769.085,
+     "It checks with a dot product: compare the direction the path has travelled with the momentum at its ends."
+    ],
+    [
+     769.365,
+     771.563,
+     "Still pointing outward, keep going."
+    ],
+    [
+     771.843,
+     773.891,
+     "Pointing back, that's a U-turn."
+    ]
+   ],
+   "end": 773.891
+  },
+  {
+   "start": 774.641,
+   "sents": [
+    [
+     774.641,
+     781.702,
+     "Then it picks the proposal from the states already on the path, weighted so the whole procedure still samples exactly from the target."
+    ],
+    [
+     781.982,
+     785.929,
+     "The proof of that weighting is the hard part of the original paper."
+    ],
+    [
+     786.209,
+     788.854,
+     "The lesson, and this class, take it as given."
+    ]
+   ],
+   "end": 788.854
+  },
+  {
+   "start": 789.604,
+   "sents": [
+    [
+     789.604,
+     793.252,
+     "In plain words: nobody guesses the rolling time in advance."
+    ],
+    [
+     793.532,
+     796.433,
+     "The marble's own path tells NUTS when to stop."
+    ]
+   ],
+   "end": 796.433
+  },
+  {
+   "start": 797.733,
+   "sents": [
+    [
+     797.733,
+     801.744,
+     "In practice, nobody runs HMC with a hand-picked L any more."
+    ],
+    [
+     802.024,
+     803.731,
+     "NUTS has replaced it."
+    ],
+    [
+     804.011,
+     806.571,
+     "Here's what people actually tune and check."
+    ]
+   ],
+   "end": 806.571
+  },
+  {
+   "start": 807.321,
+   "sents": [
+    [
+     807.321,
+     808.963,
+     "One, the step size."
+    ],
+    [
+     809.243,
+     819.185,
+     "Stan and PyMC both run an automatic warm-up that adjusts epsilon to hit a target acceptance rate, commonly around 0.8, before real sampling starts."
+    ]
+   ],
+   "end": 819.185
+  },
+  {
+   "start": 819.935,
+   "sents": [
+    [
+     819.935,
+     821.641,
+     "Two, the mass matrix."
+    ],
+    [
+     821.921,
+     830.113,
+     "It's estimated from early draws, so momentum weighs each parameter roughly in line with how that parameter's posterior is actually scaled."
+    ]
+   ],
+   "end": 830.113
+  },
+  {
+   "start": 830.863,
+   "sents": [
+    [
+     830.863,
+     832.591,
+     "Three, divergences."
+    ],
+    [
+     832.871,
+     840.701,
+     "When the leapfrog energy error blows up mid-path, usually where the curvature is very sharp, the sampler flags a divergent transition."
+    ],
+    [
+     840.981,
+     844.031,
+     "Plain Metropolis and Gibbs have no such warning."
+    ]
+   ],
+   "end": 844.031
+  },
+  {
+   "start": 844.781,
+   "sents": [
+    [
+     844.781,
+     849.496,
+     "Four, the same checks as before: trace plots, R-hat and effective sample size."
+    ],
+    [
+     849.776,
+     854.085,
+     "NUTS changes how proposals are made, not what a trustworthy chain means."
+    ]
+   ],
+   "end": 854.085
+  },
+  {
+   "start": 855.385,
+   "sents": [
+    [
+     855.385,
+     857.412,
+     "Where does this matter most?"
+    ],
+    [
+     857.692,
+     865.607,
+     "Recall the hierarchical model: several groups, each with its own parameter, theta j, all drawn from a shared bell curve with spread tau."
+    ]
+   ],
+   "end": 865.607
+  },
+  {
+   "start": 866.357,
+   "sents": [
+    [
+     866.357,
+     869.066,
+     "Its posterior often has a funnel shape."
+    ],
+    [
+     869.346,
+     875.021,
+     "When tau, the spread between groups, is small, every group's value is pinned in a very narrow range."
+    ],
+    [
+     875.301,
+     878.437,
+     "When tau is larger, the range opens wide."
+    ]
+   ],
+   "end": 878.437
+  },
+  {
+   "start": 879.187,
+   "sents": [
+    [
+     879.187,
+     883.347,
+     "Gibbs sampling moves one parameter at a time, holding the rest fixed."
+    ],
+    [
+     883.627,
+     887.211,
+     "In the narrow neck, each one-at-a-time update is nearly stuck."
+    ],
+    [
+     887.491,
+     892.12,
+     "The chain can sit for thousands of iterations, R-hat never settling near one."
+    ]
+   ],
+   "end": 892.12
+  },
+  {
+   "start": 892.87,
+   "sents": [
+    [
+     892.87,
+     898.886,
+     "NUTS sees the whole funnel through its gradient, so a path can follow the neck's curve instead of hitting it edge-on."
+    ],
+    [
+     899.166,
+     904.137,
+     "It reaches a usable effective sample size in a small fraction of the iterations."
+    ],
+    [
+     904.417,
+     907.062,
+     "That's the mechanics, not a model built here."
+    ]
+   ],
+   "end": 907.062
+  },
+  {
+   "start": 908.362,
+   "sents": [
+    [
+     908.362,
+     910.922,
+     "A practice scenario, not a real event."
+    ],
+    [
+     911.202,
+     915.853,
+     "You fit a hierarchical model pooling a dozen currency pairs' carry returns."
+    ],
+    [
+     916.133,
+     921.125,
+     "NUTS finishes, but reports several divergences, mostly in the funnel's narrow neck."
+    ],
+    [
+     921.405,
+     923.325,
+     "The averages look sensible."
+    ]
+   ],
+   "end": 923.325
+  },
+  {
+   "start": 924.075,
+   "sents": [
+    [
+     924.075,
+     925.355,
+     "Ignore it?"
+    ],
+    [
+     925.635,
+     927.064,
+     "Switch to Gibbs?"
+    ],
+    [
+     927.344,
+     929.2,
+     "Run four times longer?"
+    ],
+    [
+     929.48,
+     932.552,
+     "Or treat the fit as untrusted and fix the neck?"
+    ],
+    [
+     932.832,
+     934.453,
+     "Pause and decide."
+    ]
+   ],
+   "end": 934.453,
+   "ask": {
+    "q": "Divergences cluster in the funnel's neck. Ignore, switch to Gibbs, run 4× longer, or treat the fit as untrusted and fix the neck?",
+    "at": 934.453,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 943.203,
+   "sents": [
+    [
+     943.203,
+     945.017,
+     "Treat it as untrusted."
+    ],
+    [
+     945.297,
+     955.707,
+     "Lower the step size by targeting a higher acceptance rate, or rewrite the model so the neck is easier to cross, then check divergences, R-hat and effective sample size again."
+    ]
+   ],
+   "end": 955.707
+  },
+  {
+   "start": 956.457,
+   "sents": [
+    [
+     956.457,
+     957.887,
+     "The others fail."
+    ],
+    [
+     958.167,
+     960.087,
+     "It ran is not it worked."
+    ],
+    [
+     960.367,
+     964.207,
+     "Gibbs struggles with exactly this funnel, it just doesn't report it."
+    ],
+    [
+     964.487,
+     967.26,
+     "And more draws don't fix a geometry problem."
+    ]
+   ],
+   "end": 967.26
+  },
+  {
+   "start": 968.56,
+   "sents": [
+    [
+     968.56,
+     969.947,
+     "Four pitfalls."
+    ],
+    [
+     970.227,
+     971.912,
+     "First, the step size."
+    ],
+    [
+     972.192,
+     976.651,
+     "Too small, and every path needs many more gradient steps to reach its U-turn."
+    ],
+    [
+     976.931,
+     983.288,
+     "Too large, and energy stops being conserved, acceptance collapses, or the sampler reports divergences."
+    ]
+   ],
+   "end": 983.288
+  },
+  {
+   "start": 984.038,
+   "sents": [
+    [
+     984.038,
+     986.598,
+     "Second, a badly scaled mass matrix."
+    ],
+    [
+     986.878,
+     994.963,
+     "Treat a parameter that varies by thousands like one that varies by hundredths, and the momentum flies off in the badly scaled direction."
+    ]
+   ],
+   "end": 994.963
+  },
+  {
+   "start": 995.713,
+   "sents": [
+    [
+     995.713,
+     998.017,
+     "Third, it needs a smooth landscape."
+    ],
+    [
+     998.297,
+     1000.281,
+     "No gradient, no marble."
+    ],
+    [
+     1000.561,
+     1005.852,
+     "Discrete parameters, or a likelihood with a hard kink, need a different sampler or a rewrite."
+    ]
+   ],
+   "end": 1005.852
+  },
+  {
+   "start": 1006.602,
+   "sents": [
+    [
+     1006.602,
+     1010.165,
+     "Fourth, ran without error is not the posterior is correct."
+    ],
+    [
+     1010.445,
+     1012.706,
+     "The diagnostics reduce risk."
+    ],
+    [
+     1012.986,
+     1016.485,
+     "They don't prove the model is right, or that it predicts anything."
+    ]
+   ],
+   "end": 1016.485
+  },
+  {
+   "start": 1017.785,
+   "sents": [
+    [
+     1017.785,
+     1019.449,
+     "Where did this come from?"
+    ],
+    [
+     1019.729,
+     1023.846,
+     "HMC was invented for lattice physics in 1987."
+    ],
+    [
+     1024.126,
+     1028.307,
+     "For years it stayed an expert's tool, because of those hand-tuned dials."
+    ]
+   ],
+   "end": 1028.307
+  },
+  {
+   "start": 1029.057,
+   "sents": [
+    [
+     1029.057,
+     1035.308,
+     "Hoffman and Gelman's No-U-Turn Sampler, from 2011 to 2014, removed most of the tuning."
+    ],
+    [
+     1035.588,
+     1041.199,
+     "It became the default engine of Stan in 2012 and of PyMC3 in 2016."
+    ]
+   ],
+   "end": 1041.199
+  },
+  {
+   "start": 1041.949,
+   "sents": [
+    [
+     1041.949,
+     1045.255,
+     "Those open-source tools are how it reached quant research."
+    ],
+    [
+     1045.535,
+     1053.322,
+     "Quantopian's open-source pyfolio, for example, shipped a Bayesian tear sheet for strategy returns built on PyMC3."
+    ]
+   ],
+   "end": 1053.322
+  },
+  {
+   "start": 1054.072,
+   "sents": [
+    [
+     1054.072,
+     1063.459,
+     "Why it mattered: once a desk's models grew, pooling dozens of instruments, or tracking a hidden volatility path as long as the data, older samplers slowed to a crawl."
+    ],
+    [
+     1063.739,
+     1066.811,
+     "Sometimes they even looked converged when they weren't."
+    ]
+   ],
+   "end": 1066.811
+  },
+  {
+   "start": 1067.561,
+   "sents": [
+    [
+     1067.561,
+     1069.886,
+     "Today it's a research-stage tool."
+    ],
+    [
+     1070.166,
+     1078.913,
+     "It fits hierarchical, stochastic-volatility and regime models fast enough to refit regularly, and its diagnostics say when a fit shouldn't be trusted."
+    ]
+   ],
+   "end": 1078.913
+  },
+  {
+   "start": 1080.213,
+   "sents": [
+    [
+     1080.213,
+     1082.346,
+     "The lesson is marked concept."
+    ],
+    [
+     1082.626,
+     1086.509,
+     "It's explained, not something this project has built or validated."
+    ],
+    [
+     1086.789,
+     1091.845,
+     "A search of the code finds no HMC or NUTS sampler here, and no ledger entry."
+    ],
+    [
+     1092.125,
+     1094.173,
+     "There's no desk test to report."
+    ]
+   ],
+   "end": 1094.173
+  },
+  {
+   "start": 1094.923,
+   "sents": [
+    [
+     1094.923,
+     1097.973,
+     "And it's a sampling algorithm, not a trading signal."
+    ],
+    [
+     1098.253,
+     1103.501,
+     "Whatever model you fit with it still has to earn its keep out of sample, like every other idea."
+    ]
+   ],
+   "end": 1103.501
+  },
+  {
+   "start": 1104.251,
+   "sents": [
+    [
+     1104.251,
+     1105.638,
+     "Why care, then?"
+    ],
+    [
+     1105.918,
+     1114.067,
+     "The models that describe markets best, with hidden volatility, regimes and many pooled instruments, are the ones older samplers fit badly."
+    ],
+    [
+     1114.347,
+     1116.502,
+     "NUTS is what makes them usable."
+    ]
+   ],
+   "end": 1116.502
+  },
+  {
+   "start": 1117.802,
+   "sents": [
+    [
+     1117.802,
+     1119.018,
+     "Let's recap."
+    ],
+    [
+     1119.298,
+     1123.693,
+     "Flip the posterior into a valley, add a random push, and let the slope steer."
+    ],
+    [
+     1123.973,
+     1128.474,
+     "One HMC proposal travels far, where a blind random walk crawls."
+    ]
+   ],
+   "end": 1128.474
+  },
+  {
+   "start": 1129.224,
+   "sents": [
+    [
+     1129.224,
+     1132.659,
+     "Leapfrog simulates the roll: half kick, move, half kick."
+    ],
+    [
+     1132.939,
+     1135.648,
+     "One energy check at the end makes it exact."
+    ],
+    [
+     1135.928,
+     1142.84,
+     "In our example, 0.625 to 0.6254, so alpha is 0.9996."
+    ]
+   ],
+   "end": 1142.84
+  },
+  {
+   "start": 1143.59,
+   "sents": [
+    [
+     1143.59,
+     1146.961,
+     "And NUTS stops the roll at the U-turn, so nobody picks L."
+    ],
+    [
+     1147.241,
+     1152.105,
+     "Step size and mass matrix still matter, and divergences are a warning to heed."
+    ]
+   ],
+   "end": 1152.105
+  },
+  {
+   "start": 1152.855,
+   "sents": [
+    [
+     1152.855,
+     1159.276,
+     "The full lesson has a live leapfrog calculator you can edit, and three practice rounds with less help each time."
+    ],
+    [
+     1159.556,
+     1160.985,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1160.985
+  }
+ ]
+}
