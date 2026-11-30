@@ -1,0 +1,2090 @@
+{
+ "slug": "arima-var",
+ "hash": "38d077ed",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1168.682,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.973,
+     "In the mean reversion class, one series was pulled back toward one average."
+    ],
+    [
+     7.253,
+     9.536,
+     "One number, phi, said how strongly."
+    ]
+   ],
+   "end": 9.536
+  },
+  {
+   "start": 10.286,
+   "sents": [
+    [
+     10.286,
+     12.099,
+     "That model is useful."
+    ],
+    [
+     12.379,
+     14.939,
+     "But it has two blind spots built into it."
+    ]
+   ],
+   "end": 14.939
+  },
+  {
+   "start": 15.689,
+   "sents": [
+    [
+     15.689,
+     18.121,
+     "First, it only remembers yesterday."
+    ],
+    [
+     18.401,
+     20.385,
+     "Nothing further back counts."
+    ]
+   ],
+   "end": 20.385
+  },
+  {
+   "start": 21.135,
+   "sents": [
+    [
+     21.135,
+     23.781,
+     "Second, it only knows about one series."
+    ],
+    [
+     24.061,
+     27.986,
+     "There's no second variable in it, nothing that could lead or follow."
+    ]
+   ],
+   "end": 27.986
+  },
+  {
+   "start": 28.736,
+   "sents": [
+    [
+     28.736,
+     30.571,
+     "This class fixes both."
+    ],
+    [
+     30.851,
+     33.56,
+     "ARIMA gives one series a longer memory."
+    ],
+    [
+     33.84,
+     36.571,
+     "VAR models several series at once."
+    ],
+    [
+     36.851,
+     38.557,
+     "We'll take them in turn."
+    ]
+   ],
+   "end": 38.557
+  },
+  {
+   "start": 39.857,
+   "sents": [
+    [
+     39.857,
+     42.823,
+     "Picture a ball tied to a post by a rubber band."
+    ],
+    [
+     43.103,
+     46.388,
+     "Random pushes jostle it, and the band pulls it back."
+    ],
+    [
+     46.668,
+     48.332,
+     "That's the simple model."
+    ]
+   ],
+   "end": 48.332
+  },
+  {
+   "start": 49.082,
+   "sents": [
+    [
+     49.082,
+     51.386,
+     "ARIMA adds two pieces of physics."
+    ],
+    [
+     51.666,
+     53.565,
+     "First, a fading echo."
+    ],
+    [
+     53.845,
+     59.05,
+     "A push from a few moments ago can still nudge the ball now, even after it's back near the post."
+    ]
+   ],
+   "end": 59.05
+  },
+  {
+   "start": 59.8,
+   "sents": [
+    [
+     59.8,
+     63.555,
+     "Second, sometimes the post itself is sliding across the floor."
+    ],
+    [
+     63.835,
+     66.757,
+     "Pulling back toward a moving post makes no sense."
+    ],
+    [
+     67.037,
+     70.045,
+     "So you track the post's drift and take it out first."
+    ]
+   ],
+   "end": 70.045
+  },
+  {
+   "start": 70.795,
+   "sents": [
+    [
+     70.795,
+     72.907,
+     "VAR is a different picture."
+    ],
+    [
+     73.187,
+     78.009,
+     "Two balls, each on its own post, and also tied to each other by a second band."
+    ]
+   ],
+   "end": 78.009
+  },
+  {
+   "start": 78.759,
+   "sents": [
+    [
+     78.759,
+     81.639,
+     "Tug one, and the other may feel it a moment later."
+    ],
+    [
+     81.919,
+     85.673,
+     "You can't tell which way the band pulls by watching one ball alone."
+    ]
+   ],
+   "end": 85.673
+  },
+  {
+   "start": 86.973,
+   "sents": [
+    [
+     86.973,
+     88.467,
+     "Start with memory."
+    ],
+    [
+     88.747,
+     95.851,
+     "AR(1) says today is a constant, plus a fraction of yesterday, plus a fresh shock, epsilon: a surprise with no pattern."
+    ]
+   ],
+   "end": 95.851
+  },
+  {
+   "start": 96.601,
+   "sents": [
+    [
+     96.601,
+     105.39,
+     "Now let today depend on several past days, each with its own weight: phi one for yesterday, phi two for the day before, up to phi p for p days back."
+    ]
+   ],
+   "end": 105.39
+  },
+  {
+   "start": 106.14,
+   "sents": [
+    [
+     106.14,
+     109.511,
+     "That's AR(p), an autoregressive model of order p."
+    ],
+    [
+     109.791,
+     113.823,
+     "Autoregressive just means the series is regressed on its own past."
+    ]
+   ],
+   "end": 113.823
+  },
+  {
+   "start": 114.573,
+   "sents": [
+    [
+     114.573,
+     116.301,
+     "Here's the subtle part."
+    ],
+    [
+     116.581,
+     121.359,
+     "Each phi measures what that day adds once you already know all the days in between."
+    ],
+    [
+     121.639,
+     124.413,
+     "Not simply whether it's correlated with today."
+    ]
+   ],
+   "end": 124.413
+  },
+  {
+   "start": 125.163,
+   "sents": [
+    [
+     125.163,
+     131.093,
+     "That what's-new question is exactly what the PACF measures, the plot from the stationarity class."
+    ],
+    [
+     131.373,
+     134.04,
+     "So the PACF is how you choose p."
+    ]
+   ],
+   "end": 134.04
+  },
+  {
+   "start": 135.34,
+   "sents": [
+    [
+     135.34,
+     139.948,
+     "Here's the textbook picture of an AR(2), a series that remembers two days."
+    ]
+   ],
+   "end": 139.948
+  },
+  {
+   "start": 140.698,
+   "sents": [
+    [
+     140.698,
+     145.306,
+     "The PACF shows real spikes at lags one and two, then drops to zero."
+    ],
+    [
+     145.586,
+     147.826,
+     "It cuts off at two, so p is two."
+    ]
+   ],
+   "end": 147.826
+  },
+  {
+   "start": 148.576,
+   "sents": [
+    [
+     148.576,
+     150.603,
+     "The ACF looks different."
+    ],
+    [
+     150.883,
+     156.088,
+     "It fades away slowly, well past lag two, because the memory is passed along the chain of days."
+    ]
+   ],
+   "end": 156.088
+  },
+  {
+   "start": 156.838,
+   "sents": [
+    [
+     156.838,
+     160.379,
+     "So the rule is: PACF cuts off, ACF decays."
+    ],
+    [
+     160.659,
+     165.267,
+     "Wherever the PACF stops is how far back the model needs to remember."
+    ]
+   ],
+   "end": 165.267
+  },
+  {
+   "start": 166.567,
+   "sents": [
+    [
+     166.567,
+     170.045,
+     "AR only remembers past levels: where the series was."
+    ],
+    [
+     170.325,
+     174.058,
+     "Some series carry a second kind of memory: past surprises."
+    ]
+   ],
+   "end": 174.058
+  },
+  {
+   "start": 174.808,
+   "sents": [
+    [
+     174.808,
+     176.92,
+     "Here's the moving-average model."
+    ],
+    [
+     177.2,
+     184.283,
+     "Today is this period's shock, plus a weight theta one on last period's shock, up to theta q on the shock q periods back."
+    ]
+   ],
+   "end": 184.283
+  },
+  {
+   "start": 185.033,
+   "sents": [
+    [
+     185.033,
+     186.547,
+     "Think of a heater."
+    ],
+    [
+     186.827,
+     190.881,
+     "An AR term is the room that's slow to cool after the heater's been on."
+    ],
+    [
+     191.161,
+     193.379,
+     "The level itself is still off."
+    ]
+   ],
+   "end": 193.379
+  },
+  {
+   "start": 194.129,
+   "sents": [
+    [
+     194.129,
+     196.156,
+     "An MA term is an echo."
+    ],
+    [
+     196.436,
+     202.815,
+     "The heater is off and the room is back to normal, but a loud noise it made is still bouncing off the walls for a moment."
+    ]
+   ],
+   "end": 202.815
+  },
+  {
+   "start": 203.565,
+   "sents": [
+    [
+     203.565,
+     206.295,
+     "Two channels: the level, and the ripple of a shock."
+    ]
+   ],
+   "end": 206.295
+  },
+  {
+   "start": 207.595,
+   "sents": [
+    [
+     207.595,
+     209.771,
+     "Here's the difference as a picture."
+    ],
+    [
+     210.051,
+     214.851,
+     "Hit each model with a single shock, and watch what's left of it over the next few periods."
+    ]
+   ],
+   "end": 214.851
+  },
+  {
+   "start": 215.601,
+   "sents": [
+    [
+     215.601,
+     220.572,
+     "The AR response fades gradually, because each day inherits part of the day before."
+    ],
+    [
+     220.852,
+     223.924,
+     "The MA response stops dead after q periods."
+    ],
+    [
+     224.204,
+     225.761,
+     "Here q is one."
+    ]
+   ],
+   "end": 225.761
+  },
+  {
+   "start": 226.511,
+   "sents": [
+    [
+     226.511,
+     230.778,
+     "In markets: a price slowly closing a gap to fair value is AR-like."
+    ],
+    [
+     231.058,
+     238.205,
+     "A news shock that passes through by the next bar, but leaves a liquidity gap nudging returns for a bar or two, is MA-like."
+    ]
+   ],
+   "end": 238.205
+  },
+  {
+   "start": 238.955,
+   "sents": [
+    [
+     238.955,
+     239.979,
+     "Quick check."
+    ],
+    [
+     240.259,
+     244.931,
+     "In your own words, what's the practical difference between an AR term and an MA term?"
+    ],
+    [
+     245.211,
+     246.832,
+     "Pause and decide."
+    ]
+   ],
+   "end": 246.832,
+   "ask": {
+    "q": "What's the practical difference between an AR term and an MA term?",
+    "at": 246.832,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 255.582,
+   "sents": [
+    [
+     255.582,
+     259.635,
+     "An AR term ties today to past levels, where the series has been."
+    ],
+    [
+     259.915,
+     264.545,
+     "An MA term ties today to past shocks, how big recent surprises were."
+    ],
+    [
+     264.825,
+     269.902,
+     "The echo can linger after the level has reverted, and a real series can carry both."
+    ]
+   ],
+   "end": 269.902
+  },
+  {
+   "start": 271.202,
+   "sents": [
+    [
+     271.202,
+     273.357,
+     "For MA, the fingerprint flips."
+    ],
+    [
+     273.637,
+     275.813,
+     "Here's a textbook MA(2)."
+    ],
+    [
+     276.093,
+     280.978,
+     "Now it's the ACF that cuts off after lag two, and the PACF that decays."
+    ]
+   ],
+   "end": 280.978
+  },
+  {
+   "start": 281.728,
+   "sents": [
+    [
+     281.728,
+     284.096,
+     "Put all four shapes side by side."
+    ],
+    [
+     284.376,
+     288.131,
+     "Pure AR: the PACF cuts off and the ACF decays."
+    ],
+    [
+     288.411,
+     292.208,
+     "Pure MA: the ACF cuts off and the PACF decays."
+    ]
+   ],
+   "end": 292.208
+  },
+  {
+   "start": 292.958,
+   "sents": [
+    [
+     292.958,
+     299.379,
+     "If both decay gradually, with no sharp cutoff anywhere, it's a mixed model with both kinds of memory, called ARMA."
+    ]
+   ],
+   "end": 299.379
+  },
+  {
+   "start": 300.129,
+   "sents": [
+    [
+     300.129,
+     304.417,
+     "And if neither cuts off at all, the series is probably still not stationary."
+    ],
+    [
+     304.697,
+     307.535,
+     "Difference it again before you trust either plot."
+    ]
+   ],
+   "end": 307.535
+  },
+  {
+   "start": 308.835,
+   "sents": [
+    [
+     308.835,
+     312.099,
+     "Everything so far assumes the series is stationary."
+    ],
+    [
+     312.379,
+     316.517,
+     "Same mean, same size of swings, same lag pattern, whatever the date."
+    ],
+    [
+     316.797,
+     318.931,
+     "Most raw prices fail that."
+    ],
+    [
+     319.211,
+     322.112,
+     "They trend, with no fixed mean to come back to."
+    ]
+   ],
+   "end": 322.112
+  },
+  {
+   "start": 322.862,
+   "sents": [
+    [
+     322.862,
+     326.339,
+     "Picture a hot air balloon steadily climbing while it bounces."
+    ],
+    [
+     326.619,
+     328.689,
+     "The climb drowns out the bounce."
+    ],
+    [
+     328.969,
+     332.51,
+     "But look at the change in height each minute, and the bounce appears."
+    ]
+   ],
+   "end": 332.51
+  },
+  {
+   "start": 333.26,
+   "sents": [
+    [
+     333.26,
+     334.647,
+     "That's differencing."
+    ],
+    [
+     334.927,
+     337.465,
+     "Take each value minus the one before."
+    ],
+    [
+     337.745,
+     341.521,
+     "Delta X t equals X t minus X t minus one."
+    ]
+   ],
+   "end": 341.521
+  },
+  {
+   "start": 342.271,
+   "sents": [
+    [
+     342.271,
+     346.047,
+     "Do it once and you're working with daily changes instead of levels."
+    ],
+    [
+     346.327,
+     350.701,
+     "That's d equals one, and most daily financial series need only that."
+    ]
+   ],
+   "end": 350.701
+  },
+  {
+   "start": 351.451,
+   "sents": [
+    [
+     351.451,
+     353.712,
+     "Needing d equals two is rare."
+    ],
+    [
+     353.992,
+     359.389,
+     "It's usually a sign the transformation was chosen badly, not a real property of the data."
+    ]
+   ],
+   "end": 359.389
+  },
+  {
+   "start": 360.689,
+   "sents": [
+    [
+     360.689,
+     362.076,
+     "Here's the trap."
+    ],
+    [
+     362.356,
+     367.391,
+     "Read the ACF of a raw, trending price, and every lag looks significant, forever."
+    ]
+   ],
+   "end": 367.391
+  },
+  {
+   "start": 368.141,
+   "sents": [
+    [
+     368.141,
+     369.805,
+     "That isn't a pattern."
+    ],
+    [
+     370.085,
+     373.157,
+     "It's the fingerprint of a series that isn't stationary."
+    ],
+    [
+     373.437,
+     375.591,
+     "No cutoff can ever show up."
+    ]
+   ],
+   "end": 375.591
+  },
+  {
+   "start": 376.341,
+   "sents": [
+    [
+     376.341,
+     382.763,
+     "Difference it, and the ACF falls inside the noise band, the shaded strip where a bar is too small to trust."
+    ],
+    [
+     383.043,
+     385.283,
+     "Now there's something honest to read."
+    ]
+   ],
+   "end": 385.283
+  },
+  {
+   "start": 386.033,
+   "sents": [
+    [
+     386.033,
+     387.846,
+     "So how do you choose d?"
+    ],
+    [
+     388.126,
+     392.926,
+     "Check stationarity, formally with a unit-root test such as Augmented Dickey-Fuller."
+    ],
+    [
+     393.206,
+     396.683,
+     "If it fails, difference once and test again, until it passes."
+    ]
+   ],
+   "end": 396.683
+  },
+  {
+   "start": 397.983,
+   "sents": [
+    [
+     397.983,
+     401.247,
+     "Now let's assemble the whole thing, one piece at a time."
+    ],
+    [
+     401.527,
+     403.191,
+     "Start from AR(1)."
+    ]
+   ],
+   "end": 403.191
+  },
+  {
+   "start": 403.941,
+   "sents": [
+    [
+     403.941,
+     405.989,
+     "Give it p lags of the level."
+    ],
+    [
+     406.269,
+     407.784,
+     "That's AR(p)."
+    ]
+   ],
+   "end": 407.784
+  },
+  {
+   "start": 408.534,
+   "sents": [
+    [
+     408.534,
+     410.177,
+     "Add q past shocks."
+    ],
+    [
+     410.457,
+     415.427,
+     "That's ARMA(p,q): the AR piece remembers past levels, the MA piece past shocks."
+    ]
+   ],
+   "end": 415.427
+  },
+  {
+   "start": 416.177,
+   "sents": [
+    [
+     416.177,
+     417.415,
+     "Why mix them?"
+    ],
+    [
+     417.695,
+     420.425,
+     "Parsimony: as few moving parts as you can."
+    ],
+    [
+     420.705,
+     426.508,
+     "A series that needs a pure AR of order ten is often described just as well by ARMA(1,1)."
+    ],
+    [
+     426.788,
+     431.695,
+     "Fewer weights means less overfitting, which is fitting noise and mistaking it for pattern."
+    ]
+   ],
+   "end": 431.695
+  },
+  {
+   "start": 432.445,
+   "sents": [
+    [
+     432.445,
+     435.837,
+     "Then run the whole machine on the series differenced d times."
+    ],
+    [
+     436.117,
+     438.186,
+     "That's ARIMA(p,d,q)."
+    ]
+   ],
+   "end": 438.186
+  },
+  {
+   "start": 438.936,
+   "sents": [
+    [
+     438.936,
+     440.728,
+     "Three numbers to choose."
+    ],
+    [
+     441.008,
+     443.867,
+     "p, the AR order, read off the PACF."
+    ],
+    [
+     444.147,
+     447.133,
+     "d, the number of differences, from a unit-root check."
+    ],
+    [
+     447.413,
+     450.101,
+     "q, the MA order, read off the ACF."
+    ]
+   ],
+   "end": 450.101
+  },
+  {
+   "start": 450.851,
+   "sents": [
+    [
+     450.851,
+     455.097,
+     "And both plots are always read on the differenced series, never on the raw one."
+    ]
+   ],
+   "end": 455.097
+  },
+  {
+   "start": 456.397,
+   "sents": [
+    [
+     456.397,
+     462.797,
+     "Choosing p, d and q has a recipe, from George Box and Gwilym Jenkins in 1970."
+    ],
+    [
+     463.077,
+     465.381,
+     "It's a loop, not a single formula."
+    ]
+   ],
+   "end": 465.381
+  },
+  {
+   "start": 466.131,
+   "sents": [
+    [
+     466.131,
+     468.029,
+     "Step one, identify."
+    ],
+    [
+     468.309,
+     474.048,
+     "Difference until stationary, then match the ACF and PACF shapes to propose p and q."
+    ]
+   ],
+   "end": 474.048
+  },
+  {
+   "start": 474.798,
+   "sents": [
+    [
+     474.798,
+     476.398,
+     "Step two, estimate."
+    ],
+    [
+     476.678,
+     482.587,
+     "Fit the weights, for example by maximum likelihood: the values that make the data you saw most probable."
+    ]
+   ],
+   "end": 482.587
+  },
+  {
+   "start": 483.337,
+   "sents": [
+    [
+     483.337,
+     484.767,
+     "Step three, check."
+    ],
+    [
+     485.047,
+     488.631,
+     "The leftovers, called residuals, should look like pure noise."
+    ],
+    [
+     488.911,
+     492.367,
+     "A Ljung-Box test checks formally for any pattern left in them."
+    ]
+   ],
+   "end": 492.367
+  },
+  {
+   "start": 493.117,
+   "sents": [
+    [
+     493.117,
+     496.402,
+     "If a pattern is left, go back and revise p or q."
+    ],
+    [
+     496.682,
+     499.541,
+     "Round and round, until the residuals are clean."
+    ]
+   ],
+   "end": 499.541
+  },
+  {
+   "start": 500.291,
+   "sents": [
+    [
+     500.291,
+     501.976,
+     "ARIMA is the model."
+    ],
+    [
+     502.256,
+     505.861,
+     "Box-Jenkins is the recipe for choosing it from the data."
+    ],
+    [
+     506.141,
+     512.328,
+     "Picking between close candidates is the subject of the model selection class, on AIC and BIC."
+    ]
+   ],
+   "end": 512.328
+  },
+  {
+   "start": 513.628,
+   "sents": [
+    [
+     513.628,
+     515.079,
+     "Let's walk the loop."
+    ],
+    [
+     515.359,
+     517.748,
+     "A first series needed one difference."
+    ],
+    [
+     518.028,
+     522.892,
+     "On its changes, the PACF spikes once at lag one, and the ACF decays."
+    ],
+    [
+     523.172,
+     526.564,
+     "That's the AR(1) fingerprint: ARIMA(1,1,0)."
+    ]
+   ],
+   "end": 526.564
+  },
+  {
+   "start": 527.314,
+   "sents": [
+    [
+     527.314,
+     529.106,
+     "Now a second series."
+    ],
+    [
+     529.386,
+     531.498,
+     "It also needed one difference."
+    ],
+    [
+     531.778,
+     534.679,
+     "Here's the PACF of its daily changes."
+    ]
+   ],
+   "end": 534.679
+  },
+  {
+   "start": 535.429,
+   "sents": [
+    [
+     535.429,
+     538.224,
+     "Two spikes, at lags one and two, then a cutoff."
+    ],
+    [
+     538.504,
+     542.131,
+     "The ACF, not shown, decays smoothly over many lags."
+    ],
+    [
+     542.411,
+     544.608,
+     "Which model do you write down first?"
+    ],
+    [
+     544.888,
+     546.509,
+     "Pause and decide."
+    ]
+   ],
+   "end": 546.509,
+   "ask": {
+    "q": "PACF spikes at lags 1 and 2 then cuts off; the ACF decays. The series needed one difference. Which model first?",
+    "at": 546.509,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 555.259,
+   "sents": [
+    [
+     555.259,
+     557.201,
+     "ARIMA(2,1,0)."
+    ],
+    [
+     557.481,
+     560.894,
+     "Two AR lags, because the PACF stops after two."
+    ],
+    [
+     561.174,
+     564.161,
+     "One difference, because that's what the model is fitted to."
+    ],
+    [
+     564.441,
+     567.427,
+     "No MA term, because the ACF doesn't cut off."
+    ]
+   ],
+   "end": 567.427
+  },
+  {
+   "start": 568.177,
+   "sents": [
+    [
+     568.177,
+     569.393,
+     "Then you check."
+    ],
+    [
+     569.673,
+     574.239,
+     "Suppose a Ljung-Box test on the residuals still finds a pattern at lag three."
+    ],
+    [
+     574.519,
+     576.823,
+     "The model is telling you it isn't done."
+    ]
+   ],
+   "end": 576.823
+  },
+  {
+   "start": 577.573,
+   "sents": [
+    [
+     577.573,
+     579.13,
+     "So you go round again."
+    ],
+    [
+     579.41,
+     583.634,
+     "Try AR(3), or a mixed ARMA term that explains lag three more cheaply."
+    ],
+    [
+     583.914,
+     586.154,
+     "Then re-estimate and re-check."
+    ],
+    [
+     586.434,
+     589.634,
+     "That loop is what doing Box-Jenkins properly means."
+    ]
+   ],
+   "end": 589.634
+  },
+  {
+   "start": 590.934,
+   "sents": [
+    [
+     590.934,
+     593.003,
+     "Now the second blind spot."
+    ],
+    [
+     593.283,
+     600.622,
+     "A question from our own macro notes: does the German minus US yield spread lead the euro-dollar rate, or the reverse, or both?"
+    ]
+   ],
+   "end": 600.622
+  },
+  {
+   "start": 601.372,
+   "sents": [
+    [
+     601.372,
+     606.215,
+     "A yield spread is just the gap between two countries' interest rates on government bonds."
+    ]
+   ],
+   "end": 606.215
+  },
+  {
+   "start": 606.965,
+   "sents": [
+    [
+     606.965,
+     610.783,
+     "The usual move regresses EUR/USD on yesterday's spread."
+    ],
+    [
+     611.063,
+     614.583,
+     "That can only find one arrow: the one it was set up to look for."
+    ]
+   ],
+   "end": 614.583
+  },
+  {
+   "start": 615.333,
+   "sents": [
+    [
+     615.333,
+     620.133,
+     "It can't check the other way: does yesterday's currency move help predict today's spread?"
+    ]
+   ],
+   "end": 620.133
+  },
+  {
+   "start": 620.883,
+   "sents": [
+    [
+     620.883,
+     626.153,
+     "A vector autoregression, or VAR, fits both directions at once, from the same data."
+    ],
+    [
+     626.433,
+     631.51,
+     "That's the honest way to find out whether the link runs one way, both ways, or not at all."
+    ]
+   ],
+   "end": 631.51
+  },
+  {
+   "start": 632.81,
+   "sents": [
+    [
+     632.81,
+     635.989,
+     "Here's the simplest VAR: two series, one lag."
+    ],
+    [
+     636.269,
+     640.429,
+     "Each series is regressed on its own past and on the other one's past."
+    ]
+   ],
+   "end": 640.429
+  },
+  {
+   "start": 641.179,
+   "sents": [
+    [
+     641.179,
+     644.827,
+     "a11 and a22 are each series' own AR(1) weight."
+    ],
+    [
+     645.107,
+     647.325,
+     "Does X's past predict X?"
+    ],
+    [
+     647.605,
+     649.781,
+     "Does Y's past predict Y?"
+    ]
+   ],
+   "end": 649.781
+  },
+  {
+   "start": 650.531,
+   "sents": [
+    [
+     650.531,
+     653.923,
+     "a12 is the cross effect of Y's past on X."
+    ],
+    [
+     654.203,
+     657.254,
+     "Does yesterday's currency help predict today's spread?"
+    ]
+   ],
+   "end": 657.254
+  },
+  {
+   "start": 658.004,
+   "sents": [
+    [
+     658.004,
+     661.332,
+     "a21 is the cross effect of X's past on Y."
+    ],
+    [
+     661.612,
+     664.705,
+     "Does yesterday's spread help predict today's currency?"
+    ]
+   ],
+   "end": 664.705
+  },
+  {
+   "start": 665.455,
+   "sents": [
+    [
+     665.455,
+     668.741,
+     "All four are estimated together, plus two intercepts."
+    ],
+    [
+     669.021,
+     674.951,
+     "With more lags or series, each lag gets a grid of weights, a matrix, as in the linear algebra class."
+    ]
+   ],
+   "end": 674.951
+  },
+  {
+   "start": 675.701,
+   "sents": [
+    [
+     675.701,
+     676.811,
+     "Your turn."
+    ],
+    [
+     677.091,
+     682.424,
+     "Suppose a12 comes out at about zero, but a21 is large and clearly significant."
+    ],
+    [
+     682.704,
+     684.176,
+     "What does that tell you?"
+    ],
+    [
+     684.456,
+     686.077,
+     "Pause and decide."
+    ]
+   ],
+   "end": 686.077,
+   "ask": {
+    "q": "a12 ≈ 0, but a21 is large and significant. What does that tell you?",
+    "at": 686.077,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 694.827,
+   "sents": [
+    [
+     694.827,
+     697.174,
+     "X leads Y, and not the reverse."
+    ],
+    [
+     697.454,
+     700.334,
+     "Yesterday's X helps forecast today's Y."
+    ],
+    [
+     700.614,
+     703.153,
+     "Yesterday's Y adds nothing for X."
+    ],
+    [
+     703.433,
+     706.014,
+     "A one-way lead, with no feedback loop."
+    ]
+   ],
+   "end": 706.014
+  },
+  {
+   "start": 707.314,
+   "sents": [
+    [
+     707.314,
+     714.269,
+     "The standard test built on a VAR is Granger causality, from Clive Granger in 1969."
+    ]
+   ],
+   "end": 714.269
+  },
+  {
+   "start": 715.019,
+   "sents": [
+    [
+     715.019,
+     719.157,
+     "To test whether X Granger-causes Y, fit two models of Y."
+    ],
+    [
+     719.437,
+     722.531,
+     "The restricted one uses only Y's own past."
+    ],
+    [
+     722.811,
+     725.52,
+     "The unrestricted one adds X's past."
+    ]
+   ],
+   "end": 725.52
+  },
+  {
+   "start": 726.27,
+   "sents": [
+    [
+     726.27,
+     731.155,
+     "An F-test asks whether adding X's past improves the fit by more than chance."
+    ],
+    [
+     731.435,
+     734.443,
+     "If it does, X is said to Granger-cause Y."
+    ]
+   ],
+   "end": 734.443
+  },
+  {
+   "start": 735.193,
+   "sents": [
+    [
+     735.193,
+     736.857,
+     "Careful with the word."
+    ],
+    [
+     737.137,
+     739.804,
+     "A rooster crows just before sunrise."
+    ],
+    [
+     740.084,
+     743.945,
+     "By this narrow test, the rooster Granger-causes the sunrise."
+    ]
+   ],
+   "end": 743.945
+  },
+  {
+   "start": 744.695,
+   "sents": [
+    [
+     744.695,
+     746.274,
+     "Of course it doesn't."
+    ],
+    [
+     746.554,
+     748.943,
+     "The Earth's rotation drives both."
+    ],
+    [
+     749.223,
+     755.069,
+     "A hidden common driver, hitting two series at slightly different times, can produce the same result."
+    ]
+   ],
+   "end": 755.069
+  },
+  {
+   "start": 755.819,
+   "sents": [
+    [
+     755.819,
+     760.107,
+     "So read Granger-causes as: X's history helps forecast Y."
+    ],
+    [
+     760.387,
+     762.627,
+     "Never as: X makes Y happen."
+    ]
+   ],
+   "end": 762.627
+  },
+  {
+   "start": 763.927,
+   "sents": [
+    [
+     763.927,
+     765.868,
+     "Where did these tools come from?"
+    ],
+    [
+     766.148,
+     770.457,
+     "Before the 1970s, forecasters leaned on big structural models."
+    ],
+    [
+     770.737,
+     774.705,
+     "They were hard to estimate, and often beaten by naive forecasts."
+    ]
+   ],
+   "end": 774.705
+  },
+  {
+   "start": 775.455,
+   "sents": [
+    [
+     775.455,
+     784.01,
+     "In 1970, Box and Jenkins gave them a disciplined single-series recipe, first built for industrial forecasting and control."
+    ]
+   ],
+   "end": 784.01
+  },
+  {
+   "start": 784.76,
+   "sents": [
+    [
+     784.76,
+     794.104,
+     "In 1980, Christopher Sims brought the VAR to macroeconomics, letting the data show how a few variables move each other, instead of assuming it."
+    ],
+    [
+     794.384,
+     798.011,
+     "Its impulse responses show how a shock spreads through the system."
+    ]
+   ],
+   "end": 798.011
+  },
+  {
+   "start": 798.761,
+   "sents": [
+    [
+     798.761,
+     805.886,
+     "Through the 1980s, Robert Litterman's Bayesian VARs at the Minneapolis Fed became a working forecasting tool."
+    ],
+    [
+     806.166,
+     809.195,
+     "Today VARs are standard at central banks."
+    ]
+   ],
+   "end": 809.195
+  },
+  {
+   "start": 809.945,
+   "sents": [
+    [
+     809.945,
+     814.639,
+     "And in 1983, Meese and Rogoff set the bar for currencies."
+    ],
+    [
+     814.919,
+     820.231,
+     "Out of sample, exchange-rate models, VARs included, did not beat a random walk."
+    ],
+    [
+     820.511,
+     824.799,
+     "Out of sample means on data the model never saw while it was being fitted."
+    ]
+   ],
+   "end": 824.799
+  },
+  {
+   "start": 825.549,
+   "sents": [
+    [
+     825.549,
+     828.365,
+     "On a desk today, ARIMA is the honest floor."
+    ],
+    [
+     828.645,
+     834.874,
+     "If a fancier model can't beat a properly fitted ARIMA at the same horizon, it hasn't shown it adds anything."
+    ],
+    [
+     835.154,
+     842.023,
+     "VARs map how a rate gap, an inflation surprise or a risk shock feeds into a currency over the following weeks."
+    ]
+   ],
+   "end": 842.023
+  },
+  {
+   "start": 843.323,
+   "sents": [
+    [
+     843.323,
+     846.822,
+     "Here's the case behind this lesson, from our own macro notes."
+    ],
+    [
+     847.102,
+     855.977,
+     "On Tuesday the 17th of February 2026, the German minus US yield spread fell steadily, while EUR/USD stayed in a range."
+    ]
+   ],
+   "end": 855.977
+  },
+  {
+   "start": 856.727,
+   "sents": [
+    [
+     856.727,
+     859.415,
+     "On the Wednesday, EUR/USD sold off hard."
+    ],
+    [
+     859.695,
+     863.151,
+     "It was read as: the spread led the currency by about a day."
+    ]
+   ],
+   "end": 863.151
+  },
+  {
+   "start": 863.901,
+   "sents": [
+    [
+     863.901,
+     865.821,
+     "It's a real observation."
+    ],
+    [
+     866.101,
+     872.074,
+     "But it's one episode told as a story, not a tested relationship with a known lag and a known direction."
+    ]
+   ],
+   "end": 872.074
+  },
+  {
+   "start": 872.824,
+   "sents": [
+    [
+     872.824,
+     882.467,
+     "The formal version: a VAR(2) on daily changes in the two-year spread and EUR/USD log returns, both stationary, with Granger tests in both directions."
+    ]
+   ],
+   "end": 882.467
+  },
+  {
+   "start": 883.217,
+   "sents": [
+    [
+     883.217,
+     888.763,
+     "Suppose the spread came back Granger-causing the currency at a two-day lag, and not the reverse."
+    ],
+    [
+     889.043,
+     891.817,
+     "That would give a direction and a timing window."
+    ],
+    [
+     892.097,
+     895.318,
+     "But this is the lesson's illustration, not a result."
+    ]
+   ],
+   "end": 895.318
+  },
+  {
+   "start": 896.618,
+   "sents": [
+    [
+     896.618,
+     899.391,
+     "Say that illustrative result did come back."
+    ],
+    [
+     899.671,
+     901.293,
+     "What would you do with it?"
+    ]
+   ],
+   "end": 901.293
+  },
+  {
+   "start": 902.043,
+   "sents": [
+    [
+     902.043,
+     904.923,
+     "Trade it at full size on the full-sample fit?"
+    ],
+    [
+     905.203,
+     906.056,
+     "No."
+    ],
+    [
+     906.336,
+     912.565,
+     "Granger is a forecasting claim, not a mechanism, and a full sample can hide a stretch where the link reverses."
+    ]
+   ],
+   "end": 912.565
+  },
+  {
+   "start": 913.315,
+   "sents": [
+    [
+     913.315,
+     916.153,
+     "Refit on raw levels to get a stronger fit?"
+    ],
+    [
+     916.433,
+     917.286,
+     "No."
+    ],
+    [
+     917.566,
+     922.707,
+     "Trending levels invite a mirage called spurious regression, which we'll meet in a moment."
+    ]
+   ],
+   "end": 922.707
+  },
+  {
+   "start": 923.457,
+   "sents": [
+    [
+     923.457,
+     926.081,
+     "Use the spread only as a same-day check?"
+    ],
+    [
+     926.361,
+     930.884,
+     "Safe, but it throws away the one useful thing the test found: the two-day window."
+    ]
+   ],
+   "end": 930.884
+  },
+  {
+   "start": 931.634,
+   "sents": [
+    [
+     931.634,
+     935.623,
+     "The sound answer: treat the spread as a candidate leading indicator."
+    ],
+    [
+     935.903,
+     940.618,
+     "Then test that timing out of sample, across regimes, against a random walk."
+    ],
+    [
+     940.898,
+     945.591,
+     "A Granger result is a reason to test a timing rule, not proof that one works."
+    ]
+   ],
+   "end": 945.591
+  },
+  {
+   "start": 946.891,
+   "sents": [
+    [
+     946.891,
+     948.257,
+     "Now the traps."
+    ],
+    [
+     948.537,
+     950.435,
+     "First, spurious regression."
+    ],
+    [
+     950.715,
+     957.691,
+     "Fit these models to raw trending levels, and you can get a high R-squared and significant-looking weights that are pure mirage."
+    ],
+    [
+     957.971,
+     961.939,
+     "Granger and Newbold showed this in 1974."
+    ]
+   ],
+   "end": 961.939
+  },
+  {
+   "start": 962.689,
+   "sents": [
+    [
+     962.689,
+     964.396,
+     "Second, too many knobs."
+    ],
+    [
+     964.676,
+     972.207,
+     "Why is a VAR with many series and lags a bigger overfitting risk than a single-series AR with the same number of lags?"
+    ],
+    [
+     972.487,
+     974.108,
+     "Pause and decide."
+    ]
+   ],
+   "end": 974.108,
+   "ask": {
+    "q": "Why does a VAR with many series overfit faster than an AR(p) with the same lags?",
+    "at": 974.108,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 982.858,
+   "sents": [
+    [
+     982.858,
+     987.317,
+     "An AR(p) has p weights, so the count grows in a straight line with the lags."
+    ],
+    [
+     987.597,
+     991.543,
+     "A VAR needs a full k by k grid of weights for every lag."
+    ],
+    [
+     991.823,
+     993.85,
+     "That's k² × p."
+    ]
+   ],
+   "end": 993.85
+  },
+  {
+   "start": 994.6,
+   "sents": [
+    [
+     994.6,
+     1000.232,
+     "Five series with four lags already needs about a hundred weights: 5 × 5 × 4."
+    ],
+    [
+     1000.512,
+     1003.541,
+     "Daily data gives a few thousand rows at best."
+    ],
+    [
+     1003.821,
+     1006.253,
+     "Each extra series squares the growth."
+    ]
+   ],
+   "end": 1006.253
+  },
+  {
+   "start": 1007.553,
+   "sents": [
+    [
+     1007.553,
+     1009.708,
+     "Third, Granger is not cause."
+    ],
+    [
+     1009.988,
+     1017.668,
+     "A shared macro shock hitting both series with different delays gives a clean Granger result, with no direct link between them at all."
+    ]
+   ],
+   "end": 1017.668
+  },
+  {
+   "start": 1018.418,
+   "sents": [
+    [
+     1018.418,
+     1020.039,
+     "Fourth, tied pairs."
+    ],
+    [
+     1020.319,
+     1024.714,
+     "Two series that each wander but stay tied in the long run are cointegrated."
+    ],
+    [
+     1024.994,
+     1027.618,
+     "Difference both, and you throw that tie away."
+    ],
+    [
+     1027.898,
+     1035.109,
+     "As in the cointegration class, use a vector error-correction model, a VECM, which keeps the long-run link as its own term."
+    ]
+   ],
+   "end": 1035.109
+  },
+  {
+   "start": 1035.859,
+   "sents": [
+    [
+     1035.859,
+     1037.395,
+     "Fifth, regimes."
+    ],
+    [
+     1037.675,
+     1041.6,
+     "A lead-lag fitted over one period is not promised in the next."
+    ],
+    [
+     1041.88,
+     1048.088,
+     "Flights to safety, central bank intervention, extreme positioning or geopolitical shocks can break it."
+    ],
+    [
+     1048.368,
+     1051.184,
+     "One full-sample number can hide a reversal."
+    ]
+   ],
+   "end": 1051.184
+  },
+  {
+   "start": 1052.484,
+   "sents": [
+    [
+     1052.484,
+     1054.532,
+     "Finally, our own desk tests."
+    ],
+    [
+     1054.812,
+     1058.929,
+     "The lesson's box says no lead-lag fit like this has been run here yet."
+    ],
+    [
+     1059.209,
+     1063.54,
+     "That box is out of date: the question has since been tested several ways."
+    ]
+   ],
+   "end": 1063.54
+  },
+  {
+   "start": 1064.29,
+   "sents": [
+    [
+     1064.29,
+     1068.77,
+     "First: does the German minus US ten-year spread lead EUR/USD by hours?"
+    ],
+    [
+     1069.05,
+     1073.039,
+     "Hourly bars, 2012 to 2026."
+    ],
+    [
+     1073.319,
+     1077.159,
+     "The same-hour link was about −0.3, every year."
+    ],
+    [
+     1077.439,
+     1079.935,
+     "One hour ahead, no bigger than chance."
+    ],
+    [
+     1080.215,
+     1082.775,
+     "Two to forty-eight hours ahead, zero."
+    ],
+    [
+     1083.055,
+     1085.381,
+     "The February case is one episode."
+    ]
+   ],
+   "end": 1085.381
+  },
+  {
+   "start": 1086.131,
+   "sents": [
+    [
+     1086.131,
+     1087.944,
+     "Second, a wider search."
+    ],
+    [
+     1088.224,
+     1094.091,
+     "Yield spreads and rate futures against thirty-four markets, in five framings, each with a placebo."
+    ],
+    [
+     1094.371,
+     1096.696,
+     "Zero results survived correction."
+    ],
+    [
+     1096.976,
+     1099.493,
+     "A spread move explains the same day."
+    ],
+    [
+     1099.773,
+     1101.608,
+     "It doesn't announce the next."
+    ]
+   ],
+   "end": 1101.608
+  },
+  {
+   "start": 1102.358,
+   "sents": [
+    [
+     1102.358,
+     1107.67,
+     "Third, an actual Granger test: the US minus Europe short-rate gap against the Nasdaq."
+    ],
+    [
+     1107.95,
+     1113.646,
+     "A p-value of 0.028 in the first half became 0.92 on fresh data."
+    ],
+    [
+     1113.926,
+     1119.067,
+     "The reverse direction was real but tiny, a fraction of a tick, gone within fifteen minutes."
+    ]
+   ],
+   "end": 1119.067
+  },
+  {
+   "start": 1119.817,
+   "sents": [
+    [
+     1119.817,
+     1125.044,
+     "So, much like Meese and Rogoff: on our data these spreads describe the same hour or day."
+    ],
+    [
+     1125.324,
+     1127.116,
+     "They haven't been shown to lead."
+    ],
+    [
+     1127.396,
+     1129.529,
+     "That's description, not advice."
+    ]
+   ],
+   "end": 1129.529
+  },
+  {
+   "start": 1130.829,
+   "sents": [
+    [
+     1130.829,
+     1132.045,
+     "Let's recap."
+    ],
+    [
+     1132.325,
+     1137.957,
+     "ARIMA: difference until the series is stationary, then give it p past levels and q past shocks."
+    ]
+   ],
+   "end": 1137.957
+  },
+  {
+   "start": 1138.707,
+   "sents": [
+    [
+     1138.707,
+     1146.793,
+     "Box-Jenkins: read p, d and q off the data, with the PACF, the ACF and a unit-root test, and loop until the residuals are clean."
+    ]
+   ],
+   "end": 1146.793
+  },
+  {
+   "start": 1147.543,
+   "sents": [
+    [
+     1147.543,
+     1152.257,
+     "VAR and Granger: model the series together, so you can see both arrows."
+    ],
+    [
+     1152.537,
+     1159.364,
+     "And remember that Granger means a forecasting gain, not a cause, and that in FX the random walk is the bar to beat."
+    ]
+   ],
+   "end": 1159.364
+  },
+  {
+   "start": 1160.114,
+   "sents": [
+    [
+     1160.114,
+     1164.573,
+     "The full lesson has the derivations, the scenario drill and the self-test."
+    ],
+    [
+     1164.853,
+     1166.282,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1166.282
+  }
+ ]
+}

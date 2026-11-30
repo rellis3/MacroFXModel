@@ -80,7 +80,7 @@
   {
    "slug": "arima-var",
    "title": "ARIMA and VAR, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "A longer memory for one series, then several series modelled together, and what Granger causality does and doesn't mean. No maths background needed.",
    "lesson": "lessons/arima-var.html"
   },
