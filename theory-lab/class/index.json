@@ -647,7 +647,7 @@
   {
    "slug": "institutional-hill-estimator",
    "title": "The Hill estimator, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "How to put one number on how fat a tail is, by sorting the worst days, averaging a log-ratio and flipping it, and why the answer swings with how many days you use.",
    "lesson": "lessons/institutional-hill-estimator.html"
   },

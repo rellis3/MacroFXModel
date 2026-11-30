@@ -529,6 +529,12 @@
    "md5": "db27fd927d6ca296da46b88df741429b",
    "timing": "1417f4ee"
   },
+  "institutional-hill-estimator": {
+   "bytes": 6753550,
+   "sha256": "51d95990586a6db33211b3204d9b77f287a832be9ced66f004bb87e39dec090c",
+   "md5": "bef16523bfd011eec3dc665111ce27d3",
+   "timing": "b7a2fc39"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
