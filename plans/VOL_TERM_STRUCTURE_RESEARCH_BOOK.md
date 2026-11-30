@@ -930,3 +930,39 @@ gap's speed (all four), plus 30m speed and the short gaps' speed on gold and NQ 
 build-up. Open for the owner (book §12 questions): judge stability on smoothing only once a single lag is chosen
 (C.OG question 2, "how do you take the derivatives")? That would keep speed and acceleration everywhere, but it is a
 rule change made after seeing results and would be labelled so.
+
+---
+
+## 13. Alignment check against C.OG's expected output (owner rule, 2026-11-30)
+
+Owner: "review the analysis against the message from Cog and always validate the analysis will aim towards the output
+we expect." From here on every brief carries a line "how this moves us toward the output", and every result says
+whether it is a **tool check** or a **market finding**.
+
+**The output his message promises** (§0.1): an information layer that (1) shows where vol sits on every timeframe,
+(2) flags a developing vol event (short vol pulling away from the longer baseline, and how fast) *before* the large
+breakout or large mean reversion, and (3) from history, gives the odds that a given state resolves as continuation
+or mean reversion.
+
+| Step | Tool check or market finding? | Serves output part | Verdict |
+|---|---|---|---|
+| A1 surface + data checks | tool check | 1 | needed; done |
+| A2 time-of-day removal (3 rounds) | tool check | 1, 2 (otherwise every 13:30 is an "event") | needed, but over-spent; done |
+| A1 distribution | description | 1 | done |
+| A1b timeframes against each other | description | 2 (sets what "significant increase vs baseline" means) | done; thresholds fixed before outcomes |
+| A3 level/slope/speed/acceleration | tool check | 1, 2 | done; tells us which readings are steady, **not** whether they matter |
+| A4 state map + transitions | description (vol only) | 2 | next |
+| Outcome look: what follows each state | **market finding** | 2, 3 | not started; needs owner go (first forward outcome) |
+
+**Nothing so far is a market finding.** The next step has to move to the outcome.
+
+**Acceleration (decided without an owner choice, because it doesn't change the path):** the A3 verdict stands as
+written: acceleration is not stable across lags and is not used to define A4 states. It is **carried into the outcome
+step as a separate add-on at all three lags**, counted as three tries in the multiple-testing correction. Whether it
+helps is then decided by what follows in the market, not by a stability rule. C.OG's answer on his lag (§9 q2), if it
+comes, narrows it to one. Same treatment for the EURUSD/GBPUSD short-timeframe speeds.
+
+**Owner point taken into the next brief:** speed is to be read against its own timeframe's distribution (a
+percentile, like level), so "fast" means unusual *for that timeframe*. Layering = level percentile + speed percentile
+on each timeframe, stacked across timeframes into the state.
+
