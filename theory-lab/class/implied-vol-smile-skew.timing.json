@@ -1,0 +1,1532 @@
+{
+ "slug": "implied-vol-smile-skew",
+ "hash": "12ee5e1c",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 844.239,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.248,
+     "Picture an insurance shop that sells cover on the stock market."
+    ],
+    [
+     6.528,
+     10.304,
+     "Each policy pays out if the price ends up past a certain point."
+    ]
+   ],
+   "end": 10.304
+  },
+  {
+   "start": 11.054,
+   "sents": [
+    [
+     11.054,
+     15.662,
+     "A policy against a small move near today's price is cheap per unit of cover."
+    ],
+    [
+     15.942,
+     19.035,
+     "A policy against a big drop costs more per unit."
+    ]
+   ],
+   "end": 19.035
+  },
+  {
+   "start": 19.785,
+   "sents": [
+    [
+     19.785,
+     20.639,
+     "Why?"
+    ],
+    [
+     20.919,
+     26.913,
+     "People want crash cover most when markets fall, and the people selling it need to be paid for taking that on."
+    ]
+   ],
+   "end": 26.913
+  },
+  {
+   "start": 27.663,
+   "sents": [
+    [
+     27.663,
+     29.605,
+     "Options work the same way."
+    ],
+    [
+     29.885,
+     34.877,
+     "Plot the price of that insurance against how far away the claim is, and you get a curve."
+    ],
+    [
+     35.157,
+     36.714,
+     "It's called the smile."
+    ]
+   ],
+   "end": 36.714
+  },
+  {
+   "start": 38.014,
+   "sents": [
+    [
+     38.014,
+     39.529,
+     "First, one word."
+    ],
+    [
+     39.809,
+     45.867,
+     "Implied volatility, or implied vol, is the amount of movement an option's price is quietly assuming."
+    ],
+    [
+     46.147,
+     51.225,
+     "The vega and volatility surface class built it as a surface, strike by expiry."
+    ]
+   ],
+   "end": 51.225
+  },
+  {
+   "start": 51.975,
+   "sents": [
+    [
+     51.975,
+     55.175,
+     "Today we take one expiry and walk along the strikes."
+    ],
+    [
+     55.455,
+     58.441,
+     "A strike is the fixed price written in the contract."
+    ]
+   ],
+   "end": 58.441
+  },
+  {
+   "start": 59.191,
+   "sents": [
+    [
+     59.191,
+     61.709,
+     "Every strike has its own implied vol."
+    ],
+    [
+     61.989,
+     67.855,
+     "Plotted against strike, it's lowest near the money, and higher in the wings, the strikes far from today's price."
+    ]
+   ],
+   "end": 67.855
+  },
+  {
+   "start": 68.605,
+   "sents": [
+    [
+     68.605,
+     71.485,
+     "So implied vol is a curve, not one number."
+    ],
+    [
+     71.765,
+     73.877,
+     "Its height says what a move costs."
+    ],
+    [
+     74.157,
+     76.781,
+     "Its tilt says which direction costs more."
+    ]
+   ],
+   "end": 76.781
+  },
+  {
+   "start": 78.081,
+   "sents": [
+    [
+     78.081,
+     79.724,
+     "Look at the two wings."
+    ],
+    [
+     80.004,
+     85.359,
+     "On an equity index, like the S&P 500, the left wing sits higher than the right."
+    ]
+   ],
+   "end": 85.359
+  },
+  {
+   "start": 86.109,
+   "sents": [
+    [
+     86.109,
+     88.434,
+     "That's because investors hold stocks."
+    ],
+    [
+     88.714,
+     92.917,
+     "They want protection against a fall far more than protection against a rally."
+    ],
+    [
+     93.197,
+     96.717,
+     "So puts, the options that pay if price falls, cost more."
+    ]
+   ],
+   "end": 96.717
+  },
+  {
+   "start": 97.467,
+   "sents": [
+    [
+     97.467,
+     99.493,
+     "This tilt is called the skew."
+    ],
+    [
+     99.773,
+     103.037,
+     "Put skew means the downside is the expensive side."
+    ]
+   ],
+   "end": 103.037
+  },
+  {
+   "start": 103.787,
+   "sents": [
+    [
+     103.787,
+     106.091,
+     "Keep one thing in mind for later."
+    ],
+    [
+     106.371,
+     110.937,
+     "When price actually drops, you're standing closer to that expensive left side."
+    ]
+   ],
+   "end": 110.937
+  },
+  {
+   "start": 112.237,
+   "sents": [
+    [
+     112.237,
+     114.306,
+     "Now let's write that curve down."
+    ],
+    [
+     114.586,
+     119.493,
+     "Call x the percent distance of a strike from today's price, which traders call spot."
+    ],
+    [
+     119.773,
+     122.034,
+     "Negative x means below spot."
+    ]
+   ],
+   "end": 122.034
+  },
+  {
+   "start": 122.784,
+   "sents": [
+    [
+     122.784,
+     127.968,
+     "The first piece is the at-the-money vol: the level of the curve right at spot, where x is zero."
+    ]
+   ],
+   "end": 127.968
+  },
+  {
+   "start": 128.718,
+   "sents": [
+    [
+     128.718,
+     130.979,
+     "The second piece is a times x."
+    ],
+    [
+     131.259,
+     134.459,
+     "a is the skew slope, in vol points per 1 percent."
+    ],
+    [
+     134.739,
+     138.579,
+     "On an equity index it's negative, so higher strikes are cheaper."
+    ]
+   ],
+   "end": 138.579
+  },
+  {
+   "start": 139.329,
+   "sents": [
+    [
+     139.329,
+     141.847,
+     "The third piece is b times x squared."
+    ],
+    [
+     142.127,
+     145.881,
+     "b is the curvature: how much both wings lift above the middle."
+    ]
+   ],
+   "end": 145.881
+  },
+  {
+   "start": 146.631,
+   "sents": [
+    [
+     146.631,
+     148.445,
+     "Level, tilt and bend."
+    ],
+    [
+     148.725,
+     151.221,
+     "Three dials describe the whole smile."
+    ]
+   ],
+   "end": 151.221
+  },
+  {
+   "start": 152.521,
+   "sents": [
+    [
+     152.521,
+     155.465,
+     "Desks squeeze the smile into two summary numbers."
+    ],
+    [
+     155.745,
+     162.465,
+     "The first is the risk reversal: the call side's vol minus the put side's vol, at the same distance on each side."
+    ]
+   ],
+   "end": 162.465
+  },
+  {
+   "start": 163.215,
+   "sents": [
+    [
+     163.215,
+     165.391,
+     "Put our curve in, on both sides."
+    ],
+    [
+     165.671,
+     168.721,
+     "The level appears on both sides, so it cancels."
+    ]
+   ],
+   "end": 168.721
+  },
+  {
+   "start": 169.471,
+   "sents": [
+    [
+     169.471,
+     173.461,
+     "The curvature term, b x squared, is the same on both sides too."
+    ],
+    [
+     173.741,
+     175.362,
+     "It cancels as well."
+    ]
+   ],
+   "end": 175.362
+  },
+  {
+   "start": 176.112,
+   "sents": [
+    [
+     176.112,
+     178.459,
+     "Only the tilt survives, twice over."
+    ],
+    [
+     178.739,
+     180.915,
+     "The risk reversal is two a x."
+    ],
+    [
+     181.195,
+     182.88,
+     "It measures the tilt."
+    ]
+   ],
+   "end": 182.88
+  },
+  {
+   "start": 184.18,
+   "sents": [
+    [
+     184.18,
+     186.463,
+     "The second number is the butterfly."
+    ],
+    [
+     186.743,
+     190.135,
+     "Average the two wings, then subtract the at-the-money vol."
+    ]
+   ],
+   "end": 190.135
+  },
+  {
+   "start": 190.885,
+   "sents": [
+    [
+     190.885,
+     195.557,
+     "This time the tilt cancels: plus a x on one side, minus a x on the other."
+    ],
+    [
+     195.837,
+     198.055,
+     "And the level is subtracted away."
+    ]
+   ],
+   "end": 198.055
+  },
+  {
+   "start": 198.805,
+   "sents": [
+    [
+     198.805,
+     200.96,
+     "What's left is b x squared."
+    ],
+    [
+     201.24,
+     205.421,
+     "The butterfly measures the tails: how far both wings sit above the middle."
+    ]
+   ],
+   "end": 205.421
+  },
+  {
+   "start": 206.171,
+   "sents": [
+    [
+     206.171,
+     210.374,
+     "So the risk reversal reads the tilt, and the butterfly reads the bend."
+    ],
+    [
+     210.654,
+     212.51,
+     "Two numbers, two jobs."
+    ]
+   ],
+   "end": 212.51
+  },
+  {
+   "start": 213.81,
+   "sents": [
+    [
+     213.81,
+     215.41,
+     "Now real numbers."
+    ],
+    [
+     215.69,
+     222.431,
+     "Take an at-the-money vol of 20, a slope a of minus 0.5, and a curvature b of 0.05."
+    ]
+   ],
+   "end": 222.431
+  },
+  {
+   "start": 223.181,
+   "sents": [
+    [
+     223.181,
+     229.517,
+     "Three percent below spot: 20, plus 1.5 from the tilt, plus 0.45 from the bend."
+    ],
+    [
+     229.797,
+     231.995,
+     "That's 21.95."
+    ]
+   ],
+   "end": 231.995
+  },
+  {
+   "start": 232.745,
+   "sents": [
+    [
+     232.745,
+     237.779,
+     "Three percent above spot: 20, minus 1.5, plus 0.45."
+    ],
+    [
+     238.059,
+     240.214,
+     "That's 18.95."
+    ]
+   ],
+   "end": 240.214
+  },
+  {
+   "start": 240.964,
+   "sents": [
+    [
+     240.964,
+     245.124,
+     "Notice the bend adds the same 0.45 on both sides."
+    ],
+    [
+     245.404,
+     247.601,
+     "Only the tilt pushes them apart."
+    ]
+   ],
+   "end": 247.601
+  },
+  {
+   "start": 248.901,
+   "sents": [
+    [
+     248.901,
+     250.011,
+     "Your turn."
+    ],
+    [
+     250.291,
+     255.581,
+     "Using those two numbers, what is the 3 percent risk reversal, and what does its sign tell you?"
+    ],
+    [
+     255.861,
+     257.483,
+     "Pause and decide."
+    ]
+   ],
+   "end": 257.483,
+   "ask": {
+    "q": "IV(+3) = 18.95 and IV(−3) = 21.95. What is the 3% risk reversal, and what does its sign say?",
+    "at": 257.483,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 266.233,
+   "sents": [
+    [
+     266.233,
+     272.569,
+     "Call side minus put side: 18.95 minus 21.95 is minus 3."
+    ],
+    [
+     272.849,
+     277.051,
+     "Negative means the put wing is three vol points richer than the call wing."
+    ],
+    [
+     277.331,
+     279.849,
+     "That's the usual equity-index tilt."
+    ]
+   ],
+   "end": 279.849
+  },
+  {
+   "start": 280.599,
+   "sents": [
+    [
+     280.599,
+     281.985,
+     "And the butterfly."
+    ],
+    [
+     282.265,
+     288.068,
+     "The average of 21.95 and 18.95 is 20.45."
+    ],
+    [
+     288.348,
+     294.684,
+     "Take away 20 and you're left with 0.45: the average wing sits about half a point above the middle."
+    ]
+   ],
+   "end": 294.684
+  },
+  {
+   "start": 295.984,
+   "sents": [
+    [
+     295.984,
+     298.224,
+     "Now the key idea of the lesson."
+    ],
+    [
+     298.504,
+     303.24,
+     "Suppose spot moves by m percent, and the smile stays fixed against the strikes."
+    ],
+    [
+     303.52,
+     305.504,
+     "Each strike keeps its own vol."
+    ],
+    [
+     305.784,
+     307.661,
+     "This is called sticky strike."
+    ]
+   ],
+   "end": 307.661
+  },
+  {
+   "start": 308.411,
+   "sents": [
+    [
+     308.411,
+     312.422,
+     "The new at-the-money strike is the old strike sitting at x equals m."
+    ],
+    [
+     312.702,
+     316.542,
+     "So the new at-the-money vol is simply the old curve, read at m."
+    ]
+   ],
+   "end": 316.542
+  },
+  {
+   "start": 317.292,
+   "sents": [
+    [
+     317.292,
+     321.921,
+     "With a negative slope, a fall makes m negative, so a times m is positive."
+    ],
+    [
+     322.201,
+     326.831,
+     "At-the-money vol rises by about the size of a, times the size of the move."
+    ],
+    [
+     327.111,
+     329.585,
+     "That's the spot-vol link in one line."
+    ]
+   ],
+   "end": 329.585
+  },
+  {
+   "start": 330.335,
+   "sents": [
+    [
+     330.335,
+     332.853,
+     "With our numbers, spot falls 3 percent."
+    ],
+    [
+     333.133,
+     338.146,
+     "The at-the-money point slides up the put wing, from 20 to 21.95."
+    ],
+    [
+     338.426,
+     342.671,
+     "Price fell, and at-the-money vol rose about 1.95 points."
+    ]
+   ],
+   "end": 342.671
+  },
+  {
+   "start": 343.971,
+   "sents": [
+    [
+     343.971,
+     345.23,
+     "Same curve."
+    ],
+    [
+     345.51,
+     349.883,
+     "This time spot falls 4 percent, and the smile stays fixed in strikes."
+    ],
+    [
+     350.163,
+     352.382,
+     "Where does at-the-money vol land?"
+    ],
+    [
+     352.662,
+     354.347,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 354.347,
+   "ask": {
+    "q": "IV(x) = 20 − 0.5x + 0.05x². Spot falls 4%, sticky strike. Where does ATM vol land?",
+    "at": 354.347,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 364.097,
+   "sents": [
+    [
+     364.097,
+     366.209,
+     "Read the curve at minus 4."
+    ],
+    [
+     366.489,
+     370.329,
+     "20, plus 2.0 from the tilt, plus 0.8 from the bend."
+    ],
+    [
+     370.609,
+     373.745,
+     "That's 22.8, up 2.8 points."
+    ]
+   ],
+   "end": 373.745
+  },
+  {
+   "start": 374.495,
+   "sents": [
+    [
+     374.495,
+     376.693,
+     "Most of the rise is the tilt."
+    ],
+    [
+     376.973,
+     380.002,
+     "Skew is what turns a spot move into a vol move."
+    ]
+   ],
+   "end": 380.002
+  },
+  {
+   "start": 381.302,
+   "sents": [
+    [
+     381.302,
+     383.499,
+     "But sticky strike is an assumption."
+    ],
+    [
+     383.779,
+     389.219,
+     "The opposite one is called sticky delta: the whole smile travels with spot, staying attached to it."
+    ]
+   ],
+   "end": 389.219
+  },
+  {
+   "start": 389.969,
+   "sents": [
+    [
+     389.969,
+     394.108,
+     "So, under sticky delta, would at-the-money vol rise when price falls?"
+    ],
+    [
+     394.388,
+     396.009,
+     "Pause and decide."
+    ]
+   ],
+   "end": 396.009,
+   "ask": {
+    "q": "Under sticky delta, would at-the-money vol rise when price falls?",
+    "at": 396.009,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 402.759,
+   "sents": [
+    [
+     402.759,
+     403.613,
+     "No."
+    ],
+    [
+     403.893,
+     409.333,
+     "The smile is carried along with spot, so the at-the-money point keeps the same place on the curve."
+    ],
+    [
+     409.613,
+     411.426,
+     "Its vol doesn't move."
+    ]
+   ],
+   "end": 411.426
+  },
+  {
+   "start": 412.176,
+   "sents": [
+    [
+     412.176,
+     414.843,
+     "Real markets sit somewhere between the two."
+    ],
+    [
+     415.123,
+     418.109,
+     "That's why this is a mechanism, not a forecast."
+    ]
+   ],
+   "end": 418.109
+  },
+  {
+   "start": 419.409,
+   "sents": [
+    [
+     419.409,
+     421.116,
+     "Why does this matter?"
+    ],
+    [
+     421.396,
+     426.324,
+     "Delta is how much an option's price moves per one point move in the underlying price."
+    ],
+    [
+     426.604,
+     431.617,
+     "The second-order Greeks class showed vanna: how that delta changes when vol changes."
+    ]
+   ],
+   "end": 431.617
+  },
+  {
+   "start": 432.367,
+   "sents": [
+    [
+     432.367,
+     434.373,
+     "So the chain runs like this."
+    ],
+    [
+     434.653,
+     435.975,
+     "Price falls."
+    ],
+    [
+     436.255,
+     438.453,
+     "Skew lifts the at-the-money vol."
+    ],
+    [
+     438.733,
+     441.997,
+     "Vanna turns that vol move into a change in delta."
+    ],
+    [
+     442.277,
+     445.434,
+     "And anyone hedging their delta now has to trade."
+    ]
+   ],
+   "end": 445.434
+  },
+  {
+   "start": 446.184,
+   "sents": [
+    [
+     446.184,
+     448.531,
+     "Which way does that trade push price?"
+    ],
+    [
+     448.811,
+     451.349,
+     "It depends on who is short which options."
+    ],
+    [
+     451.629,
+     455.683,
+     "And open interest, the count of open contracts, doesn't tell you that."
+    ]
+   ],
+   "end": 455.683
+  },
+  {
+   "start": 456.433,
+   "sents": [
+    [
+     456.433,
+     459.121,
+     "Skew turns a spot move into a vol move."
+    ],
+    [
+     459.401,
+     462.238,
+     "Vanna turns a vol move into hedging flow."
+    ],
+    [
+     462.518,
+     465.206,
+     "The direction of that flow is unobserved."
+    ]
+   ],
+   "end": 465.206
+  },
+  {
+   "start": 466.506,
+   "sents": [
+    [
+     466.506,
+     474.613,
+     "On this desk, the OI Lab's terrain card draws smiles for SPX, NDX and RUT, one line per expiry, as a fan."
+    ],
+    [
+     474.893,
+     479.287,
+     "Each line shows a strike's vol minus that expiry's at-the-money vol."
+    ]
+   ],
+   "end": 479.287
+  },
+  {
+   "start": 480.037,
+   "sents": [
+    [
+     480.037,
+     482.832,
+     "Every line in that fan crosses at one point."
+    ],
+    [
+     483.112,
+     483.965,
+     "Why?"
+    ],
+    [
+     484.245,
+     485.867,
+     "Pause and decide."
+    ]
+   ],
+   "end": 485.867,
+   "ask": {
+    "q": "Why do all the lines on the OI Lab's fan meet at one point?",
+    "at": 485.867,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 493.617,
+   "sents": [
+    [
+     493.617,
+     497.478,
+     "Because each line is a strike's vol minus the at-the-money vol."
+    ],
+    [
+     497.758,
+     501.961,
+     "At the money, that difference is zero by construction, for every expiry."
+    ],
+    [
+     502.241,
+     504.737,
+     "It isn't a coincidence in the data."
+    ]
+   ],
+   "end": 504.737
+  },
+  {
+   "start": 505.487,
+   "sents": [
+    [
+     505.487,
+     509.327,
+     "Notice too that the near expiry bends harder than the far ones."
+    ],
+    [
+     509.607,
+     512.359,
+     "This is a sketch of the shape, not real data."
+    ]
+   ],
+   "end": 512.359
+  },
+  {
+   "start": 513.659,
+   "sents": [
+    [
+     513.659,
+     518.416,
+     "Here's a real reading from the lab, on 20 October 2026."
+    ],
+    [
+     518.696,
+     527.933,
+     "On the nearest SPX expiry, vol reached 4 points above at-the-money about 1.3 percent below the pinch, near 7620."
+    ],
+    [
+     528.213,
+     530.453,
+     "The pinch is where the lines meet."
+    ]
+   ],
+   "end": 530.453
+  },
+  {
+   "start": 531.203,
+   "sents": [
+    [
+     531.203,
+     537.817,
+     "On the upside it took about 3 percent, near 7950, to climb the same 4 points."
+    ],
+    [
+     538.097,
+     541.403,
+     "So the downside wing climbs more than twice as steeply."
+    ],
+    [
+     541.683,
+     543.369,
+     "That's strong put skew."
+    ]
+   ],
+   "end": 543.369
+  },
+  {
+   "start": 544.119,
+   "sents": [
+    [
+     544.119,
+     553.591,
+     "Two open-interest levels sat in the expensive zone: the put wall at 7665.7 and the major wall at 7615.7."
+    ],
+    [
+     553.871,
+     557.263,
+     "A move down into them would reprice those options fastest."
+    ]
+   ],
+   "end": 557.263
+  },
+  {
+   "start": 558.013,
+   "sents": [
+    [
+     558.013,
+     563.687,
+     "What a trader takes from it: protection costs a premium, so collars and put spreads cost more to hold."
+    ],
+    [
+     563.967,
+     567.871,
+     "What a trader doesn't take from it: a forecast that price will fall."
+    ],
+    [
+     568.151,
+     571.309,
+     "The price of protection can stay high for a long time."
+    ]
+   ],
+   "end": 571.309
+  },
+  {
+   "start": 572.609,
+   "sents": [
+    [
+     572.609,
+     575.275,
+     "Desks don't trade the smile as one object."
+    ],
+    [
+     575.555,
+     577.305,
+     "They trade pieces of it."
+    ]
+   ],
+   "end": 577.305
+  },
+  {
+   "start": 578.055,
+   "sents": [
+    [
+     578.055,
+     582.855,
+     "Risk reversals: one wing against the other, to take a view on where the premium sits."
+    ]
+   ],
+   "end": 582.855
+  },
+  {
+   "start": 583.605,
+   "sents": [
+    [
+     583.605,
+     587.914,
+     "Collars and put spreads: selling the other wing to cut the cost of protection."
+    ]
+   ],
+   "end": 587.914
+  },
+  {
+   "start": 588.664,
+   "sents": [
+    [
+     588.664,
+     594.211,
+     "Calendars: near expiries bend harder than far ones, so the difference can be traded around an event."
+    ]
+   ],
+   "end": 594.211
+  },
+  {
+   "start": 594.961,
+   "sents": [
+    [
+     594.961,
+     600.827,
+     "And in FX, the 25-delta risk reversal and butterfly are the quoted prices themselves."
+    ],
+    [
+     601.107,
+     603.966,
+     "The FX options quoting class builds them."
+    ]
+   ],
+   "end": 603.966
+  },
+  {
+   "start": 605.266,
+   "sents": [
+    [
+     605.266,
+     610.386,
+     "The other everyday use is relative value: compare today's skew with its own history."
+    ]
+   ],
+   "end": 610.386
+  },
+  {
+   "start": 611.136,
+   "sents": [
+    [
+     611.136,
+     614.443,
+     "Far steeper than usual is read as unusual fear."
+    ],
+    [
+     614.723,
+     617.773,
+     "Flatter than usual is read as complacency."
+    ]
+   ],
+   "end": 617.773
+  },
+  {
+   "start": 618.523,
+   "sents": [
+    [
+     618.523,
+     620.699,
+     "That's a statement about pricing."
+    ],
+    [
+     620.979,
+     626.206,
+     "The step from there to a forecast of price is exactly the step that hasn't been shown to work."
+    ]
+   ],
+   "end": 626.206
+  },
+  {
+   "start": 627.506,
+   "sents": [
+    [
+     627.506,
+     630.002,
+     "Five ways the smile gets misread."
+    ],
+    [
+     630.282,
+     632.607,
+     "Skew is a price, not a forecast."
+    ],
+    [
+     632.887,
+     635.917,
+     "A steep put wing says protection is expensive."
+    ],
+    [
+     636.197,
+     638.522,
+     "It doesn't say the protection will pay."
+    ]
+   ],
+   "end": 638.522
+  },
+  {
+   "start": 639.272,
+   "sents": [
+    [
+     639.272,
+     641.341,
+     "Sticky strike is an assumption."
+    ],
+    [
+     641.621,
+     646.315,
+     "If the market re-centres the smile on spot, at-the-money vol barely moves."
+    ]
+   ],
+   "end": 646.315
+  },
+  {
+   "start": 647.065,
+   "sents": [
+    [
+     647.065,
+     649.283,
+     "The dealer sign is unobserved."
+    ],
+    [
+     649.563,
+     654.747,
+     "Any story that ends in 'so dealers must buy' rests on assuming who is long and who is short."
+    ]
+   ],
+   "end": 654.747
+  },
+  {
+   "start": 655.497,
+   "sents": [
+    [
+     655.497,
+     657.375,
+     "Thin wings are noisy."
+    ],
+    [
+     657.655,
+     664.865,
+     "Far-out strikes trade rarely, so their vols jump around, and the in-the-money half of each curve mostly echoes the other side."
+    ],
+    [
+     665.145,
+     668.047,
+     "Read the out-of-the-money half and ignore the kinks."
+    ]
+   ],
+   "end": 668.047
+  },
+  {
+   "start": 668.797,
+   "sents": [
+    [
+     668.797,
+     675.709,
+     "And on the lab, the smile is live, 15 minutes delayed, while levels and open interest come from the last saved snapshot."
+    ],
+    [
+     675.989,
+     678.549,
+     "So the pinch and the spot line can differ."
+    ]
+   ],
+   "end": 678.549
+  },
+  {
+   "start": 679.849,
+   "sents": [
+    [
+     679.849,
+     681.342,
+     "One last question."
+    ],
+    [
+     681.622,
+     685.59,
+     "A trader says: put skew is steep, so the S&P is going down."
+    ],
+    [
+     685.87,
+     687.513,
+     "What's wrong with that?"
+    ],
+    [
+     687.793,
+     689.414,
+     "Pause and decide."
+    ]
+   ],
+   "end": 689.414,
+   "ask": {
+    "q": "\"Put skew is steep, so SPX is going down.\" What is wrong with that?",
+    "at": 689.414,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 698.164,
+   "sents": [
+    [
+     698.164,
+     702.196,
+     "Skew is the price of protection, set by demand and risk appetite."
+    ],
+    [
+     702.476,
+     705.441,
+     "It can stay steep for months while price rises."
+    ]
+   ],
+   "end": 705.441
+  },
+  {
+   "start": 706.191,
+   "sents": [
+    [
+     706.191,
+     710.266,
+     "Skew and positioning haven't been shown to predict direction reliably."
+    ],
+    [
+     710.546,
+     714.557,
+     "And the dealer sign that any hedging story relies on is unobserved."
+    ]
+   ],
+   "end": 714.557
+  },
+  {
+   "start": 715.857,
+   "sents": [
+    [
+     715.857,
+     718.459,
+     "Now, what has this desk actually tested?"
+    ],
+    [
+     718.739,
+     720.809,
+     "First, implied vol itself."
+    ],
+    [
+     721.089,
+     730.006,
+     "Put inside the daily range forecast, it beat the plain forecast on all seven FX and gold markets, and implied vol carried almost all of that gain."
+    ],
+    [
+     730.286,
+     731.566,
+     "That held up."
+    ]
+   ],
+   "end": 731.566
+  },
+  {
+   "start": 732.316,
+   "sents": [
+    [
+     732.316,
+     734.065,
+     "Second, the gamma sign."
+    ],
+    [
+     734.345,
+     738.164,
+     "The lesson's box says it predicts next-day range on the Nasdaq."
+    ],
+    [
+     738.444,
+     740.321,
+     "That box is out of date."
+    ],
+    [
+     740.601,
+     744.164,
+     "After a re-run, the Nasdaq result is too small to tell."
+    ],
+    [
+     744.444,
+     753.66,
+     "It did show on S&P futures, but on both, implied vol already soaks up about two-thirds to three-quarters of it, and what is left is too small to see."
+    ]
+   ],
+   "end": 753.66
+  },
+  {
+   "start": 754.41,
+   "sents": [
+    [
+     754.41,
+     760.895,
+     "Third, open-interest walls and max pain did not beat placebo levels, made-up levels used as a control."
+    ],
+    [
+     761.175,
+     762.605,
+     "Nothing found there."
+    ],
+    [
+     762.885,
+     765.359,
+     "And none of it is a direction signal."
+    ]
+   ],
+   "end": 765.359
+  },
+  {
+   "start": 766.659,
+   "sents": [
+    [
+     766.659,
+     770.457,
+     "The lesson's box also says skew itself hasn't been tested here."
+    ],
+    [
+     770.737,
+     772.465,
+     "That's out of date too."
+    ]
+   ],
+   "end": 772.465
+  },
+  {
+   "start": 773.215,
+   "sents": [
+    [
+     773.215,
+     778.228,
+     "Using options skew to choose which line touches to fade was tested, and it didn't work."
+    ]
+   ],
+   "end": 778.228
+  },
+  {
+   "start": 778.978,
+   "sents": [
+    [
+     778.978,
+     784.781,
+     "Adding Cboe's SKEW index to the range forecast: for the Nasdaq's next session, no gain was found."
+    ],
+    [
+     785.061,
+     788.922,
+     "For the S&P, and over five sessions, it's too small to tell."
+    ]
+   ],
+   "end": 788.922
+  },
+  {
+   "start": 789.672,
+   "sents": [
+    [
+     789.672,
+     797.523,
+     "And the risk reversal as a direction signal wasn't shown: on FX the next-day test found nothing, and the rest is too small to tell."
+    ]
+   ],
+   "end": 797.523
+  },
+  {
+   "start": 798.273,
+   "sents": [
+    [
+     798.273,
+     801.686,
+     "So read the smile as context for how much a move costs."
+    ],
+    [
+     801.966,
+     803.929,
+     "A description, not advice."
+    ]
+   ],
+   "end": 803.929
+  },
+  {
+   "start": 805.229,
+   "sents": [
+    [
+     805.229,
+     806.445,
+     "Let's recap."
+    ],
+    [
+     806.725,
+     814.511,
+     "The smile is the price of protection by strike: lowest near the money, higher in the wings, and on equity indices higher on the downside."
+    ]
+   ],
+   "end": 814.511
+  },
+  {
+   "start": 815.261,
+   "sents": [
+    [
+     815.261,
+     817.075,
+     "Two numbers describe it."
+    ],
+    [
+     817.355,
+     821.685,
+     "The risk reversal measures the tilt, and the butterfly measures the tails."
+    ]
+   ],
+   "end": 821.685
+  },
+  {
+   "start": 822.435,
+   "sents": [
+    [
+     822.435,
+     824.462,
+     "And skew links price to vol."
+    ],
+    [
+     824.742,
+     831.377,
+     "With the smile fixed in strikes, a drop lifts at-the-money vol by about the size of a, times the size of the move."
+    ],
+    [
+     831.657,
+     834.153,
+     "Who hedges which way is unobserved."
+    ]
+   ],
+   "end": 834.153
+  },
+  {
+   "start": 834.903,
+   "sents": [
+    [
+     834.903,
+     840.129,
+     "The full lesson has the derivation, and its Visual Guide has a live smile you can bend."
+    ],
+    [
+     840.409,
+     841.839,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 841.839
+  }
+ ]
+}

@@ -521,7 +521,7 @@
   {
    "slug": "implied-vol-smile-skew",
    "title": "The IV smile and skew, from scratch",
-   "minutes": 15,
+   "minutes": 14,
    "blurb": "Why every strike has its own implied vol, why the downside costs more on equity indices, the two numbers desks use to describe it, and how a fall in price lifts vol.",
    "lesson": "lessons/implied-vol-smile-skew.html"
   },
