@@ -1,0 +1,2087 @@
+{
+ "slug": "active-portfolio-management",
+ "hash": "9e9d6397",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1171.13,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     9.875,
+     "Picture a forecaster who, every trading day, calls whether a currency pair will do slightly better or worse than average tomorrow."
+    ]
+   ],
+   "end": 9.875
+  },
+  {
+   "start": 10.625,
+   "sents": [
+    [
+     10.625,
+     13.697,
+     "On any one day, they're barely better than a coin flip."
+    ],
+    [
+     13.977,
+     17.561,
+     "Right 52% of the time, instead of 50%."
+    ],
+    [
+     17.841,
+     19.974,
+     "One call like that is useless."
+    ]
+   ],
+   "end": 19.974
+  },
+  {
+   "start": 20.724,
+   "sents": [
+    [
+     20.724,
+     28.255,
+     "But repeat it across 250 trading days, each on genuinely separate information, and the record starts to look skilled."
+    ],
+    [
+     28.535,
+     30.305,
+     "The noise washes out."
+    ],
+    [
+     30.585,
+     32.207,
+     "The edge adds up."
+    ]
+   ],
+   "end": 32.207
+  },
+  {
+   "start": 32.957,
+   "sents": [
+    [
+     32.957,
+     35.431,
+     "Hold on to one word: independent."
+    ],
+    [
+     35.711,
+     39.082,
+     "That word does all the work in this lesson, not the word many."
+    ]
+   ],
+   "end": 39.082
+  },
+  {
+   "start": 39.832,
+   "sents": [
+    [
+     39.832,
+     41.539,
+     "Three questions, then."
+    ],
+    [
+     41.819,
+     43.568,
+     "How good is an edge?"
+    ],
+    [
+     43.848,
+     46.6,
+     "How many truly separate bets does it rest on?"
+    ],
+    [
+     46.88,
+     49.568,
+     "And can the average active dollar win at all?"
+    ]
+   ],
+   "end": 49.568
+  },
+  {
+   "start": 50.868,
+   "sents": [
+    [
+     50.868,
+     56.927,
+     "An earlier class split returns into a market bet, beta, and a leftover, alpha, the part worth paying for."
+    ],
+    [
+     57.207,
+     58.935,
+     "Now we need to score it."
+    ]
+   ],
+   "end": 58.935
+  },
+  {
+   "start": 59.685,
+   "sents": [
+    [
+     59.685,
+     61.925,
+     "You already know the Sharpe ratio."
+    ],
+    [
+     62.205,
+     65.277,
+     "On top: your return minus the return on cash."
+    ],
+    [
+     65.557,
+     70.293,
+     "On the bottom: how bumpy your whole portfolio was, its total volatility."
+    ]
+   ],
+   "end": 70.293
+  },
+  {
+   "start": 71.043,
+   "sents": [
+    [
+     71.043,
+     74.371,
+     "The Information Ratio, IR, changes the question."
+    ],
+    [
+     74.651,
+     79.451,
+     "Its top is alpha: your yearly return over one chosen benchmark, like an index."
+    ],
+    [
+     79.731,
+     81.565,
+     "What should go on the bottom?"
+    ],
+    [
+     81.845,
+     83.467,
+     "Pause and decide."
+    ]
+   ],
+   "end": 83.467,
+   "ask": {
+    "q": "IR's top is the return over a benchmark. What should its bottom be: total volatility, or something else?",
+    "at": 83.467,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 91.217,
+   "sents": [
+    [
+     91.217,
+     92.475,
+     "Something else."
+    ],
+    [
+     92.755,
+     95.337,
+     "The bottom is omega, the tracking error."
+    ],
+    [
+     95.617,
+     99.947,
+     "That's how much the gap between you and the benchmark wobbles, and nothing more."
+    ]
+   ],
+   "end": 99.947
+  },
+  {
+   "start": 100.697,
+   "sents": [
+    [
+     100.697,
+     102.809,
+     "Sharpe asks: did I beat cash?"
+    ],
+    [
+     103.089,
+     105.948,
+     "IR asks: did I beat my own yardstick?"
+    ],
+    [
+     106.228,
+     107.807,
+     "Two different questions."
+    ]
+   ],
+   "end": 107.807
+  },
+  {
+   "start": 109.107,
+   "sents": [
+    [
+     109.107,
+     112.648,
+     "Say a manager beats the benchmark by 3% a year."
+    ],
+    [
+     112.928,
+     114.144,
+     "That's alpha."
+    ]
+   ],
+   "end": 114.144
+  },
+  {
+   "start": 114.894,
+   "sents": [
+    [
+     114.894,
+     119.203,
+     "And the gap between the fund and the benchmark wobbles by 5% a year."
+    ],
+    [
+     119.483,
+     121.211,
+     "That's the tracking error."
+    ]
+   ],
+   "end": 121.211
+  },
+  {
+   "start": 121.961,
+   "sents": [
+    [
+     121.961,
+     123.839,
+     "Divide one by the other."
+    ],
+    [
+     124.119,
+     126.551,
+     "3 over 5 is 0.60."
+    ],
+    [
+     126.831,
+     128.132,
+     "Keep that number."
+    ],
+    [
+     128.412,
+     131.249,
+     "We'll reach it again by a completely different road."
+    ]
+   ],
+   "end": 131.249
+  },
+  {
+   "start": 131.999,
+   "sents": [
+    [
+     131.999,
+     133.407,
+     "One more point."
+    ],
+    [
+     133.687,
+     140.941,
+     "A manager can have a dull Sharpe ratio, from a bumpy ride, and still an excellent IR, because it kept edging out its yardstick."
+    ]
+   ],
+   "end": 140.941
+  },
+  {
+   "start": 142.241,
+   "sents": [
+    [
+     142.241,
+     149.985,
+     "One level down, the Information Coefficient, IC, is the correlation between what a manager forecast and what actually happened next."
+    ]
+   ],
+   "end": 149.985
+  },
+  {
+   "start": 150.735,
+   "sents": [
+    [
+     150.735,
+     154.468,
+     "Being a correlation, it runs from minus one to plus one."
+    ],
+    [
+     154.748,
+     158.353,
+     "Plus one means the forecasts ranked the outcomes perfectly."
+    ],
+    [
+     158.633,
+     161.663,
+     "Zero means they carried no information at all."
+    ]
+   ],
+   "end": 161.663
+  },
+  {
+   "start": 162.413,
+   "sents": [
+    [
+     162.413,
+     165.677,
+     "A forecaster's calls have an IC of 0.10."
+    ],
+    [
+     165.957,
+     168.261,
+     "Is that a weak number, or a good one?"
+    ],
+    [
+     168.541,
+     170.162,
+     "Pause and decide."
+    ]
+   ],
+   "end": 170.162,
+   "ask": {
+    "q": "An IC of 0.10. Weak, or genuinely good?",
+    "at": 170.162,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 177.912,
+   "sents": [
+    [
+     177.912,
+     179.512,
+     "It's genuinely good."
+    ],
+    [
+     179.792,
+     185.659,
+     "In practice, an IC of 0.05 to 0.10 counts as real, professional skill."
+    ],
+    [
+     185.939,
+     191.997,
+     "It sounds tiny because it's a correlation across a whole universe of forecasts, not a per-trade win rate."
+    ]
+   ],
+   "end": 191.997
+  },
+  {
+   "start": 192.747,
+   "sents": [
+    [
+     192.747,
+     199.702,
+     "It's like grading a weather forecaster on whether, over a whole year, their guesses leaned the right way slightly more often than chance."
+    ],
+    [
+     199.982,
+     202.158,
+     "That small lean is good skill."
+    ]
+   ],
+   "end": 202.158
+  },
+  {
+   "start": 203.458,
+   "sents": [
+    [
+     203.458,
+     206.317,
+     "Why does repeating a small edge help so much?"
+    ]
+   ],
+   "end": 206.317
+  },
+  {
+   "start": 207.067,
+   "sents": [
+    [
+     207.067,
+     210.544,
+     "Give each bet one unit of edge and one unit of noise."
+    ],
+    [
+     210.824,
+     213.448,
+     "With one bet, you can't tell skill from luck."
+    ]
+   ],
+   "end": 213.448
+  },
+  {
+   "start": 214.198,
+   "sents": [
+    [
+     214.198,
+     217.057,
+     "Now make 36 truly independent bets."
+    ],
+    [
+     217.337,
+     219.726,
+     "The edge adds up: 36 units."
+    ],
+    [
+     220.006,
+     223.91,
+     "But the noise partly cancels, because the bets wobble different ways."
+    ],
+    [
+     224.19,
+     226.793,
+     "It grows only with the square root: 6."
+    ]
+   ],
+   "end": 226.793
+  },
+  {
+   "start": 227.543,
+   "sents": [
+    [
+     227.543,
+     232.449,
+     "So edge over noise improves from 1 to 6, the square root of the number of bets."
+    ],
+    [
+     232.729,
+     236.633,
+     "It's why many unrelated positions beat any one of them on Sharpe."
+    ]
+   ],
+   "end": 236.633
+  },
+  {
+   "start": 237.933,
+   "sents": [
+    [
+     237.933,
+     243.096,
+     "Grinold & Kahn turned that into one line, called the Fundamental Law of Active Management."
+    ],
+    [
+     243.376,
+     244.635,
+     "Let's build it."
+    ]
+   ],
+   "end": 244.635
+  },
+  {
+   "start": 245.385,
+   "sents": [
+    [
+     245.385,
+     247.561,
+     "Start with a single bet a year."
+    ],
+    [
+     247.841,
+     252.619,
+     "Then your Information Ratio is roughly just your skill on that one bet, the IC."
+    ]
+   ],
+   "end": 252.619
+  },
+  {
+   "start": 253.369,
+   "sents": [
+    [
+     253.369,
+     256.911,
+     "Now repeat the call on BR independent bets a year."
+    ],
+    [
+     257.191,
+     259.132,
+     "BR stands for breadth."
+    ],
+    [
+     259.412,
+     265.087,
+     "The noise partly cancels while the edge adds up, so the ratio grows with the square root of breadth."
+    ]
+   ],
+   "end": 265.087
+  },
+  {
+   "start": 265.837,
+   "sents": [
+    [
+     265.837,
+     267.223,
+     "It's a trade-off."
+    ],
+    [
+     267.503,
+     273.818,
+     "A strong IR can come from one rare, big insight, or from many small edges that are genuinely unrelated."
+    ]
+   ],
+   "end": 273.818
+  },
+  {
+   "start": 275.118,
+   "sents": [
+    [
+     275.118,
+     279.875,
+     "The lesson's manager has an IC of 0.10, at the top of the good range."
+    ],
+    [
+     280.155,
+     283.377,
+     "They re-rank 9 currency pairs once every quarter."
+    ]
+   ],
+   "end": 283.377
+  },
+  {
+   "start": 284.127,
+   "sents": [
+    [
+     284.127,
+     287.86,
+     "9 pairs times 4 quarters is 36 calls a year."
+    ],
+    [
+     288.14,
+     292.321,
+     "Taken at face value as independent bets, breadth is 36."
+    ]
+   ],
+   "end": 292.321
+  },
+  {
+   "start": 293.071,
+   "sents": [
+    [
+     293.071,
+     295.482,
+     "The square root of 36 is 6."
+    ],
+    [
+     295.762,
+     298.877,
+     "And 0.10 times 6 is 0.60."
+    ]
+   ],
+   "end": 298.877
+  },
+  {
+   "start": 299.627,
+   "sents": [
+    [
+     299.627,
+     304.149,
+     "That's the same 0.60 we got from 3% over 5%."
+    ],
+    [
+     304.429,
+     309.592,
+     "Two roads, one number: the law links the return side to the forecast side that produced it."
+    ]
+   ],
+   "end": 309.592
+  },
+  {
+   "start": 310.892,
+   "sents": [
+    [
+     310.892,
+     313.431,
+     "Here's the whole idea in one picture."
+    ],
+    [
+     313.711,
+     316.74,
+     "Skill stays fixed at an IC of 0.10."
+    ],
+    [
+     317.02,
+     320.881,
+     "Along the bottom is breadth, the number of independent bets a year."
+    ]
+   ],
+   "end": 320.881
+  },
+  {
+   "start": 321.631,
+   "sents": [
+    [
+     321.631,
+     324.746,
+     "At 36 bets, the law says 0.60."
+    ],
+    [
+     325.026,
+     327.501,
+     "At 64, it says 0.80."
+    ],
+    [
+     327.781,
+     330.319,
+     "The curve bends, because of the square root."
+    ]
+   ],
+   "end": 330.319
+  },
+  {
+   "start": 331.069,
+   "sents": [
+    [
+     331.069,
+     334.461,
+     "Now suppose the nine rankings aren't really nine views."
+    ],
+    [
+     334.741,
+     337.92,
+     "They're all one view on the dollar, refreshed each quarter."
+    ],
+    [
+     338.2,
+     340.184,
+     "Keep IC at 0.10."
+    ],
+    [
+     340.464,
+     342.747,
+     "What IR does the law predict now?"
+    ],
+    [
+     343.027,
+     344.648,
+     "Pause and decide."
+    ]
+   ],
+   "end": 344.648,
+   "ask": {
+    "q": "Nine rankings that are really one dollar view, re-ranked 4 times a year, IC 0.10. What IR does the law predict?",
+    "at": 344.648,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 352.398,
+   "sents": [
+    [
+     352.398,
+     353.806,
+     "0.20."
+    ],
+    [
+     354.086,
+     356.902,
+     "One view, four times a year, is breadth 4."
+    ],
+    [
+     357.182,
+     361.683,
+     "The square root of 4 is 2, and 0.10 times 2 is 0.20."
+    ],
+    [
+     361.963,
+     364.246,
+     "Same skill, a third of the result."
+    ]
+   ],
+   "end": 364.246
+  },
+  {
+   "start": 364.996,
+   "sents": [
+    [
+     364.996,
+     369.881,
+     "A ninefold drop in breadth cut the ratio only threefold, thanks to the square root."
+    ],
+    [
+     370.161,
+     376.092,
+     "To get back to 0.60 with breadth 4, you'd need an IC of 0.30, three times the skill."
+    ]
+   ],
+   "end": 376.092
+  },
+  {
+   "start": 377.392,
+   "sents": [
+    [
+     377.392,
+     379.184,
+     "This is the breadth trap."
+    ],
+    [
+     379.464,
+     382.557,
+     "Breadth counts independent bets, not trade tickets."
+    ]
+   ],
+   "end": 382.557
+  },
+  {
+   "start": 383.307,
+   "sents": [
+    [
+     383.307,
+     386.23,
+     "Take five separate G10 currency positions."
+    ],
+    [
+     386.51,
+     388.921,
+     "On the blotter they look like five bets."
+    ]
+   ],
+   "end": 388.921
+  },
+  {
+   "start": 389.671,
+   "sents": [
+    [
+     389.671,
+     392.615,
+     "But in a dollar-strength spell, they all move together."
+    ],
+    [
+     392.895,
+     395.988,
+     "Together they're much closer to one bet than to five."
+    ]
+   ],
+   "end": 395.988
+  },
+  {
+   "start": 396.738,
+   "sents": [
+    [
+     396.738,
+     399.767,
+     "It's one bet in fifty outfits: still one bet."
+    ]
+   ],
+   "end": 399.767
+  },
+  {
+   "start": 400.517,
+   "sents": [
+    [
+     400.517,
+     403.056,
+     "And nothing in the arithmetic warns you."
+    ],
+    [
+     403.336,
+     408.499,
+     "Count correlated calls as separate, and the IR on paper looks far better than the truth."
+    ],
+    [
+     408.779,
+     412.469,
+     "The only check is to measure how correlated the forecasts are."
+    ]
+   ],
+   "end": 412.469
+  },
+  {
+   "start": 413.769,
+   "sents": [
+    [
+     413.769,
+     414.879,
+     "Your turn."
+    ],
+    [
+     415.159,
+     421.985,
+     "Breadth is pairs times re-ranks a year, IR is IC times root breadth, and alpha is IR times tracking error."
+    ]
+   ],
+   "end": 421.985
+  },
+  {
+   "start": 422.735,
+   "sents": [
+    [
+     422.735,
+     423.909,
+     "Round one."
+    ],
+    [
+     424.189,
+     426.258,
+     "IC is 0.06."
+    ],
+    [
+     426.538,
+     430.378,
+     "Twelve pairs, re-ranked monthly: breadth 144."
+    ],
+    [
+     430.658,
+     432.727,
+     "What IR does the law predict?"
+    ],
+    [
+     433.007,
+     434.693,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 434.693,
+   "ask": {
+    "q": "IC 0.06, breadth 144. What IR?",
+    "at": 434.693,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 442.443,
+   "sents": [
+    [
+     442.443,
+     445.728,
+     "The square root of 144 is 12."
+    ],
+    [
+     446.008,
+     449.571,
+     "0.06 times 12 is 0.72."
+    ],
+    [
+     449.851,
+     453.819,
+     "Small skill, lots of genuinely separate calls, a strong ratio."
+    ]
+   ],
+   "end": 453.819
+  },
+  {
+   "start": 454.569,
+   "sents": [
+    [
+     454.569,
+     455.785,
+     "Round two."
+    ],
+    [
+     456.065,
+     458.027,
+     "IC 0.04."
+    ],
+    [
+     458.307,
+     461.294,
+     "25 names, re-ranked four times a year."
+    ],
+    [
+     461.574,
+     463.451,
+     "That's breadth 100."
+    ],
+    [
+     463.731,
+     467.081,
+     "Root 100 is 10, so IR is 0.40."
+    ]
+   ],
+   "end": 467.081
+  },
+  {
+   "start": 467.831,
+   "sents": [
+    [
+     467.831,
+     475.767,
+     "At a tracking error of 4%, that's an expected excess return of 0.40 times 4, which is 1.6% a year."
+    ]
+   ],
+   "end": 475.767
+  },
+  {
+   "start": 477.067,
+   "sents": [
+    [
+     477.067,
+     479.072,
+     "Round three, on your own."
+    ],
+    [
+     479.352,
+     481.421,
+     "IC 0.08."
+    ],
+    [
+     481.701,
+     484.24,
+     "Nine pairs, re-ranked six times a year."
+    ],
+    [
+     484.52,
+     488.296,
+     "But the nine rankings are really only three independent views."
+    ]
+   ],
+   "end": 488.296
+  },
+  {
+   "start": 489.046,
+   "sents": [
+    [
+     489.046,
+     492.651,
+     "Nominal breadth is 9 times 6, which is 54."
+    ],
+    [
+     492.931,
+     498.99,
+     "Root 54 is about 7.35, so the nominal IR is about 0.59."
+    ]
+   ],
+   "end": 498.99
+  },
+  {
+   "start": 499.74,
+   "sents": [
+    [
+     499.74,
+     502.791,
+     "True breadth is 3 times 6, which is 18."
+    ],
+    [
+     503.071,
+     508.276,
+     "Root 18 is about 4.24, so the true IR is about 0.34."
+    ]
+   ],
+   "end": 508.276
+  },
+  {
+   "start": 509.026,
+   "sents": [
+    [
+     509.026,
+     515.063,
+     "Cutting breadth by a factor of three cuts the ratio by the square root of three, about 1.73."
+    ],
+    [
+     515.343,
+     518.586,
+     "The headline overstates the truth by about that much."
+    ]
+   ],
+   "end": 518.586
+  },
+  {
+   "start": 519.886,
+   "sents": [
+    [
+     519.886,
+     522.446,
+     "Everything so far came from returns."
+    ],
+    [
+     522.726,
+     524.411,
+     "Now a different lens."
+    ],
+    [
+     524.691,
+     528.19,
+     "Two students can get the same grade in very different ways."
+    ]
+   ],
+   "end": 528.19
+  },
+  {
+   "start": 528.94,
+   "sents": [
+    [
+     528.94,
+     530.988,
+     "One studied different material."
+    ],
+    [
+     531.268,
+     534.596,
+     "The other studied the syllabus plus one extra topic."
+    ],
+    [
+     534.876,
+     537.415,
+     "To tell them apart, open their notebooks."
+    ]
+   ],
+   "end": 537.415
+  },
+  {
+   "start": 538.165,
+   "sents": [
+    [
+     538.165,
+     542.559,
+     "That's Active Share, from Cremers & Petajisto in 2009."
+    ],
+    [
+     542.839,
+     546.53,
+     "It compares the holdings themselves with the benchmark's holdings."
+    ]
+   ],
+   "end": 546.53
+  },
+  {
+   "start": 547.28,
+   "sents": [
+    [
+     547.28,
+     552.891,
+     "For each holding, take the portfolio's weight minus the benchmark's, drop the sign, and add them all up."
+    ]
+   ],
+   "end": 552.891
+  },
+  {
+   "start": 553.641,
+   "sents": [
+    [
+     553.641,
+     560.446,
+     "Then halve it, because every overweight is paid for by an underweight elsewhere, so the plain sum counts each move twice."
+    ]
+   ],
+   "end": 560.446
+  },
+  {
+   "start": 561.196,
+   "sents": [
+    [
+     561.196,
+     568.769,
+     "Active Share runs from 0%, identical to the benchmark, an index fund, up to 100%, no overlap at all."
+    ]
+   ],
+   "end": 568.769
+  },
+  {
+   "start": 570.069,
+   "sents": [
+    [
+     570.069,
+     574.016,
+     "A currency sleeve is measured against a G10 currency index."
+    ],
+    [
+     574.296,
+     577.901,
+     "Here are its weights and the benchmark's, across six positions."
+    ],
+    [
+     578.181,
+     580.848,
+     "Both columns add to 100%."
+    ]
+   ],
+   "end": 580.848
+  },
+  {
+   "start": 581.598,
+   "sents": [
+    [
+     581.598,
+     583.71,
+     "Now the gaps, ignoring sign."
+    ],
+    [
+     583.99,
+     587.19,
+     "Euro: 40 against 25, a gap of 15."
+    ],
+    [
+     587.47,
+     589.134,
+     "Yen: a gap of 10."
+    ],
+    [
+     589.414,
+     590.822,
+     "Sterling: none."
+    ],
+    [
+     591.102,
+     592.275,
+     "Aussie: 10."
+    ],
+    [
+     592.555,
+     594.539,
+     "Canadian dollar: 15."
+    ],
+    [
+     594.819,
+     596.249,
+     "The rest: none."
+    ]
+   ],
+   "end": 596.249
+  },
+  {
+   "start": 596.999,
+   "sents": [
+    [
+     596.999,
+     599.132,
+     "Those gaps add up to 50."
+    ]
+   ],
+   "end": 599.132
+  },
+  {
+   "start": 599.882,
+   "sents": [
+    [
+     599.882,
+     602.655,
+     "Halve it: Active Share is 25%."
+    ],
+    [
+     602.935,
+     610.103,
+     "The overweights, 15 on the euro and 10 on the Aussie, are exactly the 25 points the yen and Canadian dollar gave up."
+    ]
+   ],
+   "end": 610.103
+  },
+  {
+   "start": 610.853,
+   "sents": [
+    [
+     610.853,
+     616.443,
+     "25% is fairly modest: two of the six positions sit exactly on the benchmark."
+    ],
+    [
+     616.723,
+     621.352,
+     "Whether it's active enough depends on the tracking error, which holdings alone can't tell you."
+    ]
+   ],
+   "end": 621.352
+  },
+  {
+   "start": 622.652,
+   "sents": [
+    [
+     622.652,
+     628.583,
+     "Put the two lenses at right angles: Active Share across, from holdings; tracking error up, from returns."
+    ]
+   ],
+   "end": 628.583
+  },
+  {
+   "start": 629.333,
+   "sents": [
+    [
+     629.333,
+     631.317,
+     "Bottom left: low on both."
+    ],
+    [
+     631.597,
+     633.453,
+     "A closet index fund."
+    ],
+    [
+     633.733,
+     636.527,
+     "Holdings and returns look like the benchmark."
+    ],
+    [
+     636.807,
+     639.645,
+     "You'd be paying active fees for a passive product."
+    ]
+   ],
+   "end": 639.645
+  },
+  {
+   "start": 640.395,
+   "sents": [
+    [
+     640.395,
+     646.325,
+     "Top left: holdings look like the benchmark, but one or two big factor or beta bets drive the return gap."
+    ],
+    [
+     646.605,
+     649.037,
+     "Closet indexing plus a side bet."
+    ]
+   ],
+   "end": 649.037
+  },
+  {
+   "start": 649.787,
+   "sents": [
+    [
+     649.787,
+     655.057,
+     "Bottom right: very different names, but the overall risk factors land close to the benchmark's."
+    ],
+    [
+     655.337,
+     657.939,
+     "Sector or factor neutral stock picking."
+    ]
+   ],
+   "end": 657.939
+  },
+  {
+   "start": 658.689,
+   "sents": [
+    [
+     658.689,
+     662.38,
+     "Top right: different holdings, and returns that really diverge."
+    ],
+    [
+     662.66,
+     665.86,
+     "Genuine, concentrated, high-conviction management."
+    ]
+   ],
+   "end": 665.86
+  },
+  {
+   "start": 666.61,
+   "sents": [
+    [
+     666.61,
+     674.759,
+     "Both left squares are dangerous if you pay an active fee: one does almost nothing different, the other is one timing bet on a benchmark-like book."
+    ]
+   ],
+   "end": 674.759
+  },
+  {
+   "start": 676.059,
+   "sents": [
+    [
+     676.059,
+     681.179,
+     "A committee reviews Fund X, a G10 currency fund charging a full active fee."
+    ]
+   ],
+   "end": 681.179
+  },
+  {
+   "start": 681.929,
+   "sents": [
+    [
+     681.929,
+     683.892,
+     "On returns, it looks fine."
+    ],
+    [
+     684.172,
+     688.801,
+     "An IR of about 0.3, with a tracking error of about 3%."
+    ],
+    [
+     689.081,
+     691.343,
+     "Not spectacular, no red flag."
+    ],
+    [
+     691.623,
+     694.268,
+     "A returns-only review would wave it through."
+    ]
+   ],
+   "end": 694.268
+  },
+  {
+   "start": 695.018,
+   "sents": [
+    [
+     695.018,
+     700.458,
+     "So they ask for the quarter-end holdings and compute Active Share, the same half-sum we just did."
+    ],
+    [
+     700.738,
+     702.871,
+     "It comes back at 18%."
+    ],
+    [
+     703.151,
+     704.325,
+     "Very low."
+    ]
+   ],
+   "end": 704.325
+  },
+  {
+   "start": 705.075,
+   "sents": [
+    [
+     705.075,
+     713.459,
+     "The tracking error comes almost entirely from one persistent overweight in a single high-beta currency, on a book that otherwise looks like the benchmark."
+    ],
+    [
+     713.739,
+     717.024,
+     "Cremers & Petajisto call this closet indexing."
+    ]
+   ],
+   "end": 717.024
+  },
+  {
+   "start": 718.324,
+   "sents": [
+    [
+     718.324,
+     721.439,
+     "Now the breadth trap at the scale of a whole industry."
+    ],
+    [
+     721.719,
+     724.449,
+     "August 2007, the quant quake."
+    ]
+   ],
+   "end": 724.449
+  },
+  {
+   "start": 725.199,
+   "sents": [
+    [
+     725.199,
+     735.887,
+     "By 2007, quant long-short equity funds were the purest use of the Fundamental Law: a small edge on each of thousands of stocks, with the market's direction hedged out."
+    ]
+   ],
+   "end": 735.887
+  },
+  {
+   "start": 736.637,
+   "sents": [
+    [
+     736.637,
+     740.328,
+     "The catch: many of these funds ranked stocks on similar ideas."
+    ],
+    [
+     740.608,
+     744.149,
+     "Value, momentum, earnings quality, short-term reversal."
+    ]
+   ],
+   "end": 744.149
+  },
+  {
+   "start": 744.899,
+   "sents": [
+    [
+     744.899,
+     748.867,
+     "So their books overlapped: many of the same longs, and the same shorts."
+    ]
+   ],
+   "end": 748.867
+  },
+  {
+   "start": 750.167,
+   "sents": [
+    [
+     750.167,
+     753.73,
+     "In the week of the sixth of August, subprime losses were spreading."
+    ],
+    [
+     754.01,
+     760.815,
+     "Khandani and Lo's account offers a hypothesis: at least one large fund had to raise cash or cut risk, fast."
+    ]
+   ],
+   "end": 760.815
+  },
+  {
+   "start": 761.565,
+   "sents": [
+    [
+     761.565,
+     764.68,
+     "It quickly unwound a quant long-short equity book."
+    ],
+    [
+     764.96,
+     769.291,
+     "Its selling pushed down what similar funds owned, and pushed up what they were short."
+    ]
+   ],
+   "end": 769.291
+  },
+  {
+   "start": 770.041,
+   "sents": [
+    [
+     770.041,
+     771.918,
+     "Here's this lesson's link."
+    ],
+    [
+     772.198,
+     777.19,
+     "Because the books overlapped, thousands of independent bets were really one crowded bet."
+    ]
+   ],
+   "end": 777.19
+  },
+  {
+   "start": 777.94,
+   "sents": [
+    [
+     777.94,
+     784.169,
+     "Those funds took losses, hit their own risk limits, and had to sell the same positions too, deepening the move."
+    ]
+   ],
+   "end": 784.169
+  },
+  {
+   "start": 784.919,
+   "sents": [
+    [
+     784.919,
+     792.023,
+     "Goldman Sachs's Global Equity Opportunities fund was reported to have lost roughly 30% in early August."
+    ],
+    [
+     792.303,
+     797.701,
+     "Its finance chief called the moves 25-standard-deviation events, several days running."
+    ]
+   ],
+   "end": 797.701
+  },
+  {
+   "start": 798.451,
+   "sents": [
+    [
+     798.451,
+     803.421,
+     "Prices rebounded sharply on Friday the tenth, after many funds had already cut."
+    ],
+    [
+     803.701,
+     808.587,
+     "On the thirteenth, Goldman and outside investors put $3 billion into the fund."
+    ]
+   ],
+   "end": 808.587
+  },
+  {
+   "start": 809.887,
+   "sents": [
+    [
+     809.887,
+     817.055,
+     "Picture kids each flipping a thousand slightly lucky coins, feeling safe: a thousand coins can't all land wrong at once."
+    ]
+   ],
+   "end": 817.055
+  },
+  {
+   "start": 817.805,
+   "sents": [
+    [
+     817.805,
+     820.685,
+     "But they all borrowed their coins from the same box."
+    ],
+    [
+     820.965,
+     825.85,
+     "When one kid has to give his back in a hurry, everyone's coins start landing wrong together."
+    ],
+    [
+     826.13,
+     829.543,
+     "A thousand coins from one box is really one coin."
+    ]
+   ],
+   "end": 829.543
+  },
+  {
+   "start": 830.293,
+   "sents": [
+    [
+     830.293,
+     834.987,
+     "Thousands of positions shared one hidden factor: what crowded quant funds own."
+    ],
+    [
+     835.267,
+     839.213,
+     "For a few days, the IC was sharply negative on every name at once."
+    ],
+    [
+     839.493,
+     841.925,
+     "Effective breadth collapsed toward one."
+    ]
+   ],
+   "end": 841.925
+  },
+  {
+   "start": 842.675,
+   "sents": [
+    [
+     842.675,
+     844.787,
+     "Two textbook assumptions broke."
+    ],
+    [
+     845.067,
+     849.91,
+     "Independence was measured on calm history, where the crowding factor rarely moved."
+    ],
+    [
+     850.19,
+     855.566,
+     "And IC isn't fixed: in a liquidation, a years-old small edge turned sharply negative."
+    ]
+   ],
+   "end": 855.566
+  },
+  {
+   "start": 856.866,
+   "sents": [
+    [
+     856.866,
+     859.277,
+     "Put yourself there, on the eighth of August."
+    ],
+    [
+     859.557,
+     865.423,
+     "Your quant book, sized for thousands of bets, has lost heavily day after day, and your risk limits are close."
+    ]
+   ],
+   "end": 865.423
+  },
+  {
+   "start": 866.173,
+   "sents": [
+    [
+     866.173,
+     869.053,
+     "A: add, since thousands of bets can't all be wrong."
+    ],
+    [
+     869.333,
+     871.36,
+     "B: dump everything today."
+    ],
+    [
+     871.64,
+     874.968,
+     "C: treat the book as one crowded bet, and cut in steps."
+    ],
+    [
+     875.248,
+     876.891,
+     "D: hold and wait."
+    ],
+    [
+     877.171,
+     878.792,
+     "Pause and decide."
+    ]
+   ],
+   "end": 878.792,
+   "ask": {
+    "q": "Thousands of 'independent' bets are all losing together. A add, B dump all, C size it as one bet and cut in steps, D hold and wait?",
+    "at": 878.792,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 886.542,
+   "sents": [
+    [
+     886.542,
+     887.331,
+     "C."
+    ],
+    [
+     887.611,
+     891.451,
+     "The bets are plainly not independent, because they're losing together."
+    ],
+    [
+     891.731,
+     897.683,
+     "So size it like the one bet it has become, and cut in steps you could survive if it lost again tomorrow."
+    ]
+   ],
+   "end": 897.683
+  },
+  {
+   "start": 898.433,
+   "sents": [
+    [
+     898.433,
+     901.164,
+     "Adding doubles down on one crowded bet."
+    ],
+    [
+     901.444,
+     904.473,
+     "Dumping sells with everyone, at the worst prices."
+    ],
+    [
+     904.753,
+     907.569,
+     "Holding keeps one bet sized like thousands."
+    ],
+    [
+     907.849,
+     911.625,
+     "In fact, many funds cut together, before the Friday rebound."
+    ]
+   ],
+   "end": 911.625
+  },
+  {
+   "start": 912.925,
+   "sents": [
+    [
+     912.925,
+     915.123,
+     "Now the most important caveat."
+    ],
+    [
+     915.403,
+     918.987,
+     "Picture a pizza already divided among everyone at the table."
+    ],
+    [
+     919.267,
+     923.107,
+     "The average slice is fixed, however good anyone is at grabbing."
+    ]
+   ],
+   "end": 923.107
+  },
+  {
+   "start": 923.857,
+   "sents": [
+    [
+     923.857,
+     927.825,
+     "Sharpe, in 1991, applied this to markets."
+    ],
+    [
+     928.105,
+     931.347,
+     "Every share of every security is held by someone."
+    ],
+    [
+     931.627,
+     935.318,
+     "Passive investors, by design, hold the market portfolio."
+    ]
+   ],
+   "end": 935.318
+  },
+  {
+   "start": 936.068,
+   "sents": [
+    [
+     936.068,
+     939.481,
+     "So what must active investors, taken all together, hold?"
+    ],
+    [
+     939.761,
+     942.513,
+     "And does the answer depend on whether they're skilled?"
+    ],
+    [
+     942.793,
+     944.415,
+     "Pause and decide."
+    ]
+   ],
+   "end": 944.415,
+   "ask": {
+    "q": "If passive investors hold the market, what do all active investors together hold? Does skill change that?",
+    "at": 944.415,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 952.165,
+   "sents": [
+    [
+     952.165,
+     954.981,
+     "The market too: there's nothing else left to hold."
+    ],
+    [
+     955.261,
+     959.933,
+     "So before costs, the average active dollar earns exactly the market's return."
+    ],
+    [
+     960.213,
+     961.941,
+     "Skill never enters."
+    ],
+    [
+     962.221,
+     964.269,
+     "It's accounting, not opinion."
+    ]
+   ],
+   "end": 964.269
+  },
+  {
+   "start": 965.019,
+   "sents": [
+    [
+     965.019,
+     969.797,
+     "After fees and trading costs, the average active dollar must lag the passive one."
+    ],
+    [
+     970.077,
+     977.011,
+     "S&P's SPIVA scorecards show most active US equity funds trailing their benchmark over long horizons."
+    ]
+   ],
+   "end": 977.011
+  },
+  {
+   "start": 977.761,
+   "sents": [
+    [
+     977.761,
+     982.347,
+     "Every tool in this class is for finding the manager on the right side of that split."
+    ],
+    [
+     982.627,
+     984.611,
+     "None of it shows that's easy."
+    ]
+   ],
+   "end": 984.611
+  },
+  {
+   "start": 985.911,
+   "sents": [
+    [
+     985.911,
+     991.053,
+     "Manager selection teams use these as three separate checks, not one combined score."
+    ]
+   ],
+   "end": 991.053
+  },
+  {
+   "start": 991.803,
+   "sents": [
+    [
+     991.803,
+     997.051,
+     "IR asks: did this manager beat the stated benchmark, per unit of risk taken to do it?"
+    ]
+   ],
+   "end": 997.051
+  },
+  {
+   "start": 997.801,
+   "sents": [
+    [
+     997.801,
+     1005.758,
+     "IC, where the raw forecast history exists, asks the deeper question: is there real skill in the individual calls, whatever the sizing?"
+    ]
+   ],
+   "end": 1005.758
+  },
+  {
+   "start": 1006.508,
+   "sents": [
+    [
+     1006.508,
+     1014.871,
+     "Active Share asks what neither return number can: is the fee paying for a genuinely different portfolio, or a benchmark-like book with a name on it?"
+    ]
+   ],
+   "end": 1014.871
+  },
+  {
+   "start": 1015.621,
+   "sents": [
+    [
+     1015.621,
+     1021.743,
+     "The law joins the first two, and tells you whether an IR rests on rare insights or many small edges."
+    ]
+   ],
+   "end": 1021.743
+  },
+  {
+   "start": 1023.043,
+   "sents": [
+    [
+     1023.043,
+     1024.686,
+     "Four common mistakes."
+    ],
+    [
+     1024.966,
+     1028.379,
+     "First, counting correlated bets as independent ones."
+    ],
+    [
+     1028.659,
+     1031.475,
+     "It's the single most common misuse of the law."
+    ]
+   ],
+   "end": 1031.475
+  },
+  {
+   "start": 1032.225,
+   "sents": [
+    [
+     1032.225,
+     1035.361,
+     "Second, trusting a high IR over a short history."
+    ],
+    [
+     1035.641,
+     1043.449,
+     "A handful of strong quarters is close to indistinguishable from noise, the same short-track-record problem as a headline Sharpe ratio."
+    ]
+   ],
+   "end": 1043.449
+  },
+  {
+   "start": 1044.199,
+   "sents": [
+    [
+     1044.199,
+     1047.89,
+     "Third, treating tracking error and Active Share as the same thing."
+    ],
+    [
+     1048.17,
+     1050.943,
+     "Check only one, and you miss closet indexing."
+    ]
+   ],
+   "end": 1050.943
+  },
+  {
+   "start": 1051.693,
+   "sents": [
+    [
+     1051.693,
+     1054.125,
+     "Fourth, forgetting the zero-sum floor."
+    ],
+    [
+     1054.405,
+     1062.533,
+     "The base rate after costs is underperformance, so any manager has to clear that bar convincingly, on genuinely out-of-sample history."
+    ]
+   ],
+   "end": 1062.533
+  },
+  {
+   "start": 1063.833,
+   "sents": [
+    [
+     1063.833,
+     1065.22,
+     "Now this desk."
+    ],
+    [
+     1065.5,
+     1069.703,
+     "It tested six quant overlays on its G10 trend and carry baskets."
+    ],
+    [
+     1069.983,
+     1071.903,
+     "Verdict: too small to tell."
+    ]
+   ],
+   "end": 1071.903
+  },
+  {
+   "start": 1072.653,
+   "sents": [
+    [
+     1072.653,
+     1075.085,
+     "All 8 main tests were within noise."
+    ],
+    [
+     1075.365,
+     1083.791,
+     "With 5.7 years out of sample on 7 dollar crosses, the smallest improvement it could detect is about plus 1.4 Sharpe."
+    ],
+    [
+     1084.071,
+     1088.658,
+     "The literature sizes these overlays at plus 0.1 to 0.3."
+    ]
+   ],
+   "end": 1088.658
+  },
+  {
+   "start": 1089.408,
+   "sents": [
+    [
+     1089.408,
+     1091.947,
+     "That's the Fundamental Law read backwards."
+    ],
+    [
+     1092.227,
+     1096.728,
+     "With this little breadth, a genuinely good IC can't be told apart from zero."
+    ],
+    [
+     1097.008,
+     1098.885,
+     "Not proof there's no edge."
+    ],
+    [
+     1099.165,
+     1100.979,
+     "Just no way to see one."
+    ]
+   ],
+   "end": 1100.979
+  },
+  {
+   "start": 1101.729,
+   "sents": [
+    [
+     1101.729,
+     1102.966,
+     "One correction."
+    ],
+    [
+     1103.246,
+     1107.257,
+     "The lesson says no forecast series here has an IC computed."
+    ],
+    [
+     1107.537,
+     1113.361,
+     "That's out of date: the desk has a rank IC diagnostic, and the ledger holds tests that measured one."
+    ]
+   ],
+   "end": 1113.361
+  },
+  {
+   "start": 1114.111,
+   "sents": [
+    [
+     1114.111,
+     1121.471,
+     "Ranking eight currencies on their rate gap to the dollar gave a rank IC of plus 0.08, but its interval holds zero."
+    ],
+    [
+     1121.751,
+     1129.004,
+     "And a four-factor book over those eight currencies acted like about 2.3 independent ones: the breadth trap, measured here."
+    ],
+    [
+     1129.284,
+     1131.183,
+     "Description, not a signal."
+    ]
+   ],
+   "end": 1131.183
+  },
+  {
+   "start": 1132.483,
+   "sents": [
+    [
+     1132.483,
+     1134.275,
+     "Three ideas to keep."
+    ],
+    [
+     1134.555,
+     1140.336,
+     "One: the Information Ratio is return over a benchmark, divided by how much that gap wobbles."
+    ]
+   ],
+   "end": 1140.336
+  },
+  {
+   "start": 1141.086,
+   "sents": [
+    [
+     1141.086,
+     1143.859,
+     "Two: IR is about IC times root breadth."
+    ],
+    [
+     1144.139,
+     1148.897,
+     "A small, real edge compounds, but only across bets that are truly independent."
+    ]
+   ],
+   "end": 1148.897
+  },
+  {
+   "start": 1149.647,
+   "sents": [
+    [
+     1149.647,
+     1152.356,
+     "Three: look at the holdings too, with Active Share."
+    ],
+    [
+     1152.636,
+     1158.588,
+     "And remember the floor: before costs the average active dollar earns the market, so after costs it lags."
+    ]
+   ],
+   "end": 1158.588
+  },
+  {
+   "start": 1159.338,
+   "sents": [
+    [
+     1159.338,
+     1163.178,
+     "Skill per bet matters, but only count the bets that are truly separate."
+    ],
+    [
+     1163.458,
+     1167.021,
+     "The full lesson has the live calculator and the self-test."
+    ],
+    [
+     1167.301,
+     1168.73,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1168.73
+  }
+ ]
+}
