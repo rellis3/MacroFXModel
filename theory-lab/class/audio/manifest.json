@@ -481,6 +481,12 @@
    "md5": "9e97f1f9e98d83577cb8a1b5476db3ec",
    "timing": "53ba2a4a"
   },
+  "institutional-factor-marginal-component-var": {
+   "bytes": 6887078,
+   "sha256": "ed0cf435af5d681c0b65366fd610dde6856c63ec79bc897f78d5885c8e5af644",
+   "md5": "53166e0487b73a9af3643b819b1226bf",
+   "timing": "6f269aa4"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
