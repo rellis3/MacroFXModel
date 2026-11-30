@@ -1,0 +1,1937 @@
+{
+ "slug": "institutional-bates-model",
+ "hash": "58910c09",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1168.651,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.947,
+     "Picture an FX options desk."
+    ],
+    [
+     5.227,
+     10.837,
+     "It fits the Heston model to its three-month and one-year option prices, and the fit is beautiful."
+    ]
+   ],
+   "end": 10.837
+  },
+  {
+   "start": 11.587,
+   "sents": [
+    [
+     11.587,
+     15.939,
+     "Then it prices a one-week option, and the model's wings are far too cheap."
+    ],
+    [
+     16.219,
+     20.614,
+     "The wings are the far-out strikes, the options that only pay on a big move."
+    ]
+   ],
+   "end": 20.614
+  },
+  {
+   "start": 21.364,
+   "sents": [
+    [
+     21.364,
+     23.903,
+     "This lesson is about why, and the fix."
+    ],
+    [
+     24.183,
+     32.097,
+     "In 1996 David Bates took two models this Theory Lab already teaches, Heston and Merton, and joined them into one."
+    ]
+   ],
+   "end": 32.097
+  },
+  {
+   "start": 33.397,
+   "sents": [
+    [
+     33.397,
+     34.656,
+     "Quick reminder."
+    ],
+    [
+     34.936,
+     39.139,
+     "Heston says volatility, how much price wiggles, is itself random."
+    ],
+    [
+     39.419,
+     42.0,
+     "It calms down and flares up over time."
+    ]
+   ],
+   "end": 42.0
+  },
+  {
+   "start": 42.75,
+   "sents": [
+    [
+     42.75,
+     45.246,
+     "A question from the lesson's self-test."
+    ],
+    [
+     45.526,
+     48.577,
+     "Heston can build a convincing smile at one year."
+    ],
+    [
+     48.857,
+     53.251,
+     "Why might it struggle to build a steep one at one week, even with its best settings?"
+    ],
+    [
+     53.531,
+     54.875,
+     "Pause and think."
+    ]
+   ],
+   "end": 54.875,
+   "ask": {
+    "q": "Why can pure Heston struggle to fit a steep one-week skew, even with its best-fit parameters?",
+    "at": 54.875,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 63.625,
+   "sents": [
+    [
+     63.625,
+     66.121,
+     "Because Heston is smooth and gradual."
+    ],
+    [
+     66.401,
+     73.1,
+     "Variance needs time to wander from where it started, and the link between price and volatility needs time to build up."
+    ],
+    [
+     73.38,
+     76.068,
+     "A few trading days is not much runway."
+    ]
+   ],
+   "end": 76.068
+  },
+  {
+   "start": 76.818,
+   "sents": [
+    [
+     76.818,
+     78.973,
+     "Merton has the opposite problem."
+    ],
+    [
+     79.253,
+     82.303,
+     "A jump can move price a long way in an instant."
+    ],
+    [
+     82.583,
+     84.226,
+     "But it has no memory."
+    ],
+    [
+     84.506,
+     88.367,
+     "After a jump, volatility goes straight back to the same flat level."
+    ]
+   ],
+   "end": 88.367
+  },
+  {
+   "start": 89.117,
+   "sents": [
+    [
+     89.117,
+     91.059,
+     "Real markets don't do that."
+    ],
+    [
+     91.339,
+     94.389,
+     "After a shock, volatility stays high for a while."
+    ],
+    [
+     94.669,
+     97.016,
+     "Each model has what the other is missing."
+    ]
+   ],
+   "end": 97.016
+  },
+  {
+   "start": 98.316,
+   "sents": [
+    [
+     98.316,
+     102.497,
+     "The Heston lesson's picture: volatility is weather with its own weather."
+    ],
+    [
+     102.777,
+     107.812,
+     "Calm spells and stormy spells, drifting over time, and stormier when the river is falling."
+    ]
+   ],
+   "end": 107.812
+  },
+  {
+   "start": 108.562,
+   "sents": [
+    [
+     108.562,
+     115.41,
+     "The Merton lesson's picture: a calm river with a dam upstream, which now and then releases a burst of water with no warning."
+    ]
+   ],
+   "end": 115.41
+  },
+  {
+   "start": 116.16,
+   "sents": [
+    [
+     116.16,
+     118.869,
+     "Bates is both pictures on the same river."
+    ],
+    [
+     119.149,
+     123.416,
+     "The weather does its slow thing, and quite separately, the dam can still open."
+    ]
+   ],
+   "end": 123.416
+  },
+  {
+   "start": 124.166,
+   "sents": [
+    [
+     124.166,
+     129.137,
+     "A release this afternoon moves the level far more than the weather could in so little time."
+    ],
+    [
+     129.417,
+     134.366,
+     "A release six months away, mixed in with six months of weather, barely changes the picture."
+    ],
+    [
+     134.646,
+     136.801,
+     "The whole lesson builds on that."
+    ]
+   ],
+   "end": 136.801
+  },
+  {
+   "start": 138.101,
+   "sents": [
+    [
+     138.101,
+     145.226,
+     "After the 1987 crash, option markets priced a lasting smile that Black-Scholes could not produce."
+    ],
+    [
+     145.506,
+     150.733,
+     "Merton's jumps, from 1976, could make steep short-dated wings."
+    ],
+    [
+     151.013,
+     157.263,
+     "Heston's moving volatility, from 1993, could bend the longer-dated surface."
+    ]
+   ],
+   "end": 157.263
+  },
+  {
+   "start": 158.013,
+   "sents": [
+    [
+     158.013,
+     164.008,
+     "Bates put the two together in 1996, and fitted it to Deutsche mark currency options."
+    ],
+    [
+     164.288,
+     167.509,
+     "He read the market's priced jump risk off their prices."
+    ]
+   ],
+   "end": 167.509
+  },
+  {
+   "start": 168.259,
+   "sents": [
+    [
+     168.259,
+     173.23,
+     "A year later, Bakshi, Cao and Chen ran a horse race on S&P 500 options."
+    ],
+    [
+     173.51,
+     178.139,
+     "Stochastic volatility plus jumps priced them best of the models they tested."
+    ]
+   ],
+   "end": 178.139
+  },
+  {
+   "start": 178.889,
+   "sents": [
+    [
+     178.889,
+     190.452,
+     "Today, stochastic volatility with jumps, SVJ for short, is the standard benchmark when an index or FX desk needs one model for the short-dated crash wing and the longer-dated maturities."
+    ]
+   ],
+   "end": 190.452
+  },
+  {
+   "start": 191.752,
+   "sents": [
+    [
+     191.752,
+     193.907,
+     "Let's build the model on the board."
+    ],
+    [
+     194.187,
+     199.797,
+     "On the left, d S over S: the percentage change in price over a tiny instant of time, d t."
+    ]
+   ],
+   "end": 199.797
+  },
+  {
+   "start": 200.547,
+   "sents": [
+    [
+     200.547,
+     203.982,
+     "First, the drift, mu d t: the steady average direction."
+    ],
+    [
+     204.262,
+     206.225,
+     "On its own, a straight line."
+    ]
+   ],
+   "end": 206.225
+  },
+  {
+   "start": 206.975,
+   "sents": [
+    [
+     206.975,
+     208.255,
+     "Then the wiggle."
+    ],
+    [
+     208.535,
+     211.543,
+     "d W one is a random Brownian shock."
+    ],
+    [
+     211.823,
+     215.172,
+     "In Black-Scholes it gets multiplied by a fixed sigma."
+    ]
+   ],
+   "end": 215.172
+  },
+  {
+   "start": 215.922,
+   "sents": [
+    [
+     215.922,
+     219.954,
+     "Heston replaces that fixed sigma with the square root of v t."
+    ],
+    [
+     220.234,
+     223.541,
+     "Here v t is the variance, and it's random itself."
+    ],
+    [
+     223.821,
+     227.213,
+     "So we need a second equation, saying how v t moves."
+    ]
+   ],
+   "end": 227.213
+  },
+  {
+   "start": 228.513,
+   "sents": [
+    [
+     228.513,
+     230.198,
+     "Here's how v moves."
+    ],
+    [
+     230.478,
+     236.75,
+     "The first part, kappa times theta minus v, is a pull back toward a long-run level, theta, at speed kappa."
+    ],
+    [
+     237.03,
+     239.633,
+     "Above theta, variance is pulled down."
+    ],
+    [
+     239.913,
+     241.47,
+     "Below it, pulled up."
+    ]
+   ],
+   "end": 241.47
+  },
+  {
+   "start": 242.22,
+   "sents": [
+    [
+     242.22,
+     248.321,
+     "The second part, xi times root v times d W two, gives variance its own random shocks."
+    ],
+    [
+     248.601,
+     250.628,
+     "Xi sets how wild they are."
+    ]
+   ],
+   "end": 250.628
+  },
+  {
+   "start": 251.378,
+   "sents": [
+    [
+     251.378,
+     253.255,
+     "And the two shocks are linked."
+    ],
+    [
+     253.535,
+     257.354,
+     "Rho is the correlation between the price shock and the variance shock."
+    ],
+    [
+     257.634,
+     261.047,
+     "It's how volatility can tend to rise as price falls."
+    ]
+   ],
+   "end": 261.047
+  },
+  {
+   "start": 261.797,
+   "sents": [
+    [
+     261.797,
+     266.704,
+     "Five settings in all: kappa, theta, xi, rho, and v nought, today's variance."
+    ],
+    [
+     266.984,
+     269.779,
+     "They make volatility cluster and persist."
+    ],
+    [
+     270.059,
+     272.64,
+     "Bates leaves this equation untouched."
+    ]
+   ],
+   "end": 272.64
+  },
+  {
+   "start": 273.94,
+   "sents": [
+    [
+     273.94,
+     275.668,
+     "Now Bates' one move."
+    ],
+    [
+     275.948,
+     281.409,
+     "Take Heston's price equation, and add Merton's jump term, d J, onto the end, unchanged."
+    ]
+   ],
+   "end": 281.409
+  },
+  {
+   "start": 282.159,
+   "sents": [
+    [
+     282.159,
+     284.719,
+     "d J is zero almost all the time."
+    ],
+    [
+     284.999,
+     287.517,
+     "When a jump lands, it's a sudden jolt."
+    ]
+   ],
+   "end": 287.517
+  },
+  {
+   "start": 288.267,
+   "sents": [
+    [
+     288.267,
+     290.485,
+     "It's built from two random pieces."
+    ],
+    [
+     290.765,
+     294.947,
+     "A random clock, ticking at rate lambda, the average number of jumps a year."
+    ],
+    [
+     295.227,
+     301.819,
+     "And a random size each time: the log of each jump is a bell curve with average mu J and spread sigma J."
+    ]
+   ],
+   "end": 301.819
+  },
+  {
+   "start": 302.569,
+   "sents": [
+    [
+     302.569,
+     309.331,
+     "The t minus on the left means the price an instant before a jump, so the return is measured from the pre-jump level."
+    ]
+   ],
+   "end": 309.331
+  },
+  {
+   "start": 310.081,
+   "sents": [
+    [
+     310.081,
+     311.809,
+     "And that's the whole model."
+    ],
+    [
+     312.089,
+     313.817,
+     "No new derivation."
+    ],
+    [
+     314.097,
+     317.255,
+     "Heston's two equations, plus Merton's jump term."
+    ]
+   ],
+   "end": 317.255
+  },
+  {
+   "start": 318.555,
+   "sents": [
+    [
+     318.555,
+     319.963,
+     "Count the dials."
+    ],
+    [
+     320.243,
+     321.992,
+     "Heston brings five."
+    ],
+    [
+     322.272,
+     323.915,
+     "Merton brings three."
+    ],
+    [
+     324.195,
+     325.539,
+     "Eight in all."
+    ]
+   ],
+   "end": 325.539
+  },
+  {
+   "start": 326.289,
+   "sents": [
+    [
+     326.289,
+     328.763,
+     "There's one genuinely new assumption."
+    ],
+    [
+     329.043,
+     332.627,
+     "The jump process is independent of both Brownian shocks."
+    ]
+   ],
+   "end": 332.627
+  },
+  {
+   "start": 333.377,
+   "sents": [
+    [
+     333.377,
+     339.329,
+     "In the lesson's plain words: the fire alarm has nothing to do with today's weather, or which way it's blowing."
+    ],
+    [
+     339.609,
+     344.943,
+     "A jump's timing and size don't depend on the current variance, or on which way price is moving."
+    ]
+   ],
+   "end": 344.943
+  },
+  {
+   "start": 346.243,
+   "sents": [
+    [
+     346.243,
+     350.317,
+     "Why that assumption matters needs one tool, the characteristic function."
+    ],
+    [
+     350.597,
+     354.437,
+     "Think of it as a recipe that fully describes a random outcome."
+    ],
+    [
+     354.717,
+     358.835,
+     "Heston prices fast because its recipe has a known closed form."
+    ]
+   ],
+   "end": 358.835
+  },
+  {
+   "start": 359.585,
+   "sents": [
+    [
+     359.585,
+     362.23,
+     "Here's a fact about independent pieces."
+    ],
+    [
+     362.51,
+     365.433,
+     "Add two independent random amounts together."
+    ],
+    [
+     365.713,
+     369.873,
+     "What happens to their recipes: do they add, multiply, or get tangled?"
+    ],
+    [
+     370.153,
+     371.731,
+     "Pause and predict."
+    ]
+   ],
+   "end": 371.731,
+   "ask": {
+    "q": "For a sum of two independent random amounts, do the characteristic functions add, multiply, or get tangled?",
+    "at": 371.731,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 379.481,
+   "sents": [
+    [
+     379.481,
+     380.889,
+     "They multiply."
+    ],
+    [
+     381.169,
+     385.969,
+     "The recipe of a sum of independent pieces is the product of the two recipes."
+    ],
+    [
+     386.249,
+     388.468,
+     "Taking logs, they simply add."
+    ]
+   ],
+   "end": 388.468
+  },
+  {
+   "start": 389.218,
+   "sents": [
+    [
+     389.218,
+     393.25,
+     "Bates' log price at expiry is the Heston part plus the jump part."
+    ],
+    [
+     393.53,
+     396.559,
+     "They're independent, so the recipe factors cleanly."
+    ],
+    [
+     396.839,
+     400.786,
+     "Heston's known recipe, times the jump part's short, standard one."
+    ]
+   ],
+   "end": 400.786
+  },
+  {
+   "start": 402.086,
+   "sents": [
+    [
+     402.086,
+     403.899,
+     "That keeps Bates practical."
+    ],
+    [
+     404.179,
+     411.859,
+     "The Carr-Madan method turns one recipe into a whole strip of option prices with a single fast Fourier transform, an FFT."
+    ],
+    [
+     412.139,
+     414.529,
+     "It only needs a recipe to exist."
+    ]
+   ],
+   "end": 414.529
+  },
+  {
+   "start": 415.279,
+   "sents": [
+    [
+     415.279,
+     418.244,
+     "Exactly the same path Heston alone uses."
+    ],
+    [
+     418.524,
+     420.231,
+     "Nothing new to build."
+    ]
+   ],
+   "end": 420.231
+  },
+  {
+   "start": 420.981,
+   "sents": [
+    [
+     420.981,
+     424.586,
+     "Now suppose jumps came more often when variance was high."
+    ],
+    [
+     424.866,
+     427.554,
+     "Plausible, and some later papers explore it."
+    ],
+    [
+     427.834,
+     433.445,
+     "But then the pieces aren't independent, the clean product breaks, and the model loses its easy pricing."
+    ]
+   ],
+   "end": 433.445
+  },
+  {
+   "start": 434.195,
+   "sents": [
+    [
+     434.195,
+     437.395,
+     "So independence is the price of a fast pricer."
+    ]
+   ],
+   "end": 437.395
+  },
+  {
+   "start": 438.695,
+   "sents": [
+    [
+     438.695,
+     442.129,
+     "Now the heart of the lesson: why jumps own the short end."
+    ],
+    [
+     442.409,
+     444.671,
+     "Take a horizon T, in years."
+    ]
+   ],
+   "end": 444.671
+  },
+  {
+   "start": 445.421,
+   "sents": [
+    [
+     445.421,
+     455.191,
+     "Over that horizon, jumps add variance equal to lambda T, the expected number of jumps, times the average squared jump size, mu J squared plus sigma J squared."
+    ]
+   ],
+   "end": 455.191
+  },
+  {
+   "start": 455.941,
+   "sents": [
+    [
+     455.941,
+     459.44,
+     "Add Heston's own variance, roughly v nought times T."
+    ],
+    [
+     459.72,
+     465.224,
+     "The lesson treats variance as staying near today's level, which is fair over a short horizon."
+    ],
+    [
+     465.504,
+     467.125,
+     "That gives the total."
+    ]
+   ],
+   "end": 467.125
+  },
+  {
+   "start": 467.875,
+   "sents": [
+    [
+     467.875,
+     469.646,
+     "Now look at both pieces."
+    ],
+    [
+     469.926,
+     471.697,
+     "Each has one T in it."
+    ],
+    [
+     471.977,
+     474.387,
+     "Double the horizon and both double."
+    ],
+    [
+     474.667,
+     478.379,
+     "So the jump share of variance is the same at every horizon."
+    ]
+   ],
+   "end": 478.379
+  },
+  {
+   "start": 479.129,
+   "sents": [
+    [
+     479.129,
+     483.439,
+     "Adding jumps does not inflate short-dated variance more than long-dated."
+    ]
+   ],
+   "end": 483.439
+  },
+  {
+   "start": 484.739,
+   "sents": [
+    [
+     484.739,
+     488.365,
+     "The lesson's toy settings, held fixed at every maturity."
+    ],
+    [
+     488.645,
+     491.525,
+     "Diffusive volatility 9% a year."
+    ],
+    [
+     491.805,
+     493.448,
+     "Three jumps a year."
+    ],
+    [
+     493.728,
+     497.781,
+     "An average jump of −1%, with a spread of 4%."
+    ]
+   ],
+   "end": 497.781
+  },
+  {
+   "start": 498.531,
+   "sents": [
+    [
+     498.531,
+     503.502,
+     "Smooth variance per year is 0.09 squared, 0.0081."
+    ]
+   ],
+   "end": 503.502
+  },
+  {
+   "start": 504.252,
+   "sents": [
+    [
+     504.252,
+     512.124,
+     "Jump variance per year is 3 × (0.0001 + 0.0016), which is 0.0051."
+    ]
+   ],
+   "end": 512.124
+  },
+  {
+   "start": 512.874,
+   "sents": [
+    [
+     512.874,
+     515.327,
+     "Total, 0.0132."
+    ],
+    [
+     515.607,
+     523.181,
+     "So the jump share is 0.0051 ÷ 0.0132, which is 38.6%."
+    ]
+   ],
+   "end": 523.181
+  },
+  {
+   "start": 523.931,
+   "sents": [
+    [
+     523.931,
+     527.984,
+     "At one week or one year: 38.6% every time."
+    ],
+    [
+     528.264,
+     530.824,
+     "So why do jumps matter more at one week?"
+    ],
+    [
+     531.104,
+     533.6,
+     "Because the smile isn't about variance."
+    ],
+    [
+     533.88,
+     536.483,
+     "It's about lopsidedness and fat tails."
+    ]
+   ],
+   "end": 536.483
+  },
+  {
+   "start": 537.783,
+   "sents": [
+    [
+     537.783,
+     540.044,
+     "Skewness measures lopsidedness."
+    ],
+    [
+     540.324,
+     546.169,
+     "Excess kurtosis measures fat tails: how often extreme moves happen, compared with a bell curve."
+    ]
+   ],
+   "end": 546.169
+  },
+  {
+   "start": 546.919,
+   "sents": [
+    [
+     546.919,
+     550.567,
+     "Each one divides a jump term by a power of total variance."
+    ],
+    [
+     550.847,
+     555.007,
+     "Here kappa three and kappa four are just labels, not Heston's kappa."
+    ],
+    [
+     555.287,
+     559.597,
+     "They come from the jumps, so each grows like lambda T: one power of T."
+    ]
+   ],
+   "end": 559.597
+  },
+  {
+   "start": 560.347,
+   "sents": [
+    [
+     560.347,
+     565.488,
+     "For skew, the bottom is variance to the power one and a half, so T to the one and a half."
+    ],
+    [
+     565.768,
+     569.203,
+     "T over T to the one and a half is one over root T."
+    ]
+   ],
+   "end": 569.203
+  },
+  {
+   "start": 569.953,
+   "sents": [
+    [
+     569.953,
+     573.793,
+     "For kurtosis, the bottom is variance squared, so T squared."
+    ],
+    [
+     574.073,
+     576.59,
+     "T over T squared is one over T."
+    ],
+    [
+     576.87,
+     579.323,
+     "Kurtosis fades faster than skew."
+    ]
+   ],
+   "end": 579.323
+  },
+  {
+   "start": 580.073,
+   "sents": [
+    [
+     580.073,
+     586.196,
+     "So the share of variance stays flat, while lopsidedness and fat tails both fade as the horizon grows."
+    ]
+   ],
+   "end": 586.196
+  },
+  {
+   "start": 587.496,
+   "sents": [
+    [
+     587.496,
+     592.787,
+     "Here are the lesson's numbers, straight from those formulas, with the same jump settings throughout."
+    ],
+    [
+     593.067,
+     597.099,
+     "Excess kurtosis at one week is 7.744."
+    ],
+    [
+     597.379,
+     600.003,
+     "At one month, 1.787."
+    ],
+    [
+     600.283,
+     602.843,
+     "At three months, 0.596."
+    ]
+   ],
+   "end": 602.843
+  },
+  {
+   "start": 603.593,
+   "sents": [
+    [
+     603.593,
+     607.731,
+     "A year is 52 weeks, and kurtosis fades like one over T."
+    ],
+    [
+     608.011,
+     612.875,
+     "From the one-week value of 7.744, predict the one-year value."
+    ],
+    [
+     613.155,
+     614.841,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 614.841,
+   "ask": {
+    "q": "Kurtosis fades like 1/T and a year is 52 weeks. From 7.744 at one week, what is it at one year?",
+    "at": 614.841,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 623.591,
+   "sents": [
+    [
+     623.591,
+     628.647,
+     "7.744 divided by 52 is 0.149."
+    ],
+    [
+     628.927,
+     632.895,
+     "That's exactly the table's one-year value: fifty-two times smaller."
+    ]
+   ],
+   "end": 632.895
+  },
+  {
+   "start": 633.645,
+   "sents": [
+    [
+     633.645,
+     640.45,
+     "Skew fades more slowly: −0.699 at a week, −0.097 at a year."
+    ],
+    [
+     640.73,
+     644.847,
+     "That ratio is about 7.2, the square root of 52."
+    ]
+   ],
+   "end": 644.847
+  },
+  {
+   "start": 645.597,
+   "sents": [
+    [
+     645.597,
+     650.248,
+     "And through all of it, the jump share of variance sits at 38.6%."
+    ]
+   ],
+   "end": 650.248
+  },
+  {
+   "start": 651.548,
+   "sents": [
+    [
+     651.548,
+     654.001,
+     "Here's what that does to option prices."
+    ],
+    [
+     654.281,
+     661.129,
+     "I priced options with the same toy jumps, variance held steady, and backed out the implied volatility at each strike."
+    ]
+   ],
+   "end": 661.129
+  },
+  {
+   "start": 661.879,
+   "sents": [
+    [
+     661.879,
+     667.511,
+     "At one year, the curve is almost flat, between about 11.3 and 12.3%."
+    ]
+   ],
+   "end": 667.511
+  },
+  {
+   "start": 668.261,
+   "sents": [
+    [
+     668.261,
+     671.44,
+     "At one week, the very same jumps make a steep smile."
+    ],
+    [
+     671.72,
+     677.032,
+     "About 10% at the money, and over 17% three standard deviations down."
+    ]
+   ],
+   "end": 677.032
+  },
+  {
+   "start": 677.782,
+   "sents": [
+    [
+     677.782,
+     681.686,
+     "The down side is steeper, because the average jump is negative."
+    ],
+    [
+     681.966,
+     689.262,
+     "The lesson's own stylised figure makes the same point: a flat Heston fit, and a Bates fit that reaches the market's wings."
+    ]
+   ],
+   "end": 689.262
+  },
+  {
+   "start": 690.562,
+   "sents": [
+    [
+     690.562,
+     695.234,
+     "The lesson's picture: one firework in a one-minute clip, against a two-hour film."
+    ],
+    [
+     695.514,
+     697.263,
+     "Same share of the light."
+    ],
+    [
+     697.543,
+     702.727,
+     "But the short clip looks spiky and lopsided, and in the film it's one moment among thousands."
+    ]
+   ],
+   "end": 702.727
+  },
+  {
+   "start": 703.477,
+   "sents": [
+    [
+     703.477,
+     706.485,
+     "It's the same maths as the central limit theorem."
+    ],
+    [
+     706.765,
+     713.336,
+     "Add up enough independent shocks, and the higher moments wash out toward a bell curve, with kurtosis fading fastest."
+    ]
+   ],
+   "end": 713.336
+  },
+  {
+   "start": 714.086,
+   "sents": [
+    [
+     714.086,
+     717.073,
+     "Heston's moving volatility is the opposite."
+    ],
+    [
+     717.353,
+     719.955,
+     "It needs calendar time to build its smile."
+    ]
+   ],
+   "end": 719.955
+  },
+  {
+   "start": 720.705,
+   "sents": [
+    [
+     720.705,
+     725.271,
+     "The two mechanisms hand off almost exactly where the other runs out of room."
+    ],
+    [
+     725.551,
+     727.897,
+     "That's the whole case for combining them."
+    ]
+   ],
+   "end": 727.897
+  },
+  {
+   "start": 729.197,
+   "sents": [
+    [
+     729.197,
+     732.376,
+     "The lesson's calculator asks you to predict first."
+    ],
+    [
+     732.656,
+     737.093,
+     "Keep everything else fixed, and double lambda from three jumps a year to six."
+    ]
+   ],
+   "end": 737.093
+  },
+  {
+   "start": 737.843,
+   "sents": [
+    [
+     737.843,
+     741.747,
+     "With six jumps a year, what's the jump share of variance at one week?"
+    ],
+    [
+     742.027,
+     743.499,
+     "And at one year?"
+    ],
+    [
+     743.779,
+     745.401,
+     "Pause and estimate."
+    ]
+   ],
+   "end": 745.401,
+   "ask": {
+    "q": "Double λ to 6 a year. What is the jump share of variance at one week, and at one year?",
+    "at": 745.401,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 754.151,
+   "sents": [
+    [
+     754.151,
+     760.273,
+     "Jump variance becomes 6 × 0.0017, which is 0.0102 a year."
+    ],
+    [
+     760.553,
+     763.775,
+     "Smooth variance is still 0.0081."
+    ],
+    [
+     764.055,
+     771.415,
+     "So the share is 0.0102 ÷ 0.0183, about 55.7%."
+    ]
+   ],
+   "end": 771.415
+  },
+  {
+   "start": 772.165,
+   "sents": [
+    [
+     772.165,
+     778.65,
+     "And it's 55.7% at one week and at one year alike, because both pieces still grow with T."
+    ]
+   ],
+   "end": 778.65
+  },
+  {
+   "start": 779.4,
+   "sents": [
+    [
+     779.4,
+     786.696,
+     "Meanwhile kurtosis still collapses with horizon: 8.06 at one week, 0.155 at a year."
+    ]
+   ],
+   "end": 786.696
+  },
+  {
+   "start": 787.996,
+   "sents": [
+    [
+     787.996,
+     789.319,
+     "Now the cost."
+    ],
+    [
+     789.599,
+     794.143,
+     "Imagine guessing how thick each layer of a cake is, only from the outside."
+    ],
+    [
+     794.423,
+     797.025,
+     "Many layer mixes give the same height."
+    ]
+   ],
+   "end": 797.025
+  },
+  {
+   "start": 797.775,
+   "sents": [
+    [
+     797.775,
+     800.101,
+     "Bates' eight parameters are like that."
+    ],
+    [
+     800.381,
+     806.93,
+     "Fit them to a limited, noisy set of option prices, and quite different combinations fit almost equally well."
+    ],
+    [
+     807.21,
+     810.047,
+     "That's an identification problem, not a bug."
+    ]
+   ],
+   "end": 810.047
+  },
+  {
+   "start": 810.797,
+   "sents": [
+    [
+     810.797,
+     812.141,
+     "Two examples."
+    ],
+    [
+     812.421,
+     818.224,
+     "A slightly lower starting variance and a slightly higher jump rate can land on nearly the same surface."
+    ],
+    [
+     818.504,
+     825.715,
+     "And is the smile steep because rho is very negative and xi is large, or because lambda is high and jumps are big?"
+    ]
+   ],
+   "end": 825.715
+  },
+  {
+   "start": 826.465,
+   "sents": [
+    [
+     826.465,
+     831.691,
+     "A colleague says: Bates fits better than Heston, so its fitted jump settings must be the true ones."
+    ],
+    [
+     831.971,
+     833.614,
+     "What's wrong with that?"
+    ],
+    [
+     833.894,
+     835.515,
+     "Pause and decide."
+    ]
+   ],
+   "end": 835.515,
+   "ask": {
+    "q": "Bates fits better than Heston, so its fitted λ, μJ and σJ must be the true jump settings. What is wrong with that?",
+    "at": 835.515,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 844.265,
+   "sents": [
+    [
+     844.265,
+     848.34,
+     "A better fit shows the eight-parameter model can reproduce the surface."
+    ],
+    [
+     848.62,
+     853.143,
+     "It doesn't show the split between moving volatility and jumps is the right one."
+    ],
+    [
+     853.423,
+     858.223,
+     "Other combinations fit about as well, and fit quality alone can't tell them apart."
+    ]
+   ],
+   "end": 858.223
+  },
+  {
+   "start": 859.523,
+   "sents": [
+    [
+     859.523,
+     861.293,
+     "Why does the split matter?"
+    ],
+    [
+     861.573,
+     862.576,
+     "Hedging."
+    ],
+    [
+     862.856,
+     868.915,
+     "In Black-Scholes you keep trading the underlying, delta hedging, so each small move is offset as it happens."
+    ]
+   ],
+   "end": 868.915
+  },
+  {
+   "start": 869.665,
+   "sents": [
+    [
+     869.665,
+     871.841,
+     "A jump happens in an instant."
+    ],
+    [
+     872.121,
+     874.489,
+     "There's no moment to rebalance through it."
+    ],
+    [
+     874.769,
+     879.227,
+     "So jump risk can't be fully replicated by trading the underlying alone."
+    ]
+   ],
+   "end": 879.227
+  },
+  {
+   "start": 879.977,
+   "sents": [
+    [
+     879.977,
+     885.524,
+     "That usually means jump risk carries its own price, a risk premium, instead of being hedged away."
+    ],
+    [
+     885.804,
+     889.559,
+     "The lesson deliberately doesn't write down a formula for that premium."
+    ]
+   ],
+   "end": 889.559
+  },
+  {
+   "start": 890.309,
+   "sents": [
+    [
+     890.309,
+     899.098,
+     "So two fits that match today's surface equally well can disagree about how much of tomorrow's risk is hedgeable volatility, and how much is jump risk."
+    ]
+   ],
+   "end": 899.098
+  },
+  {
+   "start": 900.398,
+   "sents": [
+    [
+     900.398,
+     902.339,
+     "How practitioners use it."
+    ],
+    [
+     902.619,
+     907.313,
+     "One: fit all eight parameters to every maturity at once, not slice by slice."
+    ],
+    [
+     907.593,
+     911.433,
+     "The short end pins down the jumps, the long end Heston's five."
+    ],
+    [
+     911.713,
+     915.638,
+     "That reduces the identification problem, without removing it."
+    ]
+   ],
+   "end": 915.638
+  },
+  {
+   "start": 916.388,
+   "sents": [
+    [
+     916.388,
+     923.769,
+     "Two: price with the same FFT method as Heston alone, because Bates' recipe slots into exactly the same interface."
+    ]
+   ],
+   "end": 923.769
+  },
+  {
+   "start": 924.519,
+   "sents": [
+    [
+     924.519,
+     926.546,
+     "Three: don't optimise freely."
+    ],
+    [
+     926.826,
+     932.863,
+     "Desks add bounds, penalties toward sensible values, or rules that keep the fit stable day to day."
+    ]
+   ],
+   "end": 932.863
+  },
+  {
+   "start": 933.613,
+   "sents": [
+    [
+     933.613,
+     935.32,
+     "Four: a middle ground."
+    ],
+    [
+     935.6,
+     944.816,
+     "Bates sits between Heston, lean but weak at the short end, and local volatility, which fits today's surface exactly but tells a less clean story about the future."
+    ]
+   ],
+   "end": 944.816
+  },
+  {
+   "start": 946.116,
+   "sents": [
+    [
+     946.116,
+     948.719,
+     "The lesson's drill, an illustrative case."
+    ],
+    [
+     948.999,
+     951.388,
+     "You run an FX options book."
+    ],
+    [
+     951.668,
+     954.975,
+     "Heston fits your three-month and one-year vols tightly."
+    ],
+    [
+     955.255,
+     962.828,
+     "A scheduled release falls inside next week's expiry, and your model says the one-week wings are worth far less than the market charges."
+    ]
+   ],
+   "end": 962.828
+  },
+  {
+   "start": 963.578,
+   "sents": [
+    [
+     963.578,
+     965.626,
+     "Four choices on the board."
+    ],
+    [
+     965.906,
+     967.357,
+     "Which would you do?"
+    ],
+    [
+     967.637,
+     969.151,
+     "Pause and choose."
+    ]
+   ],
+   "end": 969.151,
+   "ask": {
+    "q": "Which response fits the lesson: A, B, C or D?",
+    "at": 969.151,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 977.901,
+   "sents": [
+    [
+     977.901,
+     978.691,
+     "C."
+    ],
+    [
+     978.971,
+     983.984,
+     "Selling the wings means selling jump risk at a price set by a model with no jumps in it."
+    ],
+    [
+     984.264,
+     988.488,
+     "Refitting Heston to one week breaks the maturities you already had right."
+    ],
+    [
+     988.768,
+     991.776,
+     "A hand-set spread has no mechanism behind it."
+    ]
+   ],
+   "end": 991.776
+  },
+  {
+   "start": 992.526,
+   "sents": [
+    [
+     992.526,
+     1002.105,
+     "Adding the jump term steepens the short end without bending the long end, and a jump can't be rebalanced through, so the wing deserves its own risk limit, not just a vega number."
+    ],
+    [
+     1002.385,
+     1006.865,
+     "One caveat stays: a better joint fit doesn't prove the split is the true one."
+    ]
+   ],
+   "end": 1006.865
+  },
+  {
+   "start": 1008.165,
+   "sents": [
+    [
+     1008.165,
+     1009.871,
+     "Four common pitfalls."
+    ],
+    [
+     1010.151,
+     1016.701,
+     "One, the headline: treating a good joint fit as proof the split between moving volatility and jumps is correct."
+    ]
+   ],
+   "end": 1016.701
+  },
+  {
+   "start": 1017.451,
+   "sents": [
+    [
+     1017.451,
+     1021.163,
+     "Two: assuming jump risk can be delta hedged like smooth risk."
+    ],
+    [
+     1021.443,
+     1023.811,
+     "A real gap can't be rebalanced through."
+    ]
+   ],
+   "end": 1023.811
+  },
+  {
+   "start": 1024.561,
+   "sents": [
+    [
+     1024.561,
+     1029.403,
+     "Three: treating one day's fitted jump settings as how jumpy a market really is."
+    ],
+    [
+     1029.683,
+     1034.782,
+     "They shift, sometimes just because the optimiser landed in a different, equally good fit."
+    ]
+   ],
+   "end": 1034.782
+  },
+  {
+   "start": 1035.532,
+   "sents": [
+    [
+     1035.532,
+     1039.329,
+     "Four: thinking a richer model is automatically a better trading tool."
+    ],
+    [
+     1039.609,
+     1043.599,
+     "Fitting Bates to today's prices is curve fitting with more dials."
+    ],
+    [
+     1043.879,
+     1047.42,
+     "Real edge out of sample has to be tested, not assumed."
+    ]
+   ],
+   "end": 1047.42
+  },
+  {
+   "start": 1048.72,
+   "sents": [
+    [
+     1048.72,
+     1050.789,
+     "First, what this project has."
+    ],
+    [
+     1051.069,
+     1059.773,
+     "There's no Bates, Heston or Merton option pricer anywhere in the code, and nothing fits kappa, theta, xi, rho, lambda, mu J or sigma J."
+    ],
+    [
+     1060.053,
+     1061.461,
+     "That's still true."
+    ],
+    [
+     1061.741,
+     1063.576,
+     "This is a theory lesson."
+    ]
+   ],
+   "end": 1063.576
+  },
+  {
+   "start": 1064.326,
+   "sents": [
+    [
+     1064.326,
+     1066.459,
+     "One small update to the lesson."
+    ],
+    [
+     1066.739,
+     1069.811,
+     "It says the word Bates appears nowhere in the code."
+    ],
+    [
+     1070.091,
+     1075.062,
+     "It now appears in reading lists and topic tags, but there's still no model behind it."
+    ]
+   ],
+   "end": 1075.062
+  },
+  {
+   "start": 1075.812,
+   "sents": [
+    [
+     1075.812,
+     1077.881,
+     "What we do have is model-free."
+    ],
+    [
+     1078.161,
+     1085.671,
+     "The desk measures, after the fact, how much of a day's variance came from jumps: realised variance minus bipower variation."
+    ],
+    [
+     1085.951,
+     1088.553,
+     "That's the Jump vs Diffusion page."
+    ]
+   ],
+   "end": 1088.553
+  },
+  {
+   "start": 1089.303,
+   "sents": [
+    [
+     1089.303,
+     1093.357,
+     "On our data the measurement held up: jumps are real and can be picked out."
+    ],
+    [
+     1093.637,
+     1095.749,
+     "But the forward payoff was null."
+    ],
+    [
+     1096.029,
+     1098.909,
+     "The split describes what kind of move just happened."
+    ],
+    [
+     1099.189,
+     1101.322,
+     "It doesn't forecast the next one."
+    ]
+   ],
+   "end": 1101.322
+  },
+  {
+   "start": 1102.072,
+   "sents": [
+    [
+     1102.072,
+     1104.376,
+     "A later study measured the size."
+    ],
+    [
+     1104.656,
+     1111.504,
+     "Jumps were about 6.6% of intraday variance, and only about a quarter of jump days were scheduled releases."
+    ],
+    [
+     1111.784,
+     1115.987,
+     "Most can't be known in advance, so they belong in stop placement and sizing."
+    ],
+    [
+     1116.267,
+     1120.768,
+     "The lesson's 38.6% is a toy setting, not our markets."
+    ]
+   ],
+   "end": 1120.768
+  },
+  {
+   "start": 1122.068,
+   "sents": [
+    [
+     1122.068,
+     1123.284,
+     "Let's recap."
+    ],
+    [
+     1123.564,
+     1130.263,
+     "Bates is Heston's moving volatility plus Merton's jumps, on one price, with jumps independent of the rest."
+    ],
+    [
+     1130.543,
+     1134.361,
+     "That's what lets the recipes multiply and keeps pricing fast."
+    ]
+   ],
+   "end": 1134.361
+  },
+  {
+   "start": 1135.111,
+   "sents": [
+    [
+     1135.111,
+     1143.303,
+     "Jumps keep the same share of variance at every horizon, but their skew fades like one over root T and their kurtosis like one over T."
+    ],
+    [
+     1143.583,
+     1147.871,
+     "So jumps own the short end, and moving volatility owns the long end."
+    ]
+   ],
+   "end": 1147.871
+  },
+  {
+   "start": 1148.621,
+   "sents": [
+    [
+     1148.621,
+     1154.531,
+     "Eight parameters make the split easy to fit and hard to trust, and jump risk can't be delta hedged away."
+    ],
+    [
+     1154.811,
+     1158.587,
+     "On our data, jumps can be measured, but the split doesn't forecast."
+    ]
+   ],
+   "end": 1158.587
+  },
+  {
+   "start": 1159.337,
+   "sents": [
+    [
+     1159.337,
+     1164.542,
+     "The full lesson has the live jump calculator, the practice rounds and the full self-test."
+    ],
+    [
+     1164.822,
+     1166.251,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1166.251
+  }
+ ]
+}
