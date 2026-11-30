@@ -640,14 +640,14 @@
   {
    "slug": "institutional-hasbrouck-information-share",
    "title": "Hasbrouck's information share, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "Which of two venues for the same asset hears the news first: the hidden common price, weights from the error-correction speeds, and why the answer swings with an arbitrary ordering.",
    "lesson": "lessons/institutional-hasbrouck-information-share.html"
   },
   {
    "slug": "institutional-hill-estimator",
    "title": "The Hill estimator, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "How to put one number on how fat a tail is, by sorting the worst days, averaging a log-ratio and flipping it, and why the answer swings with how many days you use.",
    "lesson": "lessons/institutional-hill-estimator.html"
   },
