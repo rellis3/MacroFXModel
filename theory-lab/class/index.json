@@ -206,7 +206,7 @@
   {
    "slug": "correlation-networks-mst",
    "title": "Correlation networks and minimum spanning trees, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Turn a wall of correlations into a map: flip each one into a distance, keep the shortest links with no loops, and read the tree. No maths background needed.",
    "lesson": "lessons/correlation-networks-mst.html"
   },
@@ -241,7 +241,7 @@
   {
    "slug": "decision-trees-random-forests",
    "title": "Decision trees and random forests, from scratch",
-   "minutes": 20,
+   "minutes": 18,
    "blurb": "Twenty questions played by a computer: how a tree picks each split, why a tree that never stops memorises noise, and how averaging many different trees fixes it, down to a floor. No maths background needed.",
    "lesson": "lessons/decision-trees-random-forests.html"
   },
