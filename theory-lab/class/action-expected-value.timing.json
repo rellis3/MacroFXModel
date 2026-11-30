@@ -1,0 +1,2001 @@
+{
+ "slug": "action-expected-value",
+ "hash": "bab16dc7",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1190.104,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.136,
+     "Meet two traders."
+    ],
+    [
+     4.416,
+     7.275,
+     "The first is right seven times out of ten."
+    ],
+    [
+     7.555,
+     12.099,
+     "But she takes profits quickly, and lets her losers run all the way to the stop."
+    ]
+   ],
+   "end": 12.099
+  },
+  {
+   "start": 12.849,
+   "sents": [
+    [
+     12.849,
+     15.686,
+     "The second is right only four times in ten."
+    ],
+    [
+     15.966,
+     20.702,
+     "But he cuts every loser at the stop, and lets his winners run to twice what he risked."
+    ]
+   ],
+   "end": 20.702
+  },
+  {
+   "start": 21.452,
+   "sents": [
+    [
+     21.452,
+     25.612,
+     "Most people pick the first trader, because being right feels like skill."
+    ],
+    [
+     25.892,
+     28.004,
+     "So which one actually makes money?"
+    ],
+    [
+     28.284,
+     29.905,
+     "Pause and decide."
+    ]
+   ],
+   "end": 29.905,
+   "ask": {
+    "q": "Trader A is right 70% of the time with small wins. Trader B is right 40% of the time with wins twice the loss. Who makes money?",
+    "at": 29.905,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 38.205,
+   "sents": [
+    [
+     38.205,
+     41.107,
+     "Count ten trades, with a loss costing one unit."
+    ],
+    [
+     41.387,
+     45.248,
+     "Trader A wins seven times, each paying four tenths of a loss."
+    ],
+    [
+     45.528,
+     47.917,
+     "That's 2.8 in, and three out."
+    ],
+    [
+     48.197,
+     50.16,
+     "She's down 0.2."
+    ]
+   ],
+   "end": 50.16
+  },
+  {
+   "start": 50.91,
+   "sents": [
+    [
+     50.91,
+     54.089,
+     "Trader B wins four times, and each win pays two."
+    ],
+    [
+     54.369,
+     57.057,
+     "That's eight units in, and six losses out."
+    ],
+    [
+     57.337,
+     58.617,
+     "He's up two."
+    ]
+   ],
+   "end": 58.617
+  },
+  {
+   "start": 59.367,
+   "sents": [
+    [
+     59.367,
+     64.38,
+     "Weigh each outcome by its size, and the trader who is wrong most of the time is ahead."
+    ],
+    [
+     64.66,
+     67.945,
+     "Expected value is that weighing, done before the trade."
+    ]
+   ],
+   "end": 67.945
+  },
+  {
+   "start": 69.245,
+   "sents": [
+    [
+     69.245,
+     72.36,
+     "Here's the same idea, explained like you're five."
+    ],
+    [
+     72.64,
+     74.773,
+     "You pay one sweet to play a game."
+    ],
+    [
+     75.053,
+     77.315,
+     "Half the time you win three sweets."
+    ],
+    [
+     77.595,
+     79.579,
+     "Half the time you win nothing."
+    ]
+   ],
+   "end": 79.579
+  },
+  {
+   "start": 80.329,
+   "sents": [
+    [
+     80.329,
+     81.865,
+     "Play ten times."
+    ],
+    [
+     82.145,
+     84.854,
+     "You pay ten sweets, and win about fifteen."
+    ],
+    [
+     85.134,
+     89.358,
+     "You lost half your games, and still came out ahead, because the wins were big."
+    ]
+   ],
+   "end": 89.358
+  },
+  {
+   "start": 90.108,
+   "sents": [
+    [
+     90.108,
+     94.097,
+     "What matters is what you get back on average, not how often you win."
+    ]
+   ],
+   "end": 94.097
+  },
+  {
+   "start": 95.397,
+   "sents": [
+    [
+     95.397,
+     104.208,
+     "The idea of weighing outcomes by their chances goes back to letters between Pascal and Fermat about gambling, in 1654."
+    ]
+   ],
+   "end": 104.208
+  },
+  {
+   "start": 104.958,
+   "sents": [
+    [
+     104.958,
+     107.262,
+     "It reached trading through Edward Thorp."
+    ],
+    [
+     107.542,
+     117.889,
+     "In Beat the Dealer, in 1962, he showed that a blackjack player who tracks the cards can tell when the next hand has a positive expected value, and bet more right then."
+    ],
+    [
+     118.169,
+     120.921,
+     "Casinos changed their rules in response."
+    ]
+   ],
+   "end": 120.921
+  },
+  {
+   "start": 121.671,
+   "sents": [
+    [
+     121.671,
+     131.441,
+     "For traders, the same arithmetic arrived in the 1990s as expectancy, written in R multiples, made popular by educators like Van Tharp."
+    ]
+   ],
+   "end": 131.441
+  },
+  {
+   "start": 132.191,
+   "sents": [
+    [
+     132.191,
+     136.33,
+     "On a desk, expected value is the gate between a view and a position."
+    ],
+    [
+     136.61,
+     141.687,
+     "It decides whether the view, at this entry, stop, target and cost, is worth a trade at all."
+    ],
+    [
+     141.967,
+     143.887,
+     "Then sizing takes over."
+    ]
+   ],
+   "end": 143.887
+  },
+  {
+   "start": 145.187,
+   "sents": [
+    [
+     145.187,
+     146.617,
+     "First, a unit."
+    ],
+    [
+     146.897,
+     149.947,
+     "Call the amount you lose if your stop is hit one R."
+    ],
+    [
+     150.227,
+     152.467,
+     "R is just one unit of risk."
+    ]
+   ],
+   "end": 152.467
+  },
+  {
+   "start": 153.217,
+   "sents": [
+    [
+     153.217,
+     156.865,
+     "Say you risk 40 pips, and the trade makes 100 pips."
+    ],
+    [
+     157.145,
+     161.583,
+     "That's 100 divided by 40, a win of plus 2.5R."
+    ],
+    [
+     161.863,
+     164.551,
+     "A stop-out is always minus 1R."
+    ]
+   ],
+   "end": 164.551
+  },
+  {
+   "start": 165.301,
+   "sents": [
+    [
+     165.301,
+     169.994,
+     "R lets a 10-pip scalp and a 300-pip swing be judged on one scale."
+    ],
+    [
+     170.274,
+     175.202,
+     "And it gives us the payoff ratio, b: the average win divided by the average loss."
+    ]
+   ],
+   "end": 175.202
+  },
+  {
+   "start": 176.502,
+   "sents": [
+    [
+     176.502,
+     178.977,
+     "Now the formula, one piece at a time."
+    ],
+    [
+     179.257,
+     180.942,
+     "p is your win rate."
+    ],
+    [
+     181.222,
+     185.19,
+     "First, what the winners bring: how often you win, times what a win pays."
+    ],
+    [
+     185.47,
+     188.926,
+     "For Trader B, 0.4 times 2 is 0.8."
+    ]
+   ],
+   "end": 188.926
+  },
+  {
+   "start": 189.676,
+   "sents": [
+    [
+     189.676,
+     193.324,
+     "Then what the losers take: how often you lose, times one R."
+    ],
+    [
+     193.604,
+     195.993,
+     "B loses 60 percent of the time."
+    ],
+    [
+     196.273,
+     200.732,
+     "0.8 minus 0.6 is plus 0.2R a trade."
+    ],
+    [
+     201.012,
+     206.644,
+     "Trader A: 0.28 minus 0.30, which is minus 0.02R."
+    ]
+   ],
+   "end": 206.644
+  },
+  {
+   "start": 207.394,
+   "sents": [
+    [
+     207.394,
+     208.781,
+     "Last, the toll."
+    ],
+    [
+     209.061,
+     212.773,
+     "c is the cost of the trade, spread, slippage and commission, in R."
+    ],
+    [
+     213.053,
+     215.783,
+     "It's paid on every trade, win or lose."
+    ]
+   ],
+   "end": 215.783
+  },
+  {
+   "start": 216.533,
+   "sents": [
+    [
+     216.533,
+     224.789,
+     "With a cost of 0.05R, Trader B makes plus 0.15R a trade, and Trader A loses 0.07R."
+    ],
+    [
+     225.069,
+     230.659,
+     "Over 100 trades, A expects to lose about 7R, and B to make about 15R."
+    ]
+   ],
+   "end": 230.659
+  },
+  {
+   "start": 231.959,
+   "sents": [
+    [
+     231.959,
+     234.519,
+     "Every payoff has a line you must clear."
+    ],
+    [
+     234.799,
+     238.447,
+     "Set the expected value to zero, and solve for the win rate."
+    ],
+    [
+     238.727,
+     241.457,
+     "We call it p star, the break-even win rate."
+    ]
+   ],
+   "end": 241.457
+  },
+  {
+   "start": 242.207,
+   "sents": [
+    [
+     242.207,
+     247.114,
+     "On top, one plus c: a loss plus the toll, what each losing trade really costs."
+    ],
+    [
+     247.394,
+     250.957,
+     "Underneath, one plus b: the swing between a win and a loss."
+    ]
+   ],
+   "end": 250.957
+  },
+  {
+   "start": 251.707,
+   "sents": [
+    [
+     251.707,
+     256.635,
+     "With no cost, a 2R target needs 33.3 percent to break even."
+    ],
+    [
+     256.915,
+     260.413,
+     "A half-R target needs 66.7 percent."
+    ],
+    [
+     260.693,
+     266.048,
+     "Trader A's 0.4R needs 71.4 percent, and she's at 70."
+    ]
+   ],
+   "end": 266.048
+  },
+  {
+   "start": 266.798,
+   "sents": [
+    [
+     266.798,
+     270.382,
+     "So your edge is the gap between your win rate and p star."
+    ],
+    [
+     270.662,
+     272.582,
+     "Not the win rate itself."
+    ],
+    [
+     272.862,
+     275.891,
+     "A high hit rate with small wins isn't safer."
+    ],
+    [
+     276.171,
+     278.39,
+     "It just has a higher bar to clear."
+    ]
+   ],
+   "end": 278.39
+  },
+  {
+   "start": 279.69,
+   "sents": [
+    [
+     279.69,
+     281.717,
+     "Here's a puzzle from the lesson."
+    ],
+    [
+     281.997,
+     285.623,
+     "Trader A needs 71.4 percent with no cost."
+    ],
+    [
+     285.903,
+     288.911,
+     "Add a cost of 0.05R per trade."
+    ],
+    [
+     289.191,
+     291.197,
+     "What win rate does she need now?"
+    ],
+    [
+     291.477,
+     293.162,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 293.162,
+   "ask": {
+    "q": "Trader A: payoff 0.4R, cost 0.05R. What is her break-even win rate now?",
+    "at": 293.162,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 301.912,
+   "sents": [
+    [
+     301.912,
+     303.661,
+     "75 percent."
+    ],
+    [
+     303.941,
+     308.677,
+     "1.05 divided by 1.4 is 0.75."
+    ],
+    [
+     308.957,
+     313.629,
+     "A cost of just 0.05R lifted her bar by 3.6 points."
+    ],
+    [
+     313.909,
+     316.96,
+     "Her 70 percent now sits 5 points short."
+    ]
+   ],
+   "end": 316.96
+  },
+  {
+   "start": 317.71,
+   "sents": [
+    [
+     317.71,
+     322.83,
+     "Trader B, with the same cost, needs 35 percent, up from 33.3."
+    ],
+    [
+     323.11,
+     325.521,
+     "Big wins barely notice the toll."
+    ]
+   ],
+   "end": 325.521
+  },
+  {
+   "start": 326.821,
+   "sents": [
+    [
+     326.821,
+     329.295,
+     "Here's the whole lesson in one picture."
+    ],
+    [
+     329.575,
+     331.367,
+     "Across: the payoff, b."
+    ],
+    [
+     331.647,
+     333.119,
+     "Up: the win rate."
+    ],
+    [
+     333.399,
+     336.983,
+     "The curve is the break-even line, one over one plus b."
+    ]
+   ],
+   "end": 336.983
+  },
+  {
+   "start": 337.733,
+   "sents": [
+    [
+     337.733,
+     341.915,
+     "Trader A sits at 70 percent, with wins of 0.4R."
+    ],
+    [
+     342.195,
+     344.115,
+     "That's just under her line."
+    ],
+    [
+     344.395,
+     346.848,
+     "Right far more often, and still losing."
+    ]
+   ],
+   "end": 346.848
+  },
+  {
+   "start": 347.598,
+   "sents": [
+    [
+     347.598,
+     350.99,
+     "Trader B sits at 40 percent, with wins of 2R."
+    ],
+    [
+     351.27,
+     353.403,
+     "His line is down at a third."
+    ],
+    [
+     353.683,
+     356.179,
+     "Wrong most of the time, and well above it."
+    ]
+   ],
+   "end": 356.179
+  },
+  {
+   "start": 356.929,
+   "sents": [
+    [
+     356.929,
+     359.276,
+     "Add a cost, and the whole line lifts."
+    ],
+    [
+     359.556,
+     362.372,
+     "It lifts most on the left, where the wins are small."
+    ]
+   ],
+   "end": 362.372
+  },
+  {
+   "start": 363.672,
+   "sents": [
+    [
+     363.672,
+     366.68,
+     "Now the result that matters most for a trade plan."
+    ],
+    [
+     366.96,
+     370.757,
+     "Picture a market with no edge: a random walk, with no drift."
+    ],
+    [
+     371.037,
+     373.917,
+     "You put a stop S below, and a target T above."
+    ]
+   ],
+   "end": 373.917
+  },
+  {
+   "start": 374.667,
+   "sents": [
+    [
+     374.667,
+     379.894,
+     "The chance of reaching the target first is a classic result, from the gambler's ruin problem."
+    ],
+    [
+     380.174,
+     383.822,
+     "It's S over S plus T, which is one over one plus b."
+    ]
+   ],
+   "end": 383.822
+  },
+  {
+   "start": 384.572,
+   "sents": [
+    [
+     384.572,
+     385.809,
+     "Look at that."
+    ],
+    [
+     386.089,
+     388.393,
+     "It's exactly the break-even rate."
+    ],
+    [
+     388.673,
+     395.159,
+     "So in a market with no edge, every stop and target you could pick has an expected value of zero before costs."
+    ]
+   ],
+   "end": 395.159
+  },
+  {
+   "start": 395.909,
+   "sents": [
+    [
+     395.909,
+     397.338,
+     "So try this."
+    ],
+    [
+     397.618,
+     402.439,
+     "In a no-edge market, you move your target from 1R to 3R, with the same stop."
+    ],
+    [
+     402.719,
+     406.026,
+     "What happens to your hit rate, and to your expected value?"
+    ],
+    [
+     406.306,
+     407.927,
+     "Pause and decide."
+    ]
+   ],
+   "end": 407.927,
+   "ask": {
+    "q": "No-edge market: target moves from 1R to 3R, same stop. What happens to the hit rate and the EV?",
+    "at": 407.927,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 417.227,
+   "sents": [
+    [
+     417.227,
+     419.745,
+     "The hit rate falls from a half to a quarter."
+    ],
+    [
+     420.025,
+     422.435,
+     "One over two, then one over four."
+    ]
+   ],
+   "end": 422.435
+  },
+  {
+   "start": 423.185,
+   "sents": [
+    [
+     423.185,
+     425.532,
+     "And the expected value doesn't move."
+    ],
+    [
+     425.812,
+     429.481,
+     "0.5 times one, minus 0.5, is zero."
+    ],
+    [
+     429.761,
+     434.135,
+     "0.25 times three, minus 0.75, is zero."
+    ],
+    [
+     434.415,
+     437.103,
+     "After costs, it's minus c either way."
+    ]
+   ],
+   "end": 437.103
+  },
+  {
+   "start": 437.853,
+   "sents": [
+    [
+     437.853,
+     441.799,
+     "Moving the target changes the shape of your outcomes, not the average."
+    ],
+    [
+     442.079,
+     448.458,
+     "An edge exists only when your analysis lets you beat S over S plus T, for the stop and target you chose."
+    ]
+   ],
+   "end": 448.458
+  },
+  {
+   "start": 449.208,
+   "sents": [
+    [
+     449.208,
+     454.264,
+     "So this no-edge rate is the natural starting point for any probability you estimate."
+    ],
+    [
+     454.544,
+     459.067,
+     "It's why, in the trade management class, exits shape a trade but can't make one."
+    ]
+   ],
+   "end": 459.067
+  },
+  {
+   "start": 460.367,
+   "sents": [
+    [
+     460.367,
+     465.423,
+     "Track records often quote a profit factor: gross profit divided by gross loss."
+    ],
+    [
+     465.703,
+     468.497,
+     "In our letters, p b over one minus p."
+    ]
+   ],
+   "end": 468.497
+  },
+  {
+   "start": 469.247,
+   "sents": [
+    [
+     469.247,
+     474.666,
+     "Turn that around, and you get the payoff, and the expectancy, measured in average losses per trade."
+    ]
+   ],
+   "end": 474.666
+  },
+  {
+   "start": 475.416,
+   "sents": [
+    [
+     475.416,
+     483.245,
+     "So 60 percent winners with a profit factor of 1.5 means b is one, and E is 0.2 average losses a trade."
+    ]
+   ],
+   "end": 483.245
+  },
+  {
+   "start": 483.995,
+   "sents": [
+    [
+     483.995,
+     485.105,
+     "Your turn."
+    ],
+    [
+     485.385,
+     490.313,
+     "A record shows a 40 percent win rate and a profit factor of 1.5."
+    ],
+    [
+     490.593,
+     493.643,
+     "What payoff does that imply, and what expectancy?"
+    ],
+    [
+     493.923,
+     495.609,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 495.609,
+   "ask": {
+    "q": "A 40% win rate and a profit factor of 1.5. What payoff b, and what expectancy E?",
+    "at": 495.609,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 505.359,
+   "sents": [
+    [
+     505.359,
+     510.991,
+     "b is 1.5 times 0.6 over 0.4, which is 2.25."
+    ],
+    [
+     511.271,
+     515.729,
+     "E is 0.6 times 0.5, which is 0.30."
+    ],
+    [
+     516.009,
+     520.276,
+     "A profit factor near one is close to no edge, whatever the win rate."
+    ]
+   ],
+   "end": 520.276
+  },
+  {
+   "start": 521.576,
+   "sents": [
+    [
+     521.576,
+     525.651,
+     "Expected value is an average, so it takes many trades to show up."
+    ],
+    [
+     525.931,
+     532.224,
+     "For a two-outcome trade, the swing, sigma, is one plus b, times the square root of p times one minus p."
+    ]
+   ],
+   "end": 532.224
+  },
+  {
+   "start": 532.974,
+   "sents": [
+    [
+     532.974,
+     539.502,
+     "To be about two standard errors sure the edge is above zero, you need roughly two sigma over E, squared, trades."
+    ]
+   ],
+   "end": 539.502
+  },
+  {
+   "start": 540.252,
+   "sents": [
+    [
+     540.252,
+     546.567,
+     "For Trader B, sigma is three times the square root of 0.24, about 1.47R."
+    ],
+    [
+     546.847,
+     551.284,
+     "With an edge of 0.2R, that's about 216 trades."
+    ]
+   ],
+   "end": 551.284
+  },
+  {
+   "start": 552.584,
+   "sents": [
+    [
+     552.584,
+     557.384,
+     "Here's one simulated Trader B: a true 40 percent win rate, paying 2R."
+    ],
+    [
+     557.664,
+     560.629,
+     "The line is his average R per trade so far."
+    ],
+    [
+     560.909,
+     566.115,
+     "The shaded band is two standard errors either side of zero, where luck alone can put you."
+    ]
+   ],
+   "end": 566.115
+  },
+  {
+   "start": 566.865,
+   "sents": [
+    [
+     566.865,
+     570.918,
+     "For his first fifty or so trades, his average was below zero."
+    ],
+    [
+     571.198,
+     573.907,
+     "A real edge, looking like a losing system."
+    ],
+    [
+     574.187,
+     578.241,
+     "Only after well over a hundred trades does it climb clear of the band."
+    ]
+   ],
+   "end": 578.241
+  },
+  {
+   "start": 578.991,
+   "sents": [
+    [
+     578.991,
+     581.615,
+     "A good edge can stay invisible for months."
+    ],
+    [
+     581.895,
+     586.908,
+     "So judge the expected value you estimated beforehand, not the last ten trades."
+    ],
+    [
+     587.188,
+     590.751,
+     "The drawdowns class shows what those losing runs feel like."
+    ]
+   ],
+   "end": 590.751
+  },
+  {
+   "start": 592.051,
+   "sents": [
+    [
+     592.051,
+     593.629,
+     "Now the hard part."
+    ],
+    [
+     593.909,
+     597.963,
+     "A volatility forecast gives you a volatility, not a probability."
+    ],
+    [
+     598.243,
+     602.531,
+     "No analysis says the target is hit first 38 percent of the time."
+    ],
+    [
+     602.811,
+     605.157,
+     "You have to build that number yourself."
+    ]
+   ],
+   "end": 605.157
+  },
+  {
+   "start": 605.907,
+   "sents": [
+    [
+     605.907,
+     609.705,
+     "One: start from the base rate, the odds with no analysis at all."
+    ],
+    [
+     609.985,
+     613.355,
+     "For a stop and target trade, that's S over S plus T."
+    ]
+   ],
+   "end": 613.355
+  },
+  {
+   "start": 614.105,
+   "sents": [
+    [
+     614.105,
+     615.257,
+     "Two: count."
+    ],
+    [
+     615.537,
+     624.305,
+     "Find past cases where the analysis said the same thing, apply the same stop and target, and count how often the target came first: k wins out of n."
+    ],
+    [
+     624.585,
+     626.889,
+     "Use only what was known at the time."
+    ]
+   ],
+   "end": 626.889
+  },
+  {
+   "start": 627.639,
+   "sents": [
+    [
+     627.639,
+     630.541,
+     "Three: shrink a small count back toward the base rate."
+    ],
+    [
+     630.821,
+     633.338,
+     "Four: turn range forecasts into odds."
+    ]
+   ],
+   "end": 633.338
+  },
+  {
+   "start": 634.638,
+   "sents": [
+    [
+     634.638,
+     637.859,
+     "A friend says they guessed four coin flips out of five."
+    ],
+    [
+     638.139,
+     640.209,
+     "Anyone gets that sometimes."
+    ],
+    [
+     640.489,
+     644.393,
+     "So you start from half the time, like everyone, and move only a little."
+    ],
+    [
+     644.673,
+     647.809,
+     "At 400 out of 500, you'd move a lot."
+    ]
+   ],
+   "end": 647.809
+  },
+  {
+   "start": 648.559,
+   "sents": [
+    [
+     648.559,
+     650.82,
+     "Here's the honest way to do that."
+    ],
+    [
+     651.1,
+     656.711,
+     "Treat the base rate as worth m imaginary past cases, and blend them with your n real ones."
+    ]
+   ],
+   "end": 656.711
+  },
+  {
+   "start": 657.461,
+   "sents": [
+    [
+     657.461,
+     663.135,
+     "k is your wins, p nought is the base rate, and m is how many cases the base rate is worth."
+    ],
+    [
+     663.415,
+     668.045,
+     "For a new, untested idea, about 20 to 30 is a sensible default."
+    ]
+   ],
+   "end": 668.045
+  },
+  {
+   "start": 668.795,
+   "sents": [
+    [
+     668.795,
+     669.883,
+     "Try one."
+    ],
+    [
+     670.163,
+     672.915,
+     "A setup worked 9 times out of 12."
+    ],
+    [
+     673.195,
+     676.352,
+     "The base rate for its stop and target is 50 percent."
+    ],
+    [
+     676.632,
+     681.432,
+     "Using m equal to 12, what probability should go into your expected value?"
+    ],
+    [
+     681.712,
+     683.397,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 683.397,
+   "ask": {
+    "q": "A setup worked 9 of 12 times. Base rate 50%, m = 12. What p̂ goes into EV?",
+    "at": 683.397,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 693.147,
+   "sents": [
+    [
+     693.147,
+     696.006,
+     "Nine plus six is fifteen, over twenty four."
+    ],
+    [
+     696.286,
+     699.678,
+     "That's 62.5 percent, not 75."
+    ],
+    [
+     699.958,
+     706.273,
+     "The raw count's standard error is about 12.5 points, so 75 was never well pinned down."
+    ]
+   ],
+   "end": 706.273
+  },
+  {
+   "start": 707.573,
+   "sents": [
+    [
+     707.573,
+     708.661,
+     "Step four."
+    ],
+    [
+     708.941,
+     715.81,
+     "Say your volatility model forecasts next week's standard deviation, sigma, and your target is a distance d away."
+    ]
+   ],
+   "end": 715.81
+  },
+  {
+   "start": 716.56,
+   "sents": [
+    [
+     716.56,
+     718.139,
+     "Assume no drift."
+    ],
+    [
+     718.419,
+     725.864,
+     "The chance of closing the week beyond the target is one minus Phi of d over sigma, where Phi is the normal curve's running total."
+    ],
+    [
+     726.144,
+     731.499,
+     "Touching it during the week is about twice as likely, from a result called the reflection principle."
+    ]
+   ],
+   "end": 731.499
+  },
+  {
+   "start": 732.249,
+   "sents": [
+    [
+     732.249,
+     735.961,
+     "Gold's weekly sigma is forecast at 1.5 percent."
+    ],
+    [
+     736.241,
+     738.609,
+     "Your target is 3 percent away."
+    ],
+    [
+     738.889,
+     743.049,
+     "Roughly how likely is gold to close the week beyond it, and to touch it?"
+    ],
+    [
+     743.329,
+     744.95,
+     "Pause and decide."
+    ]
+   ],
+   "end": 744.95,
+   "ask": {
+    "q": "Gold: 1-week σ of 1.5%, target 3% away. Chance of closing beyond it? Of touching it?",
+    "at": 744.95,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 754.7,
+   "sents": [
+    [
+     754.7,
+     756.62,
+     "d over sigma is two."
+    ],
+    [
+     756.9,
+     763.556,
+     "One minus Phi of two is about 2.3 percent to close beyond, and about 4.6 percent to touch."
+    ],
+    [
+     763.836,
+     769.66,
+     "That's the no-drift base rate: a starting point, and your analysis has to justify anything higher."
+    ]
+   ],
+   "end": 769.66
+  },
+  {
+   "start": 770.96,
+   "sents": [
+    [
+     770.96,
+     773.115,
+     "Now one trade, end to end."
+    ],
+    [
+     773.395,
+     778.877,
+     "Your analysis says EUR/USD is oversold against its usual link with rate differentials."
+    ],
+    [
+     779.157,
+     784.213,
+     "The plan: buy at 1.0850, stop at 1.0810, target 1.0950."
+    ],
+    [
+     784.493,
+     787.715,
+     "Cost is 1.5 pips, spread plus slippage."
+    ]
+   ],
+   "end": 787.715
+  },
+  {
+   "start": 788.465,
+   "sents": [
+    [
+     788.465,
+     789.873,
+     "Put it in R."
+    ],
+    [
+     790.153,
+     792.862,
+     "The stop is 40 pips, so that's one R."
+    ],
+    [
+     793.142,
+     796.769,
+     "The target is 100 pips, so b is 2.5."
+    ],
+    [
+     797.049,
+     802.233,
+     "The cost is 1.5 over 40, which is 0.0375R."
+    ]
+   ],
+   "end": 802.233
+  },
+  {
+   "start": 802.983,
+   "sents": [
+    [
+     802.983,
+     808.103,
+     "The base rate: 40 over 140, which is 28.6 percent."
+    ]
+   ],
+   "end": 808.103
+  },
+  {
+   "start": 808.853,
+   "sents": [
+    [
+     808.853,
+     812.373,
+     "The count: you find 30 past cases with the same reading."
+    ],
+    [
+     812.653,
+     815.021,
+     "The target came first 12 times."
+    ],
+    [
+     815.301,
+     818.778,
+     "That's 40 percent, and it looks like an 11-point edge."
+    ]
+   ],
+   "end": 818.778
+  },
+  {
+   "start": 819.528,
+   "sents": [
+    [
+     819.528,
+     821.939,
+     "Shrink it, with m equal to 30."
+    ],
+    [
+     822.219,
+     827.851,
+     "Twelve plus thirty times 0.286, over sixty, is 34.3 percent."
+    ],
+    [
+     828.131,
+     832.269,
+     "And the raw 40 percent has a standard error of 8.9 points."
+    ]
+   ],
+   "end": 832.269
+  },
+  {
+   "start": 833.569,
+   "sents": [
+    [
+     833.569,
+     835.532,
+     "Now the expected value."
+    ],
+    [
+     835.812,
+     841.615,
+     "0.343 times 2.5, minus 0.657, minus the cost."
+    ],
+    [
+     841.895,
+     846.161,
+     "That's plus 0.16R a trade, about 6.5 pips."
+    ]
+   ],
+   "end": 846.161
+  },
+  {
+   "start": 846.911,
+   "sents": [
+    [
+     846.911,
+     851.455,
+     "Using the unshrunk 40 percent would have said plus 0.36R."
+    ],
+    [
+     851.735,
+     853.101,
+     "More than double."
+    ],
+    [
+     853.381,
+     855.877,
+     "That's how much a small sample flatters you."
+    ]
+   ],
+   "end": 855.877
+  },
+  {
+   "start": 856.627,
+   "sents": [
+    [
+     856.627,
+     859.848,
+     "The break-even rate is 29.6 percent."
+    ],
+    [
+     860.128,
+     862.901,
+     "The estimate sits 4.6 points above it."
+    ],
+    [
+     863.181,
+     865.635,
+     "That's about half of one standard error."
+    ],
+    [
+     865.915,
+     867.493,
+     "Positive, but thin."
+    ],
+    [
+     867.773,
+     871.4,
+     "And it would take about 418 trades to know for sure."
+    ]
+   ],
+   "end": 871.4
+  },
+  {
+   "start": 872.15,
+   "sents": [
+    [
+     872.15,
+     878.294,
+     "So the decision: take it, at reduced size, because it's positive on an honest estimate but inside the noise."
+    ],
+    [
+     878.574,
+     881.731,
+     "And log it, so the 30 cases become 31."
+    ]
+   ],
+   "end": 881.731
+  },
+  {
+   "start": 883.031,
+   "sents": [
+    [
+     883.031,
+     887.042,
+     "The lesson turns this into a card you fill in before the order goes in."
+    ],
+    [
+     887.322,
+     888.794,
+     "R and payoff."
+    ],
+    [
+     889.074,
+     892.082,
+     "The base rate, written before you look at your analysis."
+    ],
+    [
+     892.362,
+     893.621,
+     "Your evidence."
+    ],
+    [
+     893.901,
+     895.65,
+     "The shrunk probability."
+    ],
+    [
+     895.93,
+     898.191,
+     "The expected value and margin."
+    ]
+   ],
+   "end": 898.191
+  },
+  {
+   "start": 898.941,
+   "sents": [
+    [
+     898.941,
+     900.541,
+     "And the decision rule."
+    ],
+    [
+     900.821,
+     904.043,
+     "An expected value of zero or less: no trade."
+    ],
+    [
+     904.323,
+     908.717,
+     "Positive, but a margin under one standard error: small size, and log it."
+    ],
+    [
+     908.997,
+     911.835,
+     "Two or more standard errors: normal size."
+    ],
+    [
+     912.115,
+     916.125,
+     "How big normal is, the Kelly class works out from the same p and b."
+    ]
+   ],
+   "end": 916.125
+  },
+  {
+   "start": 917.425,
+   "sents": [
+    [
+     917.425,
+     918.94,
+     "It actually happened."
+    ],
+    [
+     919.22,
+     926.921,
+     "In the calm markets of 2017, a popular trade was short volatility, through notes that rose when the VIX fell."
+    ],
+    [
+     927.201,
+     929.463,
+     "Most months, it made a little money."
+    ]
+   ],
+   "end": 929.463
+  },
+  {
+   "start": 930.213,
+   "sents": [
+    [
+     930.213,
+     934.159,
+     "Pretend it's the 31st of January 2018."
+    ],
+    [
+     934.439,
+     938.471,
+     "A friend says you should double the position, since it basically never loses."
+    ],
+    [
+     938.751,
+     939.989,
+     "What do you do?"
+    ],
+    [
+     940.269,
+     941.89,
+     "Pause and decide."
+    ]
+   ],
+   "end": 941.89,
+   "ask": {
+    "q": "31 January 2018: your short-volatility note almost never loses. Double it?",
+    "at": 941.89,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 950.64,
+   "sents": [
+    [
+     950.64,
+     956.933,
+     "Write out the expected value with the loss side made explicit: how big the rare loss could be, and how often."
+    ],
+    [
+     957.213,
+     960.307,
+     "Stress both, then size so that loss is survivable."
+    ]
+   ],
+   "end": 960.307
+  },
+  {
+   "start": 961.057,
+   "sents": [
+    [
+     961.057,
+     962.571,
+     "Here's what happened."
+    ],
+    [
+     962.851,
+     970.382,
+     "On the 5th of February the VIX more than doubled in a single session, from 17.31 to 37.32."
+    ],
+    [
+     970.662,
+     976.977,
+     "The best-known note, Credit Suisse's XIV, lost more than 90 percent in a day, and was to be terminated."
+    ]
+   ],
+   "end": 976.977
+  },
+  {
+   "start": 977.727,
+   "sents": [
+    [
+     977.727,
+     979.476,
+     "The win rate was real."
+    ],
+    [
+     979.756,
+     985.644,
+     "The sign of the expected value hung on the one number nobody had measured well: the size of the rare loss."
+    ]
+   ],
+   "end": 985.644
+  },
+  {
+   "start": 986.944,
+   "sents": [
+    [
+     986.944,
+     989.099,
+     "How do practitioners use this?"
+    ],
+    [
+     989.379,
+     993.859,
+     "First, they journal in R, not money, so expectancy is a running average."
+    ]
+   ],
+   "end": 993.859
+  },
+  {
+   "start": 994.609,
+   "sents": [
+    [
+     994.609,
+     997.553,
+     "Second, they keep an EV row per setup type."
+    ],
+    [
+     997.833,
+     1001.203,
+     "A new trade is checked against its row, not judged fresh."
+    ]
+   ],
+   "end": 1001.203
+  },
+  {
+   "start": 1001.953,
+   "sents": [
+    [
+     1001.953,
+     1007.969,
+     "Third, they look at the shape, not only the mean: what if the rare loss is twice as large, or twice as frequent?"
+    ]
+   ],
+   "end": 1007.969
+  },
+  {
+   "start": 1008.719,
+   "sents": [
+    [
+     1008.719,
+     1011.578,
+     "Fourth, every closed trade updates k and n."
+    ],
+    [
+     1011.858,
+     1018.429,
+     "The shrunk probability moves slowly and honestly, guarding against both chasing a streak and ignoring a decay."
+    ]
+   ],
+   "end": 1018.429
+  },
+  {
+   "start": 1019.729,
+   "sents": [
+    [
+     1019.729,
+     1021.201,
+     "Five pitfalls."
+    ],
+    [
+     1021.481,
+     1023.422,
+     "One: judging by hit rate."
+    ],
+    [
+     1023.702,
+     1026.283,
+     "Always ask, above or below p star?"
+    ]
+   ],
+   "end": 1026.283
+  },
+  {
+   "start": 1027.033,
+   "sents": [
+    [
+     1027.033,
+     1028.761,
+     "Two: leaving out costs."
+    ],
+    [
+     1029.041,
+     1036.508,
+     "On a 0.4R-target strategy, a 0.05R cost raises the break-even rate by more than three points."
+    ]
+   ],
+   "end": 1036.508
+  },
+  {
+   "start": 1037.258,
+   "sents": [
+    [
+     1037.258,
+     1039.989,
+     "Three: using a raw count from a small sample."
+    ],
+    [
+     1040.269,
+     1042.85,
+     "12 of 20 is not 60 percent."
+    ],
+    [
+     1043.13,
+     1045.477,
+     "Shrink it, and quote the standard error."
+    ]
+   ],
+   "end": 1045.477
+  },
+  {
+   "start": 1046.227,
+   "sents": [
+    [
+     1046.227,
+     1049.171,
+     "Four: trades that time out between stop and target."
+    ],
+    [
+     1049.451,
+     1052.715,
+     "Count them at their actual R, not as wins or losses."
+    ]
+   ],
+   "end": 1052.715
+  },
+  {
+   "start": 1053.465,
+   "sents": [
+    [
+     1053.465,
+     1056.643,
+     "And five: treating expected value as what will happen."
+    ],
+    [
+     1056.923,
+     1059.249,
+     "It's the average over many repeats."
+    ],
+    [
+     1059.529,
+     1063.561,
+     "A plus 0.16R edge will still produce losing months."
+    ]
+   ],
+   "end": 1063.561
+  },
+  {
+   "start": 1064.861,
+   "sents": [
+    [
+     1064.861,
+     1066.695,
+     "What did this desk find?"
+    ],
+    [
+     1066.975,
+     1076.874,
+     "Its yield-spread FX sleeve, built on two-year yield gaps, first reported a 63 percent win rate and a profit factor of 2.2 on 109 trades."
+    ],
+    [
+     1077.154,
+     1082.594,
+     "Through this lesson's formulas, that's about plus 0.44 average losses per trade."
+    ]
+   ],
+   "end": 1082.594
+  },
+  {
+   "start": 1083.344,
+   "sents": [
+    [
+     1083.344,
+     1084.795,
+     "But it didn't hold."
+    ],
+    [
+     1085.075,
+     1093.245,
+     "Re-run on point-in-time data, using only what was known on each date, it won 46 percent, with a profit factor of 1.08."
+    ],
+    [
+     1093.525,
+     1099.797,
+     "The old result needed a two-year yield that's published about a month late to be treated as known two days in."
+    ]
+   ],
+   "end": 1099.797
+  },
+  {
+   "start": 1100.547,
+   "sents": [
+    [
+     1100.547,
+     1102.851,
+     "Same formula, very different edge."
+    ],
+    [
+     1103.131,
+     1109.787,
+     "Break-even is about 44 percent, so the honest margin is about two points: indistinguishable from zero."
+    ],
+    [
+     1110.067,
+     1113.95,
+     "The ledger now files it as context, not a validated edge."
+    ],
+    [
+     1114.23,
+     1118.582,
+     "The lesson's summary still calls it validated, so that part is out of date."
+    ]
+   ],
+   "end": 1118.582
+  },
+  {
+   "start": 1119.332,
+   "sents": [
+    [
+     1119.332,
+     1122.191,
+     "Second, how far a backtest win rate can fall."
+    ],
+    [
+     1122.471,
+     1129.703,
+     "One Fibonacci-level system showed 85.7 percent in backtest, and 39.6 percent live."
+    ],
+    [
+     1129.983,
+     1133.14,
+     "Expected value can't be better than its probability."
+    ]
+   ],
+   "end": 1133.14
+  },
+  {
+   "start": 1133.89,
+   "sents": [
+    [
+     1133.89,
+     1138.221,
+     "And whether a wider target makes a real setup better hasn't been tested here."
+    ],
+    [
+     1138.501,
+     1140.847,
+     "With no edge, the maths says it can't."
+    ],
+    [
+     1141.127,
+     1144.349,
+     "For a real setup, it has to be measured, not assumed."
+    ]
+   ],
+   "end": 1144.349
+  },
+  {
+   "start": 1145.649,
+   "sents": [
+    [
+     1145.649,
+     1146.865,
+     "Let's recap."
+    ],
+    [
+     1147.145,
+     1152.307,
+     "Expected value, in R, is win rate times payoff, minus loss rate, minus cost."
+    ],
+    [
+     1152.587,
+     1155.915,
+     "40 percent at 2R makes plus 0.2R."
+    ],
+    [
+     1156.195,
+     1159.331,
+     "70 percent at 0.4R loses."
+    ]
+   ],
+   "end": 1159.331
+  },
+  {
+   "start": 1160.081,
+   "sents": [
+    [
+     1160.081,
+     1165.543,
+     "Your edge is the gap between your win rate and the break-even line for your payoff, after costs."
+    ],
+    [
+     1165.823,
+     1170.964,
+     "Moving the target can't create it: with no edge, the hit rate falls exactly to the line."
+    ]
+   ],
+   "end": 1170.964
+  },
+  {
+   "start": 1171.714,
+   "sents": [
+    [
+     1171.714,
+     1175.106,
+     "Build the probability honestly: base rate, count, shrink."
+    ],
+    [
+     1175.386,
+     1176.837,
+     "And give it time."
+    ],
+    [
+     1177.117,
+     1179.975,
+     "A real edge takes hundreds of trades to show."
+    ]
+   ],
+   "end": 1179.975
+  },
+  {
+   "start": 1180.725,
+   "sents": [
+    [
+     1180.725,
+     1185.995,
+     "The full lesson has the EV explorer, the range-to-odds tool and practice rounds to try."
+    ],
+    [
+     1186.275,
+     1187.704,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1187.704
+  }
+ ]
+}
