@@ -562,7 +562,7 @@ def build_meta(cap: dict, mp4: Path, part: str, fmt: str, rel: dict | None, guid
             'releaseKey': (rel or {}).get('key'), 'audio': str(cap.get('audioNorm') or ''), 'voice': cap.get('voice'), 'date': today.isoformat()}
 
 
-def publish(meta: dict, base: str, out_dir: Path, *, short_cut: bool = True, podcast: bool = True, dry: bool = False) -> dict:
+def publish(meta: dict, base: str, out_dir: Path, *, short_cut: bool = True, podcast: bool = False, dry: bool = False) -> dict:
     """Upload the video (unlisted), tell the server (the Telegram note), then the extras: captions, thumbnail, the podcast episode, the Short. Only the video upload can fail the
     run; each extra is best effort and logged. In --dry-run nothing leaves the laptop: the uploads and the notes are logged with fake ids."""
     ff = ffmpeg_exe()
@@ -652,7 +652,7 @@ def drain_queue(base: str, out_dir: Path) -> int:
         try:
             meta = json.loads(meta_file.read_text(encoding='utf-8'))
             log(f"upload queue: retrying {meta_file.parent.name} (try {e.get('tries', 0) + 1})")
-            publish(meta, base, out_dir)
+            publish(meta, base, out_dir)   # the retry: podcast off (the default), as a fresh run; owner, 30 Nov 2026: a retried week ahead put its soundtrack on the feed
             q = queue_done(q, e)
         except Exception as x:
             log(f'upload queue: {meta_file.parent.name} failed again ({x})')
