@@ -17,7 +17,7 @@
   {
    "slug": "action-combining-signals",
    "title": "Combining signals that disagree, from scratch",
-   "minutes": 20,
+   "minutes": 21,
    "blurb": "Three indicators say long, two say short: why that is not a vote, how to count correlated signals once, shrink short track records, and treat \"no view\" as a real answer. No maths background needed.",
    "lesson": "lessons/action-combining-signals.html"
   },
