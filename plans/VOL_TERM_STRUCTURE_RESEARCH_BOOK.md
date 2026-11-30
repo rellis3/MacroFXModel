@@ -967,12 +967,18 @@ percentile, like level), so "fast" means unusual *for that timeframe*. Layering 
 on each timeframe, stacked across timeframes into the state.
 
 
-**Idea line added (owner, 2026-11-30): the London-midnight open retouch.** C.OG anchors every line to the midnight
-open and trades retouches of it with a tight stop just beyond the open and a far target; his framing is "pinning vs
-acceleration". `vol-forecast-v3.html` now has an **Open retouch** tick box (off by default, display only, not a
-tested signal): it draws the open, a faint "away" line halfway to each median line (O-H / O-L p50), and logs each
-retouch live (time, how far price went first as a share of the median line, day range as a share of the forecast
-H-L). It is there to build ideas from by watching. For the outcome step it becomes a named event: at each retouch,
-record the vol state (short-vol percentile, speed, gap to daily) and the forecast range used, then score whether the
-open holds or breaks, whether a stop just beyond the open survives, and whether the 75th/90th lines are reached,
-against forecast alone. Market finding; needs the owner's go with the A4 brief.
+**Added to the analysis (owner, 2026-11-30): the London-midnight open as a line.** C.OG anchors every line to the
+midnight open and trades retouches of it (tight stop just beyond the open, far target); his framing is "pinning vs
+acceleration". It enters the outcome step two ways:
+
+1. **Position variable:** where price sits against the midnight open, in units of the current vol (distance from the
+   open ÷ the short-horizon vol at that moment, and ÷ the day's forecast range). This sits alongside level, slope and
+   speed in the state, so a state reads e.g. "short vol high and rising, price 1.2 vol-units above the open".
+2. **Named event, the retouch:** price first moves away from the open (at least halfway to that side's median line,
+   O-H / O-L p50), then a LATER bar trades back to the open (a retouch bar can't also start a new move away). At each
+   retouch record the vol state and the forecast range used; score whether the open holds or breaks, whether a stop
+   just beyond the open survives, and whether the 75th/90th lines are reached, against forecast alone. Fills: no
+   decision on the trigger bar's close; both fill bounds reported.
+
+Market finding, aimed at C.OG's part 3 (continuation vs reversion) at the place he trades. Goes into the A4 brief;
+needs the owner's go. (A display tick box on vol-forecast-v3 was built by mistake and taken back out.)
