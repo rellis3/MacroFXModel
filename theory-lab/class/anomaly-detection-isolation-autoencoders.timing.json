@@ -1,0 +1,1897 @@
+{
+ "slug": "anomaly-detection-isolation-autoencoders",
+ "hash": "982482e0",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1113.378,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     9.277,
+     "Every market data feed carries some junk: a misplaced decimal, a stale quote, a trade reported out of order."
+    ],
+    [
+     9.557,
+     13.12,
+     "You want to catch those before they reach a model or a risk number."
+    ]
+   ],
+   "end": 13.12
+  },
+  {
+   "start": 13.87,
+   "sents": [
+    [
+     13.87,
+     16.451,
+     "The simple way checks one number at a time."
+    ],
+    [
+     16.731,
+     19.462,
+     "Is this price too far from its recent neighbours?"
+    ],
+    [
+     19.742,
+     21.214,
+     "If so, flag it."
+    ]
+   ],
+   "end": 21.214
+  },
+  {
+   "start": 21.964,
+   "sents": [
+    [
+     21.964,
+     25.292,
+     "But some odd ticks look normal on every single number."
+    ],
+    [
+     25.572,
+     29.519,
+     "The spread is normal, the volume is normal, the quote rate is normal."
+    ],
+    [
+     29.799,
+     32.7,
+     "It's the combination that has never happened before."
+    ]
+   ],
+   "end": 32.7
+  },
+  {
+   "start": 33.45,
+   "sents": [
+    [
+     33.45,
+     36.821,
+     "This class covers two tools that can see combinations."
+    ],
+    [
+     37.101,
+     40.066,
+     "Isolation Forest, and the autoencoder."
+    ],
+    [
+     40.346,
+     43.674,
+     "Neither needs you to write down a threshold rule by hand."
+    ]
+   ],
+   "end": 43.674
+  },
+  {
+   "start": 44.974,
+   "sents": [
+    [
+     44.974,
+     47.427,
+     "Here's the first idea as a picture."
+    ],
+    [
+     47.707,
+     53.553,
+     "You want to single out one odd kid in a crowded classroom, by asking random yes or no questions."
+    ]
+   ],
+   "end": 53.553
+  },
+  {
+   "start": 54.303,
+   "sents": [
+    [
+     54.303,
+     56.287,
+     "Taller than the person next to you?"
+    ],
+    [
+     56.567,
+     57.868,
+     "Wearing blue?"
+    ],
+    [
+     58.148,
+     63.46,
+     "The kid who stands out on several things at once is separated in just a couple of questions."
+    ],
+    [
+     63.74,
+     67.793,
+     "An ordinary kid, surrounded by similar classmates, takes many more."
+    ]
+   ],
+   "end": 67.793
+  },
+  {
+   "start": 68.543,
+   "sents": [
+    [
+     68.543,
+     70.527,
+     "That's Isolation Forest."
+    ],
+    [
+     70.807,
+     73.73,
+     "It doesn't need to know what makes a point unusual."
+    ],
+    [
+     74.01,
+     77.082,
+     "Only that unusual points are quicker to isolate."
+    ]
+   ],
+   "end": 77.082
+  },
+  {
+   "start": 77.832,
+   "sents": [
+    [
+     77.832,
+     79.987,
+     "The second idea is different."
+    ],
+    [
+     80.267,
+     85.749,
+     "Train a network to squash each input down small, then rebuild it, using mostly normal data."
+    ],
+    [
+     86.029,
+     90.019,
+     "It gets good at rebuilding normal things, and stays bad at strange ones."
+    ],
+    [
+     90.299,
+     93.136,
+     "The size of the rebuild mistake is the score."
+    ]
+   ],
+   "end": 93.136
+  },
+  {
+   "start": 94.436,
+   "sents": [
+    [
+     94.436,
+     98.02,
+     "The Data Cleaning lesson already gives you the classical tools."
+    ],
+    [
+     98.3,
+     104.316,
+     "One is a rolling median filter: flag a value more than, say, five MADs from its recent median."
+    ],
+    [
+     104.596,
+     109.929,
+     "A MAD is the median absolute deviation, a robust measure of the usual spread."
+    ]
+   ],
+   "end": 109.929
+  },
+  {
+   "start": 110.679,
+   "sents": [
+    [
+     110.679,
+     115.33,
+     "Those rules are simple on purpose, and that's good for fat fingers and stale quotes."
+    ],
+    [
+     115.61,
+     117.978,
+     "But they look at one series at a time."
+    ]
+   ],
+   "end": 117.978
+  },
+  {
+   "start": 118.728,
+   "sents": [
+    [
+     118.728,
+     126.216,
+     "So if every variable stays inside its normal range, nothing is flagged, even when that exact mix has never occurred together."
+    ],
+    [
+     126.496,
+     130.549,
+     "Catching it needs a model that reasons about many variables jointly."
+    ]
+   ],
+   "end": 130.549
+  },
+  {
+   "start": 131.299,
+   "sents": [
+    [
+     131.299,
+     137.465,
+     "The price you pay: these models are harder to explain in one sentence than five MADs from the median."
+    ]
+   ],
+   "end": 137.465
+  },
+  {
+   "start": 138.765,
+   "sents": [
+    [
+     138.765,
+     141.794,
+     "The first defences were single-variable rules."
+    ],
+    [
+     142.074,
+     150.138,
+     "A widely cited one, from Brownlees and Gallo in 2006, drops a tick if it sits too far from a trimmed average of its neighbours."
+    ]
+   ],
+   "end": 150.138
+  },
+  {
+   "start": 150.888,
+   "sents": [
+    [
+     150.888,
+     155.645,
+     "Card issuers had used learned fraud scores since the 1990s."
+    ],
+    [
+     155.925,
+     160.32,
+     "Then in 2008, Liu, Ting and Zhou published Isolation Forest."
+    ],
+    [
+     160.6,
+     163.907,
+     "In the 2010s, autoencoders followed."
+    ]
+   ],
+   "end": 163.907
+  },
+  {
+   "start": 164.657,
+   "sents": [
+    [
+     164.657,
+     171.846,
+     "Both spread into data-quality checks, and into trade surveillance, which scans orders for patterns like spoofing or wash trades."
+    ]
+   ],
+   "end": 171.846
+  },
+  {
+   "start": 172.596,
+   "sents": [
+    [
+     172.596,
+     177.609,
+     "On a desk they sit at the front of the pipeline, flagging rows to clean or investigate."
+    ],
+    [
+     177.889,
+     179.788,
+     "They're checks, not signals."
+    ]
+   ],
+   "end": 179.788
+  },
+  {
+   "start": 181.088,
+   "sents": [
+    [
+     181.088,
+     182.667,
+     "Now the mechanism."
+    ],
+    [
+     182.947,
+     187.661,
+     "An isolation tree splits the data again and again, and every choice is random."
+    ]
+   ],
+   "end": 187.661
+  },
+  {
+   "start": 188.411,
+   "sents": [
+    [
+     188.411,
+     190.63,
+     "Step one: pick a feature at random."
+    ],
+    [
+     190.91,
+     192.745,
+     "Spread, say, or volume."
+    ]
+   ],
+   "end": 192.745
+  },
+  {
+   "start": 193.495,
+   "sents": [
+    [
+     193.495,
+     199.745,
+     "Step two: pick a cut value at random, somewhere between that feature's smallest and largest value in the current group."
+    ]
+   ],
+   "end": 199.745
+  },
+  {
+   "start": 200.495,
+   "sents": [
+    [
+     200.495,
+     204.442,
+     "Step three: split the points into two groups, one either side of the cut."
+    ]
+   ],
+   "end": 204.442
+  },
+  {
+   "start": 205.192,
+   "sents": [
+    [
+     205.192,
+     209.971,
+     "Repeat inside each group until every point is alone, or a depth limit is hit."
+    ],
+    [
+     210.251,
+     212.277,
+     "Nothing is chosen cleverly."
+    ],
+    [
+     212.557,
+     215.096,
+     "The randomness is the whole mechanism."
+    ]
+   ],
+   "end": 215.096
+  },
+  {
+   "start": 216.396,
+   "sents": [
+    [
+     216.396,
+     221.132,
+     "Here's a made-up picture: thirty points in a crowd, and one loner up in the top right."
+    ],
+    [
+     221.412,
+     223.993,
+     "The green dot sits in the middle of the crowd."
+    ]
+   ],
+   "end": 223.993
+  },
+  {
+   "start": 224.743,
+   "sents": [
+    [
+     224.743,
+     229.97,
+     "Which one gets walled off in fewer random cuts: the loner, or the green point in the crowd?"
+    ],
+    [
+     230.25,
+     231.871,
+     "Pause and decide."
+    ]
+   ],
+   "end": 231.871,
+   "ask": {
+    "q": "Which is isolated in fewer random cuts: the loner, or a point in the middle of the crowd?",
+    "at": 231.871,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 240.621,
+   "sents": [
+    [
+     240.621,
+     241.731,
+     "The loner."
+    ],
+    [
+     242.011,
+     244.229,
+     "Here's one real random tree."
+    ],
+    [
+     244.509,
+     250.333,
+     "The first cut happens to land between the crowd and the loner, and the second cut leaves it completely alone."
+    ],
+    [
+     250.613,
+     251.68,
+     "Two cuts."
+    ]
+   ],
+   "end": 251.68
+  },
+  {
+   "start": 252.43,
+   "sents": [
+    [
+     252.43,
+     255.673,
+     "Now the green crowd point, in another random tree."
+    ],
+    [
+     255.953,
+     258.555,
+     "Cut after cut nibbles away its neighbours."
+    ],
+    [
+     258.835,
+     261.715,
+     "This one needed 8 cuts before it stood alone."
+    ]
+   ],
+   "end": 261.715
+  },
+  {
+   "start": 262.465,
+   "sents": [
+    [
+     262.465,
+     268.673,
+     "A random cut is much more likely to fall in the empty space around a loner than right next to a crowded point."
+    ],
+    [
+     268.953,
+     272.26,
+     "That's the whole insight: anomalies are few and different."
+    ]
+   ],
+   "end": 272.26
+  },
+  {
+   "start": 273.56,
+   "sents": [
+    [
+     273.56,
+     279.149,
+     "The lesson's picture for this is a game of twenty questions, where every question is a random guess."
+    ],
+    [
+     279.429,
+     281.285,
+     "Is it bigger than a shoebox?"
+    ],
+    [
+     281.565,
+     282.717,
+     "Is it red?"
+    ]
+   ],
+   "end": 282.717
+  },
+  {
+   "start": 283.467,
+   "sents": [
+    [
+     283.467,
+     289.121,
+     "If you're thinking of a regular apple, random questions take forever, because so many things still fit."
+    ],
+    [
+     289.401,
+     295.267,
+     "A flaming purple bicycle gets pinned down fast, because almost nothing else fits that combination."
+    ]
+   ],
+   "end": 295.267
+  },
+  {
+   "start": 296.017,
+   "sents": [
+    [
+     296.017,
+     298.151,
+     "The count of cuts gets a name."
+    ],
+    [
+     298.431,
+     304.596,
+     "h of x is the path length: how many random cuts one tree took to get the point x alone in its own leaf."
+    ]
+   ],
+   "end": 304.596
+  },
+  {
+   "start": 305.346,
+   "sents": [
+    [
+     305.346,
+     307.202,
+     "Short path, likely odd."
+    ],
+    [
+     307.482,
+     309.594,
+     "Long path, likely ordinary."
+    ]
+   ],
+   "end": 309.594
+  },
+  {
+   "start": 310.894,
+   "sents": [
+    [
+     310.894,
+     313.454,
+     "One tree can be lucky or unlucky."
+    ],
+    [
+     313.734,
+     319.43,
+     "In our toy, across 100 random trees, the loner needed anywhere from 1 to 4 cuts."
+    ],
+    [
+     319.71,
+     322.91,
+     "The crowd point needed anywhere from 3 to 13."
+    ]
+   ],
+   "end": 322.91
+  },
+  {
+   "start": 323.66,
+   "sents": [
+    [
+     323.66,
+     328.247,
+     "So build a whole forest of independent random trees and average the count."
+    ],
+    [
+     328.527,
+     332.495,
+     "That average is written E of h of x, the expected path length."
+    ]
+   ],
+   "end": 332.495
+  },
+  {
+   "start": 333.245,
+   "sents": [
+    [
+     333.245,
+     338.557,
+     "Averaged, the loner took 1.60 cuts and the crowd point 7.62."
+    ],
+    [
+     338.837,
+     341.183,
+     "The gap is now steady, not luck."
+    ]
+   ],
+   "end": 341.183
+  },
+  {
+   "start": 341.933,
+   "sents": [
+    [
+     341.933,
+     344.707,
+     "These toy numbers are just for illustration."
+    ],
+    [
+     344.987,
+     347.76,
+     "The lesson's own worked example comes next."
+    ]
+   ],
+   "end": 347.76
+  },
+  {
+   "start": 349.06,
+   "sents": [
+    [
+     349.06,
+     351.364,
+     "Is 3 cuts a lot or a little?"
+    ],
+    [
+     351.644,
+     354.097,
+     "That depends on how many points there are."
+    ],
+    [
+     354.377,
+     356.852,
+     "More points means more cuts for everyone."
+    ],
+    [
+     357.132,
+     362.103,
+     "So we need a yardstick: c of n, the cuts an ordinary point would need among n points."
+    ]
+   ],
+   "end": 362.103
+  },
+  {
+   "start": 362.853,
+   "sents": [
+    [
+     362.853,
+     368.591,
+     "It comes from computer science: the average path of an unsuccessful search in a binary search tree."
+    ],
+    [
+     368.871,
+     376.21,
+     "The main part is two times H, a harmonic number, which is about the natural log of m, plus 0.5772."
+    ]
+   ],
+   "end": 376.21
+  },
+  {
+   "start": 376.96,
+   "sents": [
+    [
+     376.96,
+     381.077,
+     "Then subtract a small correction, two times n minus one, over n."
+    ],
+    [
+     381.357,
+     383.107,
+     "That's just under 2."
+    ]
+   ],
+   "end": 383.107
+  },
+  {
+   "start": 383.857,
+   "sents": [
+    [
+     383.857,
+     386.673,
+     "Try n equals 256."
+    ],
+    [
+     386.953,
+     392.478,
+     "H of 255 is about 6.12, doubled 12.24."
+    ],
+    [
+     392.758,
+     398.603,
+     "Take away 1.99, and c of 256 is about 10.24 cuts."
+    ],
+    [
+     398.883,
+     401.934,
+     "That's ordinary for 256 points."
+    ]
+   ],
+   "end": 401.934
+  },
+  {
+   "start": 403.234,
+   "sents": [
+    [
+     403.234,
+     406.583,
+     "Now turn a path length into a score between 0 and 1."
+    ],
+    [
+     406.863,
+     411.301,
+     "Start with the ratio: the point's average cuts divided by the ordinary cuts."
+    ]
+   ],
+   "end": 411.301
+  },
+  {
+   "start": 412.051,
+   "sents": [
+    [
+     412.051,
+     415.528,
+     "A ratio below 1 means it fell out faster than usual."
+    ],
+    [
+     415.808,
+     419.029,
+     "Put a minus sign in front, and raise 2 to that power."
+    ]
+   ],
+   "end": 419.029
+  },
+  {
+   "start": 419.779,
+   "sents": [
+    [
+     419.779,
+     421.806,
+     "Why 2 to a minus power?"
+    ],
+    [
+     422.086,
+     426.566,
+     "If the ratio is near zero, 2 to the minus zero is 1, the top score."
+    ],
+    [
+     426.846,
+     429.747,
+     "The faster the isolation, the closer to 1."
+    ]
+   ],
+   "end": 429.747
+  },
+  {
+   "start": 430.497,
+   "sents": [
+    [
+     430.497,
+     431.607,
+     "Your turn."
+    ],
+    [
+     431.887,
+     436.793,
+     "Suppose a point takes exactly the ordinary number of cuts, so the ratio is 1."
+    ],
+    [
+     437.073,
+     438.78,
+     "What score does it get?"
+    ],
+    [
+     439.06,
+     440.745,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 440.745,
+   "ask": {
+    "q": "If a point's average cuts equal c(n), the ratio is 1. What is 2 to the minus 1?",
+    "at": 440.745,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 449.495,
+   "sents": [
+    [
+     449.495,
+     451.821,
+     "2 to the minus 1 is one half."
+    ],
+    [
+     452.101,
+     454.511,
+     "So 0.5 means ordinary."
+    ],
+    [
+     454.791,
+     457.309,
+     "Scores near 1 are likely anomalies."
+    ],
+    [
+     457.589,
+     463.541,
+     "Scores at 0.5 or below are likely normal points that took the usual number of cuts, or more."
+    ]
+   ],
+   "end": 463.541
+  },
+  {
+   "start": 464.841,
+   "sents": [
+    [
+     464.841,
+     470.665,
+     "The lesson's worked example: a forest of 100 trees built on 256 points."
+    ],
+    [
+     470.945,
+     476.641,
+     "One candidate point averages just 3.2 cuts, against the ordinary 10.24."
+    ]
+   ],
+   "end": 476.641
+  },
+  {
+   "start": 477.391,
+   "sents": [
+    [
+     477.391,
+     482.895,
+     "The ratio is 3.2 over 10.24, which is 0.3125."
+    ],
+    [
+     483.175,
+     486.14,
+     "It fell out in under a third of the usual cuts."
+    ],
+    [
+     486.42,
+     491.412,
+     "2 to the minus 0.3125 is about 0.805."
+    ],
+    [
+     491.692,
+     493.868,
+     "Well above a half, so it's flagged."
+    ]
+   ],
+   "end": 493.868
+  },
+  {
+   "start": 494.618,
+   "sents": [
+    [
+     494.618,
+     498.714,
+     "A second point averages 9.8 cuts, close to ordinary."
+    ],
+    [
+     498.994,
+     508.359,
+     "9.8 over 10.24 is 0.957, and 2 to the minus 0.957 is about 0.515."
+    ],
+    [
+     508.639,
+     511.007,
+     "Right around a half: a typical point."
+    ]
+   ],
+   "end": 511.007
+  },
+  {
+   "start": 511.757,
+   "sents": [
+    [
+     511.757,
+     518.008,
+     "And twice the ordinary path, 20 cuts, scores about 0.26: a point buried deep in the crowd."
+    ],
+    [
+     518.288,
+     520.997,
+     "The curve only falls as the cuts go up."
+    ]
+   ],
+   "end": 520.997
+  },
+  {
+   "start": 522.297,
+   "sents": [
+    [
+     522.297,
+     525.668,
+     "Now a forest built on 128 points."
+    ],
+    [
+     525.948,
+     537.276,
+     "H of 127 is about 5.421, so c of 128 is 10.843 minus 1.984, which is 8.858 cuts."
+    ]
+   ],
+   "end": 537.276
+  },
+  {
+   "start": 538.026,
+   "sents": [
+    [
+     538.026,
+     540.223,
+     "A point averages 4 cuts."
+    ],
+    [
+     540.503,
+     545.794,
+     "So the ratio is 4 over 8.858, which is 0.452."
+    ],
+    [
+     546.074,
+     547.909,
+     "What's the score, roughly?"
+    ],
+    [
+     548.189,
+     550.834,
+     "Above or below a half, and by how much?"
+    ],
+    [
+     551.114,
+     552.799,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 552.799,
+   "ask": {
+    "q": "Ratio 0.452. What is 2 to the minus 0.452, roughly?",
+    "at": 552.799,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 563.549,
+   "sents": [
+    [
+     563.549,
+     568.093,
+     "2 to the minus 0.452 is about 0.73."
+    ],
+    [
+     568.373,
+     574.795,
+     "A ratio under a half gives a score well above 0.5, so this point is flagged as likely unusual."
+    ]
+   ],
+   "end": 574.795
+  },
+  {
+   "start": 575.545,
+   "sents": [
+    [
+     575.545,
+     577.251,
+     "One more from the lesson."
+    ],
+    [
+     577.531,
+     581.947,
+     "With 64 points, c of 64 is about 7.47."
+    ],
+    [
+     582.227,
+     589.587,
+     "A point averaging 7.5 cuts scores about 0.50: almost exactly the usual path, so ordinary."
+    ]
+   ],
+   "end": 589.587
+  },
+  {
+   "start": 590.887,
+   "sents": [
+    [
+     590.887,
+     592.786,
+     "The score is continuous."
+    ],
+    [
+     593.066,
+     598.613,
+     "When you need a yes or no flag, you choose a threshold, often the top 1 to 5% of scores."
+    ]
+   ],
+   "end": 598.613
+  },
+  {
+   "start": 599.363,
+   "sents": [
+    [
+     599.363,
+     600.643,
+     "Careful here."
+    ],
+    [
+     600.923,
+     606.384,
+     "A score of 0.8 does not mean an 80% chance this point is truly an anomaly."
+    ]
+   ],
+   "end": 606.384
+  },
+  {
+   "start": 607.134,
+   "sents": [
+    [
+     607.134,
+     611.827,
+     "Both this score and an autoencoder's error are relative and model-specific."
+    ],
+    [
+     612.107,
+     614.987,
+     "They rank points from most to least unusual."
+    ],
+    [
+     615.267,
+     617.059,
+     "They are not probabilities."
+    ]
+   ],
+   "end": 617.059
+  },
+  {
+   "start": 618.359,
+   "sents": [
+    [
+     618.359,
+     620.066,
+     "Now the second tool."
+    ],
+    [
+     620.346,
+     624.058,
+     "Picture an artist who has only ever seen golden retrievers."
+    ],
+    [
+     624.338,
+     628.221,
+     "You show them a cat for a moment, and ask them to sketch it from memory."
+    ]
+   ],
+   "end": 628.221
+  },
+  {
+   "start": 628.971,
+   "sents": [
+    [
+     628.971,
+     633.365,
+     "They squash what they saw into a rough note: four legs, medium size, fur."
+    ],
+    [
+     633.645,
+     635.608,
+     "Then they redraw from the note."
+    ]
+   ],
+   "end": 635.608
+  },
+  {
+   "start": 636.358,
+   "sents": [
+    [
+     636.358,
+     640.134,
+     "Because all their practice is dogs, the sketch comes out dog-shaped."
+    ],
+    [
+     640.414,
+     642.057,
+     "It's not bad drawing."
+    ],
+    [
+     642.337,
+     646.241,
+     "It's wrong in a telling way: the cat never fitted what they'd practised."
+    ]
+   ],
+   "end": 646.241
+  },
+  {
+   "start": 646.991,
+   "sents": [
+    [
+     646.991,
+     651.001,
+     "The gap between the real cat and that sketch is the reconstruction error."
+    ],
+    [
+     651.281,
+     653.82,
+     "A dog would have come back almost perfect."
+    ]
+   ],
+   "end": 653.82
+  },
+  {
+   "start": 655.12,
+   "sents": [
+    [
+     655.12,
+     658.491,
+     "An autoencoder is a neural network with two halves."
+    ],
+    [
+     658.771,
+     662.867,
+     "The input x is a list of numbers, say spread, volume and quote rate."
+    ]
+   ],
+   "end": 662.867
+  },
+  {
+   "start": 663.617,
+   "sents": [
+    [
+     663.617,
+     667.947,
+     "The encoder squeezes x down to a smaller list, z, called the bottleneck."
+    ],
+    [
+     668.227,
+     669.977,
+     "Here, just one number."
+    ]
+   ],
+   "end": 669.977
+  },
+  {
+   "start": 670.727,
+   "sents": [
+    [
+     670.727,
+     675.121,
+     "The decoder expands z back out into a rebuilt copy, written x hat."
+    ]
+   ],
+   "end": 675.121
+  },
+  {
+   "start": 675.871,
+   "sents": [
+    [
+     675.871,
+     678.111,
+     "Training uses no labels at all."
+    ],
+    [
+     678.391,
+     682.573,
+     "It only shrinks one number: the squared gap between the input and the rebuild."
+    ]
+   ],
+   "end": 682.573
+  },
+  {
+   "start": 683.323,
+   "sents": [
+    [
+     683.323,
+     686.075,
+     "Square each feature's miss, and add them up."
+    ],
+    [
+     686.355,
+     688.317,
+     "That's the reconstruction error."
+    ]
+   ],
+   "end": 688.317
+  },
+  {
+   "start": 689.617,
+   "sents": [
+    [
+     689.617,
+     690.983,
+     "Here's a puzzle."
+    ],
+    [
+     691.263,
+     694.335,
+     "Suppose the middle layer were as wide as the input."
+    ],
+    [
+     694.615,
+     698.156,
+     "Why would the autoencoder be useless for spotting anomalies?"
+    ],
+    [
+     698.436,
+     700.057,
+     "Pause and decide."
+    ]
+   ],
+   "end": 700.057,
+   "ask": {
+    "q": "If the middle layer were as wide as the input, why would the error be useless as an anomaly score?",
+    "at": 700.057,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 709.807,
+   "sents": [
+    [
+     709.807,
+     712.474,
+     "It could just copy every input straight through."
+    ],
+    [
+     712.754,
+     714.973,
+     "That's called the identity function."
+    ],
+    [
+     715.253,
+     720.586,
+     "Every point, normal or strange, would rebuild perfectly, and every error would be near zero."
+    ]
+   ],
+   "end": 720.586
+  },
+  {
+   "start": 721.336,
+   "sents": [
+    [
+     721.336,
+     723.64,
+     "The narrow bottleneck forbids copying."
+    ],
+    [
+     723.92,
+     729.531,
+     "The network must choose which patterns are common enough to encode well, and only rebuild the rest roughly."
+    ]
+   ],
+   "end": 729.531
+  },
+  {
+   "start": 730.281,
+   "sents": [
+    [
+     730.281,
+     734.953,
+     "Train it on mostly normal data, and it gets good at exactly the normal patterns."
+    ],
+    [
+     735.233,
+     738.454,
+     "It never practised the rare ones, so they rebuild badly."
+    ]
+   ],
+   "end": 738.454
+  },
+  {
+   "start": 739.754,
+   "sents": [
+    [
+     739.754,
+     742.527,
+     "A toy with made-up numbers, just to see it."
+    ],
+    [
+     742.807,
+     747.01,
+     "Two features that usually move together: wider spread, busier quotes."
+    ],
+    [
+     747.29,
+     749.594,
+     "Normal days sit along this line."
+    ]
+   ],
+   "end": 749.594
+  },
+  {
+   "start": 750.344,
+   "sents": [
+    [
+     750.344,
+     756.659,
+     "Suppose training taught the bottleneck one number: how far along the line a point sits, the average of its two values."
+    ],
+    [
+     756.939,
+     759.179,
+     "The decoder puts it back on the line."
+    ]
+   ],
+   "end": 759.179
+  },
+  {
+   "start": 759.929,
+   "sents": [
+    [
+     759.929,
+     763.086,
+     "A normal point at 4.5, 4.7."
+    ],
+    [
+     763.366,
+     768.209,
+     "Its average is 4.6, so it rebuilds as 4.6, 4.6."
+    ],
+    [
+     768.489,
+     774.953,
+     "The misses are 0.1 each way: 0.01 plus 0.01, an error of 0.02."
+    ]
+   ],
+   "end": 774.953
+  },
+  {
+   "start": 775.703,
+   "sents": [
+    [
+     775.703,
+     777.495,
+     "Now a point at 2, 4."
+    ],
+    [
+     777.775,
+     780.143,
+     "Each value on its own is ordinary."
+    ],
+    [
+     780.423,
+     782.385,
+     "But the pair is off the line."
+    ],
+    [
+     782.665,
+     786.633,
+     "It rebuilds as 3, 3: misses of 1 each way, an error of 2."
+    ],
+    [
+     786.913,
+     788.791,
+     "A hundred times bigger."
+    ]
+   ],
+   "end": 788.791
+  },
+  {
+   "start": 789.541,
+   "sents": [
+    [
+     789.541,
+     794.021,
+     "Notice: the score is the very thing it trained on, just measured on new data."
+    ],
+    [
+     794.301,
+     796.967,
+     "No separate scoring part is bolted on."
+    ]
+   ],
+   "end": 796.967
+  },
+  {
+   "start": 798.267,
+   "sents": [
+    [
+     798.267,
+     800.145,
+     "The lesson's scenario."
+    ],
+    [
+     800.425,
+     807.251,
+     "One FX tick, three variables: the bid-ask spread, the trade volume, and how often quotes updated in the last minute."
+    ]
+   ],
+   "end": 807.251
+  },
+  {
+   "start": 808.001,
+   "sents": [
+    [
+     808.001,
+     813.42,
+     "Each sits near the middle of its own history: the 60th, 55th and 65th percentile."
+    ],
+    [
+     813.7,
+     817.689,
+     "Would a MAD filter, run on each series separately, flag this tick?"
+    ],
+    [
+     817.969,
+     819.591,
+     "Pause and decide."
+    ]
+   ],
+   "end": 819.591,
+   "ask": {
+    "q": "Spread at the 60th percentile, volume 55th, quote rate 65th. Does a per-series MAD filter flag it?",
+    "at": 819.591,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 828.341,
+   "sents": [
+    [
+     828.341,
+     829.194,
+     "No."
+    ],
+    [
+     829.474,
+     834.615,
+     "Nothing is a few MADs from its median on any single axis, so all three pass."
+    ]
+   ],
+   "end": 834.615
+  },
+  {
+   "start": 835.365,
+   "sents": [
+    [
+     835.365,
+     842.171,
+     "But in this pair's history, wide spreads and busy quotes come with clearly high or clearly low volume, never a bland middle."
+    ],
+    [
+     842.451,
+     845.331,
+     "This exact mix has essentially never happened."
+    ]
+   ],
+   "end": 845.331
+  },
+  {
+   "start": 846.081,
+   "sents": [
+    [
+     846.081,
+     850.774,
+     "A model of all three jointly isolates it in few cuts, or rebuilds it badly."
+    ],
+    [
+     851.054,
+     853.123,
+     "That's purely an illustration."
+    ],
+    [
+     853.403,
+     855.75,
+     "It hasn't been built or tested here."
+    ]
+   ],
+   "end": 855.75
+  },
+  {
+   "start": 857.05,
+   "sents": [
+    [
+     857.05,
+     860.762,
+     "Isolation Forest is the workhorse for tables of numbers."
+    ],
+    [
+     861.042,
+     867.165,
+     "It trains fast, with no gradient descent, needs little tuning, and copes with dozens of fields per record."
+    ]
+   ],
+   "end": 867.165
+  },
+  {
+   "start": 867.915,
+   "sents": [
+    [
+     867.915,
+     872.864,
+     "Autoencoders are used for sequences, images, or very high-dimensional data."
+    ],
+    [
+     873.144,
+     877.304,
+     "And their error can be split by input, showing which feature rebuilt worst."
+    ],
+    [
+     877.584,
+     879.739,
+     "That's a built-in diagnostic."
+    ]
+   ],
+   "end": 879.739
+  },
+  {
+   "start": 880.489,
+   "sents": [
+    [
+     880.489,
+     882.75,
+     "The workflow is the same for both."
+    ],
+    [
+     883.03,
+     888.47,
+     "Fit on a large window assumed mostly normal; a few hidden anomalies in it do little harm."
+    ],
+    [
+     888.75,
+     890.329,
+     "Score new data."
+    ],
+    [
+     890.609,
+     892.507,
+     "Send the scores to a person."
+    ]
+   ],
+   "end": 892.507
+  },
+  {
+   "start": 893.257,
+   "sents": [
+    [
+     893.257,
+     895.668,
+     "Its cousin is change-point detection."
+    ],
+    [
+     895.948,
+     899.041,
+     "That asks whether the process has shifted over time."
+    ],
+    [
+     899.321,
+     904.036,
+     "Anomaly detection asks whether this one observation is unusual right now."
+    ],
+    [
+     904.316,
+     908.689,
+     "When the flags start to cluster in time, hand over to change-point tools."
+    ]
+   ],
+   "end": 908.689
+  },
+  {
+   "start": 909.989,
+   "sents": [
+    [
+     909.989,
+     911.973,
+     "Five ways this goes wrong."
+    ],
+    [
+     912.253,
+     914.557,
+     "One: reading anomalous as wrong."
+    ],
+    [
+     914.837,
+     918.528,
+     "A real, sharp news move can score exactly like a data error."
+    ]
+   ],
+   "end": 918.528
+  },
+  {
+   "start": 919.278,
+   "sents": [
+    [
+     919.278,
+     921.987,
+     "Two: reading anomalous as an opportunity."
+    ],
+    [
+     922.267,
+     925.979,
+     "A high score says nothing about profit or repeatability."
+    ]
+   ],
+   "end": 925.979
+  },
+  {
+   "start": 926.729,
+   "sents": [
+    [
+     926.729,
+     929.652,
+     "Three: training on one regime and scoring another."
+    ],
+    [
+     929.932,
+     934.86,
+     "Fit on a calm year, and a volatile but legitimate year looks like one long anomaly."
+    ],
+    [
+     935.14,
+     939.151,
+     "Not because anything is wrong, but because it never saw anything like it."
+    ]
+   ],
+   "end": 939.151
+  },
+  {
+   "start": 939.901,
+   "sents": [
+    [
+     939.901,
+     943.143,
+     "Four: treating the score as a calibrated probability."
+    ],
+    [
+     943.423,
+     945.45,
+     "Five: skipping the human step."
+    ],
+    [
+     945.73,
+     947.949,
+     "The model hands you a ranked list."
+    ],
+    [
+     948.229,
+     951.941,
+     "Someone still has to decide what's unusual enough to act on."
+    ]
+   ],
+   "end": 951.941
+  },
+  {
+   "start": 953.241,
+   "sents": [
+    [
+     953.241,
+     954.777,
+     "The lesson's drill."
+    ],
+    [
+     955.057,
+     959.835,
+     "You run an Isolation Forest on every FX tick, trained on months of data."
+    ],
+    [
+     960.115,
+     966.665,
+     "For years EUR/CHF has traded just above the 1.20 floor the Swiss National Bank defended."
+    ]
+   ],
+   "end": 966.665
+  },
+  {
+   "start": 967.415,
+   "sents": [
+    [
+     967.415,
+     972.172,
+     "One morning, within minutes, almost every EUR/CHF tick scores near 1."
+    ],
+    [
+     972.452,
+     977.956,
+     "Prices far below 1.20, spreads blown out, quote rates unlike anything in training."
+    ],
+    [
+     978.236,
+     981.244,
+     "Your pipeline drops flagged ticks automatically."
+    ]
+   ],
+   "end": 981.244
+  },
+  {
+   "start": 981.994,
+   "sents": [
+    [
+     981.994,
+     983.231,
+     "What do you do?"
+    ],
+    [
+     983.511,
+     987.117,
+     "Let it drop them, buy the move, retrain right now, or something else?"
+    ],
+    [
+     987.397,
+     989.018,
+     "Pause and decide."
+    ]
+   ],
+   "end": 989.018,
+   "ask": {
+    "q": "Every EUR/CHF tick is flagged at once. Let the pipeline drop them, buy the move, retrain now, or what?",
+    "at": 989.018,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 999.768,
+   "sents": [
+    [
+     999.768,
+     1001.645,
+     "Stop the automatic drop."
+    ],
+    [
+     1001.925,
+     1007.387,
+     "Have a person check the ticks against the news and other venues, and keep them if the move is real."
+    ],
+    [
+     1007.667,
+     1012.616,
+     "Retraining makes sense later, but it doesn't answer today's question: are these ticks real?"
+    ]
+   ],
+   "end": 1012.616
+  },
+  {
+   "start": 1013.366,
+   "sents": [
+    [
+     1013.366,
+     1017.739,
+     "On that day the Swiss National Bank abandoned the 1.20 minimum."
+    ],
+    [
+     1018.019,
+     1021.987,
+     "EUR/CHF traded well below 1.00 within minutes."
+    ],
+    [
+     1022.267,
+     1025.126,
+     "The ticks were unusual and entirely real."
+    ],
+    [
+     1025.406,
+     1031.123,
+     "A pipeline that equated anomalous with wrong would have deleted some of the year's most important prints."
+    ]
+   ],
+   "end": 1031.123
+  },
+  {
+   "start": 1032.423,
+   "sents": [
+    [
+     1032.423,
+     1037.458,
+     "The lesson's badge says this is a concept, not built or tested anywhere in this repo."
+    ],
+    [
+     1037.738,
+     1039.935,
+     "As of today, that still holds."
+    ]
+   ],
+   "end": 1039.935
+  },
+  {
+   "start": 1040.685,
+   "sents": [
+    [
+     1040.685,
+     1046.936,
+     "There's no Isolation Forest or autoencoder code in the repo, and no entry in the evidence ledger."
+    ],
+    [
+     1047.216,
+     1050.288,
+     "So there is no desk verdict to report, good or bad."
+    ]
+   ],
+   "end": 1050.288
+  },
+  {
+   "start": 1051.038,
+   "sents": [
+    [
+     1051.038,
+     1056.862,
+     "An autoencoder market weirdness dial does sit on the research to-do list, as an untried idea."
+    ],
+    [
+     1057.142,
+     1059.851,
+     "Untried means no evidence either way."
+    ]
+   ],
+   "end": 1059.851
+  },
+  {
+   "start": 1060.601,
+   "sents": [
+    [
+     1060.601,
+     1066.66,
+     "If it's ever built, it belongs where the lesson puts it: a check at the front of the data pipeline, not a signal."
+    ]
+   ],
+   "end": 1066.66
+  },
+  {
+   "start": 1067.96,
+   "sents": [
+    [
+     1067.96,
+     1069.176,
+     "Let's recap."
+    ],
+    [
+     1069.456,
+     1073.317,
+     "Isolation Forest cuts the data at random and counts the cuts."
+    ],
+    [
+     1073.597,
+     1076.115,
+     "Few and different points fall out fast."
+    ],
+    [
+     1076.395,
+     1082.773,
+     "Two to the minus the cuts over c of n gives a score near 1 for anomalies, and 0.5 for ordinary."
+    ]
+   ],
+   "end": 1082.773
+  },
+  {
+   "start": 1083.523,
+   "sents": [
+    [
+     1083.523,
+     1088.003,
+     "An autoencoder squeezes each point through a narrow bottleneck and rebuilds it."
+    ],
+    [
+     1088.283,
+     1090.481,
+     "The rebuild error is the score."
+    ],
+    [
+     1090.761,
+     1094.473,
+     "Both catch odd combinations that one-number filters miss."
+    ]
+   ],
+   "end": 1094.473
+  },
+  {
+   "start": 1095.223,
+   "sents": [
+    [
+     1095.223,
+     1097.463,
+     "And a high score means unusual."
+    ],
+    [
+     1097.743,
+     1099.769,
+     "Not wrong, not an opportunity."
+    ],
+    [
+     1100.049,
+     1104.807,
+     "A person decides what it means, and a new regime will look like one long anomaly."
+    ]
+   ],
+   "end": 1104.807
+  },
+  {
+   "start": 1105.557,
+   "sents": [
+    [
+     1105.557,
+     1109.269,
+     "The full lesson has a live score calculator and practice rounds."
+    ],
+    [
+     1109.549,
+     1110.978,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1110.978
+  }
+ ]
+}
