@@ -487,6 +487,12 @@
    "md5": "53166e0487b73a9af3643b819b1226bf",
    "timing": "6f269aa4"
   },
+  "institutional-fama-french-carhart": {
+   "bytes": 7447169,
+   "sha256": "5b8bc4dafbf2eb313b12085f452d6223c04b8c36110225e014c9fae240fd5a15",
+   "md5": "7e9944c54388714c0927f6dba8a849ac",
+   "timing": "2668ac20"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
