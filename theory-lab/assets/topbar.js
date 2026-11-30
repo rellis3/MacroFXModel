@@ -94,7 +94,7 @@
         var t = a.querySelector('h3'), lv = a.querySelector('.tl-diff-pill');
         out.push({ slug: m[1], title: t ? t.textContent.replace(/\s+/g, ' ').trim() : m[1], section: sec,
           level: lv ? lv.textContent.trim() : (cat.getAttribute('data-level') || ''), href: base + href,
-          micro: a.getAttribute('data-micro') ? base + a.getAttribute('data-micro') : '' });
+          micro: a.getAttribute('data-micro') && a.querySelector('.tl-card-micro-badge') ? base + a.getAttribute('data-micro') : '' }); // badge only survives when decks are shown to this reader
       });
     });
     return out;
