@@ -1,0 +1,1597 @@
+{
+ "slug": "institutional-covar",
+ "hash": "bae41dad",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 991.342,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.349,
+     "Picture two roommates."
+    ],
+    [
+     4.629,
+     7.637,
+     "Each has their own chance of getting sick this month."
+    ],
+    [
+     7.917,
+     10.157,
+     "Some people just catch everything."
+    ]
+   ],
+   "end": 10.157
+  },
+  {
+   "start": 10.907,
+   "sents": [
+    [
+     10.907,
+     17.35,
+     "Measuring each person's risk on their own, with no reference to the other, is like plain value at risk, VaR for short."
+    ],
+    [
+     17.63,
+     19.251,
+     "A standalone number."
+    ]
+   ],
+   "end": 19.251
+  },
+  {
+   "start": 20.001,
+   "sents": [
+    [
+     20.001,
+     22.007,
+     "Now ask a different question."
+    ],
+    [
+     22.287,
+     25.743,
+     "Roommate i has already come down with something contagious."
+    ],
+    [
+     26.023,
+     28.22,
+     "How bad is j's risk now?"
+    ],
+    [
+     28.5,
+     29.887,
+     "That's CoVaR."
+    ]
+   ],
+   "end": 29.887
+  },
+  {
+   "start": 30.637,
+   "sents": [
+    [
+     30.637,
+     36.909,
+     "And the really useful number is the gap: j's risk when i is sick, minus j's risk when i is healthy."
+    ],
+    [
+     37.189,
+     39.343,
+     "That gap is ΔCoVaR, delta CoVaR."
+    ],
+    [
+     39.623,
+     44.637,
+     "It strips out how sickly j is anyway, and keeps only what spills over from i."
+    ]
+   ],
+   "end": 44.637
+  },
+  {
+   "start": 45.937,
+   "sents": [
+    [
+     45.937,
+     50.566,
+     "Most risk numbers answer one question about one portfolio, taken alone."
+    ],
+    [
+     50.846,
+     53.107,
+     "How bad can its own losses get?"
+    ]
+   ],
+   "end": 53.107
+  },
+  {
+   "start": 53.857,
+   "sents": [
+    [
+     53.857,
+     58.636,
+     "That quietly assumes one institution's trouble doesn't change anyone else's risk."
+    ],
+    [
+     58.916,
+     62.052,
+     "A financial system almost never delivers that."
+    ]
+   ],
+   "end": 62.052
+  },
+  {
+   "start": 62.802,
+   "sents": [
+    [
+     62.802,
+     70.802,
+     "One big institution failing, or one currency's funding market seizing up, can make losses elsewhere worse at exactly the same moment."
+    ],
+    [
+     71.082,
+     74.367,
+     "A number computed on each piece separately can't see that."
+    ]
+   ],
+   "end": 74.367
+  },
+  {
+   "start": 75.117,
+   "sents": [
+    [
+     75.117,
+     79.405,
+     "Tobias Adrian and Markus Brunnermeier built CoVaR for exactly this."
+    ],
+    [
+     79.685,
+     84.379,
+     "Not how risky is j, but how much riskier does j get when i is in trouble."
+    ]
+   ],
+   "end": 84.379
+  },
+  {
+   "start": 85.679,
+   "sents": [
+    [
+     85.679,
+     90.479,
+     "Before 2008, VaR was measured one institution or one book at a time."
+    ],
+    [
+     90.759,
+     97.073,
+     "It said nothing about how much worse losses get when a counterparty, or a funding market, is already in distress."
+    ],
+    [
+     97.353,
+     102.047,
+     "That's exactly what drove losses in 2007 and 2008."
+    ]
+   ],
+   "end": 102.047
+  },
+  {
+   "start": 102.797,
+   "sents": [
+    [
+     102.797,
+     113.079,
+     "Adrian and Brunnermeier circulated CoVaR as a New York Fed staff report in 2008, and published it in the American Economic Review in 2016."
+    ]
+   ],
+   "end": 113.079
+  },
+  {
+   "start": 113.829,
+   "sents": [
+    [
+     113.829,
+     123.237,
+     "Alongside NYU's SRISK and the marginal expected shortfall, it became one of the standard market-based systemic-risk measures in central-bank work."
+    ]
+   ],
+   "end": 123.237
+  },
+  {
+   "start": 123.987,
+   "sents": [
+    [
+     123.987,
+     127.486,
+     "On a desk, the same idea answers a conditional question."
+    ],
+    [
+     127.766,
+     133.526,
+     "If this funding market, currency or counterparty hits its own VaR, what does my book's VaR become?"
+    ]
+   ],
+   "end": 133.526
+  },
+  {
+   "start": 134.826,
+   "sents": [
+    [
+     134.826,
+     137.493,
+     "One warning about signs before any maths."
+    ],
+    [
+     137.773,
+     142.445,
+     "The coherent risk measures class worked in losses, where a bigger number is worse."
+    ]
+   ],
+   "end": 142.445
+  },
+  {
+   "start": 143.195,
+   "sents": [
+    [
+     143.195,
+     145.755,
+     "The CoVaR literature works in returns."
+    ],
+    [
+     146.035,
+     151.453,
+     "A large NEGATIVE number is the bad outcome, and distress means a very negative return."
+    ],
+    [
+     151.733,
+     154.293,
+     "This class follows that, all the way through."
+    ]
+   ],
+   "end": 154.293
+  },
+  {
+   "start": 155.043,
+   "sents": [
+    [
+     155.043,
+     157.817,
+     "Now a reminder of plain VaR, in returns."
+    ],
+    [
+     158.097,
+     163.43,
+     "Call j's return Xj, and pick a small tail probability q, say 5%."
+    ]
+   ],
+   "end": 163.43
+  },
+  {
+   "start": 164.18,
+   "sents": [
+    [
+     164.18,
+     168.425,
+     "VaR of j is the return that j falls below with probability q."
+    ],
+    [
+     168.705,
+     172.567,
+     "On roughly the worst day in twenty, j does at least this badly."
+    ],
+    [
+     172.847,
+     175.108,
+     "And notice: it looks at j alone."
+    ]
+   ],
+   "end": 175.108
+  },
+  {
+   "start": 176.408,
+   "sents": [
+    [
+     176.408,
+     178.285,
+     "CoVaR makes one change."
+    ],
+    [
+     178.565,
+     185.477,
+     "Keep the same 5% quantile of j, but only on days when i sits at its own VaR, its own distress level."
+    ]
+   ],
+   "end": 185.477
+  },
+  {
+   "start": 186.227,
+   "sents": [
+    [
+     186.227,
+     188.467,
+     "This vertical bar means given."
+    ],
+    [
+     188.747,
+     194.23,
+     "Everything after it is the condition: i's return equals i's own 5% worst level."
+    ]
+   ],
+   "end": 194.23
+  },
+  {
+   "start": 194.98,
+   "sents": [
+    [
+     194.98,
+     201.081,
+     "And CoVaR is the cutoff j falls below 5% of the time, inside that conditioned world."
+    ]
+   ],
+   "end": 201.081
+  },
+  {
+   "start": 201.831,
+   "sents": [
+    [
+     201.831,
+     204.029,
+     "So it's still a full VaR of j."
+    ],
+    [
+     204.309,
+     209.834,
+     "The only thing that changed is the world it's computed in: conditioned on a different variable, i."
+    ],
+    [
+     210.114,
+     214.125,
+     "Same style of worst-case question, asked about a different kind of day."
+    ]
+   ],
+   "end": 214.125
+  },
+  {
+   "start": 215.425,
+   "sents": [
+    [
+     215.425,
+     217.942,
+     "CoVaR on its own mixes two things."
+    ],
+    [
+     218.222,
+     223.299,
+     "Whatever baseline risk j already has, plus the extra that comes from i's distress."
+    ]
+   ],
+   "end": 223.299
+  },
+  {
+   "start": 224.049,
+   "sents": [
+    [
+     224.049,
+     227.143,
+     "To keep only the second piece, read CoVaR twice."
+    ],
+    [
+     227.423,
+     232.799,
+     "Once with i in distress, and once with i on a normal, nothing-going-on day, its median."
+    ]
+   ],
+   "end": 232.799
+  },
+  {
+   "start": 233.549,
+   "sents": [
+    [
+     233.549,
+     235.533,
+     "Subtract the median reading."
+    ],
+    [
+     235.813,
+     239.439,
+     "The median is the middle return, an ordinary day for i."
+    ]
+   ],
+   "end": 239.439
+  },
+  {
+   "start": 240.189,
+   "sents": [
+    [
+     240.189,
+     242.792,
+     "Here's a self-test question from the lesson."
+    ],
+    [
+     243.072,
+     247.936,
+     "Why do people rank institutions by ΔCoVaR, and not by CoVaR alone?"
+    ],
+    [
+     248.216,
+     249.837,
+     "Pause and decide."
+    ]
+   ],
+   "end": 249.837,
+   "ask": {
+    "q": "Why rank by ΔCoVaR, not by CoVaR alone?",
+    "at": 249.837,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 258.587,
+   "sents": [
+    [
+     258.587,
+     262.491,
+     "Because CoVaR alone still has j's own baseline bundled in."
+    ],
+    [
+     262.771,
+     266.803,
+     "A naturally jumpy j would look dangerous whoever its neighbour was."
+    ],
+    [
+     267.083,
+     272.331,
+     "Subtracting the normal-day reading nets that out, leaving only how much i's distress adds."
+    ]
+   ],
+   "end": 272.331
+  },
+  {
+   "start": 273.631,
+   "sents": [
+    [
+     273.631,
+     275.658,
+     "How do you estimate any of this?"
+    ],
+    [
+     275.938,
+     277.922,
+     "Distress days are rare."
+    ],
+    [
+     278.202,
+     280.975,
+     "The standard tool is a quantile regression."
+    ]
+   ],
+   "end": 280.975
+  },
+  {
+   "start": 281.725,
+   "sents": [
+    [
+     281.725,
+     285.885,
+     "An ordinary regression fits a line through the middle of the cloud, the average."
+    ],
+    [
+     286.165,
+     292.928,
+     "A quantile regression fits a line along its bottom edge instead: j's worst day in twenty, given i's return."
+    ]
+   ],
+   "end": 292.928
+  },
+  {
+   "start": 293.678,
+   "sents": [
+    [
+     293.678,
+     298.073,
+     "It does that with a lopsided penalty, the pinball loss, instead of squared error."
+    ],
+    [
+     298.353,
+     301.467,
+     "The Quantile Regression lesson derives it in full."
+    ],
+    [
+     301.747,
+     303.817,
+     "Here we only need the result."
+    ]
+   ],
+   "end": 303.817
+  },
+  {
+   "start": 304.567,
+   "sents": [
+    [
+     304.567,
+     308.193,
+     "The fitted line has an intercept, alpha, and a slope, beta."
+    ],
+    [
+     308.473,
+     311.609,
+     "Beta says how strongly j's tail moves with i."
+    ],
+    [
+     311.889,
+     314.663,
+     "And x is whatever state of i you plug in."
+    ]
+   ],
+   "end": 314.663
+  },
+  {
+   "start": 315.963,
+   "sents": [
+    [
+     315.963,
+     317.584,
+     "Now the whole trick."
+    ],
+    [
+     317.864,
+     320.787,
+     "One fitted line, read off at two values of x."
+    ]
+   ],
+   "end": 320.787
+  },
+  {
+   "start": 321.537,
+   "sents": [
+    [
+     321.537,
+     325.867,
+     "Plug in i's own VaR, its distress level, and you get CoVaR in distress."
+    ]
+   ],
+   "end": 325.867
+  },
+  {
+   "start": 326.617,
+   "sents": [
+    [
+     326.617,
+     330.735,
+     "Plug in i's median, a normal day, and you get CoVaR at the median."
+    ]
+   ],
+   "end": 330.735
+  },
+  {
+   "start": 331.485,
+   "sents": [
+    [
+     331.485,
+     332.978,
+     "Subtract the two."
+    ],
+    [
+     333.258,
+     336.522,
+     "Both have the same alpha, so the intercept cancels."
+    ]
+   ],
+   "end": 336.522
+  },
+  {
+   "start": 337.272,
+   "sents": [
+    [
+     337.272,
+     342.285,
+     "What's left is the slope, times how far i's distress level sits from its normal level."
+    ],
+    [
+     342.565,
+     346.896,
+     "The whole systemic-risk number is one coefficient, times one distance."
+    ]
+   ],
+   "end": 346.896
+  },
+  {
+   "start": 348.196,
+   "sents": [
+    [
+     348.196,
+     350.009,
+     "Sit with that last line."
+    ],
+    [
+     350.289,
+     353.873,
+     "If beta is zero, j's tail doesn't move with i at all."
+    ],
+    [
+     354.153,
+     358.292,
+     "Then ΔCoVaR is zero, however extreme i's distress gets."
+    ]
+   ],
+   "end": 358.292
+  },
+  {
+   "start": 359.042,
+   "sents": [
+    [
+     359.042,
+     367.255,
+     "And the reverse: i can have a huge gap between its bad days and its normal days, but with a near-zero beta, almost nothing spills onto j."
+    ]
+   ],
+   "end": 367.255
+  },
+  {
+   "start": 368.005,
+   "sents": [
+    [
+     368.005,
+     373.467,
+     "Everything new in this lesson, beyond fit a quantile regression, is in that one substitution."
+    ]
+   ],
+   "end": 373.467
+  },
+  {
+   "start": 374.767,
+   "sents": [
+    [
+     374.767,
+     377.071,
+     "Let's do the lesson's worked example."
+    ],
+    [
+     377.351,
+     380.7,
+     "Ten paired days of returns, in percent, for i and j."
+    ],
+    [
+     380.98,
+     382.964,
+     "A deliberately small sample."
+    ]
+   ],
+   "end": 382.964
+  },
+  {
+   "start": 383.714,
+   "sents": [
+    [
+     383.714,
+     387.831,
+     "Take as given a 5% quantile regression fitted to these points."
+    ],
+    [
+     388.111,
+     392.677,
+     "The line is minus 0.4, plus 0.8 times i's return."
+    ]
+   ],
+   "end": 392.677
+  },
+  {
+   "start": 393.427,
+   "sents": [
+    [
+     393.427,
+     394.344,
+     "Check it."
+    ],
+    [
+     394.624,
+     404.203,
+     "Exactly one point of the ten falls below the line: the day i lost 4.5%, where j's minus 4.3 sits below the line's minus 4.0."
+    ]
+   ],
+   "end": 404.203
+  },
+  {
+   "start": 404.953,
+   "sents": [
+    [
+     404.953,
+     407.363,
+     "That's 10%, not 5%."
+    ],
+    [
+     407.643,
+     411.441,
+     "With only ten points, 10% is as close as you can get."
+    ],
+    [
+     411.721,
+     414.643,
+     "Remember it: small samples are the first pitfall."
+    ]
+   ],
+   "end": 414.643
+  },
+  {
+   "start": 415.943,
+   "sents": [
+    [
+     415.943,
+     417.117,
+     "Step one."
+    ],
+    [
+     417.397,
+     421.898,
+     "i's own median and VaR come from a longer history, as a real desk would do."
+    ],
+    [
+     422.178,
+     427.597,
+     "For clean arithmetic: median 0%, and a 5% VaR of minus 3%."
+    ]
+   ],
+   "end": 427.597
+  },
+  {
+   "start": 428.347,
+   "sents": [
+    [
+     428.347,
+     430.16,
+     "Step two, the baseline."
+    ],
+    [
+     430.44,
+     435.283,
+     "With i at its median: minus 0.4, plus 0.8 times 0."
+    ],
+    [
+     435.563,
+     439.019,
+     "CoVaR at the median is minus 0.4%."
+    ]
+   ],
+   "end": 439.019
+  },
+  {
+   "start": 439.769,
+   "sents": [
+    [
+     439.769,
+     441.475,
+     "Step three, distress."
+    ],
+    [
+     441.755,
+     446.875,
+     "With i at minus 3: minus 0.4, plus 0.8 times minus 3."
+    ],
+    [
+     447.155,
+     450.91,
+     "That's minus 0.4, minus another 2.4."
+    ],
+    [
+     451.19,
+     454.71,
+     "CoVaR in distress is minus 2.8%."
+    ]
+   ],
+   "end": 454.71
+  },
+  {
+   "start": 455.46,
+   "sents": [
+    [
+     455.46,
+     456.548,
+     "Step four."
+    ],
+    [
+     456.828,
+     462.716,
+     "ΔCoVaR is minus 2.8, minus minus 0.4: minus 2.4%."
+    ],
+    [
+     462.996,
+     466.537,
+     "Or straight from the formula, 0.8 times minus 3."
+    ],
+    [
+     466.817,
+     471.425,
+     "i's distress drags j's bad-day return down 2.4 extra points."
+    ]
+   ],
+   "end": 471.425
+  },
+  {
+   "start": 472.725,
+   "sents": [
+    [
+     472.725,
+     474.88,
+     "The lesson's predict-first question."
+    ],
+    [
+     475.16,
+     481.731,
+     "Keep everything the same, but suppose j's tail moved only half as strongly with i: a slope of 0.4."
+    ],
+    [
+     482.011,
+     483.909,
+     "What's ΔCoVaR now?"
+    ],
+    [
+     484.189,
+     485.811,
+     "Pause and decide."
+    ]
+   ],
+   "end": 485.811,
+   "ask": {
+    "q": "Slope 0.4 instead of 0.8, everything else the same. What is ΔCoVaR?",
+    "at": 485.811,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 494.561,
+   "sents": [
+    [
+     494.561,
+     496.673,
+     "Minus 1.2%."
+    ],
+    [
+     496.953,
+     499.427,
+     "Halve the slope and you halve the spillover."
+    ],
+    [
+     499.707,
+     501.777,
+     "The intercept never enters."
+    ],
+    [
+     502.057,
+     506.686,
+     "Set the slope to zero, and ΔCoVaR vanishes, however deep i's distress."
+    ]
+   ],
+   "end": 506.686
+  },
+  {
+   "start": 507.436,
+   "sents": [
+    [
+     507.436,
+     509.143,
+     "Now a practice round."
+    ],
+    [
+     509.423,
+     513.199,
+     "A new line: minus 0.6, plus 0.5 x."
+    ],
+    [
+     513.479,
+     518.215,
+     "i's median is 0.1%, its VaR minus 2.5%."
+    ],
+    [
+     518.495,
+     525.236,
+     "CoVaR at the median is minus 0.55%, in distress minus 1.85%."
+    ],
+    [
+     525.516,
+     527.457,
+     "So what's ΔCoVaR?"
+    ],
+    [
+     527.737,
+     529.359,
+     "Pause and decide."
+    ]
+   ],
+   "end": 529.359,
+   "ask": {
+    "q": "At the median −0.55%, in distress −1.85%. What is ΔCoVaR?",
+    "at": 529.359,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 538.109,
+   "sents": [
+    [
+     538.109,
+     540.263,
+     "Minus 1.3%."
+    ],
+    [
+     540.543,
+     544.661,
+     "Minus 1.85, minus minus 0.55."
+    ],
+    [
+     544.941,
+     552.514,
+     "Check it the short way: 0.5 times the distance, minus 2.5 minus 0.1, which is minus 2.6."
+    ],
+    [
+     552.794,
+     555.375,
+     "Half of that is minus 1.3."
+    ]
+   ],
+   "end": 555.375
+  },
+  {
+   "start": 556.675,
+   "sents": [
+    [
+     556.675,
+     558.361,
+     "Now a naming trap."
+    ],
+    [
+     558.641,
+     561.713,
+     "One letter apart, and completely different ideas."
+    ],
+    [
+     561.993,
+     566.665,
+     "A colleague says: CoVaR and CVaR are basically the same thing, spelled differently."
+    ],
+    [
+     566.945,
+     568.801,
+     "What's the precise correction?"
+    ],
+    [
+     569.081,
+     570.702,
+     "Pause and decide."
+    ]
+   ],
+   "end": 570.702,
+   "ask": {
+    "q": "'CoVaR and CVaR are basically the same thing.' What's the precise correction?",
+    "at": 570.702,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 579.452,
+   "sents": [
+    [
+     579.452,
+     585.319,
+     "CVaR, from the coherent risk measures class, is the average loss inside one variable's own tail."
+    ],
+    [
+     585.599,
+     589.503,
+     "Conditional only on being past that same variable's own line."
+    ],
+    [
+     589.783,
+     591.596,
+     "One random variable."
+    ]
+   ],
+   "end": 591.596
+  },
+  {
+   "start": 592.346,
+   "sents": [
+    [
+     592.346,
+     597.53,
+     "CoVaR is a VaR of one variable, j, conditioned on a different variable's distress."
+    ],
+    [
+     597.81,
+     602.375,
+     "Always at least two random variables: the target, and the one you condition on."
+    ]
+   ],
+   "end": 602.375
+  },
+  {
+   "start": 603.125,
+   "sents": [
+    [
+     603.125,
+     606.347,
+     "In one sentence: CVaR averages over a tail."
+    ],
+    [
+     606.627,
+     609.763,
+     "CoVaR conditions on someone else's distress."
+    ],
+    [
+     610.043,
+     617.147,
+     "A CVaR in a risk report and a CoVaR in a systemic-risk report are not interchangeable, and not even roughly equal."
+    ]
+   ],
+   "end": 617.147
+  },
+  {
+   "start": 618.447,
+   "sents": [
+    [
+     618.447,
+     624.975,
+     "The original paper is about banks: which banks' distress spills over most into the rest of the financial system."
+    ],
+    [
+     625.255,
+     627.303,
+     "Its results speak to that setting."
+    ]
+   ],
+   "end": 627.303
+  },
+  {
+   "start": 628.053,
+   "sents": [
+    [
+     628.053,
+     631.189,
+     "But nothing in the maths needs i and j to be banks."
+    ],
+    [
+     631.469,
+     639.063,
+     "Let i be a measure of dollar funding stress, such as a cross-currency basis spread, scaled so a big negative move means tighter funding."
+    ],
+    [
+     639.343,
+     643.461,
+     "Let j be a basket of emerging-market currencies against the dollar."
+    ]
+   ],
+   "end": 643.461
+  },
+  {
+   "start": 644.211,
+   "sents": [
+    [
+     644.211,
+     651.912,
+     "Then the same toy line reads: on a normal funding day, the basket's 5% bad-day return is minus 0.4%."
+    ],
+    [
+     652.192,
+     657.291,
+     "When funding stress hits its own worst 5%, it's minus 2.8%."
+    ],
+    [
+     657.571,
+     662.136,
+     "A ΔCoVaR of minus 2.4%, from the funding spillover."
+    ]
+   ],
+   "end": 662.136
+  },
+  {
+   "start": 662.886,
+   "sents": [
+    [
+     662.886,
+     664.465,
+     "Self-test question."
+    ],
+    [
+     664.745,
+     668.435,
+     "Did Adrian and Brunnermeier's paper study currencies like this?"
+    ],
+    [
+     668.715,
+     671.275,
+     "And how should you describe this use honestly?"
+    ],
+    [
+     671.555,
+     673.177,
+     "Pause and decide."
+    ]
+   ],
+   "end": 673.177,
+   "ask": {
+    "q": "Did the original paper study FX? How should this use be described?",
+    "at": 673.177,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 681.927,
+   "sents": [
+    [
+     681.927,
+     682.78,
+     "No."
+    ],
+    [
+     683.06,
+     684.553,
+     "It studied banks."
+    ],
+    [
+     684.833,
+     691.383,
+     "Pointing it at funding stress and currencies is an application by analogy: a useful extension, but say so."
+    ],
+    [
+     691.663,
+     696.42,
+     "And these numbers are the toy figures relabelled, not an estimate anyone has made."
+    ]
+   ],
+   "end": 696.42
+  },
+  {
+   "start": 697.72,
+   "sents": [
+    [
+     697.72,
+     699.149,
+     "First, ranking."
+    ],
+    [
+     699.429,
+     704.827,
+     "Compute ΔCoVaR of the whole system against each institution, and rank by size."
+    ],
+    [
+     705.107,
+     709.779,
+     "That's the paper's own headline use: who adds most to system-wide tail risk."
+    ]
+   ],
+   "end": 709.779
+  },
+  {
+   "start": 710.529,
+   "sents": [
+    [
+     710.529,
+     713.11,
+     "Second, a complement to too big to fail."
+    ],
+    [
+     713.39,
+     717.827,
+     "A small but highly connected institution can have a large ΔCoVaR."
+    ],
+    [
+     718.107,
+     720.049,
+     "A huge one can add little."
+    ],
+    [
+     720.329,
+     722.611,
+     "The two rankings really do differ."
+    ]
+   ],
+   "end": 722.611
+  },
+  {
+   "start": 723.361,
+   "sents": [
+    [
+     723.361,
+     732.791,
+     "Third, richer versions add macro state variables to the regression, like a VIX-style volatility index, a credit spread, or the slope of the yield curve."
+    ],
+    [
+     733.071,
+     736.356,
+     "So ΔCoVaR depends on the wider backdrop too."
+    ]
+   ],
+   "end": 736.356
+  },
+  {
+   "start": 737.106,
+   "sents": [
+    [
+     737.106,
+     742.375,
+     "Fourth, it's usually computed for many pairs and read as a set of separate spillover strengths."
+    ],
+    [
+     742.655,
+     745.386,
+     "A building block, not a finished network map."
+    ]
+   ],
+   "end": 745.386
+  },
+  {
+   "start": 746.686,
+   "sents": [
+    [
+     746.686,
+     748.819,
+     "Here's the lesson's scenario."
+    ],
+    [
+     749.099,
+     753.494,
+     "You hold two emerging-market currencies, X and Y, of equal size."
+    ],
+    [
+     753.774,
+     757.422,
+     "On their own, their 5% VaRs are almost identical."
+    ]
+   ],
+   "end": 757.422
+  },
+  {
+   "start": 758.172,
+   "sents": [
+    [
+     758.172,
+     766.769,
+     "A tail regression on dollar funding stress gives X a slope of 0.8, our worked line, so its ΔCoVaR is minus 2.4%."
+    ],
+    [
+     767.049,
+     770.975,
+     "Y's slope is close to zero, and so is its ΔCoVaR."
+    ],
+    [
+     771.255,
+     774.22,
+     "Y's losses are mostly its own country's story."
+    ]
+   ],
+   "end": 774.22
+  },
+  {
+   "start": 774.97,
+   "sents": [
+    [
+     774.97,
+     778.874,
+     "Funding is starting to tighten, and you must cut risk in one place."
+    ],
+    [
+     779.154,
+     782.375,
+     "Do nothing, cut both equally, cut X, or cut Y?"
+    ],
+    [
+     782.655,
+     784.277,
+     "Pause and decide."
+    ]
+   ],
+   "end": 784.277,
+   "ask": {
+    "q": "Funding is tightening. Do nothing, cut both, cut X first, or cut Y?",
+    "at": 784.277,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 793.027,
+   "sents": [
+    [
+     793.027,
+     795.373,
+     "The lesson's answer is X first."
+    ],
+    [
+     795.653,
+     802.821,
+     "Its bad-day return drops about 2.4 extra points when funding stress hits its own VaR, and Y's barely moves."
+    ],
+    [
+     803.101,
+     806.664,
+     "Cutting both spends half the cut on Y, for little protection."
+    ],
+    [
+     806.944,
+     810.528,
+     "Doing nothing trusts two VaRs that can't see the spillover at all."
+    ]
+   ],
+   "end": 810.528
+  },
+  {
+   "start": 811.278,
+   "sents": [
+    [
+     811.278,
+     815.566,
+     "This is an illustrative case, built on the toy line, not a real episode."
+    ],
+    [
+     815.846,
+     822.31,
+     "And the caveats still apply: a tail slope fitted on few points is noisy, and it shows co-movement, not cause."
+    ]
+   ],
+   "end": 822.31
+  },
+  {
+   "start": 823.61,
+   "sents": [
+    [
+     823.61,
+     826.063,
+     "Now where CoVaR gets over-trusted."
+    ],
+    [
+     826.343,
+     830.866,
+     "Pitfall one: quantile regression on short or shifting samples is noisy."
+    ]
+   ],
+   "end": 830.866
+  },
+  {
+   "start": 831.616,
+   "sents": [
+    [
+     831.616,
+     835.925,
+     "A tail line is pinned down mostly by the handful of points near that tail."
+    ],
+    [
+     836.205,
+     839.896,
+     "Our ten-point example could only get 10% below the line."
+    ],
+    [
+     840.176,
+     844.933,
+     "And when markets change regime, assuming the relationship is stable needs checking."
+    ]
+   ],
+   "end": 844.933
+  },
+  {
+   "start": 845.683,
+   "sents": [
+    [
+     845.683,
+     849.161,
+     "Pitfall two: the distress threshold is somewhat arbitrary."
+    ],
+    [
+     849.441,
+     855.862,
+     "Nothing in the theory says whether distress means the 5%, the 1% or the 10% quantile."
+    ]
+   ],
+   "end": 855.862
+  },
+  {
+   "start": 856.612,
+   "sents": [
+    [
+     856.612,
+     865.145,
+     "A different q can give a noticeably different slope, and so a different ΔCoVaR, especially if the link between i and j isn't the same across the tail."
+    ]
+   ],
+   "end": 865.145
+  },
+  {
+   "start": 866.445,
+   "sents": [
+    [
+     866.445,
+     869.773,
+     "Pitfall three: CoVaR is one pairwise relationship."
+    ],
+    [
+     870.053,
+     877.52,
+     "It doesn't describe distress travelling through several institutions in sequence, feeding back on itself, or several hitting at once."
+    ]
+   ],
+   "end": 877.52
+  },
+  {
+   "start": 878.27,
+   "sents": [
+    [
+     878.27,
+     880.574,
+     "That's the job of network models."
+    ],
+    [
+     880.854,
+     888.257,
+     "The Systemic Risk Networks lesson covers them, and the domino-chain and rehypothecation classes show how chains of links form."
+    ]
+   ],
+   "end": 888.257
+  },
+  {
+   "start": 889.007,
+   "sents": [
+    [
+     889.007,
+     891.567,
+     "Pitfall four: avoid causal language."
+    ],
+    [
+     891.847,
+     896.497,
+     "A large ΔCoVaR shows that j's tail and i's distress move together."
+    ],
+    [
+     896.777,
+     899.551,
+     "It isn't proof that i causes j's losses."
+    ]
+   ],
+   "end": 899.551
+  },
+  {
+   "start": 900.301,
+   "sents": [
+    [
+     900.301,
+     905.335,
+     "Both could be hit by one shared shock, a common macro event, with neither causing the other."
+    ]
+   ],
+   "end": 905.335
+  },
+  {
+   "start": 906.635,
+   "sents": [
+    [
+     906.635,
+     908.641,
+     "What's built and tested here?"
+    ],
+    [
+     908.921,
+     912.761,
+     "Nothing in this project computes CoVaR or any spillover measure."
+    ],
+    [
+     913.041,
+     915.174,
+     "The lesson is marked concept."
+    ]
+   ],
+   "end": 915.174
+  },
+  {
+   "start": 915.924,
+   "sents": [
+    [
+     915.924,
+     921.556,
+     "So the claim that ΔCoVaR ranks which positions carry spillover risk hasn't been tested here."
+    ],
+    [
+     921.836,
+     926.252,
+     "The evidence ledger has no entry on it, so the lesson's box is still current."
+    ]
+   ],
+   "end": 926.252
+  },
+  {
+   "start": 927.002,
+   "sents": [
+    [
+     927.002,
+     930.394,
+     "On the desk, the Book Stress page asks a related question."
+    ],
+    [
+     930.674,
+     937.714,
+     "It recomputes how many independent bets the book holds inside declared crisis windows, against the calm baseline."
+    ],
+    [
+     937.994,
+     943.093,
+     "It isn't CoVaR, but it asks how much worse things get together once something else is in trouble."
+    ]
+   ],
+   "end": 943.093
+  },
+  {
+   "start": 943.843,
+   "sents": [
+    [
+     943.843,
+     949.581,
+     "And to turn a distress state into a full scenario, the stress-testing class picks up where this one stops."
+    ]
+   ],
+   "end": 949.581
+  },
+  {
+   "start": 950.881,
+   "sents": [
+    [
+     950.881,
+     952.097,
+     "Let's recap."
+    ],
+    [
+     952.377,
+     955.385,
+     "Plain VaR asks how bad j gets on its own."
+    ],
+    [
+     955.665,
+     959.676,
+     "CoVaR asks how bad j gets on the days i is at its own VaR."
+    ]
+   ],
+   "end": 959.676
+  },
+  {
+   "start": 960.426,
+   "sents": [
+    [
+     960.426,
+     965.119,
+     "ΔCoVaR subtracts the normal-day reading, so only the spillover is left."
+    ],
+    [
+     965.399,
+     972.141,
+     "Off one quantile line it's just slope times distance: 0.8 times minus 3, minus 2.4 points."
+    ]
+   ],
+   "end": 972.141
+  },
+  {
+   "start": 972.891,
+   "sents": [
+    [
+     972.891,
+     974.533,
+     "And read it with care."
+    ],
+    [
+     974.813,
+     981.299,
+     "Tail lines are noisy, the threshold is a choice, it's one pair, not a network, and it shows co-movement, not cause."
+    ]
+   ],
+   "end": 981.299
+  },
+  {
+   "start": 982.049,
+   "sents": [
+    [
+     982.049,
+     987.233,
+     "The full lesson has the live calculator, three practice rounds and the funding-stress drill."
+    ],
+    [
+     987.513,
+     988.942,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 988.942
+  }
+ ]
+}
