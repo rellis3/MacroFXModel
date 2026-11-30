@@ -29,8 +29,26 @@
 .tl-search-res a.on,.tl-search-res a:hover{background:var(--purbg)}
 .tl-search-res a.on b,.tl-search-res a:hover b{color:var(--pur2)}
 .tl-search-empty{font:12px/1.5 var(--mono);color:var(--tx3);padding:10px}
-.tl-topbar .tl-theme-toggle,.tl-topbar-out{position:static;flex:none;background:transparent;border:1px solid var(--line2);color:var(--tx2);border-radius:8px;font:500 11px/1 var(--mono);letter-spacing:.06em;padding:8px 10px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.tl-topbar .tl-theme-toggle:hover,.tl-topbar-out:hover{border-color:var(--pur);color:var(--pur2)}
+.tl-topbar .tl-themebtn,.tl-topbar-out{position:static;flex:none;background:transparent;border:1px solid var(--line2);color:var(--tx2);border-radius:8px;font:500 11px/1 var(--mono);letter-spacing:.06em;padding:8px 10px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tl-topbar .tl-themebtn:hover,.tl-topbar-out:hover{border-color:var(--pur);color:var(--pur2)}
+/* the theme picker: the desk terminal's (js/terminal/theme-picker.css), scoped to the Lab's bar */
+.tl-themewrap{position:relative;flex:none}
+.tl-topbar .tl-themebtn{display:inline-flex;align-items:center;gap:7px;min-height:32px}
+.tl-themebtn svg{flex:none}
+.tl-themebtn[aria-expanded="true"]{border-color:var(--pur);color:var(--pur2)}
+.tl-tpop{position:absolute;right:0;top:100%;margin-top:8px;z-index:75;width:min(340px,calc(100vw - 24px));max-height:min(70vh,520px);overflow-y:auto;padding:8px;border:1px solid var(--line2);border-radius:12px;background:var(--bg1);box-shadow:0 18px 48px rgba(0,0,0,.35);text-align:left}
+.tl-tpop[hidden]{display:none}
+.tl-tph{padding:4px 8px 8px;font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.tl-topt{display:flex;align-items:center;gap:12px;width:100%;padding:8px;margin:0;border:1px solid transparent;border-radius:10px;background:none;color:var(--tx);text-align:left;cursor:pointer;font:inherit;font-family:var(--sans)}
+.tl-topt:hover,.tl-topt:focus-visible{background:var(--bg3);border-color:var(--line2);outline:none}
+.tl-topt[aria-checked="true"]{border-color:var(--pur);background:var(--purbg)}
+.tl-topt .sw{display:flex;flex:none;width:76px;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line2)}
+.tl-topt .sw i{flex:1 1 0;display:block}
+.tl-topt .sw i:first-child{flex:1.6 1 0}
+.tl-topt .tx{min-width:0}
+.tl-topt .tn{display:block;font-weight:600;font-size:13px;line-height:1.3;color:var(--tx)}
+.tl-topt .tt{display:block;margin-top:1px;font-size:11.5px;line-height:1.35;color:var(--tx3)}
+@media (max-width:1100px){.tl-themename{display:none}.tl-topbar .tl-themebtn{padding:8px 9px}}
 /* the start page's crumb is only there for the server's sign-out link, which the bar now carries */
 body.tl-has-topbar.tl-home-page #page>.tl-crumb{display:none}
 @media (max-width:860px){
@@ -43,6 +61,7 @@ body.tl-has-topbar.tl-home-page #page>.tl-crumb{display:none}
   .tl-topbar{position:relative}
   .tl-tabs{order:3;flex:1 1 100%}
   .tl-tab{flex:1 0 auto;text-align:center}
+  .tl-topbar-in>*{min-width:0;max-width:100%}
   .tl-secnav{top:0}
   .tl-cat[id]{scroll-margin-top:68px}
 }
