@@ -4,22 +4,22 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-11-29.
+Generated 2026-11-30.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **686** |
-| validated | 197 |
-| null | 264 |
-| underpowered | 225 |
+| claims tested (validated + null + underpowered) | **690** |
+| validated | 198 |
+| null | 265 |
+| underpowered | 227 |
 | context (base rates, descriptions: not counted as tests) | 90 |
 | pre-registrations with no banked verdict (below) | 92 |
 
-**What the count says (Lesson 02 §05).** If none of the 686 claims were real, tests at the usual 5% size would still pass
-about **34.3** of them by luck. 197 passed, so most passes are unlikely to be luck alone, but
-**roughly 34 of the 197 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 690 claims were real, tests at the usual 5% size would still pass
+about **34.5** of them by luck. 198 passed, so most passes are unlikely to be luck alone, but
+**roughly 35 of the 198 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -751,7 +751,11 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-11-27 | gold-rolling-mae-trade | volatility | null | forge/GOLD_ROLLING_MAE_WINDOW_PREREG.md |
 | 2026-11-27 | gold-rolling-mae-window | volatility | context | forge/GOLD_ROLLING_MAE_WINDOW_PREREG.md |
 | 2026-11-27 | rolling-mae-window-nq-eur | volatility | context | forge/GOLD_ROLLING_MAE_WINDOW_PREREG.md |
+| 2026-11-28 | atlas-honest-gonogo-asia | price | underpowered | forge/ATLAS_HONEST_GONOGO_PREREG.md |
+| 2026-11-28 | atlas-honest-gonogo-monday | price | underpowered | forge/ATLAS_HONEST_GONOGO_PREREG.md |
+| 2026-11-28 | atlas-honest-gonogo-vote | price | null | forge/ATLAS_HONEST_GONOGO_PREREG.md |
 | 2026-11-28 | cboe-vol-range-ovx-brent-1d | volatility | validated | forge/CBOE_VOL_INDICES_RANGE_PREREG.md |
+| 2026-11-28 | cboe-vol-range-ovx-brent-5d | volatility | validated | forge/CBOE_VOL_INDICES_RANGE_PREREG.md |
 | 2026-11-28 | cboe-vol-range-ovx-usdcad-1d | volatility | underpowered | forge/CBOE_VOL_INDICES_RANGE_PREREG.md |
 | 2026-11-28 | cboe-vol-range-ovx-usdcad-5d | volatility | underpowered | forge/CBOE_VOL_INDICES_RANGE_PREREG.md |
 | 2026-11-28 | cboe-vol-range-ovx-wti-1d | volatility | validated | forge/CBOE_VOL_INDICES_RANGE_PREREG.md |
@@ -811,7 +815,6 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `MD files/LEAN_TRADE_RULE_PREREG.md`: LEAN-TRADE-RULE — the lean traded as a real trade, with a stop
 - `forge/APPROACH_BOOK_EURUSD_PREREG.md`: EURUSD Approach Book — pre-registration (how price arrives at a line)
 - `forge/ASYMMETRIC_TRADES_PREREG.md`: Tight stop, far target at the forecast levels — pre-registration
-- `forge/ATLAS_HONEST_GONOGO_PREREG.md`: atlas-honest-gonogo — With the known leaks removed, real bid/ask fills and the production settings, do the Vot
 - `forge/BIAS_SCOREBOARD_PREREG.md`: bias-scoreboard — whose morning bias beats the shared public base on the same rows?
 - `forge/BREAK_IVRV_PREREG.md`: Break trades when implied vol is rich — pre-registration
 - `forge/CB_TONE_REACTION_PREREG.md`: cb-tone-reaction — does the ECB / BoE / BoJ statement's hawkish shift line up with the first-30-minute move in
@@ -859,6 +862,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
 - `forge/LINE_CLUSTER_MFE_PREREG.md`: Clusters of the forecast lines, and fade MFE / MAE at every touch — pre-registration
 - `forge/LINE_REACTION_PREREG.md`: LINE-REACTION: how price approaches the chosen forecast's lines, and what it does next
+- `forge/LINE_SYSTEM_TICK_3MKT_PREREG.md`: LINE_SYSTEM_TICK_3MKT: pre-registration
 - `forge/LINE_TOUCH_ADAPTIVE_STOP_PREREG.md`: Pre-registration: stop sized to the context of the moment (time of day, current volatility)
 - `forge/LINE_TOUCH_COST_PREREG.md`: Pre-registration: the line-touch fade with a per-instrument cost and a stop sized to it
 - `forge/LINE_TOUCH_WIDE_SCAN_PREREG.md`: Pre-registration: wide scan of candle shape / position / time / regime at the forecast lines
