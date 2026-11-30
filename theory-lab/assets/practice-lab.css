@@ -12,3 +12,6 @@
 #pr-drill{scroll-margin-top:calc(var(--tl-topbar-h,0px) + 60px)}
 @media (max-width:900px){.tl-pl-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.tl-pl-strip{gap:8px}.tl-pl-card{padding:11px 12px}.tl-pl-sub{font-size:12px}}
+/* six cards (the admin sees the two desk drills too): three a row */
+.tl-pl-strip:has(>.tl-pl-card:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.tl-pl-strip:has(>.tl-pl-card:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}}

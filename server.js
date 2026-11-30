@@ -47955,10 +47955,11 @@ const HUB_CRUMB_WITH_LOGOUT = '<div class="tl-crumb" style="display:flex;justify
 
 // The per-request rewrites of a Theory Lab page, in one place so the desk strip below
 // and the micro/institutional/drill handler apply exactly the same ones.
-// The two pages a reader enters the lab through: the start page and the all-lessons list. Both carry
-// the desk-only practice cards / institutional filter between sentinels, and the start page carries the
-// sign-out link in its crumb.
-const THEORY_LAB_ENTRY_RE = /^\/theory-lab\/(?:hub|index)\.html$/;
+// The pages a reader enters the lab through: the start page, the all-lessons list and the Practice Lab
+// (practice.html holds the desk-only drill cards, Reading the Tape and Replay, between DRILL sentinels
+// since 2026-11-30). They carry desk-only cards / the institutional filter between sentinels, and the
+// start page carries the sign-out link in its crumb.
+const THEORY_LAB_ENTRY_RE = /^\/theory-lab\/(?:hub|index|practice)\.html$/;
 
 function educationPageTransforms(req, html, isHub) {
   const isAdmin = isEducationAdmin(req);

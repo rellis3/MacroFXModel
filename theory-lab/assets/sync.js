@@ -6,11 +6,11 @@
  * (theoryLabPathChecks) under a random code; "Enter a code" on another device
  * downloads that and MERGES it in. From then on the device remembers the code,
  * pushes changes when the tab is hidden (at most once a minute) and pulls on
- * paths.html load. The code is the only handle — anyone with it can read and add
+ * tree.html load. The code is the only handle — anyone with it can read and add
  * to that progress, nothing more. Everything keeps working offline; sync just
  * waits for the next chance.
  *
- * Loaded by paths.html (which renders the panel into #tl-sync) and, only when a
+ * Loaded by tree.html (its "Sync across devices" panel, #tl-sync) and, only when a
  * code is linked, injected by progress.js / deck.js on lesson pages so reading
  * there is pushed too.
  *
@@ -160,7 +160,7 @@
   root.TLSync.pull = pull;
   root.TLSync.code = code;
 
-  // ── Panel (paths.html only) ─────────────────────────────────────────────────
+  // ── Panel (tree.html only) ──────────────────────────────────────────────────
   var panel = document.getElementById('tl-sync');
   if (!panel) return;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }

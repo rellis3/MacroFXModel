@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { THEMES, TOKENS, THEME_IDS, THEME_KEY, themesCssText, labThemesCssText, LAB_THEMES_CSS_PATH, contrast, luminance, themeById, loginThemeCss, LOGIN_DEFAULT } from './themes.js';
+import { THEMES, TOKENS, THEME_IDS, THEME_KEY, themesCssText, labThemesCssText, LAB_THEMES_CSS_PATH, labThemesJsText, LAB_THEMES_JS_PATH, contrast, luminance, themeById, loginThemeCss, LOGIN_DEFAULT } from './themes.js';
 import { deskLoginPage } from '../deskLoginPage.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -93,6 +93,16 @@ test('themes.css is exactly what themes.js generates', () => {
 
 test('the Theory Lab copy (theory-lab/assets/terminal-themes.css) is exactly what themes.js generates', () => {
   assert.equal(read(LAB_THEMES_CSS_PATH).replace(/\r\n/g, '\n'), labThemesCssText(), 'run: node scripts/build_theme_css.mjs');
+});
+
+test('the Theory Lab theme list (theory-lab/assets/terminal-themes.js) is exactly what themes.js generates, and the Lab picker uses the same key', () => {
+  assert.equal(read(LAB_THEMES_JS_PATH).replace(/\r\n/g, '\n'), labThemesJsText(), 'run: node scripts/build_theme_css.mjs');
+  const win = {}; new Function('window', read(LAB_THEMES_JS_PATH))(win);
+  assert.deepEqual(win.TL_THEMES.map(t => t.id), THEME_IDS);
+  assert.equal(win.TL_THEME_KEY, THEME_KEY);
+  const tb = read('theory-lab/assets/topbar.js');
+  assert.ok(tb.includes('terminal-themes.js'), 'topbar.js loads the generated list');
+  assert.ok(tb.includes("'" + THEME_KEY + "'"), 'topbar.js saves the pick under the terminal key');
 });
 
 test('desk-terminal.html wires it: the head script, the stylesheets, the chip and the module, and the console font link matches', () => {

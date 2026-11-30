@@ -1,0 +1,20 @@
+/* Theory Lab — Read · Slides · Watch · Practice strip on a deck and on the class page (assets/fmtstrip.js). Terminal tokens only.
+   It sits in the page flow (never over the deck's or the player's controls). */
+.tl-fmtstrip{display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;padding:8px 16px;font-family:var(--sans)}
+#deck>.tl-fmtstrip{border-bottom:1px solid var(--line);background:var(--bg1)}
+#cl-page>.tl-fmtstrip{justify-content:flex-start;padding:4px 0 14px}
+.tl-fmtstrip-lbl{font:600 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
+.tl-fmtstrip-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tl-fmtstrip-seg::-webkit-scrollbar{display:none}
+.tl-fmtstrip-btn{flex:none;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border-radius:6px;color:var(--tx3);text-decoration:none;white-space:nowrap}
+.tl-fmtstrip-btn[hidden]{display:none}
+.tl-fmtstrip-btn:hover{color:var(--tx);background:var(--bg3)}
+.tl-fmtstrip-btn.on{background:var(--purbg);color:var(--pur2);cursor:default}
+.tl-fmtstrip-btn:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+@media (max-width:480px){
+  .tl-fmtstrip{padding:6px 12px;gap:8px}
+  .tl-fmtstrip-lbl{display:none}
+  .tl-fmtstrip-btn{font-size:10.5px;letter-spacing:.05em;padding:7px 9px}
+}
+@media print{.tl-fmtstrip{display:none!important}}
+.cl-video .tl-fmtstrip{display:none!important}

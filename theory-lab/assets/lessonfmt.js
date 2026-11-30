@@ -76,7 +76,7 @@
     var anchor = meta || page.querySelector('.tl-dek') || h1;
 
     // ── The switch ───────────────────────────────────────────────────────────
-    var sw = null, note = null;
+    var sw = null, note = null, jumpSeq = 0;
     if (F.length > 1) {
       sw = el('nav', 'tl-fmt'); sw.setAttribute('aria-label', 'Ways to learn this lesson');
       sw.style.setProperty('--n', F.length);
@@ -91,12 +91,12 @@
         var a = e.target.closest && e.target.closest('.tl-fmt-btn'); if (!a) return;
         var f = a.getAttribute('data-f');
         put(KEY, f); mark(f);
-        if (f === 'read') { e.preventDefault(); note.hidden = true; }
+        if (f === 'read') { e.preventDefault(); toTop(); }
         else if (f === 'practice') { e.preventDefault(); note.hidden = true; jump(quizTarget); }
         // slides / watch: a plain link, so a new tab or a middle click behaves normally
       });
       mark(chosen);
-      offer(chosen);
+      if (location.hash !== '#practice') offer(chosen); // arriving from a deck's or a class's Practice: already there
       // the two callouts now live in the switch: hide them, keep their markup
       [microA, classA].forEach(function (a) { var c = a && a.closest('.tl-callout'); if (c) c.classList.add('tl-fmt-moved'); });
     }
@@ -112,14 +112,22 @@
         ' <button type="button" class="tl-fmt-stay">Read here instead</button>';
       note.hidden = false;
       note.querySelector('.tl-fmt-go').addEventListener('click', function (e) { if (f === 'practice') { e.preventDefault(); note.hidden = true; jump(quizTarget); } });
-      note.querySelector('.tl-fmt-stay').addEventListener('click', function () { note.hidden = true; });
+      note.querySelector('.tl-fmt-stay').addEventListener('click', function () { put(KEY, 'read'); mark('read'); note.hidden = true; });
+    }
+    // Read always works: back to the top of the lesson, the "You usually learn with…" offer gone
+    function toTop() {
+      jumpSeq++; // cancels a jump still re-aiming at the self-test
+      if (note) note.hidden = true;
+      try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      window.scrollTo(0, 0);
     }
     function jump(t) {
       if (!t) return;
       var d = t.tagName === 'DETAILS' ? t : null; if (d) d.open = true;
       // instant, then re-aimed: whiteboards, charts and MathJax still change the page height as they render, which
       // throws a smooth scroll off by screens on a long lesson
-      function go() { t.scrollIntoView({ block: 'start' }); }
+      var my = ++jumpSeq;
+      function go() { if (my === jumpSeq) t.scrollIntoView({ block: 'start' }); }
       go(); setTimeout(go, 250); setTimeout(go, 900);
       if (t.id) try { history.replaceState(null, '', '#' + t.id); } catch (e) {}
     }

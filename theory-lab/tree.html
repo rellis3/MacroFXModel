@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Skill Tree — Theory Lab — MacroFX</title>
 <link rel="stylesheet" href="assets/theory.css">
-<link rel="stylesheet" href="assets/tree.css?v=2">
+<link rel="stylesheet" href="assets/tree.css?v=3">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body class="tl-wide tl-tree-page">
@@ -31,15 +31,26 @@
   <nav class="tt-strip" id="tt-strip" aria-label="Routes"></nav>
   <div class="tt-main" id="tt-main"><p class="tt-loading">Loading the routes…</p></div>
 
-  <p class="tt-note">A lesson counts as done once you have read 90% of it, the full lesson or its visual guide, the same rule the routes page uses. The corner of each square shows how far you have read, or your self-test score once you have graded one. A lesson that sits on several routes counts on all of them. Progress is kept in this browser; to carry it to another device, use <a href="paths.html#sync">Sync across devices</a>. Each route ends in a capstone you build: see <a href="paths.html">Route deliverables &amp; capstones</a>.</p>
+  <p class="tt-note">A lesson counts as done once you have read 90% of it, the full lesson or its visual guide. The corner of each square shows how far you have read, or your self-test score once you have graded one. A lesson that sits on several routes counts on all of them. Each route ends in a capstone you build: tap its gold diamond at the foot of the tree for the deliverable, its steps, the workbench and the cheat sheet. Progress is kept in this browser; to carry it to another device, use <a href="#sync">Sync across devices</a>.</p>
 
-  <div class="tl-footer-nav"><a href="index.html">← Theory Lab start page</a><a href="paths.html">Route deliverables &amp; capstones →</a></div>
+  <div class="tl-footer-nav"><a href="index.html">← Theory Lab start page</a><a href="#sync">Sync across devices →</a></div>
+
+  <!-- Capstone and sync open as a panel over the tree (assets/tree.js). #tl-sync is filled by assets/sync.js. -->
+  <div class="tt-modal" id="tt-modal" hidden>
+    <div class="tt-modal-bg" data-close></div>
+    <div class="tt-modal-box" role="dialog" aria-modal="true" tabindex="-1">
+      <div class="tt-modal-h"><span class="tl-lbl" id="tt-modal-k"></span><button type="button" class="tt-x" data-close aria-label="Close">×</button></div>
+      <div id="tt-cap-view" hidden></div>
+      <section id="sync" class="tl-sync tt-sync-view" hidden><div id="tl-sync"></div></section>
+    </div>
+  </div>
 </div>
 <!-- DESK:START --><script>window.TL_DESK = 1;</script><!-- DESK:END -->
 <script src="assets/paths-data.js"></script>
 <!-- DESK:START --><script src="assets/paths-admin.js"></script><!-- DESK:END -->
 <script src="assets/lesson-index.js"></script>
-<script src="assets/tree.js?v=2" defer></script>
+<script src="assets/sync.js"></script>
+<script src="assets/tree.js?v=3" defer></script>
 <script src="assets/vark.js?v=2" defer></script>
 </body>
 </html>

@@ -3,7 +3,10 @@
  * Loaded by vark.js (which every lesson, deck and lab page already loads) and directly by class.html. It:
  *   - applies the Desk Terminal's theme (localStorage deskTheme, js/terminal/themes.js) and keeps the Lab's old
  *     light switch (localStorage theoryLabTheme) in step: light = the terminal's daylight theme;
- *   - builds the bar: THEORY LAB · Home · Skill tree · All lessons · Practice Lab · Desk (admin only) · search · theme;
+ *   - builds the bar: THEORY LAB · Home · Skill tree · All lessons · Practice Lab · Glossary · Desk (admin only) · search · theme;
+ *   - the theme picker is the terminal's (js/terminal/themePicker.js): every theme with its swatch, from the generated list
+ *     assets/terminal-themes.js (scripts/build_theme_css.mjs), saved under the same key, so a pick carries both ways;
+ *   - on a slide deck and on class.html it loads assets/fmtstrip.js, the Read · Slides · Watch · Practice strip;
  *   - searches every lesson by title and section with "/" (the index is read from hub.html, which the server has
  *     already filtered for this reader, so nobody can find a lesson they are not allowed to open);
  *   - exposes window.TLTopbar = { base, lessons(), isDesk } for the start page and later pages.
@@ -28,36 +31,55 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
   // ── Theme ────────────────────────────────────────────────────────────────────
+  // The list (ids, names, notes, swatches, the console font) is generated from js/terminal/themes.js into
+  // assets/terminal-themes.js and loaded here; until it arrives a saved pick still applies.
+  var THEME_KEY = 'deskTheme';
   var THEME_RE = /^[a-z]{3,12}$/;
+  var CONSOLE_FONT = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap';
+  var FALLBACK = [{ id: 'default', label: 'Deep navy' }, { id: 'daylight', label: 'Daylight' }];
+  function themes() { return (window.TL_THEMES && window.TL_THEMES.length) ? window.TL_THEMES : FALLBACK; }
+  function themeById(id) { var l = themes(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function valid(t) { return THEME_RE.test(t || '') && (!window.TL_THEMES || !!themeById(t)); }
   function current() {
-    var d = get('deskTheme');
-    if (d && THEME_RE.test(d)) return d;
+    var d = get(THEME_KEY);
+    if (d && valid(d)) return d;
     return get('theoryLabTheme') === 'light' ? 'daylight' : 'default';
   }
   function apply(t) {
     if (t === 'light') t = 'daylight';
+    if (!valid(t)) t = 'default';
     if (t === 'default') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
-    if (t === 'console' && !document.getElementById('themeFont')) {
-      var l = document.createElement('link'); l.id = 'themeFont'; l.rel = 'stylesheet';
-      l.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap';
+    var th = themeById(t), font = (th && th.fontHref) || (t === 'console' ? CONSOLE_FONT : '');
+    if (font && !document.getElementById('themeFont')) {
+      var l = document.createElement('link'); l.id = 'themeFont'; l.rel = 'stylesheet'; l.href = font;
       document.head.appendChild(l);
     }
     // the pages' head script reads theoryLabTheme before anything paints: keep it matching
     put('theoryLabTheme', t === 'daylight' ? 'light' : 'dark');
-    paintToggle();
+    paintPicker();
+    try { window.dispatchEvent(new CustomEvent('themechange', { detail: { id: t } })); } catch (e) {}
+    return t;
   }
-  var toggle = null;
-  function isLight() { return root.getAttribute('data-theme') === 'daylight' || root.getAttribute('data-theme') === 'light'; }
-  function paintToggle() {
-    if (!toggle) return;
-    var light = isLight();
-    toggle.textContent = light ? '☾ Dark' : '☀ Light';
-    toggle.setAttribute('aria-label', light ? 'Switch to a dark theme' : 'Switch to the light theme');
-    toggle.title = 'Same themes as the desk terminal';
+  // a pick from the menu: the same key the terminal's picker writes
+  function pick(t) { t = apply(t); put(THEME_KEY, t); return t; }
+  var picker = null; // { btn, name, pop }
+  function curId() { var a = root.getAttribute('data-theme'); return a === 'light' ? 'daylight' : (a || 'default'); }
+  function paintPicker() {
+    if (!picker) return;
+    var id = curId(), th = themeById(id), label = th ? th.label : id;
+    picker.name.textContent = label;
+    picker.btn.setAttribute('aria-label', 'Colour theme: ' + label + '. The same themes as the desk terminal.');
+    Array.prototype.forEach.call(picker.pop.querySelectorAll('.tl-topt'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-theme-id') === id)); });
   }
   apply(current());
+  (function loadThemeList() {
+    if (window.TL_THEMES) return;
+    var s = document.createElement('script'); s.src = base + 'assets/terminal-themes.js?v=1'; s.async = true;
+    s.onload = function () { if (picker) fillPicker(); apply(current()); };
+    (document.head || root).appendChild(s);
+  })();
   // another tab (the terminal's theme picker, or another lesson) changed it
-  window.addEventListener('storage', function (e) { if (e.key === 'deskTheme' || e.key === 'theoryLabTheme') apply(current()); });
+  window.addEventListener('storage', function (e) { if (e.key === THEME_KEY || e.key === 'theoryLabTheme') apply(current()); });
 
   // ── Where am I ───────────────────────────────────────────────────────────────
   var path = location.pathname;
@@ -69,6 +91,7 @@
   else if (/^(paths|tree|capstone-[a-z-]+)\.html$/.test(file)) tab = 'tree';
   else if (file === 'hub.html') tab = 'all';
   else if (/^(practice|errors|journal|checklist|market-reading|replay)\.html$/.test(file)) tab = 'practice';
+  else if (file === 'glossary.html') tab = 'glossary';
   else if (file !== 'index.html' && file !== '' && file !== 'theory-lab') tab = '';
 
   function hasDeskMarker() {
@@ -113,7 +136,7 @@
     { title: 'Start page', section: 'Theory Lab', href: 'index.html' },
     { title: 'New here? How the Lab works', section: 'Theory Lab', href: 'start.html' },
     { title: 'Skill tree: follow a route or go your own way', section: 'Skill tree', href: 'tree.html' },
-    { title: 'Route deliverables & capstones (learning paths)', section: 'Skill tree', href: 'paths.html' },
+    { title: 'Route deliverables & capstones (learning paths)', section: 'Skill tree', href: TREE_HREF },
     { title: 'Practice: the daily drill', section: 'Practice Lab', href: 'practice.html' },
     { title: 'Spot the error', section: 'Practice Lab', href: 'errors.html' },
     { title: 'Trade journal', section: 'Practice Lab', href: 'journal.html' },
@@ -137,7 +160,7 @@
   function build() {
     if (document.querySelector('.tl-topbar')) return;
     var bar = el('header', 'tl-topbar'); bar.setAttribute('role', 'banner');
-    var tabs = [['home', 'Home', 'index.html'], ['tree', 'Skill tree', TREE_HREF], ['all', 'All lessons', 'hub.html'], ['practice', 'Practice Lab', 'practice.html']];
+    var tabs = [['home', 'Home', 'index.html'], ['tree', 'Skill tree', TREE_HREF], ['all', 'All lessons', 'hub.html'], ['practice', 'Practice Lab', 'practice.html'], ['glossary', 'Glossary', 'glossary.html']];
     var h = '<div class="tl-topbar-in"><a class="tl-brand" href="' + base + 'index.html" aria-label="Theory Lab home"><i></i><span>THEORY <b>LAB</b></span></a>' +
       '<nav class="tl-tabs" aria-label="Theory Lab">';
     tabs.forEach(function (t) {
@@ -154,16 +177,9 @@
     var out = document.querySelector('.tl-crumb a[href^="/logout"]');
     if (out) { var o = el('a', 'tl-topbar-out', 'Log out'); o.href = out.getAttribute('href'); right.appendChild(o); }
 
-    // theme switch: vark.js no longer makes its own
+    // theme picker (it replaces the old ☀ Light switch; vark.js no longer makes one either)
     var old = document.querySelector('body > .tl-theme-toggle'); if (old) old.remove();
-    toggle = el('button', 'tl-theme-toggle'); toggle.type = 'button';
-    toggle.addEventListener('click', function () {
-      var t;
-      if (isLight()) { t = get('theoryLabDarkTheme') || 'default'; if (!THEME_RE.test(t) || t === 'daylight') t = 'default'; }
-      else { var cur = root.getAttribute('data-theme') || 'default'; put('theoryLabDarkTheme', cur); t = 'daylight'; }
-      put('deskTheme', t); apply(t);
-    });
-    right.appendChild(toggle); paintToggle();
+    right.appendChild(buildPicker());
 
     var deck = document.getElementById('deck');
     if (deck) deck.insertBefore(bar, deck.firstChild); else document.body.insertBefore(bar, document.body.firstChild);
@@ -177,6 +193,65 @@
     if (window.ResizeObserver) new ResizeObserver(measure).observe(bar); else window.addEventListener('resize', measure);
 
     wireSearch(bar.querySelector('.tl-search input'), bar.querySelector('.tl-search-res'));
+    // on a phone the tabs scroll inside the bar: keep the current one in view
+    var on = bar.querySelector('.tl-tab.on'), nav = bar.querySelector('.tl-tabs');
+    if (on && nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2);
+  }
+
+  // ── Theme picker: the desk terminal's (js/terminal/themePicker.js), keyboard and all ──
+  var PALETTE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg>';
+  function fillPicker() {
+    var pop = picker.pop;
+    pop.innerHTML = '<div class="tl-tph">Colour theme · same as the desk</div>';
+    themes().forEach(function (t) {
+      var b = el('button', 'tl-topt'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('data-theme-id', t.id);
+      var sw = el('span', 'sw'); sw.setAttribute('aria-hidden', 'true');
+      (t.swatch || []).forEach(function (c) { var i = document.createElement('i'); i.style.background = c; sw.appendChild(i); });
+      var tx = el('span', 'tx', '<span class="tn"></span><span class="tt"></span>');
+      tx.firstChild.textContent = t.label; tx.lastChild.textContent = t.note || '';
+      b.appendChild(sw); b.appendChild(tx); pop.appendChild(b);
+    });
+    paintPicker();
+  }
+  function buildPicker() {
+    var wrap = el('div', 'tl-themewrap');
+    var btn = el('button', 'tl-themebtn', PALETTE + '<span class="tl-themename"></span>');
+    btn.type = 'button'; btn.title = 'Change the colour theme (the same themes as the desk terminal)';
+    btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'tl-themepop');
+    var pop = el('div', 'tl-tpop'); pop.id = 'tl-themepop'; pop.setAttribute('role', 'menu'); pop.setAttribute('aria-label', 'Colour theme'); pop.hidden = true;
+    wrap.appendChild(btn); wrap.appendChild(pop);
+    picker = { btn: btn, name: btn.querySelector('.tl-themename'), pop: pop };
+    fillPicker();
+    function items() { return Array.prototype.slice.call(pop.querySelectorAll('.tl-topt')); }
+    function open() {
+      pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      var l = items(), c = l.filter(function (b) { return b.getAttribute('aria-checked') === 'true'; })[0] || l[0]; if (c) c.focus();
+    }
+    function close(focusBtn) { if (pop.hidden) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus(); }
+    btn.addEventListener('click', function () { if (pop.hidden) open(); else close(false); });
+    btn.addEventListener('keydown', function (e) { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && pop.hidden) { e.preventDefault(); open(); } });
+    pop.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tl-topt'); if (b) { pick(b.getAttribute('data-theme-id')); close(true); } });
+    pop.addEventListener('keydown', function (e) {
+      var l = items(), i = l.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); l[(i + 1) % l.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); l[(i - 1 + l.length) % l.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); l[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); l[l.length - 1].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) close(true); });
+    document.addEventListener('click', function (e) { if (!pop.hidden && !wrap.contains(e.target)) close(false); });
+    return wrap;
+  }
+
+  // ── Read · Slides · Watch · Practice on a slide deck and on the class page (assets/fmtstrip.js) ──
+  function loadStrip() {
+    var cls = file === 'class.html' && /[?&]l=[a-z0-9-]/.test(location.search) && !/[?&]video=1/.test(location.search);
+    if (!(isDeck && inLessons) && !cls) return;
+    if (window.TLFmtStrip || document.querySelector('script[src*="assets/fmtstrip.js"]')) return;
+    var s = document.createElement('script'); s.src = base + 'assets/fmtstrip.js?v=1'; s.async = true;
+    document.head.appendChild(s);
   }
 
   function wireSearch(input, res) {
@@ -222,7 +297,8 @@
   }
 
   if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
+  loadStrip();
 
-  window.TLTopbar = { base: base, lessons: lessons, isDesk: isDesk, treeHref: base + TREE_HREF, applyTheme: apply };
+  window.TLTopbar = { base: base, lessons: lessons, isDesk: isDesk, treeHref: base + TREE_HREF, applyTheme: pick, themes: themes };
   try { document.dispatchEvent(new Event('tl-topbar-ready')); } catch (e) {}
 })();
