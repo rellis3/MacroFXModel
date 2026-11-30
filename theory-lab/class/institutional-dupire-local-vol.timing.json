@@ -1,0 +1,1893 @@
+{
+ "slug": "institutional-dupire-local-vol",
+ "hash": "53ba2a4a",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1060.623,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.947,
+     "Picture volatility as a dial."
+    ],
+    [
+     5.227,
+     8.235,
+     "Volatility is how hard a price tends to swing."
+    ],
+    [
+     8.515,
+     11.096,
+     "Turn the dial up, and the swings get bigger."
+    ]
+   ],
+   "end": 11.096
+  },
+  {
+   "start": 11.846,
+   "sents": [
+    [
+     11.846,
+     15.643,
+     "The simplest option model, Black-Scholes, glues the dial in place."
+    ],
+    [
+     15.923,
+     17.651,
+     "One setting, forever."
+    ]
+   ],
+   "end": 17.651
+  },
+  {
+   "start": 18.401,
+   "sents": [
+    [
+     18.401,
+     23.607,
+     "Two models from earlier classes, Heston and SABR, let the dial wiggle on its own, at random."
+    ],
+    [
+     23.887,
+     27.279,
+     "That's a second thing you can't predict, on top of the price."
+    ]
+   ],
+   "end": 27.279
+  },
+  {
+   "start": 28.029,
+   "sents": [
+    [
+     28.029,
+     31.485,
+     "Today's model, local volatility, says something different."
+    ],
+    [
+     31.765,
+     33.898,
+     "The dial isn't random at all."
+    ],
+    [
+     34.178,
+     37.357,
+     "It's like a thermostat with a printed table taped to it."
+    ]
+   ],
+   "end": 37.357
+  },
+  {
+   "start": 38.107,
+   "sents": [
+    [
+     38.107,
+     42.608,
+     "Tell it where the price is and what time it is, and it reads you one exact setting."
+    ],
+    [
+     42.888,
+     46.472,
+     "All the uncertainty comes from not knowing where the price will go."
+    ],
+    [
+     46.752,
+     48.992,
+     "One source of not-knowing, not two."
+    ]
+   ],
+   "end": 48.992
+  },
+  {
+   "start": 50.292,
+   "sents": [
+    [
+     50.292,
+     52.831,
+     "First, what problem are these models solving?"
+    ],
+    [
+     53.111,
+     55.031,
+     "An option is a contract."
+    ],
+    [
+     55.311,
+     61.732,
+     "A call gives you the right to buy at a fixed price, called the strike, on a set date, called the expiry or maturity."
+    ]
+   ],
+   "end": 61.732
+  },
+  {
+   "start": 62.482,
+   "sents": [
+    [
+     62.482,
+     67.602,
+     "From each option's market price you can back out a volatility, called its implied vol."
+    ],
+    [
+     67.882,
+     70.527,
+     "Real markets never give one flat number."
+    ],
+    [
+     70.807,
+     73.73,
+     "It changes with the strike and with the expiry."
+    ]
+   ],
+   "end": 73.73
+  },
+  {
+   "start": 74.48,
+   "sents": [
+    [
+     74.48,
+     76.784,
+     "There are three ways to handle that."
+    ],
+    [
+     77.064,
+     79.432,
+     "Read the market's surface as it is."
+    ],
+    [
+     79.712,
+     82.741,
+     "Make volatility random, like Heston and SABR."
+    ],
+    [
+     83.021,
+     85.219,
+     "Or make it local, like Dupire."
+    ]
+   ],
+   "end": 85.219
+  },
+  {
+   "start": 86.519,
+   "sents": [
+    [
+     86.519,
+     88.759,
+     "Why did anyone need a third way?"
+    ],
+    [
+     89.039,
+     96.164,
+     "After the 1987 crash, the smile appeared, and traders of exotic options hit an awkward problem."
+    ]
+   ],
+   "end": 96.164
+  },
+  {
+   "start": 96.914,
+   "sents": [
+    [
+     96.914,
+     100.029,
+     "An exotic is an option with an unusual payoff."
+    ],
+    [
+     100.309,
+     104.49,
+     "A barrier option, for example, can die if the price touches a set level."
+    ]
+   ],
+   "end": 104.49
+  },
+  {
+   "start": 105.24,
+   "sents": [
+    [
+     105.24,
+     111.576,
+     "Price that barrier with one flat volatility, and it disagrees with the plain options, the vanillas, you hedge it with."
+    ],
+    [
+     111.856,
+     114.907,
+     "Someone could trade one against the other and pick you off."
+    ]
+   ],
+   "end": 114.907
+  },
+  {
+   "start": 115.657,
+   "sents": [
+    [
+     115.657,
+     118.963,
+     "In 1994, three papers solved it."
+    ],
+    [
+     119.243,
+     122.486,
+     "Bruno Dupire's Pricing with a Smile gave the formula."
+    ],
+    [
+     122.766,
+     129.763,
+     "Emanuel Derman and Iraj Kani built the same idea as a tree, and Mark Rubinstein did it for a single expiry."
+    ]
+   ],
+   "end": 129.763
+  },
+  {
+   "start": 130.513,
+   "sents": [
+    [
+     130.513,
+     136.017,
+     "For the first time, an exotic could be priced in a model that reprices every vanilla at once."
+    ]
+   ],
+   "end": 136.017
+  },
+  {
+   "start": 137.317,
+   "sents": [
+    [
+     137.317,
+     140.155,
+     "Here's the Black-Scholes model of a price, S."
+    ],
+    [
+     140.435,
+     144.957,
+     "Each tiny change in the price, d S, is a steady drift, plus a random kick."
+    ]
+   ],
+   "end": 144.957
+  },
+  {
+   "start": 145.707,
+   "sents": [
+    [
+     145.707,
+     151.211,
+     "The kick is the volatility, sigma, times the price, times d W, a single random shock."
+    ],
+    [
+     151.491,
+     153.923,
+     "In Black-Scholes, sigma is a constant."
+    ],
+    [
+     154.203,
+     156.23,
+     "That's why it can't make a smile."
+    ]
+   ],
+   "end": 156.23
+  },
+  {
+   "start": 156.98,
+   "sents": [
+    [
+     156.98,
+     159.583,
+     "Local vol makes exactly one change."
+    ],
+    [
+     159.863,
+     163.788,
+     "Sigma becomes a function of where the price is, and what time it is."
+    ]
+   ],
+   "end": 163.788
+  },
+  {
+   "start": 164.538,
+   "sents": [
+    [
+     164.538,
+     166.373,
+     "It's still a plain function."
+    ],
+    [
+     166.653,
+     171.41,
+     "Plug in the price and the time, and read off a number, with no randomness in that step."
+    ],
+    [
+     171.69,
+     175.445,
+     "There's still just one shock, d W, and no second equation."
+    ]
+   ],
+   "end": 175.445
+  },
+  {
+   "start": 176.745,
+   "sents": [
+    [
+     176.745,
+     178.409,
+     "Now compare Heston."
+    ],
+    [
+     178.689,
+     185.281,
+     "Its price equation looks similar, but the volatility comes from v, the variance, and v has an equation of its own."
+    ]
+   ],
+   "end": 185.281
+  },
+  {
+   "start": 186.031,
+   "sents": [
+    [
+     186.031,
+     187.908,
+     "Look at the end of each line."
+    ],
+    [
+     188.188,
+     191.025,
+     "The price has its own shock, d W one."
+    ],
+    [
+     191.305,
+     194.335,
+     "The variance has a separate shock, d W two."
+    ],
+    [
+     194.615,
+     196.919,
+     "A correlation called rho links them."
+    ]
+   ],
+   "end": 196.919
+  },
+  {
+   "start": 197.669,
+   "sents": [
+    [
+     197.669,
+     199.098,
+     "Here's a question."
+    ],
+    [
+     199.378,
+     205.245,
+     "In local vol, if you know today's price and the time exactly, is the volatility still uncertain?"
+    ],
+    [
+     205.525,
+     207.146,
+     "Pause and decide."
+    ]
+   ],
+   "end": 207.146,
+   "ask": {
+    "q": "Local vol: if you know the price and the time exactly, is the vol still uncertain?",
+    "at": 207.146,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 214.896,
+   "sents": [
+    [
+     214.896,
+     215.749,
+     "No."
+    ],
+    [
+     216.029,
+     219.805,
+     "Once you know the price and the time, local vol is a known number."
+    ],
+    [
+     220.085,
+     226.059,
+     "In Heston, even knowing both, the variance is still uncertain, because it has its own history of shocks."
+    ],
+    [
+     226.339,
+     231.032,
+     "One random source versus two: that's the distinction to keep above everything else."
+    ]
+   ],
+   "end": 231.032
+  },
+  {
+   "start": 232.332,
+   "sents": [
+    [
+     232.332,
+     234.551,
+     "Here's a picture to hold on to."
+    ],
+    [
+     234.831,
+     237.22,
+     "Local vol is a vending machine."
+    ],
+    [
+     237.5,
+     241.809,
+     "Punch in price ninety-eight, day forty, and it hands you one exact number."
+    ],
+    [
+     242.089,
+     244.564,
+     "Every single time, no surprises."
+    ]
+   ],
+   "end": 244.564
+  },
+  {
+   "start": 245.314,
+   "sents": [
+    [
+     245.314,
+     250.263,
+     "Stochastic vol, which just means random vol, is a slightly haunted vending machine."
+    ],
+    [
+     250.543,
+     257.007,
+     "Punch in the same thing twice, and you can get two different numbers, because its own private randomness is steering it too."
+    ]
+   ],
+   "end": 257.007
+  },
+  {
+   "start": 257.757,
+   "sents": [
+    [
+     257.757,
+     259.933,
+     "Keep those two machines in mind."
+    ],
+    [
+     260.213,
+     263.243,
+     "Everything else in this class builds on the first one."
+    ]
+   ],
+   "end": 263.243
+  },
+  {
+   "start": 264.543,
+   "sents": [
+    [
+     264.543,
+     266.292,
+     "Now Dupire's question."
+    ],
+    [
+     266.572,
+     271.031,
+     "Suppose you're handed the price of a call for every strike and every expiry."
+    ],
+    [
+     271.311,
+     273.551,
+     "We call that price C of K and T."
+    ]
+   ],
+   "end": 273.551
+  },
+  {
+   "start": 274.301,
+   "sents": [
+    [
+     274.301,
+     278.525,
+     "Here's one slice of that grid: one-year calls, with the price at a hundred."
+    ],
+    [
+     278.805,
+     282.666,
+     "The higher the strike, the cheaper the call, because you'd pay more to buy."
+    ]
+   ],
+   "end": 282.666
+  },
+  {
+   "start": 283.416,
+   "sents": [
+    [
+     283.416,
+     289.347,
+     "Is there one local vol function that, run forward, reproduces every one of those prices exactly?"
+    ],
+    [
+     289.627,
+     293.061,
+     "Dupire showed the answer is yes, and there's exactly one."
+    ]
+   ],
+   "end": 293.061
+  },
+  {
+   "start": 293.811,
+   "sents": [
+    [
+     293.811,
+     295.817,
+     "And here's the useful part."
+    ],
+    [
+     296.097,
+     298.913,
+     "You read it straight off the slopes of the price grid."
+    ],
+    [
+     299.193,
+     301.027,
+     "No search, no fitting."
+    ]
+   ],
+   "end": 301.027
+  },
+  {
+   "start": 302.327,
+   "sents": [
+    [
+     302.327,
+     304.589,
+     "The formula needs three ingredients."
+    ],
+    [
+     304.869,
+     307.066,
+     "The first is the calendar slope."
+    ],
+    [
+     307.346,
+     311.335,
+     "At a fixed strike, how much more does a call cost for a little more time?"
+    ]
+   ],
+   "end": 311.335
+  },
+  {
+   "start": 312.085,
+   "sents": [
+    [
+     312.085,
+     314.24,
+     "The second is the strike slope."
+    ],
+    [
+     314.52,
+     318.765,
+     "At a fixed expiry, how fast does the price fall as the strike rises?"
+    ]
+   ],
+   "end": 318.765
+  },
+  {
+   "start": 319.515,
+   "sents": [
+    [
+     319.515,
+     323.441,
+     "The third is the strike curvature: how much that price curve bends."
+    ],
+    [
+     323.721,
+     326.686,
+     "It's a slope of a slope, written with a little two."
+    ]
+   ],
+   "end": 326.686
+  },
+  {
+   "start": 327.986,
+   "sents": [
+    [
+     327.986,
+     330.354,
+     "That curvature isn't just geometry."
+    ],
+    [
+     330.634,
+     335.541,
+     "Up to a constant, it's the market's probability of the price ending near that strike."
+    ]
+   ],
+   "end": 335.541
+  },
+  {
+   "start": 336.291,
+   "sents": [
+    [
+     336.291,
+     339.021,
+     "This result is called Breeden-Litzenberger."
+    ],
+    [
+     339.301,
+     342.309,
+     "The next lesson in this series derives it in full."
+    ]
+   ],
+   "end": 342.309
+  },
+  {
+   "start": 343.059,
+   "sents": [
+    [
+     343.059,
+     348.649,
+     "So if the curvature ever came out negative, the prices would be implying a negative probability."
+    ],
+    [
+     348.929,
+     350.315,
+     "That's nonsense."
+    ],
+    [
+     350.595,
+     355.033,
+     "Keep that in mind, because the curvature sits at the bottom of Dupire's formula."
+    ]
+   ],
+   "end": 355.033
+  },
+  {
+   "start": 356.333,
+   "sents": [
+    [
+     356.333,
+     359.895,
+     "Now let's build the formula, starting with zero interest rates."
+    ],
+    [
+     360.175,
+     364.122,
+     "On the left is local variance, which is just local vol squared."
+    ]
+   ],
+   "end": 364.122
+  },
+  {
+   "start": 364.872,
+   "sents": [
+    [
+     364.872,
+     369.203,
+     "On top goes the calendar slope: how much a little more time adds to the call."
+    ]
+   ],
+   "end": 369.203
+  },
+  {
+   "start": 369.953,
+   "sents": [
+    [
+     369.953,
+     373.75,
+     "Underneath goes half, times the strike squared, times the curvature."
+    ],
+    [
+     374.03,
+     376.803,
+     "That's the probability of ending near this strike."
+    ]
+   ],
+   "end": 376.803
+  },
+  {
+   "start": 377.553,
+   "sents": [
+    [
+     377.553,
+     379.431,
+     "Now add interest rates."
+    ],
+    [
+     379.711,
+     384.959,
+     "Interest adds one carry correction on top: the rate, times the strike, times the strike slope."
+    ],
+    [
+     385.239,
+     387.479,
+     "It comes from discounting the strike."
+    ]
+   ],
+   "end": 387.479
+  },
+  {
+   "start": 388.229,
+   "sents": [
+    [
+     388.229,
+     390.149,
+     "That's Dupire's formula."
+    ],
+    [
+     390.429,
+     394.909,
+     "Everything in it is a slope of today's price grid, so there's nothing to fit."
+    ]
+   ],
+   "end": 394.909
+  },
+  {
+   "start": 396.209,
+   "sents": [
+    [
+     396.209,
+     397.915,
+     "One honest caveat."
+    ],
+    [
+     398.195,
+     401.246,
+     "This version of the formula assumes no dividends."
+    ]
+   ],
+   "end": 401.246
+  },
+  {
+   "start": 401.996,
+   "sents": [
+    [
+     401.996,
+     410.081,
+     "When a dividend comes in, or in FX the foreign interest rate, called q, the top gains an extra term, and r minus q replaces r."
+    ]
+   ],
+   "end": 410.081
+  },
+  {
+   "start": 410.831,
+   "sents": [
+    [
+     410.831,
+     415.674,
+     "Some books write the formula in terms of implied variance instead of call prices."
+    ],
+    [
+     415.954,
+     418.429,
+     "It looks different, but it's the same result."
+    ]
+   ],
+   "end": 418.429
+  },
+  {
+   "start": 419.179,
+   "sents": [
+    [
+     419.179,
+     426.304,
+     "So for real use, check the exact signs against Dupire's paper or Gatheral's book, not any one restated version."
+    ],
+    [
+     426.584,
+     428.248,
+     "That includes this one."
+    ]
+   ],
+   "end": 428.248
+  },
+  {
+   "start": 429.548,
+   "sents": [
+    [
+     429.548,
+     431.532,
+     "Why is the formula true?"
+    ],
+    [
+     431.812,
+     435.14,
+     "The full proof is technical, so here's just the shape of it."
+    ]
+   ],
+   "end": 435.14
+  },
+  {
+   "start": 435.89,
+   "sents": [
+    [
+     435.89,
+     437.319,
+     "Picture a pond."
+    ],
+    [
+     437.599,
+     443.381,
+     "You know its surface right now, and exactly how the water level will change everywhere over the next minute."
+    ],
+    [
+     443.661,
+     447.778,
+     "Then there's only one story for how fast the water is flowing at each spot."
+    ]
+   ],
+   "end": 447.778
+  },
+  {
+   "start": 448.528,
+   "sents": [
+    [
+     448.528,
+     451.771,
+     "Dupire's formula is that story for option prices."
+    ],
+    [
+     452.051,
+     456.147,
+     "The probability curve has to change over time in a consistent way."
+    ],
+    [
+     456.427,
+     460.565,
+     "Solve that for the one unknown, local vol, and out comes the formula."
+    ]
+   ],
+   "end": 460.565
+  },
+  {
+   "start": 461.315,
+   "sents": [
+    [
+     461.315,
+     466.03,
+     "The truly hard part is showing such a function exists, and that it's the only one."
+    ],
+    [
+     466.31,
+     468.678,
+     "That's Dupire's real contribution."
+    ]
+   ],
+   "end": 468.678
+  },
+  {
+   "start": 469.978,
+   "sents": [
+    [
+     469.978,
+     471.941,
+     "Let's check the formula works."
+    ],
+    [
+     472.221,
+     480.434,
+     "We'll build call prices in a world where we already know the answer: price a hundred, interest five percent, and a flat volatility of twenty percent."
+    ]
+   ],
+   "end": 480.434
+  },
+  {
+   "start": 481.184,
+   "sents": [
+    [
+     481.184,
+     485.195,
+     "We need just five prices, around a strike of a hundred and one year."
+    ],
+    [
+     485.475,
+     489.592,
+     "The strikes are five apart, and the expiries a tenth of a year apart."
+    ]
+   ],
+   "end": 489.592
+  },
+  {
+   "start": 490.342,
+   "sents": [
+    [
+     490.342,
+     493.179,
+     "The left and right pair gives us the strike slopes."
+    ],
+    [
+     493.459,
+     496.297,
+     "The top and bottom pair gives the calendar slope."
+    ]
+   ],
+   "end": 496.297
+  },
+  {
+   "start": 497.597,
+   "sents": [
+    [
+     497.597,
+     501.351,
+     "Before we compute, should the strike slope be positive or negative?"
+    ],
+    [
+     501.631,
+     504.981,
+     "Think about whether a higher strike makes a call worth more or less."
+    ],
+    [
+     505.261,
+     506.882,
+     "Pause and decide."
+    ]
+   ],
+   "end": 506.882,
+   "ask": {
+    "q": "Is the strike slope of a call price positive or negative?",
+    "at": 506.882,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 514.632,
+   "sents": [
+    [
+     514.632,
+     515.741,
+     "Negative."
+    ],
+    [
+     516.021,
+     519.883,
+     "A higher strike means paying more to buy, so the call is worth less."
+    ],
+    [
+     520.163,
+     527.437,
+     "8.0214 minus 13.3465, over ten, is minus 0.5325."
+    ]
+   ],
+   "end": 527.437
+  },
+  {
+   "start": 528.187,
+   "sents": [
+    [
+     528.187,
+     529.723,
+     "Now the curvature."
+    ],
+    [
+     530.003,
+     534.995,
+     "Add the two outside prices, take away twice the middle one, and divide by five squared."
+    ],
+    [
+     535.275,
+     540.779,
+     "That's 0.4667 over 25, which is 0.01867."
+    ]
+   ],
+   "end": 540.779
+  },
+  {
+   "start": 541.529,
+   "sents": [
+    [
+     541.529,
+     544.26,
+     "It's positive, so the probability makes sense."
+    ],
+    [
+     544.54,
+     546.567,
+     "And notice how small it is."
+    ],
+    [
+     546.847,
+     549.876,
+     "That small number goes on the bottom of the formula."
+    ]
+   ],
+   "end": 549.876
+  },
+  {
+   "start": 551.176,
+   "sents": [
+    [
+     551.176,
+     553.011,
+     "Next, the calendar slope."
+    ],
+    [
+     553.291,
+     559.285,
+     "The longer call costs 11.0820, and the shorter one 9.7982."
+    ],
+    [
+     559.565,
+     564.344,
+     "Divide the gap by two tenths of a year, and you get 6.4190."
+    ]
+   ],
+   "end": 564.344
+  },
+  {
+   "start": 565.094,
+   "sents": [
+    [
+     565.094,
+     566.374,
+     "It's positive."
+    ],
+    [
+     566.654,
+     571.817,
+     "A slightly longer call costs more, because extra time gives the price more room to move."
+    ]
+   ],
+   "end": 571.817
+  },
+  {
+   "start": 573.117,
+   "sents": [
+    [
+     573.117,
+     574.909,
+     "Now assemble the top."
+    ],
+    [
+     575.189,
+     579.242,
+     "The calendar slope, plus the rate times the strike times the strike slope."
+    ],
+    [
+     579.522,
+     586.178,
+     "That's 6.4190 minus 2.6626, which is 3.7564."
+    ]
+   ],
+   "end": 586.178
+  },
+  {
+   "start": 586.928,
+   "sents": [
+    [
+     586.928,
+     588.293,
+     "Then the bottom."
+    ],
+    [
+     588.573,
+     591.667,
+     "Half, times a hundred squared, times the curvature."
+    ],
+    [
+     591.947,
+     594.208,
+     "That's 93.34."
+    ]
+   ],
+   "end": 594.208
+  },
+  {
+   "start": 594.958,
+   "sents": [
+    [
+     594.958,
+     596.942,
+     "Here's the moment of truth."
+    ],
+    [
+     597.222,
+     600.358,
+     "We built these prices from a flat twenty percent world."
+    ],
+    [
+     600.638,
+     602.75,
+     "What should the formula hand back?"
+    ],
+    [
+     603.03,
+     604.651,
+     "Pause and decide."
+    ]
+   ],
+   "end": 604.651,
+   "ask": {
+    "q": "The prices came from a flat 20% world. What local vol should Dupire's formula give back?",
+    "at": 604.651,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 612.401,
+   "sents": [
+    [
+     612.401,
+     614.065,
+     "About twenty percent."
+    ],
+    [
+     614.345,
+     623.305,
+     "3.7564 over 93.34 is 0.04024, and its square root is 20.06 percent."
+    ]
+   ],
+   "end": 623.305
+  },
+  {
+   "start": 624.055,
+   "sents": [
+    [
+     624.055,
+     627.938,
+     "The tiny gap is just our coarse grid, not a flaw in the formula."
+    ],
+    [
+     628.218,
+     630.479,
+     "A finer grid closes it further."
+    ]
+   ],
+   "end": 630.479
+  },
+  {
+   "start": 631.779,
+   "sents": [
+    [
+     631.779,
+     634.574,
+     "Your turn, with the lesson's self-test numbers."
+    ],
+    [
+     634.854,
+     640.87,
+     "A strike of a hundred, strikes five apart, expiries a quarter of a year apart, and rates of three percent."
+    ]
+   ],
+   "end": 640.87
+  },
+  {
+   "start": 641.62,
+   "sents": [
+    [
+     641.62,
+     644.628,
+     "The strike slope is minus 0.36."
+    ],
+    [
+     644.908,
+     647.575,
+     "The curvature is 0.016."
+    ],
+    [
+     647.855,
+     649.86,
+     "The calendar slope is 5."
+    ]
+   ],
+   "end": 649.86
+  },
+  {
+   "start": 650.61,
+   "sents": [
+    [
+     650.61,
+     655.943,
+     "The top is 5 plus 0.03 times 100 times minus 0.36."
+    ],
+    [
+     656.223,
+     660.639,
+     "The bottom is half of 100 squared, times 0.016."
+    ],
+    [
+     660.919,
+     662.477,
+     "What's the local vol?"
+    ],
+    [
+     662.757,
+     664.442,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 664.442,
+   "ask": {
+    "q": "Top 5 + 0.03 × 100 × (−0.36), bottom ½ × 100² × 0.016. What is the local vol?",
+    "at": 664.442,
+    "wait": 12.0
+   }
+  },
+  {
+   "start": 677.192,
+   "sents": [
+    [
+     677.192,
+     680.648,
+     "The top is 3.92, and the bottom is 80."
+    ],
+    [
+     680.928,
+     684.64,
+     "3.92 over 80 is 0.049."
+    ],
+    [
+     684.92,
+     688.077,
+     "Its square root is about 22.1 percent."
+    ]
+   ],
+   "end": 688.077
+  },
+  {
+   "start": 689.377,
+   "sents": [
+    [
+     689.377,
+     691.276,
+     "Notice what we just did."
+    ],
+    [
+     691.556,
+     693.263,
+     "We didn't fit anything."
+    ],
+    [
+     693.543,
+     696.124,
+     "We read the answer straight off the prices."
+    ]
+   ],
+   "end": 696.124
+  },
+  {
+   "start": 696.874,
+   "sents": [
+    [
+     696.874,
+     701.781,
+     "So, can a local vol model built this way ever fail to match today's option prices?"
+    ],
+    [
+     702.061,
+     703.682,
+     "Pause and decide."
+    ]
+   ],
+   "end": 703.682,
+   "ask": {
+    "q": "Can a local vol model built from today's prices fail to match today's prices?",
+    "at": 703.682,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 711.432,
+   "sents": [
+    [
+     711.432,
+     712.285,
+     "No."
+    ],
+    [
+     712.565,
+     714.997,
+     "It matches every one, by construction."
+    ],
+    [
+     715.277,
+     717.709,
+     "It's like tracing paper over a drawing."
+    ],
+    [
+     717.989,
+     721.019,
+     "It always matches, because that's what tracing means."
+    ]
+   ],
+   "end": 721.019
+  },
+  {
+   "start": 721.769,
+   "sents": [
+    [
+     721.769,
+     724.649,
+     "Heston and SABR are more like painting freehand."
+    ],
+    [
+     724.929,
+     729.302,
+     "They have a handful of settings found by a search, so they may miss some prices."
+    ],
+    [
+     729.582,
+     734.019,
+     "But they make a real claim about how markets move, and that claim can be checked."
+    ]
+   ],
+   "end": 734.019
+  },
+  {
+   "start": 734.769,
+   "sents": [
+    [
+     734.769,
+     738.929,
+     "So asking whether local vol fits today's smile is the wrong question."
+    ],
+    [
+     739.209,
+     740.703,
+     "Of course it does."
+    ],
+    [
+     740.983,
+     743.415,
+     "The real question is about tomorrow."
+    ]
+   ],
+   "end": 743.415
+  },
+  {
+   "start": 744.715,
+   "sents": [
+    [
+     744.715,
+     746.763,
+     "So let's ask about tomorrow."
+    ],
+    [
+     747.043,
+     751.416,
+     "Run the model forward, and it predicts what the smile should look like next month."
+    ]
+   ],
+   "end": 751.416
+  },
+  {
+   "start": 752.166,
+   "sents": [
+    [
+     752.166,
+     754.854,
+     "That forecast is called the forward smile."
+    ],
+    [
+     755.134,
+     760.979,
+     "For local vol, it's widely considered too flat, compared with what markets actually go on to show."
+    ]
+   ],
+   "end": 760.979
+  },
+  {
+   "start": 761.729,
+   "sents": [
+    [
+     761.729,
+     765.143,
+     "Traders frame this as sticky strike versus sticky delta."
+    ],
+    [
+     765.423,
+     770.671,
+     "As the price moves, does the smile stay pinned to fixed strikes, or slide along with the price?"
+    ],
+    [
+     770.951,
+     775.388,
+     "Real markets often sit in between, leaning towards sliding for big moves."
+    ]
+   ],
+   "end": 775.388
+  },
+  {
+   "start": 776.138,
+   "sents": [
+    [
+     776.138,
+     779.957,
+     "Local vol's built-in answer doesn't line up cleanly with either."
+    ],
+    [
+     780.237,
+     783.501,
+     "The lesson gives no single number for how much flatter."
+    ],
+    [
+     783.781,
+     786.533,
+     "It's a well-known pattern, not a measured figure."
+    ]
+   ],
+   "end": 786.533
+  },
+  {
+   "start": 787.833,
+   "sents": [
+    [
+     787.833,
+     792.291,
+     "Desks wanted both: an exact fit today, and realistic behaviour tomorrow."
+    ]
+   ],
+   "end": 792.291
+  },
+  {
+   "start": 793.041,
+   "sents": [
+    [
+     793.041,
+     796.561,
+     "So they built hybrids called stochastic-local volatility."
+    ],
+    [
+     796.841,
+     801.897,
+     "Start with a Heston-style random volatility, which has its own tested behaviour."
+    ],
+    [
+     802.177,
+     807.703,
+     "Then add a local-vol style correction that pulls the model back onto today's prices exactly."
+    ]
+   ],
+   "end": 807.703
+  },
+  {
+   "start": 808.453,
+   "sents": [
+    [
+     808.453,
+     810.095,
+     "Think of a photo."
+    ],
+    [
+     810.375,
+     813.831,
+     "Start with a camera that already handles changing light well."
+    ],
+    [
+     814.111,
+     817.589,
+     "Then touch up just enough to make today's picture match exactly."
+    ]
+   ],
+   "end": 817.589
+  },
+  {
+   "start": 818.339,
+   "sents": [
+    [
+     818.339,
+     822.328,
+     "The details of how that correction is built are a more advanced topic."
+    ],
+    [
+     822.608,
+     824.955,
+     "The lesson only names the idea."
+    ]
+   ],
+   "end": 824.955
+  },
+  {
+   "start": 826.255,
+   "sents": [
+    [
+     826.255,
+     828.068,
+     "Now the practical trap."
+    ],
+    [
+     828.348,
+     831.676,
+     "Real quotes are noisy, and slopes amplify noise."
+    ],
+    [
+     831.956,
+     835.647,
+     "A curvature, a slope of a slope, amplifies it even more."
+    ]
+   ],
+   "end": 835.647
+  },
+  {
+   "start": 836.397,
+   "sents": [
+    [
+     836.397,
+     838.423,
+     "Go back to the worked example."
+    ],
+    [
+     838.703,
+     843.887,
+     "Nudge only the middle price, from 10.4506 to 10.50."
+    ],
+    [
+     844.167,
+     845.874,
+     "That's about five cents."
+    ],
+    [
+     846.154,
+     848.138,
+     "What happens to local vol?"
+    ],
+    [
+     848.418,
+     849.826,
+     "Pause and guess."
+    ]
+   ],
+   "end": 849.826,
+   "ask": {
+    "q": "Move one quote from 10.4506 to 10.50, about 5 cents. What happens to local vol?",
+    "at": 849.826,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 857.576,
+   "sents": [
+    [
+     857.576,
+     860.712,
+     "It jumps to about 22.59 percent."
+    ],
+    [
+     860.992,
+     866.709,
+     "The curvature falls from 0.01867 to 0.01472."
+    ],
+    [
+     866.989,
+     872.536,
+     "Move the price to 10.40 instead, and it drops to 18.19 percent."
+    ]
+   ],
+   "end": 872.536
+  },
+  {
+   "start": 873.286,
+   "sents": [
+    [
+     873.286,
+     876.55,
+     "Five cents moved the answer by over two and a half points."
+    ],
+    [
+     876.83,
+     881.203,
+     "With real noise, the curvature can even go negative, and the formula breaks."
+    ]
+   ],
+   "end": 881.203
+  },
+  {
+   "start": 881.953,
+   "sents": [
+    [
+     881.953,
+     884.769,
+     "So desks never differentiate raw quotes."
+    ],
+    [
+     885.049,
+     889.785,
+     "They fit a smooth surface first, a spline, or a SABR smile, and differentiate that."
+    ]
+   ],
+   "end": 889.785
+  },
+  {
+   "start": 891.085,
+   "sents": [
+    [
+     891.085,
+     893.368,
+     "Here are the four common pitfalls."
+    ],
+    [
+     893.648,
+     895.952,
+     "First, differentiating raw quotes."
+    ],
+    [
+     896.232,
+     899.496,
+     "We just saw why a smoothing step is close to mandatory."
+    ]
+   ],
+   "end": 899.496
+  },
+  {
+   "start": 900.246,
+   "sents": [
+    [
+     900.246,
+     903.723,
+     "Second, repricing everything is not predicting the future."
+    ],
+    [
+     904.003,
+     910.638,
+     "A path-dependent exotic, one whose value depends on the route the price takes, inherits the forward-smile weakness."
+    ]
+   ],
+   "end": 910.638
+  },
+  {
+   "start": 911.388,
+   "sents": [
+    [
+     911.388,
+     913.201,
+     "Third, the empty corners."
+    ],
+    [
+     913.481,
+     917.641,
+     "Far-out strikes and very long expiries often have no real quotes."
+    ],
+    [
+     917.921,
+     922.06,
+     "A local vol there reflects someone's smoothing choice as much as the market."
+    ]
+   ],
+   "end": 922.06
+  },
+  {
+   "start": 922.81,
+   "sents": [
+    [
+     922.81,
+     924.538,
+     "Fourth, FX quirks."
+    ],
+    [
+     924.818,
+     930.407,
+     "FX desks quote by delta, not strike, and a pair's surface is tied to its inverse pair's."
+    ],
+    [
+     930.687,
+     934.186,
+     "Converting to the strike grid this formula needs takes care."
+    ]
+   ],
+   "end": 934.186
+  },
+  {
+   "start": 935.486,
+   "sents": [
+    [
+     935.486,
+     938.025,
+     "So where is local vol actually used?"
+    ],
+    [
+     938.305,
+     940.523,
+     "Its home is exotics pricing."
+    ],
+    [
+     940.803,
+     947.566,
+     "Say an FX desk has marked its full dollar-yen smile, and a client asks for a down-and-out barrier on the same pair."
+    ]
+   ],
+   "end": 947.566
+  },
+  {
+   "start": 948.316,
+   "sents": [
+    [
+     948.316,
+     953.244,
+     "Priced at one flat at-the-money vol, the barrier disagrees with the desk's own smile."
+    ],
+    [
+     953.524,
+     956.767,
+     "A client could hedge with the vanillas and pick off the gap."
+    ]
+   ],
+   "end": 956.767
+  },
+  {
+   "start": 957.517,
+   "sents": [
+    [
+     957.517,
+     965.922,
+     "Built from a smoothed local vol surface, and priced by simulation or a PDE solver, the barrier now agrees with every vanilla on the book."
+    ]
+   ],
+   "end": 965.922
+  },
+  {
+   "start": 966.672,
+   "sents": [
+    [
+     966.672,
+     973.989,
+     "But a barrier depends on the path, so the careful desk also checks its price against a random-vol or hybrid model before quoting."
+    ],
+    [
+     974.269,
+     977.619,
+     "That's why larger desks reach for hybrids on barriers."
+    ]
+   ],
+   "end": 977.619
+  },
+  {
+   "start": 978.919,
+   "sents": [
+    [
+     978.919,
+     980.54,
+     "What about this project?"
+    ],
+    [
+     980.82,
+     983.828,
+     "Dupire's model hasn't been built or tested here."
+    ],
+    [
+     984.108,
+     987.351,
+     "There's no desk test, so there's no verdict to report."
+    ]
+   ],
+   "end": 987.351
+  },
+  {
+   "start": 988.101,
+   "sents": [
+    [
+     988.101,
+     990.383,
+     "One correction to the lesson's note."
+    ],
+    [
+     990.663,
+     994.034,
+     "It says the project has no options-pricing code at all."
+    ],
+    [
+     994.314,
+     996.149,
+     "That's now out of date."
+    ],
+    [
+     996.429,
+     1001.442,
+     "There is Black-Scholes greek code, and the project reads real implied vol smiles."
+    ]
+   ],
+   "end": 1001.442
+  },
+  {
+   "start": 1002.192,
+   "sents": [
+    [
+     1002.192,
+     1007.035,
+     "But there's still no Dupire formula, no local vol surface and no smile fitting."
+    ],
+    [
+     1007.315,
+     1014.056,
+     "Where the code says local vol, it means something else: a trailing window of past returns, used by the jump detector."
+    ]
+   ],
+   "end": 1014.056
+  },
+  {
+   "start": 1014.806,
+   "sents": [
+    [
+     1014.806,
+     1017.174,
+     "So this lesson is theory background."
+    ],
+    [
+     1017.454,
+     1019.907,
+     "It's a description, not a trading signal."
+    ]
+   ],
+   "end": 1019.907
+  },
+  {
+   "start": 1021.207,
+   "sents": [
+    [
+     1021.207,
+     1022.423,
+     "Let's recap."
+    ],
+    [
+     1022.703,
+     1025.199,
+     "Local vol keeps one random shock."
+    ],
+    [
+     1025.479,
+     1030.535,
+     "The volatility is a lookup table in price and time, not a second random process."
+    ]
+   ],
+   "end": 1030.535
+  },
+  {
+   "start": 1031.285,
+   "sents": [
+    [
+     1031.285,
+     1036.725,
+     "Dupire's formula reads that table straight off the slopes and curvature of today's call prices."
+    ],
+    [
+     1037.005,
+     1041.4,
+     "On a flat twenty percent world, it gave back 20.06 percent."
+    ]
+   ],
+   "end": 1041.4
+  },
+  {
+   "start": 1042.15,
+   "sents": [
+    [
+     1042.15,
+     1047.142,
+     "It fits today exactly, by construction, but its view of tomorrow's smile is too flat."
+    ],
+    [
+     1047.422,
+     1050.494,
+     "And always smooth the surface before you differentiate."
+    ]
+   ],
+   "end": 1050.494
+  },
+  {
+   "start": 1051.244,
+   "sents": [
+    [
+     1051.244,
+     1056.513,
+     "The full lesson has a calculator to try your own five prices, and three practice rounds."
+    ],
+    [
+     1056.793,
+     1058.223,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1058.223
+  }
+ ]
+}

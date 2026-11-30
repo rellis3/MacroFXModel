@@ -13,14 +13,50 @@
 
   <div class="tl-crumb">Theory Lab</div>
 
-  <div class="tl-hub-hero">
-    <div class="tl-kicker">Education</div>
-    <h1>Theory Lab</h1>
-    <p>Plain-English lessons on how markets, rates, currencies and options work. Each one starts with the intuition, then shows the maths step by step with every symbol defined, then works a real example<!-- DESK:START -->, then how the idea connects to what's actually built in MacroFXModel<!-- DESK:END -->. If you want an order, follow a learning path. If you already know what you're after, go straight to the lessons.</p>
-    <div class="tl-callout">
-      <strong>How to read the status badge on each lesson.</strong> <span class="tl-status concept" style="margin-right:6px">CONCEPT</span> means the idea is explained here — treat it as background knowledge, not a claim about<!-- DESK:START --> this project's own<!-- DESK:END --> build status. Nothing in the Theory Lab is a trading signal, and nothing here has cleared a real out-of-sample bar just by being explained well — a method is not a strategy until it's tested.
+  <section class="tl-home-hero" aria-labelledby="tl-home-title">
+    <div>
+      <div class="tl-lbl">Trading theory, from the maths up</div>
+      <h1 id="tl-home-title">Theory Lab</h1>
+      <p class="tl-home-pitch">Learn how the market's machinery works, and how to test an idea honestly before you trust it.</p>
+      <p class="tl-home-more">Plain-English lessons on how markets, rates, currencies and options work. Each one starts with the intuition, then shows the maths step by step with every symbol defined, then works a real example<!-- DESK:START -->, then how the idea connects to what's actually built in MacroFXModel<!-- DESK:END -->. If you want an order, follow a learning path. If you already know what you're after, go straight to the lessons.</p>
+      <div class="tl-formats" aria-label="Ways to take a lesson">
+        <span class="tl-chip pur">Read</span>
+        <!-- MICRO:START --><span class="tl-chip pur">Slides</span><!-- MICRO:END -->
+        <!-- CLASS:START --><span class="tl-chip pur">Watch</span><!-- CLASS:END -->
+        <span class="tl-chip pur">Practice</span>
+        <span class="tl-formats-note" id="tl-formats-note">every lesson, more than one way</span>
+      </div>
     </div>
-  </div>
+    <div class="tl-tiles">
+      <div class="tl-tile"><div class="tl-lbl">Lessons</div><div class="tl-tile-num" id="tl-n-lessons">—</div><div class="tl-tile-sub" id="tl-n-lessons-sub">beginner → advanced</div></div>
+      <div class="tl-tile"><div class="tl-lbl">Routes</div><div class="tl-tile-num" id="tl-n-routes">—</div><div class="tl-tile-sub" id="tl-n-routes-sub">plus a shared core</div></div>
+      <div class="tl-tile"><div class="tl-lbl">Formats</div><div class="tl-tile-num" id="tl-n-formats">—</div><div class="tl-tile-sub">per lesson, where made</div></div>
+      <div class="tl-tile"><div class="tl-lbl">You</div><div class="tl-tile-num up" id="tl-n-done">0</div><div class="tl-tile-sub">lessons done</div></div>
+    </div>
+  </section>
+
+  <nav class="tl-doors" aria-label="Ways in">
+    <a class="tl-door main" id="tl-door-tree" href="tree.html">
+      <span class="tl-lbl pur">Follow a route</span>
+      <h2>Skill tree</h2>
+      <p>Pick one of <span id="tl-n-routes-door">the</span> routes and follow it stage by stage, from the shared core to a capstone you build. Nothing is locked: it only suggests what comes next.</p>
+      <span class="tl-chip pur">Open the skill tree ▸</span>
+    </a>
+    <a class="tl-door" href="hub.html">
+      <span class="tl-lbl">Browse</span>
+      <h2>All lessons</h2>
+      <p>Every lesson, grouped by section, with a level filter and your progress on each card. For when you know what you are after.</p>
+      <span class="tl-chip">Browse lessons ▸</span>
+    </a>
+    <a class="tl-door" id="tl-door-next" href="start.html">
+      <span class="tl-lbl up" id="tl-door-next-k">New here?</span>
+      <h2 id="tl-door-next-t">Start with Core</h2>
+      <div class="tl-meter" id="tl-door-next-m" hidden><i></i></div>
+      <p id="tl-door-next-p">The lessons every route assumes: probability, statistics, testing ideas honestly, and the psychology of decisions. Start with how the Lab works.</p>
+      <span class="tl-chip up" id="tl-door-next-go">Start here ▸</span>
+    </a>
+  </nav>
+
 <!-- DESK:START -->
   <div id="tl-today" class="tl-review tl-today" hidden></div>
 <!-- DESK:END -->
@@ -126,11 +162,20 @@
     </div>
   </div>
 
+  <div class="tl-cat">
+    <h2>How to read a lesson</h2>
+    <div class="tl-callout">
+      <strong>How to read the status badge on each lesson.</strong> <span class="tl-status concept" style="margin-right:6px">CONCEPT</span> means the idea is explained here — treat it as background knowledge, not a claim about<!-- DESK:START --> this project's own<!-- DESK:END --> build status. Nothing in the Theory Lab is a trading signal, and nothing here has cleared a real out-of-sample bar just by being explained well — a method is not a strategy until it's tested.
+    </div>
+  </div>
+
   <div class="tl-footer-nav"><a href="hub.html">Browse every lesson →</a></div>
 </div>
 
 <script src="assets/review.js" defer></script>
 <!-- DESK:START --><script src="assets/today.js" defer></script><!-- DESK:END -->
+<script src="assets/paths-data.js" defer></script>
+<script src="assets/home.js?v=1" defer></script>
 <script src="assets/vark.js?v=2" defer></script>
 </body>
 </html>

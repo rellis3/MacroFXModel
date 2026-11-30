@@ -6,6 +6,8 @@
 <title>Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theory.css">
+<link rel="stylesheet" href="assets/library.css">
+<script>(function(){var h=document.documentElement,v='table';try{if(localStorage.getItem('theoryLabHubView')==='cards')v='cards'}catch(e){}h.classList.add('tl-view-'+v);window.addEventListener('load',function(){if(!h.classList.contains('tl-lib-ready'))h.classList.remove('tl-view-table')})})()</script>
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
@@ -16,9 +18,11 @@
   <div class="tl-hub-hero">
     <div class="tl-kicker">Education</div>
     <h1>All Lessons</h1>
-    <p>Every lesson in the Theory Lab, grouped by section: the foundation maths and the numbered curriculum, built up from scratch, then the real-world lessons at the end, each told through an episode with little maths. Use the bar below to jump to a section.</p>
+    <p>Every lesson in the Theory Lab, grouped by section: the foundation maths and the numbered curriculum, built up from scratch, then the real-world lessons at the end, each told through an episode with little maths. Filter and sort the table below, or switch to Cards to browse section by section.</p>
     <div id="tl-progress-summary" class="tl-progress-summary" hidden></div>
   </div>
+
+  <div id="tl-lib" class="tl-lib" hidden></div>
 
   <nav id="tl-secnav" class="tl-secnav" aria-label="Jump to a section"></nav>
 
@@ -1524,6 +1528,10 @@
   build();
 })();
 </script>
+<script src="assets/paths-data.js"></script>
+<!-- DESK:START --><script src="assets/paths-admin.js"></script><!-- DESK:END -->
+<script src="assets/lesson-index.js"></script>
+<script src="assets/library.js?v=1" defer></script>
 <script src="assets/vark.js?v=2" defer></script>
 </body>
 </html>

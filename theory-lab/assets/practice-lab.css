@@ -1,0 +1,14 @@
+/* Theory Lab · Practice Lab (practice.html): the strip that links the four practice tools. Terminal tokens only. */
+.tl-pl-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 30px}
+.tl-pl-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--tx);text-decoration:none;transition:border-color .15s,transform .1s}
+.tl-pl-card:hover{border-color:var(--pur);color:var(--tx);transform:translateY(-1px)}
+.tl-pl-card:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.tl-pl-card b{font:600 15px/1.3 var(--sans);color:var(--tx)}
+.tl-pl-card .tl-lbl{font-size:10px}
+.tl-pl-sub{font-size:12.5px;line-height:1.45;color:var(--tx3)}
+.tl-pl-card.on{border-color:rgba(var(--purrgb),.7);background:linear-gradient(180deg,rgba(var(--purrgb),.16),var(--bg2))}
+.tl-pl-card.on .tl-lbl{color:var(--pur2)}
+#pr-drill-h{scroll-margin-top:calc(var(--tl-topbar-h,0px) + 12px)}
+#pr-drill{scroll-margin-top:calc(var(--tl-topbar-h,0px) + 60px)}
+@media (max-width:900px){.tl-pl-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.tl-pl-strip{gap:8px}.tl-pl-card{padding:11px 12px}.tl-pl-sub{font-size:12px}}

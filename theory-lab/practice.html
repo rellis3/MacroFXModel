@@ -3,21 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Practice — Theory Lab — MacroFX</title>
+<title>Practice Lab — Theory Lab — MacroFX</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theory.css">
+<link rel="stylesheet" href="assets/practice-lab.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
 <div id="page">
-  <div class="tl-crumb"><a href="index.html">Theory Lab</a> · Practice</div>
+  <div class="tl-crumb"><a href="index.html">Theory Lab</a> · Practice Lab</div>
   <div class="tl-hub-hero">
     <div class="tl-kicker">Ten minutes a day</div>
-    <h1>Practice</h1>
+    <h1>Practice Lab</h1>
     <p>Reading a lesson once fades within a week. Making decisions with it does not. Each day this page deals you one real, dated market situation from somewhere in the lab. You commit to a call and say how sure you are before you see what happened. Over time it shows you two things a P&amp;L takes years to show: which ideas you can actually use, and whether your confidence can be trusted.</p>
   </div>
 
-  <h2>Today's drill</h2>
+  <nav class="tl-pl-strip" aria-label="Practice Lab">
+    <a class="tl-pl-card on" href="#pr-drill" aria-current="page"><span class="tl-lbl">Daily · here</span><b>Today's drill</b><span class="tl-pl-sub">One real, dated situation. Commit to a call and a confidence, then see what happened.</span></a>
+    <a class="tl-pl-card" href="errors.html"><span class="tl-lbl">Check the working</span><b>Spot the error</b><span class="tl-pl-sub">Real mistakes this lab once printed. Find the flaw before you read the fix.</span></a>
+    <a class="tl-pl-card" href="journal.html"><span class="tl-lbl">Which ideas pay</span><b>Trade journal</b><span class="tl-pl-sub" data-pl-journal>Log trades against the lessons they relied on.</span></a>
+    <a class="tl-pl-card" href="checklist.html"><span class="tl-lbl">Before a position</span><b>Pre-trade checklist</b><span class="tl-pl-sub">The questions to answer first, each linked to its lesson.</span></a>
+  </nav>
+
+  <h2 id="pr-drill-h">Today's drill</h2>
   <p class="tl-hint">Everyone gets the same drill on the same day. The drills come mixed from every lesson on purpose: on a real desk nobody tells you which chapter today's problem is from.</p>
   <div id="pr-drill"><p class="tl-hint">Loading the drill…</p></div>
 
@@ -27,11 +35,8 @@
   <h2>Self-test mastery</h2>
   <div id="pr-mastery"></div>
 
-  <h2>More ways to practise</h2>
+  <h2>Take it with you</h2>
   <div class="tl-grid">
-    <a class="tl-card" href="errors.html"><h3>🔎 Spot the error</h3><p>Real mistakes this lab once made, in formulas and numbers. Find the flaw before you read the fix.</p></a>
-    <a class="tl-card" href="checklist.html"><h3>✅ Pre-trade checklist</h3><p>The questions to answer before you put on a position, each linked to the lesson behind it.</p></a>
-    <a class="tl-card" href="journal.html"><h3>📓 Trade journal</h3><p>Log trades against the lessons they relied on, then see which ideas actually pay.</p></a>
     <a class="tl-card" href="paths.html"><h3>⬇ Flashcards and cheat sheets</h3><p>Every path has an Anki export and a one-page printable summary.</p></a>
   </div>
 
@@ -42,5 +47,13 @@
 <!-- DESK:START --><script src="assets/practice-admin.js"></script><!-- DESK:END -->
 <script src="assets/vark.js?v=2"></script>
 <script src="assets/practice.js"></script>
+<script>
+(function(){
+  // the journal card says how many trades this browser has logged (journal.js keeps them in theoryLabJournal)
+  var el = document.querySelector('[data-pl-journal]'); if (!el) return;
+  var n = 0; try { n = (JSON.parse(localStorage.getItem('theoryLabJournal') || '[]') || []).length; } catch (e) {}
+  if (n) el.textContent = n + ' trade' + (n === 1 ? '' : 's') + ' logged on this device. Log the next one against its lesson.';
+})();
+</script>
 </body>
 </html>

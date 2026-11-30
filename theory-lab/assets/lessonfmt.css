@@ -1,0 +1,67 @@
+/* Theory Lab lesson format switch + tools sidebar (assets/lessonfmt.js builds both). Terminal tokens only. */
+
+/* ── Read · Slides · Watch · Practice ─────────────────────────────────────── */
+.tl-fmt{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px;margin:18px 0 10px}
+.tl-fmt-btn{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);text-decoration:none;color:var(--tx);transition:border-color .15s,background .15s}
+.tl-fmt-btn b{display:flex;align-items:center;gap:6px;font:600 13px/1.3 var(--sans);color:var(--tx)}
+.tl-fmt-btn span{font:11px/1.35 var(--mono);color:var(--tx3);white-space:normal;overflow-wrap:anywhere}
+.tl-fmt-btn:hover{border-color:var(--pur)}
+.tl-fmt-btn:hover b{color:var(--pur2)}
+.tl-fmt-btn:focus-visible,.tl-fmt-pref a:focus-visible,.tl-fmt-pref button:focus-visible,.tl-tools a:focus-visible,.tl-tools summary:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.tl-fmt-btn.on{border-color:var(--pur);background:linear-gradient(180deg,rgba(var(--purrgb),.16),var(--bg2))}
+.tl-fmt-btn.on b{color:var(--pur2)}
+.tl-fmt-here{font:500 9.5px/1 var(--mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);border:1px solid var(--line2);border-radius:4px;padding:2px 4px}
+.tl-fmt-pref{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:12px/1.5 var(--mono);color:var(--tx2);margin:0 0 10px}
+.tl-fmt-pref[hidden]{display:none}
+.tl-fmt-pref b{color:var(--tx);font-weight:600}
+.tl-fmt-go{color:var(--pur2);text-decoration:none;border:1px solid rgba(var(--purrgb),.45);background:var(--purbg);border-radius:7px;padding:6px 10px;font-weight:600}
+.tl-fmt-go:hover{background:var(--pur);color:var(--on-acc,#fff)}
+.tl-fmt-stay{font:inherit;background:none;border:0;color:var(--tx3);cursor:pointer;padding:6px 2px;text-decoration:underline dotted}
+.tl-fmt-stay:hover{color:var(--tx)}
+/* the switch carries these links now; markup stays for the server strips and the class-gate test */
+.tl-fmt-moved{display:none!important}
+
+/* ── Tools: a compact row under the switch (narrow), a sticky sidebar (wide) ─ */
+.tl-tools{margin:8px 0 26px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px}
+.tl-tools-lbl{display:none;font:600 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
+.tl-tools-row{display:flex;flex-wrap:wrap;gap:6px}
+.tl-tools .tl-eli5-toggle,.tl-tools .tl-tts-toggle,.tl-tool{display:inline-flex;align-items:center;gap:6px;margin:0;min-height:36px;padding:7px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx2);font:500 12.5px/1.2 var(--sans);text-decoration:none;cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.tl-tools .tl-tts-toggle[hidden]{display:none}
+.tl-tool:hover,.tl-tools .tl-eli5-toggle:hover,.tl-tools .tl-tts-toggle:hover{border-color:var(--pur);color:var(--pur2)}
+.tl-tools .tl-eli5-toggle.active,.tl-tools .tl-tts-toggle.active{background:var(--purbg);border-color:rgba(var(--purrgb),.45);color:var(--pur2)}
+.tl-tools-toc{flex:1 1 100%}
+.tl-tools-toc summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:36px;padding:7px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);font:500 12.5px/1.2 var(--sans);color:var(--tx2)}
+.tl-tools-toc summary::-webkit-details-marker{display:none}
+.tl-tools-toc summary::before{content:'☰';color:var(--pur2)}
+.tl-tools-toc summary span{font:11px/1 var(--mono);color:var(--tx3)}
+.tl-tools-toc summary:hover{border-color:var(--pur);color:var(--tx)}
+.tl-tools-toc ol{list-style:none;margin:8px 0 0;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg1);counter-reset:s}
+.tl-tools-toc li{margin:0;counter-increment:s}
+.tl-tools-toc a{display:flex;gap:8px;padding:6px 8px;border-radius:6px;font:13px/1.35 var(--sans);color:var(--tx2);text-decoration:none}
+.tl-tools-toc a::before{content:counter(s,decimal-leading-zero);font:10.5px/1.6 var(--mono);color:var(--tx3);flex:none}
+.tl-tools-toc a:hover{background:var(--bg3);color:var(--tx)}
+.tl-tools-toc a.on{color:var(--pur2);background:var(--purbg)}
+.tl-tools-toc a.on::before{color:var(--pur2)}
+#page h2[id],#page [id^="sec-"],#page #practice,#page .wb[id]{scroll-margin-top:calc(var(--tl-topbar-h,0px) + 16px)}
+
+@media (max-width:560px){
+  .tl-fmt{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tl-fmt[style*="--n: 3"] .tl-fmt-btn:first-child{grid-column:1 / -1}
+}
+
+/* wide: the column keeps its width, the sidebar sits in a gutter on the right */
+@media (min-width:1200px){
+  body.tl-has-tools #page{max-width:1140px;padding-right:280px}
+  .tl-tools{position:fixed;z-index:20;top:calc(var(--tl-topbar-h,0px) + 22px);left:calc(50% + 310px);width:240px;max-height:calc(100vh - var(--tl-topbar-h,0px) - 44px);overflow-y:auto;margin:0;padding:14px;flex-direction:column;flex-wrap:nowrap;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg1);scrollbar-width:thin}
+  body.tl-tts-open .tl-tools{max-height:calc(100vh - var(--tl-topbar-h,0px) - var(--tl-tts-bar-h,90px) - 44px)}
+  .tl-tools-lbl{display:block}
+  .tl-tools-row{flex-direction:column;align-items:stretch;width:100%}
+  .tl-tools .tl-eli5-toggle,.tl-tools .tl-tts-toggle,.tl-tool{width:100%;justify-content:flex-start}
+  .tl-tools-toc{flex:none;width:100%;border-top:1px solid var(--line);padding-top:10px}
+  .tl-tools-toc summary{border:0;background:none;padding:0;min-height:0;font:600 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--tx3);cursor:default;pointer-events:none}
+  .tl-tools-toc summary::before{content:none}
+  .tl-tools-toc ol{border:0;background:none;padding:0;margin-top:8px}
+  .tl-tools-toc a{font-size:12.5px;padding:5px 6px}
+}
+
+@media print{.tl-fmt,.tl-fmt-pref,.tl-tools{display:none!important}body.tl-has-tools #page{padding-right:0}}

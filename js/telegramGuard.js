@@ -45,3 +45,14 @@ export const WORKER_TG_ROUTES = ['/api/telegram', '/api/regime-v2/tg-test', '/ap
 export const isWorkerTgRoute = (method, path) => String(method).toUpperCase() === 'POST' && WORKER_TG_ROUTES.includes(String(path ?? '').replace(/\/+$/, ''));
 
 export const MUTED_TEXT = 'All Telegram messages are off (⚙ Alerts → All Telegram messages). Nothing was sent.';
+
+/**
+ * One sender's switch flipped, as the map to store: only OFF senders are kept (missing = on), so a sender added later
+ * never inherits a stale false. Returns a new object; the input is not changed.
+ */
+export function applySenderSwitch(tgMaster, key, on) {
+  const out = {};
+  for (const [k, v] of Object.entries(tgMaster ?? {})) if (v === false) out[k] = false;
+  if (on === false) out[key] = false; else delete out[key];
+  return out;
+}

@@ -1,0 +1,1928 @@
+{
+ "slug": "institutional-breeden-litzenberger-variance-swaps",
+ "hash": "70ff3d42",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1189.574,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.965,
+     "Here's a puzzle."
+    ],
+    [
+     4.245,
+     12.843,
+     "In Black-Scholes, one option price gives you one probability: the chance that this one option finishes above its strike, the fixed price written in the contract."
+    ]
+   ],
+   "end": 12.843
+  },
+  {
+   "start": 13.593,
+   "sents": [
+    [
+     13.593,
+     19.822,
+     "But on any day, the market quotes options at dozens of strikes, on the same asset and the same expiry date."
+    ],
+    [
+     20.102,
+     24.006,
+     "So does the whole row of prices hold the whole probability picture?"
+    ]
+   ],
+   "end": 24.006
+  },
+  {
+   "start": 24.756,
+   "sents": [
+    [
+     24.756,
+     31.711,
+     "In 1978, Douglas Breeden and Robert Litzenberger showed the answer is yes, with an exact formula."
+    ],
+    [
+     31.991,
+     36.983,
+     "The same row also gives a fair price for volatility itself, with no forecast."
+    ],
+    [
+     37.263,
+     39.609,
+     "Those are the two halves of this class."
+    ]
+   ],
+   "end": 39.609
+  },
+  {
+   "start": 40.909,
+   "sents": [
+    [
+     40.909,
+     42.936,
+     "Start with an everyday picture."
+    ],
+    [
+     43.216,
+     49.083,
+     "You can't ask people directly how likely they think it is that tomorrow is exactly seventy degrees."
+    ]
+   ],
+   "end": 49.083
+  },
+  {
+   "start": 49.833,
+   "sents": [
+    [
+     49.833,
+     56.169,
+     "But you can watch what they'll pay for a bet that only wins if the temperature lands in a narrow band around seventy."
+    ]
+   ],
+   "end": 56.169
+  },
+  {
+   "start": 56.919,
+   "sents": [
+    [
+     56.919,
+     59.905,
+     "Keep narrowing the band and watch how the price scales."
+    ],
+    [
+     60.185,
+     64.516,
+     "That tells you how likely people think seventy is, without ever asking."
+    ],
+    [
+     64.796,
+     70.492,
+     "Option prices are bets like this, and three nearby options, called a butterfly, make the narrow band."
+    ]
+   ],
+   "end": 70.492
+  },
+  {
+   "start": 71.792,
+   "sents": [
+    [
+     71.792,
+     74.779,
+     "First, one call option with a strike of a hundred."
+    ],
+    [
+     75.059,
+     79.923,
+     "At expiry it pays however far the price ends above a hundred, and nothing below."
+    ],
+    [
+     80.203,
+     82.763,
+     "The higher the price, the bigger the payout."
+    ]
+   ],
+   "end": 82.763
+  },
+  {
+   "start": 83.513,
+   "sents": [
+    [
+     83.513,
+     88.249,
+     "Now buy that call, and sell another at a slightly higher strike, a hundred and five."
+    ],
+    [
+     88.529,
+     90.577,
+     "The payout is capped at five."
+    ],
+    [
+     90.857,
+     92.627,
+     "This is a call spread."
+    ]
+   ],
+   "end": 92.627
+  },
+  {
+   "start": 93.377,
+   "sents": [
+    [
+     93.377,
+     96.172,
+     "Divide by the gap between the strikes, five."
+    ],
+    [
+     96.452,
+     101.444,
+     "Now it pays about one dollar if the price finishes above a hundred, and nothing otherwise."
+    ],
+    [
+     101.724,
+     104.156,
+     "That's a digital, or binary, bet."
+    ]
+   ],
+   "end": 104.156
+  },
+  {
+   "start": 104.906,
+   "sents": [
+    [
+     104.906,
+     111.135,
+     "So the price of the spread, divided by the gap, is roughly the market's probability of finishing above a hundred."
+    ]
+   ],
+   "end": 111.135
+  },
+  {
+   "start": 112.435,
+   "sents": [
+    [
+     112.435,
+     114.099,
+     "Push one step further."
+    ],
+    [
+     114.379,
+     119.307,
+     "Buy one call at ninety-five, sell two at a hundred, and buy one at a hundred and five."
+    ],
+    [
+     119.587,
+     121.145,
+     "That's a butterfly."
+    ],
+    [
+     121.425,
+     125.606,
+     "Its payout is a tent: most at a hundred, nothing outside the wings."
+    ]
+   ],
+   "end": 125.606
+  },
+  {
+   "start": 126.356,
+   "sents": [
+    [
+     126.356,
+     131.241,
+     "Each tent here is divided by the wing gap squared, so they all have the same area."
+    ],
+    [
+     131.521,
+     134.295,
+     "Now try wider wings, and narrower ones."
+    ]
+   ],
+   "end": 134.295
+  },
+  {
+   "start": 135.045,
+   "sents": [
+    [
+     135.045,
+     142.447,
+     "As the wings squeeze in, the tent gets narrower and taller, until it's a spike that pays only if the price lands exactly at a hundred."
+    ]
+   ],
+   "end": 142.447
+  },
+  {
+   "start": 143.197,
+   "sents": [
+    [
+     143.197,
+     151.731,
+     "The price of that shrinking butterfly, scaled the same way, becomes the probability density at a hundred: how much probability is packed around that price."
+    ],
+    [
+     152.011,
+     154.4,
+     "That's the whole result in one picture."
+    ]
+   ],
+   "end": 154.4
+  },
+  {
+   "start": 155.7,
+   "sents": [
+    [
+     155.7,
+     159.497,
+     "Before this, implied volatility gave one number per strike."
+    ],
+    [
+     159.777,
+     163.596,
+     "It couldn't say what probability the market put on a twenty percent fall."
+    ]
+   ],
+   "end": 163.596
+  },
+  {
+   "start": 164.346,
+   "sents": [
+    [
+     164.346,
+     168.549,
+     "Breeden and Litzenberger published it in 1978."
+    ],
+    [
+     168.829,
+     181.543,
+     "In 1996, Jackwerth and Rubinstein used it to show the S&P 500's implied distribution had turned sharply left-skewed after 1987: much more weight on big falls."
+    ]
+   ],
+   "end": 181.543
+  },
+  {
+   "start": 182.293,
+   "sents": [
+    [
+     182.293,
+     188.885,
+     "The same strike-spanning idea, through Neuberger's log contract and the work of Carr and Madan, led to variance swaps."
+    ],
+    [
+     189.165,
+     196.333,
+     "A 1999 Goldman Sachs note by Demeterfi, Derman, Kamal and Zou set out the method desks still use."
+    ]
+   ],
+   "end": 196.333
+  },
+  {
+   "start": 197.083,
+   "sents": [
+    [
+     197.083,
+     205.019,
+     "And in September 2003, the CBOE switched the VIX to this model-free strip formula, on S&P 500 options."
+    ]
+   ],
+   "end": 205.019
+  },
+  {
+   "start": 206.319,
+   "sents": [
+    [
+     206.319,
+     208.751,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     209.031,
+     213.853,
+     "Call C of K the price today of a call with strike K, expiring at time T."
+    ]
+   ],
+   "end": 213.853
+  },
+  {
+   "start": 214.603,
+   "sents": [
+    [
+     214.603,
+     219.829,
+     "At expiry, the call pays s minus K, if the final price s is above the strike."
+    ]
+   ],
+   "end": 219.829
+  },
+  {
+   "start": 220.579,
+   "sents": [
+    [
+     220.579,
+     228.707,
+     "Now weigh each possible final price by f, the risk-neutral density: the probabilities that option prices imply, not anyone's forecast."
+    ],
+    [
+     228.987,
+     231.675,
+     "Add them up over every price above K."
+    ],
+    [
+     231.955,
+     233.79,
+     "That's the integral sign."
+    ],
+    [
+     234.07,
+     235.862,
+     "It's an average payout."
+    ]
+   ],
+   "end": 235.862
+  },
+  {
+   "start": 236.612,
+   "sents": [
+    [
+     236.612,
+     242.521,
+     "Finally, multiply by e to the minus r T, which discounts that average back into today's money."
+    ],
+    [
+     242.801,
+     245.148,
+     "The density f is the unknown."
+    ],
+    [
+     245.428,
+     247.604,
+     "We want to dig it out of the prices."
+    ]
+   ],
+   "end": 247.604
+  },
+  {
+   "start": 248.904,
+   "sents": [
+    [
+     248.904,
+     253.021,
+     "Here's the call price at every strike, in the lesson's example world."
+    ],
+    [
+     253.301,
+     256.139,
+     "Higher strikes are cheaper, because they pay less."
+    ]
+   ],
+   "end": 256.139
+  },
+  {
+   "start": 256.889,
+   "sents": [
+    [
+     256.889,
+     260.43,
+     "Now ask how fast the price falls as the strike rises."
+    ],
+    [
+     260.71,
+     264.123,
+     "That's the slope, the first derivative with respect to strike."
+    ]
+   ],
+   "end": 264.123
+  },
+  {
+   "start": 264.873,
+   "sents": [
+    [
+     264.873,
+     269.353,
+     "The slope turns out to be minus the discounted chance of finishing above K."
+    ],
+    [
+     269.633,
+     272.641,
+     "That's our call spread from before: a bet on above."
+    ]
+   ],
+   "end": 272.641
+  },
+  {
+   "start": 273.391,
+   "sents": [
+    [
+     273.391,
+     277.871,
+     "At a strike of a hundred, the slope is about minus 0.495."
+    ],
+    [
+     278.151,
+     283.207,
+     "Undo the small discount, and that's about a fifty percent chance of finishing above a hundred."
+    ]
+   ],
+   "end": 283.207
+  },
+  {
+   "start": 284.507,
+   "sents": [
+    [
+     284.507,
+     286.598,
+     "Differentiate a second time."
+    ],
+    [
+     286.878,
+     291.337,
+     "The second derivative measures curvature: how much the call-price curve bends."
+    ]
+   ],
+   "end": 291.337
+  },
+  {
+   "start": 292.087,
+   "sents": [
+    [
+     292.087,
+     297.228,
+     "And the bend of the call-price curve at K is exactly the density at K, discounted."
+    ]
+   ],
+   "end": 297.228
+  },
+  {
+   "start": 297.978,
+   "sents": [
+    [
+     297.978,
+     301.711,
+     "Undo the discount, and you get the Breeden-Litzenberger formula."
+    ],
+    [
+     301.991,
+     307.133,
+     "The density at K is e to the r T, times the curvature of call prices at K."
+    ]
+   ],
+   "end": 307.133
+  },
+  {
+   "start": 307.883,
+   "sents": [
+    [
+     307.883,
+     309.888,
+     "Notice what it doesn't need."
+    ],
+    [
+     310.168,
+     313.325,
+     "No Black-Scholes, no model of volatility at all."
+    ],
+    [
+     313.605,
+     320.027,
+     "If the quoted call prices are arbitrage-free, meaning no riskless free money, their curvature is the density."
+    ],
+    [
+     320.307,
+     322.483,
+     "That's why it's called model-free."
+    ]
+   ],
+   "end": 322.483
+  },
+  {
+   "start": 323.783,
+   "sents": [
+    [
+     323.783,
+     327.324,
+     "Real markets list strikes a fixed gap apart, called h."
+    ],
+    [
+     327.604,
+     333.407,
+     "A butterfly divided by h squared is the standard three-point estimate of a second derivative."
+    ]
+   ],
+   "end": 333.407
+  },
+  {
+   "start": 334.157,
+   "sents": [
+    [
+     334.157,
+     335.757,
+     "Now real numbers."
+    ],
+    [
+     336.037,
+     340.751,
+     "The price is a hundred, the interest rate two percent, and six months to expiry."
+    ],
+    [
+     341.031,
+     345.575,
+     "Three calls, five apart: at ninety-five, 8.9470."
+    ],
+    [
+     345.855,
+     348.65,
+     "At a hundred, 6.1207."
+    ],
+    [
+     348.93,
+     352.045,
+     "At a hundred and five, 3.9856."
+    ]
+   ],
+   "end": 352.045
+  },
+  {
+   "start": 352.795,
+   "sents": [
+    [
+     352.795,
+     358.512,
+     "These prices were made from a flat twenty percent Black-Scholes world, only so we can check the answer."
+    ],
+    [
+     358.792,
+     361.096,
+     "The method itself doesn't need that."
+    ]
+   ],
+   "end": 361.096
+  },
+  {
+   "start": 361.846,
+   "sents": [
+    [
+     361.846,
+     372.065,
+     "The butterfly first: 8.9470, minus two times 6.1207, which is 12.2414, plus 3.9856."
+    ],
+    [
+     372.345,
+     374.713,
+     "That's 0.6912."
+    ]
+   ],
+   "end": 374.713
+  },
+  {
+   "start": 375.463,
+   "sents": [
+    [
+     375.463,
+     380.604,
+     "Divide by the gap squared, twenty-five, to get 0.027648."
+    ],
+    [
+     380.884,
+     385.364,
+     "Then multiply by e to the r T, which is e to the 0.01."
+    ],
+    [
+     385.644,
+     390.231,
+     "The density at a hundred is about 0.027926."
+    ]
+   ],
+   "end": 390.231
+  },
+  {
+   "start": 391.531,
+   "sents": [
+    [
+     391.531,
+     396.181,
+     "In this example world, the true density at a hundred can be worked out directly."
+    ],
+    [
+     396.461,
+     399.149,
+     "It's 0.028209."
+    ],
+    [
+     399.429,
+     404.315,
+     "The butterfly gave 0.027926, within about one percent."
+    ]
+   ],
+   "end": 404.315
+  },
+  {
+   "start": 405.065,
+   "sents": [
+    [
+     405.065,
+     406.601,
+     "A question for you."
+    ],
+    [
+     406.881,
+     409.419,
+     "Where does that one percent gap come from?"
+    ],
+    [
+     409.699,
+     413.433,
+     "And would it shrink if the strikes were closer together, say one apart?"
+    ],
+    [
+     413.713,
+     415.334,
+     "Pause and decide."
+    ]
+   ],
+   "end": 415.334,
+   "ask": {
+    "q": "Where does the ~1% gap come from, and would closer strikes shrink it?",
+    "at": 415.334,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 423.084,
+   "sents": [
+    [
+     423.084,
+     426.604,
+     "It comes from using a gap of five instead of a smooth curve."
+    ],
+    [
+     426.884,
+     429.551,
+     "That error shrinks roughly with the gap squared."
+    ],
+    [
+     429.831,
+     435.505,
+     "With strikes one apart, in this world, the butterfly is within a few hundredths of a percent of the truth."
+    ]
+   ],
+   "end": 435.505
+  },
+  {
+   "start": 436.255,
+   "sents": [
+    [
+     436.255,
+     437.941,
+     "And look at what we got."
+    ],
+    [
+     438.221,
+     445.666,
+     "Not one probability about one strike, but the actual height of the probability curve at a hundred, from three prices and nothing else."
+    ]
+   ],
+   "end": 445.666
+  },
+  {
+   "start": 446.966,
+   "sents": [
+    [
+     446.966,
+     449.846,
+     "Now suppose one quote is stale, out of date."
+    ],
+    [
+     450.126,
+     456.377,
+     "The middle call shows 6.50 instead of 6.1207, and the wings haven't changed."
+    ],
+    [
+     456.657,
+     458.577,
+     "What does the formula give?"
+    ],
+    [
+     458.857,
+     461.865,
+     "A smaller density, zero, or a negative number?"
+    ],
+    [
+     462.145,
+     463.766,
+     "Pause and decide."
+    ]
+   ],
+   "end": 463.766,
+   "ask": {
+    "q": "Middle call stale at 6.50: smaller density, zero, or negative?",
+    "at": 463.766,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 471.516,
+   "sents": [
+    [
+     471.516,
+     478.748,
+     "The butterfly costs 8.9470, minus 13.00, plus 3.9856."
+    ],
+    [
+     479.028,
+     481.972,
+     "That's minus 0.0674."
+    ],
+    [
+     482.252,
+     486.732,
+     "So the density comes out at about minus 0.0027."
+    ],
+    [
+     487.012,
+     488.121,
+     "Negative."
+    ]
+   ],
+   "end": 488.121
+  },
+  {
+   "start": 488.871,
+   "sents": [
+    [
+     488.871,
+     493.138,
+     "But a butterfly never pays less than zero, so its price can't be negative."
+    ],
+    [
+     493.418,
+     497.706,
+     "A negative price means the quotes are inconsistent, or offer free money."
+    ],
+    [
+     497.986,
+     501.143,
+     "Clean the inputs, and never report it as a probability."
+    ]
+   ],
+   "end": 501.143
+  },
+  {
+   "start": 502.443,
+   "sents": [
+    [
+     502.443,
+     503.809,
+     "Now part two."
+    ],
+    [
+     504.089,
+     508.974,
+     "Variance is volatility squared: a measure of how much the price moves around."
+    ],
+    [
+     509.254,
+     512.881,
+     "A variance swap pays on that, not on which way the price went."
+    ]
+   ],
+   "end": 512.881
+  },
+  {
+   "start": 513.631,
+   "sents": [
+    [
+     513.631,
+     520.244,
+     "At expiry, the buyer receives the realised variance, what actually happened, minus a fixed strike agreed at the start."
+    ]
+   ],
+   "end": 520.244
+  },
+  {
+   "start": 520.994,
+   "sents": [
+    [
+     520.994,
+     527.629,
+     "The fair strike is the one that makes the deal worth nothing today: the market's risk-neutral expected realised variance."
+    ],
+    [
+     527.909,
+     530.789,
+     "That sounds like it needs a volatility forecast."
+    ],
+    [
+     531.069,
+     532.199,
+     "It doesn't."
+    ]
+   ],
+   "end": 532.199
+  },
+  {
+   "start": 532.949,
+   "sents": [
+    [
+     532.949,
+     535.787,
+     "Think of betting on how bumpy a road will be."
+    ],
+    [
+     536.067,
+     542.168,
+     "Instead of guessing each bump, you buy small side bets on big swerves left and right, smaller ones further out."
+    ],
+    [
+     542.448,
+     546.928,
+     "The right mix, bought today, pays out in line with how bumpy the road turns out."
+    ]
+   ],
+   "end": 546.928
+  },
+  {
+   "start": 548.228,
+   "sents": [
+    [
+     548.228,
+     550.937,
+     "The key building block is the log contract."
+    ],
+    [
+     551.217,
+     555.804,
+     "It pays minus two times the log of the final price over the forward price."
+    ]
+   ],
+   "end": 555.804
+  },
+  {
+   "start": 556.554,
+   "sents": [
+    [
+     556.554,
+     560.095,
+     "The forward, F, is today's price grown at the interest rate."
+    ],
+    [
+     560.375,
+     564.749,
+     "In our example world that's about 101.005."
+    ]
+   ],
+   "end": 564.749
+  },
+  {
+   "start": 565.499,
+   "sents": [
+    [
+     565.499,
+     573.947,
+     "Using Itô's lemma on the log of the price, the risk-neutral average of this payout equals the expected total variance over the contract's life."
+    ],
+    [
+     574.227,
+     577.896,
+     "That holds as long as prices move smoothly, with no jumps."
+    ]
+   ],
+   "end": 577.896
+  },
+  {
+   "start": 578.646,
+   "sents": [
+    [
+     578.646,
+     582.657,
+     "So the log contract's fair price is the variance swap's fair price."
+    ],
+    [
+     582.937,
+     589.55,
+     "One detail the lesson skips: to match the swap's payout exactly, a desk also runs a hedge in the underlying."
+    ],
+    [
+     589.83,
+     592.689,
+     "The price still comes only from today's options."
+    ]
+   ],
+   "end": 592.689
+  },
+  {
+   "start": 593.439,
+   "sents": [
+    [
+     593.439,
+     595.764,
+     "But nobody sells a log contract."
+    ],
+    [
+     596.044,
+     597.665,
+     "So we have to build one."
+    ]
+   ],
+   "end": 597.665
+  },
+  {
+   "start": 598.965,
+   "sents": [
+    [
+     598.965,
+     602.208,
+     "Here's a neat fact, called the Carr-Madan spanning formula."
+    ],
+    [
+     602.488,
+     607.544,
+     "Any smooth payout g of the final price can be built exactly from simple pieces."
+    ]
+   ],
+   "end": 607.544
+  },
+  {
+   "start": 608.294,
+   "sents": [
+    [
+     608.294,
+     610.257,
+     "A fixed amount, g of F."
+    ],
+    [
+     610.537,
+     615.145,
+     "Plus a position in the forward: g prime of F, times the move away from F."
+    ]
+   ],
+   "end": 615.145
+  },
+  {
+   "start": 615.895,
+   "sents": [
+    [
+     615.895,
+     622.081,
+     "Plus out-of-the-money puts at every strike below the forward, and out-of-the-money calls at every strike above it."
+    ],
+    [
+     622.361,
+     626.393,
+     "Out-of-the-money means the option would pay nothing if expiry were today."
+    ]
+   ],
+   "end": 626.393
+  },
+  {
+   "start": 627.143,
+   "sents": [
+    [
+     627.143,
+     632.797,
+     "And how much of each option you hold is g double-prime: the payout's own curvature at that strike."
+    ],
+    [
+     633.077,
+     635.445,
+     "Curvature again, just like part one."
+    ]
+   ],
+   "end": 635.445
+  },
+  {
+   "start": 636.745,
+   "sents": [
+    [
+     636.745,
+     640.841,
+     "Our payout is g of x equals minus two log of x over F."
+    ],
+    [
+     641.121,
+     644.043,
+     "Its first derivative is minus two over x."
+    ]
+   ],
+   "end": 644.043
+  },
+  {
+   "start": 644.793,
+   "sents": [
+    [
+     644.793,
+     645.903,
+     "Your turn."
+    ],
+    [
+     646.183,
+     649.02,
+     "Differentiate minus two over x once more."
+    ],
+    [
+     649.3,
+     651.22,
+     "What's the second derivative?"
+    ],
+    [
+     651.5,
+     653.185,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 653.185,
+   "ask": {
+    "q": "Differentiate −2/x once more. What is g″(x)?",
+    "at": 653.185,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 660.935,
+   "sents": [
+    [
+     660.935,
+     662.685,
+     "It's two over x squared."
+    ],
+    [
+     662.965,
+     666.527,
+     "So at strike K, you hold two over K squared of each option."
+    ],
+    [
+     666.807,
+     668.663,
+     "That's the famous weighting."
+    ]
+   ],
+   "end": 668.663
+  },
+  {
+   "start": 669.413,
+   "sents": [
+    [
+     669.413,
+     675.643,
+     "It means options far from today's price get less weight, and the strip leans most on strikes near the current price."
+    ]
+   ],
+   "end": 675.643
+  },
+  {
+   "start": 676.943,
+   "sents": [
+    [
+     676.943,
+     681.359,
+     "Take expectations, discount, and divide by T to make it a yearly number."
+    ],
+    [
+     681.639,
+     684.604,
+     "With listed strikes, the integrals become a sum."
+    ]
+   ],
+   "end": 684.604
+  },
+  {
+   "start": 685.354,
+   "sents": [
+    [
+     685.354,
+     692.906,
+     "For each strike take the out-of-the-money price, Q: a put below the reference strike K nought, a call above, the average of both at K nought."
+    ],
+    [
+     693.186,
+     696.685,
+     "K nought is the listed strike at or just below the forward."
+    ]
+   ],
+   "end": 696.685
+  },
+  {
+   "start": 697.435,
+   "sents": [
+    [
+     697.435,
+     701.232,
+     "Weight it by the gap around that strike, delta K, over K squared."
+    ],
+    [
+     701.512,
+     703.517,
+     "And grow it at the interest rate."
+    ]
+   ],
+   "end": 703.517
+  },
+  {
+   "start": 704.267,
+   "sents": [
+    [
+     704.267,
+     706.507,
+     "Add them up, times two over T."
+    ],
+    [
+     706.787,
+     711.246,
+     "Then subtract a small correction, because K nought isn't exactly the forward."
+    ]
+   ],
+   "end": 711.246
+  },
+  {
+   "start": 711.996,
+   "sents": [
+    [
+     711.996,
+     715.559,
+     "In structure, this is the CBOE's published VIX method."
+    ],
+    [
+     715.839,
+     718.612,
+     "The VIX isn't a survey of opinions."
+    ],
+    [
+     718.892,
+     724.076,
+     "It's computed this way from a snapshot of real S&P 500 option prices."
+    ]
+   ],
+   "end": 724.076
+  },
+  {
+   "start": 725.376,
+   "sents": [
+    [
+     725.376,
+     731.883,
+     "Same world as before: price a hundred, two percent, six months, forward about 101.005."
+    ],
+    [
+     732.163,
+     735.704,
+     "Five strikes, ten apart, from eighty to a hundred and twenty."
+    ],
+    [
+     735.984,
+     737.84,
+     "K nought is a hundred."
+    ]
+   ],
+   "end": 737.84
+  },
+  {
+   "start": 738.59,
+   "sents": [
+    [
+     738.59,
+     740.553,
+     "The out-of-the-money prices."
+    ],
+    [
+     740.833,
+     745.782,
+     "Puts at eighty and ninety: 0.2601 and 1.5584."
+    ],
+    [
+     746.062,
+     750.499,
+     "The average of put and call at a hundred: 5.6231."
+    ],
+    [
+     750.779,
+     757.435,
+     "Calls at a hundred and ten and a hundred and twenty: 2.4729 and 0.8311."
+    ]
+   ],
+   "end": 757.435
+  },
+  {
+   "start": 758.185,
+   "sents": [
+    [
+     758.185,
+     759.529,
+     "Weight each one."
+    ],
+    [
+     759.809,
+     767.041,
+     "The shares are tallest at a hundred and fall away on both sides, because one over K squared shrinks and far-away options are cheap."
+    ],
+    [
+     767.321,
+     770.543,
+     "They add up to 0.010681."
+    ]
+   ],
+   "end": 770.543
+  },
+  {
+   "start": 771.293,
+   "sents": [
+    [
+     771.293,
+     775.73,
+     "Times two over T, which is four: 0.042722."
+    ],
+    [
+     776.01,
+     779.423,
+     "Subtract the correction, 0.000202."
+    ],
+    [
+     779.703,
+     782.967,
+     "The variance is 0.042520."
+    ]
+   ],
+   "end": 782.967
+  },
+  {
+   "start": 783.717,
+   "sents": [
+    [
+     783.717,
+     788.496,
+     "Take the square root, and the fair volatility is about 20.62 percent."
+    ]
+   ],
+   "end": 788.496
+  },
+  {
+   "start": 789.796,
+   "sents": [
+    [
+     789.796,
+     793.721,
+     "But the true volatility in this world is exactly twenty percent."
+    ],
+    [
+     794.001,
+     797.841,
+     "Is the replication idea broken, or is something else going on?"
+    ],
+    [
+     798.121,
+     799.743,
+     "Pause and decide."
+    ]
+   ],
+   "end": 799.743,
+   "ask": {
+    "q": "True vol is 20%, the strip gives 20.62%. Is the idea broken?",
+    "at": 799.743,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 807.493,
+   "sents": [
+    [
+     807.493,
+     809.029,
+     "Nothing is broken."
+    ],
+    [
+     809.309,
+     814.215,
+     "We used five strikes, ten apart, instead of every strike from zero to infinity."
+    ],
+    [
+     814.495,
+     820.938,
+     "On strikes from forty to a hundred and sixty, five apart, the same formula gives 20.21 percent."
+    ],
+    [
+     821.218,
+     822.242,
+     "Closer."
+    ]
+   ],
+   "end": 822.242
+  },
+  {
+   "start": 822.992,
+   "sents": [
+    [
+     822.992,
+     824.123,
+     "One more."
+    ],
+    [
+     824.403,
+     829.203,
+     "Keep only strikes eighty to a hundred and twenty, but list one at every whole number."
+    ],
+    [
+     829.483,
+     831.872,
+     "Every piece of the sum is positive."
+    ],
+    [
+     832.152,
+     835.395,
+     "Will that land on twenty percent, above it, or below?"
+    ],
+    [
+     835.675,
+     837.296,
+     "Pause and decide."
+    ]
+   ],
+   "end": 837.296,
+   "ask": {
+    "q": "Strikes 80 to 120, one apart: on 20%, above, or below?",
+    "at": 837.296,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 845.046,
+   "sents": [
+    [
+     845.046,
+     847.841,
+     "Below: about 19.46 percent."
+    ],
+    [
+     848.121,
+     854.222,
+     "Strikes beyond eighty and a hundred and twenty would each have added something, so cutting them off pulls the answer down."
+    ],
+    [
+     854.502,
+     856.038,
+     "That's truncation."
+    ],
+    [
+     856.318,
+     860.798,
+     "The wide gaps push the other way, and in the five-strike example the gaps win."
+    ]
+   ],
+   "end": 860.798
+  },
+  {
+   "start": 861.548,
+   "sents": [
+    [
+     861.548,
+     866.988,
+     "With strikes one apart from forty to a hundred and sixty, it's 20.01 percent."
+    ],
+    [
+     867.268,
+     871.151,
+     "One correction: the lesson blames the five-strike error on truncation."
+    ],
+    [
+     871.431,
+     873.351,
+     "It's mostly the wide gaps."
+    ]
+   ],
+   "end": 873.351
+  },
+  {
+   "start": 874.651,
+   "sents": [
+    [
+     874.651,
+     876.933,
+     "These aren't two unrelated tricks."
+    ],
+    [
+     877.213,
+     884.872,
+     "Both use one spanning principle: any smooth payout can be rebuilt from options at every strike, weighted by its own second derivative."
+    ]
+   ],
+   "end": 884.872
+  },
+  {
+   "start": 885.622,
+   "sents": [
+    [
+     885.622,
+     892.619,
+     "And the same curvature of call prices sits in the bottom of the Dupire local volatility formula, in the sibling lesson."
+    ],
+    [
+     892.899,
+     897.977,
+     "Any formula that needs to know how much probability sits near a strike needs this object."
+    ]
+   ],
+   "end": 897.977
+  },
+  {
+   "start": 898.727,
+   "sents": [
+    [
+     898.727,
+     901.329,
+     "The sibling lessons build a machine first."
+    ],
+    [
+     901.609,
+     905.812,
+     "Bates fixes moving volatility plus jumps, with dials to tune."
+    ],
+    [
+     906.092,
+     910.231,
+     "Dupire assumes volatility depends only on price and time."
+    ]
+   ],
+   "end": 910.231
+  },
+  {
+   "start": 910.981,
+   "sents": [
+    [
+     910.981,
+     915.695,
+     "This lesson's two tools are more like a ruler, held against the market's own prices."
+    ],
+    [
+     915.975,
+     920.605,
+     "They only assume the prices are arbitrage-free, and they read the answer straight off."
+    ]
+   ],
+   "end": 920.605
+  },
+  {
+   "start": 921.905,
+   "sents": [
+    [
+     921.905,
+     924.123,
+     "Four uses on real desks."
+    ],
+    [
+     924.403,
+     933.726,
+     "First, reading the implied distribution: smooth the implied vols into a call-price curve, apply Breeden-Litzenberger, and check tail pricing against a house view."
+    ]
+   ],
+   "end": 933.726
+  },
+  {
+   "start": 934.476,
+   "sents": [
+    [
+     934.476,
+     937.185,
+     "Second, trading realised against implied."
+    ],
+    [
+     937.465,
+     941.775,
+     "The strip's fair strike is the market's break-even for realised variance."
+    ],
+    [
+     942.055,
+     944.572,
+     "It's the line a view is traded against."
+    ]
+   ],
+   "end": 944.572
+  },
+  {
+   "start": 945.322,
+   "sents": [
+    [
+     945.322,
+     947.349,
+     "Third, the VIX itself."
+    ],
+    [
+     947.629,
+     954.37,
+     "The CBOE publishes its rules and runs the formula in real time on listed S&P 500 options."
+    ]
+   ],
+   "end": 954.37
+  },
+  {
+   "start": 955.12,
+   "sents": [
+    [
+     955.12,
+     956.72,
+     "Fourth, a cross-check."
+    ],
+    [
+     957.0,
+     962.099,
+     "Because it needs no model, a density read this way can test a Bates or Dupire fit."
+    ],
+    [
+     962.379,
+     965.643,
+     "If they disagree sharply, look harder at the model's fit."
+    ]
+   ],
+   "end": 965.643
+  },
+  {
+   "start": 966.943,
+   "sents": [
+    [
+     966.943,
+     968.329,
+     "Picture a morning."
+    ],
+    [
+     968.609,
+     975.82,
+     "Overnight, out-of-the-money puts got noticeably dearer than out-of-the-money calls, but at-the-money volatility barely moved."
+    ],
+    [
+     976.1,
+     979.385,
+     "Your head of desk asks what the market is now pricing."
+    ]
+   ],
+   "end": 979.385
+  },
+  {
+   "start": 980.135,
+   "sents": [
+    [
+     980.135,
+     981.501,
+     "Four answers."
+    ],
+    [
+     981.781,
+     984.383,
+     "One: vol is up, buy at-the-money straddles."
+    ],
+    [
+     984.663,
+     989.122,
+     "Two: extract the density before and after, and see where probability moved."
+    ],
+    [
+     989.402,
+     992.175,
+     "Three: report that the strip's fair vol rose."
+    ],
+    [
+     992.455,
+     996.125,
+     "Four: call any negative butterfly density a crash signal."
+    ],
+    [
+     996.405,
+     997.898,
+     "Pause and pick one."
+    ]
+   ],
+   "end": 997.898,
+   "ask": {
+    "q": "Skew steepened, ATM flat: which response fits?",
+    "at": 997.898,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1006.648,
+   "sents": [
+    [
+     1006.648,
+     1008.632,
+     "Two is the lesson's answer."
+    ],
+    [
+     1008.912,
+     1016.229,
+     "The density shows the left tail thickening, more probability on a sharp fall, while the middle near today's price stays largely put."
+    ],
+    [
+     1016.509,
+     1018.92,
+     "It says where the fear concentrated."
+    ]
+   ],
+   "end": 1018.92
+  },
+  {
+   "start": 1019.67,
+   "sents": [
+    [
+     1019.67,
+     1022.145,
+     "One bets on the part that didn't change."
+    ],
+    [
+     1022.425,
+     1024.622,
+     "Three is true, but only one number."
+    ],
+    [
+     1024.902,
+     1027.142,
+     "Four mistakes noise for a signal."
+    ],
+    [
+     1027.422,
+     1030.025,
+     "And it all needs a smoothed surface first."
+    ]
+   ],
+   "end": 1030.025
+  },
+  {
+   "start": 1031.325,
+   "sents": [
+    [
+     1031.325,
+     1032.605,
+     "Four catches."
+    ],
+    [
+     1032.885,
+     1036.49,
+     "First, the formula needs every strike, but only some trade."
+    ],
+    [
+     1036.77,
+     1044.13,
+     "The gaps must be smoothed over, and differentiating twice magnifies noise, so thin or stale quotes give a jagged density."
+    ]
+   ],
+   "end": 1044.13
+  },
+  {
+   "start": 1044.88,
+   "sents": [
+    [
+     1044.88,
+     1050.789,
+     "Second, a negative density is a red flag about the data, never a real negative probability."
+    ],
+    [
+     1051.069,
+     1052.435,
+     "Clean the quotes."
+    ]
+   ],
+   "end": 1052.435
+  },
+  {
+   "start": 1053.185,
+   "sents": [
+    [
+     1053.185,
+     1054.763,
+     "Third, truncation."
+    ],
+    [
+     1055.043,
+     1057.945,
+     "Listed strikes stop where liquidity dries up."
+    ],
+    [
+     1058.225,
+     1063.537,
+     "The CBOE has cut-off rules, such as dropping strikes after two in a row with zero bids."
+    ]
+   ],
+   "end": 1063.537
+  },
+  {
+   "start": 1064.287,
+   "sents": [
+    [
+     1064.287,
+     1065.588,
+     "Fourth, jumps."
+    ],
+    [
+     1065.868,
+     1069.047,
+     "The log contract step assumes smooth price paths."
+    ],
+    [
+     1069.327,
+     1073.209,
+     "Real jumps leave a piece of variance the strip doesn't fully capture."
+    ],
+    [
+     1073.489,
+     1075.559,
+     "That's a known, published limit."
+    ]
+   ],
+   "end": 1075.559
+  },
+  {
+   "start": 1076.859,
+   "sents": [
+    [
+     1076.859,
+     1079.013,
+     "First, what this project has built."
+    ],
+    [
+     1079.293,
+     1084.904,
+     "Nothing here extracts a risk-neutral density, or rebuilds a variance strip from option quotes."
+    ],
+    [
+     1085.184,
+     1088.384,
+     "The lesson's status note says so, and that's still true."
+    ]
+   ],
+   "end": 1088.384
+  },
+  {
+   "start": 1089.134,
+   "sents": [
+    [
+     1089.134,
+     1090.734,
+     "One small update."
+    ],
+    [
+     1091.014,
+     1097.03,
+     "The words variance swap now appear in a few more places in the code, but there's still no strip calculation."
+    ],
+    [
+     1097.31,
+     1103.753,
+     "And the FX vol-carry backtester, which compares implied with realised volatility, has no banked result."
+    ]
+   ],
+   "end": 1103.753
+  },
+  {
+   "start": 1104.503,
+   "sents": [
+    [
+     1104.503,
+     1110.22,
+     "What the desk does use is the strip's output: the published VIX, and the Nasdaq version, VXN."
+    ],
+    [
+     1110.5,
+     1116.473,
+     "One study found realised Nasdaq moves about sixteen percent smaller than VXN prices."
+    ],
+    [
+     1116.753,
+     1118.183,
+     "That's context."
+    ]
+   ],
+   "end": 1118.183
+  },
+  {
+   "start": 1118.933,
+   "sents": [
+    [
+     1118.933,
+     1120.383,
+     "Another held up."
+    ],
+    [
+     1120.663,
+     1128.941,
+     "When the VIX sits far above recent realised volatility, index ranges have tended to widen over the following weeks, not calm down."
+    ],
+    [
+     1129.221,
+     1131.589,
+     "Realised catches up to implied."
+    ],
+    [
+     1131.869,
+     1134.173,
+     "That's about range, not direction."
+    ]
+   ],
+   "end": 1134.173
+  },
+  {
+   "start": 1134.923,
+   "sents": [
+    [
+     1134.923,
+     1139.339,
+     "Using priced minus realised variance to call direction didn't work."
+    ],
+    [
+     1139.619,
+     1146.04,
+     "Some tests were too small to tell, and where we had enough data it added nothing for FX, gold or indices."
+    ],
+    [
+     1146.32,
+     1148.304,
+     "It stays vol information."
+    ]
+   ],
+   "end": 1148.304
+  },
+  {
+   "start": 1149.604,
+   "sents": [
+    [
+     1149.604,
+     1150.82,
+     "Let's recap."
+    ],
+    [
+     1151.1,
+     1155.964,
+     "The curvature of call prices across strikes is the market's probability density."
+    ],
+    [
+     1156.244,
+     1158.868,
+     "A butterfly is its three-strike version."
+    ]
+   ],
+   "end": 1158.868
+  },
+  {
+   "start": 1159.618,
+   "sents": [
+    [
+     1159.618,
+     1165.015,
+     "Fair variance is a strip of out-of-the-money options, weighted by one over strike squared."
+    ],
+    [
+     1165.295,
+     1169.263,
+     "No forecast needed, and it's the recipe behind the VIX."
+    ]
+   ],
+   "end": 1169.263
+  },
+  {
+   "start": 1170.013,
+   "sents": [
+    [
+     1170.013,
+     1175.304,
+     "Real markets bring catches: gaps between strikes, cut-off tails, noisy quotes and jumps."
+    ],
+    [
+     1175.584,
+     1179.659,
+     "On our data, priced variance tells you about range, not direction."
+    ]
+   ],
+   "end": 1179.659
+  },
+  {
+   "start": 1180.409,
+   "sents": [
+    [
+     1180.409,
+     1185.465,
+     "The full lesson has both live calculators, the practice rounds and the full self-test."
+    ],
+    [
+     1185.745,
+     1187.174,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1187.174
+  }
+ ]
+}

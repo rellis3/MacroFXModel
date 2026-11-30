@@ -1,7 +1,8 @@
 """Render the narration for Theory Lab classes (theory-lab/class/<slug>.json) with the free local Kokoro voice.
 
 Output per class:
-  theory-lab/class/audio/<slug>.m4a      AAC mono 48 kbps (also the podcast episode)
+  theory-lab/class/audio/<slug>.m4a      AAC mono 48 kbps (also the podcast episode). NOT in git: upload it to R2 with
+                                         scripts/upload_class_audio_r2.py (writes audio/manifest.json; server streams it)
   theory-lab/class/<slug>.timing.json    per step its start / end, per sentence start / end / subtitle text,
                                          and the hash of the narration text (assets/class.js plays the file only
                                          when the hash matches the script, otherwise it falls back to the browser voice)

@@ -1,6 +1,6 @@
 ---
 name: learn-intake
-description: Takes learning material the owner pastes (video URLs, images or screenshots, pasted text or transcripts, or "backfill everything from <creator>"), turns it into stored lesson notes, method lessons and screened research ideas, and files each item in one of three lanes. The lanes are cog (C.OG, the private paid Discord inside Colez Trades, highest-quality pass), informational (Colez Trades educators such as Max Cole and Jay with an elevated pass, Nicholas Crown, Jessinskip and other market-commentary creators, podcasts) and technical (Quant Guild and other quant-method teachers). Fetches video transcripts through the ReelScribe connector. Use this whenever the owner pastes a YouTube/Instagram/TikTok/Facebook/X link to learn from, drops a screenshot or a block of text with "learn from this", "process this", "add this to cog / crown / quant", names a lane, asks to backfill a creator's videos, or says "process the research inbox" (the drop box on the research hub). Use it even for a single clip with no instructions.
+description: Takes learning material the owner pastes (video URLs, images or screenshots, pasted text or transcripts, or "backfill everything from <creator>"), turns it into stored lesson notes, method lessons and screened research ideas, and files each item in one of three lanes. The lanes are cog (C.OG, the private paid Discord inside Colez Trades, highest-quality pass), informational (Colez Trades educators such as Max Cole and Jay with an elevated pass, Nicholas Crown, Jessinskip and other market-commentary creators, podcasts) and technical (Quant Guild and other quant-method teachers). Fetches video transcripts through the ReelScribe connector. Use this whenever the owner pastes a YouTube/Instagram/TikTok/Facebook/X link to learn from, drops a screenshot or a block of text with "learn from this", "process this", "add this to cog / crown / quant", names a lane, asks to backfill a creator's videos, or says "process the research inbox" (the drop box on the research hub; `/read-queue` runs the whole drop box through this pass). Use it even for a single clip with no instructions.
 ---
 
 # Learn intake
@@ -33,7 +33,7 @@ then add them to `sources.md`.
   Save the file under `education/intake/<lane>/<source>/media/` (cog: per `lane-cog.md`).
 - **Pasted text** (a Discord message, a transcript, the owner's own notes): take as-is. The owner's own words are
   tagged `OWNER`, never attributed to the creator.
-- **The research inbox** (owner 2026-11-12): the drop box on the research hub (research.html, "Drop in") holds links,
+- **The research inbox** (owner 2026-11-12; `/read-queue` does all of it in one go, owner 2026-11-30): the drop box on the research hub (research.html, "Drop in") holds links,
   videos, pictures and text the owner dropped from the site or a phone, each with a lane (or `auto`) and an optional note.
   `node .claude/skills/research-director/scripts/shelf.mjs queue` lists them; `shelf.mjs image <id> <scratchpad file>`
   fetches a picture. Process each one like any other item, then mark it with
@@ -54,7 +54,10 @@ then add them to `sources.md`.
    `node .claude/skills/research-director/scripts/evidence_map.mjs "<keywords>"`, then grep `js/deskEvidence.js`,
    `plans/RESEARCH_REGISTER.md`, `forge/`, `MD files/` and, for cog, `cog-knowledge/references/verdicts.md`.
    Each claim gets **ON FILE** (cite the id and verdict), **PARTLY ON FILE** (say what differs) or **UNTESTED**.
-5. **File it** (see "Where things go").
+5. **Route it, then file it.** Decide what the item is good for with `references/routing.md` (owner 2026-11-30):
+   Test, Method, Knowledge, Reasoning, Call, Teach, Build or Nothing new, every route that fits. Each route names
+   where it is filed and who reads it. Write the decision in the note's `## Routes` section, then file it (see
+   "Where things go"). Most material is Knowledge or Reasoning, not Test.
 6. **Cross-feed** (this is the point of the whole skill):
    - Ideas that survive screening go out as question cards in the `research-director` agenda that fits (or a new
      agenda), in C.OG's register: variable, condition, horizons, noise threshold, benchmark. Cards are candidates
@@ -63,9 +66,9 @@ then add them to `sources.md`.
      with a tag for each: **ALREADY DO** / **DO WORSE** / **DON'T DO**. When a DO WORSE / DON'T DO lesson has
      come up in 2+ items, propose the exact edit to `research-protocol`, `data-rules` or `research-director` to the
      owner. Never edit those skills silently.
-7. **Add a row to `education/intake/INDEX.md`** and commit: the note, the index and the running-log changes,
+7. **Add a row to `education/intake/INDEX.md`** (with the Routes column filled) and commit: the note, the index and the running-log changes,
    staging only your own files. Raw transcripts stay out.
-8. **Report back briefly**: one line per item (lesson in a sentence, ideas carded, method lessons added), plus
+8. **Report back briefly**: one line per item (lesson in a sentence, routes and where each went), plus
    anything that needs the owner (an uncertain term, a new creator, a claim that contradicts a banked verdict).
 
 ## Where things go

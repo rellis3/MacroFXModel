@@ -8,6 +8,8 @@ import { flagsHtml, flagRows } from './flagsView.js';
 import { FAMILIES } from '../infoMap.js';
 import { staleNote } from './staleChips.js';
 import { promosFor } from './flowCore.js';
+import { fillStrengthSummaries, _sum } from './moreBoards.js';
+import fs from 'node:fs';
 
 const H = (scores, available = true) => ({ available, scores: scores.map(([ccy, score]) => ({ ccy, score })) });
 
@@ -48,4 +50,21 @@ test('the Info map marks the dead feeds retired (and the boards stop carrying a 
 
 test('the Overview strength line carries its own link, so no promo repeats it; nothing promotes the Insight pointer', () => {
   assert.equal(promosFor('strength').length, 0);
+});
+
+test('the Assets tab: the one-line strength summary with the link, not a second live strip; one read serves every slot for 90 s', async () => {
+  const page = fs.readFileSync(new URL('../../desk-terminal.html', import.meta.url), 'utf8');
+  const body = page.slice(page.indexOf('function assets() {'), page.indexOf('globalThis.assetFavRefresh'));
+  assert.ok(body.length > 100 && !body.includes('data-lv-strip'), 'no live strength strip on Assets');
+  assert.match(body, /<div data-cs-sum><\/div>/); assert.match(body, /globalThis\.ccyStrengthSummary\?\.\(\)/);
+  assert.equal((page.match(/data-lv-strip/g) ?? []).length, 1, 'the live strip stays only inside the one board (panel.ccy.strength)');
+  assert.match(page.slice(page.indexOf('const ccyStrengthBoard'), page.indexOf('globalThis.openCcyStrength')), /data-surface="panel\.ccy\.strength"[\s\S]*data-lv-strip/);
+  const slots = [{ innerHTML: '' }, { innerHTML: '' }], doc = { querySelectorAll: () => slots, querySelector: () => slots[0] };
+  let reads = 0; const getJson = async url => { reads++; assert.equal(url, '/api/ccy-strength'); return { ok: true, horizons: { '1D': H([['USD', 1], ['JPY', -1]]) } }; };
+  await fillStrengthSummaries(getJson, doc, 1e6);
+  for (const el of slots) { assert.match(el.innerHTML, /strongest/); assert.match(el.innerHTML, /data-open-strength>open the currency strength board →/); }
+  slots[0].innerHTML = ''; await fillStrengthSummaries(getJson, doc, 1e6 + 30e3);
+  assert.equal(reads, 1, 'a repaint within 90 s does not refetch'); assert.match(slots[0].innerHTML, /strongest/, 'the repainted slot gets the last line back');
+  await fillStrengthSummaries(async () => { throw new Error('down'); }, doc, 1e6 + 120e3);
+  assert.match(slots[1].innerHTML, /not available/); assert.ok(!_sum.busy);
 });

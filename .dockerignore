@@ -11,3 +11,12 @@ GoldV2/logs/
 .claude/worktrees
 VolRangeForecaster/data
 portfolioBacktest/cache
+
+# Theory Lab Class narration is streamed from R2 (js/classAudio.js), not shipped in the image.
+theory-lab/class/audio/*.m4a
+
+# Research outputs the running app never reads (2026-11-30): parquet/npz study files are laptop research only,
+# ~0.9 GB that made every image push slow and was failing Railway registry uploads ("resumable blob upload invalid").
+# They stay in git; only the deploy image skips them. JSON/MD/CSV/PNG outputs stay, since pages read some of them.
+analysis/output/**/*.parquet
+analysis/output/**/*.npz

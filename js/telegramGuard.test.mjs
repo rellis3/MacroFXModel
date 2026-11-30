@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMaster, masterRecord, masterOn, shouldSend, isTelegramUrl, isWorkerTgRoute, TG_ALL_KEY } from './telegramGuard.js';
+import { parseMaster, masterRecord, masterOn, shouldSend, isTelegramUrl, isWorkerTgRoute, TG_ALL_KEY, applySenderSwitch } from './telegramGuard.js';
 
 test('parseMaster: missing, junk or anything but on:false reads as on', () => {
   for (const raw of [null, undefined, '', 'nope', '{}', '[]', 42, { on: true }, '{"on":true}', { on: 'false' }]) assert.equal(parseMaster(raw).on, true, String(raw));
@@ -42,4 +42,13 @@ test('isTelegramUrl / isWorkerTgRoute', () => {
   assert.ok(!isWorkerTgRoute('GET', '/api/telegram'));
   assert.ok(!isWorkerTgRoute('POST', '/api/telegram/config'));
   assert.equal(TG_ALL_KEY, 'tg_master_all');
+});
+
+test('applySenderSwitch: off stores false, on removes the key, other switches kept, input untouched', () => {
+  const saved = { liveLayer: false, deskWatch: true };
+  assert.deepEqual(applySenderSwitch(saved, 'digest', false), { liveLayer: false, digest: false });
+  assert.deepEqual(applySenderSwitch(saved, 'liveLayer', true), {});
+  assert.deepEqual(applySenderSwitch(null, 'x', true), {});
+  assert.deepEqual(saved, { liveLayer: false, deskWatch: true });
+  assert.equal(shouldSend({ master: { on: true }, tgMaster: applySenderSwitch({}, 'deskWatch', false), sender: 'deskWatch' }), false);
 });

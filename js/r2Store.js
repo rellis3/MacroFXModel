@@ -10,7 +10,7 @@
  * when R2 isn't configured (e.g. local sandbox).
  */
 
-import { S3Client, GetObjectCommand, PutObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
+import { S3Client, GetObjectCommand, HeadObjectCommand, PutObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { noteBytes } from './egressMeter.js';
 
 export const R2_ENDPOINT = process.env.R2_ENDPOINT || 'https://3e867110ae519cd24afc877c72e5026e.r2.cloudflarestorage.com';
@@ -95,6 +95,40 @@ export async function getBuffer(key) {
     return Buffer.from(await resp.Body.transformToByteArray());
   } catch (e) {
     if (e?.name === 'NoSuchKey' || e?.$metadata?.httpStatusCode === 404) return null;
+    throw e;
+  }
+}
+
+// Stream an object (or one byte range of it) without buffering it: returns the SDK's GetObject response, whose Body is a
+// Node Readable the caller pipes and must consume or destroy. opts: range ('bytes=a-b'), ifNoneMatch, ifMatch.
+// Returns null if missing or creds absent; a 304 (ifNoneMatch hit), 412 (ifMatch miss) or 416 (bad range) comes back
+// as { status } so the caller can answer it. Other R2 errors throw.
+export async function getObjectStream(key, opts = {}) {
+  const client = makeR2Client();
+  if (!client) return null;
+  try {
+    return await client.send(new GetObjectCommand({
+      Bucket: R2_BUCKET, Key: key,
+      ...(opts.range ? { Range: opts.range } : {}),
+      ...(opts.ifNoneMatch ? { IfNoneMatch: opts.ifNoneMatch } : {}),
+      ...(opts.ifMatch ? { IfMatch: opts.ifMatch } : {}),
+    }));
+  } catch (e) {
+    const st = e?.$metadata?.httpStatusCode;
+    if (e?.name === 'NoSuchKey' || st === 404) return null;
+    if (st === 304 || st === 412 || st === 416) return { status: st };
+    throw e;
+  }
+}
+
+// Object metadata (ContentLength, ETag, ContentType, LastModified) without the body. Null if missing or creds absent.
+export async function headObject(key) {
+  const client = makeR2Client();
+  if (!client) return null;
+  try {
+    return await client.send(new HeadObjectCommand({ Bucket: R2_BUCKET, Key: key }));
+  } catch (e) {
+    if (e?.name === 'NotFound' || e?.name === 'NoSuchKey' || e?.$metadata?.httpStatusCode === 404) return null;
     throw e;
   }
 }

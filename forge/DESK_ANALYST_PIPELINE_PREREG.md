@@ -375,6 +375,10 @@ The 30 Nov book (the first under A19-A21) held 24 changes and passed 2 with a na
 
 Neither changes a rating or a direction score.
 
+### A23 — 2026-11-30 — PRE-RESULTS — terms of trade joins the factor composite
+
+The FX factor scorecard (A21) gains a terms-of-trade column for AUD, NZD and CAD (the ToT board's 3-year index z, oriented +), counted in their composite (of 7; 6 for the other five). The Head reads the composite as before; its section label names terms of trade. Untested in the Evidence Book. No other change.
+
 ---
 
 ## RESULTS — not run

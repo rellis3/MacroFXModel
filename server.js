@@ -411,7 +411,7 @@ import { buildOIZones, explainNoZones, oiSizeCalibrationStats as _oiSizeCalibrat
 import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummary } from './js/gammaFlow.js';
 import { buildRangeZones } from './js/rangeLineZones.js';
 import { learnAndFreeze as learnAndFreezeV2, deriveBands as deriveBandsV2, flattenPolicy as flattenPolicyV2 } from './js/levelsV2Learn.js';
-import { TG_ALL_KEY as _TG_ALL_KEY, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
+import { TG_ALL_KEY as _TG_ALL_KEY, applySenderSwitch as _tgApplySwitch, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
 import { refreshAllPairsV2, checkV2AlertsNow, loadV2Creds, sendV2Test, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
 import { ledgerStats as ledgerStatsV2, refitFromLedger as refitFromLedgerV2 } from './js/entryLedgerV2.js';
 import { DEFAULT_V2_ALERT_CFG } from './js/alertV2Core.js';
@@ -465,7 +465,8 @@ import { fetchYahooFundAum as _fetchYahooFundAumAuth } from './js/yahooFundAum.j
 import { todayUtc as _gefToday, cacheTtlMs as _gefTtl, reasonOf as _gefReason, fetchBlock as _gefFetchBlock, routeBody as _gefRouteBody, healthParts as _gefHealth, mergeTonnes as _gefMergeTonnes, tonnesBlock as _gefTonnesBlock } from './js/goldEtfFlowCore.js';
 import { fundPoint as _gefFundPoint } from './js/goldEtfSources.js';   // issuer files first (tonnes), Yahoo second (net assets only)
 import { saveCorrHistory as _corrSaveR2, restoreCorrHistory as _corrRestoreR2 } from './js/corrHistoryPersist.js';
-import { putJSON as _r2PutJSON, getJSON as _r2GetJSON, getBuffer as _r2GetBuffer, putBuffer as _r2PutBuffer, r2Configured as _r2Ok, listKeys as _r2ListKeys } from './js/r2Store.js';
+import { putJSON as _r2PutJSON, getJSON as _r2GetJSON, getBuffer as _r2GetBuffer, putBuffer as _r2PutBuffer, r2Configured as _r2Ok, listKeys as _r2ListKeys, getObjectStream as _r2GetObjectStream, headObject as _r2HeadObject } from './js/r2Store.js';
+import { makeClassAudioHandler, CLASS_AUDIO_RE } from './js/classAudio.js';
 import { INSTRUMENTS as _DL_INSTRUMENTS, HORIZONS as _DL_HORIZONS, closesFromCandles as _dlClosesFromCandles, issueRecord as _dlIssue, outcomeRecord as _dlOutcome, summarise as _dlSummarise } from './js/directionLedger.js';
 import { RESEARCH as _DL_RESEARCH, volFlags as _dlVolFlags, FX_CARRY_EUR_OFFSET as _DL_EUR_OFFSET, FX_CARRY_MAX_AGE_DAYS as _DL_RATE_MAX_AGE_DAYS } from './js/directionResearch.js';
 import { SAMEDAY_INSTRUMENTS as _BS_INSTRUMENTS, SAMEDAY_TARGETS as _BS_TARGETS, issueSameDay as _bsIssue, outcomeSameDay as _bsOutcome, summariseSameDay as _bsSummarise, midAt as _bsMidAt, sigmaDay as _bsSigmaDay, londonMs as _bsLondonMs, targetEndMs as _bsEndMs, isWeekday as _bsIsWeekday, MID_LOOKBACK_MS as _BS_LOOKBACK } from './js/directionLedger.js';   // bias-scoreboard same-day rows (forge/BIAS_SCOREBOARD_PREREG.md)
@@ -486,7 +487,7 @@ import { cmeBookContracts as _cmeBook, priceDigits as _priceDigits } from './js/
 import { buildOiProfile, buildProfileText, shiftProfilePrices, chunkText } from './js/oiProfile.js';   // OI Profile indicator export   // CME listed book → hedging contracts (FX, US30)
 import compression from 'compression';
 import { tfOf as _dbTfOf, clampDays as _dbClampDays, candlesUrl as _dbCandlesUrl, shapeCandles as _dbShape, describeBars as _dbDescribe } from './js/deskBarsCore.js';
-import { egressMiddleware, egressSnapshot, egressPersist } from './js/egressMeter.js';
+import { egressMiddleware, egressSnapshot, egressPersist, noteBytes as _egressNoteBytes } from './js/egressMeter.js';
 import { spreadProfileInit, spreadProfileSample, spreadProfileFlush, spreadProfileReport, MOTIF_UNIVERSE as _SPREAD_UNIVERSE } from './js/spreadProfile.js';
 import { loadM1Resampled as _loadM1ForAB } from './js/weeklyVolBacktestEngine.js';
 import { evaluateSessions, dailySessionContributions } from './js/forecastSessionResearch.js';
@@ -2121,6 +2122,11 @@ const TG_SENDERS = {
   aiSpend:           'Model spend: a note at every £5 (or the step set on Bot Config → AI models) spent on model calls in a UTC day, with the dearest jobs and the last call',
   deskAlertRules:    'Desk alert rules you set yourself: range used, Fed path move, data gone stale, a level touched, a weekend gap closed (one note per episode, at most 12 a day, descriptions not trade instructions)',
   deskAlerts:        'Desk alerts: world stress colour, options-skew extremes, fair value beyond 10%, carry/vol collapse, leading-indicator phase, speaker drift (context, not a signal)',
+  deskWatch:         'Desk watch: an early-warning state started, stopped or is getting close (a chain link broken, VIX above VIX3M, a claim firing; described state, not a call)',
+  releaseScorecard:  'Just printed: the release scorecard line for each scheduled print, from Railway (history, not a forecast)',
+  fiscalEvents:      'Fiscal events: the read of a new Treasury refunding or budget document (stance and supply, once per document)',
+  digest:            'Daily digest: the end-of-day summary note (the board, the lean record and the ranges)',
+  signalJournal:     'Signal journal: hourly digest of forecast-line touches, yield-spread entries and exits, and the 22:15 day summary (a journal, no orders)',
   qlikeLevels:       'QLIKE level alerts: price reached a QLIKE per-line p75/p90 level (once per level per session, quiet 22:00-07:00 London, at most 20 a day; a description of the range, not a signal)',
   // volatility_bot_v2 (the Python bot) checks this directly via ai_alert_cfg
   // (see its own tg_master_on doc) — unlike every other sender above, this
@@ -3511,9 +3517,26 @@ app.get('/api/telegram/senders', (_req, res) => {
     ok: true,
     master: { on: tgAllOn(), at: state.tgAll?.at ?? null },
     senders: Object.entries(TG_SENDERS).map(([key, label]) => ({
-      key, label, on: tgOn(key),
+      key, label, on: tgOn(key), switch: state.cfg?.tgMaster?.[key] !== false,
     })),
   });
+});
+
+// POST /api/telegram/senders { key, on } → flip ONE sender's switch (the Desk Terminal's Telegram feeds panel). Owner only. Merged into
+// ai_alert_cfg.tgMaster in KV (the same store the ⚙ Alerts modal writes) and applied at once, not at the next 60 s reload.
+app.post('/api/telegram/senders', async (req, res) => {
+  if (deskSessionRole(req) !== 'owner') return res.status(403).json({ ok: false, error: 'owner only' });
+  const { key, on } = req.body ?? {};
+  if (!Object.hasOwn(TG_SENDERS, key) || typeof on !== 'boolean') return res.status(400).json({ ok: false, error: 'send { "key": <a sender>, "on": true|false }' });
+  try {
+    let env = {}; try { env = JSON.parse(await kv.get('ai_alert_cfg') ?? '{}') ?? {}; } catch { env = {}; }
+    const data = { ...(env.data ?? {}) };
+    data.tgMaster = _tgApplySwitch(data.tgMaster, key, on);
+    await kv.put('ai_alert_cfg', JSON.stringify({ ...env, data, timestamp: Date.now() }));
+    state.cfg = { ...(state.cfg ?? {}), tgMaster: data.tgMaster };
+    console.log(`[TG] ${key} switched ${on ? 'ON' : 'OFF'} (terminal)`);
+    res.json({ ok: true, key, on, master: tgAllOn() });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
 // GET /api/telegram/master → { ok, on, at }: the master kill switch for every Telegram message (default on).
@@ -4564,7 +4587,7 @@ async function _releaseScorecardTick() {
       g.at = new Date().toISOString();
       await _snapUpdateDay(day, async r => { r.scorecards = [...(r.scorecards ?? []).filter(c => c.key !== g.key), g].slice(-20); if (call) { r.calls = r.calls ?? {}; r.calls[g.key] = call; } });
       // one Telegram line per event, from Railway
-      if (state.tg?.token && state.tg?.chatId && svcEnabled('releaseScorecard')) {
+      if (state.tg?.token && state.tg?.chatId && svcEnabled('releaseScorecard') && tgOn('releaseScorecard')) {
         const txt = `📊 <b>Just printed</b> · ${new Date(g.ms).toISOString().slice(11, 16)} UTC\n` + _scFormat(g, { html: true });
         await sendTelegram(state.tg.token, state.tg.chatId, txt);
       }
@@ -4788,7 +4811,7 @@ async function _deskWatchTick(opts = {}) {
     let sent = false;
     if (!firstPass && (started.length || stopped.length || approaching.length) && !opts.silent) {
       const msg = _formatWatchTelegram({ started, stopped, approaching });
-      if (msg && state.tg?.token && state.tg?.chatId) sent = await sendTelegram(state.tg.token, state.tg.chatId, msg);
+      if (msg && tgOn('deskWatch') && state.tg?.token && state.tg?.chatId) sent = await sendTelegram(state.tg.token, state.tg.chatId, msg);
     }
     await kv.put(_WATCH_KV, JSON.stringify({ states, gauges, log: store.log, updatedAt: nowIso }));
     _watchLast = { at: Date.now(), states, started: started.map(t => t.id), stopped: stopped.map(t => t.id), approaching: approaching.map(t => t.id), sent, firstPass, error: null };
@@ -5222,7 +5245,7 @@ async function _deskTrial(date, n, job) {
   for (let i = 0; i < n; i++) {
     job.stage = `run ${i + 1} of ${n}`;
     const run = await _runDesk({
-      pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
+      pack, roles, ledger: _DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
       bookRisk: _bkrDraftRead, exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4), styleExamples: [],
       parseJson: (txt, label) => _parseModelJson(txt, label),
       callModel: async ({ task, system, prompt, maxTokens, label }) => {
@@ -9004,7 +9027,8 @@ _mbRoute('/api/copper-gold', 'coppergold', 6, async () => {
 // js/terminal/macroModelsView.js. Only series the server already fetches elsewhere (OANDA daily closes, FRED incl. the IMF commodity table,
 // BIS EER, Bundesbank, MoF, BoE) and the KV stores the CPI and labour engines keep. Description, not signals: never in the Desk Pack.
 // GET /api/tot-board: AUD, NZD, CAD, NOK against an export-weighted commodity index (js/termsOfTradeCore.js). Cached 12 h.
-_mbRoute('/api/tot-board', 'totboard', 12, async () => {
+// _totBoardBuild is also read in-process by /api/fx-factors (the Terms of trade column), through the same 'totboard' cache.
+const _totBoardBuild = async () => {
   const TOT = await import('./js/termsOfTradeCore.js'), errors = {}, series = {}, fx = {};
   const keys = [...new Set(Object.values(TOT.TOT_BASKETS).flatMap(b => b.parts.map(p => p.series)).filter(Boolean))];
   await Promise.all(keys.map(async k => {
@@ -9014,7 +9038,8 @@ _mbRoute('/api/tot-board', 'totboard', 12, async () => {
   await Promise.all(Object.values(TOT.TOT_BASKETS).map(async b => { try { fx[b.fx.sym] = await _gbD1(b.fx.sym, 1300); } catch (e) { errors[b.fx.sym] = e.message; } }));
   const board = TOT.totBoard({ series, fx, today: _dpLondonDate(Date.now()), errors });
   return { ok: board.rows.some(r => r.ok), fetchedAt: new Date().toISOString(), ...board };
-});
+};
+_mbRoute('/api/tot-board', 'totboard', 12, _totBoardBuild);
 // GET /api/fci-board: financial conditions for the US, the euro area, the UK and Japan (js/financialConditionsCore.js). Cached 6 h.
 _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
   const FCI = await import('./js/financialConditionsCore.js'), errors = {}, series = {};
@@ -14261,7 +14286,7 @@ async function _fiscalCheck(reason, { force = false, only = null } = {}) {
     const errorRetry = !!st?.error && (force || Date.now() - (Date.parse(st.generatedAt) || 0) > 6 * 3600_000);
     if (rd.ready && (newSinceRead || errorRetry)) {
       const out = await _fiscalAnalyse(ev, docs); row.analysed = true; row.analysisError = out.error;
-      if (state.tg?.token && state.tg?.chatId && svcEnabled('fiscalEvents') && out.analysis?.headline && !st?.analysis && Date.now() - ev.ms < 2 * 86400_000) {
+      if (state.tg?.token && state.tg?.chatId && svcEnabled('fiscalEvents') && tgOn('fiscalEvents') && out.analysis?.headline && !st?.analysis && Date.now() - ev.ms < 2 * 86400_000) {
         const nums = out.rows.slice(0, 4).map(r => `${r.label}: <b>${r.value}</b>${r.change ? ` (${r.change})` : ''}`).join('\n');
         await sendTelegram(state.tg.token, state.tg.chatId, `🏛 <b>${ev.title}</b>: ${out.analysis.stance ?? ''} · supply ${out.analysis.supply ?? '?'}\n${out.analysis.headline}\n${nums}\nfiscal-events.html`).catch(() => {});
       }
@@ -23758,7 +23783,7 @@ async function _sendDigest({ dry = false } = {}) {
   const d = await _buildDigest();
   if (!dry) {
     await _snapUpdateDay(d.day, async r => { r.digest = d.text; r.digestAt = new Date().toISOString(); if (!r.ranges?.length) r.ranges = d.ranges; });
-    if (state.tg?.token && state.tg?.chatId && svcEnabled('digest')) await sendTelegram(state.tg.token, state.tg.chatId, d.text);
+    if (state.tg?.token && state.tg?.chatId && svcEnabled('digest') && tgOn('digest')) await sendTelegram(state.tg.token, state.tg.chatId, d.text);
     _digestSentDay = d.day;
   }
   return d;
@@ -32896,7 +32921,7 @@ function _sjTradingDays(fromDate, toDate) {
   return n;
 }
 async function _sjSend(text) {
-  if (!text || !state.tg?.token || !state.tg?.chatId || state.cfg?.serverEnabled === false) return false;
+  if (!text || !tgOn('signalJournal') || !state.tg?.token || !state.tg?.chatId || state.cfg?.serverEnabled === false) return false;
   return sendTelegram(state.tg.token, state.tg.chatId, text).catch(() => false);
 }
 const _sjSessionBars = (bars, date) => bars.filter(b => { const p = _lrLondonParts(b.t); return p.date === date && p.hour < 22; });
@@ -40726,7 +40751,8 @@ app.get('/api/world-monitor', async (_req, res) => {
     }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
-// GET /api/fx-factors: the G10 FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprises, risk beta;
+// GET /api/fx-factors: the G10 FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprises, risk beta,
+// terms of trade for AUD/NZD/CAD from the /api/tot-board build;
 // an equal-weight composite with coverage) for the Currencies tab, built in js/terminal/factorScorecardCore.js from data this server already
 // holds: /api/policy-rates, the /api/global-yields series, /api/fair-value (BIS REER), the OANDA daily closes the World tab caches, the COT
 // state, the surprise store and the OANDA retail book, plus FRED VIXCLS for the VIX beta. Every input carries its as-of date. Descriptive only:
@@ -40736,7 +40762,7 @@ async function _fxFactorsBuild() {
   const FS = await import('./js/terminal/factorScorecardCore.js');
   const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
   const syms = [...Object.values(FS.USD_LEG).map(([s]) => s), 'SPX500_USD'];
-  const [pr, yields, fv, cot, surprise, retail, vix, ...bars] = await Promise.all([
+  const [pr, yields, fv, cot, surprise, retail, vix, tot, ...bars] = await Promise.all([
     safe('policy rates', () => _policyRatesNow()),
     safe('yields', () => _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw)),
     safe('fair value', async () => { const r = await _dpFetchFeed({ path: 'fair-value', timeoutMs: 120_000 }); if (!r.json?.ok) throw new Error(r.json?.error ?? r.error ?? `HTTP ${r.httpStatus}`); return r.json; }),
@@ -40749,11 +40775,12 @@ async function _fxFactorsBuild() {
       return { longPct: out, at };
     }),
     safe('VIX', () => _mbCached('fxf_vix', 6, () => _mbFred('VIXCLS', 0.6))),
+    safe('terms of trade', () => _mbCached('totboard', 12, _totBoardBuild)),
     ...syms.map(s => safe(`OANDA ${s}`, () => _wbBars(s))),
   ]);
   const fxBars = Object.fromEntries(syms.slice(0, -1).map((s, i) => [s, bars[i] ?? []]));
   const b = FS.buildScorecard({ policyRates: pr?.rates, y2: Object.fromEntries(Object.entries(yields?.series ?? {}).map(([c, v]) => [c, v.y2])), fairValueRows: fv?.rows, fxBars,
-    spx: bars.at(-1) ?? [], vix, cot, retail: retail?.longPct, surprise: surprise?.byCcy }, { evidence: _DESK_EVIDENCE, now: new Date().toISOString() });
+    spx: bars.at(-1) ?? [], vix, cot, retail: retail?.longPct, surprise: surprise?.byCcy, totRows: tot?.rows }, { evidence: _DESK_EVIDENCE, now: new Date().toISOString() });
   const sources = {
     carry: { from: '/api/policy-rates', fetchedAt: pr?.fetchedAt ?? null, note: 'each bank\'s own published policy rate; the Fed is the midpoint of its target range' },
     ratesMom: { from: '/api/global-yields series', fetchedAt: yields?.at ? new Date(yields.at).toISOString() : null, note: 'FRED DGS2 (US), Bundesbank 2y (EUR), BoE 5y par (UK), MoF (JP), Bank of Canada, RBA; none for NZ or CH' },
@@ -40762,6 +40789,7 @@ async function _fxFactorsBuild() {
     positioning: { from: '/api/cot-state', reportDate: cot?.reportDate ?? null, retailAt: retail?.at ?? null, note: 'CFTC, percentile against its own history; retail = OANDA position book, % of accounts long' },
     surprise: { from: '/api/econ-surprise index', note: 'ForexFactory consensus; FRED vintage actuals for the US' },
     risk: { from: 'OANDA daily closes (FX legs and SPX500_USD); FRED VIXCLS', days: b.riskDays, vixLast: Array.isArray(vix) ? vix.at(-1)?.date ?? null : null },
+    tot: { from: '/api/tot-board (js/termsOfTradeCore.js), read in-process', fetchedAt: tot?.fetchedAt ?? null, note: 'export-weighted commodity index, z against its own three years; AUD, NZD, CAD only' },
   };
   return { ...b, sources, errors };
 }
@@ -47943,6 +47971,13 @@ if (HIDE_CLASS_EDUCATION) {
   });
 }
 
+// Class narration (theory-lab/class/audio/<slug>.m4a) is not in git or the image: it is streamed from R2 with Range
+// passed through (js/classAudio.js), unless the file exists locally. Registered AFTER the class gate above, so a
+// non-admin still gets its 404 while classes are hidden.
+app.get(CLASS_AUDIO_RE, makeClassAudioHandler({
+  root: __dirname, getObjectStream: _r2GetObjectStream, headObject: _r2HeadObject, noteBytes: _egressNoteBytes,
+}));
+
 // Every Theory Lab page for a non-admin reader goes through the same rewrites, so no
 // desk block survives on any page (lessons, visual guides, hub, stories, paths,
 // capstones). Admins fall through to the handlers below / static files unchanged.
@@ -48022,9 +48057,39 @@ if (HIDE_DRILL_PRACTICE) {
 // main-zone; only the requested ids and only the public fields go out -- never
 // the ledger's `doc` paths. Its `use` line (how the desk may use a finding) goes to the
 // education admin only, never to a shared-password reader.
+// ?lessons=1 (the admin's All-lessons table, theory-lab/assets/library.js): per lesson, the ledger ids its verdict
+// boxes cite with their CURRENT verdicts, its read time and self-test size (the admin-only lessons are missing from
+// the public generated indexes), and which lessons have a narrated class. Read from the lesson files once per 10 min.
+let _tlLessonMap = null, _tlLessonMapAt = 0;
+function tlLessonMap() {
+  if (_tlLessonMap && Date.now() - _tlLessonMapAt < 600_000) return _tlLessonMap;
+  const dir = path.join(__dirname, 'theory-lab', 'lessons'), lessons = {};
+  for (const f of fs.readdirSync(dir)) {
+    if (!/^[a-z0-9-]+\.html$/.test(f) || f.endsWith('-micro.html')) continue;
+    const html = fs.readFileSync(path.join(dir, f), 'utf8');
+    const ids = [...new Set([...html.matchAll(/data-evidence="([a-z0-9-]{1,64})"/g)].map(m => m[1]))];
+    const min = +((html.match(/~?(\d{1,3})\s*min read/) || [])[1] || 0) || null;
+    lessons[f.slice(0, -5)] = { ids, min, q: (html.match(/<details class="tl-quiz"/g) || []).length };
+  }
+  let classes = [];
+  try { classes = fs.readdirSync(path.join(__dirname, 'theory-lab', 'class')).filter(f => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.timing.json')).map(f => f.slice(0, -5)); } catch {}
+  _tlLessonMap = { lessons, classes }; _tlLessonMapAt = Date.now();
+  return _tlLessonMap;
+}
 app.get('/theory-lab/desk-verdicts.json', (req, res) => {
   if (HIDE_DESK_EDUCATION && !isEducationAdmin(req)) return res.status(404).json({ error: 'not found' });
-  const ids = String(req.query.ids || '').split(',').filter(id => /^[a-z0-9-]{1,64}$/.test(id)).slice(0, 60);
+  if (req.query.lessons === '1') {
+    const m = tlLessonMap(), byId = new Map(_DESK_EVIDENCE.map(e => [e.id, e])), lessons = {};
+    for (const [slug, l] of Object.entries(m.lessons)) {
+      const ev = l.ids.map(id => byId.get(id)).filter(Boolean).map(e => {
+        const o = { id: e.id, verdict: e.verdict, date: e.date }; const au = _EVIDENCE_AUDIT[e.id]; if (au) o.audit = au.status; return o;
+      });
+      lessons[slug] = { ev, min: l.min, q: l.q };
+    }
+    const classes = HIDE_CLASS_EDUCATION && !isEducationAdmin(req) ? [] : m.classes;
+    return res.set('Cache-Control', 'no-cache').json({ lessons, classes });
+  }
+  const ids =String(req.query.ids || '').split(',').filter(id => /^[a-z0-9-]{1,64}$/.test(id)).slice(0, 60);
   const admin = isEducationAdmin(req);
   const entries = {};
   for (const e of _DESK_EVIDENCE) {

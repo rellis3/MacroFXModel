@@ -1,0 +1,1951 @@
+{
+ "slug": "institutional-factor-marginal-component-var",
+ "hash": "6f269aa4",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1160.301,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.349,
+     "Here's a risk report."
+    ],
+    [
+     4.629,
+     9.408,
+     "It says our book could lose about $6,272 on a bad day."
+    ],
+    [
+     9.688,
+     12.397,
+     "That figure is the value at risk, or VaR."
+    ]
+   ],
+   "end": 12.397
+  },
+  {
+   "start": 13.147,
+   "sents": [
+    [
+     13.147,
+     20.337,
+     "VaR at 95% means: a loss so big that you only expect to exceed it on about 5 days in every 100."
+    ]
+   ],
+   "end": 20.337
+  },
+  {
+   "start": 21.087,
+   "sents": [
+    [
+     21.087,
+     24.5,
+     "The first thing the boss asks is never, is that a big number?"
+    ],
+    [
+     24.78,
+     26.636,
+     "It's, where is it coming from?"
+    ]
+   ],
+   "end": 26.636
+  },
+  {
+   "start": 27.386,
+   "sents": [
+    [
+     27.386,
+     29.434,
+     "One number can't answer that."
+    ],
+    [
+     29.714,
+     35.047,
+     "It was built from every position and every correlation at once, and it threw away who did what."
+    ],
+    [
+     35.327,
+     37.738,
+     "This class is about getting that back."
+    ]
+   ],
+   "end": 37.738
+  },
+  {
+   "start": 39.038,
+   "sents": [
+    [
+     39.038,
+     40.681,
+     "Think of a group dinner."
+    ],
+    [
+     40.961,
+     42.731,
+     "The bill is one number."
+    ],
+    [
+     43.011,
+     46.659,
+     "Useful for what the table owes, useless for who should pay what."
+    ]
+   ],
+   "end": 46.659
+  },
+  {
+   "start": 47.409,
+   "sents": [
+    [
+     47.409,
+     49.607,
+     "Splitting it evenly is lazy."
+    ],
+    [
+     49.887,
+     54.367,
+     "That's like pretending every position adds the same risk, whatever its size."
+    ]
+   ],
+   "end": 54.367
+  },
+  {
+   "start": 55.117,
+   "sents": [
+    [
+     55.117,
+     58.487,
+     "The honest way is to itemise what each person ordered."
+    ],
+    [
+     58.767,
+     62.394,
+     "Do it consistently, and the shares add up to the bill exactly."
+    ],
+    [
+     62.674,
+     65.383,
+     "Nothing left over, nothing counted twice."
+    ]
+   ],
+   "end": 65.383
+  },
+  {
+   "start": 66.133,
+   "sents": [
+    [
+     66.133,
+     68.821,
+     "Component VaR is that itemised bill."
+    ],
+    [
+     69.101,
+     75.139,
+     "Marginal VaR is a smaller question: if I ordered one more side dish, how much would my share go up?"
+    ]
+   ],
+   "end": 75.139
+  },
+  {
+   "start": 76.439,
+   "sents": [
+    [
+     76.439,
+     77.953,
+     "Here's the history."
+    ],
+    [
+     78.233,
+     85.593,
+     "In 1994, JP Morgan published RiskMetrics, and banks began reporting a single firm-wide VaR."
+    ],
+    [
+     85.873,
+     91.527,
+     "In 1996, the Basel rules let banks use their own VaR models for capital."
+    ]
+   ],
+   "end": 91.527
+  },
+  {
+   "start": 92.277,
+   "sents": [
+    [
+     92.277,
+     94.325,
+     "The next question was obvious."
+    ],
+    [
+     94.605,
+     97.485,
+     "Which desk or position is driving that number?"
+    ],
+    [
+     97.765,
+     99.791,
+     "A total alone couldn't say."
+    ]
+   ],
+   "end": 99.791
+  },
+  {
+   "start": 100.541,
+   "sents": [
+    [
+     100.541,
+     105.896,
+     "In 1996, Robert Litterman at Goldman Sachs wrote Hot Spots and Hedges."
+    ],
+    [
+     106.176,
+     111.061,
+     "And Mark Garman's articles in Risk magazine set out marginal and component VaR."
+    ]
+   ],
+   "end": 111.061
+  },
+  {
+   "start": 111.811,
+   "sents": [
+    [
+     111.811,
+     117.87,
+     "Because the pieces add up exactly, banks could hand out risk limits and capital by desk and by factor."
+    ],
+    [
+     118.15,
+     123.505,
+     "Today every risk report lists contribution to VaR, and it's the basis of risk budgeting."
+    ]
+   ],
+   "end": 123.505
+  },
+  {
+   "start": 124.805,
+   "sents": [
+    [
+     124.805,
+     127.407,
+     "Now a real example, the lesson's own."
+    ],
+    [
+     127.687,
+     130.482,
+     "A small FX book with three positions."
+    ]
+   ],
+   "end": 130.482
+  },
+  {
+   "start": 131.232,
+   "sents": [
+    [
+     131.232,
+     134.475,
+     "A is long $100,000."
+    ],
+    [
+     134.755,
+     137.656,
+     "Long means you own it and gain if it rises."
+    ],
+    [
+     137.936,
+     142.075,
+     "Its volatility, the typical size of a daily move, is 2%."
+    ]
+   ],
+   "end": 142.075
+  },
+  {
+   "start": 142.825,
+   "sents": [
+    [
+     142.825,
+     149.715,
+     "B is long $150,000, with a daily volatility of 1.5%."
+    ]
+   ],
+   "end": 149.715
+  },
+  {
+   "start": 150.465,
+   "sents": [
+    [
+     150.465,
+     153.495,
+     "C is short $50,000."
+    ],
+    [
+     153.775,
+     156.74,
+     "Short means you've sold it, so you gain if it falls."
+    ],
+    [
+     157.02,
+     159.068,
+     "We write that as a minus sign."
+    ],
+    [
+     159.348,
+     161.716,
+     "Its volatility is 3%."
+    ]
+   ],
+   "end": 161.716
+  },
+  {
+   "start": 162.466,
+   "sents": [
+    [
+     162.466,
+     166.839,
+     "Correlation says how two things move together, from minus one to plus one."
+    ],
+    [
+     167.119,
+     169.274,
+     "A and B: 0.30."
+    ],
+    [
+     169.554,
+     172.071,
+     "A and C: minus 0.20."
+    ],
+    [
+     172.351,
+     174.549,
+     "B and C: 0.10."
+    ]
+   ],
+   "end": 174.549
+  },
+  {
+   "start": 175.849,
+   "sents": [
+    [
+     175.849,
+     180.201,
+     "To get a clean formula, the lesson makes one honest simplifying assumption."
+    ],
+    [
+     180.481,
+     186.646,
+     "Daily returns follow a bell curve, the normal distribution, with an average of about zero over one day."
+    ]
+   ],
+   "end": 186.646
+  },
+  {
+   "start": 187.396,
+   "sents": [
+    [
+     187.396,
+     190.596,
+     "The worst 5% of days sit out in the left tail."
+    ],
+    [
+     190.876,
+     196.231,
+     "The line that cuts them off is 1.645 standard deviations below zero."
+    ]
+   ],
+   "end": 196.231
+  },
+  {
+   "start": 196.981,
+   "sents": [
+    [
+     196.981,
+     201.866,
+     "So VaR is just that number, z, times the portfolio's volatility, sigma p."
+    ],
+    [
+     202.146,
+     206.242,
+     "At 99%, z would be 2.326 instead."
+    ]
+   ],
+   "end": 206.242
+  },
+  {
+   "start": 206.992,
+   "sents": [
+    [
+     206.992,
+     210.128,
+     "Real returns have fatter tails than a bell curve."
+    ],
+    [
+     210.408,
+     213.203,
+     "The Extreme Value Theory lesson is for that."
+    ],
+    [
+     213.483,
+     217.472,
+     "Here we accept the bell curve, and in exchange we get a clean split."
+    ]
+   ],
+   "end": 217.472
+  },
+  {
+   "start": 218.772,
+   "sents": [
+    [
+     218.772,
+     224.724,
+     "Portfolio volatility needs a table called the covariance matrix, written with a capital sigma."
+    ],
+    [
+     225.004,
+     229.271,
+     "It says how much each position wobbles, and how each pair wobbles together."
+    ]
+   ],
+   "end": 229.271
+  },
+  {
+   "start": 230.021,
+   "sents": [
+    [
+     230.021,
+     233.711,
+     "Each entry is the correlation times the two volatilities."
+    ],
+    [
+     233.991,
+     241.906,
+     "For A and B, that's 0.30 times 0.02 times 0.015, which is 0.00009."
+    ]
+   ],
+   "end": 241.906
+  },
+  {
+   "start": 242.656,
+   "sents": [
+    [
+     242.656,
+     247.285,
+     "Down the diagonal are each position's own variance, its volatility squared."
+    ],
+    [
+     247.565,
+     251.64,
+     "A's is 0.02 squared, or 0.0004."
+    ]
+   ],
+   "end": 251.64
+  },
+  {
+   "start": 252.39,
+   "sents": [
+    [
+     252.39,
+     254.758,
+     "Fill in the other pairs the same way."
+    ],
+    [
+     255.038,
+     258.643,
+     "A with C is negative, because their correlation is negative."
+    ]
+   ],
+   "end": 258.643
+  },
+  {
+   "start": 259.943,
+   "sents": [
+    [
+     259.943,
+     261.693,
+     "Now the key ingredient."
+    ],
+    [
+     261.973,
+     266.837,
+     "For each position, take its row of the table and multiply by the whole book's sizes."
+    ],
+    [
+     267.117,
+     270.53,
+     "That gives a number written sigma w, for that position."
+    ]
+   ],
+   "end": 270.53
+  },
+  {
+   "start": 271.28,
+   "sents": [
+    [
+     271.28,
+     276.4,
+     "For A: 0.0004 times 100,000 is 40."
+    ],
+    [
+     276.68,
+     283.464,
+     "Plus 0.00009 times 150,000, which is 13.5."
+    ],
+    [
+     283.744,
+     289.525,
+     "Plus minus 0.00012 times minus 50,000, which is 6."
+    ],
+    [
+     289.805,
+     292.045,
+     "Total, 59.5."
+    ]
+   ],
+   "end": 292.045
+  },
+  {
+   "start": 292.795,
+   "sents": [
+    [
+     292.795,
+     295.462,
+     "The same for B gives 40.5."
+    ],
+    [
+     295.742,
+     302.099,
+     "And for C: minus 12, plus 6.75, minus 45, which is minus 50.25."
+    ]
+   ],
+   "end": 302.099
+  },
+  {
+   "start": 302.849,
+   "sents": [
+    [
+     302.849,
+     304.193,
+     "What does it mean?"
+    ],
+    [
+     304.473,
+     309.721,
+     "It's how much each position moves together with the whole portfolio, its own wobble included."
+    ],
+    [
+     310.001,
+     312.647,
+     "It will be the heart of everything that follows."
+    ]
+   ],
+   "end": 312.647
+  },
+  {
+   "start": 313.947,
+   "sents": [
+    [
+     313.947,
+     316.528,
+     "Next, the portfolio's total variance."
+    ],
+    [
+     316.808,
+     320.669,
+     "Multiply each position's size by its sigma w, and add."
+    ]
+   ],
+   "end": 320.669
+  },
+  {
+   "start": 321.419,
+   "sents": [
+    [
+     321.419,
+     334.091,
+     "That's 100,000 times 59.5, plus 150,000 times 40.5, plus minus 50,000 times minus 50.25."
+    ],
+    [
+     334.371,
+     338.211,
+     "Altogether, 14,537,500."
+    ]
+   ],
+   "end": 338.211
+  },
+  {
+   "start": 338.961,
+   "sents": [
+    [
+     338.961,
+     345.681,
+     "Take the square root, and the portfolio's volatility in dollars is about $3,813 a day."
+    ]
+   ],
+   "end": 345.681
+  },
+  {
+   "start": 346.431,
+   "sents": [
+    [
+     346.431,
+     352.021,
+     "Multiply by 1.645, and VaR is $6,272."
+    ],
+    [
+     352.301,
+     354.583,
+     "That's the one number on the report."
+    ]
+   ],
+   "end": 354.583
+  },
+  {
+   "start": 355.883,
+   "sents": [
+    [
+     355.883,
+     358.55,
+     "Now the first new tool: marginal VaR."
+    ],
+    [
+     358.83,
+     363.971,
+     "Add one more dollar to one position, hold everything else still, and ask how much VaR moves."
+    ]
+   ],
+   "end": 363.971
+  },
+  {
+   "start": 364.721,
+   "sents": [
+    [
+     364.721,
+     369.991,
+     "In maths, that's a partial derivative: the slope of VaR in the direction of one position."
+    ]
+   ],
+   "end": 369.991
+  },
+  {
+   "start": 370.741,
+   "sents": [
+    [
+     370.741,
+     378.143,
+     "Working the slope out, using the chain rule, gives z, times that position's sigma w, divided by portfolio volatility."
+    ]
+   ],
+   "end": 378.143
+  },
+  {
+   "start": 378.893,
+   "sents": [
+    [
+     378.893,
+     385.869,
+     "For A: 1.645 times 59.5, divided by 3,812.81."
+    ],
+    [
+     386.149,
+     389.051,
+     "That's about 0.02567."
+    ],
+    [
+     389.331,
+     393.064,
+     "Each extra dollar of A adds about 2.6 cents of VaR."
+    ]
+   ],
+   "end": 393.064
+  },
+  {
+   "start": 393.814,
+   "sents": [
+    [
+     393.814,
+     396.971,
+     "For B, it's 0.01747."
+    ],
+    [
+     397.251,
+     400.579,
+     "For C, it's minus 0.02168."
+    ]
+   ],
+   "end": 400.579
+  },
+  {
+   "start": 401.329,
+   "sents": [
+    [
+     401.329,
+     403.207,
+     "Notice what it is not."
+    ],
+    [
+     403.487,
+     405.769,
+     "It's a sensitivity, a what-if."
+    ],
+    [
+     406.049,
+     409.868,
+     "It doesn't yet say how much of today's VaR belongs to each position."
+    ]
+   ],
+   "end": 409.868
+  },
+  {
+   "start": 411.168,
+   "sents": [
+    [
+     411.168,
+     413.707,
+     "C's marginal VaR is negative."
+    ],
+    [
+     413.987,
+     419.768,
+     "It's measured per dollar added to C's size, and C's size is minus 50,000."
+    ],
+    [
+     420.048,
+     424.016,
+     "So if you buy back one dollar of C's short, does VaR go up or down?"
+    ],
+    [
+     424.296,
+     425.917,
+     "Pause and decide."
+    ]
+   ],
+   "end": 425.917,
+   "ask": {
+    "q": "Buying back $1 of C's short moves w_C up by 1. Does VaR rise or fall?",
+    "at": 425.917,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 434.667,
+   "sents": [
+    [
+     434.667,
+     438.486,
+     "Adding a dollar to w C means buying back a dollar of the short."
+    ],
+    [
+     438.766,
+     443.097,
+     "VaR changes by minus 0.02168 for that dollar."
+    ],
+    [
+     443.377,
+     445.617,
+     "So VaR falls, by about 2 cents."
+    ]
+   ],
+   "end": 445.617
+  },
+  {
+   "start": 446.367,
+   "sents": [
+    [
+     446.367,
+     447.22,
+     "Why?"
+    ],
+    [
+     447.5,
+     452.065,
+     "Owning C moves against A, a correlation of minus 0.20."
+    ],
+    [
+     452.345,
+     454.031,
+     "Being short flips that."
+    ],
+    [
+     454.311,
+     458.983,
+     "A short in C moves with A, at plus 0.20, so it adds to A's risk."
+    ]
+   ],
+   "end": 458.983
+  },
+  {
+   "start": 459.733,
+   "sents": [
+    [
+     459.733,
+     461.589,
+     "A correction to the lesson."
+    ],
+    [
+     461.869,
+     464.322,
+     "Its text calls C a partial hedge of A."
+    ],
+    [
+     464.602,
+     469.082,
+     "With these numbers it isn't: the short adds risk, and buying it back lowers VaR."
+    ]
+   ],
+   "end": 469.082
+  },
+  {
+   "start": 470.382,
+   "sents": [
+    [
+     470.382,
+     472.665,
+     "Now the step that makes this useful."
+    ],
+    [
+     472.945,
+     476.699,
+     "Multiply each position's marginal VaR by its own size."
+    ],
+    [
+     476.979,
+     479.966,
+     "That's component VaR, its slice of today's VaR."
+    ]
+   ],
+   "end": 479.966
+  },
+  {
+   "start": 480.716,
+   "sents": [
+    [
+     480.716,
+     488.481,
+     "For A: 100,000 times 0.02567 is about $2,567."
+    ]
+   ],
+   "end": 488.481
+  },
+  {
+   "start": 489.231,
+   "sents": [
+    [
+     489.231,
+     497.679,
+     "For B: 150,000 times 0.01747 is about $2,621."
+    ]
+   ],
+   "end": 497.679
+  },
+  {
+   "start": 498.429,
+   "sents": [
+    [
+     498.429,
+     499.581,
+     "Now C."
+    ],
+    [
+     499.861,
+     506.795,
+     "Its size is minus 50,000, and its marginal VaR is minus 0.02168."
+    ],
+    [
+     507.075,
+     509.677,
+     "Is C's slice positive or negative?"
+    ],
+    [
+     509.957,
+     511.579,
+     "Pause and decide."
+    ]
+   ],
+   "end": 511.579,
+   "ask": {
+    "q": "C: size −50,000, marginal VaR −0.02168. Is its slice positive or negative?",
+    "at": 511.579,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 519.329,
+   "sents": [
+    [
+     519.329,
+     521.59,
+     "Minus times minus is plus."
+    ],
+    [
+     521.87,
+     525.411,
+     "C's slice is about plus $1,084."
+    ],
+    [
+     525.691,
+     528.145,
+     "A short position can still add risk."
+    ]
+   ],
+   "end": 528.145
+  },
+  {
+   "start": 529.445,
+   "sents": [
+    [
+     529.445,
+     532.069,
+     "Here's a question that unlocks the whole trick."
+    ],
+    [
+     532.349,
+     535.954,
+     "Suppose you doubled every position, keeping the mix the same."
+    ],
+    [
+     536.234,
+     537.791,
+     "What happens to VaR?"
+    ],
+    [
+     538.071,
+     539.693,
+     "Pause and decide."
+    ]
+   ],
+   "end": 539.693,
+   "ask": {
+    "q": "Double every position, same mix. What happens to VaR?",
+    "at": 539.693,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 547.443,
+   "sents": [
+    [
+     547.443,
+     549.107,
+     "It exactly doubles."
+    ],
+    [
+     549.387,
+     554.528,
+     "From $6,272 to $12,544."
+    ],
+    [
+     554.808,
+     556.024,
+     "Here's why."
+    ]
+   ],
+   "end": 556.024
+  },
+  {
+   "start": 556.774,
+   "sents": [
+    [
+     556.774,
+     559.739,
+     "Scale every position by a number called lambda."
+    ],
+    [
+     560.019,
+     564.627,
+     "Inside the square root, lambda appears twice, so it comes out as lambda squared."
+    ]
+   ],
+   "end": 564.627
+  },
+  {
+   "start": 565.377,
+   "sents": [
+    [
+     565.377,
+     568.364,
+     "The square root of lambda squared is just lambda."
+    ],
+    [
+     568.644,
+     571.865,
+     "So VaR of lambda w is lambda times VaR."
+    ]
+   ],
+   "end": 571.865
+  },
+  {
+   "start": 572.615,
+   "sents": [
+    [
+     572.615,
+     576.733,
+     "A function that scales like this is called homogeneous of degree one."
+    ],
+    [
+     577.013,
+     579.487,
+     "That's the property Euler's theorem needs."
+    ]
+   ],
+   "end": 579.487
+  },
+  {
+   "start": 580.787,
+   "sents": [
+    [
+     580.787,
+     585.779,
+     "Start from the scaling rule: f of lambda w equals lambda times f of w."
+    ]
+   ],
+   "end": 585.779
+  },
+  {
+   "start": 586.529,
+   "sents": [
+    [
+     586.529,
+     588.407,
+     "Now nudge lambda a little."
+    ],
+    [
+     588.687,
+     595.257,
+     "On the left, every position grows by its own size, so f changes by each size times its slope, added up."
+    ],
+    [
+     595.537,
+     598.524,
+     "On the right, f changes by f of w."
+    ]
+   ],
+   "end": 598.524
+  },
+  {
+   "start": 599.274,
+   "sents": [
+    [
+     599.274,
+     601.983,
+     "Set lambda to one, and that's Euler's theorem."
+    ],
+    [
+     602.263,
+     606.125,
+     "Size times slope, summed over every position, gives back the whole."
+    ],
+    [
+     606.405,
+     607.642,
+     "Not roughly."
+    ],
+    [
+     607.922,
+     609.053,
+     "Exactly."
+    ]
+   ],
+   "end": 609.053
+  },
+  {
+   "start": 609.803,
+   "sents": [
+    [
+     609.803,
+     621.899,
+     "Check it: $2,567.07 plus $2,621.00 plus $1,083.99 is $6,272.07."
+    ],
+    [
+     622.179,
+     623.352,
+     "To the cent."
+    ]
+   ],
+   "end": 623.352
+  },
+  {
+   "start": 624.652,
+   "sents": [
+    [
+     624.652,
+     626.081,
+     "Here's the picture."
+    ],
+    [
+     626.361,
+     629.113,
+     "Stack the three slices on top of each other."
+    ]
+   ],
+   "end": 629.113
+  },
+  {
+   "start": 629.863,
+   "sents": [
+    [
+     629.863,
+     632.637,
+     "Next to them, put the single total VaR bar."
+    ],
+    [
+     632.917,
+     635.221,
+     "They reach exactly the same height."
+    ]
+   ],
+   "end": 635.221
+  },
+  {
+   "start": 635.971,
+   "sents": [
+    [
+     635.971,
+     641.88,
+     "As shares: A is about 41%, B about 42%, and C about 17%."
+    ],
+    [
+     642.16,
+     644.677,
+     "Every dollar of VaR is accounted for."
+    ],
+    [
+     644.957,
+     647.325,
+     "Nothing is left as unexplained."
+    ]
+   ],
+   "end": 647.325
+  },
+  {
+   "start": 648.075,
+   "sents": [
+    [
+     648.075,
+     652.747,
+     "And notice: B has the biggest slice, but per dollar it's A that carries the most risk."
+    ],
+    [
+     653.027,
+     656.995,
+     "About 2.6 cents per dollar, against 1.7 for B."
+    ],
+    [
+     657.275,
+     659.963,
+     "A plain list of sizes can't show you that."
+    ]
+   ],
+   "end": 659.963
+  },
+  {
+   "start": 661.263,
+   "sents": [
+    [
+     661.263,
+     663.525,
+     "A slice can also be negative."
+    ],
+    [
+     663.805,
+     668.477,
+     "That happens when a position's size and its marginal VaR have opposite signs."
+    ]
+   ],
+   "end": 668.477
+  },
+  {
+   "start": 669.227,
+   "sents": [
+    [
+     669.227,
+     672.32,
+     "A negative slice marks a true diversifier."
+    ],
+    [
+     672.6,
+     677.272,
+     "That position is lowering the book's risk, so trimming it would raise VaR, not lower it."
+    ]
+   ],
+   "end": 677.272
+  },
+  {
+   "start": 678.022,
+   "sents": [
+    [
+     678.022,
+     680.475,
+     "In our book, no slice is negative."
+    ],
+    [
+     680.755,
+     685.683,
+     "C adds about $1,084, less than its size alone might suggest."
+    ]
+   ],
+   "end": 685.683
+  },
+  {
+   "start": 686.433,
+   "sents": [
+    [
+     686.433,
+     687.841,
+     "One more correction."
+    ],
+    [
+     688.121,
+     694.009,
+     "With C closed, its marginal VaR is still negative, about minus 0.0025."
+    ],
+    [
+     694.289,
+     697.98,
+     "The lesson reads that as, a small short would lower VaR again."
+    ],
+    [
+     698.26,
+     701.631,
+     "The sign says the opposite: a small long in C would."
+    ]
+   ],
+   "end": 701.631
+  },
+  {
+   "start": 702.931,
+   "sents": [
+    [
+     702.931,
+     705.32,
+     "Here's the lesson's prediction question."
+    ],
+    [
+     705.6,
+     708.523,
+     "C's slice is $1,084."
+    ],
+    [
+     708.803,
+     714.563,
+     "If you close C completely, what happens to the total VaR of $6,272?"
+    ],
+    [
+     714.843,
+     716.336,
+     "Pause and pick one."
+    ]
+   ],
+   "end": 716.336,
+   "ask": {
+    "q": "Close C entirely. Does VaR fall to ~$5,188, fall to ~$5,642, or rise?",
+    "at": 716.336,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 725.086,
+   "sents": [
+    [
+     725.086,
+     729.011,
+     "It falls by less, to about $5,642."
+    ],
+    [
+     729.291,
+     739.318,
+     "With only A and B left, portfolio volatility is about $3,430, and 1.645 times that is $5,642."
+    ]
+   ],
+   "end": 739.318
+  },
+  {
+   "start": 740.068,
+   "sents": [
+    [
+     740.068,
+     741.86,
+     "Why not the full slice?"
+    ],
+    [
+     742.14,
+     744.679,
+     "Component VaR comes from a local slope."
+    ],
+    [
+     744.959,
+     749.737,
+     "Removing a whole position is a big move, and VaR doesn't change in a straight line."
+    ]
+   ],
+   "end": 749.737
+  },
+  {
+   "start": 750.487,
+   "sents": [
+    [
+     750.487,
+     755.437,
+     "The true change from adding or removing a whole position is called incremental VaR."
+    ],
+    [
+     755.717,
+     758.554,
+     "You get it by rerunning VaR with and without it."
+    ],
+    [
+     758.834,
+     762.29,
+     "The two agree only when the position is small next to the book."
+    ]
+   ],
+   "end": 762.29
+  },
+  {
+   "start": 763.59,
+   "sents": [
+    [
+     763.59,
+     765.894,
+     "So far we've asked, which position?"
+    ],
+    [
+     766.174,
+     769.353,
+     "Often the better question is, which underlying driver?"
+    ],
+    [
+     769.633,
+     775.179,
+     "Is this FX book really a bet on US rates, on emerging-market currencies, or on carry?"
+    ]
+   ],
+   "end": 775.179
+  },
+  {
+   "start": 775.929,
+   "sents": [
+    [
+     775.929,
+     778.319,
+     "Think of a smoothie made from five fruits."
+    ],
+    [
+     778.599,
+     782.076,
+     "Position VaR asks how many calories came from each fruit."
+    ],
+    [
+     782.356,
+     787.028,
+     "Factor VaR asks how many came from sugar, fibre and fat, across all the fruit."
+    ]
+   ],
+   "end": 787.028
+  },
+  {
+   "start": 787.778,
+   "sents": [
+    [
+     787.778,
+     791.17,
+     "Real positions are bundles of a few shared drivers."
+    ],
+    [
+     791.45,
+     796.975,
+     "So we write each return as factor exposures times factor returns, plus a leftover piece."
+    ]
+   ],
+   "end": 796.975
+  },
+  {
+   "start": 797.725,
+   "sents": [
+    [
+     797.725,
+     800.307,
+     "f is the handful of factor returns."
+    ],
+    [
+     800.587,
+     806.219,
+     "B, the loadings, says how exposed each position is to each factor, usually from a regression."
+    ],
+    [
+     806.499,
+     810.253,
+     "And epsilon is the specific part the factors don't explain."
+    ]
+   ],
+   "end": 810.253
+  },
+  {
+   "start": 811.553,
+   "sents": [
+    [
+     811.553,
+     814.54,
+     "With that model, the covariance table splits in two."
+    ],
+    [
+     814.82,
+     817.551,
+     "A factor part, B omega B transpose."
+    ],
+    [
+     817.831,
+     822.033,
+     "Plus D, a diagonal table of specific risks that don't move together."
+    ]
+   ],
+   "end": 822.033
+  },
+  {
+   "start": 822.783,
+   "sents": [
+    [
+     822.783,
+     826.133,
+     "Now define x as B transpose times w."
+    ],
+    [
+     826.413,
+     829.335,
+     "It's the book's net dollar exposure to each factor."
+    ],
+    [
+     829.615,
+     832.389,
+     "Same idea as w, one level up."
+    ]
+   ],
+   "end": 832.389
+  },
+  {
+   "start": 833.139,
+   "sents": [
+    [
+     833.139,
+     836.467,
+     "Put it into the portfolio variance, and it splits cleanly."
+    ],
+    [
+     836.747,
+     842.485,
+     "A systematic part from the factors, plus a specific part from each position's own leftover risk."
+    ]
+   ],
+   "end": 842.485
+  },
+  {
+   "start": 843.785,
+   "sents": [
+    [
+     843.785,
+     846.089,
+     "Now run Euler on the factor part."
+    ],
+    [
+     846.369,
+     852.172,
+     "Each factor gets its own marginal VaR, z times omega x, divided by sigma p."
+    ],
+    [
+     852.452,
+     855.46,
+     "And its component is its exposure times that."
+    ]
+   ],
+   "end": 855.46
+  },
+  {
+   "start": 856.21,
+   "sents": [
+    [
+     856.21,
+     857.639,
+     "Here's a question."
+    ],
+    [
+     857.919,
+     860.159,
+     "Add up only the factor slices."
+    ],
+    [
+     860.439,
+     862.082,
+     "Do you get the whole VaR?"
+    ],
+    [
+     862.362,
+     863.983,
+     "Pause and decide."
+    ]
+   ],
+   "end": 863.983,
+   "ask": {
+    "q": "Add up only the factor slices. Do you get the whole VaR?",
+    "at": 863.983,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 871.733,
+   "sents": [
+    [
+     871.733,
+     872.587,
+     "No."
+    ],
+    [
+     872.867,
+     875.192,
+     "You only get the systematic share."
+    ],
+    [
+     875.472,
+     879.12,
+     "The specific risk is real risk that no factor explains."
+    ]
+   ],
+   "end": 879.12
+  },
+  {
+   "start": 879.87,
+   "sents": [
+    [
+     879.87,
+     886.419,
+     "The honest fix is one extra bucket: specific VaR, z times w D w, divided by sigma p."
+    ],
+    [
+     886.699,
+     890.539,
+     "Factor slices plus that bucket add back up to VaR, exactly."
+    ]
+   ],
+   "end": 890.539
+  },
+  {
+   "start": 891.839,
+   "sents": [
+    [
+     891.839,
+     893.994,
+     "How do practitioners use this?"
+    ],
+    [
+     894.274,
+     896.151,
+     "First, risk budgeting."
+    ],
+    [
+     896.431,
+     902.106,
+     "A desk hands out a total VaR budget, then watches each position's live slice against its share."
+    ]
+   ],
+   "end": 902.106
+  },
+  {
+   "start": 902.856,
+   "sents": [
+    [
+     902.856,
+     904.712,
+     "Second, targeted trimming."
+    ],
+    [
+     904.992,
+     910.411,
+     "If one position or factor dominates, you trim or hedge that one, instead of cutting everything."
+    ]
+   ],
+   "end": 910.411
+  },
+  {
+   "start": 911.161,
+   "sents": [
+    [
+     911.161,
+     913.465,
+     "Third, factor VaR for macro books."
+    ],
+    [
+     913.745,
+     922.171,
+     "Forty positions often boil down to a few real themes, like rate differentials, a broad dollar factor, and risk appetite in emerging markets."
+    ]
+   ],
+   "end": 922.171
+  },
+  {
+   "start": 922.921,
+   "sents": [
+    [
+     922.921,
+     925.033,
+     "And fourth, explaining a jump."
+    ],
+    [
+     925.313,
+     932.353,
+     "If VaR rose overnight, the breakdown tells you whether one position got riskier, or whether positions started moving together."
+    ]
+   ],
+   "end": 932.353
+  },
+  {
+   "start": 933.653,
+   "sents": [
+    [
+     933.653,
+     936.192,
+     "Here's an illustrative morning on our book."
+    ],
+    [
+     936.472,
+     944.216,
+     "Overnight, VaR rose from $6,272 to $7,177, about 14%."
+    ],
+    [
+     944.496,
+     947.952,
+     "No position changed size, no volatility moved."
+    ]
+   ],
+   "end": 947.952
+  },
+  {
+   "start": 948.702,
+   "sents": [
+    [
+     948.702,
+     954.846,
+     "The new slices: A up from $2,567 to $3,092."
+    ],
+    [
+     955.126,
+     960.395,
+     "B up from $2,621 to $3,139."
+    ],
+    [
+     960.675,
+     965.625,
+     "C down from $1,084 to $947."
+    ],
+    [
+     965.905,
+     968.273,
+     "What's going on, and what would you do?"
+    ],
+    [
+     968.553,
+     970.174,
+     "Pause and decide."
+    ]
+   ],
+   "end": 970.174,
+   "ask": {
+    "q": "Sizes and volatilities unchanged; A and B slices up, C down. What happened, and what would you trim?",
+    "at": 970.174,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 979.924,
+   "sents": [
+    [
+     979.924,
+     982.207,
+     "A and B both grew while C shrank."
+    ],
+    [
+     982.487,
+     985.431,
+     "That points to the correlation between A and B."
+    ],
+    [
+     985.711,
+     991.599,
+     "In this drill it rose from 0.30 to 0.80, so they now move together much more."
+    ]
+   ],
+   "end": 991.599
+  },
+  {
+   "start": 992.349,
+   "sents": [
+    [
+     992.349,
+     994.269,
+     "So the fix is targeted."
+    ],
+    [
+     994.549,
+     1000.074,
+     "Trim A and B by a fifth each, and VaR comes to about $5,949."
+    ],
+    [
+     1000.354,
+     1009.122,
+     "Cutting everything by 14% gets about $6,173, and closing C leaves $6,634."
+    ]
+   ],
+   "end": 1009.122
+  },
+  {
+   "start": 1009.872,
+   "sents": [
+    [
+     1009.872,
+     1011.856,
+     "The point isn't the trade."
+    ],
+    [
+     1012.136,
+     1017.661,
+     "It's that a breakdown separates one position got riskier from positions started moving together."
+    ],
+    [
+     1017.941,
+     1019.712,
+     "One VaR number can't."
+    ]
+   ],
+   "end": 1019.712
+  },
+  {
+   "start": 1021.012,
+   "sents": [
+    [
+     1021.012,
+     1022.783,
+     "Now the honest limits."
+    ],
+    [
+     1023.063,
+     1029.783,
+     "The exact split needs normal returns, or the wider elliptical family, where VaR still scales with volatility."
+    ]
+   ],
+   "end": 1029.783
+  },
+  {
+   "start": 1030.533,
+   "sents": [
+    [
+     1030.533,
+     1034.458,
+     "Under real fat tails, skew or jumps, there's no clean formula."
+    ],
+    [
+     1034.738,
+     1041.842,
+     "You estimate the slices by simulation instead: bump a position a little and rerun historical or Monte Carlo VaR."
+    ]
+   ],
+   "end": 1041.842
+  },
+  {
+   "start": 1042.592,
+   "sents": [
+    [
+     1042.592,
+     1047.029,
+     "Expected shortfall has a similar Euler split, but the formula is different."
+    ],
+    [
+     1047.309,
+     1049.315,
+     "Don't assume it's the same one."
+    ]
+   ],
+   "end": 1049.315
+  },
+  {
+   "start": 1050.065,
+   "sents": [
+    [
+     1050.065,
+     1053.094,
+     "Factor VaR is only as good as the factor model."
+    ],
+    [
+     1053.374,
+     1060.67,
+     "Stale loadings, missing factors, or leftovers that secretly move together give a split that adds up perfectly, and is still wrong."
+    ]
+   ],
+   "end": 1060.67
+  },
+  {
+   "start": 1061.42,
+   "sents": [
+    [
+     1061.42,
+     1064.001,
+     "And the covariance table is an estimate."
+    ],
+    [
+     1064.281,
+     1069.423,
+     "Correlations measured in calm markets can jump in a stress, exactly when you need them."
+    ],
+    [
+     1069.703,
+     1072.113,
+     "That's the worry behind the CoVaR lesson."
+    ]
+   ],
+   "end": 1072.113
+  },
+  {
+   "start": 1073.413,
+   "sents": [
+    [
+     1073.413,
+     1075.461,
+     "What has the desk done with this?"
+    ],
+    [
+     1075.741,
+     1077.64,
+     "This is a concept lesson."
+    ],
+    [
+     1077.92,
+     1080.821,
+     "There's no desk test of component VaR itself."
+    ]
+   ],
+   "end": 1080.821
+  },
+  {
+   "start": 1081.571,
+   "sents": [
+    [
+     1081.571,
+     1086.371,
+     "The lesson's banner says no risk-attribution code exists anywhere in the repo."
+    ],
+    [
+     1086.651,
+     1088.145,
+     "That's out of date."
+    ],
+    [
+     1088.425,
+     1094.462,
+     "The Combined Book Explorer card splits the book's variance by sleeve, the same Euler split without the z."
+    ]
+   ],
+   "end": 1094.462
+  },
+  {
+   "start": 1095.212,
+   "sents": [
+    [
+     1095.212,
+     1097.196,
+     "Other pieces exist too."
+    ],
+    [
+     1097.476,
+     1106.009,
+     "The fleet portfolio and book-stress code build equal-risk-contribution weights, and the book-factor module measures how much of a book's variance is factor risk."
+    ]
+   ],
+   "end": 1106.009
+  },
+  {
+   "start": 1106.759,
+   "sents": [
+    [
+     1106.759,
+     1112.391,
+     "One ledger test is close in spirit: giving correlated rule A legs one shared risk budget."
+    ],
+    [
+     1112.671,
+     1115.594,
+     "The verdict is underpowered, too small to tell."
+    ],
+    [
+     1115.874,
+     1119.159,
+     "The desk keeps one unit of risk per trade for the record."
+    ]
+   ],
+   "end": 1119.159
+  },
+  {
+   "start": 1120.459,
+   "sents": [
+    [
+     1120.459,
+     1121.675,
+     "Let's recap."
+    ],
+    [
+     1121.955,
+     1124.899,
+     "VaR is z times portfolio volatility."
+    ],
+    [
+     1125.179,
+     1129.51,
+     "Marginal VaR is its slope: what one more dollar of a position would add."
+    ]
+   ],
+   "end": 1129.51
+  },
+  {
+   "start": 1130.26,
+   "sents": [
+    [
+     1130.26,
+     1132.756,
+     "Component VaR is size times slope."
+    ],
+    [
+     1133.036,
+     1138.881,
+     "Because VaR doubles when the book doubles, Euler's theorem makes the slices add up to the total, exactly."
+    ]
+   ],
+   "end": 1138.881
+  },
+  {
+   "start": 1139.631,
+   "sents": [
+    [
+     1139.631,
+     1144.453,
+     "Factor VaR does the same across a few shared drivers, plus one specific bucket."
+    ],
+    [
+     1144.733,
+     1149.213,
+     "All of it leans on normal returns and an estimated covariance table."
+    ]
+   ],
+   "end": 1149.213
+  },
+  {
+   "start": 1149.963,
+   "sents": [
+    [
+     1149.963,
+     1156.192,
+     "The full lesson has a live calculator for your own weights and correlations, practice rounds, and the self-test."
+    ],
+    [
+     1156.472,
+     1157.901,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1157.901
+  }
+ ]
+}

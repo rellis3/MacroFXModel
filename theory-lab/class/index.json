@@ -500,7 +500,7 @@
   {
    "slug": "hierarchical-bayesian-models",
    "title": "Partial pooling, from scratch",
-   "minutes": 20,
+   "minutes": 21,
    "blurb": "A rookie's .750 and a strategy's 2.10 Sharpe on five trades: how a hierarchical model pulls each noisy estimate toward the group, by exactly as much as it lacks data. No maths background needed.",
    "lesson": "lessons/hierarchical-bayesian-models.html"
   },
@@ -521,42 +521,42 @@
   {
    "slug": "implied-vol-smile-skew",
    "title": "The IV smile and skew, from scratch",
-   "minutes": 15,
+   "minutes": 14,
    "blurb": "Why every strike has its own implied vol, why the downside costs more on equity indices, the two numbers desks use to describe it, and how a fall in price lifts vol.",
    "lesson": "lessons/implied-vol-smile-skew.html"
   },
   {
    "slug": "institutional-apt",
    "title": "Arbitrage Pricing Theory, from scratch",
-   "minutes": 18,
+   "minutes": 16,
    "blurb": "How one weak rule, no free lunches, forces expected returns into a straight line of risk exposures, and why the theory never tells you which risks.",
    "lesson": "lessons/institutional-apt.html"
   },
   {
    "slug": "institutional-avellaneda-stoikov",
    "title": "Avellaneda-Stoikov market making, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why a market maker holding inventory quotes around a shifted price, not the mid: the reservation price, the two-part spread, and the skew that walks you back to flat.",
    "lesson": "lessons/institutional-avellaneda-stoikov.html"
   },
   {
    "slug": "institutional-barra-risk-models",
    "title": "Barra-style risk models, from scratch",
-   "minutes": 19,
+   "minutes": 21,
    "blurb": "What a commercial factor risk model really is, what's public and what's secret, and how one position's risk splits into factor bets and its own leftover.",
    "lesson": "lessons/institutional-barra-risk-models.html"
   },
   {
    "slug": "institutional-bates-model",
    "title": "The Bates model, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Heston's moving volatility plus Merton's jumps on one price: why jumps own the short-dated smile, why the recipes multiply, and why eight dials are easy to fit and hard to trust.",
    "lesson": "lessons/institutional-bates-model.html"
   },
   {
    "slug": "institutional-bipower-variation",
    "title": "Bipower variation, from scratch",
-   "minutes": 19,
+   "minutes": 20,
    "blurb": "Why one total for volatility hides two different risks, and how pairing each return with its neighbour splits a day into smooth moves and jumps.",
    "lesson": "lessons/institutional-bipower-variation.html"
   },
@@ -584,28 +584,28 @@
   {
    "slug": "institutional-dupire-local-vol",
    "title": "Dupire's local volatility, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "Volatility as a lookup table instead of a second random shock: read it straight off today's call prices with Dupire's formula, check it recovers a known 20%, and see why it fits today exactly but is too flat about tomorrow. No maths background needed.",
    "lesson": "lessons/institutional-dupire-local-vol.html"
   },
   {
    "slug": "institutional-factor-marginal-component-var",
    "title": "Marginal, component and factor VaR, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "Split one VaR number into exact slices by position and by risk factor, with a three-position book worked by hand. No maths background needed.",
    "lesson": "lessons/institutional-factor-marginal-component-var.html"
   },
   {
    "slug": "institutional-fama-french-carhart",
    "title": "Fama-French and Carhart, from scratch",
-   "minutes": 19,
+   "minutes": 21,
    "blurb": "Why one market beta isn't enough, how the size, value and momentum factors are built, and why the currency carry trade is the same idea.",
    "lesson": "lessons/institutional-fama-french-carhart.html"
   },
   {
    "slug": "institutional-fama-macbeth",
    "title": "Fama-MacBeth, from scratch",
-   "minutes": 18,
+   "minutes": 21,
    "blurb": "How to measure what the market pays per unit of factor exposure, and why the honest error bar comes from month-by-month prices, not one pooled regression.",
    "lesson": "lessons/institutional-fama-macbeth.html"
   },

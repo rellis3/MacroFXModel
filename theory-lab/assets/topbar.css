@@ -1,0 +1,52 @@
+/* Theory Lab top bar (assets/topbar.js builds it on every page). Imported by theory.css and deck.css, so a lesson,
+   a slide deck and the class page all get it. Uses the terminal tokens from terminal-themes.css only. */
+.tl-topbar{position:sticky;top:0;z-index:60;background:rgba(var(--bgrgb),.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-family:var(--sans);line-height:1.4}
+.tl-topbar-in{max-width:var(--tl-frame,1160px);margin:0 auto;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.tl-brand{display:inline-flex;align-items:center;gap:9px;font:700 12.5px/1 var(--mono);letter-spacing:.22em;color:var(--tx);text-decoration:none;white-space:nowrap}
+.tl-brand:hover{color:var(--tx)}
+.tl-brand i{width:9px;height:9px;border-radius:50%;background:var(--pur);box-shadow:0 0 10px var(--pur);flex:none}
+.tl-brand b{font-weight:700;color:var(--pur2)}
+.tl-tabs{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:3px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tl-tabs::-webkit-scrollbar{display:none}
+.tl-tab{flex:none;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:6px;color:var(--tx3);text-decoration:none;white-space:nowrap}
+.tl-tab:hover{color:var(--tx);background:var(--bg3)}
+.tl-tab.on{background:var(--purbg);color:var(--pur2)}
+.tl-tab.adm{color:var(--gold)}
+.tl-tab.adm:hover{background:var(--goldbg)}
+.tl-tab:focus-visible,.tl-brand:focus-visible,.tl-topbar button:focus-visible,.tl-topbar-out:focus-visible,.tl-search input:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.tl-topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.tl-search{position:relative;min-width:0}
+.tl-search input{width:230px;max-width:100%;font:12px/1.2 var(--mono);color:var(--tx);background:var(--bg1);border:1px solid var(--line2);border-radius:8px;padding:8px 30px 8px 10px;outline:none;-webkit-appearance:none;appearance:none}
+.tl-search input::placeholder{color:var(--tx3)}
+.tl-search input:focus{border-color:var(--pur)}
+.tl-search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:10px/1 var(--mono);color:var(--tx3);border:1px solid var(--line2);border-radius:4px;padding:2px 5px;pointer-events:none}
+.tl-search input:focus+kbd{display:none}
+.tl-search-res{position:absolute;right:0;top:calc(100% + 6px);width:min(440px,calc(100vw - 32px));max-height:min(62vh,480px);overflow-y:auto;background:var(--bg1);border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:6px;z-index:70}
+.tl-search-res[hidden]{display:none}
+.tl-search-res a{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:7px;text-decoration:none;color:var(--tx)}
+.tl-search-res a b{font:600 13.5px/1.35 var(--sans);color:var(--tx)}
+.tl-search-res a span{font:11px/1.4 var(--mono);color:var(--tx3)}
+.tl-search-res a.on,.tl-search-res a:hover{background:var(--purbg)}
+.tl-search-res a.on b,.tl-search-res a:hover b{color:var(--pur2)}
+.tl-search-empty{font:12px/1.5 var(--mono);color:var(--tx3);padding:10px}
+.tl-topbar .tl-theme-toggle,.tl-topbar-out{position:static;flex:none;background:transparent;border:1px solid var(--line2);color:var(--tx2);border-radius:8px;font:500 11px/1 var(--mono);letter-spacing:.06em;padding:8px 10px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tl-topbar .tl-theme-toggle:hover,.tl-topbar-out:hover{border-color:var(--pur);color:var(--pur2)}
+/* the start page's crumb is only there for the server's sign-out link, which the bar now carries */
+body.tl-has-topbar.tl-home-page #page>.tl-crumb{display:none}
+@media (max-width:860px){
+  .tl-topbar-right{flex:1 1 100%;margin-left:0}
+  .tl-search{flex:1}
+  .tl-search input{width:100%}
+  .tl-search-res{left:0;right:auto;width:100%}
+}
+@media (max-width:700px){
+  .tl-topbar{position:relative}
+  .tl-tabs{order:3;flex:1 1 100%}
+  .tl-tab{flex:1 0 auto;text-align:center}
+  .tl-secnav{top:0}
+  .tl-cat[id]{scroll-margin-top:68px}
+}
+@media print{.tl-topbar{display:none!important}}
+/* a slide deck: the bar sits at the top of the deck's own column */
+#deck>.tl-topbar{position:relative;flex-shrink:0}
+@media (max-width:480px){.tl-tab{font-size:10px;letter-spacing:.04em;padding:7px 6px}.tl-topbar-in{gap:8px 10px}}
