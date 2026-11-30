@@ -493,6 +493,12 @@
    "md5": "7e9944c54388714c0927f6dba8a849ac",
    "timing": "2668ac20"
   },
+  "institutional-fama-macbeth": {
+   "bytes": 7407339,
+   "sha256": "95d46c981e5db1d76a31fc73b0a8b632fc7a95f53eefc36fde278aa5a8f077bd",
+   "md5": "f17505b20c478229b7a368ba42f37e43",
+   "timing": "c77107ec"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",

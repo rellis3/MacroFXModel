@@ -605,7 +605,7 @@
   {
    "slug": "institutional-fama-macbeth",
    "title": "Fama-MacBeth, from scratch",
-   "minutes": 18,
+   "minutes": 21,
    "blurb": "How to measure what the market pays per unit of factor exposure, and why the honest error bar comes from month-by-month prices, not one pooled regression.",
    "lesson": "lessons/institutional-fama-macbeth.html"
   },
