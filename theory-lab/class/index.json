@@ -129,7 +129,7 @@
   {
    "slug": "calculus-for-finance",
    "title": "Calculus for finance, from scratch",
-   "minutes": 16,
+   "minutes": 19,
    "blurb": "Slopes, areas and the two-term Taylor guess behind delta, gamma and volatility drag. No maths background needed.",
    "lesson": "lessons/calculus-for-finance.html"
   },

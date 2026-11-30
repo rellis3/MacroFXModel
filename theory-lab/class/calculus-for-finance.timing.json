@@ -1,0 +1,2094 @@
+{
+ "slug": "calculus-for-finance",
+ "hash": "205c0222",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1139.717,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.824,
+     "Three lessons in this Theory Lab use calculus without stopping to teach it."
+    ],
+    [
+     7.104,
+     10.432,
+     "Mean reversion, Black-Scholes, and the Kelly Criterion."
+    ]
+   ],
+   "end": 10.432
+  },
+  {
+   "start": 11.182,
+   "sents": [
+    [
+     11.182,
+     15.363,
+     "At its core, calculus is the maths of change and of accumulation."
+    ],
+    [
+     15.643,
+     17.499,
+     "It asks three questions."
+    ]
+   ],
+   "end": 17.499
+  },
+  {
+   "start": 18.249,
+   "sents": [
+    [
+     18.249,
+     20.831,
+     "How fast is this changing, right now?"
+    ],
+    [
+     21.111,
+     22.668,
+     "That's a derivative."
+    ],
+    [
+     22.948,
+     25.124,
+     "How much has piled up so far?"
+    ],
+    [
+     25.404,
+     26.833,
+     "That's an integral."
+    ],
+    [
+     27.113,
+     31.124,
+     "And if I only know things at one point, how well can I guess nearby?"
+    ],
+    [
+     31.404,
+     33.047,
+     "That's a Taylor series."
+    ]
+   ],
+   "end": 33.047
+  },
+  {
+   "start": 33.797,
+   "sents": [
+    [
+     33.797,
+     42.287,
+     "Each one turns out to be a question finance asks every day: an option's delta, a running total of returns, a quick guess at volatility drag."
+    ],
+    [
+     42.567,
+     44.679,
+     "We'll build all three from scratch."
+    ]
+   ],
+   "end": 44.679
+  },
+  {
+   "start": 45.979,
+   "sents": [
+    [
+     45.979,
+     47.793,
+     "Picture driving a car."
+    ],
+    [
+     48.073,
+     51.187,
+     "The speedometer tells you how fast you're going right now."
+    ],
+    [
+     51.467,
+     54.625,
+     "Not your average for the trip, but this exact instant."
+    ]
+   ],
+   "end": 54.625
+  },
+  {
+   "start": 55.375,
+   "sents": [
+    [
+     55.375,
+     60.857,
+     "The odometer adds up every instant of speed into one running total: the distance so far."
+    ],
+    [
+     61.137,
+     62.567,
+     "That's an integral."
+    ]
+   ],
+   "end": 62.567
+  },
+  {
+   "start": 63.317,
+   "sents": [
+    [
+     63.317,
+     65.727,
+     "The two dials are mirror images."
+    ],
+    [
+     66.007,
+     69.741,
+     "Know your speed at every instant, and you can rebuild the distance."
+    ],
+    [
+     70.021,
+     75.29,
+     "Know the distance at every moment, and you can read off the speed from how steeply it rises."
+    ]
+   ],
+   "end": 75.29
+  },
+  {
+   "start": 76.04,
+   "sents": [
+    [
+     76.04,
+     80.669,
+     "In finance, the distance is usually a price, a wealth level, or an option's value."
+    ],
+    [
+     80.949,
+     84.32,
+     "The speed is a rate of change, like delta or a drift."
+    ]
+   ],
+   "end": 84.32
+  },
+  {
+   "start": 85.62,
+   "sents": [
+    [
+     85.62,
+     88.329,
+     "Ordinary calculus assumes smooth paths."
+    ],
+    [
+     88.609,
+     90.956,
+     "But prices jiggle at every scale."
+    ],
+    [
+     91.236,
+     95.631,
+     "Before the late 1960s, finance had no rules for that."
+    ]
+   ],
+   "end": 95.631
+  },
+  {
+   "start": 96.381,
+   "sents": [
+    [
+     96.381,
+     105.959,
+     "Robert Merton brought Kiyosi Itô's calculus for random paths into finance, in papers from 1969 to 1971."
+    ],
+    [
+     106.239,
+     111.381,
+     "Itô had developed it in the 1940s as pure probability theory."
+    ]
+   ],
+   "end": 111.381
+  },
+  {
+   "start": 112.131,
+   "sents": [
+    [
+     112.131,
+     117.763,
+     "In 1973, the same tools gave Black, Scholes and Merton the option price."
+    ],
+    [
+     118.043,
+     123.227,
+     "The key was a Taylor expansion whose second-order term does not vanish for a random path."
+    ],
+    [
+     123.507,
+     125.939,
+     "That's where a half sigma squared comes from."
+    ]
+   ],
+   "end": 125.939
+  },
+  {
+   "start": 126.689,
+   "sents": [
+    [
+     126.689,
+     130.742,
+     "If you've seen our Itô's lemma class, that's exactly the story it tells."
+    ],
+    [
+     131.022,
+     133.689,
+     "Today we build the calculus underneath it."
+    ]
+   ],
+   "end": 133.689
+  },
+  {
+   "start": 134.989,
+   "sents": [
+    [
+     134.989,
+     138.082,
+     "Here's one curve that shows both ideas at once."
+    ]
+   ],
+   "end": 138.082
+  },
+  {
+   "start": 138.832,
+   "sents": [
+    [
+     138.832,
+     142.672,
+     "On the left, the shaded region sits under the curve between two points."
+    ],
+    [
+     142.952,
+     145.619,
+     "That area is the accumulated total."
+    ],
+    [
+     145.899,
+     147.264,
+     "It's the integral."
+    ]
+   ],
+   "end": 147.264
+  },
+  {
+   "start": 148.014,
+   "sents": [
+    [
+     148.014,
+     151.598,
+     "On the right, a straight line just touches the curve at one point."
+    ],
+    [
+     151.878,
+     154.737,
+     "Its slope is how steep the curve is right there."
+    ],
+    [
+     155.017,
+     156.574,
+     "That's the derivative."
+    ]
+   ],
+   "end": 156.574
+  },
+  {
+   "start": 157.324,
+   "sents": [
+    [
+     157.324,
+     161.761,
+     "Notice this curve bends upward, so its slope keeps rising as you move right."
+    ],
+    [
+     162.041,
+     165.967,
+     "How fast the slope itself changes is the second derivative."
+    ],
+    [
+     166.247,
+     168.764,
+     "It comes back when we get to Taylor series."
+    ]
+   ],
+   "end": 168.764
+  },
+  {
+   "start": 170.064,
+   "sents": [
+    [
+     170.064,
+     175.568,
+     "Start with something easier: the average rate of change between two points, x and x plus h."
+    ],
+    [
+     175.848,
+     179.176,
+     "Here, h is just a small gap along the bottom axis."
+    ]
+   ],
+   "end": 179.176
+  },
+  {
+   "start": 179.926,
+   "sents": [
+    [
+     179.926,
+     181.654,
+     "It's rise over run."
+    ],
+    [
+     181.934,
+     184.878,
+     "The rise is how much f changed over the gap."
+    ],
+    [
+     185.158,
+     187.675,
+     "The run is the size of the gap, h."
+    ]
+   ],
+   "end": 187.675
+  },
+  {
+   "start": 188.425,
+   "sents": [
+    [
+     188.425,
+     192.18,
+     "On the picture, that's the slope of a straight line through the two points."
+    ],
+    [
+     192.46,
+     194.273,
+     "It's called a secant line."
+    ],
+    [
+     194.553,
+     197.775,
+     "For this curve, going from 1 to 2, the slope is 3."
+    ]
+   ],
+   "end": 197.775
+  },
+  {
+   "start": 198.525,
+   "sents": [
+    [
+     198.525,
+     201.853,
+     "It's an honest number, but it's an average over the whole gap."
+    ],
+    [
+     202.133,
+     207.189,
+     "A car's average speed over an hour doesn't tell you how fast it was going in any one second."
+    ]
+   ],
+   "end": 207.189
+  },
+  {
+   "start": 208.489,
+   "sents": [
+    [
+     208.489,
+     210.963,
+     "To get the speed right now, shrink the gap."
+    ],
+    [
+     211.243,
+     213.953,
+     "Watch the secant line as h gets smaller."
+    ]
+   ],
+   "end": 213.953
+  },
+  {
+   "start": 214.703,
+   "sents": [
+    [
+     214.703,
+     217.135,
+     "With a gap of one, the slope is 3."
+    ],
+    [
+     217.415,
+     220.017,
+     "A gap of a half gives 2.5."
+    ],
+    [
+     220.297,
+     223.049,
+     "A gap of 0.1 gives 2.1."
+    ],
+    [
+     223.329,
+     226.444,
+     "The line is swinging round toward one special line."
+    ]
+   ],
+   "end": 226.444
+  },
+  {
+   "start": 227.194,
+   "sents": [
+    [
+     227.194,
+     230.693,
+     "That line just touches the curve at x without cutting through it."
+    ],
+    [
+     230.973,
+     233.746,
+     "It's the tangent line, and its slope is 2."
+    ],
+    [
+     234.026,
+     236.223,
+     "So the derivative here is 2."
+    ]
+   ],
+   "end": 236.223
+  },
+  {
+   "start": 236.973,
+   "sents": [
+    [
+     236.973,
+     243.331,
+     "Written properly: the derivative, f prime of x, is the limit of rise over run, as h shrinks toward zero."
+    ],
+    [
+     243.611,
+     245.637,
+     "It never quite reaches zero."
+    ],
+    [
+     245.917,
+     248.584,
+     "We just ask what the ratio is heading for."
+    ]
+   ],
+   "end": 248.584
+  },
+  {
+   "start": 249.334,
+   "sents": [
+    [
+     249.334,
+     251.318,
+     "Here's a self-test question."
+    ],
+    [
+     251.598,
+     255.502,
+     "Why not just pick a small fixed h, like 0.1, and stop there?"
+    ],
+    [
+     255.782,
+     257.403,
+     "Pause and decide."
+    ]
+   ],
+   "end": 257.403,
+   "ask": {
+    "q": "Why use a limit, instead of one small fixed h?",
+    "at": 257.403,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 266.153,
+   "sents": [
+    [
+     266.153,
+     272.831,
+     "Because any fixed h gives a secant slope, and different gaps give different answers: 3, 2.5, 2.1."
+    ],
+    [
+     273.111,
+     275.159,
+     "The limit removes that choice."
+    ],
+    [
+     275.439,
+     280.004,
+     "It gives one value, the slope of the tangent line, whatever step you started with."
+    ]
+   ],
+   "end": 280.004
+  },
+  {
+   "start": 281.304,
+   "sents": [
+    [
+     281.304,
+     284.824,
+     "Let's do one derivative completely, from first principles."
+    ],
+    [
+     285.104,
+     287.557,
+     "Take f of x equals x squared."
+    ]
+   ],
+   "end": 287.557
+  },
+  {
+   "start": 288.307,
+   "sents": [
+    [
+     288.307,
+     290.825,
+     "First, expand x plus h, squared."
+    ],
+    [
+     291.105,
+     294.411,
+     "You get x squared, plus 2 x h, plus h squared."
+    ],
+    [
+     294.691,
+     297.486,
+     "The 2 x h part is straight-line in h."
+    ],
+    [
+     297.766,
+     300.561,
+     "The h squared part carries the curve's bend."
+    ]
+   ],
+   "end": 300.561
+  },
+  {
+   "start": 301.311,
+   "sents": [
+    [
+     301.311,
+     304.404,
+     "Next, subtract f of x, which is x squared."
+    ],
+    [
+     304.684,
+     307.159,
+     "The x squared terms cancel exactly."
+    ],
+    [
+     307.439,
+     309.508,
+     "Only the h terms are left."
+    ]
+   ],
+   "end": 309.508
+  },
+  {
+   "start": 310.258,
+   "sents": [
+    [
+     310.258,
+     311.986,
+     "Now divide by h."
+    ],
+    [
+     312.266,
+     315.679,
+     "Both terms share a factor of h, so it cancels cleanly."
+    ],
+    [
+     315.959,
+     320.674,
+     "That only works while h isn't zero yet, which is exactly where the limit lives."
+    ]
+   ],
+   "end": 320.674
+  },
+  {
+   "start": 321.424,
+   "sents": [
+    [
+     321.424,
+     322.555,
+     "Last step."
+    ],
+    [
+     322.835,
+     324.627,
+     "Let h shrink to zero."
+    ],
+    [
+     324.907,
+     327.147,
+     "What does 2 x plus h become?"
+    ],
+    [
+     327.427,
+     329.112,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 329.112,
+   "ask": {
+    "q": "As h shrinks to zero, what does 2x + h become?",
+    "at": 329.112,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 335.862,
+   "sents": [
+    [
+     335.862,
+     337.974,
+     "It becomes exactly 2 x."
+    ],
+    [
+     338.254,
+     341.561,
+     "The 2 x doesn't involve h at all, so it's untouched."
+    ],
+    [
+     341.841,
+     345.318,
+     "The leftover h goes to zero, exactly, not roughly."
+    ],
+    [
+     345.598,
+     348.265,
+     "So the derivative of x squared is 2 x."
+    ]
+   ],
+   "end": 348.265
+  },
+  {
+   "start": 349.015,
+   "sents": [
+    [
+     349.015,
+     350.935,
+     "Two lessons hide in here."
+    ],
+    [
+     351.215,
+     356.719,
+     "A straight line, f of x equals x, leaves no h term at all, so its slope is just 1."
+    ],
+    [
+     356.999,
+     361.287,
+     "And if you set h to zero first, you get nought over nought, which means nothing."
+    ],
+    [
+     361.567,
+     363.764,
+     "You must divide before you shrink."
+    ]
+   ],
+   "end": 363.764
+  },
+  {
+   "start": 365.064,
+   "sents": [
+    [
+     365.064,
+     366.941,
+     "Now the second idea."
+    ],
+    [
+     367.221,
+     372.555,
+     "An integral asks how much area sits between a curve and the bottom axis, over some stretch."
+    ]
+   ],
+   "end": 372.555
+  },
+  {
+   "start": 373.305,
+   "sents": [
+    [
+     373.305,
+     377.465,
+     "Think of stacking very thin coins under the line until they fill the space."
+    ],
+    [
+     377.745,
+     380.241,
+     "Chop the stretch into thin rectangles."
+    ],
+    [
+     380.521,
+     384.126,
+     "Each has a width, delta x, and a height, the curve's value there."
+    ]
+   ],
+   "end": 384.126
+  },
+  {
+   "start": 384.876,
+   "sents": [
+    [
+     384.876,
+     386.775,
+     "Add up all the rectangles."
+    ],
+    [
+     387.055,
+     390.767,
+     "Here, from nought to 3, six slices give 7.5."
+    ],
+    [
+     391.047,
+     393.159,
+     "They miss a bit under the line."
+    ],
+    [
+     393.439,
+     396.361,
+     "Twelve thinner slices give 8.25."
+    ],
+    [
+     396.641,
+     397.665,
+     "Closer."
+    ]
+   ],
+   "end": 397.665
+  },
+  {
+   "start": 398.415,
+   "sents": [
+    [
+     398.415,
+     401.018,
+     "Now let the slices get infinitely thin."
+    ],
+    [
+     401.298,
+     404.69,
+     "The jagged staircase becomes the exact, smooth area."
+    ],
+    [
+     404.97,
+     409.429,
+     "That's the definition of the integral: the limit of a sum of thin rectangles."
+    ]
+   ],
+   "end": 409.429
+  },
+  {
+   "start": 410.729,
+   "sents": [
+    [
+     410.729,
+     413.63,
+     "Adding up endless slices by hand is tedious."
+    ],
+    [
+     413.91,
+     417.963,
+     "The most important fact in calculus says you almost never have to."
+    ]
+   ],
+   "end": 417.963
+  },
+  {
+   "start": 418.713,
+   "sents": [
+    [
+     418.713,
+     423.151,
+     "Find a function, call it capital F, whose derivative gives back your curve."
+    ],
+    [
+     423.431,
+     425.628,
+     "That's called an antiderivative."
+    ],
+    [
+     425.908,
+     429.769,
+     "Then the area is just F at the end, minus F at the start."
+    ]
+   ],
+   "end": 429.769
+  },
+  {
+   "start": 430.519,
+   "sents": [
+    [
+     430.519,
+     432.503,
+     "That's the odometer again."
+    ],
+    [
+     432.783,
+     437.221,
+     "The reading at the end of the trip, minus the reading at the start, gives the distance."
+    ],
+    [
+     437.501,
+     440.253,
+     "No one adds up every instant of speed."
+    ]
+   ],
+   "end": 440.253
+  },
+  {
+   "start": 441.003,
+   "sents": [
+    [
+     441.003,
+     442.752,
+     "Try it on our slices."
+    ],
+    [
+     443.032,
+     446.36,
+     "We just showed that the derivative of x squared is 2 x."
+    ],
+    [
+     446.64,
+     449.755,
+     "So x squared is an antiderivative of 2 x."
+    ],
+    [
+     450.035,
+     452.808,
+     "What's the area under 2 x from nought to 3?"
+    ],
+    [
+     453.088,
+     454.773,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 454.773,
+   "ask": {
+    "q": "Using F(x) = x², what is F(3) − F(0)?",
+    "at": 454.773,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 463.523,
+   "sents": [
+    [
+     463.523,
+     466.446,
+     "It's 3 squared minus nought squared: 9."
+    ],
+    [
+     466.726,
+     472.486,
+     "The slice totals, 7.5 then 8.25, were climbing toward exactly 9."
+    ],
+    [
+     472.766,
+     475.518,
+     "Two subtractions replaced an infinite sum."
+    ]
+   ],
+   "end": 475.518
+  },
+  {
+   "start": 476.818,
+   "sents": [
+    [
+     476.818,
+     480.381,
+     "Now the third idea, the one finance leans on hardest."
+    ],
+    [
+     480.661,
+     483.285,
+     "Suppose you only know a curve at one point."
+    ],
+    [
+     483.565,
+     486.893,
+     "How well can you guess its value a small step h away?"
+    ]
+   ],
+   "end": 486.893
+  },
+  {
+   "start": 487.643,
+   "sents": [
+    [
+     487.643,
+     489.968,
+     "Guess one: assume nothing changes."
+    ],
+    [
+     490.248,
+     492.275,
+     "Just use today's value."
+    ],
+    [
+     492.555,
+     495.371,
+     "That's the zeroth-order guess, a flat line."
+    ]
+   ],
+   "end": 495.371
+  },
+  {
+   "start": 496.121,
+   "sents": [
+    [
+     496.121,
+     498.531,
+     "Guess two: keep going at today's slope."
+    ],
+    [
+     498.811,
+     501.862,
+     "Start at today's value and add slope times step."
+    ],
+    [
+     502.142,
+     504.958,
+     "That's the tangent line, the first-order guess."
+    ]
+   ],
+   "end": 504.958
+  },
+  {
+   "start": 505.708,
+   "sents": [
+    [
+     505.708,
+     509.591,
+     "It's like guessing where you'll be in a moment by walking on at today's speed."
+    ],
+    [
+     509.871,
+     511.599,
+     "Fine for a small step."
+    ],
+    [
+     511.879,
+     516.039,
+     "But the real path curves away, so the guess gets worse the further you push it."
+    ]
+   ],
+   "end": 516.039
+  },
+  {
+   "start": 517.339,
+   "sents": [
+    [
+     517.339,
+     523.397,
+     "The bending away is exactly what the second derivative measures: how fast the slope itself is changing."
+    ],
+    [
+     523.677,
+     525.853,
+     "So add a correction built from it."
+    ]
+   ],
+   "end": 525.853
+  },
+  {
+   "start": 526.603,
+   "sents": [
+    [
+     526.603,
+     528.374,
+     "Read it piece by piece."
+    ],
+    [
+     528.654,
+     530.809,
+     "Today's value, the flat guess."
+    ]
+   ],
+   "end": 530.809
+  },
+  {
+   "start": 531.559,
+   "sents": [
+    [
+     531.559,
+     534.14,
+     "Plus slope times step, the tangent line."
+    ]
+   ],
+   "end": 534.14
+  },
+  {
+   "start": 534.89,
+   "sents": [
+    [
+     534.89,
+     538.197,
+     "Plus half the second derivative, times the step squared."
+    ],
+    [
+     538.477,
+     540.162,
+     "That fixes the bend."
+    ]
+   ],
+   "end": 540.162
+  },
+  {
+   "start": 540.912,
+   "sents": [
+    [
+     540.912,
+     543.664,
+     "Each term fixes what the one before it missed."
+    ],
+    [
+     543.944,
+     549.597,
+     "Think of walking while speeding up: a straight-line guess falls short, unless you admit you're accelerating."
+    ]
+   ],
+   "end": 549.597
+  },
+  {
+   "start": 550.347,
+   "sents": [
+    [
+     550.347,
+     553.185,
+     "A full Taylor series keeps adding more terms."
+    ],
+    [
+     553.465,
+     557.795,
+     "But this second-order version is the workhorse of quantitative finance."
+    ],
+    [
+     558.075,
+     561.787,
+     "It's usually accurate enough over small moves, and far simpler."
+    ]
+   ],
+   "end": 561.787
+  },
+  {
+   "start": 563.087,
+   "sents": [
+    [
+     563.087,
+     564.474,
+     "Now the payoff."
+    ],
+    [
+     564.754,
+     569.49,
+     "Take f of x as the log of one plus x, and stand at x equals nought."
+    ],
+    [
+     569.77,
+     571.455,
+     "We need three numbers."
+    ]
+   ],
+   "end": 571.455
+  },
+  {
+   "start": 572.205,
+   "sents": [
+    [
+     572.205,
+     574.957,
+     "The value is the log of 1, which is nought."
+    ],
+    [
+     575.237,
+     578.821,
+     "The slope is 1 over one plus x, which is 1 at nought."
+    ]
+   ],
+   "end": 578.821
+  },
+  {
+   "start": 579.571,
+   "sents": [
+    [
+     579.571,
+     583.475,
+     "The second derivative is minus 1 over one plus x, squared."
+    ],
+    [
+     583.755,
+     585.825,
+     "At nought, that's minus 1."
+    ],
+    [
+     586.105,
+     588.217,
+     "The log curve bends downward."
+    ]
+   ],
+   "end": 588.217
+  },
+  {
+   "start": 588.967,
+   "sents": [
+    [
+     588.967,
+     591.143,
+     "Plug those into the Taylor guess."
+    ],
+    [
+     591.423,
+     593.364,
+     "Nought, plus 1 times h."
+    ],
+    [
+     593.644,
+     596.951,
+     "Then the bend term: half of minus 1, times h squared."
+    ],
+    [
+     597.231,
+     599.257,
+     "What does that bend term come to?"
+    ],
+    [
+     599.537,
+     601.159,
+     "Pause and decide."
+    ]
+   ],
+   "end": 601.159,
+   "ask": {
+    "q": "f″(0) = −1. What does the bend term ½ · f″(0) · h² come to?",
+    "at": 601.159,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 608.909,
+   "sents": [
+    [
+     608.909,
+     611.149,
+     "It's minus h squared over 2."
+    ],
+    [
+     611.429,
+     615.866,
+     "So the log of one plus h is about h, minus h squared over 2."
+    ]
+   ],
+   "end": 615.866
+  },
+  {
+   "start": 616.616,
+   "sents": [
+    [
+     616.616,
+     625.597,
+     "Call the step a return, R, and that's the shortcut from the returns and compounding class: the log of one plus R is about R minus R squared over 2."
+    ],
+    [
+     625.877,
+     627.584,
+     "Not a finance trick."
+    ],
+    [
+     627.864,
+     631.149,
+     "Just this Taylor formula, with three numbers dropped in."
+    ]
+   ],
+   "end": 631.149
+  },
+  {
+   "start": 632.449,
+   "sents": [
+    [
+     632.449,
+     635.564,
+     "Now average that same shape over many periods."
+    ],
+    [
+     635.844,
+     638.105,
+     "This one needs no new calculus."
+    ]
+   ],
+   "end": 638.105
+  },
+  {
+   "start": 638.855,
+   "sents": [
+    [
+     638.855,
+     641.309,
+     "On the left, the average log return."
+    ],
+    [
+     641.589,
+     646.751,
+     "Log returns add up over time, so their average is the compound growth rate, called g."
+    ]
+   ],
+   "end": 646.751
+  },
+  {
+   "start": 647.501,
+   "sents": [
+    [
+     647.501,
+     650.424,
+     "On the right, the plain average return, called mu."
+    ],
+    [
+     650.704,
+     655.995,
+     "And the average squared return, which for small returns is close to the variance, sigma squared."
+    ]
+   ],
+   "end": 655.995
+  },
+  {
+   "start": 656.745,
+   "sents": [
+    [
+     656.745,
+     658.622,
+     "Put the two sides together."
+    ],
+    [
+     658.902,
+     663.233,
+     "Compound growth is about the average return, minus half the variance."
+    ],
+    [
+     663.513,
+     666.99,
+     "That's volatility drag, from the Kelly Criterion lesson."
+    ]
+   ],
+   "end": 666.99
+  },
+  {
+   "start": 667.74,
+   "sents": [
+    [
+     667.74,
+     670.044,
+     "Here's the trader's mental maths."
+    ],
+    [
+     670.324,
+     674.164,
+     "If volatility is 20 percent a year, how big is the drag?"
+    ],
+    [
+     674.444,
+     676.129,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 676.129,
+   "ask": {
+    "q": "Volatility is 20% a year. What is the drag, σ²/2?",
+    "at": 676.129,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 684.879,
+   "sents": [
+    [
+     684.879,
+     687.738,
+     "Nought point two squared is 0.04."
+    ],
+    [
+     688.018,
+     691.815,
+     "Half of that is 0.02, so about 2 percent a year."
+    ],
+    [
+     692.095,
+     697.301,
+     "Same Taylor expansion, just relabelled twice: once per period, once after averaging."
+    ]
+   ],
+   "end": 697.301
+  },
+  {
+   "start": 698.601,
+   "sents": [
+    [
+     698.601,
+     702.91,
+     "Here are all three guesses on one picture, for the log of one plus x."
+    ],
+    [
+     703.19,
+     705.537,
+     "The flat guess, and the tangent line."
+    ]
+   ],
+   "end": 705.537
+  },
+  {
+   "start": 706.287,
+   "sents": [
+    [
+     706.287,
+     709.508,
+     "Now add the bend: h minus h squared over 2."
+    ],
+    [
+     709.788,
+     713.457,
+     "It hugs the true curve far more closely than the straight line does."
+    ]
+   ],
+   "end": 713.457
+  },
+  {
+   "start": 714.207,
+   "sents": [
+    [
+     714.207,
+     719.178,
+     "Near nought, at a step of 0.05, you can't tell the bent guess from the truth."
+    ],
+    [
+     719.458,
+     722.317,
+     "Out at 0.30, a small gap opens."
+    ],
+    [
+     722.597,
+     724.175,
+     "Let's measure both."
+    ]
+   ],
+   "end": 724.175
+  },
+  {
+   "start": 725.475,
+   "sents": [
+    [
+     725.475,
+     728.867,
+     "How good is h minus h squared over 2, in numbers?"
+    ],
+    [
+     729.147,
+     732.923,
+     "Test a small step first: h equals 0.05."
+    ]
+   ],
+   "end": 732.923
+  },
+  {
+   "start": 733.673,
+   "sents": [
+    [
+     733.673,
+     740.607,
+     "The guess is 0.05 minus 0.00125, which is 0.04875."
+    ],
+    [
+     740.887,
+     744.023,
+     "The true value is 0.04879."
+    ],
+    [
+     744.303,
+     749.167,
+     "The error is 0.00004, about 0.08 percent."
+    ],
+    [
+     749.447,
+     751.239,
+     "Small enough to ignore."
+    ]
+   ],
+   "end": 751.239
+  },
+  {
+   "start": 751.989,
+   "sents": [
+    [
+     751.989,
+     756.063,
+     "Now a bigger step, h equals 0.30, six times larger."
+    ],
+    [
+     756.343,
+     759.394,
+     "Will the error be about six times bigger, or more?"
+    ],
+    [
+     759.674,
+     761.295,
+     "Pause and decide."
+    ]
+   ],
+   "end": 761.295,
+   "ask": {
+    "q": "h grows six times, from 0.05 to 0.30. Does the error grow about six times, or much more?",
+    "at": 761.295,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 770.045,
+   "sents": [
+    [
+     770.045,
+     771.112,
+     "Much more."
+    ],
+    [
+     771.392,
+     778.133,
+     "The error is 0.00736, nearly 200 times bigger, though the step only grew sixfold."
+    ],
+    [
+     778.413,
+     782.061,
+     "The guess still ignores every term from the third derivative on."
+    ]
+   ],
+   "end": 782.061
+  },
+  {
+   "start": 783.361,
+   "sents": [
+    [
+     783.361,
+     786.199,
+     "One more test, from the lesson's try-it box."
+    ],
+    [
+     786.479,
+     791.044,
+     "For a 30 percent gain, the error was 0.00736."
+    ],
+    [
+     791.324,
+     793.457,
+     "What about a 30 percent fall?"
+    ],
+    [
+     793.737,
+     796.02,
+     "Smaller, the same size, or bigger?"
+    ],
+    [
+     796.3,
+     797.921,
+     "Pause and decide."
+    ]
+   ],
+   "end": 797.921,
+   "ask": {
+    "q": "For h = −0.30, is the error smaller, the same size, or bigger than for +0.30?",
+    "at": 797.921,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 806.671,
+   "sents": [
+    [
+     806.671,
+     807.482,
+     "Bigger."
+    ],
+    [
+     807.762,
+     811.495,
+     "The true value is minus 0.35667."
+    ],
+    [
+     811.775,
+     814.805,
+     "The guess is minus 0.34500."
+    ],
+    [
+     815.085,
+     821.079,
+     "The error is minus 0.01168, about 1.6 times the error for the gain."
+    ]
+   ],
+   "end": 821.079
+  },
+  {
+   "start": 821.829,
+   "sents": [
+    [
+     821.829,
+     824.603,
+     "The log curve bends harder on the downside."
+    ],
+    [
+     824.883,
+     828.467,
+     "So the two-term guess makes big losses look smaller than they are."
+    ]
+   ],
+   "end": 828.467
+  },
+  {
+   "start": 829.767,
+   "sents": [
+    [
+     829.767,
+     831.132,
+     "Now options."
+    ],
+    [
+     831.412,
+     835.231,
+     "You hold a call option, the right to buy, priced at $4.30."
+    ],
+    [
+     835.511,
+     838.945,
+     "The underlying, the thing it's on, is at $100."
+    ],
+    [
+     839.225,
+     842.169,
+     "Your risk screen shows a delta of 0.60."
+    ]
+   ],
+   "end": 842.169
+  },
+  {
+   "start": 842.919,
+   "sents": [
+    [
+     842.919,
+     848.914,
+     "Delta means: if the underlying ticks up $1, the option moves about 60 cents, not the full dollar."
+    ],
+    [
+     849.194,
+     853.61,
+     "The option acts like 60 cents' worth of the underlying, for a small wiggle."
+    ]
+   ],
+   "end": 853.61
+  },
+  {
+   "start": 854.36,
+   "sents": [
+    [
+     854.36,
+     858.456,
+     "That's because the option's price is a function of the underlying's price."
+    ],
+    [
+     858.736,
+     861.808,
+     "Delta is that function's slope, at today's price."
+    ],
+    [
+     862.088,
+     864.328,
+     "It isn't sort of like a derivative."
+    ],
+    [
+     864.608,
+     865.803,
+     "It is one."
+    ]
+   ],
+   "end": 865.803
+  },
+  {
+   "start": 866.553,
+   "sents": [
+    [
+     866.553,
+     871.481,
+     "And delta times the move is the tangent-line guess: the first-order Taylor term."
+    ],
+    [
+     871.761,
+     873.361,
+     "Good for small moves."
+    ],
+    [
+     873.641,
+     875.753,
+     "Increasingly wrong for big ones."
+    ]
+   ],
+   "end": 875.753
+  },
+  {
+   "start": 877.053,
+   "sents": [
+    [
+     877.053,
+     881.426,
+     "What delta misses is how delta itself changes as the price moves."
+    ],
+    [
+     881.706,
+     884.415,
+     "That's gamma, the option's second derivative."
+    ],
+    [
+     884.695,
+     888.045,
+     "It's exactly the half f double prime h squared term."
+    ]
+   ],
+   "end": 888.045
+  },
+  {
+   "start": 888.795,
+   "sents": [
+    [
+     888.795,
+     890.608,
+     "Here's the lesson's drill."
+    ],
+    [
+     890.888,
+     892.488,
+     "You've sold that call."
+    ],
+    [
+     892.768,
+     896.053,
+     "For the drill, suppose its gamma is 0.03."
+    ],
+    [
+     896.333,
+     900.621,
+     "Overnight the underlying gaps up $10, to $110."
+    ]
+   ],
+   "end": 900.621
+  },
+  {
+   "start": 901.371,
+   "sents": [
+    [
+     901.371,
+     906.598,
+     "Delta alone says the option gained about 0.60 times 10, which is $6."
+    ],
+    [
+     906.878,
+     908.99,
+     "So you lost about $6."
+    ],
+    [
+     909.27,
+     912.278,
+     "Is the real loss about $6, more, or less?"
+    ],
+    [
+     912.558,
+     914.179,
+     "Pause and decide."
+    ]
+   ],
+   "end": 914.179,
+   "ask": {
+    "q": "Delta says you lost about $6. Is the real loss about $6, more, or less?",
+    "at": 914.179,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 922.929,
+   "sents": [
+    [
+     922.929,
+     923.74,
+     "More."
+    ],
+    [
+     924.02,
+     929.119,
+     "Add gamma's term: half of 0.03, times 10 squared, is $1.50."
+    ],
+    [
+     929.399,
+     933.217,
+     "So about $7.50, a quarter more than delta alone."
+    ],
+    [
+     933.497,
+     935.908,
+     "Then confirm by fully repricing."
+    ]
+   ],
+   "end": 935.908
+  },
+  {
+   "start": 936.658,
+   "sents": [
+    [
+     936.658,
+     941.735,
+     "For a short option, the bend always works against you, whichever way the big move goes."
+    ],
+    [
+     942.015,
+     944.853,
+     "That's why desks watch delta and gamma together."
+    ]
+   ],
+   "end": 944.853
+  },
+  {
+   "start": 946.153,
+   "sents": [
+    [
+     946.153,
+     948.905,
+     "So how do professionals actually use all this?"
+    ],
+    [
+     949.185,
+     950.358,
+     "Four ways."
+    ]
+   ],
+   "end": 950.358
+  },
+  {
+   "start": 951.108,
+   "sents": [
+    [
+     951.108,
+     951.94,
+     "One."
+    ],
+    [
+     952.22,
+     954.46,
+     "The Greeks are a Taylor expansion."
+    ],
+    [
+     954.74,
+     958.857,
+     "Delta, gamma, theta and vega are derivatives of the option price."
+    ],
+    [
+     959.137,
+     965.004,
+     "Risk desks use the delta-gamma guess because fully repricing a big book for every move is expensive."
+    ]
+   ],
+   "end": 965.004
+  },
+  {
+   "start": 965.754,
+   "sents": [
+    [
+     965.754,
+     966.714,
+     "Two."
+    ],
+    [
+     966.994,
+     969.981,
+     "Optimising means setting the derivative to zero."
+    ],
+    [
+     970.261,
+     977.002,
+     "Kelly's best bet size, or a regression's coefficients, are found where the slope is flat, neither rising nor falling."
+    ]
+   ],
+   "end": 977.002
+  },
+  {
+   "start": 977.752,
+   "sents": [
+    [
+     977.752,
+     978.605,
+     "Three."
+    ],
+    [
+     978.885,
+     981.851,
+     "Integrals are probabilities and running totals."
+    ],
+    [
+     982.131,
+     987.741,
+     "A CDF, the chance a return is below some level, is the area under a density curve."
+    ],
+    [
+     988.021,
+     991.947,
+     "An equity curve is the integral of a P&L rate over time."
+    ]
+   ],
+   "end": 991.947
+  },
+  {
+   "start": 992.697,
+   "sents": [
+    [
+     992.697,
+     993.657,
+     "Four."
+    ],
+    [
+     993.937,
+     996.475,
+     "Real rates of change are estimated."
+    ],
+    [
+     996.755,
+     1001.577,
+     "Prices only exist at separate points, one close a day or one tick per trade."
+    ],
+    [
+     1001.857,
+     1006.593,
+     "So desks use a finite difference: the change over the smallest step they have."
+    ]
+   ],
+   "end": 1006.593
+  },
+  {
+   "start": 1007.893,
+   "sents": [
+    [
+     1007.893,
+     1011.029,
+     "Now, where calculus reasoning goes wrong in practice."
+    ],
+    [
+     1011.309,
+     1015.426,
+     "Pitfall one: treating a finite-difference slope as the exact derivative."
+    ],
+    [
+     1015.706,
+     1017.626,
+     "A short window is noisy."
+    ],
+    [
+     1017.906,
+     1022.109,
+     "A long window is smoother, but it quietly becomes an average rate again."
+    ]
+   ],
+   "end": 1022.109
+  },
+  {
+   "start": 1022.859,
+   "sents": [
+    [
+     1022.859,
+     1025.867,
+     "Pitfall two: stretching a first-order guess too far."
+    ],
+    [
+     1026.147,
+     1032.141,
+     "Using delta alone for a big move, with no gamma correction, is the most common version of this mistake."
+    ]
+   ],
+   "end": 1032.141
+  },
+  {
+   "start": 1032.891,
+   "sents": [
+    [
+     1032.891,
+     1035.921,
+     "Pitfall three: assuming a curve is smooth everywhere."
+    ],
+    [
+     1036.201,
+     1041.875,
+     "An option's payoff at expiry has a sharp corner right at the strike, the fixed price in the contract."
+    ],
+    [
+     1042.155,
+     1046.422,
+     "The slopes on each side disagree, so no single tangent line fits there."
+    ]
+   ],
+   "end": 1046.422
+  },
+  {
+   "start": 1047.172,
+   "sents": [
+    [
+     1047.172,
+     1054.169,
+     "Pitfall four: forgetting the small-step assumption behind R minus R squared over 2, and behind volatility drag."
+    ],
+    [
+     1054.449,
+     1057.009,
+     "Fine for ordinary daily FX moves."
+    ],
+    [
+     1057.289,
+     1061.599,
+     "Worse for large single-period returns, like crypto or single stocks."
+    ],
+    [
+     1061.879,
+     1063.991,
+     "Then use the exact formula."
+    ]
+   ],
+   "end": 1063.991
+  },
+  {
+   "start": 1065.291,
+   "sents": [
+    [
+     1065.291,
+     1067.467,
+     "Why does this matter on a desk?"
+    ],
+    [
+     1067.747,
+     1072.76,
+     "Because a handful of risk numbers are the same two Taylor terms, wearing different clothes."
+    ]
+   ],
+   "end": 1072.76
+  },
+  {
+   "start": 1073.51,
+   "sents": [
+    [
+     1073.51,
+     1075.793,
+     "For options, it's delta and gamma."
+    ],
+    [
+     1076.073,
+     1082.238,
+     "For bonds, it's duration and convexity, which our duration and convexity class builds the same way."
+    ],
+    [
+     1082.518,
+     1085.078,
+     "For compounding, it's volatility drag."
+    ]
+   ],
+   "end": 1085.078
+  },
+  {
+   "start": 1085.828,
+   "sents": [
+    [
+     1085.828,
+     1087.385,
+     "One honest note."
+    ],
+    [
+     1087.665,
+     1089.927,
+     "This is maths, not a market claim."
+    ],
+    [
+     1090.207,
+     1094.772,
+     "There's no desk test behind this lesson, and nothing here is a signal to trade."
+    ]
+   ],
+   "end": 1094.772
+  },
+  {
+   "start": 1095.522,
+   "sents": [
+    [
+     1095.522,
+     1097.762,
+     "And every Taylor guess is local."
+    ],
+    [
+     1098.042,
+     1101.903,
+     "It's excellent near where you stand, and it drifts as the step grows."
+    ]
+   ],
+   "end": 1101.903
+  },
+  {
+   "start": 1103.203,
+   "sents": [
+    [
+     1103.203,
+     1104.419,
+     "Let's recap."
+    ],
+    [
+     1104.699,
+     1108.518,
+     "A derivative is the tangent-line slope, the speed right now."
+    ],
+    [
+     1108.798,
+     1112.339,
+     "An integral is the area under a curve, the distance so far."
+    ],
+    [
+     1112.619,
+     1114.433,
+     "And they undo each other."
+    ]
+   ],
+   "end": 1114.433
+  },
+  {
+   "start": 1115.183,
+   "sents": [
+    [
+     1115.183,
+     1121.412,
+     "A Taylor series guesses one correction at a time: a flat guess, then the tangent line, then a fix for the bend."
+    ]
+   ],
+   "end": 1121.412
+  },
+  {
+   "start": 1122.162,
+   "sents": [
+    [
+     1122.162,
+     1127.239,
+     "And that one formula gives the log-return shortcut, volatility drag, delta and gamma."
+    ],
+    [
+     1127.519,
+     1129.823,
+     "All of it works best for small steps."
+    ]
+   ],
+   "end": 1129.823
+  },
+  {
+   "start": 1130.573,
+   "sents": [
+    [
+     1130.573,
+     1135.608,
+     "The full lesson has a live calculator for the Taylor error, and practice rounds to try."
+    ],
+    [
+     1135.888,
+     1137.317,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1137.317
+  }
+ ]
+}
