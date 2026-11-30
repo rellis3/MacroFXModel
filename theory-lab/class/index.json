@@ -367,7 +367,7 @@
   {
    "slug": "foundation-complex-numbers",
    "title": "Complex numbers, from scratch",
-   "minutes": 21,
+   "minutes": 20,
    "blurb": "Why i squared is minus one, complex numbers as points on a map, and how Euler's formula joins growth and rotation. No maths background needed.",
    "lesson": "lessons/foundation-complex-numbers.html"
   },

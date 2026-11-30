@@ -1,0 +1,2222 @@
+{
+ "slug": "foundation-complex-numbers",
+ "hash": "39d73165",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1206.477,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.989,
+     "Let's start with a story about numbers."
+    ],
+    [
+     5.269,
+     8.512,
+     "Long ago, someone asked: what is three take away five?"
+    ],
+    [
+     8.792,
+     11.544,
+     "With only counting numbers, there was no answer."
+    ],
+    [
+     11.824,
+     14.277,
+     "So people invented negative numbers."
+    ]
+   ],
+   "end": 14.277
+  },
+  {
+   "start": 15.027,
+   "sents": [
+    [
+     15.027,
+     18.441,
+     "Then someone asked how to share three cakes between two people."
+    ],
+    [
+     18.721,
+     21.003,
+     "That needed a new kind of number too."
+    ],
+    [
+     21.283,
+     22.435,
+     "Fractions."
+    ]
+   ],
+   "end": 22.435
+  },
+  {
+   "start": 23.185,
+   "sents": [
+    [
+     23.185,
+     26.748,
+     "Now here's a question ordinary numbers still can't answer."
+    ],
+    [
+     27.028,
+     29.929,
+     "What number, times itself, gives minus one?"
+    ],
+    [
+     30.209,
+     33.537,
+     "Every ordinary number squared is zero or positive."
+    ],
+    [
+     33.817,
+     35.567,
+     "Two times two is four."
+    ],
+    [
+     35.847,
+     38.748,
+     "Minus two times minus two is also four."
+    ],
+    [
+     39.028,
+     40.436,
+     "No exceptions."
+    ]
+   ],
+   "end": 40.436
+  },
+  {
+   "start": 41.186,
+   "sents": [
+    [
+     41.186,
+     43.874,
+     "So mathematicians made the same move again."
+    ],
+    [
+     44.154,
+     47.226,
+     "They invented a number that does it, and called it i."
+    ],
+    [
+     47.506,
+     51.623,
+     "Its whole definition is one line: i squared equals minus one."
+    ]
+   ],
+   "end": 51.623
+  },
+  {
+   "start": 52.373,
+   "sents": [
+    [
+     52.373,
+     56.043,
+     "Another way to say it: i is the square root of minus one."
+    ],
+    [
+     56.323,
+     57.731,
+     "That's all it is."
+    ],
+    [
+     58.011,
+     60.443,
+     "There's nothing more mysterious than that."
+    ],
+    [
+     60.723,
+     64.776,
+     "We extended the number system, so the question finally has an answer."
+    ]
+   ],
+   "end": 64.776
+  },
+  {
+   "start": 65.526,
+   "sents": [
+    [
+     65.526,
+     66.742,
+     "And the name?"
+    ],
+    [
+     67.022,
+     72.099,
+     "Imaginary is just a historical label, from when people were suspicious of these numbers."
+    ],
+    [
+     72.379,
+     74.022,
+     "It's not a judgement."
+    ],
+    [
+     74.302,
+     78.121,
+     "They are just as properly defined as the numbers you already know."
+    ]
+   ],
+   "end": 78.121
+  },
+  {
+   "start": 79.421,
+   "sents": [
+    [
+     79.421,
+     81.149,
+     "Why learn this at all?"
+    ],
+    [
+     81.429,
+     84.095,
+     "Honestly, the reason is what comes later."
+    ],
+    [
+     84.375,
+     89.41,
+     "Several important tools later in this course are built directly on top of this page."
+    ]
+   ],
+   "end": 89.41
+  },
+  {
+   "start": 90.16,
+   "sents": [
+    [
+     90.16,
+     92.613,
+     "The first is the Fourier Transform."
+    ],
+    [
+     92.893,
+     97.907,
+     "It breaks a signal down into a sum of waves, and it's covered properly in a later lesson."
+    ],
+    [
+     98.187,
+     101.557,
+     "It is written with exactly the formula we'll build today."
+    ]
+   ],
+   "end": 101.557
+  },
+  {
+   "start": 102.307,
+   "sents": [
+    [
+     102.307,
+     106.659,
+     "The second is option pricing with something called a characteristic function."
+    ],
+    [
+     106.939,
+     113.467,
+     "Some pricing models turn a probability distribution into a complex-valued function, and work with that instead."
+    ]
+   ],
+   "end": 113.467
+  },
+  {
+   "start": 114.217,
+   "sents": [
+    [
+     114.217,
+     119.679,
+     "The unit circle from the previous lesson, on trig, logs and exponentials, comes straight back."
+    ],
+    [
+     119.959,
+     126.7,
+     "And the endless sums called Taylor series, from the Calculus for Finance lesson, are where today's big formula comes from."
+    ]
+   ],
+   "end": 126.7
+  },
+  {
+   "start": 128.0,
+   "sents": [
+    [
+     128.0,
+     131.755,
+     "Once i exists, a whole family of new numbers comes with it."
+    ],
+    [
+     132.035,
+     134.637,
+     "Combinations like three plus four i."
+    ],
+    [
+     134.917,
+     136.923,
+     "We call these complex numbers."
+    ]
+   ],
+   "end": 136.923
+  },
+  {
+   "start": 137.673,
+   "sents": [
+    [
+     137.673,
+     139.55,
+     "We usually call one z."
+    ],
+    [
+     139.83,
+     142.902,
+     "The general shape is z equals a plus b i."
+    ]
+   ],
+   "end": 142.902
+  },
+  {
+   "start": 143.652,
+   "sents": [
+    [
+     143.652,
+     145.465,
+     "The a is the real part."
+    ],
+    [
+     145.745,
+     147.516,
+     "It's an ordinary number."
+    ]
+   ],
+   "end": 147.516
+  },
+  {
+   "start": 148.266,
+   "sents": [
+    [
+     148.266,
+     150.421,
+     "The b is the imaginary part."
+    ],
+    [
+     150.701,
+     152.749,
+     "And here's a small surprise."
+    ],
+    [
+     153.029,
+     155.759,
+     "b itself is also an ordinary number."
+    ],
+    [
+     156.039,
+     158.535,
+     "It's just the amount multiplying i."
+    ]
+   ],
+   "end": 158.535
+  },
+  {
+   "start": 159.285,
+   "sents": [
+    [
+     159.285,
+     161.675,
+     "Think of it like apples and oranges."
+    ],
+    [
+     161.955,
+     166.733,
+     "Three plus four i is two numbers glued together, a regular part and an i part."
+    ],
+    [
+     167.013,
+     168.485,
+     "You keep them separate."
+    ],
+    [
+     168.765,
+     171.944,
+     "Apples go with apples, and oranges with oranges."
+    ]
+   ],
+   "end": 171.944
+  },
+  {
+   "start": 173.244,
+   "sents": [
+    [
+     173.244,
+     175.143,
+     "Adding is exactly that."
+    ],
+    [
+     175.423,
+     179.732,
+     "Add the real parts together, and add the imaginary parts together, separately."
+    ]
+   ],
+   "end": 179.732
+  },
+  {
+   "start": 180.482,
+   "sents": [
+    [
+     180.482,
+     185.026,
+     "Multiplying works like expanding any two brackets, from the algebra lesson."
+    ],
+    [
+     185.306,
+     189.189,
+     "Each piece of the first bracket multiplies each piece of the second."
+    ],
+    [
+     189.469,
+     191.197,
+     "That gives four pieces."
+    ]
+   ],
+   "end": 191.197
+  },
+  {
+   "start": 191.947,
+   "sents": [
+    [
+     191.947,
+     193.867,
+     "Now the one extra rule."
+    ],
+    [
+     194.147,
+     197.155,
+     "Whenever you see i squared, swap it for minus one."
+    ]
+   ],
+   "end": 197.155
+  },
+  {
+   "start": 197.905,
+   "sents": [
+    [
+     197.905,
+     201.659,
+     "So the last piece, b d i squared, becomes minus b d."
+    ],
+    [
+     201.939,
+     205.075,
+     "That has no i left, so it joins the real part."
+    ]
+   ],
+   "end": 205.075
+  },
+  {
+   "start": 205.825,
+   "sents": [
+    [
+     205.825,
+     210.561,
+     "And the two middle pieces both carry one i, so they gather into the imaginary part."
+    ],
+    [
+     210.841,
+     212.911,
+     "Real with real, i with i."
+    ]
+   ],
+   "end": 212.911
+  },
+  {
+   "start": 214.211,
+   "sents": [
+    [
+     214.211,
+     215.32,
+     "Your turn."
+    ],
+    [
+     215.6,
+     218.779,
+     "Work out two plus three i, times one minus i."
+    ],
+    [
+     219.059,
+     222.451,
+     "Expand the brackets, then swap i squared for minus one."
+    ],
+    [
+     222.731,
+     224.416,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 224.416,
+   "ask": {
+    "q": "Compute (2 + 3i)(1 − i).",
+    "at": 224.416,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 234.166,
+   "sents": [
+    [
+     234.166,
+     235.958,
+     "First, the four pieces."
+    ],
+    [
+     236.238,
+     238.051,
+     "Two times one is two."
+    ],
+    [
+     238.331,
+     240.998,
+     "Two times minus i is minus two i."
+    ],
+    [
+     241.278,
+     243.561,
+     "Three i times one is three i."
+    ],
+    [
+     243.841,
+     247.339,
+     "And three i times minus i is minus three i squared."
+    ]
+   ],
+   "end": 247.339
+  },
+  {
+   "start": 248.089,
+   "sents": [
+    [
+     248.089,
+     249.391,
+     "Now the swap."
+    ],
+    [
+     249.671,
+     254.215,
+     "Minus three i squared is minus three times minus one, which is plus three."
+    ]
+   ],
+   "end": 254.215
+  },
+  {
+   "start": 254.965,
+   "sents": [
+    [
+     254.965,
+     256.095,
+     "Gather up."
+    ],
+    [
+     256.375,
+     258.85,
+     "Real parts: two plus three is five."
+    ],
+    [
+     259.13,
+     262.565,
+     "The i parts: minus two i plus three i is one i."
+    ],
+    [
+     262.845,
+     264.999,
+     "So the answer is five plus i."
+    ]
+   ],
+   "end": 264.999
+  },
+  {
+   "start": 266.299,
+   "sents": [
+    [
+     266.299,
+     268.411,
+     "Here's the big picture idea."
+    ],
+    [
+     268.691,
+     271.977,
+     "Ordinary numbers live on a line, running left and right."
+    ],
+    [
+     272.257,
+     274.219,
+     "Where does the i part go?"
+    ],
+    [
+     274.499,
+     277.081,
+     "Give it its own direction, up and down."
+    ]
+   ],
+   "end": 277.081
+  },
+  {
+   "start": 277.831,
+   "sents": [
+    [
+     277.831,
+     280.519,
+     "That flat map is called the complex plane."
+    ],
+    [
+     280.799,
+     282.783,
+     "Across is the real part."
+    ],
+    [
+     283.063,
+     285.111,
+     "Up is the imaginary part."
+    ],
+    [
+     285.391,
+     289.636,
+     "It works exactly like plotting a point x, y on an ordinary graph."
+    ]
+   ],
+   "end": 289.636
+  },
+  {
+   "start": 290.386,
+   "sents": [
+    [
+     290.386,
+     293.394,
+     "So three plus four i is a place you can walk to."
+    ],
+    [
+     293.674,
+     296.298,
+     "Three steps east, then four steps north."
+    ]
+   ],
+   "end": 296.298
+  },
+  {
+   "start": 297.048,
+   "sents": [
+    [
+     297.048,
+     301.507,
+     "Like dropping a pin on a map, and saying: go three blocks east and four blocks north."
+    ],
+    [
+     301.787,
+     304.539,
+     "That's one way to give directions to the spot."
+    ]
+   ],
+   "end": 304.539
+  },
+  {
+   "start": 305.839,
+   "sents": [
+    [
+     305.839,
+     308.271,
+     "There's a second way to give directions."
+    ],
+    [
+     308.551,
+     310.236,
+     "Just walk straight there."
+    ],
+    [
+     310.516,
+     312.052,
+     "How far is that?"
+    ]
+   ],
+   "end": 312.052
+  },
+  {
+   "start": 312.802,
+   "sents": [
+    [
+     312.802,
+     316.791,
+     "The straight line, the across and the up make a right-angled triangle."
+    ],
+    [
+     317.071,
+     318.735,
+     "So it's Pythagoras."
+    ]
+   ],
+   "end": 318.735
+  },
+  {
+   "start": 319.485,
+   "sents": [
+    [
+     319.485,
+     322.899,
+     "Square the across, square the up, add them, and take the square root."
+    ],
+    [
+     323.179,
+     325.696,
+     "That distance has a name, the modulus."
+    ],
+    [
+     325.976,
+     328.707,
+     "We write it with two straight bars around z."
+    ]
+   ],
+   "end": 328.707
+  },
+  {
+   "start": 329.457,
+   "sents": [
+    [
+     329.457,
+     333.275,
+     "For three plus four i: three squared is nine, four squared is sixteen."
+    ],
+    [
+     333.555,
+     336.115,
+     "Nine plus sixteen is twenty-five."
+    ],
+    [
+     336.395,
+     339.083,
+     "And the square root of twenty-five is five."
+    ]
+   ],
+   "end": 339.083
+  },
+  {
+   "start": 339.833,
+   "sents": [
+    [
+     339.833,
+     341.455,
+     "Three, four, five."
+    ],
+    [
+     341.735,
+     343.975,
+     "The classic right-angled triangle."
+    ],
+    [
+     344.255,
+     346.495,
+     "The modulus is never negative."
+    ],
+    [
+     346.775,
+     349.271,
+     "Think of it as the size of the number."
+    ]
+   ],
+   "end": 349.271
+  },
+  {
+   "start": 350.571,
+   "sents": [
+    [
+     350.571,
+     352.853,
+     "The distance alone isn't enough."
+    ],
+    [
+     353.133,
+     355.373,
+     "Lots of points are five away."
+    ],
+    [
+     355.653,
+     357.637,
+     "We also need the direction."
+    ]
+   ],
+   "end": 357.637
+  },
+  {
+   "start": 358.387,
+   "sents": [
+    [
+     358.387,
+     363.955,
+     "The direction is the angle the line makes with the positive real axis, measured anticlockwise."
+    ],
+    [
+     364.235,
+     366.987,
+     "It's called the argument, and we write it theta."
+    ]
+   ],
+   "end": 366.987
+  },
+  {
+   "start": 367.737,
+   "sents": [
+    [
+     367.737,
+     370.724,
+     "Up over across gives the tangent of the angle."
+    ],
+    [
+     371.004,
+     375.441,
+     "So the inverse tangent, the button that undoes tangent, gives back the angle."
+    ]
+   ],
+   "end": 375.441
+  },
+  {
+   "start": 376.191,
+   "sents": [
+    [
+     376.191,
+     381.93,
+     "Four over three, through the inverse tangent, gives about 0.9273 radians."
+    ],
+    [
+     382.21,
+     385.026,
+     "That's about 53.13 degrees."
+    ],
+    [
+     385.306,
+     388.549,
+     "Radians are the angle units from the previous lesson."
+    ],
+    [
+     388.829,
+     392.434,
+     "Both parts are positive here, so no adjustment is needed."
+    ]
+   ],
+   "end": 392.434
+  },
+  {
+   "start": 393.184,
+   "sents": [
+    [
+     393.184,
+     395.701,
+     "Now we have the second set of directions."
+    ],
+    [
+     395.981,
+     399.693,
+     "Walk five, in the direction 53.13 degrees."
+    ],
+    [
+     399.973,
+     401.765,
+     "That's called polar form."
+    ],
+    [
+     402.045,
+     404.115,
+     "Same spot, two descriptions."
+    ]
+   ],
+   "end": 404.115
+  },
+  {
+   "start": 405.415,
+   "sents": [
+    [
+     405.415,
+     406.652,
+     "Can we get back?"
+    ],
+    [
+     406.932,
+     411.177,
+     "Yes, with the unit circle from the previous lesson, scaled up by the distance."
+    ],
+    [
+     411.457,
+     414.423,
+     "The across is the modulus times cos theta."
+    ],
+    [
+     414.703,
+     417.412,
+     "The up is the modulus times sin theta."
+    ]
+   ],
+   "end": 417.412
+  },
+  {
+   "start": 418.162,
+   "sents": [
+    [
+     418.162,
+     419.079,
+     "Check it."
+    ],
+    [
+     419.359,
+     425.845,
+     "Five times cos of 53.13 degrees is about five times 0.6, which is three."
+    ],
+    [
+     426.125,
+     432.375,
+     "Five times sin of 53.13 degrees is about five times 0.8, which is four."
+    ],
+    [
+     432.655,
+     434.789,
+     "We're back at three plus four i."
+    ]
+   ],
+   "end": 434.789
+  },
+  {
+   "start": 435.539,
+   "sents": [
+    [
+     435.539,
+     436.819,
+     "Now predict."
+    ],
+    [
+     437.099,
+     439.701,
+     "Three plus four i is five from the start."
+    ],
+    [
+     439.981,
+     443.224,
+     "What about six plus eight i, with both parts doubled?"
+    ],
+    [
+     443.504,
+     446.171,
+     "What's the distance, and does the angle change?"
+    ],
+    [
+     446.451,
+     448.072,
+     "Pause and decide."
+    ]
+   ],
+   "end": 448.072,
+   "ask": {
+    "q": "3 + 4i is 5 away. How far is 6 + 8i? Does the angle change?",
+    "at": 448.072,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 457.822,
+   "sents": [
+    [
+     457.822,
+     461.491,
+     "Ten, and the angle stays at 53.13 degrees."
+    ],
+    [
+     461.771,
+     466.699,
+     "Six squared plus eight squared is thirty-six plus sixty-four, which is one hundred."
+    ],
+    [
+     466.979,
+     468.771,
+     "Its square root is ten."
+    ],
+    [
+     469.051,
+     473.659,
+     "Doubling both parts just walks twice as far, in exactly the same direction."
+    ]
+   ],
+   "end": 473.659
+  },
+  {
+   "start": 474.959,
+   "sents": [
+    [
+     474.959,
+     477.05,
+     "Now a trap that catches people."
+    ],
+    [
+     477.33,
+     480.466,
+     "Say you need the angle of minus three minus four i."
+    ],
+    [
+     480.746,
+     484.714,
+     "A spreadsheet works it out as the inverse tangent of b over a."
+    ]
+   ],
+   "end": 484.714
+  },
+  {
+   "start": 485.464,
+   "sents": [
+    [
+     485.464,
+     489.432,
+     "Minus four over minus three is the same as four over three."
+    ],
+    [
+     489.712,
+     493.061,
+     "So the spreadsheet says 53.13 degrees."
+    ],
+    [
+     493.341,
+     495.539,
+     "A colleague wants to use that number."
+    ],
+    [
+     495.819,
+     497.056,
+     "What do you say?"
+    ],
+    [
+     497.336,
+     498.957,
+     "Pause and decide."
+    ]
+   ],
+   "end": 498.957,
+   "ask": {
+    "q": "Use 53.13°, or check something first?",
+    "at": 498.957,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 508.707,
+   "sents": [
+    [
+     508.707,
+     510.435,
+     "Check the signs first."
+    ],
+    [
+     510.715,
+     515.537,
+     "53.13 degrees points up and to the right, at three plus four i."
+    ],
+    [
+     515.817,
+     518.483,
+     "But this number has both parts negative."
+    ],
+    [
+     518.763,
+     523.393,
+     "It sits down and to the left, in the third quarter of the plane, called the third quadrant."
+    ]
+   ],
+   "end": 523.393
+  },
+  {
+   "start": 524.143,
+   "sents": [
+    [
+     524.143,
+     526.916,
+     "So add 180 degrees."
+    ],
+    [
+     527.196,
+     538.737,
+     "53.13 plus 180 is 233.13 degrees, which is the same direction as minus 126.87 degrees."
+    ],
+    [
+     539.017,
+     547.273,
+     "Check it by converting back: five cos of 233.13 degrees is minus three, and five sin of it is minus four."
+    ]
+   ],
+   "end": 547.273
+  },
+  {
+   "start": 548.023,
+   "sents": [
+    [
+     548.023,
+     549.773,
+     "Another one from the lesson."
+    ],
+    [
+     550.053,
+     552.869,
+     "Minus eight plus six i has distance ten."
+    ],
+    [
+     553.149,
+     558.269,
+     "A calculator's inverse tangent gives minus 36.87 degrees."
+    ],
+    [
+     558.549,
+     563.903,
+     "But the real part is negative and the imaginary part positive, so it's in the second quadrant."
+    ],
+    [
+     564.183,
+     569.005,
+     "Add 180, and you get 143.13 degrees."
+    ]
+   ],
+   "end": 569.005
+  },
+  {
+   "start": 569.755,
+   "sents": [
+    [
+     569.755,
+     571.611,
+     "The trap fails silently."
+    ],
+    [
+     571.891,
+     575.112,
+     "No error appears, just an angle on the wrong side."
+    ],
+    [
+     575.392,
+     576.949,
+     "Two habits catch it."
+    ],
+    [
+     577.229,
+     582.115,
+     "Use a two-argument arctangent, often called atan2, which checks the signs for you."
+    ],
+    [
+     582.395,
+     585.829,
+     "And convert back to see if you get the number you started with."
+    ]
+   ],
+   "end": 585.829
+  },
+  {
+   "start": 587.129,
+   "sents": [
+    [
+     587.129,
+     588.239,
+     "Your turn."
+    ],
+    [
+     588.519,
+     592.209,
+     "Find the modulus and the argument of minus one plus i."
+    ],
+    [
+     592.489,
+     593.919,
+     "Watch the signs."
+    ],
+    [
+     594.199,
+     595.884,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 595.884,
+   "ask": {
+    "q": "Find the modulus and argument of z = −1 + i.",
+    "at": 595.884,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 605.634,
+   "sents": [
+    [
+     605.634,
+     609.367,
+     "The modulus: minus one squared is one, plus one squared is one."
+    ],
+    [
+     609.647,
+     610.757,
+     "That's two."
+    ],
+    [
+     611.037,
+     614.365,
+     "The square root of two is about 1.414."
+    ]
+   ],
+   "end": 614.365
+  },
+  {
+   "start": 615.115,
+   "sents": [
+    [
+     615.115,
+     619.765,
+     "For the angle, the real part is negative and the imaginary part is positive."
+    ],
+    [
+     620.045,
+     625.336,
+     "So it's in the second quadrant, up and to the left, and the raw inverse tangent needs adjusting."
+    ],
+    [
+     625.616,
+     631.355,
+     "The correct argument is 135 degrees, which is three quarters of pi radians."
+    ]
+   ],
+   "end": 631.355
+  },
+  {
+   "start": 632.105,
+   "sents": [
+    [
+     632.105,
+     633.897,
+     "Check by converting back."
+    ],
+    [
+     634.177,
+     638.55,
+     "Root two times cos of 135 degrees is minus one."
+    ],
+    [
+     638.83,
+     642.905,
+     "Root two times sin of 135 degrees is one."
+    ],
+    [
+     643.185,
+     644.401,
+     "It matches."
+    ]
+   ],
+   "end": 644.401
+  },
+  {
+   "start": 645.701,
+   "sents": [
+    [
+     645.701,
+     647.365,
+     "Now the famous one."
+    ],
+    [
+     647.645,
+     649.287,
+     "Picture two toys."
+    ],
+    [
+     649.567,
+     653.151,
+     "A toy car that drives straight ahead, always growing faster."
+    ],
+    [
+     653.431,
+     657.122,
+     "That's the exponential, e to the x, from the previous lesson."
+    ],
+    [
+     657.402,
+     660.133,
+     "And a spinning top that goes round and round."
+    ],
+    [
+     660.413,
+     662.375,
+     "That's cosine and sine."
+    ]
+   ],
+   "end": 662.375
+  },
+  {
+   "start": 663.125,
+   "sents": [
+    [
+     663.125,
+     665.045,
+     "They look completely different."
+    ],
+    [
+     665.325,
+     669.293,
+     "Euler's formula says they're secretly built from the exact same gears."
+    ]
+   ],
+   "end": 669.293
+  },
+  {
+   "start": 670.043,
+   "sents": [
+    [
+     670.043,
+     673.905,
+     "On the left, e is raised to an imaginary power, i times theta."
+    ],
+    [
+     674.185,
+     677.214,
+     "On the right, a cosine plus i times a sine."
+    ],
+    [
+     677.494,
+     679.286,
+     "Growth on one side."
+    ],
+    [
+     679.566,
+     681.465,
+     "Rotation on the other."
+    ]
+   ],
+   "end": 681.465
+  },
+  {
+   "start": 682.215,
+   "sents": [
+    [
+     682.215,
+     684.945,
+     "And what is cos theta plus i sin theta?"
+    ],
+    [
+     685.225,
+     687.956,
+     "Across is cos theta, up is sin theta."
+    ],
+    [
+     688.236,
+     691.692,
+     "That's a point at distance exactly one, at angle theta."
+    ],
+    [
+     691.972,
+     693.913,
+     "A point on the unit circle."
+    ]
+   ],
+   "end": 693.913
+  },
+  {
+   "start": 695.213,
+   "sents": [
+    [
+     695.213,
+     696.472,
+     "Let's draw it."
+    ],
+    [
+     696.752,
+     699.163,
+     "Here's the circle of radius one."
+    ],
+    [
+     699.443,
+     703.261,
+     "As theta grows, e to the i theta just walks round the circle."
+    ]
+   ],
+   "end": 703.261
+  },
+  {
+   "start": 704.011,
+   "sents": [
+    [
+     704.011,
+     708.641,
+     "So any complex number can be written as a distance times e to the i theta."
+    ],
+    [
+     708.921,
+     713.934,
+     "Our three plus four i is five times e to the i times 0.9273."
+    ],
+    [
+     714.214,
+     717.393,
+     "The circle picture just scaled up to radius five."
+    ]
+   ],
+   "end": 717.393
+  },
+  {
+   "start": 718.143,
+   "sents": [
+    [
+     718.143,
+     719.401,
+     "One warning."
+    ],
+    [
+     719.681,
+     723.201,
+     "In this formula theta must be in radians, not degrees."
+    ],
+    [
+     723.481,
+     730.265,
+     "It's the same radians-only rule as for sine and cosine in the previous lesson, because the formula is built from them."
+    ]
+   ],
+   "end": 730.265
+  },
+  {
+   "start": 731.565,
+   "sents": [
+    [
+     731.565,
+     733.229,
+     "Where does this come from?"
+    ],
+    [
+     733.509,
+     734.939,
+     "Here's the sketch."
+    ],
+    [
+     735.219,
+     738.888,
+     "The full version is built in the Calculus for Finance lesson."
+    ],
+    [
+     739.168,
+     742.731,
+     "Start with e to the x, written as an endless sum of powers."
+    ]
+   ],
+   "end": 742.731
+  },
+  {
+   "start": 743.481,
+   "sents": [
+    [
+     743.481,
+     745.785,
+     "You don't need to derive that today."
+    ],
+    [
+     746.065,
+     748.646,
+     "The exclamation mark is a factorial."
+    ],
+    [
+     748.926,
+     752.659,
+     "Three factorial means three times two times one, which is six."
+    ]
+   ],
+   "end": 752.659
+  },
+  {
+   "start": 753.409,
+   "sents": [
+    [
+     753.409,
+     755.009,
+     "Now the clever bit."
+    ],
+    [
+     755.289,
+     757.551,
+     "Feed in an imaginary input."
+    ],
+    [
+     757.831,
+     760.263,
+     "Everywhere you see x, put i theta."
+    ],
+    [
+     760.543,
+     763.167,
+     "Now every term carries a power of i."
+    ]
+   ],
+   "end": 763.167
+  },
+  {
+   "start": 763.917,
+   "sents": [
+    [
+     763.917,
+     765.965,
+     "Powers of i follow a pattern."
+    ],
+    [
+     766.245,
+     767.866,
+     "i to the one is i."
+    ],
+    [
+     768.146,
+     770.151,
+     "i squared is minus one."
+    ],
+    [
+     770.431,
+     772.458,
+     "i cubed is minus i."
+    ],
+    [
+     772.738,
+     774.445,
+     "i to the four is one."
+    ],
+    [
+     774.725,
+     777.178,
+     "And then the pattern repeats every four."
+    ]
+   ],
+   "end": 777.178
+  },
+  {
+   "start": 777.928,
+   "sents": [
+    [
+     777.928,
+     779.549,
+     "Notice the pattern."
+    ],
+    [
+     779.829,
+     783.52,
+     "Even powers, two and four, give plain numbers, with no i left."
+    ],
+    [
+     783.8,
+     786.765,
+     "Odd powers, one and three, keep exactly one i."
+    ]
+   ],
+   "end": 786.765
+  },
+  {
+   "start": 788.065,
+   "sents": [
+    [
+     788.065,
+     790.327,
+     "Simplify each power of i."
+    ],
+    [
+     790.607,
+     801.188,
+     "The terms become one, plus i theta, minus theta squared over two factorial, minus i theta cubed over three factorial, plus theta to the four over four factorial, and so on."
+    ]
+   ],
+   "end": 801.188
+  },
+  {
+   "start": 801.938,
+   "sents": [
+    [
+     801.938,
+     804.029,
+     "Now gather into two piles."
+    ],
+    [
+     804.309,
+     806.89,
+     "The terms with no i, in one bracket."
+    ]
+   ],
+   "end": 806.89
+  },
+  {
+   "start": 807.64,
+   "sents": [
+    [
+     807.64,
+     811.352,
+     "And the terms with an i in another, with the i pulled out in front."
+    ]
+   ],
+   "end": 811.352
+  },
+  {
+   "start": 812.102,
+   "sents": [
+    [
+     812.102,
+     813.745,
+     "Here's the surprise."
+    ],
+    [
+     814.025,
+     818.377,
+     "Those two brackets are exactly the endless sums for cosine and for sine."
+    ],
+    [
+     818.657,
+     820.001,
+     "Term for term."
+    ]
+   ],
+   "end": 820.001
+  },
+  {
+   "start": 820.751,
+   "sents": [
+    [
+     820.751,
+     822.735,
+     "So it's not a coincidence."
+    ],
+    [
+     823.015,
+     828.113,
+     "It's what happens when i's repeating powers go into the same sum that defines e to the x."
+    ],
+    [
+     828.393,
+     830.463,
+     "And that is Euler's formula."
+    ]
+   ],
+   "end": 830.463
+  },
+  {
+   "start": 831.763,
+   "sents": [
+    [
+     831.763,
+     833.021,
+     "Let's use it."
+    ],
+    [
+     833.301,
+     835.883,
+     "What is e to the i times pi over two?"
+    ],
+    [
+     836.163,
+     839.704,
+     "Pi over two radians is a quarter turn, ninety degrees."
+    ],
+    [
+     839.984,
+     841.669,
+     "Use Euler's formula."
+    ],
+    [
+     841.949,
+     844.616,
+     "Pause and decide which number it lands on."
+    ]
+   ],
+   "end": 844.616,
+   "ask": {
+    "q": "Using Euler's formula, what is e^(iπ/2)?",
+    "at": 844.616,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 855.366,
+   "sents": [
+    [
+     855.366,
+     857.798,
+     "Cos of pi over two is zero."
+    ],
+    [
+     858.078,
+     860.339,
+     "Sin of pi over two is one."
+    ],
+    [
+     860.619,
+     863.819,
+     "So it's zero plus i times one, which is just i."
+    ]
+   ],
+   "end": 863.819
+  },
+  {
+   "start": 864.569,
+   "sents": [
+    [
+     864.569,
+     869.775,
+     "A quarter turn round the circle from one lands exactly on the imaginary unit itself."
+    ],
+    [
+     870.055,
+     871.164,
+     "Straight up."
+    ]
+   ],
+   "end": 871.164
+  },
+  {
+   "start": 872.464,
+   "sents": [
+    [
+     872.464,
+     874.256,
+     "Now go halfway round."
+    ],
+    [
+     874.536,
+     877.203,
+     "Set theta equal to pi, a half turn."
+    ],
+    [
+     877.483,
+     880.896,
+     "Cos of pi is minus one, and sin of pi is zero."
+    ]
+   ],
+   "end": 880.896
+  },
+  {
+   "start": 881.646,
+   "sents": [
+    [
+     881.646,
+     885.379,
+     "So e to the i pi is minus one, plus i times zero."
+    ],
+    [
+     885.659,
+     887.558,
+     "Which is just minus one."
+    ]
+   ],
+   "end": 887.558
+  },
+  {
+   "start": 888.308,
+   "sents": [
+    [
+     888.308,
+     893.833,
+     "Add one to both sides, and you get Euler's identity: e to the i pi, plus one, equals zero."
+    ]
+   ],
+   "end": 893.833
+  },
+  {
+   "start": 894.583,
+   "sents": [
+    [
+     894.583,
+     896.183,
+     "Look at what's in it."
+    ],
+    [
+     896.463,
+     897.871,
+     "e, from growth."
+    ],
+    [
+     898.151,
+     900.114,
+     "i, the imaginary unit."
+    ],
+    [
+     900.394,
+     901.951,
+     "Pi, from circles."
+    ],
+    [
+     902.231,
+     904.706,
+     "And one and zero, from plain counting."
+    ]
+   ],
+   "end": 904.706
+  },
+  {
+   "start": 905.456,
+   "sents": [
+    [
+     905.456,
+     911.045,
+     "Five favourite toys, from completely different shelves, all snapping together into one tiny box."
+    ],
+    [
+     911.325,
+     913.629,
+     "Nothing left over, nothing missing."
+    ],
+    [
+     913.909,
+     918.219,
+     "That's why it's so often called the most beautiful equation in mathematics."
+    ]
+   ],
+   "end": 918.219
+  },
+  {
+   "start": 919.519,
+   "sents": [
+    [
+     919.519,
+     920.927,
+     "One more question."
+    ],
+    [
+     921.207,
+     923.511,
+     "e to the i pi has an i in it."
+    ],
+    [
+     923.791,
+     925.22,
+     "It looks complex."
+    ],
+    [
+     925.5,
+     928.188,
+     "Is it a real number or a complex number?"
+    ],
+    [
+     928.468,
+     930.089,
+     "Pause and decide."
+    ]
+   ],
+   "end": 930.089,
+   "ask": {
+    "q": "Is e^(iπ) a real number or a complex number?",
+    "at": 930.089,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 938.839,
+   "sents": [
+    [
+     938.839,
+     939.778,
+     "Real."
+    ],
+    [
+     940.058,
+     945.114,
+     "It equals minus one, and its imaginary part is exactly zero, not just small."
+    ]
+   ],
+   "end": 945.114
+  },
+  {
+   "start": 945.864,
+   "sents": [
+    [
+     945.864,
+     949.981,
+     "So an expression built from i can still give a perfectly real answer."
+    ],
+    [
+     950.261,
+     953.483,
+     "How it looks before you work it out doesn't decide anything."
+    ],
+    [
+     953.763,
+     956.408,
+     "Checking the actual imaginary part does."
+    ],
+    [
+     956.688,
+     957.947,
+     "Remember that."
+    ],
+    [
+     958.227,
+     960.403,
+     "It comes back in option pricing."
+    ]
+   ],
+   "end": 960.403
+  },
+  {
+   "start": 961.703,
+   "sents": [
+    [
+     961.703,
+     963.729,
+     "So how did this reach trading?"
+    ],
+    [
+     964.009,
+     965.801,
+     "Start with Black–Scholes."
+    ],
+    [
+     966.081,
+     971.735,
+     "It has a neat formula for an option's price, because its model has a simple, known spread of returns."
+    ]
+   ],
+   "end": 971.735
+  },
+  {
+   "start": 972.485,
+   "sents": [
+    [
+     972.485,
+     980.399,
+     "But models closer to real markets, where volatility moves or prices jump, usually have no usable formula for the spread of returns."
+    ],
+    [
+     980.679,
+     987.25,
+     "Pricing them meant slow simulation, too slow to fit a whole volatility surface every time the market moved."
+    ]
+   ],
+   "end": 987.25
+  },
+  {
+   "start": 988.0,
+   "sents": [
+    [
+     988.0,
+     995.68,
+     "In 1993, Steven Heston's stochastic volatility model, where volatility itself moves, found a way round."
+    ],
+    [
+     995.96,
+     1003.427,
+     "Its characteristic function, a complex-valued version of the probabilities, could be written down, even though the ordinary one couldn't."
+    ],
+    [
+     1003.707,
+     1007.291,
+     "He got real option prices back out by Fourier inversion."
+    ]
+   ],
+   "end": 1007.291
+  },
+  {
+   "start": 1008.041,
+   "sents": [
+    [
+     1008.041,
+     1016.425,
+     "In 1999, Peter Carr and Dilip Madan showed how to use the fast Fourier transform to price a whole row of strikes in one pass."
+    ],
+    [
+     1016.705,
+     1020.054,
+     "A strike is the fixed price written in an option contract."
+    ]
+   ],
+   "end": 1020.054
+  },
+  {
+   "start": 1020.804,
+   "sents": [
+    [
+     1020.804,
+     1026.799,
+     "Today it's the standard way models like Heston, Bates and variance gamma are fitted to quoted prices."
+    ],
+    [
+     1027.079,
+     1029.489,
+     "Complex in the middle, real at the end."
+    ],
+    [
+     1029.769,
+     1035.871,
+     "Bombelli first used that pattern in 1572, solving cubic equations."
+    ]
+   ],
+   "end": 1035.871
+  },
+  {
+   "start": 1037.171,
+   "sents": [
+    [
+     1037.171,
+     1041.608,
+     "In practice, complex numbers turn up in finance through two connected tools."
+    ]
+   ],
+   "end": 1041.608
+  },
+  {
+   "start": 1042.358,
+   "sents": [
+    [
+     1042.358,
+     1044.875,
+     "The first is the characteristic function."
+    ],
+    [
+     1045.155,
+     1051.961,
+     "It's a way of encoding a probability distribution using e to the i theta X, where X is the random outcome."
+    ],
+    [
+     1052.241,
+     1057.019,
+     "A model's characteristic function can often be written down when its probabilities can't."
+    ],
+    [
+     1057.299,
+     1061.523,
+     "Then a fast, well-understood numerical step turns it back into a price."
+    ]
+   ],
+   "end": 1061.523
+  },
+  {
+   "start": 1062.273,
+   "sents": [
+    [
+     1062.273,
+     1064.727,
+     "The second is the Fourier Transform."
+    ],
+    [
+     1065.007,
+     1067.609,
+     "It breaks a time series into its cycles."
+    ],
+    [
+     1067.889,
+     1075.249,
+     "Each cycle is written with e to the i theta, because one rotating complex number can stand in for a paired cosine and sine."
+    ],
+    [
+     1075.529,
+     1078.708,
+     "That's far neater than carrying the two around separately."
+    ]
+   ],
+   "end": 1078.708
+  },
+  {
+   "start": 1080.008,
+   "sents": [
+    [
+     1080.008,
+     1081.544,
+     "Four common slips."
+    ],
+    [
+     1081.824,
+     1083.723,
+     "First, forgetting the quadrant."
+    ],
+    [
+     1084.003,
+     1089.464,
+     "The inverse tangent of b over a can't tell three plus four i from minus three minus four i."
+    ],
+    [
+     1089.744,
+     1092.091,
+     "Check the signs, or use atan2."
+    ]
+   ],
+   "end": 1092.091
+  },
+  {
+   "start": 1092.841,
+   "sents": [
+    [
+     1092.841,
+     1096.403,
+     "Second, treating imaginary as not real, or not useful."
+    ],
+    [
+     1096.683,
+     1098.326,
+     "It's a historical name."
+    ],
+    [
+     1098.606,
+     1104.11,
+     "These numbers are just as properly defined, and they are the standard tool for rotation and waves."
+    ]
+   ],
+   "end": 1104.11
+  },
+  {
+   "start": 1104.86,
+   "sents": [
+    [
+     1104.86,
+     1106.716,
+     "Third, using degrees."
+    ],
+    [
+     1106.996,
+     1109.876,
+     "In Euler's formula, theta must be in radians."
+    ]
+   ],
+   "end": 1109.876
+  },
+  {
+   "start": 1110.626,
+   "sents": [
+    [
+     1110.626,
+     1114.637,
+     "And fourth, panicking at a complex number halfway through a calculation."
+    ],
+    [
+     1114.917,
+     1118.693,
+     "In characteristic function pricing, that's expected and correct."
+    ],
+    [
+     1118.973,
+     1123.282,
+     "Check that the final answer comes out real, not every step along the way."
+    ]
+   ],
+   "end": 1123.282
+  },
+  {
+   "start": 1124.582,
+   "sents": [
+    [
+     1124.582,
+     1126.331,
+     "What did our tests find?"
+    ],
+    [
+     1126.611,
+     1128.659,
+     "Nothing to test, honestly."
+    ],
+    [
+     1128.939,
+     1130.966,
+     "This lesson is a concept."
+    ],
+    [
+     1131.246,
+     1135.854,
+     "It hasn't been built or tested here as a trading idea, and it isn't a market claim."
+    ]
+   ],
+   "end": 1135.854
+  },
+  {
+   "start": 1136.604,
+   "sents": [
+    [
+     1136.604,
+     1137.884,
+     "It's groundwork."
+    ],
+    [
+     1138.164,
+     1145.78,
+     "The models that price options with moving volatility are solved in complex numbers, and the price only comes out real at the end."
+    ],
+    [
+     1146.06,
+     1151.031,
+     "The Heston model, Fourier pricing and Fourier analysis all lean on today's ideas."
+    ]
+   ],
+   "end": 1151.031
+  },
+  {
+   "start": 1152.331,
+   "sents": [
+    [
+     1152.331,
+     1153.547,
+     "Let's recap."
+    ],
+    [
+     1153.827,
+     1156.963,
+     "i is defined by i squared equals minus one."
+    ],
+    [
+     1157.243,
+     1163.536,
+     "A complex number, a plus b i, has a real part and an imaginary part, and both are ordinary numbers."
+    ],
+    [
+     1163.816,
+     1168.488,
+     "Add and multiply like normal algebra, and swap i squared for minus one."
+    ]
+   ],
+   "end": 1168.488
+  },
+  {
+   "start": 1169.238,
+   "sents": [
+    [
+     1169.238,
+     1171.414,
+     "A complex number is a point."
+    ],
+    [
+     1171.694,
+     1174.574,
+     "Across and up, or a distance and a direction."
+    ],
+    [
+     1174.854,
+     1176.966,
+     "The modulus is Pythagoras."
+    ],
+    [
+     1177.246,
+     1180.595,
+     "The argument is the angle, and always check the quadrant."
+    ]
+   ],
+   "end": 1180.595
+  },
+  {
+   "start": 1181.345,
+   "sents": [
+    [
+     1181.345,
+     1187.447,
+     "Euler's formula says e to the i theta is cos theta plus i sin theta, a point on the unit circle."
+    ],
+    [
+     1187.727,
+     1192.612,
+     "A half turn gives Euler's identity, e to the i pi plus one equals zero."
+    ],
+    [
+     1192.892,
+     1196.22,
+     "And complex in the middle can still mean real at the end."
+    ]
+   ],
+   "end": 1196.22
+  },
+  {
+   "start": 1196.97,
+   "sents": [
+    [
+     1196.97,
+     1202.367,
+     "The full lesson has a live complex plane you can drag, a converter, and more practice rounds."
+    ],
+    [
+     1202.647,
+     1204.077,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1204.077
+  }
+ ]
+}
