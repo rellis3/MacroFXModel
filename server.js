@@ -5283,12 +5283,13 @@ function _dtStart(date, n, { resumes = 0, fresh = false } = {}) {
     .finally(async () => { job.finishedAt = Date.now(); await kv.del(_DT_JOB_KV).catch(() => {}); });
   return job;
 }
-// On boot: a trial cut off by a restart carries on from its last finished run and stage (at most 3 restarts).
+// On boot: a trial cut off by a restart carries on from its last finished run and stage. Up to 20 restarts: finished stages are
+// checkpointed, so a resume replays them free, and main can redeploy every few minutes during a publishing batch (30 Nov: 9 in an hour).
 setTimeout(async () => {
   try {
     const raw = await kv.get(_DT_JOB_KV); if (!raw) return;
     const m = JSON.parse(raw);
-    if (m?.status !== 'running' || (m.resumes ?? 0) >= 3 || !_aiAnyKey() || _drJob?.status === 'running') { await kv.del(_DT_JOB_KV).catch(() => {}); return; }
+    if (m?.status !== 'running' || (m.resumes ?? 0) >= 20 || !_aiAnyKey() || _drJob?.status === 'running') { await kv.del(_DT_JOB_KV).catch(() => {}); return; }
     _dtStart(m.date, m.n, { resumes: (m.resumes ?? 0) + 1 });
     console.log(`[desk-trial] resuming the ${m.date} trial after a server restart`);
   } catch (e) { console.warn('[desk-trial] resume check failed:', e.message); }
