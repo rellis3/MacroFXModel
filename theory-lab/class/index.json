@@ -500,7 +500,7 @@
   {
    "slug": "hierarchical-bayesian-models",
    "title": "Partial pooling, from scratch",
-   "minutes": 20,
+   "minutes": 21,
    "blurb": "A rookie's .750 and a strategy's 2.10 Sharpe on five trades: how a hierarchical model pulls each noisy estimate toward the group, by exactly as much as it lacks data. No maths background needed.",
    "lesson": "lessons/hierarchical-bayesian-models.html"
   },
