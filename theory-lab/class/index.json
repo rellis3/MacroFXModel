@@ -388,7 +388,7 @@
   {
    "slug": "foundation-trig-logs-exponentials",
    "title": "Trig, logs and exponentials, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "A point walking round a circle, Bernoulli's interest puzzle, and why log returns add up when percentages don't. No maths background needed.",
    "lesson": "lessons/foundation-trig-logs-exponentials.html"
   },
