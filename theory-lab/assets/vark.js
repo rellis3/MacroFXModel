@@ -28,7 +28,7 @@
     var p = location.pathname;
     if (window.TLFormat || !/\/theory-lab\/lessons\/[^\/]+$/.test(p) || /-micro(\.html?)?$/i.test(p)) return;
     var me = document.currentScript; if (!me || !me.src) return;
-    var s = document.createElement('script'); s.src = me.src.replace(/[^\/?#]+(\?.*)?$/, 'lessonfmt.js?v=1');
+    var s = document.createElement('script'); s.src = me.src.replace(/[^\/?#]+(\?.*)?$/, 'lessonfmt.js?v=2');
     document.head.appendChild(s);
   } catch (e) {}
 })();

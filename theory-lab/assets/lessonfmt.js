@@ -41,7 +41,7 @@
   function cssOnce() {
     if (!me || !me.src || document.querySelector('link[data-tl-lessonfmt]')) return;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-tl-lessonfmt', '');
-    l.href = me.src.replace(/[^\/?#]+(\?.*)?$/, 'lessonfmt.css?v=1');
+    l.href = me.src.replace(/[^\/?#]+(\?.*)?$/, 'lessonfmt.css?v=2');
     document.head.appendChild(l);
   }
 
