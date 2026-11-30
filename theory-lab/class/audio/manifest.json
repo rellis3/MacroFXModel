@@ -499,6 +499,12 @@
    "md5": "f17505b20c478229b7a368ba42f37e43",
    "timing": "c77107ec"
   },
+  "institutional-garman-klass-yang-zhang": {
+   "bytes": 7037604,
+   "sha256": "a5c457a0da00398f36e8a97e2be6743bb03ea25922d878041fbd783e14afa8f4",
+   "md5": "5af1407f51faa775192eb7585a41d82c",
+   "timing": "4f3f7efc"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
