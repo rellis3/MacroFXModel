@@ -297,7 +297,7 @@
   {
    "slug": "entropy-kl-mutual-information",
    "title": "Entropy, KL divergence and mutual information, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Why a perfectly fixed link can show zero correlation: surprise in bits, the lopsided cost of the wrong model, and how much two things really share. No maths background needed.",
    "lesson": "lessons/entropy-kl-mutual-information.html"
   },

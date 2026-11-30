@@ -1,0 +1,2007 @@
+{
+ "slug": "entropy-kl-mutual-information",
+ "hash": "b011a784",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1157.723,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.328,
+     "Let's start with a puzzle."
+    ],
+    [
+     4.608,
+     8.405,
+     "Take five numbers: minus two, minus one, zero, one and two."
+    ],
+    [
+     8.685,
+     10.669,
+     "Each one is equally likely."
+    ],
+    [
+     10.949,
+     12.72,
+     "Now square each one."
+    ]
+   ],
+   "end": 12.72
+  },
+  {
+   "start": 13.47,
+   "sents": [
+    [
+     13.47,
+     15.561,
+     "The squares sit on a U shape."
+    ],
+    [
+     15.841,
+     18.998,
+     "Zero in the middle, one on either side, four at the ends."
+    ]
+   ],
+   "end": 18.998
+  },
+  {
+   "start": 19.748,
+   "sents": [
+    [
+     19.748,
+     23.545,
+     "Now ask correlation, the usual tool, how strongly they're linked."
+    ],
+    [
+     23.825,
+     28.028,
+     "It looks for the best straight line, and through a U the best straight line is flat."
+    ],
+    [
+     28.308,
+     30.868,
+     "So the correlation is exactly zero."
+    ]
+   ],
+   "end": 30.868
+  },
+  {
+   "start": 31.618,
+   "sents": [
+    [
+     31.618,
+     33.602,
+     "But nothing here is random."
+    ],
+    [
+     33.882,
+     37.146,
+     "Tell me the number and I'll tell you its square, every time."
+    ],
+    [
+     37.426,
+     41.949,
+     "Correlation said no relationship, about a link that is completely fixed."
+    ]
+   ],
+   "end": 41.949
+  },
+  {
+   "start": 43.249,
+   "sents": [
+    [
+     43.249,
+     45.339,
+     "This happens in markets too."
+    ],
+    [
+     45.619,
+     49.779,
+     "Volatility often follows the size of a move, not its direction."
+    ],
+    [
+     50.059,
+     52.747,
+     "A level can pull price in from either side."
+    ],
+    [
+     53.027,
+     55.63,
+     "Straight-line tools miss links like these."
+    ]
+   ],
+   "end": 55.63
+  },
+  {
+   "start": 56.38,
+   "sents": [
+    [
+     56.38,
+     59.132,
+     "Information theory asks a wider question."
+    ],
+    [
+     59.412,
+     61.396,
+     "Not, is there a straight line?"
+    ],
+    [
+     61.676,
+     66.817,
+     "But, how much does knowing one thing reduce my uncertainty about the other, in any shape at all?"
+    ]
+   ],
+   "end": 66.817
+  },
+  {
+   "start": 67.567,
+   "sents": [
+    [
+     67.567,
+     69.914,
+     "We'll build three tools for it, from nothing."
+    ],
+    [
+     70.194,
+     72.477,
+     "Entropy measures uncertainty."
+    ],
+    [
+     72.757,
+     76.554,
+     "KL divergence measures the cost of using the wrong model."
+    ],
+    [
+     76.834,
+     80.951,
+     "Mutual information, built from both, measures how much two things share."
+    ]
+   ],
+   "end": 80.951
+  },
+  {
+   "start": 81.701,
+   "sents": [
+    [
+     81.701,
+     84.56,
+     "All three are counted in the same unit: the bit."
+    ],
+    [
+     84.84,
+     86.739,
+     "So first, what is a bit?"
+    ]
+   ],
+   "end": 86.739
+  },
+  {
+   "start": 88.039,
+   "sents": [
+    [
+     88.039,
+     89.703,
+     "Start with surprise."
+    ],
+    [
+     89.983,
+     95.487,
+     "A coin that lands heads 99 times in a hundred barely surprises you when it shows heads."
+    ],
+    [
+     95.767,
+     97.281,
+     "You already knew."
+    ],
+    [
+     97.561,
+     100.591,
+     "A fair coin keeps you guessing every single time."
+    ]
+   ],
+   "end": 100.591
+  },
+  {
+   "start": 101.341,
+   "sents": [
+    [
+     101.341,
+     104.519,
+     "So we score each outcome by how unlikely it was."
+    ],
+    [
+     104.799,
+     108.554,
+     "Its surprise is minus the log, base two, of its probability."
+    ],
+    [
+     108.834,
+     110.797,
+     "Rare outcomes score high."
+    ],
+    [
+     111.077,
+     113.637,
+     "Near-certain ones score close to zero."
+    ]
+   ],
+   "end": 113.637
+  },
+  {
+   "start": 114.387,
+   "sents": [
+    [
+     114.387,
+     116.904,
+     "A certain outcome scores zero bits."
+    ],
+    [
+     117.184,
+     120.875,
+     "A fair coin's heads, probability one half, scores one bit."
+    ],
+    [
+     121.155,
+     123.608,
+     "One chance in four scores two bits."
+    ],
+    [
+     123.888,
+     127.109,
+     "One in a hundred scores about 6.6 bits."
+    ]
+   ],
+   "end": 127.109
+  },
+  {
+   "start": 127.859,
+   "sents": [
+    [
+     127.859,
+     129.225,
+     "Why base two?"
+    ],
+    [
+     129.505,
+     133.665,
+     "Because then one bit is the surprise of one fair yes-or-no question."
+    ],
+    [
+     133.945,
+     137.955,
+     "Halve the probability, and the surprise goes up by exactly one bit."
+    ]
+   ],
+   "end": 137.955
+  },
+  {
+   "start": 139.255,
+   "sents": [
+    [
+     139.255,
+     141.645,
+     "Entropy is the average surprise."
+    ],
+    [
+     141.925,
+     143.887,
+     "Here it is, piece by piece."
+    ],
+    [
+     144.167,
+     146.642,
+     "Start with the surprise of one outcome."
+    ]
+   ],
+   "end": 146.642
+  },
+  {
+   "start": 147.392,
+   "sents": [
+    [
+     147.392,
+     150.059,
+     "Weight it by how often that outcome happens."
+    ],
+    [
+     150.339,
+     152.579,
+     "Then add up over every outcome."
+    ],
+    [
+     152.859,
+     156.635,
+     "That's all entropy is: the surprise you should expect, on average."
+    ]
+   ],
+   "end": 156.635
+  },
+  {
+   "start": 157.385,
+   "sents": [
+    [
+     157.385,
+     161.139,
+     "For a fair coin: half the time one bit, half the time one bit."
+    ],
+    [
+     161.419,
+     164.534,
+     "The entropy is one bit, the most a coin can have."
+    ]
+   ],
+   "end": 164.534
+  },
+  {
+   "start": 165.284,
+   "sents": [
+    [
+     165.284,
+     171.172,
+     "For the 99 percent coin, heads is almost no surprise: about 0.0145 bits."
+    ],
+    [
+     171.452,
+     175.996,
+     "Tails is 6.64 bits, but comes up only once in a hundred flips."
+    ],
+    [
+     176.276,
+     180.201,
+     "The average is about 0.081 bits, close to zero."
+    ]
+   ],
+   "end": 180.201
+  },
+  {
+   "start": 180.951,
+   "sents": [
+    [
+     180.951,
+     186.733,
+     "Think of it as roughly how many yes-or-no questions you'd need, on average, to pin down what happened."
+    ]
+   ],
+   "end": 186.733
+  },
+  {
+   "start": 188.033,
+   "sents": [
+    [
+     188.033,
+     192.342,
+     "Now slide the chance of heads, p, from zero to one, and plot the entropy."
+    ]
+   ],
+   "end": 192.342
+  },
+  {
+   "start": 193.092,
+   "sents": [
+    [
+     193.092,
+     197.06,
+     "Before I draw it: where does this curve peak, and where does it touch zero?"
+    ],
+    [
+     197.34,
+     198.663,
+     "And why there?"
+    ],
+    [
+     198.943,
+     200.564,
+     "Pause and decide."
+    ]
+   ],
+   "end": 200.564,
+   "ask": {
+    "q": "Where does a coin's entropy peak, and where is it zero? Why?",
+    "at": 200.564,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 207.314,
+   "sents": [
+    [
+     207.314,
+     212.605,
+     "It peaks at one bit when p is one half: both outcomes equally likely, nothing to go on."
+    ],
+    [
+     212.885,
+     216.426,
+     "It falls to zero at both ends, where one outcome is certain."
+    ],
+    [
+     216.706,
+     221.527,
+     "A certain outcome carries no surprise, and an impossible one carries no weight."
+    ]
+   ],
+   "end": 221.527
+  },
+  {
+   "start": 222.277,
+   "sents": [
+    [
+     222.277,
+     227.12,
+     "At p of 0.1, or 0.9, it's about 0.469 bits."
+    ],
+    [
+     227.4,
+     233.8,
+     "The curve is symmetric: a coin biased toward tails is exactly as predictable as one biased toward heads."
+    ]
+   ],
+   "end": 233.8
+  },
+  {
+   "start": 235.1,
+   "sents": [
+    [
+     235.1,
+     238.236,
+     "Back to our five numbers, minus two up to plus two."
+    ],
+    [
+     238.516,
+     240.799,
+     "Each has probability one fifth."
+    ]
+   ],
+   "end": 240.799
+  },
+  {
+   "start": 241.549,
+   "sents": [
+    [
+     241.549,
+     246.05,
+     "Each has the same surprise, log base two of five, so that's also the average."
+    ],
+    [
+     246.33,
+     249.957,
+     "The entropy of X is about 2.322 bits."
+    ]
+   ],
+   "end": 249.957
+  },
+  {
+   "start": 250.707,
+   "sents": [
+    [
+     250.707,
+     254.568,
+     "Two yes-or-no questions separate four options, three separate eight."
+    ],
+    [
+     254.848,
+     256.661,
+     "Five sits in between."
+    ]
+   ],
+   "end": 256.661
+  },
+  {
+   "start": 257.411,
+   "sents": [
+    [
+     257.411,
+     259.225,
+     "Hold on to that number."
+    ],
+    [
+     259.505,
+     263.409,
+     "It's how uncertain you are about X before anyone tells you anything."
+    ]
+   ],
+   "end": 263.409
+  },
+  {
+   "start": 264.709,
+   "sents": [
+    [
+     264.709,
+     266.031,
+     "One caveat."
+    ],
+    [
+     266.311,
+     271.602,
+     "So far, every variable was a list of separate outcomes: heads or tails, one to six."
+    ],
+    [
+     271.882,
+     274.698,
+     "Tomorrow's exact temperature isn't like that."
+    ],
+    [
+     274.978,
+     277.41,
+     "It can take infinitely many values."
+    ]
+   ],
+   "end": 277.41
+  },
+  {
+   "start": 278.16,
+   "sents": [
+    [
+     278.16,
+     281.893,
+     "For those, the sum becomes an integral over a density, f."
+    ],
+    [
+     282.173,
+     284.477,
+     "This is called differential entropy."
+    ]
+   ],
+   "end": 284.477
+  },
+  {
+   "start": 285.227,
+   "sents": [
+    [
+     285.227,
+     286.977,
+     "It behaves differently."
+    ],
+    [
+     287.257,
+     294.937,
+     "It can come out negative for a tightly bunched density, which means the usual bit-counting breaks down, not that uncertainty went negative."
+    ],
+    [
+     295.217,
+     298.097,
+     "And if you rescale X, it shifts by a constant."
+    ]
+   ],
+   "end": 298.097
+  },
+  {
+   "start": 298.847,
+   "sents": [
+    [
+     298.847,
+     304.927,
+     "So use it to compare distributions of the same variable in the same units, not as an absolute score."
+    ]
+   ],
+   "end": 304.927
+  },
+  {
+   "start": 306.227,
+   "sents": [
+    [
+     306.227,
+     307.933,
+     "Now the second tool."
+    ],
+    [
+     308.213,
+     311.584,
+     "Say you packed for sunny weather, but it's been raining all week."
+    ],
+    [
+     311.864,
+     314.616,
+     "Every day you're caught off guard costs you something."
+    ]
+   ],
+   "end": 314.616
+  },
+  {
+   "start": 315.366,
+   "sents": [
+    [
+     315.366,
+     318.566,
+     "In maths terms, P is where the data really come from."
+    ],
+    [
+     318.846,
+     321.278,
+     "Q is the model you use instead."
+    ],
+    [
+     321.558,
+     329.387,
+     "KL divergence, named after Kullback and Leibler, counts the extra bits wasted per observation by describing P with Q."
+    ]
+   ],
+   "end": 329.387
+  },
+  {
+   "start": 330.137,
+   "sents": [
+    [
+     330.137,
+     331.695,
+     "Here's the formula."
+    ],
+    [
+     331.975,
+     337.031,
+     "Inside is a ratio: how much more likely an outcome is under the truth than the model."
+    ]
+   ],
+   "end": 337.031
+  },
+  {
+   "start": 337.781,
+   "sents": [
+    [
+     337.781,
+     340.81,
+     "The log base two turns that ratio into bits."
+    ],
+    [
+     341.09,
+     344.823,
+     "A ratio of two means one extra bit wasted on that outcome."
+    ]
+   ],
+   "end": 344.823
+  },
+  {
+   "start": 345.573,
+   "sents": [
+    [
+     345.573,
+     351.333,
+     "And the sum averages it, weighting each outcome by how often it really happens, under P, the truth."
+    ]
+   ],
+   "end": 351.333
+  },
+  {
+   "start": 352.633,
+   "sents": [
+    [
+     352.633,
+     354.148,
+     "Let's compute one."
+    ],
+    [
+     354.428,
+     358.119,
+     "The true coin, P, lands heads 99 percent of the time."
+    ],
+    [
+     358.399,
+     361.001,
+     "The model, Q, wrongly assumes it's fair."
+    ]
+   ],
+   "end": 361.001
+  },
+  {
+   "start": 361.751,
+   "sents": [
+    [
+     361.751,
+     365.591,
+     "Heads: the ratio is 0.99 over 0.5."
+    ],
+    [
+     365.871,
+     371.845,
+     "Its log is about 0.9855 bits, and heads happens 99 percent of the time."
+    ]
+   ],
+   "end": 371.845
+  },
+  {
+   "start": 372.595,
+   "sents": [
+    [
+     372.595,
+     375.496,
+     "Tails: 0.01 over 0.5."
+    ],
+    [
+     375.776,
+     381.28,
+     "Its log is about minus 5.64, but tails happens only 1 percent of the time."
+    ]
+   ],
+   "end": 381.28
+  },
+  {
+   "start": 382.03,
+   "sents": [
+    [
+     382.03,
+     386.723,
+     "Add them: about 0.976, minus 0.056."
+    ],
+    [
+     387.003,
+     391.121,
+     "The fair-coin model wastes about 0.919 bits per flip."
+    ]
+   ],
+   "end": 391.121
+  },
+  {
+   "start": 392.421,
+   "sents": [
+    [
+     392.421,
+     394.106,
+     "Now swap the roles."
+    ],
+    [
+     394.386,
+     398.525,
+     "The coin is really fair, and your model says 99 percent heads."
+    ],
+    [
+     398.805,
+     400.789,
+     "The very same two coins."
+    ]
+   ],
+   "end": 400.789
+  },
+  {
+   "start": 401.539,
+   "sents": [
+    [
+     401.539,
+     405.869,
+     "Will the waste be smaller than 0.919 bits, the same, or bigger?"
+    ],
+    [
+     406.149,
+     407.771,
+     "Pause and decide."
+    ]
+   ],
+   "end": 407.771,
+   "ask": {
+    "q": "Same two coins, roles swapped. Is the waste smaller than 0.919 bits, the same, or bigger?",
+    "at": 407.771,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 414.521,
+   "sents": [
+    [
+     414.521,
+     415.331,
+     "Bigger."
+    ],
+    [
+     415.611,
+     416.699,
+     "Much bigger."
+    ],
+    [
+     416.979,
+     420.67,
+     "Heads: one half times minus 0.9855."
+    ],
+    [
+     420.95,
+     424.427,
+     "Tails: one half times plus 5.6439."
+    ],
+    [
+     424.707,
+     427.502,
+     "Together, about 2.329 bits."
+    ]
+   ],
+   "end": 427.502
+  },
+  {
+   "start": 428.252,
+   "sents": [
+    [
+     428.252,
+     432.54,
+     "That's about 2.5 times the cost, from the same pair of coins."
+    ],
+    [
+     432.82,
+     437.001,
+     "So with KL divergence, you must always say which way round you mean."
+    ]
+   ],
+   "end": 437.001
+  },
+  {
+   "start": 438.301,
+   "sents": [
+    [
+     438.301,
+     439.517,
+     "Here's why."
+    ],
+    [
+     439.797,
+     443.083,
+     "The second model called tails a one-in-a-hundred event."
+    ],
+    [
+     443.363,
+     445.773,
+     "So it barely prepared for tails at all."
+    ]
+   ],
+   "end": 445.773
+  },
+  {
+   "start": 446.523,
+   "sents": [
+    [
+     446.523,
+     451.515,
+     "Then tails turned up half the time, and each one cost about 5.64 bits."
+    ]
+   ],
+   "end": 451.515
+  },
+  {
+   "start": 452.265,
+   "sents": [
+    [
+     452.265,
+     454.377,
+     "The first mistake was milder."
+    ],
+    [
+     454.657,
+     459.607,
+     "The fair-coin model only under-prepares for heads, an outcome that's common anyway."
+    ],
+    [
+     459.887,
+     461.913,
+     "That's a cheaper kind of error."
+    ]
+   ],
+   "end": 461.913
+  },
+  {
+   "start": 462.663,
+   "sents": [
+    [
+     462.663,
+     470.301,
+     "The lesson's warning: a risk model that wrote off a big adverse move as nearly impossible pays the steepest price the moment it arrives."
+    ],
+    [
+     470.581,
+     474.378,
+     "Underestimating tail risk costs more than overestimating it."
+    ]
+   ],
+   "end": 474.378
+  },
+  {
+   "start": 475.678,
+   "sents": [
+    [
+     475.678,
+     476.787,
+     "Your turn."
+    ],
+    [
+     477.067,
+     481.334,
+     "The true coin lands heads 80 percent of the time, and the model says fair."
+    ],
+    [
+     481.614,
+     487.801,
+     "The logs are done for you: 0.6781 for heads, minus 1.3219 for tails."
+    ]
+   ],
+   "end": 487.801
+  },
+  {
+   "start": 488.551,
+   "sents": [
+    [
+     488.551,
+     491.409,
+     "Weight each by the true probabilities, and add."
+    ],
+    [
+     491.689,
+     492.905,
+     "What do you get?"
+    ],
+    [
+     493.185,
+     494.871,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 494.871,
+   "ask": {
+    "q": "Truth (0.8, 0.2), model fair: 0.8 × 0.6781 + 0.2 × (−1.3219) = ?",
+    "at": 494.871,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 503.621,
+   "sents": [
+    [
+     503.621,
+     508.805,
+     "0.8 times 0.6781 is 0.5425."
+    ],
+    [
+     509.085,
+     514.781,
+     "0.2 times minus 1.3219 is minus 0.2644."
+    ],
+    [
+     515.061,
+     517.919,
+     "Together, about 0.278 bits."
+    ]
+   ],
+   "end": 517.919
+  },
+  {
+   "start": 518.669,
+   "sents": [
+    [
+     518.669,
+     525.923,
+     "That's smaller than the 0.919 for the 99 percent coin, because this truth is much closer to the fair model."
+    ],
+    [
+     526.203,
+     529.765,
+     "The full lesson has two more rounds, with less help each time."
+    ]
+   ],
+   "end": 529.765
+  },
+  {
+   "start": 531.065,
+   "sents": [
+    [
+     531.065,
+     537.252,
+     "First property: KL divergence is never negative, and it's zero only when the model matches the truth."
+    ],
+    [
+     537.532,
+     539.729,
+     "This is Gibbs' inequality."
+    ]
+   ],
+   "end": 539.729
+  },
+  {
+   "start": 540.479,
+   "sents": [
+    [
+     540.479,
+     543.893,
+     "The proof needs one fact: the log curve bends downward."
+    ],
+    [
+     544.173,
+     545.815,
+     "Take a half and two."
+    ],
+    [
+     546.095,
+     552.773,
+     "The average of their logs is zero, but the log of their average, 1.25, is about 0.32."
+    ],
+    [
+     553.053,
+     556.487,
+     "The average of the logs never beats the log of the average."
+    ],
+    [
+     556.767,
+     559.007,
+     "That's Jensen's inequality."
+    ]
+   ],
+   "end": 559.007
+  },
+  {
+   "start": 559.757,
+   "sents": [
+    [
+     559.757,
+     561.059,
+     "Now the proof."
+    ],
+    [
+     561.339,
+     563.515,
+     "Flip the ratio and the sign."
+    ],
+    [
+     563.795,
+     568.104,
+     "Minus KL is an average, under P, of the log of q over p."
+    ]
+   ],
+   "end": 568.104
+  },
+  {
+   "start": 568.854,
+   "sents": [
+    [
+     568.854,
+     572.651,
+     "By Jensen, that's at most the log of the average of q over p."
+    ],
+    [
+     572.931,
+     576.238,
+     "There the p's cancel, leaving the sum of q, which is one."
+    ],
+    [
+     576.518,
+     578.779,
+     "And the log of one is zero."
+    ]
+   ],
+   "end": 578.779
+  },
+  {
+   "start": 579.529,
+   "sents": [
+    [
+     579.529,
+     584.287,
+     "So minus KL is at most zero, which means KL is at least zero."
+    ],
+    [
+     584.567,
+     590.113,
+     "And equality needs q over p to be the same for every outcome, which forces Q to equal P."
+    ]
+   ],
+   "end": 590.113
+  },
+  {
+   "start": 591.413,
+   "sents": [
+    [
+     591.413,
+     596.469,
+     "The second property, which the coins already showed: KL divergence isn't symmetric."
+    ],
+    [
+     596.749,
+     599.608,
+     "P from Q is not the same as Q from P."
+    ]
+   ],
+   "end": 599.608
+  },
+  {
+   "start": 600.358,
+   "sents": [
+    [
+     600.358,
+     604.134,
+     "It also fails the triangle rule a real distance obeys."
+    ],
+    [
+     604.414,
+     609.406,
+     "So it isn't a true distance, though it loosely measures how far apart two distributions are."
+    ]
+   ],
+   "end": 609.406
+  },
+  {
+   "start": 610.156,
+   "sents": [
+    [
+     610.156,
+     611.457,
+     "One more trap."
+    ],
+    [
+     611.737,
+     618.82,
+     "If the model gives some outcome a probability of exactly zero, and it happens anyway, KL divergence is infinite."
+    ],
+    [
+     619.1,
+     622.769,
+     "You can't encode an outcome your model calls flatly impossible."
+    ]
+   ],
+   "end": 622.769
+  },
+  {
+   "start": 623.519,
+   "sents": [
+    [
+     623.519,
+     627.85,
+     "So on real data, give every outcome a small floor probability first."
+    ],
+    [
+     628.13,
+     633.25,
+     "A silent infinity, or a NaN, is usually this, not a bug somewhere else."
+    ]
+   ],
+   "end": 633.25
+  },
+  {
+   "start": 634.55,
+   "sents": [
+    [
+     634.55,
+     636.15,
+     "Now the third tool."
+    ],
+    [
+     636.43,
+     643.001,
+     "If X and Y told each other nothing, their joint probabilities would just multiply: p of x, times p of y."
+    ],
+    [
+     643.281,
+     645.478,
+     "Call that the independent world."
+    ]
+   ],
+   "end": 645.478
+  },
+  {
+   "start": 646.228,
+   "sents": [
+    [
+     646.228,
+     652.585,
+     "Mutual information is the KL divergence from that independent world to the real joint distribution."
+    ],
+    [
+     652.865,
+     655.66,
+     "How far reality sits from no link at all."
+    ]
+   ],
+   "end": 655.66
+  },
+  {
+   "start": 656.41,
+   "sents": [
+    [
+     656.41,
+     659.61,
+     "Because it's a KL divergence, it's never negative."
+    ],
+    [
+     659.89,
+     663.346,
+     "And it's zero exactly when X and Y are independent."
+    ]
+   ],
+   "end": 663.346
+  },
+  {
+   "start": 664.096,
+   "sents": [
+    [
+     664.096,
+     666.955,
+     "And unlike KL in general, it's symmetric."
+    ],
+    [
+     667.235,
+     671.779,
+     "Swapping X and Y changes neither the joint distribution nor the product."
+    ],
+    [
+     672.059,
+     674.107,
+     "It just relabels the axes."
+    ]
+   ],
+   "end": 674.107
+  },
+  {
+   "start": 675.407,
+   "sents": [
+    [
+     675.407,
+     677.519,
+     "There's a friendlier way to read it."
+    ],
+    [
+     677.799,
+     681.425,
+     "If I tell you Y, how much less do you have to guess about X?"
+    ]
+   ],
+   "end": 681.425
+  },
+  {
+   "start": 682.175,
+   "sents": [
+    [
+     682.175,
+     687.018,
+     "Take your uncertainty about X before seeing Y, and subtract what's left after."
+    ],
+    [
+     687.298,
+     691.394,
+     "That leftover is the conditional entropy, H of X given Y."
+    ],
+    [
+     691.674,
+     694.021,
+     "The drop is the mutual information."
+    ]
+   ],
+   "end": 694.021
+  },
+  {
+   "start": 694.771,
+   "sents": [
+    [
+     694.771,
+     696.136,
+     "Two extremes."
+    ],
+    [
+     696.416,
+     701.301,
+     "If Y is useless for guessing X, nothing drops, and mutual information is zero."
+    ],
+    [
+     701.581,
+     707.981,
+     "If Y pins X down completely, nothing is left, and mutual information equals all of X's entropy."
+    ]
+   ],
+   "end": 707.981
+  },
+  {
+   "start": 708.731,
+   "sents": [
+    [
+     708.731,
+     711.91,
+     "It works from either side, or from the joint entropy."
+    ],
+    [
+     712.19,
+     714.814,
+     "These aren't three numbers that happen to agree."
+    ],
+    [
+     715.094,
+     719.105,
+     "They're one quantity: the overlap between what X and Y each carry."
+    ]
+   ],
+   "end": 719.105
+  },
+  {
+   "start": 720.405,
+   "sents": [
+    [
+     720.405,
+     722.901,
+     "Back to the puzzle, with every number worked."
+    ],
+    [
+     723.181,
+     729.815,
+     "Y is X squared, so Y is zero with chance one fifth, one with chance two fifths, and four with chance two fifths."
+    ]
+   ],
+   "end": 729.815
+  },
+  {
+   "start": 730.565,
+   "sents": [
+    [
+     730.565,
+     732.229,
+     "First, the correlation."
+    ],
+    [
+     732.509,
+     735.261,
+     "The average of X is zero, by symmetry."
+    ],
+    [
+     735.541,
+     740.789,
+     "So the covariance is just the average of X times Y, which is the average of X cubed."
+    ]
+   ],
+   "end": 740.789
+  },
+  {
+   "start": 741.539,
+   "sents": [
+    [
+     741.539,
+     744.867,
+     "The cubes are minus eight, minus one, zero, one and eight."
+    ],
+    [
+     745.147,
+     746.939,
+     "They cancel exactly."
+    ],
+    [
+     747.219,
+     751.145,
+     "The covariance is zero, so the correlation is exactly zero."
+    ],
+    [
+     751.425,
+     752.598,
+     "Not small."
+    ],
+    [
+     752.878,
+     753.859,
+     "Zero."
+    ]
+   ],
+   "end": 753.859
+  },
+  {
+   "start": 755.159,
+   "sents": [
+    [
+     755.159,
+     756.802,
+     "Next, the entropies."
+    ],
+    [
+     757.082,
+     763.183,
+     "X has five equal values, so H of X is log base two of five: 2.322 bits."
+    ]
+   ],
+   "end": 763.183
+  },
+  {
+   "start": 763.933,
+   "sents": [
+    [
+     763.933,
+     768.349,
+     "Y takes three values, with chances one fifth, two fifths and two fifths."
+    ],
+    [
+     768.629,
+     772.213,
+     "Its entropy works out to about 1.522 bits."
+    ]
+   ],
+   "end": 772.213
+  },
+  {
+   "start": 772.963,
+   "sents": [
+    [
+     772.963,
+     774.563,
+     "Now the key question."
+    ],
+    [
+     774.843,
+     777.233,
+     "Suppose I tell you Y is zero."
+    ],
+    [
+     777.513,
+     780.201,
+     "How much uncertainty about X is left?"
+    ],
+    [
+     780.481,
+     782.486,
+     "And if I tell you Y is one?"
+    ],
+    [
+     782.766,
+     784.387,
+     "Pause and decide."
+    ]
+   ],
+   "end": 784.387,
+   "ask": {
+    "q": "If Y = 0, how many bits about X are left? If Y = 1?",
+    "at": 784.387,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 791.137,
+   "sents": [
+    [
+     791.137,
+     794.785,
+     "If Y is zero, X must be zero: zero bits left."
+    ],
+    [
+     795.065,
+     799.332,
+     "If Y is one, X is plus or minus one, a coin flip: one bit."
+    ],
+    [
+     799.612,
+     801.575,
+     "Same for Y equals four."
+    ],
+    [
+     801.855,
+     804.265,
+     "Squaring only destroys the sign."
+    ]
+   ],
+   "end": 804.265
+  },
+  {
+   "start": 805.015,
+   "sents": [
+    [
+     805.015,
+     812.375,
+     "Average those by how often each value of Y comes up: one fifth of zero, plus two fifths of one, plus two fifths of one."
+    ],
+    [
+     812.655,
+     815.685,
+     "H of X given Y is 0.8 bits."
+    ]
+   ],
+   "end": 815.685
+  },
+  {
+   "start": 816.985,
+   "sents": [
+    [
+     816.985,
+     823.342,
+     "So the mutual information is 2.322 minus 0.8: 1.522 bits."
+    ]
+   ],
+   "end": 823.342
+  },
+  {
+   "start": 824.092,
+   "sents": [
+    [
+     824.092,
+     825.948,
+     "Check it from the other side."
+    ],
+    [
+     826.228,
+     829.407,
+     "If I tell you X, how uncertain are you about Y?"
+    ],
+    [
+     829.687,
+     831.308,
+     "Pause and decide."
+    ]
+   ],
+   "end": 831.308,
+   "ask": {
+    "q": "If you know X, how much uncertainty about Y = X² is left?",
+    "at": 831.308,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 838.058,
+   "sents": [
+    [
+     838.058,
+     839.381,
+     "None at all."
+    ],
+    [
+     839.661,
+     842.669,
+     "Y is X squared, so knowing X fixes Y."
+    ],
+    [
+     842.949,
+     845.402,
+     "H of Y given X is zero."
+    ],
+    [
+     845.682,
+     850.909,
+     "And H of Y, 1.522, minus zero is 1.522 again."
+    ],
+    [
+     851.189,
+     852.789,
+     "Both routes agree."
+    ]
+   ],
+   "end": 852.789
+  },
+  {
+   "start": 853.539,
+   "sents": [
+    [
+     853.539,
+     857.272,
+     "As a picture: Y's circle sits entirely inside X's."
+    ],
+    [
+     857.552,
+     861.776,
+     "The overlap, all of Y, is the 1.522 bits they share."
+    ],
+    [
+     862.056,
+     867.005,
+     "The ring left over is 0.8 bits: the sign of X, which squaring destroys."
+    ]
+   ],
+   "end": 867.005
+  },
+  {
+   "start": 867.755,
+   "sents": [
+    [
+     867.755,
+     869.611,
+     "Correlation said zero."
+    ],
+    [
+     869.891,
+     874.99,
+     "Mutual information says 1.522 of the 2.322 bits."
+    ],
+    [
+     875.27,
+     878.107,
+     "Uncorrelated does not mean unrelated."
+    ]
+   ],
+   "end": 878.107
+  },
+  {
+   "start": 879.407,
+   "sents": [
+    [
+     879.407,
+     881.306,
+     "How did this reach trading?"
+    ],
+    [
+     881.586,
+     889.138,
+     "In 1956 John Kelly, a colleague of Shannon's at Bell Labs, studied a gambler acting on a noisy private tip."
+    ]
+   ],
+   "end": 889.138
+  },
+  {
+   "start": 889.888,
+   "sents": [
+    [
+     889.888,
+     897.269,
+     "He showed that the best long-run growth rate the gambler can get equals the information rate of the tip: Shannon's quantity, in bits."
+    ]
+   ],
+   "end": 897.269
+  },
+  {
+   "start": 898.019,
+   "sents": [
+    [
+     898.019,
+     909.945,
+     "Ed Thorp took Kelly's rule to blackjack in the early 1960s, then to markets: sizing warrant and convertible arbitrage at Princeton Newport Partners from 1969."
+    ]
+   ],
+   "end": 909.945
+  },
+  {
+   "start": 910.695,
+   "sents": [
+    [
+     910.695,
+     915.367,
+     "In the 1990s, KL divergence entered option pricing."
+    ],
+    [
+     915.647,
+     925.439,
+     "Stutzer, and Avellaneda and co-authors, matched observed option prices by minimising KL distance to a prior: adding as little information as possible."
+    ]
+   ],
+   "end": 925.439
+  },
+  {
+   "start": 926.189,
+   "sents": [
+    [
+     926.189,
+     932.631,
+     "Today, training a classifier on cross-entropy loss is, up to a constant, minimising KL divergence."
+    ],
+    [
+     932.911,
+     937.071,
+     "Mutual information ranks features by any kind of link with a target."
+    ],
+    [
+     937.351,
+     942.151,
+     "And KL divergence flags when returns have drifted from a reference period."
+    ]
+   ],
+   "end": 942.151
+  },
+  {
+   "start": 942.901,
+   "sents": [
+    [
+     942.901,
+     947.701,
+     "And entropy is the floor on lossless compression: on average, no code beats it."
+    ],
+    [
+     947.981,
+     952.888,
+     "The next two lessons, transfer entropy and minimum description length, build on all this."
+    ]
+   ],
+   "end": 952.888
+  },
+  {
+   "start": 954.188,
+   "sents": [
+    [
+     954.188,
+     958.135,
+     "Now the lesson's drill, an illustration, not a dated episode."
+    ],
+    [
+     958.415,
+     961.828,
+     "You're screening features to predict tomorrow's volatility."
+    ],
+    [
+     962.108,
+     968.188,
+     "A colleague finds yesterday's signed return has a correlation of 0.02, and wants to drop it."
+    ]
+   ],
+   "end": 968.188
+  },
+  {
+   "start": 968.938,
+   "sents": [
+    [
+     968.938,
+     973.205,
+     "But big up days and big down days both tend to come before busier sessions."
+    ],
+    [
+     973.485,
+     977.282,
+     "The link is symmetric around zero, exactly like X squared."
+    ]
+   ],
+   "end": 977.282
+  },
+  {
+   "start": 978.032,
+   "sents": [
+    [
+     978.032,
+     979.504,
+     "What do you do first?"
+    ],
+    [
+     979.784,
+     981.917,
+     "Pick one of the four on the board."
+    ],
+    [
+     982.197,
+     983.819,
+     "Pause and decide."
+    ]
+   ],
+   "end": 983.819,
+   "ask": {
+    "q": "Correlation 0.02 with tomorrow's volatility. A drop it, B mutual information then shape, C swap to |return|, D three months then trade?",
+    "at": 983.819,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 991.569,
+   "sents": [
+    [
+     991.569,
+     992.529,
+     "B."
+    ],
+    [
+     992.809,
+     998.675,
+     "Estimate the mutual information, then look at the shape: average volatility in each band of returns."
+    ],
+    [
+     998.955,
+     1004.118,
+     "If it's clearly positive and the U shows, use the feature, perhaps through its absolute value."
+    ]
+   ],
+   "end": 1004.118
+  },
+  {
+   "start": 1004.868,
+   "sents": [
+    [
+     1004.868,
+     1007.257,
+     "A throws real information away."
+    ],
+    [
+     1007.537,
+     1010.204,
+     "C may be right in the end, but skips the check."
+    ],
+    [
+     1010.484,
+     1018.164,
+     "And D is too little data: a naive estimate can look large from overfitting alone, and a dependence isn't yet an edge after costs."
+    ]
+   ],
+   "end": 1018.164
+  },
+  {
+   "start": 1019.464,
+   "sents": [
+    [
+     1019.464,
+     1021.171,
+     "Four common pitfalls."
+    ],
+    [
+     1021.451,
+     1024.032,
+     "One: a model with a hard zero somewhere."
+    ],
+    [
+     1024.312,
+     1029.603,
+     "KL divergence against real data becomes infinite, so smooth the model first."
+    ]
+   ],
+   "end": 1029.603
+  },
+  {
+   "start": 1030.353,
+   "sents": [
+    [
+     1030.353,
+     1034.15,
+     "Two: quoting a KL divergence without saying which way round."
+    ],
+    [
+     1034.43,
+     1038.846,
+     "Our two directions differed two and a half times, and can differ by far more."
+    ]
+   ],
+   "end": 1038.846
+  },
+  {
+   "start": 1039.596,
+   "sents": [
+    [
+     1039.596,
+     1044.609,
+     "Three: mutual information needs a lot of data, especially for continuous variables."
+    ],
+    [
+     1044.889,
+     1049.711,
+     "Binning a small, noisy sample can report a large value purely from overfitting."
+    ]
+   ],
+   "end": 1049.711
+  },
+  {
+   "start": 1050.461,
+   "sents": [
+    [
+     1050.461,
+     1054.642,
+     "Four: mutual information detects any dependence, not a useful one."
+    ],
+    [
+     1054.922,
+     1057.354,
+     "It says two things aren't independent."
+    ],
+    [
+     1057.634,
+     1061.559,
+     "It doesn't say the link is strong, stable or simple enough to trade."
+    ]
+   ],
+   "end": 1061.559
+  },
+  {
+   "start": 1062.859,
+   "sents": [
+    [
+     1062.859,
+     1068.641,
+     "The lesson's status line says this is background maths, not built or tested anywhere in this repo."
+    ],
+    [
+     1068.921,
+     1070.862,
+     "That line is out of date."
+    ]
+   ],
+   "end": 1070.862
+  },
+  {
+   "start": 1071.612,
+   "sents": [
+    [
+     1071.612,
+     1075.751,
+     "The repo has an entropy module, entropyCore, with its own unit tests."
+    ],
+    [
+     1076.031,
+     1085.247,
+     "It computes entropy, KL divergence, a symmetric, always-finite cousin called Jensen-Shannon divergence, and binned mutual information, all in bits."
+    ]
+   ],
+   "end": 1085.247
+  },
+  {
+   "start": 1085.997,
+   "sents": [
+    [
+     1085.997,
+     1093.933,
+     "Entropy and Jensen-Shannon divergence run live on the analytics desk, as a gauge of whether the return distribution has changed."
+    ],
+    [
+     1094.213,
+     1098.842,
+     "Mutual information is built and tested, but not yet wired into any page."
+    ]
+   ],
+   "end": 1098.842
+  },
+  {
+   "start": 1099.592,
+   "sents": [
+    [
+     1099.592,
+     1103.411,
+     "What hasn't been tested here is whether any of it gives a trading edge."
+    ],
+    [
+     1103.691,
+     1106.571,
+     "There's no entry for it in the evidence ledger."
+    ],
+    [
+     1106.851,
+     1110.435,
+     "So treat it as a measurement tool: description, not advice."
+    ]
+   ],
+   "end": 1110.435
+  },
+  {
+   "start": 1111.735,
+   "sents": [
+    [
+     1111.735,
+     1112.951,
+     "Let's recap."
+    ],
+    [
+     1113.231,
+     1119.012,
+     "Entropy is the average surprise, in bits: one for a fair coin, near zero for a nearly certain one."
+    ]
+   ],
+   "end": 1119.012
+  },
+  {
+   "start": 1119.762,
+   "sents": [
+    [
+     1119.762,
+     1123.474,
+     "KL divergence is the bits you waste with the wrong model."
+    ],
+    [
+     1123.754,
+     1130.239,
+     "It's never negative, and it's lopsided: 0.919 bits one way, 2.329 the other."
+    ],
+    [
+     1130.519,
+     1133.869,
+     "Writing off a rare event is the expensive mistake."
+    ]
+   ],
+   "end": 1133.869
+  },
+  {
+   "start": 1134.619,
+   "sents": [
+    [
+     1134.619,
+     1139.397,
+     "Mutual information is the uncertainty that knowing one thing removes about another."
+    ],
+    [
+     1139.677,
+     1145.48,
+     "For X squared, correlation is zero, yet mutual information is 1.522 bits."
+    ],
+    [
+     1145.76,
+     1148.277,
+     "Uncorrelated is not unrelated."
+    ]
+   ],
+   "end": 1148.277
+  },
+  {
+   "start": 1149.027,
+   "sents": [
+    [
+     1149.027,
+     1153.614,
+     "The full lesson has a live KL calculator and practice rounds to try."
+    ],
+    [
+     1153.894,
+     1155.323,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1155.323
+  }
+ ]
+}
