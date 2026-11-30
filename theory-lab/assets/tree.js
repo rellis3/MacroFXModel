@@ -16,8 +16,14 @@
  * focus over the last 10 lessons" is the record's own updatedAt, falling back to completedAt / firstVisit. Self-test
  * grades come from theoryLabQuiz[slug][i] = { g } (written by vark.js) and show as the tile's corner score.
  *
- * Remembered per browser: the selected route in theoryLabPath (the same key paths.html and the start page's Continue
- * door use; Core is never written there) and the mode in theoryLabTreeMode.
+ * Remembered per browser: the selected route in theoryLabPath (the same key the lesson pages' path bar and the start
+ * page's Continue door use; Core is never written there) and the mode in theoryLabTreeMode.
+ *
+ * The tree replaced paths.html (2026-11-30; paths.html now forwards here, keeping its hash). What that page offered
+ * lives here: each route's capstone (deliverable, what it is, the numbered steps with their lessons and the tick list in
+ * theoryLabPathChecks, the workbench page, the cheat sheet, the Anki export, self-test mastery) opens as a panel from
+ * the route's last gold gate or the sidebar, and "Sync across devices" (assets/sync.js renders #tl-sync) opens as a
+ * panel too. Hashes: #sync, #<route>, #<route>/capstone, and #capstone / #deliverable (the selected route's capstone).
  *
  * Formats on the lesson card: Read always; Slides only if the lesson has a visual guide (TLTopbar.lessons()) AND the
  * server left the start page's Slides chip for this reader; Watch only if the start page's CLASS-marked chip survived
@@ -30,7 +36,7 @@
   var stripEl = document.getElementById('tt-strip'), mainEl = document.getElementById('tt-main');
   if (!D || !stripEl || !mainEl) return;
 
-  var K_PROG = 'theoryLabProgress', K_PATH = 'theoryLabPath', K_MODE = 'theoryLabTreeMode', K_QUIZ = 'theoryLabQuiz';
+  var K_PROG = 'theoryLabProgress', K_PATH = 'theoryLabPath', K_MODE = 'theoryLabTreeMode', K_QUIZ = 'theoryLabQuiz', K_CHECK = 'theoryLabPathChecks';
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -98,6 +104,8 @@
   function pct(slug) { return rec[slug] ? rec[slug].pct : 0; }
   function done(slug) { return pct(slug) >= 90; }
   function anyProgress() { return Object.keys(rec).length > 0; }
+  // capstone ticks (theoryLabPathChecks[route][step] = true), the same store paths.html kept and sync.js merges
+  function capChecks(p) { var c = get(K_CHECK, {}); return (c && c[p.id]) || {}; }
 
   function laneState(l) {
     var d = l.nodes.map(function (n) { return done(n.slug); });
@@ -169,7 +177,7 @@
     });
     if (l.p.deliverable) {
       var allDone = st.cnt === l.nodes.length;
-      h += '<div class="tt-tier tt-end" style="--d:' + (l.tiers.length * 90) + 'ms"><a class="tt-gate cap' + (allDone ? ' full' : '') + '" href="paths.html#deliverable" title="Capstone: ' + esc(l.p.deliverable.title) + '">' +
+      h += '<div class="tt-tier tt-end" style="--d:' + (l.tiers.length * 90) + 'ms"><a class="tt-gate cap' + (allDone ? ' full' : '') + '" href="#' + l.id + '/capstone" title="Capstone: ' + esc(l.p.deliverable.title) + '">' +
         '<i aria-hidden="true"></i><span>Capstone' + (size !== 'mini' ? ' · ' + esc(l.p.deliverable.title) : '') + '</span></a></div>';
     }
     return h + '</div>';
@@ -324,8 +332,11 @@
         var nl = onLane >= 0 ? l : lanes[0], ni = onLane >= 0 ? onLane : lanes[0].nodes.map(function (n) { return n.slug; }).indexOf(nextSlug);
         h += nx(nl, ni, pct(nextSlug) > 0 ? 'Carry on: ' + Math.round(pct(nextSlug)) + '% read' : 'Next on this route', short(nl) + ' · ' + nl.nodes[ni].stage);
       } else h += '<div class="tt-box"><span class="tl-lbl up">Route read</span><p class="tt-small">Every lesson on this route is done.</p></div>';
-      if (l.p.deliverable) h += '<a class="tt-box tt-cap" href="paths.html#deliverable"><span class="tl-lbl gold">Capstone · finish line</span><b>' + esc(l.p.deliverable.title) + '</b><span class="tt-small">Deliverable, steps and workbench on the routes page ▸</span></a>';
-      else h += '<a class="tt-box tt-cap" href="paths.html"><span class="tl-lbl">Then pick a route</span><span class="tt-small">The Core is shared. Each route ends in a capstone you build: see them all on the routes page ▸</span></a>';
+      if (l.p.deliverable) {
+        var cc = capChecks(l.p), nTick = l.p.deliverable.steps.filter(function (_, i) { return cc[i]; }).length;
+        h += '<a class="tt-box tt-cap" href="#' + l.id + '/capstone"><span class="tl-lbl gold">Capstone · finish line</span><b>' + esc(l.p.deliverable.title) + '</b>' +
+          '<span class="tt-small">' + nTick + ' of ' + l.p.deliverable.steps.length + ' steps ticked · steps, workbench and cheat sheet ▸</span></a>';
+      } else h += '<div class="tt-box tt-cap"><span class="tl-lbl">Then pick a route</span><span class="tt-small">The Core is shared by every route. Pick one in the strip above: each ends in a capstone you build.</span></div>';
     } else {
       // focus: the routes behind the last 10 lessons opened (a lesson on k routes counts 1/k to each)
       var recent = Object.keys(rec).map(function (k) { return rec[k]; }).sort(function (a, b) { return b.at - a.at; }).slice(0, 10), tally = {};
@@ -358,7 +369,7 @@
       if (untouched.length) h += '<div class="tt-box"><span class="tl-lbl">Not started</span><div class="tt-chips">' +
         untouched.map(function (l) { return '<button type="button" class="tl-chip tt-route-chip" data-route="' + l.id + '">' + icon(l) + ' ' + esc(short(l)) + '</button>'; }).join('') + '</div></div>';
     }
-    h += '<a class="tt-paths-link" href="paths.html">Route deliverables &amp; capstones ▸</a>';
+    h += '<a class="tt-paths-link" href="#sync">Sync across devices ▸</a>';
     body.innerHTML = h;
   }
 
@@ -417,10 +428,119 @@
   });
   document.getElementById('tt-m-route').addEventListener('click', function () { if (mode !== 'route') setMode('route'); });
   document.getElementById('tt-m-free').addEventListener('click', function () { if (mode !== 'free') setMode('free'); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && focus) closeCard(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (modalEl && !modalEl.hidden) closeModal(); else if (focus) closeCard();
+  });
   var wasWide = wide();
   window.addEventListener('resize', function () {
     if (wide() !== wasWide) { wasWide = wide(); render(false); }
+  });
+
+  // ── Capstone and sync panels (what paths.html used to hold) ─────────────────
+  var modalEl = document.getElementById('tt-modal'), capView = document.getElementById('tt-cap-view'), syncView = document.getElementById('sync');
+  var modalBox = modalEl && modalEl.querySelector('.tt-modal-box'), modalK = document.getElementById('tt-modal-k');
+  // Capstones with a workbench page. Volatility and macro are pre-filled from the desk's live board, so they are
+  // admin-only: window.TL_DESK sits inside DESK markers, which the server strips for everyone else (and it 404s those
+  // two pages for them too). Systems and risk are fill-in calculators with worked defaults, open to every reader.
+  var WORKBENCH = { systems: 'capstone-systems.html', risk: 'capstone-risk.html' };
+  if (window.TL_DESK) { WORKBENCH.volatility = 'capstone-vol.html'; WORKBENCH.macro = 'capstone-macro.html'; }
+  function capHtml(l) {
+    var p = l.p, dv = p.deliverable, c = capChecks(p), order = routeOrder(l);
+    var nDone = order.filter(done).length, mast = order.filter(function (s) { return quiz[s] && quiz[s].mastered; }).length;
+    var ticks = dv.steps.filter(function (_, i) { return c[i]; }).length, complete = nDone === order.length && ticks === dv.steps.length;
+    var h = '<h2 class="tt-cap-t">' + esc(dv.title) + '</h2><div class="tt-row"><span>' + esc(icon(l) + ' ' + p.name) + '</span></div>' +
+      '<p class="tt-cap-what">' + esc(dv.what) + '</p>';
+    if (complete) h += '<div class="tt-cap-done"><b>Route complete.</b> Every lesson read and the capstone built.</div>';
+    h += '<div class="tt-cap-tools">' + (WORKBENCH[l.id] ? '<a class="tt-fmt main" href="' + WORKBENCH[l.id] + '"><b>Open the workbench</b><span>build it here</span></a>' : '') +
+      '<a class="tt-fmt" href="cheatsheet.html?path=' + encodeURIComponent(l.id) + '"><b>Cheat sheet</b><span>printable summary</span></a>' +
+      '<button type="button" class="tt-fmt" data-cards="' + l.id + '"><b>Flashcards</b><span>Anki file for the route</span></button></div>' +
+      '<div class="tl-lbl gold tt-steps-k">The steps</div><ol class="tt-steps">' + dv.steps.map(function (s, i) {
+        var has = D.lessons[s.lesson], st = has ? (done(s.lesson) ? 'done' : pct(s.lesson) > 0 ? Math.round(pct(s.lesson)) + '% read' : '') : '';
+        return '<li class="' + (c[i] ? 'on' : '') + '"><label><input type="checkbox" data-check="' + i + '"' + (c[i] ? ' checked' : '') + '><span>' + esc(s.text) + '</span></label>' +
+          (has ? '<a href="lessons/' + s.lesson + '.html">Learn it in: ' + esc(title(s.lesson)) + (st ? ' <em>' + esc(st) + '</em>' : '') + '</a>' : '') + '</li>';
+      }).join('') + '</ol>' +
+      '<div class="tt-row tt-cap-foot"><span>' + nDone + ' / ' + order.length + ' lessons read (with the Core) · ' + mast + ' mastered on the self-test</span><b>' + ticks + ' / ' + dv.steps.length + ' steps</b></div>';
+    return h;
+  }
+  var capLane = null, modalReturn = null;
+  function openModal(kind, laneId) {
+    if (!modalEl) return;
+    var l = kind === 'cap' ? lane(laneId) : null;
+    if (kind === 'cap' && (!l || !l.p.deliverable)) return;
+    if (modalEl.hidden) modalReturn = document.activeElement;
+    capLane = l ? l.id : null;
+    capView.hidden = kind !== 'cap'; syncView.hidden = kind !== 'sync';
+    if (l) capView.innerHTML = capHtml(l);
+    modalK.textContent = kind === 'cap' ? 'Capstone · your finish line' : 'Your progress';
+    modalK.className = 'tl-lbl' + (kind === 'cap' ? ' gold' : '');
+    modalBox.setAttribute('aria-label', kind === 'cap' ? 'Capstone: ' + l.p.deliverable.title : 'Sync across devices');
+    modalEl.hidden = false; document.body.classList.add('tt-modal-open');
+    modalBox.scrollTop = 0; modalBox.focus({ preventScroll: true });
+  }
+  function closeModal() {
+    if (!modalEl || modalEl.hidden) return;
+    modalEl.hidden = true; capLane = null; document.body.classList.remove('tt-modal-open');
+    if (/^#(sync|capstone|deliverable|[a-z0-9-]+\/capstone)$/.test(location.hash) && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    if (modalReturn && modalReturn !== document.body && document.body.contains(modalReturn)) modalReturn.focus({ preventScroll: true });
+  }
+  function repaintCap() { var l = capLane && lane(capLane); if (l && modalEl && !modalEl.hidden) capView.innerHTML = capHtml(l); }
+  if (modalEl) {
+    modalEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) { closeModal(); return; }
+      var b = e.target.closest('[data-cards]'); if (b) flashcards(b);
+    });
+    modalEl.addEventListener('change', function (e) {
+      var i = e.target.getAttribute('data-check'), l = capLane && lane(capLane); if (i == null || !l) return;
+      var all = get(K_CHECK, {}); all[l.id] = all[l.id] || {}; all[l.id][i] = e.target.checked; set(K_CHECK, all);
+      repaintCap(); side();
+      var cb = capView.querySelector('[data-check="' + i + '"]'); if (cb) cb.focus({ preventScroll: true });
+      if (window.TLSync && TLSync.push) TLSync.push().catch(function () {});
+    });
+    // keep Tab inside the panel while it is open
+    modalEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = $$('a[href],button:not([disabled]),input,select', modalBox).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === a || document.activeElement === modalBox)) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+  }
+  // One Anki file for the whole route: each lesson's self-test and takeaways, fetched from the lesson pages.
+  function flashcards(b) {
+    var l = lane(b.getAttribute('data-cards')); if (!l || !window.TLVark || !window.fetch) return;
+    var ls = routeOrder(l), lab = b.querySelector('span'), label = lab.textContent, got = 0;
+    b.disabled = true;
+    Promise.all(ls.map(function (s) {
+      return fetch('lessons/' + s + '.html', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        lab.textContent = 'fetching lessons… ' + (++got) + ' / ' + ls.length;
+        if (!t) return [];
+        var d = new DOMParser().parseFromString(t, 'text/html'), h1 = d.querySelector('h1.tl-title');
+        return TLVark.cardsFromDoc(d, h1 ? h1.textContent.trim() : s);
+      }).catch(function () { return []; });
+    })).then(function (all) {
+      var rows = [].concat.apply([], all);
+      TLVark.downloadTSV(rows, 'flashcards-path-' + l.id);
+      b.disabled = false; lab.textContent = label + ' · ' + rows.length + ' cards saved';
+    });
+  }
+  // #sync, #<route>, #<route>/capstone, #capstone, #deliverable (the old paths.html anchors)
+  function fromHash() {
+    var h = location.hash.replace(/^#/, ''), m = /^([a-z0-9-]+)(?:\/(capstone))?$/.exec(h);
+    if (!h) return;
+    if (h === 'sync') { openModal('sync'); return; }
+    if (h === 'capstone' || h === 'deliverable') { if (sel !== 'core') openModal('cap', sel); return; }
+    if (!m || !lane(m[1])) return;
+    if (m[2]) { openModal('cap', m[1]); return; }
+    closeModal();
+    if (m[1] !== sel || mode !== 'route') selectRoute(m[1]);
+  }
+  window.addEventListener('hashchange', fromHash);
+  // a link to the hash we are already on (say the panel was closed by Escape) still has to open it
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute('href') === location.hash && !e.defaultPrevented) { e.preventDefault(); fromHash(); }
   });
 
   // ── Which formats this reader can open (see the header) ──────────────────────
@@ -449,15 +569,10 @@
   syncModeButtons();
   render(true);
   probe();
+  fromHash();
   // progress merged from another device (assets/sync.js): re-read and redraw
-  document.addEventListener('tl-sync-updated', function () { readProgress(); var p = get(K_PATH, null); if (lane(p) && mode === 'route' && sel !== 'core') sel = p; render(false); });
-  try {
-    if (localStorage.getItem('theoryLabSyncCode') && !window.TLSync) {
-      var s = document.createElement('script'); s.src = 'assets/sync.js'; s.async = true;
-      s.onload = function () { if (window.TLSync && TLSync.pull) TLSync.pull().catch(function () {}); };
-      document.head.appendChild(s);
-    }
-  } catch (e) {}
+  document.addEventListener('tl-sync-updated', function () { readProgress(); var p = get(K_PATH, null); if (lane(p) && mode === 'route' && sel !== 'core') sel = p; render(false); repaintCap(); });
+  // sync.js is loaded by tree.html itself: it renders the sync panel, and pulls on load when this device is linked.
   // another tab read a lesson or graded a self-test: pick it up when this one comes back
-  window.addEventListener('storage', function (e) { if (e.key === K_PROG || e.key === K_QUIZ) { readProgress(); render(false); } });
+  window.addEventListener('storage', function (e) { if (e.key === K_PROG || e.key === K_QUIZ || e.key === K_CHECK) { readProgress(); render(false); repaintCap(); } });
 })();
