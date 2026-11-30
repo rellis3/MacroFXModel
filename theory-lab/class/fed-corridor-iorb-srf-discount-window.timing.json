@@ -1,0 +1,1971 @@
+{
+ "slug": "fed-corridor-iorb-srf-discount-window",
+ "hash": "d48f08a2",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1196.023,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.568,
+     "Every night, trillions of dollars of cash are lent until tomorrow."
+    ],
+    [
+     6.848,
+     10.219,
+     "Somebody has to decide what that overnight cash costs."
+    ]
+   ],
+   "end": 10.219
+  },
+  {
+   "start": 10.969,
+   "sents": [
+    [
+     10.969,
+     15.683,
+     "The central bank policy class covered the Fed's target range for its interest rate."
+    ],
+    [
+     15.963,
+     20.166,
+     "This class is about how the Fed makes the market actually trade inside it."
+    ]
+   ],
+   "end": 20.166
+  },
+  {
+   "start": 20.916,
+   "sents": [
+    [
+     20.916,
+     24.287,
+     "The surprise is that the Fed doesn't trade all day to do it."
+    ],
+    [
+     24.567,
+     30.433,
+     "It builds a floor under the price and a ceiling over it, then lets the market find its own level in between."
+    ]
+   ],
+   "end": 30.433
+  },
+  {
+   "start": 31.183,
+   "sents": [
+    [
+     31.183,
+     32.655,
+     "That's the corridor."
+    ],
+    [
+     32.935,
+     37.159,
+     "Which wall a rate leans on tells you if the plumbing is working, or breaking."
+    ]
+   ],
+   "end": 37.159
+  },
+  {
+   "start": 38.459,
+   "sents": [
+    [
+     38.459,
+     41.169,
+     "Picture a street of kids selling lemonade."
+    ],
+    [
+     41.449,
+     43.561,
+     "A grown-up makes two promises."
+    ],
+    [
+     43.841,
+     46.443,
+     "I'll always buy lemonade for 40 cents."
+    ],
+    [
+     46.723,
+     49.07,
+     "And I'll always sell it for 50 cents."
+    ]
+   ],
+   "end": 49.07
+  },
+  {
+   "start": 49.82,
+   "sents": [
+    [
+     49.82,
+     52.785,
+     "Now, would any kid sell to a friend for 30 cents?"
+    ],
+    [
+     53.065,
+     53.919,
+     "No."
+    ],
+    [
+     54.199,
+     55.884,
+     "The grown-up pays more."
+    ],
+    [
+     56.164,
+     58.276,
+     "Would any kid pay 70 cents?"
+    ],
+    [
+     58.556,
+     59.409,
+     "No."
+    ],
+    [
+     59.689,
+     61.503,
+     "The grown-up sells for less."
+    ]
+   ],
+   "end": 61.503
+  },
+  {
+   "start": 62.253,
+   "sents": [
+    [
+     62.253,
+     65.517,
+     "So the street price stays between 40 and 50 cents."
+    ],
+    [
+     65.797,
+     67.738,
+     "The promises do the steering."
+    ]
+   ],
+   "end": 67.738
+  },
+  {
+   "start": 68.488,
+   "sents": [
+    [
+     68.488,
+     72.179,
+     "The Fed is that grown-up, and the lemonade is overnight cash."
+    ],
+    [
+     72.459,
+     78.475,
+     "Plentiful cash sits near the floor; scarce cash climbs to the ceiling, where borrowers go to the Fed instead."
+    ]
+   ],
+   "end": 78.475
+  },
+  {
+   "start": 79.775,
+   "sents": [
+    [
+     79.775,
+     82.228,
+     "First, how overnight cash is lent."
+    ],
+    [
+     82.508,
+     86.625,
+     "Overnight funding means borrowing cash today and paying it back tomorrow."
+    ]
+   ],
+   "end": 86.625
+  },
+  {
+   "start": 87.375,
+   "sents": [
+    [
+     87.375,
+     89.594,
+     "Most of it is done as repo."
+    ],
+    [
+     89.874,
+     94.482,
+     "The borrower hands over Treasuries, which are US government bonds, as collateral."
+    ],
+    [
+     94.762,
+     98.794,
+     "It gets cash, and buys the Treasuries back the next day for slightly more."
+    ]
+   ],
+   "end": 98.794
+  },
+  {
+   "start": 99.544,
+   "sents": [
+    [
+     99.544,
+     103.277,
+     "That price is SOFR, the Secured Overnight Financing Rate."
+    ],
+    [
+     103.557,
+     109.424,
+     "The New York Fed publishes it every morning, computed from the previous day's actual repo trades."
+    ],
+    [
+     109.704,
+     112.093,
+     "So it's a measured price, not a survey."
+    ]
+   ],
+   "end": 112.093
+  },
+  {
+   "start": 112.843,
+   "sents": [
+    [
+     112.843,
+     118.433,
+     "When people say funding got tight, they usually mean SOFR rose relative to the Fed's own rates."
+    ]
+   ],
+   "end": 118.433
+  },
+  {
+   "start": 119.733,
+   "sents": [
+    [
+     119.733,
+     121.375,
+     "Four players matter."
+    ],
+    [
+     121.655,
+     124.023,
+     "Think of a big overnight swap meet."
+    ]
+   ],
+   "end": 124.023
+  },
+  {
+   "start": 124.773,
+   "sents": [
+    [
+     124.773,
+     129.531,
+     "Banks hold reserves, which is cash in an account at the Fed, and earn interest on it."
+    ],
+    [
+     129.811,
+     134.205,
+     "Only banks can use the Fed's emergency lending door, the discount window."
+    ]
+   ],
+   "end": 134.205
+  },
+  {
+   "start": 134.955,
+   "sents": [
+    [
+     134.955,
+     139.457,
+     "Primary dealers are securities firms that trade directly with the New York Fed."
+    ],
+    [
+     139.737,
+     143.619,
+     "They hold big piles of bonds and borrow cash overnight to fund them."
+    ]
+   ],
+   "end": 143.619
+  },
+  {
+   "start": 144.369,
+   "sents": [
+    [
+     144.369,
+     147.015,
+     "Money market funds are the big lenders."
+    ],
+    [
+     147.295,
+     152.137,
+     "They hold investors' cash and must keep it safe, so they lend it overnight in repo."
+    ],
+    [
+     152.417,
+     154.38,
+     "They can't hold reserves."
+    ]
+   ],
+   "end": 154.38
+  },
+  {
+   "start": 155.13,
+   "sents": [
+    [
+     155.13,
+     159.653,
+     "And the government keeps its cash in the Treasury's account at the Fed, the TGA."
+    ],
+    [
+     159.933,
+     163.602,
+     "When taxes are paid, cash moves into it, and the market has less."
+    ]
+   ],
+   "end": 163.602
+  },
+  {
+   "start": 164.902,
+   "sents": [
+    [
+     164.902,
+     167.249,
+     "Now the walls, starting with the floor."
+    ],
+    [
+     167.529,
+     172.649,
+     "Since 2008, banks have held far more reserves at the Fed than they need for payments."
+    ]
+   ],
+   "end": 172.649
+  },
+  {
+   "start": 173.399,
+   "sents": [
+    [
+     173.399,
+     176.023,
+     "The Fed pays interest on those reserves."
+    ],
+    [
+     176.303,
+     179.887,
+     "It's called IORB, interest on reserve balances."
+    ],
+    [
+     180.167,
+     182.919,
+     "It's risk-free: the bank does nothing and earns it."
+    ]
+   ],
+   "end": 182.919
+  },
+  {
+   "start": 183.669,
+   "sents": [
+    [
+     183.669,
+     186.165,
+     "So a bank compares two uses for a dollar."
+    ],
+    [
+     186.445,
+     191.565,
+     "It lends in repo only if SOFR, minus its balance-sheet cost, beats IORB."
+    ]
+   ],
+   "end": 191.565
+  },
+  {
+   "start": 192.315,
+   "sents": [
+    [
+     192.315,
+     195.6,
+     "The balance-sheet cost is the price of growing its books."
+    ],
+    [
+     195.88,
+     200.019,
+     "Capital and leverage rules make every dollar of assets cost something."
+    ]
+   ],
+   "end": 200.019
+  },
+  {
+   "start": 200.769,
+   "sents": [
+    [
+     200.769,
+     205.334,
+     "So a bank has little reason to lend overnight for less than IORB."
+    ],
+    [
+     205.614,
+     210.265,
+     "Raise IORB, and every overnight rate moves up with it, by the next day."
+    ]
+   ],
+   "end": 210.265
+  },
+  {
+   "start": 211.565,
+   "sents": [
+    [
+     211.565,
+     213.954,
+     "But many big cash lenders aren't banks."
+    ],
+    [
+     214.234,
+     218.842,
+     "Money market funds have no reserve account, so they can't earn IORB."
+    ]
+   ],
+   "end": 218.842
+  },
+  {
+   "start": 219.592,
+   "sents": [
+    [
+     219.592,
+     222.195,
+     "Here's a self-test question from the lesson."
+    ],
+    [
+     222.475,
+     227.339,
+     "Why do money market funds need a second floor, when banks already have IORB?"
+    ],
+    [
+     227.619,
+     229.24,
+     "Pause and decide."
+    ]
+   ],
+   "end": 229.24,
+   "ask": {
+    "q": "Why do money market funds need the ON RRP when banks already have IORB?",
+    "at": 229.24,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 237.99,
+   "sents": [
+    [
+     237.99,
+     242.193,
+     "Without one, a fund might lend below IORB, and the floor would leak."
+    ],
+    [
+     242.473,
+     247.102,
+     "So the Fed runs the overnight reverse repo facility, the ON RRP."
+    ],
+    [
+     247.382,
+     251.03,
+     "A fund can lend cash to the Fed overnight at a fixed rate."
+    ]
+   ],
+   "end": 251.03
+  },
+  {
+   "start": 251.78,
+   "sents": [
+    [
+     251.78,
+     258.479,
+     "That rate sits at or near the bottom of the target range, exactly at the bottom since late 2024."
+    ],
+    [
+     258.759,
+     261.639,
+     "Now no fund needs to lend to anyone else for less."
+    ],
+    [
+     261.919,
+     263.945,
+     "It's the grown-up's 40 cents."
+    ]
+   ],
+   "end": 263.945
+  },
+  {
+   "start": 264.695,
+   "sents": [
+    [
+     264.695,
+     266.914,
+     "Its balance is a useful gauge."
+    ],
+    [
+     267.194,
+     270.031,
+     "When cash is plentiful, funds park lots there."
+    ],
+    [
+     270.311,
+     273.938,
+     "When cash gets scarcer, the money moves out and the balance shrinks."
+    ]
+   ],
+   "end": 273.938
+  },
+  {
+   "start": 275.238,
+   "sents": [
+    [
+     275.238,
+     278.011,
+     "A floor alone doesn't stop rates going up."
+    ],
+    [
+     278.291,
+     285.225,
+     "On a day when lenders are short of cash and borrowers badly need it, the overnight rate can climb well above the target range."
+    ]
+   ],
+   "end": 285.225
+  },
+  {
+   "start": 285.975,
+   "sents": [
+    [
+     285.975,
+     294.103,
+     "For a decade after 2008, the Fed had no standing tool to cap that, only one-off repo operations nobody could count on."
+    ]
+   ],
+   "end": 294.103
+  },
+  {
+   "start": 294.853,
+   "sents": [
+    [
+     294.853,
+     300.954,
+     "In July 2021, the Fed made the Standing Repo Facility, the SRF, permanent."
+    ],
+    [
+     301.234,
+     308.082,
+     "Every day it stands ready to lend cash overnight against Treasuries, at a minimum rate set at the top of the target range."
+    ]
+   ],
+   "end": 308.082
+  },
+  {
+   "start": 308.832,
+   "sents": [
+    [
+     308.832,
+     312.608,
+     "Primary dealers have access, and eligible banks can sign up."
+    ],
+    [
+     312.888,
+     316.493,
+     "So a dealer makes the mirror image of the bank's comparison."
+    ],
+    [
+     316.773,
+     320.997,
+     "If private repo costs more than the SRF rate, borrow from the Fed."
+    ]
+   ],
+   "end": 320.997
+  },
+  {
+   "start": 321.747,
+   "sents": [
+    [
+     321.747,
+     323.774,
+     "That's the grown-up's 50 cents."
+    ],
+    [
+     324.054,
+     326.593,
+     "The market rate gets capped near that level."
+    ]
+   ],
+   "end": 326.593
+  },
+  {
+   "start": 327.893,
+   "sents": [
+    [
+     327.893,
+     331.434,
+     "There's an older way to borrow from the Fed: the discount window."
+    ],
+    [
+     331.714,
+     338.007,
+     "It lends only to banks, against a wide range of collateral, including loans a dealer couldn't easily repo."
+    ]
+   ],
+   "end": 338.007
+  },
+  {
+   "start": 338.757,
+   "sents": [
+    [
+     338.757,
+     345.136,
+     "Its main programme has recently been priced at the top of the target range, the same rate as the SRF."
+    ]
+   ],
+   "end": 345.136
+  },
+  {
+   "start": 345.886,
+   "sents": [
+    [
+     345.886,
+     347.785,
+     "Another self-test question."
+    ],
+    [
+     348.065,
+     352.779,
+     "If both doors charge the same rate, why does it matter which one a borrower uses?"
+    ],
+    [
+     353.059,
+     355.235,
+     "Pause and think about how it looks."
+    ]
+   ],
+   "end": 355.235,
+   "ask": {
+    "q": "The SRF and the discount window charge the same rate. Why does it matter which one a borrower uses?",
+    "at": 355.235,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 363.985,
+   "sents": [
+    [
+     363.985,
+     364.967,
+     "Stigma."
+    ],
+    [
+     365.247,
+     370.793,
+     "Banks fear markets will read discount-window use as: this bank can't raise cash anywhere else."
+    ],
+    [
+     371.073,
+     377.196,
+     "A ceiling people are afraid to touch caps nothing, because borrowers pay over its rate to avoid being seen there."
+    ]
+   ],
+   "end": 377.196
+  },
+  {
+   "start": 377.946,
+   "sents": [
+    [
+     377.946,
+     382.447,
+     "So the SRF was built as the ordinary, unembarrassing front door."
+    ],
+    [
+     382.727,
+     386.119,
+     "Using it says only: this was the cheapest cash tonight."
+    ],
+    [
+     386.399,
+     389.386,
+     "The lesson's phrase is arbitrage, not collapse."
+    ]
+   ],
+   "end": 389.386
+  },
+  {
+   "start": 390.686,
+   "sents": [
+    [
+     390.686,
+     392.67,
+     "Now put the walls in order."
+    ],
+    [
+     392.95,
+     395.211,
+     "Start with the market price, SOFR."
+    ],
+    [
+     395.491,
+     398.179,
+     "On its own, nothing stops it going anywhere."
+    ]
+   ],
+   "end": 398.179
+  },
+  {
+   "start": 398.929,
+   "sents": [
+    [
+     398.929,
+     400.977,
+     "Add the floor for money funds."
+    ],
+    [
+     401.257,
+     406.484,
+     "They can always lend to the Fed at the ON RRP rate, so SOFR sits at or above it."
+    ]
+   ],
+   "end": 406.484
+  },
+  {
+   "start": 407.234,
+   "sents": [
+    [
+     407.234,
+     408.621,
+     "Add the ceiling."
+    ],
+    [
+     408.901,
+     413.829,
+     "The SRF lends at the top of the range, so SOFR sits at or just under it."
+    ]
+   ],
+   "end": 413.829
+  },
+  {
+   "start": 414.579,
+   "sents": [
+    [
+     414.579,
+     416.947,
+     "The wavy sign means approximately."
+    ],
+    [
+     417.227,
+     424.459,
+     "The ceiling is soft: not every borrower can use the SRF, and some would rather pay a few basis points more than be seen there."
+    ],
+    [
+     424.739,
+     427.875,
+     "A basis point is a hundredth of a percentage point."
+    ]
+   ],
+   "end": 427.875
+  },
+  {
+   "start": 428.625,
+   "sents": [
+    [
+     428.625,
+     432.977,
+     "IORB, the banks' floor, sits inside the band, a little below the top."
+    ],
+    [
+     433.257,
+     442.537,
+     "On the lesson's illustrative settings: ON RRP 4.25%, IORB 4.40%, SRF 4.50%."
+    ],
+    [
+     442.817,
+     448.363,
+     "So SOFR lives between 4.25% and about 4.50%."
+    ]
+   ],
+   "end": 448.363
+  },
+  {
+   "start": 449.663,
+   "sents": [
+    [
+     449.663,
+     451.519,
+     "Here's the lesson's chart."
+    ],
+    [
+     451.799,
+     456.493,
+     "Along the bottom, cash scarcity: plenty of cash on the left, very little on the right."
+    ],
+    [
+     456.773,
+     458.927,
+     "Up the side, the overnight rate."
+    ]
+   ],
+   "end": 458.927
+  },
+  {
+   "start": 459.677,
+   "sents": [
+    [
+     459.677,
+     464.157,
+     "With the SRF in place, SOFR is almost flat while cash is plentiful."
+    ],
+    [
+     464.437,
+     469.067,
+     "At a scarcity of 20 it's about 4.30%, near the floor."
+    ],
+    [
+     469.347,
+     472.525,
+     "Then it gets steeper as the last spare cash is used up."
+    ]
+   ],
+   "end": 472.525
+  },
+  {
+   "start": 473.275,
+   "sents": [
+    [
+     473.275,
+     475.857,
+     "Push scarcity all the way to 100."
+    ],
+    [
+     476.137,
+     482.857,
+     "It flattens at about 4.55%, a few basis points above the ceiling, because the ceiling is soft."
+    ]
+   ],
+   "end": 482.857
+  },
+  {
+   "start": 483.607,
+   "sents": [
+    [
+     483.607,
+     485.953,
+     "Now take the standing ceiling away."
+    ],
+    [
+     486.233,
+     492.399,
+     "The same scarcity sends SOFR off the chart, to about 6.21% in this stylised model."
+    ],
+    [
+     492.679,
+     495.132,
+     "That gap is what the facility is for."
+    ]
+   ],
+   "end": 495.132
+  },
+  {
+   "start": 496.432,
+   "sents": [
+    [
+     496.432,
+     498.096,
+     "Let's put dollars on it."
+    ],
+    [
+     498.376,
+     506.205,
+     "US repo counts interest on an actual over 360 basis: one night is one three-hundred-and-sixtieth of a year."
+    ]
+   ],
+   "end": 506.205
+  },
+  {
+   "start": 506.955,
+   "sents": [
+    [
+     506.955,
+     511.201,
+     "On a tight night, private repo is quoted at 4.62%."
+    ],
+    [
+     511.481,
+     514.361,
+     "A dealer needs $1 billion overnight."
+    ],
+    [
+     514.641,
+     518.118,
+     "The SRF lends at 4.50%."
+    ],
+    [
+     518.398,
+     520.638,
+     "The gap is 12 basis points."
+    ]
+   ],
+   "end": 520.638
+  },
+  {
+   "start": 521.388,
+   "sents": [
+    [
+     521.388,
+     527.084,
+     "So $1 billion times 0.0012, divided by 360."
+    ],
+    [
+     527.364,
+     531.951,
+     "That's $3,333.33 saved, for one night."
+    ]
+   ],
+   "end": 531.951
+  },
+  {
+   "start": 532.701,
+   "sents": [
+    [
+     532.701,
+     534.429,
+     "That's the whole motive."
+    ],
+    [
+     534.709,
+     537.098,
+     "Nothing about the dealer's health changed."
+    ],
+    [
+     537.378,
+     540.087,
+     "The Fed was simply the cheaper lender that night."
+    ]
+   ],
+   "end": 540.087
+  },
+  {
+   "start": 541.387,
+   "sents": [
+    [
+     541.387,
+     543.478,
+     "Inside the corridor, a bank."
+    ],
+    [
+     543.758,
+     549.262,
+     "SOFR is 4.45%, which is 5 basis points over IORB."
+    ],
+    [
+     549.542,
+     552.913,
+     "The bank has $500 million of spare reserves."
+    ]
+   ],
+   "end": 552.913
+  },
+  {
+   "start": 553.663,
+   "sents": [
+    [
+     553.663,
+     560.959,
+     "Lending them in repo earns $500 million times 0.0005, over 360."
+    ],
+    [
+     561.239,
+     566.7,
+     "That's $694.44 extra per night, before the balance-sheet cost."
+    ]
+   ],
+   "end": 566.7
+  },
+  {
+   "start": 567.45,
+   "sents": [
+    [
+     567.45,
+     572.037,
+     "If that cost is worth more than 5 basis points to the bank, it stays put."
+    ],
+    [
+     572.317,
+     577.223,
+     "That's why SOFR can sit a little above IORB without banks closing the gap."
+    ]
+   ],
+   "end": 577.223
+  },
+  {
+   "start": 577.973,
+   "sents": [
+    [
+     577.973,
+     580.0,
+     "At the floor, a money fund."
+    ],
+    [
+     580.28,
+     584.717,
+     "On a night with plenty of cash, a dealer offers it 4.22%."
+    ],
+    [
+     584.997,
+     588.304,
+     "The ON RRP pays 4.25%."
+    ],
+    [
+     588.584,
+     594.792,
+     "So the fund lends to the Fed instead, and the dealer must offer at least 4.25% to get the cash."
+    ],
+    [
+     595.072,
+     596.843,
+     "That's the floor at work."
+    ]
+   ],
+   "end": 596.843
+  },
+  {
+   "start": 598.143,
+   "sents": [
+    [
+     598.143,
+     599.956,
+     "Try one in your head."
+    ],
+    [
+     600.236,
+     602.497,
+     "A dealer needs $2 billion."
+    ],
+    [
+     602.777,
+     610.137,
+     "Private repo is 4.58%, the SRF is 4.50%, a gap of 8 basis points."
+    ]
+   ],
+   "end": 610.137
+  },
+  {
+   "start": 610.887,
+   "sents": [
+    [
+     610.887,
+     615.367,
+     "Two billion times 0.0008 is 1.6 million."
+    ],
+    [
+     615.647,
+     622.154,
+     "Divide by 360, and the saving is $4,444.44 for the night."
+    ]
+   ],
+   "end": 622.154
+  },
+  {
+   "start": 622.904,
+   "sents": [
+    [
+     622.904,
+     625.379,
+     "Now a holiday weekend: three nights."
+    ],
+    [
+     625.659,
+     634.235,
+     "Private repo is 4.65%, the SRF is 4.50%, and the dealer needs $1.5 billion."
+    ],
+    [
+     634.515,
+     642.536,
+     "The gap is 15 basis points, so that's $6,250 a night, and $18,750 over the weekend."
+    ]
+   ],
+   "end": 642.536
+  },
+  {
+   "start": 643.836,
+   "sents": [
+    [
+     643.836,
+     646.076,
+     "Now a pattern you'll see every month."
+    ],
+    [
+     646.356,
+     652.969,
+     "Around the 15th, corporate and personal tax payments fall due, and Treasury bond settlements often land nearby."
+    ]
+   ],
+   "end": 652.969
+  },
+  {
+   "start": 653.719,
+   "sents": [
+    [
+     653.719,
+     655.703,
+     "Self-test question three."
+    ],
+    [
+     655.983,
+     661.039,
+     "Walk the chain from a tax date to a higher SOFR, naming what each player is forced to do."
+    ],
+    [
+     661.319,
+     663.431,
+     "Use the four players from earlier."
+    ],
+    [
+     663.711,
+     665.247,
+     "Pause and try it."
+    ]
+   ],
+   "end": 665.247,
+   "ask": {
+    "q": "Walk the mid-month chain from a tax date to a higher SOFR. What is each actor forced to do?",
+    "at": 665.247,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 675.997,
+   "sents": [
+    [
+     675.997,
+     679.368,
+     "Investors pull cash out of money funds to pay the bill."
+    ],
+    [
+     679.648,
+     683.083,
+     "The funds must pay them, so they lend less in repo that night."
+    ]
+   ],
+   "end": 683.083
+  },
+  {
+   "start": 683.833,
+   "sents": [
+    [
+     683.833,
+     687.587,
+     "The payments land in the Treasury's account, draining market cash."
+    ],
+    [
+     687.867,
+     692.241,
+     "But dealers still have the same bonds to fund, so they bid up for scarcer cash."
+    ]
+   ],
+   "end": 692.241
+  },
+  {
+   "start": 692.991,
+   "sents": [
+    [
+     692.991,
+     696.596,
+     "So SOFR lifts toward the ceiling for a day or two, then settles."
+    ],
+    [
+     696.876,
+     698.327,
+     "Nobody failed."
+    ],
+    [
+     698.607,
+     701.295,
+     "Every link is a known bill on a known date."
+    ],
+    [
+     701.575,
+     703.324,
+     "Calendar, not crisis."
+    ]
+   ],
+   "end": 703.324
+  },
+  {
+   "start": 704.074,
+   "sents": [
+    [
+     704.074,
+     711.178,
+     "Month-end has a different cause, banks shrinking balance sheets for reporting dates, but the same character: predictable and temporary."
+    ]
+   ],
+   "end": 711.178
+  },
+  {
+   "start": 712.478,
+   "sents": [
+    [
+     712.478,
+     718.217,
+     "A trader sees SOFR print 8 basis points above IORB, and some SRF take-up."
+    ],
+    [
+     718.497,
+     721.249,
+     "The headline writes itself: funding stress."
+    ]
+   ],
+   "end": 721.249
+  },
+  {
+   "start": 721.999,
+   "sents": [
+    [
+     721.999,
+     723.513,
+     "First, the calendar."
+    ],
+    [
+     723.793,
+     727.975,
+     "It's the 16th, a tax date, with a Treasury settlement the day before."
+    ],
+    [
+     728.255,
+     730.068,
+     "That's the mid-month chain."
+    ]
+   ],
+   "end": 730.068
+  },
+  {
+   "start": 730.818,
+   "sents": [
+    [
+     730.818,
+     733.89,
+     "The trader also notes the facility did its job."
+    ],
+    [
+     734.17,
+     738.138,
+     "The rate was capped near the SRF rate instead of running away."
+    ],
+    [
+     738.418,
+     741.725,
+     "The honest read is: calendar tightness, ceiling working."
+    ]
+   ],
+   "end": 741.725
+  },
+  {
+   "start": 742.475,
+   "sents": [
+    [
+     742.475,
+     744.181,
+     "What would change the read?"
+    ],
+    [
+     744.461,
+     747.448,
+     "The rate staying high for days after the tax date."
+    ],
+    [
+     747.728,
+     750.651,
+     "SOFR blowing well past the SRF rate."
+    ],
+    [
+     750.931,
+     755.069,
+     "Or large and rising discount-window borrowing away from a quarter-end."
+    ]
+   ],
+   "end": 755.069
+  },
+  {
+   "start": 756.369,
+   "sents": [
+    [
+     756.369,
+     758.887,
+     "The walls have been tested twice for real."
+    ],
+    [
+     759.167,
+     763.903,
+     "First, September 2019, before the standing ceiling existed."
+    ]
+   ],
+   "end": 763.903
+  },
+  {
+   "start": 764.653,
+   "sents": [
+    [
+     764.653,
+     767.959,
+     "On September 16th, two drains landed together."
+    ],
+    [
+     768.239,
+     774.405,
+     "Quarterly corporate taxes fell due, and a large settlement of new Treasury securities went through the same day."
+    ],
+    [
+     774.685,
+     777.373,
+     "Both moved cash into the Treasury's account."
+    ],
+    [
+     777.653,
+     780.639,
+     "And reserves had already been shrinking for some time."
+    ]
+   ],
+   "end": 780.639
+  },
+  {
+   "start": 781.389,
+   "sents": [
+    [
+     781.389,
+     782.989,
+     "Lenders pulled back."
+    ],
+    [
+     783.269,
+     791.909,
+     "On September 17th, SOFR printed 5.25%, against a target range of 2.00 to 2.25%."
+    ],
+    [
+     792.189,
+     795.048,
+     "That's about three percentage points above the top."
+    ],
+    [
+     795.328,
+     796.757,
+     "Nothing capped it."
+    ]
+   ],
+   "end": 796.757
+  },
+  {
+   "start": 797.507,
+   "sents": [
+    [
+     797.507,
+     803.609,
+     "The New York Fed restarted overnight repo operations that same day, the first in about a decade."
+    ],
+    [
+     803.889,
+     808.091,
+     "In October it also began buying Treasury bills to rebuild reserves."
+    ]
+   ],
+   "end": 808.091
+  },
+  {
+   "start": 808.841,
+   "sents": [
+    [
+     808.841,
+     814.452,
+     "The lesson the Fed drew: a ceiling you improvise after the spike is worse than one that's always there."
+    ],
+    [
+     814.732,
+     820.023,
+     "The SRF, permanent since July 2021, is that standing ceiling."
+    ]
+   ],
+   "end": 820.023
+  },
+  {
+   "start": 821.323,
+   "sents": [
+    [
+     821.323,
+     823.264,
+     "Put yourself in that morning."
+    ],
+    [
+     823.544,
+     825.784,
+     "The screens say funding crisis."
+    ],
+    [
+     826.064,
+     827.749,
+     "Four possible readings."
+    ]
+   ],
+   "end": 827.749
+  },
+  {
+   "start": 828.499,
+   "sents": [
+    [
+     828.499,
+     832.105,
+     "Cutting everything treats a known drain as a hidden failure."
+    ],
+    [
+     832.385,
+     835.649,
+     "Ignoring it misses that nothing caps the rate this time."
+    ],
+    [
+     835.929,
+     840.067,
+     "And the Fed didn't change its target range, so it isn't a policy signal."
+    ]
+   ],
+   "end": 840.067
+  },
+  {
+   "start": 840.817,
+   "sents": [
+    [
+     840.817,
+     842.503,
+     "C is the good read."
+    ],
+    [
+     842.783,
+     850.015,
+     "Name the cause and the missing ceiling, then watch two things: whether the Fed steps in, and whether rates stay high after the tax date."
+    ]
+   ],
+   "end": 850.015
+  },
+  {
+   "start": 851.315,
+   "sents": [
+    [
+     851.315,
+     854.835,
+     "The second test was a real accident, not a traffic jam."
+    ],
+    [
+     855.115,
+     861.621,
+     "Silicon Valley Bank failed on March 10th, 2023, after a run by uninsured depositors."
+    ]
+   ],
+   "end": 861.621
+  },
+  {
+   "start": 862.371,
+   "sents": [
+    [
+     862.371,
+     865.273,
+     "It held lots of Treasuries bought when rates were low."
+    ],
+    [
+     865.553,
+     870.438,
+     "When rates rose, they fell well below face value, so selling them would lock in a loss."
+    ]
+   ],
+   "end": 870.438
+  },
+  {
+   "start": 871.188,
+   "sents": [
+    [
+     871.188,
+     876.073,
+     "On March 12th, the Fed announced the Bank Term Funding Program, the BTFP."
+    ],
+    [
+     876.353,
+     881.644,
+     "It lent to banks for up to a year against bonds valued at face value, so they didn't have to sell."
+    ],
+    [
+     881.924,
+     885.273,
+     "It stopped new loans in March 2024."
+    ]
+   ],
+   "end": 885.273
+  },
+  {
+   "start": 886.023,
+   "sents": [
+    [
+     886.023,
+     888.839,
+     "And banks went through the discount window in size."
+    ],
+    [
+     889.119,
+     902.069,
+     "Weekly borrowing reached about $152.9 billion in the week of March 15th, a record, above the old peak of about $110.7 billion in October 2008."
+    ]
+   ],
+   "end": 902.069
+  },
+  {
+   "start": 902.819,
+   "sents": [
+    [
+     902.819,
+     908.365,
+     "This was the emergency door used for its real purpose: one bank's run, not a calendar date."
+    ],
+    [
+     908.645,
+     913.317,
+     "That contrast, with an ordinary SRF day, is the whole point of this lesson."
+    ]
+   ],
+   "end": 913.317
+  },
+  {
+   "start": 914.617,
+   "sents": [
+    [
+     914.617,
+     916.985,
+     "How do practitioners read all this?"
+    ],
+    [
+     917.265,
+     918.481,
+     "Four habits."
+    ]
+   ],
+   "end": 918.481
+  },
+  {
+   "start": 919.231,
+   "sents": [
+    [
+     919.231,
+     921.599,
+     "One: read SOFR against the walls."
+    ],
+    [
+     921.879,
+     923.906,
+     "Its level means little alone."
+    ],
+    [
+     924.186,
+     929.583,
+     "Its gap to IORB, to the ON RRP and to the SRF says which wall is binding."
+    ]
+   ],
+   "end": 929.583
+  },
+  {
+   "start": 930.333,
+   "sents": [
+    [
+     930.333,
+     932.275,
+     "Two: check the calendar first."
+    ],
+    [
+     932.555,
+     936.245,
+     "Month-ends, tax dates and settlement days explain most jumps."
+    ],
+    [
+     936.525,
+     939.96,
+     "A spike on one is the starting assumption, not a finding."
+    ]
+   ],
+   "end": 939.96
+  },
+  {
+   "start": 940.71,
+   "sents": [
+    [
+     940.71,
+     943.569,
+     "Three: watch the ON RRP balance drain."
+    ],
+    [
+     943.849,
+     947.945,
+     "Once it's near empty, further drains come straight out of bank reserves."
+    ]
+   ],
+   "end": 947.945
+  },
+  {
+   "start": 948.695,
+   "sents": [
+    [
+     948.695,
+     950.956,
+     "Four: treat the two doors differently."
+    ],
+    [
+     951.236,
+     954.436,
+     "SRF use on a tight day is a price cap working."
+    ],
+    [
+     954.716,
+     962.78,
+     "Large, rising discount-window borrowing away from a quarter-end deserves a second look, and even then as a level, not a was-it-used flag."
+    ]
+   ],
+   "end": 962.78
+  },
+  {
+   "start": 964.08,
+   "sents": [
+    [
+     964.08,
+     966.619,
+     "Five ways the corridor gets misread."
+    ]
+   ],
+   "end": 966.619
+  },
+  {
+   "start": 967.369,
+   "sents": [
+    [
+     967.369,
+     970.078,
+     "Reading SRF use as an alarm."
+    ],
+    [
+     970.358,
+     974.71,
+     "It's drawn on about a third of sessions, mostly because it's the cheapest cash."
+    ],
+    [
+     974.99,
+     982.265,
+     "And forgetting the calendar: a jump on the 15th or at a quarter-end is almost always tax, settlement or balance-sheet dressing."
+    ]
+   ],
+   "end": 982.265
+  },
+  {
+   "start": 983.015,
+   "sents": [
+    [
+     983.015,
+     984.977,
+     "Treating the ceiling as hard."
+    ],
+    [
+     985.257,
+     988.884,
+     "SOFR can print a few basis points above the SRF rate."
+    ],
+    [
+     989.164,
+     995.841,
+     "And lumping the two doors together: they may charge the same rate, but they serve different users and send very different signals."
+    ]
+   ],
+   "end": 995.841
+  },
+  {
+   "start": 996.591,
+   "sents": [
+    [
+     996.591,
+     998.405,
+     "And over-reading the null."
+    ],
+    [
+     998.685,
+     1003.57,
+     "Calmer markets after SRF use don't prove the backstop works in a crisis."
+    ],
+    [
+     1003.85,
+     1007.391,
+     "There's no 2008-style crisis in the sample."
+    ]
+   ],
+   "end": 1007.391
+  },
+  {
+   "start": 1008.691,
+   "sents": [
+    [
+     1008.691,
+     1010.227,
+     "What our tests found."
+    ],
+    [
+     1010.507,
+     1013.473,
+     "You met this study in the research pipeline class."
+    ],
+    [
+     1013.753,
+     1019.363,
+     "The folk claim: SOFR above the floor, or a drawn SRF, warns of wider, rougher markets."
+    ]
+   ],
+   "end": 1019.363
+  },
+  {
+   "start": 1020.113,
+   "sents": [
+    [
+     1020.113,
+     1031.228,
+     "The desk tested it on 2,123 SOFR sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days."
+    ],
+    [
+     1031.508,
+     1033.94,
+     "The ledger banks it as nothing found."
+    ]
+   ],
+   "end": 1033.94
+  },
+  {
+   "start": 1034.69,
+   "sents": [
+    [
+     1034.69,
+     1040.002,
+     "SOFR above the floor, with month-end removed, left just 15 episodes, too few to test."
+    ],
+    [
+     1040.282,
+     1044.314,
+     "And 12 of those 15 fell on the 14th–18th of a month."
+    ],
+    [
+     1044.594,
+     1047.495,
+     "Removing month-end didn't remove the calendar."
+    ],
+    [
+     1047.775,
+     1049.93,
+     "It revealed the mid-month chain."
+    ]
+   ],
+   "end": 1049.93
+  },
+  {
+   "start": 1050.68,
+   "sents": [
+    [
+     1050.68,
+     1056.419,
+     "A drawn SRF gave 21 episodes, and the result went against the desk's own prior."
+    ],
+    [
+     1056.699,
+     1067.899,
+     "The S&P 500's range was narrower afterwards, by 0.561 of an average daily range, with a plausible span of 0.181 to 0.984."
+    ],
+    [
+     1068.179,
+     1069.757,
+     "Calmer, not wider."
+    ],
+    [
+     1070.037,
+     1072.299,
+     "The euro and yen were both null."
+    ]
+   ],
+   "end": 1072.299
+  },
+  {
+   "start": 1073.049,
+   "sents": [
+    [
+     1073.049,
+     1082.755,
+     "And the SRF is drawn on 667 of 2,123 sessions, 31%: routine plumbing, not a stress marker."
+    ],
+    [
+     1083.035,
+     1087.643,
+     "A related study found the biggest SOFR spikes are mostly month-end plumbing too."
+    ]
+   ],
+   "end": 1087.643
+  },
+  {
+   "start": 1088.943,
+   "sents": [
+    [
+     1088.943,
+     1090.821,
+     "Last self-test question."
+    ],
+    [
+     1091.101,
+     1093.831,
+     "Markets were calmer after SRF draws."
+    ],
+    [
+     1094.111,
+     1096.735,
+     "Why can't you conclude that the backstop works?"
+    ],
+    [
+     1097.015,
+     1098.637,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1098.637,
+   "ask": {
+    "q": "Ranges were narrower after SRF draws. Why can't you conclude \"the backstop works\"?",
+    "at": 1098.637,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1107.387,
+   "sents": [
+    [
+     1107.387,
+     1113.531,
+     "Because the SRF is drawn on nearly a third of sessions, SRF days are mostly ordinary days."
+    ],
+    [
+     1113.811,
+     1117.437,
+     "And the sample has no 2008-style crisis in it."
+    ],
+    [
+     1117.717,
+     1120.683,
+     "Nothing shows what would have happened without the facility."
+    ]
+   ],
+   "end": 1120.683
+  },
+  {
+   "start": 1121.433,
+   "sents": [
+    [
+     1121.433,
+     1126.275,
+     "What it does do is knock out the instinct that SRF use warns of rougher markets."
+    ],
+    [
+     1126.555,
+     1129.201,
+     "It fits the arbitrage, not collapse reading."
+    ],
+    [
+     1129.481,
+     1131.529,
+     "And these are range results."
+    ],
+    [
+     1131.809,
+     1134.603,
+     "They say nothing about which way markets move."
+    ]
+   ],
+   "end": 1134.603
+  },
+  {
+   "start": 1135.353,
+   "sents": [
+    [
+     1135.353,
+     1140.623,
+     "The open question is whether funding stress matters when no facility is there to cap it."
+    ],
+    [
+     1140.903,
+     1145.447,
+     "That's September 2019's world, and it hasn't been tested here."
+    ],
+    [
+     1145.727,
+     1147.604,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1147.604
+  },
+  {
+   "start": 1148.904,
+   "sents": [
+    [
+     1148.904,
+     1150.12,
+     "Let's recap."
+    ],
+    [
+     1150.4,
+     1158.72,
+     "The Fed steers overnight rates with standing offers: a floor, IORB for banks and the ON RRP for funds, and a ceiling, the SRF."
+    ]
+   ],
+   "end": 1158.72
+  },
+  {
+   "start": 1159.47,
+   "sents": [
+    [
+     1159.47,
+     1161.475,
+     "Each wall is an arbitrage."
+    ],
+    [
+     1161.755,
+     1167.793,
+     "Nobody lends below what the Fed pays them, and nobody with access borrows above what the Fed charges."
+    ],
+    [
+     1168.073,
+     1170.995,
+     "Mid-month jumps are the calendar, not a crisis."
+    ]
+   ],
+   "end": 1170.995
+  },
+  {
+   "start": 1171.745,
+   "sents": [
+    [
+     1171.745,
+     1173.601,
+     "Two doors, two meanings."
+    ],
+    [
+     1173.881,
+     1181.924,
+     "The SRF is the routine price cap; the discount window is the emergency door, used in size in March 2023."
+    ],
+    [
+     1182.204,
+     1186.236,
+     "On our data, SRF use came with calmer markets, not rougher."
+    ]
+   ],
+   "end": 1186.236
+  },
+  {
+   "start": 1186.986,
+   "sents": [
+    [
+     1186.986,
+     1191.914,
+     "The full lesson has the scarcity slider, the practice rounds and the full test numbers."
+    ],
+    [
+     1192.194,
+     1193.623,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1193.623
+  }
+ ]
+}
