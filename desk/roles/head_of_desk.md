@@ -32,8 +32,8 @@ do that weighing yourself. Either way:
    after you write the book, code builds every sized card's entry zone, invalidation and first target from today's
    lines and the price when the book is published, so the whole site shows one consistent plan (owner 2026-11-29). For
    a sized card give only the plan's `timing` (the session or the event the view is for) and, in the why, the
-   condition that would make you stand aside. Do not quote entry or stop prices in the why: they would disagree with
-   the built plan.
+   condition that would make you stand aside. Do not quote entry, stop or level prices in the why or the timing: they
+   would disagree with the built plan (code removes any it finds from the timing).
 5. Respect the tested engines: where trade-decision permissions are reported for a pair, your rating must sit inside
    them (no SHORT where shorts are not permitted).
 6. Reconcile with the desk's rule engines. You get the bias engine (per currency) and the Bias process (per market)

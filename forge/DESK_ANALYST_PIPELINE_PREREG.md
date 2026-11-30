@@ -367,6 +367,14 @@ Owner decision, 2026-11-29 ("single voice across the entire site").
 
 **Watch (descriptive).** The share of currencies whose bias sign matches the composite's sign each morning, and the bias record for agreeing vs disagreeing currencies once n allows.
 
+### A22 — 2026-11-30 — PRE-RESULTS — two corrections after the first book under A19-A21
+
+The 30 Nov book (the first under A19-A21) held 24 changes and passed 2 with a named reason, as A20 intends. Two faults:
+1. **Held at FLAT kept a size.** 20 cards the Head moved from FLAT to a side without a reason were held at FLAT but kept the size the Head gave the trade it wanted (e.g. SILVER FLAT 0.4). A card held at FLAT now carries size 0 and no plan; the wanted size and plan are kept under `held` for audit (`js/deskStability.js`).
+2. **Levels in the timing.** The Head still quoted prices in `plan.timing` (EURUSD "only on a re-take of 1.0935-1.0941" beside a built zone of 1.09545-1.0972). Code now replaces decimal prices in the timing with "the plan's zone" (`js/planBuilder.js stripLevels`); `head_of_desk.md` item 4 says so. `rolesHash` changes.
+
+Neither changes a rating or a direction score.
+
 ---
 
 ## RESULTS — not run
