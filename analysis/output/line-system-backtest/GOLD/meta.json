@@ -30,12 +30,17 @@
   "commission": 0.12
  },
  "variants": {
-  "fill_any": "Same-candle retouch fills \u00b7 chase any line (the tested system)",
-  "ignore_any": "Same-candle retouch ignored \u00b7 chase any line",
-  "fill_same": "Same-candle retouch fills \u00b7 chase same line only (PDF)",
-  "ignore_same": "Same-candle retouch ignored \u00b7 chase same line only (PDF)"
+  "tick_base": "Tick fills \u00b7 rolling-MAE stop, instrument window (line-system-tick-3mkt base)",
+  "tick_B": "Tick fills \u00b7 + daily bias layer (macro score incl. COT; longs on bull days, shorts on bear days)",
+  "tick_P": "Tick fills \u00b7 + previous-day POC target layer",
+  "tick_BP": "Tick fills \u00b7 + daily bias + previous-day POC target",
+  "tick_base_3m": "Tick fills \u00b7 3-month stop (honest version of the system tested on M1; gold-line-tick-check)",
+  "fill_any": "M1 bars \u00b7 same-minute retouch fills on the close (LOOKAHEAD, best case only)",
+  "ignore_any": "M1 bars \u00b7 same-minute retouch ignored (pessimistic-ish)",
+  "fill_same": "M1 bars \u00b7 same-minute fills, chase same line only (LOOKAHEAD)",
+  "ignore_same": "M1 bars \u00b7 same-minute ignored, chase same line only"
  },
- "primary": "fill_any",
+ "primary": "tick_base",
  "layers": {
   "vwap2": "Only fade when the fill is 2\u03c3+ from VWAP (gold-line-vwap-stretch-filter, under test)"
  },
@@ -108,5 +113,14 @@
   2024,
   2025,
   2026
- ]
+ ],
+ "vwap2": [
+  "fill_any",
+  "ignore_any",
+  "fill_same",
+  "ignore_same"
+ ],
+ "tick_results": "analysis/output/line-system-tick-3mkt/results_GOLD.json",
+ "stop_window": "2m",
+ "prereg_tick": "forge/LINE_SYSTEM_TICK_3MKT_PREREG.md"
 }
