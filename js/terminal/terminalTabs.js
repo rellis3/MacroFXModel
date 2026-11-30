@@ -67,7 +67,7 @@ import * as CbPricing from './cbPricingCore.js';
 import { flagRetired } from '../riskFlagStripCore.js';
 import { mountFx as mountFxMatrix } from './fxMatrixView.js';
 import { boardById as paperBoardById } from './paperBoardsView.js';
-import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
+import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, fillStrengthSummaries, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
 import * as VCV from './volClockView.js';
 import { fedPathYields, chainLine as fedPathChainLine } from '../fedPathYieldsCore.js';
 import * as ML from './mapLayers.js';
@@ -941,7 +941,14 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
     for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OG.shows(g, id) ? '' : 'none'; }
     const note = el('opt-grp-note'); if (note) note.textContent = g === 'fx' ? 'FX and commodity options: risk reversals, the option lines, the terrain and path of the market you pick, calls against puts and dealer hedging. The S&P, Nasdaq, Dow and Russell boards (gamma terrain, the IV smile, the VIX) are under Equity index options.' : 'Equity index options: gamma and open interest for the S&P 500, Nasdaq 100, Dow and Russell 2000, the IV smile from the Cboe index chains, dealer hedging and the VIX fear gauge.';
     markets = OG.marketsFor(g, allMarkets); T.optMkt = OG.pickMarket(g, allMarkets, T.optMkt); fillSel();
-    drawTables();
+    drawTables(); drawSkew();
+  };
+  // the skew board keeps the open sub-section's rows too: FX and commodities under FX, the Nasdaq and S&P under Equity index (OG.skewFor)
+  const drawSkew = () => {
+    const skb = el('opt-skew'); if (!skb || typeof E === 'undefined' || !E) return;
+    E['options-skew'] ??= sk;
+    const s = OG.skewFor(T.optGroup, E['options-skew'], r => OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair));
+    skb.innerHTML = s?.ok && !s.rows.length ? `<div class="card muted">No options skew for ${T.optGroup === 'index' ? 'the equity indices' : 'FX or commodities'} in the latest pull.</div>` : globalThis.skewHtml?.(s) ?? '';
   };
   if (!root.dataset.grpBound) {
     root.dataset.grpBound = '1';
@@ -950,7 +957,6 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
   }
   T.optRedraw = () => { showGroup(); drawMarket(); };
   showGroup();
-  const skb = el('opt-skew'); if (skb && typeof E !== 'undefined' && E) { E['options-skew'] ??= sk; skb.innerHTML = globalThis.skewHtml?.() ?? ''; }
   const vx = el('opt-vix'); if (vx) vx.innerHTML = OPV.vixHtml(hist) || '<div class="card muted">No VIX series.</div>';
   const drawPath = async (inst, anchor = T.optAnchor ?? 'gammaCentre') => {
     const box = el('opt-path'); if (!box) return;
@@ -1120,6 +1126,8 @@ globalThis.overviewMoreHtml = overviewMoreHtml;                   // the Overvie
 globalThis.liveLayerMount = getAnalyst => { try { mountLive(getJson, getAnalyst); } catch (e) { console.warn('live layer', e); } };   // intraday overlay + the price read (js/terminal/liveLayerView.js)
 globalThis.liveEmCell = liveEmCell; globalThis.liveWiderChip = liveWiderChip;
 globalThis.ccyStrengthMount = () => { try { mountOverview(getJson); } catch (e) { console.warn('ccy strength', e); } };
+globalThis.ccyStrengthSummary = () => { try { fillStrengthSummaries(getJson); } catch (e) { console.warn('ccy strength summary', e); } };   // the Assets tab's one line + link ([data-cs-sum])
+globalThis.ccyStrengthSummary();   // a slot the page drew before this module loaded
 // the Currencies tab's strength board: "who has out-run whom" under the live board (js/terminal/fxMatrixView.js); one mount at a time, the old one is stopped
 let FXM = null;
 globalThis.ccyMatrixMount = host => { try { FXM?.destroy?.(); FXM = null; if (host) FXM = mountFxMatrix(host, { fetchJson: getJson, win: window, doc: document, go: () => false }, { matrixOnly: true }); } catch (e) { console.warn('ccy matrix', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)

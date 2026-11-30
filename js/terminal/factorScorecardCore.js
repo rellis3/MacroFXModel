@@ -12,7 +12,8 @@
 //   CONTRARIAN (crowded long counts against). Risk beta is a characteristic (risk-on vs haven), not a direction, so it is shown and kept out
 //   of the composite.
 //   z is CROSS-SECTIONAL (across the currencies that have the input today: (x - mean) / sample sd, at least 4 needed) except Value (the BIS
-//   REER's own 20-year z, from /api/fair-value) and Positioning (the COT percentile against its own history, mapped to a z as (pct-50)/28.87,
+//   REER's own 20-year z, from /api/fair-value), Terms of trade (the export-weighted commodity index's own 3-year z, from /api/tot-board,
+//   js/termsOfTradeCore.js; AUD, NZD and CAD only: the others are not commodity currencies, and NOK is not in this G10 set) and Positioning (the COT percentile against its own history, mapped to a z as (pct-50)/28.87,
 //   the sd of a uniform percentile). Every z is clipped at +-3 for display.
 //   Point in time: each input is its latest published value (the payload gives each one's as-of date); nothing here looks past its as-of.
 //   Windows on daily data are calendar windows ("the last value on or before the same date 1, 3 or 12 months earlier"), so series on
@@ -35,6 +36,7 @@ export const EVIDENCE_FOR = {
   positioning: ['cot-positioning-factor'],
   surprise: ['fx-factor-surprise'],
   risk: [],
+  tot: [],
   composite: ['fx-factor-stack'],
 };
 
@@ -54,7 +56,11 @@ export const FACTORS = [
     def: 'The economic surprise index (decayed mean of standardised actual minus consensus). + = data beating.' },
   { key: 'risk', label: 'Risk beta', zVs: 'the 8 today', inComposite: false, orient: 0,
     def: '60-day beta of the currency\'s daily move against the basket to the S&P 500\'s daily move. + = moves with risk, - = haven. A characteristic, not a direction: not in the composite.' },
+  { key: 'tot', label: 'Terms of trade', zVs: 'own 3y history', inComposite: true, orient: 1, only: ['AUD', 'NZD', 'CAD'],
+    def: 'The export-weighted commodity price index (the terms-of-trade board, /api/tot-board) against its own trailing three years. + = the basket is high, read as in favour of the currency. AUD, NZD and CAD only; the others are not commodity currencies (NOK is on the board but not in this G10 set). Untested as a forecast.' },
 ];
+/** The currencies a factor applies to (every G10 currency unless the factor names its own). */
+export const appliesTo = f => f.only ?? G10;
 export const COMPOSITE_KEYS = FACTORS.filter(f => f.inComposite).map(f => f.key);
 export const Z_CLIP = 3;
 /** |composite| below this reads as no lean (for the agrees / disagrees chip). */
@@ -230,13 +236,33 @@ export function riskBeta(L, spx, vix = null, { days = 60 } = {}) {
   return { value, vixBeta: vixB, z: zScores(value), n: use.length, asOf: Object.fromEntries(G10.map(c => [c, fin(value[c]) ? asOfD : null])), detail };
 }
 
+// ── Terms of trade ──
+/** rows = /api/tot-board .rows ({ ccy, ok, z, index, chg3m, asOf, coverage }); z is the index level's own 3-year z (+ = the commodity basket
+ *  is high). Only AUD, NZD and CAD take a value; every other currency reads "not a commodity currency". */
+export function totFactor(rows) {
+  const only = FACTORS.find(f => f.key === 'tot').only, by = Object.fromEntries((rows ?? []).filter(x => only.includes(x?.ccy)).map(x => [x.ccy, x]));
+  const z = {}, value = {}, asOf = {}, detail = {};
+  for (const c of G10) {
+    z[c] = value[c] = asOf[c] = null;
+    if (!only.includes(c)) { detail[c] = 'not a commodity currency'; continue; }
+    const x = by[c], zz = num(x?.z);
+    if (!x || !x.ok || !fin(zz)) { detail[c] = x?.error ? `no terms-of-trade read (${x.error})` : 'no terms-of-trade read'; continue; }
+    z[c] = r(clip(zz), 2); value[c] = num(x.index); asOf[c] = x.asOf ?? null;
+    const ch = num(x.chg3m), cov = num(x.coverage);
+    detail[c] = `commodity index ${fin(value[c]) ? value[c].toFixed(1) : '?'}${fin(ch) ? `, ${ch > 0 ? '+' : ''}${ch.toFixed(1)}% over 3 months` : ''}; z ${zz > 0 ? '+' : ''}${zz.toFixed(2)} vs its own ${x.zWindow ?? 756} sessions${fin(cov) ? ` (${Math.round(cov * 100)}% of the basket priced)` : ''}`;
+  }
+  return { value, z, asOf, detail };
+}
+
 // ── The board ──
-/** Composite: equal-weight mean of the oriented z of the composite factors a currency has; null below minN. */
+/** Composite: equal-weight mean of the oriented z of the composite factors a currency has; null below minN. `of` counts only the composite
+ *  factors that apply to the currency (terms of trade applies to AUD, NZD, CAD only: 7 for those, 6 for the rest), so n/of stays honest. */
 export function composite(zByFactor, { minN = 3 } = {}) {
   const out = {};
   for (const c of G10) {
-    const parts = FACTORS.filter(f => f.inComposite).map(f => [f.key, zByFactor[f.key]?.[c]]).filter(([, z]) => fin(z)).map(([k, z]) => z * FACTORS.find(f => f.key === k).orient);
-    out[c] = { z: parts.length >= minN ? r(mean(parts), 2) : null, n: parts.length, of: COMPOSITE_KEYS.length };
+    const fs = FACTORS.filter(f => f.inComposite && appliesTo(f).includes(c));
+    const parts = fs.map(f => [f, zByFactor[f.key]?.[c]]).filter(([, z]) => fin(z)).map(([f, z]) => z * f.orient);
+    out[c] = { z: parts.length >= minN ? r(mean(parts), 2) : null, n: parts.length, of: fs.length };
   }
   return out;
 }
@@ -258,7 +284,7 @@ export function evidenceTags(evidence) {
 const minDate = xs => xs.filter(Boolean).sort()[0] ?? null, maxDate = xs => xs.filter(Boolean).sort().at(-1) ?? null;
 
 /**
- * inputs = { policyRates, y2, fairValueRows, fxBars, spx, vix, cot, retail, surprise }; opts = { evidence, now (ISO, for the payload only) }.
+ * inputs = { policyRates, y2, fairValueRows, fxBars, spx, vix, cot, retail, surprise, totRows (/api/tot-board .rows) }; opts = { evidence, now (ISO, for the payload only) }.
  * Returns { ok, rows: [{ ccy, factors: { key: { z, value, asOf, detail } }, composite: { z, n, of } }], columns, composite, evidence, asOf, missing, notes }.
  */
 export function buildScorecard(inputs = {}, { evidence = [], now = null } = {}) {
@@ -271,6 +297,7 @@ export function buildScorecard(inputs = {}, { evidence = [], now = null } = {}) 
     positioning: positioningFactor(inputs.cot, inputs.retail),
     surprise: surpriseFactor(inputs.surprise),
     risk: riskBeta(L, inputs.spx, inputs.vix),
+    tot: totFactor(inputs.totRows),
   };
   const zBy = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, f.z]));
   const comp = composite(zBy), tags = evidenceTags(evidence);
@@ -282,13 +309,12 @@ export function buildScorecard(inputs = {}, { evidence = [], now = null } = {}) 
     ...(fin(F.risk.vixBeta[c]) ? { vixBeta: F.risk.vixBeta[c] } : {}),
   }));
   const columns = FACTORS.map(f => {
-    const have = G10.filter(c => F[f.key].z[c] != null), dates = G10.map(c => F[f.key].asOf?.[c]);
-    return { key: f.key, label: f.label, zVs: f.zVs, def: f.def, inComposite: f.inComposite, orient: f.orient, coverage: have.length, missing: G10.filter(c => !have.includes(c)), asOfFrom: minDate(dates), asOfTo: maxDate(dates), evidence: tags[f.key] };
+    const ap = appliesTo(f), have = ap.filter(c => F[f.key].z[c] != null), dates = G10.map(c => F[f.key].asOf?.[c]);
+    return { key: f.key, label: f.label, zVs: f.zVs, def: f.def, inComposite: f.inComposite, orient: f.orient, appliesTo: ap, coverage: have.length, of: ap.length, missing: ap.filter(c => !have.includes(c)), asOfFrom: minDate(dates), asOfTo: maxDate(dates), evidence: tags[f.key] };
   });
   const notes = [];
   if (F.surprise.faulted.length) notes.push(`Data surprise: ${F.surprise.faulted.join(', ')} left out (their index reads beyond +-${SURPRISE_SANE} sigma, a broken series, not a reading).`);
   const yMiss = columns.find(c => c.key === 'ratesMom').missing; if (yMiss.length) notes.push(`Rates momentum: no daily 2-year yield for ${yMiss.join(', ')} in the feed.`);
-  notes.push('Terms of trade is not a column yet: another build owns that series; it joins when it lands.');
   return {
     ok: columns.some(c => c.coverage >= 4), at: now, g10: G10, columns, rows,
     composite: Object.fromEntries(G10.map(c => [c, comp[c]])),
@@ -297,6 +323,6 @@ export function buildScorecard(inputs = {}, { evidence = [], now = null } = {}) 
     asOf: Object.fromEntries(FACTORS.map(f => [f.key, Object.fromEntries(G10.map(c => [c, F[f.key].asOf?.[c] ?? null]))])),
     carryG10Avg: F.carry.g10Avg, riskDays: F.risk.n,
     notes,
-    label: 'Factor z-scores, descriptive only: + reads in favour of the currency in the factor\'s usual sense (positioning: + = specs long, counted contrarian in the composite; risk beta: + = risk-on, not in the composite). No factor is claimed to predict; each column carries the Evidence Book verdict on it.',
+    label: 'Factor z-scores, descriptive only: + reads in favour of the currency in the factor\'s usual sense (positioning: + = specs long, counted contrarian in the composite; risk beta: + = risk-on, not in the composite; terms of trade: AUD, NZD and CAD only). No factor is claimed to predict; each column carries the Evidence Book verdict on it.',
   };
 }

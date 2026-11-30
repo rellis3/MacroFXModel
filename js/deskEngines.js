@@ -26,7 +26,7 @@ export function engineSections(be, bp, fxf = null) {
       const parts = Object.entries(r.factors ?? {}).filter(([, f]) => fin(f?.z)).map(([k, f]) => `${k} ${sg(f.z)}`).join(', ');
       const c = r.composite; cur[r.ccy] = `${fin(c?.z) ? `composite ${sg(c.z)} (${c.n}/${c.of})` : 'composite: too few factors'}${parts ? `; ${parts}` : ''}`;
     }
-    out.push(['FX factor scorecard, per currency (z-scores: carry, rates momentum, value, price momentum, positioning (specs long; contrarian in the composite), data surprise, risk beta (not in the composite); descriptive: no factor is validated in the Evidence Book)', { at: fxf.at ?? null, currencies: cur }]);
+    out.push(['FX factor scorecard, per currency (z-scores: carry, rates momentum, value, price momentum, positioning (specs long; contrarian in the composite), data surprise, risk beta (not in the composite), terms of trade (AUD, NZD, CAD only); descriptive: no factor is validated in the Evidence Book)', { at: fxf.at ?? null, currencies: cur }]);
   }
   return out;
 }
