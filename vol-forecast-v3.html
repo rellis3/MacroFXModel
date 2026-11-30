@@ -882,6 +882,10 @@ body:not(.dark) .vf-hist-table tr:hover, body:not(.dark) .vf-levels-tbl tr:hover
         <input type="checkbox" id="vfRuleA" onchange="toggleRuleA(this.checked)">
         Trade lines
       </label>
+      <label class="v2-auto-toggle" title="Open retouch (idea line, off by default, display only): draws the London-midnight open and a faint 'away' line halfway to each median line. Once price has been out to an away line, a return to the open is logged as a retouch (time, how far it went first, how much of the forecast range the day had used). C.OG anchors his lines to this open and trades retouches of it with a tight stop; whether the vol state at the retouch separates 'open holds' from 'open breaks' is the question for the vol term structure work. Not a tested signal. Off = the chart is unchanged.">
+        <input type="checkbox" id="vfOpenRetouch" onchange="toggleOpenRetouch(this.checked)">
+        Open retouch
+      </label>
       <label class="v2-auto-toggle" title="OVX layer (optional, off by default): WTI and BRENT CFD high-low lines from the ladder-v2 shadow sigma scaled by OVX (the Cboe oil vol index, close before the London open). cboe-vol-indices-range VALIDATED 2026-11-28: next-session H-L pinball -6.0% WTI / -5.0% Brent, 5-session -4.9% / -7.1%. Range size only, never direction. Off = nothing on the page or in any export changes.">
         <input type="checkbox" id="vfOvxLayer" onchange="toggleOvxLayer(this.checked)">
         OVX layer
@@ -4553,6 +4557,62 @@ function _drawRuleA(name, series, anchorOpen, bars, LS) {
   if (!out.length) return note(`${head}: no trigger before 10:00, window closed`);
   return note(`${head}: ${out.join(' · ')}${now.min < 600 ? ' · window open until 10:00' : ''} · 1R each, 5R target`);
 }
+// ── Open retouch (idea line for the vol term structure work, vol-term-structure.html). Display only, off by default:
+// nothing here changes a forecast line or an export, and it is NOT a tested signal. C.OG anchors his lines to the
+// London-midnight open and trades retouches of it; this logs each retouch live so ideas can be built from watching it.
+// Rule (display): "away" = price has traded at least halfway from the open to that side's median line (O-H / O-L p50);
+// a retouch = after being away, a LATER bar trades back to the open. Each retouch needs a fresh move away.
+let _openRetouchOn = (() => { try { return localStorage.getItem('vf_open_retouch') === '1'; } catch { return false; } })();
+function toggleOpenRetouch(on) {
+  _openRetouchOn = !!on;
+  try { localStorage.setItem('vf_open_retouch', on ? '1' : '0'); } catch (_) {}
+  _redrawCogCharts();
+}
+document.addEventListener('DOMContentLoaded', () => { const cb = document.getElementById('vfOpenRetouch'); if (cb) cb.checked = _openRetouchOn; });
+// Chart bar times are London wall clock dressed as UTC, so UTC hours/minutes ARE London time here.
+const _orHM = t => { const d = new Date(t * 1000); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+// Draws the open + away lines on one daily chart and returns a note for under the chart ('' when nothing applies).
+// todayBars = today's London-session bars only (null when the chart has no today-only split).
+function _drawOpenRetouch(name, series, anchorOpen, todayBars, L, LS) {
+  const note = t => `<div class="v2-lvl-row" style="grid-column:1/-1;opacity:.9"><span class="v2-lvl-name">Open retouch · ${t}</span></div>`;
+  if (!(anchorOpen > 0)) return '';
+  const upPct = L?.oh_p50 > 0 ? L.oh_p50 : L?.hl_median, dnPct = L?.ol_p50 > 0 ? L.ol_p50 : L?.hl_median;
+  if (!(upPct > 0) || !(dnPct > 0)) return note('no median line loaded');
+  const dp = _priceFmt(name).precision;
+  const upThr = anchorOpen * (1 + 0.5 * upPct / 100), dnThr = anchorOpen * (1 - 0.5 * dnPct / 100);
+  const upMed = anchorOpen * upPct / 100, dnMed = anchorOpen * dnPct / 100;
+  const hlMed = L.hl_median > 0 ? anchorOpen * L.hl_median / 100 : null;
+  series.createPriceLine({ price: anchorOpen, color: '#a78bfa', lineWidth: 2, lineStyle: LS.Solid, title: 'Open', axisLabelVisible: true });
+  series.createPriceLine({ price: upThr, color: 'rgba(167,139,250,.45)', lineWidth: 1, lineStyle: LS.Dotted, title: 'away ↑', axisLabelVisible: false });
+  series.createPriceLine({ price: dnThr, color: 'rgba(167,139,250,.45)', lineWidth: 1, lineStyle: LS.Dotted, title: 'away ↓', axisLabelVisible: false });
+  const bars = todayBars || [];
+  if (!bars.length) return note(`open ${anchorOpen.toFixed(dp)} · no bars yet today`);
+  let away = 0, awayAt = null, far = 0, hi = -Infinity, lo = Infinity;
+  const hits = [];
+  for (const b of bars) {
+    // a retouch is never counted on the bar that went away, and the retouch bar can't start a new move away
+    // (inside one bar we can't tell which came first)
+    let touched = false;
+    if (away && awayAt !== b.time && (away > 0 ? b.low <= anchorOpen : b.high >= anchorOpen)) {
+      const used = hlMed ? (Math.max(hi, b.high) - Math.min(lo, b.low)) / hlMed : null;
+      hits.push({ t: b.time, side: away, far, used });
+      away = 0; far = 0; touched = true;
+    }
+    hi = Math.max(hi, b.high); lo = Math.min(lo, b.low);
+    if (!away && !touched) {
+      if (b.high >= upThr) { away = 1; awayAt = b.time; }
+      else if (b.low <= dnThr) { away = -1; awayAt = b.time; }
+    }
+    if (away > 0) far = Math.max(far, (b.high - anchorOpen) / upMed);
+    if (away < 0) far = Math.max(far, (anchorOpen - b.low) / dnMed);
+  }
+  const fmtHit = h => `${_orHM(h.t)} after ${h.side > 0 ? 'up' : 'down'} (went ${Math.round(100 * h.far)}% of the median line${h.used != null ? `, day range ${Math.round(100 * h.used)}% of forecast H-L` : ''})`;
+  const parts = [`open ${anchorOpen.toFixed(dp)}`];
+  parts.push(hits.length ? `${hits.length} retouch${hits.length > 1 ? 'es' : ''}: ${hits.map(fmtHit).join(' · ')}` : 'no retouch yet');
+  if (away) parts.push(`now away ${away > 0 ? 'up' : 'down'} since ${_orHM(awayAt)} (${Math.round(100 * far)}% of the median line), a return to the open would be a retouch`);
+  else parts.push(`away lines ${dnThr.toFixed(dp)} / ${upThr.toFixed(dp)}`);
+  return note(parts.join(' · ') + ' · idea line, not a tested signal');
+}
 let _persist = null, _persistAt = 0, _persistPromise = null;
 function loadPersist() {
   if (_persist && Date.now() - _persistAt < 30 * 60_000) return Promise.resolve(_persist);
@@ -5068,6 +5128,8 @@ async function loadM5Chart(name, f) {
 
       // Trade lines (config tick box): daily views only
       const _ruleANote = (_ruleAOn && !weekly && !monthly) ? _drawRuleA(name, series, anchorOpen, hitsData, LS) : '';
+      // Open retouch (config tick box): daily views only, today's bars only
+      const _orNote = (_openRetouchOn && !weekly && !monthly) ? _drawOpenRetouch(name, series, anchorOpen, todayBarsRaw ? hitsData : null, L, LS) : '';
 
       // Current price line — solid, coloured by direction vs open
       if (lastClose && anchorOpen) {
@@ -5108,6 +5170,7 @@ async function loadM5Chart(name, f) {
       // Forecast-level legend strip below the chart (replaces crammed axis labels)
       _renderLevelLegend(name, anchorOpen, lineDefs);
       if (_ruleANote) document.getElementById(`m5legend-${name}`)?.insertAdjacentHTML('beforeend', _ruleANote);
+      if (_orNote) document.getElementById(`m5legend-${name}`)?.insertAdjacentHTML('beforeend', _orNote);
 
       // Store period bars + mode in chartMeta so _rescanHits stays correct live.
       // dayOpen keeps its name for toggleLevelLabel compatibility (== anchor open).

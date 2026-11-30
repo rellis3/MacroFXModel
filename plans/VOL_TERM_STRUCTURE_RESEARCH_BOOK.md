@@ -966,3 +966,13 @@ comes, narrows it to one. Same treatment for the EURUSD/GBPUSD short-timeframe s
 percentile, like level), so "fast" means unusual *for that timeframe*. Layering = level percentile + speed percentile
 on each timeframe, stacked across timeframes into the state.
 
+
+**Idea line added (owner, 2026-11-30): the London-midnight open retouch.** C.OG anchors every line to the midnight
+open and trades retouches of it with a tight stop just beyond the open and a far target; his framing is "pinning vs
+acceleration". `vol-forecast-v3.html` now has an **Open retouch** tick box (off by default, display only, not a
+tested signal): it draws the open, a faint "away" line halfway to each median line (O-H / O-L p50), and logs each
+retouch live (time, how far price went first as a share of the median line, day range as a share of the forecast
+H-L). It is there to build ideas from by watching. For the outcome step it becomes a named event: at each retouch,
+record the vol state (short-vol percentile, speed, gap to daily) and the forecast range used, then score whether the
+open holds or breaks, whether a stop just beyond the open survives, and whether the 75th/90th lines are reached,
+against forecast alone. Market finding; needs the owner's go with the A4 brief.
