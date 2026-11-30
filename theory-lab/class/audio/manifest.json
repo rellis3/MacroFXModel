@@ -541,6 +541,12 @@
    "md5": "96726b31455b15322de9424bf32d3595",
    "timing": "2e06e2c5"
   },
+  "institutional-kyle-obizhaeva-invariance": {
+   "bytes": 5928084,
+   "sha256": "22aeff443aa55f4eb93e5e015c62272cce1d8f087ce853feeeb1dd1865d51ae0",
+   "md5": "fbd73ca35c01b86f34183ffd11983f67",
+   "timing": "9e7caa18"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",

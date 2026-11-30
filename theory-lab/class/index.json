@@ -661,7 +661,7 @@
   {
    "slug": "institutional-kyle-obizhaeva-invariance",
    "title": "Market microstructure invariance, from scratch",
-   "minutes": 16,
+   "minutes": 17,
    "blurb": "Why a giant stock and a tiny one follow the same rule once you measure bets in risk, and how that lets a cost model travel to a thin market. No maths background needed.",
    "lesson": "lessons/institutional-kyle-obizhaeva-invariance.html"
   },
