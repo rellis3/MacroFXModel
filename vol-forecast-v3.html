@@ -882,6 +882,10 @@ body:not(.dark) .vf-hist-table tr:hover, body:not(.dark) .vf-levels-tbl tr:hover
         <input type="checkbox" id="vfRuleA" onchange="toggleRuleA(this.checked)">
         Trade lines
       </label>
+      <label class="v2-auto-toggle" title="OVX layer (optional, off by default): WTI and BRENT CFD high-low lines from the ladder-v2 shadow sigma scaled by OVX (the Cboe oil vol index, close before the London open). cboe-vol-indices-range VALIDATED 2026-11-28: next-session H-L pinball -6.0% WTI / -5.0% Brent, 5-session -4.9% / -7.1%. Range size only, never direction. Off = nothing on the page or in any export changes.">
+        <input type="checkbox" id="vfOvxLayer" onchange="toggleOvxLayer(this.checked)">
+        OVX layer
+      </label>
       <button class="dark-btn" id="vfRefreshBtn" onclick="triggerRefresh()">↻ Refresh</button>
       <div class="live-pill" id="vfLivePill"><div class="live-dot"></div>Live</div>
     </div>
@@ -953,6 +957,7 @@ body:not(.dark) .vf-hist-table tr:hover, body:not(.dark) .vf-levels-tbl tr:hover
         <button class="vf-exp-item" id="vfLadderSessBtn" onclick="closeExpDropdown();exportLadder('daily',true)"     disabled>⬇ Forecast + Session <span style="font-size:9px;opacity:.55">+ Asia/Ldn/NY</span></button>
         <div class="vf-exp-sep"></div>
         <button class="vf-exp-item" id="vfL2FcCfdBtn" onclick="closeExpDropdown();exportLadderV2('forecast','cfd')" title="Shadow ladder-v2 (not live): each instrument&#39;s winning σ from the 2026-11-19 races (NQ har_rv_log on daily ranges; gold and EURUSD HAR-CJ on 5-minute RV), calibrated in every vol regime walk-forward 2018-2026. GOLD, EURUSD, NQ plus every rollout instrument whose v2 forecast and exhaustion validated (ladder-v2-rollout 2026-11-20: 32 CFDs; futures for 6B 6A 6N 6C 6S ES YM RTY FDAX SI HG PL CL BZ); USDJPY, CHFJPY, GBPJPY, UK100 and the grains/natgas CFDs stay on the live ladder. No event multiplier. Same paste format as Forecast.">⬇ v2 Forecast · CFD <span style="font-size:9px;opacity:.55">shadow · new σ</span></button>
+        <button class="vf-exp-item" id="vfL2OvxCfdBtn" onclick="closeExpDropdown();exportLadderV2('ovx','cfd')" title="The v2 Forecast · CFD paste with the optional OVX layer rows added under WTI and BRENT (high-low lines only, 1 session and 5 sessions; cboe-vol-indices-range VALIDATED 2026-11-28). Every base row is byte-identical to the plain v2 CFD paste; range size only.">⬇ v2 Forecast · CFD + OVX layer <span style="font-size:9px;opacity:.55">optional · WTI BRENT</span></button>
         <button class="vf-exp-item" id="vfL2FcFutBtn" onclick="closeExpDropdown();exportLadderV2('forecast','fut')" title="Shadow ladder-v2 (not live): each instrument&#39;s winning σ from the 2026-11-19 races (NQ har_rv_log on daily ranges; gold and EURUSD HAR-CJ on 5-minute RV), calibrated in every vol regime walk-forward 2018-2026. GOLD, EURUSD, NQ plus every rollout instrument whose v2 forecast and exhaustion validated (ladder-v2-rollout 2026-11-20: 32 CFDs; futures for 6B 6A 6N 6C 6S ES YM RTY FDAX SI HG PL CL BZ); USDJPY, CHFJPY, GBPJPY, UK100 and the grains/natgas CFDs stay on the live ladder. No event multiplier. Same paste format as Forecast. Futures paste: gold uses CME GC widths; NQ and EURUSD futures share the CFD ladder.">⬇ v2 Forecast · Futures <span style="font-size:9px;opacity:.55">GC1! 6E1! NQ1!</span></button>
         <button class="vf-exp-item" id="vfL2ExCfdBtn" onclick="closeExpDropdown();exportLadderV2('exhaustion','cfd')" title="Shadow exhaustion zones (not live): per OH/OL line, how far price typically runs past it before its first 0.25σ pullback, and the chance a touch in each London time bucket goes on to the next line. Paste into pine/exhaustion_zones.pine.">⬇ v2 Exhaustion · CFD <span style="font-size:9px;opacity:.55">zones + next-line odds</span></button>
         <button class="vf-exp-item" id="vfL2ExFutBtn" onclick="closeExpDropdown();exportLadderV2('exhaustion','fut')" title="Shadow exhaustion zones (not live): per OH/OL line, how far price typically runs past it before its first 0.25σ pullback, and the chance a touch in each London time bucket goes on to the next line. Paste into pine/exhaustion_zones.pine.">⬇ v2 Exhaustion · Futures <span style="font-size:9px;opacity:.55">zones + next-line odds</span></button>
@@ -1028,6 +1033,9 @@ body:not(.dark) .vf-hist-table tr:hover, body:not(.dark) .vf-levels-tbl tr:hover
     </div>
   </div>
 </div><!-- /v2-sticky -->
+
+<!-- OVX LAYER (optional, off by default): side by side with the ladder-v2 shadow, WTI + BRENT only (js/ovxRangeLayer.js) -->
+<div id="vfOvxPanel" style="display:none;margin:10px 16px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--s1);font-size:12px;color:var(--text2);overflow-x:auto"></div>
 
 <!-- HISTORICAL VIEW BANNER -->
 <div class="vf-hist-banner" id="vfHistBanner" style="display:none">
@@ -2732,13 +2740,61 @@ async function exportPersist(withSession = false) {
   }
 }
 
+// ── OVX layer (optional, off by default; cboe-vol-indices-range). Display only: the base ladder-v2 lines beside the
+// OVX-layered high-low lines for WTI and BRENT. Off = the panel is hidden and nothing is fetched.
+let _ovxOn = (() => { try { return localStorage.getItem('vf_ovx_layer') === '1'; } catch { return false; } })();
+function toggleOvxLayer(on) {
+  _ovxOn = !!on;
+  try { localStorage.setItem('vf_ovx_layer', on ? '1' : '0'); } catch (_) {}
+  renderOvxPanel();
+}
+function _ovxEsc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+async function renderOvxPanel() {
+  const el = document.getElementById('vfOvxPanel');
+  if (!el) return;
+  if (!_ovxOn) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = '';
+  el.innerHTML = 'OVX layer: loading…';
+  let j;
+  try { j = await fetch('/api/vol-forecast/ladder-v2/ovx-layer').then(r => r.json()); } catch (e) { j = { ok: false, error: e.message }; }
+  if (!_ovxOn) return;
+  if (!j?.ok) { el.innerHTML = `OVX layer: unavailable (${_ovxEsc(j?.error ?? 'no response')})`; return; }
+  const f = v => (Number.isFinite(v) ? v.toFixed(2) + '%' : '—');
+  const trip = o => (o ? `${f(o['50'])} · ${f(o['75'])} · ${f(o['90'])}` : '—');
+  const ev = Object.fromEntries((j.evidence || []).map(e => [e.cell, e]));
+  const chip = e => {
+    if (!e) return '';
+    const col = e.verdict === 'validated' ? 'var(--green)' : 'var(--amber)';
+    return `<a href="evidence.html#ev-${_ovxEsc(e.id)}" target="_blank" rel="noopener" title="${_ovxEsc(e.use ?? '')}" style="display:inline-block;margin:0 4px 2px 0;padding:1px 7px;border:1px solid ${col};border-radius:9px;color:${col};text-decoration:none;font-size:10.5px">${_ovxEsc(String(e.verdict ?? '?').toUpperCase())} · ${_ovxEsc(e.cell)} ${_ovxEsc(e.form)} · pinball ${e.ratio.toFixed(3)} [${e.ci[0].toFixed(3)}, ${e.ci[1].toFixed(3)}]</a>`;
+  };
+  const th = 'style="text-align:left;padding:3px 10px 3px 0;color:var(--text3);font-weight:500"';
+  const td = 'style="padding:3px 10px 3px 0;font-family:DM Mono,monospace;white-space:nowrap"';
+  let rows = '';
+  for (const [sym, x] of Object.entries(j.instruments || {})) {
+    const L = x.layer;
+    if (!L || L.missing) { rows += `<tr><td ${td}><b>${_ovxEsc(sym)}</b></td><td ${td} colspan="4">no layer today: ${_ovxEsc(L?.missing ?? 'no base sigma')} (base lines unchanged)</td></tr>`; continue; }
+    for (const k of ['1d', '5d']) {
+      const c = L.cells[k];
+      if (!c) continue;
+      const base = k === '1d' ? x.base_hl : c.hl_base;   // 1d: the shadow's own HL lines; 5d: the study's base widths on sigma x sqrt5
+      rows += `<tr><td ${td}><b>${_ovxEsc(sym)}</b> ${k === '1d' ? 'H-L, next session' : 'H-L, next 5 sessions'}</td><td ${td}>${trip(base)}</td><td ${td}><b>${trip(c.hl_layer)}</b></td><td ${td}>×${c.ratio.toFixed(3)}</td><td>${chip(ev[`${sym} ${k}`])}</td></tr>`;
+    }
+    rows += `<tr><td colspan="5" style="padding:0 0 6px;color:var(--text3);font-size:11px">OVX ${L.ovx.close.toFixed(2)} at the ${_ovxEsc(L.ovx.asof)} Cboe close (1d ${(L.ovx.d1 * 100).toFixed(1)}%, 5d ${(L.ovx.d5 * 100).toFixed(1)}%) · base σ ${x.sigma.toFixed(3)}% (ladder-v2 shadow, as of ${_ovxEsc(x.asof)})</td></tr>`;
+  }
+  el.innerHTML = `<div style="font-weight:600;color:var(--text);margin-bottom:6px">OVX layer (optional, off by default) · session ${_ovxEsc(j.session)}</div>
+    <table style="border-collapse:collapse"><thead><tr><th ${th}>Line (% of London-midnight open)</th><th ${th}>ladder-v2 base p50 · p75 · p90</th><th ${th}>OVX layer p50 · p75 · p90</th><th ${th}>vs base</th><th ${th}>Evidence (pinball layer ÷ base)</th></tr></thead><tbody>${rows}</tbody></table>
+    <div style="margin-top:6px;color:var(--text3);font-size:11px">Range size only, never direction. High-low lines only (the study scored H-L; OH/OL/OC stay on the base). One form per cell, the one that validated: WTI 1d Lin, WTI 5d Ext (Lin underpowered there), BRENT 1d and 5d Lin. Coefficients frozen on sessions to the ${_ovxEsc(j.provenance?.lockbox ?? '')} lockbox (study commit ${_ovxEsc(j.provenance?.study_commit ?? '')}). Missing or stale OVX = no layer. The base ladder-v2 lines and every export are unchanged; the paste with these rows is "v2 Forecast · CFD + OVX layer".</div>`;
+}
+document.addEventListener('DOMContentLoaded', () => { const cb = document.getElementById('vfOvxLayer'); if (cb) cb.checked = _ovxOn; if (_ovxOn) renderOvxPanel(); });
+
 // ladder-v2 shadow exports (js/ladderV2ShadowRoutes.js): forecast or exhaustion, CFD or futures paste.
 async function exportLadderV2(kind, track) {
-  const id = { 'forecast|cfd': 'vfL2FcCfdBtn', 'forecast|fut': 'vfL2FcFutBtn', 'exhaustion|cfd': 'vfL2ExCfdBtn', 'exhaustion|fut': 'vfL2ExFutBtn', 'qlike|fut': 'vfL2QlFutBtn', 'qlike|cfd': 'vfL2QlCfdBtn', 'preopen|fut': 'vfL2PoFutBtn', 'preopen|cfd': 'vfL2PoCfdBtn' }[`${kind}|${track}`];
+  const id = { 'forecast|cfd': 'vfL2FcCfdBtn', 'forecast|fut': 'vfL2FcFutBtn', 'exhaustion|cfd': 'vfL2ExCfdBtn', 'exhaustion|fut': 'vfL2ExFutBtn', 'qlike|fut': 'vfL2QlFutBtn', 'qlike|cfd': 'vfL2QlCfdBtn', 'preopen|fut': 'vfL2PoFutBtn', 'preopen|cfd': 'vfL2PoCfdBtn', 'ovx|cfd': 'vfL2OvxCfdBtn' }[`${kind}|${track}`];
   const btn = document.getElementById(id);
   _btnLabel(btn); btn.textContent = '… building'; btn.disabled = true;
   try {
     const r = await fetch(kind === 'qlike' || kind === 'preopen' ? `/api/vol-forecast/ladder-v2/export?calc=${kind}&track=${track}`
+                                           : kind === 'ovx' ? `/api/vol-forecast/ladder-v2/export?kind=forecast&track=${track}&ovx=1`
                                            : `/api/vol-forecast/ladder-v2/export?kind=${kind}&track=${track}`);
     const text = await r.text();
     if (r.status === 202) { btn.textContent = '… after 00:00 London'; btn.title = text; setTimeout(() => _btnRestore(btn), 3200); return; }
