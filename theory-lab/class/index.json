@@ -465,7 +465,7 @@
   {
    "slug": "hamiltonian-monte-carlo-nuts",
    "title": "Hamiltonian Monte Carlo and NUTS, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Stop stumbling around blind: give the sampler a push and let the slope steer it, check the energy once, and let the path itself say when to stop. No maths background needed.",
    "lesson": "lessons/hamiltonian-monte-carlo-nuts.html"
   },

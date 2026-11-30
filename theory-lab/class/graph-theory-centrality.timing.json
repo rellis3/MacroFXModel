@@ -1,0 +1,1911 @@
+{
+ "slug": "graph-theory-centrality",
+ "hash": "4de6567c",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1098.939,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.987,
+     "Picture a school."
+    ],
+    [
+     4.267,
+     6.571,
+     "Who is the most important student?"
+    ]
+   ],
+   "end": 6.571
+  },
+  {
+   "start": 7.321,
+   "sents": [
+    [
+     7.321,
+     9.539,
+     "One answer is to count friends."
+    ],
+    [
+     9.819,
+     11.505,
+     "Simple and direct."
+    ]
+   ],
+   "end": 11.505
+  },
+  {
+   "start": 12.255,
+   "sents": [
+    [
+     12.255,
+     15.903,
+     "But a quiet student with only two friends can still be vital."
+    ],
+    [
+     16.183,
+     23.159,
+     "If those two friends sit in two groups that never talk, every rumour crossing between the groups has to go through that one student."
+    ]
+   ],
+   "end": 23.159
+  },
+  {
+   "start": 23.909,
+   "sents": [
+    [
+     23.909,
+     26.639,
+     "A third answer is about who your friends are."
+    ],
+    [
+     26.919,
+     32.658,
+     "Three friends who are themselves very popular can make you matter more than ten friends nobody knows."
+    ]
+   ],
+   "end": 32.658
+  },
+  {
+   "start": 33.408,
+   "sents": [
+    [
+     33.408,
+     38.592,
+     "Popularity, gatekeeping and prestige are three different games, and they can pick different winners."
+    ],
+    [
+     38.872,
+     41.368,
+     "That disagreement is the whole lesson."
+    ]
+   ],
+   "end": 41.368
+  },
+  {
+   "start": 42.668,
+   "sents": [
+    [
+     42.668,
+     46.615,
+     "Other lessons squeeze a whole correlation matrix into a few numbers."
+    ],
+    [
+     46.895,
+     52.655,
+     "The PCA lesson, for example, finds the directions a basket of markets moves along the most."
+    ]
+   ],
+   "end": 52.655
+  },
+  {
+   "start": 53.405,
+   "sents": [
+    [
+     53.405,
+     55.751,
+     "Graph theory asks a different question."
+    ],
+    [
+     56.031,
+     63.135,
+     "Make every market a dot, draw a line wherever two markets are strongly linked, and ask which dots sit in special positions."
+    ]
+   ],
+   "end": 63.135
+  },
+  {
+   "start": 63.885,
+   "sents": [
+    [
+     63.885,
+     67.171,
+     "And there are at least three practical versions of that question."
+    ],
+    [
+     67.451,
+     69.456,
+     "Who has the most exposure?"
+    ],
+    [
+     69.736,
+     71.912,
+     "Who is the critical go-between?"
+    ],
+    [
+     72.192,
+     74.56,
+     "Who would spreading trouble reach fastest?"
+    ]
+   ],
+   "end": 74.56
+  },
+  {
+   "start": 75.31,
+   "sents": [
+    [
+     75.31,
+     78.169,
+     "This lesson builds the vocabulary from nothing."
+    ],
+    [
+     78.449,
+     81.158,
+     "The next two lessons build straight on top of it."
+    ]
+   ],
+   "end": 81.158
+  },
+  {
+   "start": 82.458,
+   "sents": [
+    [
+     82.458,
+     84.399,
+     "Here's the basic object."
+    ],
+    [
+     84.679,
+     90.034,
+     "A graph is a set of dots, called nodes, and a set of lines between some of them, called edges."
+    ],
+    [
+     90.314,
+     93.706,
+     "Mathematicians write it as G = (V, E)."
+    ]
+   ],
+   "end": 93.706
+  },
+  {
+   "start": 94.456,
+   "sents": [
+    [
+     94.456,
+     96.781,
+     "V is the set of nodes, the dots."
+    ],
+    [
+     97.061,
+     100.581,
+     "E is the set of edges, the lines joining pairs of them."
+    ]
+   ],
+   "end": 100.581
+  },
+  {
+   "start": 101.331,
+   "sents": [
+    [
+     101.331,
+     104.915,
+     "An edge can be undirected, meaning it runs both ways."
+    ],
+    [
+     105.195,
+     109.057,
+     "Correlation is like that: if A moves with B, B moves with A."
+    ]
+   ],
+   "end": 109.057
+  },
+  {
+   "start": 109.807,
+   "sents": [
+    [
+     109.807,
+     113.604,
+     "Or an edge can be directed, an arrow from one node to another."
+    ],
+    [
+     113.884,
+     117.02,
+     "A payment owed, or a web link, runs one way only."
+    ]
+   ],
+   "end": 117.02
+  },
+  {
+   "start": 117.77,
+   "sents": [
+    [
+     117.77,
+     126.986,
+     "Separately, a graph is unweighted if an edge is just there or not, and weighted if each edge carries a number, like a correlation strength or a size of exposure."
+    ]
+   ],
+   "end": 126.986
+  },
+  {
+   "start": 128.286,
+   "sents": [
+    [
+     128.286,
+     133.747,
+     "Everything from here uses one small network, built for teaching, not measured from real data."
+    ],
+    [
+     134.027,
+     135.499,
+     "Seven currencies."
+    ]
+   ],
+   "end": 135.499
+  },
+  {
+   "start": 136.249,
+   "sents": [
+    [
+     136.249,
+     140.687,
+     "The euro, the pound and the Swiss franc form a tight triangle, a European group."
+    ],
+    [
+     140.967,
+     146.001,
+     "The Aussie, the kiwi and the Canadian dollar form a second triangle, a commodity group."
+    ]
+   ],
+   "end": 146.001
+  },
+  {
+   "start": 146.751,
+   "sents": [
+    [
+     146.751,
+     148.607,
+     "The yen sits between them."
+    ],
+    [
+     148.887,
+     152.77,
+     "It links to exactly one node on each side, the euro and the Aussie."
+    ],
+    [
+     153.05,
+     155.183,
+     "Those are the two bridge edges."
+    ]
+   ],
+   "end": 155.183
+  },
+  {
+   "start": 155.933,
+   "sents": [
+    [
+     155.933,
+     159.56,
+     "Read each line as a strong connection, say from correlation."
+    ],
+    [
+     159.84,
+     162.699,
+     "Plausible in shape, but not fitted to live data."
+    ]
+   ],
+   "end": 162.699
+  },
+  {
+   "start": 163.999,
+   "sents": [
+    [
+     163.999,
+     169.311,
+     "The picture can also be written as a grid of numbers, called the adjacency matrix, A."
+    ],
+    [
+     169.591,
+     172.129,
+     "One row and one column for each node."
+    ]
+   ],
+   "end": 172.129
+  },
+  {
+   "start": 172.879,
+   "sents": [
+    [
+     172.879,
+     179.578,
+     "The entry in row i and column j is one if there's an edge between node i and node j, and zero if there isn't."
+    ]
+   ],
+   "end": 179.578
+  },
+  {
+   "start": 180.328,
+   "sents": [
+    [
+     180.328,
+     182.077,
+     "Read the euro's row."
+    ],
+    [
+     182.357,
+     185.045,
+     "Ones under the pound, the Swiss franc and the yen."
+    ],
+    [
+     185.325,
+     188.504,
+     "Those are exactly the euro's three lines in the picture."
+    ]
+   ],
+   "end": 188.504
+  },
+  {
+   "start": 189.254,
+   "sents": [
+    [
+     189.254,
+     190.982,
+     "Now the yen's row."
+    ],
+    [
+     191.262,
+     195.081,
+     "Ones only under the euro and the Aussie, its two bridge edges."
+    ]
+   ],
+   "end": 195.081
+  },
+  {
+   "start": 195.831,
+   "sents": [
+    [
+     195.831,
+     199.564,
+     "Notice the grid is a mirror image across its diagonal."
+    ],
+    [
+     199.844,
+     202.788,
+     "That's because every edge here is undirected."
+    ],
+    [
+     203.068,
+     205.82,
+     "For a directed graph, it generally isn't."
+    ]
+   ],
+   "end": 205.82
+  },
+  {
+   "start": 207.12,
+   "sents": [
+    [
+     207.12,
+     209.808,
+     "The first measure is degree centrality."
+    ],
+    [
+     210.088,
+     212.755,
+     "It just counts a node's direct connections."
+    ],
+    [
+     213.035,
+     215.104,
+     "Counting friends, nothing more."
+    ]
+   ],
+   "end": 215.104
+  },
+  {
+   "start": 215.854,
+   "sents": [
+    [
+     215.854,
+     218.905,
+     "In the matrix, that's simply adding up node v's row."
+    ],
+    [
+     219.185,
+     222.363,
+     "Every neighbour counts as one, however important it is."
+    ]
+   ],
+   "end": 222.363
+  },
+  {
+   "start": 223.113,
+   "sents": [
+    [
+     223.113,
+     226.527,
+     "The euro's row adds to three, and so does the Aussie's."
+    ],
+    [
+     226.807,
+     228.641,
+     "Look at the yen in the middle."
+    ],
+    [
+     228.921,
+     231.204,
+     "Pause and count: what is its degree?"
+    ]
+   ],
+   "end": 231.204,
+   "ask": {
+    "q": "Count the yen's lines. What is its degree?",
+    "at": 231.204,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 237.954,
+   "sents": [
+    [
+     237.954,
+     238.914,
+     "Two."
+    ],
+    [
+     239.194,
+     244.25,
+     "The yen has two links, the same as the pound, the Swiss franc, the kiwi and the Canadian dollar."
+    ],
+    [
+     244.53,
+     247.41,
+     "By this count, the yen looks completely ordinary."
+    ]
+   ],
+   "end": 247.41
+  },
+  {
+   "start": 248.16,
+   "sents": [
+    [
+     248.16,
+     255.115,
+     "Degree is often scaled to sit between zero and one by dividing by n−1, the most links any node could have."
+    ],
+    [
+     255.395,
+     260.323,
+     "With seven nodes that's six, so the euro scores 3/6, or 0.5."
+    ]
+   ],
+   "end": 260.323
+  },
+  {
+   "start": 261.623,
+   "sents": [
+    [
+     261.623,
+     265.377,
+     "Degree is cheap to compute and often a useful first cut."
+    ],
+    [
+     265.657,
+     267.513,
+     "But it's entirely local."
+    ],
+    [
+     267.793,
+     270.119,
+     "It only sees a node's own edges."
+    ]
+   ],
+   "end": 270.119
+  },
+  {
+   "start": 270.869,
+   "sents": [
+    [
+     270.869,
+     273.941,
+     "It can't tell a link to a star from a link to a nobody."
+    ],
+    [
+     274.221,
+     278.914,
+     "And it can't see a node acting as a go-between for parts of the network it doesn't touch."
+    ]
+   ],
+   "end": 278.914
+  },
+  {
+   "start": 279.664,
+   "sents": [
+    [
+     279.664,
+     283.184,
+     "On a weighted graph, the natural fix for magnitude is strength."
+    ],
+    [
+     283.464,
+     289.011,
+     "Add up the edge weights instead of counting edges, so two strong exposures beat two tiny ones."
+    ]
+   ],
+   "end": 289.011
+  },
+  {
+   "start": 290.311,
+   "sents": [
+    [
+     290.311,
+     295.196,
+     "The second measure is betweenness, from Freeman in 1977."
+    ],
+    [
+     295.476,
+     299.871,
+     "It asks how often a node lies on the shortest route between two other nodes."
+    ]
+   ],
+   "end": 299.871
+  },
+  {
+   "start": 300.621,
+   "sents": [
+    [
+     300.621,
+     303.053,
+     "Take any two other nodes, s and t."
+    ],
+    [
+     303.333,
+     307.983,
+     "Sigma s t, on the bottom, is the number of equally short routes between them."
+    ]
+   ],
+   "end": 307.983
+  },
+  {
+   "start": 308.733,
+   "sents": [
+    [
+     308.733,
+     313.363,
+     "On top, sigma s t of v counts how many of those shortest routes pass through v."
+    ],
+    [
+     313.643,
+     316.779,
+     "So the fraction is the share of their trips that use v."
+    ]
+   ],
+   "end": 316.779
+  },
+  {
+   "start": 317.529,
+   "sents": [
+    [
+     317.529,
+     321.369,
+     "Then the big sigma adds that share up over every pair of other nodes."
+    ],
+    [
+     321.649,
+     324.422,
+     "A node scores high if it's a common shortcut."
+    ]
+   ],
+   "end": 324.422
+  },
+  {
+   "start": 325.172,
+   "sents": [
+    [
+     325.172,
+     326.9,
+     "Notice what's missing."
+    ],
+    [
+     327.18,
+     330.188,
+     "Betweenness never asks how many links v has."
+    ],
+    [
+     330.468,
+     336.825,
+     "A node with very few links can score high, if it sits on the unavoidable route between two parts of the network."
+    ]
+   ],
+   "end": 336.825
+  },
+  {
+   "start": 338.125,
+   "sents": [
+    [
+     338.125,
+     340.173,
+     "Let's compute it for our network."
+    ],
+    [
+     340.453,
+     344.037,
+     "With seven nodes there are 21 pairs of nodes in total."
+    ]
+   ],
+   "end": 344.037
+  },
+  {
+   "start": 344.787,
+   "sents": [
+    [
+     344.787,
+     348.222,
+     "Eight of those pairs are joined directly, by the eight edges."
+    ],
+    [
+     348.502,
+     351.425,
+     "They need no one in between, so they add nothing."
+    ]
+   ],
+   "end": 351.425
+  },
+  {
+   "start": 352.175,
+   "sents": [
+    [
+     352.175,
+     357.039,
+     "The other 13 pairs must pass through at least one of the euro, the yen or the Aussie."
+    ]
+   ],
+   "end": 357.039
+  },
+  {
+   "start": 357.789,
+   "sents": [
+    [
+     357.789,
+     360.797,
+     "Now think about trips from one triangle to the other."
+    ],
+    [
+     361.077,
+     367.306,
+     "Pause and count: how many pairs have one end in the European triangle and the other in the commodity triangle?"
+    ]
+   ],
+   "end": 367.306,
+   "ask": {
+    "q": "How many pairs have one node in each triangle?",
+    "at": 367.306,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 375.056,
+   "sents": [
+    [
+     375.056,
+     376.037,
+     "Nine."
+    ],
+    [
+     376.317,
+     379.517,
+     "Three European nodes times three commodity nodes."
+    ],
+    [
+     379.797,
+     384.683,
+     "And every one of those nine routes must cross the yen, because there is no other way across."
+    ]
+   ],
+   "end": 384.683
+  },
+  {
+   "start": 385.983,
+   "sents": [
+    [
+     385.983,
+     388.649,
+     "So the yen sits on all nine crossing routes."
+    ],
+    [
+     388.929,
+     392.3,
+     "Its raw betweenness is nine, the highest in the network."
+    ]
+   ],
+   "end": 392.3
+  },
+  {
+   "start": 393.05,
+   "sents": [
+    [
+     393.05,
+     394.906,
+     "The euro sits on eight."
+    ],
+    [
+     395.186,
+     399.495,
+     "The pound and the Swiss franc can only leave their triangle through the euro."
+    ],
+    [
+     399.775,
+     405.343,
+     "That's each of them to the yen, the Aussie, the kiwi and the Canadian dollar: two times four, eight routes."
+    ]
+   ],
+   "end": 405.343
+  },
+  {
+   "start": 406.093,
+   "sents": [
+    [
+     406.093,
+     409.229,
+     "By the mirror image, the Aussie also sits on eight."
+    ]
+   ],
+   "end": 409.229
+  },
+  {
+   "start": 409.979,
+   "sents": [
+    [
+     409.979,
+     412.518,
+     "And the four corner nodes sit on zero."
+    ],
+    [
+     412.798,
+     417.833,
+     "Every pair involving them is either a direct edge or goes through their own group's hub."
+    ]
+   ],
+   "end": 417.833
+  },
+  {
+   "start": 418.583,
+   "sents": [
+    [
+     418.583,
+     424.3,
+     "If you read the lesson, its sentence explaining the euro's eight is muddled, nine minus one plus two."
+    ],
+    [
+     424.58,
+     428.996,
+     "The tally on the board, two times four, is the clean one, and the eight is right."
+    ]
+   ],
+   "end": 428.996
+  },
+  {
+   "start": 430.296,
+   "sents": [
+    [
+     430.296,
+     432.301,
+     "To compare networks, scale it."
+    ],
+    [
+     432.581,
+     435.611,
+     "Divide by the number of pairs that don't involve v."
+    ]
+   ],
+   "end": 435.611
+  },
+  {
+   "start": 436.361,
+   "sents": [
+    [
+     436.361,
+     440.179,
+     "With seven nodes, that's six times five over two, which is fifteen."
+    ]
+   ],
+   "end": 440.179
+  },
+  {
+   "start": 440.929,
+   "sents": [
+    [
+     440.929,
+     444.705,
+     "So the yen scores 9/15, which is 0.60."
+    ],
+    [
+     444.985,
+     449.487,
+     "The euro and the Aussie score 8/15, about 0.53."
+    ],
+    [
+     449.767,
+     451.409,
+     "The rest score zero."
+    ]
+   ],
+   "end": 451.409
+  },
+  {
+   "start": 452.159,
+   "sents": [
+    [
+     452.159,
+     454.079,
+     "Here's a check from the lesson."
+    ],
+    [
+     454.359,
+     459.01,
+     "Picture a different seven-node network: one hub with six spokes, and nothing else."
+    ],
+    [
+     459.29,
+     462.042,
+     "Every route between two spokes goes through the hub."
+    ],
+    [
+     462.322,
+     465.949,
+     "Pause and decide: how many shortest paths does the hub sit on?"
+    ]
+   ],
+   "end": 465.949,
+   "ask": {
+    "q": "A hub with six spokes. How many shortest paths between spokes pass through it?",
+    "at": 465.949,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 474.699,
+   "sents": [
+    [
+     474.699,
+     475.787,
+     "Fifteen."
+    ],
+    [
+     476.067,
+     481.507,
+     "Six spokes make six times five over two, fifteen pairs, and every one routes through the hub."
+    ],
+    [
+     481.787,
+     484.667,
+     "Fifteen over fifteen is 1.00, the maximum."
+    ],
+    [
+     484.947,
+     490.045,
+     "So the yen's 0.60 means it carries 60% of a perfect hub's load."
+    ]
+   ],
+   "end": 490.045
+  },
+  {
+   "start": 491.345,
+   "sents": [
+    [
+     491.345,
+     494.46,
+     "Try one on your own, from the lesson's practice rounds."
+    ],
+    [
+     494.74,
+     497.172,
+     "Five currencies in a line, A to E."
+    ]
+   ],
+   "end": 497.172
+  },
+  {
+   "start": 497.922,
+   "sents": [
+    [
+     497.922,
+     503.682,
+     "The middle node, C, sits on the shortest route for four pairs: A to D, A to E, B to D and B to E."
+    ],
+    [
+     503.962,
+     506.245,
+     "So its raw betweenness is four."
+    ]
+   ],
+   "end": 506.245
+  },
+  {
+   "start": 506.995,
+   "sents": [
+    [
+     506.995,
+     510.92,
+     "With five nodes, the scale is four times three over two, which is six."
+    ],
+    [
+     511.2,
+     514.784,
+     "Pause and work it out: what is C's normalised betweenness?"
+    ]
+   ],
+   "end": 514.784,
+   "ask": {
+    "q": "Raw 4, scale 6. What is C's normalised betweenness?",
+    "at": 514.784,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 522.534,
+   "sents": [
+    [
+     522.534,
+     527.377,
+     "Four over six, about 0.67, just from sitting in the middle of a line."
+    ]
+   ],
+   "end": 527.377
+  },
+  {
+   "start": 528.677,
+   "sents": [
+    [
+     528.677,
+     534.415,
+     "The third measure is eigenvector centrality, from Bonacich in 1972."
+    ],
+    [
+     534.695,
+     536.615,
+     "It's the prestige idea."
+    ],
+    [
+     536.895,
+     539.925,
+     "You matter if the nodes you're connected to matter."
+    ]
+   ],
+   "end": 539.925
+  },
+  {
+   "start": 540.675,
+   "sents": [
+    [
+     540.675,
+     542.061,
+     "That's circular."
+    ],
+    [
+     542.341,
+     545.883,
+     "Your score depends on your friends' scores, and theirs on yours."
+    ],
+    [
+     546.163,
+     549.256,
+     "Importance echoes back and forth until it settles."
+    ]
+   ],
+   "end": 549.256
+  },
+  {
+   "start": 550.006,
+   "sents": [
+    [
+     550.006,
+     555.681,
+     "Google's original PageRank is the same idea applied to web pages instead of people."
+    ],
+    [
+     555.961,
+     557.39,
+     "We'll come back to it."
+    ],
+    [
+     557.67,
+     560.123,
+     "First, let's turn the circle into maths."
+    ]
+   ],
+   "end": 560.123
+  },
+  {
+   "start": 561.423,
+   "sents": [
+    [
+     561.423,
+     563.834,
+     "Start from degree: add up v's row."
+    ],
+    [
+     564.114,
+     566.055,
+     "Every neighbour counts as one."
+    ],
+    [
+     566.335,
+     568.938,
+     "The euro scores three, the yen scores two."
+    ]
+   ],
+   "end": 568.938
+  },
+  {
+   "start": 569.688,
+   "sents": [
+    [
+     569.688,
+     572.717,
+     "Now weight each neighbour by its own score, x j."
+    ],
+    [
+     572.997,
+     576.987,
+     "A link to an important node counts for more than a link to a minor one."
+    ]
+   ],
+   "end": 576.987
+  },
+  {
+   "start": 577.737,
+   "sents": [
+    [
+     577.737,
+     580.958,
+     "But summing neighbours makes every score grow each round."
+    ],
+    [
+     581.238,
+     584.118,
+     "So allow one constant scale factor, lambda."
+    ],
+    [
+     584.398,
+     588.537,
+     "We only need the scores to agree with each other, not to equal the raw sums."
+    ]
+   ],
+   "end": 588.537
+  },
+  {
+   "start": 589.287,
+   "sents": [
+    [
+     589.287,
+     596.775,
+     "Write that for every node at once, using the whole matrix and a list x of every node's score, and you get the eigenvector equation."
+    ],
+    [
+     597.055,
+     599.785,
+     "A times x equals lambda times x."
+    ]
+   ],
+   "end": 599.785
+  },
+  {
+   "start": 600.535,
+   "sents": [
+    [
+     600.535,
+     604.93,
+     "It's the same equation as in the PCA lesson, applied to a different grid."
+    ],
+    [
+     605.21,
+     607.407,
+     "There it was a covariance matrix."
+    ],
+    [
+     607.687,
+     609.821,
+     "Here it's who's connected to whom."
+    ]
+   ],
+   "end": 609.821
+  },
+  {
+   "start": 611.121,
+   "sents": [
+    [
+     611.121,
+     615.302,
+     "A matrix like this has several eigenvector and eigenvalue pairs."
+    ],
+    [
+     615.582,
+     621.043,
+     "Eigenvector centrality uses the leading one, the one paired with the largest eigenvalue."
+    ]
+   ],
+   "end": 621.043
+  },
+  {
+   "start": 621.793,
+   "sents": [
+    [
+     621.793,
+     623.287,
+     "Why is that safe?"
+    ],
+    [
+     623.567,
+     625.572,
+     "The Perron-Frobenius theorem."
+    ],
+    [
+     625.852,
+     634.769,
+     "For a connected network with no negative weights, it guarantees the leading eigenvector is unique, up to scale, and every entry is strictly positive."
+    ]
+   ],
+   "end": 634.769
+  },
+  {
+   "start": 635.519,
+   "sents": [
+    [
+     635.519,
+     640.469,
+     "That matters: a node with real connections shouldn't get a zero or negative importance."
+    ]
+   ],
+   "end": 640.469
+  },
+  {
+   "start": 641.769,
+   "sents": [
+    [
+     641.769,
+     643.774,
+     "How do you find it in practice?"
+    ],
+    [
+     644.054,
+     645.526,
+     "Power iteration."
+    ],
+    [
+     645.806,
+     647.939,
+     "Start everyone level, at one."
+    ],
+    [
+     648.219,
+     652.742,
+     "Multiply by the matrix, so each node gets the sum of its neighbours' scores."
+    ],
+    [
+     653.022,
+     655.71,
+     "Then rescale so the top node is one again."
+    ]
+   ],
+   "end": 655.71
+  },
+  {
+   "start": 656.46,
+   "sents": [
+    [
+     656.46,
+     659.937,
+     "After one round, the scores are just the degrees, rescaled."
+    ],
+    [
+     660.217,
+     663.887,
+     "The euro and the Aussie are at one, everyone else at two thirds."
+    ]
+   ],
+   "end": 663.887
+  },
+  {
+   "start": 664.637,
+   "sents": [
+    [
+     664.637,
+     667.303,
+     "Keep going and the scores wobble, then settle."
+    ],
+    [
+     667.583,
+     672.746,
+     "The yen climbs above the corner nodes, because both its neighbours are the two biggest nodes."
+    ]
+   ],
+   "end": 672.746
+  },
+  {
+   "start": 673.496,
+   "sents": [
+    [
+     673.496,
+     679.107,
+     "They settle at about 0.85 for the yen and 0.74 for the four corner nodes."
+    ],
+    [
+     679.387,
+     686.469,
+     "Repeated multiplying boosts the leading direction faster than any other, so this always lands on the leading eigenvector."
+    ]
+   ],
+   "end": 686.469
+  },
+  {
+   "start": 687.769,
+   "sents": [
+    [
+     687.769,
+     691.652,
+     "We can also solve it exactly, using the network's mirror symmetry."
+    ],
+    [
+     691.932,
+     694.065,
+     "There are only three kinds of node."
+    ],
+    [
+     694.345,
+     698.655,
+     "Call the euro and Aussie's score e, the yen's j, and the four corners' g."
+    ]
+   ],
+   "end": 698.655
+  },
+  {
+   "start": 699.405,
+   "sents": [
+    [
+     699.405,
+     704.397,
+     "Write lambda times the score equals the sum of the neighbours' scores, once for each role."
+    ],
+    [
+     704.677,
+     707.429,
+     "The euro has two corner neighbours plus the yen."
+    ],
+    [
+     707.709,
+     710.439,
+     "A corner has the euro and one other corner."
+    ],
+    [
+     710.719,
+     713.151,
+     "The yen has the euro and the Aussie."
+    ]
+   ],
+   "end": 713.151
+  },
+  {
+   "start": 713.901,
+   "sents": [
+    [
+     713.901,
+     716.717,
+     "Substitute and simplify, and you get a cubic."
+    ],
+    [
+     716.997,
+     720.901,
+     "Its largest root is lambda of about 2.343."
+    ]
+   ],
+   "end": 720.901
+  },
+  {
+   "start": 721.651,
+   "sents": [
+    [
+     721.651,
+     722.931,
+     "Now a puzzle."
+    ],
+    [
+     723.211,
+     726.262,
+     "The yen and the pound both have exactly two links."
+    ],
+    [
+     726.542,
+     732.793,
+     "Pause and decide: on eigenvector centrality, does the yen score higher, lower, or the same as the pound?"
+    ]
+   ],
+   "end": 732.793,
+   "ask": {
+    "q": "Same degree, two links each. Does the yen score higher, lower or the same as the pound?",
+    "at": 732.793,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 741.543,
+   "sents": [
+    [
+     741.543,
+     742.396,
+     "Higher."
+    ],
+    [
+     742.676,
+     749.78,
+     "Putting the root back in gives g about 0.74 and j about 0.85, with the euro scaled to one."
+    ],
+    [
+     750.06,
+     753.153,
+     "The yen's two links go to the two most important nodes."
+    ],
+    [
+     753.433,
+     755.951,
+     "The pound's go to the euro and a corner."
+    ]
+   ],
+   "end": 755.951
+  },
+  {
+   "start": 757.251,
+   "sents": [
+    [
+     757.251,
+     762.093,
+     "Plain eigenvector centrality struggles on a directed graph with dead ends."
+    ],
+    [
+     762.373,
+     766.469,
+     "A page with no outgoing links traps any importance that flows in."
+    ]
+   ],
+   "end": 766.469
+  },
+  {
+   "start": 767.219,
+   "sents": [
+    [
+     767.219,
+     772.403,
+     "Their fix, PageRank, from 1998, imagines a random surfer."
+    ],
+    [
+     772.683,
+     777.334,
+     "With probability d, usually 0.85, the surfer follows a link."
+    ],
+    [
+     777.614,
+     781.326,
+     "Otherwise they jump to a random page, so they never get stuck."
+    ]
+   ],
+   "end": 781.326
+  },
+  {
+   "start": 782.076,
+   "sents": [
+    [
+     782.076,
+     786.044,
+     "The first term is that random jump, shared over all N pages."
+    ],
+    [
+     786.324,
+     790.057,
+     "The second adds the score of every page T pointing into A."
+    ]
+   ],
+   "end": 790.057
+  },
+  {
+   "start": 790.807,
+   "sents": [
+    [
+     790.807,
+     795.053,
+     "Each page's score is split by C of T, its number of outgoing links."
+    ],
+    [
+     795.333,
+     799.087,
+     "Link to a hundred pages and each link passes on a hundredth."
+    ]
+   ],
+   "end": 799.087
+  },
+  {
+   "start": 799.837,
+   "sents": [
+    [
+     799.837,
+     805.64,
+     "The same directed, damped idea turns up in finance as DebtRank, in the systemic-risk lesson."
+    ]
+   ],
+   "end": 805.64
+  },
+  {
+   "start": 806.94,
+   "sents": [
+    [
+     806.94,
+     810.887,
+     "Now line all three up on the same seven nodes and eight edges."
+    ]
+   ],
+   "end": 810.887
+  },
+  {
+   "start": 811.637,
+   "sents": [
+    [
+     811.637,
+     814.879,
+     "Count links, and the euro and the Aussie tie for first."
+    ],
+    [
+     815.159,
+     818.039,
+     "The yen is stuck in a five-way tie for last."
+    ]
+   ],
+   "end": 818.039
+  },
+  {
+   "start": 818.789,
+   "sents": [
+    [
+     818.789,
+     822.843,
+     "Count the routes a node sits on, and the yen wins alone, nine to eight."
+    ]
+   ],
+   "end": 822.843
+  },
+  {
+   "start": 823.593,
+   "sents": [
+    [
+     823.593,
+     828.201,
+     "Weigh each link by who's on the other end, and the euro and the Aussie win again."
+    ],
+    [
+     828.481,
+     836.737,
+     "But now the yen, at 0.85, sits clearly above the four corners at 0.74, a ranking degree alone could never give."
+    ]
+   ],
+   "end": 836.737
+  },
+  {
+   "start": 837.487,
+   "sents": [
+    [
+     837.487,
+     839.556,
+     "This isn't a bug in the maths."
+    ],
+    [
+     839.836,
+     844.999,
+     "Each measure is answering a different question, and each answer is correct for its own question."
+    ]
+   ],
+   "end": 844.999
+  },
+  {
+   "start": 846.299,
+   "sents": [
+    [
+     846.299,
+     848.432,
+     "Here's the lesson's scenario."
+    ],
+    [
+     848.712,
+     850.952,
+     "Your book looks like this toy network."
+    ],
+    [
+     851.232,
+     853.792,
+     "Risk tells you to drop every hedge but one."
+    ]
+   ],
+   "end": 853.792
+  },
+  {
+   "start": 854.542,
+   "sents": [
+    [
+     854.542,
+     859.129,
+     "The head of desk says the danger is a shock in one cluster spreading into the other."
+    ],
+    [
+     859.409,
+     863.163,
+     "Pause and decide: which node keeps its hedge, and by which measure?"
+    ]
+   ],
+   "end": 863.163,
+   "ask": {
+    "q": "The worry is spillover between the clusters. Which node keeps its hedge?",
+    "at": 863.163,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 871.913,
+   "sents": [
+    [
+     871.913,
+     873.769,
+     "The yen, by betweenness."
+    ],
+    [
+     874.049,
+     879.233,
+     "All nine cross-cluster routes run through it, and the worry is exactly traffic between the halves."
+    ]
+   ],
+   "end": 879.233
+  },
+  {
+   "start": 879.983,
+   "sents": [
+    [
+     879.983,
+     887.322,
+     "The euro or the Aussie answers a different question, who has the most direct links, and a vote across the measures would pick them too."
+    ],
+    [
+     887.602,
+     889.927,
+     "Pick the measure that matches the risk."
+    ]
+   ],
+   "end": 889.927
+  },
+  {
+   "start": 891.227,
+   "sents": [
+    [
+     891.227,
+     893.211,
+     "How did this reach finance?"
+    ],
+    [
+     893.491,
+     901.214,
+     "In 1999, Rosario Mantegna drew a map of American stocks as a tree, showing a market could be read as a graph."
+    ]
+   ],
+   "end": 901.214
+  },
+  {
+   "start": 901.964,
+   "sents": [
+    [
+     901.964,
+     906.487,
+     "Then 2008 showed losses spreading along links between institutions."
+    ],
+    [
+     906.767,
+     915.556,
+     "Billio and colleagues, in 2012, found hedge funds, banks, brokers and insurers had become more interconnected in the years before the crisis."
+    ]
+   ],
+   "end": 915.556
+  },
+  {
+   "start": 916.306,
+   "sents": [
+    [
+     916.306,
+     925.757,
+     "Diebold and Yilmaz built a spillover index in 2009, then directed networks in 2014, whose centralities show who transmits shocks."
+    ]
+   ],
+   "end": 925.757
+  },
+  {
+   "start": 926.507,
+   "sents": [
+    [
+     926.507,
+     928.384,
+     "And regulators followed."
+    ],
+    [
+     928.664,
+     937.432,
+     "Interconnectedness is one of the scored categories in the Basel Committee's 2011 method for finding global systemically important banks."
+    ]
+   ],
+   "end": 937.432
+  },
+  {
+   "start": 938.182,
+   "sents": [
+    [
+     938.182,
+     944.283,
+     "The same tools rank web pages, find super-spreaders in epidemics and hub proteins in biology."
+    ],
+    [
+     944.563,
+     950.195,
+     "Central banks and the BIS use them to find institutions too interconnected to fail."
+    ]
+   ],
+   "end": 950.195
+  },
+  {
+   "start": 951.495,
+   "sents": [
+    [
+     951.495,
+     954.162,
+     "Four ways centrality gets misused."
+    ],
+    [
+     954.442,
+     956.81,
+     "First, reporting only one measure."
+    ],
+    [
+     957.09,
+     962.125,
+     "As we saw, each can crown a different node, so naming one silently picks one question."
+    ]
+   ],
+   "end": 962.125
+  },
+  {
+   "start": 962.875,
+   "sents": [
+    [
+     962.875,
+     965.349,
+     "Second, treating a plain count as size."
+    ],
+    [
+     965.629,
+     971.773,
+     "Two huge exposures and two tiny ones give the same degree, unless you use the weighted version, strength."
+    ]
+   ],
+   "end": 971.773
+  },
+  {
+   "start": 972.523,
+   "sents": [
+    [
+     972.523,
+     977.558,
+     "Third, assuming a clean leading eigenvector on a disconnected or directed graph."
+    ],
+    [
+     977.838,
+     982.041,
+     "On a graph in separate pieces, a whole tight cluster can score zero."
+    ]
+   ],
+   "end": 982.041
+  },
+  {
+   "start": 982.791,
+   "sents": [
+    [
+     982.791,
+     985.159,
+     "Fourth, small networks are unstable."
+    ],
+    [
+     985.439,
+     989.748,
+     "On seven nodes, adding or removing one edge can reshuffle the ranking."
+    ],
+    [
+     990.028,
+     993.804,
+     "Treat it as a picture of the mechanism, not a precise measurement."
+    ]
+   ],
+   "end": 993.804
+  },
+  {
+   "start": 994.554,
+   "sents": [
+    [
+     994.554,
+     998.351,
+     "And the caveat to carry forward: every score is one snapshot."
+    ],
+    [
+     998.631,
+     1004.178,
+     "Real networks shift between regimes, so today's ranking isn't a permanent property of a market."
+    ]
+   ],
+   "end": 1004.178
+  },
+  {
+   "start": 1005.478,
+   "sents": [
+    [
+     1005.478,
+     1007.846,
+     "What has this desk built or tested?"
+    ],
+    [
+     1008.126,
+     1012.414,
+     "The lesson calls this background theory, not built or tested anywhere here."
+    ],
+    [
+     1012.694,
+     1015.339,
+     "For centrality itself, that still holds."
+    ]
+   ],
+   "end": 1015.339
+  },
+  {
+   "start": 1016.089,
+   "sents": [
+    [
+     1016.089,
+     1019.588,
+     "But one close cousin from the trading story has since been tested."
+    ],
+    [
+     1019.868,
+     1025.287,
+     "A Diebold-Yilmaz connectedness index across ten markets, built from their daily ranges."
+    ]
+   ],
+   "end": 1025.287
+  },
+  {
+   "start": 1026.037,
+   "sents": [
+    [
+     1026.037,
+     1027.807,
+     "The result was a null."
+    ],
+    [
+     1028.087,
+     1034.551,
+     "Once VIX, correlation and recent ranges were in, connectedness didn't predict the next London session's range."
+    ],
+    [
+     1034.831,
+     1041.573,
+     "A more connected state goes with a range at most about 2% wider per standard deviation, and probably none."
+    ]
+   ],
+   "end": 1041.573
+  },
+  {
+   "start": 1042.323,
+   "sents": [
+    [
+     1042.323,
+     1046.931,
+     "So the lesson's line that nothing here has been tested is out of date on that point."
+    ],
+    [
+     1047.211,
+     1052.544,
+     "A network can still be drawn as a description, but it isn't a range input or a risk trigger."
+    ],
+    [
+     1052.824,
+     1056.536,
+     "That's not proven false, and other versions haven't been tested."
+    ]
+   ],
+   "end": 1056.536
+  },
+  {
+   "start": 1057.836,
+   "sents": [
+    [
+     1057.836,
+     1059.052,
+     "Let's recap."
+    ],
+    [
+     1059.332,
+     1065.903,
+     "A graph is dots and lines, and the adjacency matrix is the same information as a grid of ones and zeros."
+    ]
+   ],
+   "end": 1065.903
+  },
+  {
+   "start": 1066.653,
+   "sents": [
+    [
+     1066.653,
+     1067.89,
+     "Three measures."
+    ],
+    [
+     1068.17,
+     1069.749,
+     "Degree counts links."
+    ],
+    [
+     1070.029,
+     1072.887,
+     "Betweenness counts the shortest routes you sit on."
+    ],
+    [
+     1073.167,
+     1078.223,
+     "Eigenvector weighs each link by who's on the other end, through A x equals lambda x."
+    ]
+   ],
+   "end": 1078.223
+  },
+  {
+   "start": 1078.973,
+   "sents": [
+    [
+     1078.973,
+     1081.832,
+     "On one toy network they crowned different winners."
+    ],
+    [
+     1082.112,
+     1088.427,
+     "So never say a node is the most central without saying which measure, and pick the measure that matches your question."
+    ]
+   ],
+   "end": 1088.427
+  },
+  {
+   "start": 1089.177,
+   "sents": [
+    [
+     1089.177,
+     1094.83,
+     "The full lesson has the clickable network, the live betweenness calculator and three practice rounds."
+    ],
+    [
+     1095.11,
+     1096.539,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1096.539
+  }
+ ]
+}
