@@ -5222,7 +5222,7 @@ async function _deskTrial(date, n, job) {
   for (let i = 0; i < n; i++) {
     job.stage = `run ${i + 1} of ${n}`;
     const run = await _runDesk({
-      pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
+      pack, roles, ledger: _DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
       bookRisk: _bkrDraftRead, exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4), styleExamples: [],
       parseJson: (txt, label) => _parseModelJson(txt, label),
       callModel: async ({ task, system, prompt, maxTokens, label }) => {
