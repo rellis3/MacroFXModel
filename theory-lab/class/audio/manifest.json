@@ -547,6 +547,12 @@
    "md5": "fbd73ca35c01b86f34183ffd11983f67",
    "timing": "9e7caa18"
   },
+  "institutional-ledoit-wolf-shrinkage": {
+   "bytes": 7115390,
+   "sha256": "a279071e0382378354d5a64340e1c9374bafaf58ed7388e22f15541993d0e73c",
+   "md5": "7ffb382612e9d667123c25f4da6924fb",
+   "timing": "fffa1542"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
