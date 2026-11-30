@@ -1,0 +1,4114 @@
+{
+ "slug": "fft-option-pricing-carr-madan",
+ "title": "FFT option pricing (Carr-Madan), from scratch",
+ "lesson": "lessons/fft-option-pricing-carr-madan.html",
+ "minutes": 20,
+ "blurb": "Why a call price needs damping before it has a Fourier transform, and how one FFT then prices a whole row of strikes: 500 calls instead of 100,000 integrations. No maths background needed.",
+ "sources": [
+  "lessons/fft-option-pricing-carr-madan.html",
+  "js/deskEvidence.js: none (no entry for this method)",
+  "repo check: no Carr-Madan or Heston pricer; only education/tools/whiteboards/fft_option_pricing_carr_madan.py"
+ ],
+ "scenes": [
+  {
+   "title": "By hand, or one machine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture two ways to make two hundred price labels. You can write each one by hand. Or you can feed one sheet into a machine that stamps all two hundred at once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "200 labels: one at a time, or all at once?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "icon": "hand",
+       "name": "person",
+       "x": 120,
+       "y": 80,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "by hand: one at a time"
+      },
+      {
+       "icon": "mach",
+       "name": "factory",
+       "x": 560,
+       "y": 80,
+       "s": 1.1,
+       "tone": "green",
+       "label": "one machine: all at once"
+      }
+     ]
+    },
+    {
+     "say": "Every label comes out the same either way. What changes is how much work it takes to make the whole set.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 268,
+       "text": "same labels · far less work",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "This class is about that machine, for option prices. A call option is a contract that gives you the right to buy at a fixed price, called the strike.",
+     "do": [
+      {
+       "box": "opt",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 56,
+       "text": "call option: the right to buy at a fixed price, the strike",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The method comes from Peter Carr and Dilip Madan, in 1999. It prices a whole row of strikes in one step, instead of one strike at a time.",
+     "do": [
+      {
+       "box": "cm",
+       "x": 60,
+       "y": 368,
+       "w": 680,
+       "h": 56,
+       "text": "Carr & Madan, 1999: a whole row of strikes in one step",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the model hands you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with what a model like Heston actually gives you. Not a simple price formula. It gives a characteristic function.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the characteristic function: a model's fingerprint",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "cf",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "φ",
+         "phi",
+         "amber"
+        ],
+        [
+         "_T(u) = ",
+         "u"
+        ],
+        [
+         "E",
+         "e",
+         null,
+         true
+        ],
+        [
+         "[ e",
+         "ex",
+         null,
+         true
+        ],
+        [
+         "^(iu · ln S_T",
+         "pw",
+         null,
+         true
+        ],
+        [
+         ") ]",
+         "cl",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read it slowly. S T is the price at the expiry date, T. We take its log, multiply by a number u and by i, the imaginary unit from the complex numbers class.",
+     "do": [
+      {
+       "reveal": "cf",
+       "part": [
+        "ex",
+        "pw",
+        "cl"
+       ]
+      },
+      {
+       "hl": "cf",
+       "part": "pw",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "ln S_T: the log of the price at expiry",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then E means the average over every way the price could end up. The result is a closed-form fingerprint of the whole spread of outcomes.",
+     "do": [
+      {
+       "reveal": "cf",
+       "part": "e"
+      },
+      {
+       "hl": "cf",
+       "part": "e",
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 210,
+       "text": "E[ … ]: averaged over every possible ending",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You don't need to know where it comes from. The Heston class builds it. What matters here is what you can do with it.",
+     "do": [
+      {
+       "hl": "cf"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 260,
+       "w": 330,
+       "h": 100,
+       "text": "Heston gives φ",
+       "sub": "in closed form",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "From the fingerprint you can price one call, at one strike, with one numerical integration: an area worked out by computer, as in the numerical integration class.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 260,
+       "w": 330,
+       "h": 100,
+       "text": "one strike",
+       "sub": "= one integration",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The calibration loop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For one option, that's fine. The trouble is calibration. That means tuning the model's settings until its prices match the prices you can see in the market.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "calibration: tune the model until it matches the market",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "box": "l1",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "optimizer tries\na parameter set",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A search program, called an optimizer, tries one set of parameters. Then it reprices every strike, and compares with the market.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "reprice\nevery strike",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "l3",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "compare with\nthe market",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ]
+      },
+      {
+       "arrow": [
+        "l2",
+        "l3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Not close enough? It tries another set, and reprices everything again. Hundreds of times.",
+     "do": [
+      {
+       "arrow": [
+        "l3",
+        "l1"
+       ],
+       "bend": -110,
+       "label": "try again, hundreds of times",
+       "tone": "red",
+       "id": "back"
+      }
+     ]
+    },
+    {
+     "say": "So here's a question. Two hundred strikes, and five hundred parameter sets tried. If each strike needs its own integration, how many integrations is that? Pause and work it out.",
+     "ask": {
+      "q": "200 strikes × 500 parameter sets, one integration per strike: how many integrations?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Two hundred times five hundred is 100,000 integrations. And that's for one expiry date, on one day, for one underlying. That might not finish before the market opens.",
+     "do": [
+      {
+       "box": "cnt",
+       "x": 160,
+       "y": 318,
+       "w": 480,
+       "h": 100,
+       "text": "200 × 500",
+       "sub": "= 100,000 integrations",
+       "tone": "red",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quick history. In 1965, Cooley & Tukey published the fast Fourier transform, the FFT. It was a signal-processing algorithm, not an option-pricing one.",
+     "speak": "A quick history. In 1965, Cooley and Tukey published the fast Fourier transform, the F F T. It was a signal-processing algorithm, not an option-pricing one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "1965 · Cooley & Tukey: the fast Fourier transform",
+       "sub": "a signal-processing algorithm",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In 1999, Carr & Madan damped the call price so that it has a Fourier transform. Then one FFT returns prices on a whole grid of strikes in one pass.",
+     "speak": "In 1999, Carr and Madan damped the call price so that it has a Fourier transform. Then one F F T returns prices on a whole grid of strikes in one pass.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 40,
+       "y": 162,
+       "w": 720,
+       "h": 80,
+       "text": "1999 · Carr & Madan: damp the price, one FFT",
+       "sub": "a whole grid of strikes in one pass",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That made characteristic-function models practical to calibrate: Heston, Bates, and the variance-gamma model that Madan had helped develop.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 254,
+       "w": 720,
+       "h": 80,
+       "text": "Heston · Bates · variance gamma",
+       "sub": "now fast enough to fit to the market",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Successors followed, such as the COS method of Fang & Oosterlee, in 2008. On desks they sit inside volatility-surface calibration, where speed is what makes frequent refits possible.",
+     "speak": "Successors followed, such as the C O S method of Fang and Oosterlee, in 2008. On desks they sit inside volatility-surface calibration, where speed is what makes frequent refits possible.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 40,
+       "y": 346,
+       "w": 720,
+       "h": 80,
+       "text": "2008 · Fang & Oosterlee: the COS method",
+       "sub": "inside surface calibration on desks",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Log-strike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One small change of language first. Carr-Madan works with the log of the strike, not the strike itself. We call it k.",
+     "speak": "One small change of language first. Carr Madan works with the log of the strike, not the strike itself. We call it k.",
+     "do": [
+      {
+       "eq": "lk",
+       "x": 400,
+       "y": 60,
+       "size": 44,
+       "tone": "amber",
+       "parts": [
+        [
+         "k = ln K",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A strike of 1 gives k of 0. A strike of 2 gives about plus 0.69. A strike of a half gives about minus 0.69.",
+     "speak": "A strike of 1 gives k of 0. A strike of 2 gives about plus nought point six nine. A strike of a half gives about minus nought point six nine.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 120,
+       "w": 210,
+       "h": 90,
+       "text": "K = 0.5",
+       "sub": "k ≈ −0.69",
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 295,
+       "y": 120,
+       "w": 210,
+       "h": 90,
+       "text": "K = 1",
+       "sub": "k = 0",
+       "tone": "blue"
+      },
+      {
+       "box": "k3",
+       "x": 530,
+       "y": 120,
+       "w": 210,
+       "h": 90,
+       "text": "K = 2",
+       "sub": "k ≈ +0.69",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "As the strike falls toward zero, k heads off toward minus infinity. Keep that in mind. It's where the trouble will be.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 250,
+       "text": "strike → 0   means   k → −∞",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For pictures, we'll use the lesson's example: a Black-Scholes call with spot price 1, 20% volatility, one year to expiry, and zero interest rates. Any model would do. This one is easy to draw.",
+     "speak": "For pictures, we'll use the lesson's example: a Black Scholes call with spot price 1, 20 percent volatility, one year to expiry, and zero interest rates. Any model would do. This one is easy to draw.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 100,
+       "y": 300,
+       "w": 600,
+       "h": 100,
+       "text": "our example call",
+       "sub": "spot 1 · volatility 20% · one year · zero rates",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A curve that never fades",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the call price for every log-strike. On the right, high strikes, the option is nearly worthless. Moving left, the strike falls, and the price climbs.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "call price against log-strike k",
+       "xd": [
+        -4,
+        1
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "raw",
+       "chart": "c",
+       "pts": [
+        [
+         -4.0,
+         0.9817
+        ],
+        [
+         -3.9,
+         0.9798
+        ],
+        [
+         -3.8,
+         0.9776
+        ],
+        [
+         -3.7,
+         0.9753
+        ],
+        [
+         -3.6,
+         0.9727
+        ],
+        [
+         -3.5,
+         0.9698
+        ],
+        [
+         -3.4,
+         0.9666
+        ],
+        [
+         -3.3,
+         0.9631
+        ],
+        [
+         -3.2,
+         0.9592
+        ],
+        [
+         -3.1,
+         0.955
+        ],
+        [
+         -3.0,
+         0.9502
+        ],
+        [
+         -2.9,
+         0.945
+        ],
+        [
+         -2.8,
+         0.9392
+        ],
+        [
+         -2.7,
+         0.9328
+        ],
+        [
+         -2.6,
+         0.9257
+        ],
+        [
+         -2.5,
+         0.9179
+        ],
+        [
+         -2.4,
+         0.9093
+        ],
+        [
+         -2.3,
+         0.8997
+        ],
+        [
+         -2.2,
+         0.8892
+        ],
+        [
+         -2.1,
+         0.8775
+        ],
+        [
+         -2.0,
+         0.8647
+        ],
+        [
+         -1.9,
+         0.8504
+        ],
+        [
+         -1.8,
+         0.8347
+        ],
+        [
+         -1.7,
+         0.8173
+        ],
+        [
+         -1.6,
+         0.7981
+        ],
+        [
+         -1.5,
+         0.7769
+        ],
+        [
+         -1.4,
+         0.7534
+        ],
+        [
+         -1.3,
+         0.7275
+        ],
+        [
+         -1.2,
+         0.6988
+        ],
+        [
+         -1.1,
+         0.6671
+        ],
+        [
+         -1.0,
+         0.6321
+        ],
+        [
+         -0.9,
+         0.5934
+        ],
+        [
+         -0.8,
+         0.5507
+        ],
+        [
+         -0.7,
+         0.5034
+        ],
+        [
+         -0.6,
+         0.4512
+        ],
+        [
+         -0.5,
+         0.3938
+        ],
+        [
+         -0.4,
+         0.3311
+        ],
+        [
+         -0.3,
+         0.2642
+        ],
+        [
+         -0.2,
+         0.1963
+        ],
+        [
+         -0.1,
+         0.1327
+        ],
+        [
+         0.0,
+         0.0797
+        ],
+        [
+         0.1,
+         0.0415
+        ],
+        [
+         0.2,
+         0.0184
+        ],
+        [
+         0.3,
+         0.0068
+        ],
+        [
+         0.4,
+         0.0021
+        ],
+        [
+         0.5,
+         0.0005
+        ],
+        [
+         0.6,
+         0.0001
+        ],
+        [
+         0.7,
+         0.0
+        ],
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600,
+       "label": "raw call price",
+       "lat": [
+        -1.6,
+        0.98
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "Now a question. Keep going left, toward a strike of nearly zero. What does the call price head toward? Pause and think about what a right to buy for almost nothing is worth.",
+     "ask": {
+      "q": "As the strike falls toward zero, what does the call price head toward?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "It heads toward the price of the thing itself, the spot. Here that's 1. At k of minus 4, a strike of about 0.02, the call is already worth 0.98.",
+     "speak": "It heads toward the price of the thing itself, the spot. Here that's 1. At k of minus 4, a strike of about nought point nought two, the call is already worth nought point nine eight.",
+     "do": [
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        -4,
+        0.9817
+       ],
+       "text": "k = −4: price 0.98",
+       "dx": 16,
+       "dy": 22,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A right to buy for almost nothing is worth almost the whole share. So the curve never fades away on the left. It stays big, forever.",
+     "do": [
+      {
+       "note": "nf",
+       "x": 400,
+       "y": 405,
+       "text": "the left end never fades to zero",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why Fourier wants a fade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does that matter? The Fourier transform, from the Fourier class, rewrites a curve as a mix of waves. It's the tool we want to use.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a Fourier transform wants a curve that fades at both edges",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 270,
+       "title": "call price against log-strike k",
+       "xd": [
+        -4,
+        1
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "raw",
+       "chart": "c",
+       "pts": [
+        [
+         -4.0,
+         0.9817
+        ],
+        [
+         -3.9,
+         0.9798
+        ],
+        [
+         -3.8,
+         0.9776
+        ],
+        [
+         -3.7,
+         0.9753
+        ],
+        [
+         -3.6,
+         0.9727
+        ],
+        [
+         -3.5,
+         0.9698
+        ],
+        [
+         -3.4,
+         0.9666
+        ],
+        [
+         -3.3,
+         0.9631
+        ],
+        [
+         -3.2,
+         0.9592
+        ],
+        [
+         -3.1,
+         0.955
+        ],
+        [
+         -3.0,
+         0.9502
+        ],
+        [
+         -2.9,
+         0.945
+        ],
+        [
+         -2.8,
+         0.9392
+        ],
+        [
+         -2.7,
+         0.9328
+        ],
+        [
+         -2.6,
+         0.9257
+        ],
+        [
+         -2.5,
+         0.9179
+        ],
+        [
+         -2.4,
+         0.9093
+        ],
+        [
+         -2.3,
+         0.8997
+        ],
+        [
+         -2.2,
+         0.8892
+        ],
+        [
+         -2.1,
+         0.8775
+        ],
+        [
+         -2.0,
+         0.8647
+        ],
+        [
+         -1.9,
+         0.8504
+        ],
+        [
+         -1.8,
+         0.8347
+        ],
+        [
+         -1.7,
+         0.8173
+        ],
+        [
+         -1.6,
+         0.7981
+        ],
+        [
+         -1.5,
+         0.7769
+        ],
+        [
+         -1.4,
+         0.7534
+        ],
+        [
+         -1.3,
+         0.7275
+        ],
+        [
+         -1.2,
+         0.6988
+        ],
+        [
+         -1.1,
+         0.6671
+        ],
+        [
+         -1.0,
+         0.6321
+        ],
+        [
+         -0.9,
+         0.5934
+        ],
+        [
+         -0.8,
+         0.5507
+        ],
+        [
+         -0.7,
+         0.5034
+        ],
+        [
+         -0.6,
+         0.4512
+        ],
+        [
+         -0.5,
+         0.3938
+        ],
+        [
+         -0.4,
+         0.3311
+        ],
+        [
+         -0.3,
+         0.2642
+        ],
+        [
+         -0.2,
+         0.1963
+        ],
+        [
+         -0.1,
+         0.1327
+        ],
+        [
+         0.0,
+         0.0797
+        ],
+        [
+         0.1,
+         0.0415
+        ],
+        [
+         0.2,
+         0.0184
+        ],
+        [
+         0.3,
+         0.0068
+        ],
+        [
+         0.4,
+         0.0021
+        ],
+        [
+         0.5,
+         0.0005
+        ],
+        [
+         0.6,
+         0.0001
+        ],
+        [
+         0.7,
+         0.0
+        ],
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "But it only works cleanly on a curve that dies off at the edges. Mathematicians say square-integrable: the total area under the curve squared has to be finite.",
+     "do": [
+      {
+       "box": "sq",
+       "x": 60,
+       "y": 352,
+       "w": 330,
+       "h": 80,
+       "text": "square-integrable",
+       "sub": "area under the curve² is finite",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Our call price fails that test. Out on the left, it sits near 1 for ever, so the area keeps growing without limit.",
+     "do": [
+      {
+       "gap": "ar",
+       "chart": "c",
+       "top": [
+        [
+         -4.0,
+         0.9817
+        ],
+        [
+         -3.9,
+         0.9798
+        ],
+        [
+         -3.8,
+         0.9776
+        ],
+        [
+         -3.7,
+         0.9753
+        ],
+        [
+         -3.6,
+         0.9727
+        ],
+        [
+         -3.5,
+         0.9698
+        ],
+        [
+         -3.4,
+         0.9666
+        ],
+        [
+         -3.3,
+         0.9631
+        ],
+        [
+         -3.2,
+         0.9592
+        ],
+        [
+         -3.1,
+         0.955
+        ],
+        [
+         -3.0,
+         0.9502
+        ],
+        [
+         -2.9,
+         0.945
+        ],
+        [
+         -2.8,
+         0.9392
+        ],
+        [
+         -2.7,
+         0.9328
+        ],
+        [
+         -2.6,
+         0.9257
+        ],
+        [
+         -2.5,
+         0.9179
+        ],
+        [
+         -2.4,
+         0.9093
+        ],
+        [
+         -2.3,
+         0.8997
+        ],
+        [
+         -2.2,
+         0.8892
+        ],
+        [
+         -2.1,
+         0.8775
+        ],
+        [
+         -2.0,
+         0.8647
+        ],
+        [
+         -1.9,
+         0.8504
+        ],
+        [
+         -1.8,
+         0.8347
+        ],
+        [
+         -1.7,
+         0.8173
+        ],
+        [
+         -1.6,
+         0.7981
+        ],
+        [
+         -1.5,
+         0.7769
+        ],
+        [
+         -1.4,
+         0.7534
+        ],
+        [
+         -1.3,
+         0.7275
+        ],
+        [
+         -1.2,
+         0.6988
+        ],
+        [
+         -1.1,
+         0.6671
+        ],
+        [
+         -1.0,
+         0.6321
+        ]
+       ],
+       "bot": [
+        [
+         -4.0,
+         0
+        ],
+        [
+         -3.9,
+         0
+        ],
+        [
+         -3.8,
+         0
+        ],
+        [
+         -3.7,
+         0
+        ],
+        [
+         -3.6,
+         0
+        ],
+        [
+         -3.5,
+         0
+        ],
+        [
+         -3.4,
+         0
+        ],
+        [
+         -3.3,
+         0
+        ],
+        [
+         -3.2,
+         0
+        ],
+        [
+         -3.1,
+         0
+        ],
+        [
+         -3.0,
+         0
+        ],
+        [
+         -2.9,
+         0
+        ],
+        [
+         -2.8,
+         0
+        ],
+        [
+         -2.7,
+         0
+        ],
+        [
+         -2.6,
+         0
+        ],
+        [
+         -2.5,
+         0
+        ],
+        [
+         -2.4,
+         0
+        ],
+        [
+         -2.3,
+         0
+        ],
+        [
+         -2.2,
+         0
+        ],
+        [
+         -2.1,
+         0
+        ],
+        [
+         -2.0,
+         0
+        ],
+        [
+         -1.9,
+         0
+        ],
+        [
+         -1.8,
+         0
+        ],
+        [
+         -1.7,
+         0
+        ],
+        [
+         -1.6,
+         0
+        ],
+        [
+         -1.5,
+         0
+        ],
+        [
+         -1.4,
+         0
+        ],
+        [
+         -1.3,
+         0
+        ],
+        [
+         -1.2,
+         0
+        ],
+        [
+         -1.1,
+         0
+        ],
+        [
+         -1.0,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.25
+      },
+      {
+       "box": "no",
+       "x": 410,
+       "y": 352,
+       "w": 330,
+       "h": 80,
+       "text": "raw call price: fails",
+       "sub": "the left area never stops",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Notice where the trouble is: the low-strike end, far from the money. Transform this curve directly and the integral blows up, before any FFT can even start.",
+     "speak": "Notice where the trouble is: the low-strike end, far from the money. Transform this curve directly and the integral blows up, before any F F T can even start.",
+     "do": [
+      {
+       "pulse": "ar"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The damping trick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Carr and Madan's fix is simple. Don't transform the raw price. Transform a shrunk version of it.",
+     "do": [
+      {
+       "eq": "dm",
+       "x": 400,
+       "y": 44,
+       "size": 36,
+       "parts": [
+        [
+         "c_T(k) = ",
+         "c"
+        ],
+        [
+         "e^(αk)",
+         "ea",
+         null,
+         true
+        ],
+        [
+         " · C_T(k)",
+         "cc",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Big C is the true call price. Little c is the damped price. And e to the alpha k is the damping factor, with alpha a positive number. The lesson's picture uses 1.5.",
+     "speak": "Big C is the true call price. Little c is the damped price. And e to the alpha k is the damping factor, with alpha a positive number. The lesson's picture uses 1 point five.",
+     "do": [
+      {
+       "reveal": "dm",
+       "part": [
+        "ea",
+        "cc"
+       ]
+      },
+      {
+       "hl": "dm",
+       "part": "ea",
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 300,
+       "title": "raw price, and the damped price (drawn 4× taller)",
+       "xd": [
+        -4,
+        1
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "raw",
+       "chart": "c",
+       "pts": [
+        [
+         -4.0,
+         0.9817
+        ],
+        [
+         -3.9,
+         0.9798
+        ],
+        [
+         -3.8,
+         0.9776
+        ],
+        [
+         -3.7,
+         0.9753
+        ],
+        [
+         -3.6,
+         0.9727
+        ],
+        [
+         -3.5,
+         0.9698
+        ],
+        [
+         -3.4,
+         0.9666
+        ],
+        [
+         -3.3,
+         0.9631
+        ],
+        [
+         -3.2,
+         0.9592
+        ],
+        [
+         -3.1,
+         0.955
+        ],
+        [
+         -3.0,
+         0.9502
+        ],
+        [
+         -2.9,
+         0.945
+        ],
+        [
+         -2.8,
+         0.9392
+        ],
+        [
+         -2.7,
+         0.9328
+        ],
+        [
+         -2.6,
+         0.9257
+        ],
+        [
+         -2.5,
+         0.9179
+        ],
+        [
+         -2.4,
+         0.9093
+        ],
+        [
+         -2.3,
+         0.8997
+        ],
+        [
+         -2.2,
+         0.8892
+        ],
+        [
+         -2.1,
+         0.8775
+        ],
+        [
+         -2.0,
+         0.8647
+        ],
+        [
+         -1.9,
+         0.8504
+        ],
+        [
+         -1.8,
+         0.8347
+        ],
+        [
+         -1.7,
+         0.8173
+        ],
+        [
+         -1.6,
+         0.7981
+        ],
+        [
+         -1.5,
+         0.7769
+        ],
+        [
+         -1.4,
+         0.7534
+        ],
+        [
+         -1.3,
+         0.7275
+        ],
+        [
+         -1.2,
+         0.6988
+        ],
+        [
+         -1.1,
+         0.6671
+        ],
+        [
+         -1.0,
+         0.6321
+        ],
+        [
+         -0.9,
+         0.5934
+        ],
+        [
+         -0.8,
+         0.5507
+        ],
+        [
+         -0.7,
+         0.5034
+        ],
+        [
+         -0.6,
+         0.4512
+        ],
+        [
+         -0.5,
+         0.3938
+        ],
+        [
+         -0.4,
+         0.3311
+        ],
+        [
+         -0.3,
+         0.2642
+        ],
+        [
+         -0.2,
+         0.1963
+        ],
+        [
+         -0.1,
+         0.1327
+        ],
+        [
+         0.0,
+         0.0797
+        ],
+        [
+         0.1,
+         0.0415
+        ],
+        [
+         0.2,
+         0.0184
+        ],
+        [
+         0.3,
+         0.0068
+        ],
+        [
+         0.4,
+         0.0021
+        ],
+        [
+         0.5,
+         0.0005
+        ],
+        [
+         0.6,
+         0.0001
+        ],
+        [
+         0.7,
+         0.0
+        ],
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700,
+       "label": "raw",
+       "lat": [
+        -3.3,
+        0.96
+       ],
+       "ldy": 22
+      }
+     ]
+    },
+    {
+     "say": "On the left, k is very negative, so the factor is tiny. At k of minus 4 it's e to the minus 6, about 0.0025. That crushes 0.98 down to 0.0024.",
+     "speak": "On the left, k is very negative, so the factor is tiny. At k of minus 4 it's e to the minus 6, about nought point nought nought two five. That crushes nought point nine eight down to nought point nought nought two four.",
+     "do": [
+      {
+       "series": "dmp",
+       "chart": "c",
+       "pts": [
+        [
+         -4.0,
+         0.0097
+        ],
+        [
+         -3.9,
+         0.0113
+        ],
+        [
+         -3.8,
+         0.0131
+        ],
+        [
+         -3.7,
+         0.0152
+        ],
+        [
+         -3.6,
+         0.0176
+        ],
+        [
+         -3.5,
+         0.0204
+        ],
+        [
+         -3.4,
+         0.0236
+        ],
+        [
+         -3.3,
+         0.0273
+        ],
+        [
+         -3.2,
+         0.0316
+        ],
+        [
+         -3.1,
+         0.0365
+        ],
+        [
+         -3.0,
+         0.0422
+        ],
+        [
+         -2.9,
+         0.0488
+        ],
+        [
+         -2.8,
+         0.0563
+        ],
+        [
+         -2.7,
+         0.065
+        ],
+        [
+         -2.6,
+         0.075
+        ],
+        [
+         -2.5,
+         0.0863
+        ],
+        [
+         -2.4,
+         0.0994
+        ],
+        [
+         -2.3,
+         0.1143
+        ],
+        [
+         -2.2,
+         0.1312
+        ],
+        [
+         -2.1,
+         0.1504
+        ],
+        [
+         -2.0,
+         0.1722
+        ],
+        [
+         -1.9,
+         0.1968
+        ],
+        [
+         -1.8,
+         0.2244
+        ],
+        [
+         -1.7,
+         0.2553
+        ],
+        [
+         -1.6,
+         0.2896
+        ],
+        [
+         -1.5,
+         0.3275
+        ],
+        [
+         -1.4,
+         0.369
+        ],
+        [
+         -1.3,
+         0.414
+        ],
+        [
+         -1.2,
+         0.462
+        ],
+        [
+         -1.1,
+         0.5125
+        ],
+        [
+         -1.0,
+         0.5642
+        ],
+        [
+         -0.9,
+         0.6154
+        ],
+        [
+         -0.8,
+         0.6634
+        ],
+        [
+         -0.7,
+         0.7047
+        ],
+        [
+         -0.6,
+         0.7338
+        ],
+        [
+         -0.5,
+         0.744
+        ],
+        [
+         -0.4,
+         0.7268
+        ],
+        [
+         -0.3,
+         0.6739
+        ],
+        [
+         -0.2,
+         0.5817
+        ],
+        [
+         -0.1,
+         0.4569
+        ],
+        [
+         0.0,
+         0.3186
+        ],
+        [
+         0.1,
+         0.1928
+        ],
+        [
+         0.2,
+         0.0991
+        ],
+        [
+         0.3,
+         0.0426
+        ],
+        [
+         0.4,
+         0.0151
+        ],
+        [
+         0.5,
+         0.0043
+        ],
+        [
+         0.6,
+         0.001
+        ],
+        [
+         0.7,
+         0.0002
+        ],
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600,
+       "label": "damped × 4",
+       "lat": [
+        -0.5,
+        0.74
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "At k of 0 the factor is exactly 1, so nothing changes there. And on the right, the price was already fading fast. So the damped curve fades at both ends.",
+     "do": [
+      {
+       "hl": "dm"
+      },
+      {
+       "dot": "z",
+       "chart": "c",
+       "at": [
+        -4,
+        0.0097
+       ],
+       "text": "fades left",
+       "dx": 14,
+       "dy": -18,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "dot": "z2",
+       "chart": "c",
+       "at": [
+        1,
+        0.0
+       ],
+       "text": "fades right",
+       "dx": -10,
+       "dy": -22,
+       "anchor": "end",
+       "tone": "green"
+      },
+      {
+       "note": "ok",
+       "x": 400,
+       "y": 410,
+       "text": "damped price: square-integrable ✓",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Shrink it, then undo it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of posting a big poster. You shrink it to fit the envelope, and the other person enlarges it again. The poster itself never changed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "shrink to work with it, then undo the shrink",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "true price",
+       "sub": "C at k = −2: 0.865",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "p2",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "damped",
+       "sub": "× e^(−3) → 0.043",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "note": "ls",
+       "x": 275,
+       "y": 205,
+       "text": "shrink",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Damping is the same. At k of minus 2, the true price 0.865 is multiplied by e to the minus 3, giving 0.043. At the very end, multiply by e to the plus 3, about 20.1, and you're back at 0.865.",
+     "speak": "Damping is the same. At k of minus 2, the true price nought point eight six five is multiplied by e to the minus 3, giving nought point nought four three. At the very end, multiply by e to the plus 3, about 20 point one, and you're back at nought point eight six five.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "undone",
+       "sub": "× e^(+3) → 0.865",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "p2",
+        "p3"
+       ]
+      },
+      {
+       "note": "lu",
+       "x": 525,
+       "y": 205,
+       "text": "undo",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "So alpha is a purely technical device, not an economic one. It doesn't change what a call is worth. It just makes the maths possible.",
+     "do": [
+      {
+       "box": "tech",
+       "x": 100,
+       "y": 230,
+       "w": 600,
+       "h": 90,
+       "text": "α is technical, not economic",
+       "sub": "it never changes what the call is worth",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Undoing it means multiplying by e to the minus alpha k. You'll see that factor again in the final formula.",
+     "do": [
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 375,
+       "size": 34,
+       "tone": "green",
+       "parts": [
+        [
+         "undo:  C = e^(−αk) · c",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The transform, in closed form",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the paper's central result. The Fourier transform of the damped price is called psi, and v is its frequency variable, like the test speeds in the Fourier class.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Carr & Madan's closed form (stated, as published)",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "eq": "num",
+       "x": 450,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "ψ",
+         "psi",
+         "amber"
+        ],
+        [
+         "_T(v) = ",
+         "v"
+        ],
+        [
+         "e^(−rT) · ",
+         "disc",
+         null,
+         true
+        ],
+        [
+         "φ_T",
+         "phi",
+         null,
+         true
+        ],
+        [
+         "( v − (α+1)i )",
+         "arg",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top sits the characteristic function, our model's fingerprint. But it's evaluated at a shifted, complex point: v minus alpha plus one, times i.",
+     "do": [
+      {
+       "reveal": "num",
+       "part": [
+        "phi",
+        "arg"
+       ]
+      },
+      {
+       "hl": "num",
+       "part": [
+        "phi",
+        "arg"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "nm",
+       "x": 610,
+       "y": 150,
+       "text": "the model enters here",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In front, e to the minus r T. That's discounting: it brings the expected payoff back to today's money, as everywhere in option pricing.",
+     "do": [
+      {
+       "reveal": "num",
+       "part": "disc"
+      },
+      {
+       "hl": "num",
+       "part": "disc",
+       "tone": "blue"
+      },
+      {
+       "note": "nd",
+       "x": 330,
+       "y": 150,
+       "text": "discounting",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Underneath, a denominator built only from alpha and v. It falls out of transforming the damped price, and it's the same for every model.",
+     "do": [
+      {
+       "hl": "num"
+      },
+      {
+       "line": "bar",
+       "points": [
+        [
+         150,
+         190
+        ],
+        [
+         740,
+         190
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "eq": "den",
+       "x": 450,
+       "y": 230,
+       "size": 34,
+       "tone": "purple",
+       "parts": [
+        [
+         "α² + α − v² + i(2α+1)v",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "ndn",
+       "x": 450,
+       "y": 275,
+       "text": "the damping denominator: the same for every model",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "With alpha at 1.5 and v at 0, it's 2.25 plus 1.5, which is 3.75. Each piece has a clear job. The lesson states this result as published, rather than deriving it line by line.",
+     "speak": "With alpha at 1 point five and v at 0, it's 2 point two five plus 1 point five, which is 3 point seven five. Each piece has a clear job. The lesson states this result as published, rather than deriving it line by line.",
+     "do": [
+      {
+       "box": "v0",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 100,
+       "text": "α = 1.5, v = 0",
+       "sub": "2.25 + 1.5 − 0 + 0 = 3.75",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the model enters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a test of what you just saw. Suppose you swap Heston for a different model, say Bates, which is Heston plus jumps. Which piece of that formula has to change? Pause and decide.",
+     "ask": {
+      "q": "Swap Heston for Bates. Which piece of ψ has to change?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "swap Heston for Bates: what changes?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "φ at the\nshifted point",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "f2",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "discount\ne^(−rT)",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "f3",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "denominator\nin α and v",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Only the characteristic function. The discounting and the denominator are generic machinery. They don't care which model you use.",
+     "do": [
+      {
+       "sub": "f1",
+       "text": "changes"
+      },
+      {
+       "dim": "f2"
+      },
+      {
+       "dim": "f3"
+      },
+      {
+       "note": "g",
+       "x": 525,
+       "y": 205,
+       "text": "these two never change",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the same pipeline prices Heston, Bates, variance gamma, or Merton's jump model. Plug in a different fingerprint, and everything downstream stays exactly as it was.",
+     "do": [
+      {
+       "chip": "m1",
+       "x": 95,
+       "y": 260,
+       "text": "Heston",
+       "tone": "amber"
+      },
+      {
+       "chip": "m2",
+       "x": 230,
+       "y": 260,
+       "text": "Bates",
+       "tone": "amber"
+      },
+      {
+       "chip": "m3",
+       "x": 395,
+       "y": 260,
+       "text": "variance gamma",
+       "tone": "amber"
+      },
+      {
+       "chip": "m4",
+       "x": 600,
+       "y": 260,
+       "text": "Merton jumps",
+       "tone": "amber"
+      },
+      {
+       "box": "pipe",
+       "x": 160,
+       "y": 320,
+       "w": 480,
+       "h": 90,
+       "text": "same pipeline after φ",
+       "sub": "plug in a fingerprint, get prices",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Back to prices",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "We have the transform. Now turn it back into a price. That's called inverting the transform.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from the transform back to the price",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "inv",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "C_T(k) = ",
+         "k"
+        ],
+        [
+         "e^(−αk)",
+         "ud",
+         null,
+         true
+        ],
+        [
+         " / π ",
+         "pi",
+         null,
+         true
+        ],
+        [
+         " ∫₀^∞ ",
+         "int",
+         null,
+         true
+        ],
+        [
+         "e^(−ivk)",
+         "ker",
+         null,
+         true
+        ],
+        [
+         " ψ(v) dv",
+         "psi",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, e to the minus alpha k. That undoes the damping, just as we promised.",
+     "do": [
+      {
+       "reveal": "inv",
+       "part": [
+        "ud",
+        "pi"
+       ]
+      },
+      {
+       "hl": "inv",
+       "part": "ud",
+       "tone": "green"
+      },
+      {
+       "note": "a",
+       "x": 200,
+       "y": 170,
+       "text": "undo the damping",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then the integral over v, from zero up to infinity, of psi times e to the minus i v k. That's the same inversion kernel as in the Fourier class. By Euler's identity, it packages a cosine and a sine.",
+     "do": [
+      {
+       "reveal": "inv",
+       "part": [
+        "int",
+        "ker",
+        "psi"
+       ]
+      },
+      {
+       "hl": "inv",
+       "part": [
+        "int",
+        "ker",
+        "psi"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "b",
+       "x": 560,
+       "y": 170,
+       "text": "add up waves over every v",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One detail the lesson leaves unwritten. The result comes out as a complex number, and the price is its real part.",
+     "do": [
+      {
+       "hl": "inv"
+      },
+      {
+       "note": "re",
+       "x": 400,
+       "y": 215,
+       "text": "keep the real part of the answer",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "We checked it on our example call. At a strike of 1, this integral gives 0.0797, exactly the Black-Scholes price. But notice: for one strike, it's still just one integral. No faster yet.",
+     "speak": "We checked it on our example call. At a strike of 1, this integral gives nought point nought seven nine seven, exactly the Black Scholes price. But notice: for one strike, it's still just one integral. No faster yet.",
+     "do": [
+      {
+       "box": "one",
+       "x": 60,
+       "y": 260,
+       "w": 330,
+       "h": 100,
+       "text": "strike 1, by the integral",
+       "sub": "0.0797 = Black-Scholes",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "slow",
+       "x": 410,
+       "y": 260,
+       "w": 330,
+       "h": 100,
+       "text": "one strike",
+       "sub": "still one integral",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From an integral to a sum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the move that unlocks the speed. A computer can't integrate over infinitely many values of v. So lay v out on an even grid, with a fixed spacing called eta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "put v on an evenly spaced grid",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         50,
+         150
+        ],
+        [
+         740,
+         150
+        ]
+       ],
+       "width": 2.5
+      },
+      {
+       "line": "tk0",
+       "points": [
+        [
+         60,
+         140
+        ],
+        [
+         60,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk1",
+       "points": [
+        [
+         112,
+         140
+        ],
+        [
+         112,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk2",
+       "points": [
+        [
+         164,
+         140
+        ],
+        [
+         164,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk3",
+       "points": [
+        [
+         216,
+         140
+        ],
+        [
+         216,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk4",
+       "points": [
+        [
+         268,
+         140
+        ],
+        [
+         268,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk5",
+       "points": [
+        [
+         320,
+         140
+        ],
+        [
+         320,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk6",
+       "points": [
+        [
+         372,
+         140
+        ],
+        [
+         372,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk7",
+       "points": [
+        [
+         424,
+         140
+        ],
+        [
+         424,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk8",
+       "points": [
+        [
+         476,
+         140
+        ],
+        [
+         476,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk9",
+       "points": [
+        [
+         528,
+         140
+        ],
+        [
+         528,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk10",
+       "points": [
+        [
+         580,
+         140
+        ],
+        [
+         580,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk11",
+       "points": [
+        [
+         632,
+         140
+        ],
+        [
+         632,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "line": "tk12",
+       "points": [
+        [
+         684,
+         140
+        ],
+        [
+         684,
+         160
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5,
+       "ms": 120
+      },
+      {
+       "note": "eta",
+       "x": 86,
+       "y": 118,
+       "text": "η",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "vl",
+       "x": 760,
+       "y": 150,
+       "text": "v",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now the integral becomes a sum: for each grid point, psi times e to the minus i v k, times the spacing eta. Add them all up.",
+     "do": [
+      {
+       "eq": "sum",
+       "x": 400,
+       "y": 225,
+       "size": 28,
+       "parts": [
+        [
+         "C(k_u) ≈ ",
+         "k"
+        ],
+        [
+         "e^(−αk_u)/π · ",
+         "ud"
+        ],
+        [
+         "Σ",
+         "sig",
+         "amber"
+        ],
+        [
+         " e^(−i v_j k_u) ψ(v_j) η",
+         "rest"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at the shape. A sum of a list of numbers, each times a turning complex arrow. That's exactly the discrete Fourier transform from the Fourier class: X of f equals the sum of x t times e to the minus i two pi f t.",
+     "do": [
+      {
+       "eq": "dft",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "tone": "purple",
+       "parts": [
+        [
+         "X(f) = Σ x_t e^(−i2πft)",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "same",
+       "x": 400,
+       "y": 345,
+       "text": "the same shape as the Fourier class's DFT",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And it's not one strike now. The same sum, read at a whole grid of log-strikes k u, gives a price for every one of them together.",
+     "do": [
+      {
+       "pulse": "sum"
+      },
+      {
+       "note": "all",
+       "x": 400,
+       "y": 400,
+       "text": "u = 1 … N: every strike on the grid at once",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One FFT, every strike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole pipeline. The characteristic function goes in. The damping turns it into psi, which has a clean closed form.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Carr-Madan pipeline",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "q1",
+       "x": 30,
+       "y": 80,
+       "w": 165,
+       "h": 110,
+       "text": "φ_T(u)",
+       "sub": "the model",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "q2",
+       "x": 225,
+       "y": 80,
+       "w": 165,
+       "h": 110,
+       "text": "ψ_T(v)",
+       "sub": "damped, α",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "q1",
+        "q2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then the fast Fourier transform does that big sum, for every strike, in one call. Out comes a whole grid of call prices.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 420,
+       "y": 80,
+       "w": 165,
+       "h": 110,
+       "text": "FFT",
+       "sub": "one call",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "q4",
+       "x": 615,
+       "y": 80,
+       "w": 160,
+       "h": 110,
+       "text": "C(k₁…k_N)",
+       "sub": "every strike",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "q2",
+        "q3"
+       ]
+      },
+      {
+       "arrow": [
+        "q3",
+        "q4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "How fast is fast? The cost grows like N log N, where N is the number of grid points. With 4,096 points, log base two of N is 12. So about 4,096 × 12, which is 49,152 basic steps.",
+     "speak": "How fast is fast? The cost grows like N log N, where N is the number of grid points. With 4,096 points, log base two of N is 12. So about 4,096 times 12, which is 49,152 basic steps.",
+     "do": [
+      {
+       "box": "nl",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 90,
+       "text": "cost ∝ N log N",
+       "sub": "N = 4,096:  4,096 × 12 = 49,152 steps",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Compare that with the old way: a separate numerical integration for every strike, each with its own cost. The FFT shares the work across the whole grid.",
+     "speak": "Compare that with the old way: a separate numerical integration for every strike, each with its own cost. The F F T shares the work across the whole grid.",
+     "do": [
+      {
+       "box": "old",
+       "x": 60,
+       "y": 335,
+       "w": 680,
+       "h": 90,
+       "text": "the old way: N separate integrations",
+       "sub": "one per strike, each with its own cost",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Does it really work?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's check it ourselves. We ran one FFT on our example call, with 4,096 points, a grid spacing eta of 0.25, and alpha of 1.5.",
+     "speak": "Let's check it ourselves. We ran one F F T on our example call, with 4,096 points, a grid spacing eta of nought point two five, and alpha of 1 point five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "our own check: one FFT vs the exact price",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "set",
+       "x": 400,
+       "y": 80,
+       "text": "N = 4,096 · η = 0.25 · α = 1.5",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "h1",
+       "x": 165,
+       "y": 125,
+       "text": "strike",
+       "size": 21
+      },
+      {
+       "note": "h2",
+       "x": 400,
+       "y": 125,
+       "text": "exact (Black-Scholes)",
+       "size": 21
+      },
+      {
+       "note": "h3",
+       "x": 640,
+       "y": 125,
+       "text": "one FFT",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "At a strike of 0.9, the exact price is 0.1359. The FFT gives 0.1359.",
+     "speak": "At a strike of nought point nine, the exact price is nought point one three five nine. The F F T gives nought point one three five nine.",
+     "do": [
+      {
+       "box": "r1a",
+       "x": 80,
+       "y": 145,
+       "w": 170,
+       "h": 60,
+       "text": "0.9",
+       "size": 22
+      },
+      {
+       "box": "r1b",
+       "x": 300,
+       "y": 145,
+       "w": 200,
+       "h": 60,
+       "text": "0.1359",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "r1c",
+       "x": 550,
+       "y": 145,
+       "w": 180,
+       "h": 60,
+       "text": "0.1359",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "At a strike of 1, both say 0.0797. At 1.1, both say 0.0429.",
+     "speak": "At a strike of 1, both say nought point nought seven nine seven. At 1 point one, both say nought point nought four two nine.",
+     "do": [
+      {
+       "box": "r2a",
+       "x": 80,
+       "y": 215,
+       "w": 170,
+       "h": 60,
+       "text": "1.0",
+       "size": 22
+      },
+      {
+       "box": "r2b",
+       "x": 300,
+       "y": 215,
+       "w": 200,
+       "h": 60,
+       "text": "0.0797",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "r2c",
+       "x": 550,
+       "y": 215,
+       "w": 180,
+       "h": 60,
+       "text": "0.0797",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "r3a",
+       "x": 80,
+       "y": 285,
+       "w": 170,
+       "h": 60,
+       "text": "1.1",
+       "size": 22
+      },
+      {
+       "box": "r3b",
+       "x": 300,
+       "y": 285,
+       "w": 200,
+       "h": 60,
+       "text": "0.0429",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "r3c",
+       "x": 550,
+       "y": 285,
+       "w": 180,
+       "h": 60,
+       "text": "0.0429",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And those were just three of the 4,096 prices that single call handed back. The rest of the grid came for free.",
+     "do": [
+      {
+       "note": "free",
+       "x": 400,
+       "y": 390,
+       "text": "3 of the 4,096 prices from one call",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The grid trade-off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a catch in the grid. The spacing eta in v, and the spacing lambda between the strikes you get back, are tied together.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the two spacings are tied together",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 100,
+       "size": 44,
+       "parts": [
+        [
+         "N",
+         "n",
+         "blue"
+        ],
+        [
+         " · ",
+         "d1"
+        ],
+        [
+         "η",
+         "eta",
+         "purple"
+        ],
+        [
+         " · ",
+         "d2"
+        ],
+        [
+         "λ",
+         "lam",
+         "green"
+        ],
+        [
+         " = 2π",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "N is the number of grid points. Eta is the spacing in frequency. Lambda is the spacing in log-strike. Their product is fixed at two pi.",
+     "do": [
+      {
+       "hl": "g",
+       "part": [
+        "n",
+        "eta",
+        "lam"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "nb",
+       "x": 40,
+       "y": 150,
+       "w": 230,
+       "h": 90,
+       "text": "N",
+       "sub": "grid points",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "eb",
+       "x": 285,
+       "y": 150,
+       "w": 230,
+       "h": 90,
+       "text": "η",
+       "sub": "spacing in v",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "lb",
+       "x": 530,
+       "y": 150,
+       "w": 230,
+       "h": 90,
+       "text": "λ",
+       "sub": "spacing in k",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "With N of 4,096 and eta of 0.25, N times eta is 1,024. So lambda is two pi over 1,024, about 0.0061. That's strikes about 0.6% apart.",
+     "speak": "With N of 4,096 and eta of nought point two five, N times eta is 1,024. So lambda is two pi over 1,024, about nought point nought nought six one. That's strikes about nought point six percent apart.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "lv",
+       "x": 100,
+       "y": 260,
+       "w": 600,
+       "h": 80,
+       "text": "λ = 2π / 1,024 ≈ 0.0061",
+       "sub": "strikes about 0.6% apart",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Keep N at 4,096, but you want strikes twice as close together: half the lambda. What has to happen to N times eta, the range of frequencies covered? Pause and decide.",
+     "ask": {
+      "q": "Keep N fixed and halve λ. What happens to N·η, the frequency range?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "It has to double, from 1,024 to 2,048, so eta becomes 0.5. Finer strikes force a wider range of frequencies. Like a sharper zoomed photo, more detail in one place costs you something somewhere else.",
+     "speak": "It has to double, from 1,024 to 2,048, so eta becomes nought point five. Finer strikes force a wider range of frequencies. Like a sharper zoomed photo, more detail in one place costs you something somewhere else.",
+     "do": [
+      {
+       "box": "dbl",
+       "x": 100,
+       "y": 352,
+       "w": 600,
+       "h": 80,
+       "text": "half the λ → N·η doubles: 1,024 → 2,048",
+       "sub": "finer strikes cost a wider frequency range",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: 200 strikes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the desk's job: 200 strikes, at one expiry, 500 parameter sets. The direct route, we worked out, is 100,000 integrations.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "200 strikes × 500 parameter sets",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chart": "b",
+       "x": 60,
+       "y": 70,
+       "w": 400,
+       "h": 350,
+       "title": "pricing calls (same scale)",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        110000
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50000,
+         "50k"
+        ],
+        [
+         100000,
+         "100k"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "direct"
+        ],
+        [
+         2,
+         "FFT"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "bd",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         100000,
+         "100,000",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Carr-Madan needs one FFT call per parameter set. So 500 FFT calls in total. On the same scale, the bar is barely there.",
+     "speak": "Carr Madan needs one F F T call per parameter set. So 500 F F T calls in total. On the same scale, the bar is barely there.",
+     "do": [
+      {
+       "bars": "bf",
+       "chart": "b",
+       "data": [
+        [
+         2,
+         500,
+         "500",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "That's 200 times fewer pricing calls. The factor is exactly the strike count, because that's the dimension the FFT collapses.",
+     "speak": "That's 200 times fewer pricing calls. The factor is exactly the strike count, because that's the dimension the F F T collapses.",
+     "do": [
+      {
+       "box": "x",
+       "x": 490,
+       "y": 90,
+       "w": 270,
+       "h": 100,
+       "text": "200× fewer",
+       "sub": "= the strike count",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "And each FFT is cheap. In practice N is a power of two, like 4,096, even when you only want 200 strikes. The extra grid points are simply thrown away.",
+     "speak": "And each F F T is cheap. In practice N is a power of two, like 4,096, even when you only want 200 strikes. The extra grid points are simply thrown away.",
+     "do": [
+      {
+       "box": "n",
+       "x": 490,
+       "y": 210,
+       "w": 270,
+       "h": 100,
+       "text": "N = 4,096",
+       "sub": "keep 200, drop the rest",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the real speed-up is bigger still: fewer calls, and each call is cheap.",
+     "do": [
+      {
+       "box": "c",
+       "x": 490,
+       "y": 330,
+       "w": 270,
+       "h": 90,
+       "text": "fewer calls,",
+       "sub": "each one cheap",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "More strikes, same calls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the desk wants 1,000 strikes instead of 200, still with 500 parameter sets. How many FFT calls does Carr-Madan need now? Pause and decide.",
+     "speak": "Now the desk wants 1,000 strikes instead of 200, still with 500 parameter sets. How many F F T calls does Carr Madan need now? Pause and decide.",
+     "ask": {
+      "q": "1,000 strikes, 500 parameter sets: how many FFT calls?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "1,000 strikes, 500 parameter sets",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Still 500. One call prices every strike on its grid, so the number of strikes never enters the count. The direct route grows to 500,000 integrations. The gap jumps from 200 times to 1,000 times.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "direct: 1,000 × 500",
+       "sub": "= 500,000 integrations",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "b",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "FFT: still 500 calls",
+       "sub": "1,000× fewer",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Go the other way, to just 10 strikes, and the advantage shrinks to 10 times. That's why it matters most for whole curves, repriced over and over.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 80,
+       "text": "10 strikes: only 10× fewer",
+       "sub": "the gain is the strike count",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A whole surface works the same way. 300 strikes, at each of 6 expiries, with 400 parameter sets, is 720,000 integrations. The FFT needs one call per expiry per set: 2,400. Still 300 times fewer.",
+     "speak": "A whole surface works the same way. 300 strikes, at each of 6 expiries, with 400 parameter sets, is 720,000 integrations. The F F T needs one call per expiry per set: 2,400. Still 300 times fewer.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 110,
+       "text": "surface: 300 strikes × 6 expiries × 400 sets",
+       "sub": "720,000 integrations vs 2,400 FFT calls · 300×",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "An overnight calibration",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the real-world picture. A quant on a volatility desk recalibrates Heston's five parameters every night, against that morning's implied-volatility surface.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the overnight Heston calibration",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chip": "p1",
+       "x": 120,
+       "y": 85,
+       "text": "κ",
+       "tone": "blue"
+      },
+      {
+       "chip": "p2",
+       "x": 250,
+       "y": 85,
+       "text": "θ",
+       "tone": "blue"
+      },
+      {
+       "chip": "p3",
+       "x": 380,
+       "y": 85,
+       "text": "ξ",
+       "tone": "blue"
+      },
+      {
+       "chip": "p4",
+       "x": 510,
+       "y": 85,
+       "text": "ρ",
+       "tone": "blue"
+      },
+      {
+       "chip": "p5",
+       "x": 640,
+       "y": 85,
+       "text": "v₀",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's a few hundred quoted options across several expiries. The optimizer tries thousands of parameter sets, repricing the whole surface each time, and it has to finish before the market opens.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 60,
+       "y": 140,
+       "s": 0.9,
+       "tone": "red",
+       "label": "before the open"
+      },
+      {
+       "box": "w",
+       "x": 220,
+       "y": 150,
+       "w": 540,
+       "h": 90,
+       "text": "a few hundred quotes × thousands of sets",
+       "sub": "repriced in full, every time",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Priced one strike, one integration at a time, the run can simply fail to finish. With one FFT per expiry and parameter set, it becomes a routine batch job.",
+     "speak": "Priced one strike, one integration at a time, the run can simply fail to finish. With one F F T per expiry and parameter set, it becomes a routine batch job.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 220,
+       "y": 260,
+       "w": 540,
+       "h": 80,
+       "text": "one FFT per expiry per set",
+       "sub": "a routine overnight job",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Notice what the FFT is not. It isn't a new pricing model, or a new source of edge. It's the plumbing that makes running the existing model, at that scale, possible at all.",
+     "speak": "Notice what the F F T is not. It isn't a new pricing model, or a new source of edge. It's the plumbing that makes running the existing model, at that scale, possible at all.",
+     "do": [
+      {
+       "note": "pl",
+       "x": 400,
+       "y": 390,
+       "text": "infrastructure, not a new model and not an edge",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The drill: what do you change?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's make that a decision. Last night's run was still going when the desk needed the fit. Here are four fixes. Which one removes the real bottleneck? Pause and pick.",
+     "ask": {
+      "q": "Four fixes. Which one removes the real bottleneck?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the calibration didn't finish: which fix?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 70,
+       "w": 345,
+       "h": 80,
+       "text": "A · switch to Carr-Madan",
+       "sub": "then check it vs direct",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 415,
+       "y": 70,
+       "w": 345,
+       "h": 80,
+       "text": "B · fit only 20 strikes",
+       "sub": "so direct finishes",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 165,
+       "w": 345,
+       "h": 80,
+       "text": "C · loosen the stopping rule",
+       "sub": "try fewer sets",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o4",
+       "x": 415,
+       "y": 165,
+       "w": 345,
+       "h": 80,
+       "text": "D · move local vol too",
+       "sub": "onto the FFT pricer",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A. It removes one integration per strike without changing the model. Then check a handful of its prices against the direct integration, because a bad alpha or grid gives fast, wrong prices.",
+     "do": [
+      {
+       "pulse": "o1"
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 262,
+       "w": 720,
+       "h": 70,
+       "text": "A ✓ fixes the bottleneck; check it: bad α or grid = fast, wrong prices",
+       "tone": "green",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "B fits the model to a sketch of the smile, and the dropped wings are often where the trades are. C stops before the fit converges, and each reprice is still slow. D fails: many local-volatility models have no characteristic function to transform.",
+     "do": [
+      {
+       "cross": "o2"
+      },
+      {
+       "cross": "o3"
+      },
+      {
+       "cross": "o4"
+      },
+      {
+       "box": "a2",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 80,
+       "text": "B: a sketch of the smile · C: wrong factor\nD: no φ, nothing to transform",
+       "tone": "red",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it doesn't apply",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That last option shows the honest boundary. Carr-Madan isn't a universal speed-up for option pricing.",
+     "speak": "That last option shows the honest boundary. Carr Madan isn't a universal speed-up for option pricing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "no characteristic function, no Carr-Madan",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The whole method is built on having the characteristic function in closed form, to plug into psi. Stochastic-volatility and jump models, like Heston, Bates and Merton's, have one.",
+     "do": [
+      {
+       "box": "y",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 110,
+       "text": "has a closed-form φ",
+       "sub": "Heston · Bates · Merton",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "yy",
+       "x": 40,
+       "y": 240,
+       "w": 345,
+       "h": 100,
+       "text": "Carr-Madan FFT",
+       "sub": "the whole strip at once",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "y",
+        "yy"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Many local-volatility models, and most models with no tractable formula for where the price ends up, have none. There's simply nothing to feed in.",
+     "do": [
+      {
+       "box": "n",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 110,
+       "text": "no closed-form φ",
+       "sub": "many local-vol models",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Those fall back to the tools from the numerical integration class: Monte Carlo simulation, or solving a partial differential equation, a PDE. Reaching for the FFT there is a category error, not a workaround.",
+     "speak": "Those fall back to the tools from the numerical integration class: Monte Carlo simulation, or solving a partial differential equation, a P D E. Reaching for the F F T there is a category error, not a workaround.",
+     "do": [
+      {
+       "box": "nn",
+       "x": 415,
+       "y": 240,
+       "w": 345,
+       "h": 100,
+       "text": "Monte Carlo or a PDE",
+       "sub": "the fallback",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "n",
+        "nn"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three things go wrong in practice. First, treating alpha and the grid as free, harmless choices.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where it goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 100,
+       "text": "1 · α and the grid are not free",
+       "sub": "too small: unstable · too large: φ can misbehave · grid needs tuning",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Alpha must be large enough to make the damped price square-integrable. But too large, and the characteristic function's shifted argument can behave badly for some models. Together with the grid trade-off, it's a real tuning job.",
+     "do": [
+      {
+       "pulse": "p1"
+      }
+     ]
+    },
+    {
+     "say": "Second, it only works when a closed-form characteristic function exists. We just saw that.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 185,
+       "w": 720,
+       "h": 100,
+       "text": "2 · needs a closed-form φ",
+       "sub": "otherwise Monte Carlo or a PDE",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, and most important for traders: a fast calibration is still curve-fitting. Speed makes the loop quick. It says nothing about whether the fitted parameters are right, or hold up on new data, or give a trading edge.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 110,
+       "text": "3 · fast is not validated",
+       "sub": "a quick fit can still be a wrong fit",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our desk has",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. The lesson's badge says this is a concept, not built or tested in this repo. We checked the code, and that's still true.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the lesson's badge: concept, not built or tested here",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "There's no Carr-Madan pricer, and no Heston code, anywhere in the desk's models. The only Carr-Madan code is the small script that draws the lesson's own picture.",
+     "speak": "There's no Carr Madan pricer, and no Heston code, anywhere in the desk's models. The only Carr Madan code is the small script that draws the lesson's own picture.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 100,
+       "text": "built: none",
+       "sub": "no Carr-Madan pricer, no Heston code; only the lesson's picture script",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the evidence book has no entry for it. So it hasn't been tested here. That's not a failure. There's no trading claim in it to test: it's a computing tool.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 100,
+       "text": "tested: not tested here",
+       "sub": "no evidence-book entry · a tool, not a trading claim",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Its use for us is understanding. Any smile-fitted price you see from a stochastic-volatility model leans on a calibration that runs fast because of this trick.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 90,
+       "text": "why you'd care",
+       "sub": "smile-fitted model prices rely on this speed",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The raw call price never fades at low strikes, so it has no clean transform. Multiply by e to the alpha k, and it fades at both ends. Undo that at the end, and the price is unchanged.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 90,
+       "text": "damp first: c = e^(αk) · C",
+       "sub": "fades at both ends; undo it at the end",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The damped price's transform psi is a closed form, and the model enters in one place only: its characteristic function, at a shifted point.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "ψ in closed form",
+       "sub": "the model enters only through φ",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Put v on an even grid, and inverting psi is a discrete Fourier transform. One FFT prices the whole strip: 500 calls instead of 100,000 integrations. It needs a closed-form fingerprint, and a fast fit is not a right fit.",
+     "speak": "Put v on an even grid, and inverting psi is a discrete Fourier transform. One F F T prices the whole strip: 500 calls instead of 100,000 integrations. It needs a closed-form fingerprint, and a fast fit is not a right fit.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "one FFT, every strike: 200× fewer calls",
+       "sub": "needs φ · fast is not validated",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live operation counter and practice rounds to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 412,
+       "text": "full lesson: the live counter and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

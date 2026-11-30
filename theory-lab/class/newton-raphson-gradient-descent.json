@@ -1,0 +1,4705 @@
+{
+ "slug": "newton-raphson-gradient-descent",
+ "title": "Newton-Raphson and gradient descent, from scratch",
+ "lesson": "lessons/newton-raphson-gradient-descent.html",
+ "minutes": 19,
+ "blurb": "How a computer finds a bond's yield or an option's implied vol by sliding down tangent lines, and how it walks to the bottom of a bowl. No maths background needed.",
+ "sources": [
+  "lessons/newton-raphson-gradient-descent.html",
+  "js/deskEvidence.js: none (no ledger entry; the lesson is a concept page)",
+  "repo: oi_research_book/scripts/14_iv_surface.py (bisection IV), scripts/oi-profile-gold-history/prep.py (Brent IV), scripts/bias-learner/run.py (Newton/IRLS fit)"
+ ],
+ "scenes": [
+  {
+   "title": "Two questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every yield on a bond screen, and every implied volatility on an options screen, came out of a search. Today you'll learn the two searches behind them.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the number you can't solve for by hand",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Almost every problem in quant finance is one of two questions. The first: what input makes a formula match a number I can see?",
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 90,
+       "w": 340,
+       "h": 120,
+       "text": "What input makes the\nformula match a price?",
+       "sub": "find where it crosses zero",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The second: what input makes a formula as small as possible?",
+     "do": [
+      {
+       "box": "q2",
+       "x": 420,
+       "y": 90,
+       "w": 340,
+       "h": 120,
+       "text": "What input makes the\nformula smallest?",
+       "sub": "find the bottom",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Usually you can't answer either by rearranging the formula. So a computer guesses, checks how wrong it is, and improves the guess, one step at a time. That's called iterating.",
+     "do": [
+      {
+       "box": "n1",
+       "x": 40,
+       "y": 290,
+       "w": 340,
+       "h": 70,
+       "text": "Newton-Raphson",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "box": "n2",
+       "x": 420,
+       "y": 290,
+       "w": 340,
+       "h": 70,
+       "text": "gradient descent",
+       "tone": "purple",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "q1",
+        "n1"
+       ]
+      },
+      {
+       "arrow": [
+        "q2",
+        "n2"
+       ]
+      },
+      {
+       "note": "it",
+       "x": 400,
+       "y": 410,
+       "text": "guess → check → improve → repeat",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The formula you can't flip",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the example we'll use all the way through. A bond is a loan you can buy and sell. This one lasts three years, pays 5 a year, and pays back 100 at the end.",
+     "do": [
+      {
+       "icon": "bond",
+       "name": "scroll",
+       "x": 40,
+       "y": 60,
+       "s": 0.9,
+       "label": "3-year bond",
+       "tone": "blue"
+      },
+      {
+       "chip": "c1",
+       "x": 200,
+       "y": 80,
+       "text": "year 1: 5",
+       "tone": "green"
+      },
+      {
+       "chip": "c2",
+       "x": 370,
+       "y": 80,
+       "text": "year 2: 5",
+       "tone": "green"
+      },
+      {
+       "chip": "c3",
+       "x": 540,
+       "y": 80,
+       "text": "year 3: 5 + 100",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Its price depends on its yield, y: the interest rate that makes those future payments worth today's price. Each payment gets shrunk by how long you wait for it.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 215,
+       "size": 34,
+       "parts": [
+        [
+         "P(y) = ",
+         "l"
+        ],
+        [
+         "5/(1+y)",
+         "a"
+        ],
+        [
+         " + 5/(1+y)²",
+         "b"
+        ],
+        [
+         " + 105/(1+y)³",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "p",
+       "part": [
+        "a",
+        "b",
+        "c"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Going forwards is easy: pick a yield, get a price. But the market hands us the price, 97.50, and asks for the yield. There's no way to rearrange this to get y on its own.",
+     "speak": "Going forwards is easy: pick a yield, get a price. But the market hands us the price, 97 point five nought, and asks for the yield. There's no way to rearrange this to get y on its own.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "box": "fw",
+       "x": 60,
+       "y": 270,
+       "w": 320,
+       "h": 80,
+       "text": "yield → price",
+       "sub": "easy: plug it in",
+       "tone": "green"
+      },
+      {
+       "box": "bk",
+       "x": 420,
+       "y": 270,
+       "w": 320,
+       "h": 80,
+       "text": "price 97.50 → yield?",
+       "sub": "no algebra for it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Options have exactly the same problem. The Black-Scholes formula turns a volatility into a price, not the other way round.",
+     "speak": "Options have exactly the same problem. The Black Scholes formula turns a volatility into a price, not the other way round.",
+     "do": [
+      {
+       "note": "op",
+       "x": 400,
+       "y": 395,
+       "text": "options too: volatility → price is easy, price → volatility is not",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slide down the tangent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a hilly path, and you want the exact spot where it crosses ground level. But you can only see a small slice of the path around you.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 400,
+       "title": "a path, and ground level",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        -1.6,
+        5.2
+       ],
+       "zero": true,
+       "yt": [],
+       "xt": [],
+       "pl": 20
+      },
+      {
+       "series": "kc",
+       "chart": "k",
+       "pts": [
+        [
+         0.5,
+         -0.938
+        ],
+        [
+         0.55,
+         -0.924
+        ],
+        [
+         0.6,
+         -0.91
+        ],
+        [
+         0.65,
+         -0.894
+        ],
+        [
+         0.7,
+         -0.878
+        ],
+        [
+         0.75,
+         -0.859
+        ],
+        [
+         0.8,
+         -0.84
+        ],
+        [
+         0.85,
+         -0.819
+        ],
+        [
+         0.9,
+         -0.797
+        ],
+        [
+         0.95,
+         -0.774
+        ],
+        [
+         1.0,
+         -0.75
+        ],
+        [
+         1.05,
+         -0.724
+        ],
+        [
+         1.1,
+         -0.698
+        ],
+        [
+         1.15,
+         -0.669
+        ],
+        [
+         1.2,
+         -0.64
+        ],
+        [
+         1.25,
+         -0.609
+        ],
+        [
+         1.3,
+         -0.577
+        ],
+        [
+         1.35,
+         -0.544
+        ],
+        [
+         1.4,
+         -0.51
+        ],
+        [
+         1.45,
+         -0.474
+        ],
+        [
+         1.5,
+         -0.438
+        ],
+        [
+         1.55,
+         -0.399
+        ],
+        [
+         1.6,
+         -0.36
+        ],
+        [
+         1.65,
+         -0.319
+        ],
+        [
+         1.7,
+         -0.278
+        ],
+        [
+         1.75,
+         -0.234
+        ],
+        [
+         1.8,
+         -0.19
+        ],
+        [
+         1.85,
+         -0.144
+        ],
+        [
+         1.9,
+         -0.098
+        ],
+        [
+         1.95,
+         -0.049
+        ],
+        [
+         2.0,
+         0.0
+        ],
+        [
+         2.05,
+         0.051
+        ],
+        [
+         2.1,
+         0.103
+        ],
+        [
+         2.15,
+         0.156
+        ],
+        [
+         2.2,
+         0.21
+        ],
+        [
+         2.25,
+         0.266
+        ],
+        [
+         2.3,
+         0.322
+        ],
+        [
+         2.35,
+         0.381
+        ],
+        [
+         2.4,
+         0.44
+        ],
+        [
+         2.45,
+         0.501
+        ],
+        [
+         2.5,
+         0.562
+        ],
+        [
+         2.55,
+         0.626
+        ],
+        [
+         2.6,
+         0.69
+        ],
+        [
+         2.65,
+         0.756
+        ],
+        [
+         2.7,
+         0.823
+        ],
+        [
+         2.75,
+         0.891
+        ],
+        [
+         2.8,
+         0.96
+        ],
+        [
+         2.85,
+         1.031
+        ],
+        [
+         2.9,
+         1.103
+        ],
+        [
+         2.95,
+         1.176
+        ],
+        [
+         3.0,
+         1.25
+        ],
+        [
+         3.05,
+         1.326
+        ],
+        [
+         3.1,
+         1.403
+        ],
+        [
+         3.15,
+         1.481
+        ],
+        [
+         3.2,
+         1.56
+        ],
+        [
+         3.25,
+         1.641
+        ],
+        [
+         3.3,
+         1.722
+        ],
+        [
+         3.35,
+         1.806
+        ],
+        [
+         3.4,
+         1.89
+        ],
+        [
+         3.45,
+         1.976
+        ],
+        [
+         3.5,
+         2.062
+        ],
+        [
+         3.55,
+         2.151
+        ],
+        [
+         3.6,
+         2.24
+        ],
+        [
+         3.65,
+         2.331
+        ],
+        [
+         3.7,
+         2.423
+        ],
+        [
+         3.75,
+         2.516
+        ],
+        [
+         3.8,
+         2.61
+        ],
+        [
+         3.85,
+         2.706
+        ],
+        [
+         3.9,
+         2.802
+        ],
+        [
+         3.95,
+         2.901
+        ],
+        [
+         4.0,
+         3.0
+        ],
+        [
+         4.05,
+         3.101
+        ],
+        [
+         4.1,
+         3.202
+        ],
+        [
+         4.15,
+         3.306
+        ],
+        [
+         4.2,
+         3.41
+        ],
+        [
+         4.25,
+         3.516
+        ],
+        [
+         4.3,
+         3.622
+        ],
+        [
+         4.35,
+         3.731
+        ],
+        [
+         4.4,
+         3.84
+        ],
+        [
+         4.45,
+         3.951
+        ],
+        [
+         4.5,
+         4.062
+        ],
+        [
+         4.55,
+         4.176
+        ],
+        [
+         4.6,
+         4.29
+        ],
+        [
+         4.65,
+         4.406
+        ],
+        [
+         4.7,
+         4.523
+        ],
+        [
+         4.75,
+         4.641
+        ],
+        [
+         4.8,
+         4.76
+        ],
+        [
+         4.85,
+         4.881
+        ],
+        [
+         4.9,
+         5.003
+        ],
+        [
+         4.95,
+         5.126
+        ],
+        [
+         5.0,
+         5.25
+        ]
+       ],
+       "tone": "chalk",
+       "width": 3,
+       "ms": 1400
+      },
+      {
+       "dot": "k0",
+       "chart": "k",
+       "at": [
+        4.5,
+        4.062
+       ],
+       "text": "you are here",
+       "dx": -12,
+       "dy": -14,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So feel how steep the path is right where you stand. Pretend it carries on in a perfectly straight line at that same steepness. That straight line is called the tangent.",
+     "do": [
+      {
+       "series": "kt0",
+       "chart": "k",
+       "pts": [
+        [
+         2.694,
+         0.0
+        ],
+        [
+         5.0,
+         5.188
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2.4,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Walk along the straight line, not the path, until it hits ground level. That's your next guess.",
+     "do": [
+      {
+       "dot": "k1",
+       "chart": "k",
+       "at": [
+        2.694,
+        0
+       ],
+       "text": "next guess",
+       "dx": 0,
+       "dy": 34,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then do it again from there. Close to the crossing, a smooth curve looks almost exactly like its tangent, so every step lands much closer.",
+     "do": [
+      {
+       "series": "kt1",
+       "chart": "k",
+       "pts": [
+        [
+         2.089,
+         0.0
+        ],
+        [
+         3.094,
+         1.354
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "width": 2.2,
+       "ms": 700
+      },
+      {
+       "dot": "k2",
+       "chart": "k",
+       "at": [
+        2.089,
+        0
+       ],
+       "text": "closer still",
+       "dx": -10,
+       "dy": 34,
+       "anchor": "end",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the step",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the same idea in symbols. Call your current guess x n. The curve's height there is f of x n, and its slope is f prime of x n.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where the Newton-Raphson step comes from",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "y = ",
+         "y"
+        ],
+        [
+         "f(xₙ)",
+         "h"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "f′(xₙ)",
+         "s"
+        ],
+        [
+         "·(x − xₙ)",
+         "d"
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": "h",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the tangent line: the height where you stand, plus the slope times how far you move.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": [
+        "s",
+        "d"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "height here + slope × distance moved",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "We want the point where that line hits zero. So set y to zero, and call that point the next guess, x n plus one.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 250,
+       "size": 34,
+       "parts": [
+        [
+         "0",
+         "z",
+         "amber"
+        ],
+        [
+         " = f(xₙ) + f′(xₙ)·(",
+         "m"
+        ],
+        [
+         "xₙ₊₁",
+         "nx",
+         "amber"
+        ],
+        [
+         " − xₙ)",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Solve for it, and out comes the Newton-Raphson step. The next guess is the current guess, minus the height divided by the slope.",
+     "speak": "Solve for it, and out comes the Newton Raphson step. The next guess is the current guess, minus the height divided by the slope.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 360,
+       "size": 44,
+       "tone": "green",
+       "parts": [
+        [
+         "xₙ₊₁ = xₙ − ",
+         "a"
+        ],
+        [
+         "f(xₙ) / f′(xₙ)",
+         "b"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the step",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's read it piece by piece. The height divided by the slope is the correction: how far the tangent's zero sits from where you stand.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 70,
+       "size": 44,
+       "parts": [
+        [
+         "xₙ₊₁",
+         "res"
+        ],
+        [
+         " = xₙ ",
+         "cur"
+        ],
+        [
+         "−",
+         "dir"
+        ],
+        [
+         " f(xₙ) / f′(xₙ)",
+         "cor"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "cor",
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "the correction",
+       "sub": "height ÷ slope",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The minus sign is the direction. Subtracting moves you toward the crossing, not away from it.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "dir",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 285,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "the direction",
+       "sub": "toward the root",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And the result is a new guess. You repeat until the step is tiny, smaller than a tolerance you chose in advance. Then you stop.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "res",
+       "tone": "green"
+      },
+      {
+       "box": "b3",
+       "x": 530,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "the result",
+       "sub": "repeat until tiny",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Notice that we divide by the slope. If the slope is nearly flat, that division blows up. Hold on to that thought, it matters later.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "cor",
+       "tone": "red"
+      },
+      {
+       "box": "w",
+       "x": 120,
+       "y": 300,
+       "w": 560,
+       "h": 90,
+       "text": "slope near zero → huge step",
+       "sub": "the root of every failure",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bond as a crossing",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the bond. Let's turn it into a crossing problem. Define f of y as the model's price minus the market price, 97.50. The yield we want is wherever f equals zero.",
+     "speak": "Back to the bond. Let's turn it into a crossing problem. Define f of y as the model's price minus the market price, 97 point five nought. The yield we want is wherever f equals zero.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 40,
+       "size": 32,
+       "parts": [
+        [
+         "f(y) = P(y) − 97.50",
+         "a",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "chart": "b",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 360,
+       "title": "pricing error: model price − 97.50",
+       "xd": [
+        4,
+        7
+       ],
+       "yd": [
+        -3.5,
+        6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         4,
+         "+4"
+        ]
+       ],
+       "xt": [
+        [
+         4,
+         "4%"
+        ],
+        [
+         5,
+         "5%"
+        ],
+        [
+         6,
+         "6%"
+        ],
+        [
+         7,
+         "7% yield"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "bc",
+       "chart": "b",
+       "pts": [
+        [
+         4.0,
+         5.275
+        ],
+        [
+         4.05,
+         5.134
+        ],
+        [
+         4.1,
+         4.993
+        ],
+        [
+         4.15,
+         4.852
+        ],
+        [
+         4.2,
+         4.712
+        ],
+        [
+         4.25,
+         4.571
+        ],
+        [
+         4.3,
+         4.432
+        ],
+        [
+         4.35,
+         4.292
+        ],
+        [
+         4.4,
+         4.152
+        ],
+        [
+         4.45,
+         4.013
+        ],
+        [
+         4.5,
+         3.874
+        ],
+        [
+         4.55,
+         3.736
+        ],
+        [
+         4.6,
+         3.598
+        ],
+        [
+         4.65,
+         3.459
+        ],
+        [
+         4.7,
+         3.322
+        ],
+        [
+         4.75,
+         3.184
+        ],
+        [
+         4.8,
+         3.047
+        ],
+        [
+         4.85,
+         2.91
+        ],
+        [
+         4.9,
+         2.773
+        ],
+        [
+         4.95,
+         2.636
+        ],
+        [
+         5.0,
+         2.5
+        ],
+        [
+         5.05,
+         2.364
+        ],
+        [
+         5.1,
+         2.228
+        ],
+        [
+         5.15,
+         2.093
+        ],
+        [
+         5.2,
+         1.957
+        ],
+        [
+         5.25,
+         1.822
+        ],
+        [
+         5.3,
+         1.688
+        ],
+        [
+         5.35,
+         1.553
+        ],
+        [
+         5.4,
+         1.419
+        ],
+        [
+         5.45,
+         1.285
+        ],
+        [
+         5.5,
+         1.151
+        ],
+        [
+         5.55,
+         1.018
+        ],
+        [
+         5.6,
+         0.884
+        ],
+        [
+         5.65,
+         0.751
+        ],
+        [
+         5.7,
+         0.618
+        ],
+        [
+         5.75,
+         0.486
+        ],
+        [
+         5.8,
+         0.354
+        ],
+        [
+         5.85,
+         0.222
+        ],
+        [
+         5.9,
+         0.09
+        ],
+        [
+         5.95,
+         -0.042
+        ],
+        [
+         6.0,
+         -0.173
+        ],
+        [
+         6.05,
+         -0.304
+        ],
+        [
+         6.1,
+         -0.435
+        ],
+        [
+         6.15,
+         -0.565
+        ],
+        [
+         6.2,
+         -0.696
+        ],
+        [
+         6.25,
+         -0.826
+        ],
+        [
+         6.3,
+         -0.956
+        ],
+        [
+         6.35,
+         -1.085
+        ],
+        [
+         6.4,
+         -1.215
+        ],
+        [
+         6.45,
+         -1.344
+        ],
+        [
+         6.5,
+         -1.473
+        ],
+        [
+         6.55,
+         -1.601
+        ],
+        [
+         6.6,
+         -1.73
+        ],
+        [
+         6.65,
+         -1.858
+        ],
+        [
+         6.7,
+         -1.986
+        ],
+        [
+         6.75,
+         -2.114
+        ],
+        [
+         6.8,
+         -2.241
+        ],
+        [
+         6.85,
+         -2.368
+        ],
+        [
+         6.9,
+         -2.495
+        ],
+        [
+         6.95,
+         -2.622
+        ],
+        [
+         7.0,
+         -2.749
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Before we compute anything, a question. The bond pays a 5 percent coupon, but it's priced below 100. Is its yield above 5 percent, or below? Pause and decide.",
+     "ask": {
+      "q": "The 5% bond is priced below 100. Is its yield above or below 5%?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 520,
+       "y": 110,
+       "w": 250,
+       "h": 110,
+       "text": "coupon 5%\nprice 97.50",
+       "sub": "above or below 5%?",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Above. At a 5 percent yield, a 5 percent coupon bond is worth exactly 100. This one is cheaper, so buyers are earning more than 5 percent. You can see it on the chart: the curve crosses zero to the right of 5.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "above 5%"
+      },
+      {
+       "dot": "r",
+       "chart": "b",
+       "at": [
+        5.934,
+        0
+       ],
+       "text": "the answer",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 520,
+       "y": 250,
+       "w": 250,
+       "h": 110,
+       "text": "below par\n= yield above coupon",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So start from the natural guess: 5 percent, the coupon rate. The price there is exactly 100, so the error is 100 minus 97.50, which is 2.50.",
+     "speak": "So start from the natural guess: 5 percent, the coupon rate. The price there is exactly 100, so the error is 100 minus 97 point five nought, which is 2 point five nought.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 360,
+       "title": "pricing error: model price − 97.50",
+       "xd": [
+        4,
+        7
+       ],
+       "yd": [
+        -3.5,
+        6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         4,
+         "+4"
+        ]
+       ],
+       "xt": [
+        [
+         4,
+         "4%"
+        ],
+        [
+         5,
+         "5%"
+        ],
+        [
+         6,
+         "6%"
+        ],
+        [
+         7,
+         "7% yield"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "bc",
+       "chart": "b",
+       "pts": [
+        [
+         4.0,
+         5.275
+        ],
+        [
+         4.05,
+         5.134
+        ],
+        [
+         4.1,
+         4.993
+        ],
+        [
+         4.15,
+         4.852
+        ],
+        [
+         4.2,
+         4.712
+        ],
+        [
+         4.25,
+         4.571
+        ],
+        [
+         4.3,
+         4.432
+        ],
+        [
+         4.35,
+         4.292
+        ],
+        [
+         4.4,
+         4.152
+        ],
+        [
+         4.45,
+         4.013
+        ],
+        [
+         4.5,
+         3.874
+        ],
+        [
+         4.55,
+         3.736
+        ],
+        [
+         4.6,
+         3.598
+        ],
+        [
+         4.65,
+         3.459
+        ],
+        [
+         4.7,
+         3.322
+        ],
+        [
+         4.75,
+         3.184
+        ],
+        [
+         4.8,
+         3.047
+        ],
+        [
+         4.85,
+         2.91
+        ],
+        [
+         4.9,
+         2.773
+        ],
+        [
+         4.95,
+         2.636
+        ],
+        [
+         5.0,
+         2.5
+        ],
+        [
+         5.05,
+         2.364
+        ],
+        [
+         5.1,
+         2.228
+        ],
+        [
+         5.15,
+         2.093
+        ],
+        [
+         5.2,
+         1.957
+        ],
+        [
+         5.25,
+         1.822
+        ],
+        [
+         5.3,
+         1.688
+        ],
+        [
+         5.35,
+         1.553
+        ],
+        [
+         5.4,
+         1.419
+        ],
+        [
+         5.45,
+         1.285
+        ],
+        [
+         5.5,
+         1.151
+        ],
+        [
+         5.55,
+         1.018
+        ],
+        [
+         5.6,
+         0.884
+        ],
+        [
+         5.65,
+         0.751
+        ],
+        [
+         5.7,
+         0.618
+        ],
+        [
+         5.75,
+         0.486
+        ],
+        [
+         5.8,
+         0.354
+        ],
+        [
+         5.85,
+         0.222
+        ],
+        [
+         5.9,
+         0.09
+        ],
+        [
+         5.95,
+         -0.042
+        ],
+        [
+         6.0,
+         -0.173
+        ],
+        [
+         6.05,
+         -0.304
+        ],
+        [
+         6.1,
+         -0.435
+        ],
+        [
+         6.15,
+         -0.565
+        ],
+        [
+         6.2,
+         -0.696
+        ],
+        [
+         6.25,
+         -0.826
+        ],
+        [
+         6.3,
+         -0.956
+        ],
+        [
+         6.35,
+         -1.085
+        ],
+        [
+         6.4,
+         -1.215
+        ],
+        [
+         6.45,
+         -1.344
+        ],
+        [
+         6.5,
+         -1.473
+        ],
+        [
+         6.55,
+         -1.601
+        ],
+        [
+         6.6,
+         -1.73
+        ],
+        [
+         6.65,
+         -1.858
+        ],
+        [
+         6.7,
+         -1.986
+        ],
+        [
+         6.75,
+         -2.114
+        ],
+        [
+         6.8,
+         -2.241
+        ],
+        [
+         6.85,
+         -2.368
+        ],
+        [
+         6.9,
+         -2.495
+        ],
+        [
+         6.95,
+         -2.622
+        ],
+        [
+         7.0,
+         -2.749
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 600
+      },
+      {
+       "dot": "d0",
+       "chart": "b",
+       "at": [
+        5,
+        2.5
+       ],
+       "text": "start: 5%, off by 2.50",
+       "dx": 10,
+       "dy": -14,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "box": "e0",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 80,
+       "text": "f(5%) = 2.50",
+       "sub": "100 − 97.50",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The slope there, found by differentiating each payment, is about minus 272.32. The price falls as the yield rises, so the slope is negative.",
+     "speak": "The slope there, found by differentiating each payment, is about minus 272 point three two. The price falls as the yield rises, so the slope is negative.",
+     "do": [
+      {
+       "box": "s0",
+       "x": 520,
+       "y": 180,
+       "w": 250,
+       "h": 80,
+       "text": "slope ≈ −272.32",
+       "sub": "falls as yield rises",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "series": "t0",
+       "chart": "b",
+       "pts": [
+        [
+         4.35,
+         4.27
+        ],
+        [
+         6.3,
+         -1.04
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2.4,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Now take the step. 0.05, minus 2.50 divided by minus 272.32. Two minuses make a plus, so we add 0.00918. The new guess is 5.918 percent.",
+     "speak": "Now take the step. nought point nought five, minus 2 point five nought divided by minus 272 point three two. Two minuses make a plus, so we add nought point nought nought nine one eight. The new guess is 5 point nine one eight percent.",
+     "do": [
+      {
+       "eq": "y1",
+       "x": 400,
+       "y": 40,
+       "size": 30,
+       "parts": [
+        [
+         "y₁ = 0.05 − 2.50 / (−272.32)",
+         "a"
+        ],
+        [
+         " = 5.918%",
+         "b",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "y1",
+       "part": "b"
+      },
+      {
+       "dot": "d1",
+       "chart": "b",
+       "at": [
+        5.918,
+        0
+       ],
+       "text": "5.918%",
+       "dx": 0,
+       "dy": 34,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Look where the tangent landed: almost on top of the true crossing, in one step.",
+     "do": [
+      {
+       "box": "one",
+       "x": 520,
+       "y": 280,
+       "w": 250,
+       "h": 80,
+       "text": "one step:",
+       "sub": "5% → 5.918%",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step two, then done",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Do it again from 5.918 percent. The price there is about 97.5424, so the error is just 0.0424. One step made it about sixty times smaller.",
+     "speak": "Do it again from 5 point nine one eight percent. The price there is about 97 point five four two four, so the error is just nought point nought four two four. One step made it about sixty times smaller.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 70,
+       "w": 330,
+       "h": 96,
+       "text": "at 5.918%: f ≈ 0.0424",
+       "sub": "was 2.50: ~60× smaller",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The slope there is about minus 263.15. Divide the error by it, and the step adds 0.000161. The new guess is 5.934 percent.",
+     "speak": "The slope there is about minus 263 point one five. Divide the error by it, and the step adds nought point nought nought nought one six one. The new guess is 5 point nine three four percent.",
+     "do": [
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 40,
+       "size": 28,
+       "parts": [
+        [
+         "y₂ = 0.05918 + 0.0424 / 263.15",
+         "a"
+        ],
+        [
+         " = 5.934%",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "box": "r2",
+       "x": 30,
+       "y": 186,
+       "w": 330,
+       "h": 96,
+       "text": "slope ≈ −263.15",
+       "sub": "step adds 0.000161",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A third step moves the yield by less than one ten-thousandth of a percent. The price is already within a fraction of a cent of 97.50. The solver reports a yield to maturity of about 5.934 percent.",
+     "speak": "A third step moves the yield by less than one ten-thousandth of a percent. The price is already within a fraction of a cent of 97 point five nought. The solver reports a yield to maturity of about 5 point nine three four percent.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 30,
+       "y": 302,
+       "w": 330,
+       "h": 96,
+       "text": "yield ≈ 5.934%",
+       "sub": "found in three steps",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "chart": "L",
+       "x": 390,
+       "y": 80,
+       "w": 380,
+       "h": 340,
+       "title": "pricing error, log scale",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        7.2
+       ],
+       "yt": [
+        [
+         6,
+         "1"
+        ],
+        [
+         4,
+         "0.01"
+        ],
+        [
+         2,
+         "0.0001"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "start"
+        ],
+        [
+         2,
+         "step 1"
+        ],
+        [
+         3,
+         "step 2"
+        ]
+       ],
+       "pl": 66
+      },
+      {
+       "bars": "lb",
+       "chart": "L",
+       "bw": 56,
+       "data": [
+        [
+         1,
+         6.398,
+         "2.50",
+         "red"
+        ],
+        [
+         2,
+         4.627,
+         "0.0424",
+         "amber"
+        ],
+        [
+         3,
+         1.103,
+         "< 1 cent",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice the pattern. Each error is roughly the square of the one before. That's where the speed comes from.",
+     "do": [
+      {
+       "note": "pat",
+       "x": 580,
+       "y": 64,
+       "text": "errors shrink faster each step",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it's so fast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why so fast? Near the crossing, the gap between a smooth curve and its tangent shrinks with the square of the distance. So each new error is roughly the old error, squared.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "next error ≈ (",
+         "a"
+        ],
+        [
+         "error",
+         "b",
+         "amber"
+        ],
+        [
+         ")²",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Try it yourself. Say a guess is off by 0.1. If the error roughly squares each step, how far off is the next guess? And the one after that? Pause and work it out.",
+     "speak": "Try it yourself. Say a guess is off by nought point one. If the error roughly squares each step, how far off is the next guess? And the one after that? Pause and work it out.",
+     "ask": {
+      "q": "Off by 0.1, and the error squares each step. What are the next two errors?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "s0",
+       "x": 40,
+       "y": 110,
+       "w": 160,
+       "h": 80,
+       "text": "0.1",
+       "sub": "now",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "0.01, then 0.0001, then 0.00000001. The number of correct digits roughly doubles every step. That's called quadratic convergence.",
+     "speak": "nought point nought one, then nought point nought nought nought one, then nought point nought nought nought nought nought nought nought one. The number of correct digits roughly doubles every step. That's called quadratic convergence.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 225,
+       "y": 110,
+       "w": 160,
+       "h": 80,
+       "text": "0.01",
+       "sub": "step 1",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 110,
+       "w": 160,
+       "h": 80,
+       "text": "0.0001",
+       "sub": "step 2",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "box": "s3",
+       "x": 595,
+       "y": 110,
+       "w": 165,
+       "h": 80,
+       "text": "0.00000001",
+       "sub": "step 3",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "s0",
+        "s1"
+       ]
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "note": "nq",
+       "x": 400,
+       "y": 225,
+       "text": "Newton: the error squares (quadratic)",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Compare a method called bisection, which keeps cutting an interval in half. It only ever halves the error, no matter how close it already is. That's called linear convergence.",
+     "do": [
+      {
+       "box": "h0",
+       "x": 40,
+       "y": 270,
+       "w": 160,
+       "h": 80,
+       "text": "0.1",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "box": "h1",
+       "x": 225,
+       "y": 270,
+       "w": 160,
+       "h": 80,
+       "text": "0.05",
+       "tone": "red",
+       "size": 24
+      },
+      {
+       "box": "h2",
+       "x": 410,
+       "y": 270,
+       "w": 160,
+       "h": 80,
+       "text": "0.025",
+       "tone": "red",
+       "size": 24
+      },
+      {
+       "box": "h3",
+       "x": 595,
+       "y": 270,
+       "w": 165,
+       "h": 80,
+       "text": "0.0125",
+       "tone": "red",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "h0",
+        "h1"
+       ]
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ]
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 385,
+       "text": "bisection: the error halves (linear)",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Far from home",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But here's the catch. That speed is only promised once you're already close. Far from the answer, there's no promise at all.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "fast near the answer … and far away?",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "chart": "w",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 360,
+       "title": "pricing error across a wide range of yields",
+       "xd": [
+        -45,
+        55
+       ],
+       "yd": [
+        -75,
+        100
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -50,
+         "−50"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "+50"
+        ],
+        [
+         100,
+         "+100"
+        ]
+       ],
+       "xt": [
+        [
+         -40,
+         "−40%"
+        ],
+        [
+         -20,
+         "−20%"
+        ],
+        [
+         0,
+         "0%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         50,
+         "50% yield"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "wc",
+       "chart": "w",
+       "pts": [
+        [
+         -17,
+         99.42
+        ],
+        [
+         -16,
+         92.69
+        ],
+        [
+         -15,
+         86.28
+        ],
+        [
+         -14,
+         80.15
+        ],
+        [
+         -13,
+         74.31
+        ],
+        [
+         -12,
+         68.72
+        ],
+        [
+         -11,
+         63.37
+        ],
+        [
+         -10,
+         58.26
+        ],
+        [
+         -9,
+         53.37
+        ],
+        [
+         -8,
+         48.68
+        ],
+        [
+         -7,
+         44.2
+        ],
+        [
+         -6,
+         39.89
+        ],
+        [
+         -5,
+         35.77
+        ],
+        [
+         -4,
+         31.81
+        ],
+        [
+         -3,
+         28.02
+        ],
+        [
+         -2,
+         24.37
+        ],
+        [
+         -1,
+         20.87
+        ],
+        [
+         0,
+         17.5
+        ],
+        [
+         1,
+         14.26
+        ],
+        [
+         2,
+         11.15
+        ],
+        [
+         3,
+         8.16
+        ],
+        [
+         4,
+         5.28
+        ],
+        [
+         5,
+         2.5
+        ],
+        [
+         6,
+         -0.17
+        ],
+        [
+         7,
+         -2.75
+        ],
+        [
+         8,
+         -5.23
+        ],
+        [
+         9,
+         -7.63
+        ],
+        [
+         10,
+         -9.93
+        ],
+        [
+         11,
+         -12.16
+        ],
+        [
+         12,
+         -14.31
+        ],
+        [
+         13,
+         -16.39
+        ],
+        [
+         14,
+         -18.39
+        ],
+        [
+         15,
+         -20.33
+        ],
+        [
+         16,
+         -22.2
+        ],
+        [
+         17,
+         -24.02
+        ],
+        [
+         18,
+         -25.77
+        ],
+        [
+         19,
+         -27.46
+        ],
+        [
+         20,
+         -29.1
+        ],
+        [
+         21,
+         -30.68
+        ],
+        [
+         22,
+         -32.22
+        ],
+        [
+         23,
+         -33.7
+        ],
+        [
+         24,
+         -35.14
+        ],
+        [
+         25,
+         -36.54
+        ],
+        [
+         26,
+         -37.89
+        ],
+        [
+         27,
+         -39.2
+        ],
+        [
+         28,
+         -40.47
+        ],
+        [
+         29,
+         -41.71
+        ],
+        [
+         30,
+         -42.9
+        ],
+        [
+         31,
+         -44.06
+        ],
+        [
+         32,
+         -45.19
+        ],
+        [
+         33,
+         -46.28
+        ],
+        [
+         34,
+         -47.35
+        ],
+        [
+         35,
+         -48.38
+        ],
+        [
+         36,
+         -49.38
+        ],
+        [
+         37,
+         -50.35
+        ],
+        [
+         38,
+         -51.3
+        ],
+        [
+         39,
+         -52.22
+        ],
+        [
+         40,
+         -53.11
+        ],
+        [
+         41,
+         -53.98
+        ],
+        [
+         42,
+         -54.83
+        ],
+        [
+         43,
+         -55.65
+        ],
+        [
+         44,
+         -56.45
+        ],
+        [
+         45,
+         -57.23
+        ],
+        [
+         46,
+         -57.99
+        ],
+        [
+         47,
+         -58.73
+        ],
+        [
+         48,
+         -59.45
+        ],
+        [
+         49,
+         -60.15
+        ],
+        [
+         50,
+         -60.83
+        ],
+        [
+         51,
+         -61.5
+        ],
+        [
+         52,
+         -62.15
+        ],
+        [
+         53,
+         -62.78
+        ],
+        [
+         54,
+         -63.4
+        ],
+        [
+         55,
+         -64.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 1200
+      },
+      {
+       "dot": "wr",
+       "chart": "w",
+       "at": [
+        5.934,
+        0
+       ],
+       "text": "answer 5.934%",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's own test. Start the same bond at a wild guess of 50 percent. Where does the first step land? Near 6 percent? Somewhere between 6 and 50? Or right past the answer, at a negative yield? Pause and decide.",
+     "ask": {
+      "q": "Start at 50%. Does the first Newton step land near 6%, between 6% and 50%, or past the answer?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "dot": "w0",
+       "chart": "w",
+       "at": [
+        50,
+        -60.83
+       ],
+       "text": "start: 50%",
+       "dx": -6,
+       "dy": -18,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Past the answer, at about minus 40 percent. At 50 percent the bond is worth only 36.67, so the error is minus 60.83. But the curve is shallow out there, a slope of only about minus 67.4.",
+     "speak": "Past the answer, at about minus 40 percent. At 50 percent the bond is worth only 36 point six seven, so the error is minus 60 point eight three. But the curve is shallow out there, a slope of only about minus 67 point four.",
+     "do": [
+      {
+       "series": "wt",
+       "chart": "w",
+       "pts": [
+        [
+         50,
+         -60.83
+        ],
+        [
+         -40.25,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2.4,
+       "ms": 1100
+      },
+      {
+       "dot": "w1",
+       "chart": "w",
+       "at": [
+        -40.25,
+        0
+       ],
+       "text": "lands at −40.25%",
+       "dx": 4,
+       "dy": -18,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The correction is about 0.90: a jump of ninety percentage points that flies straight past 5.934 percent into a nonsense yield. And the next step lands near minus 23.8 percent, still nowhere near.",
+     "speak": "The correction is about nought point nine nought: a jump of ninety percentage points that flies straight past 5 point nine three four percent into a nonsense yield. And the next step lands near minus 23 point eight percent, still nowhere near.",
+     "do": [
+      {
+       "note": "wn",
+       "x": 520,
+       "y": 120,
+       "text": "next step: about −23.8%",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "wm",
+       "x": 520,
+       "y": 150,
+       "text": "speed near the root is no guarantee far from it",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How Newton fails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every way Newton-Raphson fails comes back to two things: that division by the slope, or the tangent being a poor copy of the curve.",
+     "speak": "Every way Newton Raphson fails comes back to two things: that division by the slope, or the tangent being a poor copy of the curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two ways it breaks",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One: a flat slope. Divide by something close to zero, and the next guess lands somewhere wild, sometimes worse than where you started.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 130,
+       "text": "1. a flat slope near your guess",
+       "sub": "tiny slope → enormous jump → a wild next guess",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Two: a bad starting point. Far from the answer, it can overshoot, bounce between two points forever, or settle on a different crossing, if the curve has more than one.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 130,
+       "text": "2. a bad starting point",
+       "sub": "overshoot · bounce forever · the wrong crossing",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "That's what the minus 40 percent was: a shallow slope and a start that was far too far away.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 410,
+       "text": "the 50% start hit both at once",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Guardrails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So real pricing engines rarely run Newton-Raphson unguarded. They add three guardrails.",
+     "speak": "So real pricing engines rarely run Newton Raphson unguarded. They add three guardrails.",
+     "do": [
+      {
+       "icon": "sh",
+       "name": "shield",
+       "x": 40,
+       "y": 60,
+       "s": 0.9,
+       "label": "guarded solver",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "First, a sensible starting guess: the coupon rate for a bond near 100, or an approximation formula for implied volatility.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 200,
+       "y": 60,
+       "w": 560,
+       "h": 90,
+       "text": "1. a sensible start",
+       "sub": "coupon rate · approximation formula",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Second, a cap on how big any single step is allowed to be.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 200,
+       "y": 170,
+       "w": 560,
+       "h": 90,
+       "text": "2. cap the step size",
+       "sub": "no ninety-point leaps",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Third, a fallback. Keep a range that must contain the answer. If a step ever leaves it, switch to bisection, which is slower but always gets there.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 200,
+       "y": 280,
+       "w": 560,
+       "h": 90,
+       "text": "3. fall back to bisection",
+       "sub": "if a step leaves the safe range",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Newton's speed where it's safe, and a slow method with a guarantee where it isn't.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 410,
+       "text": "fast where it's safe, guaranteed where it isn't",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One task, two disguises",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Bond yields and option volatilities are really the same job. A pricing formula, P, takes an input you can't see, called theta, and gives a price. The market gives you one price. Find the theta that matches.",
+     "do": [
+      {
+       "eq": "th",
+       "x": 400,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "θₙ₊₁ = θₙ − ",
+         "a"
+        ],
+        [
+         "(P(θₙ) − P_mkt)",
+         "b"
+        ],
+        [
+         " / ",
+         "c"
+        ],
+        [
+         "P′(θₙ)",
+         "d"
+        ]
+       ]
+      },
+      {
+       "hl": "th",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The top is the pricing error. The bottom is the slope: how sensitive the price is to the input.",
+     "do": [
+      {
+       "hl": "th",
+       "part": "d",
+       "tone": "blue"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 115,
+       "text": "error ÷ sensitivity",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For a bond, theta is the yield, and the slope is tied to the bond's duration, which measures how sensitive its price is to the yield.",
+     "do": [
+      {
+       "hl": "th"
+      },
+      {
+       "box": "bd",
+       "x": 40,
+       "y": 160,
+       "w": 340,
+       "h": 130,
+       "text": "bond",
+       "sub": "θ = yield · slope ≈ duration",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "For an option, theta is the volatility, and the slope is called vega: how much the option's price moves when volatility moves.",
+     "do": [
+      {
+       "box": "od",
+       "x": 420,
+       "y": 160,
+       "w": 340,
+       "h": 130,
+       "text": "option",
+       "sub": "θ = volatility · slope = vega",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That's why every implied-volatility solver in practice is some version of Newton-Raphson, or a close cousin, run on the pricing formula.",
+     "speak": "That's why every implied-volatility solver in practice is some version of Newton Raphson, or a close cousin, run on the pricing formula.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 350,
+       "text": "every implied vol and yield is a root-finder's output",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Options trade as prices, but traders compare them as implied volatilities. Bonds trade as prices, but are compared as yields. Neither flip has a formula.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "traded as prices, compared as vols and yields",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Once Black-Scholes was in use, implied volatilities were backed out by iteration. In 1982, Manaster and Koehler gave a starting value that guarantees Newton-Raphson converges for Black-Scholes.",
+     "speak": "Once Black Scholes was in use, implied volatilities were backed out by iteration. In 1982, Manaster and Koehler gave a starting value that guarantees Newton Raphson converges for Black Scholes.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "1982 · Manaster & Koehler",
+       "sub": "a starting value that guarantees convergence",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Each step divides the pricing error by vega. So it's fast near the money, and needs care in the wings, the far-away strikes, where vega is tiny. Jäckel's paper, Let's Be Rational, from 2015, is a modern refinement.",
+     "speak": "Each step divides the pricing error by vega. So it's fast near the money, and needs care in the wings, the far-away strikes, where vega is tiny. Yeckel's paper, Let's Be Rational, from 2015, is a modern refinement.",
+     "do": [
+      {
+       "box": "j",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 90,
+       "text": "2015 · Jäckel, 'Let's Be Rational'",
+       "sub": "a modern refinement",
+       "tone": "blue",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "With many inputs at once, gradient methods do the same job: calibrating models like Heston or SABR to a whole volatility surface, fitting a curve, or training a machine-learning model.",
+     "speak": "With many inputs at once, gradient methods do the same job: calibrating models like Heston or sabre to a whole volatility surface, fitting a curve, or training a machine-learning model.",
+     "do": [
+      {
+       "box": "gm",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 90,
+       "text": "many inputs → gradient methods",
+       "sub": "Heston · SABR · curve fits · machine learning",
+       "tone": "purple",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The 400% strikes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how it goes wrong, in an illustrative example rather than a dated event. A job solves the implied volatility for every strike on an options chain. Near the money, each one takes two or three steps.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative calibration morning",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "near the money",
+       "sub": "2-3 steps, fine",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "But far out of the money, options barely react to volatility, so vega is tiny. Three strikes come back at about 400 percent, and one never converges. The surface is due out in ten minutes.",
+     "do": [
+      {
+       "box": "bad",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "deep out of the money",
+       "sub": "vega tiny → 400% vols",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "What would you do? Publish as is? Raise the iteration cap? Re-solve those strikes with guardrails and flag them? Or drop them? Pause and decide.",
+     "ask": {
+      "q": "Three strikes at 400% vol. Publish, raise the cap, re-solve with guards, or drop them?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 70,
+       "text": "A. publish as is",
+       "size": 21
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 70,
+       "text": "B. raise the iteration cap",
+       "size": 21
+      },
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 290,
+       "w": 340,
+       "h": 70,
+       "text": "C. re-solve with guards",
+       "size": 21
+      },
+      {
+       "box": "c4",
+       "x": 420,
+       "y": 290,
+       "w": 340,
+       "h": 70,
+       "text": "D. drop the three strikes",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "C. Cap the step, stay inside a sane range, fall back to bisection or Brent's method, and flag anything outside a plausible band for a human to check.",
+     "do": [
+      {
+       "pulse": "c3"
+      },
+      {
+       "note": "ck",
+       "x": 400,
+       "y": 325,
+       "text": "✓",
+       "size": 30,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Publishing bends the smile for every model that reads the surface. More steps don't fix a step that's the wrong size. And dropping the strikes hides the problem, right where tail risk lives.",
+     "do": [
+      {
+       "cross": "c1"
+      },
+      {
+       "cross": "c2"
+      },
+      {
+       "dim": "c4"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 405,
+       "text": "a 400% vol here is a solver artifact, not a market signal",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Downhill, blindfolded",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second question: where is a formula smallest? Picture a hilly landscape, and you're blindfolded. You can't see the valley, but you can feel which way is downhill under your feet.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 40,
+       "y": 60,
+       "s": 0.9,
+       "label": "blindfolded",
+       "tone": "purple"
+      },
+      {
+       "note": "t",
+       "x": 470,
+       "y": 90,
+       "text": "feel the slope, step downhill, repeat",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "That feel is the gradient. Strictly, the gradient points uphill, the direction of steepest increase. So you step the opposite way.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 200,
+       "size": 42,
+       "parts": [
+        [
+         "xₙ₊₁ = xₙ ",
+         "a"
+        ],
+        [
+         "−",
+         "m"
+        ],
+        [
+         " α",
+         "al"
+        ],
+        [
+         " ∇f(xₙ)",
+         "gr"
+        ]
+       ]
+      },
+      {
+       "hl": "g",
+       "part": [
+        "m",
+        "gr"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 255,
+       "text": "∇f = the gradient (the slope); minus = go downhill",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "How far do you step? That's alpha, the learning rate: a fixed fraction you choose in advance. It's the one knob you get.",
+     "do": [
+      {
+       "hl": "g",
+       "part": "al",
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 290,
+       "text": "α = the learning rate, chosen in advance",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why not just use Newton? You could: the bottom is where the slope is zero, a crossing problem. But with many inputs, the full curvature is often too expensive to compute and invert at every step. Gradient descent is the cheap option.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "c",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 80,
+       "text": "cheap: only needs the slope",
+       "sub": "no curvature to compute",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Down a bowl",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's try it on a bowl. f of x is x minus 3, squared. Its bottom is obviously at 3. Its slope is 2 times x minus 3.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 40,
+       "size": 30,
+       "parts": [
+        [
+         "f(x) = (x − 3)²",
+         "a"
+        ],
+        [
+         "   slope f′(x) = 2(x − 3)",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "chart": "bw",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 360,
+       "title": "the bowl f(x) = (x − 3)²",
+       "xd": [
+        -0.5,
+        6.5
+       ],
+       "yd": [
+        0,
+        10
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "bc",
+       "chart": "bw",
+       "pts": [
+        [
+         -0.1,
+         9.61
+        ],
+        [
+         0.0,
+         9.0
+        ],
+        [
+         0.1,
+         8.41
+        ],
+        [
+         0.2,
+         7.84
+        ],
+        [
+         0.3,
+         7.29
+        ],
+        [
+         0.4,
+         6.76
+        ],
+        [
+         0.5,
+         6.25
+        ],
+        [
+         0.6,
+         5.76
+        ],
+        [
+         0.7,
+         5.29
+        ],
+        [
+         0.8,
+         4.84
+        ],
+        [
+         0.9,
+         4.41
+        ],
+        [
+         1.0,
+         4.0
+        ],
+        [
+         1.1,
+         3.61
+        ],
+        [
+         1.2,
+         3.24
+        ],
+        [
+         1.3,
+         2.89
+        ],
+        [
+         1.4,
+         2.56
+        ],
+        [
+         1.5,
+         2.25
+        ],
+        [
+         1.6,
+         1.96
+        ],
+        [
+         1.7,
+         1.69
+        ],
+        [
+         1.8,
+         1.44
+        ],
+        [
+         1.9,
+         1.21
+        ],
+        [
+         2.0,
+         1.0
+        ],
+        [
+         2.1,
+         0.81
+        ],
+        [
+         2.2,
+         0.64
+        ],
+        [
+         2.3,
+         0.49
+        ],
+        [
+         2.4,
+         0.36
+        ],
+        [
+         2.5,
+         0.25
+        ],
+        [
+         2.6,
+         0.16
+        ],
+        [
+         2.7,
+         0.09
+        ],
+        [
+         2.8,
+         0.04
+        ],
+        [
+         2.9,
+         0.01
+        ],
+        [
+         3.0,
+         0.0
+        ],
+        [
+         3.1,
+         0.01
+        ],
+        [
+         3.2,
+         0.04
+        ],
+        [
+         3.3,
+         0.09
+        ],
+        [
+         3.4,
+         0.16
+        ],
+        [
+         3.5,
+         0.25
+        ],
+        [
+         3.6,
+         0.36
+        ],
+        [
+         3.7,
+         0.49
+        ],
+        [
+         3.8,
+         0.64
+        ],
+        [
+         3.9,
+         0.81
+        ],
+        [
+         4.0,
+         1.0
+        ],
+        [
+         4.1,
+         1.21
+        ],
+        [
+         4.2,
+         1.44
+        ],
+        [
+         4.3,
+         1.69
+        ],
+        [
+         4.4,
+         1.96
+        ],
+        [
+         4.5,
+         2.25
+        ],
+        [
+         4.6,
+         2.56
+        ],
+        [
+         4.7,
+         2.89
+        ],
+        [
+         4.8,
+         3.24
+        ],
+        [
+         4.9,
+         3.61
+        ],
+        [
+         5.0,
+         4.0
+        ],
+        [
+         5.1,
+         4.41
+        ],
+        [
+         5.2,
+         4.84
+        ],
+        [
+         5.3,
+         5.29
+        ],
+        [
+         5.4,
+         5.76
+        ],
+        [
+         5.5,
+         6.25
+        ],
+        [
+         5.6,
+         6.76
+        ],
+        [
+         5.7,
+         7.29
+        ],
+        [
+         5.8,
+         7.84
+        ],
+        [
+         5.9,
+         8.41
+        ],
+        [
+         6.0,
+         9.0
+        ],
+        [
+         6.1,
+         9.61
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 1200
+      },
+      {
+       "dot": "bm",
+       "chart": "bw",
+       "at": [
+        3,
+        0
+       ],
+       "text": "bottom",
+       "dx": 34,
+       "dy": -30,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Start at 0, with a learning rate of 0.3. Each step is 0.3 times the slope, so we move by 0.6 times x minus 3.",
+     "speak": "Start at 0, with a learning rate of nought point three. Each step is nought point three times the slope, so we move by nought point six times x minus 3.",
+     "do": [
+      {
+       "box": "r",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 80,
+       "text": "α = 0.3",
+       "sub": "step = 0.6 × (x − 3)",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "dot": "g0",
+       "chart": "bw",
+       "at": [
+        0.0,
+        9.0
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "From 0, we jump to 1.8. Then 2.52, then 2.808, then 2.923.",
+     "speak": "From 0, we jump to 1 point eight. Then 2 point five two, then 2 point eight nought eight, then 2 point nine two three.",
+     "do": [
+      {
+       "series": "gp",
+       "chart": "bw",
+       "pts": [
+        [
+         0.0,
+         9.0
+        ],
+        [
+         1.8,
+         1.44
+        ],
+        [
+         2.52,
+         0.23
+        ],
+        [
+         2.808,
+         0.037
+        ],
+        [
+         2.923,
+         0.006
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 1400
+      },
+      {
+       "dot": "g1",
+       "chart": "bw",
+       "at": [
+        1.8,
+        1.44
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "g2",
+       "chart": "bw",
+       "at": [
+        2.52,
+        0.23
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "g3",
+       "chart": "bw",
+       "at": [
+        2.808,
+        0.037
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "g4",
+       "chart": "bw",
+       "at": [
+        2.923,
+        0.006
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "xs",
+       "x": 520,
+       "y": 180,
+       "w": 250,
+       "h": 80,
+       "text": "x: 0 → 1.8 → 2.52",
+       "sub": "→ 2.808 → 2.923",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The height drops from 9 to 1.44, then 0.23, 0.037, and 0.0059. Each step multiplies the distance to 3 by 0.4. Steady, but it only shrinks by a fixed ratio. It never squares the error the way Newton does.",
+     "speak": "The height drops from 9 to 1 point four four, then nought point two three, nought point nought three seven, and nought point nought nought five nine. Each step multiplies the distance to 3 by nought point four. Steady, but it only shrinks by a fixed ratio. It never squares the error the way Newton does.",
+     "do": [
+      {
+       "box": "fs",
+       "x": 520,
+       "y": 280,
+       "w": 250,
+       "h": 80,
+       "text": "f: 9 → 1.44 → 0.23",
+       "sub": "→ 0.037 → 0.0059",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "note": "lin",
+       "x": 645,
+       "y": 400,
+       "text": "distance × 0.4 each step",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The one knob",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why 0.4? Rewrite the step, and it says: the new distance from 3 equals 1 minus 2 alpha, times the old distance. With alpha at 0.3, that's 1 minus 0.6, which is 0.4.",
+     "speak": "Why nought point four? Rewrite the step, and it says: the new distance from 3 equals 1 minus 2 alpha, times the old distance. With alpha at nought point three, that's 1 minus nought point six, which is nought point four.",
+     "do": [
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 44,
+       "size": 34,
+       "parts": [
+        [
+         "xₙ₊₁ − 3 = ",
+         "a"
+        ],
+        [
+         "(1 − 2α)",
+         "f",
+         "amber"
+        ],
+        [
+         " · (xₙ − 3)",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So here's a question. What learning rate makes that factor exactly zero? And what happens then? Pause and decide.",
+     "ask": {
+      "q": "What learning rate makes (1 − 2α) zero, and what happens then?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "k",
+       "part": "f",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Alpha equals 0.5. The factor is zero, so from any start, the very next step lands exactly on 3.",
+     "speak": "Alpha equals nought point five. The factor is zero, so from any start, the very next step lands exactly on 3.",
+     "do": [
+      {
+       "hl": "k"
+      },
+      {
+       "box": "a5",
+       "x": 30,
+       "y": 90,
+       "w": 250,
+       "h": 76,
+       "text": "α = 0.5",
+       "sub": "factor 0: one step",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Between 0.5 and 1, the factor is negative. You flip sides every step, but still close in. At 1 or more, each bounce is as big or bigger, and you never settle.",
+     "speak": "Between nought point five and 1, the factor is negative. You flip sides every step, but still close in. At 1 or more, each bounce is as big or bigger, and you never settle.",
+     "do": [
+      {
+       "box": "a8",
+       "x": 30,
+       "y": 186,
+       "w": 250,
+       "h": 76,
+       "text": "α = 0.8",
+       "sub": "factor −0.6: zigzag in",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "a11",
+       "x": 30,
+       "y": 282,
+       "w": 250,
+       "h": 76,
+       "text": "α = 1.1",
+       "sub": "factor −1.2: blows up",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "chart": "z",
+       "x": 296,
+       "y": 80,
+       "w": 474,
+       "h": 350,
+       "title": "from x = 0: α = 0.8 vs α = 1.1",
+       "xd": [
+        -2,
+        8.5
+       ],
+       "yd": [
+        0,
+        28
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "zc",
+       "chart": "z",
+       "pts": [
+        [
+         -2.0,
+         25.0
+        ],
+        [
+         -1.9,
+         24.01
+        ],
+        [
+         -1.8,
+         23.04
+        ],
+        [
+         -1.7,
+         22.09
+        ],
+        [
+         -1.6,
+         21.16
+        ],
+        [
+         -1.5,
+         20.25
+        ],
+        [
+         -1.4,
+         19.36
+        ],
+        [
+         -1.3,
+         18.49
+        ],
+        [
+         -1.2,
+         17.64
+        ],
+        [
+         -1.1,
+         16.81
+        ],
+        [
+         -1.0,
+         16.0
+        ],
+        [
+         -0.9,
+         15.21
+        ],
+        [
+         -0.8,
+         14.44
+        ],
+        [
+         -0.7,
+         13.69
+        ],
+        [
+         -0.6,
+         12.96
+        ],
+        [
+         -0.5,
+         12.25
+        ],
+        [
+         -0.4,
+         11.56
+        ],
+        [
+         -0.3,
+         10.89
+        ],
+        [
+         -0.2,
+         10.24
+        ],
+        [
+         -0.1,
+         9.61
+        ],
+        [
+         0.0,
+         9.0
+        ],
+        [
+         0.1,
+         8.41
+        ],
+        [
+         0.2,
+         7.84
+        ],
+        [
+         0.3,
+         7.29
+        ],
+        [
+         0.4,
+         6.76
+        ],
+        [
+         0.5,
+         6.25
+        ],
+        [
+         0.6,
+         5.76
+        ],
+        [
+         0.7,
+         5.29
+        ],
+        [
+         0.8,
+         4.84
+        ],
+        [
+         0.9,
+         4.41
+        ],
+        [
+         1.0,
+         4.0
+        ],
+        [
+         1.1,
+         3.61
+        ],
+        [
+         1.2,
+         3.24
+        ],
+        [
+         1.3,
+         2.89
+        ],
+        [
+         1.4,
+         2.56
+        ],
+        [
+         1.5,
+         2.25
+        ],
+        [
+         1.6,
+         1.96
+        ],
+        [
+         1.7,
+         1.69
+        ],
+        [
+         1.8,
+         1.44
+        ],
+        [
+         1.9,
+         1.21
+        ],
+        [
+         2.0,
+         1.0
+        ],
+        [
+         2.1,
+         0.81
+        ],
+        [
+         2.2,
+         0.64
+        ],
+        [
+         2.3,
+         0.49
+        ],
+        [
+         2.4,
+         0.36
+        ],
+        [
+         2.5,
+         0.25
+        ],
+        [
+         2.6,
+         0.16
+        ],
+        [
+         2.7,
+         0.09
+        ],
+        [
+         2.8,
+         0.04
+        ],
+        [
+         2.9,
+         0.01
+        ],
+        [
+         3.0,
+         0.0
+        ],
+        [
+         3.1,
+         0.01
+        ],
+        [
+         3.2,
+         0.04
+        ],
+        [
+         3.3,
+         0.09
+        ],
+        [
+         3.4,
+         0.16
+        ],
+        [
+         3.5,
+         0.25
+        ],
+        [
+         3.6,
+         0.36
+        ],
+        [
+         3.7,
+         0.49
+        ],
+        [
+         3.8,
+         0.64
+        ],
+        [
+         3.9,
+         0.81
+        ],
+        [
+         4.0,
+         1.0
+        ],
+        [
+         4.1,
+         1.21
+        ],
+        [
+         4.2,
+         1.44
+        ],
+        [
+         4.3,
+         1.69
+        ],
+        [
+         4.4,
+         1.96
+        ],
+        [
+         4.5,
+         2.25
+        ],
+        [
+         4.6,
+         2.56
+        ],
+        [
+         4.7,
+         2.89
+        ],
+        [
+         4.8,
+         3.24
+        ],
+        [
+         4.9,
+         3.61
+        ],
+        [
+         5.0,
+         4.0
+        ],
+        [
+         5.1,
+         4.41
+        ],
+        [
+         5.2,
+         4.84
+        ],
+        [
+         5.3,
+         5.29
+        ],
+        [
+         5.4,
+         5.76
+        ],
+        [
+         5.5,
+         6.25
+        ],
+        [
+         5.6,
+         6.76
+        ],
+        [
+         5.7,
+         7.29
+        ],
+        [
+         5.8,
+         7.84
+        ],
+        [
+         5.9,
+         8.41
+        ],
+        [
+         6.0,
+         9.0
+        ],
+        [
+         6.1,
+         9.61
+        ],
+        [
+         6.2,
+         10.24
+        ],
+        [
+         6.3,
+         10.89
+        ],
+        [
+         6.4,
+         11.56
+        ],
+        [
+         6.5,
+         12.25
+        ],
+        [
+         6.6,
+         12.96
+        ],
+        [
+         6.7,
+         13.69
+        ],
+        [
+         6.8,
+         14.44
+        ],
+        [
+         6.9,
+         15.21
+        ],
+        [
+         7.0,
+         16.0
+        ],
+        [
+         7.1,
+         16.81
+        ],
+        [
+         7.2,
+         17.64
+        ],
+        [
+         7.3,
+         18.49
+        ],
+        [
+         7.4,
+         19.36
+        ],
+        [
+         7.5,
+         20.25
+        ],
+        [
+         7.6,
+         21.16
+        ],
+        [
+         7.7,
+         22.09
+        ],
+        [
+         7.8,
+         23.04
+        ],
+        [
+         7.9,
+         24.01
+        ],
+        [
+         8.0,
+         25.0
+        ],
+        [
+         8.1,
+         26.01
+        ],
+        [
+         8.2,
+         27.04
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2.4,
+       "ms": 600
+      },
+      {
+       "series": "z8",
+       "chart": "z",
+       "pts": [
+        [
+         0.0,
+         9.0
+        ],
+        [
+         4.8,
+         3.24
+        ],
+        [
+         1.92,
+         1.166
+        ],
+        [
+         3.648,
+         0.42
+        ],
+        [
+         2.611,
+         0.151
+        ],
+        [
+         3.233,
+         0.054
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.2,
+       "ms": 1200
+      },
+      {
+       "series": "z11",
+       "chart": "z",
+       "pts": [
+        [
+         0.0,
+         9.0
+        ],
+        [
+         6.6,
+         12.96
+        ],
+        [
+         -1.32,
+         18.662
+        ],
+        [
+         8.184,
+         26.874
+        ]
+       ],
+       "tone": "red",
+       "width": 2.2,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Too small, and it's safe but slow. Too big, and it overshoots and can diverge. There is no free lunch: the rate has to be tuned to the problem.",
+     "do": [
+      {
+       "note": "e",
+       "x": 155,
+       "y": 400,
+       "text": "no free lunch",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Newton for minimums",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Newton's method for optimisation is the bridge between the two ideas. Instead of a hand-picked alpha, it uses the curvature, the second derivative. With many inputs, that's a table called the Hessian, H.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 60,
+       "size": 42,
+       "parts": [
+        [
+         "xₙ₊₁ = xₙ − ",
+         "a"
+        ],
+        [
+         "H⁻¹",
+         "h",
+         "amber"
+        ],
+        [
+         " ∇f(xₙ)",
+         "g"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 115,
+       "text": "H⁻¹ = one over the curvature, in place of α",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For our bowl, the curvature is 2 everywhere. One over 2 is 0.5: exactly the perfect learning rate we just found. One step to the bottom. That's not a coincidence.",
+     "speak": "For our bowl, the curvature is 2 everywhere. One over 2 is nought point five: exactly the perfect learning rate we just found. One step to the bottom. That's not a coincidence.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 90,
+       "text": "bowl: curvature 2 → step 1/2 = α of 0.5",
+       "sub": "Newton reads the curvature instead of guessing it",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "On other shapes it still usually needs far fewer steps than gradient descent. But with p inputs, H is a p by p table to build and invert at every step.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 80,
+       "text": "fewer steps, but each one costs a p × p table",
+       "tone": "blue",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "With millions of inputs, that's out of reach. That's why large machine-learning models still train with gradient descent and its cousins.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 395,
+       "text": "millions of parameters → gradient descent stays the workhorse",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, almost nobody hand-codes a bare loop for live pricing. Quant libraries offer a single solve implied vol or solve yield function, with the guardrails built in.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 90,
+       "text": "one 'solve implied vol' function",
+       "sub": "start guess · step cap · iteration cap · fallback",
+       "tone": "blue",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "A common starting guess is yesterday's solved answer, called a warm start.",
+     "do": [
+      {
+       "note": "ws",
+       "x": 400,
+       "y": 175,
+       "text": "warm start: begin from yesterday's answer",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Plain gradient descent has a family of refinements. Momentum smooths out the bouncing. Methods such as AdaGrad, RMSProp and Adam adjust alpha separately for each input.",
+     "speak": "Plain gradient descent has a family of refinements. Momentum smooths out the bouncing. Methods such as Ada Grad, R M S Prop and Adam adjust alpha separately for each input.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 90,
+       "text": "momentum · AdaGrad · RMSProp · Adam",
+       "sub": "a step size tuned per parameter",
+       "tone": "purple",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "And quasi-Newton methods, such as BFGS and L-BFGS, build up the useful part of the curvature as they go, without ever forming the full Hessian. Much of Newton's speed, without its full cost.",
+     "speak": "And quasi-Newton methods, such as B F G S and L B F G S, build up the useful part of the curvature as they go, without ever forming the full Hessian. Much of Newton's speed, without its full cost.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 90,
+       "text": "quasi-Newton: BFGS · L-BFGS",
+       "sub": "curvature approximated on the way",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four mistakes people make. One: trusting the answer without checking it's plausible. A negative volatility can still be a valid root. Fast convergence isn't the same as the answer you wanted.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 110,
+       "text": "1. trusting the output",
+       "sub": "fast ≠ the answer you wanted",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: picking one learning rate and never revisiting it. A rate that suits one problem can be far too big or too small for another.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 110,
+       "text": "2. one fixed α forever",
+       "sub": "re-tune it per problem",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three. A researcher's gradient descent converges, and the slope at the end is zero. Have they found the lowest point there is? Pause and decide.",
+     "ask": {
+      "q": "Gradient descent converged and the slope is zero. Is it guaranteed to be the lowest point?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "3. slope zero = best?",
+       "sub": "…",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "No. A zero slope only means flat. It could be a small dip, a peak, or a saddle. Only on a convex function is every dip the lowest one, and that's the next lesson.",
+     "do": [
+      {
+       "sub": "m3",
+       "text": "no: maybe just a local dip"
+      }
+     ]
+    },
+    {
+     "say": "And four: forgetting that Newton's curvature table becomes impossible to build when the model has millions of inputs.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "4. ignoring Hessian cost",
+       "sub": "infeasible at millions of inputs",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 360,
+       "text": "converging is not the same as being right",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our repo actually does",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. The lesson's badge says this is a concept, not built or tested in this repo. On the building part, that's out of date.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the lesson's badge: concept, not built or tested here",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 96,
+       "text": "built: implied vols from option settlement prices",
+       "sub": "bisection (OI research book) · Brent's method (gold OI history)",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Our options research does back implied volatilities out of exchange settlement prices. It uses the safe bracketing methods the lesson recommends as a fallback: plain bisection in the OI research book, and Brent's method for the gold option history.",
+     "speak": "Our options research does back implied volatilities out of exchange settlement prices. It uses the safe bracketing methods the lesson recommends as a fallback: plain bisection in the O I research book, and Brent's method for the gold option history.",
+     "do": [
+      {
+       "pulse": "b1"
+      }
+     ]
+    },
+    {
+     "say": "It also throws away solved vols outside a set range, the same plausibility guard the lesson describes. And Newton's method itself appears too: the bias-learner models are fitted with Newton steps, guarded by halving the step when it fails to improve.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 186,
+       "w": 350,
+       "h": 110,
+       "text": "plausibility band",
+       "sub": "out-of-range vols dropped",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "b3",
+       "x": 410,
+       "y": 186,
+       "w": 350,
+       "h": 110,
+       "text": "Newton steps",
+       "sub": "bias-model fits, step-halving",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "What isn't there is a desk test, and there's no entry for it in the evidence book. That's fair: a solver is a tool, not a trading signal.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 40,
+       "y": 316,
+       "w": 720,
+       "h": 90,
+       "text": "desk test: none, and none needed",
+       "sub": "a solver is plumbing, not a signal",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Newton-Raphson follows the tangent line down to zero. Near the answer the error squares each step, so the bond's yield took two steps. Far away, it can fly off.",
+     "speak": "Let's recap. Newton Raphson follows the tangent line down to zero. Near the answer the error squares each step, so the bond's yield took two steps. Far away, it can fly off.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 90,
+       "text": "Newton-Raphson: follow the tangent to zero",
+       "sub": "fast near the answer, wild far away",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Bond yields and implied volatilities are the same task in disguise: find the input that makes a pricing formula match the market price. Real solvers guard the step.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "yields and implied vols: the same inverse problem",
+       "sub": "guard it: start, cap, fallback, plausibility",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Gradient descent steps a fixed fraction downhill. The learning rate has to be tuned, and Newton's method for optimisation uses curvature to pick the step for you, at a cost.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "gradient descent: step downhill by α",
+       "sub": "tune α, or pay for curvature (Newton)",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the try-it-yourself bond calculator and a learning-rate slider to play with. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 412,
+       "text": "full lesson: the bond calculator and the learning-rate slider",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

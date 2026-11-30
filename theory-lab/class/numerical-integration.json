@@ -1,0 +1,5896 @@
+{
+ "slug": "numerical-integration",
+ "title": "Numerical integration, from scratch",
+ "lesson": "lessons/numerical-integration.html",
+ "minutes": 19,
+ "blurb": "Why prices are areas, how trapezoids and Simpson's parabolas measure them, and why many dimensions force Monte Carlo. No maths background needed.",
+ "sources": [
+  "lessons/numerical-integration.html",
+  "js/deskEvidence.js: ou-bands-fx-crosses",
+  "repo: js/ouOptimal.js (adaptive Simpson), MD files/FX_FACTOR_V2_TEST.md §5"
+ ],
+ "scenes": [
+  {
+   "title": "A price is an area",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a surprising fact. Lots of numbers in finance, a price, a probability, an expected value, are secretly the same thing: an area under a curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "underneath the finance words: an area under a curve",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chart": "b",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 250,
+       "title": "the bell curve: how likely each outcome is",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "bc",
+       "chart": "b",
+       "pts": [
+        [
+         -3.0,
+         0.00443
+        ],
+        [
+         -2.9333,
+         0.0054
+        ],
+        [
+         -2.8667,
+         0.00655
+        ],
+        [
+         -2.8,
+         0.00792
+        ],
+        [
+         -2.7333,
+         0.00952
+        ],
+        [
+         -2.6667,
+         0.0114
+        ],
+        [
+         -2.6,
+         0.01358
+        ],
+        [
+         -2.5333,
+         0.01612
+        ],
+        [
+         -2.4667,
+         0.01904
+        ],
+        [
+         -2.4,
+         0.02239
+        ],
+        [
+         -2.3333,
+         0.02622
+        ],
+        [
+         -2.2667,
+         0.03057
+        ],
+        [
+         -2.2,
+         0.03547
+        ],
+        [
+         -2.1333,
+         0.04099
+        ],
+        [
+         -2.0667,
+         0.04715
+        ],
+        [
+         -2.0,
+         0.05399
+        ],
+        [
+         -1.9333,
+         0.06155
+        ],
+        [
+         -1.8667,
+         0.06987
+        ],
+        [
+         -1.8,
+         0.07895
+        ],
+        [
+         -1.7333,
+         0.08882
+        ],
+        [
+         -1.6667,
+         0.09948
+        ],
+        [
+         -1.6,
+         0.11092
+        ],
+        [
+         -1.5333,
+         0.12313
+        ],
+        [
+         -1.4667,
+         0.13608
+        ],
+        [
+         -1.4,
+         0.14973
+        ],
+        [
+         -1.3333,
+         0.16401
+        ],
+        [
+         -1.2667,
+         0.17886
+        ],
+        [
+         -1.2,
+         0.19419
+        ],
+        [
+         -1.1333,
+         0.20989
+        ],
+        [
+         -1.0667,
+         0.22586
+        ],
+        [
+         -1.0,
+         0.24197
+        ],
+        [
+         -0.9333,
+         0.25808
+        ],
+        [
+         -0.8667,
+         0.27404
+        ],
+        [
+         -0.8,
+         0.28969
+        ],
+        [
+         -0.7333,
+         0.30488
+        ],
+        [
+         -0.6667,
+         0.31945
+        ],
+        [
+         -0.6,
+         0.33322
+        ],
+        [
+         -0.5333,
+         0.34605
+        ],
+        [
+         -0.4667,
+         0.35778
+        ],
+        [
+         -0.4,
+         0.36827
+        ],
+        [
+         -0.3333,
+         0.37738
+        ],
+        [
+         -0.2667,
+         0.38501
+        ],
+        [
+         -0.2,
+         0.39104
+        ],
+        [
+         -0.1333,
+         0.39541
+        ],
+        [
+         -0.0667,
+         0.39806
+        ],
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.0667,
+         0.39806
+        ],
+        [
+         0.1333,
+         0.39541
+        ],
+        [
+         0.2,
+         0.39104
+        ],
+        [
+         0.2667,
+         0.38501
+        ],
+        [
+         0.3333,
+         0.37738
+        ],
+        [
+         0.4,
+         0.36827
+        ],
+        [
+         0.4667,
+         0.35778
+        ],
+        [
+         0.5333,
+         0.34605
+        ],
+        [
+         0.6,
+         0.33322
+        ],
+        [
+         0.6667,
+         0.31945
+        ],
+        [
+         0.7333,
+         0.30488
+        ],
+        [
+         0.8,
+         0.28969
+        ],
+        [
+         0.8667,
+         0.27404
+        ],
+        [
+         0.9333,
+         0.25808
+        ],
+        [
+         1.0,
+         0.24197
+        ],
+        [
+         1.0667,
+         0.22586
+        ],
+        [
+         1.1333,
+         0.20989
+        ],
+        [
+         1.2,
+         0.19419
+        ],
+        [
+         1.2667,
+         0.17886
+        ],
+        [
+         1.3333,
+         0.16401
+        ],
+        [
+         1.4,
+         0.14973
+        ],
+        [
+         1.4667,
+         0.13608
+        ],
+        [
+         1.5333,
+         0.12313
+        ],
+        [
+         1.6,
+         0.11092
+        ],
+        [
+         1.6667,
+         0.09948
+        ],
+        [
+         1.7333,
+         0.08882
+        ],
+        [
+         1.8,
+         0.07895
+        ],
+        [
+         1.8667,
+         0.06987
+        ],
+        [
+         1.9333,
+         0.06155
+        ],
+        [
+         2.0,
+         0.05399
+        ],
+        [
+         2.0667,
+         0.04715
+        ],
+        [
+         2.1333,
+         0.04099
+        ],
+        [
+         2.2,
+         0.03547
+        ],
+        [
+         2.2667,
+         0.03057
+        ],
+        [
+         2.3333,
+         0.02622
+        ],
+        [
+         2.4,
+         0.02239
+        ],
+        [
+         2.4667,
+         0.01904
+        ],
+        [
+         2.5333,
+         0.01612
+        ],
+        [
+         2.6,
+         0.01358
+        ],
+        [
+         2.6667,
+         0.0114
+        ],
+        [
+         2.7333,
+         0.00952
+        ],
+        [
+         2.8,
+         0.00792
+        ],
+        [
+         2.8667,
+         0.00655
+        ],
+        [
+         2.9333,
+         0.0054
+        ],
+        [
+         3.0,
+         0.00443
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "This bell curve shows how likely each outcome is. The chance that an outcome lands between 0 and 1 is exactly the shaded area.",
+     "do": [
+      {
+       "gap": "ba",
+       "chart": "b",
+       "top": [
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.05,
+         0.39844
+        ],
+        [
+         0.1,
+         0.39695
+        ],
+        [
+         0.15,
+         0.39448
+        ],
+        [
+         0.2,
+         0.39104
+        ],
+        [
+         0.25,
+         0.38667
+        ],
+        [
+         0.3,
+         0.38139
+        ],
+        [
+         0.35,
+         0.37524
+        ],
+        [
+         0.4,
+         0.36827
+        ],
+        [
+         0.45,
+         0.36053
+        ],
+        [
+         0.5,
+         0.35207
+        ],
+        [
+         0.55,
+         0.34294
+        ],
+        [
+         0.6,
+         0.33322
+        ],
+        [
+         0.65,
+         0.32297
+        ],
+        [
+         0.7,
+         0.31225
+        ],
+        [
+         0.75,
+         0.30114
+        ],
+        [
+         0.8,
+         0.28969
+        ],
+        [
+         0.85,
+         0.27798
+        ],
+        [
+         0.9,
+         0.26609
+        ],
+        [
+         0.95,
+         0.25406
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "bot": [
+        [
+         0.0,
+         0
+        ],
+        [
+         0.05,
+         0
+        ],
+        [
+         0.1,
+         0
+        ],
+        [
+         0.15,
+         0
+        ],
+        [
+         0.2,
+         0
+        ],
+        [
+         0.25,
+         0
+        ],
+        [
+         0.3,
+         0
+        ],
+        [
+         0.35,
+         0
+        ],
+        [
+         0.4,
+         0
+        ],
+        [
+         0.45,
+         0
+        ],
+        [
+         0.5,
+         0
+        ],
+        [
+         0.55,
+         0
+        ],
+        [
+         0.6,
+         0
+        ],
+        [
+         0.65,
+         0
+        ],
+        [
+         0.7,
+         0
+        ],
+        [
+         0.75,
+         0
+        ],
+        [
+         0.8,
+         0
+        ],
+        [
+         0.85,
+         0
+        ],
+        [
+         0.9,
+         0
+        ],
+        [
+         0.95,
+         0
+        ],
+        [
+         1.0,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.35
+      },
+      {
+       "dot": "bd",
+       "chart": "b",
+       "at": [
+        1.05,
+        0.36
+       ],
+       "text": "area = chance of landing\nbetween 0 and 1",
+       "dx": 10,
+       "dy": -10,
+       "anchor": "start",
+       "r": 0.1
+      }
+     ]
+    },
+    {
+     "say": "An option's fair value is its expected payoff: every possible payoff, weighted by how likely it is, all added up. That's an area too. Mathematicians call an area like this an integral.",
+     "do": [
+      {
+       "box": "o",
+       "x": 40,
+       "y": 335,
+       "w": 350,
+       "h": 90,
+       "text": "option price",
+       "sub": "expected payoff = an area",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Expected shortfall, the average loss in the worst tail, is the same again: an average over the tail of the curve.",
+     "do": [
+      {
+       "box": "es",
+       "x": 410,
+       "y": 335,
+       "w": 350,
+       "h": 90,
+       "text": "expected shortfall",
+       "sub": "average over the loss tail",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the formula runs out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For the simple textbook case, calculus hands you the area as a formula. That's why Black-Scholes is a clean expression, not a number a computer has to grind out.",
+     "speak": "For the simple textbook case, calculus hands you the area as a formula. That's why Black Scholes is a clean expression, not a number a computer has to grind out.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 100,
+       "text": "the textbook case",
+       "sub": "a formula: Black-Scholes",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But make the payoff exotic, or use a curve with no neat formula, and the shortcut is gone. Now the area has to be estimated with numbers. That's numerical integration.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 100,
+       "text": "exotic payoff, odd curve",
+       "sub": "no formula left",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "There are two families of tool. The first lays down a fixed, evenly spaced grid and adds up the pieces. That's called quadrature. The second picks its points at random. That's Monte Carlo.",
+     "do": [
+      {
+       "box": "q",
+       "x": 40,
+       "y": 220,
+       "w": 340,
+       "h": 100,
+       "text": "1. a fixed grid",
+       "sub": "trapezoidal rule, Simpson's rule",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "m",
+       "x": 420,
+       "y": 220,
+       "w": 340,
+       "h": 100,
+       "text": "2. random points",
+       "sub": "Monte Carlo",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "b",
+        "q"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "m"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "By the end you'll see they're secretly doing the same job, and why that decides which one a desk reaches for.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "both answer one question: average height × width",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quick history. In 1977, Phelim Boyle brought Monte Carlo to option pricing.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 55,
+       "w": 720,
+       "h": 80,
+       "text": "1977 · Boyle: Monte Carlo prices options",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "In 1995, Paskov and Traub priced a mortgage-backed security with three hundred and sixty dimensions, supplied by Goldman Sachs. They used carefully structured quasi-random points, and it ran far faster than ordinary random draws.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 40,
+       "y": 147,
+       "w": 720,
+       "h": 80,
+       "text": "1995 · Paskov & Traub: 360 dimensions",
+       "sub": "structured quasi-random points beat plain random draws",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "For one-dimensional pricing integrals, like the ones in the Heston model, Gauss quadrature, a rule dating from 1814, became the usual choice.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 239,
+       "w": 720,
+       "h": 80,
+       "text": "Gauss quadrature (1814)",
+       "sub": "the usual tool for 1-D integrals like Heston's",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And in 2016, the Basel market-risk rules, called FRTB, swapped 99% value at risk for 97.5% expected shortfall: a tail integral. So how that tail gets integrated now feeds straight into a bank's capital.",
+     "speak": "And in 2016, the Basel market-risk rules, called F R T B, swapped 99 percent value at risk for 97 point five percent expected shortfall: a tail integral. So how that tail gets integrated now feeds straight into a bank's capital.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 40,
+       "y": 331,
+       "w": 720,
+       "h": 80,
+       "text": "2016 · FRTB: 99% VaR → 97.5% expected shortfall",
+       "sub": "the tail integral sets capital",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slice it into strips",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The oldest trick is wonderfully simple. A curved area is hard to measure. A shape with straight edges is easy.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "bell curve from 0 to 2",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "cc",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.0333,
+         0.39872
+        ],
+        [
+         0.0667,
+         0.39806
+        ],
+        [
+         0.1,
+         0.39695
+        ],
+        [
+         0.1333,
+         0.39541
+        ],
+        [
+         0.1667,
+         0.39344
+        ],
+        [
+         0.2,
+         0.39104
+        ],
+        [
+         0.2333,
+         0.38823
+        ],
+        [
+         0.2667,
+         0.38501
+        ],
+        [
+         0.3,
+         0.38139
+        ],
+        [
+         0.3333,
+         0.37738
+        ],
+        [
+         0.3667,
+         0.37301
+        ],
+        [
+         0.4,
+         0.36827
+        ],
+        [
+         0.4333,
+         0.36319
+        ],
+        [
+         0.4667,
+         0.35778
+        ],
+        [
+         0.5,
+         0.35207
+        ],
+        [
+         0.5333,
+         0.34605
+        ],
+        [
+         0.5667,
+         0.33977
+        ],
+        [
+         0.6,
+         0.33322
+        ],
+        [
+         0.6333,
+         0.32644
+        ],
+        [
+         0.6667,
+         0.31945
+        ],
+        [
+         0.7,
+         0.31225
+        ],
+        [
+         0.7333,
+         0.30488
+        ],
+        [
+         0.7667,
+         0.29736
+        ],
+        [
+         0.8,
+         0.28969
+        ],
+        [
+         0.8333,
+         0.28191
+        ],
+        [
+         0.8667,
+         0.27404
+        ],
+        [
+         0.9,
+         0.26609
+        ],
+        [
+         0.9333,
+         0.25808
+        ],
+        [
+         0.9667,
+         0.25003
+        ],
+        [
+         1.0,
+         0.24197
+        ],
+        [
+         1.0333,
+         0.23391
+        ],
+        [
+         1.0667,
+         0.22586
+        ],
+        [
+         1.1,
+         0.21785
+        ],
+        [
+         1.1333,
+         0.20989
+        ],
+        [
+         1.1667,
+         0.202
+        ],
+        [
+         1.2,
+         0.19419
+        ],
+        [
+         1.2333,
+         0.18647
+        ],
+        [
+         1.2667,
+         0.17886
+        ],
+        [
+         1.3,
+         0.17137
+        ],
+        [
+         1.3333,
+         0.16401
+        ],
+        [
+         1.3667,
+         0.15679
+        ],
+        [
+         1.4,
+         0.14973
+        ],
+        [
+         1.4333,
+         0.14282
+        ],
+        [
+         1.4667,
+         0.13608
+        ],
+        [
+         1.5,
+         0.12952
+        ],
+        [
+         1.5333,
+         0.12313
+        ],
+        [
+         1.5667,
+         0.11693
+        ],
+        [
+         1.6,
+         0.11092
+        ],
+        [
+         1.6333,
+         0.1051
+        ],
+        [
+         1.6667,
+         0.09948
+        ],
+        [
+         1.7,
+         0.09405
+        ],
+        [
+         1.7333,
+         0.08882
+        ],
+        [
+         1.7667,
+         0.08379
+        ],
+        [
+         1.8,
+         0.07895
+        ],
+        [
+         1.8333,
+         0.07431
+        ],
+        [
+         1.8667,
+         0.06987
+        ],
+        [
+         1.9,
+         0.06562
+        ],
+        [
+         1.9333,
+         0.06155
+        ],
+        [
+         1.9667,
+         0.05768
+        ],
+        [
+         2.0,
+         0.05399
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "So chop the area into thin vertical strips. Each strip is narrow enough that the curve barely bends inside it.",
+     "do": [
+      {
+       "gap": "sg0",
+       "chart": "c",
+       "top": [
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.5,
+         0.35207
+        ]
+       ],
+       "bot": [
+        [
+         0.0,
+         0
+        ],
+        [
+         0.5,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st0",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.5,
+         0.35207
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "gap": "sg1",
+       "chart": "c",
+       "top": [
+        [
+         0.5,
+         0.35207
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         0
+        ],
+        [
+         1.0,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st1",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         0.35207
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "gap": "sg2",
+       "chart": "c",
+       "top": [
+        [
+         1.0,
+         0.24197
+        ],
+        [
+         1.5,
+         0.12952
+        ]
+       ],
+       "bot": [
+        [
+         1.0,
+         0
+        ],
+        [
+         1.5,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st2",
+       "chart": "c",
+       "pts": [
+        [
+         1.0,
+         0.24197
+        ],
+        [
+         1.5,
+         0.12952
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "gap": "sg3",
+       "chart": "c",
+       "top": [
+        [
+         1.5,
+         0.12952
+        ],
+        [
+         2.0,
+         0.05399
+        ]
+       ],
+       "bot": [
+        [
+         1.5,
+         0
+        ],
+        [
+         2.0,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st3",
+       "chart": "c",
+       "pts": [
+        [
+         1.5,
+         0.12952
+        ],
+        [
+         2.0,
+         0.05399
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "series": "sv0",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0
+        ],
+        [
+         0.0,
+         0.39894
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv1",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         0.5,
+         0.35207
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv2",
+       "chart": "c",
+       "pts": [
+        [
+         1.0,
+         0
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv3",
+       "chart": "c",
+       "pts": [
+        [
+         1.5,
+         0
+        ],
+        [
+         1.5,
+         0.12952
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv4",
+       "chart": "c",
+       "pts": [
+        [
+         2.0,
+         0
+        ],
+        [
+         2.0,
+         0.05399
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      }
+     ]
+    },
+    {
+     "say": "Now draw a straight line across the top of each strip. Every strip becomes a trapezoid, a shape from school geometry.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 520,
+       "y": 70,
+       "w": 250,
+       "h": 90,
+       "text": "straight top",
+       "sub": "→ a trapezoid",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add up the strips and you have a very good stand-in for the true area. The thinner the strips, the closer you get. That's the trapezoidal rule.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 520,
+       "y": 185,
+       "w": 250,
+       "h": 90,
+       "text": "add them up",
+       "sub": "≈ the true area",
+       "tone": "blue"
+      },
+      {
+       "box": "k3",
+       "x": 520,
+       "y": 300,
+       "w": 250,
+       "h": 90,
+       "text": "thinner strips",
+       "sub": "→ closer answer",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If you watched the class on limits and integrals, it's the same thin-slices idea. This time we stop at a handful of slices and get a number.",
+     "do": [
+      {
+       "note": "k4",
+       "x": 645,
+       "y": 420,
+       "text": "same idea as the integrals class",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One strip: a trapezoid",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Zoom in on one strip. Its width is called h, the step size. Its left side is the curve's height at the left edge, written f of x i. Its right side is the height at the next point along.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "Areaᵢ ≈ ",
+         "l"
+        ],
+        [
+         "(f(xᵢ) + f(xᵢ₊₁)) / 2",
+         "avg",
+         null,
+         true
+        ],
+        [
+         " · h",
+         "w",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "line": "lb",
+       "points": [
+        [
+         170,
+         400
+        ],
+        [
+         450,
+         400
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "ll",
+       "points": [
+        [
+         170,
+         400
+        ],
+        [
+         170,
+         170
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "line": "lr",
+       "points": [
+        [
+         450,
+         400
+        ],
+        [
+         450,
+         250
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "line": "lc",
+       "points": [
+        [
+         170.0,
+         170.0
+        ],
+        [
+         184.0,
+         169.9
+        ],
+        [
+         198.0,
+         170.0
+        ],
+        [
+         212.0,
+         170.2
+        ],
+        [
+         226.0,
+         170.7
+        ],
+        [
+         240.0,
+         171.6
+        ],
+        [
+         254.0,
+         173.0
+        ],
+        [
+         268.0,
+         174.8
+        ],
+        [
+         282.0,
+         177.3
+        ],
+        [
+         296.0,
+         180.3
+        ],
+        [
+         310.0,
+         184.0
+        ],
+        [
+         324.0,
+         188.3
+        ],
+        [
+         338.0,
+         193.3
+        ],
+        [
+         352.0,
+         198.8
+        ],
+        [
+         366.0,
+         205.0
+        ],
+        [
+         380.0,
+         211.6
+        ],
+        [
+         394.0,
+         218.7
+        ],
+        [
+         408.0,
+         226.2
+        ],
+        [
+         422.0,
+         234.0
+        ],
+        [
+         436.0,
+         241.9
+        ],
+        [
+         450.0,
+         250.0
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2.4
+      },
+      {
+       "note": "nl",
+       "x": 160,
+       "y": 290,
+       "text": "f(xᵢ)",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "end"
+      },
+      {
+       "note": "nr",
+       "x": 460,
+       "y": 330,
+       "text": "f(xᵢ₊₁)",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "nh",
+       "x": 310.0,
+       "y": 424,
+       "text": "h",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Replace the curve with a straight line between the two tops. The area of that shape is the average of the two heights: left plus right, over two.",
+     "do": [
+      {
+       "line": "lt",
+       "points": [
+        [
+         170,
+         170
+        ],
+        [
+         450,
+         250
+        ]
+       ],
+       "tone": "amber",
+       "width": 3.4
+      },
+      {
+       "reveal": "e",
+       "part": "avg"
+      },
+      {
+       "hl": "e",
+       "part": "avg",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Times the width, h. Average height times width. That's all a trapezoid is.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "w"
+      },
+      {
+       "hl": "e",
+       "part": "w",
+       "tone": "blue"
+      },
+      {
+       "box": "bx",
+       "x": 540,
+       "y": 110,
+       "w": 230,
+       "h": 90,
+       "text": "average height",
+       "sub": "× width",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The thin sliver between the straight top and the real curve is the error. When the strip is narrow, that sliver is tiny.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "ns",
+       "x": 310,
+       "y": 128,
+       "text": "the sliver = the error",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "by",
+       "x": 540,
+       "y": 240,
+       "w": 230,
+       "h": 90,
+       "text": "narrow strip",
+       "sub": "tiny sliver",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add up every strip",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add up all the strips. The long S on the left is the integral sign: the area under f, from a to b. The big Greek sigma on the right just means add up, over all n strips.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "∫ₐᵇ f(x) dx",
+         "int"
+        ],
+        [
+         " ≈ ",
+         "ap"
+        ],
+        [
+         "Σ",
+         "sum"
+        ],
+        [
+         " (f(xᵢ) + f(xᵢ₊₁))/2 · h",
+         "one"
+        ]
+       ]
+      },
+      {
+       "hl": "s",
+       "part": [
+        "int",
+        "sum"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every strip has the same width: the whole distance from a to b, divided by n, the number of strips.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "note": "hn",
+       "x": 400,
+       "y": 112,
+       "text": "h = (b − a) / n",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now notice something. Each middle point is the right edge of one strip and the left edge of the next, so it gets counted twice. The two end points belong to one strip each, so they count once.",
+     "do": [
+      {
+       "chip": "x0",
+       "x": 78,
+       "y": 170,
+       "text": "x₀",
+       "tone": "blue"
+      },
+      {
+       "chip": "x1",
+       "x": 223,
+       "y": 170,
+       "text": "x₁",
+       "tone": "blue"
+      },
+      {
+       "chip": "x2",
+       "x": 368,
+       "y": 170,
+       "text": "x₂",
+       "tone": "blue"
+      },
+      {
+       "chip": "x3",
+       "x": 513,
+       "y": 170,
+       "text": "x₃",
+       "tone": "blue"
+      },
+      {
+       "chip": "x4",
+       "x": 658,
+       "y": 170,
+       "text": "x₄",
+       "tone": "blue"
+      },
+      {
+       "chip": "w0",
+       "x": 78,
+       "y": 225,
+       "text": "× 1",
+       "tone": "chalk"
+      },
+      {
+       "chip": "w1",
+       "x": 223,
+       "y": 225,
+       "text": "× 2",
+       "tone": "amber"
+      },
+      {
+       "chip": "w2",
+       "x": 368,
+       "y": 225,
+       "text": "× 2",
+       "tone": "amber"
+      },
+      {
+       "chip": "w3",
+       "x": 513,
+       "y": 225,
+       "text": "× 2",
+       "tone": "amber"
+      },
+      {
+       "chip": "w4",
+       "x": 658,
+       "y": 225,
+       "text": "× 1",
+       "tone": "chalk"
+      },
+      {
+       "line": "br0",
+       "points": [
+        [
+         120,
+         158
+        ],
+        [
+         182.5,
+         140
+        ],
+        [
+         245,
+         158
+        ]
+       ],
+       "tone": "purple",
+       "width": 2
+      },
+      {
+       "line": "br1",
+       "points": [
+        [
+         265,
+         158
+        ],
+        [
+         327.5,
+         140
+        ],
+        [
+         390,
+         158
+        ]
+       ],
+       "tone": "purple",
+       "width": 2
+      },
+      {
+       "line": "br2",
+       "points": [
+        [
+         410,
+         158
+        ],
+        [
+         472.5,
+         140
+        ],
+        [
+         535,
+         158
+        ]
+       ],
+       "tone": "purple",
+       "width": 2
+      },
+      {
+       "line": "br3",
+       "points": [
+        [
+         555,
+         158
+        ],
+        [
+         617.5,
+         140
+        ],
+        [
+         680,
+         158
+        ]
+       ],
+       "tone": "purple",
+       "width": 2
+      }
+     ]
+    },
+    {
+     "say": "Tidy that up and you get the composite trapezoidal rule. It's h over two, times the two ends, plus twice every middle point.",
+     "do": [
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 330,
+       "size": 30,
+       "parts": [
+        [
+         "≈ ",
+         "a"
+        ],
+        [
+         "h/2",
+         "h",
+         "blue"
+        ],
+        [
+         " [ ",
+         "b"
+        ],
+        [
+         "f(x₀)",
+         "e1"
+        ],
+        [
+         " + ",
+         "p1"
+        ],
+        [
+         "2f(x₁) + … + 2f(xₙ₋₁)",
+         "mid",
+         "amber"
+        ],
+        [
+         " + ",
+         "p2"
+        ],
+        [
+         "f(xₙ)",
+         "e2"
+        ],
+        [
+         " ]",
+         "c"
+        ]
+       ]
+      },
+      {
+       "note": "tn",
+       "x": 400,
+       "y": 395,
+       "text": "ends once, middles twice",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked example: five heights",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers. We'll find the area under the standard bell curve, written phi, between 0 and 1.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 44,
+       "size": 30,
+       "parts": [
+        [
+         "φ(z) = exp(−z²/2) / √(2π)",
+         "a"
+        ]
+       ]
+      },
+      {
+       "chart": "w",
+       "x": 40,
+       "y": 80,
+       "w": 450,
+       "h": 340,
+       "title": "the bell curve, 0 to 1, four strips",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         0.75,
+         "0.75"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "wc",
+       "chart": "w",
+       "pts": [
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.0167,
+         0.39889
+        ],
+        [
+         0.0333,
+         0.39872
+        ],
+        [
+         0.05,
+         0.39844
+        ],
+        [
+         0.0667,
+         0.39806
+        ],
+        [
+         0.0833,
+         0.39756
+        ],
+        [
+         0.1,
+         0.39695
+        ],
+        [
+         0.1167,
+         0.39624
+        ],
+        [
+         0.1333,
+         0.39541
+        ],
+        [
+         0.15,
+         0.39448
+        ],
+        [
+         0.1667,
+         0.39344
+        ],
+        [
+         0.1833,
+         0.39229
+        ],
+        [
+         0.2,
+         0.39104
+        ],
+        [
+         0.2167,
+         0.38969
+        ],
+        [
+         0.2333,
+         0.38823
+        ],
+        [
+         0.25,
+         0.38667
+        ],
+        [
+         0.2667,
+         0.38501
+        ],
+        [
+         0.2833,
+         0.38325
+        ],
+        [
+         0.3,
+         0.38139
+        ],
+        [
+         0.3167,
+         0.37943
+        ],
+        [
+         0.3333,
+         0.37738
+        ],
+        [
+         0.35,
+         0.37524
+        ],
+        [
+         0.3667,
+         0.37301
+        ],
+        [
+         0.3833,
+         0.37068
+        ],
+        [
+         0.4,
+         0.36827
+        ],
+        [
+         0.4167,
+         0.36577
+        ],
+        [
+         0.4333,
+         0.36319
+        ],
+        [
+         0.45,
+         0.36053
+        ],
+        [
+         0.4667,
+         0.35778
+        ],
+        [
+         0.4833,
+         0.35496
+        ],
+        [
+         0.5,
+         0.35207
+        ],
+        [
+         0.5167,
+         0.3491
+        ],
+        [
+         0.5333,
+         0.34605
+        ],
+        [
+         0.55,
+         0.34294
+        ],
+        [
+         0.5667,
+         0.33977
+        ],
+        [
+         0.5833,
+         0.33653
+        ],
+        [
+         0.6,
+         0.33322
+        ],
+        [
+         0.6167,
+         0.32986
+        ],
+        [
+         0.6333,
+         0.32644
+        ],
+        [
+         0.65,
+         0.32297
+        ],
+        [
+         0.6667,
+         0.31945
+        ],
+        [
+         0.6833,
+         0.31587
+        ],
+        [
+         0.7,
+         0.31225
+        ],
+        [
+         0.7167,
+         0.30859
+        ],
+        [
+         0.7333,
+         0.30488
+        ],
+        [
+         0.75,
+         0.30114
+        ],
+        [
+         0.7667,
+         0.29736
+        ],
+        [
+         0.7833,
+         0.29354
+        ],
+        [
+         0.8,
+         0.28969
+        ],
+        [
+         0.8167,
+         0.28581
+        ],
+        [
+         0.8333,
+         0.28191
+        ],
+        [
+         0.85,
+         0.27798
+        ],
+        [
+         0.8667,
+         0.27404
+        ],
+        [
+         0.8833,
+         0.27007
+        ],
+        [
+         0.9,
+         0.26609
+        ],
+        [
+         0.9167,
+         0.26209
+        ],
+        [
+         0.9333,
+         0.25808
+        ],
+        [
+         0.95,
+         0.25406
+        ],
+        [
+         0.9667,
+         0.25003
+        ],
+        [
+         0.9833,
+         0.246
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "Use four strips. The distance is one, divided by four, so h is 0.25.",
+     "speak": "Use four strips. The distance is one, divided by four, so h is nought point two five.",
+     "do": [
+      {
+       "box": "hh",
+       "x": 520,
+       "y": 85,
+       "w": 250,
+       "h": 70,
+       "text": "n = 4, h = 0.25",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Read the curve's height at the five grid points. At 0 it's 0.39894. Then it falls: 0.38667, 0.35207, 0.30114, and finally 0.24197 at 1.",
+     "speak": "Read the curve's height at the five grid points. At 0 it's nought point three nine eight nine four. Then it falls: nought point three eight six six seven, nought point three five two nought seven, nought point three nought one one four, and finally nought point two four one nine seven at 1.",
+     "do": [
+      {
+       "dot": "d0",
+       "chart": "w",
+       "at": [
+        0,
+        0.39894
+       ]
+      },
+      {
+       "dot": "d1",
+       "chart": "w",
+       "at": [
+        0.25,
+        0.38667
+       ]
+      },
+      {
+       "dot": "d2",
+       "chart": "w",
+       "at": [
+        0.5,
+        0.35207
+       ]
+      },
+      {
+       "dot": "d3",
+       "chart": "w",
+       "at": [
+        0.75,
+        0.30114
+       ]
+      },
+      {
+       "dot": "d4",
+       "chart": "w",
+       "at": [
+        1.0,
+        0.24197
+       ]
+      },
+      {
+       "box": "tb",
+       "x": 520,
+       "y": 175,
+       "w": 250,
+       "h": 160,
+       "size": 20,
+       "tone": "blue",
+       "text": "φ(0.00) = 0.39894\nφ(0.25) = 0.38667\nφ(0.50) = 0.35207\nφ(0.75) = 0.30114\nφ(1.00) = 0.24197"
+      }
+     ]
+    },
+    {
+     "say": "Those five readings are all the work there is. Draw the straight tops, and the trapezoids sit almost exactly on the curve.",
+     "do": [
+      {
+       "gap": "sg0",
+       "chart": "w",
+       "top": [
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.25,
+         0.38667
+        ]
+       ],
+       "bot": [
+        [
+         0.0,
+         0
+        ],
+        [
+         0.25,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st0",
+       "chart": "w",
+       "pts": [
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.25,
+         0.38667
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "gap": "sg1",
+       "chart": "w",
+       "top": [
+        [
+         0.25,
+         0.38667
+        ],
+        [
+         0.5,
+         0.35207
+        ]
+       ],
+       "bot": [
+        [
+         0.25,
+         0
+        ],
+        [
+         0.5,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st1",
+       "chart": "w",
+       "pts": [
+        [
+         0.25,
+         0.38667
+        ],
+        [
+         0.5,
+         0.35207
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "gap": "sg2",
+       "chart": "w",
+       "top": [
+        [
+         0.5,
+         0.35207
+        ],
+        [
+         0.75,
+         0.30114
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         0
+        ],
+        [
+         0.75,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st2",
+       "chart": "w",
+       "pts": [
+        [
+         0.5,
+         0.35207
+        ],
+        [
+         0.75,
+         0.30114
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "gap": "sg3",
+       "chart": "w",
+       "top": [
+        [
+         0.75,
+         0.30114
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "bot": [
+        [
+         0.75,
+         0
+        ],
+        [
+         1.0,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st3",
+       "chart": "w",
+       "pts": [
+        [
+         0.75,
+         0.30114
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "series": "sv0",
+       "chart": "w",
+       "pts": [
+        [
+         0.0,
+         0
+        ],
+        [
+         0.0,
+         0.39894
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv1",
+       "chart": "w",
+       "pts": [
+        [
+         0.25,
+         0
+        ],
+        [
+         0.25,
+         0.38667
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv2",
+       "chart": "w",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         0.5,
+         0.35207
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv3",
+       "chart": "w",
+       "pts": [
+        [
+         0.75,
+         0
+        ],
+        [
+         0.75,
+         0.30114
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv4",
+       "chart": "w",
+       "pts": [
+        [
+         1.0,
+         0
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "note": "nn",
+       "x": 645,
+       "y": 370,
+       "text": "five readings, that's all",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add it up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Plug them into the rule. The two ends count once, and the three middle points count twice. The bracket comes to 2.72067.",
+     "speak": "Plug them into the rule. The two ends count once, and the three middle points count twice. The bracket comes to 2 point seven two nought six seven.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the composite trapezoidal rule, by hand",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "br",
+       "x": 40,
+       "y": 70,
+       "w": 380,
+       "h": 190,
+       "size": 21,
+       "tone": "blue",
+       "text": "0.39894 × 1 = 0.39894\n0.38667 × 2 = 0.77334\n0.35207 × 2 = 0.70414\n0.30114 × 2 = 0.60228\n0.24197 × 1 = 0.24197",
+       "sub": "bracket = 2.72067"
+      }
+     ]
+    },
+    {
+     "say": "Multiply by h over two, which is 0.125. The estimate is 0.34008.",
+     "speak": "Multiply by h over two, which is nought point one two five. The estimate is nought point three four nought nought eight.",
+     "do": [
+      {
+       "box": "es",
+       "x": 450,
+       "y": 70,
+       "w": 310,
+       "h": 90,
+       "text": "× h/2 = × 0.125",
+       "sub": "= 0.34008",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And we can check it, because this area is known exactly. It's the bell curve's running total at 1, minus its total at 0. That's 0.84134 minus a half: 0.34134.",
+     "speak": "And we can check it, because this area is known exactly. It's the bell curve's running total at 1, minus its total at 0. That's nought point eight four one three four minus a half: nought point three four one three four.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 450,
+       "y": 175,
+       "w": 310,
+       "h": 90,
+       "text": "true: 0.84134 − 0.5",
+       "sub": "= 0.34134",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So four strips miss by just 0.00126. That's under 0.4%, from five numbers and plain arithmetic.",
+     "speak": "So four strips miss by just nought point nought nought one two six. That's under nought point four percent, from five numbers and plain arithmetic.",
+     "do": [
+      {
+       "box": "er",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 100,
+       "text": "error 0.00126: under 0.4%",
+       "sub": "from five numbers and plain arithmetic",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Halve the strip width",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Double the strips from four to eight, so h is cut in half. Does the error halve, drop to a quarter, or something else? Pause and decide.",
+     "ask": {
+      "q": "Double the strips from 4 to 8, halving h. How many times smaller does the error get?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "double the strips: what happens to the error?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chart": "e",
+       "x": 40,
+       "y": 70,
+       "w": 440,
+       "h": 350,
+       "title": "size of the trapezoid error",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        145
+       ],
+       "yt": [
+        [
+         50,
+         "0.0005"
+        ],
+        [
+         100,
+         "0.0010"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "4 strips"
+        ],
+        [
+         2,
+         "8"
+        ],
+        [
+         3,
+         "16"
+        ]
+       ],
+       "pl": 66
+      },
+      {
+       "bars": "e1",
+       "chart": "e",
+       "data": [
+        [
+         1,
+         126,
+         "0.00126",
+         "red"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "About a quarter. The error falls from 0.00126 to 0.00032, a ratio of about 3.9. Go to sixteen strips and it falls to 0.00008, a quarter again.",
+     "speak": "About a quarter. The error falls from nought point nought nought one two six to nought point nought nought nought three two, a ratio of about 3 point nine. Go to sixteen strips and it falls to nought point nought nought nought nought eight, a quarter again.",
+     "do": [
+      {
+       "bars": "e2",
+       "chart": "e",
+       "data": [
+        [
+         2,
+         32,
+         "0.00032",
+         "amber"
+        ],
+        [
+         3,
+         8,
+         "0.00008",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Mathematicians write this as order h squared. The error shrinks with the square of the step size.",
+     "do": [
+      {
+       "box": "r",
+       "x": 500,
+       "y": 90,
+       "w": 270,
+       "h": 100,
+       "text": "error ∝ h²",
+       "sub": "halve h → ¼ the error",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Why? Over a short stretch, a smooth curve looks almost straight, so a straight top only misses by a sliver. It's the same tangent-line idea from the Newton-Raphson class.",
+     "speak": "Why? Over a short stretch, a smooth curve looks almost straight, so a straight top only misses by a sliver. It's the same tangent-line idea from the Newton Raphson class.",
+     "do": [
+      {
+       "box": "y",
+       "x": 500,
+       "y": 220,
+       "w": 270,
+       "h": 120,
+       "text": "a smooth curve\nlooks straight\nup close",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Out in the tail",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's one of the lesson's practice rounds. The area under the bell curve from 1 to 2, with just two strips, so h is 0.5.",
+     "speak": "Here's one of the lesson's practice rounds. The area under the bell curve from 1 to 2, with just two strips, so h is nought point five.",
+     "do": [
+      {
+       "chart": "u",
+       "x": 40,
+       "y": 70,
+       "w": 450,
+       "h": 350,
+       "title": "out in the tail: 1 to 2, two strips",
+       "xd": [
+        1,
+        2
+       ],
+       "yd": [
+        0,
+        0.28
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "uc",
+       "chart": "u",
+       "pts": [
+        [
+         1.0,
+         0.24197
+        ],
+        [
+         1.0167,
+         0.23794
+        ],
+        [
+         1.0333,
+         0.23391
+        ],
+        [
+         1.05,
+         0.22988
+        ],
+        [
+         1.0667,
+         0.22586
+        ],
+        [
+         1.0833,
+         0.22185
+        ],
+        [
+         1.1,
+         0.21785
+        ],
+        [
+         1.1167,
+         0.21386
+        ],
+        [
+         1.1333,
+         0.20989
+        ],
+        [
+         1.15,
+         0.20594
+        ],
+        [
+         1.1667,
+         0.202
+        ],
+        [
+         1.1833,
+         0.19808
+        ],
+        [
+         1.2,
+         0.19419
+        ],
+        [
+         1.2167,
+         0.19031
+        ],
+        [
+         1.2333,
+         0.18647
+        ],
+        [
+         1.25,
+         0.18265
+        ],
+        [
+         1.2667,
+         0.17886
+        ],
+        [
+         1.2833,
+         0.1751
+        ],
+        [
+         1.3,
+         0.17137
+        ],
+        [
+         1.3167,
+         0.16767
+        ],
+        [
+         1.3333,
+         0.16401
+        ],
+        [
+         1.35,
+         0.16038
+        ],
+        [
+         1.3667,
+         0.15679
+        ],
+        [
+         1.3833,
+         0.15324
+        ],
+        [
+         1.4,
+         0.14973
+        ],
+        [
+         1.4167,
+         0.14625
+        ],
+        [
+         1.4333,
+         0.14282
+        ],
+        [
+         1.45,
+         0.13943
+        ],
+        [
+         1.4667,
+         0.13608
+        ],
+        [
+         1.4833,
+         0.13278
+        ],
+        [
+         1.5,
+         0.12952
+        ],
+        [
+         1.5167,
+         0.1263
+        ],
+        [
+         1.5333,
+         0.12313
+        ],
+        [
+         1.55,
+         0.12001
+        ],
+        [
+         1.5667,
+         0.11693
+        ],
+        [
+         1.5833,
+         0.1139
+        ],
+        [
+         1.6,
+         0.11092
+        ],
+        [
+         1.6167,
+         0.10799
+        ],
+        [
+         1.6333,
+         0.1051
+        ],
+        [
+         1.65,
+         0.10226
+        ],
+        [
+         1.6667,
+         0.09948
+        ],
+        [
+         1.6833,
+         0.09674
+        ],
+        [
+         1.7,
+         0.09405
+        ],
+        [
+         1.7167,
+         0.09141
+        ],
+        [
+         1.7333,
+         0.08882
+        ],
+        [
+         1.75,
+         0.08628
+        ],
+        [
+         1.7667,
+         0.08379
+        ],
+        [
+         1.7833,
+         0.08134
+        ],
+        [
+         1.8,
+         0.07895
+        ],
+        [
+         1.8167,
+         0.07661
+        ],
+        [
+         1.8333,
+         0.07431
+        ],
+        [
+         1.85,
+         0.07206
+        ],
+        [
+         1.8667,
+         0.06987
+        ],
+        [
+         1.8833,
+         0.06772
+        ],
+        [
+         1.9,
+         0.06562
+        ],
+        [
+         1.9167,
+         0.06356
+        ],
+        [
+         1.9333,
+         0.06155
+        ],
+        [
+         1.95,
+         0.05959
+        ],
+        [
+         1.9667,
+         0.05768
+        ],
+        [
+         1.9833,
+         0.05581
+        ],
+        [
+         2.0,
+         0.05399
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1000
+      },
+      {
+       "box": "v",
+       "x": 515,
+       "y": 75,
+       "w": 255,
+       "h": 110,
+       "size": 20,
+       "tone": "blue",
+       "text": "φ(1) = 0.24197\nφ(1.5) = 0.12952\nφ(2) = 0.05399"
+      }
+     ]
+    },
+    {
+     "say": "Out here the curve bends upward, like the inside of a bowl. So will the straight tops sit above the curve or below it? Will the estimate come out too big or too small? Pause and decide.",
+     "ask": {
+      "q": "From 1 to 2 the curve bends upward. Will the trapezoid estimate be too big or too small?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "gap": "sg0",
+       "chart": "u",
+       "top": [
+        [
+         1.0,
+         0.24197
+        ],
+        [
+         1.5,
+         0.12952
+        ]
+       ],
+       "bot": [
+        [
+         1.0,
+         0
+        ],
+        [
+         1.5,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st0",
+       "chart": "u",
+       "pts": [
+        [
+         1.0,
+         0.24197
+        ],
+        [
+         1.5,
+         0.12952
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "gap": "sg1",
+       "chart": "u",
+       "top": [
+        [
+         1.5,
+         0.12952
+        ],
+        [
+         2.0,
+         0.05399
+        ]
+       ],
+       "bot": [
+        [
+         1.5,
+         0
+        ],
+        [
+         2.0,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "st1",
+       "chart": "u",
+       "pts": [
+        [
+         1.5,
+         0.12952
+        ],
+        [
+         2.0,
+         0.05399
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4,
+       "ms": 350
+      },
+      {
+       "series": "sv0",
+       "chart": "u",
+       "pts": [
+        [
+         1.0,
+         0
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv1",
+       "chart": "u",
+       "pts": [
+        [
+         1.5,
+         0
+        ],
+        [
+         1.5,
+         0.12952
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      },
+      {
+       "series": "sv2",
+       "chart": "u",
+       "pts": [
+        [
+         2.0,
+         0
+        ],
+        [
+         2.0,
+         0.05399
+        ]
+       ],
+       "tone": "amber",
+       "width": 1.8,
+       "ms": 250
+      }
+     ]
+    },
+    {
+     "say": "Too big. A straight line between two points on an upward bend runs above the curve. The bracket is 0.555, and times 0.25 that gives 0.13875, against a true 0.13591. It's 0.00284 on the high side.",
+     "speak": "Too big. A straight line between two points on an upward bend runs above the curve. The bracket is nought point five five five, and times nought point two five that gives nought point one three eight seven five, against a true nought point one three five nine one. It's nought point nought nought two eight four on the high side.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 515,
+       "y": 205,
+       "w": 255,
+       "h": 90,
+       "text": "estimate 0.13875",
+       "sub": "true 0.13591",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "a2",
+       "x": 515,
+       "y": 310,
+       "w": 255,
+       "h": 90,
+       "text": "0.00284 too big",
+       "sub": "tops sit above",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Between 0 and 1, the curve bends the other way. There the straight tops sat below it, and the estimate came out low. The bend decides the sign of the error.",
+     "do": [
+      {
+       "note": "bd",
+       "x": 400,
+       "y": 40,
+       "text": "the bend decides the sign of the error",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Simpson's rule: bend the top",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A straight line is the simplest curve through two points. Simpson's rule uses one more point, and fits a parabola, a gentle arc, through three points at a time.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 40,
+       "y": 70,
+       "w": 460,
+       "h": 350,
+       "title": "a curvy shape, two wide strips",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "x₀"
+        ],
+        [
+         1,
+         "x₁"
+        ],
+        [
+         2,
+         "x₂"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "pc",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         0.05
+        ],
+        [
+         0.0333,
+         0.06832
+        ],
+        [
+         0.0667,
+         0.08658
+        ],
+        [
+         0.1,
+         0.10475
+        ],
+        [
+         0.1333,
+         0.12277
+        ],
+        [
+         0.1667,
+         0.14059
+        ],
+        [
+         0.2,
+         0.15816
+        ],
+        [
+         0.2333,
+         0.17543
+        ],
+        [
+         0.2667,
+         0.19236
+        ],
+        [
+         0.3,
+         0.2089
+        ],
+        [
+         0.3333,
+         0.225
+        ],
+        [
+         0.3667,
+         0.24062
+        ],
+        [
+         0.4,
+         0.25572
+        ],
+        [
+         0.4333,
+         0.27026
+        ],
+        [
+         0.4667,
+         0.2842
+        ],
+        [
+         0.5,
+         0.29749
+        ],
+        [
+         0.5333,
+         0.3101
+        ],
+        [
+         0.5667,
+         0.322
+        ],
+        [
+         0.6,
+         0.33316
+        ],
+        [
+         0.6333,
+         0.34353
+        ],
+        [
+         0.6667,
+         0.35311
+        ],
+        [
+         0.7,
+         0.36185
+        ],
+        [
+         0.7333,
+         0.36974
+        ],
+        [
+         0.7667,
+         0.37675
+        ],
+        [
+         0.8,
+         0.38287
+        ],
+        [
+         0.8333,
+         0.38807
+        ],
+        [
+         0.8667,
+         0.39235
+        ],
+        [
+         0.9,
+         0.39569
+        ],
+        [
+         0.9333,
+         0.39808
+        ],
+        [
+         0.9667,
+         0.39952
+        ],
+        [
+         1.0,
+         0.4
+        ],
+        [
+         1.0333,
+         0.39952
+        ],
+        [
+         1.0667,
+         0.39808
+        ],
+        [
+         1.1,
+         0.39569
+        ],
+        [
+         1.1333,
+         0.39235
+        ],
+        [
+         1.1667,
+         0.38807
+        ],
+        [
+         1.2,
+         0.38287
+        ],
+        [
+         1.2333,
+         0.37675
+        ],
+        [
+         1.2667,
+         0.36974
+        ],
+        [
+         1.3,
+         0.36185
+        ],
+        [
+         1.3333,
+         0.35311
+        ],
+        [
+         1.3667,
+         0.34353
+        ],
+        [
+         1.4,
+         0.33316
+        ],
+        [
+         1.4333,
+         0.322
+        ],
+        [
+         1.4667,
+         0.3101
+        ],
+        [
+         1.5,
+         0.29749
+        ],
+        [
+         1.5333,
+         0.2842
+        ],
+        [
+         1.5667,
+         0.27026
+        ],
+        [
+         1.6,
+         0.25572
+        ],
+        [
+         1.6333,
+         0.24062
+        ],
+        [
+         1.6667,
+         0.225
+        ],
+        [
+         1.7,
+         0.2089
+        ],
+        [
+         1.7333,
+         0.19236
+        ],
+        [
+         1.7667,
+         0.17543
+        ],
+        [
+         1.8,
+         0.15816
+        ],
+        [
+         1.8333,
+         0.14059
+        ],
+        [
+         1.8667,
+         0.12277
+        ],
+        [
+         1.9,
+         0.10475
+        ],
+        [
+         1.9333,
+         0.08658
+        ],
+        [
+         1.9667,
+         0.06832
+        ],
+        [
+         2.0,
+         0.05
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1100
+      },
+      {
+       "series": "pl",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         0.05
+        ],
+        [
+         1,
+         0.4
+        ],
+        [
+         2,
+         0.05
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.6
+      },
+      {
+       "box": "k1",
+       "x": 525,
+       "y": 80,
+       "w": 245,
+       "h": 90,
+       "text": "straight tops",
+       "sub": "error ∝ h²",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Look how much closer the arc hugs the true curve than the straight lines do. Same three readings, a far better shape.",
+     "do": [
+      {
+       "series": "pp",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         0.05
+        ],
+        [
+         0.0333,
+         0.07294
+        ],
+        [
+         0.0667,
+         0.09511
+        ],
+        [
+         0.1,
+         0.1165
+        ],
+        [
+         0.1333,
+         0.13711
+        ],
+        [
+         0.1667,
+         0.15694
+        ],
+        [
+         0.2,
+         0.176
+        ],
+        [
+         0.2333,
+         0.19428
+        ],
+        [
+         0.2667,
+         0.21178
+        ],
+        [
+         0.3,
+         0.2285
+        ],
+        [
+         0.3333,
+         0.24444
+        ],
+        [
+         0.3667,
+         0.25961
+        ],
+        [
+         0.4,
+         0.274
+        ],
+        [
+         0.4333,
+         0.28761
+        ],
+        [
+         0.4667,
+         0.30044
+        ],
+        [
+         0.5,
+         0.3125
+        ],
+        [
+         0.5333,
+         0.32378
+        ],
+        [
+         0.5667,
+         0.33428
+        ],
+        [
+         0.6,
+         0.344
+        ],
+        [
+         0.6333,
+         0.35294
+        ],
+        [
+         0.6667,
+         0.36111
+        ],
+        [
+         0.7,
+         0.3685
+        ],
+        [
+         0.7333,
+         0.37511
+        ],
+        [
+         0.7667,
+         0.38094
+        ],
+        [
+         0.8,
+         0.386
+        ],
+        [
+         0.8333,
+         0.39028
+        ],
+        [
+         0.8667,
+         0.39378
+        ],
+        [
+         0.9,
+         0.3965
+        ],
+        [
+         0.9333,
+         0.39844
+        ],
+        [
+         0.9667,
+         0.39961
+        ],
+        [
+         1.0,
+         0.4
+        ],
+        [
+         1.0333,
+         0.39961
+        ],
+        [
+         1.0667,
+         0.39844
+        ],
+        [
+         1.1,
+         0.3965
+        ],
+        [
+         1.1333,
+         0.39378
+        ],
+        [
+         1.1667,
+         0.39028
+        ],
+        [
+         1.2,
+         0.386
+        ],
+        [
+         1.2333,
+         0.38094
+        ],
+        [
+         1.2667,
+         0.37511
+        ],
+        [
+         1.3,
+         0.3685
+        ],
+        [
+         1.3333,
+         0.36111
+        ],
+        [
+         1.3667,
+         0.35294
+        ],
+        [
+         1.4,
+         0.344
+        ],
+        [
+         1.4333,
+         0.33428
+        ],
+        [
+         1.4667,
+         0.32378
+        ],
+        [
+         1.5,
+         0.3125
+        ],
+        [
+         1.5333,
+         0.30044
+        ],
+        [
+         1.5667,
+         0.28761
+        ],
+        [
+         1.6,
+         0.274
+        ],
+        [
+         1.6333,
+         0.25961
+        ],
+        [
+         1.6667,
+         0.24444
+        ],
+        [
+         1.7,
+         0.2285
+        ],
+        [
+         1.7333,
+         0.21178
+        ],
+        [
+         1.7667,
+         0.19428
+        ],
+        [
+         1.8,
+         0.176
+        ],
+        [
+         1.8333,
+         0.15694
+        ],
+        [
+         1.8667,
+         0.13711
+        ],
+        [
+         1.9,
+         0.1165
+        ],
+        [
+         1.9333,
+         0.09511
+        ],
+        [
+         1.9667,
+         0.07294
+        ],
+        [
+         2.0,
+         0.05
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "ms": 1200
+      },
+      {
+       "box": "k2",
+       "x": 525,
+       "y": 190,
+       "w": 245,
+       "h": 90,
+       "text": "parabola tops",
+       "sub": "error ∝ h⁴",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each arc covers two strips, so Simpson's rule needs an even number of strips.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 525,
+       "y": 300,
+       "w": 245,
+       "h": 90,
+       "text": "one arc = 2 strips",
+       "sub": "n must be even",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Simpson's weights",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the composite Simpson's rule. Out front, h over three, instead of the trapezoid's h over two.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 60,
+       "size": 27,
+       "parts": [
+        [
+         "≈ ",
+         "a"
+        ],
+        [
+         "h/3",
+         "h"
+        ],
+        [
+         " [ f(x₀) + ",
+         "e"
+        ],
+        [
+         "4f(x₁)",
+         "o1"
+        ],
+        [
+         " + ",
+         "p1"
+        ],
+        [
+         "2f(x₂)",
+         "ev"
+        ],
+        [
+         " + … + ",
+         "p3"
+        ],
+        [
+         "4f(xₙ₋₁)",
+         "o3"
+        ],
+        [
+         " + f(xₙ) ]",
+         "e2"
+        ]
+       ]
+      },
+      {
+       "hl": "s",
+       "part": "h",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Points in odd positions get a weight of four. Middle points in even positions get two, and the two ends get one.",
+     "do": [
+      {
+       "hl": "s",
+       "part": [
+        "o1",
+        "o3"
+       ],
+       "tone": "amber"
+      },
+      {
+       "chip": "g0",
+       "x": 160,
+       "y": 120,
+       "text": "1",
+       "tone": "chalk"
+      },
+      {
+       "chip": "g1",
+       "x": 260,
+       "y": 120,
+       "text": "4",
+       "tone": "amber"
+      },
+      {
+       "chip": "g2",
+       "x": 360,
+       "y": 120,
+       "text": "2",
+       "tone": "blue"
+      },
+      {
+       "chip": "g3",
+       "x": 460,
+       "y": 120,
+       "text": "4",
+       "tone": "amber"
+      },
+      {
+       "chip": "g4",
+       "x": 560,
+       "y": 120,
+       "text": "1",
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "That one, four, two, four, one pattern isn't a convention someone picked. It's exactly what you get when you fit a parabola through each triple of points and work out the area under it.",
+     "do": [
+      {
+       "hl": "s"
+      }
+     ]
+    },
+    {
+     "say": "Try it on our five heights from before. The weighted bracket is 4.09629. Times 0.25 over three, that's 0.34136.",
+     "speak": "Try it on our five heights from before. The weighted bracket is 4 point nought nine six two nine. Times nought point two five over three, that's nought point three four one three six.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 195,
+       "w": 720,
+       "h": 90,
+       "text": "1 · 4 · 2 · 4 · 1 on the same five heights",
+       "sub": "bracket 4.09629 × 0.25/3 = 0.34136",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The true answer is 0.34134. Simpson's error is about 0.00001, more than a hundred times smaller than the trapezoid's, from exactly the same five numbers.",
+     "speak": "The true answer is nought point three four one three four. Simpson's error is about nought point nought nought nought nought one, more than a hundred times smaller than the trapezoid's, from exactly the same five numbers.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 40,
+       "y": 305,
+       "w": 345,
+       "h": 90,
+       "text": "trapezoid",
+       "sub": "error 0.00126",
+       "tone": "red"
+      },
+      {
+       "box": "w3",
+       "x": 415,
+       "y": 305,
+       "w": 345,
+       "h": 90,
+       "text": "Simpson",
+       "sub": "error ≈ 0.00001",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sixteen times better",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now predict. Halving h cut the trapezoid's error to a quarter. Simpson's error shrinks with h to the power four. So halve h for Simpson: how many times smaller does its error get? Pause and work it out.",
+     "ask": {
+      "q": "Simpson's error shrinks with h⁴. Halve h: how many times smaller is the error?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "halve h for Simpson's rule: how much smaller?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "trapezoid: h²",
+       "sub": "halve h → ÷ 4",
+       "tone": "blue",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Sixteen. A half to the power four is one sixteenth. On our example, going from four strips to eight really does cut Simpson's error about sixteen times.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "Simpson: h⁴",
+       "sub": "halve h → ÷ 16",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "But there's a catch. The parabola assumes the curve is smooth. Put a kink or a jump inside a panel, like the cliff in a digital option's payoff, and most of that advantage disappears.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 40,
+       "y": 215,
+       "w": 720,
+       "h": 90,
+       "text": "a kink inside a panel breaks it",
+       "sub": "e.g. a digital or barrier payoff",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "The standard fix is simple: split the range at the kink, and integrate each smooth piece on its own.",
+     "do": [
+      {
+       "box": "q4",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 80,
+       "text": "fix: split the range at the kink",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Darts instead of a grid",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a completely different-looking idea. Forget the grid. Throw darts. Pick random spots along the bottom, and read the curve's height at each one.",
+     "do": [
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 30,
+       "y": 60,
+       "s": 0.85,
+       "label": "random points",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then average those heights, and multiply by the width. Average height times width is exactly what an area is. So random points estimate the same area, by a different route.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 470,
+       "y": 80,
+       "size": 30,
+       "tone": "amber",
+       "parts": [
+        [
+         "area = average height × width",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In probability language: the expected value of g of X, its long-run average, is an integral. It's the function g weighted by the density p, added up.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 470,
+       "y": 170,
+       "size": 32,
+       "parts": [
+        [
+         "E[g(X)]",
+         "l"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "∫ g(x) p(x) dx",
+         "r"
+        ]
+       ]
+      },
+      {
+       "hl": "b",
+       "part": "r",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The law of large numbers says: draw N random points from p, work out g at each one, and average. As N grows, that average closes in on the integral.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "eq": "c",
+       "x": 470,
+       "y": 265,
+       "size": 32,
+       "parts": [
+        [
+         "≈ ",
+         "a"
+        ],
+        [
+         "(1/N) Σ g(xᵢ)",
+         "m",
+         "purple"
+        ],
+        [
+         "   xᵢ drawn at random",
+         "n"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's the same Monte Carlo as in the bootstrapping class. Simulating an option's expected payoff and integrating it against a density are the same arithmetic in different words.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "simulate and average = integrate",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Darts on the bell curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are forty random darts on our example, the bell curve from 0 to 1. Each dot is the curve's height at a random spot.",
+     "do": [
+      {
+       "chart": "m",
+       "x": 40,
+       "y": 70,
+       "w": 500,
+       "h": 350,
+       "title": "40 random darts, 0 to 1",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "mc",
+       "chart": "m",
+       "pts": [
+        [
+         0.0,
+         0.39894
+        ],
+        [
+         0.0167,
+         0.39889
+        ],
+        [
+         0.0333,
+         0.39872
+        ],
+        [
+         0.05,
+         0.39844
+        ],
+        [
+         0.0667,
+         0.39806
+        ],
+        [
+         0.0833,
+         0.39756
+        ],
+        [
+         0.1,
+         0.39695
+        ],
+        [
+         0.1167,
+         0.39624
+        ],
+        [
+         0.1333,
+         0.39541
+        ],
+        [
+         0.15,
+         0.39448
+        ],
+        [
+         0.1667,
+         0.39344
+        ],
+        [
+         0.1833,
+         0.39229
+        ],
+        [
+         0.2,
+         0.39104
+        ],
+        [
+         0.2167,
+         0.38969
+        ],
+        [
+         0.2333,
+         0.38823
+        ],
+        [
+         0.25,
+         0.38667
+        ],
+        [
+         0.2667,
+         0.38501
+        ],
+        [
+         0.2833,
+         0.38325
+        ],
+        [
+         0.3,
+         0.38139
+        ],
+        [
+         0.3167,
+         0.37943
+        ],
+        [
+         0.3333,
+         0.37738
+        ],
+        [
+         0.35,
+         0.37524
+        ],
+        [
+         0.3667,
+         0.37301
+        ],
+        [
+         0.3833,
+         0.37068
+        ],
+        [
+         0.4,
+         0.36827
+        ],
+        [
+         0.4167,
+         0.36577
+        ],
+        [
+         0.4333,
+         0.36319
+        ],
+        [
+         0.45,
+         0.36053
+        ],
+        [
+         0.4667,
+         0.35778
+        ],
+        [
+         0.4833,
+         0.35496
+        ],
+        [
+         0.5,
+         0.35207
+        ],
+        [
+         0.5167,
+         0.3491
+        ],
+        [
+         0.5333,
+         0.34605
+        ],
+        [
+         0.55,
+         0.34294
+        ],
+        [
+         0.5667,
+         0.33977
+        ],
+        [
+         0.5833,
+         0.33653
+        ],
+        [
+         0.6,
+         0.33322
+        ],
+        [
+         0.6167,
+         0.32986
+        ],
+        [
+         0.6333,
+         0.32644
+        ],
+        [
+         0.65,
+         0.32297
+        ],
+        [
+         0.6667,
+         0.31945
+        ],
+        [
+         0.6833,
+         0.31587
+        ],
+        [
+         0.7,
+         0.31225
+        ],
+        [
+         0.7167,
+         0.30859
+        ],
+        [
+         0.7333,
+         0.30488
+        ],
+        [
+         0.75,
+         0.30114
+        ],
+        [
+         0.7667,
+         0.29736
+        ],
+        [
+         0.7833,
+         0.29354
+        ],
+        [
+         0.8,
+         0.28969
+        ],
+        [
+         0.8167,
+         0.28581
+        ],
+        [
+         0.8333,
+         0.28191
+        ],
+        [
+         0.85,
+         0.27798
+        ],
+        [
+         0.8667,
+         0.27404
+        ],
+        [
+         0.8833,
+         0.27007
+        ],
+        [
+         0.9,
+         0.26609
+        ],
+        [
+         0.9167,
+         0.26209
+        ],
+        [
+         0.9333,
+         0.25808
+        ],
+        [
+         0.95,
+         0.25406
+        ],
+        [
+         0.9667,
+         0.25003
+        ],
+        [
+         0.9833,
+         0.246
+        ],
+        [
+         1.0,
+         0.24197
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "dot": "m0",
+       "chart": "m",
+       "at": [
+        0.3993,
+        0.36837
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m1",
+       "chart": "m",
+       "at": [
+        0.7174,
+        0.30842
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m2",
+       "chart": "m",
+       "at": [
+        0.2808,
+        0.38352
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m3",
+       "chart": "m",
+       "at": [
+        0.0827,
+        0.39758
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m4",
+       "chart": "m",
+       "at": [
+        0.9698,
+        0.24928
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m5",
+       "chart": "m",
+       "at": [
+        0.5639,
+        0.34029
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m6",
+       "chart": "m",
+       "at": [
+        0.6443,
+        0.32416
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m7",
+       "chart": "m",
+       "at": [
+        0.5769,
+        0.33779
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m8",
+       "chart": "m",
+       "at": [
+        0.4754,
+        0.35632
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m9",
+       "chart": "m",
+       "at": [
+        0.1224,
+        0.39596
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m10",
+       "chart": "m",
+       "at": [
+        0.3136,
+        0.3798
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m11",
+       "chart": "m",
+       "at": [
+        0.7362,
+        0.30424
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m12",
+       "chart": "m",
+       "at": [
+        0.9074,
+        0.26431
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m13",
+       "chart": "m",
+       "at": [
+        0.8886,
+        0.26881
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m14",
+       "chart": "m",
+       "at": [
+        0.9483,
+        0.25446
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m15",
+       "chart": "m",
+       "at": [
+        0.0254,
+        0.39881
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m16",
+       "chart": "m",
+       "at": [
+        0.738,
+        0.30383
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m17",
+       "chart": "m",
+       "at": [
+        0.6726,
+        0.31818
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m18",
+       "chart": "m",
+       "at": [
+        0.6252,
+        0.32812
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m19",
+       "chart": "m",
+       "at": [
+        0.6376,
+        0.32556
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m20",
+       "chart": "m",
+       "at": [
+        0.1263,
+        0.39577
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m21",
+       "chart": "m",
+       "at": [
+        0.6262,
+        0.32792
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m22",
+       "chart": "m",
+       "at": [
+        0.7871,
+        0.29267
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m23",
+       "chart": "m",
+       "at": [
+        0.0074,
+        0.39893
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m24",
+       "chart": "m",
+       "at": [
+        0.921,
+        0.26104
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m25",
+       "chart": "m",
+       "at": [
+        0.1306,
+        0.39555
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m26",
+       "chart": "m",
+       "at": [
+        0.3757,
+        0.37176
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m27",
+       "chart": "m",
+       "at": [
+        0.5507,
+        0.34281
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m28",
+       "chart": "m",
+       "at": [
+        0.6083,
+        0.33157
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m29",
+       "chart": "m",
+       "at": [
+        0.5494,
+        0.34305
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m30",
+       "chart": "m",
+       "at": [
+        0.3877,
+        0.37006
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m31",
+       "chart": "m",
+       "at": [
+        0.8803,
+        0.27079
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m32",
+       "chart": "m",
+       "at": [
+        0.3966,
+        0.36877
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m33",
+       "chart": "m",
+       "at": [
+        0.8735,
+        0.27241
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m34",
+       "chart": "m",
+       "at": [
+        0.3299,
+        0.37782
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m35",
+       "chart": "m",
+       "at": [
+        0.6257,
+        0.32801
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m36",
+       "chart": "m",
+       "at": [
+        0.8498,
+        0.27803
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m37",
+       "chart": "m",
+       "at": [
+        0.1198,
+        0.39609
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m38",
+       "chart": "m",
+       "at": [
+        0.1709,
+        0.39316
+       ],
+       "r": 4
+      },
+      {
+       "dot": "m39",
+       "chart": "m",
+       "at": [
+        0.7283,
+        0.30601
+       ],
+       "r": 4
+      }
+     ]
+    },
+    {
+     "say": "Their average height is 0.3358. The width is one, so that's the estimate. It's off by about 1.6%, rougher than the trapezoid's five tidy points.",
+     "speak": "Their average height is nought point three three five eight. The width is one, so that's the estimate. It's off by about 1 point six percent, rougher than the trapezoid's five tidy points.",
+     "do": [
+      {
+       "series": "ma",
+       "chart": "m",
+       "pts": [
+        [
+         0,
+         0.33575
+        ],
+        [
+         1,
+         0.33575
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2.6
+      },
+      {
+       "box": "r1",
+       "x": 560,
+       "y": 80,
+       "w": 210,
+       "h": 90,
+       "text": "40 darts",
+       "sub": "≈ 0.3358",
+       "tone": "purple"
+      },
+      {
+       "box": "r2",
+       "x": 560,
+       "y": 185,
+       "w": 210,
+       "h": 90,
+       "text": "true",
+       "sub": "0.34134",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Throw again and you'd get a different number. Monte Carlo is noisy, and its error shrinks only with one over the square root of N, the number of darts.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 560,
+       "y": 290,
+       "w": 210,
+       "h": 90,
+       "text": "error ∝ 1/√N",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "In one dimension, that makes it lose to a grid badly.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 40,
+       "text": "in 1-D the grid wins easily",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The square-root price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question from the lesson's self-test. A Monte Carlo price uses one million paths. To cut its error in half, how many paths do you need? Pause and decide.",
+     "ask": {
+      "q": "A Monte Carlo price uses 1 million paths. How many paths to cut its error in half?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "1 million paths: how many to halve the error?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 310,
+       "h": 100,
+       "text": "1 million paths",
+       "sub": "error = e",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About four million, not two million. The error goes with one over the square root of N, and the square root of four is two.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 450,
+       "y": 80,
+       "w": 310,
+       "h": 100,
+       "text": "4 million paths",
+       "sub": "error = e / 2",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "p1",
+        "p2"
+       ],
+       "label": "× 4"
+      }
+     ]
+    },
+    {
+     "say": "Run it the other way. A thousand draws are about 32 times noisier than a million, because the square root of a thousand is about 32.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 215,
+       "w": 720,
+       "h": 90,
+       "text": "1,000 draws ≈ 32× noisier than 1 million",
+       "sub": "√1,000 ≈ 32",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "That's a real cost. But look at what isn't in that rule: the number of dimensions. Hold on to that.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 80,
+       "text": "no dimension anywhere in 1/√N",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The curse of dimensionality",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far everything had one axis. But a basket option on ten stocks depends on ten prices at once. Its price is a ten-dimensional area.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 70,
+       "w": 540,
+       "h": 350,
+       "title": "grid points needed, 10 per axis (log scale)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        11.5
+       ],
+       "yt": [
+        [
+         1,
+         "10"
+        ],
+        [
+         3,
+         "1,000"
+        ],
+        [
+         6,
+         "1 million"
+        ],
+        [
+         10,
+         "10 billion"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1 dim"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "10 dims"
+        ]
+       ],
+       "pl": 92
+      }
+     ]
+    },
+    {
+     "say": "A grid uses ten points along each axis. One dimension is ten points, and two dimensions is ten times ten, a hundred. How many for ten dimensions? Pause and work it out.",
+     "ask": {
+      "q": "Ten grid points per axis. One dimension = 10, two = 100. How many for ten dimensions?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "bars": "d1",
+       "chart": "d",
+       "data": [
+        [
+         1,
+         1,
+         "10",
+         "blue"
+        ],
+        [
+         2,
+         2,
+         "100",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Ten to the power ten: ten billion. Every extra dimension multiplies the cost by ten. That's the curse of dimensionality.",
+     "do": [
+      {
+       "bars": "d2",
+       "chart": "d",
+       "data": [
+        [
+         3,
+         3,
+         "1,000",
+         "amber"
+        ],
+        [
+         4,
+         10,
+         "10 billion",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "g",
+       "x": 600,
+       "y": 90,
+       "w": 170,
+       "h": 100,
+       "text": "grid: nᵈ",
+       "sub": "explodes",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo doesn't care. A million random points in ten dimensions is still a million evaluations. Each point just has more coordinates.",
+     "do": [
+      {
+       "series": "dm",
+       "chart": "d",
+       "pts": [
+        [
+         0.4,
+         6
+        ],
+        [
+         4.6,
+         6
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "width": 2.6,
+       "label": "Monte Carlo: 1 million, any d",
+       "lat": [
+        2.2,
+        6
+       ],
+       "ldy": -16
+      },
+      {
+       "box": "mcb",
+       "x": 600,
+       "y": 220,
+       "w": 170,
+       "h": 100,
+       "text": "Monte Carlo",
+       "sub": "N, any d",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A seven-stock basket",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's scenario. A desk prices a basket call on seven correlated stocks. The payoff depends on their weighted average at expiry, so the price is a seven-dimensional integral.",
+     "do": [
+      {
+       "box": "b0",
+       "x": 40,
+       "y": 50,
+       "w": 720,
+       "h": 80,
+       "text": "basket call on 7 stocks = a 7-dimensional integral",
+       "tone": "blue",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "A junior quant who has just learned Simpson's rule suggests a grid, with fifteen points per axis. Fifteen to the power seven is about 171 million evaluations, for one price.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 150,
+       "w": 345,
+       "h": 100,
+       "text": "grid: 15⁷",
+       "sub": "≈ 171 million",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo with a million draws costs a million evaluations. So the grid is already 171 times bigger, and a risk run repeats it for every bump of every input.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 415,
+       "y": 150,
+       "w": 345,
+       "h": 100,
+       "text": "Monte Carlo",
+       "sub": "1 million draws",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Add three more stocks and the grid needs fifteen to the tenth: about 577 billion. Monte Carlo is still a million.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 40,
+       "y": 270,
+       "w": 345,
+       "h": 100,
+       "text": "10 stocks: 15¹⁰",
+       "sub": "≈ 577 billion",
+       "tone": "red"
+      },
+      {
+       "box": "b4",
+       "x": 415,
+       "y": 270,
+       "w": 345,
+       "h": 100,
+       "text": "10 stocks",
+       "sub": "still 1 million",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo's cost grows politely: halving its error means four million draws. The grid hits an exponential wall.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "polynomial cost vs an exponential wall",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which tool, when",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do practitioners choose? When a problem is one or two dimensions and smooth, quadrature is the quiet workhorse. The Fourier integral behind Heston's option prices, normalising constants in model fitting, a risk number from a fitted density.",
+     "do": [
+      {
+       "box": "l",
+       "x": 40,
+       "y": 55,
+       "w": 345,
+       "h": 150,
+       "size": 21,
+       "tone": "blue",
+       "text": "1–2 smooth dimensions\n→ quadrature",
+       "sub": "Heston integral · Gauss-Legendre"
+      }
+     ]
+    },
+    {
+     "say": "When there are many dimensions, Monte Carlo takes over. Path-dependent options, where every monitoring date adds a dimension. Baskets. Risk measures across many risk factors at once.",
+     "do": [
+      {
+       "box": "r",
+       "x": 415,
+       "y": 55,
+       "w": 345,
+       "h": 150,
+       "size": 21,
+       "tone": "purple",
+       "text": "many dimensions\n→ Monte Carlo",
+       "sub": "paths · baskets · portfolio risk"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. A quant needs a vanilla option's price under an unusual distribution, but still just one underlying. Simpson's rule, or Monte Carlo? Pause and decide.",
+     "ask": {
+      "q": "Vanilla option, unusual but one-dimensional distribution. Simpson's rule or Monte Carlo?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "qq",
+       "x": 40,
+       "y": 222,
+       "w": 720,
+       "h": 92,
+       "text": "one underlying, odd distribution: Simpson or Monte Carlo?",
+       "sub": "…",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Simpson's rule. In one dimension, its error falls with h to the power four, far faster than Monte Carlo's square root. Monte Carlo's big advantage, not caring about dimensions, buys nothing here.",
+     "do": [
+      {
+       "sub": "qq",
+       "text": "Simpson: 1-D, smooth, far faster"
+      }
+     ]
+    },
+    {
+     "say": "In between sits quasi-Monte Carlo. Sobol or Halton points are spread out on purpose, not at random. They keep the dimension-free cost and often converge faster, but you lose the clean error bar.",
+     "do": [
+      {
+       "box": "qm",
+       "x": 40,
+       "y": 330,
+       "w": 720,
+       "h": 90,
+       "text": "quasi-Monte Carlo: Sobol, Halton",
+       "sub": "faster in practice, no clean error bar",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Priced by tomorrow",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill from the lesson. A client wants a price on a basket call over ten correlated stocks, by tomorrow morning. A colleague suggests Simpson's rule on a grid, ten points per axis.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "10-stock basket, a price you can defend by tomorrow",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 70,
+       "w": 345,
+       "h": 110,
+       "text": "Simpson grid, 10 per axis",
+       "sub": "10 billion evaluations",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That's ten billion evaluations, and ten points per axis is still a coarse grid. Simpson's better rate per point doesn't matter once the point count explodes.",
+     "do": [
+      {
+       "pulse": "c1"
+      }
+     ]
+    },
+    {
+     "say": "The defensible answer is Monte Carlo. Draw a million scenarios from the calibrated model, average the discounted payoff, and report the standard error alongside the price.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 415,
+       "y": 70,
+       "w": 345,
+       "h": 110,
+       "text": "Monte Carlo, 1 million",
+       "sub": "price + standard error",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Quasi-Monte Carlo is also a fair choice, as long as you check it against a plain Monte Carlo run. But a thousand draws quoted to four decimal places is the right method with the wrong confidence.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 200,
+       "w": 345,
+       "h": 110,
+       "text": "quasi-Monte Carlo",
+       "sub": "fine, check vs plain MC",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "c4",
+       "x": 415,
+       "y": 200,
+       "w": 345,
+       "h": 110,
+       "text": "1,000 draws, 4 decimals",
+       "sub": "~32× noisier, overstated",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "illustrative request, not a historical trade",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four mistakes people make. One: using Simpson's rule straight across a kink or a jump. Split the range at the kink.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 55,
+       "w": 345,
+       "h": 100,
+       "text": "1. Simpson across a kink",
+       "sub": "split at the kink",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: assuming a grid that works in two dimensions will just scale up to four. The cost only looks impossible once someone runs it, after the work is sunk.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 415,
+       "y": 55,
+       "w": 345,
+       "h": 100,
+       "text": "2. 'the grid will scale'",
+       "sub": "it explodes with dimension",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: quoting one Monte Carlo number without its standard error. A single run still has real noise.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 175,
+       "w": 345,
+       "h": 100,
+       "text": "3. no standard error",
+       "sub": "one run still has noise",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: confusing more accurate per point with cheaper overall. In many dimensions, the number of points is what binds, not the rule.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 415,
+       "y": 175,
+       "w": 345,
+       "h": 100,
+       "text": "4. per point ≠ overall",
+       "sub": "point count binds in high d",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And under all four: neither method checks the model. Both faithfully integrate whatever curve you feed them. Garbage in, precisely computed garbage out.",
+     "do": [
+      {
+       "box": "m5",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 100,
+       "text": "neither method checks the model",
+       "sub": "garbage in, precisely computed garbage out",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our repo actually does",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. The lesson's badge says this is a concept, not built or tested in this repo. On the building part, that's out of date.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the lesson's badge: concept, not built or tested here",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Our mean-reversion band calculator, which sets Leung-Li optimal entry and exit levels for currency crosses, contains an adaptive Simpson's rule. It keeps halving each panel until two estimates agree.",
+     "speak": "Our mean-reversion band calculator, which sets Leung and Li optimal entry and exit levels for currency crosses, contains an adaptive Simpson's rule. It keeps halving each panel until two estimates agree.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 90,
+       "text": "built: adaptive Simpson's rule in js/ouOptimal.js",
+       "sub": "integrals behind the Leung-Li mean-reversion bands",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Its integral misbehaves near zero, so the code splits the range at one and handles the awkward piece by hand. That's the lesson's split-the-range fix, in real use. Its band levels were checked against a scipy reference, to nine decimal places.",
+     "speak": "Its integral misbehaves near zero, so the code splits the range at one and handles the awkward piece by hand. That's the lesson's split-the-range fix, in real use. Its band levels were checked against a sigh pie reference, to nine decimal places.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 180,
+       "w": 345,
+       "h": 100,
+       "text": "split the range at 1",
+       "sub": "the pitfall fix, in use",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "b3",
+       "x": 415,
+       "y": 180,
+       "w": 345,
+       "h": 100,
+       "text": "checked vs scipy",
+       "sub": "levels agree to 1e-9",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The strategy built on those bands was tested, and the evidence book says too small to tell. It made 22 out-of-sample trades against a floor of 30, and only 4 of 68 trades reached their target. So it's not evidence the bands work. The integrator itself is plumbing, and no signal hangs on it.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 100,
+       "text": "OU bands on FX crosses: too small to tell",
+       "sub": "22 trades vs a floor of 30 · 4 of 68 reached target",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Slice the area into strips. Straight tops give the trapezoidal rule, with error shrinking like h squared. On the bell curve, four strips missed by only 0.00126.",
+     "speak": "Let's recap. Slice the area into strips. Straight tops give the trapezoidal rule, with error shrinking like h squared. On the bell curve, four strips missed by only nought point nought nought one two six.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 90,
+       "text": "trapezoids: error ∝ h²",
+       "sub": "4 strips on the bell curve: off by 0.00126",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Parabola tops give Simpson's rule, with error shrinking like h to the fourth, as long as the curve is smooth.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "Simpson's parabolas: error ∝ h⁴",
+       "sub": "smooth curves only; split at kinks",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo is the same job with random points. Its error shrinks like one over the square root of N, in any number of dimensions. So one or two smooth dimensions, slice it. Many dimensions, simulate it.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "Monte Carlo: error ∝ 1/√N, any dimension",
+       "sub": "few dims: slice it · many dims: simulate it",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a strip slider and a live calculator to play with. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 412,
+       "text": "full lesson: the strip slider and live calculator",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

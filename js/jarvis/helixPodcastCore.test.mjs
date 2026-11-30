@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildFactPack, templateDialogue, factGate, numbersIn, matchNumber, allowedFrom, lint, chaptersOf, parseDialogue, scriptFor, dialoguePrompt, sayMove, earNum,
-  conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount,
+  conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount, repairScript,
 } from './helixPodcastCore.js';
 import { podcastVoices, podAuthOk, releaseFromQuery } from './helixPodcast.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
@@ -168,6 +168,16 @@ test('scriptFor: a gate failure is retried ONCE with the violations, then the te
   assert.equal(out.model.used, false); assert.equal(out.model.fallback, 'template'); assert.ok(out.gate.ok);
   const fixed = await scriptFor(p, { callModel: async a => (/failed the fact gate/.test(a.prompt) ? { text: good(p) } : { text: bad }) });
   assert.equal(fixed.model.used, true); assert.equal(fixed.model.tries, 2);
+});
+test('scriptFor: a long script failing on a few phrases is REPAIRED (the failing sentences dropped) and kept, in one call', async () => {
+  const p = pack(); let n = 0;
+  const filler = i => ({ chapter: 'The story', speaker: i % 2 ? 'ANALYST' : 'HOST', text: 'That is the part a learner needs to hear, said slowly and plainly, one idea at a time for the ear.' });
+  const segs = [{ chapter: 'The story', speaker: 'HOST', text: 'Oil fell 1.9 percent. You should watch that closely.' }, ...Array.from({ length: 20 }, (_, i) => filler(i)),
+    { chapter: 'The story', speaker: 'ANALYST', text: 'We expect more of the same.' }];
+  const out = await scriptFor(p, { callModel: async () => { n++; return { text: JSON.stringify({ segments: segs }) }; } });
+  assert.equal(n, 1); assert.equal(out.model.used, true); assert.ok(out.gate.ok); assert.equal(out.model.repaired.sentencesDropped, 2);
+  assert.equal(out.segments[0].text, 'Oil fell 1.9 percent.'); assert.ok(!out.segments.some(s => /should|We expect/.test(s.text)));
+  assert.equal(repairScript(segs, p, { ok: false, violations: [{ line: -1, type: 'shape', token: 'both voices must speak' }] }), null);
 });
 test('scriptFor: a model FAILURE stops at once and uses the template (no retry: the paid-API rule)', async () => {
   const p = pack(); let n = 0;

@@ -1,0 +1,4357 @@
+{
+ "slug": "mdp-bellman-equation",
+ "title": "MDPs and the Bellman equation, from scratch",
+ "lesson": "lessons/mdp-bellman-equation.html",
+ "minutes": 20,
+ "blurb": "Value now equals reward now plus the discounted value of what comes next: one identity, a three-state flat/long/short market solved by hand, and why it says hold winners and cut losers.",
+ "sources": [
+  "lessons/mdp-bellman-equation.html",
+  "js/deskEvidence.js: no entry (lesson is CONCEPT, not tested here)"
+ ],
+ "scenes": [
+  {
+   "title": "Decisions that chain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most trading rules are one-shot. A threshold, a size, done. The rule is applied the same way, whatever happens next.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "two kinds of decision",
+       "size": 26
+      },
+      {
+       "icon": "scroll",
+       "name": "scroll",
+       "x": 110,
+       "y": 90,
+       "s": 0.9,
+       "label": "a static rule"
+      },
+      {
+       "box": "b1",
+       "x": 50,
+       "y": 245,
+       "w": 228,
+       "h": 45,
+       "text": "same rule every time",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "But some decisions change your own future. If you hold a position today, you are still in it tomorrow. If you close it, you are flat tomorrow.",
+     "do": [
+      {
+       "icon": "domino",
+       "name": "domino",
+       "x": 500,
+       "y": 90,
+       "s": 0.9,
+       "label": "a sequential decision",
+       "tone": "amber"
+      },
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 245,
+       "w": 228,
+       "h": 68,
+       "text": "today's move sets\ntomorrow's situation",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For those, the right move can only be judged by its effect on the whole future path, not just on the next payoff.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 395,
+       "text": "judge a move by everything that follows it",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The tool built for this is called a Markov Decision Process, an MDP for short. Its key identity is the Bellman equation. That's what this class is about.",
+     "speak": "The tool built for this is called a Markov Decision Process, an M D P for short. Its key identity is the Bellman equation. That's what this class is about.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 428,
+       "text": "Markov Decision Process (MDP)  +  the Bellman equation",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Grade a position by its future",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to keep in your head. Don't grade a position by how it feels right now.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "how good is it to be here?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Grade it like this. Starting from here, and playing well from here on, how much do I expect to make in total?",
+     "do": [
+      {
+       "line": "tl",
+       "points": [
+        [
+         60,
+         285
+        ],
+        [
+         560,
+         285
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "icon": "c0",
+       "name": "coin",
+       "x": 60,
+       "y": 140,
+       "s": 0.8,
+       "label": "now"
+      },
+      {
+       "icon": "c1",
+       "name": "coin",
+       "x": 190,
+       "y": 156,
+       "s": 0.64,
+       "label": "1 step"
+      },
+      {
+       "icon": "c2",
+       "name": "coin",
+       "x": 310,
+       "y": 168,
+       "s": 0.5,
+       "label": "2 steps"
+      },
+      {
+       "icon": "c3",
+       "name": "coin",
+       "x": 420,
+       "y": 178,
+       "s": 0.4,
+       "label": "3 steps …"
+      }
+     ]
+    },
+    {
+     "say": "Shrink each future payment a little for how far away it is, because a dollar next year is worth less than a dollar today. Add them all up. That single number is called a value.",
+     "do": [
+      {
+       "box": "val",
+       "x": 600,
+       "y": 140,
+       "w": 142,
+       "h": 77,
+       "text": "value",
+       "size": 24,
+       "sub": "one number",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c3",
+        "val"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 300,
+       "y": 310,
+       "text": "later payments count for less",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A bond price does exactly this to a stream of coupons. And the Kelly criterion, which has its own class, judged a bet by long-run growth, not by the next payoff. Same instinct.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 345,
+       "w": 278,
+       "h": 45,
+       "text": "bond: coupons → one price",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 345,
+       "w": 278,
+       "h": 45,
+       "text": "Kelly: judge the long run",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The five pieces of an MDP",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Writing the problem down takes five pieces. First, S, the states: every situation you can be in. In our example, that's flat, long or short.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 52,
+       "size": 40,
+       "parts": [
+        [
+         "( ",
+         "o"
+        ],
+        [
+         "S",
+         "s",
+         "blue"
+        ],
+        [
+         ", ",
+         "c1"
+        ],
+        [
+         "A",
+         "a",
+         null,
+         true
+        ],
+        [
+         ", ",
+         "c2"
+        ],
+        [
+         "P",
+         "p",
+         null,
+         true
+        ],
+        [
+         ", ",
+         "c3"
+        ],
+        [
+         "R",
+         "r",
+         null,
+         true
+        ],
+        [
+         ", ",
+         "c4"
+        ],
+        [
+         "γ",
+         "g",
+         null,
+         true
+        ],
+        [
+         " )",
+         "cl"
+        ]
+       ]
+      },
+      {
+       "box": "r1",
+       "x": 80,
+       "y": 92,
+       "w": 640,
+       "h": 44,
+       "text": "S   states: every situation you can be in (flat, long, short)",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, A, the actions: the choices you have in each state. Hold or close. Open or stay.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "a"
+      },
+      {
+       "hl": "e",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 80,
+       "y": 146,
+       "w": 640,
+       "h": 44,
+       "text": "A   actions: the choices in each state (hold, close, open...)",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, P, the transition probabilities: the chance that an action lands you in each next state.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "p"
+      },
+      {
+       "hl": "e",
+       "part": "p",
+       "tone": "blue"
+      },
+      {
+       "box": "r3",
+       "x": 80,
+       "y": 200,
+       "w": 640,
+       "h": 44,
+       "text": "P   transitions: chance an action lands you in each next state",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, R, the rewards: what each step pays or costs. And fifth, gamma, the discount factor: one number for patience.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "r",
+        "g"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": [
+        "r",
+        "g"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "r4",
+       "x": 80,
+       "y": 254,
+       "w": 640,
+       "h": 44,
+       "text": "R   rewards: what each step pays or costs",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "r5",
+       "x": 80,
+       "y": 308,
+       "w": 640,
+       "h": 44,
+       "text": "γ   discount factor: how patient you are",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One more word. A policy, written pi, is your rule for picking an action in each state. It can even be random, like tossing a coin.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "pi",
+       "x": 400,
+       "y": 395,
+       "text": "policy π: the rule that picks an action in each state",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What makes it Markov",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why the word Markov? It's the assumption that makes all of this workable. The current state captures everything relevant about the past.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "only \"now\" matters",
+       "size": 26
+      },
+      {
+       "chip": "h1",
+       "x": 150,
+       "y": 100,
+       "text": "last month"
+      },
+      {
+       "chip": "h2",
+       "x": 150,
+       "y": 150,
+       "text": "last week"
+      },
+      {
+       "chip": "h3",
+       "x": 150,
+       "y": 200,
+       "text": "how you got here"
+      },
+      {
+       "box": "now",
+       "x": 300,
+       "y": 130,
+       "w": 193,
+       "h": 72,
+       "text": "now: your state\n+ your action",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "nx",
+       "x": 590,
+       "y": 145,
+       "w": 138,
+       "h": 47,
+       "text": "next state",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What happens next depends only on where you are and what you do now. Not on the whole history of how you got there.",
+     "do": [
+      {
+       "dim": "h1"
+      },
+      {
+       "dim": "h2"
+      },
+      {
+       "dim": "h3"
+      },
+      {
+       "arrow": [
+        "now",
+        "nx"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For real markets that's a simplification. Momentum, volatility clustering and regime memory all break it to some degree.",
+     "do": [
+      {
+       "box": "rw",
+       "x": 90,
+       "y": 285,
+       "w": 498,
+       "h": 45,
+       "text": "real markets: momentum, vol clustering, regimes",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But it's a deliberate one, like the Kelly maths assuming you know your edge exactly. Build the exact maths on the clean version first. Then think hard about where the real world differs.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "clean idealisation first, then check where reality differs",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Patience: the discount factor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now patience. Would you rather have a dollar today, or a dollar next year? Most people would take it today.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the discount factor γ",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "d",
+       "x": 60,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "what a reward of 1 is worth today, γ = 0.9",
+       "xd": [
+        -0.6,
+        6.6
+       ],
+       "yd": [
+        0,
+        1.12
+       ],
+       "yt": [
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "now"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6 steps"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "So when you value a future reward, you shrink it. The discount factor, gamma, says by how much. In this lesson, gamma is 0.9.",
+     "speak": "So when you value a future reward, you shrink it. The discount factor, gamma, says by how much. In this lesson, gamma is nought point nine.",
+     "do": [
+      {
+       "bars": "b0",
+       "chart": "d",
+       "data": [
+        [
+         0,
+         1,
+         "1",
+         "blue"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "A reward of 1, one step away, is worth 0.9 today. So what is it worth if it's two steps away? Pause and decide.",
+     "speak": "A reward of 1, one step away, is worth nought point nine today. So what is it worth if it's two steps away? Pause and decide.",
+     "ask": {
+      "q": "γ = 0.9. A reward of 1 two steps away is worth how much today?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "d",
+       "data": [
+        [
+         1,
+         0.9,
+         "0.9",
+         "blue"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "0.9 times 0.9, which is 0.81. Each extra step multiplies by 0.9 again. Three steps away, 0.729, and so on, shrinking forever.",
+     "speak": "nought point nine times nought point nine, which is nought point eight one. Each extra step multiplies by nought point nine again. Three steps away, nought point seven two nine, and so on, shrinking forever.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "d",
+       "data": [
+        [
+         2,
+         0.81,
+         "0.81",
+         "amber"
+        ],
+        [
+         3,
+         0.729,
+         "0.729",
+         "blue"
+        ],
+        [
+         4,
+         0.656,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.59,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.531,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Gamma does two jobs. Economically, it says later money is worth less, the same reason you discount a bond's cash flows. Mathematically, it stops an endless sum of rewards from being infinite.",
+     "do": [
+      {
+       "box": "j1",
+       "x": 548,
+       "y": 90,
+       "w": 236,
+       "h": 70,
+       "text": "job 1",
+       "size": 21,
+       "sub": "later is worth less",
+       "tone": "blue"
+      },
+      {
+       "box": "j2",
+       "x": 548,
+       "y": 185,
+       "w": 236,
+       "h": 70,
+       "text": "job 2",
+       "size": 21,
+       "sub": "keeps the sum finite",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Gamma near 1 is a very patient decision-maker. Gamma near 0 only cares about the very next reward.",
+     "do": [
+      {
+       "box": "j3",
+       "x": 548,
+       "y": 290,
+       "w": 236,
+       "h": 65,
+       "text": "γ near 1: patient\nγ near 0: short-sighted",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The value function",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now we can define value properly. First, fix a policy: a rule for choosing actions.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "value of a state",
+       "size": 26
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "Vπ(s)",
+         "l",
+         "purple"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "E[ ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "Σ γᵗ rₜ",
+         "sum",
+         null,
+         true
+        ],
+        [
+         "  |  s₀ = s, π",
+         "cond",
+         null,
+         true
+        ],
+        [
+         " ]",
+         "e2",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "V pi of s is the value of state s, under policy pi.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "l",
+       "tone": "purple"
+      },
+      {
+       "note": "n0",
+       "x": 140,
+       "y": 175,
+       "text": "value of state s",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Inside, r t is the reward t steps from now, shrunk by gamma to the power t. The big sigma adds up every one of them, forever.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": [
+        "e",
+        "sum",
+        "e2"
+       ]
+      },
+      {
+       "hl": "v",
+       "part": "sum",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 380,
+       "y": 175,
+       "text": "every future reward, shrunk",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The bar means: given that you start in state s and follow policy pi. And E means the average, because the future is random.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "cond"
+      },
+      {
+       "hl": "v",
+       "part": [
+        "cond",
+        "e",
+        "e2"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 620,
+       "y": 175,
+       "text": "start at s, follow π",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So a whole endless future becomes one number. And two numbers are easy to compare: pick the bigger one.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "box": "b",
+       "x": 160,
+       "y": 250,
+       "w": 427,
+       "h": 77,
+       "text": "an endless future → one number",
+       "size": 24,
+       "sub": "compare two states: pick the bigger",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Holding long forever",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's try one. Say being long pays 1 every step, and you hold forever.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "hold long forever: what is it worth?",
+       "size": 26
+      },
+      {
+       "chart": "r",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 270,
+       "title": "running total of 1 + 0.9 + 0.81 + …",
+       "xd": [
+        0,
+        40
+       ],
+       "yd": [
+        0,
+        11
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "Its value is 1, plus 0.9, plus 0.81, plus 0.729, and on and on.",
+     "speak": "Its value is 1, plus nought point nine, plus nought point eight one, plus nought point seven two nine, and on and on.",
+     "do": [
+      {
+       "series": "run",
+       "chart": "r",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         1.9
+        ],
+        [
+         2,
+         2.71
+        ],
+        [
+         3,
+         3.439
+        ],
+        [
+         4,
+         4.095
+        ],
+        [
+         5,
+         4.686
+        ],
+        [
+         6,
+         5.217
+        ],
+        [
+         7,
+         5.695
+        ],
+        [
+         8,
+         6.126
+        ],
+        [
+         9,
+         6.513
+        ],
+        [
+         10,
+         6.862
+        ],
+        [
+         11,
+         7.176
+        ],
+        [
+         12,
+         7.458
+        ],
+        [
+         13,
+         7.712
+        ],
+        [
+         14,
+         7.941
+        ],
+        [
+         15,
+         8.147
+        ],
+        [
+         16,
+         8.332
+        ],
+        [
+         17,
+         8.499
+        ],
+        [
+         18,
+         8.649
+        ],
+        [
+         19,
+         8.784
+        ],
+        [
+         20,
+         8.906
+        ],
+        [
+         21,
+         9.015
+        ],
+        [
+         22,
+         9.114
+        ],
+        [
+         23,
+         9.202
+        ],
+        [
+         24,
+         9.282
+        ],
+        [
+         25,
+         9.354
+        ],
+        [
+         26,
+         9.419
+        ],
+        [
+         27,
+         9.477
+        ],
+        [
+         28,
+         9.529
+        ],
+        [
+         29,
+         9.576
+        ],
+        [
+         30,
+         9.618
+        ],
+        [
+         31,
+         9.657
+        ],
+        [
+         32,
+         9.691
+        ],
+        [
+         33,
+         9.722
+        ],
+        [
+         34,
+         9.75
+        ],
+        [
+         35,
+         9.775
+        ],
+        [
+         36,
+         9.797
+        ],
+        [
+         37,
+         9.818
+        ],
+        [
+         38,
+         9.836
+        ],
+        [
+         39,
+         9.852
+        ],
+        [
+         40,
+         9.867
+        ]
+       ],
+       "tone": "green",
+       "ms": 2200,
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "Each piece is smaller than the one before, so the total stops growing. It settles at 10.",
+     "do": [
+      {
+       "series": "ten",
+       "chart": "r",
+       "pts": [
+        [
+         0,
+         10
+        ],
+        [
+         40,
+         10
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "10",
+       "lat": [
+        38,
+        10
+       ],
+       "ldy": -12
+      }
+     ]
+    },
+    {
+     "say": "There's a formula for it: 1 divided by 1 minus 0.9, which is 1 over 0.1, which is 10. Hold on to that number. In a minute we'll get it again, much more easily.",
+     "speak": "There's a formula for it: 1 divided by 1 minus nought point nine, which is 1 over nought point one, which is 10. Hold on to that number. In a minute we'll get it again, much more easily.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 395,
+       "size": 32,
+       "parts": [
+        [
+         "1 + 0.9 + 0.81 + … = ",
+         "a"
+        ],
+        [
+         "1 / (1 − 0.9)",
+         "b",
+         "amber"
+        ],
+        [
+         " = 10",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Bellman trick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Adding up an endless sum looks hopeless in general. Here's the trick that makes it easy. Write the value out as the sum itself.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "peel off the first reward",
+       "size": 26
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "V(s) = E[ r₀ + ",
+         "l"
+        ],
+        [
+         "γ r₁ + γ² r₂ + …",
+         "rest",
+         "amber"
+        ],
+        [
+         " ]",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now pull one gamma out of everything after the first reward.",
+     "do": [
+      {
+       "hl": "a"
+      },
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 175,
+       "size": 32,
+       "parts": [
+        [
+         "V(s) = E[ r₀ + γ",
+         "l"
+        ],
+        [
+         " ( r₁ + γ r₂ + … )",
+         "br",
+         "amber"
+        ],
+        [
+         " ]",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at what's left in the bracket. It's the same shape as the whole sum, just starting one step later.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "br",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 520,
+       "y": 215,
+       "text": "same shape, one step later",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the bracket is simply the value of the next state, which we call s prime.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 270,
+       "size": 36,
+       "parts": [
+        [
+         "V(s) = E[ ",
+         "l"
+        ],
+        [
+         "r₀",
+         "now",
+         "blue"
+        ],
+        [
+         " + γ ",
+         "p"
+        ],
+        [
+         "V(s′)",
+         "nx",
+         "amber"
+        ],
+        [
+         " ]",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Value now equals reward now, plus the discounted value of what comes next. That's the Bellman equation. It's not a new assumption, just a sum split in two.",
+     "do": [
+      {
+       "hl": "c",
+       "part": [
+        "now",
+        "nx"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "bx",
+       "x": 152,
+       "y": 320,
+       "w": 496,
+       "h": 49,
+       "text": "value now = reward now + γ × value next",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Check it on long. The value of long is 1, plus 0.9 times the value of long. So 0.1 times the value is 1, and the value is 10. Same answer, one line of algebra, no endless sum.",
+     "speak": "Check it on long. The value of long is 1, plus nought point nine times the value of long. So nought point one times the value is 1, and the value is 10. Same answer, one line of algebra, no endless sum.",
+     "do": [
+      {
+       "note": "ck",
+       "x": 400,
+       "y": 420,
+       "text": "V(Long) = 1 + 0.9 V(Long)  →  0.1 V = 1  →  V = 10",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Spelling out the average",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The E, the average, hides two layers of chance. Let's spell them out.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the full Bellman equation",
+       "size": 26
+      },
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 110,
+       "size": 27,
+       "parts": [
+        [
+         "Vπ(s) = ",
+         "l"
+        ],
+        [
+         "Σₐ π(a|s)",
+         "pa"
+        ],
+        [
+         " Σₛ′ P(s′|s,a)",
+         "ps"
+        ],
+        [
+         " [ R(s,a,s′) + γ Vπ(s′) ]",
+         "br"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, average over which action the policy picks. That's the sum over actions a, weighted by pi of a, given s.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "pa",
+       "tone": "purple"
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 170,
+       "w": 220,
+       "h": 70,
+       "text": "which action?",
+       "size": 21,
+       "sub": "average over π",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then, average over where that action lands you. That's the sum over next states, weighted by their probability P.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "ps",
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 290,
+       "y": 170,
+       "w": 220,
+       "h": 70,
+       "text": "where you land?",
+       "size": 21,
+       "sub": "average over P",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And inside the bracket, the same as before. The reward for this step, plus gamma times the value of wherever you end up.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "br",
+       "tone": "amber"
+      },
+      {
+       "box": "k3",
+       "x": 540,
+       "y": 170,
+       "w": 225,
+       "h": 70,
+       "text": "reward + γ × next",
+       "size": 21,
+       "sub": "pay now + the rest",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You get one of these equations per state. So an endless future turns into a small set of equations, which you can solve by substitution, by repeating, or by a learning rule that only looks one step ahead.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "box": "k4",
+       "x": 198,
+       "y": 300,
+       "w": 404,
+       "h": 77,
+       "text": "one equation per state",
+       "size": 24,
+       "sub": "infinite future → a finite system",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From average to best",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far we've graded a fixed policy, a fixed habit. The more useful question is: what's the best you can possibly do from here?",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "grading a habit vs finding the best move",
+       "size": 26
+      },
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "Vπ(s) = ",
+         "l"
+        ],
+        [
+         "Σₐ π(a|s)",
+         "pa",
+         "purple"
+        ],
+        [
+         " Σₛ′ P(s′|s,a) [ R + γ Vπ(s′) ]",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One change to this equation turns 'how good is my habit' into 'how good is the best move'. Which part would you change? Pause and decide.",
+     "ask": {
+      "q": "Which one change turns \"how good is this policy\" into \"the best possible value\"?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "b",
+       "part": "pa",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Swap the average over actions for the maximum. Instead of averaging what you might do, take whichever action is best.",
+     "do": [
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 210,
+       "size": 30,
+       "parts": [
+        [
+         "V*(s) = ",
+         "l",
+         "green"
+        ],
+        [
+         "maxₐ",
+         "mx",
+         "amber"
+        ],
+        [
+         " Σₛ′ P(s′|s,a) [ R + γ ",
+         "r"
+        ],
+        [
+         "V*(s′)",
+         "nx",
+         "green"
+        ],
+        [
+         " ]",
+         "e"
+        ]
+       ]
+      },
+      {
+       "hl": "o",
+       "part": "mx",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 265,
+       "text": "average  →  max",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's the Bellman optimality equation. V star, the best possible value, appears on both sides, one step apart, just like before.",
+     "do": [
+      {
+       "hl": "o",
+       "part": [
+        "l",
+        "mx",
+        "nx"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Averaging grades a strategy. Maximising searches for the best one. That swap is the whole difference.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 90,
+       "y": 320,
+       "w": 280,
+       "h": 46,
+       "text": "average = grade a policy",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "box": "g2",
+       "x": 450,
+       "y": 320,
+       "w": 227,
+       "h": 46,
+       "text": "max = find the best",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Q star: scoring one move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a crossroads. V star grades the situation: how good is it to be standing at this crossroads?",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "V* grades a place, Q* grades a move",
+       "size": 26
+      },
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 60,
+       "y": 100,
+       "s": 0.9,
+       "label": "at a crossroads"
+      },
+      {
+       "box": "v",
+       "x": 210,
+       "y": 115,
+       "w": 278,
+       "h": 77,
+       "text": "V*(s)",
+       "size": 24,
+       "sub": "how good is this spot?",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Q star grades one choice: how good is turning left from here, specifically, if I play my best after that?",
+     "do": [
+      {
+       "box": "q",
+       "x": 500,
+       "y": 115,
+       "w": 278,
+       "h": 77,
+       "text": "Q*(s, a)",
+       "size": 24,
+       "sub": "how good is this move?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Written out, Q star is the reward for this move plus gamma times the best value of the next state. And that best value is itself the best Q star there.",
+     "do": [
+      {
+       "eq": "q1",
+       "x": 400,
+       "y": 280,
+       "size": 28,
+       "parts": [
+        [
+         "Q*(s,a) = Σₛ′ P(s′|s,a) [ R + γ ",
+         "a"
+        ],
+        [
+         "maxₐ′ Q*(s′,a′)",
+         "m",
+         "amber"
+        ],
+        [
+         " ]",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the best value of a state is just the value of its best move. V star equals the max, over moves, of Q star.",
+     "do": [
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 345,
+       "size": 32,
+       "tone": "green",
+       "parts": [
+        [
+         "V*(s) = maxₐ Q*(s,a)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Writing Q star in terms of itself one step later is exactly the identity that the next lesson, Q-learning, is built from.",
+     "speak": "Writing Q star in terms of itself one step later is exactly the identity that the next lesson, Q learning, is built from.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "Q* in terms of itself → the next lesson, Q-learning",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A tiny trading market",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a worked example. A tiny market with three states: flat, long and short.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "a 3-state trading MDP",
+       "size": 26
+      },
+      {
+       "box": "F",
+       "x": 60,
+       "y": 185,
+       "w": 130,
+       "h": 60,
+       "text": "Flat",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "L",
+       "x": 580,
+       "y": 85,
+       "w": 130,
+       "h": 60,
+       "text": "Long",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "S",
+       "x": 580,
+       "y": 290,
+       "w": 130,
+       "h": 60,
+       "text": "Short",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "From flat you can stay, which pays nothing. Or you can open, which costs 0.1. Opening lands you long or short, 50-50, because you don't know which way the market moves next.",
+     "speak": "From flat you can stay, which pays nothing. Or you can open, which costs nought point one. Opening lands you long or short, fifty fifty, because you don't know which way the market moves next.",
+     "do": [
+      {
+       "note": "fs",
+       "x": 125,
+       "y": 272,
+       "text": "↻ Stay: 0",
+       "size": 19
+      },
+      {
+       "arrow": [
+        "F",
+        "L"
+       ],
+       "label": "Open: ½, −0.1",
+       "tone": "blue",
+       "bend": 0
+      },
+      {
+       "arrow": [
+        "F",
+        "S"
+       ],
+       "label": "Open: ½, −0.1",
+       "tone": "blue",
+       "bend": 0
+      }
+     ]
+    },
+    {
+     "say": "Long can hold, which pays plus 1 a step. Or it can close, for a cost of 0.1, and go back to flat.",
+     "speak": "Long can hold, which pays plus 1 a step. Or it can close, for a cost of nought point one, and go back to flat.",
+     "do": [
+      {
+       "note": "lh",
+       "x": 645,
+       "y": 170,
+       "text": "↻ Hold: +1",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "L",
+        "F"
+       ],
+       "label": "Close: −0.1",
+       "tone": "green",
+       "bend": 60
+      }
+     ]
+    },
+    {
+     "say": "Short can hold, which costs 0.5 a step. Or it can close, for 0.1, and go back to flat.",
+     "speak": "Short can hold, which costs nought point five a step. Or it can close, for nought point one, and go back to flat.",
+     "do": [
+      {
+       "note": "sh",
+       "x": 645,
+       "y": 375,
+       "text": "↻ Hold: −0.5",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "S",
+        "F"
+       ],
+       "label": "Close: −0.1",
+       "tone": "red",
+       "bend": -60
+      }
+     ]
+    },
+    {
+     "say": "Two moves per state, one coin flip, and gamma is 0.9. Everything from here is solved from this one picture.",
+     "speak": "Two moves per state, one coin flip, and gamma is nought point nine. Everything from here is solved from this one picture.",
+     "do": [
+      {
+       "note": "g",
+       "x": 125,
+       "y": 400,
+       "text": "γ = 0.9",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Value iteration: sweep 1",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To solve it, we use value iteration. Start every state's value at zero. Then use the optimality equation as an update: plug in the last sweep's values, and get this sweep's values.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "value iteration",
+       "size": 26
+      },
+      {
+       "note": "hd",
+       "x": 120,
+       "y": 76,
+       "text": "sweep",
+       "size": 18,
+       "anchor": "middle"
+      },
+      {
+       "box": "rl0",
+       "x": 50,
+       "y": 92,
+       "w": 110,
+       "h": 48,
+       "text": "Flat",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "rl1",
+       "x": 50,
+       "y": 150,
+       "w": 110,
+       "h": 48,
+       "text": "Long",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "rl2",
+       "x": 50,
+       "y": 208,
+       "w": 110,
+       "h": 48,
+       "text": "Short",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "h0",
+       "x": 235,
+       "y": 76,
+       "text": "0",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "v00",
+       "x": 235,
+       "y": 116,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "v01",
+       "x": 235,
+       "y": 174,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "v02",
+       "x": 235,
+       "y": 232,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 300,
+       "size": 26,
+       "parts": [
+        [
+         "Vₖ₊₁(s) = maxₐ Σ P(s′|s,a) [ R + γ ",
+         "a"
+        ],
+        [
+         "Vₖ(s′)",
+         "b",
+         "amber"
+        ],
+        [
+         " ]",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Flat. Staying gives 0, plus 0.9 times 0. Opening gives −0.1, whichever side you land on. Staying wins, so flat is 0.",
+     "speak": "Flat. Staying gives 0, plus nought point nine times 0. Opening gives minus nought point one, whichever side you land on. Staying wins, so flat is 0.",
+     "do": [
+      {
+       "hide": "u"
+      },
+      {
+       "note": "w1",
+       "x": 400,
+       "y": 312,
+       "text": "Flat: Stay 0 + 0.9×0 = 0   vs   Open −0.1  →  0",
+       "size": 21
+      },
+      {
+       "note": "h1",
+       "x": 345,
+       "y": 76,
+       "text": "1",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "v10",
+       "x": 345,
+       "y": 116,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "p10",
+       "x": 345,
+       "y": 135,
+       "text": "Stay",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Long. Holding gives 1. Closing gives −0.1. So long is 1.",
+     "speak": "Long. Holding gives 1. Closing gives minus nought point one. So long is 1.",
+     "do": [
+      {
+       "note": "w2",
+       "x": 400,
+       "y": 352,
+       "text": "Long: Hold 1   vs   Close −0.1  →  1",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "v11",
+       "x": 345,
+       "y": 174,
+       "text": "1",
+       "size": 22
+      },
+      {
+       "note": "p11",
+       "x": 345,
+       "y": 193,
+       "text": "Hold",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Short. Holding gives −0.5. Closing gives −0.1. Closing is less bad, so short is −0.1.",
+     "speak": "Short. Holding gives minus nought point five. Closing gives minus nought point one. Closing is less bad, so short is minus nought point one.",
+     "do": [
+      {
+       "note": "w3",
+       "x": 400,
+       "y": 392,
+       "text": "Short: Hold −0.5   vs   Close −0.1  →  −0.1",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "v12",
+       "x": 345,
+       "y": 232,
+       "text": "−0.1",
+       "size": 22
+      },
+      {
+       "note": "p12",
+       "x": 345,
+       "y": 251,
+       "text": "Close",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sweep 2: opening starts to pay",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Sweep 2. Long holds again: a reward of 1, plus 0.9 times last sweep's long value, which was 1. What's the new value of long? Pause and work it out.",
+     "speak": "Sweep 2. Long holds again: a reward of 1, plus nought point nine times last sweep's long value, which was 1. What's the new value of long? Pause and work it out.",
+     "ask": {
+      "q": "Sweep 2: Long's value = 1 + 0.9 × (last sweep's Long, which was 1) = ?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "sweep 2",
+       "size": 26
+      },
+      {
+       "note": "hd",
+       "x": 120,
+       "y": 76,
+       "text": "sweep",
+       "size": 18,
+       "anchor": "middle"
+      },
+      {
+       "box": "rl0",
+       "x": 50,
+       "y": 92,
+       "w": 110,
+       "h": 48,
+       "text": "Flat",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "rl1",
+       "x": 50,
+       "y": 150,
+       "w": 110,
+       "h": 48,
+       "text": "Long",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "rl2",
+       "x": 50,
+       "y": 208,
+       "w": 110,
+       "h": 48,
+       "text": "Short",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "h0",
+       "x": 235,
+       "y": 76,
+       "text": "0",
+       "size": 20
+      },
+      {
+       "note": "v00",
+       "x": 235,
+       "y": 116,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "v01",
+       "x": 235,
+       "y": 174,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "v02",
+       "x": 235,
+       "y": 232,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "h1",
+       "x": 345,
+       "y": 76,
+       "text": "1",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "v10",
+       "x": 345,
+       "y": 116,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "p10",
+       "x": 345,
+       "y": 135,
+       "text": "Stay",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v11",
+       "x": 345,
+       "y": 174,
+       "text": "1",
+       "size": 22
+      },
+      {
+       "note": "p11",
+       "x": 345,
+       "y": 193,
+       "text": "Hold",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v12",
+       "x": 345,
+       "y": 232,
+       "text": "−0.1",
+       "size": 22
+      },
+      {
+       "note": "p12",
+       "x": 345,
+       "y": 251,
+       "text": "Close",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "1 plus 0.9 is 1.9.",
+     "speak": "1 plus nought point nine is 1 point nine.",
+     "do": [
+      {
+       "note": "w1",
+       "x": 400,
+       "y": 312,
+       "text": "Long: 1 + 0.9×1 = 1.9",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "h2",
+       "x": 455,
+       "y": 76,
+       "text": "2",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "v21",
+       "x": 455,
+       "y": 174,
+       "text": "1.9",
+       "size": 22
+      },
+      {
+       "note": "p21",
+       "x": 455,
+       "y": 193,
+       "text": "Hold",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now flat's open branch sees the better values. Half the time you land long: −0.1 plus 0.9 times 1, which is 0.8. Half the time you land short: −0.1 plus 0.9 times −0.1, which is −0.19.",
+     "speak": "Now flat's open branch sees the better values. Half the time you land long: minus nought point one plus nought point nine times 1, which is nought point eight. Half the time you land short: minus nought point one plus nought point nine times minus nought point one, which is minus nought point one nine.",
+     "do": [
+      {
+       "note": "w2",
+       "x": 400,
+       "y": 352,
+       "text": "Flat, Open: ½(−0.1 + 0.9×1) + ½(−0.1 + 0.9×(−0.1)) = ½(0.8) + ½(−0.19)",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Average them: 0.305. Staying is still 0.9 times 0, which is 0. For the first time, opening wins.",
+     "speak": "Average them: nought point three nought five. Staying is still nought point nine times 0, which is 0. For the first time, opening wins.",
+     "do": [
+      {
+       "note": "w3",
+       "x": 400,
+       "y": 382,
+       "text": "= 0.305   beats Stay 0  →  Open",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "v20",
+       "x": 455,
+       "y": 116,
+       "text": "0.305",
+       "size": 22
+      },
+      {
+       "note": "p20",
+       "x": 455,
+       "y": 135,
+       "text": "Open",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Short: holding gives −0.5 plus 0.9 times −0.1, which is −0.59. Closing gives −0.1. Still close.",
+     "speak": "Short: holding gives minus nought point five plus nought point nine times minus nought point one, which is minus nought point five nine. Closing gives minus nought point one. Still close.",
+     "do": [
+      {
+       "note": "w4",
+       "x": 400,
+       "y": 414,
+       "text": "Short: Hold −0.59   vs   Close −0.1  →  Close",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "v22",
+       "x": 455,
+       "y": 232,
+       "text": "−0.1",
+       "size": 22
+      },
+      {
+       "note": "p22",
+       "x": 455,
+       "y": 251,
+       "text": "Close",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The policy locks in",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Keep sweeping. Sweep 3 gives flat 0.71, long 2.71, short 0.1745.",
+     "speak": "Keep sweeping. Sweep 3 gives flat nought point seven one, long 2 point seven one, short nought point one seven four five.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "sweeps 3 and 4",
+       "size": 26
+      },
+      {
+       "note": "hd",
+       "x": 120,
+       "y": 76,
+       "text": "sweep",
+       "size": 18,
+       "anchor": "middle"
+      },
+      {
+       "box": "rl0",
+       "x": 50,
+       "y": 92,
+       "w": 110,
+       "h": 48,
+       "text": "Flat",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "rl1",
+       "x": 50,
+       "y": 150,
+       "w": 110,
+       "h": 48,
+       "text": "Long",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "rl2",
+       "x": 50,
+       "y": 208,
+       "w": 110,
+       "h": 48,
+       "text": "Short",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "h0",
+       "x": 235,
+       "y": 76,
+       "text": "0",
+       "size": 20
+      },
+      {
+       "note": "v00",
+       "x": 235,
+       "y": 116,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "v01",
+       "x": 235,
+       "y": 174,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "v02",
+       "x": 235,
+       "y": 232,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "h1",
+       "x": 345,
+       "y": 76,
+       "text": "1",
+       "size": 20
+      },
+      {
+       "note": "v10",
+       "x": 345,
+       "y": 116,
+       "text": "0",
+       "size": 22
+      },
+      {
+       "note": "p10",
+       "x": 345,
+       "y": 135,
+       "text": "Stay",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v11",
+       "x": 345,
+       "y": 174,
+       "text": "1",
+       "size": 22
+      },
+      {
+       "note": "p11",
+       "x": 345,
+       "y": 193,
+       "text": "Hold",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v12",
+       "x": 345,
+       "y": 232,
+       "text": "−0.1",
+       "size": 22
+      },
+      {
+       "note": "p12",
+       "x": 345,
+       "y": 251,
+       "text": "Close",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "h2",
+       "x": 455,
+       "y": 76,
+       "text": "2",
+       "size": 20
+      },
+      {
+       "note": "v20",
+       "x": 455,
+       "y": 116,
+       "text": "0.305",
+       "size": 22
+      },
+      {
+       "note": "p20",
+       "x": 455,
+       "y": 135,
+       "text": "Open",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v21",
+       "x": 455,
+       "y": 174,
+       "text": "1.9",
+       "size": 22
+      },
+      {
+       "note": "p21",
+       "x": 455,
+       "y": 193,
+       "text": "Hold",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v22",
+       "x": 455,
+       "y": 232,
+       "text": "−0.1",
+       "size": 22
+      },
+      {
+       "note": "p22",
+       "x": 455,
+       "y": 251,
+       "text": "Close",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "h3",
+       "x": 565,
+       "y": 76,
+       "text": "3",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "v30",
+       "x": 565,
+       "y": 116,
+       "text": "0.71",
+       "size": 22
+      },
+      {
+       "note": "p30",
+       "x": 565,
+       "y": 135,
+       "text": "Open",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v31",
+       "x": 565,
+       "y": 174,
+       "text": "2.71",
+       "size": 22
+      },
+      {
+       "note": "p31",
+       "x": 565,
+       "y": 193,
+       "text": "Hold",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v32",
+       "x": 565,
+       "y": 232,
+       "text": "0.1745",
+       "size": 22
+      },
+      {
+       "note": "p32",
+       "x": 565,
+       "y": 251,
+       "text": "Close",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sweep 4 gives 1.198, 3.439 and 0.539.",
+     "speak": "Sweep 4 gives 1 point one nine eight, 3 point four three nine and nought point five three nine.",
+     "do": [
+      {
+       "note": "h4",
+       "x": 675,
+       "y": 76,
+       "text": "4",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "v40",
+       "x": 675,
+       "y": 116,
+       "text": "1.198",
+       "size": 22
+      },
+      {
+       "note": "p40",
+       "x": 675,
+       "y": 135,
+       "text": "Open",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v41",
+       "x": 675,
+       "y": 174,
+       "text": "3.439",
+       "size": 22
+      },
+      {
+       "note": "p41",
+       "x": 675,
+       "y": 193,
+       "text": "Hold",
+       "size": 15,
+       "tone": "amber"
+      },
+      {
+       "note": "v42",
+       "x": 675,
+       "y": 232,
+       "text": "0.539",
+       "size": 22
+      },
+      {
+       "note": "p42",
+       "x": 675,
+       "y": 251,
+       "text": "Close",
+       "size": 15,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now look at the best moves. Since sweep 2 they haven't changed. Open at flat, hold at long, close at short.",
+     "do": [
+      {
+       "box": "pol",
+       "x": 320,
+       "y": 280,
+       "w": 410,
+       "h": 56,
+       "text": "from sweep 2: Open · Hold · Close",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The values are still climbing every sweep. But the policy, the best move in each state, is already settled.",
+     "do": [
+      {
+       "note": "n",
+       "x": 525,
+       "y": 380,
+       "text": "values still moving; best moves settled",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Climbing to a fixed point",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Run the sweeps on and on, and the three values climb toward a resting point: about 7.32 for flat, 10 for long, and 6.49 for short.",
+     "speak": "Run the sweeps on and on, and the three values climb toward a resting point: about 7 point three two for flat, 10 for long, and 6 point four nine for short.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "where the sweeps settle",
+       "size": 26
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 66,
+       "w": 470,
+       "h": 360,
+       "title": "value of each state, sweep by sweep",
+       "xd": [
+        0,
+        60
+       ],
+       "yd": [
+        -1,
+        11
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "series": "z0",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         7.319
+        ],
+        [
+         60,
+         7.319
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "z1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         10.0
+        ],
+        [
+         60,
+         10.0
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "series": "z2",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         6.487
+        ],
+        [
+         60,
+         6.487
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "series": "s0",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.0
+        ],
+        [
+         2,
+         0.305
+        ],
+        [
+         3,
+         0.71
+        ],
+        [
+         4,
+         1.198
+        ],
+        [
+         5,
+         1.69
+        ],
+        [
+         6,
+         2.183
+        ],
+        [
+         7,
+         2.648
+        ],
+        [
+         8,
+         3.087
+        ],
+        [
+         9,
+         3.49
+        ],
+        [
+         10,
+         3.862
+        ],
+        [
+         11,
+         4.2
+        ],
+        [
+         12,
+         4.507
+        ],
+        [
+         13,
+         4.785
+        ],
+        [
+         14,
+         5.036
+        ],
+        [
+         15,
+         5.263
+        ],
+        [
+         16,
+         5.468
+        ],
+        [
+         17,
+         5.653
+        ],
+        [
+         18,
+         5.819
+        ],
+        [
+         19,
+         5.969
+        ],
+        [
+         20,
+         6.104
+        ],
+        [
+         21,
+         6.225
+        ],
+        [
+         22,
+         6.335
+        ],
+        [
+         23,
+         6.433
+        ],
+        [
+         24,
+         6.522
+        ],
+        [
+         25,
+         6.601
+        ],
+        [
+         26,
+         6.673
+        ],
+        [
+         27,
+         6.738
+        ],
+        [
+         28,
+         6.796
+        ],
+        [
+         29,
+         6.848
+        ],
+        [
+         30,
+         6.895
+        ],
+        [
+         31,
+         6.938
+        ],
+        [
+         32,
+         6.976
+        ],
+        [
+         33,
+         7.01
+        ],
+        [
+         34,
+         7.041
+        ],
+        [
+         35,
+         7.069
+        ],
+        [
+         36,
+         7.094
+        ],
+        [
+         37,
+         7.117
+        ],
+        [
+         38,
+         7.137
+        ],
+        [
+         39,
+         7.155
+        ],
+        [
+         40,
+         7.172
+        ],
+        [
+         41,
+         7.186
+        ],
+        [
+         42,
+         7.2
+        ],
+        [
+         43,
+         7.212
+        ],
+        [
+         44,
+         7.222
+        ],
+        [
+         45,
+         7.232
+        ],
+        [
+         46,
+         7.241
+        ],
+        [
+         47,
+         7.249
+        ],
+        [
+         48,
+         7.256
+        ],
+        [
+         49,
+         7.262
+        ],
+        [
+         50,
+         7.268
+        ],
+        [
+         51,
+         7.273
+        ],
+        [
+         52,
+         7.278
+        ],
+        [
+         53,
+         7.282
+        ],
+        [
+         54,
+         7.286
+        ],
+        [
+         55,
+         7.289
+        ],
+        [
+         56,
+         7.292
+        ],
+        [
+         57,
+         7.295
+        ],
+        [
+         58,
+         7.297
+        ],
+        [
+         59,
+         7.299
+        ],
+        [
+         60,
+         7.301
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2000,
+       "width": 2.6
+      },
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         1.9
+        ],
+        [
+         3,
+         2.71
+        ],
+        [
+         4,
+         3.439
+        ],
+        [
+         5,
+         4.095
+        ],
+        [
+         6,
+         4.686
+        ],
+        [
+         7,
+         5.217
+        ],
+        [
+         8,
+         5.695
+        ],
+        [
+         9,
+         6.126
+        ],
+        [
+         10,
+         6.513
+        ],
+        [
+         11,
+         6.862
+        ],
+        [
+         12,
+         7.176
+        ],
+        [
+         13,
+         7.458
+        ],
+        [
+         14,
+         7.712
+        ],
+        [
+         15,
+         7.941
+        ],
+        [
+         16,
+         8.147
+        ],
+        [
+         17,
+         8.332
+        ],
+        [
+         18,
+         8.499
+        ],
+        [
+         19,
+         8.649
+        ],
+        [
+         20,
+         8.784
+        ],
+        [
+         21,
+         8.906
+        ],
+        [
+         22,
+         9.015
+        ],
+        [
+         23,
+         9.114
+        ],
+        [
+         24,
+         9.202
+        ],
+        [
+         25,
+         9.282
+        ],
+        [
+         26,
+         9.354
+        ],
+        [
+         27,
+         9.419
+        ],
+        [
+         28,
+         9.477
+        ],
+        [
+         29,
+         9.529
+        ],
+        [
+         30,
+         9.576
+        ],
+        [
+         31,
+         9.618
+        ],
+        [
+         32,
+         9.657
+        ],
+        [
+         33,
+         9.691
+        ],
+        [
+         34,
+         9.722
+        ],
+        [
+         35,
+         9.75
+        ],
+        [
+         36,
+         9.775
+        ],
+        [
+         37,
+         9.797
+        ],
+        [
+         38,
+         9.818
+        ],
+        [
+         39,
+         9.836
+        ],
+        [
+         40,
+         9.852
+        ],
+        [
+         41,
+         9.867
+        ],
+        [
+         42,
+         9.88
+        ],
+        [
+         43,
+         9.892
+        ],
+        [
+         44,
+         9.903
+        ],
+        [
+         45,
+         9.913
+        ],
+        [
+         46,
+         9.921
+        ],
+        [
+         47,
+         9.929
+        ],
+        [
+         48,
+         9.936
+        ],
+        [
+         49,
+         9.943
+        ],
+        [
+         50,
+         9.948
+        ],
+        [
+         51,
+         9.954
+        ],
+        [
+         52,
+         9.958
+        ],
+        [
+         53,
+         9.962
+        ],
+        [
+         54,
+         9.966
+        ],
+        [
+         55,
+         9.97
+        ],
+        [
+         56,
+         9.973
+        ],
+        [
+         57,
+         9.975
+        ],
+        [
+         58,
+         9.978
+        ],
+        [
+         59,
+         9.98
+        ],
+        [
+         60,
+         9.982
+        ]
+       ],
+       "tone": "green",
+       "ms": 2000,
+       "width": 2.6
+      },
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.1
+        ],
+        [
+         2,
+         -0.1
+        ],
+        [
+         3,
+         0.175
+        ],
+        [
+         4,
+         0.539
+        ],
+        [
+         5,
+         0.978
+        ],
+        [
+         6,
+         1.421
+        ],
+        [
+         7,
+         1.865
+        ],
+        [
+         8,
+         2.283
+        ],
+        [
+         9,
+         2.678
+        ],
+        [
+         10,
+         3.041
+        ],
+        [
+         11,
+         3.376
+        ],
+        [
+         12,
+         3.68
+        ],
+        [
+         13,
+         3.956
+        ],
+        [
+         14,
+         4.206
+        ],
+        [
+         15,
+         4.433
+        ],
+        [
+         16,
+         4.637
+        ],
+        [
+         17,
+         4.821
+        ],
+        [
+         18,
+         4.988
+        ],
+        [
+         19,
+         5.137
+        ],
+        [
+         20,
+         5.272
+        ],
+        [
+         21,
+         5.393
+        ],
+        [
+         22,
+         5.503
+        ],
+        [
+         23,
+         5.601
+        ],
+        [
+         24,
+         5.69
+        ],
+        [
+         25,
+         5.77
+        ],
+        [
+         26,
+         5.841
+        ],
+        [
+         27,
+         5.906
+        ],
+        [
+         28,
+         5.964
+        ],
+        [
+         29,
+         6.016
+        ],
+        [
+         30,
+         6.063
+        ],
+        [
+         31,
+         6.106
+        ],
+        [
+         32,
+         6.144
+        ],
+        [
+         33,
+         6.178
+        ],
+        [
+         34,
+         6.209
+        ],
+        [
+         35,
+         6.237
+        ],
+        [
+         36,
+         6.262
+        ],
+        [
+         37,
+         6.285
+        ],
+        [
+         38,
+         6.305
+        ],
+        [
+         39,
+         6.323
+        ],
+        [
+         40,
+         6.34
+        ],
+        [
+         41,
+         6.354
+        ],
+        [
+         42,
+         6.368
+        ],
+        [
+         43,
+         6.38
+        ],
+        [
+         44,
+         6.39
+        ],
+        [
+         45,
+         6.4
+        ],
+        [
+         46,
+         6.409
+        ],
+        [
+         47,
+         6.417
+        ],
+        [
+         48,
+         6.424
+        ],
+        [
+         49,
+         6.43
+        ],
+        [
+         50,
+         6.436
+        ],
+        [
+         51,
+         6.441
+        ],
+        [
+         52,
+         6.446
+        ],
+        [
+         53,
+         6.45
+        ],
+        [
+         54,
+         6.454
+        ],
+        [
+         55,
+         6.457
+        ],
+        [
+         56,
+         6.46
+        ],
+        [
+         57,
+         6.463
+        ],
+        [
+         58,
+         6.465
+        ],
+        [
+         59,
+         6.467
+        ],
+        [
+         60,
+         6.469
+        ]
+       ],
+       "tone": "red",
+       "ms": 2000,
+       "width": 2.6
+      },
+      {
+       "box": "lg",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 91,
+       "text": "Long → 10\nFlat → 7.32\nShort → 6.49",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why did the best moves settle so early? Once one action pulls clearly ahead, more sweeps just make all the estimates more accurate together. The ranking was already decided.",
+     "do": [
+      {
+       "box": "why",
+       "x": 540,
+       "y": 200,
+       "w": 220,
+       "h": 63,
+       "text": "ranking decided early;\nsweeps sharpen values",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a check. Do one backup at long: reward 1, plus 0.9 times a next value of 10. What comes out? Pause and decide.",
+     "speak": "Here's a check. Do one backup at long: reward 1, plus nought point nine times a next value of 10. What comes out? Pause and decide.",
+     "ask": {
+      "q": "One backup at Long: 1 + 0.9 × 10 = ?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "10. You get back exactly what you put in. That's what a fixed point is, and it's why the sweeps stop moving there.",
+     "do": [
+      {
+       "box": "fp",
+       "x": 540,
+       "y": 300,
+       "w": 220,
+       "h": 70,
+       "text": "1 + 0.9 × 10 = 10",
+       "size": 21,
+       "sub": "a fixed point",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Feed in a wrong guess, like 9, and you get 9.1. Then 9.19, then 9.271. Each backup pulls a wrong guess toward the answer.",
+     "speak": "Feed in a wrong guess, like 9, and you get 9 point one. Then 9 point one nine, then 9 point two seven one. Each backup pulls a wrong guess toward the answer.",
+     "do": [
+      {
+       "note": "w",
+       "x": 662,
+       "y": 428,
+       "text": "9 → 9.1 → 9.19 → 9.271 → …",
+       "size": 17,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Solving it exactly",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once the policy stops changing, its three equations are ordinary algebra. Solving them is the same as sweeping forever.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "solve the settled policy",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Long holds: its value is 1 plus 0.9 times itself. We've done this one. It's 10.",
+     "speak": "Long holds: its value is 1 plus nought point nine times itself. We've done this one. It's 10.",
+     "do": [
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "Long:  V = 1 + 0.9 V",
+         "a"
+        ],
+        [
+         "  →  V = 10",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Call flat's value x, and short's value y. Short closes to flat, so y is −0.1 plus 0.9 x.",
+     "speak": "Call flat's value x, and short's value y. Short closes to flat, so y is minus nought point one plus nought point nine x.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 150,
+       "size": 28,
+       "parts": [
+        [
+         "Short (Close):  ",
+         "a",
+         "red"
+        ],
+        [
+         "y = −0.1 + 0.9 x",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Flat opens. So x is −0.1, plus half of 0.9 times long, plus half of 0.9 times short. That's −0.1 plus 0.45 times, 10 plus y.",
+     "speak": "Flat opens. So x is minus nought point one, plus half of nought point nine times long, plus half of nought point nine times short. That's minus nought point one plus nought point four five times, 10 plus y.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 205,
+       "size": 28,
+       "parts": [
+        [
+         "Flat (Open):  ",
+         "a",
+         "blue"
+        ],
+        [
+         "x = −0.1 + 0.45 (10 + y)",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Put the short equation into the flat one. x is 4.4 plus 0.45 y. That becomes 4.355 plus 0.405 x.",
+     "speak": "Put the short equation into the flat one. x is 4 point four plus nought point four five y. That becomes 4 point three five five plus nought point four nought five x.",
+     "do": [
+      {
+       "eq": "x1",
+       "x": 400,
+       "y": 268,
+       "size": 26,
+       "parts": [
+        [
+         "x = 4.4 + 0.45(−0.1 + 0.9x) = ",
+         "a"
+        ],
+        [
+         "4.355 + 0.405 x",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So 0.595 x equals 4.355, and x is about 7.319. Then y is −0.1 plus 0.9 times 7.319: about 6.487.",
+     "speak": "So nought point five nine five x equals 4 point three five five, and x is about 7 point three one nine. Then y is minus nought point one plus nought point nine times 7 point three one nine: about 6 point four eight seven.",
+     "do": [
+      {
+       "eq": "x2",
+       "x": 400,
+       "y": 325,
+       "size": 26,
+       "parts": [
+        [
+         "0.595 x = 4.355  →  ",
+         "a"
+        ],
+        [
+         "x ≈ 7.319",
+         "b",
+         "blue"
+        ],
+        [
+         "   y ≈ 6.487",
+         "c",
+         "red"
+        ]
+       ]
+      },
+      {
+       "box": "res",
+       "x": 144,
+       "y": 360,
+       "w": 512,
+       "h": 47,
+       "text": "V*: Flat ≈ 7.319 · Long = 10 · Short ≈ 6.487",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Check every state",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now check each state's choice against these values. At long: holding is 10. Closing is −0.1 plus 0.9 times 7.319, about 6.487. Hold wins.",
+     "speak": "Now check each state's choice against these values. At long: holding is 10. Closing is minus nought point one plus nought point nine times 7 point three one nine, about 6 point four eight seven. Hold wins.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "does each choice hold up?",
+       "size": 26
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 70,
+       "text": "Long",
+       "size": 21,
+       "sub": "Hold 10  vs  Close 6.487  →  Hold",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. You're short. Holding costs 0.5 a step and keeps you short. Closing costs 0.1 and puts you back flat, worth 7.319. Hold or close? Pause and decide.",
+     "speak": "Your turn. You're short. Holding costs nought point five a step and keeps you short. Closing costs nought point one and puts you back flat, worth 7 point three one nine. Hold or close? Pause and decide.",
+     "ask": {
+      "q": "You're short. Hold (−0.5 a step) or close (−0.1, back to flat, worth 7.319)?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "c2q",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 70,
+       "text": "Short",
+       "size": 21,
+       "sub": "Hold (−0.5, stay short)  or  Close (−0.1, go flat)?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Close. Closing is −0.1 plus 0.9 times 7.319, about 6.487. Holding is −0.5 plus 0.9 times 6.487, only about 5.339. Refusing to take a small loss is exactly what the equation prices as worse.",
+     "speak": "Close. Closing is minus nought point one plus nought point nine times 7 point three one nine, about 6 point four eight seven. Holding is minus nought point five plus nought point nine times 6 point four eight seven, only about 5 point three three nine. Refusing to take a small loss is exactly what the equation prices as worse.",
+     "do": [
+      {
+       "sub": "c2q",
+       "text": "Close 6.487  vs  Hold 5.339  →  Close"
+      },
+      {
+       "pulse": "c2q"
+      }
+     ]
+    },
+    {
+     "say": "At flat: opening is 7.319. Staying is 0.9 times 7.319, about 6.587. Open wins.",
+     "speak": "At flat: opening is 7 point three one nine. Staying is nought point nine times 7 point three one nine, about 6 point five eight seven. Open wins.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 70,
+       "text": "Flat",
+       "size": 21,
+       "sub": "Open 7.319  vs  Stay 6.587  →  Open",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Don't sit flat forever. Hold winners. Cut losers. Nobody typed those rules in. They came out of the rewards and the discount.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "don't sit flat · hold winners · cut losers: derived, not asserted",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Patience changes the answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now turn patience off. Set gamma to 0: a trader who only cares about the very next reward.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "γ = 0.9 vs γ = 0",
+       "size": 26
+      },
+      {
+       "note": "h1",
+       "x": 230,
+       "y": 90,
+       "text": "patient, γ = 0.9",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "h2",
+       "x": 590,
+       "y": 90,
+       "text": "short-sighted, γ = 0",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At long, holding is worth just 1, and closing −0.1. Hold still wins. But the gap is tiny, compared with 10 against 6.49 when gamma is 0.9.",
+     "speak": "At long, holding is worth just 1, and closing minus nought point one. Hold still wins. But the gap is tiny, compared with 10 against 6 point four nine when gamma is nought point nine.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 115,
+       "w": 320,
+       "h": 70,
+       "text": "Long: Hold 10\nvs Close 6.49",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "a2",
+       "x": 420,
+       "y": 115,
+       "w": 320,
+       "h": 70,
+       "text": "Long: Hold 1\nvs Close −0.1",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now flat, with gamma at 0. Staying pays 0. Opening costs 0.1 right now. Would this trader ever open a position? Pause and decide.",
+     "speak": "Now flat, with gamma at 0. Staying pays 0. Opening costs nought point one right now. Would this trader ever open a position? Pause and decide.",
+     "ask": {
+      "q": "γ = 0. At Flat, Stay pays 0 and Open costs 0.1 now. Does this trader ever open?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 220,
+       "w": 320,
+       "h": 70,
+       "text": "Flat: Open 7.32\nvs Stay 6.59",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "No. With no credit for the future, opening is just a cost, −0.1 against 0. So this trader sits flat forever. The patience number changed the best move.",
+     "speak": "No. With no credit for the future, opening is just a cost, minus nought point one against 0. So this trader sits flat forever. The patience number changed the best move.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 220,
+       "w": 320,
+       "h": 70,
+       "text": "Flat: Stay 0\nvs Open −0.1 → never opens",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's why gamma isn't a free technical knob. It says how much the future really matters to you, and a value function makes that patience an explicit number instead of a feeling.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "γ is a choice about what you value, not a tuning knob",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach finance? Before it, portfolio choice was one-shot. Markowitz, in 1952, chose weights for one period and stopped.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "when the best move depends on every move after it",
+       "size": 26
+      },
+      {
+       "line": "tl",
+       "points": [
+        [
+         40,
+         235
+        ],
+        [
+         760,
+         235
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 100,
+       "w": 207,
+       "h": 63,
+       "text": "1952 Markowitz",
+       "size": 18,
+       "sub": "one period, then stop",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Richard Bellman built the recursion in the 1950s at RAND, for planning problems like inventory and scheduling, where the model really was known.",
+     "speak": "Richard Bellman built the recursion in the 1950s at Rand, for planning problems like inventory and scheduling, where the model really was known.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 258,
+       "y": 100,
+       "w": 207,
+       "h": 63,
+       "text": "1950s Bellman, RAND",
+       "size": 18,
+       "sub": "inventory, scheduling",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1969, Samuelson and Merton each used it to solve lifetime saving and investing. Merton's 1971 paper made the continuous-time version, the Hamilton-Jacobi-Bellman equation, the standard tool for dynamic asset allocation.",
+     "speak": "In 1969, Samuelson and Merton each used it to solve lifetime saving and investing. Merton's 1971 paper made the continuous time version, the Hamilton Jacobi Bellman equation, the standard tool for dynamic asset allocation.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 485,
+       "y": 100,
+       "w": 253,
+       "h": 63,
+       "text": "1969–71 Samuelson, Merton",
+       "size": 18,
+       "sub": "lifetime portfolio choice",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1979, Cox, Ross and Rubinstein priced an American option on a tree, working backwards from expiry. At every node, take the bigger of exercising now, or the discounted value of carrying on. That max is the Bellman equation.",
+     "do": [
+      {
+       "box": "t4",
+       "x": 40,
+       "y": 265,
+       "w": 352,
+       "h": 63,
+       "text": "1979 Cox, Ross, Rubinstein",
+       "size": 18,
+       "sub": "max(exercise now, discounted carry-on)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Bertsimas and Lo, in 1998, used the same recursion to split a large order over time. And Longstaff and Schwartz, in 2001, estimated the carry-on value by regression, inside a Monte Carlo.",
+     "speak": "Bertsimas and Lo, in 1998, used the same recursion to split a large order over time. And Longstaff and Schwartz, in 2001, estimated the carry on value by regression, inside a Monte Carlo.",
+     "do": [
+      {
+       "box": "t5",
+       "x": 420,
+       "y": 265,
+       "w": 207,
+       "h": 63,
+       "text": "1998 Bertsimas & Lo",
+       "size": 18,
+       "sub": "splitting a big order",
+       "tone": "blue"
+      },
+      {
+       "box": "t6",
+       "x": 420,
+       "y": 350,
+       "w": 267,
+       "h": 63,
+       "text": "2001 Longstaff & Schwartz",
+       "size": 18,
+       "sub": "carry-on value by regression",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Value iteration, and its close cousin policy iteration, are the textbook ways to solve an MDP exactly. Policy iteration alternates: evaluate the current policy exactly, then improve it by picking the best action on those values.",
+     "speak": "Value iteration, and its close cousin policy iteration, are the textbook ways to solve an M D P exactly. Policy iteration alternates: evaluate the current policy exactly, then improve it by picking the best action on those values.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "exact solving needs the whole model",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 70,
+       "text": "value iteration",
+       "size": 21,
+       "sub": "sweep to the fixed point",
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 70,
+       "text": "policy iteration",
+       "size": 21,
+       "sub": "evaluate, then improve",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But both need P and R up front: a full model of the world. A market rarely hands you a table of transition probabilities.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 160,
+       "y": 180,
+       "w": 480,
+       "h": 47,
+       "text": "needs P and R known in advance",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That gap is what the next lessons are for. Q-learning learns the values from experience, without the table. Policy gradients, the lesson after, skip the max altogether for continuous actions.",
+     "speak": "That gap is what the next lessons are for. Q learning learns the values from experience, without the table. Policy gradients, the lesson after, skip the max altogether for continuous actions.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 60,
+       "y": 265,
+       "w": 320,
+       "h": 68,
+       "text": "next: Q-learning",
+       "size": 20,
+       "sub": "learn values from experience",
+       "tone": "green"
+      },
+      {
+       "box": "p5",
+       "x": 420,
+       "y": 265,
+       "w": 320,
+       "h": 68,
+       "text": "then: policy gradients",
+       "size": 20,
+       "sub": "no max, continuous actions",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Even without a model, desks keep the framing. Every American or Bermudan option price, dynamic hedging, execution scheduling: compare acting now against the value of carrying on.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "act now  vs  the value of continuing",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three ways this framing quietly goes wrong. One: assuming the market really is Markov. A tiny state, like just your current position, misses momentum, volatility clustering and regimes.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "where the MDP framing goes wrong",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "x1",
+       "x": 50,
+       "y": 80,
+       "w": 700,
+       "h": 70,
+       "text": "1. assuming the market is Markov",
+       "size": 21,
+       "sub": "fix: add history or a regime label (many more states)",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The usual fix is a bigger state, with recent history or a regime label in it. The cost is many more states.",
+     "do": []
+    },
+    {
+     "say": "Two: treating a value as something you'll actually get. It's an average over a whole spread of futures. A single real path can look nothing like it, the same trap the Kelly lesson warns about.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 50,
+       "y": 190,
+       "w": 700,
+       "h": 70,
+       "text": "2. treating V as achievable",
+       "size": 21,
+       "sub": "it is an average; one path can look nothing like it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: picking gamma without thinking. As we just saw, a short-sighted gamma and a patient one can pick completely different moves.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 50,
+       "y": 300,
+       "w": 700,
+       "h": 70,
+       "text": "3. picking γ without thinking",
+       "size": 21,
+       "sub": "it can change the best move",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk tested? Here the answer is simple. This lesson is a concept. It's explained here, not built or tested anywhere in this repo.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "t1",
+       "x": 120,
+       "y": 90,
+       "w": 560,
+       "h": 77,
+       "text": "status: concept, not tested here",
+       "size": 24,
+       "sub": "no desk evidence entry for MDPs or Bellman",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "I checked the repo for this class. There's still no test of it, and no evidence entry. A written plan for trying reinforcement learning exists, but nothing from it has been run.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 120,
+       "y": 215,
+       "w": 560,
+       "h": 72,
+       "text": "repo check: still true",
+       "size": 22,
+       "sub": "an RL plan is written; nothing has been run",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the toy market's rewards were made up to teach the method. So treat everything here as maths and description, not a trading signal.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "maths, not a signal: the toy rewards were invented to teach",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. An MDP is five pieces: states, actions, transition chances, rewards and a discount. And the Bellman equation says value now is reward now plus the discounted value of what comes next.",
+     "speak": "Let's recap. An M D P is five pieces: states, actions, transition chances, rewards and a discount. And the Bellman equation says value now is reward now plus the discounted value of what comes next.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 70,
+       "text": "MDP = (S, A, P, R, γ);  value now = reward now + γ × value next",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For the best possible value, swap the average over actions for the max. V star is the max of Q star, and Q star in terms of itself is where Q-learning starts.",
+     "speak": "For the best possible value, swap the average over actions for the max. V star is the max of Q star, and Q star in terms of itself is where Q learning starts.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 165,
+       "w": 660,
+       "h": 70,
+       "text": "optimality: average → max;  V* = max Q*",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Value iteration sweeps the values up to a fixed point. In our toy market, it says open from flat, hold the winner, cut the loser, all from the rewards and a gamma of 0.9.",
+     "speak": "Value iteration sweeps the values up to a fixed point. In our toy market, it says open from flat, hold the winner, cut the loser, all from the rewards and a gamma of nought point nine.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 255,
+       "w": 660,
+       "h": 70,
+       "text": "sweep to the fixed point → open, hold winners, cut losers",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live backup to play with and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live Bellman backup and three practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

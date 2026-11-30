@@ -1,0 +1,342 @@
+// js/terminal/movedWhyCore.js: the PURE core of the daily "What moved and why" recap (owner request, 2026-11-29). No DOM, no fetch, no clock (pass `now`).
+// The server route /api/moved-why passes in OANDA daily bars (the same shared pull as /api/world-monitor and /api/fx-performance), OANDA M15 bars of the
+// session where it has them, the government yields behind /api/global-yields, the /api/eco-grid rows, the news wire (tier 1-2) and the central-bank speech log;
+// the view (movedWhyView.js) draws what comes out on Today (top 5) and the World tab (all). Tested in movedWhyCore.test.mjs.
+//
+// THE RULES
+//   Session = the OANDA trading day: 17:00 New York to 17:00 New York, dated by the day it closes on (js/volBacktestEngine.js fetchD1 dates bars the same way).
+//   'today' is the session still forming (its move so far, from the M15 bars, against the last daily close); 'last' is the last complete daily bar.
+//   'auto' is today once the session is at least AUTO_TODAY_AFTER_H hours old on a weekday, else the last full day.
+//   Move = % for prices, bp for yields. z = the move over the standard deviation of that market's daily moves in the 365 days before the session (at least
+//   120 of them, or no z), the same rule as the world monitor's z (worldMonitorCore.js moveZ). A partial day is measured against FULL-day moves, so a z early in
+//   the session is small by construction. Movers are ranked by |z|; a market with no z is not ranked.
+//   Causes are matched by currency / country and by time, from data the desk holds; nothing is inferred and no model is called:
+//     release  an /api/eco-grid row that printed inside the session for one of the market's currencies (a row the surprise reader holds back is NEVER a cause)
+//     news     a tier-1/2 headline inside the session whose TITLE names one of the market's keys (newsImpact.TITLE_RX, the same rule as newsView.namesMarket)
+//     cb       a central-bank calendar row (speech, minutes, decision, testimony) or a speech in the speech log, for one of the market's currencies, that day
+//   With M15 bars, the biggest part of the move is the stretch of at most one hour that moved most in the day's direction; a cause timed within
+//   +-30 min of it is "at the move" and ranks first, then one the market moved at least a quarter of the day's move on in the 30 min after it, then the
+//   rest of the session. Without intraday bars every cause is "same day". When nothing fits, the row says "no matched cause".
+//   "Rates moved too" is the related yield's move on the same date (US 2y for USD legs, each leg's 2y for a cross, US 10y for gold and silver, the home
+//   10y for an index, the other tenor for a yield), with whether it moved the way the market did. Coincidence in time, never a proven cause.
+//   The desk's view is the call of record (js/terminal/callOfRecord.js callOf), set against the move as evidence: "went its way" / "went against it".
+import { cleanBars, shiftDate, FX_PERF_ROWS, FX_METALS } from './fxPerfCore.js';
+import { EQUITY, YIELDS } from './worldMonitorCore.js';
+import { TITLE_RX } from '../newsImpact.js';
+
+export const AUTO_TODAY_AFTER_H = 4;
+export const AT_MOVE_MS = 30 * 60_000;
+export const PEAK_BARS = 4;   // M15 bars: the biggest part of the move is at most one hour
+export const MAX_CAUSES = 4;
+const fin = v => v != null && Number.isFinite(+v);
+const round = (v, dp) => (fin(v) ? +(+v).toFixed(dp) : null);
+const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
+
+// ── the universe ──
+const HOME = { US: 'USD', EU: 'EUR', UK: 'GBP', JP: 'JPY', HK: 'CNY', AU: 'AUD' };
+const IDX_HOME = { SPX500: 'USD', NQ: 'USD', US30: 'USD', US2000: 'USD', EU50: 'EUR', DE30: 'EUR', UK100: 'GBP', JP225: 'JPY', HK33: 'CNY', AU200: 'AUD' };
+const IDX_RX = {
+  USD: /\b(S&P|Nasdaq|Dow|Wall Street|Russell|US stocks|U\.S\. stocks|US equities)\b/i, EUR: /\b(DAX|Euro Stoxx|European (stocks|shares|equities))\b/i,
+  GBP: /\b(FTSE|UK (stocks|shares)|London stocks)\b/i, JPY: /\b(Nikkei|Topix|Japanese (stocks|shares))\b/i, CNY: /\b(Hang Seng|Hong Kong (stocks|shares)|Chinese (stocks|shares)|China|Chinese|PBoC|yuan)\b/i,
+  AUD: /\b(ASX|Australian (stocks|shares))\b/i,
+};
+const OIL_RX = /\b(crude|oil|petroleum|gasoline|distillate|rig count|EIA|API weekly)\b/i;
+const YIELD_OF = Object.fromEntries(YIELDS.map(([ccy, country, , t2, t10]) => [ccy, { country, t2, t10 }]));
+const label6 = n => `${n.slice(0, 3)}/${n.slice(3)}`;
+const COMMOD = { GOLD: 'Gold', SILVER: 'Silver', WTI: 'WTI crude', BRENT: 'Brent crude' };
+export const YIELD_ID = (ccy, k) => `${ccy}${k === 'y2' ? YIELD_OF[ccy]?.t2 : YIELD_OF[ccy]?.t10}`;
+
+/** Every market the recap ranks: { id, label, group, unit, ccys (eco/cb match), news (title regexes), rates ([[ccy, 'y2'|'y10', sign]]: sign = the move the market makes when that yield rises, 0 = unsigned) }. */
+export function universe() {
+  const out = [];
+  for (const n of FX_PERF_ROWS) {
+    if (FX_METALS.includes(n)) continue;
+    const b = n.slice(0, 3), q = n.slice(3);
+    out.push({ id: n, label: label6(n), group: 'fx', unit: 'pct', ccys: [b, q], news: [TITLE_RX[b], TITLE_RX[q]].filter(Boolean), rates: [YIELD_OF[b] ? [b, 'y2', 1] : null, YIELD_OF[q] ? [q, 'y2', -1] : null].filter(Boolean) });
+  }
+  for (const n of ['GOLD', 'SILVER']) out.push({ id: n, label: COMMOD[n], group: 'metal', unit: 'pct', ccys: ['USD'], news: [TITLE_RX.GOLD, TITLE_RX.USD], rates: [['USD', 'y10', -1]] });
+  for (const n of ['WTI', 'BRENT']) out.push({ id: n, label: COMMOD[n], group: 'energy', unit: 'pct', ccys: ['USD'], ecoRx: OIL_RX, news: [TITLE_RX.OIL], rates: [] });
+  for (const [n, label] of EQUITY) { const h = IDX_HOME[n]; out.push({ id: n, label, group: 'index', unit: 'pct', ccys: [h], news: [IDX_RX[h], TITLE_RX[h]].filter(Boolean), rates: YIELD_OF[h] ? [[h, 'y10', 0]] : [] }); }
+  for (const [ccy, country, , t2, t10] of YIELDS) for (const [k, t, other] of [['y2', t2, 'y10'], ['y10', t10, 'y2']]) out.push({ id: `${ccy}${t}`, label: `${country} ${t}`, group: 'yield', unit: 'bp', yield: [ccy, k], ccys: [ccy], news: [TITLE_RX[ccy]].filter(Boolean), rates: [[ccy, other, 1]] });
+  return out;
+}
+export { HOME };
+
+// ── the session ──
+/** Offset (ms) of a time zone at an instant: local wall time minus UTC. */
+function tzOffset(ms, timeZone) {
+  const p = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    .formatToParts(new Date(ms)).reduce((o, x) => (o[x.type] = x.value, o), {});
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+/** The instant of 17:00 New York on calendar date `iso` (DST-safe). */
+export function nyFivePm(iso) {
+  const guess = Date.parse(`${iso}T21:00:00Z`);
+  const off = tzOffset(guess, 'America/New_York');
+  return Date.parse(`${iso}T17:00:00Z`) - off;
+}
+/** The session dated `date`: { date, from, to } (from = 17:00 New York the day before, to = 17:00 New York on the day). */
+export function sessionBounds(date) { return { date, from: nyFivePm(shiftDate(date, { days: 1 })), to: nyFivePm(date) }; }
+/** The date of the session forming at `now`. */
+export function sessionDateAt(now) {
+  const nyDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+  return now >= nyFivePm(nyDate) ? shiftDate(nyDate, { days: -1 }) : nyDate;
+}
+const weekday = iso => { const d = new Date(`${iso}T12:00:00Z`).getUTCDay(); return d !== 0 && d !== 6; };
+
+/**
+ * Which session to recap. mode 'today' | 'last' | 'auto'. lastDate = the last complete daily bar's date (from the bars).
+ * { mode: 'today'|'last', date, from, to, partial, why }
+ */
+export function pickSession({ now, mode = 'auto', lastDate = null } = {}) {
+  const cur = sessionDateAt(now), b = sessionBounds(cur), hours = (now - b.from) / 3600e3;
+  const todayOk = weekday(cur) && hours > 0;
+  const useToday = mode === 'today' ? todayOk : mode === 'last' ? false : todayOk && hours >= AUTO_TODAY_AFTER_H;
+  if (useToday) return { mode: 'today', ...b, to: Math.min(b.to, now), partial: true, why: `today so far (${round(hours, 1)} h into the session)` };
+  let d = lastDate && lastDate < cur ? lastDate : shiftDate(cur, { days: 1 });
+  for (let i = 0; i < 7 && !weekday(d); i++) d = shiftDate(d, { days: 1 });
+  const why = mode === 'today' ? 'the session today has not opened (a weekend): the last full day' : mode === 'auto' && todayOk ? `the session today is under ${AUTO_TODAY_AFTER_H} h old: the last full day` : 'the last full day';
+  return { mode: 'last', ...sessionBounds(d), partial: false, why };
+}
+
+// ── moves ──
+const chg = (a, b, unit) => (unit === 'bp' ? (b - a) * 100 : (b / a - 1) * 100);
+/** The sd of a market's daily moves in the 365 days before `date` (bars cleaned). null with fewer than `min`. */
+export function dailySd(bars, date, unit, { min = 120 } = {}) {
+  const from = shiftDate(date, { days: 365 }), hist = [];
+  for (let i = 1; i < bars.length; i++) if (bars[i].date < date && bars[i].date >= from) hist.push(chg(bars[i - 1].close, bars[i].close, unit));
+  if (hist.length < min) return { sd: null, n: hist.length };
+  const m = hist.reduce((s, x) => s + x, 0) / hist.length, sd = Math.sqrt(hist.reduce((s, x) => s + (x - m) ** 2, 0) / (hist.length - 1));
+  return { sd: sd > 0 ? sd : null, n: hist.length };
+}
+/**
+ * One market's move for the session. bars = daily bars ({date, close} or {date, value}); last = the latest price inside the session (today) or null
+ * (the session's own daily close is used). { ok, move, z, level, prev, prevDate, why }
+ */
+export function sessionMove(rawBars, session, unit, { last = null } = {}) {
+  const bars = cleanBars(rawBars);
+  let prevI = -1; for (let i = bars.length - 1; i >= 0; i--) if (bars[i].date < session.date) { prevI = i; break; }
+  if (prevI < 0) return { ok: false, why: 'no close before the session' };
+  const prev = bars[prevI];
+  let level = null;
+  if (session.mode === 'today') level = fin(last) ? +last : null;
+  else { const d = bars.find(b => b.date === session.date); level = d ? d.close : null; }
+  if (level == null) return { ok: false, why: session.mode === 'today' ? 'no price yet this session' : `no close dated ${session.date}` };
+  const move = chg(prev.close, level, unit), { sd, n } = dailySd(bars, session.date, unit);
+  return { ok: true, move, z: sd ? move / sd : null, sd, n, level, prev: prev.close, prevDate: prev.date };
+}
+
+// ── intraday timing ──
+/** Price points of the session: the previous close at the open, then each M15 bar's close at its close time. bars: [{time (s), close}]. */
+export function pathOf(m15, session, prev) {
+  const pts = [{ t: session.from, p: prev }];
+  for (const b of [...(m15 ?? [])].filter(b => fin(b?.close) && fin(b?.time)).sort((a, b) => a.time - b.time)) {
+    const t = b.time * 1000 + 15 * 60_000;
+    if (b.time * 1000 < session.from || b.time * 1000 >= session.to) continue;
+    pts.push({ t: Math.min(t, session.to), p: +b.close });
+  }
+  return pts;
+}
+/** The stretch of at most PEAK_BARS bars that moved most in the day's direction: { from, to, move, share } (move in the unit), or null. */
+export function peakWindow(pts, dir, unit) {
+  if (!dir || (pts?.length ?? 0) < 3) return null;
+  let best = null;
+  for (let j = 1; j < pts.length; j++) for (let i = Math.max(0, j - PEAK_BARS); i < j; i++) {
+    const m = chg(pts[i].p, pts[j].p, unit) * dir;
+    if (m > 0 && (!best || m > best.m)) best = { i, j, m };
+  }
+  if (!best) return null;
+  const day = Math.abs(chg(pts[0].p, pts.at(-1).p, unit));
+  return { from: pts[best.i].t, to: pts[best.j].t, move: best.m * dir, share: day > 0 ? Math.min(9.99, best.m / day) : null };
+}
+const priceAt = (pts, t) => { let p = null; for (const x of pts) { if (x.t <= t) p = x.p; else break; } return p; };
+/** The move in the 30 min after `t` (in the unit), or null. */
+export function reactionAfter(pts, t, unit) {
+  if (!pts || pts.length < 2 || t < pts[0].t || t > pts.at(-1).t) return null;
+  const a = priceAt(pts, t), b = priceAt(pts, t + AT_MOVE_MS);
+  return a != null && b != null && a > 0 ? chg(a, b, unit) : null;
+}
+
+// ── causes ──
+export const CB_RX = /speaks|speech|testif|press conference|statement|minutes|hearing|rate decision|policy rate|cash rate|monetary policy|interest rate decision|bank rate|refinancing rate|deposit (facility )?rate|overnight rate|official bank rate|beige book|\b(fomc|ecb|boe|boj|rba|rbnz|boc|snb|mpc)\b|governor|chair\b/i;
+const londonHm = ms => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+const signed = (v, dp, unit = '') => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(dp)}${unit}` : '');
+export const fmtMove = (v, unit) => (unit === 'bp' ? signed(v, 1, ' bp') : signed(v, 2, '%'));
+const dayMidnightIso = s => /T00:00:00(\.000)?Z$/.test(String(s ?? ''));
+
+/** The causes that can be matched: { kind, ms, timed (has a real time), ccy, text, weight, tier?, dir? }. Held-back eco rows are dropped and counted. */
+export function candidateCauses({ eco = [], news = [], speeches = [] } = {}, session) {
+  const inSess = ms => fin(ms) && ms >= session.from && ms <= session.to;
+  const out = []; let held = 0;
+  for (const r of eco ?? []) {
+    if (!r || !inSess(r.ms)) continue;
+    if (r.held) { held++; continue; }   // a row the surprise reader holds back is never a cause
+    const cb = CB_RX.test(String(r.event ?? ''));
+    if (!cb && r.status !== 'released') continue;
+    if (!cb && !(r.impact === 'high' || r.impact === 'medium')) continue;
+    const num = r.actual != null && r.actual !== '';
+    const sTxt = r.surpriseText ?? (fin(r.surprise) ? String(r.surprise) : null);
+    const text = cb && !num ? `${r.ccy ?? r.country} ${r.event}`
+      : `${r.ccy ?? r.country} ${r.event} ${r.actual}${r.estimate != null && r.estimate !== '' ? ` vs ${r.estimate} expected` : ' (no consensus)'}${sTxt ? ` (surprise ${sTxt}${fin(r.z) ? `, z ${signed(r.z, 1)}` : ''})` : ''}`;
+    out.push({ kind: cb ? 'cb' : 'release', ms: r.ms, timed: true, ccy: r.ccy ?? r.country, event: r.event, text, weight: (r.impact === 'high' ? 1 : 0.5) + (fin(r.z) ? Math.min(1, Math.abs(r.z) / 2) : 0), z: fin(r.z) ? r.z : null });
+  }
+  for (const h of news ?? []) {
+    const tier = +(h?.read?.tier ?? h?.tier);
+    if (!h?.title || !inSess(+h.ms) || !(tier === 1 || tier === 2)) continue;
+    out.push({ kind: 'news', ms: +h.ms, timed: true, title: String(h.title), source: h.source ?? h.sources?.[0] ?? null, tier, impact: h.read?.impact ?? null,
+      text: `${String(h.title).slice(0, 160)}${h.source ? ` (${h.source}, tier ${tier})` : ` (tier ${tier})`}`, weight: tier === 1 ? 1 : 0.5 });
+  }
+  for (const s of speeches ?? []) {
+    if (!s || s.skipped || s.error) continue;
+    const ms = Date.parse(s.date ?? '');
+    const timed = fin(ms) && !dayMidnightIso(s.date);
+    const dayOk = fin(ms) && (timed ? inSess(ms) : String(s.date).slice(0, 10) === session.date);
+    if (!dayOk) continue;
+    const tone = fin(s.score) ? `, read ${s.score > 0.15 ? 'hawkish' : s.score < -0.15 ? 'dovish' : 'neutral'} (${signed(s.score, 2)})` : '';
+    out.push({ kind: 'cb', ms: timed ? ms : null, timed, ccy: s.ccy, text: `${s.bank}${s.speaker ? ` ${s.speaker}` : ''}: "${String(s.headline || s.title || '').slice(0, 120)}"${tone}`, weight: 0.8 });
+  }
+  return { causes: out, held };
+}
+/** Does a cause bear on this market? (currency / country, and for news the title) */
+export function causeFits(c, m) {
+  if (c.kind === 'news') return (m.news ?? []).some(rx => rx.test(c.title));
+  if (!m.ccys.includes(c.ccy)) return false;
+  if (m.ecoRx && c.kind === 'release') return m.ecoRx.test(c.event ?? '');
+  if (c.kind === 'release' && OIL_RX.test(c.event ?? '')) return false;   // an oil inventory print is an oil cause, not a dollar one
+  if (m.ecoRx && c.kind === 'cb') return false;   // oil: a central-bank event is not an oil cause
+  return true;
+}
+/** The direction a headline's read implies for the market (+1 / -1 / 0), from read.impact (base minus quote for a pair). */
+function newsDir(c, m) {
+  const im = c.impact ?? {}, v = k => (fin(im[k]) ? +im[k] : 0);
+  if (m.group === 'fx') return sgn(v(m.ccys[0]) - v(m.ccys[1]));
+  if (m.group === 'metal') return sgn(v('GOLD'));
+  if (m.group === 'energy') return sgn(v('OIL'));
+  if (m.group === 'index') return sgn(v('EQUITIES'));
+  return 0;
+}
+/**
+ * The causes of one mover, ranked: at the move, then moved it after, then the rest of the session (and within each, the weight).
+ * pts = pathOf(...) or null; peak = peakWindow(...) or null.
+ */
+export function rankCauses(cands, m, { pts = null, peak = null, dir = 0, dayMove = null } = {}) {
+  const out = [];
+  for (const c of cands) {
+    if (!causeFits(c, m)) continue;
+    let timing = 'same day', rank = 1, react = null;
+    if (pts && peak && c.timed && fin(c.ms)) {
+      react = reactionAfter(pts, c.ms, m.unit);
+      if (c.ms >= peak.from - AT_MOVE_MS && c.ms <= peak.to + AT_MOVE_MS) { timing = 'at the move'; rank = 3; }
+      else if (fin(react) && fin(dayMove) && Math.abs(dayMove) > 0 && react * dir >= 0.25 * Math.abs(dayMove)) { timing = 'moved it'; rank = 2; }
+      else { timing = c.ms < peak.from ? 'earlier in the session' : 'later in the session'; rank = 1; }
+    }
+    const nd = c.kind === 'news' ? newsDir(c, m) : 0;
+    out.push({ kind: c.kind, at: fin(c.ms) ? new Date(c.ms).toISOString() : null, time: fin(c.ms) && c.timed ? londonHm(c.ms) : null, timing, text: c.text,
+      react: fin(react) ? round(react, m.unit === 'bp' ? 1 : 3) : null, readDir: nd || null, readWith: nd && dir ? nd === dir : null, score: rank + c.weight });
+  }
+  out.sort((a, b) => b.score - a.score || (a.at ?? '').localeCompare(b.at ?? ''));
+  // one line per story: the same headline on two feeds is one cause
+  const seen = new Set();
+  return out.filter(c => { const k = `${c.kind}|${c.text.slice(0, 60).toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+// ── rates moved too ──
+/** The bp move of each yield on the session date: { 'USD2y': { bp, z, date } }. A yield with no print dated `date` is left out (issuers publish a day late). */
+export function yieldMoves(yields = {}, date) {
+  const out = {};
+  for (const [ccy] of YIELDS) for (const k of ['y2', 'y10']) {
+    const bars = cleanBars(yields?.[ccy]?.[k]); const i = bars.findIndex(b => b.date === date);
+    if (i < 1) continue;
+    const bp = (bars[i].close - bars[i - 1].close) * 100, { sd } = dailySd(bars, date, 'bp');
+    out[YIELD_ID(ccy, k)] = { bp: round(bp, 1), z: sd ? round(bp / sd, 2) : null, date, level: round(bars[i].close, 3) };
+  }
+  return out;
+}
+/** The "rates moved too" line of one mover: { text, with (true / false / null), legs }. null when the market has no related rate. */
+export function ratesLine(m, ym, dir, session) {
+  if (!m.rates?.length) return null;
+  const legs = m.rates.map(([ccy, k, s]) => ({ id: YIELD_ID(ccy, k), label: `${YIELD_OF[ccy].country} ${k === 'y2' ? YIELD_OF[ccy].t2 : YIELD_OF[ccy].t10}`, s, ...(ym?.[YIELD_ID(ccy, k)] ?? {}) }));
+  const have = legs.filter(l => fin(l.bp));
+  if (!have.length) return { text: `rates: no ${legs.map(l => l.label).join(' / ')} print dated ${session.date} yet (the issuers publish a day late)`, with: null, legs };
+  const parts = have.map(l => `${l.label} ${signed(l.bp, 1, ' bp')}${fin(l.z) && Math.abs(l.z) >= 1.5 ? ` (z ${signed(l.z, 1)})` : ''}`);
+  let impl = 0, signedLegs = have.filter(l => l.s);
+  if (signedLegs.length && signedLegs.length === legs.filter(l => l.s).length) impl = sgn(signedLegs.reduce((a, l) => a + l.s * l.bp, 0));
+  let tail = '', w = null;
+  if (m.group === 'fx' && signedLegs.length === 2) { const sp = signedLegs[0].bp - signedLegs[1].bp; tail = `; the 2y spread moved ${signed(sp, 1, ' bp')} for ${m.ccys[0]}`; }
+  if (impl && dir) { w = impl === dir; tail += w ? ': rates moved the same way' : ': rates moved the other way'; }
+  return { text: `rates moved too: ${parts.join(', ')}${tail}`, with: w, legs };
+}
+
+// ── the desk's view against the move ──
+/**
+ * "the desk is short EUR/USD: the move went its way" from a call of record (callOfRecord.callOf) and the move's sign. Evidence wording, not a call.
+ * call = { dir, rating, size, label } or null.
+ */
+export function deskLine(call, mover) {
+  if (!call || call.dir == null || !mover) return null;
+  const d = sgn(mover.move);
+  const side = call.dir > 0 ? 'long' : call.dir < 0 ? 'short' : 'flat';
+  if (call.dir === 0) return { rel: 'flat', text: `the desk is flat ${mover.label}: no side on this move` };
+  if (!d) return { rel: 'flat-move', text: `the desk is ${side} ${mover.label}: the market barely moved` };
+  const rel = d === call.dir ? 'with' : 'against';
+  return { rel, text: `the desk is ${side} ${mover.label}${call.label && call.label !== 'morning book' ? ` (${call.label})` : ''}: the move went ${rel === 'with' ? 'its way' : 'against it'}` };
+}
+
+/** The one-line summary of a mover. */
+export function moverLine(r) {
+  const head = `${r.label} ${fmtMove(r.move, r.unit)}${fin(r.z) ? ` (z ${signed(r.z, 1)})` : ''}`;
+  const top = r.causes[0];
+  return top ? `${head}: ${top.text}${top.time ? ` at ${top.time}` : ''}${top.timing !== 'same day' ? `, ${top.timing}` : ''}` : `${head}: no matched cause`;
+}
+
+/**
+ * The whole /api/moved-why payload.
+ *   bars      { id: OANDA daily bars } for the price markets
+ *   m15       { id: OANDA M15 bars [{time (s), close}] } of the session (for 'today' the last one is the price now)
+ *   yields    the /api/global-yields raw series { USD: { y2, y10 }, ... }
+ *   eco       /api/eco-grid rows; news = the wire items; speeches = the speech log
+ *   session   from pickSession
+ */
+export function buildMovedWhy({ bars = {}, m15 = {}, yields = {}, eco = [], news = [], speeches = [], session, now, top = 10, errors = {}, asOf = {} } = {}) {
+  const U = universe(), ym = yieldMoves(yields, session.date);
+  const { causes: cands, held } = candidateCauses({ eco, news, speeches }, session);
+  const rows = [], skipped = [];
+  for (const m of U) {
+    let mv;
+    if (m.group === 'yield') {
+      const [ccy, k] = m.yield, y = ym[m.id];
+      if (!yields?.[ccy]?.[k]?.length) { skipped.push({ id: m.id, why: 'no yield series' }); continue; }
+      if (!y) { skipped.push({ id: m.id, why: `no print dated ${session.date}` }); continue; }
+      mv = { ok: true, move: y.bp, z: y.z, level: y.level };
+    } else {
+      if (!bars[m.id]?.length) { skipped.push({ id: m.id, why: errors[m.id] ?? 'no daily bars' }); continue; }
+      const last = session.mode === 'today' ? [...(m15[m.id] ?? [])].filter(b => fin(b?.close) && b.time * 1000 >= session.from).sort((a, b) => a.time - b.time).at(-1)?.close ?? null : null;
+      mv = sessionMove(bars[m.id], session, m.unit, { last });
+      if (!mv.ok) { skipped.push({ id: m.id, why: mv.why }); continue; }
+    }
+    if (!fin(mv.z)) { skipped.push({ id: m.id, why: 'under 120 daily moves in the past year: no z' }); continue; }
+    rows.push({ m, mv });
+  }
+  rows.sort((a, b) => Math.abs(b.mv.z) - Math.abs(a.mv.z));
+  const movers = rows.slice(0, top).map(({ m, mv }) => {
+    const dir = sgn(mv.move);
+    const pts = m.group !== 'yield' && m15[m.id]?.length ? pathOf(m15[m.id], session, mv.prev) : null;
+    const peak = pts ? peakWindow(pts, dir, m.unit) : null;
+    const causes = rankCauses(cands, m, { pts: peak ? pts : null, peak, dir, dayMove: mv.move }).slice(0, MAX_CAUSES).map(({ score, ...c }) => c);
+    const r = {
+      id: m.id, label: m.label, group: m.group, unit: m.unit, move: round(mv.move, m.unit === 'bp' ? 1 : 3), z: round(mv.z, 2), level: mv.level ?? null,
+      intraday: !!peak,
+      peak: peak ? { from: new Date(peak.from).toISOString(), to: new Date(peak.to).toISOString(), fromHm: londonHm(peak.from), toHm: londonHm(peak.to), move: round(peak.move, m.unit === 'bp' ? 1 : 3), share: round(peak.share, 2) } : null,
+      causes, noCause: !causes.length, rates: ratesLine(m, ym, dir, session),
+    };
+    r.line = moverLine(r);
+    return r;
+  });
+  return {
+    ok: movers.length > 0, at: fin(now) ? new Date(now).toISOString() : null,
+    session: { mode: session.mode, date: session.date, from: new Date(session.from).toISOString(), to: new Date(session.to).toISOString(), partial: !!session.partial, why: session.why },
+    movers, ranked: rows.length, universe: U.length, heldBack: held, skipped, sources: asOf,
+    missing: Object.entries(errors ?? {}).map(([k, why]) => ({ key: k, why: String(why).slice(0, 160) })),
+    note: 'Ranked by z: the session\'s move over the spread of that market\'s daily moves in the past year (a partial day against full days). Causes are what printed, was said or was headlined that session for the market\'s currencies, ranked by timing against the biggest hour of the move where M15 bars exist; held-back releases are never used. Coincidence in time, not proof; no model reads it. Market data, not a call.',
+  };
+}

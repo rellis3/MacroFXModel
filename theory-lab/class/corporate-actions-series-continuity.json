@@ -1,0 +1,3266 @@
+{
+ "slug": "corporate-actions-series-continuity",
+ "title": "Splits, dividends and futures rolls, from scratch",
+ "lesson": "lessons/corporate-actions-series-continuity.html",
+ "minutes": 16,
+ "blurb": "Why a stock can 'crash' 50% without anyone losing a cent, how the Panama and ratio methods splice futures rolls, and what each one keeps true.",
+ "sources": [
+  "lessons/corporate-actions-series-continuity.html",
+  "js/deskEvidence.js: ladder-v2-nq-fut, ladder-v2-nq-cvf",
+  ".claude/skills/data-rules/references/faults-log.md: #22 (unadjusted Yahoo futures)"
+ ],
+ "scenes": [
+  {
+   "title": "A crash nobody lost money in",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a puzzle. Your backtest says a stock lost half its value in a single day. But nobody remembers a crash.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the crash nobody remembers",
+       "size": 26
+      },
+      {
+       "chart": "c1",
+       "x": 30,
+       "y": 70,
+       "w": 430,
+       "h": 340,
+       "title": "raw share price",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        0,
+        120
+       ],
+       "yt": [
+        [
+         50,
+         "$50"
+        ],
+        [
+         100,
+         "$100"
+        ]
+       ],
+       "xt": [
+        [
+         10.5,
+         "split day"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "s1",
+       "chart": "c1",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         1,
+         100
+        ],
+        [
+         2,
+         100
+        ],
+        [
+         3,
+         100
+        ],
+        [
+         4,
+         100
+        ],
+        [
+         5,
+         100
+        ],
+        [
+         6,
+         100
+        ],
+        [
+         7,
+         100
+        ],
+        [
+         8,
+         100
+        ],
+        [
+         9,
+         100
+        ],
+        [
+         10,
+         100
+        ],
+        [
+         10.5,
+         75
+        ],
+        [
+         11,
+         50
+        ],
+        [
+         12,
+         50
+        ],
+        [
+         13,
+         50
+        ],
+        [
+         14,
+         50
+        ],
+        [
+         15,
+         50
+        ],
+        [
+         16,
+         50
+        ],
+        [
+         17,
+         50
+        ],
+        [
+         18,
+         50
+        ],
+        [
+         19,
+         50
+        ],
+        [
+         20,
+         50
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "Here's what really happened. The company did a two-for-one stock split. Everyone who owned one share at $100 now owns two shares at $50 each.",
+     "speak": "Here's what really happened. The company did a two-for-one stock split. Everyone who owned one share at 100 dollars now owns two shares at 50 dollars each.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 490,
+       "y": 80,
+       "w": 280,
+       "h": 74,
+       "text": "before: 1 share",
+       "size": 22,
+       "sub": "$100",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 490,
+       "y": 200,
+       "w": 280,
+       "h": 74,
+       "text": "after: 2 shares",
+       "size": 22,
+       "sub": "2 × $50 = $100",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ],
+       "label": "split"
+      }
+     ]
+    },
+    {
+     "say": "It's like a pizza. Cut it into more slices and each slice is smaller, but you still have exactly the same amount of pizza.",
+     "do": [
+      {
+       "note": "pz",
+       "x": 630,
+       "y": 318,
+       "text": "more slices, same pizza",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the price of one share halved, but what each holder owned didn't change at all.",
+     "do": [
+      {
+       "note": "own",
+       "x": 630,
+       "y": 362,
+       "text": "value owned: unchanged",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Every price right, the series wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now think about how a backtest measures a daily return. It takes yesterday's closing price and today's, and works out the change as a fraction of yesterday's.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "every price right, the series wrong",
+       "size": 26
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 105,
+       "size": 32,
+       "parts": [
+        [
+         "return = ",
+         "a"
+        ],
+        [
+         "(today − yesterday)",
+         "num",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "yesterday",
+         "den",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. On the split day, yesterday's close was $100 and today's is $50. What return does a naive backtest record? And what return did a shareholder really get? Pause and decide.",
+     "speak": "Here's a question. On the split day, yesterday's close was 100 dollars and today's is 50 dollars. What return does a naive backtest record? And what return did a shareholder really get? Pause and decide.",
+     "ask": {
+      "q": "Split day: yesterday $100, today $50. What return does a naive backtest record, and what was the true return?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 170,
+       "text": "$100 → $50 on the split day",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The naive backtest records minus 50%, a catastrophic loss. The true return was zero. Nobody lost a cent.",
+     "speak": "The naive backtest records minus 50 percent, a catastrophic loss. The true return was zero. Nobody lost a cent.",
+     "do": [
+      {
+       "box": "nv",
+       "x": 90,
+       "y": 205,
+       "w": 280,
+       "h": 80,
+       "text": "naive backtest",
+       "size": 22,
+       "sub": "−50%",
+       "tone": "red"
+      },
+      {
+       "box": "tr",
+       "x": 430,
+       "y": 205,
+       "w": 280,
+       "h": 80,
+       "text": "true return",
+       "size": 22,
+       "sub": "0%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And notice that every single price here is accurate. The $100 really traded, and so did the $50. There's no bad tick for data cleaning to catch. The fake move lives in the gap between two correct prices.",
+     "speak": "And notice that every single price here is accurate. The 100 dollars really traded, and so did the 50 dollars. There's no bad tick for data cleaning to catch. The fake move lives in the gap between two correct prices.",
+     "do": [
+      {
+       "note": "gap",
+       "x": 400,
+       "y": 330,
+       "text": "no bad tick anywhere: the jump between two good prints is fake",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the data pipeline lesson, this repair is stage 4 of 6, called normalization. It makes a series continuous across company events and contract changes. This class is that stage in full.",
+     "do": [
+      {
+       "note": "st4",
+       "x": 400,
+       "y": 390,
+       "text": "pipeline stage 4 of 6: normalization",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Restating the past",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix is to restate the old prices, so they're measured in today's slice size. Before the split, divide every price by two.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "restate the old prices",
+       "size": 26
+      },
+      {
+       "chart": "c3",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 250,
+       "title": "share price",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        0,
+        120
+       ],
+       "yt": [
+        [
+         50,
+         "$50"
+        ],
+        [
+         100,
+         "$100"
+        ]
+       ],
+       "xt": [
+        [
+         10.5,
+         "split day"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "raw3",
+       "chart": "c3",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         1,
+         100
+        ],
+        [
+         2,
+         100
+        ],
+        [
+         3,
+         100
+        ],
+        [
+         4,
+         100
+        ],
+        [
+         5,
+         100
+        ],
+        [
+         6,
+         100
+        ],
+        [
+         7,
+         100
+        ],
+        [
+         8,
+         100
+        ],
+        [
+         9,
+         100
+        ],
+        [
+         10,
+         100
+        ],
+        [
+         10.5,
+         75
+        ],
+        [
+         11,
+         50
+        ],
+        [
+         12,
+         50
+        ],
+        [
+         13,
+         50
+        ],
+        [
+         14,
+         50
+        ],
+        [
+         15,
+         50
+        ],
+        [
+         16,
+         50
+        ],
+        [
+         17,
+         50
+        ],
+        [
+         18,
+         50
+        ],
+        [
+         19,
+         50
+        ],
+        [
+         20,
+         50
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "raw",
+       "lat": [
+        3,
+        100
+       ]
+      },
+      {
+       "series": "adj3",
+       "chart": "c3",
+       "pts": [
+        [
+         0,
+         50
+        ],
+        [
+         1,
+         50
+        ],
+        [
+         2,
+         50
+        ],
+        [
+         3,
+         50
+        ],
+        [
+         4,
+         50
+        ],
+        [
+         5,
+         50
+        ],
+        [
+         6,
+         50
+        ],
+        [
+         7,
+         50
+        ],
+        [
+         8,
+         50
+        ],
+        [
+         9,
+         50
+        ],
+        [
+         10,
+         50
+        ],
+        [
+         11,
+         50
+        ],
+        [
+         12,
+         50
+        ],
+        [
+         13,
+         50
+        ],
+        [
+         14,
+         50
+        ],
+        [
+         15,
+         50
+        ],
+        [
+         16,
+         50
+        ],
+        [
+         17,
+         50
+        ],
+        [
+         18,
+         50
+        ],
+        [
+         19,
+         50
+        ],
+        [
+         20,
+         50
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400,
+       "label": "adjusted",
+       "lat": [
+        3,
+        50
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's the same as multiplying every old price by an adjustment factor of 0.5. The old $100 now reads $50.",
+     "speak": "That's the same as multiplying every old price by an adjustment factor of nought point five. The old 100 dollars now reads 50 dollars.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 340,
+       "w": 310,
+       "h": 70,
+       "text": "adjustment factor",
+       "size": 22,
+       "sub": "× 0.5",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the line is smooth, and the split day shows a return of roughly zero, which is the truth.",
+     "do": [
+      {
+       "box": "z",
+       "x": 430,
+       "y": 340,
+       "w": 310,
+       "h": 70,
+       "text": "split-day return",
+       "size": 22,
+       "sub": "≈ 0%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The old $100 really did trade. We've only relabelled it, so the history reads as one line instead of a fake cliff.",
+     "speak": "The old 100 dollars really did trade. We've only relabelled it, so the history reads as one line instead of a fake cliff.",
+     "do": [
+      {
+       "pulse": "adj3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dividends work the same way",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A cash dividend is the other common corporate action, meaning an event a company does that changes its share price. The company pays cash out to its shareholders.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "dividends: the cash went somewhere",
+       "size": 26
+      },
+      {
+       "icon": "co",
+       "name": "factory",
+       "x": 60,
+       "y": 90,
+       "s": 0.95,
+       "tone": "blue",
+       "label": "the company"
+      },
+      {
+       "icon": "cs",
+       "name": "cash",
+       "x": 330,
+       "y": 90,
+       "s": 0.95,
+       "tone": "green",
+       "label": "dividend",
+       "sym": "$"
+      },
+      {
+       "icon": "hd",
+       "name": "person",
+       "x": 600,
+       "y": 90,
+       "s": 0.95,
+       "tone": "blue",
+       "label": "shareholder"
+      }
+     ]
+    },
+    {
+     "say": "On the ex-dividend date, the first day the shares trade without that payment attached, the price typically drops by roughly the dividend. That's correct. Cash went out of the door, so the company really is worth less.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 255,
+       "text": "ex-dividend day: price drops by ≈ the dividend",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But the shareholder didn't lose that value. They received it as cash. A raw, price-only return treats the dividend as a pure loss.",
+     "do": [
+      {
+       "note": "rec",
+       "x": 400,
+       "y": 295,
+       "text": "the holder got it as cash, not lost it",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A total-return-adjusted series restates the old prices to add back the dividends. Its returns show what a shareholder who reinvested every dividend would actually have experienced.",
+     "do": [
+      {
+       "box": "trs",
+       "x": 110,
+       "y": 325,
+       "w": 580,
+       "h": 54,
+       "text": "total-return series: as if every dividend was reinvested",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the adjusted series, a dividend becomes a factor too, a number a little below one, such as 0.99, that multiplies every older price.",
+     "speak": "In the adjusted series, a dividend becomes a factor too, a number a little below one, such as nought point nine nine, that multiplies every older price.",
+     "do": [
+      {
+       "note": "f99",
+       "x": 400,
+       "y": 410,
+       "text": "dividend factor: a little below 1, such as 0.99",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The formula, one action at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the formula. Start with the raw price on some old date, which we'll call t.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the back-adjusted price",
+       "size": 26
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "adjusted price",
+         "lhs",
+         "green"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "raw price",
+         "p",
+         "blue"
+        ],
+        [
+         " × f₁",
+         "f1",
+         "amber",
+         true
+        ],
+        [
+         " × f₂",
+         "f2",
+         "amber",
+         true
+        ],
+        [
+         " × …",
+         "dots",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "p",
+       "tone": "blue"
+      },
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 175,
+       "text": "the price that really traded on date t",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Multiply by the factor of the first corporate action after that date. For a two-for-one split, f one is 0.5, so an old $100 reads as $50.",
+     "speak": "Multiply by the factor of the first corporate action after that date. For a two-for-one split, f one is nought point five, so an old 100 dollars reads as 50 dollars.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "f1"
+      },
+      {
+       "hl": "e",
+       "part": "f1",
+       "tone": "amber"
+      },
+      {
+       "note": "f1n",
+       "x": 400,
+       "y": 215,
+       "text": "f₁ = 0.5 for a 2-for-1 split",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every later action adds its own factor, a split ratio or a dividend factor, and they compound. A price far in the past carries all of them.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "f2",
+        "dots"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": [
+        "f1",
+        "f2",
+        "dots"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "cmp",
+       "x": 400,
+       "y": 255,
+       "text": "each later action adds a factor; they multiply up",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Written compactly, the adjusted price is the raw price times the product of every factor after date t. The big pi sign just means multiply them all together.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 330,
+       "size": 34,
+       "parts": [
+        [
+         "adjusted = raw × ",
+         "a"
+        ],
+        [
+         "∏ fₖ",
+         "prod",
+         "green"
+        ],
+        [
+         "  (every action after t)",
+         "b"
+        ]
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": "prod",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Futures rolls use the same idea, either multiplying by a ratio, or swapping the multiply for an add.",
+     "do": [
+      {
+       "note": "fut",
+       "x": 400,
+       "y": 400,
+       "text": "next: futures rolls use the same idea",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: three actions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use it on the lesson's example. A stock printed $240 on an old date. Since then it has had a three-for-one split, then a two-for-one split, then a dividend.",
+     "speak": "Let's use it on the lesson's example. A stock printed 240 dollars on an old date. Since then it has had a three-for-one split, then a two-for-one split, then a dividend.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: $240, three actions later",
+       "size": 26
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "3-for-1 split",
+       "size": 22,
+       "sub": "",
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "2-for-1 split",
+       "size": 22,
+       "sub": "",
+       "tone": "blue"
+      },
+      {
+       "box": "a3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "dividend",
+       "size": 22,
+       "sub": "",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A three-for-one split has a factor of one third. A two-for-one split has a factor of one half. The dividend's reinvestment factor is 0.99.",
+     "speak": "A three-for-one split has a factor of one third. A two-for-one split has a factor of one half. The dividend's reinvestment factor is nought point nine nine.",
+     "do": [
+      {
+       "sub": "a1",
+       "text": "f = 1/3"
+      },
+      {
+       "sub": "a2",
+       "text": "f = 1/2"
+      },
+      {
+       "sub": "a3",
+       "text": "f = 0.99"
+      }
+     ]
+    },
+    {
+     "say": "Multiply them: one third, times one half, times 0.99, gives 0.165.",
+     "speak": "Multiply them: one third, times one half, times nought point nine nine, gives nought point one six five.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 225,
+       "size": 34,
+       "parts": [
+        [
+         "1/3 × 1/2 × 0.99 = ",
+         "a"
+        ],
+        [
+         "0.165",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the back-adjusted price is $240 times 0.165, which is $39.60. That's the old print, restated in today's share terms.",
+     "speak": "So the back-adjusted price is 240 dollars times nought point one six five, which is 39 dollars 60. That's the old print, restated in today's share terms.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 300,
+       "size": 34,
+       "parts": [
+        [
+         "$240 × 0.165 = ",
+         "a"
+        ],
+        [
+         "$39.60",
+         "v",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "qn",
+       "x": 400,
+       "y": 370,
+       "text": "same old print, in today's share terms",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Futures: a relay of contracts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now futures. A futures contract is an agreement to buy or sell something, such as oil, at a set price on a future date. Each contract has a limited life. It expires.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "futures: a relay of contracts",
+       "size": 26
+      },
+      {
+       "icon": "bl",
+       "name": "barrel",
+       "x": 350,
+       "y": 62,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "one contract, one expiry"
+      }
+     ]
+    },
+    {
+     "say": "To get a long history, you splice contracts together. You use the front month, the contract nearest to expiry, then switch to the next one. That switch is called the roll.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 210,
+       "w": 220,
+       "h": 60,
+       "text": "March contract",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 290,
+       "y": 210,
+       "w": 220,
+       "h": 60,
+       "text": "June contract",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "k3",
+       "x": 540,
+       "y": 210,
+       "w": 220,
+       "h": 60,
+       "text": "September …",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ],
+       "label": "roll"
+      },
+      {
+       "arrow": [
+        "k2",
+        "k3"
+       ],
+       "label": "roll"
+      }
+     ]
+    },
+    {
+     "say": "At the roll, the old and new contracts are almost never at the same price. That's normal, not an error. Time to expiry, the cost of storing and financing the goods, called carry, and supply and demand at different dates all pull them apart.",
+     "do": [
+      {
+       "note": "cy",
+       "x": 400,
+       "y": 310,
+       "text": "different prices at the roll: real and expected",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture two relay runners handing off a baton at slightly different heights. Splice them raw, and the handoff jumps.",
+     "do": [
+      {
+       "note": "rl",
+       "x": 400,
+       "y": 360,
+       "text": "relay runners, baton passed at different heights",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The fake fifty cents",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's crude oil example. A week before the roll, the expiring contract printed $72.00. On roll day it closes at $78.40.",
+     "speak": "Here's the lesson's crude oil example. A week before the roll, the expiring contract printed 72 dollars. On roll day it closes at 78 dollars 40.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a crude oil roll",
+       "size": 26
+      },
+      {
+       "chart": "c8",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "price, $ per barrel",
+       "xd": [
+        -8,
+        1
+       ],
+       "yd": [
+        70,
+        81
+       ],
+       "yt": [
+        [
+         72,
+         "$72"
+        ],
+        [
+         76,
+         "$76"
+        ],
+        [
+         80,
+         "$80"
+        ]
+       ],
+       "xt": [
+        [
+         -7,
+         "a week before"
+        ],
+        [
+         0,
+         "roll day"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "o8",
+       "chart": "c8",
+       "pts": [
+        [
+         -7,
+         72.0
+        ],
+        [
+         0,
+         78.4
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200
+      },
+      {
+       "dot": "d72",
+       "chart": "c8",
+       "at": [
+        -7,
+        72.0
+       ],
+       "text": "$72.00",
+       "dx": 8,
+       "dy": 22,
+       "anchor": "start"
+      },
+      {
+       "dot": "d78",
+       "chart": "c8",
+       "at": [
+        0,
+        78.4
+       ],
+       "text": "$78.40 old",
+       "dx": 0,
+       "dy": 30,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "That same day, the new contract closes at $78.90.",
+     "speak": "That same day, the new contract closes at 78 dollars 90.",
+     "do": [
+      {
+       "dot": "d79",
+       "chart": "c8",
+       "at": [
+        0,
+        78.9
+       ],
+       "text": "$78.90 new",
+       "dx": -10,
+       "dy": -14,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Splice them raw, and the series jumps up 50 cents on roll day. But no position made that money. A trader who rolled a position captured roughly the gap between the contracts, not an overnight gain.",
+     "do": [
+      {
+       "box": "fk",
+       "x": 540,
+       "y": 120,
+       "w": 230,
+       "h": 80,
+       "text": "raw splice",
+       "size": 22,
+       "sub": "+$0.50 jump",
+       "tone": "red"
+      },
+      {
+       "note": "nb",
+       "x": 655,
+       "y": 240,
+       "text": "nobody traded it",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's the stock split problem again, with a different cause. Two named methods remove it.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 540,
+       "y": 280,
+       "w": 230,
+       "h": 54,
+       "text": "1. Panama method",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "m2",
+       "x": 540,
+       "y": 350,
+       "w": 230,
+       "h": 54,
+       "text": "2. ratio-adjustment",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fix one: the Panama method",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Method one is back-adjustment, known as the Panama method. At the roll, measure the gap. $78.90 minus $78.40 is 50 cents.",
+     "speak": "Method one is back-adjustment, known as the Panama method. At the roll, measure the gap. 78 dollars 90 minus 78 dollars 40 is 50 cents.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "fix 1: the Panama method (add the gap)",
+       "size": 26
+      },
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "offset = 78.90 − 78.40 = ",
+         "a"
+        ],
+        [
+         "+0.50",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then add that same constant to every price before the roll. In the relay picture, you shift the first runner's whole path up, so the handoff is seamless.",
+     "do": [
+      {
+       "chart": "c9",
+       "x": 40,
+       "y": 140,
+       "w": 470,
+       "h": 290,
+       "title": "",
+       "xd": [
+        -8,
+        1
+       ],
+       "yd": [
+        70,
+        81
+       ],
+       "yt": [
+        [
+         72,
+         "$72"
+        ],
+        [
+         76,
+         "$76"
+        ],
+        [
+         80,
+         "$80"
+        ]
+       ],
+       "xt": [
+        [
+         -7,
+         "a week before"
+        ],
+        [
+         0,
+         "roll day"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "o9",
+       "chart": "c9",
+       "pts": [
+        [
+         -7,
+         72.0
+        ],
+        [
+         0,
+         78.4
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "dot": "n9",
+       "chart": "c9",
+       "at": [
+        0,
+        78.9
+       ],
+       "text": "$78.90",
+       "dx": -10,
+       "dy": -14,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "So here's the lesson's prediction question. That $72.00 from a week before: what does it become in the Panama series? Pause and decide.",
+     "speak": "So here's the lesson's prediction question. That 72 dollars from a week before: what does it become in the Panama series? Pause and decide.",
+     "ask": {
+      "q": "In a Panama (back-adjusted) series, what does the $72.00 from a week before the roll become?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "qq",
+       "x": 540,
+       "y": 170,
+       "w": 230,
+       "h": 80,
+       "text": "$72.00 becomes?",
+       "size": 22,
+       "sub": "",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It becomes $72.50. Every older price moves up by the same 50 cents, and the roll day now shows exactly zero jump.",
+     "speak": "It becomes 72 dollars 50. Every older price moves up by the same 50 cents, and the roll day now shows exactly zero jump.",
+     "do": [
+      {
+       "sub": "qq",
+       "text": "$72.50"
+      },
+      {
+       "series": "p9",
+       "chart": "c9",
+       "pts": [
+        [
+         -7,
+         72.5
+        ],
+        [
+         0,
+         78.9
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200,
+       "label": "Panama",
+       "lat": [
+        -4.2,
+        77.6
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Both days moved by the same amount, so every dollar move is unchanged. A two-dollar move is still a two-dollar move. And each later roll stacks its own offset on top of the history already shifted.",
+     "do": [
+      {
+       "box": "keep",
+       "x": 540,
+       "y": 280,
+       "w": 230,
+       "h": 80,
+       "text": "keeps exactly",
+       "size": 22,
+       "sub": "dollar moves",
+       "tone": "green"
+      },
+      {
+       "note": "stk",
+       "x": 655,
+       "y": 400,
+       "text": "offsets stack up",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fix two: ratio-adjustment",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Method two is ratio-adjustment. Instead of adding the gap, you multiply every older price by a ratio: the new price over the old price.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "fix 2: ratio-adjustment (multiply by new ÷ old)",
+       "size": 26
+      },
+      {
+       "eq": "ra",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "ratio = ",
+         "a"
+        ],
+        [
+         "78.90",
+         "n",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "78.40",
+         "o",
+         "blue"
+        ],
+        [
+         " = 1.0064",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here that's $78.90 divided by $78.40, about 1.0064.",
+     "speak": "Here that's 78 dollars 90 divided by 78 dollars 40, about 1 point nought nought six four.",
+     "do": [
+      {
+       "reveal": "ra",
+       "part": "v"
+      },
+      {
+       "hl": "ra",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the old $72.00 becomes $72.00 times 1.0064, which is about $72.46.",
+     "speak": "So the old 72 dollars becomes 72 dollars times 1 point nought nought six four, which is about 72 dollars 46.",
+     "do": [
+      {
+       "hl": "ra"
+      },
+      {
+       "eq": "rb",
+       "x": 400,
+       "y": 190,
+       "size": 32,
+       "parts": [
+        [
+         "$72.00 × 1.0064 ≈ ",
+         "a"
+        ],
+        [
+         "$72.46",
+         "v",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In the relay picture, this stretches the first runner's whole path in proportion, instead of shifting it. Every percentage move is kept exactly. A 2% move stays a 2% move.",
+     "speak": "In the relay picture, this stretches the first runner's whole path in proportion, instead of shifting it. Every percentage move is kept exactly. A 2 percent move stays a 2 percent move.",
+     "do": [
+      {
+       "box": "pk",
+       "x": 120,
+       "y": 255,
+       "w": 260,
+       "h": 80,
+       "text": "Panama: add",
+       "size": 22,
+       "sub": "$72.00 → $72.50",
+       "tone": "blue"
+      },
+      {
+       "box": "rk",
+       "x": 420,
+       "y": 255,
+       "w": 260,
+       "h": 80,
+       "text": "ratio: multiply",
+       "size": 22,
+       "sub": "$72.00 → $72.46",
+       "tone": "purple"
+      },
+      {
+       "note": "pkn",
+       "x": 250,
+       "y": 370,
+       "text": "shift the path",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "rkn",
+       "x": 550,
+       "y": 370,
+       "text": "stretch the path",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What each fix keeps true",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's check that with the numbers. In the real contract, the price rose from $72.00 to $78.40 over that week. That's up $6.40, or 8.89%.",
+     "speak": "Let's check that with the numbers. In the real contract, the price rose from 72 dollars to 78 dollars 40 over that week. That's up 6 dollars 40, or 8 point eight nine percent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the same week, three ways",
+       "size": 26
+      },
+      {
+       "note": "h1",
+       "x": 365,
+       "y": 82,
+       "text": "a week before → roll day",
+       "size": 18
+      },
+      {
+       "note": "h2",
+       "x": 545,
+       "y": 82,
+       "text": "dollars",
+       "size": 18
+      },
+      {
+       "note": "h3",
+       "x": 690,
+       "y": 82,
+       "text": "percent",
+       "size": 18
+      },
+      {
+       "box": "r0l",
+       "x": 40,
+       "y": 100,
+       "w": 210,
+       "h": 62,
+       "text": "real contract",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "r0v",
+       "x": 260,
+       "y": 100,
+       "w": 210,
+       "h": 62,
+       "text": "$72.00 → $78.40",
+       "size": 20
+      },
+      {
+       "box": "r0d",
+       "x": 480,
+       "y": 100,
+       "w": 130,
+       "h": 62,
+       "text": "+$6.40",
+       "size": 20
+      },
+      {
+       "box": "r0p",
+       "x": 620,
+       "y": 100,
+       "w": 140,
+       "h": 62,
+       "text": "+8.89%",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In the Panama series it's $72.50 to $78.90. Still up $6.40, exactly. But the percentage is now 8.83%, because it's measured off $72.50, a price that never traded that day.",
+     "speak": "In the Panama series it's 72 dollars 50 to 78 dollars 90. Still up 6 dollars 40, exactly. But the percentage is now 8 point eight three percent, because it's measured off 72 dollars 50, a price that never traded that day.",
+     "do": [
+      {
+       "box": "r1l",
+       "x": 40,
+       "y": 180,
+       "w": 210,
+       "h": 62,
+       "text": "Panama",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "r1v",
+       "x": 260,
+       "y": 180,
+       "w": 210,
+       "h": 62,
+       "text": "$72.50 → $78.90",
+       "size": 20
+      },
+      {
+       "box": "r1d",
+       "x": 480,
+       "y": 180,
+       "w": 130,
+       "h": 62,
+       "text": "+$6.40",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "r1p",
+       "x": 620,
+       "y": 180,
+       "w": 140,
+       "h": 62,
+       "text": "+8.83%",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the ratio series it's $72.46 to $78.90. The percentage is 8.89%, exactly right. But the dollar move is now about $6.44.",
+     "speak": "In the ratio series it's 72 dollars 46 to 78 dollars 90. The percentage is 8 point eight nine percent, exactly right. But the dollar move is now about 6 dollars 44.",
+     "do": [
+      {
+       "box": "r2l",
+       "x": 40,
+       "y": 260,
+       "w": 210,
+       "h": 62,
+       "text": "ratio",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "r2v",
+       "x": 260,
+       "y": 260,
+       "w": 210,
+       "h": 62,
+       "text": "$72.46 → $78.90",
+       "size": 20
+      },
+      {
+       "box": "r2d",
+       "x": 480,
+       "y": 260,
+       "w": 130,
+       "h": 62,
+       "text": "+$6.44",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "r2p",
+       "x": 620,
+       "y": 260,
+       "w": 140,
+       "h": 62,
+       "text": "+8.89%",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So each fix removes the jump, and each keeps a different thing true. Panama keeps dollar moves. Ratio keeps percentage moves. Pick the one your calculation needs.",
+     "do": [
+      {
+       "note": "pick",
+       "x": 400,
+       "y": 375,
+       "text": "Panama keeps dollars · ratio keeps percent",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "pick2",
+       "x": 400,
+       "y": 412,
+       "text": "pick the one your calculation needs",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: two practice rolls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two quick practice rounds. Round one. The expiring contract closes at $64.20, and the new one at $64.85. The Panama offset is 65 cents, so a $60.00 print becomes $60.65.",
+     "speak": "Two quick practice rounds. Round one. The expiring contract closes at 64 dollars 20, and the new one at 64 dollars 85. The Panama offset is 65 cents, so a 60 dollars print becomes 60 dollars 65.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: two practice rolls",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "round 1 · old $64.20, new $64.85",
+       "size": 21,
+       "sub": "Panama: $60.00 + 0.65 = $60.65",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Round two is a roll in backwardation, which means the new contract is cheaper than the expiring one. The old contract closes at $81.10, and the new one at $80.30.",
+     "speak": "Round two is a roll in backwardation, which means the new contract is cheaper than the expiring one. The old contract closes at 81 dollars 10, and the new one at 80 dollars 30.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 60,
+       "text": "round 2 · backwardation: old $81.10, new $80.30",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The ratio is $80.30 over $81.10, about 0.9901. So an earlier $75.00 becomes about $74.26, ratio-adjusted.",
+     "speak": "The ratio is 80 dollars 30 over 81 dollars 10, about nought point nine nine nought one. So an earlier 75 dollars becomes about 74 dollars 26, ratio-adjusted.",
+     "do": [
+      {
+       "box": "p2r",
+       "x": 40,
+       "y": 255,
+       "w": 350,
+       "h": 80,
+       "text": "ratio 0.9901",
+       "size": 21,
+       "sub": "$75.00 → $74.26",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "In a Panama series the gap is minus 80 cents, so the same $75.00 becomes $74.20. Notice that this time, history moves down.",
+     "speak": "In a Panama series the gap is minus 80 cents, so the same 75 dollars becomes 74 dollars 20. Notice that this time, history moves down.",
+     "do": [
+      {
+       "box": "p2p",
+       "x": 410,
+       "y": 255,
+       "w": 350,
+       "h": 80,
+       "text": "Panama −0.80",
+       "size": 21,
+       "sub": "$75.00 → $74.20",
+       "tone": "purple"
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 380,
+       "text": "a new contract below the old one shifts history down",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trap: drifting below zero",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the big tradeoff. With the Panama method, every roll adds its offset to all the history before it. The offsets stack up, roll after roll.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the trap: a Panama series can go negative",
+       "size": 26
+      },
+      {
+       "chart": "c13",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "illustration, made-up units: each roll gaps down by 1",
+       "xd": [
+        0,
+        14
+       ],
+       "yd": [
+        -6,
+        13
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "today"
+        ],
+        [
+         7,
+         "7 rolls back"
+        ],
+        [
+         13,
+         "13 rolls back"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "real",
+       "chart": "c13",
+       "pts": [
+        [
+         0,
+         10
+        ],
+        [
+         1,
+         10
+        ],
+        [
+         2,
+         10
+        ],
+        [
+         3,
+         10
+        ],
+        [
+         4,
+         10
+        ],
+        [
+         5,
+         10
+        ],
+        [
+         6,
+         10
+        ],
+        [
+         7,
+         10
+        ],
+        [
+         8,
+         10
+        ],
+        [
+         9,
+         10
+        ],
+        [
+         10,
+         10
+        ],
+        [
+         11,
+         10
+        ],
+        [
+         12,
+         10
+        ],
+        [
+         13,
+         10
+        ],
+        [
+         14,
+         10
+        ]
+       ],
+       "tone": "blue",
+       "label": "what really traded",
+       "lat": [
+        9.5,
+        11.6
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Suppose the new contract keeps rolling in below the expiring one, roll after roll. What happens to the oldest prices in a long Panama series? Pause and decide.",
+     "ask": {
+      "q": "If the new contract keeps rolling in below the old one, what happens to the oldest prices in a long Panama series?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Each offset shifts history down, and the shifts add up. Far enough back, old prices are pushed below zero, a level that obviously never traded.",
+     "do": [
+      {
+       "series": "pan",
+       "chart": "c13",
+       "pts": [
+        [
+         0,
+         10
+        ],
+        [
+         1,
+         9
+        ],
+        [
+         2,
+         8
+        ],
+        [
+         3,
+         7
+        ],
+        [
+         4,
+         6
+        ],
+        [
+         5,
+         5
+        ],
+        [
+         6,
+         4
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         2
+        ],
+        [
+         9,
+         1
+        ],
+        [
+         10,
+         0
+        ],
+        [
+         11,
+         -1
+        ],
+        [
+         12,
+         -2
+        ],
+        [
+         13,
+         -3
+        ],
+        [
+         14,
+         -4
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600,
+       "label": "Panama-adjusted",
+       "lat": [
+        4.0,
+        1.4
+       ]
+      },
+      {
+       "dot": "neg",
+       "chart": "c13",
+       "at": [
+        12,
+        -2
+       ],
+       "text": "below zero",
+       "dx": -12,
+       "dy": 6,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "The dollar differences between days are still perfectly correct. But a percentage return divides by the level. Once the level is an artifact of the adjustment, the percentage means nothing.",
+     "do": [
+      {
+       "note": "pct",
+       "x": 400,
+       "y": 400,
+       "text": "dollar differences: still right · percent off this level: meaningless",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Ratio-adjustment avoids this, but pays a different price. Its old levels are scaled by a factor that compounds with every roll further back. Neither method is free.",
+     "do": [
+      {
+       "hide": "pct"
+      },
+      {
+       "note": "free",
+       "x": 400,
+       "y": 400,
+       "text": "ratio distorts old levels instead: neither method is free",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The breakout every quarter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how this bites in real research. A researcher builds a trend-following signal on a commodity futures series spliced raw, with no adjustment at all.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the breakout that came every quarter",
+       "size": 26
+      },
+      {
+       "chart": "c14",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 260,
+       "title": "raw splice (illustration)",
+       "xd": [
+        0,
+        32
+       ],
+       "yd": [
+        8,
+        32
+       ],
+       "yt": [],
+       "xt": [
+        [
+         4,
+         "roll"
+        ],
+        [
+         8,
+         "roll"
+        ],
+        [
+         12,
+         "roll"
+        ],
+        [
+         16,
+         "roll"
+        ],
+        [
+         20,
+         "roll"
+        ],
+        [
+         24,
+         "roll"
+        ],
+        [
+         28,
+         "roll"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "stp",
+       "chart": "c14",
+       "pts": [
+        [
+         0,
+         10.0
+        ],
+        [
+         3.9,
+         10.4
+        ],
+        [
+         4,
+         12.6
+        ],
+        [
+         7.9,
+         13.0
+        ],
+        [
+         8,
+         15.2
+        ],
+        [
+         11.9,
+         15.6
+        ],
+        [
+         12,
+         17.8
+        ],
+        [
+         15.9,
+         18.2
+        ],
+        [
+         16,
+         20.4
+        ],
+        [
+         19.9,
+         20.8
+        ],
+        [
+         20,
+         23.0
+        ],
+        [
+         23.9,
+         23.4
+        ],
+        [
+         24,
+         25.6
+        ],
+        [
+         27.9,
+         26.0
+        ],
+        [
+         28,
+         28.2
+        ],
+        [
+         31.9,
+         28.6
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "The backtest shows a large, very reliable breakout return, clustered right around each quarterly roll. Four times a year, every year.",
+     "do": [
+      {
+       "dot": "j1",
+       "chart": "c14",
+       "at": [
+        4,
+        12.6
+       ],
+       "text": "",
+       "dx": 0,
+       "dy": 0
+      },
+      {
+       "dot": "j2",
+       "chart": "c14",
+       "at": [
+        8,
+        15.2
+       ],
+       "text": "",
+       "dx": 0,
+       "dy": 0
+      },
+      {
+       "dot": "j3",
+       "chart": "c14",
+       "at": [
+        12,
+        17.8
+       ],
+       "text": "",
+       "dx": 0,
+       "dy": 0
+      },
+      {
+       "dot": "j4",
+       "chart": "c14",
+       "at": [
+        16,
+        20.4
+       ],
+       "text": "",
+       "dx": 0,
+       "dy": 0
+      },
+      {
+       "dot": "j5",
+       "chart": "c14",
+       "at": [
+        20,
+        23.0
+       ],
+       "text": "",
+       "dx": 0,
+       "dy": 0
+      },
+      {
+       "dot": "j6",
+       "chart": "c14",
+       "at": [
+        24,
+        25.6
+       ],
+       "text": "",
+       "dx": 0,
+       "dy": 0
+      },
+      {
+       "dot": "j7",
+       "chart": "c14",
+       "at": [
+        28,
+        28.2
+       ],
+       "text": "",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "Why would the breakouts line up with the roll dates? And what happens when the same test is rerun on a properly back-adjusted series? Pause and decide.",
+     "ask": {
+      "q": "Why do the breakouts line up with roll dates, and what happens on a back-adjusted series?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "The raw splice manufactures a big one-day move on every roll date. A breakout rule is built to fire on big one-day moves, real or fake. Rerun on a back-adjusted series, and the quarterly pattern disappears entirely.",
+     "do": [
+      {
+       "box": "art",
+       "x": 120,
+       "y": 345,
+       "w": 560,
+       "h": 54,
+       "text": "it was detecting its own data pipeline",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's like being impressed that a runner sprints fast at every quarter mile, until you find a downhill ramp built into the track at each mark. You were measuring the ramp, not the runner.",
+     "do": [
+      {
+       "note": "ramp",
+       "x": 400,
+       "y": 425,
+       "text": "measuring the ramp, not the runner",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: April 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In spring 2020, lockdowns cut oil demand faster than producers could cut supply, and crude went into storage.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: 20 April 2020",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "demand collapse",
+       "size": 21,
+       "sub": "storage fills",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The NYMEX WTI contract, the main US crude oil future, is settled by physical delivery at Cushing, Oklahoma. Holding a contract into expiry meant finding somewhere to put a thousand barrels. And storage there was filling up.",
+     "speak": "The Nymex WTI contract, the main US crude oil future, is settled by physical delivery at Cushing, Oklahoma. Holding a contract into expiry meant finding somewhere to put a thousand barrels. And storage there was filling up.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "May holders",
+       "size": 21,
+       "sub": "can't take delivery",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In early April the exchange told the market its systems could handle negative prices. On Monday the 20th, the day before the May contract's last trading day, holders who could not take delivery had to sell to almost nobody.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "they must sell",
+       "size": 21,
+       "sub": "at any price",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "May settled at −$37.63 a barrel, the first negative settlement in the contract's history. The Friday before, it had settled at roughly $18. The June contract stayed positive, at around $20.",
+     "speak": "May settled at minus 37 dollars 63 a barrel, the first negative settlement in the contract's history. The Friday before, it had settled at roughly 18 dollars. The June contract stayed positive, at around 20 dollars.",
+     "do": [
+      {
+       "box": "may",
+       "x": 90,
+       "y": 210,
+       "w": 280,
+       "h": 84,
+       "text": "May WTI",
+       "size": 22,
+       "sub": "−$37.63",
+       "tone": "red"
+      },
+      {
+       "box": "jun",
+       "x": 430,
+       "y": 210,
+       "w": 280,
+       "h": 84,
+       "text": "June WTI",
+       "size": 22,
+       "sub": "≈ $20",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Products holding front-month contracts close to expiry were caught. A retail oil product sold by Bank of China left its customers with heavy losses, and later drew regulatory penalties. The largest US oil ETF had already been moving into later months.",
+     "do": [
+      {
+       "note": "boc",
+       "x": 400,
+       "y": 340,
+       "text": "caught: products holding the front month into expiry",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "etf",
+       "x": 400,
+       "y": 380,
+       "text": "meanwhile: the biggest US oil ETF was already moving to later months",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One day, three histories",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what was the oil price on the 20th of April 2020? It depends on the roll rule.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "\"the oil price\" on 20 April 2020",
+       "size": 26
+      },
+      {
+       "chart": "c16",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 330,
+       "title": "",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        -45,
+        30
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -40,
+         "−$40"
+        ],
+        [
+         -20,
+         "−$20"
+        ],
+        [
+         0,
+         "$0"
+        ],
+        [
+         20,
+         "$20"
+        ]
+       ],
+       "xt": [],
+       "pl": 54
+      }
+     ]
+    },
+    {
+     "say": "A front-month series that rolls at expiry shows −$37.63.",
+     "speak": "A front-month series that rolls at expiry shows minus 37 dollars 63.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "c16",
+       "data": [
+        [
+         0.5,
+         -37.63,
+         "rolls at expiry: −$37.63",
+         "red"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "A series that rolls a few days early, as many vendor continuous contracts do, was already on June. It never shows a negative print. About $20.",
+     "speak": "A series that rolls a few days early, as many vendor continuous contracts do, was already on June. It never shows a negative print. About 20 dollars.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c16",
+       "data": [
+        [
+         1.5,
+         20,
+         "rolls early: ≈ $20",
+         "green"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "A ratio-adjusted series rolling that day has to divide by a negative price. The ratio is about $20 over −$37.63, roughly −0.53. So Friday's $18 turns into about −$9.57, and every older price flips sign too.",
+     "speak": "A ratio-adjusted series rolling that day has to divide by a negative price. The ratio is about 20 dollars over minus 37 dollars 63, roughly minus nought point five three. So Friday's 18 dollars turns into about minus 9 dollars 57, and every older price flips sign too.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "c16",
+       "data": [
+        [
+         2.5,
+         -9.57,
+         "ratio: Friday's $18 → −$9.57",
+         "purple"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Same market, same day, three histories. Nothing in the raw data was wrong. The roll rule decided which settlements went in.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 425,
+       "text": "same market, same day, three histories",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Both methods quietly assumed two things that had held for WTI until 2020. Traded prices are positive, and a roll is a small gap between two nearby prices.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "where the textbook version breaks",
+       "size": 26
+      },
+      {
+       "box": "as1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 70,
+       "text": "assumption 1",
+       "size": 22,
+       "sub": "prices are positive",
+       "tone": "blue"
+      },
+      {
+       "box": "as2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 70,
+       "text": "assumption 2",
+       "size": 22,
+       "sub": "a roll is a small gap",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Ratio-adjustment needs both. With the old price at −$37.63, the ratio is negative, and it flips the sign of everything before it.",
+     "speak": "Ratio-adjustment needs both. With the old price at minus 37 dollars 63, the ratio is negative, and it flips the sign of everything before it.",
+     "do": [
+      {
+       "cross": "as1"
+      },
+      {
+       "cross": "as2"
+      },
+      {
+       "note": "flip",
+       "x": 400,
+       "y": 185,
+       "text": "negative ratio → all earlier history flips sign",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And a percentage return on the front-month series, from about $18 to −$37.63, comes out near −300%. A simple long position in an asset can never lose more than 100%. Yet the dollar change was a real loss per barrel.",
+     "speak": "And a percentage return on the front-month series, from about 18 dollars to minus 37 dollars 63, comes out near minus 300 percent. A simple long position in an asset can never lose more than 100 percent. Yet the dollar change was a real loss per barrel.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 250,
+       "size": 30,
+       "parts": [
+        [
+         "(−37.63 − 18) ÷ 18 ≈ ",
+         "a"
+        ],
+        [
+         "−309%",
+         "v",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "w2",
+       "x": 400,
+       "y": 295,
+       "text": "a long asset position bottoms out at −100%",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "For futures, the honest unit is dollar profit and loss on the contract actually held. That's exactly what the Panama series keeps. And a negative level stopped being proof of an artifact. That day, it was the market.",
+     "do": [
+      {
+       "box": "hon",
+       "x": 130,
+       "y": 330,
+       "w": 540,
+       "h": 80,
+       "text": "honest unit for futures:",
+       "size": 22,
+       "sub": "dollar P&L on the contract held",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: your roll is due",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's try the lesson's drill. You keep a continuous WTI series for a trend backtest. It's ratio-adjusted and rolls at expiry. Today May settled at −$37.63, and your series is due to roll.",
+     "speak": "Let's try the lesson's drill. You keep a continuous WTI series for a trend backtest. It's ratio-adjusted and rolls at expiry. Today May settled at minus 37 dollars 63, and your series is due to roll.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "drill: the front month just settled below zero",
+       "size": 24
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 80,
+       "text": "1. ratio-adjust as usual",
+       "size": 20,
+       "sub": ""
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 80,
+       "text": "2. keep front month,",
+       "size": 20,
+       "sub": "compute today's % return"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "3. Panama series, dollar P&L,",
+       "size": 20,
+       "sub": "write down the roll rule"
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "4. vendor series that",
+       "size": 20,
+       "sub": "rolls a few days early"
+      }
+     ]
+    },
+    {
+     "say": "Four choices. Ratio-adjust as usual. Keep the front-month series and work out today's percentage return. Switch to a Panama series, measure profit and loss in dollars, and write down the roll rule. Or switch to a vendor series that rolls early. Which do you pick? Pause and decide.",
+     "ask": {
+      "q": "Ratio-adjust, front-month % return, Panama + dollar P&L + recorded roll rule, or an early-roll vendor series?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Ratio-adjusting multiplies every earlier price by a negative number. Out. A percentage return through zero is meaningless. Out.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      }
+     ]
+    },
+    {
+     "say": "The third is the honest choice. Dollar profit and loss on the contract held is what the Panama series keeps, and writing down the roll rule lets anyone see which version of the day you used.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "note": "ok3",
+       "x": 215,
+       "y": 290,
+       "text": "the honest choice",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The early-roll vendor series is fine if your strategy really rolls early, and many funds did. But it hides an event that hit anyone holding the front month. Know which rule you're using, and why.",
+     "do": [
+      {
+       "note": "ok4",
+       "x": 585,
+       "y": 290,
+       "text": "fine if you really roll early",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "ok5",
+       "x": 400,
+       "y": 360,
+       "text": "but it hides the day: know your roll rule, and why",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do serious futures desks handle all this? They usually keep more than one version side by side: a back-adjusted series, and a ratio-adjusted or raw per-contract version.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "keep both, and pick per calculation",
+       "size": 26
+      },
+      {
+       "box": "pn",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 74,
+       "text": "Panama (add)",
+       "size": 22,
+       "sub": "",
+       "tone": "blue"
+      },
+      {
+       "box": "rt",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 74,
+       "text": "ratio or per-contract",
+       "size": 22,
+       "sub": "",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Dollar profit and loss, and position sizing, generally want the Panama series.",
+     "do": [
+      {
+       "sub": "pn",
+       "text": "dollar P&L, position sizing"
+      }
+     ]
+    },
+    {
+     "say": "Long-run percentage statistics, correlations, and comparing return sizes across very different eras want ratio-adjusted data, or raw contract data with each roll handled trade by trade.",
+     "do": [
+      {
+       "sub": "rt",
+       "text": "% stats, correlations, eras"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's last self-test. A researcher wants the correlation of percentage returns between two commodity futures over fifteen years, through many rolls. Which adjustment should the series use? Pause and decide.",
+     "ask": {
+      "q": "A 15-year correlation of percentage returns between two commodity futures: Panama or ratio-adjusted?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q5",
+       "x": 400,
+       "y": 200,
+       "text": "15 years, many rolls, correlation of % returns: which series?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Ratio-adjustment. A correlation of percentage returns needs every percentage computed correctly across every roll. Panama keeps dollar differences, but can distort the levels those percentages divide by, especially fifteen years back.",
+     "do": [
+      {
+       "pulse": "rt"
+      },
+      {
+       "note": "a5",
+       "x": 400,
+       "y": 245,
+       "text": "answer: ratio-adjusted",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Treating the method as a single, one-time setup decision, instead of a choice made for each calculation, is itself a common source of quietly wrong results.",
+     "do": [
+      {
+       "box": "one",
+       "x": 110,
+       "y": 290,
+       "w": 580,
+       "h": 80,
+       "text": "the trap: one adjustment for everything",
+       "size": 21,
+       "sub": "choose per calculation instead",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways series continuity quietly breaks a backtest. One: splicing raw contract prices with no adjustment at all. Every roll manufactures a fake return that distorts breakout rules, volatility estimates and drawdown statistics.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 72,
+       "w": 720,
+       "h": 60,
+       "text": "1. raw splice, no adjustment",
+       "size": 20,
+       "sub": "fake returns on every roll",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: computing percentage returns off a Panama series without checking that the price level makes sense.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 60,
+       "text": "2. percent returns off a Panama series",
+       "size": 20,
+       "sub": "check the level first",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: forgetting that a corporate action happened at all. A missed split or dividend makes the same fake jump as a missed roll.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 40,
+       "y": 212,
+       "w": 720,
+       "h": 60,
+       "text": "3. a missed split or dividend",
+       "size": 20,
+       "sub": "same fake jump, for shares",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: using the wrong method for the job. Percentage statistics want ratio. Dollar profit and loss and sizing want Panama.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 40,
+       "y": 282,
+       "w": 720,
+       "h": 60,
+       "text": "4. the wrong method for the calculation",
+       "size": 20,
+       "sub": "percent → ratio · dollars and sizing → Panama",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: assuming a vendor's continuous contract is automatically the right adjustment. Vendors differ in their defaults. Know which one you have.",
+     "do": [
+      {
+       "box": "x5",
+       "x": 40,
+       "y": 352,
+       "w": 720,
+       "h": 60,
+       "text": "5. trusting a vendor's default",
+       "size": 20,
+       "sub": "know which method it uses",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our desk has found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What about our own desk? The lesson says it plainly. There's no ledger entry on roll handling, so whether the desk's signals survive a change of roll method hasn't been tested here.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our desk has found",
+       "size": 26
+      },
+      {
+       "box": "nt",
+       "x": 40,
+       "y": 72,
+       "w": 720,
+       "h": 64,
+       "text": "not tested here",
+       "size": 21,
+       "sub": "do the desk's signals survive a change of roll method?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson sketches the test. Rebuild one daily trend or breakout rule on a back-adjusted series, a ratio-adjusted series and per-contract data. Count how many signals land within three sessions of a roll, against how often any session is that close to a roll.",
+     "do": [
+      {
+       "note": "t1",
+       "x": 400,
+       "y": 165,
+       "text": "rebuild one rule three ways · count signals within 3 sessions of a roll",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The bar is fixed in advance: no significant excess at the 5% level. And the per-contract version must keep the same sign of net results after paying one spread per roll.",
+     "speak": "The bar is fixed in advance: no significant excess at the 5 percent level. And the per-contract version must keep the same sign of net results after paying one spread per roll.",
+     "do": [
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 195,
+       "text": "bar: no excess at the 5% level · same sign after one spread per roll",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The desk has met the problem itself, though. Its data rules record one study whose Yahoo futures prices were not back-adjusted, so roll days jumped: 162 moves bigger than 6σ, mostly commodities.",
+     "speak": "The desk has met the problem itself, though. Its data rules record one study whose Yahoo futures prices were not back-adjusted, so roll days jumped: 162 moves bigger than 6 sigma, mostly commodities.",
+     "do": [
+      {
+       "box": "y",
+       "x": 40,
+       "y": 228,
+       "w": 720,
+       "h": 70,
+       "text": "one study's unadjusted Yahoo futures",
+       "size": 20,
+       "sub": "162 roll-day moves over 6σ, mostly commodities",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And the desk's NQ futures range ladder, which held up in its test and runs in shadow only, is built on ratio-adjusted bars. Its ranges are measured in percent of the London open, and percent moves are exactly what ratio-adjustment keeps.",
+     "do": [
+      {
+       "box": "nq",
+       "x": 40,
+       "y": 322,
+       "w": 720,
+       "h": 74,
+       "text": "NQ futures ladder: ratio-adjusted bars",
+       "size": 20,
+       "sub": "ranges in percent · held up · shadow only",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A split, a dividend or a futures roll puts a fake jump into a raw series. Every price can be right while the series is wrong.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 26
+      },
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 80,
+       "w": 236,
+       "h": 150,
+       "text": "fake jumps",
+       "size": 20,
+       "sub": "every price right,\nseries wrong",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Splits and dividends are fixed by multiplying old prices by the factor of every later action, compounded.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 282,
+       "y": 80,
+       "w": 236,
+       "h": 150,
+       "text": "shares",
+       "size": 20,
+       "sub": "old price ×\nevery later factor",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Futures rolls have two standard fixes. Panama adds the gap and keeps dollar moves. Ratio multiplies and keeps percentage moves. Match the method to the number you're computing, and know the roll rule behind any continuous price.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 534,
+       "y": 80,
+       "w": 236,
+       "h": 150,
+       "text": "futures rolls",
+       "size": 20,
+       "sub": "Panama: dollars\nratio: percent",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson, Corporate Actions and Series Continuity, has the practice rounds and the sources. Next comes point-in-time data, which has its own class. Thanks for watching.",
+     "do": [
+      {
+       "note": "fin",
+       "x": 400,
+       "y": 300,
+       "text": "full lesson: Corporate Actions & Series Continuity",
+       "size": 22
+      },
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 345,
+       "text": "next: Point-in-Time Data & Survivorship Bias",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "ty",
+       "x": 400,
+       "y": 400,
+       "text": "Thanks for watching.",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

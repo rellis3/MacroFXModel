@@ -221,6 +221,22 @@ async function cached(key, ttl, load) {
 
 app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /podcast\nDisallow: /api/podcast\n'));
 
+// owner, 30 Nov 2026: Google's OAuth "In production" switch needs a public home page and privacy policy link for the Helix uploader (project desk-terminal-515520).
+const PRIVACY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H.E.L.I.X. privacy</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 16px;color:#1d1d1f;background:#fff}@media(prefers-color-scheme:dark){body{color:#e8e8ea;background:#121214}}h1{font-size:1.5em}</style></head><body>
+<h1>H.E.L.I.X. privacy policy</h1>
+<p>H.E.L.I.X. is a private, non-commercial markets-education programme. Its uploader is used by one person, the channel owner, to publish the owner's own videos to the owner's own YouTube channel.</p>
+<h2>What the uploader accesses</h2>
+<p>With the owner's permission it uses the YouTube Data API to upload videos, add captions and edit the titles and descriptions of videos on the owner's channel. It does not read, store or share any other Google account data, and it is not offered to anyone else.</p>
+<h2>Where data is kept</h2>
+<p>The sign-in token is kept only on the owner's own computer. No Google user data is sold, shared, or used for advertising or any purpose other than publishing the owner's videos. Use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.</p>
+<h2>This website</h2>
+<p>This site sets no cookies and runs no analytics or tracking.</p>
+<h2>Removing access</h2>
+<p>Access can be withdrawn at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+<p>Last updated 30 November 2026.</p></body></html>`;
+app.get(['/privacy', '/privacy/'], (_req, res) => res.set({ 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=3600' }).type('html').send(PRIVACY_PAGE));
+
 app.get(['/podcast', '/podcast/'], (_req, res) => {
   if (!PODCAST_PAGE) return res.status(500).type('text/plain').send('podcast.html not bundled with this deploy');
   res.set({ 'X-Robots-Tag': NOINDEX, 'Content-Security-Policy': PAGE_CSP, 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' }).type('html').send(PODCAST_PAGE);

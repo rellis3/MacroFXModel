@@ -86,7 +86,7 @@ export function validateHeadBook(obj, instruments = allInstruments()) {
     const v = obj.currencies?.[c];
     const bias = clampScore(v?.bias);
     if (bias == null) notes.push(`currency ${c}: no bias`);
-    currencies[c] = { bias, why: str(v?.why, 500) };
+    currencies[c] = { bias, why: str(v?.why, 500), ...(str(v?.changedBecause, 300) ? { changedBecause: str(v.changedBecause, 300) } : {}) };
   }
   const src = obj.instruments && typeof obj.instruments === 'object' ? obj.instruments : {};
   if (!Object.keys(src).length) errors.push('instruments missing');
@@ -101,6 +101,7 @@ export function validateHeadBook(obj, instruments = allInstruments()) {
     if (!CONFIDENCE.includes(conviction)) conviction = 'low';
     const card = { rating, conviction, why: str(v.why, 600), invalidation: str(v.invalidation, 300) };
     if (v.size != null) { const sz = Number(v.size); if (Number.isFinite(sz)) card.size = Math.max(0, Math.min(1.5, Math.round(sz * 100) / 100)); }
+    if (str(v.changedBecause, 300)) card.changedBecause = str(v.changedBecause, 300);   // prereg A20
     if (v.plan && typeof v.plan === 'object') card.plan = { zone: str(v.plan.zone, 200), invalidation: str(v.plan.invalidation, 200), timing: str(v.plan.timing, 200) };
     cards[name] = card;
   }
@@ -351,10 +352,10 @@ impact values: integers from -2 (strongly negative for it) to +2 (strongly posit
   head_book: `{
   "headline": "one sentence for the day",
   "global": { "tone": "risk_on | risk_off | mixed", "summary": "2-4 sentences" },
-  "currencies": { "USD": { "bias": 1, "why": "one sentence" }, "EUR": { ... }, ... all eight },
+  "currencies": { "USD": { "bias": 1, "why": "one sentence", "changedBecause": "only when the side differs from yesterday: the input that changed, with the number" }, "EUR": { ... }, ... all eight },
   "instruments": { "EURUSD": { "rating": "STRONG_LONG | LONG | FLAT | SHORT | STRONG_SHORT", "conviction": "low | medium | high",
                     "why": "one or two sentences naming the legs and the analysts behind it", "invalidation": "what would prove this wrong today",
-                    "size": 1.0, "plan": { "zone": "where, if the asset desk gave one", "invalidation": "level or event", "timing": "session or window" } }, ... every instrument listed },
+                    "size": 1.0, "changedBecause": "only when the direction differs from yesterday's card", "plan": { "zone": "where, if the asset desk gave one", "invalidation": "level or event", "timing": "session or window" } }, ... every instrument listed },
   "risks": ["the things that could break the day"],
   "gaps": ["what the desk could not see today"]
 }

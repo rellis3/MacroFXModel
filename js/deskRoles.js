@@ -127,14 +127,15 @@ export function universeText(universe = DESK_UNIVERSE) {
 }
 
 /** The Head of Desk's prompts: the analysts' reports, in the owner's order, and the universe. */
-export function buildHeadPrompt({ role, pack, reports, failed = [] }) {
+export function buildHeadPrompt({ role, pack, reports, failed = [], engines = [] }) {
   const order = ['global', 'currency', 'asset', 'evidence'];
   const lines = Object.values(reports)
     .sort((a, b) => order.indexOf(a.layer) - order.indexOf(b.layer))
     .map(r => `### ${r.skill} (${r.layer} layer, confidence ${r.report.confidence})\n${JSON.stringify(r.report)}`);
   const missing = failed.length ? `\n\nAnalysts that failed today (treat their areas as unseen): ${failed.join(', ')}` : '';
+  const eng = (engines ?? []).map(([t, c]) => `\n\n## ${t}\n${JSON.stringify(c)}`).join('');
   const system = `${role.body}\n\n${RULES}\n${SCHEMA_PROMPTS[role.output]}`;
-  const prompt = `Desk date: ${pack.date}.\n\n## Instruments (with the currency legs each is read from)\n${universeText()}\n\n## The analysts' reports, global first\n${lines.join('\n\n')}${missing}\n\nWrite a card for every one of the ${allInstruments().length} instruments.`;
+  const prompt = `Desk date: ${pack.date}.\n\n## Instruments (with the currency legs each is read from)\n${universeText()}\n\n## The analysts' reports, global first\n${lines.join('\n\n')}${missing}${eng}\n\nWrite a card for every one of the ${allInstruments().length} instruments.`;
   return { system, prompt };
 }
 

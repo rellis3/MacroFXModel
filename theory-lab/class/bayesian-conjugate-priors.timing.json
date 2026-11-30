@@ -1,0 +1,2178 @@
+{
+ "slug": "bayesian-conjugate-priors",
+ "hash": "f70ff346",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1177.573,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.096,
+     "Here's a question a trader might ask."
+    ],
+    [
+     5.376,
+     7.829,
+     "How often do we really get a trend day?"
+    ],
+    [
+     8.109,
+     9.944,
+     "Not a call for tomorrow."
+    ],
+    [
+     10.224,
+     11.803,
+     "The long-run rate."
+    ]
+   ],
+   "end": 11.803
+  },
+  {
+   "start": 12.553,
+   "sents": [
+    [
+     12.553,
+     15.582,
+     "A trend day is a day that keeps moving one way."
+    ],
+    [
+     15.862,
+     22.07,
+     "Suppose your honest answer is: somewhere around 30%, but it could be 20%, or 40%."
+    ]
+   ],
+   "end": 22.07
+  },
+  {
+   "start": 22.82,
+   "sents": [
+    [
+     22.82,
+     25.017,
+     "That answer isn't one number."
+    ],
+    [
+     25.297,
+     29.905,
+     "It's a curve over every possible rate, higher where you think the rate probably sits."
+    ]
+   ],
+   "end": 29.905
+  },
+  {
+   "start": 30.655,
+   "sents": [
+    [
+     30.655,
+     32.533,
+     "That curve is your belief."
+    ],
+    [
+     32.813,
+     34.775,
+     "Its peak is your best guess."
+    ],
+    [
+     35.055,
+     37.338,
+     "Its width is how unsure you are."
+    ]
+   ],
+   "end": 37.338
+  },
+  {
+   "start": 38.088,
+   "sents": [
+    [
+     38.088,
+     40.499,
+     "This whole class is about one thing."
+    ],
+    [
+     40.779,
+     43.723,
+     "How does that curve change when real days come in?"
+    ]
+   ],
+   "end": 43.723
+  },
+  {
+   "start": 45.023,
+   "sents": [
+    [
+     45.023,
+     49.396,
+     "The earlier lesson, Bayesian inference, gave the rule for updating a belief."
+    ],
+    [
+     49.676,
+     53.409,
+     "The posterior is proportional to the prior times the likelihood."
+    ]
+   ],
+   "end": 53.409
+  },
+  {
+   "start": 54.159,
+   "sents": [
+    [
+     54.159,
+     55.439,
+     "Three words."
+    ],
+    [
+     55.719,
+     58.13,
+     "The prior is what you believed before."
+    ],
+    [
+     58.41,
+     62.911,
+     "The likelihood is how well each possible rate explains the data you saw."
+    ],
+    [
+     63.191,
+     65.794,
+     "The posterior is your updated belief."
+    ]
+   ],
+   "end": 65.794
+  },
+  {
+   "start": 66.544,
+   "sents": [
+    [
+     66.544,
+     70.789,
+     "With a whole curve, you multiply two curves point by point, then rescale."
+    ],
+    [
+     71.069,
+     74.867,
+     "In general that needs numerical integration, or simulation."
+    ]
+   ],
+   "end": 74.867
+  },
+  {
+   "start": 75.617,
+   "sents": [
+    [
+     75.617,
+     77.238,
+     "But there's a shortcut."
+    ],
+    [
+     77.518,
+     83.555,
+     "Pick the right family of curves for your starting belief, and the updated belief lands in the same family."
+    ],
+    [
+     83.835,
+     85.777,
+     "Only two numbers change."
+    ]
+   ],
+   "end": 85.777
+  },
+  {
+   "start": 86.527,
+   "sents": [
+    [
+     86.527,
+     88.511,
+     "That's a conjugate prior."
+    ],
+    [
+     88.791,
+     90.924,
+     "Conjugate just means matched."
+    ],
+    [
+     91.204,
+     96.623,
+     "The prior is matched to the kind of data, so updating becomes algebra, not number crunching."
+    ]
+   ],
+   "end": 96.623
+  },
+  {
+   "start": 97.923,
+   "sents": [
+    [
+     97.923,
+     102.68,
+     "For a rate between zero and one, the matching family is called the Beta distribution."
+    ],
+    [
+     102.96,
+     105.733,
+     "It has two settings, named alpha and beta."
+    ]
+   ],
+   "end": 105.733
+  },
+  {
+   "start": 106.483,
+   "sents": [
+    [
+     106.483,
+     108.659,
+     "Think of them as pretend counts."
+    ],
+    [
+     108.939,
+     110.497,
+     "Picture two jars."
+    ],
+    [
+     110.777,
+     114.873,
+     "The alpha jar holds pretend trend days you imagine you've already seen."
+    ],
+    [
+     115.153,
+     117.926,
+     "The beta jar holds pretend quiet days."
+    ]
+   ],
+   "end": 117.926
+  },
+  {
+   "start": 118.676,
+   "sents": [
+    [
+     118.676,
+     120.489,
+     "Beta one one is flat."
+    ],
+    [
+     120.769,
+     122.924,
+     "Every rate is equally likely."
+    ]
+   ],
+   "end": 122.924
+  },
+  {
+   "start": 123.674,
+   "sents": [
+    [
+     123.674,
+     126.959,
+     "Beta two two is a gentle hump, centred on a half."
+    ]
+   ],
+   "end": 126.959
+  },
+  {
+   "start": 127.709,
+   "sents": [
+    [
+     127.709,
+     130.803,
+     "And Beta two three leans a little below a half."
+    ],
+    [
+     131.083,
+     134.283,
+     "Its centre is 2 out of 5, which is 40%."
+    ],
+    [
+     134.563,
+     136.248,
+     "That's the one we'll use."
+    ]
+   ],
+   "end": 136.248
+  },
+  {
+   "start": 136.998,
+   "sents": [
+    [
+     136.998,
+     141.158,
+     "Every real day you watch, you drop one more token into the matching jar."
+    ],
+    [
+     141.438,
+     143.102,
+     "That's the whole update."
+    ],
+    [
+     143.382,
+     145.302,
+     "Now let's see why it works."
+    ]
+   ],
+   "end": 145.302
+  },
+  {
+   "start": 146.602,
+   "sents": [
+    [
+     146.602,
+     148.927,
+     "Here's the Beta curve written down."
+    ],
+    [
+     149.207,
+     153.687,
+     "Theta, the Greek letter, is the unknown rate, something between zero and one."
+    ],
+    [
+     153.967,
+     156.506,
+     "The little hat sign means to the power of."
+    ]
+   ],
+   "end": 156.506
+  },
+  {
+   "start": 157.256,
+   "sents": [
+    [
+     157.256,
+     159.261,
+     "The top part is called the kernel."
+    ],
+    [
+     159.541,
+     164.917,
+     "Theta to the power alpha minus one, times one minus theta to the power beta minus one."
+    ],
+    [
+     165.197,
+     168.739,
+     "It's the only part that depends on theta, so it sets the shape."
+    ]
+   ],
+   "end": 168.739
+  },
+  {
+   "start": 169.489,
+   "sents": [
+    [
+     169.489,
+     175.227,
+     "The bottom, B of alpha and beta, is just a number that makes the area under the curve add up to one."
+    ],
+    [
+     175.507,
+     177.299,
+     "It doesn't change the shape."
+    ]
+   ],
+   "end": 177.299
+  },
+  {
+   "start": 178.049,
+   "sents": [
+    [
+     178.049,
+     180.055,
+     "Keep your eye on the kernel."
+    ],
+    [
+     180.335,
+     183.343,
+     "The whole trick is what happens to those two powers."
+    ]
+   ],
+   "end": 183.343
+  },
+  {
+   "start": 184.643,
+   "sents": [
+    [
+     184.643,
+     186.029,
+     "Now the data."
+    ],
+    [
+     186.309,
+     189.381,
+     "You watch n days, and s of them are trend days."
+    ],
+    [
+     189.661,
+     192.307,
+     "That leaves n minus s quiet days."
+    ]
+   ],
+   "end": 192.307
+  },
+  {
+   "start": 193.057,
+   "sents": [
+    [
+     193.057,
+     198.241,
+     "If the true rate were theta, the chance of this exact count is the Binomial likelihood."
+    ],
+    [
+     198.521,
+     201.934,
+     "Binomial just means counting yes or no outcomes."
+    ]
+   ],
+   "end": 201.934
+  },
+  {
+   "start": 202.684,
+   "sents": [
+    [
+     202.684,
+     206.865,
+     "The front part counts the ways to arrange s trend days among n days."
+    ],
+    [
+     207.145,
+     210.345,
+     "It doesn't involve theta, so it's just another constant."
+    ]
+   ],
+   "end": 210.345
+  },
+  {
+   "start": 211.095,
+   "sents": [
+    [
+     211.095,
+     216.706,
+     "The part that matters is theta to the power s, times one minus theta to the power n minus s."
+    ],
+    [
+     216.986,
+     220.527,
+     "One theta per trend day, one minus theta per quiet day."
+    ]
+   ],
+   "end": 220.527
+  },
+  {
+   "start": 221.277,
+   "sents": [
+    [
+     221.277,
+     225.096,
+     "One factor per day quietly assumes the days are independent."
+    ],
+    [
+     225.376,
+     227.381,
+     "That comes back as a pitfall."
+    ]
+   ],
+   "end": 227.381
+  },
+  {
+   "start": 228.681,
+   "sents": [
+    [
+     228.681,
+     232.713,
+     "Bayes says the posterior is proportional to prior times likelihood."
+    ],
+    [
+     232.993,
+     234.423,
+     "Drop the constants."
+    ],
+    [
+     234.703,
+     237.924,
+     "They don't involve theta, so we can put them back at the end."
+    ]
+   ],
+   "end": 237.924
+  },
+  {
+   "start": 238.674,
+   "sents": [
+    [
+     238.674,
+     240.21,
+     "Now multiply."
+    ],
+    [
+     240.49,
+     242.389,
+     "Theta goes with theta."
+    ],
+    [
+     242.669,
+     245.655,
+     "One minus theta goes with one minus theta."
+    ],
+    [
+     245.935,
+     249.434,
+     "And when you multiply powers of the same thing, the powers add."
+    ]
+   ],
+   "end": 249.434
+  },
+  {
+   "start": 250.184,
+   "sents": [
+    [
+     250.184,
+     253.747,
+     "So the theta power becomes alpha plus s, minus one."
+    ],
+    [
+     254.027,
+     258.037,
+     "And the other power becomes beta plus n minus s, minus one."
+    ]
+   ],
+   "end": 258.037
+  },
+  {
+   "start": 258.787,
+   "sents": [
+    [
+     258.787,
+     260.195,
+     "Look at that shape."
+    ],
+    [
+     260.475,
+     263.27,
+     "It's exactly a Beta kernel, with new settings."
+    ],
+    [
+     263.55,
+     268.222,
+     "And a kernel pins down its curve, because only one constant makes the area one."
+    ],
+    [
+     268.502,
+     270.657,
+     "So the posterior is a Beta."
+    ]
+   ],
+   "end": 270.657
+  },
+  {
+   "start": 271.407,
+   "sents": [
+    [
+     271.407,
+     274.095,
+     "That's conjugacy, proved in four lines."
+    ],
+    [
+     274.375,
+     277.404,
+     "Real counts land on top of the pretend counts."
+    ],
+    [
+     277.684,
+     279.732,
+     "No integration anywhere."
+    ]
+   ],
+   "end": 279.732
+  },
+  {
+   "start": 281.032,
+   "sents": [
+    [
+     281.032,
+     284.509,
+     "The centre of a Beta is its first setting over the total."
+    ],
+    [
+     284.789,
+     289.397,
+     "So the posterior mean is alpha plus s, over alpha plus beta plus n."
+    ]
+   ],
+   "end": 289.397
+  },
+  {
+   "start": 290.147,
+   "sents": [
+    [
+     290.147,
+     292.131,
+     "Read it as a tug of war."
+    ],
+    [
+     292.411,
+     296.379,
+     "On one side, the prior's own guess, alpha over alpha plus beta."
+    ],
+    [
+     296.659,
+     299.539,
+     "On the other, the data's own guess, s over n."
+    ],
+    [
+     299.819,
+     301.889,
+     "Each side pulls with its weight."
+    ]
+   ],
+   "end": 301.889
+  },
+  {
+   "start": 302.639,
+   "sents": [
+    [
+     302.639,
+     306.201,
+     "So a prior worth two or three pretend days gets swamped fast."
+    ],
+    [
+     306.481,
+     311.345,
+     "A prior that feels like 200 pretend days takes a lot of data to move."
+    ]
+   ],
+   "end": 311.345
+  },
+  {
+   "start": 312.095,
+   "sents": [
+    [
+     312.095,
+     313.439,
+     "Now the spread."
+    ],
+    [
+     313.719,
+     315.981,
+     "The posterior variance is this."
+    ],
+    [
+     316.261,
+     317.775,
+     "Don't memorise it."
+    ],
+    [
+     318.055,
+     319.762,
+     "Just look at the sizes."
+    ]
+   ],
+   "end": 319.762
+  },
+  {
+   "start": 320.512,
+   "sents": [
+    [
+     320.512,
+     322.752,
+     "On top, two counts multiplied."
+    ],
+    [
+     323.032,
+     325.037,
+     "That grows like n squared."
+    ],
+    [
+     325.317,
+     327.728,
+     "Underneath, three counts multiplied."
+    ],
+    [
+     328.008,
+     330.056,
+     "That grows like n cubed."
+    ],
+    [
+     330.336,
+     335.157,
+     "Bigger underneath means the variance shrinks towards zero as the days pile up."
+    ]
+   ],
+   "end": 335.157
+  },
+  {
+   "start": 336.457,
+   "sents": [
+    [
+     336.457,
+     338.719,
+     "Now real numbers, from the lesson."
+    ],
+    [
+     338.999,
+     340.94,
+     "Start with Beta two three."
+    ],
+    [
+     341.22,
+     344.143,
+     "Two pretend trend days, three pretend quiet ones."
+    ]
+   ],
+   "end": 344.143
+  },
+  {
+   "start": 344.893,
+   "sents": [
+    [
+     344.893,
+     348.263,
+     "Its mean is 2 over 5, which is 0.40."
+    ],
+    [
+     348.543,
+     354.047,
+     "In words: I lean towards trend days being a bit less than half of all days, but I'm not confident."
+    ]
+   ],
+   "end": 354.047
+  },
+  {
+   "start": 354.797,
+   "sents": [
+    [
+     354.797,
+     358.637,
+     "Its variance is 2 times 3, over 5 squared times 6."
+    ],
+    [
+     358.917,
+     362.821,
+     "That's 6 over 150, which is 0.04."
+    ]
+   ],
+   "end": 362.821
+  },
+  {
+   "start": 363.571,
+   "sents": [
+    [
+     363.571,
+     367.838,
+     "The spread is its square root, 0.20, or 20 points either way."
+    ],
+    [
+     368.118,
+     371.339,
+     "A wide belief, which is right before you've seen anything."
+    ]
+   ],
+   "end": 371.339
+  },
+  {
+   "start": 372.639,
+   "sents": [
+    [
+     372.639,
+     373.813,
+     "Round one."
+    ],
+    [
+     374.093,
+     377.314,
+     "You watch ten real days, and three of them are trend days."
+    ],
+    [
+     377.594,
+     379.151,
+     "What's the new Beta?"
+    ],
+    [
+     379.431,
+     380.583,
+     "Just add."
+    ],
+    [
+     380.863,
+     382.549,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 382.549,
+   "ask": {
+    "q": "Prior Beta(2,3). Ten days, three are trend days. What is the new Beta?",
+    "at": 382.549,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 391.299,
+   "sents": [
+    [
+     391.299,
+     393.539,
+     "2 plus 3 is 5 trend."
+    ],
+    [
+     393.819,
+     396.08,
+     "3 plus 7 is 10 quiet."
+    ],
+    [
+     396.36,
+     398.899,
+     "So the posterior is Beta five ten."
+    ]
+   ],
+   "end": 398.899
+  },
+  {
+   "start": 399.649,
+   "sents": [
+    [
+     399.649,
+     404.065,
+     "Its mean is 5 over 15, which is 0.333, a third."
+    ],
+    [
+     404.345,
+     409.678,
+     "Its variance is 50 over 3,600, which is 0.0139."
+    ],
+    [
+     409.958,
+     412.518,
+     "So the spread is 0.118."
+    ]
+   ],
+   "end": 412.518
+  },
+  {
+   "start": 413.268,
+   "sents": [
+    [
+     413.268,
+     417.215,
+     "After only ten days, the spread is already less than half what it was."
+    ]
+   ],
+   "end": 417.215
+  },
+  {
+   "start": 418.515,
+   "sents": [
+    [
+     418.515,
+     419.731,
+     "Round two."
+    ],
+    [
+     420.011,
+     422.784,
+     "Thirty more days, and nine more trend days."
+    ],
+    [
+     423.064,
+     426.819,
+     "Round one's answer becomes round two's prior, and you add again."
+    ],
+    [
+     427.099,
+     429.275,
+     "5 plus 9 is 14."
+    ],
+    [
+     429.555,
+     432.029,
+     "10 plus 21 is 31."
+    ]
+   ],
+   "end": 432.029
+  },
+  {
+   "start": 432.779,
+   "sents": [
+    [
+     432.779,
+     436.193,
+     "Or add all forty days to the original prior at once."
+    ],
+    [
+     436.473,
+     439.011,
+     "2 plus 12, and 3 plus 28."
+    ],
+    [
+     439.291,
+     442.043,
+     "The same answer, Beta fourteen thirty one."
+    ],
+    [
+     442.323,
+     444.99,
+     "One batch or many, the counts just add up."
+    ]
+   ],
+   "end": 444.99
+  },
+  {
+   "start": 445.74,
+   "sents": [
+    [
+     445.74,
+     452.823,
+     "The new mean is 14 over 45, which is 0.311, much closer to the data's own 30%."
+    ],
+    [
+     453.103,
+     455.94,
+     "The spread is down to 0.068."
+    ]
+   ],
+   "end": 455.94
+  },
+  {
+   "start": 457.24,
+   "sents": [
+    [
+     457.24,
+     459.907,
+     "Here are all three beliefs on one board."
+    ],
+    [
+     460.187,
+     462.469,
+     "First the prior, Beta two three."
+    ],
+    [
+     462.749,
+     465.523,
+     "Low and wide, centred at 0.40."
+    ]
+   ],
+   "end": 465.523
+  },
+  {
+   "start": 466.273,
+   "sents": [
+    [
+     466.273,
+     468.641,
+     "After ten days, Beta five ten."
+    ],
+    [
+     468.921,
+     471.118,
+     "Taller, thinner, and shifted left."
+    ]
+   ],
+   "end": 471.118
+  },
+  {
+   "start": 471.868,
+   "sents": [
+    [
+     471.868,
+     474.791,
+     "After forty days, Beta fourteen thirty one."
+    ],
+    [
+     475.071,
+     480.276,
+     "The peak has drifted towards the data's 0.30, and the curve is much narrower."
+    ]
+   ],
+   "end": 480.276
+  },
+  {
+   "start": 481.026,
+   "sents": [
+    [
+     481.026,
+     483.458,
+     "That's the whole lesson in three numbers."
+    ],
+    [
+     483.738,
+     487.109,
+     "There's no separate confidence calculation bolted on."
+    ],
+    [
+     487.389,
+     489.799,
+     "The width of the curve is the confidence."
+    ]
+   ],
+   "end": 489.799
+  },
+  {
+   "start": 490.549,
+   "sents": [
+    [
+     490.549,
+     493.067,
+     "It's like guessing a new coworker's age."
+    ],
+    [
+     493.347,
+     496.781,
+     "At first your guess spreads from 25 to 45."
+    ],
+    [
+     497.061,
+     502.139,
+     "After a few conversations you feel much surer, even if the central guess barely moves."
+    ]
+   ],
+   "end": 502.139
+  },
+  {
+   "start": 503.439,
+   "sents": [
+    [
+     503.439,
+     506.255,
+     "The lesson has a slider that does this live."
+    ],
+    [
+     506.535,
+     511.377,
+     "It feeds the same Beta two three prior with days at a true rate of 30%."
+    ],
+    [
+     511.657,
+     514.196,
+     "Here's the spread as the days pile up."
+    ]
+   ],
+   "end": 514.196
+  },
+  {
+   "start": 514.946,
+   "sents": [
+    [
+     514.946,
+     522.562,
+     "It starts at 0.20, falls to 0.118 after ten days, and to 0.068 after forty."
+    ]
+   ],
+   "end": 522.562
+  },
+  {
+   "start": 523.312,
+   "sents": [
+    [
+     523.312,
+     525.68,
+     "The first few days do most of the work."
+    ],
+    [
+     525.96,
+     529.565,
+     "After that, each extra day narrows the belief a little less."
+    ]
+   ],
+   "end": 529.565
+  },
+  {
+   "start": 530.865,
+   "sents": [
+    [
+     530.865,
+     533.361,
+     "A question from the lesson's self-test."
+    ],
+    [
+     533.641,
+     535.711,
+     "The prior is Beta four six."
+    ],
+    [
+     535.991,
+     538.7,
+     "You see 8 successes in 20 trials."
+    ],
+    [
+     538.98,
+     541.476,
+     "What's the exact posterior, and its mean?"
+    ],
+    [
+     541.756,
+     543.377,
+     "Pause and decide."
+    ]
+   ],
+   "end": 543.377,
+   "ask": {
+    "q": "Prior Beta(4,6). You see 8 successes in 20 trials. Exact posterior, and its mean?",
+    "at": 543.377,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 552.127,
+   "sents": [
+    [
+     552.127,
+     554.133,
+     "4 plus 8 is 12."
+    ],
+    [
+     554.413,
+     556.546,
+     "6 plus 12 is 18."
+    ],
+    [
+     556.826,
+     561.733,
+     "So Beta twelve eighteen, with mean 12 over 30, which is 0.40."
+    ]
+   ],
+   "end": 561.733
+  },
+  {
+   "start": 562.483,
+   "sents": [
+    [
+     562.483,
+     568.115,
+     "The prior's mean was also 0.40, and so was the data's rate, 8 out of 20."
+    ],
+    [
+     568.395,
+     570.528,
+     "That match is a coincidence."
+    ],
+    [
+     570.808,
+     574.179,
+     "When the data agrees with the prior, the centre stays put."
+    ]
+   ],
+   "end": 574.179
+  },
+  {
+   "start": 574.929,
+   "sents": [
+    [
+     574.929,
+     582.246,
+     "In the lesson's third practice round, the same prior meets 20 successes in 50 days, giving Beta twenty four thirty six."
+    ],
+    [
+     582.526,
+     588.99,
+     "The mean stays 0.40, but the spread falls from 0.148 to 0.063."
+    ]
+   ],
+   "end": 588.99
+  },
+  {
+   "start": 590.29,
+   "sents": [
+    [
+     590.29,
+     592.359,
+     "Now a prediction from the lesson."
+    ],
+    [
+     592.639,
+     597.994,
+     "Same mean, ten times heavier prior: Beta twenty thirty, still centred at 0.40."
+    ],
+    [
+     598.274,
+     601.09,
+     "Same forty days, same twelve trend days."
+    ],
+    [
+     601.37,
+     603.098,
+     "Where does the mean land?"
+    ],
+    [
+     603.378,
+     604.786,
+     "Pause and guess."
+    ]
+   ],
+   "end": 604.786,
+   "ask": {
+    "q": "Prior Beta(20,30), mean 0.40. Same 40 days with 12 trend days. Posterior mean?",
+    "at": 604.786,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 613.536,
+   "sents": [
+    [
+     613.536,
+     615.456,
+     "0.356."
+    ],
+    [
+     615.736,
+     621.901,
+     "The posterior is Beta thirty two fifty eight, and 32 over 90 is 0.356."
+    ],
+    [
+     622.181,
+     627.984,
+     "The prior is now worth 50 pretend days against 40 real ones, so it keeps more than half the say."
+    ]
+   ],
+   "end": 627.984
+  },
+  {
+   "start": 628.734,
+   "sents": [
+    [
+     628.734,
+     635.07,
+     "Make it Beta two hundred three hundred, and the same data barely moves it, to about 0.393."
+    ]
+   ],
+   "end": 635.07
+  },
+  {
+   "start": 635.82,
+   "sents": [
+    [
+     635.82,
+     639.511,
+     "So how heavy your prior is, alpha plus beta, is a choice."
+    ],
+    [
+     639.791,
+     641.284,
+     "Say it out loud."
+    ]
+   ],
+   "end": 641.284
+  },
+  {
+   "start": 642.034,
+   "sents": [
+    [
+     642.034,
+     646.301,
+     "The trap: a flat prior, Beta one one, is not the same as no assumption."
+    ],
+    [
+     646.581,
+     653.279,
+     "It says a 95% trend-day rate was as plausible as 30%, which nobody seriously believes."
+    ]
+   ],
+   "end": 653.279
+  },
+  {
+   "start": 654.029,
+   "sents": [
+    [
+     654.029,
+     658.723,
+     "The honest move: pick alpha and beta from a real base rate, before you look at the data."
+    ]
+   ],
+   "end": 658.723
+  },
+  {
+   "start": 660.023,
+   "sents": [
+    [
+     660.023,
+     663.863,
+     "The same idea works for an unknown average instead of a rate."
+    ],
+    [
+     664.143,
+     667.428,
+     "Say mu is a strategy's true average daily return."
+    ],
+    [
+     667.708,
+     670.268,
+     "Mu is just the Greek letter m, for mean."
+    ]
+   ],
+   "end": 670.268
+  },
+  {
+   "start": 671.018,
+   "sents": [
+    [
+     671.018,
+     676.394,
+     "Your prior belief about mu is a bell curve, a Normal, with its own centre and its own variance."
+    ],
+    [
+     676.674,
+     681.431,
+     "And each day's return is a Normal around mu, with a variance you assume you know."
+    ]
+   ],
+   "end": 681.431
+  },
+  {
+   "start": 682.181,
+   "sents": [
+    [
+     682.181,
+     685.104,
+     "The cleanest way to combine them uses precision."
+    ],
+    [
+     685.384,
+     687.837,
+     "Precision is one over the variance."
+    ],
+    [
+     688.117,
+     690.443,
+     "The surer you are, the bigger the number."
+    ]
+   ],
+   "end": 690.443
+  },
+  {
+   "start": 691.193,
+   "sents": [
+    [
+     691.193,
+     694.414,
+     "Picture two friends guessing the jellybeans in a jar."
+    ],
+    [
+     694.694,
+     697.147,
+     "One is an expert, one is eyeballing it."
+    ],
+    [
+     697.427,
+     700.67,
+     "A sensible combined guess leans towards the expert."
+    ],
+    [
+     700.95,
+     703.745,
+     "Precision weighting does that automatically."
+    ]
+   ],
+   "end": 703.745
+  },
+  {
+   "start": 705.045,
+   "sents": [
+    [
+     705.045,
+     708.671,
+     "The prior brings precision tau nought, one over its variance."
+    ],
+    [
+     708.951,
+     712.557,
+     "The data, through its average, brings n over sigma squared."
+    ],
+    [
+     712.837,
+     714.757,
+     "More days, more precision."
+    ]
+   ],
+   "end": 714.757
+  },
+  {
+   "start": 715.507,
+   "sents": [
+    [
+     715.507,
+     718.451,
+     "Then the posterior is again exactly Normal."
+    ],
+    [
+     718.731,
+     723.573,
+     "Its mean is a precision-weighted average of the prior's centre and the data's average."
+    ]
+   ],
+   "end": 723.573
+  },
+  {
+   "start": 724.323,
+   "sents": [
+    [
+     724.323,
+     727.566,
+     "And its variance is one over the total precision."
+    ]
+   ],
+   "end": 727.566
+  },
+  {
+   "start": 728.316,
+   "sents": [
+    [
+     728.316,
+     729.489,
+     "Self-test."
+    ],
+    [
+     729.769,
+     733.332,
+     "Why is it easier to reason in precision than in variance?"
+    ],
+    [
+     733.612,
+     735.233,
+     "Pause and decide."
+    ]
+   ],
+   "end": 735.233,
+   "ask": {
+    "q": "Why is it easier to reason in precision (1/variance) than in variance directly?",
+    "at": 735.233,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 743.983,
+   "sents": [
+    [
+     743.983,
+     750.874,
+     "Because precisions from independent sources simply add, while variances combine through a clumsier reciprocal formula."
+    ],
+    [
+     751.154,
+     755.079,
+     "So confidence becomes a number that piles up as evidence arrives."
+    ],
+    [
+     755.359,
+     758.325,
+     "Information accumulates and never disappears."
+    ]
+   ],
+   "end": 758.325
+  },
+  {
+   "start": 759.625,
+   "sents": [
+    [
+     759.625,
+     761.267,
+     "The lesson's numbers."
+    ],
+    [
+     761.547,
+     765.409,
+     "Prior: the drift is zero, with a spread of 0.5%."
+    ],
+    [
+     765.689,
+     769.87,
+     "So the prior precision is 1 over 0.25, which is 4."
+    ]
+   ],
+   "end": 769.87
+  },
+  {
+   "start": 770.62,
+   "sents": [
+    [
+     770.62,
+     777.148,
+     "Data: 20 days with an average of 0.15%, and a known daily volatility of 1%."
+    ],
+    [
+     777.428,
+     780.991,
+     "So the data precision is 20 over 1, which is 20."
+    ]
+   ],
+   "end": 780.991
+  },
+  {
+   "start": 781.741,
+   "sents": [
+    [
+     781.741,
+     787.543,
+     "The posterior mean is 4 times 0 plus 20 times 0.15, over 24."
+    ],
+    [
+     787.823,
+     791.962,
+     "That's 3 over 24, which is 0.125%."
+    ],
+    [
+     792.242,
+     795.719,
+     "Pulled most of the way to the data, because 20 dwarfs 4."
+    ],
+    [
+     795.999,
+     797.578,
+     "But not all the way."
+    ]
+   ],
+   "end": 797.578
+  },
+  {
+   "start": 798.328,
+   "sents": [
+    [
+     798.328,
+     803.448,
+     "The posterior variance is 1 over 24, about 0.0417."
+    ],
+    [
+     803.728,
+     806.8,
+     "So the spread is about 0.204%."
+    ]
+   ],
+   "end": 806.8
+  },
+  {
+   "start": 807.55,
+   "sents": [
+    [
+     807.55,
+     815.123,
+     "That's narrower than the prior's 0.5%, and narrower than the data's own standard error, 0.224%."
+    ],
+    [
+     815.403,
+     818.945,
+     "It's tighter than either source alone, because it combines both."
+    ]
+   ],
+   "end": 818.945
+  },
+  {
+   "start": 820.245,
+   "sents": [
+    [
+     820.245,
+     822.847,
+     "Now the lesson's real-world scenario."
+    ],
+    [
+     823.127,
+     825.325,
+     "A trader logs one setup."
+    ],
+    [
+     825.605,
+     829.381,
+     "Price touches the prior day's high with volume confirmation."
+    ],
+    [
+     829.661,
+     831.687,
+     "Does it hold as resistance?"
+    ]
+   ],
+   "end": 831.687
+  },
+  {
+   "start": 832.437,
+   "sents": [
+    [
+     832.437,
+     838.368,
+     "With no track record yet, they start from Beta three three: a fifty-fifty guess with mild conviction."
+    ]
+   ],
+   "end": 838.368
+  },
+  {
+   "start": 839.118,
+   "sents": [
+    [
+     839.118,
+     842.339,
+     "After 15 occurrences, 9 held and 6 didn't."
+    ],
+    [
+     842.619,
+     844.902,
+     "The belief becomes Beta twelve nine."
+    ],
+    [
+     845.182,
+     849.79,
+     "Mean about 0.571, with a spread of about 0.11."
+    ]
+   ],
+   "end": 849.79
+  },
+  {
+   "start": 850.54,
+   "sents": [
+    [
+     850.54,
+     854.785,
+     "Sixty more occurrences arrive over the next months, and 38 hold."
+    ],
+    [
+     855.065,
+     857.497,
+     "Now it's Beta fifty thirty one."
+    ],
+    [
+     857.777,
+     861.98,
+     "Mean about 0.617, spread about 0.05."
+    ]
+   ],
+   "end": 861.98
+  },
+  {
+   "start": 862.73,
+   "sents": [
+    [
+     862.73,
+     864.522,
+     "The mean barely moved."
+    ],
+    [
+     864.802,
+     866.381,
+     "The confidence did."
+    ],
+    [
+     866.661,
+     872.015,
+     "But it says nothing about whether 0.617 is a good enough hit rate after costs."
+    ],
+    [
+     872.295,
+     873.981,
+     "That's a separate question."
+    ]
+   ],
+   "end": 873.981
+  },
+  {
+   "start": 875.281,
+   "sents": [
+    [
+     875.281,
+     879.419,
+     "The lesson's drill, an illustrative situation, not a dated event."
+    ],
+    [
+     879.699,
+     882.835,
+     "You're fifteen occurrences in, at Beta twelve nine."
+    ],
+    [
+     883.115,
+     885.59,
+     "This morning the setup appears again."
+    ],
+    [
+     885.87,
+     888.473,
+     "Pause and decide which reading is sound."
+    ]
+   ],
+   "end": 888.473,
+   "ask": {
+    "q": "Fifteen occurrences in, Beta(12,9). Which reading of the estimate is sound?",
+    "at": 888.473,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 897.223,
+   "sents": [
+    [
+     897.223,
+     900.785,
+     "Treating 57% as known ignores the spread."
+    ],
+    [
+     901.065,
+     906.676,
+     "At about 0.11, anything from the high 40s to the high 60s fits what you've seen."
+    ]
+   ],
+   "end": 906.676
+  },
+  {
+   "start": 907.426,
+   "sents": [
+    [
+     907.426,
+     912.781,
+     "Picking a heavier prior now, after peeking at the data, is p-hacking in a Bayesian costume."
+    ]
+   ],
+   "end": 912.781
+  },
+  {
+   "start": 913.531,
+   "sents": [
+    [
+     913.531,
+     917.307,
+     "Waiting for 100 is safe, but it wastes what you already know."
+    ],
+    [
+     917.587,
+     920.637,
+     "The posterior already tells you how unsure you are."
+    ]
+   ],
+   "end": 920.637
+  },
+  {
+   "start": 921.387,
+   "sents": [
+    [
+     921.387,
+     927.361,
+     "The sound reading: size to the belief you have, not the one you hope to have, and add each new result to the counts."
+    ],
+    [
+     927.641,
+     929.518,
+     "Description, not advice."
+    ],
+    [
+     929.798,
+     931.846,
+     "That's what the arithmetic says."
+    ]
+   ],
+   "end": 931.846
+  },
+  {
+   "start": 933.146,
+   "sents": [
+    [
+     933.146,
+     943.535,
+     "In 1961, Raiffa and Schlaifer, at Harvard Business School, named and catalogued these natural conjugate priors, so business decisions could be updated by hand."
+    ]
+   ],
+   "end": 943.535
+  },
+  {
+   "start": 944.285,
+   "sents": [
+    [
+     944.285,
+     951.027,
+     "In markets, the Black-Litterman blend of market prices and a manager's views is exactly the Normal-Normal case."
+    ],
+    [
+     951.307,
+     953.504,
+     "That's why it has a closed form."
+    ],
+    [
+     953.784,
+     956.643,
+     "It was published 1990 to 92."
+    ]
+   ],
+   "end": 956.643
+  },
+  {
+   "start": 957.393,
+   "sents": [
+    [
+     957.393,
+     965.563,
+     "And the Kalman filter's update step, used for hedge ratios and betas that drift over time, is the same bell-curve algebra, run once per bar."
+    ]
+   ],
+   "end": 965.563
+  },
+  {
+   "start": 966.313,
+   "sents": [
+    [
+     966.313,
+     969.961,
+     "On a desk today, conjugate pairs are the fast first answer."
+    ],
+    [
+     970.241,
+     972.289,
+     "Beta-Binomial for a hit rate."
+    ],
+    [
+     972.569,
+     974.66,
+     "Normal-Normal for a drifting mean."
+    ],
+    [
+     974.94,
+     977.137,
+     "Gamma-type priors for a variance."
+    ]
+   ],
+   "end": 977.137
+  },
+  {
+   "start": 978.437,
+   "sents": [
+    [
+     978.437,
+     983.728,
+     "Outside trading, Beta-Binomial is the standard model behind Bayesian A/B testing."
+    ],
+    [
+     984.008,
+     988.787,
+     "Each version's conversion rate gets its own Beta, updated as visits come in."
+    ]
+   ],
+   "end": 988.787
+  },
+  {
+   "start": 989.537,
+   "sents": [
+    [
+     989.537,
+     992.267,
+     "Factories track defect rates the same way."
+    ],
+    [
+     992.547,
+     995.363,
+     "A small early sample gives a wide belief."
+    ],
+    [
+     995.643,
+     997.905,
+     "It tightens as production grows."
+    ]
+   ],
+   "end": 997.905
+  },
+  {
+   "start": 998.655,
+   "sents": [
+    [
+     998.655,
+     1000.511,
+     "The common thread is speed."
+    ],
+    [
+     1000.791,
+     1005.377,
+     "One line of arithmetic, no simulation, and every number has a plain meaning."
+    ]
+   ],
+   "end": 1005.377
+  },
+  {
+   "start": 1006.127,
+   "sents": [
+    [
+     1006.127,
+     1007.301,
+     "Self-test."
+    ],
+    [
+     1007.581,
+     1011.762,
+     "Why doesn't conjugate updating exist for every prior and likelihood?"
+    ],
+    [
+     1012.042,
+     1013.663,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1013.663,
+   "ask": {
+    "q": "Why doesn't a conjugate update exist for every prior and likelihood?",
+    "at": 1013.663,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1022.413,
+   "sents": [
+    [
+     1022.413,
+     1026.808,
+     "Because the two kernels have to multiply into a shape from the same family."
+    ],
+    [
+     1027.088,
+     1032.912,
+     "That only happens for a short list of matched pairs, like Beta-Binomial, Normal-Normal and Gamma-Poisson."
+    ],
+    [
+     1033.192,
+     1035.901,
+     "Most real models have no tidy match."
+    ],
+    [
+     1036.181,
+     1041.685,
+     "That's why the next lesson covers MCMC, which finds the posterior by simulation."
+    ]
+   ],
+   "end": 1041.685
+  },
+  {
+   "start": 1042.985,
+   "sents": [
+    [
+     1042.985,
+     1044.543,
+     "Now the pitfalls."
+    ],
+    [
+     1044.823,
+     1047.212,
+     "One: assuming days are independent."
+    ],
+    [
+     1047.492,
+     1051.972,
+     "Trend days cluster, so a plain update narrows the curve faster than it should."
+    ]
+   ],
+   "end": 1051.972
+  },
+  {
+   "start": 1052.722,
+   "sents": [
+    [
+     1052.722,
+     1054.813,
+     "Two: forgetting the known variance."
+    ],
+    [
+     1055.093,
+     1057.439,
+     "In real life it's unknown too."
+    ],
+    [
+     1057.719,
+     1063.501,
+     "Then the right pair is Normal-Inverse-Gamma, and the belief about the mean has fatter tails, a Student-t."
+    ],
+    [
+     1063.781,
+     1067.706,
+     "Using the Normal formula anyway understates your uncertainty."
+    ]
+   ],
+   "end": 1067.706
+  },
+  {
+   "start": 1068.456,
+   "sents": [
+    [
+     1068.456,
+     1071.293,
+     "Three: a tight posterior is not validation."
+    ],
+    [
+     1071.573,
+     1074.453,
+     "It says you're confident about the sample you saw."
+    ],
+    [
+     1074.733,
+     1077.251,
+     "It doesn't promise the future looks the same."
+    ]
+   ],
+   "end": 1077.251
+  },
+  {
+   "start": 1078.001,
+   "sents": [
+    [
+     1078.001,
+     1080.795,
+     "Four: picking the prior after peeking at the data."
+    ],
+    [
+     1081.075,
+     1083.913,
+     "That's p-hacking wearing a Bayesian costume."
+    ],
+    [
+     1084.193,
+     1086.753,
+     "State the prior, and why, before you look."
+    ]
+   ],
+   "end": 1086.753
+  },
+  {
+   "start": 1088.053,
+   "sents": [
+    [
+     1088.053,
+     1089.951,
+     "What has this desk found?"
+    ],
+    [
+     1090.231,
+     1093.858,
+     "The evidence ledger has no test of conjugate updating."
+    ],
+    [
+     1094.138,
+     1096.058,
+     "It's a method, not a signal."
+    ]
+   ],
+   "end": 1096.058
+  },
+  {
+   "start": 1096.808,
+   "sents": [
+    [
+     1096.808,
+     1101.267,
+     "The lesson labels itself a concept page: explained here, not built here."
+    ],
+    [
+     1101.547,
+     1103.744,
+     "That label is now out of date."
+    ],
+    [
+     1104.024,
+     1107.501,
+     "The desk's analyst scorecard uses these exact formulas."
+    ]
+   ],
+   "end": 1107.501
+  },
+  {
+   "start": 1108.251,
+   "sents": [
+    [
+     1108.251,
+     1114.31,
+     "Each analyst's hit rate gets a Beta ten ten prior, so it reads 50% until the calls pile up."
+    ],
+    [
+     1114.59,
+     1120.478,
+     "And each analyst's daily edge gets a Normal prior centred on zero, a sceptical starting point."
+    ]
+   ],
+   "end": 1120.478
+  },
+  {
+   "start": 1121.228,
+   "sents": [
+    [
+     1121.228,
+     1122.977,
+     "But it's a measuring tool."
+    ],
+    [
+     1123.257,
+     1128.441,
+     "It never changes a card, and the switch that would let the rulings read it is off by default."
+    ],
+    [
+     1128.721,
+     1130.663,
+     "So: built, as a measurement."
+    ],
+    [
+     1130.943,
+     1132.841,
+     "Not tested as an edge."
+    ]
+   ],
+   "end": 1132.841
+  },
+  {
+   "start": 1134.141,
+   "sents": [
+    [
+     1134.141,
+     1135.357,
+     "Let's recap."
+    ],
+    [
+     1135.637,
+     1138.901,
+     "Conjugate means same family in, same family out."
+    ],
+    [
+     1139.181,
+     1142.893,
+     "A Beta prior plus counted days gives a Beta posterior."
+    ],
+    [
+     1143.173,
+     1144.923,
+     "You just add the counts."
+    ]
+   ],
+   "end": 1144.923
+  },
+  {
+   "start": 1145.673,
+   "sents": [
+    [
+     1145.673,
+     1151.667,
+     "The mean is a tug of war between pretend days and real days, and the width of the curve is the confidence."
+    ],
+    [
+     1151.947,
+     1154.913,
+     "The prior's weight is a choice you state out loud."
+    ]
+   ],
+   "end": 1154.913
+  },
+  {
+   "start": 1155.663,
+   "sents": [
+    [
+     1155.663,
+     1157.86,
+     "For an average, precisions add."
+    ],
+    [
+     1158.14,
+     1163.516,
+     "The posterior mean is a precision-weighted average, always tighter than either source alone."
+    ]
+   ],
+   "end": 1163.516
+  },
+  {
+   "start": 1164.266,
+   "sents": [
+    [
+     1164.266,
+     1168.682,
+     "The full lesson has a live slider, a calculator, and three practice rounds."
+    ],
+    [
+     1168.962,
+     1173.463,
+     "And when no conjugate pair fits, the next lesson, MCMC, takes over."
+    ],
+    [
+     1173.743,
+     1175.173,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1175.173
+  }
+ ]
+}

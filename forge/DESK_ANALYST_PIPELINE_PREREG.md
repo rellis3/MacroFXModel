@@ -330,6 +330,43 @@ Owner decision, 2026-11-05. No hypothesis test had been run; one eligible day ex
    It describes only. It never changes a rating, a size or the direction H1 scores.
 
 **What is unchanged.** H1–H5, the gate, the arms, the scoring unit (A17) and the judgement date. The control's own role file (`control_single.md`, item 4) gets the same shape rule, so both arms read the same instruction and H2 stays a fair comparison. The trade watcher and the paper trades already require the first target to be ahead of the entry; they are description and are not covered by this prereg. The desk is scored as operated, by role version.
+### A19 — 2026-11-29 — PRE-RESULTS — the plan's numbers are built by code; the Head writes the call
+Owner decision, 2026-11-29 ("single voice across the entire site").
+
+**Why.** A18's rule was given to the model and the check only described. On 2026-11-27, 7 of 16 sized cards still failed the check: zones spanning the whole expected day (USDJPY 158.95-159.62, its top the first target), invalidations inside the zone, and GOLD already through its invalidation at publication (06:53) because the lines hang off the 00:00 UTC open. A plan that contradicts itself was published and shown on every page.
+
+**Changes.**
+1. **`js/planBuilder.js`** builds every sized card's entry zone, invalidation and first target from today's forecast lines and the OANDA mid when the book is published: long, zone = down p50-p75 (cut at the price if inside it; the slice left to p90 once past p75), invalidation = down p90 (a quarter u past the zone when the zone reaches p90), first target = up p50; short mirrored. Price through the invalidation, or the first target already traded, or no lines: `plan.state = 'no-entry'` with the reason, and the call stands. The Head's own plan is kept as `modelPlan`.
+2. **`head_of_desk.md`** item 4: the Head no longer writes plan prices; it gives `timing` and, in the why, the condition that would make it stand aside. `rolesHash` changes.
+3. **`js/tradeWatch.js` cardPlan** skips a no-entry card.
+4. **The rule engines become Head inputs** (`js/deskEngines.js`, `head_of_desk.md` new item 6): the bias engine's per-currency read (direction, score, top two drivers) and the Bias process's per-market call go into the Head's prompt (full and quick modes), and the Head says in one clause why where its card differs from them. Before this the site showed them as rival calls beside the book. `rolesHash` changes. The single-prompt control does not get them, so from this date H2 compares the desk with the engines against the control without them; H2 rows are not pooled across the date.
+
+**Unchanged.** Ratings, conviction, sizes and the direction H1 scores. The single-prompt control's book gets the same built plans, so both arms are still on one rule (H2 stays a fair comparison). The paper trades and the trade watcher read the built plan from this date, so the paper record before and after 2026-11-29 is on different plans and is not pooled across the date. The asset desks still write zones in their drafts (inputs to the Head); option walls and swing levels they cite are not used by the builder.
+
+
+### A20 — 2026-11-29 — PRE-RESULTS — a call stands until an input changes it
+
+**Why.** Over the 10 mornings 16-27 Nov 2026 the Head's book changed 187 ratings: 180 moves into or out of FLAT and 7 long/short reversals; 128 more cards changed size only. By the first matching cause: 75 followed a change in a leg's currency bias, 27 a USD bias change, 64 went FLAT or back for a reason about the day ("range already used", "session spent", "no options read"), and 21 changed on the same inputs. Over the next three sessions the new call beat the old one 91 times in 168 (no better than chance); the same-input changes 7 in 18. The currency biases changed 36 times, 26 of them across or to/from 0 (JPY 7, CAD 6, GBP 5, CHF 4); JPY went 0, +1, -1, -1, +1, +1, -1, 0, +1, -1 while USD/JPY held a 1% range and the same inputs were cited on both sides; three sessions on, the currency followed the change 17 times in 33. SILVER went short, flat, short, flat, short, flat, short while it fell 15%. Exploratory (one sample, n small); the numbers motivate the rule, they are not a test of it.
+
+**Changes.**
+1. **`js/deskStability.js`**: the last book before today, with its session updates applied, goes to the Currency Manager (its currency biases) and the Head (biases and cards). In code, after the Head: a currency bias that changes side (-, 0, +) or a card whose direction changes (long, flat, short) without `changedBecause` (the input that changed since yesterday) keeps yesterday's direction; the change is recorded under `book.stability.held` and in the card's why. Size is never held (a held card keeps today's size; 0 = no new position today). Strength and size changes are free.
+2. **Schema**: `changedBecause` on currencies and cards (optional; kept when given).
+3. **Role files**: `head_of_desk.md` item 7, `currency_manager.md` (yesterday's biases, name the changed input), `asset_desk.md` (FLAT means no view, not "no entry today"). `rolesHash` changes.
+
+**Unchanged.** The direction H1 scores and the scoring method. The single-prompt control gets no yesterday and no hold, so from this date H2 compares a held book against an unheld control; H2 rows are not pooled across the date.
+
+**Watch (descriptive, no threshold set here).** Count of held changes per morning, the share of cards whose direction changes day to day, and the reasons given in `changedBecause`; a held change that the next three sessions favour is logged against the rule.
+
+### A21 — 2026-11-30 — PRE-RESULTS — the FX factor scorecard is a Head input
+
+**Why.** The owner wants the bias to reconcile with the standard institutional FX factors. The desk's currency bias has so far matched the next session's move 45 times in 88 (`/api/desk-bias-record`, 3-27 Nov), no better than a coin, and a plain follow-the-trend rule scored about the same.
+
+**Change.** `js/deskEngines.js` adds a section built from `/api/fx-factors` (js/terminal/factorScorecardCore.js): per currency the composite (equal-weight of carry, rates momentum, value, price momentum, positioning (contrarian) and data surprise, with coverage n/6) and each factor's z. `head_of_desk.md` item 6: where a currency's bias goes against a composite beyond +-0.5, the why names the factor overruled and the reason. `rolesHash` changes. The factors are descriptive: every cited Evidence Book entry is underpowered or null.
+
+**Unchanged.** Scoring, H1, the stability rule (A20). The single-prompt control does not get the scorecard (as with A19's engines), so H2 rows are not pooled across the date.
+
+**Watch (descriptive).** The share of currencies whose bias sign matches the composite's sign each morning, and the bias record for agreeing vs disagreeing currencies once n allows.
+
 ---
 
 ## RESULTS — not run

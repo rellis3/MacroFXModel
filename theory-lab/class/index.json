@@ -10,21 +10,21 @@
   {
    "slug": "action-calibration-scoring",
    "title": "Scoring your own calls, from scratch",
-   "minutes": 18,
+   "minutes": 21,
    "blurb": "Does your 70% really mean 70%? Calibration, the reliability diagram, the Brier score and its three parts, and how a quarter of 40 scored calls changes your position size. No maths background needed.",
    "lesson": "lessons/action-calibration-scoring.html"
   },
   {
    "slug": "action-combining-signals",
    "title": "Combining signals that disagree, from scratch",
-   "minutes": 20,
+   "minutes": 21,
    "blurb": "Three indicators say long, two say short: why that is not a vote, how to count correlated signals once, shrink short track records, and treat \"no view\" as a real answer. No maths background needed.",
    "lesson": "lessons/action-combining-signals.html"
   },
   {
    "slug": "action-edge-after-costs",
    "title": "Edges after costs, from scratch",
-   "minutes": 16,
+   "minutes": 19,
    "blurb": "Why a statistically real edge can still lose money: the round-trip cost, the break-even number, and why trading often needs a much bigger edge per trade.",
    "lesson": "lessons/action-edge-after-costs.html"
   },
@@ -52,16 +52,51 @@
   {
    "slug": "action-vol-to-size",
    "title": "From a volatility forecast to a position size",
-   "minutes": 20,
+   "minutes": 21,
    "blurb": "Turn a volatility forecast into pips, a stop and a lot size: per-trade risk, volatility targeting, why you pick one, and why a calm forecast needs a cap. No maths background needed.",
    "lesson": "lessons/action-vol-to-size.html"
   },
   {
+   "slug": "active-portfolio-management",
+   "title": "Active Portfolio Management, from scratch",
+   "minutes": 20,
+   "blurb": "How to judge a manager's skill: the Information Ratio, skill per call, the Fundamental Law that turns a tiny edge into a track record, why breadth means independent bets, Active Share, and the zero-sum floor. No maths background needed.",
+   "lesson": "lessons/active-portfolio-management.html"
+  },
+  {
+   "slug": "alpha-beta-separation",
+   "title": "Alpha vs beta separation, from scratch",
+   "minutes": 18,
+   "blurb": "How to split any return into a market ride you could buy cheaply (beta) and the leftover skill (alpha), how hedging keeps only the alpha, and how that broke in 2008.",
+   "lesson": "lessons/alpha-beta-separation.html"
+  },
+  {
+   "slug": "anomaly-detection-isolation-autoencoders",
+   "title": "Anomaly detection, from scratch",
+   "minutes": 19,
+   "blurb": "How a model spots \"this doesn't look like the rest\" across many variables at once: Isolation Forest's random cuts and its 0-to-1 score worked by hand, autoencoders' rebuild error, and why unusual never means wrong or tradeable. No maths background needed.",
+   "lesson": "lessons/anomaly-detection-isolation-autoencoders.html"
+  },
+  {
    "slug": "arima-var",
    "title": "ARIMA and VAR, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "A longer memory for one series, then several series modelled together, and what Granger causality does and doesn't mean. No maths background needed.",
    "lesson": "lessons/arima-var.html"
+  },
+  {
+   "slug": "attention-transformers-time-series",
+   "title": "Attention and transformers, from scratch",
+   "minutes": 20,
+   "blurb": "How attention lets every day look straight at every other day, built from one query and three keys by hand, why it divides by a square root, what n squared costs, and why a transformer's reputation is not evidence on a short price series. No maths background needed.",
+   "lesson": "lessons/attention-transformers-time-series.html"
+  },
+  {
+   "slug": "bayesian-conjugate-priors",
+   "title": "Conjugate priors, from scratch",
+   "minutes": 20,
+   "blurb": "Watch a belief about the trend-day rate narrow, update after update: pretend counts, the Beta curve, precision that adds up, and why a narrow curve is not a validated edge. No maths background needed.",
+   "lesson": "lessons/bayesian-conjugate-priors.html"
   },
   {
    "slug": "bayesian-inference",
@@ -80,7 +115,7 @@
   {
    "slug": "bond-pricing-ytm",
    "title": "Bond pricing and yield to maturity, from scratch",
-   "minutes": 19,
+   "minutes": 20,
    "blurb": "What a bond is worth, what its yield really means, and why price and yield always move in opposite directions. No background needed.",
    "lesson": "lessons/bond-pricing-ytm.html"
   },
@@ -94,7 +129,7 @@
   {
    "slug": "calculus-for-finance",
    "title": "Calculus for finance, from scratch",
-   "minutes": 16,
+   "minutes": 19,
    "blurb": "Slopes, areas and the two-term Taylor guess behind delta, gamma and volatility drag. No maths background needed.",
    "lesson": "lessons/calculus-for-finance.html"
   },
@@ -108,14 +143,21 @@
   {
    "slug": "change-point-detection",
    "title": "Change-point detection, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "A jar of coins that rings when something has really changed, the Bayesian version that keeps a list of hunches, and why every alarm is late by design. No maths background needed.",
    "lesson": "lessons/change-point-detection.html"
   },
   {
+   "slug": "clustering-market-structure",
+   "title": "Clustering for market structure, from scratch",
+   "minutes": 19,
+   "blurb": "Which things behave alike, with no answer key: k-means worked by hand from a bad start, choosing k, building and cutting a tree, linkage rules, and why a clean split of the data proves nothing on its own. No maths background needed.",
+   "lesson": "lessons/clustering-market-structure.html"
+  },
+  {
    "slug": "coherent-risk-measures",
    "title": "VaR, CVaR and coherent risk, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "Why one cutoff line can make diversifying look dangerous, and why the average past the line can't be fooled that way. No maths background needed.",
    "lesson": "lessons/coherent-risk-measures.html"
   },
@@ -134,6 +176,13 @@
    "lesson": "lessons/collateral-margin-repo-markets.html"
   },
   {
+   "slug": "convex-optimization",
+   "title": "Convex optimization, from scratch",
+   "minutes": 20,
+   "blurb": "Why a bowl-shaped problem makes any bottom the best one: chords, curvature, portfolio risk, the KKT checklist, and the one rule that breaks it all. No maths background needed.",
+   "lesson": "lessons/convex-optimization.html"
+  },
+  {
    "slug": "copulas",
    "title": "Copulas, from scratch",
    "minutes": 20,
@@ -148,6 +197,20 @@
    "lesson": "lessons/cornish-fisher-expansion.html"
   },
   {
+   "slug": "corporate-actions-series-continuity",
+   "title": "Splits, dividends and futures rolls, from scratch",
+   "minutes": 16,
+   "blurb": "Why a stock can 'crash' 50% without anyone losing a cent, how the Panama and ratio methods splice futures rolls, and what each one keeps true.",
+   "lesson": "lessons/corporate-actions-series-continuity.html"
+  },
+  {
+   "slug": "correlation-networks-mst",
+   "title": "Correlation networks and minimum spanning trees, from scratch",
+   "minutes": 19,
+   "blurb": "Turn a wall of correlations into a map: flip each one into a distance, keep the shortest links with no loops, and read the tree. No maths background needed.",
+   "lesson": "lessons/correlation-networks-mst.html"
+  },
+  {
    "slug": "covered-call-equals-short-put",
    "title": "The covered call is a short put, from scratch",
    "minutes": 19,
@@ -155,11 +218,39 @@
    "lesson": "lessons/covered-call-equals-short-put.html"
   },
   {
+   "slug": "data-architecture-storage-versioning",
+   "title": "Data architecture and versioning, from scratch",
+   "minutes": 21,
+   "blurb": "Why price history is stored by columns, why two copies of the same number always drift, how lineage and schema versions make every value rebuildable, and how one stale server cost Knight Capital about $440 million in 45 minutes.",
+   "lesson": "lessons/data-architecture-storage-versioning.html"
+  },
+  {
+   "slug": "data-cleaning-outliers-missing-data",
+   "title": "Cleaning market data, from scratch",
+   "minutes": 20,
+   "blurb": "Fat fingers, frozen feeds, halts and doubled ticks: how to catch them with a median-based filter that only looks backwards, why whole-sample cleaning is a lookahead bug, and why an extreme print can be a real trade.",
+   "lesson": "lessons/data-cleaning-outliers-missing-data.html"
+  },
+  {
+   "slug": "data-pipeline-raw-to-trading-ready",
+   "title": "From raw feed to trading-ready data, from scratch",
+   "minutes": 18,
+   "blurb": "The six stages a raw price feed passes through before you can trust a backtest on it, why you capture first and correct later, and why one-minute bars are the weaker default. No maths background needed.",
+   "lesson": "lessons/data-pipeline-raw-to-trading-ready.html"
+  },
+  {
    "slug": "decision-trees-random-forests",
    "title": "Decision trees and random forests, from scratch",
-   "minutes": 20,
+   "minutes": 18,
    "blurb": "Twenty questions played by a computer: how a tree picks each split, why a tree that never stops memorises noise, and how averaging many different trees fixes it, down to a floor. No maths background needed.",
    "lesson": "lessons/decision-trees-random-forests.html"
+  },
+  {
+   "slug": "deep-q-networks",
+   "title": "Deep Q-Networks, from scratch",
+   "minutes": 19,
+   "blurb": "When the Q-table gets too big to write down: a neural network takes its place, experience replay and a frozen target network keep training stable, and one target and squared error are worked by hand. No maths background needed.",
+   "lesson": "lessons/deep-q-networks.html"
   },
   {
    "slug": "delta-hedging-gamma-scalping",
@@ -167,6 +258,13 @@
    "minutes": 20,
    "blurb": "Hedge away direction and what's left is a race: gamma pays you for movement, theta charges rent. The equation, the breakeven move, the costs and 1987.",
    "lesson": "lessons/delta-hedging-gamma-scalping.html"
+  },
+  {
+   "slug": "disposition-effect",
+   "title": "Selling winners, holding losers, from scratch",
+   "minutes": 19,
+   "blurb": "The disposition effect for beginners: why people bank winners and keep losers, how PGR and PLR measure it fairly, what 10,000 real accounts showed, and the tax it costs.",
+   "lesson": "lessons/disposition-effect.html"
   },
   {
    "slug": "domino-chain-cross-asset",
@@ -197,6 +295,13 @@
    "lesson": "lessons/emh.html"
   },
   {
+   "slug": "entropy-kl-mutual-information",
+   "title": "Entropy, KL divergence and mutual information, from scratch",
+   "minutes": 19,
+   "blurb": "Why a perfectly fixed link can show zero correlation: surprise in bits, the lopsided cost of the wrong model, and how much two things really share. No maths background needed.",
+   "lesson": "lessons/entropy-kl-mutual-information.html"
+  },
+  {
    "slug": "event-trading-playbook",
    "title": "The event-trading playbook, from scratch",
    "minutes": 20,
@@ -218,6 +323,13 @@
    "lesson": "lessons/extreme-value-theory.html"
   },
   {
+   "slug": "factor-based-portfolio-construction",
+   "title": "Factor-based portfolio construction, from scratch",
+   "minutes": 20,
+   "blurb": "Describe every currency pair by a few shared traits, then solve for the weights that give you exactly the exposure you want, and why that still doesn't make the factor pay.",
+   "lesson": "lessons/factor-based-portfolio-construction.html"
+  },
+  {
    "slug": "feature-engineering-leakage-reproducibility",
    "title": "Feature engineering, leakage and reproducibility, from scratch",
    "minutes": 19,
@@ -227,42 +339,56 @@
   {
    "slug": "fed-corridor-iorb-srf-discount-window",
    "title": "The Fed's corridor, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "How the Fed keeps overnight cash in a lane with a floor and a ceiling, why mid-month jumps are the calendar, and the two times the walls were tested.",
    "lesson": "lessons/fed-corridor-iorb-srf-discount-window.html"
   },
   {
+   "slug": "fft-option-pricing-carr-madan",
+   "title": "FFT option pricing (Carr-Madan), from scratch",
+   "minutes": 19,
+   "blurb": "Why a call price needs damping before it has a Fourier transform, and how one FFT then prices a whole row of strikes: 500 calls instead of 100,000 integrations. No maths background needed.",
+   "lesson": "lessons/fft-option-pricing-carr-madan.html"
+  },
+  {
+   "slug": "fokker-planck-equation",
+   "title": "The Fokker-Planck equation, from scratch",
+   "minutes": 19,
+   "blurb": "How a whole cloud of random outcomes changes shape over time, why that rule has no randomness in it, and why it is the mirror image of Black-Scholes.",
+   "lesson": "lessons/fokker-planck-equation.html"
+  },
+  {
    "slug": "foundation-algebra-functions",
    "title": "Algebra and functions, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Balance scales, input-output machines, lines and curves, and running a formula backwards to find a rate. No maths background needed.",
    "lesson": "lessons/foundation-algebra-functions.html"
   },
   {
    "slug": "foundation-complex-numbers",
    "title": "Complex numbers, from scratch",
-   "minutes": 21,
+   "minutes": 20,
    "blurb": "Why i squared is minus one, complex numbers as points on a map, and how Euler's formula joins growth and rotation. No maths background needed.",
    "lesson": "lessons/foundation-complex-numbers.html"
   },
   {
    "slug": "foundation-multivariable-calculus",
    "title": "Partial derivatives, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Turn one dial, freeze the rest: partial derivatives, the gradient, the Hessian and the chain rule, and why the option Greeks are all partial derivatives. No maths background needed.",
    "lesson": "lessons/foundation-multivariable-calculus.html"
   },
   {
    "slug": "foundation-optimization-basics",
    "title": "Optimization basics, from scratch",
-   "minutes": 20,
+   "minutes": 18,
    "blurb": "How calculus finds the best value of something: flat slopes, fences and Lagrange multipliers, ending at the maths under Markowitz portfolios. No maths background needed.",
    "lesson": "lessons/foundation-optimization-basics.html"
   },
   {
    "slug": "foundation-trig-logs-exponentials",
    "title": "Trig, logs and exponentials, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "A point walking round a circle, Bernoulli's interest puzzle, and why log returns add up when percentages don't. No maths background needed.",
    "lesson": "lessons/foundation-trig-logs-exponentials.html"
   },
@@ -276,14 +402,21 @@
   {
    "slug": "fourier-analysis-frequency-domain",
    "title": "Fourier analysis, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "How the Fourier transform finds which cycles hide in a series, why one periodogram spike is only a hint, and where the tool actually helps. No maths background needed.",
    "lesson": "lessons/fourier-analysis-frequency-domain.html"
   },
   {
+   "slug": "fractional-brownian-motion",
+   "title": "Fractional Brownian motion and long memory, from scratch",
+   "minutes": 19,
+   "blurb": "A random walk with a memory dial: the one covariance formula behind the Hurst number, why long memory means correlations that never add up, why no ARMA model can fake it, and ARFIMA's d = H − 0.5. No maths background needed.",
+   "lesson": "lessons/fractional-brownian-motion.html"
+  },
+  {
    "slug": "fx-fixings-wm-reuters",
    "title": "The 4pm FX fix, from scratch",
-   "minutes": 20,
+   "minutes": 21,
    "blurb": "The one exchange rate the world's funds are valued at: how the five-minute median is made, why it is hard to push, how banks fill fixing orders, month-end hedge flow, and the 2014 rigging scandal. No background needed.",
    "lesson": "lessons/fx-fixings-wm-reuters.html"
   },
@@ -323,6 +456,20 @@
    "lesson": "lessons/gradient-boosting.html"
   },
   {
+   "slug": "graph-theory-centrality",
+   "title": "Graph theory and centrality, from scratch",
+   "minutes": 18,
+   "blurb": "Which node in a network matters most? Count links, count the routes you sit on, or weigh who you know: three honest answers that crown different winners on the same seven currencies. No maths background needed.",
+   "lesson": "lessons/graph-theory-centrality.html"
+  },
+  {
+   "slug": "hamiltonian-monte-carlo-nuts",
+   "title": "Hamiltonian Monte Carlo and NUTS, from scratch",
+   "minutes": 20,
+   "blurb": "Stop stumbling around blind: give the sampler a push and let the slope steer it, check the energy once, and let the path itself say when to stop. No maths background needed.",
+   "lesson": "lessons/hamiltonian-monte-carlo-nuts.html"
+  },
+  {
    "slug": "hedging-with-options",
    "title": "Hedging with options, from scratch",
    "minutes": 19,
@@ -351,6 +498,20 @@
    "lesson": "lessons/hidden-markov-models.html"
   },
   {
+   "slug": "hierarchical-bayesian-models",
+   "title": "Partial pooling, from scratch",
+   "minutes": 20,
+   "blurb": "A rookie's .750 and a strategy's 2.10 Sharpe on five trades: how a hierarchical model pulls each noisy estimate toward the group, by exactly as much as it lacks data. No maths background needed.",
+   "lesson": "lessons/hierarchical-bayesian-models.html"
+  },
+  {
+   "slug": "hierarchical-risk-parity",
+   "title": "Hierarchical Risk Parity, from scratch",
+   "minutes": 21,
+   "blurb": "Why inverting a covariance matrix gets wobbly when assets move together, and how to sidestep it: group the assets into a tree, then split the money down it, calmer side first. No maths background needed.",
+   "lesson": "lessons/hierarchical-risk-parity.html"
+  },
+  {
    "slug": "hurst-variance-ratio",
    "title": "The Hurst exponent and the variance ratio, from scratch",
    "minutes": 19,
@@ -372,6 +533,27 @@
    "lesson": "lessons/institutional-apt.html"
   },
   {
+   "slug": "institutional-avellaneda-stoikov",
+   "title": "Avellaneda-Stoikov market making, from scratch",
+   "minutes": 18,
+   "blurb": "Why a market maker holding inventory quotes around a shifted price, not the mid: the reservation price, the two-part spread, and the skew that walks you back to flat.",
+   "lesson": "lessons/institutional-avellaneda-stoikov.html"
+  },
+  {
+   "slug": "institutional-barra-risk-models",
+   "title": "Barra-style risk models, from scratch",
+   "minutes": 19,
+   "blurb": "What a commercial factor risk model really is, what's public and what's secret, and how one position's risk splits into factor bets and its own leftover.",
+   "lesson": "lessons/institutional-barra-risk-models.html"
+  },
+  {
+   "slug": "institutional-bates-model",
+   "title": "The Bates model, from scratch",
+   "minutes": 20,
+   "blurb": "Heston's moving volatility plus Merton's jumps on one price: why jumps own the short-dated smile, why the recipes multiply, and why eight dials are easy to fit and hard to trust.",
+   "lesson": "lessons/institutional-bates-model.html"
+  },
+  {
    "slug": "institutional-bipower-variation",
    "title": "Bipower variation, from scratch",
    "minutes": 19,
@@ -379,11 +561,39 @@
    "lesson": "lessons/institutional-bipower-variation.html"
   },
   {
+   "slug": "institutional-breeden-litzenberger-variance-swaps",
+   "title": "Breeden-Litzenberger and variance swaps, from scratch",
+   "minutes": 20,
+   "blurb": "How a row of option prices hides the market's whole probability curve and a fair price for volatility itself: butterflies, the 1/K² strip, the VIX recipe, and why finite strikes bend the answer. No maths background needed.",
+   "lesson": "lessons/institutional-breeden-litzenberger-variance-swaps.html"
+  },
+  {
    "slug": "institutional-capm",
    "title": "CAPM and beta, from scratch",
    "minutes": 20,
    "blurb": "Why one number, beta, is supposed to set every asset's return, how to work it out by hand, and why real stocks don't sit on the line.",
    "lesson": "lessons/institutional-capm.html"
+  },
+  {
+   "slug": "institutional-covar",
+   "title": "CoVaR: your risk when someone else is in trouble",
+   "minutes": 17,
+   "blurb": "Plain VaR asks how bad one position gets on its own. CoVaR asks how much worse it gets when another market is already in distress, read off one tail line. No maths background needed.",
+   "lesson": "lessons/institutional-covar.html"
+  },
+  {
+   "slug": "institutional-dupire-local-vol",
+   "title": "Dupire's local volatility, from scratch",
+   "minutes": 19,
+   "blurb": "Volatility as a lookup table instead of a second random shock: read it straight off today's call prices with Dupire's formula, check it recovers a known 20%, and see why it fits today exactly but is too flat about tomorrow. No maths background needed.",
+   "lesson": "lessons/institutional-dupire-local-vol.html"
+  },
+  {
+   "slug": "institutional-factor-marginal-component-var",
+   "title": "Marginal, component and factor VaR, from scratch",
+   "minutes": 17,
+   "blurb": "Split one VaR number into exact slices by position and by risk factor, with a three-position book worked by hand. No maths background needed.",
+   "lesson": "lessons/institutional-factor-marginal-component-var.html"
   },
   {
    "slug": "institutional-fama-french-carhart",
@@ -491,6 +701,13 @@
    "lesson": "lessons/institutional-pin.html"
   },
   {
+   "slug": "institutional-reality-check-spa",
+   "title": "White's Reality Check and Hansen's SPA test, from scratch",
+   "minutes": 16,
+   "blurb": "Is your best backtest real, or just the luckiest of many tries? Replay history with no edge anywhere and see. No statistics background needed.",
+   "lesson": "lessons/institutional-reality-check-spa.html"
+  },
+  {
    "slug": "institutional-roll-spread-estimator",
    "title": "Roll's spread estimator, from scratch",
    "minutes": 16,
@@ -503,6 +720,20 @@
    "minutes": 18,
    "blurb": "No trade print says who started it. How the tick rule, the quote rule, Lee-Ready and bulk volume classification guess the side, and how far to trust the guess.",
    "lesson": "lessons/institutional-trade-classification.html"
+  },
+  {
+   "slug": "institutional-triple-barrier-labeling",
+   "title": "Triple-barrier labels and meta-labelling, from scratch",
+   "minutes": 17,
+   "blurb": "Label each trade the way it would really end: the first of a target, a stop or a time limit. Then a second model that only decides how much to trust a signal.",
+   "lesson": "lessons/institutional-triple-barrier-labeling.html"
+  },
+  {
+   "slug": "institutional-vecm",
+   "title": "Vector error correction models, from scratch",
+   "minutes": 19,
+   "blurb": "Two prices on a leash: when the gap stretches, which one walks back, and how fast. No maths background needed.",
+   "lesson": "lessons/institutional-vecm.html"
   },
   {
    "slug": "interest-rate-parity",
@@ -533,6 +764,13 @@
    "lesson": "lessons/kalman-filter.html"
   },
   {
+   "slug": "kalman-smoother-ekf-ukf",
+   "title": "The Kalman smoother, EKF and UKF, from scratch",
+   "minutes": 20,
+   "blurb": "Two upgrades to the Kalman filter: a backward pass that sharpens the past with hindsight (and why it must never feed a backtest), and two ways to handle curved links, a ruler or a few scouts.",
+   "lesson": "lessons/kalman-smoother-ekf-ukf.html"
+  },
+  {
    "slug": "kelly-criterion",
    "title": "The Kelly criterion, from scratch",
    "minutes": 19,
@@ -559,6 +797,13 @@
    "minutes": 18,
    "blurb": "Arrows, the machines that move them, and the special directions that only stretch, worked by hand and read as the risk of two FX pairs.",
    "lesson": "lessons/linear-algebra-matrices.html"
+  },
+  {
+   "slug": "linear-quadratic-programming",
+   "title": "Linear and quadratic programming, from scratch",
+   "minutes": 20,
+   "blurb": "Why a linear program's best plan is always a corner, why portfolio risk turns it into a bowl, and why real caps and no-short rules need a solver, not a formula. No maths background needed.",
+   "lesson": "lessons/linear-quadratic-programming.html"
   },
   {
    "slug": "loss-aversion-prospect-theory",
@@ -589,11 +834,39 @@
    "lesson": "lessons/markowitz-black-litterman.html"
   },
   {
+   "slug": "mcmc-metropolis-gibbs",
+   "title": "MCMC: Metropolis-Hastings and Gibbs, from scratch",
+   "minutes": 20,
+   "blurb": "When a posterior has no formula, walk on it: step uphill always and downhill sometimes, let the visits trace the shape, then check the walk before you trust it. No maths background needed.",
+   "lesson": "lessons/mcmc-metropolis-gibbs.html"
+  },
+  {
+   "slug": "mdl-information-criteria",
+   "title": "Minimum description length, from scratch",
+   "minutes": 17,
+   "blurb": "Occam's razor with a ruler: the best model sends the shortest message, model plus leftovers, in bits. Built step by step from Shannon's code to an exact match with BIC. No maths background needed.",
+   "lesson": "lessons/mdl-information-criteria.html"
+  },
+  {
+   "slug": "mdp-bellman-equation",
+   "title": "MDPs and the Bellman equation, from scratch",
+   "minutes": 20,
+   "blurb": "Value now equals reward now plus the discounted value of what comes next: one identity, a three-state flat/long/short market solved by hand, and why it says hold winners and cut losers.",
+   "lesson": "lessons/mdp-bellman-equation.html"
+  },
+  {
    "slug": "merton-jump-diffusion",
    "title": "Merton jump-diffusion, from scratch",
    "minutes": 18,
    "blurb": "Why prices sometimes tear instead of wiggle, Merton's jump term built piece by piece, fat tails, the smile, and the Swiss franc floor of 2015.",
    "lesson": "lessons/merton-jump-diffusion.html"
+  },
+  {
+   "slug": "merton-portfolio-problem",
+   "title": "Merton's portfolio problem, from scratch",
+   "minutes": 20,
+   "blurb": "Where Kelly's edge-over-variance really comes from: wealth that wiggles, a value function that works like a sat nav, the HJB equation, and the one formula, edge over risk aversion times variance, that makes half-Kelly an exact answer. Plus what LTCM showed about rebalancing at 25 to 1. No maths background needed.",
+   "lesson": "lessons/merton-portfolio-problem.html"
   },
   {
    "slug": "model-selection-aic-bic",
@@ -610,6 +883,13 @@
    "lesson": "lessons/multiple-testing.html"
   },
   {
+   "slug": "multivariate-correlated-sdes",
+   "title": "Correlated random processes and the Cholesky recipe, from scratch",
+   "minutes": 19,
+   "blurb": "How two independent dice rolls become two correlated price moves: the vector SDE, where covariance comes from, the Cholesky recipe, and why a broken matrix or a small run can fool you. No maths background needed.",
+   "lesson": "lessons/multivariate-correlated-sdes.html"
+  },
+  {
    "slug": "nelson-siegel-svensson",
    "title": "Nelson-Siegel and Svensson, from scratch",
    "minutes": 19,
@@ -617,11 +897,32 @@
    "lesson": "lessons/nelson-siegel-svensson.html"
   },
   {
+   "slug": "neural-sdes-spdes",
+   "title": "Neural SDEs and SPDEs, from scratch",
+   "minutes": 19,
+   "blurb": "What happens when a neural network, not a person, writes an SDE's drift and noise: how it's trained like a forger and a detective, why the memory bill forces the adjoint trick, and how the idea stretches to a whole volatility surface. No maths background needed.",
+   "lesson": "lessons/neural-sdes-spdes.html"
+  },
+  {
+   "slug": "newton-raphson-gradient-descent",
+   "title": "Newton-Raphson and gradient descent, from scratch",
+   "minutes": 19,
+   "blurb": "How a computer finds a bond's yield or an option's implied vol by sliding down tangent lines, and how it walks to the bottom of a bowl. No maths background needed.",
+   "lesson": "lessons/newton-raphson-gradient-descent.html"
+  },
+  {
    "slug": "nlp-trading-signals-sentiment",
    "title": "Turning words into trading numbers, from scratch",
    "minutes": 17,
    "blurb": "How a model learns what words mean, reads whole sentences and scores a Fed statement, and why a score that fits the past still has to prove itself out of sample.",
    "lesson": "lessons/nlp-trading-signals-sentiment.html"
+  },
+  {
+   "slug": "numerical-integration",
+   "title": "Numerical integration, from scratch",
+   "minutes": 19,
+   "blurb": "Why prices are areas, how trapezoids and Simpson's parabolas measure them, and why many dimensions force Monte Carlo. No maths background needed.",
+   "lesson": "lessons/numerical-integration.html"
   },
   {
    "slug": "open-interest-walls-max-pain",
@@ -680,6 +981,13 @@
    "lesson": "lessons/overconfidence-overtrading.html"
   },
   {
+   "slug": "particle-filter",
+   "title": "The particle filter, from scratch",
+   "minutes": 20,
+   "blurb": "When the world won't fit a bell curve, track it with a crowd of guesses: move them, weigh them by the data, and refresh the crowd when it collapses. No maths background needed.",
+   "lesson": "lessons/particle-filter.html"
+  },
+  {
    "slug": "payoff-shape-vs-greek-signs",
    "title": "Same Greeks, different risk, from scratch",
    "minutes": 19,
@@ -699,6 +1007,13 @@
    "minutes": 20,
    "blurb": "Why a backtest must only use what was published by each day, how revised numbers leak the future, and how a database of survivors can invent an edge.",
    "lesson": "lessons/point-in-time-data-survivorship-bias.html"
+  },
+  {
+   "slug": "policy-gradients-actor-critic",
+   "title": "Policy gradients and actor-critic, from scratch",
+   "minutes": 20,
+   "blurb": "Tune a policy directly, even a continuous one like a position size: the score-function trick, REINFORCE, the advantage and the critic, one softmax update worked by hand, and why a powerful optimizer is not an edge. No maths background needed.",
+   "lesson": "lessons/policy-gradients-actor-critic.html"
   },
   {
    "slug": "primer-correlation-regression",
@@ -743,6 +1058,13 @@
    "lesson": "lessons/purchasing-power-parity.html"
   },
   {
+   "slug": "q-learning-temporal-difference",
+   "title": "Q-learning and TD learning, from scratch",
+   "minutes": 20,
+   "blurb": "Learn values from a fills log with no map of the market: the TD error, the Q-learning update worked by hand on a flat/long/short book, off-policy versus SARSA, and why exploring and shrinking steps matter. No maths background needed.",
+   "lesson": "lessons/q-learning-temporal-difference.html"
+  },
+  {
    "slug": "qe-qt-balance-sheet",
    "title": "QE and QT, from scratch",
    "minutes": 21,
@@ -750,11 +1072,39 @@
    "lesson": "lessons/qe-qt-balance-sheet.html"
   },
   {
+   "slug": "quantile-regression",
+   "title": "Quantile regression, from scratch",
+   "minutes": 20,
+   "blurb": "How a lopsided penalty turns an ordinary fitted line into a line through the bad tail, and why that shows risk the average hides. No maths background needed.",
+   "lesson": "lessons/quantile-regression.html"
+  },
+  {
+   "slug": "random-matrix-theory",
+   "title": "Random Matrix Theory, from scratch",
+   "minutes": 18,
+   "blurb": "Why pure noise makes fake factors in a correlation matrix, and the Marchenko-Pastur band that tells you which factors are real.",
+   "lesson": "lessons/random-matrix-theory.html"
+  },
+  {
+   "slug": "recurrent-networks-lstm-gru",
+   "title": "Recurrent networks: LSTM and GRU, from scratch",
+   "minutes": 20,
+   "blurb": "Why order matters, why a plain recurrent network forgets, and how the LSTM's additive memory belt and the GRU's blend keep the training signal alive, with a tiny LSTM worked by hand. No maths background needed.",
+   "lesson": "lessons/recurrent-networks-lstm-gru.html"
+  },
+  {
    "slug": "regime-switching-state-space",
    "title": "Regime-switching state space models, from scratch",
    "minutes": 21,
    "blurb": "A hidden calm-or-storm regime that sets how a hidden number drifts, why tracking it exactly explodes, and the merge that makes it work. No maths background needed.",
    "lesson": "lessons/regime-switching-state-space.html"
+  },
+  {
+   "slug": "regression-diagnostics",
+   "title": "Regression diagnostics, from scratch",
+   "minutes": 18,
+   "blurb": "Why a p-value of 0.01 can be manufactured: Durbin-Watson, Breusch-Pagan and Jarque-Bera check the leftovers, and sticky days mean 500 rows can carry the evidence of 88. No maths background needed.",
+   "lesson": "lessons/regression-diagnostics.html"
   },
   {
    "slug": "regularized-regression-lasso-ridge",
@@ -792,6 +1142,20 @@
    "lesson": "lessons/sabr-model.html"
   },
   {
+   "slug": "sde-existence-uniqueness",
+   "title": "When does an SDE have one answer? From scratch",
+   "minutes": 20,
+   "blurb": "Writing an equation down doesn't make a solution exist: the two conditions that guarantee exactly one, GBM passing with real numbers, the square root that fails, and an equation whose answer ends at t = 1. No maths background needed.",
+   "lesson": "lessons/sde-existence-uniqueness.html"
+  },
+  {
+   "slug": "sde-numerical-schemes",
+   "title": "Simulating random paths: Euler-Maruyama and Milstein, from scratch",
+   "minutes": 17,
+   "blurb": "How a computer steps a random price model forward, why path accuracy and average accuracy differ, and the one term Milstein adds.",
+   "lesson": "lessons/sde-numerical-schemes.html"
+  },
+  {
    "slug": "second-order-greeks",
    "title": "Second-order Greeks, from scratch",
    "minutes": 19,
@@ -827,6 +1191,13 @@
    "lesson": "lessons/stationarity-acf-pacf.html"
   },
   {
+   "slug": "stochastic-pdes",
+   "title": "Stochastic PDEs, from scratch",
+   "minutes": 20,
+   "blurb": "When the thing moving at random is a whole curve, not one number: white noise with no value at a point, the mild solution, the whole forward curve as one equation, and why Hull-White is just its short end. No maths background needed.",
+   "lesson": "lessons/stochastic-pdes.html"
+  },
+  {
    "slug": "stress-testing-scenario-analysis",
    "title": "Stress tests and reverse stress tests, from scratch",
    "minutes": 18,
@@ -839,6 +1210,13 @@
    "minutes": 18,
    "blurb": "What an interest rate swap is, how its fair fixed rate is found, and why 2008 moved discounting from LIBOR to OIS and split one curve into two. No background needed.",
    "lesson": "lessons/swap-curves-ois.html"
+  },
+  {
+   "slug": "systemic-risk-networks",
+   "title": "Systemic risk and contagion networks, from scratch",
+   "minutes": 17,
+   "blurb": "One bank fails and the damage travels down a web of exposures. DebtRank measures how far, round by round, and why the total can be bigger than the shock. No maths background needed.",
+   "lesson": "lessons/systemic-risk-networks.html"
   },
   {
    "slug": "tail-risk-hedging-convexity",
@@ -876,6 +1254,20 @@
    "lesson": "lessons/trade-management-exits.html"
   },
   {
+   "slug": "transfer-entropy-causality",
+   "title": "Transfer entropy, from scratch",
+   "minutes": 17,
+   "blurb": "Granger's lead-lag question asked with bits instead of a straight line: a noisy coin channel worked out exactly (0.531 bits one way, zero the other), why that is still not cause, and why real estimates need a shuffle test. No maths background needed.",
+   "lesson": "lessons/transfer-entropy-causality.html"
+  },
+  {
+   "slug": "trend-cycle-filters",
+   "title": "Trend and cycle filters, from scratch",
+   "minutes": 20,
+   "blurb": "How the Hodrick-Prescott filter splits a series into trend and cycle, why its λ must be rescaled for each frequency, why its newest point misleads (the 1970s), and what band-pass filters do instead. No maths background needed.",
+   "lesson": "lessons/trend-cycle-filters.html"
+  },
+  {
    "slug": "variance-risk-premium",
    "title": "The variance risk premium, from scratch",
    "minutes": 20,
@@ -909,6 +1301,13 @@
    "minutes": 19,
    "blurb": "Why shuffled tests cheat on price data, how walk-forward fixes it, and why the windows near a split still leak until you purge and embargo them. No statistics background needed.",
    "lesson": "lessons/walk-forward-purged-cv.html"
+  },
+  {
+   "slug": "wavelets-time-frequency",
+   "title": "Wavelets and time-frequency analysis, from scratch",
+   "minutes": 20,
+   "blurb": "Why a periodogram can't say when, how a short sliding, stretching ripple adds the timing back, and a hand-worked Haar example that pins a shock to its exact day. No maths background needed.",
+   "lesson": "lessons/wavelets-time-frequency.html"
   },
   {
    "slug": "yield-curve-construction",

@@ -1,0 +1,3905 @@
+{
+ "slug": "kalman-smoother-ekf-ukf",
+ "title": "The Kalman smoother, EKF and UKF, from scratch",
+ "lesson": "lessons/kalman-smoother-ekf-ukf.html",
+ "minutes": 20,
+ "blurb": "Two upgrades to the Kalman filter: a backward pass that sharpens the past with hindsight (and why it must never feed a backtest), and two ways to handle curved links, a ruler or a few scouts.",
+ "sources": [
+  "lessons/kalman-smoother-ekf-ukf.html",
+  "js/deskEvidence.js: hedge-method-comparison"
+ ],
+ "scenes": [
+  {
+   "title": "Two loose ends",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This class picks up where the Kalman filter class stopped. That filter tracks a number you can't see, like a drifting hedge ratio.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "two loose ends",
+       "size": 26
+      },
+      {
+       "box": "kf",
+       "x": 170,
+       "y": 70,
+       "w": 460,
+       "h": 90,
+       "text": "the Kalman filter",
+       "sub": "predict, then update, once per reading",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every day it does two things. Predict: carry yesterday's estimate forward, a little less sure. Update: move part of the way towards today's noisy reading, by a fraction called the gain.",
+     "do": [
+      {
+       "pulse": "kf"
+      }
+     ]
+    },
+    {
+     "say": "It has two limits. First, it only looks backwards: today's estimate uses data up to today, nothing after.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "1. forward only",
+       "sub": "uses data up to today",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second, its formulas only work when every link is a straight line. Real links often curve.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "2. straight lines only",
+       "sub": "real links often curve",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This lesson gives one fix for each. A backward pass, called the smoother, for the first. And two nonlinear filters, the extended and the unscented Kalman filter, for the second.",
+     "do": [
+      {
+       "note": "f1",
+       "x": 210,
+       "y": 345,
+       "text": "fix: the RTS smoother",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "f2",
+       "x": 590,
+       "y": 345,
+       "text": "fix: EKF and UKF",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "f3",
+       "x": 400,
+       "y": 405,
+       "text": "same predict/update skeleton, extended two ways",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The logbook next morning",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Remember the boat at night. You can't see it, so you keep a running guess from noisy radar pings.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the logbook, next morning",
+       "size": 26
+      },
+      {
+       "line": "sea",
+       "points": [
+        [
+         40,
+         200
+        ],
+        [
+         200,
+         194
+        ],
+        [
+         400,
+         202
+        ],
+        [
+         600,
+         195
+        ],
+        [
+         760,
+         200
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5
+      },
+      {
+       "icon": "boat",
+       "name": "ship",
+       "x": 120,
+       "y": 100,
+       "s": 0.9,
+       "tone": "none"
+      },
+      {
+       "chip": "p2",
+       "x": 330,
+       "y": 230,
+       "text": "2am",
+       "tone": "purple"
+      },
+      {
+       "chip": "p3",
+       "x": 450,
+       "y": 230,
+       "text": "3am",
+       "tone": "purple"
+      },
+      {
+       "chip": "p4",
+       "x": 570,
+       "y": 230,
+       "text": "4am",
+       "tone": "purple"
+      },
+      {
+       "chip": "p5",
+       "x": 690,
+       "y": 230,
+       "text": "5am",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "At two in the morning, the crew had to steer using only the pings so far. That's the live answer.",
+     "do": [
+      {
+       "box": "live",
+       "x": 40,
+       "y": 280,
+       "w": 340,
+       "h": 100,
+       "text": "live answer at 2am",
+       "sub": "pings up to 2am only",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "pulse": "p2"
+      }
+     ]
+    },
+    {
+     "say": "Now the voyage is over. Every ping from the whole night is in the logbook in front of you. Where was the boat at two?",
+     "do": [
+      {
+       "icon": "log",
+       "name": "scroll",
+       "x": 640,
+       "y": 80,
+       "s": 0.9,
+       "tone": "none",
+       "label": "the logbook"
+      }
+     ]
+    },
+    {
+     "say": "You can use the three, four and five o'clock pings too. If the two o'clock guess doesn't fit where the boat clearly was by four, you revise it.",
+     "do": [
+      {
+       "box": "hind",
+       "x": 420,
+       "y": 280,
+       "w": 340,
+       "h": 100,
+       "text": "logbook answer for 2am",
+       "sub": "uses every ping, 3am to 5am too",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "p4",
+        "p2"
+       ],
+       "tone": "green",
+       "bend": 40,
+       "label": "revise"
+      }
+     ]
+    },
+    {
+     "say": "That revised, better-informed answer is exactly what the smoother computes. One backward pass through the log.",
+     "do": [
+      {
+       "note": "sm",
+       "x": 400,
+       "y": 420,
+       "text": "hindsight is fair game, once you're not live",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the labels",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, a way to say which data an estimate used. The lesson writes x hat, then a label: the day it's about, a bar, then the data it used.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "reading the labels",
+       "size": 26
+      },
+      {
+       "eq": "lab",
+       "x": 400,
+       "y": 110,
+       "size": 44,
+       "parts": [
+        [
+         "x̂",
+         "x"
+        ],
+        [
+         "( ",
+         "o"
+        ],
+        [
+         "t",
+         "t",
+         "blue"
+        ],
+        [
+         " | ",
+         "bar"
+        ],
+        [
+         "t",
+         "d",
+         "purple"
+        ],
+        [
+         " )",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read the bar as given. So this says: the estimate for day t, given data up to day t. That's the ordinary filtered estimate.",
+     "do": [
+      {
+       "hl": "lab",
+       "part": [
+        "t",
+        "d"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 30,
+       "y": 160,
+       "w": 360,
+       "h": 80,
+       "text": "x̂(t | t): filtered",
+       "sub": "about day t, data to day t",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Next, the prediction for tomorrow, made today, before tomorrow's reading arrives. That's t plus one, given t.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 160,
+       "w": 360,
+       "h": 80,
+       "text": "x̂(t+1 | t): predicted",
+       "sub": "about tomorrow, data to today",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And the new one. Capital T is the last day in the whole dataset. So x hat of t given T is the estimate for day t using everything: the smoothed estimate.",
+     "do": [
+      {
+       "hl": "lab"
+      },
+      {
+       "box": "b3",
+       "x": 120,
+       "y": 265,
+       "w": 560,
+       "h": 80,
+       "text": "x̂(t | T): smoothed",
+       "sub": "about day t, using ALL the data, to the last day T",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each estimate has a partner P with the same label: how unsure it is. The forward filter stores these for every day, and the smoother needs them.",
+     "do": [
+      {
+       "note": "pp",
+       "x": 400,
+       "y": 385,
+       "text": "each x̂ has a P with the same label: how unsure it is",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the smoothed estimate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the smoother one piece at a time. Start from what the live filter knew on day t: the filtered estimate.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "building the smoothed estimate",
+       "size": 26
+      },
+      {
+       "eq": "s1",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "smoothed today",
+         "s"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "filtered today",
+         "f",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then add what the future revealed. Take where tomorrow really ended up, with all the data, the smoothed value for tomorrow. Subtract where the filter predicted tomorrow would be.",
+     "do": [
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 170,
+       "size": 30,
+       "parts": [
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "C × ",
+         "c",
+         null,
+         true
+        ],
+        [
+         "(smoothed tomorrow − predicted tomorrow)",
+         "sur",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "s2",
+       "part": "sur",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That bracket is a surprise, just like the filter's innovation. If tomorrow turned out lower than predicted, today gets pulled down a bit. If higher, pulled up.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 225,
+       "text": "tomorrow lower than predicted → today pulled down",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But not all of it. Scale it by a number C, the smoother gain. We'll see what sets C next.",
+     "do": [
+      {
+       "reveal": "s2",
+       "part": "c"
+      },
+      {
+       "hl": "s2",
+       "part": "c",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the lesson's symbols, it's this line. Same thing, with the labels we just learned.",
+     "do": [
+      {
+       "hl": "s2"
+      },
+      {
+       "eq": "s3",
+       "x": 400,
+       "y": 300,
+       "size": 26,
+       "parts": [
+        [
+         "x̂(t|T) = x̂(t|t) + C × ( x̂(t+1|T) − x̂(t+1|t) )",
+         "a",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 360,
+       "text": "the future's surprise, scaled, added to the live answer",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The smoother gain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The smoother gain C is a ratio. On top: how unsure the filtered estimate for today was. Underneath: how unsure the prediction for tomorrow was.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the smoother gain C",
+       "size": 26
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "C = ",
+         "l"
+        ],
+        [
+         "P(t | t)",
+         "num",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "P(t+1 | t)",
+         "den",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's a cousin of the Kalman gain. If today's guess was shaky, C is big, and today defers more to what the future showed.",
+     "do": [
+      {
+       "hl": "c",
+       "part": [
+        "num",
+        "den"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of rereading a diary a week later, once you know how the week turned out. C is how much to revise an entry. A shaky entry gets revised a lot. A solid one, hardly at all.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "icon": "dia",
+       "name": "scroll",
+       "x": 50,
+       "y": 170,
+       "s": 0.9,
+       "tone": "none",
+       "label": "the diary"
+      },
+      {
+       "box": "db",
+       "x": 220,
+       "y": 175,
+       "w": 540,
+       "h": 90,
+       "text": "shaky entry → revise a lot",
+       "sub": "solid entry → hardly change it",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Uncertainty gets the same treatment. The smoothed variance is the filtered variance, plus C squared times its own future surprise.",
+     "do": [
+      {
+       "eq": "pv",
+       "x": 400,
+       "y": 320,
+       "size": 26,
+       "parts": [
+        [
+         "P(t|T) = P(t|t) + C² × ( P(t+1|T) − P(t+1|t) )",
+         "a",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And where does it start? On the very last day there's no future left, so the smoothed answer equals the filtered one. From there you walk backwards, one day at a time.",
+     "do": [
+      {
+       "note": "bd",
+       "x": 400,
+       "y": 390,
+       "text": "last day: smoothed = filtered. Then walk backwards.",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: smoothing day 1",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use the exact two hedge-ratio days from the Kalman filter class. After day one, the filter said 1.321, with P of 0.0080.",
+     "speak": "Let's use the exact two hedge-ratio days from the Kalman filter class. After day one, the filter said 1 point three two one, with P of nought point nought nought eight nought.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "worked example · smoothing day 1",
+       "size": 26
+      },
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 65,
+       "w": 340,
+       "h": 90,
+       "text": "day 1 filtered: 1.321",
+       "sub": "P = 0.0080",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For day two it predicted 1.321 again, with P grown to 0.0089. Day two's reading was 1.30, and the filtered answer came in at 1.311, with P of 0.0047.",
+     "speak": "For day two it predicted 1 point three two one again, with P grown to nought point nought nought eight nine. Day two's reading was 1 point three nought, and the filtered answer came in at 1 point three one one, with P of nought point nought nought four seven.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 400,
+       "y": 65,
+       "w": 370,
+       "h": 90,
+       "text": "day 2: predicted 1.321",
+       "sub": "P 0.0089 · filtered 1.311, P 0.0047",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Day two is the last day, so its smoothed value is just 1.311. Now: will the smoothed day one end up above 1.321, or below it? Pause and decide.",
+     "speak": "Day two is the last day, so its smoothed value is just 1 point three one one. Now: will the smoothed day one end up above 1 point three two one, or below it? Pause and decide.",
+     "ask": {
+      "q": "Day 2 came in lower than predicted (1.311 vs 1.321). Will the smoothed Day 1 be above or below 1.321?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "pulse": "d2"
+      }
+     ]
+    },
+    {
+     "say": "Below. First the gain: 0.0080 over 0.0089, about 0.899.",
+     "speak": "Below. First the gain: nought point nought nought eight nought over nought point nought nought eight nine, about nought point eight nine nine.",
+     "do": [
+      {
+       "eq": "w1",
+       "x": 400,
+       "y": 200,
+       "size": 30,
+       "parts": [
+        [
+         "C = 0.0080 ÷ 0.0089 ≈ ",
+         "a"
+        ],
+        [
+         "0.899",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The surprise from day two is 1.311 minus 1.321, which is minus 0.010. Times 0.899, that's about minus 0.009. So day one drops from 1.321 to about 1.312.",
+     "speak": "The surprise from day two is 1 point three one one minus 1 point three two one, which is minus nought point nought one nought. Times nought point eight nine nine, that's about minus nought point nought nought nine. So day one drops from 1 point three two one to about 1 point three one two.",
+     "do": [
+      {
+       "eq": "w2",
+       "x": 400,
+       "y": 255,
+       "size": 28,
+       "parts": [
+        [
+         "1.321 + 0.899 × (1.311 − 1.321) ≈ ",
+         "a"
+        ],
+        [
+         "1.312",
+         "x",
+         "green"
+        ]
+       ]
+      },
+      {
+       "chart": "nl",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 100,
+       "title": "",
+       "xd": [
+        1.305,
+        1.325
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1.31,
+         "1.310"
+        ],
+        [
+         1.315,
+         "1.315"
+        ],
+        [
+         1.32,
+         "1.320"
+        ]
+       ],
+       "pl": 20,
+       "pt": 10
+      },
+      {
+       "dot": "df",
+       "chart": "nl",
+       "at": [
+        1.321,
+        0.45
+       ],
+       "text": "filtered 1.321",
+       "tone": "blue"
+      },
+      {
+       "dot": "ds",
+       "chart": "nl",
+       "at": [
+        1.312,
+        0.45
+       ],
+       "text": "smoothed 1.312",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Day two came in lower, so hindsight pulls day one down a little. Notice, nobody trading on day one could have known that number.",
+     "do": [
+      {
+       "note": "nn",
+       "x": 400,
+       "y": 425,
+       "text": "needs day 2's reading: not available on day 1",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Better known in hindsight",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the uncertainty. Filtered day one had P of 0.0080.",
+     "speak": "Now the uncertainty. Filtered day one had P of nought point nought nought eight nought.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "better known in hindsight",
+       "size": 26
+      },
+      {
+       "eq": "v1",
+       "x": 400,
+       "y": 100,
+       "size": 26,
+       "parts": [
+        [
+         "P(1|2) = 0.0080 + 0.899² × (0.0047 − 0.0089)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The bracket is 0.0047 minus 0.0089, a negative number. Times 0.899 squared, it takes about 0.0034 off. So P falls to about 0.0046.",
+     "speak": "The bracket is nought point nought nought four seven minus nought point nought nought eight nine, a negative number. Times nought point eight nine nine squared, it takes about nought point nought nought three four off. So P falls to about nought point nought nought four six.",
+     "do": [
+      {
+       "eq": "v2",
+       "x": 400,
+       "y": 160,
+       "size": 30,
+       "parts": [
+        [
+         "0.0080 − 0.0034 ≈ ",
+         "a"
+        ],
+        [
+         "0.0046",
+         "p",
+         "green"
+        ]
+       ]
+      },
+      {
+       "chart": "pb",
+       "x": 160,
+       "y": 200,
+       "w": 480,
+       "h": 200,
+       "title": "day 1 uncertainty P",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        0.0095
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.004,
+         "0.004"
+        ],
+        [
+         0.008,
+         "0.008"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "filtered"
+        ],
+        [
+         2,
+         "smoothed"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "pbb",
+       "chart": "pb",
+       "data": [
+        [
+         1,
+         0.008,
+         "0.0080",
+         "blue"
+        ],
+        [
+         2,
+         0.00461,
+         "0.0046",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Why smaller? The smoothed number also knows day two's reading, which bears on where the ratio was on day one. More information can only sharpen an estimate, never blur it.",
+     "do": []
+    },
+    {
+     "say": "So the smoothed variance is always at most the filtered variance. The estimate really is better known in hindsight. But both numbers need day two to exist.",
+     "do": [
+      {
+       "note": "al",
+       "x": 400,
+       "y": 430,
+       "text": "smoothed P ≤ filtered P, always",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Eight days, both lines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's longer example: eight noisy readings, the grey dots. Reading noise R is 0.02, and the drift setting Q is 0.0085.",
+     "speak": "Here's the lesson's longer example: eight noisy readings, the grey dots. Reading noise R is nought point nought two, and the drift setting Q is nought point nought nought eight five.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "eight readings: filtered vs smoothed (Q = 0.0085, R = 0.02)",
+       "size": 21
+      },
+      {
+       "chart": "ec",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 330,
+       "title": "",
+       "xd": [
+        0.7,
+        8.3
+       ],
+       "yd": [
+        1.06,
+        1.42
+       ],
+       "yt": [
+        [
+         1.1,
+         "1.10"
+        ],
+        [
+         1.2,
+         "1.20"
+        ],
+        [
+         1.3,
+         "1.30"
+        ],
+        [
+         1.4,
+         "1.40"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "pl": 50,
+       "pt": 12
+      },
+      {
+       "dot": "o0",
+       "chart": "ec",
+       "at": [
+        1,
+        1.35
+       ],
+       "text": "",
+       "tone": "none",
+       "r": 5
+      },
+      {
+       "dot": "o1",
+       "chart": "ec",
+       "at": [
+        2,
+        1.28
+       ],
+       "text": "",
+       "tone": "none",
+       "r": 5
+      },
+      {
+       "dot": "o2",
+       "chart": "ec",
+       "at": [
+        3,
+        1.32
+       ],
+       "text": "",
+       "tone": "none",
+       "r": 5
+      },
+      {
+       "dot": "o3",
+       "chart": "ec",
+       "at": [
+        4,
+        1.22
+       ],
+       "text": "",
+       "tone": "none",
+       "r": 5
+      },
+      {
+       "dot": "o4",
+       "chart": "ec",
+       "at": [
+        5,
+        1.18
+       ],
+       "text": "",
+       "tone": "none",
+       "r": 5
+      },
+      {
+       "dot": "o5",
+       "chart": "ec",
+       "at": [
+        6,
+        1.25
+       ],
+       "text": "",
+       "tone": "none",
+       "r": 5
+      },
+      {
+       "dot": "o6",
+       "chart": "ec",
+       "at": [
+        7,
+        1.15
+       ],
+       "text": "",
+       "tone": "none",
+       "r": 5
+      },
+      {
+       "dot": "o7",
+       "chart": "ec",
+       "at": [
+        8,
+        1.2
+       ],
+       "text": "",
+       "tone": "none",
+       "r": 5
+      }
+     ]
+    },
+    {
+     "say": "First, the forward filter, run live, day by day. It swings with each reading.",
+     "do": [
+      {
+       "series": "ef",
+       "chart": "ec",
+       "pts": [
+        [
+         1,
+         1.3062
+        ],
+        [
+         2,
+         1.2923
+        ],
+        [
+         3,
+         1.3058
+        ],
+        [
+         4,
+         1.2648
+        ],
+        [
+         5,
+         1.2246
+        ],
+        [
+         6,
+         1.2366
+        ],
+        [
+         7,
+         1.1956
+        ],
+        [
+         8,
+         1.1977
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "width": 2.6,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "Then the backward pass, using all eight. The smoothed line, in green, sits inside the filtered line's swings. Its shaded band, the smoothed uncertainty, is narrower than the filtered one would be.",
+     "do": [
+      {
+       "gap": "eb",
+       "chart": "ec",
+       "top": [
+        [
+         1,
+         1.3792
+        ],
+        [
+         2,
+         1.3623
+        ],
+        [
+         3,
+         1.3508
+        ],
+        [
+         4,
+         1.3201
+        ],
+        [
+         5,
+         1.2991
+        ],
+        [
+         6,
+         1.2959
+        ],
+        [
+         7,
+         1.281
+        ],
+        [
+         8,
+         1.295
+        ]
+       ],
+       "bot": [
+        [
+         1,
+         1.2012
+        ],
+        [
+         2,
+         1.1988
+        ],
+        [
+         3,
+         1.1916
+        ],
+        [
+         4,
+         1.162
+        ],
+        [
+         5,
+         1.1406
+        ],
+        [
+         6,
+         1.1353
+        ],
+        [
+         7,
+         1.1124
+        ],
+        [
+         8,
+         1.1004
+        ]
+       ],
+       "tone": "green",
+       "op": 0.22
+      },
+      {
+       "series": "es",
+       "chart": "ec",
+       "pts": [
+        [
+         1,
+         1.2902
+        ],
+        [
+         2,
+         1.2806
+        ],
+        [
+         3,
+         1.2712
+        ],
+        [
+         4,
+         1.241
+        ],
+        [
+         5,
+         1.2199
+        ],
+        [
+         6,
+         1.2156
+        ],
+        [
+         7,
+         1.1967
+        ],
+        [
+         8,
+         1.1977
+        ]
+       ],
+       "tone": "green",
+       "width": 3.2,
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "On these numbers, the two lines sit an average of 0.0141 apart. Raise Q, and the filter trusts each reading more and swings harder, so the smoother has more to pull back.",
+     "speak": "On these numbers, the two lines sit an average of nought point nought one four one apart. Raise Q, and the filter trusts each reading more and swings harder, so the smoother has more to pull back.",
+     "do": [
+      {
+       "note": "eg",
+       "x": 400,
+       "y": 425,
+       "text": "average gap filtered vs smoothed: 0.0141",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trap: hindsight in a backtest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the single most important warning in this lesson. Could a live trading system, on day t, ever produce the smoothed estimate for day t? Pause and decide.",
+     "ask": {
+      "q": "Could a live system, on day t, ever produce the smoothed estimate x̂(t | T)?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the trap: hindsight in a backtest",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "q",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 80,
+       "text": "x̂(t | T) live, on day t?",
+       "sub": "yes or no",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "No, never. Computing it needs readings from after day t, all the way to the last day. On day t, those don't exist yet.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "no: it needs data from after day t"
+      }
+     ]
+    },
+    {
+     "say": "So a backtest built on smoothed values is using the future without saying so. It can look better than anything you could really have traded.",
+     "do": [
+      {
+       "box": "bt",
+       "x": 80,
+       "y": 180,
+       "w": 640,
+       "h": 80,
+       "text": "smoothed values in a backtest = lookahead",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's the same trap the hidden Markov model lesson flags for regime labels. So: smoothed paths are for research notes and post-mortems. Live signals and honest backtests use the filtered estimate.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 290,
+       "w": 340,
+       "h": 100,
+       "text": "smoothed",
+       "sub": "research notes, post-mortems",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "lv",
+       "x": 420,
+       "y": 290,
+       "w": 340,
+       "h": 100,
+       "text": "filtered",
+       "sub": "live signals, honest backtests",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The second loose end: curves",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second limit. The update needs to know how much the reading moves when the hidden number moves a little. For a straight line, that's the same everywhere: one slope.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the second loose end: curves",
+       "size": 26
+      },
+      {
+       "chart": "lc",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 250,
+       "title": "straight link: one slope",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        10
+       ],
+       "yt": [],
+       "xt": [],
+       "pl": 20
+      },
+      {
+       "series": "ll",
+       "chart": "lc",
+       "pts": [
+        [
+         0,
+         1
+        ],
+        [
+         10,
+         9
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "For a curve, the slope changes depending on where you are. Gentle here, steep there.",
+     "do": [
+      {
+       "chart": "cc",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 250,
+       "title": "curved link: slope depends on where",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        10
+       ],
+       "yt": [],
+       "xt": [],
+       "pl": 20
+      },
+      {
+       "series": "cl",
+       "chart": "cc",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.5,
+         0.025
+        ],
+        [
+         1.0,
+         0.1
+        ],
+        [
+         1.5,
+         0.225
+        ],
+        [
+         2.0,
+         0.4
+        ],
+        [
+         2.5,
+         0.625
+        ],
+        [
+         3.0,
+         0.9
+        ],
+        [
+         3.5,
+         1.225
+        ],
+        [
+         4.0,
+         1.6
+        ],
+        [
+         4.5,
+         2.025
+        ],
+        [
+         5.0,
+         2.5
+        ],
+        [
+         5.5,
+         3.025
+        ],
+        [
+         6.0,
+         3.6
+        ],
+        [
+         6.5,
+         4.225
+        ],
+        [
+         7.0,
+         4.9
+        ],
+        [
+         7.5,
+         5.625
+        ],
+        [
+         8.0,
+         6.4
+        ],
+        [
+         8.5,
+         7.225
+        ],
+        [
+         9.0,
+         8.1
+        ],
+        [
+         9.5,
+         9.025
+        ],
+        [
+         10.0,
+         10.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "dot": "g1",
+       "chart": "cc",
+       "at": [
+        2,
+        0.4
+       ],
+       "text": "gentle",
+       "tone": "blue",
+       "dy": -18
+      },
+      {
+       "dot": "g2",
+       "chart": "cc",
+       "at": [
+        9,
+        8.1
+       ],
+       "text": "steep",
+       "tone": "red",
+       "dx": -40
+      }
+     ]
+    },
+    {
+     "say": "Markets are full of curves. An option price is a curved function of hidden volatility. A regime probability is squeezed between nought and one.",
+     "do": [
+      {
+       "note": "mk",
+       "x": 400,
+       "y": 355,
+       "text": "option price vs hidden volatility · a probability stuck in 0 to 1",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So we write the model with curves f and h, as in the particle filter lesson. The hidden number moves by f, plus noise, and the reading is h of it, plus noise.",
+     "do": [
+      {
+       "eq": "nm",
+       "x": 400,
+       "y": 410,
+       "size": 28,
+       "parts": [
+        [
+         "x(t) = f(x(t−1)) + w",
+         "a",
+         "blue"
+        ],
+        [
+         "   ·   ",
+         "s"
+        ],
+        [
+         "y(t) = h(x(t)) + v",
+         "b",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The EKF: a ruler on the curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The extended Kalman filter, or EKF, has a simple answer. Lay a straight ruler against the curve, right at your current best guess.",
+     "speak": "The extended Kalman filter, or E K F, has a simple answer. Lay a straight ruler against the curve, right at your current best guess.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the EKF: a ruler on the curve",
+       "size": 26
+      },
+      {
+       "chart": "hc",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 350,
+       "title": "h(x) = x²",
+       "xd": [
+        1.0,
+        1.6
+       ],
+       "yd": [
+        0.9,
+        2.6
+       ],
+       "yt": [
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2.0,
+         "2.0"
+        ],
+        [
+         2.5,
+         "2.5"
+        ]
+       ],
+       "xt": [
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.3,
+         "1.3"
+        ],
+        [
+         1.6,
+         "1.6"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "hcur",
+       "chart": "hc",
+       "pts": [
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.015,
+         1.0302
+        ],
+        [
+         1.03,
+         1.0609
+        ],
+        [
+         1.045,
+         1.092
+        ],
+        [
+         1.06,
+         1.1236
+        ],
+        [
+         1.075,
+         1.1556
+        ],
+        [
+         1.09,
+         1.1881
+        ],
+        [
+         1.105,
+         1.221
+        ],
+        [
+         1.12,
+         1.2544
+        ],
+        [
+         1.135,
+         1.2882
+        ],
+        [
+         1.15,
+         1.3225
+        ],
+        [
+         1.165,
+         1.3572
+        ],
+        [
+         1.18,
+         1.3924
+        ],
+        [
+         1.195,
+         1.428
+        ],
+        [
+         1.21,
+         1.4641
+        ],
+        [
+         1.225,
+         1.5006
+        ],
+        [
+         1.24,
+         1.5376
+        ],
+        [
+         1.255,
+         1.575
+        ],
+        [
+         1.27,
+         1.6129
+        ],
+        [
+         1.285,
+         1.6512
+        ],
+        [
+         1.3,
+         1.69
+        ],
+        [
+         1.315,
+         1.7292
+        ],
+        [
+         1.33,
+         1.7689
+        ],
+        [
+         1.345,
+         1.809
+        ],
+        [
+         1.36,
+         1.8496
+        ],
+        [
+         1.375,
+         1.8906
+        ],
+        [
+         1.39,
+         1.9321
+        ],
+        [
+         1.405,
+         1.974
+        ],
+        [
+         1.42,
+         2.0164
+        ],
+        [
+         1.435,
+         2.0592
+        ],
+        [
+         1.45,
+         2.1025
+        ],
+        [
+         1.465,
+         2.1462
+        ],
+        [
+         1.48,
+         2.1904
+        ],
+        [
+         1.495,
+         2.235
+        ],
+        [
+         1.51,
+         2.2801
+        ],
+        [
+         1.525,
+         2.3256
+        ],
+        [
+         1.54,
+         2.3716
+        ],
+        [
+         1.555,
+         2.418
+        ],
+        [
+         1.57,
+         2.4649
+        ],
+        [
+         1.585,
+         2.5122
+        ],
+        [
+         1.6,
+         2.56
+        ]
+       ],
+       "tone": "none",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "That ruler is the tangent line. It touches the curve at the guess, here 1.30, with the same slope there. Further away, the curve peels off it.",
+     "speak": "That ruler is the tangent line. It touches the curve at the guess, here 1 point three nought, with the same slope there. Further away, the curve peels off it.",
+     "do": [
+      {
+       "series": "htan",
+       "chart": "hc",
+       "pts": [
+        [
+         1.0,
+         0.91
+        ],
+        [
+         1.6,
+         2.47
+        ]
+       ],
+       "tone": "red",
+       "width": 2.6,
+       "ms": 1200
+      },
+      {
+       "dot": "hx",
+       "chart": "hc",
+       "at": [
+        1.3,
+        1.69
+       ],
+       "text": "x̂ = 1.30",
+       "tone": "amber",
+       "dx": -40,
+       "dy": -16
+      },
+      {
+       "note": "pe",
+       "x": 650,
+       "y": 120,
+       "text": "perfect at the touch",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "pf",
+       "x": 650,
+       "y": 160,
+       "text": "worse further out",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The slope of that ruler has a name: the Jacobian. In one dimension, it's just the ordinary derivative. For x squared, the slope is two x. At 1.30, that's 2.60.",
+     "speak": "The slope of that ruler has a name: the Jacobian. In one dimension, it's just the ordinary derivative. For x squared, the slope is two x. At 1 point three nought, that's 2 point six nought.",
+     "do": [
+      {
+       "box": "jb",
+       "x": 530,
+       "y": 210,
+       "w": 240,
+       "h": 100,
+       "text": "slope = 2x",
+       "sub": "at 1.30: H = 2.60",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture a ruler laid on a hiking trail at your feet. The EKF re-lays it at every step, so it's never wildly wrong for long. But it can misjudge a sharp bend.",
+     "speak": "Picture a ruler laid on a hiking trail at your feet. The E K F re-lays it at every step, so it's never wildly wrong for long. But it can misjudge a sharp bend.",
+     "do": [
+      {
+       "box": "hk",
+       "x": 530,
+       "y": 325,
+       "w": 240,
+       "h": 80,
+       "text": "re-laid every step",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "EKF: the same equations, slopes for P",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "With two slopes in hand, F for the curve f and H for the curve h, the EKF runs the plain Kalman equations.",
+     "speak": "With two slopes in hand, F for the curve f and H for the curve h, the E K F runs the plain Kalman equations.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "EKF: same equations, slopes for P",
+       "size": 26
+      },
+      {
+       "eq": "j",
+       "x": 400,
+       "y": 85,
+       "size": 24,
+       "parts": [
+        [
+         "F = slope of f at the last estimate",
+         "f",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "j2",
+       "x": 400,
+       "y": 118,
+       "size": 24,
+       "parts": [
+        [
+         "H = slope of h at today's prediction",
+         "h",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Predict. The mean goes through the true curve f. No approximation. The uncertainty P is carried forward using the slope, F squared times P, plus Q.",
+     "do": [
+      {
+       "eq": "pr",
+       "x": 400,
+       "y": 170,
+       "size": 28,
+       "parts": [
+        [
+         "x̂ = ",
+         "a"
+        ],
+        [
+         "f(last x̂)",
+         "m",
+         "green"
+        ],
+        [
+         "   ·   P = ",
+         "b"
+        ],
+        [
+         "F² × P + Q",
+         "p",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Update. The surprise uses the true curve h. The gain and the new P use the slope H, exactly as the plain filter did.",
+     "do": [
+      {
+       "eq": "u1",
+       "x": 400,
+       "y": 225,
+       "size": 26,
+       "parts": [
+        [
+         "e = y − ",
+         "a"
+        ],
+        [
+         "h(x̂)",
+         "m",
+         "green"
+        ],
+        [
+         "   ·   K = ",
+         "b"
+        ],
+        [
+         "P × H ÷ (H² × P + R)",
+         "k",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "u2",
+       "x": 400,
+       "y": 275,
+       "size": 26,
+       "parts": [
+        [
+         "x̂ new = x̂ + K × e",
+         "a"
+        ],
+        [
+         "   ·   P new = ",
+         "b"
+        ],
+        [
+         "(1 − K × H) × P",
+         "p",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So here's the whole story. The mean is exact: it walks the true curve. The uncertainty is approximate: it's carried as if the curve were its ruler.",
+     "do": [
+      {
+       "hl": "pr",
+       "part": [
+        "m",
+        "p"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "ex",
+       "x": 40,
+       "y": 310,
+       "w": 340,
+       "h": 90,
+       "text": "mean: exact",
+       "sub": "through the true f and h",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "ap",
+       "x": 420,
+       "y": 310,
+       "w": 340,
+       "h": 90,
+       "text": "uncertainty: approximate",
+       "sub": "through the ruler's slope",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That mismatch is the root of nearly every EKF failure. On a sharp bend, the EKF can grow overconfident: its P too small, with no warning.",
+     "speak": "That mismatch is the root of nearly every E K F failure. On a sharp bend, the E K F can grow overconfident: its P too small, with no warning.",
+     "do": [
+      {
+       "hl": "pr"
+      },
+      {
+       "note": "oc",
+       "x": 400,
+       "y": 428,
+       "text": "the risk: a P that is quietly too small",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "EKF worked example",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run one EKF update on the lesson's toy example. The reading is x squared, plus noise. It's chosen for easy arithmetic, not as a real trading link.",
+     "speak": "Let's run one E K F update on the lesson's toy example. The reading is x squared, plus noise. It's chosen for easy arithmetic, not as a real trading link.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "EKF worked example · h(x) = x²",
+       "size": 26
+      },
+      {
+       "box": "i1",
+       "x": 30,
+       "y": 65,
+       "w": 175,
+       "h": 80,
+       "text": "x̂ = 1.30",
+       "sub": "prediction",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "i2",
+       "x": 220,
+       "y": 65,
+       "w": 175,
+       "h": 80,
+       "text": "P = 0.01",
+       "sub": "sd 0.10",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "i3",
+       "x": 410,
+       "y": 65,
+       "w": 175,
+       "h": 80,
+       "text": "R = 0.02",
+       "sub": "reading noise",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "i4",
+       "x": 600,
+       "y": 65,
+       "w": 170,
+       "h": 80,
+       "text": "y = 1.75",
+       "sub": "the reading",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The predicted reading is 1.30 squared, which is 1.69. So the surprise is 1.75 minus 1.69, which is 0.06.",
+     "speak": "The predicted reading is 1 point three nought squared, which is 1 point six nine. So the surprise is 1 point seven five minus 1 point six nine, which is nought point nought six.",
+     "do": [
+      {
+       "eq": "k1",
+       "x": 400,
+       "y": 185,
+       "size": 28,
+       "parts": [
+        [
+         "h(1.30) = 1.69   →   e = 1.75 − 1.69 = ",
+         "a"
+        ],
+        [
+         "0.06",
+         "e",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The slope H is 2.60. The total uncertainty is 2.60 squared times 0.01, plus 0.02: that's 0.0876.",
+     "speak": "The slope H is 2 point six nought. The total uncertainty is 2 point six nought squared times nought point nought one, plus nought point nought two: that's nought point nought eight seven six.",
+     "do": [
+      {
+       "eq": "k2",
+       "x": 400,
+       "y": 235,
+       "size": 28,
+       "parts": [
+        [
+         "S = 2.60² × 0.01 + 0.02 = ",
+         "a"
+        ],
+        [
+         "0.0876",
+         "s",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the gain is 0.01 times 2.60, over 0.0876. That's about 0.297.",
+     "speak": "So the gain is nought point nought one times 2 point six nought, over nought point nought eight seven six. That's about nought point two nine seven.",
+     "do": [
+      {
+       "eq": "k3",
+       "x": 400,
+       "y": 285,
+       "size": 28,
+       "parts": [
+        [
+         "K = 0.026 ÷ 0.0876 ≈ ",
+         "a"
+        ],
+        [
+         "0.297",
+         "k",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The new estimate is 1.30 plus 0.297 times 0.06, about 1.3178. And P shrinks to about 0.00228.",
+     "speak": "The new estimate is 1 point three nought plus nought point two nine seven times nought point nought six, about 1 point three one seven eight. And P shrinks to about nought point nought nought two two eight.",
+     "do": [
+      {
+       "box": "kr",
+       "x": 150,
+       "y": 325,
+       "w": 500,
+       "h": 90,
+       "text": "EKF:  x̂ ≈ 1.3178",
+       "sub": "P ≈ 0.00228",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The UKF: send out scouts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The unscented Kalman filter, or UKF, throws the ruler away. Instead, it sends out a few scouts.",
+     "speak": "The unscented Kalman filter, or U K F, throws the ruler away. Instead, it sends out a few scouts.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the UKF: send out scouts",
+       "size": 26
+      },
+      {
+       "chart": "uc",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 350,
+       "title": "h(x) = x², three sigma points",
+       "xd": [
+        1.0,
+        1.6
+       ],
+       "yd": [
+        0.9,
+        2.6
+       ],
+       "yt": [
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2.0,
+         "2.0"
+        ],
+        [
+         2.5,
+         "2.5"
+        ]
+       ],
+       "xt": [
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.3,
+         "1.3"
+        ],
+        [
+         1.6,
+         "1.6"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "ucur",
+       "chart": "uc",
+       "pts": [
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.015,
+         1.0302
+        ],
+        [
+         1.03,
+         1.0609
+        ],
+        [
+         1.045,
+         1.092
+        ],
+        [
+         1.06,
+         1.1236
+        ],
+        [
+         1.075,
+         1.1556
+        ],
+        [
+         1.09,
+         1.1881
+        ],
+        [
+         1.105,
+         1.221
+        ],
+        [
+         1.12,
+         1.2544
+        ],
+        [
+         1.135,
+         1.2882
+        ],
+        [
+         1.15,
+         1.3225
+        ],
+        [
+         1.165,
+         1.3572
+        ],
+        [
+         1.18,
+         1.3924
+        ],
+        [
+         1.195,
+         1.428
+        ],
+        [
+         1.21,
+         1.4641
+        ],
+        [
+         1.225,
+         1.5006
+        ],
+        [
+         1.24,
+         1.5376
+        ],
+        [
+         1.255,
+         1.575
+        ],
+        [
+         1.27,
+         1.6129
+        ],
+        [
+         1.285,
+         1.6512
+        ],
+        [
+         1.3,
+         1.69
+        ],
+        [
+         1.315,
+         1.7292
+        ],
+        [
+         1.33,
+         1.7689
+        ],
+        [
+         1.345,
+         1.809
+        ],
+        [
+         1.36,
+         1.8496
+        ],
+        [
+         1.375,
+         1.8906
+        ],
+        [
+         1.39,
+         1.9321
+        ],
+        [
+         1.405,
+         1.974
+        ],
+        [
+         1.42,
+         2.0164
+        ],
+        [
+         1.435,
+         2.0592
+        ],
+        [
+         1.45,
+         2.1025
+        ],
+        [
+         1.465,
+         2.1462
+        ],
+        [
+         1.48,
+         2.1904
+        ],
+        [
+         1.495,
+         2.235
+        ],
+        [
+         1.51,
+         2.2801
+        ],
+        [
+         1.525,
+         2.3256
+        ],
+        [
+         1.54,
+         2.3716
+        ],
+        [
+         1.555,
+         2.418
+        ],
+        [
+         1.57,
+         2.4649
+        ],
+        [
+         1.585,
+         2.5122
+        ],
+        [
+         1.6,
+         2.56
+        ]
+       ],
+       "tone": "none",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "One scout stands at your best guess. One a bit to the right, one a bit to the left. These are called sigma points.",
+     "do": [
+      {
+       "dot": "c0",
+       "chart": "uc",
+       "at": [
+        1.3,
+        1.69
+       ],
+       "text": "χ0 = 1.30",
+       "tone": "purple",
+       "dx": -46,
+       "dy": -14
+      },
+      {
+       "dot": "c1",
+       "chart": "uc",
+       "at": [
+        1.4732,
+        2.1703
+       ],
+       "text": "χ1 = 1.473",
+       "tone": "purple",
+       "dx": -50,
+       "dy": -14
+      },
+      {
+       "dot": "c2",
+       "chart": "uc",
+       "at": [
+        1.1268,
+        1.2697
+       ],
+       "text": "χ2 = 1.127",
+       "tone": "purple",
+       "dx": 56,
+       "dy": 16
+      }
+     ]
+    },
+    {
+     "say": "Each scout walks the real curve, with no ruler and no derivative. Then you average where they landed.",
+     "do": [
+      {
+       "box": "sc",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 100,
+       "text": "walk the real curve",
+       "sub": "no Jacobian needed",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "How far out do the side scouts stand? The guess, plus or minus the square root of L plus lambda, times P.",
+     "do": [
+      {
+       "eq": "sp",
+       "x": 650,
+       "y": 230,
+       "size": 24,
+       "parts": [
+        [
+         "χ = x̂ ± √((L + λ) × P)",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "L is the number of hidden values, here one, so there are two L plus one scouts: three. Lambda sets how far they spread. It's a constant you choose, not one the maths gives you.",
+     "do": [
+      {
+       "box": "lm",
+       "x": 530,
+       "y": 270,
+       "w": 240,
+       "h": 120,
+       "text": "L = 1 → 3 points",
+       "sub": "λ: you choose it",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "UKF: where the scouts land",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Same numbers as before. The lesson picks lambda equal to 2. So the spread is the square root of 3 times 0.01, which is 0.1732.",
+     "speak": "Same numbers as before. The lesson picks lambda equal to 2. So the spread is the square root of 3 times nought point nought one, which is nought point one seven three two.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "UKF worked example · λ = 2",
+       "size": 26
+      },
+      {
+       "eq": "a1",
+       "x": 400,
+       "y": 90,
+       "size": 28,
+       "parts": [
+        [
+         "√(3 × 0.01) = 0.1732  →  χ = 1.30, 1.4732, 1.1268",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The weights: two thirds on the middle scout, one sixth on each side. They add up to one.",
+     "do": [
+      {
+       "eq": "a2",
+       "x": 400,
+       "y": 140,
+       "size": 28,
+       "parts": [
+        [
+         "weights:  2/3,  1/6,  1/6",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each scout walks the true curve, x squared. They land at 1.6900, 2.1703 and 1.2697.",
+     "speak": "Each scout walks the true curve, x squared. They land at 1 point six nine nought nought, 2 point one seven nought three and 1 point two six nine seven.",
+     "do": [
+      {
+       "box": "y0",
+       "x": 40,
+       "y": 175,
+       "w": 220,
+       "h": 80,
+       "text": "1.30² = 1.6900",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "y1",
+       "x": 290,
+       "y": 175,
+       "w": 220,
+       "h": 80,
+       "text": "1.4732² = 2.1703",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "y2",
+       "x": 540,
+       "y": 175,
+       "w": 220,
+       "h": 80,
+       "text": "1.1268² = 1.2697",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The EKF predicted a reading of 1.69. Will the scouts' weighted average be higher, lower, or the same? Pause and decide.",
+     "speak": "The E K F predicted a reading of 1 point six nine. Will the scouts' weighted average be higher, lower, or the same? Pause and decide.",
+     "ask": {
+      "q": "EKF's predicted reading was 1.69. Will the UKF's weighted average of the three landings be higher, lower, or the same?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Higher: 1.700. The curve bends upwards, so the two outer scouts rise more than they would on a straight line. Averaging the curve's outputs gives more than the curve at the average input.",
+     "speak": "Higher: 1 point seven nought nought. The curve bends upwards, so the two outer scouts rise more than they would on a straight line. Averaging the curve's outputs gives more than the curve at the average input.",
+     "do": [
+      {
+       "eq": "a3",
+       "x": 400,
+       "y": 300,
+       "size": 28,
+       "parts": [
+        [
+         "ŷ = 2/3 × 1.69 + 1/6 × 2.1703 + 1/6 × 1.2697 ≈ ",
+         "a"
+        ],
+        [
+         "1.700",
+         "y",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's called Jensen's inequality. Here the gap, 0.01, is exactly the variance P. The EKF's ruler only knows the slope at one point, so it can't see this at all.",
+     "speak": "That's called Jensen's inequality. Here the gap, nought point nought one, is exactly the variance P. The E K F's ruler only knows the slope at one point, so it can't see this at all.",
+     "do": [
+      {
+       "box": "jn",
+       "x": 120,
+       "y": 335,
+       "w": 560,
+       "h": 90,
+       "text": "UKF 1.700 vs EKF 1.690",
+       "sub": "the bend the ruler can't see (Jensen)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "UKF: the update",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the UKF builds the gain from the scouts, not from a slope. First, how spread out the predicted reading is. The scouts' spread gives 0.0678. Add the reading noise, 0.02, and that's 0.0878.",
+     "speak": "Now the U K F builds the gain from the scouts, not from a slope. First, how spread out the predicted reading is. The scouts' spread gives nought point nought six seven eight. Add the reading noise, nought point nought two, and that's nought point nought eight seven eight.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "UKF: the update",
+       "size": 26
+      },
+      {
+       "eq": "b1",
+       "x": 400,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "P_yy = ",
+         "a"
+        ],
+        [
+         "0.0678",
+         "c",
+         "amber"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.02",
+         "r",
+         "blue"
+        ],
+        [
+         " = 0.0878",
+         "t"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Second, how the hidden value and the reading move together, across the scouts. That's 0.0260. It stands in for the EKF's P times H, and for x squared it comes out exactly equal to it.",
+     "speak": "Second, how the hidden value and the reading move together, across the scouts. That's nought point nought two six nought. It stands in for the E K F's P times H, and for x squared it comes out exactly equal to it.",
+     "do": [
+      {
+       "eq": "b2",
+       "x": 400,
+       "y": 150,
+       "size": 28,
+       "parts": [
+        [
+         "P_xy = 0.0260",
+         "a",
+         "purple"
+        ],
+        [
+         "   (here exactly P × H = 0.026)",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The gain is the second over the first: about 0.296. The new estimate is 1.30 plus 0.296 times 1.75 minus 1.700, about 1.3148.",
+     "speak": "The gain is the second over the first: about nought point two nine six. The new estimate is 1 point three nought plus nought point two nine six times 1 point seven five minus 1 point seven nought nought, about 1 point three one four eight.",
+     "do": [
+      {
+       "eq": "b3",
+       "x": 400,
+       "y": 205,
+       "size": 28,
+       "parts": [
+        [
+         "K = 0.0260 ÷ 0.0878 ≈ 0.296   →   x̂ ≈ ",
+         "a"
+        ],
+        [
+         "1.3148",
+         "x",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Side by side: the EKF says 1.3178, the UKF says 1.3148. About 0.003 apart, with almost the same new uncertainty.",
+     "speak": "Side by side: the E K F says 1 point three one seven eight, the U K F says 1 point three one four eight. About nought point nought nought three apart, with almost the same new uncertainty.",
+     "do": [
+      {
+       "box": "re",
+       "x": 40,
+       "y": 250,
+       "w": 340,
+       "h": 90,
+       "text": "EKF  1.3178",
+       "sub": "P 0.00228",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "ru",
+       "x": 420,
+       "y": 250,
+       "w": 340,
+       "h": 90,
+       "text": "UKF  1.3148",
+       "sub": "P 0.00230",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "They nearly agree, because the bend is mild across such a narrow band. Over a range that small, the ruler is still a fair stand-in.",
+     "do": [
+      {
+       "note": "na",
+       "x": 400,
+       "y": 390,
+       "text": "mild bend + narrow band → ruler still fair",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the gap grows",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's predict-first question. Same example, but the prediction is ten times less sure: P of 0.10. How far apart will the two answers land? Pause and decide.",
+     "speak": "Now the lesson's predict-first question. Same example, but the prediction is ten times less sure: P of nought point one nought. How far apart will the two answers land? Pause and decide.",
+     "ask": {
+      "q": "Same example but P = 0.10 (ten times less sure). How far apart are the EKF and UKF estimates now?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "when the gap grows",
+       "size": 26
+      },
+      {
+       "box": "pq",
+       "x": 150,
+       "y": 65,
+       "w": 500,
+       "h": 80,
+       "text": "P = 0.10, everything else the same",
+       "sub": "how far apart now?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About 0.037, more than ten times the old gap. The EKF lands at 1.3224, the UKF at 1.2855.",
+     "speak": "About nought point nought three seven, more than ten times the old gap. The E K F lands at 1 point three two two four, the U K F at 1 point two eight five five.",
+     "do": [
+      {
+       "hide": "pq"
+      },
+      {
+       "chart": "wc",
+       "x": 30,
+       "y": 65,
+       "w": 420,
+       "h": 345,
+       "title": "P = 0.10: scouts stand far out",
+       "xd": [
+        0.6,
+        2.0
+       ],
+       "yd": [
+        0,
+        4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         0.75,
+         "0.75"
+        ],
+        [
+         1.3,
+         "1.3"
+        ],
+        [
+         1.85,
+         "1.85"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "series": "wcur",
+       "chart": "wc",
+       "pts": [
+        [
+         0.6,
+         0.36
+        ],
+        [
+         0.635,
+         0.4032
+        ],
+        [
+         0.67,
+         0.4489
+        ],
+        [
+         0.705,
+         0.497
+        ],
+        [
+         0.74,
+         0.5476
+        ],
+        [
+         0.775,
+         0.6006
+        ],
+        [
+         0.81,
+         0.6561
+        ],
+        [
+         0.845,
+         0.714
+        ],
+        [
+         0.88,
+         0.7744
+        ],
+        [
+         0.915,
+         0.8372
+        ],
+        [
+         0.95,
+         0.9025
+        ],
+        [
+         0.985,
+         0.9702
+        ],
+        [
+         1.02,
+         1.0404
+        ],
+        [
+         1.055,
+         1.113
+        ],
+        [
+         1.09,
+         1.1881
+        ],
+        [
+         1.125,
+         1.2656
+        ],
+        [
+         1.16,
+         1.3456
+        ],
+        [
+         1.195,
+         1.428
+        ],
+        [
+         1.23,
+         1.5129
+        ],
+        [
+         1.265,
+         1.6002
+        ],
+        [
+         1.3,
+         1.69
+        ],
+        [
+         1.335,
+         1.7822
+        ],
+        [
+         1.37,
+         1.8769
+        ],
+        [
+         1.405,
+         1.974
+        ],
+        [
+         1.44,
+         2.0736
+        ],
+        [
+         1.475,
+         2.1756
+        ],
+        [
+         1.51,
+         2.2801
+        ],
+        [
+         1.545,
+         2.387
+        ],
+        [
+         1.58,
+         2.4964
+        ],
+        [
+         1.615,
+         2.6082
+        ],
+        [
+         1.65,
+         2.7225
+        ],
+        [
+         1.685,
+         2.8392
+        ],
+        [
+         1.72,
+         2.9584
+        ],
+        [
+         1.755,
+         3.08
+        ],
+        [
+         1.79,
+         3.2041
+        ],
+        [
+         1.825,
+         3.3306
+        ],
+        [
+         1.86,
+         3.4596
+        ],
+        [
+         1.895,
+         3.591
+        ],
+        [
+         1.93,
+         3.7249
+        ],
+        [
+         1.965,
+         3.8612
+        ],
+        [
+         2.0,
+         4.0
+        ]
+       ],
+       "tone": "none",
+       "width": 3
+      },
+      {
+       "series": "wtan",
+       "chart": "wc",
+       "pts": [
+        [
+         0.6,
+         -0.13
+        ],
+        [
+         2.0,
+         3.51
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Look why. With a wider band, the side scouts stand far out on the curve, well above the ruler on both sides. Their average reading rises to 1.79.",
+     "speak": "Look why. With a wider band, the side scouts stand far out on the curve, well above the ruler on both sides. Their average reading rises to 1 point seven nine.",
+     "do": [
+      {
+       "dot": "w1",
+       "chart": "wc",
+       "at": [
+        1.8477,
+        3.4141
+       ],
+       "text": "",
+       "tone": "purple"
+      },
+      {
+       "dot": "w2",
+       "chart": "wc",
+       "at": [
+        0.7523,
+        0.5659
+       ],
+       "text": "",
+       "tone": "purple"
+      },
+      {
+       "dot": "w0",
+       "chart": "wc",
+       "at": [
+        1.3,
+        1.69
+       ],
+       "text": "",
+       "tone": "purple"
+      },
+      {
+       "box": "g1",
+       "x": 480,
+       "y": 70,
+       "w": 290,
+       "h": 90,
+       "text": "UKF expects 1.79",
+       "sub": "above the reading 1.75",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "That's above the actual reading of 1.75, so the UKF revises down. The EKF's ruler still expects 1.69, so it revises up. They now disagree on direction, not just size.",
+     "speak": "That's above the actual reading of 1 point seven five, so the U K F revises down. The E K F's ruler still expects 1 point six nine, so it revises up. They now disagree on direction, not just size.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 480,
+       "y": 175,
+       "w": 290,
+       "h": 90,
+       "text": "EKF ↑ 1.3224",
+       "sub": "UKF ↓ 1.2855",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Push P to 0.25 and the gap reaches about 0.09. Stronger curves, or wider uncertainty, push the scouts into territory the ruler gets wrong.",
+     "speak": "Push P to nought point two five and the gap reaches about nought point nought nine. Stronger curves, or wider uncertainty, push the scouts into territory the ruler gets wrong.",
+     "do": [
+      {
+       "chart": "gp",
+       "x": 480,
+       "y": 285,
+       "w": 290,
+       "h": 140,
+       "title": "gap vs P",
+       "xd": [
+        0.5,
+        4.5
+       ],
+       "yd": [
+        0,
+        0.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.05,
+         "0.05"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "0.01"
+        ],
+        [
+         2,
+         "0.05"
+        ],
+        [
+         3,
+         "0.1"
+        ],
+        [
+         4,
+         "0.25"
+        ]
+       ],
+       "pl": 44,
+       "pt": 22
+      },
+      {
+       "bars": "gpb",
+       "chart": "gp",
+       "data": [
+        [
+         1,
+         0.003,
+         "0.003",
+         "amber"
+        ],
+        [
+         2,
+         0.0182,
+         "0.018",
+         "amber"
+        ],
+        [
+         3,
+         0.0369,
+         "0.037",
+         "amber"
+        ],
+        [
+         4,
+         0.0901,
+         "0.090",
+         "amber"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which tool, when",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So which do you reach for? The EKF is cheap, one slope per step, and has been the default since the 1960s. It even flew in the Apollo guidance computer.",
+     "speak": "So which do you reach for? The E K F is cheap, one slope per step, and has been the default since the 1960s. It even flew in the Apollo guidance computer.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "which tool, when",
+       "size": 26
+      },
+      {
+       "box": "e",
+       "x": 24,
+       "y": 65,
+       "w": 376,
+       "h": 110,
+       "text": "EKF",
+       "sub": "cheap · mild curves · fast updates",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "icon": "rk",
+       "name": "rocket",
+       "x": 160,
+       "y": 185,
+       "s": 0.8,
+       "label": "Apollo",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The UKF came from Julier and Uhlmann in 1997. It's preferred when the curve bends hard, or the slope is awkward to work out. The cost: three runs of the true function per step, and choosing lambda.",
+     "speak": "The U K F came from Julier and Uhlmann in 1997. It's preferred when the curve bends hard, or the slope is awkward to work out. The cost: three runs of the true function per step, and choosing lambda.",
+     "do": [
+      {
+       "box": "u",
+       "x": 416,
+       "y": 65,
+       "w": 360,
+       "h": 110,
+       "text": "UKF",
+       "sub": "strong curves · no slope needed",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's one to reason out. Suppose the link turns out to be a straight line after all. What do the EKF and the UKF become? Pause and decide.",
+     "speak": "Here's one to reason out. Suppose the link turns out to be a straight line after all. What do the E K F and the U K F become? Pause and decide.",
+     "ask": {
+      "q": "If the observation link is really a straight line, what do the EKF and the UKF reduce to?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "lq",
+       "x": 410,
+       "y": 200,
+       "w": 360,
+       "h": 90,
+       "text": "if h is really straight…",
+       "sub": "what do EKF and UKF become?",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Both become the plain Kalman filter, exactly. A straight line's ruler is the line itself, and scouts on a straight line average to the plain answer. They'd just cost more for no gain.",
+     "do": [
+      {
+       "sub": "lq",
+       "text": "the plain Kalman filter, exactly"
+      },
+      {
+       "box": "pl",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 90,
+       "text": "straight link → use the plain filter",
+       "sub": "the extensions add cost, zero accuracy",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach markets? The smoother is from Rauch, Tung and Striebel, in 1965. That's the R T S.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "how it reached trading",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "1965",
+       "sub": "RTS smoother",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "From the 1990s, people fitting yield-curve models to bond and swap yields used Kalman-type filters as the engine, with the EKF and UKF for the curved pricing equations. A 2014 paper by Christoffersen, Dorion, Jacobs and Karoui compared the two directly on swap-rate data.",
+     "speak": "From the 1990s, people fitting yield-curve models to bond and swap yields used Kalman-type filters as the engine, with the E K F and U K F for the curved pricing equations. A 2014 paper by Christoffersen, Dorion, Jacobs and Karoui compared the two directly on swap-rate data.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "1990s on",
+       "sub": "yield-curve models",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ],
+       "tone": "none"
+      },
+      {
+       "box": "h3",
+       "x": 540,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "2014",
+       "sub": "EKF vs UKF on swaps",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ],
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "On a desk today, the EKF or UKF pulls hidden factors out of yield curves and volatility surfaces. The smoother rebuilds the history of those factors for research. Never for a live signal.",
+     "speak": "On a desk today, the E K F or U K F pulls hidden factors out of yield curves and volatility surfaces. The smoother rebuilds the history of those factors for research. Never for a live signal.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 24,
+       "y": 200,
+       "w": 372,
+       "h": 110,
+       "text": "EKF / UKF",
+       "sub": "hidden factors from curved prices",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 200,
+       "w": 360,
+       "h": 110,
+       "text": "smoother",
+       "sub": "rebuild history, research only",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And when the hidden state is wildly non-bell-shaped, the work passes on to the particle filter.",
+     "do": [
+      {
+       "note": "pf",
+       "x": 400,
+       "y": 360,
+       "text": "strongly non-Gaussian? → the particle filter",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. Number one, again: treating a smoothed estimate as something a live system could have known.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "common pitfalls",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "x1",
+       "x": 30,
+       "y": 65,
+       "w": 740,
+       "h": 60,
+       "text": "1. smoothed values used as if live: lookahead",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: EKF divergence. On a sharp curve or a wide band, the estimate can drift while its reported uncertainty shrinks anyway. Check from outside, by watching whether the surprises behave as the model expects.",
+     "speak": "Two: E K F divergence. On a sharp curve or a wide band, the estimate can drift while its reported uncertainty shrinks anyway. Check from outside, by watching whether the surprises behave as the model expects.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 30,
+       "y": 135,
+       "w": 740,
+       "h": 60,
+       "text": "2. EKF drifts while its P shrinks: check the surprises",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: unscented doesn't mean exact. Rebuilding a mean and variance from a few points is still an approximation for a real curve. Usually a better one, not a perfect one.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 30,
+       "y": 205,
+       "w": 740,
+       "h": 60,
+       "text": "3. \"unscented\" is not \"exact\"",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four: lambda is a knob, just like Q and R. Don't grid-search it until the backtest looks good.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 30,
+       "y": 275,
+       "w": 740,
+       "h": 60,
+       "text": "4. λ is a chosen knob: don't tune it on the backtest",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Five: reaching for EKF or UKF when the problem is actually linear. Make sure the curve is real and matters first.",
+     "speak": "Five: reaching for E K F or U K F when the problem is actually linear. Make sure the curve is real and matters first.",
+     "do": [
+      {
+       "box": "x5",
+       "x": 30,
+       "y": 345,
+       "w": 740,
+       "h": 60,
+       "text": "5. the problem is linear: use the plain filter",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: a backtest that looks too good",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's practise on an illustrative review. A colleague shows you a pairs strategy built on a Kalman-tracked hedge ratio. The backtest is very smooth, with few losing weeks.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "drill: a backtest that looks too good",
+       "size": 26
+      },
+      {
+       "box": "m0",
+       "x": 120,
+       "y": 65,
+       "w": 560,
+       "h": 80,
+       "text": "smooth backtest, few losing weeks",
+       "sub": "hedge ratio: RTS smoother over all five years",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "In the code, each day's hedge ratio comes from a smoother run once over all five years. Approve it, rerun it with the filtered ratio, swap in an unscented filter, or halve the returns? Pause and decide.",
+     "ask": {
+      "q": "Hedge ratios from a smoother run over the full sample. Approve, rerun with filtered ratios, swap in a UKF, or halve the returns?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "o0",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "approve it: most accurate",
+       "size": 21,
+       "tone": "none"
+      },
+      {
+       "box": "o1",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "rerun with filtered ratios",
+       "size": 21,
+       "tone": "none"
+      },
+      {
+       "box": "o2",
+       "x": 40,
+       "y": 260,
+       "w": 350,
+       "h": 80,
+       "text": "swap in a UKF",
+       "size": 21,
+       "tone": "none"
+      },
+      {
+       "box": "o3",
+       "x": 410,
+       "y": 260,
+       "w": 350,
+       "h": 80,
+       "text": "halve the returns",
+       "size": 21,
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "Rerun it with the filtered ratio, the number a live system would really have had each day. Then judge it on that. The gap between the two runs measures how much came from hindsight.",
+     "do": [
+      {
+       "hide": "o1"
+      },
+      {
+       "box": "o1g",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "rerun with filtered ratios",
+       "sub": "the honest version",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Approving it trusts lookahead. A UKF answers a different question: it handles curves, but the problem here is hindsight. And halving the returns admits the problem but only guesses its size.",
+     "speak": "Approving it trusts lookahead. A U K F answers a different question: it handles curves, but the problem here is hindsight. And halving the returns admits the problem but only guesses its size.",
+     "do": [
+      {
+       "cross": "o0"
+      },
+      {
+       "cross": "o2"
+      },
+      {
+       "cross": "o3"
+      },
+      {
+       "note": "mn",
+       "x": 400,
+       "y": 390,
+       "text": "illustrative, not a real episode",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What have this desk's tests found? The smoother, EKF and UKF aren't built or tested here. A search of the code today agrees.",
+     "speak": "What have this desk's tests found? The smoother, E K F and U K F aren't built or tested here. A search of the code today agrees.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "v0",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 80,
+       "text": "smoother, EKF, UKF: not built or tested here",
+       "sub": "still true: a concept lesson",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson also says the plain filter suffices for a hedge ratio. A desk test has since checked that, with a plain Kalman filter among several ways of sizing a hedge.",
+     "do": [
+      {
+       "note": "t1",
+       "x": 400,
+       "y": 175,
+       "text": "desk test: hedge-method-comparison  ·  12 sets  ·  2,451 days, out of sample",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "It ran forward only, with no hindsight. Against the desk's sixty-day ratio, the Kalman ratio added nothing reliable: about a fifth of a point less variance removed, within noise.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "Kalman: nothing reliable",
+       "sub": "−0.23 points · within noise",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The one method that held up, by a small margin, was a recency-weighted regression, EWMA. That's variance removed, not profit, with no costs.",
+     "speak": "The one method that held up, by a small margin, was a recency-weighted regression, E W M A. That's variance removed, not profit, with no costs.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "EWMA: held up, small",
+       "sub": "+1.1 points · 12 of 12 sets",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "t4",
+       "x": 400,
+       "y": 330,
+       "text": "variance, not P&L · no costs · daily bars",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So: no nonlinear extension is needed for a hedge ratio, but the plain filter wasn't shown to beat a sixty-day ratio either. Nothing here is a claim of edge.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 100,
+       "y": 355,
+       "w": 600,
+       "h": 80,
+       "text": "no EKF/UKF needed for a hedge ratio",
+       "sub": "and plain Kalman wasn't shown to help either",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The smoother is one backward pass over the whole dataset. It sharpens every past estimate, but only after the fact, so it's for research, never a live signal.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 36,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 85,
+       "text": "smoother: hindsight, research only",
+       "size": 22,
+       "sub": "sharper past estimates, lookahead built in",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The EKF lays a ruler, the slope, at the current guess. Mean exact, uncertainty approximate. Cheap, but it can grow quietly overconfident on a sharp bend.",
+     "speak": "The E K F lays a ruler, the slope, at the current guess. Mean exact, uncertainty approximate. Cheap, but it can grow quietly overconfident on a sharp bend.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 85,
+       "text": "EKF: a ruler at the guess",
+       "size": 22,
+       "sub": "mean exact · P approximate · can be overconfident",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The UKF sends three scouts along the real curve and averages them. No slope needed, usually more accurate on strong curves. On the lesson's mild example, the two landed about 0.003 apart.",
+     "speak": "The U K F sends three scouts along the real curve and averages them. No slope needed, usually more accurate on strong curves. On the lesson's mild example, the two landed about nought point nought nought three apart.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 85,
+       "text": "UKF: scouts on the real curve",
+       "size": 22,
+       "sub": "no slope · 0.003 apart here, more on sharp bends",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, the eight-step chart with its slider, and the practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: live calculator, smoother slider, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

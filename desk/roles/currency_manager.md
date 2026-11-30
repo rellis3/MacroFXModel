@@ -16,3 +16,9 @@ global ruling: in a risk-off backdrop a haven's strengthen case usually carries 
 
 Then rank all eight from strongest to weakest. That ranking is what the asset desks use to read every pair from its two
 legs, so make it consistent with your biases.
+
+You also get yesterday's biases. A bias stands until something changes it (prereg A20). Where you move a currency to the
+other side of 0, or to or from 0, name the input that changed since yesterday, with the number (a print against
+consensus, a central bank decision or speech, a price through a level, a feed that came back). Reading the same inputs
+differently is not a change: on 16-27 Nov the yen went 0, +1, -1, -1, +1, +1, -1, 0, +1, -1 while USD/JPY held a 1%
+range and the same 277bp gap was cited on both sides.

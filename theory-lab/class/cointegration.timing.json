@@ -1,0 +1,2101 @@
+{
+ "slug": "cointegration",
+ "hash": "9b1208f7",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1262.237,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.819,
+     "Here's a trade that sounds sensible."
+    ],
+    [
+     5.099,
+     8.277,
+     "The Aussie and Kiwi dollars are highly correlated."
+    ],
+    [
+     8.557,
+     12.717,
+     "So when the gap between them gets wide, fade it, betting that it closes."
+    ]
+   ],
+   "end": 12.717
+  },
+  {
+   "start": 13.467,
+   "sents": [
+    [
+     13.467,
+     14.406,
+     "Fair?"
+    ],
+    [
+     14.686,
+     15.753,
+     "Not yet."
+    ],
+    [
+     16.033,
+     19.318,
+     "Correlation is about daily changes moving together."
+    ],
+    [
+     19.598,
+     23.353,
+     "It says nothing about whether the price levels themselves are tied."
+    ]
+   ],
+   "end": 23.353
+  },
+  {
+   "start": 24.103,
+   "sents": [
+    [
+     24.103,
+     29.287,
+     "Two things can move together day to day for years, while the gap between them drifts off forever."
+    ]
+   ],
+   "end": 29.287
+  },
+  {
+   "start": 30.037,
+   "sents": [
+    [
+     30.037,
+     35.647,
+     "Cointegration is the testable condition that tells you whether a spread has a home to come back to."
+    ],
+    [
+     35.927,
+     38.082,
+     "This class builds it from scratch."
+    ]
+   ],
+   "end": 38.082
+  },
+  {
+   "start": 39.382,
+   "sents": [
+    [
+     39.382,
+     43.713,
+     "Here's the picture, from Michael Murray's teaching note, A Drunk and Her Dog."
+    ],
+    [
+     43.993,
+     47.406,
+     "A drunk wanders at random, every step unpredictable."
+    ],
+    [
+     47.686,
+     50.481,
+     "That's a random walk: she could end up anywhere."
+    ]
+   ],
+   "end": 50.481
+  },
+  {
+   "start": 51.231,
+   "sents": [
+    [
+     51.231,
+     53.684,
+     "Now a second drunk, on a different street."
+    ],
+    [
+     53.964,
+     57.911,
+     "Plot how far each has strayed, and the two lines can look related."
+    ],
+    [
+     58.191,
+     59.599,
+     "They've never met."
+    ],
+    [
+     59.879,
+     61.159,
+     "That's the trap."
+    ]
+   ],
+   "end": 61.159
+  },
+  {
+   "start": 61.909,
+   "sents": [
+    [
+     61.909,
+     63.615,
+     "Now change the picture."
+    ],
+    [
+     63.895,
+     66.029,
+     "One drunk, with a dog on a leash."
+    ],
+    [
+     66.309,
+     68.357,
+     "She still wanders at random."
+    ],
+    [
+     68.637,
+     70.066,
+     "So does the dog."
+    ],
+    [
+     70.346,
+     73.397,
+     "But the distance between them can't grow without limit."
+    ]
+   ],
+   "end": 73.397
+  },
+  {
+   "start": 74.147,
+   "sents": [
+    [
+     74.147,
+     78.264,
+     "The gap stretches and slackens, but keeps coming back to a normal length."
+    ],
+    [
+     78.544,
+     81.488,
+     "Neither one is predictable alone, but the gap is."
+    ],
+    [
+     81.768,
+     84.243,
+     "That bounded gap is cointegration."
+    ]
+   ],
+   "end": 84.243
+  },
+  {
+   "start": 85.543,
+   "sents": [
+    [
+     85.543,
+     88.7,
+     "To make that precise, we need one word: stationary."
+    ],
+    [
+     88.98,
+     92.564,
+     "A series is stationary if three things stay fixed through time."
+    ]
+   ],
+   "end": 92.564
+  },
+  {
+   "start": 93.314,
+   "sents": [
+    [
+     93.314,
+     94.679,
+     "First, the mean."
+    ],
+    [
+     94.959,
+     98.33,
+     "One fixed long-run level, mu, that it fluctuates around."
+    ]
+   ],
+   "end": 98.33
+  },
+  {
+   "start": 99.08,
+   "sents": [
+    [
+     99.08,
+     103.56,
+     "Second, the variance, sigma squared: how far it typically strays from that mean."
+    ],
+    [
+     103.84,
+     104.949,
+     "Fixed too."
+    ]
+   ],
+   "end": 104.949
+  },
+  {
+   "start": 105.699,
+   "sents": [
+    [
+     105.699,
+     110.905,
+     "Third, the autocovariance, gamma of k: how related today is to k days later."
+    ],
+    [
+     111.185,
+     114.683,
+     "It depends only on the gap k, never on the calendar date."
+    ]
+   ],
+   "end": 114.683
+  },
+  {
+   "start": 115.433,
+   "sents": [
+    [
+     115.433,
+     117.268,
+     "Think of a rubber band."
+    ],
+    [
+     117.548,
+     120.812,
+     "It stretches, but it has a resting length it snaps back to."
+    ],
+    [
+     121.092,
+     125.935,
+     "A non-stationary series is a kite string being let out: no natural length at all."
+    ]
+   ],
+   "end": 125.935
+  },
+  {
+   "start": 126.685,
+   "sents": [
+    [
+     126.685,
+     130.887,
+     "So a stationary series has a normal level you can z-score against."
+    ],
+    [
+     131.167,
+     134.751,
+     "Interest-rate levels drift for years, so they're not stationary."
+    ],
+    [
+     135.031,
+     137.015,
+     "Most return series are."
+    ]
+   ],
+   "end": 137.015
+  },
+  {
+   "start": 138.315,
+   "sents": [
+    [
+     138.315,
+     142.177,
+     "Now the simplest series that isn't stationary: the random walk."
+    ],
+    [
+     142.457,
+     147.129,
+     "Today is yesterday plus a fresh shock, epsilon, with mean zero and no memory."
+    ]
+   ],
+   "end": 147.129
+  },
+  {
+   "start": 147.879,
+   "sents": [
+    [
+     147.879,
+     150.247,
+     "Picture flipping a coin every day."
+    ],
+    [
+     150.527,
+     152.383,
+     "Heads, one step forward."
+    ],
+    [
+     152.663,
+     154.455,
+     "Tails, one step back."
+    ],
+    [
+     154.735,
+     158.809,
+     "Every step sticks, so after a thousand days you could be almost anywhere."
+    ]
+   ],
+   "end": 158.809
+  },
+  {
+   "start": 159.559,
+   "sents": [
+    [
+     159.559,
+     164.146,
+     "Unroll it back to the start, and today is just the start plus every shock since."
+    ]
+   ],
+   "end": 164.146
+  },
+  {
+   "start": 164.896,
+   "sents": [
+    [
+     164.896,
+     168.053,
+     "The shocks are independent, so their variances add."
+    ],
+    [
+     168.333,
+     173.859,
+     "t shocks, each with variance sigma squared, give a total variance of t times sigma squared."
+    ]
+   ],
+   "end": 173.859
+  },
+  {
+   "start": 174.609,
+   "sents": [
+    [
+     174.609,
+     178.342,
+     "As in the Hurst class, the spread of outcomes keeps growing with time."
+    ],
+    [
+     178.622,
+     183.422,
+     "So the random walk fails the very first test: no normal level to come back to."
+    ]
+   ],
+   "end": 183.422
+  },
+  {
+   "start": 184.722,
+   "sents": [
+    [
+     184.722,
+     188.605,
+     "More generally, today equals phi times yesterday, plus a shock."
+    ],
+    [
+     188.885,
+     191.423,
+     "That's the AR(1) from the OU class."
+    ]
+   ],
+   "end": 191.423
+  },
+  {
+   "start": 192.173,
+   "sents": [
+    [
+     192.173,
+     196.824,
+     "If phi is between minus one and one, the series is pulled back, and it's stationary."
+    ],
+    [
+     197.104,
+     200.667,
+     "If phi equals exactly one, you're back to the random walk."
+    ]
+   ],
+   "end": 200.667
+  },
+  {
+   "start": 201.417,
+   "sents": [
+    [
+     201.417,
+     202.91,
+     "Why unit root?"
+    ],
+    [
+     203.19,
+     207.051,
+     "Write it with the lag operator, L, which shifts a series back a day."
+    ],
+    [
+     207.331,
+     210.254,
+     "The root of this equation is one over phi."
+    ],
+    [
+     210.534,
+     213.947,
+     "When phi is one, the root is exactly one: a unit root."
+    ]
+   ],
+   "end": 213.947
+  },
+  {
+   "start": 214.697,
+   "sents": [
+    [
+     214.697,
+     222.761,
+     "A series that needs one round of differencing, today minus yesterday, to become stationary is called integrated of order one, written I(1)."
+    ],
+    [
+     223.041,
+     225.772,
+     "One that's already stationary is I(0)."
+    ]
+   ],
+   "end": 225.772
+  },
+  {
+   "start": 226.522,
+   "sents": [
+    [
+     226.522,
+     230.618,
+     "Most raw currency, rate and index levels are treated as I(1)."
+    ],
+    [
+     230.898,
+     234.461,
+     "Their returns, the daily differences, are typically I(0)."
+    ]
+   ],
+   "end": 234.461
+  },
+  {
+   "start": 235.761,
+   "sents": [
+    [
+     235.761,
+     237.019,
+     "Now the trap."
+    ],
+    [
+     237.299,
+     241.331,
+     "Here are two random walks, simulated completely independently."
+    ],
+    [
+     241.611,
+     243.745,
+     "They have nothing to do with each other."
+    ]
+   ],
+   "end": 243.745
+  },
+  {
+   "start": 244.495,
+   "sents": [
+    [
+     244.495,
+     248.527,
+     "Regress one on the other, in levels, the way you'd fit any straight line."
+    ],
+    [
+     248.807,
+     251.879,
+     "This pair gives an R² of 0.87."
+    ],
+    [
+     252.159,
+     256.447,
+     "R² is the share of one series that the line seems to explain."
+    ]
+   ],
+   "end": 256.447
+  },
+  {
+   "start": 257.197,
+   "sents": [
+    [
+     257.197,
+     264.13,
+     "So why can two completely unrelated random walks show a high R² when you regress one on the other in levels?"
+    ],
+    [
+     264.41,
+     266.031,
+     "Pause and decide."
+    ]
+   ],
+   "end": 266.031,
+   "ask": {
+    "q": "Why can two unrelated random walks show a high R² when you regress one on the other in levels?",
+    "at": 266.031,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 275.781,
+   "sents": [
+    [
+     275.781,
+     282.224,
+     "Any random walk trends for stretches, and two trending lines show a lot of apparent comovement, purely by chance."
+    ],
+    [
+     282.504,
+     288.008,
+     "The usual R² maths assumes stationary inputs, and a random walk isn't stationary."
+    ]
+   ],
+   "end": 288.008
+  },
+  {
+   "start": 288.758,
+   "sents": [
+    [
+     288.758,
+     295.819,
+     "Granger and Newbold showed this in 1974, and Peter Phillips proved it in 1986."
+    ],
+    [
+     296.099,
+     301.945,
+     "Worse, a significant-looking result gets more likely with more data, the opposite of real evidence."
+    ]
+   ],
+   "end": 301.945
+  },
+  {
+   "start": 302.695,
+   "sents": [
+    [
+     302.695,
+     308.135,
+     "So an R² of 0.90 in levels is not, on its own, evidence of anything."
+    ]
+   ],
+   "end": 308.135
+  },
+  {
+   "start": 309.435,
+   "sents": [
+    [
+     309.435,
+     311.397,
+     "Now the crucial distinction."
+    ],
+    [
+     311.677,
+     315.731,
+     "Correlation is normally computed on returns, the daily changes."
+    ],
+    [
+     316.011,
+     318.571,
+     "It asks whether the short-run moves line up."
+    ]
+   ],
+   "end": 318.571
+  },
+  {
+   "start": 319.321,
+   "sents": [
+    [
+     319.321,
+     324.526,
+     "These two simulated prices have daily changes correlated at 0.90."
+    ],
+    [
+     324.806,
+     325.979,
+     "Very high."
+    ],
+    [
+     326.259,
+     328.094,
+     "They clearly move together."
+    ]
+   ],
+   "end": 328.094
+  },
+  {
+   "start": 328.844,
+   "sents": [
+    [
+     328.844,
+     330.807,
+     "But look at the gap between them."
+    ],
+    [
+     331.087,
+     333.519,
+     "It wanders off and never returns."
+    ],
+    [
+     333.799,
+     336.508,
+     "Correlated returns, and no leash at all."
+    ]
+   ],
+   "end": 336.508
+  },
+  {
+   "start": 337.258,
+   "sents": [
+    [
+     337.258,
+     340.629,
+     "Correlation and cointegration answer different questions."
+    ],
+    [
+     340.909,
+     345.325,
+     "Only the second tells you whether the spread has an equilibrium to come back to."
+    ]
+   ],
+   "end": 345.325
+  },
+  {
+   "start": 346.625,
+   "sents": [
+    [
+     346.625,
+     348.609,
+     "Here's the formal definition."
+    ],
+    [
+     348.889,
+     351.193,
+     "Take two series, X and Y."
+    ],
+    [
+     351.473,
+     354.801,
+     "Each one on its own is I(1), wandering with no home."
+    ]
+   ],
+   "end": 354.801
+  },
+  {
+   "start": 355.551,
+   "sents": [
+    [
+     355.551,
+     361.353,
+     "They are cointegrated if, for some number beta, Y minus beta times X is stationary, I(0)."
+    ],
+    [
+     361.633,
+     367.927,
+     "Two wandering series combine, in the right proportion, into something with a fixed mean and a bounded variance."
+    ]
+   ],
+   "end": 367.927
+  },
+  {
+   "start": 368.677,
+   "sents": [
+    [
+     368.677,
+     370.554,
+     "That's where the name comes from."
+    ],
+    [
+     370.834,
+     373.479,
+     "Each series is integrated on its own."
+    ],
+    [
+     373.759,
+     378.794,
+     "But the right mix cancels out the wandering, so they are integrated together: co-integrated."
+    ]
+   ],
+   "end": 378.794
+  },
+  {
+   "start": 379.544,
+   "sents": [
+    [
+     379.544,
+     381.229,
+     "A self-test question."
+    ],
+    [
+     381.509,
+     386.992,
+     "Why does cointegration matter more than plain return correlation for building a pairs trade?"
+    ],
+    [
+     387.272,
+     388.893,
+     "Pause and decide."
+    ]
+   ],
+   "end": 388.893,
+   "ask": {
+    "q": "Why does cointegration matter more than return correlation for a pairs trade?",
+    "at": 388.893,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 398.643,
+   "sents": [
+    [
+     398.643,
+     404.467,
+     "A pairs trade bets on the spread returning to a stable level, which only makes sense if there is one."
+    ],
+    [
+     404.747,
+     407.99,
+     "That's what cointegration tests; correlation doesn't."
+    ],
+    [
+     408.27,
+     414.051,
+     "And a real leash needs a force behind it: arbitrage, an accounting identity, or a shared driver."
+    ]
+   ],
+   "end": 414.051
+  },
+  {
+   "start": 415.351,
+   "sents": [
+    [
+     415.351,
+     420.941,
+     "Here's the whole idea in one picture, simulated, with a hedge ratio of 1.10."
+    ],
+    [
+     421.221,
+     423.845,
+     "Each price wanders, with no fixed level."
+    ]
+   ],
+   "end": 423.845
+  },
+  {
+   "start": 424.595,
+   "sents": [
+    [
+     424.595,
+     427.923,
+     "Now take Y minus 1.10 times X."
+    ],
+    [
+     428.203,
+     429.269,
+     "The spread."
+    ],
+    [
+     429.549,
+     432.131,
+     "It doesn't wander off like the two prices."
+    ],
+    [
+     432.411,
+     434.651,
+     "It keeps coming back toward zero."
+    ]
+   ],
+   "end": 434.651
+  },
+  {
+   "start": 435.401,
+   "sents": [
+    [
+     435.401,
+     443.038,
+     "Its standard deviation is 0.008, so a band of two standard deviations either side is 0.016."
+    ],
+    [
+     443.318,
+     447.222,
+     "The spread stretches toward the edges and comes back, again and again."
+    ]
+   ],
+   "end": 447.222
+  },
+  {
+   "start": 447.972,
+   "sents": [
+    [
+     447.972,
+     451.364,
+     "Neither price has a home, but the right combination does."
+    ],
+    [
+     451.644,
+     454.396,
+     "Only a test on the spread itself can show it."
+    ]
+   ],
+   "end": 454.396
+  },
+  {
+   "start": 455.696,
+   "sents": [
+    [
+     455.696,
+     457.424,
+     "How do you test for a leash?"
+    ],
+    [
+     457.704,
+     463.037,
+     "Robert Engle and Clive Granger gave a two-step method in 1987."
+    ],
+    [
+     463.317,
+     467.627,
+     "Step one: regress one price level on the other, in levels, not returns."
+    ]
+   ],
+   "end": 467.627
+  },
+  {
+   "start": 468.377,
+   "sents": [
+    [
+     468.377,
+     472.494,
+     "Alpha is the intercept, the constant offset between the two series."
+    ]
+   ],
+   "end": 472.494
+  },
+  {
+   "start": 473.244,
+   "sents": [
+    [
+     473.244,
+     478.748,
+     "Beta is the hedge ratio: how many units of X offset one unit of Y in the long run."
+    ]
+   ],
+   "end": 478.748
+  },
+  {
+   "start": 479.498,
+   "sents": [
+    [
+     479.498,
+     482.293,
+     "And epsilon is what's left over: the spread."
+    ],
+    [
+     482.573,
+     486.583,
+     "If the two are cointegrated, this is the leash, and it should be stationary."
+    ]
+   ],
+   "end": 486.583
+  },
+  {
+   "start": 487.333,
+   "sents": [
+    [
+     487.333,
+     491.301,
+     "Isn't this exactly the regression Granger and Newbold warned about?"
+    ],
+    [
+     491.581,
+     492.413,
+     "Yes."
+    ],
+    [
+     492.693,
+     496.128,
+     "So Engle and Granger didn't trust its R² at all."
+    ]
+   ],
+   "end": 496.128
+  },
+  {
+   "start": 496.878,
+   "sents": [
+    [
+     496.878,
+     507.331,
+     "James Stock proved in 1987 that, if the pair really is cointegrated, this beta homes in on the true value unusually fast, at rate T instead of √T."
+    ],
+    [
+     507.611,
+     509.638,
+     "Good enough for a hedge ratio."
+    ],
+    [
+     509.918,
+     512.755,
+     "Not evidence that a relationship exists."
+    ]
+   ],
+   "end": 512.755
+  },
+  {
+   "start": 514.055,
+   "sents": [
+    [
+     514.055,
+     515.143,
+     "Step two."
+    ],
+    [
+     515.423,
+     520.223,
+     "Take the fitted spread on every day: Y, minus the fitted alpha and beta times X."
+    ],
+    [
+     520.503,
+     522.722,
+     "The little hats mean estimated."
+    ]
+   ],
+   "end": 522.722
+  },
+  {
+   "start": 523.472,
+   "sents": [
+    [
+     523.472,
+     528.272,
+     "Then test it for a unit root with the augmented Dickey-Fuller test, ADF for short."
+    ],
+    [
+     528.552,
+     532.861,
+     "It's one regression: today's change in the spread, against yesterday's level."
+    ]
+   ],
+   "end": 532.861
+  },
+  {
+   "start": 533.611,
+   "sents": [
+    [
+     533.611,
+     537.665,
+     "The extra terms, the lagged changes, just soak up short-run wiggles."
+    ],
+    [
+     537.945,
+     539.971,
+     "Ignore them for the idea."
+    ]
+   ],
+   "end": 539.971
+  },
+  {
+   "start": 540.721,
+   "sents": [
+    [
+     540.721,
+     543.644,
+     "The key term is gamma times yesterday's spread."
+    ],
+    [
+     543.924,
+     548.383,
+     "A new gamma, by the way, nothing to do with the one in the stationarity formula."
+    ]
+   ],
+   "end": 548.383
+  },
+  {
+   "start": 549.133,
+   "sents": [
+    [
+     549.133,
+     552.887,
+     "If the spread mean-reverts, a wide spread tends to shrink next."
+    ],
+    [
+     553.167,
+     556.197,
+     "That shows up as gamma reliably below zero."
+    ]
+   ],
+   "end": 556.197
+  },
+  {
+   "start": 556.947,
+   "sents": [
+    [
+     556.947,
+     560.765,
+     "If the spread is a random walk, its change ignores its level."
+    ],
+    [
+     561.045,
+     563.669,
+     "Gamma is indistinguishable from zero."
+    ],
+    [
+     563.949,
+     567.704,
+     "So the question is simply: when the gap is wide, does it shrink back?"
+    ]
+   ],
+   "end": 567.704
+  },
+  {
+   "start": 569.004,
+   "sents": [
+    [
+     569.004,
+     571.393,
+     "So the test picks between two stories."
+    ],
+    [
+     571.673,
+     574.895,
+     "The null, H nought: gamma equals zero, no leash."
+    ],
+    [
+     575.175,
+     579.271,
+     "The alternative, H one: gamma below zero, the spread mean-reverts."
+    ]
+   ],
+   "end": 579.271
+  },
+  {
+   "start": 580.021,
+   "sents": [
+    [
+     580.021,
+     581.386,
+     "Here's a wrinkle."
+    ],
+    [
+     581.666,
+     586.551,
+     "You can't use the ordinary Dickey-Fuller critical values, the cut-offs for significance."
+    ],
+    [
+     586.831,
+     588.453,
+     "You need stricter ones."
+    ],
+    [
+     588.733,
+     589.586,
+     "Why?"
+    ],
+    [
+     589.866,
+     591.487,
+     "Pause and decide."
+    ]
+   ],
+   "end": 591.487,
+   "ask": {
+    "q": "Why is the Step 2 test run with stricter (Engle-Granger / MacKinnon) critical values, not the ordinary Dickey-Fuller ones?",
+    "at": 591.487,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 601.237,
+   "sents": [
+    [
+     601.237,
+     603.883,
+     "The spread isn't an independent series."
+    ],
+    [
+     604.163,
+     608.365,
+     "Step one already chose beta to make it as small and tidy as possible."
+    ],
+    [
+     608.645,
+     612.933,
+     "So the ordinary test is too easy to pass, and finds a leash too often."
+    ]
+   ],
+   "end": 612.933
+  },
+  {
+   "start": 613.683,
+   "sents": [
+    [
+     613.683,
+     620.382,
+     "Engle and Granger derived stricter cut-offs for exactly this case, later refined in James MacKinnon's tables."
+    ],
+    [
+     620.662,
+     623.606,
+     "Python's statsmodels coint function uses them."
+    ]
+   ],
+   "end": 623.606
+  },
+  {
+   "start": 624.356,
+   "sents": [
+    [
+     624.356,
+     628.665,
+     "Clear that bar, and the spread is the mean-reverting kind from the OU class."
+    ],
+    [
+     628.945,
+     632.849,
+     "You can z-score it, put bands round it, and estimate its half-life."
+    ]
+   ],
+   "end": 632.849
+  },
+  {
+   "start": 634.149,
+   "sents": [
+    [
+     634.149,
+     637.733,
+     "Engle-Granger has two limits once you go past one pair."
+    ],
+    [
+     638.013,
+     641.384,
+     "First, you must choose which series is Y and which is X."
+    ],
+    [
+     641.664,
+     646.144,
+     "Y on X isn't the same regression as X on Y, so the choice matters."
+    ]
+   ],
+   "end": 646.144
+  },
+  {
+   "start": 646.894,
+   "sents": [
+    [
+     646.894,
+     650.201,
+     "Second, it finds only one relationship at a time."
+    ],
+    [
+     650.481,
+     655.75,
+     "A basket of three or more series, say a set of yields, can hide several equilibria at once."
+    ]
+   ],
+   "end": 655.75
+  },
+  {
+   "start": 656.5,
+   "sents": [
+    [
+     656.5,
+     662.537,
+     "Søren Johansen generalized it in 1988 and 1991."
+    ],
+    [
+     662.817,
+     669.047,
+     "He fits the whole basket jointly, as a vector error correction model, with a matrix, Pi, for the long-run levels."
+    ]
+   ],
+   "end": 669.047
+  },
+  {
+   "start": 669.797,
+   "sents": [
+    [
+     669.797,
+     675.578,
+     "The rank of that matrix, from its eigenvalues, is how many independent leashes the basket holds."
+    ],
+    [
+     675.858,
+     679.271,
+     "The trace and maximum eigenvalue tests measure it."
+    ]
+   ],
+   "end": 679.271
+  },
+  {
+   "start": 680.021,
+   "sents": [
+    [
+     680.021,
+     682.987,
+     "No eigenvalue algebra needed to use it."
+    ],
+    [
+     683.267,
+     687.555,
+     "It answers, symmetrically: how many long-run equilibria hide in this group?"
+    ]
+   ],
+   "end": 687.555
+  },
+  {
+   "start": 688.855,
+   "sents": [
+    [
+     688.855,
+     690.839,
+     "The lesson's worked example."
+    ],
+    [
+     691.119,
+     698.841,
+     "Two years of daily closes for the Aussie and Kiwi dollars, which share drivers like Chinese demand, risk mood and commodity exports."
+    ]
+   ],
+   "end": 698.841
+  },
+  {
+   "start": 699.591,
+   "sents": [
+    [
+     699.591,
+     708.594,
+     "Step one could plausibly give a hedge ratio of 1.05 to 1.15, and an R² of 0.85 to 0.90."
+    ],
+    [
+     708.874,
+     712.351,
+     "Can that R² tell you whether they're really cointegrated?"
+    ],
+    [
+     712.631,
+     714.253,
+     "Pause and decide."
+    ]
+   ],
+   "end": 714.253,
+   "ask": {
+    "q": "Step 1 gives R² ≈ 0.88. Is that, by itself, evidence the pair is cointegrated?",
+    "at": 714.253,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 723.003,
+   "sents": [
+    [
+     723.003,
+     723.856,
+     "No."
+    ],
+    [
+     724.136,
+     728.339,
+     "That's exactly the number two merely trending random walks tend to produce."
+    ],
+    [
+     728.619,
+     731.947,
+     "Only step two can tell, and there are two possible worlds."
+    ]
+   ],
+   "end": 731.947
+  },
+  {
+   "start": 732.697,
+   "sents": [
+    [
+     732.697,
+     737.347,
+     "In World A, the spread drifts to a new high in year one, then a new low in year two."
+    ],
+    [
+     737.627,
+     739.931,
+     "Gamma is near zero: no leash."
+    ],
+    [
+     740.211,
+     744.03,
+     "The R² came from a shared trend, say broad dollar strength."
+    ]
+   ],
+   "end": 744.03
+  },
+  {
+   "start": 744.78,
+   "sents": [
+    [
+     744.78,
+     750.263,
+     "In World B, the spread strays one or two standard deviations every few weeks, then comes back."
+    ],
+    [
+     750.543,
+     755.215,
+     "It clears the stricter bar: a real stationary spread, ready for the OU toolkit."
+    ]
+   ],
+   "end": 755.215
+  },
+  {
+   "start": 755.965,
+   "sents": [
+    [
+     755.965,
+     758.333,
+     "Same R², opposite answers."
+    ],
+    [
+     758.613,
+     763.541,
+     "You can't tell which world you're in from the R², or from eyeballing a correlated chart."
+    ]
+   ],
+   "end": 763.541
+  },
+  {
+   "start": 764.841,
+   "sents": [
+    [
+     764.841,
+     767.529,
+     "Now the mechanics, with the lesson's numbers."
+    ],
+    [
+     767.809,
+     775.702,
+     "The Aussie is at 0.6650, the Kiwi at 0.6000, and the hedge ratio is 1.10."
+    ],
+    [
+     775.982,
+     778.713,
+     "The spread is Y minus beta times X."
+    ]
+   ],
+   "end": 778.713
+  },
+  {
+   "start": 779.463,
+   "sents": [
+    [
+     779.463,
+     784.817,
+     "1.10 times 0.6000 is 0.6600."
+    ],
+    [
+     785.097,
+     792.799,
+     "So the spread is 0.6650 minus 0.6600, which is 0.0050, half a cent."
+    ]
+   ],
+   "end": 792.799
+  },
+  {
+   "start": 793.549,
+   "sents": [
+    [
+     793.549,
+     799.074,
+     "Divide by the spread's usual wobble, its standard deviation of 0.0080."
+    ],
+    [
+     799.354,
+     802.106,
+     "The z-score is about 0.63."
+    ],
+    [
+     802.386,
+     803.751,
+     "Nothing to do."
+    ]
+   ],
+   "end": 803.751
+  },
+  {
+   "start": 804.501,
+   "sents": [
+    [
+     804.501,
+     810.795,
+     "Now the Aussie rallies to 0.6800, and the Kiwi stays at 0.6000."
+    ],
+    [
+     811.075,
+     813.997,
+     "Same hedge ratio, same standard deviation."
+    ],
+    [
+     814.277,
+     815.856,
+     "What's the z-score?"
+    ],
+    [
+     816.136,
+     817.821,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 817.821,
+   "ask": {
+    "q": "AUD/USD rallies to 0.6800, NZD/USD stays at 0.6000, β̂ = 1.10, σ = 0.0080. What is the z-score?",
+    "at": 817.821,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 828.571,
+   "sents": [
+    [
+     828.571,
+     830.363,
+     "About 2.5."
+    ],
+    [
+     830.643,
+     837.427,
+     "The spread is 0.6800 minus 0.6600, which is 0.0200."
+    ],
+    [
+     837.707,
+     843.254,
+     "And 0.0200 divided by 0.0080 is 2.5."
+    ],
+    [
+     843.534,
+     844.985,
+     "That looks stretched."
+    ]
+   ],
+   "end": 844.985
+  },
+  {
+   "start": 845.735,
+   "sents": [
+    [
+     845.735,
+     846.972,
+     "Two catches."
+    ],
+    [
+     847.252,
+     850.473,
+     "The z means something only if step two found a leash."
+    ],
+    [
+     850.753,
+     857.815,
+     "And if the sample behind that standard deviation was calm, the z-score can badly understate how far the spread may stretch."
+    ]
+   ],
+   "end": 857.815
+  },
+  {
+   "start": 859.115,
+   "sents": [
+    [
+     859.115,
+     861.909,
+     "So far, we've asked whether a spread has a home."
+    ],
+    [
+     862.189,
+     864.344,
+     "Not how far it can wander first."
+    ],
+    [
+     864.624,
+     870.085,
+     "In 1998 that gap ended one of the most celebrated hedge funds of its era."
+    ]
+   ],
+   "end": 870.085
+  },
+  {
+   "start": 870.835,
+   "sents": [
+    [
+     870.835,
+     880.478,
+     "Long-Term Capital Management, LTCM, was founded in 1994 by John Meriwether, a former Salomon Brothers bond arbitrage chief."
+    ],
+    [
+     880.758,
+     887.393,
+     "Its partners included Myron Scholes and Robert Merton, 1997 Nobel prize winners."
+    ]
+   ],
+   "end": 887.393
+  },
+  {
+   "start": 888.143,
+   "sents": [
+    [
+     888.143,
+     895.759,
+     "Its business was convergence trading: find two securities tied together by economics, close to a textbook cointegrated pair."
+    ],
+    [
+     896.039,
+     899.751,
+     "Buy the cheap one, sell the rich one, and wait for the gap to close."
+    ]
+   ],
+   "end": 899.751
+  },
+  {
+   "start": 900.501,
+   "sents": [
+    [
+     900.501,
+     909.183,
+     "The famous example: the newest 30-year Treasury traded slightly above a nearly identical, slightly older bond, only because it was easier to trade."
+    ],
+    [
+     909.463,
+     913.005,
+     "Almost the same cash flows, so a strong economic leash."
+    ]
+   ],
+   "end": 913.005
+  },
+  {
+   "start": 913.755,
+   "sents": [
+    [
+     913.755,
+     915.653,
+     "Spreads like that are tiny."
+    ],
+    [
+     915.933,
+     918.685,
+     "So LTCM used heavy leverage."
+    ],
+    [
+     918.965,
+     924.939,
+     "Going into 1998, its balance sheet was roughly 25 times its capital."
+    ]
+   ],
+   "end": 924.939
+  },
+  {
+   "start": 926.239,
+   "sents": [
+    [
+     926.239,
+     933.513,
+     "On 17 August 1998, Russia devalued the rouble and defaulted on its domestic government debt."
+    ]
+   ],
+   "end": 933.513
+  },
+  {
+   "start": 934.263,
+   "sents": [
+    [
+     934.263,
+     937.954,
+     "Investors rushed into the safest, most liquid securities."
+    ],
+    [
+     938.234,
+     943.781,
+     "That meant buying the new Treasuries LTCM was short, and shunning the older bonds it was long."
+    ]
+   ],
+   "end": 943.781
+  },
+  {
+   "start": 944.531,
+   "sents": [
+    [
+     944.531,
+     946.685,
+     "The spreads didn't break their leash."
+    ],
+    [
+     946.965,
+     951.125,
+     "They stretched far beyond anything in the sample the trades were sized on."
+    ]
+   ],
+   "end": 951.125
+  },
+  {
+   "start": 951.875,
+   "sents": [
+    [
+     951.875,
+     956.697,
+     "Levered about 25 to 1, LTCM faced losses and margin calls."
+    ],
+    [
+     956.977,
+     963.014,
+     "Other arbitrage desks holding similar trades cut the same positions, which widened the spreads further."
+    ]
+   ],
+   "end": 963.014
+  },
+  {
+   "start": 963.764,
+   "sents": [
+    [
+     963.764,
+     968.265,
+     "LTCM lost about $4.6 billion in under four months."
+    ],
+    [
+     968.545,
+     977.975,
+     "On 23 September, the New York Fed gathered its creditors, and 14 banks and brokers put in about $3.6 billion to take over and unwind it."
+    ]
+   ],
+   "end": 977.975
+  },
+  {
+   "start": 978.725,
+   "sents": [
+    [
+     978.725,
+     981.605,
+     "Many of those spreads did narrow again later."
+    ],
+    [
+     981.885,
+     984.807,
+     "But by then, LTCM no longer held them."
+    ]
+   ],
+   "end": 984.807
+  },
+  {
+   "start": 986.107,
+   "sents": [
+    [
+     986.107,
+     988.006,
+     "Where does the textbook break?"
+    ],
+    [
+     988.286,
+     993.065,
+     "The test assumes the future spread comes from the same distribution as the sample."
+    ]
+   ],
+   "end": 993.065
+  },
+  {
+   "start": 993.815,
+   "sents": [
+    [
+     993.815,
+     998.679,
+     "LTCM's spreads had been measured over years with no liquidity panic in them."
+    ],
+    [
+     998.959,
+     1002.82,
+     "So the standard deviation behind every z-score was too small."
+    ]
+   ],
+   "end": 1002.82
+  },
+  {
+   "start": 1003.57,
+   "sents": [
+    [
+     1003.57,
+     1009.138,
+     "Worse, the force that normally pulled the spread back was other arbitrage traders with spare capital."
+    ],
+    [
+     1009.418,
+     1011.786,
+     "In a panic, they became forced sellers."
+    ]
+   ],
+   "end": 1011.786
+  },
+  {
+   "start": 1012.536,
+   "sents": [
+    [
+     1012.536,
+     1014.584,
+     "The dog really was on a leash."
+    ],
+    [
+     1014.864,
+     1021.669,
+     "But the leash was a long bungee cord, and the walker had borrowed money promising the dog would never stray more than a few steps."
+    ]
+   ],
+   "end": 1021.669
+  },
+  {
+   "start": 1022.419,
+   "sents": [
+    [
+     1022.419,
+     1027.625,
+     "Stationary over decades is not the same as stationary over the time your lenders give you."
+    ],
+    [
+     1027.905,
+     1031.937,
+     "Size for how far a spread can stretch, not how far it usually does."
+    ]
+   ],
+   "end": 1031.937
+  },
+  {
+   "start": 1033.237,
+   "sents": [
+    [
+     1033.237,
+     1035.391,
+     "How do practitioners use this?"
+    ],
+    [
+     1035.671,
+     1043.117,
+     "The flagship is pairs trading: test the spread of two linked instruments, and if it passes, trade the z-scored spread, sized by beta."
+    ],
+    [
+     1043.397,
+     1048.879,
+     "Gatev, Goetzmann and Rouwenhorst's widely cited study documented it in US equities."
+    ]
+   ],
+   "end": 1048.879
+  },
+  {
+   "start": 1049.629,
+   "sents": [
+    [
+     1049.629,
+     1052.509,
+     "Second, index and ETF arbitrage."
+    ],
+    [
+     1052.789,
+     1059.552,
+     "An ETF's price is tied to its basket by share creation and redemption, so the leash is near-guaranteed."
+    ],
+    [
+     1059.832,
+     1062.307,
+     "The real question is speed and cost."
+    ]
+   ],
+   "end": 1062.307
+  },
+  {
+   "start": 1063.057,
+   "sents": [
+    [
+     1063.057,
+     1067.899,
+     "Third, macro relative value, like a currency against a commodity it exports."
+    ],
+    [
+     1068.179,
+     1071.849,
+     "Here the link is a hypothesis, and the test does real work."
+    ]
+   ],
+   "end": 1071.849
+  },
+  {
+   "start": 1072.599,
+   "sents": [
+    [
+     1072.599,
+     1079.447,
+     "Fourth, error-correction models: each series' change depends partly on how far last period's spread sat from equilibrium."
+    ],
+    [
+     1079.727,
+     1082.799,
+     "A forecasting equation, not just a trading rule."
+    ]
+   ],
+   "end": 1082.799
+  },
+  {
+   "start": 1083.549,
+   "sents": [
+    [
+     1083.549,
+     1091.229,
+     "And on this desk, Hedge Signals v2 picks pairs with an Engle-Granger test and trades the residual z-score, with a half-life stop."
+    ]
+   ],
+   "end": 1091.229
+  },
+  {
+   "start": 1092.529,
+   "sents": [
+    [
+     1092.529,
+     1094.001,
+     "Five pitfalls."
+    ],
+    [
+     1094.281,
+     1095.667,
+     "One: lookahead."
+    ],
+    [
+     1095.947,
+     1102.091,
+     "Estimate the hedge ratio only on data you'd have had at the time, or past spreads look tighter than they were live."
+    ],
+    [
+     1102.371,
+     1104.462,
+     "And beta itself can drift."
+    ]
+   ],
+   "end": 1104.462
+  },
+  {
+   "start": 1105.212,
+   "sents": [
+    [
+     1105.212,
+     1106.919,
+     "Two: structural breaks."
+    ],
+    [
+     1107.199,
+     1112.212,
+     "A peg removed, a merger, a shifting export mix, and a real leash can end for good."
+    ],
+    [
+     1112.492,
+     1115.436,
+     "Test recent windows, not just the full history."
+    ]
+   ],
+   "end": 1115.436
+  },
+  {
+   "start": 1116.186,
+   "sents": [
+    [
+     1116.186,
+     1117.765,
+     "Three: data mining."
+    ],
+    [
+     1118.045,
+     1123.25,
+     "Test many unrelated pairs at 5 percent, and about 1 in 20 pass by chance."
+    ],
+    [
+     1123.53,
+     1126.41,
+     "Report how many you tested, and raise the bar."
+    ]
+   ],
+   "end": 1126.41
+  },
+  {
+   "start": 1127.16,
+   "sents": [
+    [
+     1127.16,
+     1128.803,
+     "Four: the asymmetry."
+    ],
+    [
+     1129.083,
+     1134.757,
+     "Y on X versus X on Y can give a different beta, a different spread, even a different conclusion."
+    ]
+   ],
+   "end": 1134.757
+  },
+  {
+   "start": 1135.507,
+   "sents": [
+    [
+     1135.507,
+     1137.683,
+     "Five: a leash is not an edge."
+    ],
+    [
+     1137.963,
+     1141.142,
+     "Slow reversion can be eaten by costs and carry."
+    ],
+    [
+     1141.422,
+     1146.841,
+     "It still needs real costs, a true out-of-sample split, and at least 30 out-of-sample trades."
+    ]
+   ],
+   "end": 1146.841
+  },
+  {
+   "start": 1148.141,
+   "sents": [
+    [
+     1148.141,
+     1150.551,
+     "What did this desk's own tests find?"
+    ],
+    [
+     1150.831,
+     1156.762,
+     "An Engle-Granger screen exists, but no cointegration-pairs result has been scored on the ledger yet."
+    ]
+   ],
+   "end": 1156.762
+  },
+  {
+   "start": 1157.512,
+   "sents": [
+    [
+     1157.512,
+     1164.573,
+     "The nearest relative was tested: fading the residual of a levels fair-value regression, out of sample, on six markets."
+    ],
+    [
+     1164.853,
+     1166.645,
+     "Verdict: nothing found."
+    ]
+   ],
+   "end": 1166.645
+  },
+  {
+   "start": 1167.395,
+   "sents": [
+    [
+     1167.395,
+     1170.041,
+     "Only the euro dollar cleared both bars."
+    ],
+    [
+     1170.321,
+     1177.745,
+     "Pooled, it reads as chance: a mean hit rate of 0.485, and a mean icEdge of minus 0.030."
+    ],
+    [
+     1178.025,
+     1182.633,
+     "The ledger's reading: that residual has no economic force pulling the gap shut."
+    ],
+    [
+     1182.913,
+     1184.726,
+     "Two drunks, not a dog."
+    ]
+   ],
+   "end": 1184.726
+  },
+  {
+   "start": 1185.476,
+   "sents": [
+    [
+     1185.476,
+     1192.431,
+     "Second, the yield-spread sleeve: the z-scored gap between US and foreign 2-year yields, which policy rates anchor."
+    ],
+    [
+     1192.711,
+     1201.009,
+     "Re-run on point-in-time data, it didn't hold up: net Sharpe 0.09, profit factor 1.08, win rate 46 percent."
+    ]
+   ],
+   "end": 1201.009
+  },
+  {
+   "start": 1201.759,
+   "sents": [
+    [
+     1201.759,
+     1208.074,
+     "An earlier, better result relied on yield data being treated as known about a month before it was published."
+    ],
+    [
+     1208.354,
+     1213.453,
+     "So an anchor is a reason to expect reversion, but here it was not evidence of an edge."
+    ]
+   ],
+   "end": 1213.453
+  },
+  {
+   "start": 1214.753,
+   "sents": [
+    [
+     1214.753,
+     1215.969,
+     "Let's recap."
+    ],
+    [
+     1216.249,
+     1218.446,
+     "Correlation is about changes."
+    ],
+    [
+     1218.726,
+     1222.95,
+     "Cointegration is about levels: Y minus beta X is stationary."
+    ],
+    [
+     1223.23,
+     1226.835,
+     "And two random walks can give a big R² by pure chance."
+    ]
+   ],
+   "end": 1226.835
+  },
+  {
+   "start": 1227.585,
+   "sents": [
+    [
+     1227.585,
+     1234.561,
+     "Engle-Granger: regress the levels for the hedge ratio, then test the leftover spread for a unit root, with stricter cut-offs."
+    ],
+    [
+     1234.841,
+     1237.401,
+     "Johansen does a whole basket at once."
+    ]
+   ],
+   "end": 1237.401
+  },
+  {
+   "start": 1238.151,
+   "sents": [
+    [
+     1238.151,
+     1240.178,
+     "And a leash is not an edge."
+    ],
+    [
+     1240.458,
+     1246.922,
+     "A cointegrated spread is bounded in the long run, not over your funding horizon, as LTCM found."
+    ],
+    [
+     1247.202,
+     1250.423,
+     "On this desk, nothing in this family is validated."
+    ]
+   ],
+   "end": 1250.423
+  },
+  {
+   "start": 1251.173,
+   "sents": [
+    [
+     1251.173,
+     1258.128,
+     "The full lesson has the live z-score scratchpad, practice rounds and the 1998 scenario drill."
+    ],
+    [
+     1258.408,
+     1259.837,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1259.837
+  }
+ ]
+}

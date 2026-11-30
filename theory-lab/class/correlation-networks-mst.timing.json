@@ -1,0 +1,2054 @@
+{
+ "slug": "correlation-networks-mst",
+ "hash": "86473b6c",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1136.625,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     9.469,
+     "Here's a table of correlations for five currencies: the euro, sterling, the Swiss franc, the yen and the Australian dollar."
+    ]
+   ],
+   "end": 9.469
+  },
+  {
+   "start": 10.219,
+   "sents": [
+    [
+     10.219,
+     13.441,
+     "A correlation says how much two prices move together."
+    ],
+    [
+     13.721,
+     15.705,
+     "One means in perfect step."
+    ],
+    [
+     15.985,
+     18.011,
+     "Zero means no link at all."
+    ],
+    [
+     18.291,
+     20.723,
+     "Minus one means exact opposites."
+    ]
+   ],
+   "end": 20.723
+  },
+  {
+   "start": 21.473,
+   "sents": [
+    [
+     21.473,
+     24.737,
+     "The ones down the middle are each currency against itself."
+    ],
+    [
+     25.017,
+     29.177,
+     "Each pair appears twice, once on each side, so there are ten different numbers."
+    ]
+   ],
+   "end": 29.177
+  },
+  {
+   "start": 29.927,
+   "sents": [
+    [
+     29.927,
+     32.018,
+     "Ten is already hard to read."
+    ],
+    [
+     32.298,
+     35.754,
+     "With twenty instruments there are 190 pairs."
+    ],
+    [
+     36.034,
+     39.447,
+     "The information is all there, but nobody can see its shape."
+    ]
+   ],
+   "end": 39.447
+  },
+  {
+   "start": 40.197,
+   "sents": [
+    [
+     40.197,
+     42.757,
+     "This class turns that table into a picture."
+    ],
+    [
+     43.037,
+     47.859,
+     "A map where the currencies that move together sit close, and the loners sit far away."
+    ]
+   ],
+   "end": 47.859
+  },
+  {
+   "start": 49.159,
+   "sents": [
+    [
+     49.159,
+     52.145,
+     "There are already two ways to study a table like this."
+    ],
+    [
+     52.425,
+     61.065,
+     "Principal component analysis, or PCA, squeezes the whole table into a few big factors, such as how much of the basket is really one trade."
+    ]
+   ],
+   "end": 61.065
+  },
+  {
+   "start": 61.815,
+   "sents": [
+    [
+     61.815,
+     64.077,
+     "Cointegration goes the other way."
+    ],
+    [
+     64.357,
+     67.983,
+     "It tests just one pair, to see whether their gap keeps snapping back."
+    ]
+   ],
+   "end": 67.983
+  },
+  {
+   "start": 68.733,
+   "sents": [
+    [
+     68.733,
+     70.803,
+     "In between sits a third view."
+    ],
+    [
+     71.083,
+     75.883,
+     "Every pair, all at once, but kept as separate links instead of squeezed into factors."
+    ],
+    [
+     76.163,
+     77.507,
+     "That's a network."
+    ]
+   ],
+   "end": 77.507
+  },
+  {
+   "start": 78.257,
+   "sents": [
+    [
+     78.257,
+     80.091,
+     "It needs two new ideas."
+    ],
+    [
+     80.371,
+     86.686,
+     "How to turn a correlation into a distance, and how to find the skeleton of a network: the minimum spanning tree."
+    ]
+   ],
+   "end": 86.686
+  },
+  {
+   "start": 87.986,
+   "sents": [
+    [
+     87.986,
+     90.013,
+     "Start with an everyday picture."
+    ],
+    [
+     90.293,
+     91.509,
+     "You're a planner."
+    ],
+    [
+     91.789,
+     96.141,
+     "There are five towns, and you know what a road between any two of them would cost."
+    ]
+   ],
+   "end": 96.141
+  },
+  {
+   "start": 96.891,
+   "sents": [
+    [
+     96.891,
+     100.624,
+     "Your job is to connect every town, for the least total cost."
+    ],
+    [
+     100.904,
+     103.293,
+     "You don't need every possible road."
+    ],
+    [
+     103.573,
+     106.475,
+     "Each town only has to reach the network once."
+    ]
+   ],
+   "end": 106.475
+  },
+  {
+   "start": 107.225,
+   "sents": [
+    [
+     107.225,
+     109.251,
+     "Now look at this extra road."
+    ],
+    [
+     109.531,
+     112.283,
+     "Every town it joins can already reach the other."
+    ],
+    [
+     112.563,
+     115.315,
+     "It closes a loop, so it's one road too many."
+    ]
+   ],
+   "end": 115.315
+  },
+  {
+   "start": 116.065,
+   "sents": [
+    [
+     116.065,
+     121.036,
+     "The cheapest way to connect everyone, with no loops, is called a minimum spanning tree."
+    ],
+    [
+     121.316,
+     125.988,
+     "Swap towns for currencies, and road cost for how differently two prices move."
+    ],
+    [
+     126.268,
+     127.868,
+     "That's the whole plan."
+    ]
+   ],
+   "end": 127.868
+  },
+  {
+   "start": 129.168,
+   "sents": [
+    [
+     129.168,
+     133.563,
+     "So, can we just use the correlation as the distance between two currencies?"
+    ]
+   ],
+   "end": 133.563
+  },
+  {
+   "start": 134.313,
+   "sents": [
+    [
+     134.313,
+     136.574,
+     "Think about what a distance should do."
+    ],
+    [
+     136.854,
+     140.417,
+     "Two things that are identical should be zero distance apart."
+    ],
+    [
+     140.697,
+     144.003,
+     "Pause and decide: does correlation behave like that?"
+    ]
+   ],
+   "end": 144.003,
+   "ask": {
+    "q": "Two currencies that move identically have correlation 1. Can 1 work as their distance?",
+    "at": 144.003,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 151.753,
+   "sents": [
+    [
+     151.753,
+     152.884,
+     "It doesn't."
+    ],
+    [
+     153.164,
+     156.001,
+     "The most alike pair has the biggest number, one."
+    ],
+    [
+     156.281,
+     159.609,
+     "The most opposite pair has the smallest, minus one."
+    ],
+    [
+     159.889,
+     161.937,
+     "Correlation runs backwards."
+    ]
+   ],
+   "end": 161.937
+  },
+  {
+   "start": 162.687,
+   "sents": [
+    [
+     162.687,
+     166.783,
+     "Used straight, it would put tightly linked currencies far apart on the map."
+    ],
+    [
+     167.063,
+     169.986,
+     "So we need a way to flip it into a real distance."
+    ]
+   ],
+   "end": 169.986
+  },
+  {
+   "start": 171.286,
+   "sents": [
+    [
+     171.286,
+     176.47,
+     "The fix comes from a physicist, Rosario Mantegna, in 1999."
+    ],
+    [
+     176.75,
+     179.161,
+     "Start with the correlation, written rho."
+    ]
+   ],
+   "end": 179.161
+  },
+  {
+   "start": 179.911,
+   "sents": [
+    [
+     179.911,
+     181.639,
+     "Subtract it from one."
+    ],
+    [
+     181.919,
+     183.689,
+     "That flips the direction."
+    ],
+    [
+     183.969,
+     188.748,
+     "Now an identical pair scores zero, and a perfectly opposite pair scores two."
+    ]
+   ],
+   "end": 188.748
+  },
+  {
+   "start": 189.498,
+   "sents": [
+    [
+     189.498,
+     190.501,
+     "Double it."
+    ],
+    [
+     190.781,
+     192.274,
+     "Here's why two."
+    ],
+    [
+     192.554,
+     200.981,
+     "If you rescale both price series so each has average zero and spread one, the average squared gap between them is one, plus one, minus two rho."
+    ],
+    [
+     201.261,
+     204.098,
+     "That's exactly two times one minus rho."
+    ]
+   ],
+   "end": 204.098
+  },
+  {
+   "start": 204.848,
+   "sents": [
+    [
+     204.848,
+     207.771,
+     "So it measures how far apart their moves really are."
+    ],
+    [
+     208.051,
+     209.864,
+     "Last, take the square root."
+    ],
+    [
+     210.144,
+     212.128,
+     "That gives the distance, d."
+    ]
+   ],
+   "end": 212.128
+  },
+  {
+   "start": 212.878,
+   "sents": [
+    [
+     212.878,
+     214.499,
+     "Why a square root?"
+    ],
+    [
+     214.779,
+     219.643,
+     "Because it makes d a proper distance, one that never takes a short cut through a third point."
+    ],
+    [
+     219.923,
+     222.185,
+     "We'll see what that means in a moment."
+    ]
+   ],
+   "end": 222.185
+  },
+  {
+   "start": 223.485,
+   "sents": [
+    [
+     223.485,
+     227.282,
+     "Here's the distance for every correlation from minus one to one."
+    ]
+   ],
+   "end": 227.282
+  },
+  {
+   "start": 228.032,
+   "sents": [
+    [
+     228.032,
+     231.893,
+     "Perfect step, correlation one: the square root of zero is zero."
+    ],
+    [
+     232.173,
+     235.288,
+     "Identical moves, zero distance, as it should be."
+    ]
+   ],
+   "end": 235.288
+  },
+  {
+   "start": 236.038,
+   "sents": [
+    [
+     236.038,
+     240.689,
+     "No link, correlation zero: the square root of two, about 1.41."
+    ],
+    [
+     240.969,
+     242.761,
+     "That's the neutral distance."
+    ]
+   ],
+   "end": 242.761
+  },
+  {
+   "start": 243.511,
+   "sents": [
+    [
+     243.511,
+     250.551,
+     "Exact opposites, correlation minus one: one minus minus one is two, doubled is four, and the square root of four is two."
+    ],
+    [
+     250.831,
+     253.391,
+     "The furthest apart two series can be."
+    ]
+   ],
+   "end": 253.391
+  },
+  {
+   "start": 254.141,
+   "sents": [
+    [
+     254.141,
+     256.381,
+     "And one real pair from our table."
+    ],
+    [
+     256.661,
+     259.114,
+     "Euro and sterling at 0.80."
+    ],
+    [
+     259.394,
+     262.295,
+     "One minus 0.80 is 0.20."
+    ],
+    [
+     262.575,
+     264.367,
+     "Doubled, 0.40."
+    ],
+    [
+     264.647,
+     267.506,
+     "The square root is about 0.63."
+    ]
+   ],
+   "end": 267.506
+  },
+  {
+   "start": 268.806,
+   "sents": [
+    [
+     268.806,
+     270.385,
+     "Now, the square root."
+    ],
+    [
+     270.665,
+     277.001,
+     "A proper distance has to obey the triangle rule: going straight from A to C is never longer than going through B."
+    ]
+   ],
+   "end": 277.001
+  },
+  {
+   "start": 277.751,
+   "sents": [
+    [
+     277.751,
+     279.436,
+     "Try a made-up trio."
+    ],
+    [
+     279.716,
+     285.604,
+     "A and B have correlation 0.7, B and C have 0.7, but A and C have zero."
+    ],
+    [
+     285.884,
+     288.935,
+     "That's a perfectly possible set of correlations."
+    ]
+   ],
+   "end": 288.935
+  },
+  {
+   "start": 289.685,
+   "sents": [
+    [
+     289.685,
+     292.458,
+     "Use plain one minus rho as the distance."
+    ],
+    [
+     292.738,
+     297.389,
+     "A to B is 0.3, B to C is 0.3, total 0.6."
+    ],
+    [
+     297.669,
+     299.674,
+     "But straight from A to C is one."
+    ],
+    [
+     299.954,
+     302.471,
+     "The detour is shorter than the straight road."
+    ],
+    [
+     302.751,
+     304.202,
+     "That breaks the rule."
+    ]
+   ],
+   "end": 304.202
+  },
+  {
+   "start": 304.952,
+   "sents": [
+    [
+     304.952,
+     306.851,
+     "Now Mantegna's version."
+    ],
+    [
+     307.131,
+     312.272,
+     "A to B is about 0.77, so the detour is about 1.55."
+    ],
+    [
+     312.552,
+     315.133,
+     "Straight A to C is 1.41."
+    ],
+    [
+     315.413,
+     317.739,
+     "The straight road wins, as it should."
+    ],
+    [
+     318.019,
+     320.045,
+     "Tree-building relies on that."
+    ]
+   ],
+   "end": 320.045
+  },
+  {
+   "start": 321.345,
+   "sents": [
+    [
+     321.345,
+     323.585,
+     "Here's a prediction to test yourself."
+    ],
+    [
+     323.865,
+     328.9,
+     "Euro and sterling have correlation 0.80 and distance 0.63."
+    ],
+    [
+     329.18,
+     334.684,
+     "If the correlation halved to 0.40, would the distance double, to about 1.26?"
+    ],
+    [
+     334.964,
+     336.585,
+     "Pause and decide."
+    ]
+   ],
+   "end": 336.585,
+   "ask": {
+    "q": "EUR–GBP correlation halves from 0.80 to 0.40. Does the distance double from 0.63 to about 1.26?",
+    "at": 336.585,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 345.335,
+   "sents": [
+    [
+     345.335,
+     346.189,
+     "No."
+    ],
+    [
+     346.469,
+     348.687,
+     "It goes to about 1.10."
+    ],
+    [
+     348.967,
+     353.639,
+     "One minus rho goes from 0.2 to 0.6, three times bigger."
+    ],
+    [
+     353.919,
+     360.917,
+     "But the square root of three is about 1.73, so the distance grows about 1.73 times, not two."
+    ]
+   ],
+   "end": 360.917
+  },
+  {
+   "start": 361.667,
+   "sents": [
+    [
+     361.667,
+     363.715,
+     "The curve is bent, not straight."
+    ],
+    [
+     363.995,
+     369.627,
+     "The same change in correlation moves the distance by different amounts depending on where you start."
+    ]
+   ],
+   "end": 369.627
+  },
+  {
+   "start": 370.377,
+   "sents": [
+    [
+     370.377,
+     372.254,
+     "One more point to remember."
+    ],
+    [
+     372.534,
+     378.785,
+     "At 0.90 the distance falls to about 0.45, shorter than any link in our calm table."
+    ],
+    [
+     379.065,
+     380.985,
+     "We'll need that number later."
+    ]
+   ],
+   "end": 380.985
+  },
+  {
+   "start": 382.285,
+   "sents": [
+    [
+     382.285,
+     384.781,
+     "Now work out the distance for every pair."
+    ],
+    [
+     385.061,
+     389.37,
+     "Put each currency on the board as a dot, and draw a line for every pair."
+    ]
+   ],
+   "end": 389.37
+  },
+  {
+   "start": 390.12,
+   "sents": [
+    [
+     390.12,
+     392.659,
+     "Every currency touches every other one."
+    ],
+    [
+     392.939,
+     394.88,
+     "That's called a complete graph."
+    ],
+    [
+     395.16,
+     396.995,
+     "Five dots, ten lines."
+    ]
+   ],
+   "end": 396.995
+  },
+  {
+   "start": 397.745,
+   "sents": [
+    [
+     397.745,
+     401.179,
+     "It's the same table, drawn as lines instead of numbers."
+    ],
+    [
+     401.459,
+     404.745,
+     "Closeness is now well defined, but it's still a tangle."
+    ]
+   ],
+   "end": 404.745
+  },
+  {
+   "start": 405.495,
+   "sents": [
+    [
+     405.495,
+     409.228,
+     "With twenty instruments it would be 190 lines."
+    ],
+    [
+     409.508,
+     411.748,
+     "Nobody sees clusters in that."
+    ],
+    [
+     412.028,
+     415.612,
+     "So the next job is pruning: which few lines do we really need?"
+    ]
+   ],
+   "end": 415.612
+  },
+  {
+   "start": 416.912,
+   "sents": [
+    [
+     416.912,
+     420.219,
+     "A spanning tree is any set of lines that does three things."
+    ],
+    [
+     420.499,
+     422.312,
+     "It touches every dot."
+    ],
+    [
+     422.592,
+     424.107,
+     "It has no loops."
+    ],
+    [
+     424.387,
+     427.949,
+     "And so it uses exactly one line fewer than the number of dots."
+    ]
+   ],
+   "end": 427.949
+  },
+  {
+   "start": 428.699,
+   "sents": [
+    [
+     428.699,
+     430.747,
+     "Five dots, so four lines."
+    ],
+    [
+     431.027,
+     434.441,
+     "Four is the fewest that can still join five dots at all."
+    ]
+   ],
+   "end": 434.441
+  },
+  {
+   "start": 435.191,
+   "sents": [
+    [
+     435.191,
+     437.345,
+     "There are many different spanning trees."
+    ],
+    [
+     437.625,
+     440.911,
+     "Here's one: a simple chain, each dot holding the next."
+    ]
+   ],
+   "end": 440.911
+  },
+  {
+   "start": 441.661,
+   "sents": [
+    [
+     441.661,
+     447.869,
+     "The minimum spanning tree is the one particular spanning tree whose lines add up to the smallest total distance."
+    ]
+   ],
+   "end": 447.869
+  },
+  {
+   "start": 449.169,
+   "sents": [
+    [
+     449.169,
+     451.089,
+     "Back to our five currencies."
+    ],
+    [
+     451.369,
+     456.723,
+     "Apply the formula to all ten correlations, and sort the distances from shortest to longest."
+    ]
+   ],
+   "end": 456.723
+  },
+  {
+   "start": 457.473,
+   "sents": [
+    [
+     457.473,
+     462.913,
+     "The shortest is euro and sterling at 0.63, the pair with the highest correlation."
+    ]
+   ],
+   "end": 462.913
+  },
+  {
+   "start": 463.663,
+   "sents": [
+    [
+     463.663,
+     470.213,
+     "The longest is the Swiss franc and the yen at 1.26, the pair with the lowest correlation, 0.20."
+    ]
+   ],
+   "end": 470.213
+  },
+  {
+   "start": 470.963,
+   "sents": [
+    [
+     470.963,
+     472.477,
+     "Notice the yen."
+    ],
+    [
+     472.757,
+     477.643,
+     "Its distances are all at the long end, between 1.10 and 1.26."
+    ],
+    [
+     477.923,
+     479.373,
+     "Hold that thought."
+    ]
+   ],
+   "end": 479.373
+  },
+  {
+   "start": 480.673,
+   "sents": [
+    [
+     480.673,
+     483.639,
+     "Now build the tree, the way Joseph Kruskal did."
+    ],
+    [
+     483.919,
+     485.775,
+     "Walk down the sorted list."
+    ],
+    [
+     486.055,
+     488.615,
+     "Keep each line, unless it would close a loop."
+    ]
+   ],
+   "end": 488.615
+  },
+  {
+   "start": 489.365,
+   "sents": [
+    [
+     489.365,
+     492.245,
+     "First, euro and sterling, 0.63."
+    ],
+    [
+     492.525,
+     495.49,
+     "Nothing is connected yet, so there's no loop risk."
+    ],
+    [
+     495.77,
+     496.687,
+     "Keep it."
+    ]
+   ],
+   "end": 496.687
+  },
+  {
+   "start": 497.437,
+   "sents": [
+    [
+     497.437,
+     500.723,
+     "Next, euro and Swiss franc, 0.77."
+    ],
+    [
+     501.003,
+     503.264,
+     "That brings the franc into the group."
+    ],
+    [
+     503.544,
+     504.461,
+     "Keep it."
+    ]
+   ],
+   "end": 504.461
+  },
+  {
+   "start": 505.211,
+   "sents": [
+    [
+     505.211,
+     509.009,
+     "Third on the list is sterling and franc, 0.89."
+    ],
+    [
+     509.289,
+     511.891,
+     "It's shorter than lots of lines further down."
+    ],
+    [
+     512.171,
+     513.729,
+     "Keep it or skip it?"
+    ],
+    [
+     514.009,
+     515.63,
+     "Pause and decide."
+    ]
+   ],
+   "end": 515.63,
+   "ask": {
+    "q": "Next is GBP–CHF at 0.89. Both are already joined through EUR. Keep it or skip it?",
+    "at": 515.63,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 524.38,
+   "sents": [
+    [
+     524.38,
+     525.361,
+     "Skip it."
+    ],
+    [
+     525.641,
+     529.183,
+     "Sterling and the franc can already reach each other through the euro."
+    ],
+    [
+     529.463,
+     534.796,
+     "Adding it would close the euro, sterling, franc triangle, a loop, and join no new currency."
+    ],
+    [
+     535.076,
+     537.124,
+     "How short it is doesn't matter."
+    ]
+   ],
+   "end": 537.124
+  },
+  {
+   "start": 538.424,
+   "sents": [
+    [
+     538.424,
+     540.024,
+     "Here's where we were."
+    ],
+    [
+     540.304,
+     543.589,
+     "Next on the list is euro and Aussie dollar, at 1.00."
+    ],
+    [
+     543.869,
+     546.557,
+     "The Aussie isn't connected yet, so keep it."
+    ]
+   ],
+   "end": 546.557
+  },
+  {
+   "start": 547.307,
+   "sents": [
+    [
+     547.307,
+     549.931,
+     "Sterling and Aussie, 1.05."
+    ],
+    [
+     550.211,
+     553.262,
+     "Both are already in the group, so it would close a loop."
+    ],
+    [
+     553.542,
+     554.353,
+     "Skip."
+    ]
+   ],
+   "end": 554.353
+  },
+  {
+   "start": 555.103,
+   "sents": [
+    [
+     555.103,
+     557.215,
+     "Yen and Aussie, 1.10."
+    ],
+    [
+     557.495,
+     560.225,
+     "The yen is the last one outside, so keep it."
+    ],
+    [
+     560.505,
+     562.937,
+     "That's four lines for five currencies."
+    ],
+    [
+     563.217,
+     564.049,
+     "Done."
+    ]
+   ],
+   "end": 564.049
+  },
+  {
+   "start": 564.799,
+   "sents": [
+    [
+     564.799,
+     566.869,
+     "Add up the four kept lines."
+    ],
+    [
+     567.149,
+     573.058,
+     "0.63, plus 0.77, plus 1.00, plus 1.10, is 3.50."
+    ],
+    [
+     573.338,
+     576.218,
+     "No other spanning tree of these five is shorter."
+    ]
+   ],
+   "end": 576.218
+  },
+  {
+   "start": 577.518,
+   "sents": [
+    [
+     577.518,
+     580.142,
+     "There's a second recipe, from Robert Prim."
+    ],
+    [
+     580.422,
+     584.923,
+     "Instead of sorting everything first, start from one currency and grow outward."
+    ]
+   ],
+   "end": 584.923
+  },
+  {
+   "start": 585.673,
+   "sents": [
+    [
+     585.673,
+     587.209,
+     "Start at the euro."
+    ],
+    [
+     587.489,
+     590.668,
+     "Its nearest neighbour is sterling, 0.63."
+    ],
+    [
+     590.948,
+     595.236,
+     "Then the nearest outsider to the group is the franc, 0.77."
+    ],
+    [
+     595.516,
+     597.244,
+     "Then the Aussie, 1.00."
+    ],
+    [
+     597.524,
+     600.255,
+     "Then the yen, through the Aussie, 1.10."
+    ]
+   ],
+   "end": 600.255
+  },
+  {
+   "start": 601.005,
+   "sents": [
+    [
+     601.005,
+     602.882,
+     "Same tree as Kruskal's."
+    ],
+    [
+     603.162,
+     606.874,
+     "Here you get the same four lines whichever currency you start from."
+    ]
+   ],
+   "end": 606.874
+  },
+  {
+   "start": 607.624,
+   "sents": [
+    [
+     607.624,
+     609.693,
+     "Both recipes are greedy."
+    ],
+    [
+     609.973,
+     613.493,
+     "They grab the cheapest choice in front of them and never go back."
+    ],
+    [
+     613.773,
+     617.101,
+     "For most problems, greedy just gives a decent answer."
+    ],
+    [
+     617.381,
+     620.859,
+     "For spanning trees it's proven to give the very best one."
+    ]
+   ],
+   "end": 620.859
+  },
+  {
+   "start": 622.159,
+   "sents": [
+    [
+     622.159,
+     623.929,
+     "Here's the finished tree."
+    ],
+    [
+     624.209,
+     626.897,
+     "Now count the lines that touch each currency."
+    ],
+    [
+     627.177,
+     628.884,
+     "Which one is the hub?"
+    ],
+    [
+     629.164,
+     630.785,
+     "Pause and decide."
+    ]
+   ],
+   "end": 630.785,
+   "ask": {
+    "q": "Count the tree lines touching each currency. Which one is the hub?",
+    "at": 630.785,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 638.535,
+   "sents": [
+    [
+     638.535,
+     639.602,
+     "The euro."
+    ],
+    [
+     639.882,
+     642.037,
+     "Three of the four lines touch it."
+    ],
+    [
+     642.317,
+     644.855,
+     "It's the structural centre of this basket."
+    ]
+   ],
+   "end": 644.855
+  },
+  {
+   "start": 645.605,
+   "sents": [
+    [
+     645.605,
+     647.867,
+     "And the yen doesn't touch the hub at all."
+    ],
+    [
+     648.147,
+     652.349,
+     "It hangs off the Aussie dollar, by the longest line in the tree, 1.10."
+    ]
+   ],
+   "end": 652.349
+  },
+  {
+   "start": 653.099,
+   "sents": [
+    [
+     653.099,
+     654.849,
+     "The table did hold this."
+    ],
+    [
+     655.129,
+     662.553,
+     "The yen's correlations are the lowest, 0.20 to 0.40, against 0.35 to 0.80 among the others."
+    ],
+    [
+     662.833,
+     664.859,
+     "But it's buried in ten numbers."
+    ],
+    [
+     665.139,
+     666.718,
+     "The tree makes you see it."
+    ]
+   ],
+   "end": 666.718
+  },
+  {
+   "start": 668.018,
+   "sents": [
+    [
+     668.018,
+     669.383,
+     "Here's a use."
+    ],
+    [
+     669.663,
+     676.682,
+     "A desk holds positions in the euro, sterling, the franc and the Aussie dollar, and is thinking of adding the yen to diversify."
+    ]
+   ],
+   "end": 676.682
+  },
+  {
+   "start": 677.432,
+   "sents": [
+    [
+     677.432,
+     679.821,
+     "The tree gives a fast, honest read."
+    ],
+    [
+     680.101,
+     683.365,
+     "The yen's only way in is one long line through the Aussie."
+    ],
+    [
+     683.645,
+     686.909,
+     "It really is the most distinct currency in the basket."
+    ]
+   ],
+   "end": 686.909
+  },
+  {
+   "start": 687.659,
+   "sents": [
+    [
+     687.659,
+     690.987,
+     "That's a real diversification argument about structure."
+    ],
+    [
+     691.267,
+     695.235,
+     "But it isn't evidence that adding the yen gives a better return for the risk."
+    ],
+    [
+     695.515,
+     698.886,
+     "That still needs a proper test of the whole book, with costs."
+    ]
+   ],
+   "end": 698.886
+  },
+  {
+   "start": 699.636,
+   "sents": [
+    [
+     699.636,
+     702.516,
+     "A picture of the backbone tells you about structure."
+    ],
+    [
+     702.796,
+     704.823,
+     "It doesn't replace a backtest."
+    ]
+   ],
+   "end": 704.823
+  },
+  {
+   "start": 706.123,
+   "sents": [
+    [
+     706.123,
+     708.0,
+     "Now a real episode."
+    ],
+    [
+     708.28,
+     715.107,
+     "As COVID-19 spread in March 2020, the outlook for earnings, credit and funding collapsed together."
+    ],
+    [
+     715.387,
+     721.403,
+     "The S&P 500 fell about a third from its February peak to its low on 23 March."
+    ]
+   ],
+   "end": 721.403
+  },
+  {
+   "start": 722.153,
+   "sents": [
+    [
+     722.153,
+     729.022,
+     "The VIX, a measure of expected stock market swings, closed at a record 82.69 on 16 March."
+    ]
+   ],
+   "end": 729.022
+  },
+  {
+   "start": 729.772,
+   "sents": [
+    [
+     729.772,
+     731.948,
+     "Then the selling spread to the hedges."
+    ],
+    [
+     732.228,
+     736.388,
+     "Leveraged funds faced margin calls and investors pulled money out."
+    ],
+    [
+     736.668,
+     739.697,
+     "Both needed cash, preferably dollars, right away."
+    ]
+   ],
+   "end": 739.697
+  },
+  {
+   "start": 740.447,
+   "sents": [
+    [
+     740.447,
+     744.799,
+     "So they sold what could still be sold, including US Treasuries and gold."
+    ],
+    [
+     745.079,
+     749.901,
+     "Long Treasury yields rose while stocks fell, gold fell with stocks, and the dollar surged."
+    ]
+   ],
+   "end": 749.901
+  },
+  {
+   "start": 750.651,
+   "sents": [
+    [
+     750.651,
+     761.253,
+     "The Federal Reserve cut rates to zero on 15 March, bought Treasuries in very large amounts, widened its dollar swap lines, and on 23 March made its purchases open-ended."
+    ],
+    [
+     761.533,
+     764.861,
+     "Only then did the old relationships start to come back."
+    ]
+   ],
+   "end": 764.861
+  },
+  {
+   "start": 766.161,
+   "sents": [
+    [
+     766.161,
+     768.039,
+     "Put that through our formula."
+    ],
+    [
+     768.319,
+     772.265,
+     "When everything is sold together, correlations climb toward one."
+    ],
+    [
+     772.545,
+     776.471,
+     "Suppose every correlation in our basket went to 0.9."
+    ],
+    [
+     776.751,
+     778.287,
+     "What's each distance?"
+    ],
+    [
+     778.567,
+     780.252,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 780.252,
+   "ask": {
+    "q": "Every correlation goes to 0.9. What is each distance √(2(1 − 0.9))?",
+    "at": 780.252,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 789.002,
+   "sents": [
+    [
+     789.002,
+     792.01,
+     "One minus 0.9 is 0.1."
+    ],
+    [
+     792.29,
+     794.082,
+     "Doubled, 0.2."
+    ],
+    [
+     794.362,
+     797.221,
+     "The square root is about 0.45."
+    ],
+    [
+     797.501,
+     803.538,
+     "Every single line is now shorter than the tightest calm link, euro and sterling at 0.63."
+    ]
+   ],
+   "end": 803.538
+  },
+  {
+   "start": 804.288,
+   "sents": [
+    [
+     804.288,
+     806.485,
+     "The hub and the outlier are gone."
+    ],
+    [
+     806.765,
+     809.453,
+     "The whole tree collapses toward one clump."
+    ]
+   ],
+   "end": 809.453
+  },
+  {
+   "start": 810.203,
+   "sents": [
+    [
+     810.203,
+     812.017,
+     "And notice who moved."
+    ],
+    [
+     812.297,
+     818.825,
+     "The far-away currencies, the diversifiers, moved in, at exactly the moment the book needed them to stay away."
+    ]
+   ],
+   "end": 818.825
+  },
+  {
+   "start": 820.125,
+   "sents": [
+    [
+     820.125,
+     821.746,
+     "Here's the weak spot."
+    ],
+    [
+     822.026,
+     826.698,
+     "The tree is built from one correlation table, measured over a past window of days."
+    ],
+    [
+     826.978,
+     831.415,
+     "It quietly assumes those correlations hold until the window rolls on."
+    ]
+   ],
+   "end": 831.415
+  },
+  {
+   "start": 832.165,
+   "sents": [
+    [
+     832.165,
+     837.371,
+     "In March 2020 the common need for cash hit every asset in the same week."
+    ],
+    [
+     837.651,
+     840.595,
+     "That's a change faster than any window can track."
+    ],
+    [
+     840.875,
+     845.632,
+     "A tree built on January's data described a market that was gone by mid March."
+    ]
+   ],
+   "end": 845.632
+  },
+  {
+   "start": 846.382,
+   "sents": [
+    [
+     846.382,
+     848.771,
+     "The lesson turns this into a drill."
+    ],
+    [
+     849.051,
+     852.913,
+     "It's 16 March, and your calm tree says the yen is far away."
+    ],
+    [
+     853.193,
+     856.051,
+     "Trusting it fails: the outlier has moved in."
+    ],
+    [
+     856.331,
+     860.385,
+     "A full year of data is steadier only because it's mostly calm."
+    ],
+    [
+     860.665,
+     863.395,
+     "And Treasuries and gold were being sold too."
+    ]
+   ],
+   "end": 863.395
+  },
+  {
+   "start": 864.145,
+   "sents": [
+    [
+     864.145,
+     872.124,
+     "The lesson's reading: assume the distances have collapsed, and treat the book as closer to one trade until you can measure again on recent days."
+    ],
+    [
+     872.404,
+     874.793,
+     "The calm tree is not the crisis tree."
+    ]
+   ],
+   "end": 874.793
+  },
+  {
+   "start": 876.093,
+   "sents": [
+    [
+     876.093,
+     882.344,
+     "Mantegna's 1999 paper used stocks in the Dow Jones Industrial Average."
+    ],
+    [
+     882.624,
+     887.723,
+     "With no industry labels fed in, the tree grouped tech stocks with tech, and banks with banks."
+    ],
+    [
+     888.003,
+     890.648,
+     "It discovered the sectors from prices alone."
+    ]
+   ],
+   "end": 890.648
+  },
+  {
+   "start": 891.398,
+   "sents": [
+    [
+     891.398,
+     893.489,
+     "That's a stock market result."
+    ],
+    [
+     893.769,
+     899.251,
+     "Running it on currencies is a natural extension, since the maths doesn't care about the asset."
+    ],
+    [
+     899.531,
+     904.438,
+     "But nobody has checked here whether a currency tree finds anything as clean or useful."
+    ]
+   ],
+   "end": 904.438
+  },
+  {
+   "start": 905.188,
+   "sents": [
+    [
+     905.188,
+     907.577,
+     "Practitioners use it in a few ways."
+    ],
+    [
+     907.857,
+     913.169,
+     "It's often drawn next to a dendrogram, a family tree made by merging the closest clusters."
+    ],
+    [
+     913.449,
+     918.505,
+     "It's a quick diversification check: one long chain looks very different from a dense hub."
+    ],
+    [
+     918.785,
+     924.161,
+     "And some track how the tree's shape changes, since it flattens toward one hub in stressed markets."
+    ]
+   ],
+   "end": 924.161
+  },
+  {
+   "start": 924.911,
+   "sents": [
+    [
+     924.911,
+     927.237,
+     "And it isn't a rival to PCA."
+    ],
+    [
+     927.517,
+     930.994,
+     "PCA asks how many independent bets you really have."
+    ],
+    [
+     931.274,
+     935.093,
+     "The tree asks which pairs are closest, and how everything connects."
+    ],
+    [
+     935.373,
+     937.442,
+     "Same table, different questions."
+    ]
+   ],
+   "end": 937.442
+  },
+  {
+   "start": 938.742,
+   "sents": [
+    [
+     938.742,
+     940.662,
+     "Four ways this goes wrong."
+    ],
+    [
+     940.942,
+     942.969,
+     "One: treating the tree as fixed."
+    ],
+    [
+     943.249,
+     949.35,
+     "It's built on one window, and a calm tree and a crisis tree can disagree about which currency is the hub."
+    ]
+   ],
+   "end": 949.35
+  },
+  {
+   "start": 950.1,
+   "sents": [
+    [
+     950.1,
+     953.535,
+     "Two: confusing a natural extension with a proven one."
+    ],
+    [
+     953.815,
+     958.828,
+     "The currency version runs correctly, but whether it means anything is a separate question."
+    ]
+   ],
+   "end": 958.828
+  },
+  {
+   "start": 959.578,
+   "sents": [
+    [
+     959.578,
+     961.733,
+     "Three: reading hops as closeness."
+    ],
+    [
+     962.013,
+     965.682,
+     "A currency two lines from the hub isn't half as correlated."
+    ],
+    [
+     965.962,
+     969.653,
+     "The tree throws away the exact value of every line it dropped."
+    ],
+    [
+     969.933,
+     972.727,
+     "For a pair's real number, go back to the table."
+    ]
+   ],
+   "end": 972.727
+  },
+  {
+   "start": 973.477,
+   "sents": [
+    [
+     973.477,
+     975.632,
+     "Four: small baskets are touchy."
+    ],
+    [
+     975.912,
+     983.187,
+     "With few currencies and a short history, two lines of nearly equal length can swap places with only a small change in the data."
+    ]
+   ],
+   "end": 983.187
+  },
+  {
+   "start": 983.937,
+   "sents": [
+    [
+     983.937,
+     986.134,
+     "One correction to the lesson here."
+    ],
+    [
+     986.414,
+     991.427,
+     "Its example pairs sterling and franc, 0.89, against euro and Aussie, 1.00."
+    ],
+    [
+     991.707,
+     998.534,
+     "Those two can't swap: sterling and franc would only get in by beating the euro and franc line, at 0.77."
+    ]
+   ],
+   "end": 998.534
+  },
+  {
+   "start": 999.284,
+   "sents": [
+    [
+     999.284,
+     1004.767,
+     "The real near-tie is euro and Aussie at 1.00 against sterling and Aussie at 1.05."
+    ],
+    [
+     1005.047,
+     1007.265,
+     "Both compete to bring the Aussie in."
+    ],
+    [
+     1007.545,
+     1016.697,
+     "Nudge the sterling and Aussie correlation from 0.45 to 0.52, its distance drops to 0.98, and the tree swaps that line."
+    ]
+   ],
+   "end": 1016.697
+  },
+  {
+   "start": 1017.997,
+   "sents": [
+    [
+     1017.997,
+     1020.429,
+     "Now, what this desk has actually tested."
+    ],
+    [
+     1020.709,
+     1022.587,
+     "The tree itself: nothing."
+    ],
+    [
+     1022.867,
+     1026.963,
+     "No minimum spanning tree is built here, and no tree has been tested."
+    ]
+   ],
+   "end": 1026.963
+  },
+  {
+   "start": 1027.713,
+   "sents": [
+    [
+     1027.713,
+     1031.382,
+     "One update to the lesson's badge, which says none of this is built."
+    ],
+    [
+     1031.662,
+     1033.155,
+     "The distance is."
+    ],
+    [
+     1033.435,
+     1040.859,
+     "The terminal's network view places markets at exactly this distance from each other, but only as a picture, never as a forecast."
+    ]
+   ],
+   "end": 1040.859
+  },
+  {
+   "start": 1041.609,
+   "sents": [
+    [
+     1041.609,
+     1044.361,
+     "The lesson's nearest test is about breadth."
+    ],
+    [
+     1044.641,
+     1058.273,
+     "On days when all six stock indices fell together, the next week ran wider: S&P 500 by 0.31 ATR [0.17, 0.45], from 1,002 days since 2008."
+    ],
+    [
+     1058.553,
+     1059.833,
+     "That held up."
+    ],
+    [
+     1060.113,
+     1063.655,
+     "But direction a week later was just the ordinary drift."
+    ],
+    [
+     1063.935,
+     1066.111,
+     "It's a range fact, not a call."
+    ]
+   ],
+   "end": 1066.111
+  },
+  {
+   "start": 1066.861,
+   "sents": [
+    [
+     1066.861,
+     1072.621,
+     "The opposite state, stocks spread far apart while the index stays calm, wasn't followed by a wider week."
+    ],
+    [
+     1072.901,
+     1074.266,
+     "Nothing found."
+    ],
+    [
+     1074.546,
+     1080.903,
+     "Its numbers were re-run on 28 November: 70 setups now, not the lesson's 68, and still nothing."
+    ]
+   ],
+   "end": 1080.903
+  },
+  {
+   "start": 1081.653,
+   "sents": [
+    [
+     1081.653,
+     1084.491,
+     "Both are stock index tests, not tree tests."
+    ],
+    [
+     1084.771,
+     1091.128,
+     "A related network test, on how tightly ten markets were connected, didn't predict the next day's range either."
+    ]
+   ],
+   "end": 1091.128
+  },
+  {
+   "start": 1092.428,
+   "sents": [
+    [
+     1092.428,
+     1093.644,
+     "Let's recap."
+    ],
+    [
+     1093.924,
+     1096.761,
+     "Correlation runs the wrong way for a distance."
+    ],
+    [
+     1097.041,
+     1103.505,
+     "Mantegna's formula flips it: zero for identical, 1.41 for unrelated, two for opposites."
+    ]
+   ],
+   "end": 1103.505
+  },
+  {
+   "start": 1104.255,
+   "sents": [
+    [
+     1104.255,
+     1109.098,
+     "The minimum spanning tree keeps the shortest lines that join everyone with no loops."
+    ],
+    [
+     1109.378,
+     1112.685,
+     "Kruskal and Prim both find it, greedily, and provably."
+    ],
+    [
+     1112.965,
+     1116.25,
+     "Ours showed the euro as hub and the yen as outlier."
+    ]
+   ],
+   "end": 1116.25
+  },
+  {
+   "start": 1117.0,
+   "sents": [
+    [
+     1117.0,
+     1121.117,
+     "It's a picture, not a backtest, and the calm tree is not the crisis tree."
+    ],
+    [
+     1121.397,
+     1125.173,
+     "When correlations rush toward one, every distance shrinks together."
+    ]
+   ],
+   "end": 1125.173
+  },
+  {
+   "start": 1125.923,
+   "sents": [
+    [
+     1125.923,
+     1132.515,
+     "The full lesson has a live calculator and practice rounds, and Systemic Risk and Contagion Networks comes next."
+    ],
+    [
+     1132.795,
+     1134.225,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1134.225
+  }
+ ]
+}

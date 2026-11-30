@@ -1,0 +1,1972 @@
+{
+ "slug": "collateral-margin-repo-markets",
+ "hash": "d552f195",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1208.427,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.211,
+     "Every leveraged position, and every derivatives trade, sits on plumbing most people never see."
+    ],
+    [
+     8.491,
+     10.432,
+     "When it works, it's invisible."
+    ],
+    [
+     10.712,
+     12.931,
+     "When it backs up, it sets prices."
+    ]
+   ],
+   "end": 12.931
+  },
+  {
+   "start": 13.681,
+   "sents": [
+    [
+     13.681,
+     16.689,
+     "This class is about three pieces of that machinery."
+    ],
+    [
+     16.969,
+     22.473,
+     "First, margin: how much of a buffer has to sit against a position, before and after it moves."
+    ]
+   ],
+   "end": 22.473
+  },
+  {
+   "start": 23.223,
+   "sents": [
+    [
+     23.223,
+     29.111,
+     "Second, haircuts: how much a piece of collateral is actually trusted to be worth if it has to be sold."
+    ],
+    [
+     29.391,
+     32.612,
+     "Collateral is anything posted to guarantee a promise."
+    ]
+   ],
+   "end": 32.612
+  },
+  {
+   "start": 33.362,
+   "sents": [
+    [
+     33.362,
+     40.103,
+     "Third, repo: how a dealer, a firm that holds bonds to trade them, funds that pile of bonds overnight, day after day."
+    ]
+   ],
+   "end": 40.103
+  },
+  {
+   "start": 40.853,
+   "sents": [
+    [
+     40.853,
+     43.435,
+     "The swap curves class already leaned on this."
+    ],
+    [
+     43.715,
+     46.552,
+     "It discounted collateralised trades at SOFR."
+    ],
+    [
+     46.832,
+     50.629,
+     "Today you'll see that SOFR is built directly from the repo market."
+    ]
+   ],
+   "end": 50.629
+  },
+  {
+   "start": 51.929,
+   "sents": [
+    [
+     51.929,
+     53.401,
+     "Start with a picture."
+    ],
+    [
+     53.681,
+     55.473,
+     "Imagine a pawn shop."
+    ],
+    [
+     55.753,
+     58.676,
+     "You leave an item, the shop lends you cash against it."
+    ]
+   ],
+   "end": 58.676
+  },
+  {
+   "start": 59.426,
+   "sents": [
+    [
+     59.426,
+     61.09,
+     "But this shop is strict."
+    ],
+    [
+     61.37,
+     64.122,
+     "Every single day, it re-values your item."
+    ],
+    [
+     64.402,
+     67.709,
+     "If the value dropped today, it asks you for a bit more cash."
+    ],
+    [
+     67.989,
+     70.719,
+     "That daily top-up is variation margin."
+    ]
+   ],
+   "end": 70.719
+  },
+  {
+   "start": 71.469,
+   "sents": [
+    [
+     71.469,
+     77.933,
+     "On day one it also asks for an extra cushion up front, in case the value swings hard before it could re-sell."
+    ],
+    [
+     78.213,
+     80.347,
+     "That cushion is initial margin."
+    ]
+   ],
+   "end": 80.347
+  },
+  {
+   "start": 81.097,
+   "sents": [
+    [
+     81.097,
+     84.126,
+     "And it never values your item at full sticker price."
+    ],
+    [
+     84.406,
+     87.179,
+     "A shaky, hard-to-sell item counts for less."
+    ],
+    [
+     87.459,
+     89.571,
+     "That discount is the haircut."
+    ]
+   ],
+   "end": 89.571
+  },
+  {
+   "start": 90.321,
+   "sents": [
+    [
+     90.321,
+     96.145,
+     "Repo is the shop's own funding trick: it sells something tonight and buys it back tomorrow for a little more."
+    ]
+   ],
+   "end": 96.145
+  },
+  {
+   "start": 97.445,
+   "sents": [
+    [
+     97.445,
+     99.728,
+     "These two get mixed up all the time."
+    ],
+    [
+     100.008,
+     102.099,
+     "But they answer different questions."
+    ]
+   ],
+   "end": 102.099
+  },
+  {
+   "start": 102.849,
+   "sents": [
+    [
+     102.849,
+     109.227,
+     "Initial margin, or IM, asks: how big a buffer do we need against what could go wrong before we can react?"
+    ],
+    [
+     109.507,
+     110.809,
+     "It looks forward."
+    ]
+   ],
+   "end": 110.809
+  },
+  {
+   "start": 111.559,
+   "sents": [
+    [
+     111.559,
+     118.108,
+     "Variation margin, or VM, asks: how much has this position's value already moved since we last settled?"
+    ],
+    [
+     118.388,
+     119.689,
+     "It looks backward."
+    ]
+   ],
+   "end": 119.689
+  },
+  {
+   "start": 120.439,
+   "sents": [
+    [
+     120.439,
+     122.295,
+     "Think of renting a flat."
+    ],
+    [
+     122.575,
+     127.738,
+     "The security deposit is initial margin, set aside in case something breaks later."
+    ],
+    [
+     128.018,
+     132.263,
+     "The rent is variation margin, paying for a month you've already lived there."
+    ]
+   ],
+   "end": 132.263
+  },
+  {
+   "start": 133.013,
+   "sents": [
+    [
+     133.013,
+     134.997,
+     "Here's a self-test question."
+    ],
+    [
+     135.277,
+     141.144,
+     "In one line each, what does initial margin protect against, and what does variation margin settle?"
+    ],
+    [
+     141.424,
+     143.045,
+     "Pause and decide."
+    ]
+   ],
+   "end": 143.045,
+   "ask": {
+    "q": "In one line each: what does initial margin protect against, and what does variation margin settle?",
+    "at": 143.045,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 151.795,
+   "sents": [
+    [
+     151.795,
+     155.55,
+     "Initial margin buffers the future: a loss that might happen."
+    ],
+    [
+     155.83,
+     160.502,
+     "Variation margin settles the past: a gain or loss that already happened."
+    ],
+    [
+     160.782,
+     164.11,
+     "IM buffers the future; VM settles the past."
+    ],
+    [
+     164.39,
+     167.377,
+     "Mixing them up is the most common pitfall of all."
+    ]
+   ],
+   "end": 167.377
+  },
+  {
+   "start": 168.677,
+   "sents": [
+    [
+     168.677,
+     174.159,
+     "Variation margin is swapped often, commonly daily, and intraday for very jumpy positions."
+    ],
+    [
+     174.439,
+     178.493,
+     "It's usually cash, equal to the change in value since the last swap."
+    ]
+   ],
+   "end": 178.493
+  },
+  {
+   "start": 179.243,
+   "sents": [
+    [
+     179.243,
+     181.547,
+     "If your side gained, you receive it."
+    ],
+    [
+     181.827,
+     183.405,
+     "If it lost, you pay."
+    ],
+    [
+     183.685,
+     188.549,
+     "So each side's exposure to the other drops back close to zero at every exchange."
+    ]
+   ],
+   "end": 188.549
+  },
+  {
+   "start": 189.299,
+   "sents": [
+    [
+     189.299,
+     192.563,
+     "Initial margin is posted when the position opens."
+    ],
+    [
+     192.843,
+     200.843,
+     "It covers the loss that could build up between the last variation margin payment and the moment a defaulter's position can actually be closed out."
+    ]
+   ],
+   "end": 200.843
+  },
+  {
+   "start": 201.593,
+   "sents": [
+    [
+     201.593,
+     204.985,
+     "The industry calls that window the margin period of risk."
+    ],
+    [
+     205.265,
+     209.767,
+     "When the position is closed, initial margin comes back, minus any losses."
+    ]
+   ],
+   "end": 209.767
+  },
+  {
+   "start": 211.067,
+   "sents": [
+    [
+     211.067,
+     212.965,
+     "How much initial margin?"
+    ],
+    [
+     213.245,
+     214.973,
+     "Firms don't each guess."
+    ],
+    [
+     215.253,
+     217.664,
+     "Two standard methods do the sizing."
+    ],
+    [
+     217.944,
+     220.781,
+     "We'll name them without deriving their insides."
+    ]
+   ],
+   "end": 220.781
+  },
+  {
+   "start": 221.531,
+   "sents": [
+    [
+     221.531,
+     229.254,
+     "SPAN, the Standard Portfolio Analysis of Risk, was built by CME, a futures exchange, in the 1980s."
+    ],
+    [
+     229.534,
+     235.571,
+     "It tests a portfolio against a grid of price and volatility shifts, and looks for the worst plausible loss."
+    ]
+   ],
+   "end": 235.571
+  },
+  {
+   "start": 236.321,
+   "sents": [
+    [
+     236.321,
+     241.121,
+     "It has long been the most widely used method for exchange-traded futures and options."
+    ],
+    [
+     241.401,
+     248.783,
+     "Many clearing houses for cleared swaps now use VaR models instead, and CME is moving to a successor, SPAN 2."
+    ]
+   ],
+   "end": 248.783
+  },
+  {
+   "start": 249.533,
+   "sents": [
+    [
+     249.533,
+     257.383,
+     "ISDA SIMM, the Standard Initial Margin Model, is for derivatives traded privately between two firms, not through a clearing house."
+    ],
+    [
+     257.663,
+     262.442,
+     "It works from the portfolio's sensitivities, sorted into buckets by risk type."
+    ]
+   ],
+   "end": 262.442
+  },
+  {
+   "start": 263.192,
+   "sents": [
+    [
+     263.192,
+     269.336,
+     "Big firms use it to meet the global uncleared-margin rules that followed the 2008 crisis."
+    ],
+    [
+     269.616,
+     272.496,
+     "The rules require the margin, not this model."
+    ]
+   ],
+   "end": 272.496
+  },
+  {
+   "start": 273.246,
+   "sents": [
+    [
+     273.246,
+     276.467,
+     "The pitfall is treating them as two names for one thing."
+    ],
+    [
+     276.747,
+     280.566,
+     "They serve two different parts of the market: cleared and bilateral."
+    ]
+   ],
+   "end": 280.566
+  },
+  {
+   "start": 281.866,
+   "sents": [
+    [
+     281.866,
+     283.274,
+     "Now haircuts."
+    ],
+    [
+     283.554,
+     290.167,
+     "A haircut is the percentage knocked off collateral's market value, when deciding how much of a requirement it can cover."
+    ]
+   ],
+   "end": 290.167
+  },
+  {
+   "start": 290.917,
+   "sents": [
+    [
+     290.917,
+     292.539,
+     "Back to the pawn shop."
+    ],
+    [
+     292.819,
+     298.579,
+     "Your guitar is worth $500, but they'll only lend $450 against it."
+    ],
+    [
+     298.859,
+     301.973,
+     "Not because it isn't worth $500 today."
+    ],
+    [
+     302.253,
+     305.795,
+     "Because if you never come back, they may have to sell it in a hurry."
+    ]
+   ],
+   "end": 305.795
+  },
+  {
+   "start": 306.545,
+   "sents": [
+    [
+     306.545,
+     309.361,
+     "Two separate risks justify that discount."
+    ],
+    [
+     309.641,
+     313.737,
+     "One: the collateral's own price could fall between valuing it and selling it."
+    ]
+   ],
+   "end": 313.737
+  },
+  {
+   "start": 314.487,
+   "sents": [
+    [
+     314.487,
+     322.273,
+     "Two: even at a fair price, selling quickly takes time, maybe alongside other forced sellers, and the selling itself can push the price down."
+    ]
+   ],
+   "end": 322.273
+  },
+  {
+   "start": 323.573,
+   "sents": [
+    [
+     323.573,
+     325.387,
+     "The formula is simple."
+    ],
+    [
+     325.667,
+     327.565,
+     "Start with the market value."
+    ]
+   ],
+   "end": 327.565
+  },
+  {
+   "start": 328.315,
+   "sents": [
+    [
+     328.315,
+     331.067,
+     "Then multiply by one minus the haircut."
+    ],
+    [
+     331.347,
+     334.142,
+     "The bigger the haircut, the less of the value counts."
+    ]
+   ],
+   "end": 334.142
+  },
+  {
+   "start": 334.892,
+   "sents": [
+    [
+     334.892,
+     336.876,
+     "Here's a self-test question."
+    ],
+    [
+     337.156,
+     343.641,
+     "Someone posts $100 of a volatile corporate bond, and the receiver applies a 5% haircut."
+    ],
+    [
+     343.921,
+     345.735,
+     "How much does it count for?"
+    ],
+    [
+     346.015,
+     347.7,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 347.7,
+   "ask": {
+    "q": "$100 of a bond with a 5% haircut. How much does it count for as collateral?",
+    "at": 347.7,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 356.45,
+   "sents": [
+    [
+     356.45,
+     361.719,
+     "It counts as $100 times 0.95, which is $95."
+    ],
+    [
+     361.999,
+     365.327,
+     "The missing $5 is the receiver's own protection."
+    ]
+   ],
+   "end": 365.327
+  },
+  {
+   "start": 366.077,
+   "sents": [
+    [
+     366.077,
+     367.4,
+     "Flip it round."
+    ],
+    [
+     367.68,
+     381.205,
+     "To cover a full $100 requirement with only this bond, you'd need to post about $105.26 of it, because $105.26 times 0.95 is about $100."
+    ]
+   ],
+   "end": 381.205
+  },
+  {
+   "start": 382.505,
+   "sents": [
+    [
+     382.505,
+     384.959,
+     "Haircuts aren't the same for every asset."
+    ],
+    [
+     385.239,
+     391.745,
+     "They scale with how volatile and how easy to sell the collateral is, because that's exactly the risk they price."
+    ]
+   ],
+   "end": 391.745
+  },
+  {
+   "start": 392.495,
+   "sents": [
+    [
+     392.495,
+     398.362,
+     "Cash and short-dated government bonds from the big G7 economies: roughly nought to two percent."
+    ],
+    [
+     398.642,
+     400.818,
+     "Very liquid, not very jumpy."
+    ]
+   ],
+   "end": 400.818
+  },
+  {
+   "start": 401.568,
+   "sents": [
+    [
+     401.568,
+     405.387,
+     "Investment-grade corporate bonds: roughly five to ten percent."
+    ],
+    [
+     405.667,
+     407.864,
+     "More price risk, harder to sell."
+    ]
+   ],
+   "end": 407.864
+  },
+  {
+   "start": 408.614,
+   "sents": [
+    [
+     408.614,
+     411.046,
+     "Listed shares: fifteen percent or more."
+    ],
+    [
+     411.326,
+     412.947,
+     "Much more volatile."
+    ]
+   ],
+   "end": 412.947
+  },
+  {
+   "start": 413.697,
+   "sents": [
+    [
+     413.697,
+     417.815,
+     "These are rough, order-of-magnitude figures, not a universal table."
+    ],
+    [
+     418.095,
+     422.745,
+     "Real schedules vary by counterparty, term, credit rating and regulator."
+    ],
+    [
+     423.025,
+     427.676,
+     "Using a Treasury-sized haircut on a share would badly understate the buffer needed."
+    ],
+    [
+     427.956,
+     429.855,
+     "That is a common pitfall."
+    ]
+   ],
+   "end": 429.855
+  },
+  {
+   "start": 431.155,
+   "sents": [
+    [
+     431.155,
+     433.757,
+     "Now repo, short for repurchase agreement."
+    ],
+    [
+     434.037,
+     441.12,
+     "Picture selling your bike to a friend today for $100, agreeing to buy it back tomorrow for $100.05."
+    ]
+   ],
+   "end": 441.12
+  },
+  {
+   "start": 441.87,
+   "sents": [
+    [
+     441.87,
+     443.705,
+     "On paper, two sales."
+    ],
+    [
+     443.985,
+     452.049,
+     "In reality, your friend lent you $100 overnight and charged 5 cents interest, holding the bike as a guarantee the whole time."
+    ]
+   ],
+   "end": 452.049
+  },
+  {
+   "start": 452.799,
+   "sents": [
+    [
+     452.799,
+     460.991,
+     "In markets, one party sells a security today, with a binding agreement to buy the same security back later at a slightly higher price."
+    ],
+    [
+     461.271,
+     462.999,
+     "The bond doesn't change."
+    ],
+    [
+     463.279,
+     465.519,
+     "It just goes out and comes back."
+    ]
+   ],
+   "end": 465.519
+  },
+  {
+   "start": 466.269,
+   "sents": [
+    [
+     466.269,
+     469.426,
+     "The price difference between the two legs is the interest."
+    ],
+    [
+     469.706,
+     472.501,
+     "The rate it implies is called the repo rate."
+    ]
+   ],
+   "end": 472.501
+  },
+  {
+   "start": 473.801,
+   "sents": [
+    [
+     473.801,
+     476.489,
+     "Name the two sides by what they really do."
+    ],
+    [
+     476.769,
+     482.294,
+     "The side selling the bond and taking cash is the cash borrower, even though legally it's a seller."
+    ]
+   ],
+   "end": 482.294
+  },
+  {
+   "start": 483.044,
+   "sents": [
+    [
+     483.044,
+     486.692,
+     "The side buying the bond and paying cash is the cash lender."
+    ],
+    [
+     486.972,
+     489.745,
+     "It holds the bond as collateral for the loan."
+    ]
+   ],
+   "end": 489.745
+  },
+  {
+   "start": 490.495,
+   "sents": [
+    [
+     490.495,
+     494.442,
+     "From the lender's side, the very same trade is called a reverse repo."
+    ],
+    [
+     494.722,
+     496.429,
+     "It isn't a different trade."
+    ],
+    [
+     496.709,
+     499.269,
+     "It's the mirror-image name for the other side."
+    ]
+   ],
+   "end": 499.269
+  },
+  {
+   "start": 500.019,
+   "sents": [
+    [
+     500.019,
+     504.072,
+     "A big pitfall is mixing up legal form and economic substance."
+    ],
+    [
+     504.352,
+     506.677,
+     "Legally, a repo is two sales."
+    ],
+    [
+     506.957,
+     511.949,
+     "Economically, it's a collateralised loan, and accounts and risk need to treat it that way."
+    ]
+   ],
+   "end": 511.949
+  },
+  {
+   "start": 513.249,
+   "sents": [
+    [
+     513.249,
+     516.599,
+     "Let's build the price the dealer pays to get its bonds back."
+    ],
+    [
+     516.879,
+     519.908,
+     "Start with the sale price, the cash it gets today."
+    ],
+    [
+     520.188,
+     523.452,
+     "With no interest, it would just hand the same amount back."
+    ]
+   ],
+   "end": 523.452
+  },
+  {
+   "start": 524.202,
+   "sents": [
+    [
+     524.202,
+     526.677,
+     "Add interest at r, the repo rate."
+    ],
+    [
+     526.957,
+     528.578,
+     "It's an annual rate."
+    ],
+    [
+     528.858,
+     532.463,
+     "Charged for a whole year, that would be far too much for one night."
+    ]
+   ],
+   "end": 532.463
+  },
+  {
+   "start": 533.213,
+   "sents": [
+    [
+     533.213,
+     535.027,
+     "So scale it to the term."
+    ],
+    [
+     535.307,
+     539.744,
+     "US repo counts actual days over a 360-day year."
+    ],
+    [
+     540.024,
+     543.416,
+     "Most repo is overnight, so the term is just one day."
+    ]
+   ],
+   "end": 543.416
+  },
+  {
+   "start": 544.166,
+   "sents": [
+    [
+     544.166,
+     549.009,
+     "Multiply it out, and the repurchase price is just the sale price plus the interest."
+    ]
+   ],
+   "end": 549.009
+  },
+  {
+   "start": 550.309,
+   "sents": [
+    [
+     550.309,
+     552.143,
+     "Now the lesson's numbers."
+    ],
+    [
+     552.423,
+     560.295,
+     "A dealer repos out $50 million of Treasuries overnight at 5.30%, actual/360, one day."
+    ],
+    [
+     560.575,
+     562.709,
+     "We'll ignore any haircut for now."
+    ]
+   ],
+   "end": 562.709
+  },
+  {
+   "start": 563.459,
+   "sents": [
+    [
+     563.459,
+     568.536,
+     "Fifty million times 0.053, times one over 360."
+    ],
+    [
+     568.816,
+     572.656,
+     "That's $7,361.11 of interest."
+    ]
+   ],
+   "end": 572.656
+  },
+  {
+   "start": 573.406,
+   "sents": [
+    [
+     573.406,
+     582.75,
+     "So the dealer gets $50 million in cash today, and pays back $50,007,361.11 tomorrow to get its bonds back."
+    ],
+    [
+     583.03,
+     588.833,
+     "Roll that every business day for a month, and it has a revolving, fully secured loan funding its bonds."
+    ]
+   ],
+   "end": 588.833
+  },
+  {
+   "start": 589.583,
+   "sents": [
+    [
+     589.583,
+     591.396,
+     "Here's a prediction to make."
+    ],
+    [
+     591.676,
+     596.945,
+     "A repo agreed on a Friday usually runs to Monday, so it accrues three days, not one."
+    ],
+    [
+     597.225,
+     600.511,
+     "Same $50 million at 5.30%."
+    ],
+    [
+     600.791,
+     602.305,
+     "How much interest?"
+    ],
+    [
+     602.585,
+     604.569,
+     "Pause and guess in dollars."
+    ]
+   ],
+   "end": 604.569,
+   "ask": {
+    "q": "A Friday repo runs to Monday: 3 days. $50 million at 5.30%. How much interest?",
+    "at": 604.569,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 613.319,
+   "sents": [
+    [
+     613.319,
+     616.562,
+     "It's $22,083.33."
+    ],
+    [
+     616.842,
+     625.055,
+     "Exactly three times the overnight $7,361.11, because the formula is a straight line in the number of days."
+    ]
+   ],
+   "end": 625.055
+  },
+  {
+   "start": 625.805,
+   "sents": [
+    [
+     625.805,
+     633.059,
+     "A one-month term repo, thirty days at the same rate, costs $220,833.33."
+    ],
+    [
+     633.339,
+     637.712,
+     "Term repos are priced exactly the same way, just with a longer day count."
+    ]
+   ],
+   "end": 637.712
+  },
+  {
+   "start": 639.012,
+   "sents": [
+    [
+     639.012,
+     641.529,
+     "Here's the bridge to the swap curves class."
+    ],
+    [
+     641.809,
+     647.505,
+     "SOFR, the Secured Overnight Financing Rate, is the dollar reference rate that replaced LIBOR."
+    ],
+    [
+     647.785,
+     651.284,
+     "It now anchors discounting for collateralised derivatives."
+    ]
+   ],
+   "end": 651.284
+  },
+  {
+   "start": 652.034,
+   "sents": [
+    [
+     652.034,
+     654.551,
+     "It isn't an estimate, and it isn't a survey."
+    ],
+    [
+     654.831,
+     659.162,
+     "It's computed from real, large-volume overnight Treasury repo trades."
+    ],
+    [
+     659.442,
+     662.151,
+     "The New York Fed publishes it every day."
+    ]
+   ],
+   "end": 662.151
+  },
+  {
+   "start": 662.901,
+   "sents": [
+    [
+     662.901,
+     664.48,
+     "Self-test question."
+    ],
+    [
+     664.76,
+     669.56,
+     "In your own words, how exactly does SOFR connect to the repo trade we just priced?"
+    ],
+    [
+     669.84,
+     671.461,
+     "Pause and decide."
+    ]
+   ],
+   "end": 671.461,
+   "ask": {
+    "q": "How, specifically, does SOFR connect to the repo mechanism?",
+    "at": 671.461,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 680.211,
+   "sents": [
+    [
+     680.211,
+     685.822,
+     "SOFR is literally calculated from overnight repo trades like our $50 million trade."
+    ],
+    [
+     686.102,
+     692.886,
+     "It's like averaging the price on every real gas receipt overnight, instead of asking people what they think gas costs."
+    ]
+   ],
+   "end": 692.886
+  },
+  {
+   "start": 694.186,
+   "sents": [
+    [
+     694.186,
+     695.871,
+     "Who fills these roles?"
+    ],
+    [
+     696.151,
+     700.887,
+     "In the US Treasury repo market, it's a small cast, each with its own limits."
+    ]
+   ],
+   "end": 700.887
+  },
+  {
+   "start": 701.637,
+   "sents": [
+    [
+     701.637,
+     704.283,
+     "Money market funds are the cash lenders."
+    ],
+    [
+     704.563,
+     709.619,
+     "They must keep investors' cash safe and available, so they lend it overnight against Treasuries."
+    ],
+    [
+     709.899,
+     712.053,
+     "They can't earn interest at the Fed."
+    ]
+   ],
+   "end": 712.053
+  },
+  {
+   "start": 712.803,
+   "sents": [
+    [
+     712.803,
+     717.411,
+     "Primary dealers trade directly with the New York Fed and bid at Treasury auctions."
+    ],
+    [
+     717.691,
+     722.577,
+     "They fund big bond piles overnight in repo, and pass cash on to hedge funds."
+    ]
+   ],
+   "end": 722.577
+  },
+  {
+   "start": 723.327,
+   "sents": [
+    [
+     723.327,
+     726.697,
+     "Banks hold reserves at the Fed and earn interest on them."
+    ],
+    [
+     726.977,
+     732.247,
+     "They lend into repo when the repo rate beats that, after the cost of using their balance sheet."
+    ],
+    [
+     732.527,
+     734.745,
+     "Around month-ends some pull back."
+    ]
+   ],
+   "end": 734.745
+  },
+  {
+   "start": 735.495,
+   "sents": [
+    [
+     735.495,
+     737.735,
+     "And the Fed stands at both edges."
+    ],
+    [
+     738.015,
+     743.263,
+     "A floor where it takes cash from money funds, and a ceiling where it lends cash against Treasuries."
+    ],
+    [
+     743.543,
+     746.167,
+     "The Fed's corridor class covers each wall."
+    ]
+   ],
+   "end": 746.167
+  },
+  {
+   "start": 747.467,
+   "sents": [
+    [
+     747.467,
+     752.417,
+     "Put the players together and you can see why SOFR tends to lift around the middle of the month."
+    ],
+    [
+     752.697,
+     756.089,
+     "Each step is someone meeting a known bill on a known date."
+    ]
+   ],
+   "end": 756.089
+  },
+  {
+   "start": 756.839,
+   "sents": [
+    [
+     756.839,
+     761.084,
+     "Investors pull money out of money market funds to pay the tax bill."
+    ],
+    [
+     761.364,
+     763.817,
+     "So the funds pull cash out of repo."
+    ]
+   ],
+   "end": 763.817
+  },
+  {
+   "start": 764.567,
+   "sents": [
+    [
+     764.567,
+     768.343,
+     "The dealers still need the same funding, so they bid for scarcer cash."
+    ],
+    [
+     768.623,
+     771.205,
+     "SOFR lifts for a day or two, then settles."
+    ]
+   ],
+   "end": 771.205
+  },
+  {
+   "start": 771.955,
+   "sents": [
+    [
+     771.955,
+     775.219,
+     "Think of a shared savings jar that lends every night."
+    ],
+    [
+     775.499,
+     780.533,
+     "On tax day people take money out, so there's less to lend, and the next day it flows back."
+    ],
+    [
+     780.813,
+     782.883,
+     "That's plumbing working normally."
+    ]
+   ],
+   "end": 782.883
+  },
+  {
+   "start": 784.183,
+   "sents": [
+    [
+     784.183,
+     786.06,
+     "Now a real episode."
+    ],
+    [
+     786.34,
+     792.42,
+     "Going into 2020, a popular hedge fund trade was the Treasury cash-futures basis trade."
+    ]
+   ],
+   "end": 792.42
+  },
+  {
+   "start": 793.17,
+   "sents": [
+    [
+     793.17,
+     799.527,
+     "A fund buys a Treasury bond and sells the matching Treasury future, a contract to deliver that bond later."
+    ],
+    [
+     799.807,
+     803.733,
+     "It pockets the small gap between their prices as the two converge."
+    ]
+   ],
+   "end": 803.733
+  },
+  {
+   "start": 804.483,
+   "sents": [
+    [
+     804.483,
+     807.875,
+     "The gap is tiny, so the trade only pays with leverage."
+    ],
+    [
+     808.155,
+     811.013,
+     "And the leverage came from this lesson's machinery."
+    ]
+   ],
+   "end": 811.013
+  },
+  {
+   "start": 811.763,
+   "sents": [
+    [
+     811.763,
+     815.475,
+     "The bond is financed overnight in repo, on a thin haircut."
+    ],
+    [
+     815.755,
+     817.953,
+     "The scenario uses 2%."
+    ],
+    [
+     818.233,
+     822.414,
+     "And the fund posts initial margin at the exchange on the short future."
+    ],
+    [
+     822.694,
+     826.129,
+     "Most of the position is borrowed money, rolled every night."
+    ]
+   ],
+   "end": 826.129
+  },
+  {
+   "start": 826.879,
+   "sents": [
+    [
+     826.879,
+     835.305,
+     "For scale, the lesson's dealer example: $100 million of Treasuries at a 2% haircut raises $98 million in cash."
+    ],
+    [
+     835.585,
+     838.828,
+     "The $2 million gap is the lender's whole cushion."
+    ]
+   ],
+   "end": 838.828
+  },
+  {
+   "start": 840.128,
+   "sents": [
+    [
+     840.128,
+     847.125,
+     "In mid-March 2020, as the pandemic hit, investors worldwide rushed for cash and sold even Treasuries."
+    ],
+    [
+     847.405,
+     848.941,
+     "The dash for cash."
+    ]
+   ],
+   "end": 848.941
+  },
+  {
+   "start": 849.691,
+   "sents": [
+    [
+     849.691,
+     851.398,
+     "Volatility jumped."
+    ],
+    [
+     851.678,
+     862.003,
+     "The exchange raised initial margin on Treasury futures, variation margin came due every day as prices swung, and repo lenders wanted bigger haircuts or lent less."
+    ]
+   ],
+   "end": 862.003
+  },
+  {
+   "start": 862.753,
+   "sents": [
+    [
+     862.753,
+     867.383,
+     "The funds had to find cash for all of it on the same days, so they sold the bonds."
+    ],
+    [
+     867.663,
+     871.481,
+     "Dealers' balance sheets were already full, and they couldn't absorb the flood."
+    ]
+   ],
+   "end": 871.481
+  },
+  {
+   "start": 872.231,
+   "sents": [
+    [
+     872.231,
+     878.098,
+     "So Treasury yields, normally the safe haven, rose sharply in the middle of the month while stocks were falling."
+    ],
+    [
+     878.378,
+     882.389,
+     "Prices fell, volatility rose again, and margins rose again."
+    ]
+   ],
+   "end": 882.389
+  },
+  {
+   "start": 883.139,
+   "sents": [
+    [
+     883.139,
+     887.725,
+     "Economists at the Bank for International Settlements called this a margin spiral."
+    ],
+    [
+     888.005,
+     893.232,
+     "Higher margins force sales, sales move prices, and price moves raise margins again."
+    ]
+   ],
+   "end": 893.232
+  },
+  {
+   "start": 894.532,
+   "sents": [
+    [
+     894.532,
+     895.961,
+     "Put yourself there."
+    ],
+    [
+     896.241,
+     900.764,
+     "It's Monday, 16 March 2020, and you run the basis trade."
+    ],
+    [
+     901.044,
+     906.484,
+     "Margins are up, variation margin is due daily, and your repo lenders want bigger haircuts."
+    ],
+    [
+     906.764,
+     910.049,
+     "Yesterday the Fed said it would buy Treasuries in size."
+    ]
+   ],
+   "end": 910.049
+  },
+  {
+   "start": 910.799,
+   "sents": [
+    [
+     910.799,
+     913.551,
+     "Hold, add, cut back, or post other assets?"
+    ],
+    [
+     913.831,
+     915.453,
+     "Pause and decide."
+    ]
+   ],
+   "end": 915.453,
+   "ask": {
+    "q": "Hold, add, cut to a size you can fund, or post other assets as collateral?",
+    "at": 915.453,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 924.203,
+   "sents": [
+    [
+     924.203,
+     928.875,
+     "Holding fails because the trade is hedged against prices, not against funding."
+    ],
+    [
+     929.155,
+     931.971,
+     "Margin calls must be paid in cash today."
+    ],
+    [
+     932.251,
+     935.984,
+     "A hedged trade you can't fund is one someone else will close for you."
+    ]
+   ],
+   "end": 935.984
+  },
+  {
+   "start": 936.734,
+   "sents": [
+    [
+     936.734,
+     941.065,
+     "Adding needs more margin and more haircut cash, just as both are rising."
+    ],
+    [
+     941.345,
+     947.617,
+     "Posting other assets buys time, but they face bigger haircuts too, and it uses up your last spare collateral."
+    ]
+   ],
+   "end": 947.617
+  },
+  {
+   "start": 948.367,
+   "sents": [
+    [
+     948.367,
+     953.807,
+     "Cutting to a size you can fund under the new terms sizes leverage to the haircut you face now."
+    ],
+    [
+     954.087,
+     959.335,
+     "And selling while a large buyer is there costs less than being forced to sell later without one."
+    ]
+   ],
+   "end": 959.335
+  },
+  {
+   "start": 960.635,
+   "sents": [
+    [
+     960.635,
+     966.864,
+     "From 15 March the Fed bought Treasuries in enormous size, and greatly expanded its repo operations."
+    ]
+   ],
+   "end": 966.864
+  },
+  {
+   "start": 967.614,
+   "sents": [
+    [
+     967.614,
+     975.379,
+     "Its holdings rose from $2.52 trillion on 11 March to $3.63 trillion on 8 April."
+    ],
+    [
+     975.659,
+     978.39,
+     "More than a trillion dollars in about a month."
+    ]
+   ],
+   "end": 978.39
+  },
+  {
+   "start": 979.14,
+   "sents": [
+    [
+     979.14,
+     981.145,
+     "Here's where the textbook breaks."
+    ],
+    [
+     981.425,
+     985.585,
+     "It treats a haircut as fixed: Treasuries are safe, so the haircut is small."
+    ]
+   ],
+   "end": 985.585
+  },
+  {
+   "start": 986.335,
+   "sents": [
+    [
+     986.335,
+     991.626,
+     "In March 2020, haircuts and margins turned out to depend on volatility."
+    ],
+    [
+     991.906,
+     995.191,
+     "They rose exactly when borrowers could least afford it."
+    ],
+    [
+     995.471,
+     1000.293,
+     "And bonds could be sold near market value only because the Fed became the buyer."
+    ]
+   ],
+   "end": 1000.293
+  },
+  {
+   "start": 1001.593,
+   "sents": [
+    [
+     1001.593,
+     1008.505,
+     "Day to day, a dealer funds its bond inventory with repo, raising cash overnight against bonds it owns, rolled daily."
+    ]
+   ],
+   "end": 1008.505
+  },
+  {
+   "start": 1009.255,
+   "sents": [
+    [
+     1009.255,
+     1018.215,
+     "On the other side, a money market fund uses reverse repo as a safe overnight place to park cash, earning the repo rate with good bonds as protection."
+    ]
+   ],
+   "end": 1018.215
+  },
+  {
+   "start": 1018.965,
+   "sents": [
+    [
+     1018.965,
+     1023.167,
+     "When a position's value moves, a variation margin call goes out."
+    ],
+    [
+     1023.447,
+     1033.858,
+     "When the portfolio's risk changes, say volatility rises, initial margin is recalculated, through SPAN or a VaR model for futures, or SIMM for bilateral trades."
+    ]
+   ],
+   "end": 1033.858
+  },
+  {
+   "start": 1034.608,
+   "sents": [
+    [
+     1034.608,
+     1039.963,
+     "Most repo uses general collateral, any bond from a broad basket, at a standard rate."
+    ],
+    [
+     1040.243,
+     1045.064,
+     "But sometimes one bond is in high demand, say to deliver against a short sale."
+    ],
+    [
+     1045.344,
+     1048.629,
+     "Lenders accept a lower rate to get that exact bond."
+    ],
+    [
+     1048.909,
+     1050.467,
+     "It's trading special."
+    ]
+   ],
+   "end": 1050.467
+  },
+  {
+   "start": 1051.217,
+   "sents": [
+    [
+     1051.217,
+     1056.166,
+     "Forgetting specials is one more pitfall: not every repo trades at the general rate."
+    ]
+   ],
+   "end": 1056.166
+  },
+  {
+   "start": 1057.466,
+   "sents": [
+    [
+     1057.466,
+     1059.301,
+     "Let's gather the pitfalls."
+    ],
+    [
+     1059.581,
+     1062.589,
+     "One: mixing up initial and variation margin."
+    ]
+   ],
+   "end": 1062.589
+  },
+  {
+   "start": 1063.339,
+   "sents": [
+    [
+     1063.339,
+     1066.325,
+     "Two: taking a repo's legal form for its substance."
+    ]
+   ],
+   "end": 1066.325
+  },
+  {
+   "start": 1067.075,
+   "sents": [
+    [
+     1067.075,
+     1069.401,
+     "Three: one haircut for every asset."
+    ]
+   ],
+   "end": 1069.401
+  },
+  {
+   "start": 1070.151,
+   "sents": [
+    [
+     1070.151,
+     1072.092,
+     "Four: ignoring specialness."
+    ],
+    [
+     1072.372,
+     1075.252,
+     "Five: treating SPAN and SIMM as the same thing."
+    ]
+   ],
+   "end": 1075.252
+  },
+  {
+   "start": 1076.552,
+   "sents": [
+    [
+     1076.552,
+     1082.461,
+     "The tempting read of this lesson is: watch repo rates, and when funding gets expensive, trouble follows."
+    ],
+    [
+     1082.741,
+     1090.357,
+     "We tested that on 2,123 SOFR sessions, from 2018 to 2026."
+    ]
+   ],
+   "end": 1090.357
+  },
+  {
+   "start": 1091.107,
+   "sents": [
+    [
+     1091.107,
+     1097.251,
+     "SOFR at least 3bp over the Fed floor, away from month-end, gave only 15 episodes."
+    ],
+    [
+     1097.531,
+     1099.089,
+     "Too few to test."
+    ],
+    [
+     1099.369,
+     1105.065,
+     "And 12 of those 15 fell on the 14th–18th of a month: the mid-month tax chain again."
+    ]
+   ],
+   "end": 1105.065
+  },
+  {
+   "start": 1105.815,
+   "sents": [
+    [
+     1105.815,
+     1110.401,
+     "Days when the Standing Repo Facility was drawn gave 21 episodes."
+    ],
+    [
+     1110.681,
+     1122.649,
+     "The S&P 500's range afterwards was narrower than control by 0.561 of an average daily range, with a plausible span of 0.181 to 0.984."
+    ],
+    [
+     1122.929,
+     1124.508,
+     "Calmer, not wider."
+    ],
+    [
+     1124.788,
+     1128.521,
+     "The euro and yen showed nothing, and no direction was found."
+    ]
+   ],
+   "end": 1128.521
+  },
+  {
+   "start": 1129.271,
+   "sents": [
+    [
+     1129.271,
+     1136.887,
+     "And that facility is drawn on 667 of the 2,123 sessions, 31%."
+    ],
+    [
+     1137.167,
+     1139.919,
+     "That's routine plumbing, not a stress marker."
+    ],
+    [
+     1140.199,
+     1145.703,
+     "The calmer result is not proof the backstop works, either: those days are mostly ordinary days."
+    ]
+   ],
+   "end": 1145.703
+  },
+  {
+   "start": 1146.453,
+   "sents": [
+    [
+     1146.453,
+     1148.715,
+     "So the verdict is: nothing found."
+    ],
+    [
+     1148.995,
+     1152.365,
+     "The overnight rate was not a stress warning on our data."
+    ],
+    [
+     1152.645,
+     1160.987,
+     "March 2020's stress ran through margins and Treasury prices, and a test on the overnight rate alone isn't built to see that."
+    ],
+    [
+     1161.267,
+     1163.144,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1163.144
+  },
+  {
+   "start": 1164.444,
+   "sents": [
+    [
+     1164.444,
+     1165.66,
+     "Let's recap."
+    ],
+    [
+     1165.94,
+     1170.313,
+     "Initial margin is a forward-looking cushion, sized by SPAN or SIMM."
+    ],
+    [
+     1170.593,
+     1174.54,
+     "Variation margin settles what already moved, usually daily."
+    ]
+   ],
+   "end": 1174.54
+  },
+  {
+   "start": 1175.29,
+   "sents": [
+    [
+     1175.29,
+     1180.09,
+     "A haircut counts collateral below market value, for price risk and selling time."
+    ],
+    [
+     1180.37,
+     1184.914,
+     "$100 at a 5% haircut counts as $95."
+    ],
+    [
+     1185.194,
+     1189.269,
+     "And haircuts rise with volatility, right when you can least afford it."
+    ]
+   ],
+   "end": 1189.269
+  },
+  {
+   "start": 1190.019,
+   "sents": [
+    [
+     1190.019,
+     1193.091,
+     "Repo is a secured loan dressed as two sales."
+    ],
+    [
+     1193.371,
+     1197.403,
+     "The price gap is the interest, and SOFR is measured from those trades."
+    ]
+   ],
+   "end": 1197.403
+  },
+  {
+   "start": 1198.153,
+   "sents": [
+    [
+     1198.153,
+     1204.318,
+     "The full lesson has the repo calculator, the practice rounds and the March 2020 sources."
+    ],
+    [
+     1204.598,
+     1206.027,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1206.027
+  }
+ ]
+}

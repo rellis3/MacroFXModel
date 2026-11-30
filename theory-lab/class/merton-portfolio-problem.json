@@ -1,0 +1,3696 @@
+{
+ "slug": "merton-portfolio-problem",
+ "title": "Merton's portfolio problem, from scratch",
+ "lesson": "lessons/merton-portfolio-problem.html",
+ "minutes": 20,
+ "blurb": "Where Kelly's edge-over-variance really comes from: wealth that wiggles, a value function that works like a sat nav, the HJB equation, and the one formula, edge over risk aversion times variance, that makes half-Kelly an exact answer. Plus what LTCM showed about rebalancing at 25 to 1. No maths background needed.",
+ "sources": [
+  "lessons/merton-portfolio-problem.html",
+  "js/deskEvidence.js: vol-target, vol-managed-mm, vol-layer-sizing-confirm-e",
+  "bot/modules/beta_rebalancer.py (HJB-style inaction band, advisory)"
+ ],
+ "scenes": [
+  {
+   "title": "The question Kelly skipped",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Kelly class asked one narrow question. What fraction of my money grows it fastest over the long run? The answer was edge over variance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the question Kelly skipped",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "Kelly: what grows my money fastest?",
+       "sub": "f* = μ / σ²: edge over variance",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But a real investor asks something bigger. How much of my money should I hold in a risky asset, at every moment, given how much I personally dislike risk?",
+     "do": [
+      {
+       "box": "k2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 100,
+       "text": "how much in the risky asset, at every moment,\nfor how much I dislike risk?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Robert Merton posed that question and solved it, in two papers, in 1969 and 1971. This class walks through how.",
+     "do": [
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 70,
+       "y": 285,
+       "s": 0.7,
+       "label": "1969 and 1971",
+       "tone": "blue"
+      },
+      {
+       "box": "rm",
+       "x": 200,
+       "y": 292,
+       "w": 540,
+       "h": 80,
+       "text": "Robert Merton",
+       "sub": "two papers: 1969 and 1971",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's the ending in advance. Kelly turns out to be one exact special case of Merton's answer. The last formula of the course explains the first one.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 420,
+       "text": "Kelly = one exact special case of Merton",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two choices, every instant",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Merton's investor has some wealth, W. Part sits in cash, earning a safe rate, r. The rest sits in a risky asset, earning an extra mu on average, with variance sigma squared.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two choices, made fresh every instant",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "w",
+       "x": 300,
+       "y": 70,
+       "w": 200,
+       "h": 64,
+       "text": "wealth W",
+       "tone": "amber"
+      },
+      {
+       "box": "cash",
+       "x": 50,
+       "y": 175,
+       "w": 320,
+       "h": 90,
+       "text": "cash",
+       "sub": "earns the safe rate r",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "risky",
+       "x": 430,
+       "y": 175,
+       "w": 320,
+       "h": 90,
+       "text": "risky asset",
+       "sub": "extra μ on average, variance σ²",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "w",
+        "cash"
+       ]
+      },
+      {
+       "arrow": [
+        "w",
+        "risky"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "At every instant, the investor makes two choices. First, the consumption rate, C: money taken out and spent, gone from the pot for good.",
+     "do": [
+      {
+       "box": "c",
+       "x": 50,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "choice 1: C",
+       "sub": "spend it: it leaves the pot",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, the allocation fraction, f: the share of what's left that goes into the risky asset.",
+     "do": [
+      {
+       "box": "f",
+       "x": 430,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "choice 2: f",
+       "sub": "the share in the risky asset",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Kelly picked one bet size and kept it. Merton re-decides both, continuously. It's like re-deciding your grocery budget every moment, while your bank balance and the market both move.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 415,
+       "text": "like re-deciding your grocery budget every moment",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How wealth moves",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's write down how wealth changes over one tiny moment, d t. We'll call the change d W.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how wealth moves in one tiny moment",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "dW = [ ",
+         "a"
+        ],
+        [
+         "(r + fμ)W",
+         "grow",
+         null,
+         true
+        ],
+        [
+         " − C",
+         "c",
+         null,
+         true
+        ],
+        [
+         " ] dt",
+         "dt",
+         null,
+         true
+        ],
+        [
+         "  + fσW dZ",
+         "z",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "a",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "First, the steady part. Cash earns r, and the risky share, f, earns the extra mu on top. All of it multiplied by wealth.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "grow"
+      },
+      {
+       "hl": "e",
+       "part": "grow",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 250,
+       "y": 165,
+       "text": "steady growth",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then subtract consumption, C. Whatever you spend leaves the pot.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "c",
+        "dt"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "c",
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 420,
+       "y": 165,
+       "text": "spending",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Finally, the shock. d Z is a random wiggle, like the coin-flip walk from the Itô class. The more you hold, the bigger the swing.",
+     "speak": "Finally, the shock. d Z is a random wiggle, like the coin-flip walk from the Ito class. The more you hold, the bigger the swing.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "z"
+      },
+      {
+       "hl": "e",
+       "part": "z",
+       "tone": "red"
+      },
+      {
+       "note": "n3",
+       "x": 610,
+       "y": 165,
+       "text": "the random shock",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So predict. Double the risky share, f. What happens to the extra growth? And what happens to the risk, measured as variance? Pause and decide.",
+     "ask": {
+      "q": "Double f: what happens to the extra growth, and to the variance?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "e"
+      }
+     ]
+    },
+    {
+     "say": "The extra growth doubles, because it's f times mu. But the variance goes up four times, because the shock is f times sigma, and variance squares it. That square is why there's a best size at all.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 230,
+       "w": 320,
+       "h": 90,
+       "text": "2f → growth × 2",
+       "sub": "f × μ: a straight line",
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 230,
+       "w": 320,
+       "h": 90,
+       "text": "2f → variance × 4",
+       "sub": "(f × σ)²: a square",
+       "tone": "red"
+      },
+      {
+       "note": "n4",
+       "x": 400,
+       "y": 370,
+       "text": "a line against a square: so there is a best size",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the investor wants",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the goal. Economists measure how good something feels with a utility function, U. Spending C right now gives a happiness of U of C.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the goal: the most lifetime happiness",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "u",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 70,
+       "text": "utility U(C): how good spending C feels",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Future happiness counts a bit less than today's. So each future moment is discounted by e to the minus rho times the wait. Rho is the investor's own impatience rate.",
+     "do": [
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 200,
+       "size": 25,
+       "parts": [
+        [
+         "max E[ ",
+         "e"
+        ],
+        [
+         "∫ e^(−ρ(s−t)) U(Cₛ) ds",
+         "flow",
+         null,
+         true
+        ],
+        [
+         "  +  ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "e^(−ρ(T−t)) B(W_T)",
+         "beq",
+         null,
+         true
+        ],
+        [
+         " ]",
+         "end"
+        ]
+       ]
+      },
+      {
+       "reveal": "o",
+       "part": "flow"
+      },
+      {
+       "hl": "o",
+       "part": "flow",
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 330,
+       "y": 250,
+       "text": "discounted happiness, every future moment",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "At the end date, T, whatever wealth is left also counts, through a second utility, B, for bequest: what you leave behind.",
+     "do": [
+      {
+       "reveal": "o",
+       "part": [
+        "p",
+        "beq"
+       ]
+      },
+      {
+       "hl": "o",
+       "part": "beq",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 600,
+       "y": 160,
+       "text": "what's left at T",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "E means the average over every way the future could turn out. The investor chooses the whole future plan, every C and every f, to make this as big as possible.",
+     "do": [
+      {
+       "hl": "o"
+      },
+      {
+       "box": "pl",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "choose the whole plan: every C, every f",
+       "sub": "to make the average as big as possible",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A sat nav for wealth",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Choosing a whole future plan at once sounds impossible. Think of a sat nav. Planning every turn in advance, against every possible jam, would be a nightmare.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the value function: a sat nav for wealth",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "gl",
+       "name": "globe",
+       "x": 50,
+       "y": 70,
+       "s": 0.85,
+       "label": "sat nav",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A sat nav doesn't do that. For every place and every moment, it knows one number: the best remaining journey time from there, if you drive well from then on.",
+     "do": [
+      {
+       "box": "one",
+       "x": 200,
+       "y": 78,
+       "w": 540,
+       "h": 84,
+       "text": "one number for every place and time",
+       "sub": "the best remaining journey from there",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then choosing the next turn is easy. Look up the number for each place one step ahead, and take the best. Here the times are made up: place B wins.",
+     "do": [
+      {
+       "box": "you",
+       "x": 50,
+       "y": 245,
+       "w": 170,
+       "h": 70,
+       "text": "you, now",
+       "tone": "amber"
+      },
+      {
+       "box": "A",
+       "x": 330,
+       "y": 190,
+       "w": 260,
+       "h": 50,
+       "text": "place A: 22 min left",
+       "size": 20
+      },
+      {
+       "box": "B",
+       "x": 330,
+       "y": 255,
+       "w": 260,
+       "h": 50,
+       "text": "place B: 18 min left",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "Cc",
+       "x": 330,
+       "y": 320,
+       "w": 260,
+       "h": 50,
+       "text": "place C: 25 min left",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "you",
+        "A"
+       ],
+       "dash": true
+      },
+      {
+       "arrow": [
+        "you",
+        "B"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "you",
+        "Cc"
+       ],
+       "dash": true
+      },
+      {
+       "note": "mu",
+       "x": 690,
+       "y": 285,
+       "text": "made-up\ntimes",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Merton's version does the same with wealth instead of place. J of W and t is the best average lifetime happiness you can get, starting with wealth W at time t, if every future choice is made well.",
+     "do": [
+      {
+       "eq": "j",
+       "x": 400,
+       "y": 410,
+       "size": 30,
+       "parts": [
+        [
+         "J(W, t)",
+         "j",
+         "amber"
+        ],
+        [
+         " = the best from wealth W, at time t",
+         "r"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bellman's principle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is Richard Bellman's principle of optimality. Whatever you did before, the rest of an optimal plan must still be optimal from wherever you ended up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Bellman's principle of optimality",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 90,
+       "text": "whatever happened before, the rest of the plan\nmust still be the best from where you are",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The MDP and Bellman class did this in steps. The value now equals the payoff now, plus the value of where you land next.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 210,
+       "size": 30,
+       "parts": [
+        [
+         "value now",
+         "v",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "payoff now",
+         "p",
+         "green"
+        ],
+        [
+         " + ",
+         "pl"
+        ],
+        [
+         "value of where you land",
+         "n",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "J packs everything into one number for each wealth and time: every future spending path, every future share, and every random outcome.",
+     "do": [
+      {
+       "box": "pk",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "J: the whole future, one number per (W, t)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So instead of one enormous problem over all of time, you solve a small one: what to do right now. You only need to know J an instant ahead.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "solve only \"what now?\", given J an instant ahead",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The HJB equation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now Merton's continuous version, called the Hamilton-Jacobi-Bellman equation, or HJB. It looks scary, so let's read it one piece at a time.",
+     "speak": "Now Merton's continuous version, called the Hamilton Jacobi Bellman equation, or HJB. It looks scary, so let's read it one piece at a time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Hamilton-Jacobi-Bellman equation",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "h1",
+       "x": 400,
+       "y": 100,
+       "size": 28,
+       "parts": [
+        [
+         "0 = max over C, f {  ",
+         "m"
+        ],
+        [
+         "U(C)",
+         "u",
+         null,
+         true
+        ],
+        [
+         "  − ρJ + Jₜ",
+         "rho",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "eq": "h2",
+       "x": 400,
+       "y": 160,
+       "size": 28,
+       "parts": [
+        [
+         "+ J′ · [(r + fμ)W − C]",
+         "drift",
+         null,
+         true
+        ],
+        [
+         "  + ½ J″ f²σ²W²",
+         "ito",
+         null,
+         true
+        ],
+        [
+         "  }",
+         "end",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, the happiness from spending right now, U of C. Minus rho times J, the cost of waiting, since the future is discounted. Plus J sub t, how the value changes with the clock alone.",
+     "do": [
+      {
+       "reveal": "h1",
+       "part": [
+        "u",
+        "rho"
+       ]
+      },
+      {
+       "hl": "h1",
+       "part": [
+        "u",
+        "rho"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "n1",
+       "x": 40,
+       "y": 220,
+       "w": 230,
+       "h": 100,
+       "text": "U(C) − ρJ + Jₜ",
+       "sub": "now, minus waiting",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Next, J prime times the steady part of the wealth equation. J prime is the slope of J in wealth: how much one extra unit of money is worth to you.",
+     "do": [
+      {
+       "hl": "h1"
+      },
+      {
+       "reveal": "h2",
+       "part": "drift"
+      },
+      {
+       "hl": "h2",
+       "part": "drift",
+       "tone": "blue"
+      },
+      {
+       "box": "n2",
+       "x": 285,
+       "y": 220,
+       "w": 230,
+       "h": 100,
+       "text": "J′ × steady growth",
+       "sub": "J′: slope in W",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Last, a half times J double prime times the variance of the shock. J double prime is how J bends. This is exactly the extra term from Itô's lemma: when wealth jiggles and J bends, the jiggle counts.",
+     "speak": "Last, a half times J double prime times the variance of the shock. J double prime is how J bends. This is exactly the extra term from Ito's lemma: when wealth jiggles and J bends, the jiggle counts.",
+     "do": [
+      {
+       "reveal": "h2",
+       "part": [
+        "ito",
+        "end"
+       ]
+      },
+      {
+       "hl": "h2",
+       "part": "ito",
+       "tone": "amber"
+      },
+      {
+       "box": "n3",
+       "x": 530,
+       "y": 220,
+       "w": 230,
+       "h": 100,
+       "text": "½ J″ × variance",
+       "sub": "Itô's extra term",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Max over C and f means: choose the spending and the share that make this come out best.",
+     "do": [
+      {
+       "hl": "h2"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 375,
+       "text": "best move now = payoff now + how good things become next",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why a whole function?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a self-test question from the lesson. In the Kelly class, ordinary calculus was enough: set one slope to zero. Why does this problem need an equation for a whole function, J, instead? Pause and decide.",
+     "ask": {
+      "q": "Why does Merton's problem need an equation for a whole function J?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why ordinary calculus isn't enough",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "k",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "Kelly: find the top of one fixed curve",
+       "sub": "set one slope to zero",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Because the best choice now depends on how valuable every possible future wealth level will be. And that is exactly what J is. So the choosing and the valuing of the future have to be solved together, as one equation.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 110,
+       "text": "Merton: the best move now depends on\nthe value of EVERY future wealth level",
+       "sub": "and that value is J",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In one sentence: the best move now equals what you get immediately, plus how good things become right after.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 90,
+       "text": "best move = what you get now",
+       "sub": "+ how good things become right after",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Finding the best share",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now pick out the parts of the HJB that contain f. There are two. J prime times f mu W, the extra growth. And a half J double prime, f squared, sigma squared, W squared: the risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "find the top of the hill in f",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 90,
+       "size": 30,
+       "parts": [
+        [
+         "J′ fμW",
+         "a",
+         "green"
+        ],
+        [
+         "   +   ",
+         "p"
+        ],
+        [
+         "½ J″ f²σ²W²",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "J double prime is negative, because each extra unit of money adds a little less happiness. So the second part is a penalty growing with f squared. Gain in a line, penalty in a square: a hill, drawn here with numbers we'll meet later.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 125,
+       "w": 720,
+       "h": 235,
+       "title": "gain minus risk penalty, % a year (an example: μ 6%, σ 25%, γ 2)",
+       "xd": [
+        0,
+        1.05
+       ],
+       "yd": [
+        -0.5,
+        1.9
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1%"
+        ]
+       ],
+       "xt": [
+        [
+         0.25,
+         "25%"
+        ],
+        [
+         0.48,
+         "48%"
+        ],
+        [
+         0.75,
+         "75%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "hc",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.02,
+         0.117
+        ],
+        [
+         0.04,
+         0.23
+        ],
+        [
+         0.06,
+         0.338
+        ],
+        [
+         0.08,
+         0.44
+        ],
+        [
+         0.1,
+         0.537
+        ],
+        [
+         0.12,
+         0.63
+        ],
+        [
+         0.14,
+         0.718
+        ],
+        [
+         0.16,
+         0.8
+        ],
+        [
+         0.18,
+         0.877
+        ],
+        [
+         0.2,
+         0.95
+        ],
+        [
+         0.22,
+         1.018
+        ],
+        [
+         0.24,
+         1.08
+        ],
+        [
+         0.26,
+         1.137
+        ],
+        [
+         0.28,
+         1.19
+        ],
+        [
+         0.3,
+         1.237
+        ],
+        [
+         0.32,
+         1.28
+        ],
+        [
+         0.34,
+         1.317
+        ],
+        [
+         0.36,
+         1.35
+        ],
+        [
+         0.38,
+         1.378
+        ],
+        [
+         0.4,
+         1.4
+        ],
+        [
+         0.42,
+         1.417
+        ],
+        [
+         0.44,
+         1.43
+        ],
+        [
+         0.46,
+         1.438
+        ],
+        [
+         0.48,
+         1.44
+        ],
+        [
+         0.5,
+         1.438
+        ],
+        [
+         0.52,
+         1.43
+        ],
+        [
+         0.54,
+         1.417
+        ],
+        [
+         0.56,
+         1.4
+        ],
+        [
+         0.58,
+         1.377
+        ],
+        [
+         0.6,
+         1.35
+        ],
+        [
+         0.62,
+         1.317
+        ],
+        [
+         0.64,
+         1.28
+        ],
+        [
+         0.66,
+         1.238
+        ],
+        [
+         0.68,
+         1.19
+        ],
+        [
+         0.7,
+         1.137
+        ],
+        [
+         0.72,
+         1.08
+        ],
+        [
+         0.74,
+         1.017
+        ],
+        [
+         0.76,
+         0.95
+        ],
+        [
+         0.78,
+         0.877
+        ],
+        [
+         0.8,
+         0.8
+        ],
+        [
+         0.82,
+         0.717
+        ],
+        [
+         0.84,
+         0.63
+        ],
+        [
+         0.86,
+         0.538
+        ],
+        [
+         0.88,
+         0.44
+        ],
+        [
+         0.9,
+         0.337
+        ],
+        [
+         0.92,
+         0.23
+        ],
+        [
+         0.94,
+         0.117
+        ],
+        [
+         0.96,
+         0.0
+        ],
+        [
+         0.98,
+         -0.122
+        ],
+        [
+         1.0,
+         -0.25
+        ],
+        [
+         1.02,
+         -0.383
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "At the top, the slope is zero. Take the slope in f, set it to zero, and solve. Out comes this.",
+     "do": [
+      {
+       "dot": "top",
+       "chart": "c",
+       "at": [
+        0.48,
+        1.44
+       ],
+       "text": "the top: slope = 0",
+       "dy": -16,
+       "tone": "green"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 405,
+       "size": 34,
+       "parts": [
+        [
+         "f* = ",
+         "f"
+        ],
+        [
+         "−J′ / (W J″)",
+         "tol",
+         "amber"
+        ],
+        [
+         "  ×  ",
+         "x"
+        ],
+        [
+         "μ / σ²",
+         "k",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at the right-hand piece. Mu over sigma squared: Kelly's edge over variance again. It's multiplied by something we read off the value function, J.",
+     "do": [
+      {
+       "hl": "r",
+       "part": "k",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Risk aversion is a bend",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That left-hand piece, minus J prime over W times J double prime, is the investor's relative risk tolerance. Its reciprocal is called relative risk aversion. We write it gamma.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "risk aversion: how fast extra money stops helping",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 90,
+       "size": 30,
+       "parts": [
+        [
+         "γ = −c U″(c) / U′(c)",
+         "g",
+         "amber"
+        ],
+        [
+         "   ·   tolerance = 1/γ",
+         "t",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Picture it. Each curve shows how good wealth feels. They all rise, but they bend. The more a curve bends, the faster extra money stops helping, and the more a loss hurts next to an equal gain.",
+     "do": [
+      {
+       "chart": "u",
+       "x": 60,
+       "y": 125,
+       "w": 680,
+       "h": 300,
+       "title": "how good wealth feels (scaled to match at 1)",
+       "xd": [
+        0.6,
+        3
+       ],
+       "yd": [
+        -1.3,
+        1.25
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "today"
+        ],
+        [
+         2,
+         "2×"
+        ],
+        [
+         3,
+         "3×"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "u1",
+       "chart": "u",
+       "pts": [
+        [
+         0.6,
+         -0.511
+        ],
+        [
+         0.65,
+         -0.431
+        ],
+        [
+         0.7,
+         -0.357
+        ],
+        [
+         0.75,
+         -0.288
+        ],
+        [
+         0.8,
+         -0.223
+        ],
+        [
+         0.85,
+         -0.163
+        ],
+        [
+         0.9,
+         -0.105
+        ],
+        [
+         0.95,
+         -0.051
+        ],
+        [
+         1.0,
+         0.0
+        ],
+        [
+         1.05,
+         0.049
+        ],
+        [
+         1.1,
+         0.095
+        ],
+        [
+         1.15,
+         0.14
+        ],
+        [
+         1.2,
+         0.182
+        ],
+        [
+         1.25,
+         0.223
+        ],
+        [
+         1.3,
+         0.262
+        ],
+        [
+         1.35,
+         0.3
+        ],
+        [
+         1.4,
+         0.336
+        ],
+        [
+         1.45,
+         0.372
+        ],
+        [
+         1.5,
+         0.405
+        ],
+        [
+         1.55,
+         0.438
+        ],
+        [
+         1.6,
+         0.47
+        ],
+        [
+         1.65,
+         0.501
+        ],
+        [
+         1.7,
+         0.531
+        ],
+        [
+         1.75,
+         0.56
+        ],
+        [
+         1.8,
+         0.588
+        ],
+        [
+         1.85,
+         0.615
+        ],
+        [
+         1.9,
+         0.642
+        ],
+        [
+         1.95,
+         0.668
+        ],
+        [
+         2.0,
+         0.693
+        ],
+        [
+         2.05,
+         0.718
+        ],
+        [
+         2.1,
+         0.742
+        ],
+        [
+         2.15,
+         0.765
+        ],
+        [
+         2.2,
+         0.788
+        ],
+        [
+         2.25,
+         0.811
+        ],
+        [
+         2.3,
+         0.833
+        ],
+        [
+         2.35,
+         0.854
+        ],
+        [
+         2.4,
+         0.875
+        ],
+        [
+         2.45,
+         0.896
+        ],
+        [
+         2.5,
+         0.916
+        ],
+        [
+         2.55,
+         0.936
+        ],
+        [
+         2.6,
+         0.956
+        ],
+        [
+         2.65,
+         0.975
+        ],
+        [
+         2.7,
+         0.993
+        ],
+        [
+         2.75,
+         1.012
+        ],
+        [
+         2.8,
+         1.03
+        ],
+        [
+         2.85,
+         1.047
+        ],
+        [
+         2.9,
+         1.065
+        ],
+        [
+         2.95,
+         1.082
+        ],
+        [
+         3.0,
+         1.099
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "label": "γ = 1 (log)",
+       "lat": [
+        2.6,
+        0.956
+       ],
+       "ldy": -16
+      },
+      {
+       "series": "u2",
+       "chart": "u",
+       "pts": [
+        [
+         0.6,
+         -0.667
+        ],
+        [
+         0.65,
+         -0.538
+        ],
+        [
+         0.7,
+         -0.429
+        ],
+        [
+         0.75,
+         -0.333
+        ],
+        [
+         0.8,
+         -0.25
+        ],
+        [
+         0.85,
+         -0.176
+        ],
+        [
+         0.9,
+         -0.111
+        ],
+        [
+         0.95,
+         -0.053
+        ],
+        [
+         1.0,
+         -0.0
+        ],
+        [
+         1.05,
+         0.048
+        ],
+        [
+         1.1,
+         0.091
+        ],
+        [
+         1.15,
+         0.13
+        ],
+        [
+         1.2,
+         0.167
+        ],
+        [
+         1.25,
+         0.2
+        ],
+        [
+         1.3,
+         0.231
+        ],
+        [
+         1.35,
+         0.259
+        ],
+        [
+         1.4,
+         0.286
+        ],
+        [
+         1.45,
+         0.31
+        ],
+        [
+         1.5,
+         0.333
+        ],
+        [
+         1.55,
+         0.355
+        ],
+        [
+         1.6,
+         0.375
+        ],
+        [
+         1.65,
+         0.394
+        ],
+        [
+         1.7,
+         0.412
+        ],
+        [
+         1.75,
+         0.429
+        ],
+        [
+         1.8,
+         0.444
+        ],
+        [
+         1.85,
+         0.459
+        ],
+        [
+         1.9,
+         0.474
+        ],
+        [
+         1.95,
+         0.487
+        ],
+        [
+         2.0,
+         0.5
+        ],
+        [
+         2.05,
+         0.512
+        ],
+        [
+         2.1,
+         0.524
+        ],
+        [
+         2.15,
+         0.535
+        ],
+        [
+         2.2,
+         0.545
+        ],
+        [
+         2.25,
+         0.556
+        ],
+        [
+         2.3,
+         0.565
+        ],
+        [
+         2.35,
+         0.574
+        ],
+        [
+         2.4,
+         0.583
+        ],
+        [
+         2.45,
+         0.592
+        ],
+        [
+         2.5,
+         0.6
+        ],
+        [
+         2.55,
+         0.608
+        ],
+        [
+         2.6,
+         0.615
+        ],
+        [
+         2.65,
+         0.623
+        ],
+        [
+         2.7,
+         0.63
+        ],
+        [
+         2.75,
+         0.636
+        ],
+        [
+         2.8,
+         0.643
+        ],
+        [
+         2.85,
+         0.649
+        ],
+        [
+         2.9,
+         0.655
+        ],
+        [
+         2.95,
+         0.661
+        ],
+        [
+         3.0,
+         0.667
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "label": "γ = 2",
+       "lat": [
+        2.75,
+        0.636
+       ],
+       "ldy": 14
+      },
+      {
+       "series": "u4",
+       "chart": "u",
+       "pts": [
+        [
+         0.6,
+         -1.21
+        ],
+        [
+         0.65,
+         -0.88
+        ],
+        [
+         0.7,
+         -0.638
+        ],
+        [
+         0.75,
+         -0.457
+        ],
+        [
+         0.8,
+         -0.318
+        ],
+        [
+         0.85,
+         -0.209
+        ],
+        [
+         0.9,
+         -0.124
+        ],
+        [
+         0.95,
+         -0.055
+        ],
+        [
+         1.0,
+         -0.0
+        ],
+        [
+         1.05,
+         0.045
+        ],
+        [
+         1.1,
+         0.083
+        ],
+        [
+         1.15,
+         0.114
+        ],
+        [
+         1.2,
+         0.14
+        ],
+        [
+         1.25,
+         0.163
+        ],
+        [
+         1.3,
+         0.182
+        ],
+        [
+         1.35,
+         0.198
+        ],
+        [
+         1.4,
+         0.212
+        ],
+        [
+         1.45,
+         0.224
+        ],
+        [
+         1.5,
+         0.235
+        ],
+        [
+         1.55,
+         0.244
+        ],
+        [
+         1.6,
+         0.252
+        ],
+        [
+         1.65,
+         0.259
+        ],
+        [
+         1.7,
+         0.265
+        ],
+        [
+         1.75,
+         0.271
+        ],
+        [
+         1.8,
+         0.276
+        ],
+        [
+         1.85,
+         0.281
+        ],
+        [
+         1.9,
+         0.285
+        ],
+        [
+         1.95,
+         0.288
+        ],
+        [
+         2.0,
+         0.292
+        ],
+        [
+         2.05,
+         0.295
+        ],
+        [
+         2.1,
+         0.297
+        ],
+        [
+         2.15,
+         0.3
+        ],
+        [
+         2.2,
+         0.302
+        ],
+        [
+         2.25,
+         0.304
+        ],
+        [
+         2.3,
+         0.306
+        ],
+        [
+         2.35,
+         0.308
+        ],
+        [
+         2.4,
+         0.309
+        ],
+        [
+         2.45,
+         0.311
+        ],
+        [
+         2.5,
+         0.312
+        ],
+        [
+         2.55,
+         0.313
+        ],
+        [
+         2.6,
+         0.314
+        ],
+        [
+         2.65,
+         0.315
+        ],
+        [
+         2.7,
+         0.316
+        ],
+        [
+         2.75,
+         0.317
+        ],
+        [
+         2.8,
+         0.318
+        ],
+        [
+         2.85,
+         0.319
+        ],
+        [
+         2.9,
+         0.32
+        ],
+        [
+         2.95,
+         0.32
+        ],
+        [
+         3.0,
+         0.321
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "label": "γ = 4",
+       "lat": [
+        2.75,
+        0.317
+       ],
+       "ldy": 16
+      }
+     ]
+    },
+    {
+     "say": "Gamma measures that bend. A gamma of one is the log curve. A bigger gamma means more bend, and a more cautious investor.",
+     "do": [
+      {
+       "note": "nb",
+       "chart": "u",
+       "at": [
+        2.1,
+        -0.75
+       ],
+       "text": "bigger γ: more bend, more caution",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CRRA: one dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Merton's classic case uses a family called constant relative risk aversion, or CRRA. Utility is c to the power one minus gamma, divided by one minus gamma.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "constant relative risk aversion (CRRA)",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "U(c) = c^(1−γ) / (1−γ)",
+         "u",
+         "blue"
+        ],
+        [
+         "   (γ = 1:  ln c)",
+         "l",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A gamma of one is a special case. There the formula becomes the log, ln c. That's a standard limit of the family, not an extra assumption bolted on.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": "l"
+      },
+      {
+       "hl": "u",
+       "part": "l",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the trick. Guess that J has the same power shape as U, plug it into the HJB, and check. It works. This guess and verify step is standard; the lesson skips the full algebra too.",
+     "do": [
+      {
+       "hl": "u"
+      },
+      {
+       "box": "gv",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 90,
+       "text": "guess J ∝ W^(1−γ), plug it in, check",
+       "sub": "guess and verify",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With that J, the risk tolerance collapses to a constant: exactly one over gamma. Wealth and time cancel out.",
+     "do": [
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "parts": [
+        [
+         "−J′ / (W J″) = ",
+         "a"
+        ],
+        [
+         "1/γ",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the best share is the Merton fraction: mu, divided by gamma times sigma squared.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 390,
+       "size": 42,
+       "parts": [
+        [
+         "f* = μ / (γ σ²)",
+         "m",
+         "green"
+        ]
+       ]
+      },
+      {
+       "pulse": "m"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same share, rich or poor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four pieces. Mu is the edge: the extra return over cash. Sigma squared is the risk: the same variance that Kelly divides by.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Merton fraction, piece by piece",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 70,
+       "w": 175,
+       "h": 100,
+       "text": "μ",
+       "sub": "the edge",
+       "tone": "green"
+      },
+      {
+       "box": "p3",
+       "x": 405,
+       "y": 70,
+       "w": 175,
+       "h": 100,
+       "text": "σ²",
+       "sub": "the risk",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Gamma is the risk-aversion dial. And f star is the answer: the constant share of wealth to hold in the risky asset.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 218,
+       "y": 70,
+       "w": 175,
+       "h": 100,
+       "text": "γ",
+       "sub": "the dial",
+       "tone": "blue"
+      },
+      {
+       "box": "p4",
+       "x": 593,
+       "y": 70,
+       "w": 175,
+       "h": 100,
+       "text": "f*",
+       "sub": "the share",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice what's missing: no W, and no time left. A CRRA investor holds the same share, rich or poor, young or old. Like a thermostat set to one temperature, whatever the size of the house.",
+     "do": [
+      {
+       "box": "no",
+       "x": 60,
+       "y": 195,
+       "w": 680,
+       "h": 90,
+       "text": "no W, and no time left, in the formula",
+       "sub": "the same share: rich or poor, young or old",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Self-test question. Is a constant share like this true for every utility function? Pause and decide.",
+     "ask": {
+      "q": "Is a constant share true for every utility function?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. It comes from choosing CRRA, where wealth and time cancel out of the risk tolerance. Other shapes, like decreasing relative risk aversion, give a share that does change with wealth and with the time left.",
+     "do": [
+      {
+       "box": "only",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 90,
+       "text": "only for CRRA",
+       "sub": "other utilities: the share moves with wealth and time",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Kelly falls out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the payoff. Put a gamma of one, log utility, into Merton's formula. Mu over one times sigma squared is just mu over sigma squared.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "set γ = 1, and Kelly falls out",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "f* at γ = 1:  μ / (1 · σ²) = ",
+         "a"
+        ],
+        [
+         "μ / σ²",
+         "k",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's exactly the Kelly formula. Not roughly: term for term.",
+     "do": [
+      {
+       "hl": "k",
+       "part": "k",
+       "tone": "green"
+      },
+      {
+       "box": "eqk",
+       "x": 160,
+       "y": 160,
+       "w": 480,
+       "h": 64,
+       "text": "= Kelly's f*, term for term",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And there's a reason it has to be. Kelly maximises the average log of wealth. Merton, with a gamma of one, maximises average utility, where utility is the log. That's the same problem, so it has the same answer.",
+     "do": [
+      {
+       "hl": "k"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 260,
+       "w": 280,
+       "h": 100,
+       "text": "Kelly",
+       "sub": "max average ln(wealth)",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "b",
+       "x": 480,
+       "y": 260,
+       "w": 280,
+       "h": 100,
+       "text": "Merton, γ = 1",
+       "sub": "max average log utility",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "same problem",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So Kelly and Merton were never two competing ideas. Kelly is Merton's framework at one setting of the dial.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "Kelly = Merton at γ = 1",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One edge, many investors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put in the lesson's numbers. An asset beats cash by 6 percent a year, with 25 percent volatility. Square the volatility: 0.25 squared is 0.0625, a variance of six and a quarter percent.",
+     "speak": "Let's put in the lesson's numbers. An asset beats cash by 6 percent a year, with 25 percent volatility. Square the volatility: nought point two five squared is nought point nought six two five, a variance of six and a quarter percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one edge: 6% a year over cash, 25% volatility",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 85,
+       "size": 28,
+       "parts": [
+        [
+         "σ² = 0.25² = 0.0625",
+         "a",
+         "blue"
+        ],
+        [
+         "  ·  Kelly = 0.06 / 0.0625 = 0.96",
+         "k",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Six percent over six and a quarter percent is 0.96. At a gamma of one, full Kelly, you'd hold 96 percent of your wealth in the asset.",
+     "speak": "Six percent over six and a quarter percent is nought point nine six. At a gamma of one, full Kelly, you'd hold 96 percent of your wealth in the asset.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "k"
+      },
+      {
+       "chart": "f",
+       "x": 60,
+       "y": 118,
+       "w": 680,
+       "h": 310,
+       "title": "best share of wealth f*, as risk aversion γ changes",
+       "xd": [
+        0.3,
+        5.2
+       ],
+       "yd": [
+        0,
+        2.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ],
+        [
+         1.5,
+         "150%"
+        ],
+        [
+         2,
+         "200%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "series": "fc",
+       "chart": "f",
+       "pts": [
+        [
+         0.5,
+         1.92
+        ],
+        [
+         0.6,
+         1.6
+        ],
+        [
+         0.7,
+         1.3714
+        ],
+        [
+         0.8,
+         1.2
+        ],
+        [
+         0.9,
+         1.0667
+        ],
+        [
+         1.0,
+         0.96
+        ],
+        [
+         1.1,
+         0.8727
+        ],
+        [
+         1.2,
+         0.8
+        ],
+        [
+         1.3,
+         0.7385
+        ],
+        [
+         1.4,
+         0.6857
+        ],
+        [
+         1.5,
+         0.64
+        ],
+        [
+         1.6,
+         0.6
+        ],
+        [
+         1.7,
+         0.5647
+        ],
+        [
+         1.8,
+         0.5333
+        ],
+        [
+         1.9,
+         0.5053
+        ],
+        [
+         2.0,
+         0.48
+        ],
+        [
+         2.1,
+         0.4571
+        ],
+        [
+         2.2,
+         0.4364
+        ],
+        [
+         2.3,
+         0.4174
+        ],
+        [
+         2.4,
+         0.4
+        ],
+        [
+         2.5,
+         0.384
+        ],
+        [
+         2.6,
+         0.3692
+        ],
+        [
+         2.7,
+         0.3556
+        ],
+        [
+         2.8,
+         0.3429
+        ],
+        [
+         2.9,
+         0.331
+        ],
+        [
+         3.0,
+         0.32
+        ],
+        [
+         3.1,
+         0.3097
+        ],
+        [
+         3.2,
+         0.3
+        ],
+        [
+         3.3,
+         0.2909
+        ],
+        [
+         3.4,
+         0.2824
+        ],
+        [
+         3.5,
+         0.2743
+        ],
+        [
+         3.6,
+         0.2667
+        ],
+        [
+         3.7,
+         0.2595
+        ],
+        [
+         3.8,
+         0.2526
+        ],
+        [
+         3.9,
+         0.2462
+        ],
+        [
+         4.0,
+         0.24
+        ],
+        [
+         4.1,
+         0.2341
+        ],
+        [
+         4.2,
+         0.2286
+        ],
+        [
+         4.3,
+         0.2233
+        ],
+        [
+         4.4,
+         0.2182
+        ],
+        [
+         4.5,
+         0.2133
+        ],
+        [
+         4.6,
+         0.2087
+        ],
+        [
+         4.7,
+         0.2043
+        ],
+        [
+         4.8,
+         0.2
+        ],
+        [
+         4.9,
+         0.1959
+        ],
+        [
+         5.0,
+         0.192
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "dot": "d1",
+       "chart": "f",
+       "at": [
+        1,
+        0.96
+       ],
+       "text": "γ = 1, Kelly: 96%",
+       "dx": 14,
+       "dy": -6,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now predict. Someone with a gamma of 4 sees the same edge and the same volatility. What share should they hold? Pause and decide.",
+     "ask": {
+      "q": "Same edge, same volatility, γ = 4: what share of wealth?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "24 percent: a quarter of full Kelly. Four times the risk aversion means a quarter of the share. And a gamma of two gives 48 percent: exactly half-Kelly.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "f",
+       "at": [
+        2,
+        0.48
+       ],
+       "text": "γ = 2, half-Kelly: 48%",
+       "dx": 10,
+       "dy": -18,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "d4",
+       "chart": "f",
+       "at": [
+        4,
+        0.24
+       ],
+       "text": "γ = 4, quarter-Kelly: 24%",
+       "dy": -20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Go the other way, to a gamma of a half, and the share doubles to 192 percent. That's more than all your wealth, so it means borrowing.",
+     "do": [
+      {
+       "dot": "d0",
+       "chart": "f",
+       "at": [
+        0.5,
+        1.92
+       ],
+       "text": "γ = ½: 192%, borrowing",
+       "dx": 14,
+       "dy": 4,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two traders, one strategy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two traders run the same currency strategy. It's been honestly tested out of sample, and they agree on its mu and its sigma. They only differ in themselves.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two traders, one strategy",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "ta",
+       "name": "person",
+       "x": 80,
+       "y": 62,
+       "s": 0.8,
+       "label": "trader A",
+       "tone": "green"
+      },
+      {
+       "icon": "tb",
+       "name": "person",
+       "x": 640,
+       "y": 62,
+       "s": 0.8,
+       "label": "trader B",
+       "tone": "amber"
+      },
+      {
+       "box": "same",
+       "x": 250,
+       "y": 80,
+       "w": 300,
+       "h": 80,
+       "text": "same μ, same σ²",
+       "sub": "same tested strategy",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Trader A, honestly assessed, has a gamma of one: comfortable with the deep drawdowns that full growth brings. Merton says hold full Kelly.",
+     "do": [
+      {
+       "box": "A",
+       "x": 40,
+       "y": 195,
+       "w": 340,
+       "h": 90,
+       "text": "A: γ = 1",
+       "sub": "f* = μ / σ²: full Kelly",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Trader B has a gamma of two. Merton says hold exactly half of what A holds.",
+     "do": [
+      {
+       "box": "B",
+       "x": 420,
+       "y": 195,
+       "w": 340,
+       "h": 90,
+       "text": "B: γ = 2",
+       "sub": "f* = μ / (2σ²): half of A",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Self-test question. Is Trader B wrong to bet less? Pause and decide.",
+     "ask": {
+      "q": "Same edge, γ = 1 and γ = 2. Is the one betting less wrong?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. Each is doing the exact best thing for their own risk aversion. Half-Kelly isn't a timid discount. It is the true answer for someone with B's stomach. And most real investors' risk aversion sits above one.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 100,
+       "text": "both are right: different people, different answers",
+       "sub": "half-Kelly is B's exact optimum, not a discount",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one from the lesson. Mu is 0.05 and sigma is 0.20, so sigma squared is 0.04. Full Kelly is 0.05 over 0.04, which is 1.25: 125 percent of wealth, so some borrowing. What share does an investor with a gamma of 2 hold? Pause and work it out.",
+     "speak": "Try one from the lesson. Mu is nought point nought five and sigma is nought point two nought, so sigma squared is nought point nought four. Full Kelly is nought point nought five over nought point nought four, which is 1 point two five: 125 percent of wealth, so some borrowing. What share does an investor with a gamma of 2 hold? Pause and work it out.",
+     "ask": {
+      "q": "μ = 0.05, σ = 0.20, γ = 2. What is f*?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: f* = μ / (γσ²)",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "μ = 0.05, σ = 0.20 → σ² = 0.04, Kelly = 1.25",
+       "sub": "γ = 2: f* = ?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "0.625. It's half of 1.25: 62.5 percent of wealth.",
+     "speak": "nought point six two five. It's half of 1 point two five: 62 point five percent of wealth.",
+     "do": [
+      {
+       "sub": "r1",
+       "text": "γ = 2: f* = 1.25 / 2 = 0.625"
+      }
+     ]
+    },
+    {
+     "say": "A harder one. Mu is 0.03, sigma is 0.12, and gamma is 1.5. Sigma squared is 0.0144. Full Kelly is 0.03 over 0.0144, about 2.08.",
+     "speak": "A harder one. Mu is nought point nought three, sigma is nought point one two, and gamma is 1 point five. Sigma squared is nought point nought one four four. Full Kelly is nought point nought three over nought point nought one four four, about 2 point nought eight.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 90,
+       "text": "μ = 0.03, σ = 0.12 → σ² = 0.0144, Kelly ≈ 2.08",
+       "sub": "γ = 1.5: f* = ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Divide by 1.5, and the share is about 1.39, or 139 percent of wealth. That's more than everything you own, so you'd borrow. Hold that thought: above 100 percent, the rule behaves very differently.",
+     "speak": "Divide by 1 point five, and the share is about 1 point three nine, or 139 percent of wealth. That's more than everything you own, so you'd borrow. Hold that thought: above 100 percent, the rule behaves very differently.",
+     "do": [
+      {
+       "sub": "r3",
+       "text": "γ = 1.5: f* = 2.08 / 1.5 ≈ 1.39"
+      },
+      {
+       "box": "w",
+       "x": 160,
+       "y": 310,
+       "w": 480,
+       "h": 80,
+       "text": "f* above 1 means borrowing",
+       "sub": "see the next chapter",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Above one, it sells into losses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Holding a constant share means trading after every move. Below one, a fall shrinks the risky share, so you buy a little. Above one, it's the other way round.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "above f = 1, staying put means selling into losses",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "lo",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 80,
+       "text": "f below 1",
+       "sub": "after a fall: buy",
+       "tone": "green"
+      },
+      {
+       "box": "hi",
+       "x": 420,
+       "y": 70,
+       "w": 320,
+       "h": 80,
+       "text": "f above 1",
+       "sub": "after a fall: sell",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Take 25 to 1: positions worth 25 for every 1 of your own money. They fall 1 percent. The book drops to 24.75, but your own money drops by a quarter, to 0.75.",
+     "speak": "Take 25 to 1: positions worth 25 for every 1 of your own money. They fall 1 percent. The book drops to 24 point seven five, but your own money drops by a quarter, to nought point seven five.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 50,
+       "y": 170,
+       "w": 450,
+       "h": 260,
+       "title": "the book, per 1 of your own money",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        31
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "before"
+        ],
+        [
+         2,
+         "after −1%"
+        ],
+        [
+         3,
+         "back to 25×"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b1",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         25,
+         "25",
+         "blue"
+        ],
+        [
+         2,
+         24.75,
+         "24.75",
+         "amber"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "To stay at 25 times, the book must shrink to 25 times 0.75, which is 18.75. So you sell 6: nearly a quarter of everything you own.",
+     "speak": "To stay at 25 times, the book must shrink to 25 times nought point seven five, which is 18 point seven five. So you sell 6: nearly a quarter of everything you own.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "b",
+       "data": [
+        [
+         3,
+         18.75,
+         "18.75",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "sell",
+       "x": 530,
+       "y": 180,
+       "w": 230,
+       "h": 100,
+       "text": "sell 6",
+       "sub": "about 24% of the book",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In general, the sale is f, times the fall, times f minus one. So the further f is above one, the bigger the forced sale compared with the move.",
+     "do": [
+      {
+       "box": "gen",
+       "x": 530,
+       "y": 305,
+       "w": 230,
+       "h": 110,
+       "text": "sale =\nf × fall × (f − 1)",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: LTCM",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It actually happened, to Merton himself. He was a partner at Long-Term Capital Management, LTCM, with Myron Scholes. In early 1998 it held well over $100 billion of positions on under $5 billion of capital: roughly 25 to 1.",
+     "speak": "It actually happened, to Merton himself. He was a partner at Long-Term Capital Management, LTCM, with Myron Sholes. In early 1998 it held well over 100 billion dollars of positions on under 5 billion dollars of capital: roughly 25 to 1.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: LTCM, 1998",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "l",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 80,
+       "text": "LTCM: Meriwether, Scholes, Merton",
+       "sub": "early 1998: over $100bn on under $5bn, about 25 to 1",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Nothing public says LTCM sized its book with this formula, so this is not a claim that Merton's model failed. It's about the shared assumption: that you can always rebalance at the current price.",
+     "do": [
+      {
+       "note": "nc",
+       "x": 400,
+       "y": 165,
+       "text": "not a claim it used this formula",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On 17 August 1998, Russia devalued and defaulted. Investors fled to the most liquid bonds, and LTCM's spreads widened together. Its lenders wanted more collateral: the de-levering the rule demands, enforced from outside.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 190,
+       "w": 220,
+       "h": 95,
+       "text": "Russia defaults",
+       "sub": "17 Aug 1998",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "s",
+       "x": 290,
+       "y": 190,
+       "w": 220,
+       "h": 95,
+       "text": "spreads widen",
+       "sub": "all together",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "c",
+       "x": 540,
+       "y": 190,
+       "w": 220,
+       "h": 95,
+       "text": "lenders",
+       "sub": "want collateral",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "r",
+        "s"
+       ]
+      },
+      {
+       "arrow": [
+        "s",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But the market knew roughly what LTCM held, so every sale moved prices against it. By late September it had lost about $4.6 billion. On 23 September, the New York Fed brought together fourteen banks and brokers, who put in about $3.6 billion to take over the portfolio.",
+     "speak": "But the market knew roughly what LTCM held, so every sale moved prices against it. By late September it had lost about 4 point six billion dollars. On 23 September, the New York Fed brought together fourteen banks and brokers, who put in about 3 point six billion dollars to take over the portfolio.",
+     "do": [
+      {
+       "box": "k",
+       "x": 40,
+       "y": 310,
+       "w": 220,
+       "h": 95,
+       "text": "market knows",
+       "sub": "each sale hurts",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "x",
+       "x": 290,
+       "y": 310,
+       "w": 220,
+       "h": 95,
+       "text": "$4.6bn lost",
+       "sub": "by late Sept",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "f",
+       "x": 540,
+       "y": 310,
+       "w": 220,
+       "h": 95,
+       "text": "14 banks",
+       "sub": "$3.6bn, 23 Sept",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "k",
+        "x"
+       ]
+      },
+      {
+       "arrow": [
+        "x",
+        "f"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Many of the trades did converge later, after the fund could no longer hold them.",
+     "do": [
+      {
+       "note": "late",
+       "x": 400,
+       "y": 428,
+       "text": "many trades converged later: too late",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Merton's constant share assumes four things: continuous rebalancing, no transaction costs, no price impact from your own trades, and smooth prices with a constant sigma.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four assumptions, broken together",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 65,
+       "w": 330,
+       "h": 75,
+       "text": "continuous rebalancing",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a2",
+       "x": 410,
+       "y": 65,
+       "w": 330,
+       "h": 75,
+       "text": "no transaction costs",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 155,
+       "w": 330,
+       "h": 75,
+       "text": "no price impact",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a4",
+       "x": 410,
+       "y": 155,
+       "w": 330,
+       "h": 75,
+       "text": "smooth paths, fixed σ",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In 1998 all four broke at once. Spreads gapped, volatility jumped, the trades needed were big enough to move the market, and lenders chose the timing.",
+     "do": [
+      {
+       "cross": "a1"
+      },
+      {
+       "cross": "a2"
+      },
+      {
+       "cross": "a3"
+      },
+      {
+       "cross": "a4"
+      }
+     ]
+    },
+    {
+     "say": "Even mild frictions change the answer. With transaction costs, the best policy becomes a no-trade region around the target. You only rebalance when the share drifts far enough to be worth the cost.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 60,
+       "y": 255,
+       "w": 680,
+       "h": 90,
+       "text": "costs → a no-trade band around the target",
+       "sub": "rebalance only when the drift is worth the cost",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's drill puts you at 25 to 1 on 17 August. Its answer: bring the leverage down early, in sizes the market can absorb, and take the loss while you still choose the timing.",
+     "do": [
+      {
+       "box": "dr",
+       "x": 60,
+       "y": 365,
+       "w": 680,
+       "h": 64,
+       "text": "drill: cut leverage early, in sizes the market can take",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Merton's papers are foundations of continuous-time finance. With Black-Scholes-Merton option pricing, built on the same toolkit, they're behind his 1997 Nobel prize, shared with Myron Scholes.",
+     "speak": "Merton's papers are foundations of continuous-time finance. With Black Sholes-Merton option pricing, built on the same toolkit, they're behind his 1997 Nobel prize, shared with Myron Sholes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a floor under the sizing question",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "n",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "1997 Nobel: Merton and Scholes",
+       "sub": "the same stochastic-calculus toolkit",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In practice, the formula is rarely used literally. Gamma can't be looked up. It's estimated from questionnaires, from choices under real risk, or from market risk premia. The equity premium puzzle is largely a debate about what gamma would have to be.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 180,
+       "w": 220,
+       "h": 90,
+       "text": "questionnaires",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "q2",
+       "x": 290,
+       "y": 180,
+       "w": 220,
+       "h": 90,
+       "text": "real choices",
+       "sub": "under real risk",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "q3",
+       "x": 540,
+       "y": 180,
+       "w": 220,
+       "h": 90,
+       "text": "risk premia",
+       "sub": "equity premium",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "What survives is the structure. Merton share is real shop talk for the best constant weight in the risky asset. Target-date fund glide paths descend from this idea, though they're built from age-based rules.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "what survives: the structure",
+       "sub": "\"Merton share\"; target-date glide paths",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common pitfalls. One: treating gamma as known. It has to be estimated, and the methods disagree, so an over-precise gamma gives an overconfident size.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four ways the Merton fraction quietly goes wrong",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 150,
+       "text": "1. γ as if known",
+       "sub": "estimated; methods disagree",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: assuming no frictions. With costs, the answer is a no-trade band, not one constant weight.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 150,
+       "text": "2. no frictions",
+       "sub": "costs → a no-trade band",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: assuming mu and sigma stay constant. Real markets have regimes, volatility clustering and jumps, the subject of Merton's own jump-diffusion lesson. The constant is only as stable as those inputs.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 240,
+       "w": 350,
+       "h": 150,
+       "text": "3. constant μ and σ",
+       "sub": "regimes, clustering, jumps",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: choosing CRRA because the maths is neat, not because it describes you. Clean maths and a true description of you are different claims.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 240,
+       "w": 350,
+       "h": 150,
+       "text": "4. CRRA because it's neat",
+       "sub": "neat maths ≠ describes you",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk tested? Sizing by the Merton fraction itself has not been tested here. The lesson's plan still stands: gammas of 1, 2 and 4 against a fixed-risk baseline, after costs.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "nt",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 84,
+       "text": "Merton-fraction sizing: not tested here",
+       "sub": "planned: γ = 1, 2, 4 against fixed risk, after costs",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But one line in the lesson is out of date. It says no sizing rule has been scored against alternatives here. Several have.",
+     "do": [
+      {
+       "box": "od",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 60,
+       "text": "lesson out of date: sizing rules HAVE been scored",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Sizing by a volatility forecast, against constant risk, held up. It buys a smaller worst month, not more return.",
+     "do": [
+      {
+       "box": "vt",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 100,
+       "text": "vol-forecast sizing: held up",
+       "sub": "smaller worst month, not more return",
+       "tone": "green",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "With the edge held fixed, Merton's rule sizes by one over the variance. That shape was tested too. Its Sharpe gain wasn't shown, and it gave less steady risk than one over volatility, so it's closed for sizing here.",
+     "do": [
+      {
+       "box": "iv",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 100,
+       "text": "1 / σ² sizing: closed here",
+       "sub": "no Sharpe gain shown",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The bot code does hold an HJB-style no-trade band, for factor exposure. But it's an advisory alert, not a Merton sizer, and it has no desk test result. So read all of this as description, not advice.",
+     "do": [
+      {
+       "box": "hb",
+       "x": 60,
+       "y": 365,
+       "w": 680,
+       "h": 64,
+       "text": "HJB-style band in the bot: advisory, no test result",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Solve for the value function with the HJB equation, and CRRA gives one constant share: the edge, divided by risk aversion times variance.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "f* = μ / (γ σ²)",
+       "sub": "edge ÷ (risk aversion × variance), rich or poor",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A gamma of one is Kelly, exactly. A gamma of two is exactly half-Kelly: not a timid discount, but the right answer for a more cautious person.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "γ = 1 is Kelly; γ = 2 is exactly half-Kelly",
+       "sub": "a different person's exact answer",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And above a share of one, holding steady means selling into losses. The model assumes that rebalancing is free. At 25 to 1, in 1998, it wasn't.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "above f = 1, it sells into losses",
+       "sub": "rebalancing isn't free: LTCM, 1998",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a gamma slider, practice rounds and the 1998 drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the build-up, a γ slider, practice rounds, the 1998 drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

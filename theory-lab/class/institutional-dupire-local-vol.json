@@ -1,0 +1,3437 @@
+{
+ "slug": "institutional-dupire-local-vol",
+ "title": "Dupire's local volatility, from scratch",
+ "lesson": "lessons/institutional-dupire-local-vol.html",
+ "minutes": 19,
+ "blurb": "Volatility as a lookup table instead of a second random shock: read it straight off today's call prices with Dupire's formula, check it recovers a known 20%, and see why it fits today exactly but is too flat about tomorrow. No maths background needed.",
+ "sources": [
+  "lessons/institutional-dupire-local-vol.html",
+  "js/deskEvidence.js: none (concept lesson; no Dupire or local-vol test exists; repo grep 2026-11-29: Black-Scholes greeks in js/gammaGreeks.js + js/greekLayers.js, IV smiles via js/ivMetrics.js + scripts/ibkr/refresh_index_smile.py, no Dupire)"
+ ],
+ "scenes": [
+  {
+   "title": "A dial for volatility",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture volatility as a dial. Volatility is how hard a price tends to swing. Turn the dial up, and the swings get bigger.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three ways to set the volatility dial",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The simplest option model, Black-Scholes, glues the dial in place. One setting, forever.",
+     "speak": "The simplest option model, Black Scholes, glues the dial in place. One setting, forever.",
+     "do": [
+      {
+       "icon": "i1",
+       "name": "ice",
+       "x": 70,
+       "y": 90,
+       "s": 1.0,
+       "label": "Black-Scholes: glued",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two models from earlier classes, Heston and SABR, let the dial wiggle on its own, at random. That's a second thing you can't predict, on top of the price.",
+     "speak": "Two models from earlier classes, Heston and sabre, let the dial wiggle on its own, at random. That's a second thing you can't predict, on top of the price.",
+     "do": [
+      {
+       "icon": "i2",
+       "name": "dice",
+       "x": 340,
+       "y": 90,
+       "s": 1.0,
+       "label": "Heston, SABR: random",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Today's model, local volatility, says something different. The dial isn't random at all. It's like a thermostat with a printed table taped to it.",
+     "do": [
+      {
+       "icon": "i3",
+       "name": "scroll",
+       "x": 610,
+       "y": 90,
+       "s": 1.0,
+       "label": "local vol: a table",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Tell it where the price is and what time it is, and it reads you one exact setting. All the uncertainty comes from not knowing where the price will go. One source of not-knowing, not two.",
+     "do": [
+      {
+       "box": "k",
+       "x": 110,
+       "y": 290,
+       "w": 580,
+       "h": 100,
+       "text": "know the price and the time",
+       "sub": "→ the vol is a number you look up",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why one number is not enough",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, what problem are these models solving? An option is a contract. A call gives you the right to buy at a fixed price, called the strike, on a set date, called the expiry or maturity.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 90,
+       "text": "a call: the right to buy at the strike K",
+       "sub": "on the expiry date T",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "From each option's market price you can back out a volatility, called its implied vol. Real markets never give one flat number. It changes with the strike and with the expiry.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 90,
+       "text": "implied vol differs by strike and expiry",
+       "sub": "the smile, or the volatility surface",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There are three ways to handle that. Read the market's surface as it is. Make volatility random, like Heston and SABR. Or make it local, like Dupire.",
+     "speak": "There are three ways to handle that. Read the market's surface as it is. Make volatility random, like Heston and sabre. Or make it local, like Dew peer.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 290,
+       "w": 210,
+       "h": 100,
+       "text": "read it",
+       "sub": "the surface as data",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "w2",
+       "x": 295,
+       "y": 290,
+       "w": 210,
+       "h": 100,
+       "text": "random vol",
+       "sub": "Heston, SABR",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "w3",
+       "x": 530,
+       "y": 290,
+       "w": 210,
+       "h": 100,
+       "text": "local vol",
+       "sub": "Dupire, 1994",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The exotics problem",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why did anyone need a third way? After the 1987 crash, the smile appeared, and traders of exotic options hit an awkward problem.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "An exotic is an option with an unusual payoff. A barrier option, for example, can die if the price touches a set level.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "barrier option",
+       "sub": "dies if price touches a level",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Price that barrier with one flat volatility, and it disagrees with the plain options, the vanillas, you hedge it with. Someone could trade one against the other and pick you off.",
+     "do": [
+      {
+       "box": "va",
+       "x": 430,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "the vanillas",
+       "sub": "priced off the smile",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "ex",
+        "va"
+       ],
+       "tone": "red",
+       "id": "dis"
+      },
+      {
+       "note": "dis2",
+       "x": 400,
+       "y": 215,
+       "text": "they disagree",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1994, three papers solved it. Bruno Dupire's Pricing with a Smile gave the formula. Emanuel Derman and Iraj Kani built the same idea as a tree, and Mark Rubinstein did it for a single expiry.",
+     "speak": "In 1994, three papers solved it. Bruno Dew peer's Pricing with a Smile gave the formula. Emanuel Dermann and Iraj Kani built the same idea as a tree, and Mark Rubinstein did it for a single expiry.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 230,
+       "w": 220,
+       "h": 90,
+       "text": "Dupire",
+       "sub": "the formula",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "p2",
+       "x": 290,
+       "y": 230,
+       "w": 220,
+       "h": 90,
+       "text": "Derman & Kani",
+       "sub": "a tree",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "p3",
+       "x": 540,
+       "y": 230,
+       "w": 220,
+       "h": 90,
+       "text": "Rubinstein",
+       "sub": "one expiry",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "For the first time, an exotic could be priced in a model that reprices every vanilla at once.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 375,
+       "text": "one model that matches every vanilla",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One equation, one shock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the Black-Scholes model of a price, S. Each tiny change in the price, d S, is a steady drift, plus a random kick.",
+     "speak": "Here's the Black Scholes model of a price, S. Each tiny change in the price, d S, is a steady drift, plus a random kick.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 80,
+       "size": 38,
+       "parts": [
+        [
+         "dS = ",
+         "l"
+        ],
+        [
+         "μ S dt",
+         "dr"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "σ",
+         "sg"
+        ],
+        [
+         " S ",
+         "s2"
+        ],
+        [
+         "dW",
+         "dw"
+        ]
+       ]
+      },
+      {
+       "hl": "b",
+       "part": "dr",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The kick is the volatility, sigma, times the price, times d W, a single random shock. In Black-Scholes, sigma is a constant. That's why it can't make a smile.",
+     "speak": "The kick is the volatility, sigma, times the price, times d W, a single random shock. In Black Scholes, sigma is a constant. That's why it can't make a smile.",
+     "do": [
+      {
+       "hl": "b",
+       "part": [
+        "sg",
+        "dw"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 140,
+       "text": "σ: one constant   ·   dW: the one shock",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Local vol makes exactly one change. Sigma becomes a function of where the price is, and what time it is.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 240,
+       "size": 38,
+       "parts": [
+        [
+         "dS = μ S dt + ",
+         "l"
+        ],
+        [
+         "σ_local(S, t)",
+         "sl"
+        ],
+        [
+         " S ",
+         "s2"
+        ],
+        [
+         "dW",
+         "dw"
+        ]
+       ]
+      },
+      {
+       "hl": "l",
+       "part": "sl",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's still a plain function. Plug in the price and the time, and read off a number, with no randomness in that step. There's still just one shock, d W, and no second equation.",
+     "do": [
+      {
+       "hl": "l",
+       "part": [
+        "sl",
+        "dw"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "o",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 90,
+       "text": "still one shock: dW",
+       "sub": "no second equation, nothing random in σ",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Heston has two shocks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now compare Heston. Its price equation looks similar, but the volatility comes from v, the variance, and v has an equation of its own.",
+     "do": [
+      {
+       "eq": "h1",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "dS = μ S dt + √v S ",
+         "a"
+        ],
+        [
+         "dW¹",
+         "w1"
+        ]
+       ]
+      },
+      {
+       "eq": "h2",
+       "x": 400,
+       "y": 130,
+       "size": 34,
+       "parts": [
+        [
+         "dv = κ(θ − v) dt + ξ√v ",
+         "a"
+        ],
+        [
+         "dW²",
+         "w2"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at the end of each line. The price has its own shock, d W one. The variance has a separate shock, d W two. A correlation called rho links them.",
+     "do": [
+      {
+       "hl": "h1",
+       "part": "w1",
+       "tone": "blue"
+      },
+      {
+       "hl": "h2",
+       "part": "w2",
+       "tone": "purple"
+      },
+      {
+       "note": "rho",
+       "x": 400,
+       "y": 180,
+       "text": "two shocks, linked by a correlation ρ",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. In local vol, if you know today's price and the time exactly, is the volatility still uncertain? Pause and decide.",
+     "ask": {
+      "q": "Local vol: if you know the price and the time exactly, is the vol still uncertain?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. Once you know the price and the time, local vol is a known number. In Heston, even knowing both, the variance is still uncertain, because it has its own history of shocks. One random source versus two: that's the distinction to keep above everything else.",
+     "do": [
+      {
+       "box": "lv",
+       "x": 50,
+       "y": 230,
+       "w": 330,
+       "h": 140,
+       "text": "local vol\n1 shock",
+       "sub": "vol known from S and t",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "box": "sv",
+       "x": 420,
+       "y": 230,
+       "w": 330,
+       "h": 140,
+       "text": "Heston, SABR\n2 shocks",
+       "sub": "vol still uncertain",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two vending machines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a picture to hold on to. Local vol is a vending machine. Punch in price ninety-eight, day forty, and it hands you one exact number. Every single time, no surprises.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 70,
+       "w": 300,
+       "h": 230,
+       "text": "local vol\nmachine",
+       "tone": "amber",
+       "size": 26,
+       "top": true
+      },
+      {
+       "chip": "in1",
+       "x": 210,
+       "y": 210,
+       "text": "price 98, day 40",
+       "tone": "blue"
+      },
+      {
+       "chip": "o1",
+       "x": 210,
+       "y": 260,
+       "text": "→ the same vol, every time",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Stochastic vol, which just means random vol, is a slightly haunted vending machine. Punch in the same thing twice, and you can get two different numbers, because its own private randomness is steering it too.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 440,
+       "y": 70,
+       "w": 300,
+       "h": 230,
+       "text": "random vol\nmachine",
+       "tone": "purple",
+       "size": 26,
+       "top": true
+      },
+      {
+       "chip": "in2",
+       "x": 590,
+       "y": 210,
+       "text": "price 98, day 40",
+       "tone": "blue"
+      },
+      {
+       "chip": "o2",
+       "x": 590,
+       "y": 260,
+       "text": "→ a different vol each go",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Keep those two machines in mind. Everything else in this class builds on the first one.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "same input → same output: that is local vol",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dupire's question",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now Dupire's question. Suppose you're handed the price of a call for every strike and every expiry. We call that price C of K and T.",
+     "speak": "Now Dew peer's question. Suppose you're handed the price of a call for every strike and every expiry. We call that price C of K and T.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 44,
+       "size": 30,
+       "parts": [
+        [
+         "C(K, T)",
+         "c",
+         "amber"
+        ],
+        [
+         ": a call price for each K and T",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's one slice of that grid: one-year calls, with the price at a hundred. The higher the strike, the cheaper the call, because you'd pay more to buy.",
+     "do": [
+      {
+       "chart": "ck",
+       "x": 40,
+       "y": 80,
+       "w": 430,
+       "h": 340,
+       "title": "one-year call price vs strike",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        0,
+        45
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "ckl",
+       "chart": "ck",
+       "pts": [
+        [
+         60,
+         42.938
+        ],
+        [
+         62,
+         41.043
+        ],
+        [
+         64,
+         39.154
+        ],
+        [
+         66,
+         37.272
+        ],
+        [
+         68,
+         35.4
+        ],
+        [
+         70,
+         33.54
+        ],
+        [
+         72,
+         31.697
+        ],
+        [
+         74,
+         29.876
+        ],
+        [
+         76,
+         28.08
+        ],
+        [
+         78,
+         26.316
+        ],
+        [
+         80,
+         24.589
+        ],
+        [
+         82,
+         22.904
+        ],
+        [
+         84,
+         21.268
+        ],
+        [
+         86,
+         19.685
+        ],
+        [
+         88,
+         18.161
+        ],
+        [
+         90,
+         16.699
+        ],
+        [
+         92,
+         15.305
+        ],
+        [
+         94,
+         13.981
+        ],
+        [
+         96,
+         12.73
+        ],
+        [
+         98,
+         11.553
+        ],
+        [
+         100,
+         10.451
+        ],
+        [
+         102,
+         9.423
+        ],
+        [
+         104,
+         8.47
+        ],
+        [
+         106,
+         7.59
+        ],
+        [
+         108,
+         6.781
+        ],
+        [
+         110,
+         6.04
+        ],
+        [
+         112,
+         5.365
+        ],
+        [
+         114,
+         4.751
+        ],
+        [
+         116,
+         4.196
+        ],
+        [
+         118,
+         3.696
+        ],
+        [
+         120,
+         3.247
+        ],
+        [
+         122,
+         2.846
+        ],
+        [
+         124,
+         2.488
+        ],
+        [
+         126,
+         2.17
+        ],
+        [
+         128,
+         1.888
+        ],
+        [
+         130,
+         1.64
+        ],
+        [
+         132,
+         1.421
+        ],
+        [
+         134,
+         1.228
+        ],
+        [
+         136,
+         1.06
+        ],
+        [
+         138,
+         0.913
+        ],
+        [
+         140,
+         0.785
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600,
+       "width": 2.6
+      },
+      {
+       "dot": "c100",
+       "chart": "ck",
+       "at": [
+        100,
+        10.4506
+       ],
+       "text": "K 100: 10.4506",
+       "dx": 10,
+       "dy": -10,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Is there one local vol function that, run forward, reproduces every one of those prices exactly? Dupire showed the answer is yes, and there's exactly one.",
+     "speak": "Is there one local vol function that, run forward, reproduces every one of those prices exactly? Dew peer showed the answer is yes, and there's exactly one.",
+     "do": [
+      {
+       "box": "y",
+       "x": 500,
+       "y": 90,
+       "w": 270,
+       "h": 120,
+       "text": "one σ_local(S, t)\nfits them all",
+       "sub": "and only one",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And here's the useful part. You read it straight off the slopes of the price grid. No search, no fitting.",
+     "do": [
+      {
+       "box": "z",
+       "x": 500,
+       "y": 240,
+       "w": 270,
+       "h": 120,
+       "text": "read off\nthe slopes",
+       "sub": "no search, no fitting",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three slopes of the price grid",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The formula needs three ingredients. The first is the calendar slope. At a fixed strike, how much more does a call cost for a little more time?",
+     "do": [
+      {
+       "chart": "ct",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 300,
+       "title": "strike 100: price vs expiry",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        20
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         15,
+         "15"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1 yr"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "ctl",
+       "chart": "ct",
+       "pts": [
+        [
+         0.05,
+         1.909
+        ],
+        [
+         0.1,
+         2.774
+        ],
+        [
+         0.15,
+         3.466
+        ],
+        [
+         0.2,
+         4.069
+        ],
+        [
+         0.25,
+         4.615
+        ],
+        [
+         0.3,
+         5.12
+        ],
+        [
+         0.35,
+         5.595
+        ],
+        [
+         0.4,
+         6.045
+        ],
+        [
+         0.45,
+         6.475
+        ],
+        [
+         0.5,
+         6.889
+        ],
+        [
+         0.55,
+         7.288
+        ],
+        [
+         0.6,
+         7.674
+        ],
+        [
+         0.65,
+         8.05
+        ],
+        [
+         0.7,
+         8.415
+        ],
+        [
+         0.75,
+         8.772
+        ],
+        [
+         0.8,
+         9.121
+        ],
+        [
+         0.85,
+         9.463
+        ],
+        [
+         0.9,
+         9.798
+        ],
+        [
+         0.95,
+         10.127
+        ],
+        [
+         1.0,
+         10.451
+        ],
+        [
+         1.05,
+         10.769
+        ],
+        [
+         1.1,
+         11.082
+        ],
+        [
+         1.15,
+         11.391
+        ],
+        [
+         1.2,
+         11.695
+        ],
+        [
+         1.25,
+         11.995
+        ],
+        [
+         1.3,
+         12.292
+        ],
+        [
+         1.35,
+         12.584
+        ],
+        [
+         1.4,
+         12.874
+        ],
+        [
+         1.45,
+         13.16
+        ],
+        [
+         1.5,
+         13.443
+        ],
+        [
+         1.55,
+         13.723
+        ],
+        [
+         1.6,
+         14.0
+        ],
+        [
+         1.65,
+         14.274
+        ],
+        [
+         1.7,
+         14.546
+        ],
+        [
+         1.75,
+         14.815
+        ],
+        [
+         1.8,
+         15.082
+        ],
+        [
+         1.85,
+         15.347
+        ],
+        [
+         1.9,
+         15.609
+        ],
+        [
+         1.95,
+         15.869
+        ],
+        [
+         2.0,
+         16.127
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400,
+       "width": 2.6
+      },
+      {
+       "note": "a1",
+       "x": 210,
+       "y": 405,
+       "text": "1. calendar slope  ∂C/∂T",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The second is the strike slope. At a fixed expiry, how fast does the price fall as the strike rises?",
+     "do": [
+      {
+       "chart": "ck",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 300,
+       "title": "one year: price vs strike",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        0,
+        45
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "ckl",
+       "chart": "ck",
+       "pts": [
+        [
+         60,
+         42.938
+        ],
+        [
+         62,
+         41.043
+        ],
+        [
+         64,
+         39.154
+        ],
+        [
+         66,
+         37.272
+        ],
+        [
+         68,
+         35.4
+        ],
+        [
+         70,
+         33.54
+        ],
+        [
+         72,
+         31.697
+        ],
+        [
+         74,
+         29.876
+        ],
+        [
+         76,
+         28.08
+        ],
+        [
+         78,
+         26.316
+        ],
+        [
+         80,
+         24.589
+        ],
+        [
+         82,
+         22.904
+        ],
+        [
+         84,
+         21.268
+        ],
+        [
+         86,
+         19.685
+        ],
+        [
+         88,
+         18.161
+        ],
+        [
+         90,
+         16.699
+        ],
+        [
+         92,
+         15.305
+        ],
+        [
+         94,
+         13.981
+        ],
+        [
+         96,
+         12.73
+        ],
+        [
+         98,
+         11.553
+        ],
+        [
+         100,
+         10.451
+        ],
+        [
+         102,
+         9.423
+        ],
+        [
+         104,
+         8.47
+        ],
+        [
+         106,
+         7.59
+        ],
+        [
+         108,
+         6.781
+        ],
+        [
+         110,
+         6.04
+        ],
+        [
+         112,
+         5.365
+        ],
+        [
+         114,
+         4.751
+        ],
+        [
+         116,
+         4.196
+        ],
+        [
+         118,
+         3.696
+        ],
+        [
+         120,
+         3.247
+        ],
+        [
+         122,
+         2.846
+        ],
+        [
+         124,
+         2.488
+        ],
+        [
+         126,
+         2.17
+        ],
+        [
+         128,
+         1.888
+        ],
+        [
+         130,
+         1.64
+        ],
+        [
+         132,
+         1.421
+        ],
+        [
+         134,
+         1.228
+        ],
+        [
+         136,
+         1.06
+        ],
+        [
+         138,
+         0.913
+        ],
+        [
+         140,
+         0.785
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 2.6
+      },
+      {
+       "note": "a2",
+       "x": 590,
+       "y": 395,
+       "text": "2. strike slope  ∂C/∂K",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The third is the strike curvature: how much that price curve bends. It's a slope of a slope, written with a little two.",
+     "do": [
+      {
+       "note": "a3",
+       "x": 590,
+       "y": 425,
+       "text": "3. curvature  ∂²C/∂K²",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Curvature is probability",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That curvature isn't just geometry. Up to a constant, it's the market's probability of the price ending near that strike.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 70,
+       "w": 480,
+       "h": 340,
+       "title": "curvature of the one-year call curve",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        0,
+        2.4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1%"
+        ],
+        [
+         2,
+         "2%"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "dl",
+       "chart": "d",
+       "pts": [
+        [
+         60,
+         0.086
+        ],
+        [
+         62,
+         0.128
+        ],
+        [
+         64,
+         0.183
+        ],
+        [
+         66,
+         0.253
+        ],
+        [
+         68,
+         0.338
+        ],
+        [
+         70,
+         0.44
+        ],
+        [
+         72,
+         0.556
+        ],
+        [
+         74,
+         0.685
+        ],
+        [
+         76,
+         0.824
+        ],
+        [
+         78,
+         0.97
+        ],
+        [
+         80,
+         1.119
+        ],
+        [
+         82,
+         1.267
+        ],
+        [
+         84,
+         1.409
+        ],
+        [
+         86,
+         1.541
+        ],
+        [
+         88,
+         1.66
+        ],
+        [
+         90,
+         1.763
+        ],
+        [
+         92,
+         1.846
+        ],
+        [
+         94,
+         1.909
+        ],
+        [
+         96,
+         1.951
+        ],
+        [
+         98,
+         1.972
+        ],
+        [
+         100,
+         1.972
+        ],
+        [
+         102,
+         1.953
+        ],
+        [
+         104,
+         1.916
+        ],
+        [
+         106,
+         1.863
+        ],
+        [
+         108,
+         1.797
+        ],
+        [
+         110,
+         1.719
+        ],
+        [
+         112,
+         1.633
+        ],
+        [
+         114,
+         1.54
+        ],
+        [
+         116,
+         1.443
+        ],
+        [
+         118,
+         1.344
+        ],
+        [
+         120,
+         1.244
+        ],
+        [
+         122,
+         1.145
+        ],
+        [
+         124,
+         1.048
+        ],
+        [
+         126,
+         0.955
+        ],
+        [
+         128,
+         0.866
+        ],
+        [
+         130,
+         0.781
+        ],
+        [
+         132,
+         0.702
+        ],
+        [
+         134,
+         0.628
+        ],
+        [
+         136,
+         0.56
+        ],
+        [
+         138,
+         0.498
+        ],
+        [
+         140,
+         0.44
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1800,
+       "width": 2.6
+      },
+      {
+       "note": "dn",
+       "x": 680,
+       "y": 110,
+       "text": "chance per point",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "dn2",
+       "x": 680,
+       "y": 136,
+       "text": "of the price ending",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "dn3",
+       "x": 680,
+       "y": 162,
+       "text": "near each strike",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This result is called Breeden-Litzenberger. The next lesson in this series derives it in full.",
+     "speak": "This result is called Breeden Litzenberger. The next lesson in this series derives it in full.",
+     "do": [
+      {
+       "box": "bl",
+       "x": 545,
+       "y": 200,
+       "w": 230,
+       "h": 80,
+       "text": "Breeden-",
+       "sub": "Litzenberger",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So if the curvature ever came out negative, the prices would be implying a negative probability. That's nonsense. Keep that in mind, because the curvature sits at the bottom of Dupire's formula.",
+     "speak": "So if the curvature ever came out negative, the prices would be implying a negative probability. That's nonsense. Keep that in mind, because the curvature sits at the bottom of Dew peer's formula.",
+     "do": [
+      {
+       "box": "ng",
+       "x": 545,
+       "y": 300,
+       "w": 230,
+       "h": 100,
+       "text": "negative?",
+       "sub": "impossible prices",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the formula, starting with zero interest rates. On the left is local variance, which is just local vol squared.",
+     "do": [
+      {
+       "eq": "lhs",
+       "x": 140,
+       "y": 150,
+       "size": 34,
+       "parts": [
+        [
+         "σ²_local =",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top goes the calendar slope: how much a little more time adds to the call.",
+     "do": [
+      {
+       "eq": "top",
+       "x": 500,
+       "y": 118,
+       "size": 34,
+       "parts": [
+        [
+         "∂C/∂T",
+         "ct",
+         "green"
+        ],
+        [
+         "  + rK·∂C/∂K",
+         "carry",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "line": "bar",
+       "points": [
+        [
+         300,
+         140
+        ],
+        [
+         700,
+         140
+        ]
+       ],
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Underneath goes half, times the strike squared, times the curvature. That's the probability of ending near this strike.",
+     "do": [
+      {
+       "eq": "bot",
+       "x": 500,
+       "y": 182,
+       "size": 34,
+       "parts": [
+        [
+         "½ K² · ",
+         "k"
+        ],
+        [
+         "∂²C/∂K²",
+         "cv",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now add interest rates. Interest adds one carry correction on top: the rate, times the strike, times the strike slope. It comes from discounting the strike.",
+     "do": [
+      {
+       "reveal": "top",
+       "part": "carry"
+      },
+      {
+       "hl": "top",
+       "part": "carry",
+       "tone": "blue"
+      },
+      {
+       "note": "cn",
+       "x": 590,
+       "y": 70,
+       "text": "carry: discounting the strike",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's Dupire's formula. Everything in it is a slope of today's price grid, so there's nothing to fit.",
+     "speak": "That's Dew peer's formula. Everything in it is a slope of today's price grid, so there's nothing to fit.",
+     "do": [
+      {
+       "hl": "top"
+      },
+      {
+       "box": "f",
+       "x": 100,
+       "y": 250,
+       "w": 600,
+       "h": 130,
+       "text": "(calendar slope + carry)\n÷ (½ K² × curvature)",
+       "sub": "= local variance at that strike and expiry",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The small print",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One honest caveat. This version of the formula assumes no dividends.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a convention caveat",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "When a dividend comes in, or in FX the foreign interest rate, called q, the top gains an extra term, and r minus q replaces r.",
+     "speak": "When a dividend comes in, or in F X the foreign interest rate, called q, the top gains an extra term, and r minus q replaces r.",
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 90,
+       "text": "dividend or foreign rate q: add a qC term",
+       "sub": "and use (r − q) in place of r",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Some books write the formula in terms of implied variance instead of call prices. It looks different, but it's the same result.",
+     "do": [
+      {
+       "box": "w",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 90,
+       "text": "implied-variance form: same result",
+       "sub": "w(K, T) = implied vol² × T",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So for real use, check the exact signs against Dupire's paper or Gatheral's book, not any one restated version. That includes this one.",
+     "speak": "So for real use, check the exact signs against Dew peer's paper or Gatheral's book, not any one restated version. That includes this one.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "check signs against the original",
+       "sub": "Dupire 1994, or Gatheral's The Volatility Surface",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it is true, in one picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why is the formula true? The full proof is technical, so here's just the shape of it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the idea behind the proof",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Picture a pond. You know its surface right now, and exactly how the water level will change everywhere over the next minute. Then there's only one story for how fast the water is flowing at each spot.",
+     "do": [
+      {
+       "line": "pond",
+       "points": [
+        [
+         80,
+         200
+        ],
+        [
+         130,
+         120
+        ],
+        [
+         260,
+         95
+        ],
+        [
+         400,
+         110
+        ],
+        [
+         540,
+         100
+        ],
+        [
+         680,
+         125
+        ],
+        [
+         720,
+         200
+        ],
+        [
+         640,
+         270
+        ],
+        [
+         480,
+         285
+        ],
+        [
+         300,
+         280
+        ],
+        [
+         150,
+         265
+        ],
+        [
+         80,
+         200
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 190,
+       "text": "level now + how it changes → one flow",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Dupire's formula is that story for option prices. The probability curve has to change over time in a consistent way. Solve that for the one unknown, local vol, and out comes the formula.",
+     "speak": "Dew peer's formula is that story for option prices. The probability curve has to change over time in a consistent way. Solve that for the one unknown, local vol, and out comes the formula.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 310,
+       "w": 330,
+       "h": 100,
+       "text": "prices now + how they",
+       "sub": "change → one local vol",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The truly hard part is showing such a function exists, and that it's the only one. That's Dupire's real contribution.",
+     "speak": "The truly hard part is showing such a function exists, and that it's the only one. That's Dew peer's real contribution.",
+     "do": [
+      {
+       "box": "e",
+       "x": 410,
+       "y": 310,
+       "w": 330,
+       "h": 100,
+       "text": "it exists, and",
+       "sub": "it is the only one",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A test with a known answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's check the formula works. We'll build call prices in a world where we already know the answer: price a hundred, interest five percent, and a flat volatility of twenty percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "S = 100,  r = 5%,  true flat σ = 20%",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "We need just five prices, around a strike of a hundred and one year. The strikes are five apart, and the expiries a tenth of a year apart.",
+     "do": [
+      {
+       "box": "cm",
+       "x": 60,
+       "y": 190,
+       "w": 190,
+       "h": 80,
+       "text": "K 95, T 1",
+       "sub": "13.3465",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "c0",
+       "x": 305,
+       "y": 190,
+       "w": 190,
+       "h": 80,
+       "text": "K 100, T 1",
+       "sub": "10.4506",
+       "size": 22
+      },
+      {
+       "box": "cp",
+       "x": 550,
+       "y": 190,
+       "w": 190,
+       "h": 80,
+       "text": "K 105, T 1",
+       "sub": "8.0214",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "tp",
+       "x": 305,
+       "y": 78,
+       "w": 190,
+       "h": 80,
+       "text": "K 100, T 1.1",
+       "sub": "11.0820",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "tm",
+       "x": 305,
+       "y": 302,
+       "w": 190,
+       "h": 80,
+       "text": "K 100, T 0.9",
+       "sub": "9.7982",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The left and right pair gives us the strike slopes. The top and bottom pair gives the calendar slope.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 150,
+       "y": 310,
+       "text": "strike pair",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "ng",
+       "x": 640,
+       "y": 120,
+       "text": "calendar pair",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 420,
+       "text": "strike → across   ·   expiry ↑ up",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The strike slopes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before we compute, should the strike slope be positive or negative? Think about whether a higher strike makes a call worth more or less. Pause and decide.",
+     "ask": {
+      "q": "Is the strike slope of a call price positive or negative?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "slope across strike, at T = 1",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Negative. A higher strike means paying more to buy, so the call is worth less. 8.0214 minus 13.3465, over ten, is minus 0.5325.",
+     "speak": "Negative. A higher strike means paying more to buy, so the call is worth less. 8 point nought two one four minus 13 point three four six five, over ten, is minus nought point five three two five.",
+     "do": [
+      {
+       "eq": "s1",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "∂C/∂K ≈ ",
+         "l"
+        ],
+        [
+         "(8.0214 − 13.3465) ÷ 10",
+         "m"
+        ],
+        [
+         " = −0.5325",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the curvature. Add the two outside prices, take away twice the middle one, and divide by five squared. That's 0.4667 over 25, which is 0.01867.",
+     "speak": "Now the curvature. Add the two outside prices, take away twice the middle one, and divide by five squared. That's nought point four six six seven over 25, which is nought point nought one eight six seven.",
+     "do": [
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 190,
+       "size": 30,
+       "parts": [
+        [
+         "∂²C/∂K² ≈ ",
+         "l"
+        ],
+        [
+         "(8.0214 − 20.9012 + 13.3465) ÷ 25",
+         "m"
+        ]
+       ]
+      },
+      {
+       "eq": "s3",
+       "x": 400,
+       "y": 245,
+       "size": 32,
+       "parts": [
+        [
+         "= 0.4667 ÷ 25 = ",
+         "m"
+        ],
+        [
+         "0.01867",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's positive, so the probability makes sense. And notice how small it is. That small number goes on the bottom of the formula.",
+     "do": [
+      {
+       "box": "p",
+       "x": 200,
+       "y": 300,
+       "w": 400,
+       "h": 90,
+       "text": "positive and small",
+       "sub": "it goes on the bottom",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The calendar slope",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, the calendar slope. The longer call costs 11.0820, and the shorter one 9.7982. Divide the gap by two tenths of a year, and you get 6.4190.",
+     "speak": "Next, the calendar slope. The longer call costs 11 point nought eight two nought, and the shorter one 9 point seven nine eight two. Divide the gap by two tenths of a year, and you get 6 point four one nine nought.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "slope across expiry, at K = 100",
+       "size": 26
+      },
+      {
+       "eq": "c1",
+       "x": 400,
+       "y": 120,
+       "size": 32,
+       "parts": [
+        [
+         "∂C/∂T ≈ ",
+         "l"
+        ],
+        [
+         "(11.0820 − 9.7982) ÷ 0.2",
+         "m"
+        ],
+        [
+         " = 6.4190",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's positive. A slightly longer call costs more, because extra time gives the price more room to move.",
+     "do": [
+      {
+       "box": "p",
+       "x": 200,
+       "y": 200,
+       "w": 400,
+       "h": 90,
+       "text": "more time costs more",
+       "sub": "positive, as it should be",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Put it together",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now assemble the top. The calendar slope, plus the rate times the strike times the strike slope. That's 6.4190 minus 2.6626, which is 3.7564.",
+     "speak": "Now assemble the top. The calendar slope, plus the rate times the strike times the strike slope. That's 6 point four one nine nought minus 2 point six six two six, which is 3 point seven five six four.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "top = ",
+         "l"
+        ],
+        [
+         "6.4190 + 0.05 × 100 × (−0.5325)",
+         "m"
+        ],
+        [
+         " = 3.7564",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then the bottom. Half, times a hundred squared, times the curvature. That's 93.34.",
+     "speak": "Then the bottom. Half, times a hundred squared, times the curvature. That's 93 point three four.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 120,
+       "size": 30,
+       "parts": [
+        [
+         "bottom = ",
+         "l"
+        ],
+        [
+         "½ × 100² × 0.018668",
+         "m"
+        ],
+        [
+         " = 93.34",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's the moment of truth. We built these prices from a flat twenty percent world. What should the formula hand back? Pause and decide.",
+     "ask": {
+      "q": "The prices came from a flat 20% world. What local vol should Dupire's formula give back?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "About twenty percent. 3.7564 over 93.34 is 0.04024, and its square root is 20.06 percent.",
+     "speak": "About twenty percent. 3 point seven five six four over 93 point three four is nought point nought four nought two four, and its square root is 20 point nought six percent.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "σ²_local ≈ 3.7564 ÷ 93.34 = 0.04024",
+         "a"
+        ]
+       ]
+      },
+      {
+       "box": "a",
+       "x": 130,
+       "y": 250,
+       "w": 540,
+       "h": 100,
+       "text": "σ_local ≈ 20.06%",
+       "sub": "true input: 20.00%",
+       "tone": "green",
+       "size": 30
+      }
+     ]
+    },
+    {
+     "say": "The tiny gap is just our coarse grid, not a flaw in the formula. A finer grid closes it further.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 395,
+       "text": "gap = coarse grid (h = 5, Δt = 0.1)",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with the lesson's self-test numbers. A strike of a hundred, strikes five apart, expiries a quarter of a year apart, and rates of three percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "K = 100,  h = 5,  Δt = 0.25,  r = 3%",
+       "size": 26
+      },
+      {
+       "chip": "p1",
+       "x": 130,
+       "y": 95,
+       "text": "K 95: 12.00",
+       "tone": "blue"
+      },
+      {
+       "chip": "p2",
+       "x": 270,
+       "y": 95,
+       "text": "K 100: 10.00"
+      },
+      {
+       "chip": "p3",
+       "x": 410,
+       "y": 95,
+       "text": "K 105: 8.40",
+       "tone": "blue"
+      },
+      {
+       "chip": "p4",
+       "x": 545,
+       "y": 95,
+       "text": "earlier: 9.00",
+       "tone": "green"
+      },
+      {
+       "chip": "p5",
+       "x": 680,
+       "y": 95,
+       "text": "later: 11.50",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The strike slope is minus 0.36. The curvature is 0.016. The calendar slope is 5.",
+     "speak": "The strike slope is minus nought point three six. The curvature is nought point nought one six. The calendar slope is 5.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 160,
+       "size": 30,
+       "parts": [
+        [
+         "∂C/∂K = −0.36",
+         "a",
+         "blue"
+        ],
+        [
+         "   ∂²C/∂K² = 0.016",
+         "b",
+         "amber"
+        ],
+        [
+         "   ∂C/∂T = 5",
+         "c",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The top is 5 plus 0.03 times 100 times minus 0.36. The bottom is half of 100 squared, times 0.016. What's the local vol? Pause and work it out.",
+     "speak": "The top is 5 plus nought point nought three times 100 times minus nought point three six. The bottom is half of 100 squared, times nought point nought one six. What's the local vol? Pause and work it out.",
+     "ask": {
+      "q": "Top 5 + 0.03 × 100 × (−0.36), bottom ½ × 100² × 0.016. What is the local vol?",
+      "wait": 12
+     },
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 220,
+       "size": 28,
+       "parts": [
+        [
+         "(5 + 0.03 × 100 × (−0.36)) ÷ (½ × 100² × 0.016)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The top is 3.92, and the bottom is 80. 3.92 over 80 is 0.049. Its square root is about 22.1 percent.",
+     "speak": "The top is 3 point nine two, and the bottom is 80. 3 point nine two over 80 is nought point nought four nine. Its square root is about 22 point one percent.",
+     "do": [
+      {
+       "box": "a",
+       "x": 150,
+       "y": 270,
+       "w": 500,
+       "h": 110,
+       "text": "3.92 ÷ 80 = 0.049",
+       "sub": "σ_local ≈ √0.049 ≈ 22.1%",
+       "tone": "green",
+       "size": 28
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tracing paper",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Notice what we just did. We didn't fit anything. We read the answer straight off the prices.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a calibration device, not a behavioural model",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So, can a local vol model built this way ever fail to match today's option prices? Pause and decide.",
+     "ask": {
+      "q": "Can a local vol model built from today's prices fail to match today's prices?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. It matches every one, by construction. It's like tracing paper over a drawing. It always matches, because that's what tracing means.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 170,
+       "text": "local vol\n= tracing paper",
+       "sub": "always matches today",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Heston and SABR are more like painting freehand. They have a handful of settings found by a search, so they may miss some prices. But they make a real claim about how markets move, and that claim can be checked.",
+     "speak": "Heston and sabre are more like painting freehand. They have a handful of settings found by a search, so they may miss some prices. But they make a real claim about how markets move, and that claim can be checked.",
+     "do": [
+      {
+       "box": "fh",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 170,
+       "text": "Heston, SABR\n= freehand",
+       "sub": "may miss; can be tested",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So asking whether local vol fits today's smile is the wrong question. Of course it does. The real question is about tomorrow.",
+     "do": [
+      {
+       "box": "q",
+       "x": 120,
+       "y": 290,
+       "w": 560,
+       "h": 100,
+       "text": "the real question:",
+       "sub": "does it describe tomorrow?",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Right today, too flat tomorrow",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So let's ask about tomorrow. Run the model forward, and it predicts what the smile should look like next month.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a sketch, not data",
+       "size": 22
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         200,
+         90
+        ],
+        [
+         200,
+         330
+        ],
+        [
+         600,
+         330
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "note": "xl",
+       "x": 400,
+       "y": 360,
+       "text": "strike →",
+       "size": 20
+      },
+      {
+       "note": "yl",
+       "x": 160,
+       "y": 100,
+       "text": "vol",
+       "size": 20
+      },
+      {
+       "line": "now",
+       "points": [
+        [
+         230,
+         109.9
+        ],
+        [
+         245,
+         128.9
+        ],
+        [
+         260,
+         146.6
+        ],
+        [
+         275,
+         162.9
+        ],
+        [
+         290,
+         177.8
+        ],
+        [
+         305,
+         191.3
+        ],
+        [
+         320,
+         203.5
+        ],
+        [
+         335,
+         214.4
+        ],
+        [
+         350,
+         223.8
+        ],
+        [
+         365,
+         231.9
+        ],
+        [
+         380,
+         238.7
+        ],
+        [
+         395,
+         244.1
+        ],
+        [
+         410,
+         248.1
+        ],
+        [
+         425,
+         250.7
+        ],
+        [
+         440,
+         252.0
+        ],
+        [
+         455,
+         252.0
+        ],
+        [
+         470,
+         250.5
+        ],
+        [
+         485,
+         247.7
+        ],
+        [
+         500,
+         243.6
+        ],
+        [
+         515,
+         238.1
+        ],
+        [
+         530,
+         231.2
+        ],
+        [
+         545,
+         222.9
+        ],
+        [
+         560,
+         213.3
+        ],
+        [
+         575,
+         202.4
+        ],
+        [
+         590,
+         190.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "nl",
+       "x": 640,
+       "y": 140,
+       "text": "today's smile",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That forecast is called the forward smile. For local vol, it's widely considered too flat, compared with what markets actually go on to show.",
+     "do": [
+      {
+       "line": "fwd",
+       "points": [
+        [
+         230,
+         205.1
+        ],
+        [
+         245,
+         211.0
+        ],
+        [
+         260,
+         216.5
+        ],
+        [
+         275,
+         221.6
+        ],
+        [
+         290,
+         226.3
+        ],
+        [
+         305,
+         230.6
+        ],
+        [
+         320,
+         234.5
+        ],
+        [
+         335,
+         238.0
+        ],
+        [
+         350,
+         241.0
+        ],
+        [
+         365,
+         243.7
+        ],
+        [
+         380,
+         246.0
+        ],
+        [
+         395,
+         247.8
+        ],
+        [
+         410,
+         249.3
+        ],
+        [
+         425,
+         250.3
+        ],
+        [
+         440,
+         250.9
+        ],
+        [
+         455,
+         251.2
+        ],
+        [
+         470,
+         251.0
+        ],
+        [
+         485,
+         250.4
+        ],
+        [
+         500,
+         249.4
+        ],
+        [
+         515,
+         248.0
+        ],
+        [
+         530,
+         246.2
+        ],
+        [
+         545,
+         244.0
+        ],
+        [
+         560,
+         241.4
+        ],
+        [
+         575,
+         238.4
+        ],
+        [
+         590,
+         235.0
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "note": "fl",
+       "x": 660,
+       "y": 230,
+       "text": "local vol's forecast",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "fl2",
+       "x": 660,
+       "y": 254,
+       "text": "(too flat)",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Traders frame this as sticky strike versus sticky delta. As the price moves, does the smile stay pinned to fixed strikes, or slide along with the price? Real markets often sit in between, leaning towards sliding for big moves.",
+     "do": [
+      {
+       "box": "ss",
+       "x": 40,
+       "y": 375,
+       "w": 340,
+       "h": 60,
+       "text": "sticky strike: pinned",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "sd",
+       "x": 420,
+       "y": 375,
+       "w": 340,
+       "h": 60,
+       "text": "sticky delta: slides",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Local vol's built-in answer doesn't line up cleanly with either. The lesson gives no single number for how much flatter. It's a well-known pattern, not a measured figure.",
+     "do": [
+      {
+       "pulse": "fwd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The hybrid fix",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Desks wanted both: an exact fit today, and realistic behaviour tomorrow.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "stochastic-local volatility (SLV)",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "So they built hybrids called stochastic-local volatility. Start with a Heston-style random volatility, which has its own tested behaviour. Then add a local-vol style correction that pulls the model back onto today's prices exactly.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 90,
+       "w": 300,
+       "h": 120,
+       "text": "random-vol core",
+       "sub": "more realistic tomorrow",
+       "tone": "purple",
+       "size": 22
+      },
+      {
+       "box": "b",
+       "x": 460,
+       "y": 90,
+       "w": 300,
+       "h": 120,
+       "text": "local correction",
+       "sub": "exact fit today",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "plus",
+       "tone": "green",
+       "id": "ab"
+      }
+     ]
+    },
+    {
+     "say": "Think of a photo. Start with a camera that already handles changing light well. Then touch up just enough to make today's picture match exactly.",
+     "do": [
+      {
+       "box": "c",
+       "x": 120,
+       "y": 250,
+       "w": 560,
+       "h": 100,
+       "text": "good camera + light touch-up",
+       "sub": "the idea behind SLV",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The details of how that correction is built are a more advanced topic. The lesson only names the idea.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "the machinery is a topic of its own",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Smooth before you differentiate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the practical trap. Real quotes are noisy, and slopes amplify noise. A curvature, a slope of a slope, amplifies it even more.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one quote, nudged",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Go back to the worked example. Nudge only the middle price, from 10.4506 to 10.50. That's about five cents. What happens to local vol? Pause and guess.",
+     "speak": "Go back to the worked example. Nudge only the middle price, from 10 point four five nought six to 10 point five nought. That's about five cents. What happens to local vol? Pause and guess.",
+     "ask": {
+      "q": "Move one quote from 10.4506 to 10.50, about 5 cents. What happens to local vol?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "chart": "nb",
+       "x": 40,
+       "y": 70,
+       "w": 440,
+       "h": 350,
+       "title": "local vol from the same formula",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        25
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "10.40"
+        ],
+        [
+         2,
+         "10.4506"
+        ],
+        [
+         3,
+         "10.50"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b0",
+       "chart": "nb",
+       "data": [
+        [
+         2,
+         20.06,
+         "20.06%",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "It jumps to about 22.59 percent. The curvature falls from 0.01867 to 0.01472. Move the price to 10.40 instead, and it drops to 18.19 percent.",
+     "speak": "It jumps to about 22 point five nine percent. The curvature falls from nought point nought one eight six seven to nought point nought one four seven two. Move the price to 10 point four nought instead, and it drops to 18 point one nine percent.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "nb",
+       "data": [
+        [
+         3,
+         22.59,
+         "22.59%",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "bars": "b2",
+       "chart": "nb",
+       "data": [
+        [
+         1,
+         18.19,
+         "18.19%",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Five cents moved the answer by over two and a half points. With real noise, the curvature can even go negative, and the formula breaks.",
+     "do": [
+      {
+       "box": "w",
+       "x": 510,
+       "y": 80,
+       "w": 260,
+       "h": 120,
+       "text": "5 cents →",
+       "sub": "over 2.5 points",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So desks never differentiate raw quotes. They fit a smooth surface first, a spline, or a SABR smile, and differentiate that.",
+     "speak": "So desks never differentiate raw quotes. They fit a smooth surface first, a spline, or a sabre smile, and differentiate that.",
+     "do": [
+      {
+       "box": "f",
+       "x": 510,
+       "y": 230,
+       "w": 260,
+       "h": 150,
+       "text": "fit smooth first\n(spline, SABR)",
+       "sub": "then differentiate",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are the four common pitfalls. First, differentiating raw quotes. We just saw why a smoothing step is close to mandatory.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four pitfalls",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 150,
+       "text": "raw quotes",
+       "sub": "smooth first",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Second, repricing everything is not predicting the future. A path-dependent exotic, one whose value depends on the route the price takes, inherits the forward-smile weakness.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 150,
+       "text": "fits ≠ predicts",
+       "sub": "paths inherit the weakness",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Third, the empty corners. Far-out strikes and very long expiries often have no real quotes. A local vol there reflects someone's smoothing choice as much as the market.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 250,
+       "w": 345,
+       "h": 150,
+       "text": "empty corners",
+       "sub": "a smoothing choice",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Fourth, FX quirks. FX desks quote by delta, not strike, and a pair's surface is tied to its inverse pair's. Converting to the strike grid this formula needs takes care.",
+     "speak": "Fourth, F X quirks. F X desks quote by delta, not strike, and a pair's surface is tied to its inverse pair's. Converting to the strike grid this formula needs takes care.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 250,
+       "w": 345,
+       "h": 150,
+       "text": "FX quoting",
+       "sub": "delta, not strike",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "On the desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So where is local vol actually used? Its home is exotics pricing. Say an FX desk has marked its full dollar-yen smile, and a client asks for a down-and-out barrier on the same pair.",
+     "speak": "So where is local vol actually used? Its home is exotics pricing. Say an F X desk has marked its full dollar yen smile, and a client asks for a down and out barrier on the same pair.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative client request",
+       "size": 24
+      },
+      {
+       "icon": "cl",
+       "name": "person",
+       "x": 40,
+       "y": 70,
+       "s": 0.85,
+       "label": "client",
+       "tone": "blue"
+      },
+      {
+       "box": "rq",
+       "x": 170,
+       "y": 80,
+       "w": 590,
+       "h": 80,
+       "text": "a down-and-out barrier on USD/JPY",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Priced at one flat at-the-money vol, the barrier disagrees with the desk's own smile. A client could hedge with the vanillas and pick off the gap.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "one flat vol",
+       "sub": "inconsistent: picked off",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Built from a smoothed local vol surface, and priced by simulation or a PDE solver, the barrier now agrees with every vanilla on the book.",
+     "speak": "Built from a smoothed local vol surface, and priced by simulation or a P D E solver, the barrier now agrees with every vanilla on the book.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "local vol",
+       "sub": "agrees with every vanilla",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But a barrier depends on the path, so the careful desk also checks its price against a random-vol or hybrid model before quoting. That's why larger desks reach for hybrids on barriers.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 90,
+       "text": "then check against SV or SLV",
+       "sub": "the path is where local vol is weakest",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "In this project",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What about this project? Dupire's model hasn't been built or tested here. There's no desk test, so there's no verdict to report.",
+     "speak": "What about this project? Dew peer's model hasn't been built or tested here. There's no desk test, so there's no verdict to report.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what is built here",
+       "size": 26
+      },
+      {
+       "box": "n",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "Dupire / local vol: not built, not tested",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "One correction to the lesson's note. It says the project has no options-pricing code at all. That's now out of date. There is Black-Scholes greek code, and the project reads real implied vol smiles.",
+     "speak": "One correction to the lesson's note. It says the project has no options-pricing code at all. That's now out of date. There is Black Scholes greek code, and the project reads real implied vol smiles.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 90,
+       "text": "now built: Black-Scholes greeks, real IV smiles",
+       "sub": "the lesson's note is out of date",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But there's still no Dupire formula, no local vol surface and no smile fitting. Where the code says local vol, it means something else: a trailing window of past returns, used by the jump detector.",
+     "speak": "But there's still no Dew peer formula, no local vol surface and no smile fitting. Where the code says local vol, it means something else: a trailing window of past returns, used by the jump detector.",
+     "do": [
+      {
+       "box": "j",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 90,
+       "text": "“local vol” in the code = a past-returns window",
+       "sub": "jump detection, not Dupire",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So this lesson is theory background. It's a description, not a trading signal.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 405,
+       "text": "theory background, not a signal",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Local vol keeps one random shock. The volatility is a lookup table in price and time, not a second random process.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 85,
+       "text": "one shock: vol = a table in price and time",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Dupire's formula reads that table straight off the slopes and curvature of today's call prices. On a flat twenty percent world, it gave back 20.06 percent.",
+     "speak": "Dew peer's formula reads that table straight off the slopes and curvature of today's call prices. On a flat twenty percent world, it gave back 20 point nought six percent.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 180,
+       "w": 660,
+       "h": 85,
+       "text": "read off the price grid's slopes",
+       "sub": "20.06% back from a true 20%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It fits today exactly, by construction, but its view of tomorrow's smile is too flat. And always smooth the surface before you differentiate.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 285,
+       "w": 660,
+       "h": 85,
+       "text": "exact today, too flat tomorrow",
+       "sub": "smooth first, then differentiate",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a calculator to try your own five prices, and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 408,
+       "text": "full lesson: a five-price calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

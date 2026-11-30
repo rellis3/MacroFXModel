@@ -7,6 +7,7 @@
 // the candle size when linking is on. A PREVIEW feature (registry id tab.kchart): js/terminal/terminalFeel.js only loads this file when the session may see that surface.
 import { KLINE, INDICATORS, TOKENS, toKline, periodFor, precisionFor, newerThan, levelsFromDay, mergeNearLines, styleFor, indicatorById, cleanSymbol, validateSettings, defaultSettings, describeSettings, loadSettings, saveSettings, settingsFor } from './kchartCore.js';
 import { mountTfBar } from './timeframePills.js';
+import { attachMacroOverlays, overlayToolbar } from './kchartMacroView.js';
 import { ALL_INSTRUMENTS, instLabel } from './commandCore.js';
 import { INSTRUMENTS as REPLAY_INSTRUMENTS, londonDate } from '../replayCore.js';
 
@@ -43,13 +44,15 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, lo
 <span class="kc-sep"></span>
 <span class="kc-l">Indicators</span><span id="kc-ind" class="kc-ind">${INDICATORS.map(i => `<span class="kc-ig"><button type="button" class="btn" data-ind="${i.id}" aria-pressed="false" title="${esc(i.note)} Right-click or use the gear to change its numbers.">${esc(i.short)}</button><button type="button" class="btn kc-gear" data-gear="${i.id}" aria-expanded="false" aria-controls="kc-pop" aria-label="${esc(i.label)} settings" title="${esc(i.label)} settings">&#9881;</button></span>`).join('')}</span>
 <span class="kc-sep"></span>
+${overlayToolbar()}
+<span class="kc-sep"></span>
 <button type="button" class="btn" id="kc-lv" aria-pressed="true" title="The day's QLIKE per-line forecast lines (O-H / O-L p50 p75 p90, Close+ / Close- p50 p75, projected high / low; each line its own best calc, as the v3 CFD export), option walls within 3% of price and the session range">Levels</button><button type="button" class="btn" id="kc-fit">Latest</button>
-</div><div id="kc-pop" class="kc-pop" role="dialog" aria-label="Indicator settings" hidden></div><div id="kc-legend" class="kc-legend" aria-label="Indicators on the chart"></div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>
+</div><div id="kc-pop" class="kc-pop" role="dialog" aria-label="Indicator settings" hidden></div><div id="kc-legend" class="kc-legend" aria-label="Indicators on the chart"></div><div id="kc-ovnote" class="kc-ovnote" role="status" aria-live="polite"></div><div id="kc-info" class="kc-info" role="status" aria-live="polite"></div><div id="kc-chart" class="kc-chart"></div>
 <p class="kc-foot muted">Candles are the terminal's own OANDA mid-price bars; they carry no volume. Lines are where price has been drawn to and how big the day is forecast to be, not which way it will go. Chart by KLineChart (Apache-2.0).</p>`;
   const $ = s => sec.querySelector(s);
   const symEl = $('#kc-sym'), infoEl = $('#kc-info'), box = $('#kc-chart');
 
-  let K = null, chart = null, tfbar = null, open = false, inst = null, tfNow = null, pending = [], lastTs = null, subCb = null, ro = null, lvTimer = null, lvOn = true, lvSeq = 0, lvNote = '', dawn = '';
+  let K = null, chart = null, mac = null, tfbar = null, open = false, inst = null, tfNow = null, pending = [], lastTs = null, subCb = null, ro = null, lvTimer = null, lvOn = true, lvSeq = 0, lvNote = '', dawn = '';
   const on = new Set();
   let cfg = loadSettings(ls), popId = null;   // cfg: the numbers this browser remembers, per indicator; unlisted = the library's own defaults
   const say = t => { infoEl.textContent = t || ''; };
@@ -76,6 +79,8 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, lo
       subscribeBar: ({ callback }) => { subCb = callback; }, unsubscribeBar: () => { subCb = null; },
     });
     for (const id of on) addIndicator(id);
+    // macro overlays (kchartMacroView.js): one more pane through the same indicator mechanism, and the desk's bias as a band behind the candles
+    mac = attachMacroOverlays({ K, chart, sec, getJson, store: ls, tc, known: ALL_INSTRUMENTS, inst: () => inst, tf: () => tfNow, bars: () => pending });
     if ('ResizeObserver' in win) { ro = new win.ResizeObserver(() => chart?.resize()); ro.observe(box); }
     return true;
   }
@@ -135,7 +140,8 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, lo
       chart.scrollToRealTime(0);
       loadLevels();
       pending = data;
-    } else if (subCb) { for (const b of newerThan(data, lastTs)) { subCb(b); lastTs = Math.max(lastTs ?? 0, b.timestamp); } if (fit) { chart.scrollToRealTime(0); loadLevels(); } pending = data; }
+      mac?.reload();
+    } else if (subCb) { for (const b of newerThan(data, lastTs)) { subCb(b); lastTs = Math.max(lastTs ?? 0, b.timestamp); } if (fit) { chart.scrollToRealTime(0); loadLevels(); } pending = data; if (fit) mac?.reload(); }
     else { pending = data; chart.setSymbol({ ticker: inst, pricePrecision: precisionFor(inst, data.at(-1).close), volumePrecision: 0 }); chart.setPeriod(want); }
   }
   function mountTf() {
@@ -222,5 +228,5 @@ export function mountKChart({ doc = document, win = window, fetchJson = null, lo
   if (doc.querySelector('#tabs [data-t="kchart"]')?.getAttribute('aria-selected') === 'true') win.setTimeout(enter, 0);
 
   win.deskKchart = { show: (w, tf) => { doc.querySelector('#tabs [data-t="kchart"]')?.click(); if (w) { inst = inst ?? startInst(); setInst(w); } if (tf) sel()?.set({ tf }, 'kchart'); return true; } };
-  return { enter, leave, destroy() { leave(); unsub?.(); ro?.disconnect(); if (chart && K) K.dispose(box); for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', onTheme); delete win.deskKchart; sec.innerHTML = ''; delete sec.dataset.mounted; }, get chart() { return chart; } };
+  return { enter, leave, destroy() { leave(); unsub?.(); ro?.disconnect(); mac?.destroy(); if (chart && K) K.dispose(box); for (const b of tabBtns) b.removeEventListener('click', onTab); win.removeEventListener?.('themechange', onTheme); delete win.deskKchart; sec.innerHTML = ''; delete sec.dataset.mounted; }, get chart() { return chart; }, get macro() { return mac?.state ?? null; } };
 }

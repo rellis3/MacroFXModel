@@ -1,0 +1,1985 @@
+{
+ "slug": "deep-q-networks",
+ "hash": "ed572209",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1159.479,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.485,
+     "Last lesson, Q-learning kept a table, one number for every situation and action."
+    ],
+    [
+     7.765,
+     11.712,
+     "Our little book had three states, flat, long and short, so six cells."
+    ]
+   ],
+   "end": 11.712
+  },
+  {
+   "start": 12.462,
+   "sents": [
+    [
+     12.462,
+     15.065,
+     "A real market state isn't three labels."
+    ],
+    [
+     15.345,
+     21.254,
+     "It's a list of numbers: recent returns, volatility, a few indicators, signals from other markets."
+    ],
+    [
+     21.534,
+     23.113,
+     "Say thirty of them."
+    ]
+   ],
+   "end": 23.113
+  },
+  {
+   "start": 23.863,
+   "sents": [
+    [
+     23.863,
+     26.38,
+     "Cut each feature into just ten levels."
+    ],
+    [
+     26.66,
+     30.735,
+     "The table now needs ten times ten times ten, thirty times over."
+    ],
+    [
+     31.015,
+     33.34,
+     "That's ten to the power thirty rows."
+    ]
+   ],
+   "end": 33.34
+  },
+  {
+   "start": 34.09,
+   "sents": [
+    [
+     34.09,
+     37.823,
+     "And no two trading days ever have exactly the same features."
+    ],
+    [
+     38.103,
+     42.199,
+     "A table looked up by exact state would never see the same row twice."
+    ],
+    [
+     42.479,
+     43.973,
+     "It would learn nothing."
+    ]
+   ],
+   "end": 43.973
+  },
+  {
+   "start": 44.723,
+   "sents": [
+    [
+     44.723,
+     47.795,
+     "This lesson fixes that one problem, and only that."
+    ],
+    [
+     48.075,
+     51.467,
+     "Nothing else about Q-learning's update rule changes."
+    ]
+   ],
+   "end": 51.467
+  },
+  {
+   "start": 52.767,
+   "sents": [
+    [
+     52.767,
+     54.175,
+     "Here's a picture."
+    ],
+    [
+     54.455,
+     59.617,
+     "Imagine trying to memorise the price of every house that has ever existed, one by one."
+    ]
+   ],
+   "end": 59.617
+  },
+  {
+   "start": 60.367,
+   "sents": [
+    [
+     60.367,
+     63.418,
+     "That works, but only for houses you've literally seen."
+    ],
+    [
+     63.698,
+     66.301,
+     "Show it a brand-new house and it just shrugs."
+    ]
+   ],
+   "end": 66.301
+  },
+  {
+   "start": 67.051,
+   "sents": [
+    [
+     67.051,
+     70.037,
+     "Now imagine learning general rules instead."
+    ],
+    [
+     70.317,
+     72.323,
+     "Bigger houses cost more."
+    ],
+    [
+     72.603,
+     75.099,
+     "Houses near good schools cost more."
+    ],
+    [
+     75.379,
+     77.107,
+     "That's the neural network."
+    ]
+   ],
+   "end": 77.107
+  },
+  {
+   "start": 77.857,
+   "sents": [
+    [
+     77.857,
+     83.574,
+     "It can guess a fair price for a house it has never seen, as long as it's roughly like houses it learned from."
+    ],
+    [
+     83.854,
+     86.713,
+     "That's called generalising, and it's the whole point."
+    ]
+   ],
+   "end": 86.713
+  },
+  {
+   "start": 87.463,
+   "sents": [
+    [
+     87.463,
+     89.233,
+     "But it has a dark side."
+    ],
+    [
+     89.513,
+     93.503,
+     "A network can be confidently wrong about a state that only looks similar."
+    ],
+    [
+     93.783,
+     98.775,
+     "A table can't make that mistake, because for an unseen state it has no answer at all."
+    ]
+   ],
+   "end": 98.775
+  },
+  {
+   "start": 100.075,
+   "sents": [
+    [
+     100.075,
+     101.973,
+     "How did this reach trading?"
+    ],
+    [
+     102.253,
+     106.605,
+     "Table-based Q-learning only works if you chop the market into a few buckets."
+    ],
+    [
+     106.885,
+     113.243,
+     "Execution research in 2006 did just that: a handful of levels for time, inventory and spread."
+    ]
+   ],
+   "end": 113.243
+  },
+  {
+   "start": 113.993,
+   "sents": [
+    [
+     113.993,
+     119.283,
+     "But a real state has twenty order-book levels, recent returns, volatility and inventory."
+    ],
+    [
+     119.563,
+     122.081,
+     "Far too many combinations for a table."
+    ]
+   ],
+   "end": 122.081
+  },
+  {
+   "start": 122.831,
+   "sents": [
+    [
+     122.831,
+     131.492,
+     "DQN, short for deep Q-network, was built at DeepMind between 2013 and 2015 to play Atari video games from raw pixels."
+    ],
+    [
+     131.772,
+     136.444,
+     "It swapped the table for a neural network, plus two fixes that keep training stable."
+    ]
+   ],
+   "end": 136.444
+  },
+  {
+   "start": 137.194,
+   "sents": [
+    [
+     137.194,
+     141.631,
+     "Finance picked it up within a few years, for execution with order-book features."
+    ],
+    [
+     141.911,
+     149.975,
+     "In 2020, Zhang, Zohren and Roberts tested it on about fifty futures, rewarded on volatility-scaled returns after costs."
+    ],
+    [
+     150.255,
+     154.287,
+     "In their backtests, their agents beat classic time-series momentum."
+    ]
+   ],
+   "end": 154.287
+  },
+  {
+   "start": 155.037,
+   "sents": [
+    [
+     155.037,
+     157.32,
+     "Keep one caution from its origin."
+    ],
+    [
+     157.6,
+     161.184,
+     "DQN was proven where the score is clean and frequent."
+    ],
+    [
+     161.464,
+     165.581,
+     "A market reward is noisy, delayed and changes with the regime."
+    ]
+   ],
+   "end": 165.581
+  },
+  {
+   "start": 166.881,
+   "sents": [
+    [
+     166.881,
+     169.911,
+     "Let's recall the Q-learning update from last lesson."
+    ],
+    [
+     170.191,
+     173.071,
+     "On the left, the new value for this state and action."
+    ]
+   ],
+   "end": 173.071
+  },
+  {
+   "start": 173.821,
+   "sents": [
+    [
+     173.821,
+     175.954,
+     "Inside the brackets, the target."
+    ],
+    [
+     176.234,
+     182.271,
+     "The reward r you actually got, plus gamma, the discount, times the best value you think the next state offers."
+    ]
+   ],
+   "end": 182.271
+  },
+  {
+   "start": 183.021,
+   "sents": [
+    [
+     183.021,
+     185.624,
+     "Subtract the old guess to get the surprise."
+    ],
+    [
+     185.904,
+     189.829,
+     "Then alpha, the learning rate, says how far to move toward the target."
+    ]
+   ],
+   "end": 189.829
+  },
+  {
+   "start": 190.579,
+   "sents": [
+    [
+     190.579,
+     193.779,
+     "Every one of those terms keeps its meaning in this lesson."
+    ],
+    [
+     194.059,
+     196.854,
+     "What changes is what Q of s and a is."
+    ],
+    [
+     197.134,
+     199.63,
+     "Before, it was a cell you could overwrite."
+    ]
+   ],
+   "end": 199.63
+  },
+  {
+   "start": 200.93,
+   "sents": [
+    [
+     200.93,
+     203.447,
+     "Now swap the table for a neural network."
+    ],
+    [
+     203.727,
+     206.821,
+     "It takes the state in: all thirty features at once."
+    ]
+   ],
+   "end": 206.821
+  },
+  {
+   "start": 207.571,
+   "sents": [
+    [
+     207.571,
+     210.451,
+     "Inside are thousands of dials, called weights."
+    ],
+    [
+     210.731,
+     213.504,
+     "We write them all as one Greek letter, theta."
+    ]
+   ],
+   "end": 213.504
+  },
+  {
+   "start": 214.254,
+   "sents": [
+    [
+     214.254,
+     218.286,
+     "In one common design, it gives out a value for every action at once."
+    ],
+    [
+     218.566,
+     220.059,
+     "Buy, hold, sell."
+    ],
+    [
+     220.339,
+     224.051,
+     "So instead of Q of s and a, we write Q of s, a, and theta."
+    ]
+   ],
+   "end": 224.051
+  },
+  {
+   "start": 224.801,
+   "sents": [
+    [
+     224.801,
+     229.495,
+     "Before, learning meant rubbing out one number in a notebook and writing a better one."
+    ],
+    [
+     229.775,
+     235.001,
+     "Now it means nudging the dials, so next time the guess for this situation is a little better."
+    ]
+   ],
+   "end": 235.001
+  },
+  {
+   "start": 235.751,
+   "sents": [
+    [
+     235.751,
+     242.578,
+     "And because the dials are shared, nudging them for one situation quietly improves the guesses for similar situations too."
+    ],
+    [
+     242.858,
+     245.909,
+     "A notebook of separate numbers could never do that."
+    ]
+   ],
+   "end": 245.909
+  },
+  {
+   "start": 247.209,
+   "sents": [
+    [
+     247.209,
+     250.067,
+     "Now build the training rule, one piece at a time."
+    ],
+    [
+     250.347,
+     252.651,
+     "Start with the target from Q-learning."
+    ],
+    [
+     252.931,
+     256.793,
+     "One real reward plus the discounted best guess for the next state."
+    ],
+    [
+     257.073,
+     258.907,
+     "That part never changes."
+    ]
+   ],
+   "end": 258.907
+  },
+  {
+   "start": 259.657,
+   "sents": [
+    [
+     259.657,
+     263.348,
+     "Next, subtract the network's current output for this state and action."
+    ],
+    [
+     263.628,
+     268.727,
+     "There's no cell to overwrite any more, only a gap between the target and what the network says."
+    ]
+   ],
+   "end": 268.727
+  },
+  {
+   "start": 269.477,
+   "sents": [
+    [
+     269.477,
+     270.906,
+     "Square that gap."
+    ],
+    [
+     271.186,
+     275.73,
+     "Squaring makes every miss count as positive, and big misses count much more."
+    ],
+    [
+     276.01,
+     278.613,
+     "Now it's a loss, a number we want to shrink."
+    ]
+   ],
+   "end": 278.613
+  },
+  {
+   "start": 279.363,
+   "sents": [
+    [
+     279.363,
+     281.709,
+     "To shrink it, use gradient descent."
+    ],
+    [
+     281.989,
+     287.088,
+     "Work out which way each dial should turn to make the loss smaller, and turn it a little that way."
+    ]
+   ],
+   "end": 287.088
+  },
+  {
+   "start": 288.388,
+   "sents": [
+    [
+     288.388,
+     291.183,
+     "Here's a neat check that nothing really changed."
+    ],
+    [
+     291.463,
+     297.415,
+     "Imagine a network shaped exactly like the table: one weight per cell, and that weight is the cell's value."
+    ]
+   ],
+   "end": 297.415
+  },
+  {
+   "start": 298.165,
+   "sents": [
+    [
+     298.165,
+     300.618,
+     "Hold the target fixed for this one step."
+    ],
+    [
+     300.898,
+     305.314,
+     "The slope of the squared gap, with respect to Q, is minus two times the gap."
+    ]
+   ],
+   "end": 305.314
+  },
+  {
+   "start": 306.064,
+   "sents": [
+    [
+     306.064,
+     308.688,
+     "Gradient descent steps against the slope."
+    ],
+    [
+     308.968,
+     313.661,
+     "Take a small step of size eta, and Q moves up by two eta times the gap."
+    ]
+   ],
+   "end": 313.661
+  },
+  {
+   "start": 314.411,
+   "sents": [
+    [
+     314.411,
+     318.827,
+     "Call two eta alpha, and that's exactly the table update from last lesson."
+    ],
+    [
+     319.107,
+     322.713,
+     "So a deep Q-network isn't a new algorithm bolted on."
+    ],
+    [
+     322.993,
+     327.345,
+     "It's the same rule, made to work on a network's weights instead of a table's cells."
+    ]
+   ],
+   "end": 327.345
+  },
+  {
+   "start": 328.645,
+   "sents": [
+    [
+     328.645,
+     331.653,
+     "So just put a network where the table was, and train it?"
+    ],
+    [
+     331.933,
+     334.962,
+     "Done naively, that turns out badly unstable."
+    ]
+   ],
+   "end": 334.962
+  },
+  {
+   "start": 335.712,
+   "sents": [
+    [
+     335.712,
+     338.699,
+     "There are two problems, each with a name and a fix."
+    ],
+    [
+     338.979,
+     341.219,
+     "Problem one: correlated samples."
+    ],
+    [
+     341.499,
+     344.272,
+     "Moments next to each other look almost the same."
+    ]
+   ],
+   "end": 344.272
+  },
+  {
+   "start": 345.022,
+   "sents": [
+    [
+     345.022,
+     347.305,
+     "Its fix is experience replay."
+    ],
+    [
+     347.585,
+     350.699,
+     "Store what happened, and train on a random draw from it."
+    ]
+   ],
+   "end": 350.699
+  },
+  {
+   "start": 351.449,
+   "sents": [
+    [
+     351.449,
+     353.625,
+     "Problem two: a moving target."
+    ],
+    [
+     353.905,
+     358.321,
+     "The same weights being trained also build the target, so it shifts every step."
+    ],
+    [
+     358.601,
+     363.657,
+     "Its fix is a target network, a frozen copy that only updates every so often."
+    ]
+   ],
+   "end": 363.657
+  },
+  {
+   "start": 364.957,
+   "sents": [
+    [
+     364.957,
+     367.901,
+     "Here's one market feature drifting over time."
+    ],
+    [
+     368.181,
+     370.443,
+     "This is just an illustration."
+    ],
+    [
+     370.723,
+     375.821,
+     "Notice that a market state one tick later looks almost identical to the one before it."
+    ]
+   ],
+   "end": 375.821
+  },
+  {
+   "start": 376.571,
+   "sents": [
+    [
+     376.571,
+     382.929,
+     "Train on moments in strict order, and every batch looks like this run of neighbours, all bunched in one narrow spot."
+    ]
+   ],
+   "end": 382.929
+  },
+  {
+   "start": 383.679,
+   "sents": [
+    [
+     383.679,
+     387.284,
+     "Gradient training assumes samples that are roughly independent."
+    ],
+    [
+     387.564,
+     394.263,
+     "Fed neighbours, the network overfits whatever just happened, and can forget what it learned from earlier, different-looking times."
+    ]
+   ],
+   "end": 394.263
+  },
+  {
+   "start": 395.013,
+   "sents": [
+    [
+     395.013,
+     398.49,
+     "It's like studying flashcards in the same order every time."
+    ],
+    [
+     398.77,
+     404.786,
+     "You start remembering the sequence, using the card before as a hint, instead of learning each card on its own."
+    ]
+   ],
+   "end": 404.786
+  },
+  {
+   "start": 406.086,
+   "sents": [
+    [
+     406.086,
+     408.219,
+     "The fix is to shuffle the deck."
+    ],
+    [
+     408.499,
+     413.043,
+     "Each moment gives a transition: the state, the action, the reward, and the next state."
+    ],
+    [
+     413.323,
+     416.225,
+     "Store every one in a big buffer as it happens."
+    ]
+   ],
+   "end": 416.225
+  },
+  {
+   "start": 416.975,
+   "sents": [
+    [
+     416.975,
+     422.137,
+     "Then, instead of training on the newest transition, draw a random mini-batch from the whole buffer."
+    ],
+    [
+     422.417,
+     424.935,
+     "Each batch mixes old and new moments."
+    ]
+   ],
+   "end": 424.935
+  },
+  {
+   "start": 425.685,
+   "sents": [
+    [
+     425.685,
+     429.183,
+     "That breaks the link between neighbouring, near-identical samples."
+    ],
+    [
+     429.463,
+     436.141,
+     "And a bonus: each real transition can be reused for many training steps, instead of being seen once and thrown away."
+    ]
+   ],
+   "end": 436.141
+  },
+  {
+   "start": 436.891,
+   "sents": [
+    [
+     436.891,
+     439.536,
+     "On the board, this adds one piece to the loss."
+    ],
+    [
+     439.816,
+     444.829,
+     "A big E with square brackets, meaning the average over a random mini-batch from the buffer."
+    ]
+   ],
+   "end": 444.829
+  },
+  {
+   "start": 446.129,
+   "sents": [
+    [
+     446.129,
+     447.879,
+     "Now the second problem."
+    ],
+    [
+     448.159,
+     450.399,
+     "Picture practising free throws."
+    ],
+    [
+     450.679,
+     454.732,
+     "But every time you release the ball, the hoop teleports two feet to the left."
+    ]
+   ],
+   "end": 454.732
+  },
+  {
+   "start": 455.482,
+   "sents": [
+    [
+     455.482,
+     460.858,
+     "You'd never get better, because the thing you're aiming at keeps changing in response to your own last shot."
+    ]
+   ],
+   "end": 460.858
+  },
+  {
+   "start": 461.608,
+   "sents": [
+    [
+     461.608,
+     463.507,
+     "Here's the network version."
+    ],
+    [
+     463.787,
+     470.571,
+     "If the target is built with the very same weights you're training, what happens to the target each time you take a step toward it?"
+    ],
+    [
+     470.851,
+     472.472,
+     "Pause and decide."
+    ]
+   ],
+   "end": 472.472,
+   "ask": {
+    "q": "If the target is built with the same weights you're training, what happens to the target each time you step toward it?",
+    "at": 472.472,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 481.222,
+   "sents": [
+    [
+     481.222,
+     482.609,
+     "It moves too."
+    ],
+    [
+     482.889,
+     488.307,
+     "Each step that changes theta, to bring the guess closer, also changes what the target equals."
+    ],
+    [
+     488.587,
+     492.107,
+     "The network chases a goal that shifts every time it moves."
+    ],
+    [
+     492.387,
+     495.182,
+     "In practice it tends to wobble or blow up."
+    ]
+   ],
+   "end": 495.182
+  },
+  {
+   "start": 496.482,
+   "sents": [
+    [
+     496.482,
+     499.447,
+     "The fix is to stop moving the hoop on every shot."
+    ],
+    [
+     499.727,
+     504.058,
+     "Keep a second copy of the network, same design, with its own frozen weights."
+    ],
+    [
+     504.338,
+     506.301,
+     "We call them theta minus."
+    ]
+   ],
+   "end": 506.301
+  },
+  {
+   "start": 507.051,
+   "sents": [
+    [
+     507.051,
+     510.336,
+     "The frozen copy is used only to build the target."
+    ],
+    [
+     510.616,
+     512.984,
+     "Only the online weights get trained."
+    ]
+   ],
+   "end": 512.984
+  },
+  {
+   "start": 513.734,
+   "sents": [
+    [
+     513.734,
+     517.489,
+     "Every N steps, copy the online weights into the frozen copy."
+    ],
+    [
+     517.769,
+     520.606,
+     "Some versions blend them in slowly instead."
+    ],
+    [
+     520.886,
+     526.923,
+     "In between, for N steps, the target really is fixed, so the online network has time to close in on it."
+    ]
+   ],
+   "end": 526.923
+  },
+  {
+   "start": 527.673,
+   "sents": [
+    [
+     527.673,
+     529.295,
+     "Notice the trade."
+    ],
+    [
+     529.575,
+     532.199,
+     "The target is a little stale on purpose."
+    ],
+    [
+     532.479,
+     534.633,
+     "That staleness isn't a bug."
+    ],
+    [
+     534.913,
+     536.705,
+     "It's the whole mechanism."
+    ],
+    [
+     536.985,
+     539.865,
+     "A little staleness buys a lot of stability."
+    ]
+   ],
+   "end": 539.865
+  },
+  {
+   "start": 541.165,
+   "sents": [
+    [
+     541.165,
+     543.64,
+     "Here's the whole machine on one board."
+    ],
+    [
+     543.92,
+     547.845,
+     "The agent's experience streams in, one transition after another."
+    ]
+   ],
+   "end": 547.845
+  },
+  {
+   "start": 548.595,
+   "sents": [
+    [
+     548.595,
+     550.601,
+     "It lands in the replay buffer."
+    ],
+    [
+     550.881,
+     556.171,
+     "A random sample makes a shuffled mini-batch, and the online network trains on it every step."
+    ]
+   ],
+   "end": 556.171
+  },
+  {
+   "start": 556.921,
+   "sents": [
+    [
+     556.921,
+     560.676,
+     "Off to the side sits the target network, frozen between syncs."
+    ],
+    [
+     560.956,
+     563.431,
+     "It works out the target side of the loss."
+    ]
+   ],
+   "end": 563.431
+  },
+  {
+   "start": 564.181,
+   "sents": [
+    [
+     564.181,
+     567.253,
+     "Both fixes attack one problem from two angles."
+    ],
+    [
+     567.533,
+     569.41,
+     "Replay settles the data."
+    ],
+    [
+     569.69,
+     572.186,
+     "The frozen copy settles the target."
+    ]
+   ],
+   "end": 572.186
+  },
+  {
+   "start": 573.486,
+   "sents": [
+    [
+     573.486,
+     576.046,
+     "Now a worked example with toy numbers."
+    ],
+    [
+     576.326,
+     580.955,
+     "The buffer holds exactly six transitions, numbered in the order they arrived."
+    ],
+    [
+     581.235,
+     583.241,
+     "Number six is the newest."
+    ]
+   ],
+   "end": 583.241
+  },
+  {
+   "start": 583.991,
+   "sents": [
+    [
+     583.991,
+     588.001,
+     "Each one reads: where I was, what I did, what I got, and where I landed."
+    ],
+    [
+     588.281,
+     593.892,
+     "Number four says: in state four, I took action a, earned 0.1, and landed in state five."
+    ]
+   ],
+   "end": 593.892
+  },
+  {
+   "start": 594.642,
+   "sents": [
+    [
+     594.642,
+     601.255,
+     "Training on them in arrival order would mean the early batches are all about whatever the agent did at the very start."
+    ]
+   ],
+   "end": 601.255
+  },
+  {
+   "start": 602.005,
+   "sents": [
+    [
+     602.005,
+     604.693,
+     "So draw a uniform random batch of three."
+    ],
+    [
+     604.973,
+     611.053,
+     "Say we get numbers five, one and four: a recent one, the oldest one, and one from the middle, mixed in one batch."
+    ],
+    [
+     611.333,
+     613.595,
+     "That's all experience replay is."
+    ]
+   ],
+   "end": 613.595
+  },
+  {
+   "start": 614.895,
+   "sents": [
+    [
+     614.895,
+     616.708,
+     "Take transition four."
+    ],
+    [
+     616.988,
+     621.084,
+     "The reward is 0.1, and the discount, gamma, is 0.9."
+    ]
+   ],
+   "end": 621.084
+  },
+  {
+   "start": 621.834,
+   "sents": [
+    [
+     621.834,
+     625.418,
+     "The frozen target network looks at the next state, state five."
+    ],
+    [
+     625.698,
+     630.221,
+     "It says holding is worth 2.0, and closing is worth 1.2."
+    ]
+   ],
+   "end": 630.221
+  },
+  {
+   "start": 630.971,
+   "sents": [
+    [
+     630.971,
+     634.235,
+     "The target takes the best of those, so 2.0."
+    ],
+    [
+     634.515,
+     635.624,
+     "Your turn."
+    ],
+    [
+     635.904,
+     639.573,
+     "The target is the reward plus gamma times that best value."
+    ],
+    [
+     639.853,
+     641.453,
+     "What number do you get?"
+    ],
+    [
+     641.733,
+     643.419,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 643.419,
+   "ask": {
+    "q": "Reward 0.1, discount 0.9, best next value 2.0. What is the target?",
+    "at": 643.419,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 652.169,
+   "sents": [
+    [
+     652.169,
+     655.561,
+     "0.9 times 2.0 is 1.8."
+    ],
+    [
+     655.841,
+     659.787,
+     "Add the reward of 0.1, and the target is 1.9."
+    ]
+   ],
+   "end": 659.787
+  },
+  {
+   "start": 661.087,
+   "sents": [
+    [
+     661.087,
+     666.506,
+     "Now the online network, the one being trained, gives its current guess for state four and action a."
+    ],
+    [
+     666.786,
+     668.599,
+     "It says 1.6."
+    ]
+   ],
+   "end": 668.599
+  },
+  {
+   "start": 669.349,
+   "sents": [
+    [
+     669.349,
+     673.488,
+     "The gap is 1.9 minus 1.6, so 0.3."
+    ],
+    [
+     673.768,
+     676.072,
+     "Squared, that's 0.09."
+    ],
+    [
+     676.352,
+     678.933,
+     "That's this transition's share of the loss."
+    ]
+   ],
+   "end": 678.933
+  },
+  {
+   "start": 679.683,
+   "sents": [
+    [
+     679.683,
+     683.63,
+     "Gradient descent nudges theta to shrink that 0.09."
+    ],
+    [
+     683.91,
+     685.702,
+     "But here's the key point."
+    ],
+    [
+     685.982,
+     689.31,
+     "The 1.9 came from theta minus, not theta."
+    ]
+   ],
+   "end": 689.31
+  },
+  {
+   "start": 690.06,
+   "sents": [
+    [
+     690.06,
+     697.783,
+     "If the target had used the online network's own guess for state five, the 1.9 would be out of date before the update even finished."
+    ],
+    [
+     698.063,
+     701.049,
+     "The frozen copy only catches up at the next sync."
+    ]
+   ],
+   "end": 701.049
+  },
+  {
+   "start": 702.349,
+   "sents": [
+    [
+     702.349,
+     704.867,
+     "Let's see how far one sync can move things."
+    ],
+    [
+     705.147,
+     709.029,
+     "At the next sync, the target network changes its view of state five."
+    ],
+    [
+     709.309,
+     711.869,
+     "Closing rises to 2.5."
+    ],
+    [
+     712.149,
+     714.389,
+     "Holding stays at 2.0."
+    ],
+    [
+     714.669,
+     717.357,
+     "The online guess is still 1.6."
+    ]
+   ],
+   "end": 717.357
+  },
+  {
+   "start": 718.107,
+   "sents": [
+    [
+     718.107,
+     720.155,
+     "What is the squared error now?"
+    ],
+    [
+     720.435,
+     723.166,
+     "Remember, the target uses the best action."
+    ],
+    [
+     723.446,
+     725.131,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 725.131,
+   "ask": {
+    "q": "Close rises to 2.5, Hold stays 2.0, online guess 1.6, reward 0.1, discount 0.9. What is the squared error?",
+    "at": 725.131,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 735.881,
+   "sents": [
+    [
+     735.881,
+     739.167,
+     "The best action switches to closing, at 2.5."
+    ],
+    [
+     739.447,
+     745.527,
+     "So the target is 0.1 plus 0.9 times 2.5, which is 2.35."
+    ],
+    [
+     745.807,
+     750.671,
+     "The gap is 0.75, and squared that's 0.5625."
+    ]
+   ],
+   "end": 750.671
+  },
+  {
+   "start": 751.421,
+   "sents": [
+    [
+     751.421,
+     754.685,
+     "That's more than six times the old 0.09."
+    ],
+    [
+     754.965,
+     758.741,
+     "One change in the target network moved the goalposts a long way."
+    ],
+    [
+     759.021,
+     764.055,
+     "That's exactly why it changes only every N steps, not after every single step."
+    ]
+   ],
+   "end": 764.055
+  },
+  {
+   "start": 765.355,
+   "sents": [
+    [
+     765.355,
+     767.254,
+     "Your turn, with new numbers."
+    ],
+    [
+     767.534,
+     771.929,
+     "The reward is minus 0.3, and gamma is 0.95."
+    ],
+    [
+     772.209,
+     776.454,
+     "The frozen network says hold 1.4 and close 1.8."
+    ],
+    [
+     776.734,
+     779.273,
+     "The online network says 1.2."
+    ]
+   ],
+   "end": 779.273
+  },
+  {
+   "start": 780.023,
+   "sents": [
+    [
+     780.023,
+     788.556,
+     "The best value is 1.8, so the target is minus 0.3 plus 0.95 times 1.8, which is 1.41."
+    ],
+    [
+     788.836,
+     790.628,
+     "What is the squared error?"
+    ],
+    [
+     790.908,
+     792.593,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 792.593,
+   "ask": {
+    "q": "Target 1.41, online guess 1.2. What is the squared error?",
+    "at": 792.593,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 801.343,
+   "sents": [
+    [
+     801.343,
+     803.455,
+     "The gap is 0.21."
+    ],
+    [
+     803.735,
+     806.338,
+     "Squared, it's 0.0441."
+    ]
+   ],
+   "end": 806.338
+  },
+  {
+   "start": 807.088,
+   "sents": [
+    [
+     807.088,
+     808.795,
+     "Two more, for practice."
+    ],
+    [
+     809.075,
+     821.853,
+     "With reward 0.2, gamma 0.9, hold 0.8, close 0.5 and online 0.7, the best value is 0.8, the target 0.92, and the squared error 0.0484."
+    ]
+   ],
+   "end": 821.853
+  },
+  {
+   "start": 822.603,
+   "sents": [
+    [
+     822.603,
+     836.449,
+     "And with reward 0.5, gamma 0.99, hold minus 0.5, close 0.3 and online 0.6, the best is 0.3, the target 0.797, and the error about 0.0388."
+    ]
+   ],
+   "end": 836.449
+  },
+  {
+   "start": 837.749,
+   "sents": [
+    [
+     837.749,
+     839.157,
+     "Back to markets."
+    ],
+    [
+     839.437,
+     847.991,
+     "Picture a state of thirty-odd inputs: volatility over a few windows, momentum and mean-reversion signals, a cross-asset correlation, time of day."
+    ]
+   ],
+   "end": 847.991
+  },
+  {
+   "start": 848.741,
+   "sents": [
+    [
+     848.741,
+     853.627,
+     "A table would have to see each near-unique combination before it had any opinion at all."
+    ],
+    [
+     853.907,
+     861.437,
+     "A deep Q-network can give a reasonable estimate for a state it has never seen exactly, as long as it resembles ones it trained on."
+    ]
+   ],
+   "end": 861.437
+  },
+  {
+   "start": 862.187,
+   "sents": [
+    [
+     862.187,
+     863.766,
+     "Now the honest part."
+    ],
+    [
+     864.046,
+     868.121,
+     "Reinforcement learning is an optimiser, not a trading strategy."
+    ],
+    [
+     868.401,
+     872.987,
+     "It will faithfully optimise whatever reward and simulated market you hand it."
+    ],
+    [
+     873.267,
+     877.171,
+     "Does swapping the table for a network make that risk bigger or smaller?"
+    ],
+    [
+     877.451,
+     879.073,
+     "Pause and decide."
+    ]
+   ],
+   "end": 879.073,
+   "ask": {
+    "q": "Does swapping a Q-table for a neural network make a bad reward or an unrealistic simulator a bigger risk, or a smaller one?",
+    "at": 879.073,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 887.823,
+   "sents": [
+    [
+     887.823,
+     889.401,
+     "Bigger, not smaller."
+    ],
+    [
+     889.681,
+     893.564,
+     "A network has millions of weights instead of a few table cells."
+    ],
+    [
+     893.844,
+     899.028,
+     "You can read a table cell, but you usually can't see how a network will behave on an unseen state."
+    ],
+    [
+     899.308,
+     904.215,
+     "More moving parts and less visibility make a solved-looking backtest harder to trust."
+    ]
+   ],
+   "end": 904.215
+  },
+  {
+   "start": 905.515,
+   "sents": [
+    [
+     905.515,
+     907.499,
+     "Where does DQN fit?"
+    ],
+    [
+     907.779,
+     909.677,
+     "It's a value-based method."
+    ],
+    [
+     909.957,
+     914.779,
+     "At every target it still takes the max over actions, just like table Q-learning."
+    ]
+   ],
+   "end": 914.779
+  },
+  {
+   "start": 915.529,
+   "sents": [
+    [
+     915.529,
+     917.769,
+     "Over a small menu, that's trivial."
+    ],
+    [
+     918.049,
+     921.227,
+     "Buy, hold, sell: three network outputs, take the biggest."
+    ],
+    [
+     921.507,
+     923.811,
+     "That's what DQN was built for."
+    ]
+   ],
+   "end": 923.811
+  },
+  {
+   "start": 924.561,
+   "sents": [
+    [
+     924.561,
+     928.615,
+     "Now suppose the action is a position size, any number on a dial."
+    ],
+    [
+     928.895,
+     930.729,
+     "What goes wrong with that max?"
+    ],
+    [
+     931.009,
+     932.631,
+     "Pause and decide."
+    ]
+   ],
+   "end": 932.631,
+   "ask": {
+    "q": "If the action is any position size on a continuous dial, what goes wrong with the max over actions?",
+    "at": 932.631,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 941.381,
+   "sents": [
+    [
+     941.381,
+     943.919,
+     "There's no finite list to scan any more."
+    ],
+    [
+     944.199,
+     948.786,
+     "The max becomes its own optimisation problem, at every single decision."
+    ],
+    [
+     949.066,
+     952.842,
+     "That's why the policy gradient and actor-critic lesson exists."
+    ],
+    [
+     953.122,
+     957.047,
+     "Those methods train the policy directly, and never need that max."
+    ]
+   ],
+   "end": 957.047
+  },
+  {
+   "start": 957.797,
+   "sents": [
+    [
+     957.797,
+     959.973,
+     "So the two families aren't rivals."
+    ],
+    [
+     960.253,
+     964.627,
+     "Value-based ones, like DQN and its descendants, suit small menus."
+    ],
+    [
+     964.907,
+     969.6,
+     "Policy-based ones, like actor-critic and PPO, suit continuous actions."
+    ],
+    [
+     969.88,
+     972.12,
+     "It's a question of the action's shape."
+    ]
+   ],
+   "end": 972.12
+  },
+  {
+   "start": 973.42,
+   "sents": [
+    [
+     973.42,
+     974.807,
+     "Four pitfalls."
+    ],
+    [
+     975.087,
+     978.265,
+     "One: skipping the target network because it trains faster."
+    ],
+    [
+     978.545,
+     984.284,
+     "Copying the weights across every single step removes the whole fix and brings back the moving target."
+    ]
+   ],
+   "end": 984.284
+  },
+  {
+   "start": 985.034,
+   "sents": [
+    [
+     985.034,
+     987.018,
+     "Two: a buffer that's too small."
+    ],
+    [
+     987.298,
+     992.866,
+     "If it only holds the last few hundred transitions, it's still all recent, look-alike experience."
+    ],
+    [
+     993.146,
+     1001.402,
+     "And prioritised replay, which samples surprising transitions more often, needs a correction called importance weighting, or it adds a new bias."
+    ]
+   ],
+   "end": 1001.402
+  },
+  {
+   "start": 1002.152,
+   "sents": [
+    [
+     1002.152,
+     1006.568,
+     "Three: the max over noisy estimates runs high, as we saw last lesson."
+    ],
+    [
+     1006.848,
+     1009.813,
+     "A network doesn't fix that, and it's harder to spot."
+    ],
+    [
+     1010.093,
+     1014.168,
+     "Double DQN exists to split choosing the action from scoring it."
+    ]
+   ],
+   "end": 1014.168
+  },
+  {
+   "start": 1014.918,
+   "sents": [
+    [
+     1014.918,
+     1017.905,
+     "Four: treating a high simulated reward as proof."
+    ],
+    [
+     1018.185,
+     1023.774,
+     "A high score in a backtest only shows it optimised that reward, inside that simulator."
+    ],
+    [
+     1024.054,
+     1026.742,
+     "Using a network doesn't make that less true."
+    ]
+   ],
+   "end": 1026.742
+  },
+  {
+   "start": 1028.042,
+   "sents": [
+    [
+     1028.042,
+     1031.221,
+     "A drill, made up for practice, not a real episode."
+    ],
+    [
+     1031.501,
+     1036.279,
+     "A colleague's DQN chooses buy, hold or sell from thirty market features."
+    ],
+    [
+     1036.559,
+     1040.506,
+     "Training swings wildly: the loss falls, jumps, then falls again."
+    ]
+   ],
+   "end": 1040.506
+  },
+  {
+   "start": 1041.256,
+   "sents": [
+    [
+     1041.256,
+     1043.24,
+     "They propose two speed-ups."
+    ],
+    [
+     1043.52,
+     1047.317,
+     "Copy the online weights into the target network after every step."
+    ],
+    [
+     1047.597,
+     1052.504,
+     "And shrink the buffer to the last few hundred transitions, so it only holds fresh data."
+    ]
+   ],
+   "end": 1052.504
+  },
+  {
+   "start": 1053.254,
+   "sents": [
+    [
+     1053.254,
+     1055.11,
+     "Both undo the fixes."
+    ],
+    [
+     1055.39,
+     1058.355,
+     "Syncing every step brings back the moving target."
+    ],
+    [
+     1058.635,
+     1064.993,
+     "A tiny buffer is all near-identical recent transitions, so replay no longer decorrelates anything."
+    ]
+   ],
+   "end": 1064.993
+  },
+  {
+   "start": 1065.743,
+   "sents": [
+    [
+     1065.743,
+     1070.18,
+     "A better answer: keep a periodic sync and a large buffer sampled at random."
+    ],
+    [
+     1070.46,
+     1072.508,
+     "If anything, sync less often."
+    ],
+    [
+     1072.788,
+     1076.393,
+     "Then check the reward and the simulator before chasing speed."
+    ]
+   ],
+   "end": 1076.393
+  },
+  {
+   "start": 1077.693,
+   "sents": [
+    [
+     1077.693,
+     1079.592,
+     "What has this desk found?"
+    ],
+    [
+     1079.872,
+     1082.645,
+     "Nothing yet, because nothing has been tested."
+    ],
+    [
+     1082.925,
+     1088.216,
+     "The evidence ledger has no entry for deep Q-networks, or any reinforcement learning method."
+    ]
+   ],
+   "end": 1088.216
+  },
+  {
+   "start": 1088.966,
+   "sents": [
+    [
+     1088.966,
+     1094.427,
+     "The lesson calls itself a concept page: explained here, not built or tested in this repo."
+    ],
+    [
+     1094.707,
+     1096.243,
+     "That still holds."
+    ],
+    [
+     1096.523,
+     1102.582,
+     "The code has no DQN, and a written plan for a related method, PPO, has never been run."
+    ]
+   ],
+   "end": 1102.582
+  },
+  {
+   "start": 1103.332,
+   "sents": [
+    [
+     1103.332,
+     1109.049,
+     "So treat everything in this class as how the method works, not as evidence that it finds an edge."
+    ],
+    [
+     1109.329,
+     1111.207,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1111.207
+  },
+  {
+   "start": 1112.507,
+   "sents": [
+    [
+     1112.507,
+     1113.723,
+     "Let's recap."
+    ],
+    [
+     1114.003,
+     1117.992,
+     "When the state is too rich for a table, a neural network replaces it."
+    ],
+    [
+     1118.272,
+     1122.603,
+     "It generalises to similar states, but it can also be confidently wrong."
+    ]
+   ],
+   "end": 1122.603
+  },
+  {
+   "start": 1123.353,
+   "sents": [
+    [
+     1123.353,
+     1129.305,
+     "The loss is the old Q-learning target, squared against the network's guess, and shrunk by gradient descent."
+    ],
+    [
+     1129.585,
+     1131.526,
+     "Two fixes keep it stable."
+    ],
+    [
+     1131.806,
+     1136.649,
+     "Replay shuffles the data, and a frozen target network holds the goalposts still."
+    ]
+   ],
+   "end": 1136.649
+  },
+  {
+   "start": 1137.399,
+   "sents": [
+    [
+     1137.399,
+     1139.511,
+     "And it needs more doubt, not less."
+    ],
+    [
+     1139.791,
+     1146.233,
+     "It's an optimiser, it suits small menus of actions, and a backtest score proves only that it fit the simulator."
+    ]
+   ],
+   "end": 1146.233
+  },
+  {
+   "start": 1146.983,
+   "sents": [
+    [
+     1146.983,
+     1150.759,
+     "The full lesson has a live calculator and three practice rounds."
+    ],
+    [
+     1151.039,
+     1155.37,
+     "For when the action is a size, not a menu, see the policy gradients lesson."
+    ],
+    [
+     1155.65,
+     1157.079,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1157.079
+  }
+ ]
+}

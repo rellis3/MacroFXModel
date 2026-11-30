@@ -5,7 +5,8 @@ REM
 REM  Reads SONIA, €STR, SARON, CORRA, the ASX 30-day cash-rate and NZ OCR/bank-bill futures (and ZQ for the
 REM  Fed) from your TWS / IB Gateway and POSTs them to the server (KV cb_rate_futures_v1), so the Desk
 REM  Terminal's Macro tab shows what each market prices for its central bank. Also pushes the cross-currency
-REM  basis inputs (6E/6B/6J/6S front futures + spot, refresh_xccy_basis.py, KV xccy_basis_v1). Double-click to refresh once.
+REM  basis inputs (6E/6B/6J/6S front futures + spot, refresh_xccy_basis.py, KV xccy_basis_v1), the options skew
+REM  (refresh_options_skew.py) and the index option chains (..\ibkr\refresh_index_smile.py, KV index_book_ibkr_*_v1). Double-click to refresh once.
 REM
 REM  Task Scheduler: Daily at 07:30 and 17:30 (twice a day is plenty), Start in: this folder,
 REM  "Run whether user is logged on or not": NO (it needs your logged-in TWS / Gateway).
@@ -29,11 +30,16 @@ set RCX=%ERRORLEVEL%
 REM the options skew (risk reversals, butterflies, ATM vol) from the futures options, same run (owner, 2026-11-04)
 "%PY%" refresh_options_skew.py --push >> "%LOGFILE%" 2>&1
 set RCS=%ERRORLEVEL%
+REM the SPX/NDX/RUT (and SPY/QQQ/IWM) option chains for the IV smile and dealer map, used when Cboe refuses the server (owner, 2026-11-29).
+REM One KV key per symbol; a thin pull is not pushed, so the last good book stays. About 1-2 minutes a symbol.
+"%PY%" ..\ibkr\refresh_index_smile.py --push >> "%LOGFILE%" 2>&1
+set RCI=%ERRORLEVEL%
 REM 25 Nov 2026: the skew step crashed on every run from 17 Nov (a missing module) and nothing said so. Each step now reports its own result.
 echo [%date% %time%] finished with exit code %RC% >> "%LOGFILE%"
 findstr /C:"HTTP" /C:"Could not connect" /C:"not found" /C:"no prices" /C:"wrote" "%LOGFILE%"
 if %RC% NEQ 0 (echo RESULT: NOT UPDATED ^(exit %RC%^)) else (echo RESULT: OK)
 if %RCX% NEQ 0 (echo CROSS-CURRENCY BASIS: FAILED ^(exit %RCX%^)) else (echo CROSS-CURRENCY BASIS: OK)
 if %RCS% NEQ 0 (echo OPTIONS SKEW: FAILED ^(exit %RCS%^)) else (echo OPTIONS SKEW: OK)
-echo [%date% %time%] basis exit %RCX%, skew exit %RCS% >> "%LOGFILE%"
+if %RCI% NEQ 0 (echo INDEX OPTION CHAINS: FAILED ^(exit %RCI%^)) else (echo INDEX OPTION CHAINS: OK)
+echo [%date% %time%] basis exit %RCX%, skew exit %RCS%, index chains exit %RCI% >> "%LOGFILE%"
 endlocal & exit /b %RC%

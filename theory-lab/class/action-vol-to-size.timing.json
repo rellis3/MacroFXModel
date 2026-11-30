@@ -1,0 +1,1978 @@
+{
+ "slug": "action-vol-to-size",
+ "hash": "3c12002f",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1270.591,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.227,
+     "Picture yourself carrying a full tray of glasses across a room."
+    ],
+    [
+     6.507,
+     9.301,
+     "On a smooth floor, you can carry a lot of them."
+    ]
+   ],
+   "end": 9.301
+  },
+  {
+   "start": 10.051,
+   "sents": [
+    [
+     10.051,
+     12.078,
+     "Now the floor starts shaking."
+    ],
+    [
+     12.358,
+     18.011,
+     "The sensible thing is to carry fewer glasses, so the number you're likely to drop stays about the same."
+    ]
+   ],
+   "end": 18.011
+  },
+  {
+   "start": 18.761,
+   "sents": [
+    [
+     18.761,
+     20.489,
+     "That's this whole class."
+    ],
+    [
+     20.769,
+     23.436,
+     "Volatility is how much the floor shakes."
+    ],
+    [
+     23.716,
+     27.748,
+     "A volatility forecast tells you how bumpy the next stretch will be."
+    ],
+    [
+     28.028,
+     31.249,
+     "Your position size is how many glasses you pick up."
+    ]
+   ],
+   "end": 31.249
+  },
+  {
+   "start": 31.999,
+   "sents": [
+    [
+     31.999,
+     33.855,
+     "There are two ways to choose."
+    ],
+    [
+     34.135,
+     38.615,
+     "Decide how many glasses you could stand to drop on the worst bump you'll accept."
+    ],
+    [
+     38.895,
+     44.207,
+     "Or aim for a steady amount of wobble overall, and adjust the load as the shaking changes."
+    ]
+   ],
+   "end": 44.207
+  },
+  {
+   "start": 45.507,
+   "sents": [
+    [
+     45.507,
+     49.241,
+     "Earlier classes spent a lot of effort forecasting volatility."
+    ],
+    [
+     49.521,
+     51.291,
+     "The GARCH class is one."
+    ],
+    [
+     51.571,
+     56.734,
+     "Each one ends with a number, like: tomorrow's volatility is 0.62 percent."
+    ]
+   ],
+   "end": 56.734
+  },
+  {
+   "start": 57.484,
+   "sents": [
+    [
+     57.484,
+     61.324,
+     "A forecast that never changes what you do is wasted work."
+    ],
+    [
+     61.604,
+     65.359,
+     "The place it pays is position size: how many lots you trade."
+    ]
+   ],
+   "end": 65.359
+  },
+  {
+   "start": 66.109,
+   "sents": [
+    [
+     66.109,
+     68.093,
+     "Think of a research pipeline."
+    ],
+    [
+     68.373,
+     74.175,
+     "Data feeds a model, the model gives a signal, and then comes size and risk, and finally execution."
+    ],
+    [
+     74.455,
+     76.589,
+     "This class is the size step."
+    ]
+   ],
+   "end": 76.589
+  },
+  {
+   "start": 77.339,
+   "sents": [
+    [
+     77.339,
+     80.261,
+     "Its job is to turn: how much will this move?"
+    ],
+    [
+     80.541,
+     82.184,
+     "into: how many lots?"
+    ],
+    [
+     82.464,
+     85.216,
+     "So that a bad day costs about what you planned."
+    ]
+   ],
+   "end": 85.216
+  },
+  {
+   "start": 85.966,
+   "sents": [
+    [
+     85.966,
+     90.425,
+     "It takes in a volatility forecast and the stop logic from your trade plan."
+    ],
+    [
+     90.705,
+     96.166,
+     "It hands on to execution, and to the risk budget set by the Kelly and the risk-of-ruin classes."
+    ]
+   ],
+   "end": 96.166
+  },
+  {
+   "start": 97.466,
+   "sents": [
+    [
+     97.466,
+     101.861,
+     "Traders scaled size by volatility long before the models existed."
+    ],
+    [
+     102.141,
+     109.117,
+     "The Turtle rules of 1983 defined a number called N: a moving average of the daily true range."
+    ]
+   ],
+   "end": 109.117
+  },
+  {
+   "start": 109.867,
+   "sents": [
+    [
+     109.867,
+     115.84,
+     "Each position was sized so that a one-N move cost 1 percent of the account, and the stop sat at 2N."
+    ],
+    [
+     116.12,
+     121.965,
+     "A quiet market meant more contracts, a wild one fewer, with the same dollars at risk either way."
+    ]
+   ],
+   "end": 121.965
+  },
+  {
+   "start": 122.715,
+   "sents": [
+    [
+     122.715,
+     125.489,
+     "Banks needed the same number for risk limits."
+    ],
+    [
+     125.769,
+     132.638,
+     "In 1994, JP Morgan's RiskMetrics published a daily volatility for hundreds of instruments."
+    ],
+    [
+     132.918,
+     136.481,
+     "Later, GARCH and HAR models made the forecast sharper."
+    ]
+   ],
+   "end": 136.481
+  },
+  {
+   "start": 137.231,
+   "sents": [
+    [
+     137.231,
+     143.055,
+     "Managed-futures funds and risk-parity portfolios built whole products on volatility targeting."
+    ],
+    [
+     143.335,
+     151.591,
+     "In 2017, Moreira and Muir argued that scaling down in high volatility improved returns for some equity factors."
+    ],
+    [
+     151.871,
+     153.876,
+     "That has since been debated."
+    ]
+   ],
+   "end": 153.876
+  },
+  {
+   "start": 155.176,
+   "sents": [
+    [
+     155.176,
+     157.181,
+     "Step one is always units."
+    ],
+    [
+     157.461,
+     160.661,
+     "Volatility models usually forecast in percent."
+    ],
+    [
+     160.941,
+     167.32,
+     "A HAR model forecasts tomorrow's variance on EUR/USD at 0.16, in percent squared."
+    ]
+   ],
+   "end": 167.32
+  },
+  {
+   "start": 168.07,
+   "sents": [
+    [
+     168.07,
+     171.611,
+     "Variance is volatility squared, so take the square root."
+    ],
+    [
+     171.891,
+     176.051,
+     "The square root of 0.16 is 0.40 percent."
+    ],
+    [
+     176.331,
+     179.809,
+     "That's sigma, one standard deviation of tomorrow's move."
+    ]
+   ],
+   "end": 179.809
+  },
+  {
+   "start": 180.559,
+   "sents": [
+    [
+     180.559,
+     182.031,
+     "Now into price."
+    ],
+    [
+     182.311,
+     185.361,
+     "Take 0.40 percent of today's price."
+    ],
+    [
+     185.641,
+     188.457,
+     "Here's the formula, built one piece at a time."
+    ]
+   ],
+   "end": 188.457
+  },
+  {
+   "start": 189.207,
+   "sents": [
+    [
+     189.207,
+     190.722,
+     "P is the price."
+    ],
+    [
+     191.002,
+     200.602,
+     "EUR/USD is at 1.0850, so 0.0040 times 1.0850 is 0.004340, in price."
+    ]
+   ],
+   "end": 200.602
+  },
+  {
+   "start": 201.352,
+   "sents": [
+    [
+     201.352,
+     207.709,
+     "Then divide by the pip size, the smallest standard price step, which is 0.0001 for this pair."
+    ],
+    [
+     207.989,
+     213.728,
+     "That gives 43.4 pips: one forecast standard deviation, ready to use for a stop."
+    ]
+   ],
+   "end": 213.728
+  },
+  {
+   "start": 215.028,
+   "sents": [
+    [
+     215.028,
+     217.289,
+     "How do you know you got the units right?"
+    ],
+    [
+     217.569,
+     223.905,
+     "Check it against something traders already know: ATR, the average true range, the typical high-to-low of a day."
+    ]
+   ],
+   "end": 223.905
+  },
+  {
+   "start": 224.655,
+   "sents": [
+    [
+     224.655,
+     230.927,
+     "For a random walk with no drift, the expected high-to-low over a day is about 1.6 times sigma."
+    ],
+    [
+     231.207,
+     235.517,
+     "More exactly, the square root of 8 over pi, 1.596."
+    ]
+   ],
+   "end": 235.517
+  },
+  {
+   "start": 236.267,
+   "sents": [
+    [
+     236.267,
+     241.557,
+     "So a 43.4-pip sigma implies a typical day of about 69 pips."
+    ],
+    [
+     241.837,
+     247.149,
+     "If the pair's ATR is 65, the forecast is saying: slightly busier than recently."
+    ],
+    [
+     247.429,
+     249.008,
+     "The units are right."
+    ]
+   ],
+   "end": 249.008
+  },
+  {
+   "start": 249.758,
+   "sents": [
+    [
+     249.758,
+     256.03,
+     "Real ATR includes gaps and fat tails, so treat 1.6 as a rough bridge, not an exact law."
+    ],
+    [
+     256.31,
+     261.75,
+     "It's still good enough to catch a units mistake, which would be off by ten times, not by a few pips."
+    ]
+   ],
+   "end": 261.75
+  },
+  {
+   "start": 263.05,
+   "sents": [
+    [
+     263.05,
+     265.909,
+     "A one-day forecast fits a one-day trade."
+    ],
+    [
+     266.189,
+     268.279,
+     "But what if you hold for ten days?"
+    ],
+    [
+     268.559,
+     270.394,
+     "Here's the picture first."
+    ],
+    [
+     270.674,
+     274.813,
+     "After a big storm the sea stays rough for a few days, then calms down."
+    ]
+   ],
+   "end": 274.813
+  },
+  {
+   "start": 275.563,
+   "sents": [
+    [
+     275.563,
+     278.123,
+     "GARCH says the same about volatility."
+    ],
+    [
+     278.403,
+     283.8,
+     "Tomorrow's forecast fades toward the long-run level, at a speed set by the persistence, phi."
+    ],
+    [
+     284.08,
+     287.6,
+     "A typical daily FX value is 0.97."
+    ]
+   ],
+   "end": 287.6
+  },
+  {
+   "start": 288.35,
+   "sents": [
+    [
+     288.35,
+     295.817,
+     "Take tomorrow at 0.80 percent, a long-run level of 0.50 percent, and phi at 0.97."
+    ],
+    [
+     296.097,
+     301.217,
+     "Here's each day's forecast, fading from 0.80 toward 0.50."
+    ]
+   ],
+   "end": 301.217
+  },
+  {
+   "start": 301.967,
+   "sents": [
+    [
+     301.967,
+     306.319,
+     "Add up the daily variances, not the volatilities, then take the square root."
+    ],
+    [
+     306.599,
+     310.012,
+     "The ten-day volatility is 2.43 percent."
+    ]
+   ],
+   "end": 310.012
+  },
+  {
+   "start": 310.762,
+   "sents": [
+    [
+     310.762,
+     316.159,
+     "The lazy shortcut, root ten times 0.80, gives 2.53 percent."
+    ],
+    [
+     316.439,
+     320.557,
+     "That overstates it, because high volatility is expected to fade."
+    ],
+    [
+     320.837,
+     325.786,
+     "Using the long-run level gives 1.58 percent, which badly understates it."
+    ]
+   ],
+   "end": 325.786
+  },
+  {
+   "start": 327.086,
+   "sents": [
+    [
+     327.086,
+     329.134,
+     "Now Route A, per-trade risk."
+    ],
+    [
+     329.414,
+     333.169,
+     "When a trade has a stop, the forecast sets how far away it sits."
+    ],
+    [
+     333.449,
+     336.243,
+     "Put the stop k standard deviations away."
+    ]
+   ],
+   "end": 336.243
+  },
+  {
+   "start": 336.993,
+   "sents": [
+    [
+     336.993,
+     343.649,
+     "At k equals 2, that's 2 times 43.4, which is 86.8, rounded to 87 pips."
+    ],
+    [
+     343.929,
+     346.596,
+     "About 1.25 ATR away."
+    ]
+   ],
+   "end": 346.596
+  },
+  {
+   "start": 347.346,
+   "sents": [
+    [
+     347.346,
+     349.543,
+     "Next, decide the money you'll risk."
+    ],
+    [
+     349.823,
+     355.199,
+     "Half a percent of a 100,000-dollar account is $500."
+    ],
+    [
+     355.479,
+     358.615,
+     "Then divide by what one lot loses over the stop."
+    ]
+   ],
+   "end": 358.615
+  },
+  {
+   "start": 359.365,
+   "sents": [
+    [
+     359.365,
+     362.885,
+     "For EUR/USD, one standard lot moves $10 per pip."
+    ],
+    [
+     363.165,
+     371.72,
+     "So $500 over 87 pips times $10 is 0.575, rounded down to 0.57 lots."
+    ]
+   ],
+   "end": 371.72
+  },
+  {
+   "start": 372.47,
+   "sents": [
+    [
+     372.47,
+     375.926,
+     "We always round down, so the real risk stays under the plan."
+    ],
+    [
+     376.206,
+     383.459,
+     "0.57 lots times 87 pips times $10 is $495.90."
+    ]
+   ],
+   "end": 383.459
+  },
+  {
+   "start": 384.759,
+   "sents": [
+    [
+     384.759,
+     386.317,
+     "Here's the key step."
+    ],
+    [
+     386.597,
+     392.143,
+     "Substitute the stop into the lots formula, and the forecast sigma lands in the bottom of the fraction."
+    ]
+   ],
+   "end": 392.143
+  },
+  {
+   "start": 392.893,
+   "sents": [
+    [
+     392.893,
+     397.267,
+     "So suppose a shock doubles the forecast, to 0.80 percent."
+    ],
+    [
+     397.547,
+     402.923,
+     "Sigma becomes 86.8 pips, and the stop is 174 pips."
+    ]
+   ],
+   "end": 402.923
+  },
+  {
+   "start": 403.673,
+   "sents": [
+    [
+     403.673,
+     411.758,
+     "$500 over 1,740 dollars a lot is 0.287, rounded down to 0.28 lots."
+    ],
+    [
+     412.038,
+     416.518,
+     "Half the size, and the risk is $487.20."
+    ],
+    [
+     416.798,
+     418.057,
+     "Same budget."
+    ]
+   ],
+   "end": 418.057
+  },
+  {
+   "start": 418.807,
+   "sents": [
+    [
+     418.807,
+     419.916,
+     "Your turn."
+    ],
+    [
+     420.196,
+     427.577,
+     "Say the forecast rises to 0.60 percent instead, still with a 2 sigma stop and $500 at risk."
+    ],
+    [
+     427.857,
+     429.18,
+     "How many lots?"
+    ],
+    [
+     429.46,
+     431.145,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 431.145,
+   "ask": {
+    "q": "Forecast 0.60%, stop at 2σ, $500 at risk on EUR/USD. How many lots?",
+    "at": 431.145,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 441.895,
+   "sents": [
+    [
+     441.895,
+     450.151,
+     "0.60 percent of 1.0850 is 65.1 pips, so the stop is about 130 pips."
+    ],
+    [
+     450.431,
+     456.81,
+     "$500 over 1,300 dollars is 0.385, so 0.38 lots."
+    ],
+    [
+     457.09,
+     460.29,
+     "Volatility up by half, size down by a third."
+    ]
+   ],
+   "end": 460.29
+  },
+  {
+   "start": 461.59,
+   "sents": [
+    [
+     461.59,
+     464.491,
+     "One trap in that formula is the pip value."
+    ],
+    [
+     464.771,
+     468.313,
+     "For EUR/USD in a dollar account it's $10 a lot."
+    ],
+    [
+     468.593,
+     473.926,
+     "For USD/JPY it's 1,000 divided by the price, so it moves with the price."
+    ]
+   ],
+   "end": 473.926
+  },
+  {
+   "start": 474.676,
+   "sents": [
+    [
+     474.676,
+     476.639,
+     "A self-test from the lesson."
+    ],
+    [
+     476.919,
+     482.615,
+     "GARCH forecasts USD/JPY at 0.60 percent a day, with the price at 150."
+    ],
+    [
+     482.895,
+     487.844,
+     "Account $100,000, risk half a percent, stop at 2 sigma."
+    ],
+    [
+     488.124,
+     489.447,
+     "How many lots?"
+    ],
+    [
+     489.727,
+     491.348,
+     "Pause and decide."
+    ]
+   ],
+   "end": 491.348,
+   "ask": {
+    "q": "USD/JPY at 150.00, σ̂ = 0.60%, $500 at risk, stop at 2σ (pip = 0.01). How many lots?",
+    "at": 491.348,
+    "wait": 12.0
+   }
+  },
+  {
+   "start": 504.098,
+   "sents": [
+    [
+     504.098,
+     512.93,
+     "Sigma is 0.006 times 150, which is 0.90 yen, or 90 pips, since a yen pip is 0.01."
+    ],
+    [
+     513.21,
+     515.834,
+     "The stop is 180 pips."
+    ],
+    [
+     516.114,
+     522.194,
+     "The pip value is 1,000 over 150, about $6.67."
+    ]
+   ],
+   "end": 522.194
+  },
+  {
+   "start": 522.944,
+   "sents": [
+    [
+     522.944,
+     533.483,
+     "So $500 over 180 times 6.67, which is 1,200 dollars, gives 0.417, rounded down to 0.41 lots."
+    ]
+   ],
+   "end": 533.483
+  },
+  {
+   "start": 534.783,
+   "sents": [
+    [
+     534.783,
+     537.236,
+     "Some positions have no natural stop."
+    ],
+    [
+     537.516,
+     540.439,
+     "A carry trade held for weeks, or a whole book."
+    ],
+    [
+     540.719,
+     543.855,
+     "For those, there's Route B: volatility targeting."
+    ]
+   ],
+   "end": 543.855
+  },
+  {
+   "start": 544.605,
+   "sents": [
+    [
+     544.605,
+     547.847,
+     "First, turn the daily volatility into a yearly one."
+    ],
+    [
+     548.127,
+     555.978,
+     "Volatility grows with the square root of time, so multiply by the square root of 252, the trading days in a year."
+    ]
+   ],
+   "end": 555.978
+  },
+  {
+   "start": 556.728,
+   "sents": [
+    [
+     556.728,
+     558.392,
+     "Here's a self-test."
+    ],
+    [
+     558.672,
+     562.597,
+     "What is 0.80 percent a day, as a yearly volatility?"
+    ],
+    [
+     562.877,
+     564.563,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 564.563,
+   "ask": {
+    "q": "Annualise a 0.80% daily volatility.",
+    "at": 564.563,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 573.313,
+   "sents": [
+    [
+     573.313,
+     577.963,
+     "The square root of 252 is about 15.87."
+    ],
+    [
+     578.243,
+     584.025,
+     "So 0.80 times 15.87 is 12.70 percent a year."
+    ],
+    [
+     584.305,
+     589.937,
+     "Not 202 percent, which is what you'd get by multiplying by 252."
+    ]
+   ],
+   "end": 589.937
+  },
+  {
+   "start": 590.687,
+   "sents": [
+    [
+     590.687,
+     595.38,
+     "Then pick a target: how much you want this position to swing in a year, sigma star."
+    ],
+    [
+     595.66,
+     601.228,
+     "The notional, the size in dollars, is the target times your equity, divided by the forecast."
+    ]
+   ],
+   "end": 601.228
+  },
+  {
+   "start": 601.978,
+   "sents": [
+    [
+     601.978,
+     615.226,
+     "With a 5 percent target, a 0.40 percent daily forecast, which is 6.35 percent a year, and a $100,000 account, the notional is $78,743."
+    ]
+   ],
+   "end": 615.226
+  },
+  {
+   "start": 615.976,
+   "sents": [
+    [
+     615.976,
+     621.949,
+     "One lot is 100,000 euros, which is $108,500."
+    ],
+    [
+     622.229,
+     627.136,
+     "So that's 0.72 lots, and leverage of 0.79 times."
+    ],
+    [
+     627.416,
+     634.733,
+     "At 0.80 percent volatility it halves: $39,371, 0.36 lots."
+    ]
+   ],
+   "end": 634.733
+  },
+  {
+   "start": 636.033,
+   "sents": [
+    [
+     636.033,
+     640.727,
+     "Route A and Route B give different sizes because they answer different questions."
+    ]
+   ],
+   "end": 640.727
+  },
+  {
+   "start": 641.477,
+   "sents": [
+    [
+     641.477,
+     644.698,
+     "Route A asks: how much do I lose if the stop is hit?"
+    ],
+    [
+     644.978,
+     647.431,
+     "Here, $500, at most."
+    ]
+   ],
+   "end": 647.431
+  },
+  {
+   "start": 648.181,
+   "sents": [
+    [
+     648.181,
+     652.235,
+     "Route B asks: how much does this position typically swing in a year?"
+    ],
+    [
+     652.515,
+     657.229,
+     "Here, about $5,000, which is 5 percent of the account."
+    ]
+   ],
+   "end": 657.229
+  },
+  {
+   "start": 657.979,
+   "sents": [
+    [
+     657.979,
+     660.966,
+     "Both give a size proportional to one over sigma."
+    ],
+    [
+     661.246,
+     663.315,
+     "Pick the one that fits the trade."
+    ],
+    [
+     663.595,
+     666.518,
+     "A trade with a stop and a target uses A."
+    ],
+    [
+     666.798,
+     669.998,
+     "A held exposure with no natural stop uses B."
+    ]
+   ],
+   "end": 669.998
+  },
+  {
+   "start": 671.298,
+   "sents": [
+    [
+     671.298,
+     673.773,
+     "Now a trap that catches careful people."
+    ],
+    [
+     674.053,
+     681.157,
+     "A trader sets the stop at 2 sigma, and also halves their risk per trade whenever volatility doubles, to be extra safe."
+    ]
+   ],
+   "end": 681.157
+  },
+  {
+   "start": 681.907,
+   "sents": [
+    [
+     681.907,
+     683.677,
+     "Volatility doubles."
+    ],
+    [
+     683.957,
+     686.283,
+     "By how much does the position shrink?"
+    ],
+    [
+     686.563,
+     688.184,
+     "Pause and decide."
+    ]
+   ],
+   "end": 688.184,
+   "ask": {
+    "q": "Stop at 2σ AND risk halved when volatility doubles. Volatility doubles: how much smaller is the position?",
+    "at": 688.184,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 696.934,
+   "sents": [
+    [
+     696.934,
+     699.366,
+     "The stop doubles, which halves the size."
+    ],
+    [
+     699.646,
+     702.078,
+     "The budget halves, which halves it again."
+    ],
+    [
+     702.358,
+     704.299,
+     "A quarter of the original."
+    ],
+    [
+     704.579,
+     707.502,
+     "Size now falls with sigma squared, not sigma."
+    ]
+   ],
+   "end": 707.502
+  },
+  {
+   "start": 708.252,
+   "sents": [
+    [
+     708.252,
+     710.983,
+     "That's usually an accident, not a decision."
+    ],
+    [
+     711.263,
+     713.588,
+     "Choose one adjustment, on purpose."
+    ]
+   ],
+   "end": 713.588
+  },
+  {
+   "start": 714.888,
+   "sents": [
+    [
+     714.888,
+     723.08,
+     "If you watched the Kelly class, you met the Kelly leverage for a market: the expected excess return, mu, divided by the variance, sigma squared."
+    ]
+   ],
+   "end": 723.08
+  },
+  {
+   "start": 723.83,
+   "sents": [
+    [
+     723.83,
+     728.801,
+     "Write mu as S times sigma, where S is the Sharpe ratio, return per unit of risk."
+    ],
+    [
+     729.081,
+     733.411,
+     "Then the position's volatility at full Kelly works out to exactly S."
+    ]
+   ],
+   "end": 733.411
+  },
+  {
+   "start": 734.161,
+   "sents": [
+    [
+     734.161,
+     738.321,
+     "So full Kelly is a volatility target equal to your Sharpe ratio."
+    ],
+    [
+     738.601,
+     746.665,
+     "A strategy with an honest Sharpe of 0.5 would run at 50 percent volatility at full Kelly, or 25 percent at half Kelly."
+    ]
+   ],
+   "end": 746.665
+  },
+  {
+   "start": 747.415,
+   "sents": [
+    [
+     747.415,
+     749.101,
+     "One more self-test."
+    ],
+    [
+     749.381,
+     752.133,
+     "Your honest annual Sharpe is 0.4."
+    ],
+    [
+     752.413,
+     755.293,
+     "A 10 percent target is what fraction of Kelly?"
+    ],
+    [
+     755.573,
+     760.202,
+     "Full Kelly is 40 percent volatility, so 10 percent is a quarter Kelly."
+    ]
+   ],
+   "end": 760.202
+  },
+  {
+   "start": 760.952,
+   "sents": [
+    [
+     760.952,
+     763.0,
+     "That margin is deliberate."
+    ],
+    [
+     763.28,
+     770.299,
+     "A Sharpe estimated from a backtest is usually too high, and going past Kelly means more risk of ruin and less growth."
+    ]
+   ],
+   "end": 770.299
+  },
+  {
+   "start": 771.599,
+   "sents": [
+    [
+     771.599,
+     773.369,
+     "Now the biggest danger."
+    ],
+    [
+     773.649,
+     777.127,
+     "In both routes, the lower the forecast, the bigger the position."
+    ],
+    [
+     777.407,
+     779.924,
+     "And there's no limit unless you add one."
+    ]
+   ],
+   "end": 779.924
+  },
+  {
+   "start": 780.674,
+   "sents": [
+    [
+     780.674,
+     782.551,
+     "The lesson's scenario."
+    ],
+    [
+     782.831,
+     788.421,
+     "A sleeve, a slice of a fund, runs a 10 percent target on a million dollars in a stock index."
+    ],
+    [
+     788.701,
+     794.909,
+     "In a calm year the trailing forecast falls to 8 percent, so it holds 1.25 times leverage."
+    ]
+   ],
+   "end": 794.909
+  },
+  {
+   "start": 795.659,
+   "sents": [
+    [
+     795.659,
+     798.411,
+     "The forecast keeps falling, to 5 percent."
+    ],
+    [
+     798.691,
+     801.869,
+     "Now the sleeve holds 2 times: $2 million."
+    ]
+   ],
+   "end": 801.869
+  },
+  {
+   "start": 802.619,
+   "sents": [
+    [
+     802.619,
+     805.99,
+     "Then volatility jumps to 30 percent in a week."
+    ],
+    [
+     806.27,
+     809.065,
+     "The forecast catches up only after the move."
+    ],
+    [
+     809.345,
+     816.769,
+     "So the sleeve takes the first leg of the shock at 2 times, and only then cuts to 0.33 times, selling into the fall."
+    ]
+   ],
+   "end": 816.769
+  },
+  {
+   "start": 817.519,
+   "sents": [
+    [
+     817.519,
+     818.884,
+     "A self-test."
+    ],
+    [
+     819.164,
+     827.911,
+     "A 10 percent target on $200,000, with an 8 percent forecast, holds $250,000."
+    ],
+    [
+     828.191,
+     830.815,
+     "What if the forecast falls to 2 percent?"
+    ],
+    [
+     831.095,
+     832.78,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 832.78,
+   "ask": {
+    "q": "10% target, $200,000 equity. Forecast 8% → $250,000. What notional at a 2% forecast?",
+    "at": 832.78,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 841.53,
+   "sents": [
+    [
+     841.53,
+     844.111,
+     "A million dollars: 5 times leverage."
+    ],
+    [
+     844.391,
+     851.773,
+     "A 2 percent forecast for an asset that usually runs at 8 is more likely an unusually calm stretch than a permanent change."
+    ]
+   ],
+   "end": 851.773
+  },
+  {
+   "start": 853.073,
+   "sents": [
+    [
+     853.073,
+     854.715,
+     "This really happened."
+    ],
+    [
+     854.995,
+     859.838,
+     "2017 was one of the calmest years for US stocks on record."
+    ],
+    [
+     860.118,
+     865.259,
+     "The VIX, the index of expected stock volatility, averaged about 11 at the close."
+    ]
+   ],
+   "end": 865.259
+  },
+  {
+   "start": 866.009,
+   "sents": [
+    [
+     866.009,
+     868.911,
+     "Selling volatility looked like steady income."
+    ],
+    [
+     869.191,
+     877.98,
+     "Products that paid the inverse of short-term VIX futures had grown large, and many positions were sized from a long run of quiet, trailing volatility."
+    ]
+   ],
+   "end": 877.98
+  },
+  {
+   "start": 878.73,
+   "sents": [
+    [
+     878.73,
+     880.778,
+     "In early February stocks fell."
+    ],
+    [
+     881.058,
+     884.898,
+     "On Friday the 2nd, the VIX closed at 17.31."
+    ],
+    [
+     885.178,
+     888.826,
+     "On Monday the 5th, it closed at 37.32."
+    ],
+    [
+     889.106,
+     894.93,
+     "A rise of 116 percent, its largest one-day percentage rise on record."
+    ]
+   ],
+   "end": 894.93
+  },
+  {
+   "start": 895.68,
+   "sents": [
+    [
+     895.68,
+     902.891,
+     "The biggest inverse-VIX note, Credit Suisse's XIV, lost almost all its value, and Credit Suisse moved to terminate it."
+    ],
+    [
+     903.171,
+     908.781,
+     "Many post-mortems also blamed selling by strategies that size by recent volatility."
+    ],
+    [
+     909.061,
+     912.304,
+     "How much each group contributed is still debated."
+    ]
+   ],
+   "end": 912.304
+  },
+  {
+   "start": 913.054,
+   "sents": [
+    [
+     913.054,
+     915.123,
+     "The mechanism is what matters."
+    ],
+    [
+     915.403,
+     920.822,
+     "A position sized by trailing volatility is largest when the recent past is calmest."
+    ],
+    [
+     921.102,
+     924.515,
+     "And the forecast learns about the shock only after it arrives."
+    ]
+   ],
+   "end": 924.515
+  },
+  {
+   "start": 925.815,
+   "sents": [
+    [
+     925.815,
+     929.015,
+     "The answer isn't to stop sizing by volatility."
+    ],
+    [
+     929.295,
+     930.81,
+     "That part is right."
+    ],
+    [
+     931.09,
+     934.034,
+     "It needs three guard rails, all used in practice."
+    ]
+   ],
+   "end": 934.034
+  },
+  {
+   "start": 934.784,
+   "sents": [
+    [
+     934.784,
+     937.877,
+     "One: a leverage cap, say 1.5 times."
+    ],
+    [
+     938.157,
+     942.701,
+     "The cap is the only thing between a calm forecast and a very large position."
+    ]
+   ],
+   "end": 942.701
+  },
+  {
+   "start": 943.451,
+   "sents": [
+    [
+     943.451,
+     945.478,
+     "Two: a floor on the forecast."
+    ],
+    [
+     945.758,
+     949.598,
+     "Never assume volatility below, say, half its long-run level."
+    ]
+   ],
+   "end": 949.598
+  },
+  {
+   "start": 950.348,
+   "sents": [
+    [
+     950.348,
+     954.977,
+     "Three: check against implied volatility, the volatility priced into options."
+    ],
+    [
+     955.257,
+     958.799,
+     "It looks forward, where trailing realised volatility looks back."
+    ]
+   ],
+   "end": 958.799
+  },
+  {
+   "start": 959.549,
+   "sents": [
+    [
+     959.549,
+     967.122,
+     "The lesson's drill puts you in late January 2018, with your sleeve asking for 2 times, the most it has ever held."
+    ],
+    [
+     967.402,
+     971.711,
+     "Following the rule to 2 times trusts a forecast that only knows the past."
+    ],
+    [
+     971.991,
+     974.957,
+     "Dropping vol sizing throws away the good part."
+    ],
+    [
+     975.237,
+     978.223,
+     "Cutting the risk budget too is double scaling."
+    ],
+    [
+     978.503,
+     980.871,
+     "The answer is the three guard rails."
+    ]
+   ],
+   "end": 980.871
+  },
+  {
+   "start": 982.171,
+   "sents": [
+    [
+     982.171,
+     984.689,
+     "How do practitioners actually use this?"
+    ],
+    [
+     984.969,
+     987.251,
+     "First: equal risk per position."
+    ],
+    [
+     987.531,
+     994.017,
+     "A book of FX, gold and index trades is sized so each one's expected daily swing is the same in dollars."
+    ],
+    [
+     994.297,
+     997.006,
+     "Otherwise the gold trade quietly dominates."
+    ]
+   ],
+   "end": 997.006
+  },
+  {
+   "start": 997.756,
+   "sents": [
+    [
+     997.756,
+     999.825,
+     "Second: a target at book level."
+    ],
+    [
+     1000.105,
+     1008.447,
+     "Managed-futures and risk-parity funds commonly run the whole portfolio at a stated target, often around 10 percent, with leverage limits."
+    ]
+   ],
+   "end": 1008.447
+  },
+  {
+   "start": 1009.197,
+   "sents": [
+    [
+     1009.197,
+     1011.821,
+     "Third: re-size on a schedule, with a band."
+    ],
+    [
+     1012.101,
+     1015.471,
+     "Re-sizing on every twitch of the forecast costs spread."
+    ],
+    [
+     1015.751,
+     1020.957,
+     "Many re-size weekly, or only when the target size moves by 10 to 20 percent."
+    ]
+   ],
+   "end": 1020.957
+  },
+  {
+   "start": 1021.707,
+   "sents": [
+    [
+     1021.707,
+     1023.904,
+     "Fourth: a separate line for jumps."
+    ],
+    [
+     1024.184,
+     1027.085,
+     "Sigma-based stops describe ordinary movement."
+    ],
+    [
+     1027.365,
+     1032.187,
+     "Around events, desks add a gap scenario: the loss if price jumps straight past the stop."
+    ]
+   ],
+   "end": 1032.187
+  },
+  {
+   "start": 1033.487,
+   "sents": [
+    [
+     1033.487,
+     1035.215,
+     "Six common pitfalls."
+    ],
+    [
+     1035.495,
+     1038.204,
+     "One: using variance as volatility."
+    ],
+    [
+     1038.484,
+     1045.567,
+     "A HAR forecast of 0.25 is a sigma of 0.50 percent, not 0.25."
+    ],
+    [
+     1045.847,
+     1050.049,
+     "Read it wrong, and the stop is half as wide and the size twice as big."
+    ]
+   ],
+   "end": 1050.049
+  },
+  {
+   "start": 1050.799,
+   "sents": [
+    [
+     1050.799,
+     1055.962,
+     "Two: annualising with 252 instead of root 252."
+    ],
+    [
+     1056.242,
+     1059.506,
+     "Three: double scaling, which gives one over sigma squared."
+    ]
+   ],
+   "end": 1059.506
+  },
+  {
+   "start": 1060.256,
+   "sents": [
+    [
+     1060.256,
+     1064.501,
+     "Four: no cap and no floor, the February 2018 trap."
+    ],
+    [
+     1064.781,
+     1066.893,
+     "Five: a horizon mismatch."
+    ],
+    [
+     1067.173,
+     1072.464,
+     "A one-day sigma for a three-week trade puts the stop inside the noise of the holding period."
+    ]
+   ],
+   "end": 1072.464
+  },
+  {
+   "start": 1073.214,
+   "sents": [
+    [
+     1073.214,
+     1075.177,
+     "Six: the wrong pip value."
+    ],
+    [
+     1075.457,
+     1079.894,
+     "USD/JPY's pip value moves with the price, and differs by account currency."
+    ],
+    [
+     1080.174,
+     1082.201,
+     "Recompute it every time."
+    ]
+   ],
+   "end": 1082.201
+  },
+  {
+   "start": 1083.501,
+   "sents": [
+    [
+     1083.501,
+     1087.767,
+     "The lesson ends its practice section with eight checks to run before you size."
+    ],
+    [
+     1088.047,
+     1089.861,
+     "Here they are, in order."
+    ]
+   ],
+   "end": 1089.861
+  },
+  {
+   "start": 1090.611,
+   "sents": [
+    [
+     1090.611,
+     1093.064,
+     "One, which forecast and which horizon."
+    ],
+    [
+     1093.344,
+     1100.256,
+     "Two, units: variance to its square root, percent to price to pips, daily to annual with root 252."
+    ],
+    [
+     1100.536,
+     1102.648,
+     "Three, the ATR cross-check."
+    ],
+    [
+     1102.928,
+     1104.741,
+     "Four, one route only."
+    ]
+   ],
+   "end": 1104.741
+  },
+  {
+   "start": 1105.491,
+   "sents": [
+    [
+     1105.491,
+     1108.883,
+     "Five, compute, and round down to the broker's increment."
+    ],
+    [
+     1109.163,
+     1112.15,
+     "Six, floors and caps, plus the implied check."
+    ],
+    [
+     1112.43,
+     1117.657,
+     "Seven, a gap line: the loss if price jumps past the stop before an event or a weekend."
+    ],
+    [
+     1117.937,
+     1123.377,
+     "Eight, a Kelly ceiling: your position volatility should be a small fraction of your honest Sharpe."
+    ]
+   ],
+   "end": 1123.377
+  },
+  {
+   "start": 1124.677,
+   "sents": [
+    [
+     1124.677,
+     1126.874,
+     "So what has this desk tested?"
+    ],
+    [
+     1127.154,
+     1129.074,
+     "First: does pace persist?"
+    ],
+    [
+     1129.354,
+     1135.327,
+     "Volatility sizing only helps if tomorrow's volatility looks like today's more than chance would allow."
+    ]
+   ],
+   "end": 1135.327
+  },
+  {
+   "start": 1136.077,
+   "sents": [
+    [
+     1136.077,
+     1137.293,
+     "It held up."
+    ],
+    [
+     1137.573,
+     1145.765,
+     "A slow fifteen minutes was followed by a slow hour, and a fast one by a fast hour, in 68 of 68 cells across 17 pairs."
+    ],
+    [
+     1146.045,
+     1149.459,
+     "The same at random prices, so it's the tape, not any level."
+    ],
+    [
+     1149.739,
+     1152.085,
+     "And it says nothing about direction."
+    ]
+   ],
+   "end": 1152.085
+  },
+  {
+   "start": 1152.835,
+   "sents": [
+    [
+     1152.835,
+     1157.934,
+     "Second: when implied volatility sits far above realised, does the market calm down?"
+    ],
+    [
+     1158.214,
+     1160.433,
+     "It held up, but the other way round."
+    ],
+    [
+     1160.713,
+     1162.334,
+     "Realised caught up."
+    ],
+    [
+     1162.614,
+     1172.449,
+     "With the ratio in its top tenth, Nasdaq's next-week range was wider by 0.38 ATR, and the S&P's next-month range by 0.67."
+    ]
+   ],
+   "end": 1172.449
+  },
+  {
+   "start": 1173.199,
+   "sents": [
+    [
+     1173.199,
+     1175.844,
+     "That's a range result, not a direction."
+    ],
+    [
+     1176.124,
+     1182.375,
+     "For sizing, it means a calm trailing forecast can understate what's coming when the options market disagrees."
+    ]
+   ],
+   "end": 1182.375
+  },
+  {
+   "start": 1183.125,
+   "sents": [
+    [
+     1183.125,
+     1184.661,
+     "Third, an update."
+    ],
+    [
+     1184.941,
+     1188.674,
+     "The lesson's box says vol targeting has not been tested here."
+    ],
+    [
+     1188.954,
+     1190.831,
+     "That box is out of date."
+    ],
+    [
+     1191.111,
+     1193.842,
+     "The desk's ledger now has two passed tests of it."
+    ]
+   ],
+   "end": 1193.842
+  },
+  {
+   "start": 1194.592,
+   "sents": [
+    [
+     1194.592,
+     1203.595,
+     "Across indices and gold, sizing by a forecast gave steadier risk and a worst month 20 to 25 percent smaller, at the same Sharpe on a long book."
+    ],
+    [
+     1203.875,
+     1206.371,
+     "Which forecast you used barely mattered."
+    ],
+    [
+     1206.651,
+     1212.176,
+     "And on 34 instruments of unseen data, sigma sizing again steadied monthly risk."
+    ]
+   ],
+   "end": 1212.176
+  },
+  {
+   "start": 1212.926,
+   "sents": [
+    [
+     1212.926,
+     1220.243,
+     "A trend book's Sharpe did improve too, but the desk reads it narrowly: vol sizing buys a smaller worst month, not more return."
+    ],
+    [
+     1220.523,
+     1222.401,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1222.401
+  },
+  {
+   "start": 1223.701,
+   "sents": [
+    [
+     1223.701,
+     1224.917,
+     "Let's recap."
+    ],
+    [
+     1225.197,
+     1226.413,
+     "Units first."
+    ],
+    [
+     1226.693,
+     1233.861,
+     "Variance to its square root, percent to price to pips: 0.40 percent on EUR/USD is 43.4 pips."
+    ],
+    [
+     1234.141,
+     1237.213,
+     "And 1.6 sigma should sit near the ATR."
+    ]
+   ],
+   "end": 1237.213
+  },
+  {
+   "start": 1237.963,
+   "sents": [
+    [
+     1237.963,
+     1241.589,
+     "Divide by the forecast so a bad day costs what you planned."
+    ],
+    [
+     1241.869,
+     1245.176,
+     "Route A: stop at k sigma, lots from the money at risk."
+    ],
+    [
+     1245.456,
+     1249.104,
+     "Route B: target volatility over forecast volatility."
+    ],
+    [
+     1249.384,
+     1251.24,
+     "Pick one route, not both."
+    ]
+   ],
+   "end": 1251.24
+  },
+  {
+   "start": 1251.99,
+   "sents": [
+    [
+     1251.99,
+     1255.915,
+     "And a calm forecast makes the biggest position just before the shock."
+    ],
+    [
+     1256.195,
+     1260.867,
+     "Cap the leverage, floor the forecast, and check it against implied volatility."
+    ]
+   ],
+   "end": 1260.867
+  },
+  {
+   "start": 1261.617,
+   "sents": [
+    [
+     1261.617,
+     1266.481,
+     "The full lesson has a live sizer to play with, a worked example, and practice rounds."
+    ],
+    [
+     1266.761,
+     1268.191,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1268.191
+  }
+ ]
+}

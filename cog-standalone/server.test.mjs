@@ -37,7 +37,7 @@ before(async () => {
 after(() => { site?.close(); up?.close(); });
 
 test('the allow-list: only the listed paths answer, everything else 404s and never reaches the main app', async () => {
-  for (const p of ['/', '/cog-replay.html', '/api/config', '/robots.txt', '/podcast', '/podcast/', '/podcast?ep=2026-11-27-podcast-weekly&t=30', '/podcast/cover.svg', '/podcast/cover.png']) {
+  for (const p of ['/', '/cog-replay.html', '/api/config', '/robots.txt', '/podcast', '/podcast/', '/podcast?ep=2026-11-27-podcast-weekly&t=30', '/podcast/cover.svg', '/podcast/cover.png', '/privacy']) {
     const r = await fetch(base + p); assert.equal(r.status, 200, p); await r.arrayBuffer();
   }
   seen = [];

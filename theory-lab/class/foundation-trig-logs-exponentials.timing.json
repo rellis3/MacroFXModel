@@ -1,0 +1,2009 @@
+{
+ "slug": "foundation-trig-logs-exponentials",
+ "hash": "93e15451",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1212.107,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.349,
+     "Two puzzles to start."
+    ],
+    [
+     4.629,
+     6.08,
+     "Here's the first."
+    ],
+    [
+     6.36,
+     10.264,
+     "A stock goes up 50%, and then it goes down 50%."
+    ],
+    [
+     10.544,
+     12.379,
+     "Are you back where you started?"
+    ]
+   ],
+   "end": 12.379
+  },
+  {
+   "start": 13.129,
+   "sents": [
+    [
+     13.129,
+     14.878,
+     "Most people say yes."
+    ],
+    [
+     15.158,
+     18.166,
+     "Plus fifty and minus fifty add up to zero."
+    ],
+    [
+     18.446,
+     20.238,
+     "Hold on to your answer."
+    ],
+    [
+     20.518,
+     23.078,
+     "We'll come back and settle it properly later."
+    ]
+   ],
+   "end": 23.078
+  },
+  {
+   "start": 23.828,
+   "sents": [
+    [
+     23.828,
+     25.257,
+     "The second puzzle."
+    ],
+    [
+     25.537,
+     28.417,
+     "Picture a point walking round and round a circle."
+    ],
+    [
+     28.697,
+     33.967,
+     "As it walks, its height goes up and down in a smooth wave, and the wave repeats every lap."
+    ]
+   ],
+   "end": 33.967
+  },
+  {
+   "start": 34.717,
+   "sents": [
+    [
+     34.717,
+     36.701,
+     "This lesson covers both."
+    ],
+    [
+     36.981,
+     41.781,
+     "Logarithms and the number e explain the first puzzle: how growth really adds up."
+    ],
+    [
+     42.061,
+     45.751,
+     "Sine and cosine explain the second: anything that repeats."
+    ]
+   ],
+   "end": 45.751
+  },
+  {
+   "start": 47.051,
+   "sents": [
+    [
+     47.051,
+     48.545,
+     "Why learn these?"
+    ],
+    [
+     48.825,
+     50.83,
+     "Because they turn up everywhere."
+    ],
+    [
+     51.11,
+     56.913,
+     "Sine and cosine are the building blocks for any repeating pattern, like a season or an intraday rhythm."
+    ]
+   ],
+   "end": 56.913
+  },
+  {
+   "start": 57.663,
+   "sents": [
+    [
+     57.663,
+     61.929,
+     "Almost every option pricing formula is written using e to the x."
+    ],
+    [
+     62.209,
+     65.473,
+     "This lesson is where that symbol first becomes normal."
+    ]
+   ],
+   "end": 65.473
+  },
+  {
+   "start": 66.223,
+   "sents": [
+    [
+     66.223,
+     70.831,
+     "The returns and compounding class leans on one fact: log returns add up."
+    ],
+    [
+     71.111,
+     72.818,
+     "Today we prove why."
+    ],
+    [
+     73.098,
+     77.279,
+     "And the next lesson, complex numbers, joins e and the circle together."
+    ]
+   ],
+   "end": 77.279
+  },
+  {
+   "start": 78.029,
+   "sents": [
+    [
+     78.029,
+     82.467,
+     "It builds on the algebra and functions class, which covers inverse functions."
+    ],
+    [
+     82.747,
+     84.859,
+     "If you haven't seen it, don't worry."
+    ],
+    [
+     85.139,
+     86.995,
+     "We'll rebuild what we need."
+    ]
+   ],
+   "end": 86.995
+  },
+  {
+   "start": 88.295,
+   "sents": [
+    [
+     88.295,
+     92.753,
+     "Picture a merry-go-round: a circle with radius one, called the unit circle."
+    ],
+    [
+     93.033,
+     94.74,
+     "Unit just means one."
+    ]
+   ],
+   "end": 94.74
+  },
+  {
+   "start": 95.49,
+   "sents": [
+    [
+     95.49,
+     99.437,
+     "Start at the three o'clock position and walk anticlockwise round the rim."
+    ],
+    [
+     99.717,
+     104.517,
+     "The angle you've turned through is called theta, a Greek letter that just names an angle."
+    ]
+   ],
+   "end": 104.517
+  },
+  {
+   "start": 105.267,
+   "sents": [
+    [
+     105.267,
+     107.464,
+     "Where you're standing has two numbers."
+    ],
+    [
+     107.744,
+     110.261,
+     "Your height above the middle is called sine."
+    ],
+    [
+     110.541,
+     113.869,
+     "Your sideways distance from the middle is called cosine."
+    ]
+   ],
+   "end": 113.869
+  },
+  {
+   "start": 114.619,
+   "sents": [
+    [
+     114.619,
+     118.737,
+     "So the point at angle theta has coordinates cos theta, sin theta."
+    ],
+    [
+     119.017,
+     121.875,
+     "Cosine first, because it's the sideways one."
+    ],
+    [
+     122.155,
+     124.353,
+     "That's the definition, full stop."
+    ]
+   ],
+   "end": 124.353
+  },
+  {
+   "start": 125.103,
+   "sents": [
+    [
+     125.103,
+     128.089,
+     "And sin theta is the up-and-down coordinate."
+    ],
+    [
+     128.369,
+     132.444,
+     "Walk all the way round and you're back where you started, every single lap."
+    ]
+   ],
+   "end": 132.444
+  },
+  {
+   "start": 133.744,
+   "sents": [
+    [
+     133.744,
+     136.027,
+     "There's a third one, called tangent."
+    ],
+    [
+     136.307,
+     138.781,
+     "It's just sine divided by cosine."
+    ]
+   ],
+   "end": 138.781
+  },
+  {
+   "start": 139.531,
+   "sents": [
+    [
+     139.531,
+     142.774,
+     "Height over sideways distance is rise over run."
+    ],
+    [
+     143.054,
+     148.259,
+     "So tangent is the slope of the line from the middle out to your point: how tilted it is."
+    ]
+   ],
+   "end": 148.259
+  },
+  {
+   "start": 149.009,
+   "sents": [
+    [
+     149.009,
+     152.124,
+     "Now a quarter turn, straight up to the top of the circle."
+    ],
+    [
+     152.404,
+     155.433,
+     "There, the sideways distance, cosine, is zero."
+    ],
+    [
+     155.713,
+     157.761,
+     "And you can't divide by zero."
+    ]
+   ],
+   "end": 157.761
+  },
+  {
+   "start": 158.511,
+   "sents": [
+    [
+     158.511,
+     166.703,
+     "So tangent is undefined there, and straight down, at 90 and 270 degrees: the angles where the line is perfectly vertical."
+    ]
+   ],
+   "end": 166.703
+  },
+  {
+   "start": 168.003,
+   "sents": [
+    [
+     168.003,
+     169.817,
+     "How do we measure the angle?"
+    ],
+    [
+     170.097,
+     175.729,
+     "Degrees chop a circle into 360 slices, an old Babylonian convention."
+    ],
+    [
+     176.009,
+     180.361,
+     "It's like cutting a pizza into lots of skinny pieces for no special reason."
+    ]
+   ],
+   "end": 180.361
+  },
+  {
+   "start": 181.111,
+   "sents": [
+    [
+     181.111,
+     182.945,
+     "Radians are more honest."
+    ],
+    [
+     183.225,
+     187.321,
+     "They measure the angle by how far you walked along the rim of the unit circle."
+    ],
+    [
+     187.601,
+     190.609,
+     "One radian means exactly one unit of rim."
+    ]
+   ],
+   "end": 190.609
+  },
+  {
+   "start": 191.359,
+   "sents": [
+    [
+     191.359,
+     194.901,
+     "The whole way round a circle is two pi times the radius."
+    ],
+    [
+     195.181,
+     198.253,
+     "Pi is about 3.14159."
+    ],
+    [
+     198.533,
+     204.549,
+     "With radius one, a full lap is exactly two pi radians, which is 360 degrees."
+    ]
+   ],
+   "end": 204.549
+  },
+  {
+   "start": 205.299,
+   "sents": [
+    [
+     205.299,
+     209.651,
+     "Divide both sides by 360, and you get the converter."
+    ],
+    [
+     209.931,
+     214.837,
+     "To turn degrees into radians, multiply by pi over 180."
+    ]
+   ],
+   "end": 214.837
+  },
+  {
+   "start": 215.587,
+   "sents": [
+    [
+     215.587,
+     216.675,
+     "Try one."
+    ],
+    [
+     216.955,
+     219.473,
+     "Convert 90 degrees into radians."
+    ],
+    [
+     219.753,
+     223.059,
+     "And which point on the unit circle does that angle land on?"
+    ],
+    [
+     223.339,
+     225.025,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 225.025,
+   "ask": {
+    "q": "Convert 90° to radians. Which point on the unit circle is that?",
+    "at": 225.025,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 234.775,
+   "sents": [
+    [
+     234.775,
+     240.385,
+     "90 times pi over 180 is pi over two radians: a quarter of a lap."
+    ],
+    [
+     240.665,
+     246.34,
+     "That's straight up from the middle, so the point is zero sideways and one up: cosine zero, sine one."
+    ]
+   ],
+   "end": 246.34
+  },
+  {
+   "start": 247.64,
+   "sents": [
+    [
+     247.64,
+     252.205,
+     "Walk two pi radians, one full lap, and you're back on exactly the same spot."
+    ],
+    [
+     252.485,
+     256.24,
+     "So sine and cosine come back to exactly the same values."
+    ]
+   ],
+   "end": 256.24
+  },
+  {
+   "start": 256.99,
+   "sents": [
+    [
+     256.99,
+     259.166,
+     "Unroll the walk onto a chart."
+    ],
+    [
+     259.446,
+     261.835,
+     "The height, sine, traces this wave."
+    ],
+    [
+     262.115,
+     264.867,
+     "Every two pi, it repeats itself, forever."
+    ]
+   ],
+   "end": 264.867
+  },
+  {
+   "start": 265.617,
+   "sents": [
+    [
+     265.617,
+     269.991,
+     "Cosine is the same wave, just starting from the top, a quarter lap earlier."
+    ],
+    [
+     270.271,
+     275.433,
+     "That property, coming back to the same value after a fixed gap, is called periodicity."
+    ]
+   ],
+   "end": 275.433
+  },
+  {
+   "start": 276.183,
+   "sents": [
+    [
+     276.183,
+     282.285,
+     "That's why repeating patterns in data, like a weekly rhythm, get modelled as waves with a matching period."
+    ],
+    [
+     282.565,
+     288.623,
+     "Adding waves of different lengths together is the idea behind Fourier analysis, in a later lesson."
+    ]
+   ],
+   "end": 288.623
+  },
+  {
+   "start": 289.923,
+   "sents": [
+    [
+     289.923,
+     292.121,
+     "Now the other half of the lesson."
+    ],
+    [
+     292.401,
+     298.118,
+     "It starts with a money puzzle, asked by Jacob Bernoulli in 1683."
+    ]
+   ],
+   "end": 298.118
+  },
+  {
+   "start": 298.868,
+   "sents": [
+    [
+     298.868,
+     302.644,
+     "Say a bank pays 100% interest a year on $1."
+    ],
+    [
+     302.924,
+     305.932,
+     "Paid once, at the end of the year, you get $2."
+    ],
+    [
+     306.212,
+     313.657,
+     "Paid in two halves, 50% each time, the second half earns interest on the first, and you get $2.25."
+    ]
+   ],
+   "end": 313.657
+  },
+  {
+   "start": 314.407,
+   "sents": [
+    [
+     314.407,
+     317.181,
+     "Monthly gives about 2.613."
+    ],
+    [
+     317.461,
+     320.469,
+     "Daily gives about 2.7146."
+    ],
+    [
+     320.749,
+     323.842,
+     "You earn a bit more each time, but the extra keeps shrinking."
+    ]
+   ],
+   "end": 323.842
+  },
+  {
+   "start": 324.592,
+   "sents": [
+    [
+     324.592,
+     331.077,
+     "Push it to every single instant, and the total settles on one number: about 2.71828."
+    ],
+    [
+     331.357,
+     333.213,
+     "That number is called e."
+    ],
+    [
+     333.493,
+     335.84,
+     "It never ends and never repeats."
+    ]
+   ],
+   "end": 335.84
+  },
+  {
+   "start": 336.59,
+   "sents": [
+    [
+     336.59,
+     342.585,
+     "In symbols: split the year into n pieces, grow by one over n in each, and let n grow without limit."
+    ],
+    [
+     342.865,
+     344.785,
+     "What it settles on is e."
+    ]
+   ],
+   "end": 344.785
+  },
+  {
+   "start": 346.085,
+   "sents": [
+    [
+     346.085,
+     348.325,
+     "Now raise e to any power x."
+    ],
+    [
+     348.605,
+     352.381,
+     "That's written e to the x, and it's called the natural exponential."
+    ]
+   ],
+   "end": 352.381
+  },
+  {
+   "start": 353.131,
+   "sents": [
+    [
+     353.131,
+     358.997,
+     "Picture a piggy bank that grows a tiny bit every second, nonstop, instead of a lump once a week."
+    ],
+    [
+     359.277,
+     362.371,
+     "E to the x is what you'd have after growing that way."
+    ]
+   ],
+   "end": 362.371
+  },
+  {
+   "start": 363.121,
+   "sents": [
+    [
+     363.121,
+     364.87,
+     "Three things to notice."
+    ],
+    [
+     365.15,
+     366.985,
+     "It's always above zero."
+    ],
+    [
+     367.265,
+     368.779,
+     "It always goes up."
+    ],
+    [
+     369.059,
+     372.238,
+     "And it climbs faster and faster as x gets bigger."
+    ]
+   ],
+   "end": 372.238
+  },
+  {
+   "start": 372.988,
+   "sents": [
+    [
+     372.988,
+     374.311,
+     "Why natural?"
+    ],
+    [
+     374.591,
+     377.855,
+     "Its rate of growth at any point equals its own value."
+    ],
+    [
+     378.135,
+     381.015,
+     "That's why e shows up in every growth model."
+    ]
+   ],
+   "end": 381.015
+  },
+  {
+   "start": 382.315,
+   "sents": [
+    [
+     382.315,
+     386.24,
+     "The natural log, written l n, asks the same question backwards."
+    ],
+    [
+     386.52,
+     389.549,
+     "E to the x says: grow for x, how big do you get?"
+    ],
+    [
+     389.829,
+     393.968,
+     "The natural log of x says: to reach x, what power of e did it take?"
+    ]
+   ],
+   "end": 393.968
+  },
+  {
+   "start": 394.718,
+   "sents": [
+    [
+     394.718,
+     397.427,
+     "So each one undoes the other, exactly."
+    ],
+    [
+     397.707,
+     400.033,
+     "The log of e to the x is x."
+    ],
+    [
+     400.313,
+     402.681,
+     "And e to the log of x is x."
+    ],
+    [
+     402.961,
+     406.843,
+     "This is the inverse idea from the algebra and functions class."
+    ]
+   ],
+   "end": 406.843
+  },
+  {
+   "start": 407.593,
+   "sents": [
+    [
+     407.593,
+     412.607,
+     "On a chart, the log curve is the exponential curve flipped across the diagonal line."
+    ],
+    [
+     412.887,
+     420.076,
+     "For example, e to the one is about 2.718, so the natural log of 2.718 is about one."
+    ]
+   ],
+   "end": 420.076
+  },
+  {
+   "start": 420.826,
+   "sents": [
+    [
+     420.826,
+     421.957,
+     "One catch."
+    ],
+    [
+     422.237,
+     425.117,
+     "E to anything is never zero or negative."
+    ],
+    [
+     425.397,
+     428.618,
+     "So the natural log only works on positive numbers."
+    ],
+    [
+     428.898,
+     432.226,
+     "Remember that one, because it causes real bugs later."
+    ]
+   ],
+   "end": 432.226
+  },
+  {
+   "start": 433.526,
+   "sents": [
+    [
+     433.526,
+     436.299,
+     "Logs come with three rules worth memorising."
+    ],
+    [
+     436.579,
+     439.523,
+     "They're why logs turn multiplying into adding."
+    ]
+   ],
+   "end": 439.523
+  },
+  {
+   "start": 440.273,
+   "sents": [
+    [
+     440.273,
+     441.639,
+     "The product rule."
+    ],
+    [
+     441.919,
+     445.716,
+     "The log of a times b is the log of a plus the log of b."
+    ],
+    [
+     445.996,
+     449.068,
+     "Multiplying inside becomes adding outside."
+    ]
+   ],
+   "end": 449.068
+  },
+  {
+   "start": 449.818,
+   "sents": [
+    [
+     449.818,
+     451.311,
+     "The quotient rule."
+    ],
+    [
+     451.591,
+     455.901,
+     "The log of a divided by b is the log of a minus the log of b."
+    ],
+    [
+     456.181,
+     457.61,
+     "And the power rule."
+    ],
+    [
+     457.89,
+     460.919,
+     "The log of a to the n is n times the log of a."
+    ]
+   ],
+   "end": 460.919
+  },
+  {
+   "start": 461.669,
+   "sents": [
+    [
+     461.669,
+     463.867,
+     "Why is the product rule true?"
+    ],
+    [
+     464.147,
+     468.883,
+     "Multiplying e to the a by e to the b adds the powers: e to the a plus b."
+    ]
+   ],
+   "end": 468.883
+  },
+  {
+   "start": 469.633,
+   "sents": [
+    [
+     469.633,
+     473.601,
+     "Now call x equal to e to the a, and y equal to e to the b."
+    ],
+    [
+     473.881,
+     477.55,
+     "That means a is the log of x, and b is the log of y."
+    ]
+   ],
+   "end": 477.55
+  },
+  {
+   "start": 478.3,
+   "sents": [
+    [
+     478.3,
+     481.009,
+     "Then x times y is e to the a plus b."
+    ],
+    [
+     481.289,
+     487.839,
+     "Take the log of both sides, and the log of x y is a plus b, which is the log of x plus the log of y."
+    ],
+    [
+     488.119,
+     491.703,
+     "The product rule is just the power rule for e, seen backwards."
+    ]
+   ],
+   "end": 491.703
+  },
+  {
+   "start": 493.003,
+   "sents": [
+    [
+     493.003,
+     495.883,
+     "Back to compound interest, now with any rate."
+    ],
+    [
+     496.163,
+     501.325,
+     "A rate r per year, added m times a year, for t years, grows money by this factor."
+    ]
+   ],
+   "end": 501.325
+  },
+  {
+   "start": 502.075,
+   "sents": [
+    [
+     502.075,
+     506.043,
+     "The trick: swap in a new letter, n, equal to m divided by r."
+    ],
+    [
+     506.323,
+     511.721,
+     "Then r over m becomes one over n, and the power, m t, becomes n times r t."
+    ]
+   ],
+   "end": 511.721
+  },
+  {
+   "start": 512.471,
+   "sents": [
+    [
+     512.471,
+     518.785,
+     "So the same expression can be rewritten as one plus one over n, to the n, all raised to the power r t."
+    ]
+   ],
+   "end": 518.785
+  },
+  {
+   "start": 519.535,
+   "sents": [
+    [
+     519.535,
+     521.37,
+     "Look inside the brackets."
+    ],
+    [
+     521.65,
+     525.17,
+     "That's exactly the definition of e from Bernoulli's puzzle."
+    ],
+    [
+     525.45,
+     528.842,
+     "As compounding gets more frequent, it settles on e."
+    ],
+    [
+     529.122,
+     531.81,
+     "So the whole thing becomes e to the r t."
+    ]
+   ],
+   "end": 531.81
+  },
+  {
+   "start": 532.56,
+   "sents": [
+    [
+     532.56,
+     538.149,
+     "So e to the r t means growing at rate r for time t, with interest added every instant."
+    ],
+    [
+     538.429,
+     540.904,
+     "It isn't a new formula to memorise."
+    ]
+   ],
+   "end": 540.904
+  },
+  {
+   "start": 542.204,
+   "sents": [
+    [
+     542.204,
+     543.932,
+     "Let's see it with numbers."
+    ],
+    [
+     544.212,
+     547.753,
+     "$100 at 8% a year for 10 years."
+    ],
+    [
+     548.033,
+     555.436,
+     "Compounded once a year, that's 1.08 to the 10, times 100: $215.89."
+    ]
+   ],
+   "end": 555.436
+  },
+  {
+   "start": 556.186,
+   "sents": [
+    [
+     556.186,
+     563.482,
+     "Compounded every instant, it's 100 times e to the 0.8: $222.55."
+    ],
+    [
+     563.762,
+     567.047,
+     "Compounding daily already gets within a few cents of that."
+    ],
+    [
+     567.327,
+     570.911,
+     "Most of the gain from compounding more often comes quickly."
+    ]
+   ],
+   "end": 570.911
+  },
+  {
+   "start": 571.661,
+   "sents": [
+    [
+     571.661,
+     572.771,
+     "Your turn."
+    ],
+    [
+     573.051,
+     577.659,
+     "$500 at 6%, compounded continuously, for 2 years."
+    ],
+    [
+     577.939,
+     581.608,
+     "Plain simple interest would give $560."
+    ],
+    [
+     581.888,
+     586.859,
+     "Will the answer be more or less than $560, and roughly by how much?"
+    ],
+    [
+     587.139,
+     588.76,
+     "Pause and decide."
+    ]
+   ],
+   "end": 588.76,
+   "ask": {
+    "q": "$500 at 6% compounded continuously for 2 years: more or less than $560?",
+    "at": 588.76,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 598.51,
+   "sents": [
+    [
+     598.51,
+     599.769,
+     "A little more."
+    ],
+    [
+     600.049,
+     602.971,
+     "The rate times the time is 0.12."
+    ],
+    [
+     603.251,
+     607.497,
+     "E to the 0.12 is about 1.1275."
+    ],
+    [
+     607.777,
+     613.515,
+     "So $500 grows to about $563.75."
+    ],
+    [
+     613.795,
+     617.443,
+     "The extra comes from interest earning interest, every instant."
+    ]
+   ],
+   "end": 617.443
+  },
+  {
+   "start": 618.743,
+   "sents": [
+    [
+     618.743,
+     620.941,
+     "Here's the first worked example."
+    ],
+    [
+     621.221,
+     624.655,
+     "A bank quotes 5% simple, paid once a year."
+    ],
+    [
+     624.935,
+     628.69,
+     "What continuous rate grows money by the same amount in one year?"
+    ]
+   ],
+   "end": 628.69
+  },
+  {
+   "start": 629.44,
+   "sents": [
+    [
+     629.44,
+     634.347,
+     "Set the continuous growth factor, e to the r c, equal to 1.05."
+    ],
+    [
+     634.627,
+     637.208,
+     "Then undo the e with a natural log."
+    ],
+    [
+     637.488,
+     640.987,
+     "The continuous rate is the log of 1.05."
+    ]
+   ],
+   "end": 640.987
+  },
+  {
+   "start": 641.737,
+   "sents": [
+    [
+     641.737,
+     646.707,
+     "That's about 0.04879, or 4.879%."
+    ],
+    [
+     646.987,
+     652.406,
+     "Check it: e to the 0.04879 is 1.05000."
+    ],
+    [
+     652.686,
+     653.902,
+     "It matches."
+    ]
+   ],
+   "end": 653.902
+  },
+  {
+   "start": 654.652,
+   "sents": [
+    [
+     654.652,
+     657.511,
+     "Notice the continuous rate is a bit smaller."
+    ],
+    [
+     657.791,
+     662.527,
+     "Interest added every instant needs a slightly lower rate to grow the same amount."
+    ],
+    [
+     662.807,
+     667.095,
+     "Now predict: what continuous rate matches 10% paid once a year?"
+    ],
+    [
+     667.375,
+     668.996,
+     "Pause and decide."
+    ]
+   ],
+   "end": 668.996,
+   "ask": {
+    "q": "5% simple = 4.879% continuous. What continuous rate matches 10% simple?",
+    "at": 668.996,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 677.746,
+   "sents": [
+    [
+     677.746,
+     681.842,
+     "About 9.53%, the log of 1.10."
+    ],
+    [
+     682.122,
+     690.399,
+     "And the gap widens as the rate rises: about 0.12 points at 5%, about 0.47 points at 10%."
+    ]
+   ],
+   "end": 690.399
+  },
+  {
+   "start": 691.699,
+   "sents": [
+    [
+     691.699,
+     694.729,
+     "Now to returns, the thing traders actually measure."
+    ],
+    [
+     695.009,
+     701.537,
+     "A simple return is the familiar percentage change: the new price minus the old one, divided by the old one."
+    ]
+   ],
+   "end": 701.537
+  },
+  {
+   "start": 702.287,
+   "sents": [
+    [
+     702.287,
+     708.132,
+     "A log return is the natural log of the price ratio: the end price divided by the start price."
+    ]
+   ],
+   "end": 708.132
+  },
+  {
+   "start": 708.882,
+   "sents": [
+    [
+     708.882,
+     713.767,
+     "For one day from 100 to 102, the simple return is 2%."
+    ],
+    [
+     714.047,
+     719.914,
+     "The log return is the log of 1.02, which is 0.019803."
+    ],
+    [
+     720.194,
+     722.434,
+     "Nearly the same for a small move."
+    ]
+   ],
+   "end": 722.434
+  },
+  {
+   "start": 723.184,
+   "sents": [
+    [
+     723.184,
+     725.04,
+     "So why bother with logs?"
+    ],
+    [
+     725.32,
+     729.075,
+     "Because when you string days together, simple returns multiply."
+    ],
+    [
+     729.355,
+     732.491,
+     "Log returns, as we're about to prove, just add."
+    ]
+   ],
+   "end": 732.491
+  },
+  {
+   "start": 733.791,
+   "sents": [
+    [
+     733.791,
+     736.201,
+     "Here's the proof, one step at a time."
+    ],
+    [
+     736.481,
+     737.868,
+     "Take two days."
+    ],
+    [
+     738.148,
+     741.305,
+     "The price goes from P nought, to P one, to P two."
+    ],
+    [
+     741.585,
+     745.745,
+     "The whole two-day log return is the log of P two over P nought."
+    ]
+   ],
+   "end": 745.745
+  },
+  {
+   "start": 746.495,
+   "sents": [
+    [
+     746.495,
+     750.719,
+     "The whole move is the second day's ratio times the first day's ratio."
+    ],
+    [
+     750.999,
+     755.266,
+     "That's plain algebra: the P one on top and the P one underneath cancel."
+    ]
+   ],
+   "end": 755.266
+  },
+  {
+   "start": 756.016,
+   "sents": [
+    [
+     756.016,
+     757.723,
+     "Apply the product rule."
+    ],
+    [
+     758.003,
+     760.84,
+     "The log of a product becomes a sum of logs."
+    ]
+   ],
+   "end": 760.84
+  },
+  {
+   "start": 761.59,
+   "sents": [
+    [
+     761.59,
+     764.257,
+     "Each of those is one day's log return."
+    ],
+    [
+     764.537,
+     769.166,
+     "So the two-day log return is just the two daily log returns added together."
+    ],
+    [
+     769.446,
+     771.729,
+     "And the same works for any number of days."
+    ]
+   ],
+   "end": 771.729
+  },
+  {
+   "start": 772.479,
+   "sents": [
+    [
+     772.479,
+     774.889,
+     "Simple returns don't work this way."
+    ],
+    [
+     775.169,
+     780.609,
+     "Two simple returns compound as one plus R one, times one plus R two, minus one."
+    ],
+    [
+     780.889,
+     784.751,
+     "That's only close to R one plus R two for very small moves."
+    ]
+   ],
+   "end": 784.751
+  },
+  {
+   "start": 786.051,
+   "sents": [
+    [
+     786.051,
+     788.12,
+     "Let's check it on real numbers."
+    ],
+    [
+     788.4,
+     796.08,
+     "A price over four days: 100, then 102, 101, 104, and finally 103."
+    ]
+   ],
+   "end": 796.08
+  },
+  {
+   "start": 796.83,
+   "sents": [
+    [
+     796.83,
+     808.99,
+     "Each day's log return: plus 0.019803, minus 0.009852, plus 0.029270, and minus 0.009662."
+    ]
+   ],
+   "end": 808.99
+  },
+  {
+   "start": 809.74,
+   "sents": [
+    [
+     809.74,
+     813.815,
+     "Add the four together, and you get 0.029559."
+    ],
+    [
+     814.095,
+     818.404,
+     "Now take the log of the whole move, 103 over 100."
+    ],
+    [
+     818.684,
+     824.081,
+     "That's the log of 1.03, which is also 0.029559."
+    ],
+    [
+     824.361,
+     826.879,
+     "Identical to six decimal places."
+    ]
+   ],
+   "end": 826.879
+  },
+  {
+   "start": 827.629,
+   "sents": [
+    [
+     827.629,
+     829.591,
+     "Try one from the self-test."
+    ],
+    [
+     829.871,
+     835.226,
+     "A price goes from 50 to 55, then from 55 to 55, no change."
+    ],
+    [
+     835.506,
+     838.642,
+     "What's the total log return, worked out two ways?"
+    ],
+    [
+     838.922,
+     840.607,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 840.607,
+   "ask": {
+    "q": "Price 50 → 55 → 55. Total log return, two ways?",
+    "at": 840.607,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 850.357,
+   "sents": [
+    [
+     850.357,
+     855.755,
+     "Directly, it's the log of 55 over 50, about 0.09531."
+    ],
+    [
+     856.035,
+     861.176,
+     "Day by day, it's 0.09531, plus the log of 1, which is zero."
+    ],
+    [
+     861.456,
+     864.293,
+     "Same answer, even with a day of no change."
+    ]
+   ],
+   "end": 864.293
+  },
+  {
+   "start": 865.593,
+   "sents": [
+    [
+     865.593,
+     867.172,
+     "A real-world scene."
+    ],
+    [
+     867.452,
+     871.697,
+     "A trader wants to report a month's performance from 21 daily returns."
+    ],
+    [
+     871.977,
+     874.26,
+     "Two colleagues do it two different ways."
+    ]
+   ],
+   "end": 874.26
+  },
+  {
+   "start": 875.01,
+   "sents": [
+    [
+     875.01,
+     878.061,
+     "Colleague A adds up the 21 simple returns."
+    ],
+    [
+     878.341,
+     884.421,
+     "Colleague B adds up 21 log returns, then converts back at the end with e to the sum, minus one."
+    ]
+   ],
+   "end": 884.421
+  },
+  {
+   "start": 885.171,
+   "sents": [
+    [
+     885.171,
+     887.048,
+     "Colleague B is exact."
+    ],
+    [
+     887.328,
+     890.827,
+     "Colleague A is wrong, and more wrong the more volatile the month."
+    ],
+    [
+     891.107,
+     892.749,
+     "Now our first puzzle."
+    ],
+    [
+     893.029,
+     896.592,
+     "A fund makes 50%, then loses 50%."
+    ],
+    [
+     896.872,
+     900.136,
+     "A draft report says investors are back where they started."
+    ],
+    [
+     900.416,
+     901.781,
+     "What would you write?"
+    ],
+    [
+     902.061,
+     903.683,
+     "Pause and decide."
+    ]
+   ],
+   "end": 903.683,
+   "ask": {
+    "q": "+50% then −50%. Back to even, or not? By how much?",
+    "at": 903.683,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 913.433,
+   "sents": [
+    [
+     913.433,
+     915.267,
+     "Down 25%."
+    ],
+    [
+     915.547,
+     920.326,
+     "$100 became $150, then $75."
+    ],
+    [
+     920.606,
+     925.342,
+     "Chain it properly: 1.5 times 0.5 is 0.75."
+    ],
+    [
+     925.622,
+     935.734,
+     "Or add the log returns: the log of 1.5 plus the log of 0.5 is minus 0.288, and e to that, minus one, is minus 25%."
+    ]
+   ],
+   "end": 935.734
+  },
+  {
+   "start": 936.484,
+   "sents": [
+    [
+     936.484,
+     940.047,
+     "The loss is a percentage of a bigger amount than the gain was."
+    ],
+    [
+     940.327,
+     942.865,
+     "Percentages multiply, logs add."
+    ]
+   ],
+   "end": 942.865
+  },
+  {
+   "start": 944.165,
+   "sents": [
+    [
+     944.165,
+     946.811,
+     "How did markets come to think in logs?"
+    ],
+    [
+     947.091,
+     953.661,
+     "The problem was that simple returns don't add, and rates quoted yearly or daily give different numbers for the same deal."
+    ]
+   ],
+   "end": 953.661
+  },
+  {
+   "start": 954.411,
+   "sents": [
+    [
+     954.411,
+     963.777,
+     "The number e itself came from that money question: Jacob Bernoulli's puzzle, in 1683, about crediting interest ever more often."
+    ]
+   ],
+   "end": 963.777
+  },
+  {
+   "start": 964.527,
+   "sents": [
+    [
+     964.527,
+     972.271,
+     "In 1959 the physicist Osborne argued that the log of a stock price, not the price, wanders like a random walk."
+    ]
+   ],
+   "end": 972.271
+  },
+  {
+   "start": 973.021,
+   "sents": [
+    [
+     973.021,
+     978.631,
+     "Paul Samuelson's 1965 work used the same exponential form."
+    ],
+    [
+     978.911,
+     987.061,
+     "And the Black, Scholes and Merton model of 1973 built option pricing on it, discounting with e to the minus r T."
+    ]
+   ],
+   "end": 987.061
+  },
+  {
+   "start": 987.811,
+   "sents": [
+    [
+     987.811,
+     995.789,
+     "On a desk today, return series are stored as log returns, because they add across time and volatility scales with the square root of time."
+    ],
+    [
+     996.069,
+     1001.531,
+     "And sine and cosine come back in Fourier methods, used to price options and look for cycles."
+    ]
+   ],
+   "end": 1001.531
+  },
+  {
+   "start": 1002.831,
+   "sents": [
+    [
+     1002.831,
+     1010.169,
+     "Day to day, quant desks default to log returns for almost every statistical job: volatility, correlation, regression."
+    ],
+    [
+     1010.449,
+     1013.585,
+     "A week's or a month's return is built by plain adding."
+    ]
+   ],
+   "end": 1013.585
+  },
+  {
+   "start": 1014.335,
+   "sents": [
+    [
+     1014.335,
+     1016.81,
+     "Log returns are also symmetric."
+    ],
+    [
+     1017.09,
+     1021.335,
+     "A log return of plus x and one of minus x are exact opposites."
+    ],
+    [
+     1021.615,
+     1027.887,
+     "Simple returns of plus x percent and minus x percent are not, once you check the prices they imply."
+    ]
+   ],
+   "end": 1027.887
+  },
+  {
+   "start": 1028.637,
+   "sents": [
+    [
+     1028.637,
+     1038.984,
+     "Continuous compounding, e to the r t, is the default inside pricing models, because continuous-time maths is far cleaner than naming a compounding frequency every time."
+    ]
+   ],
+   "end": 1038.984
+  },
+  {
+   "start": 1039.734,
+   "sents": [
+    [
+     1039.734,
+     1047.137,
+     "And sine waves model any cycle with a known period: fit a wave of the matching length, and check how much of the data it explains."
+    ],
+    [
+     1047.417,
+     1051.406,
+     "Do that across many lengths at once, and you have the Fourier transform."
+    ]
+   ],
+   "end": 1051.406
+  },
+  {
+   "start": 1052.706,
+   "sents": [
+    [
+     1052.706,
+     1054.349,
+     "Four common mistakes."
+    ],
+    [
+     1054.629,
+     1056.869,
+     "Here's a question for the first one."
+    ],
+    [
+     1057.149,
+     1061.757,
+     "In most programming languages, you type sine of 90, meaning 90 degrees."
+    ],
+    [
+     1062.037,
+     1064.511,
+     "What does the computer actually work out?"
+    ],
+    [
+     1064.791,
+     1066.413,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1066.413,
+   "ask": {
+    "q": "You type sin(90) meaning 90°. What does the computer calculate?",
+    "at": 1066.413,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1075.163,
+   "sents": [
+    [
+     1075.163,
+     1076.848,
+     "It assumes radians."
+    ],
+    [
+     1077.128,
+     1082.845,
+     "So it works out the sine of 90 radians, many laps round the circle, not the sine of 90 degrees."
+    ],
+    [
+     1083.125,
+     1085.856,
+     "You get a wrong number with no error at all."
+    ],
+    [
+     1086.136,
+     1089.869,
+     "Always multiply by pi over 180 first."
+    ]
+   ],
+   "end": 1089.869
+  },
+  {
+   "start": 1090.619,
+   "sents": [
+    [
+     1090.619,
+     1093.542,
+     "Second, adding simple returns across periods."
+    ],
+    [
+     1093.822,
+     1096.147,
+     "The error grows with volatility."
+    ],
+    [
+     1096.427,
+     1100.971,
+     "A calm series barely notices, a volatile one is noticeably wrong."
+    ]
+   ],
+   "end": 1100.971
+  },
+  {
+   "start": 1101.721,
+   "sents": [
+    [
+     1101.721,
+     1106.308,
+     "Third, forgetting that the log of zero or a negative number is undefined."
+    ],
+    [
+     1106.588,
+     1110.513,
+     "A spread, or a data error, can hold a zero or negative price."
+    ],
+    [
+     1110.793,
+     1114.697,
+     "The log turns it into an error value that quietly spreads downstream."
+    ]
+   ],
+   "end": 1114.697
+  },
+  {
+   "start": 1115.447,
+   "sents": [
+    [
+     1115.447,
+     1119.671,
+     "Fourth, treating a continuous rate as the same number as a simple rate."
+    ],
+    [
+     1119.951,
+     1124.602,
+     "4.879% continuous is 5% once a year."
+    ],
+    [
+     1124.882,
+     1128.893,
+     "Quote one as the other without converting, and you misstate the growth."
+    ]
+   ],
+   "end": 1128.893
+  },
+  {
+   "start": 1130.193,
+   "sents": [
+    [
+     1130.193,
+     1132.241,
+     "So why should a trader care?"
+    ],
+    [
+     1132.521,
+     1136.382,
+     "Because percentage returns quietly mislead when you add them up."
+    ],
+    [
+     1136.662,
+     1140.993,
+     "Logs are how every return series and pricing model avoids that error."
+    ]
+   ],
+   "end": 1140.993
+  },
+  {
+   "start": 1141.743,
+   "sents": [
+    [
+     1141.743,
+     1147.844,
+     "Its job is to put returns in a form that adds across time, and every rate on one compounding basis."
+    ]
+   ],
+   "end": 1147.844
+  },
+  {
+   "start": 1148.594,
+   "sents": [
+    [
+     1148.594,
+     1151.474,
+     "This is a maths lesson, not a market claim."
+    ],
+    [
+     1151.754,
+     1157.109,
+     "It hasn't been built or tested here as a trading idea, so there's no desk result to report."
+    ],
+    [
+     1157.389,
+     1160.333,
+     "It's the language the tested lessons are written in."
+    ]
+   ],
+   "end": 1160.333
+  },
+  {
+   "start": 1161.633,
+   "sents": [
+    [
+     1161.633,
+     1162.849,
+     "Let's recap."
+    ],
+    [
+     1163.129,
+     1167.971,
+     "Sine and cosine are the height and sideways position of a point on the unit circle."
+    ],
+    [
+     1168.251,
+     1172.518,
+     "They repeat every two pi radians, which is why cycles are built from them."
+    ],
+    [
+     1172.798,
+     1175.507,
+     "And formulas want radians, not degrees."
+    ]
+   ],
+   "end": 1175.507
+  },
+  {
+   "start": 1176.257,
+   "sents": [
+    [
+     1176.257,
+     1179.308,
+     "E to the x and the natural log undo each other."
+    ],
+    [
+     1179.588,
+     1182.468,
+     "The log rules turn multiplying into adding."
+    ],
+    [
+     1182.748,
+     1190.748,
+     "And e to the r t is just compounding pushed to every instant: 5% once a year is 4.879% continuous."
+    ]
+   ],
+   "end": 1190.748
+  },
+  {
+   "start": 1191.498,
+   "sents": [
+    [
+     1191.498,
+     1194.378,
+     "Log returns add up across time, exactly."
+    ],
+    [
+     1194.658,
+     1196.855,
+     "Simple returns multiply."
+    ],
+    [
+     1197.135,
+     1202.362,
+     "That's why up 50% then down 50% leaves you down 25%."
+    ]
+   ],
+   "end": 1202.362
+  },
+  {
+   "start": 1203.112,
+   "sents": [
+    [
+     1203.112,
+     1207.997,
+     "The full lesson has the interactive chart, the practice rounds and every derivation."
+    ],
+    [
+     1208.277,
+     1209.707,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1209.707
+  }
+ ]
+}

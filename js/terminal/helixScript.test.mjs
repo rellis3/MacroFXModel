@@ -82,7 +82,7 @@ test('3. the evening lead describes the day, never "a quiet start", and its coun
 test('4. zero as a count is "zero of" / "none", and the scored-calls scene is out of every broadcast and the guide', () => {
   const t = biasDayText([{ key: 'GOLD', dir: 'up', bars: [], open: 1, last: 0.5, movePct: -1, moveU: -2, verdict: 'against', changes: [], desk: { dir: 'dn', verdict: 'with' }, v1: { dir: 'up', verdict: 'against' } },
     { key: 'NQ', dir: 'up', bars: [], open: 1, last: 1.5, movePct: 1, moveU: 1, verdict: 'with', changes: [], desk: { dir: 'up', verdict: 'with' }, v1: null }]);
-  assert.match(t, /The desk run: two of two went the called way, none against\./); assert.match(t, /Bias Engine V1: zero of one the called way, one against\./);
+  assert.match(t, /The desk run: one of two went the called way, one against\./); assert.doesNotMatch(t, /Bias Engine V1/, 'one voice: the engine is never scored as a call');
   assert.doesNotMatch(t, /\bno (of|against)\b/);
   assert.equal(countWord(0), 'none'); assert.equal(countWord(3), 'three');
   assert.ok(!SEGMENTS.some(s => s.tiers.flat().includes('biasday'))); assert.ok(!('biasday' in GUIDE_TEXT)); assert.doesNotMatch(GUIDE_TEXT.biasboard, /\bcalls?\b|long or short/); assert.doesNotMatch(Object.values(GUIDE_TEXT).join(' '), /scores every|called way/);
@@ -194,7 +194,7 @@ test('WEEK AHEAD (Sunday): the calendar ranked by impact, meetings with what is 
   const all = lintWeekend(P, 'weekahead');
   assert.equal(P.weekLabel, 'WEEK AHEAD · 30 NOV–4 DEC');
   assert.equal(P.items[0].text, 'Good evening. This is Helix, with the week ahead: Monday the thirtieth of November to Friday the fourth of December.');
-  assert.deepEqual(P.segments.map(s => s.id), ['walast', 'wacal', 'wacb', 'wacot', 'wavol', 'waevid']);
+  assert.deepEqual(P.segments.map(s => s.id), ['walast', 'wacal', 'waday', 'wawhy', 'wasurp', 'wacb', 'wacot', 'wavol', 'warange', 'waevid']);
   assert.match(all, /Nonfarm Payrolls/); assert.match(all, /the RBA/); assert.match(all, /futures price (\d+ basis points|no change)/); assert.match(all, /The vol regime going in: the VIX/);
   assert.match(all, /What the desk's tests say/); assert.doesNotMatch(all, /\b(buy|sell|bullish|bearish|will rise|will fall)\b/i, 'description and base rates only');
   const last = P.items.find(x => x.scene?.id === 'walast'); assert.ok(last.text.split(/(?<=\.)\s+/).length <= 3, 'last week in at most two sentences (plus the hand-off)');
@@ -310,7 +310,7 @@ test('WEEK 4. positioning: positions as of the Tuesday, published the Friday, th
   assert.match(c.scene.panel.html, /CHANGE 10 NOV → 17 NOV, POINTS/); assert.match(c.scene.panel.html, /POSITIONS AS OF TUESDAY 17 NOVEMBER · PUBLISHED FRIDAY 20 NOVEMBER · NEXT \(24 NOV\) DUE MONDAY 30 NOVEMBER/);
   assert.doesNotMatch(c.scene.panel.html, /ON THE WEEK/);
   const A = planBroadcast({ now: SUN, weekAhead: WEEKAHEAD }, { hooks: [], programme: 'weekahead', mode: 'full' }), a = A.items.find(x => x.scene?.id === 'wacot');
-  assert.match(a.text, /positions as of Tuesday 17 November, published Friday 20 November\. The next report, positions on Tuesday 24 November, is delayed by Thanksgiving to Monday 30 November\./);
+  assert.match(a.text, /^Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November, so by this Sunday it is twelve days old\. The next report, for positions on Tuesday 24 November, would normally have come out on Friday 27 November; Thanksgiving delayed it to Monday 30 November, the first day of this week\./);
   assert.equal(cotLine({ reportDate: '2026-11-17', published: '2026-11-20', next: { dataDate: '2026-11-24', release: '2026-11-30', delayed: true, holiday: null, out: true }, late: true }),
     'Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November. The report for positions on Tuesday 24 November should be out by now and is not on file yet.');
   assert.match(cotLine({ reportDate: '2026-11-10', published: '2026-11-13', next: { dataDate: '2026-11-17', release: '2026-11-20', delayed: false, out: false } }), /The next report, positions on Tuesday 17 November, is due Friday 20 November\.$/);
@@ -370,6 +370,7 @@ test('VOICE 2. the words changed, the numbers did not: every number said now was
   // each number with the word after it ("4.6 percent", "5.5 times"); before = the five scripts as the old templates said them (helixVoice.before.mjs)
   const tagged = t => [...String(t).matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s+(percent|times|basis|points|links|of|held|broken|sigma))?/g)].map(m => `${m[1]}${m[2] === 'times' ? '×' : ''}`);
   for (const [k, P] of Object.entries(PROGS)) {
+    if (k === 'weekahead') continue;      // rewritten with new content on 29 Nov 2026 (weekahead-v2): its numbers are checked against the block itself in WEEK AHEAD 2
     const before = tagged(BEFORE[k].join(' ')), now = tagged(linesOf(P).map(x => x.text).join(' ')), left = [...before];
     const added = now.filter(x => { const i = left.indexOf(x) >= 0 ? left.indexOf(x) : left.indexOf(`${x}×`) >= 0 ? left.indexOf(`${x}×`) : left.indexOf(x.replace(/×$/, '')); if (i < 0) return true; left.splice(i, 1); return false; });
     assert.deepEqual(added, [], `${k}: numbers said now that were never said`);
@@ -429,4 +430,70 @@ test('LOOK-BACK. the podcast look-back exchange passes every script lint, in eve
     assert.match(all, /did not hold/, 'a miss is said'); assert.match(all, /: the consensus held|the pricing held/, 'a hit is said');
     if (pick === 10) { assert.match(all, /One anecdote, not a test/); assert.match(all, /Still to come, and scored next week: /); assert.doesNotMatch(all, /has not printed yet|has not happened yet/, 'pending items share one sentence'); }
   }
+});
+
+// ───────── THE WEEK AHEAD, EXPLAINED (owner, 29 Nov 2026: the first Sunday run came out at 2 min 50 s with ten lines; it listed the week and explained nothing). Five to seven minutes for a
+// lay listener: each big release explained with its consensus and the desk's own history after it, the week day by day, central banks deeper, the delayed COT report said plainly, the usual
+// week, and the base rates with their Evidence Book grades. Description only. ─────────
+import { RELEASE_EXPLAIN, explainSay, figSay } from './weekProgrammeCore.js';
+import { WEEK_EVIDENCE } from '../jarvis/helixWeekCore.js';
+const ahead = (blk = WEEKAHEAD) => planBroadcast({ now: SUN, weekAhead: blk }, { hooks: [], programme: 'weekahead', mode: 'full' });
+const NEVER_SAID_AHEAD = [/\b(buy|buying|sell|selling|should|recommend\w*|bullish|bearish)\b/i, /\bwe expect\b/i, /\bwill (rise|fall|go|move|climb|drop)\b/i, /\btarget\b(?<!inflation target)/i];
+test('WEEK AHEAD 2. five to seven minutes, every number from the block or a stated base rate, never a call', () => {
+  const P = ahead(), all = lintWeekend(P, 'weekahead'), spoken = P.items.map(x => x.text).filter(Boolean).join(' ');
+  const sec = spoken.split(/\s+/).length / 2.6; assert.ok(sec >= 300 && sec <= 430, `spoken length ${sec.toFixed(0)} s`);
+  for (const re of NEVER_SAID_AHEAD) assert.doesNotMatch(spoken.replace(/inflation near their target/g, ''), re, String(re));
+  // every number said is in the block (to the precision said) or in the fixed text the scenes use (explainers, base-rate lines, the surprise result, 26 weeks)
+  const src = JSON.stringify(WEEKAHEAD) + RELEASE_EXPLAIN.map(([, t]) => (typeof t === 'function' ? t('USD') : t)).join(' ') + Object.values(WEEK_EVIDENCE).map(x => x.line).join(' ') + ' 10 percent wider 26 weeks';
+  const nums = t => [...String(t).matchAll(/\d+(?:\.\d+)?/g)].map(m => m[0]), have = nums(src).map(Number);
+  const bad = nums(spoken).filter(x => { const v = +x, d = (x.split('.')[1] ?? '').length, tol = 0.5 * 10 ** -d + 1e-9; return !have.some(h => Math.abs(h - v) <= tol); });
+  assert.deepEqual(bad, [], 'numbers said that are not in the block');
+  assert.ok(P.items.filter(x => x.kind === 'scene').length >= 14, 'one line per day, per release, per topic');
+});
+test('WEEK AHEAD 3. day by day: one stop per day with anything on it, the timeline lit on that day, quiet days said once', () => {
+  const st = ahead().items.filter(x => x.scene?.id === 'waday');
+  assert.deepEqual(st.map(x => x.scene.dayFocus), ['2026-11-30', '2026-12-01', '2026-12-04']);
+  assert.match(st[0].text, /^Now the week day by day, in UK time\. Wednesday and Thursday have nothing high-impact scheduled\. Monday, the thirtieth\. In the evening, UK time, the CFTC publishes its delayed positioning report\. It is also the last trading day of November: a month end\.$/);
+  assert.match(st[1].text, /The RBA's rate decision is due at 03:30 UK time, in the Asian session\. At 15:00, US ISM Manufacturing PMI\. It is the first trading day of December\./);
+  assert.match(st[2].text, /^And finally Friday\. 13:30 brings the US jobs report, headed by nonfarm payrolls\. At the same minute, the Canada jobs report, headed by employment change\.$/);
+  for (const x of st) { assert.match(x.scene.panel.html, new RegExp(`wk-day on" style="left:\\d+%">${shortDayUp(x.scene.dayFocus)}`)); assert.match(x.scene.panel.html, /wk-pin py[^"]* off/, 'the other days dimmed'); }
+});
+const shortDayUp = iso => { const d = new Date(`${iso}T12:00:00Z`); return `${['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getUTCDay()]} ${d.getUTCDate()} ${['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()]}`; };
+test('WEEK AHEAD 4. why it matters: what each big release measures, the consensus and the previous print, the desk history after it as size only; surprises as validated, no direction', () => {
+  const P = ahead(), why = P.items.filter(x => x.scene?.id === 'wawhy');
+  assert.deepEqual(why.map(x => x.scene.title), ['Why it matters · ISM Manufacturing PMI', 'Why it matters · Nonfarm Payrolls', 'Why it matters · Employment Change']);
+  const nfp = why[1].text;
+  assert.match(nfp, /Nonfarm payrolls is the monthly count of jobs American employers added/); assert.match(nfp, /The consensus is 90 thousand; the previous reading was 165 thousand\./);
+  assert.match(nfp, /Alongside it: the unemployment rate, forecast at 4\.1 percent and the average hourly earnings, forecast at 0\.3 percent\./);
+  assert.match(nfp, /Across the 28 payrolls releases the desk has recorded since May 2024, the typical half hour afterwards took Pound Dollar about 0\.23 percent, about 4\.6 times an ordinary half hour\. Size only; it says nothing about which way\.$/);
+  assert.match(why[0].text, /A reading above 50 means activity is growing; below 50, shrinking\..*Economists expect 49\.0, after 48\.7 last time\./);
+  assert.match(why[2].text, /There is no published consensus in our calendar; last time it came in at minus 4\.7 thousand\./, 'no consensus: said, never guessed');
+  assert.doesNotMatch(why[0].text, /half hour after/, 'no history for a family the release study does not hold: none said');
+  const s = P.items.find(x => x.scene?.id === 'wasurp').text;
+  assert.match(s, /about 10 percent wider than a small one, and by the London close the difference has gone\./); assert.match(s, /not which way/); assert.match(s, /Evidence Book grade: validated\.$/);
+  assert.doesNotMatch(s, /\b(lift|lifts|lifted|stronger|weaker|higher|lower)\b/, 'size, never a direction');
+  assert.equal(figSay('90K'), '90 thousand'); assert.equal(figSay('-4.7K'), 'minus 4.7 thousand'); assert.equal(figSay('4.85%'), '4.85 percent'); assert.equal(explainSay('Some Index', 'USD'), '');
+  assert.match(explainSay('CPI y/y', 'GBP'), /in the UK\./);
+  // no explain rows (an older block): the scenes drop out, the base rates still play, and the surprise line moves back into them
+  const old = ahead({ ...WEEKAHEAD, explain: undefined, cbEvents: undefined, ranges: undefined });
+  assert.ok(!old.items.some(x => ['wawhy', 'wasurp', 'warange'].includes(x.scene?.id))); assert.match(old.items.find(x => x.scene?.id === 'waevid').text, /Graded validated\./);
+});
+test('WEEK AHEAD 5. central banks: consensus, the price three and twelve months out and its change on the week, speakers with times, then the next decisions; a week with no meeting says so', () => {
+  const c = ahead().items.find(x => x.scene?.id === 'wacb').text;
+  assert.match(c, /^Central banks meeting this week: the RBA on Tuesday\. For the RBA, economists expect no change, with the rate held at 4\.85 percent\. Three months out, futures price no change from the policy rate; a week ago that price was 2 basis points lower\. A year out, the strip sits 46 basis points below the policy rate, 10 basis points lower than a week ago\./);
+  assert.match(c, /After this week, the next decisions: the RBA on Tuesday the eighth, the Fed on Wednesday the ninth, the Bank of Canada on Wednesday the ninth and the RBNZ on Wednesday the ninth of December\. For the RBA, the January contract sits at the policy rate and for the Fed, the January contract sits 27 basis points above the policy rate\. That is what is priced, not a forecast\.$/);
+  const spk = { events: [{ date: '2026-12-02', time: '15:00', ms: 1, ccy: 'GBP', event: 'MPC Member Mann Speaks', speech: true }], speakers: [{ date: '2026-12-01', time: '10:00', ms: Date.parse('2026-12-01T10:00:00Z'), ccy: 'EUR', event: 'ECB President Lagarde Speaks', speech: true }], speakerCount: 1 };
+  const N = ahead({ ...WEEKAHEAD, meetings: [], cbEvents: { ...spk, events: [] } }), n = N.items.find(x => x.scene?.id === 'wacb');
+  assert.match(n.text, /^No G10 central bank meets to set rates this week\. Speakers on the calendar: ECB President Lagarde on Tuesday at 10:00\. The next decisions: the RBA on Tuesday the eighth/);
+  assert.match(n.scene.panel.html, /NO G10 RATE DECISION THIS WEEK/); assert.match(n.scene.panel.html, /SPEAKERS AND EVENTS · UK TIME/);
+  const d = N.items.find(x => x.scene?.dayFocus === '2026-12-01'); assert.match(d.text, /From the central banks: ECB President Lagarde speaking at 10:00\./, 'the speaker on its day');
+});
+test('WEEK AHEAD 6. the delayed COT report said plainly; the usual week as history, not a forecast; the base rates with their grades', () => {
+  const P = ahead(), cot = P.items.find(x => x.scene?.id === 'wacot').text;
+  assert.match(cot, /the latest report gives positions as of Tuesday 17 November, published Friday 20 November, so by this Sunday it is twelve days old\. The next report, for positions on Tuesday 24 November, would normally have come out on Friday 27 November; Thanksgiving delayed it to Monday 30 November, the first day of this week\./);
+  const r = P.items.find(x => x.scene?.id === 'warange').text;
+  assert.match(r, /the typical week for gold has spanned about 5\.1 percent from its high to its low\. For the others: Nasdaq about 4\.0 percent, the S and P about 2\.1 percent, Euro Dollar about 1\.0 percent and Dollar Yen about 1\.1 percent\. Those are medians of the last 26 weeks: a yardstick for size, not a forecast for this one\.$/);
+  const e = P.items.find(x => x.scene?.id === 'waevid').text;
+  assert.match(e, /^What the desk's tests say about weeks like this, each with its Evidence Book grade\./); assert.equal((e.match(/\b(Graded validated|Also validated|Validated in the Evidence Book|That one is validated too)\b/g) ?? []).length, 3);
+  assert.doesNotMatch(e, /A big surprise/, 'the surprise result has its own scene');
 });

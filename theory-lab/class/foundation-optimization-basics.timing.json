@@ -1,0 +1,2025 @@
+{
+ "slug": "foundation-optimization-basics",
+ "hash": "e07333e6",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1098.503,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.821,
+     "People in finance often ask for the best of something."
+    ],
+    [
+     6.101,
+     10.56,
+     "Best always means one thing: make one number as big, or as small, as possible."
+    ]
+   ],
+   "end": 10.56
+  },
+  {
+   "start": 11.31,
+   "sents": [
+    [
+     11.31,
+     13.635,
+     "Sometimes there are no rules at all."
+    ],
+    [
+     13.915,
+     16.091,
+     "That's an unconstrained problem."
+    ]
+   ],
+   "end": 16.091
+  },
+  {
+   "start": 16.841,
+   "sents": [
+    [
+     16.841,
+     24.329,
+     "More often, a rule must hold exactly: the best portfolio that hits a target return, or the best trade size within a risk budget."
+    ],
+    [
+     24.609,
+     26.487,
+     "That's a constrained problem."
+    ]
+   ],
+   "end": 26.487
+  },
+  {
+   "start": 27.237,
+   "sents": [
+    [
+     27.237,
+     32.719,
+     "This class builds both, and ends at the exact maths underneath Markowitz portfolio theory."
+    ]
+   ],
+   "end": 32.719
+  },
+  {
+   "start": 34.019,
+   "sents": [
+    [
+     34.019,
+     36.835,
+     "Picture walking up a hill with your eyes closed."
+    ],
+    [
+     37.115,
+     41.254,
+     "While the ground still tilts up under your feet, you know you're not at the top yet."
+    ]
+   ],
+   "end": 41.254
+  },
+  {
+   "start": 42.004,
+   "sents": [
+    [
+     42.004,
+     46.484,
+     "The very top is the one spot where the ground feels flat in every direction."
+    ],
+    [
+     46.764,
+     50.945,
+     "In maths, the steepness of a curve is called its slope, or its derivative."
+    ],
+    [
+     51.225,
+     53.337,
+     "At the top, the slope is zero."
+    ]
+   ],
+   "end": 53.337
+  },
+  {
+   "start": 54.087,
+   "sents": [
+    [
+     54.087,
+     55.602,
+     "We write it like this."
+    ],
+    [
+     55.882,
+     58.079,
+     "f is the thing we care about."
+    ],
+    [
+     58.359,
+     60.151,
+     "f prime is its slope."
+    ],
+    [
+     60.431,
+     63.055,
+     "And x star is the candidate best point."
+    ]
+   ],
+   "end": 63.055
+  },
+  {
+   "start": 63.805,
+   "sents": [
+    [
+     63.805,
+     67.411,
+     "Setting the slope to zero is called the first-order condition."
+    ],
+    [
+     67.691,
+     71.232,
+     "In words: there's no direction left that still improves things."
+    ]
+   ],
+   "end": 71.232
+  },
+  {
+   "start": 71.982,
+   "sents": [
+    [
+     71.982,
+     78.403,
+     "With many inputs, like many portfolio weights, the same holds for every one at once: each slope must be zero."
+    ],
+    [
+     78.683,
+     81.265,
+     "Together those slopes are called the gradient."
+    ]
+   ],
+   "end": 81.265
+  },
+  {
+   "start": 82.015,
+   "sents": [
+    [
+     82.015,
+     87.241,
+     "If you watched the Kelly class, you've done this already: the Kelly bet sat at the top of a growth hill."
+    ],
+    [
+     87.521,
+     92.471,
+     "And gradient descent, a computer method, walks downhill until exactly this happens."
+    ]
+   ],
+   "end": 92.471
+  },
+  {
+   "start": 93.771,
+   "sents": [
+    [
+     93.771,
+     95.179,
+     "Here's the catch."
+    ],
+    [
+     95.459,
+     99.107,
+     "A flat point is only a candidate, called a stationary point."
+    ]
+   ],
+   "end": 99.107
+  },
+  {
+   "start": 99.857,
+   "sents": [
+    [
+     99.857,
+     101.521,
+     "So here's a question."
+    ],
+    [
+     101.801,
+     105.065,
+     "Why isn't a zero slope enough to say you've found the bottom?"
+    ],
+    [
+     105.345,
+     108.054,
+     "Think of all the shapes that are flat in one spot."
+    ],
+    [
+     108.334,
+     109.955,
+     "Pause and decide."
+    ]
+   ],
+   "end": 109.955,
+   "ask": {
+    "q": "Why isn't a zero slope, f′(x*) = 0, enough to say x* is a minimum?",
+    "at": 109.955,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 116.705,
+   "sents": [
+    [
+     116.705,
+     119.223,
+     "Because flat ground can mean three things."
+    ],
+    [
+     119.503,
+     121.999,
+     "The top of a hill, which is a maximum."
+    ],
+    [
+     122.279,
+     124.967,
+     "Or the bottom of a valley, which is a minimum."
+    ]
+   ],
+   "end": 124.967
+  },
+  {
+   "start": 125.717,
+   "sents": [
+    [
+     125.717,
+     128.618,
+     "Or the middle of a mountain pass, like a horse saddle."
+    ],
+    [
+     128.898,
+     131.565,
+     "It dips down one way and rises the other."
+    ],
+    [
+     131.845,
+     134.895,
+     "That's a saddle point, and it's flat in the middle too."
+    ]
+   ],
+   "end": 134.895
+  },
+  {
+   "start": 135.645,
+   "sents": [
+    [
+     135.645,
+     138.973,
+     "So the first-order condition narrows down the candidates."
+    ],
+    [
+     139.253,
+     141.664,
+     "It doesn't tell you which kind you've found."
+    ]
+   ],
+   "end": 141.664
+  },
+  {
+   "start": 142.964,
+   "sents": [
+    [
+     142.964,
+     146.292,
+     "To tell them apart, look at how the curve bends where you stand."
+    ],
+    [
+     146.572,
+     152.908,
+     "That bend is the second derivative, f double prime, the curvature idea from the calculus for finance class."
+    ]
+   ],
+   "end": 152.908
+  },
+  {
+   "start": 153.658,
+   "sents": [
+    [
+     153.658,
+     156.794,
+     "If it's positive, the curve bends upward like a bowl."
+    ],
+    [
+     157.074,
+     158.887,
+     "That's a genuine minimum."
+    ]
+   ],
+   "end": 158.887
+  },
+  {
+   "start": 159.637,
+   "sents": [
+    [
+     159.637,
+     162.645,
+     "If it's negative, it bends downward like a dome."
+    ],
+    [
+     162.925,
+     164.867,
+     "That's a genuine maximum."
+    ]
+   ],
+   "end": 164.867
+  },
+  {
+   "start": 165.617,
+   "sents": [
+    [
+     165.617,
+     168.39,
+     "And if it's exactly zero, the test can't tell."
+    ],
+    [
+     168.67,
+     170.569,
+     "You'd need to look more closely."
+    ]
+   ],
+   "end": 170.569
+  },
+  {
+   "start": 171.319,
+   "sents": [
+    [
+     171.319,
+     175.393,
+     "With many inputs, a grid of curvatures called the Hessian does this job."
+    ],
+    [
+     175.673,
+     180.495,
+     "Check the signs of its eigenvalues, its curvatures along its main directions."
+    ],
+    [
+     180.775,
+     182.673,
+     "All positive, a minimum."
+    ],
+    [
+     182.953,
+     184.916,
+     "All negative, a maximum."
+    ],
+    [
+     185.196,
+     186.711,
+     "A mix, a saddle."
+    ]
+   ],
+   "end": 186.711
+  },
+  {
+   "start": 187.461,
+   "sents": [
+    [
+     187.461,
+     189.338,
+     "One more word: convex."
+    ],
+    [
+     189.618,
+     195.997,
+     "A convex function bends upward everywhere, like one giant bowl, so any flat point is the true lowest point."
+    ]
+   ],
+   "end": 195.997
+  },
+  {
+   "start": 197.297,
+   "sents": [
+    [
+     197.297,
+     198.726,
+     "Now add a rule."
+    ],
+    [
+     199.006,
+     203.059,
+     "Seen from above, a hill looks like a set of rings, like a contour map."
+    ],
+    [
+     203.339,
+     207.521,
+     "Each ring joins points of the same height, rising towards the summit."
+    ]
+   ],
+   "end": 207.521
+  },
+  {
+   "start": 208.271,
+   "sents": [
+    [
+     208.271,
+     210.404,
+     "Now put a fence across the hill."
+    ],
+    [
+     210.684,
+     213.863,
+     "You may only walk along the fence, not anywhere you like."
+    ],
+    [
+     214.143,
+     216.489,
+     "The real summit isn't even on it."
+    ]
+   ],
+   "end": 216.489
+  },
+  {
+   "start": 217.239,
+   "sents": [
+    [
+     217.239,
+     219.543,
+     "So where's the best spot on the fence?"
+    ],
+    [
+     219.823,
+     223.237,
+     "It's where walking further along it, either way, stops helping."
+    ],
+    [
+     223.517,
+     226.738,
+     "Even though hopping over the fence might still get you higher."
+    ]
+   ],
+   "end": 226.738
+  },
+  {
+   "start": 227.488,
+   "sents": [
+    [
+     227.488,
+     231.285,
+     "Look closely: there, the fence just touches one ring without crossing it."
+    ],
+    [
+     231.565,
+     234.531,
+     "That ring is the highest you can reach on the fence."
+    ]
+   ],
+   "end": 234.531
+  },
+  {
+   "start": 235.831,
+   "sents": [
+    [
+     235.831,
+     237.452,
+     "Here's the same map."
+    ],
+    [
+     237.732,
+     241.444,
+     "An arrow pointing straight uphill is the gradient of the hill."
+    ],
+    [
+     241.724,
+     245.585,
+     "At most points on the fence, that arrow leans partly along the fence."
+    ]
+   ],
+   "end": 245.585
+  },
+  {
+   "start": 246.335,
+   "sents": [
+    [
+     246.335,
+     248.063,
+     "So here's the question."
+    ],
+    [
+     248.343,
+     252.375,
+     "At the best spot, why must the uphill arrow point straight across the fence?"
+    ],
+    [
+     252.655,
+     254.277,
+     "Pause and decide."
+    ]
+   ],
+   "end": 254.277,
+   "ask": {
+    "q": "Why must the uphill arrow point straight across the fence at the best spot?",
+    "at": 254.277,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 261.027,
+   "sents": [
+    [
+     261.027,
+     265.827,
+     "Because if it leaned along the fence at all, one more step along the fence would still climb."
+    ],
+    [
+     266.107,
+     268.133,
+     "So you weren't at the best spot yet."
+    ]
+   ],
+   "end": 268.133
+  },
+  {
+   "start": 268.883,
+   "sents": [
+    [
+     268.883,
+     273.299,
+     "The fence has its own arrow, the gradient of the rule, pointing straight across it."
+    ],
+    [
+     273.579,
+     278.678,
+     "At the best spot, the two arrows lie on one line: same direction, or exact opposites."
+    ]
+   ],
+   "end": 278.678
+  },
+  {
+   "start": 279.428,
+   "sents": [
+    [
+     279.428,
+     285.913,
+     "That lining up of two arrows, the hill's and the fence's, is the entire idea behind a Lagrange multiplier."
+    ],
+    [
+     286.193,
+     288.199,
+     "Now let's make it algebra."
+    ]
+   ],
+   "end": 288.199
+  },
+  {
+   "start": 289.499,
+   "sents": [
+    [
+     289.499,
+     292.272,
+     "We'll build one equation, one piece at a time."
+    ],
+    [
+     292.552,
+     295.027,
+     "Start with the objective, f of x."
+    ],
+    [
+     295.307,
+     299.595,
+     "The objective is just the thing you want as big, or as small, as possible."
+    ]
+   ],
+   "end": 299.595
+  },
+  {
+   "start": 300.345,
+   "sents": [
+    [
+     300.345,
+     301.71,
+     "Next, the fence."
+    ],
+    [
+     301.99,
+     305.979,
+     "Write the rule as g of x equals k, where k is a fixed target."
+    ],
+    [
+     306.259,
+     309.182,
+     "Then move k across: g of x minus k."
+    ],
+    [
+     309.462,
+     312.427,
+     "That's exactly zero whenever the rule holds."
+    ]
+   ],
+   "end": 312.427
+  },
+  {
+   "start": 313.177,
+   "sents": [
+    [
+     313.177,
+     316.761,
+     "Now scale the fence by a new unknown, the Greek letter lambda."
+    ],
+    [
+     317.041,
+     319.345,
+     "That's the Lagrange multiplier."
+    ],
+    [
+     319.625,
+     321.695,
+     "We'll solve for it, just like x."
+    ]
+   ],
+   "end": 321.695
+  },
+  {
+   "start": 322.445,
+   "sents": [
+    [
+     322.445,
+     324.855,
+     "The whole thing is called the Lagrangian."
+    ],
+    [
+     325.135,
+     326.501,
+     "Here's the trick."
+    ],
+    [
+     326.781,
+     333.138,
+     "Treat it as an ordinary function of two inputs, x and lambda, and look for its flat point, exactly as before."
+    ]
+   ],
+   "end": 333.138
+  },
+  {
+   "start": 334.438,
+   "sents": [
+    [
+     334.438,
+     337.403,
+     "Flat in two directions means two equations."
+    ],
+    [
+     337.683,
+     342.419,
+     "The curly d means a slope in just one direction, holding everything else still."
+    ],
+    [
+     342.699,
+     344.598,
+     "First, the lambda direction."
+    ]
+   ],
+   "end": 344.598
+  },
+  {
+   "start": 345.348,
+   "sents": [
+    [
+     345.348,
+     350.148,
+     "Lambda only appears in front of the fence, so this slope is just minus the fence."
+    ],
+    [
+     350.428,
+     354.545,
+     "Setting it to zero hands the rule straight back: g of x equals k."
+    ],
+    [
+     354.825,
+     356.98,
+     "You can only stand on the fence."
+    ]
+   ],
+   "end": 356.98
+  },
+  {
+   "start": 357.73,
+   "sents": [
+    [
+     357.73,
+     359.543,
+     "Now the x direction."
+    ],
+    [
+     359.823,
+     364.218,
+     "The slope of f, minus lambda times the slope of g, must be zero."
+    ]
+   ],
+   "end": 364.218
+  },
+  {
+   "start": 364.968,
+   "sents": [
+    [
+     364.968,
+     368.403,
+     "Move one piece across, and you get the Lagrange condition."
+    ],
+    [
+     368.683,
+     372.928,
+     "f prime equals lambda times g prime, at the best point x star."
+    ]
+   ],
+   "end": 372.928
+  },
+  {
+   "start": 373.678,
+   "sents": [
+    [
+     373.678,
+     375.107,
+     "Read it plainly."
+    ],
+    [
+     375.387,
+     381.062,
+     "The hill's arrow and the fence's arrow are parallel at the best point, and lambda is the stretch between them."
+    ],
+    [
+     381.342,
+     384.179,
+     "It's the picture we drew, written as algebra."
+    ]
+   ],
+   "end": 384.179
+  },
+  {
+   "start": 384.929,
+   "sents": [
+    [
+     384.929,
+     387.063,
+     "And lambda isn't just bookkeeping."
+    ],
+    [
+     387.343,
+     393.551,
+     "Its size is the price of the fence: how much the best answer would change if the target k moved by one unit."
+    ],
+    [
+     393.831,
+     395.964,
+     "People call it a shadow price."
+    ]
+   ],
+   "end": 395.964
+  },
+  {
+   "start": 397.264,
+   "sents": [
+    [
+     397.264,
+     399.611,
+     "So far, every rule was exact."
+    ],
+    [
+     399.891,
+     406.355,
+     "Many real rules are limits instead: risk at most some budget, or a weight at least zero, meaning no short selling."
+    ]
+   ],
+   "end": 406.355
+  },
+  {
+   "start": 407.105,
+   "sents": [
+    [
+     407.105,
+     409.771,
+     "Think of a height limit on a fairground ride."
+    ],
+    [
+     410.051,
+     413.678,
+     "Some people bump right up against it; others are nowhere near."
+    ]
+   ],
+   "end": 413.678
+  },
+  {
+   "start": 414.428,
+   "sents": [
+    [
+     414.428,
+     419.847,
+     "The rules for these limits are called the KKT conditions, after Karush, Kuhn and Tucker."
+    ],
+    [
+     420.127,
+     421.961,
+     "They add one idea."
+    ],
+    [
+     422.241,
+     426.849,
+     "A limit is either active, pressed right up against it, or slack, with room to spare."
+    ]
+   ],
+   "end": 426.849
+  },
+  {
+   "start": 427.599,
+   "sents": [
+    [
+     427.599,
+     429.029,
+     "Here's a question."
+    ],
+    [
+     429.309,
+     433.874,
+     "If a limit is slack, with room to spare, what is its multiplier, its price, worth?"
+    ],
+    [
+     434.154,
+     435.775,
+     "Pause and decide."
+    ]
+   ],
+   "end": 435.775,
+   "ask": {
+    "q": "A limit is slack (room to spare). What is its multiplier worth?",
+    "at": 435.775,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 442.525,
+   "sents": [
+    [
+     442.525,
+     443.507,
+     "Zero."
+    ],
+    [
+     443.787,
+     449.291,
+     "A slack limit isn't holding you back, so loosening it changes nothing, and it drops out of the problem."
+    ],
+    [
+     449.571,
+     455.181,
+     "An active limit behaves just like our exact fence, and its multiplier carries a real price."
+    ]
+   ],
+   "end": 455.181
+  },
+  {
+   "start": 455.931,
+   "sents": [
+    [
+     455.931,
+     459.473,
+     "So KKT is the same lined-up arrows, for limits."
+    ],
+    [
+     459.753,
+     463.315,
+     "The full version comes in a later Numerical Methods lesson."
+    ]
+   ],
+   "end": 463.315
+  },
+  {
+   "start": 464.615,
+   "sents": [
+    [
+     464.615,
+     467.901,
+     "Time for numbers, with two made-up but plausible assets."
+    ],
+    [
+     468.181,
+     472.703,
+     "Asset 1 expects 8 percent a year, with a volatility of 20 percent."
+    ],
+    [
+     472.983,
+     477.314,
+     "Volatility is how much the return swings around: our measure of risk."
+    ]
+   ],
+   "end": 477.314
+  },
+  {
+   "start": 478.064,
+   "sents": [
+    [
+     478.064,
+     479.92,
+     "Asset 2 is calmer."
+    ],
+    [
+     480.2,
+     483.72,
+     "It expects 4 percent, with a volatility of 10 percent."
+    ]
+   ],
+   "end": 483.72
+  },
+  {
+   "start": 484.47,
+   "sents": [
+    [
+     484.47,
+     486.667,
+     "They only loosely move together."
+    ],
+    [
+     486.947,
+     492.707,
+     "Their correlation, a score from minus one to one of how much they move in step, is 0.3."
+    ],
+    [
+     492.987,
+     495.185,
+     "The Greek letter rho stands for it."
+    ]
+   ],
+   "end": 495.185
+  },
+  {
+   "start": 495.935,
+   "sents": [
+    [
+     495.935,
+     500.884,
+     "The goal: split the money so the mix expects 6 percent, with the smallest possible risk."
+    ],
+    [
+     501.164,
+     504.001,
+     "Call the shares w 1 and w 2."
+    ],
+    [
+     504.281,
+     505.86,
+     "They add up to one."
+    ]
+   ],
+   "end": 505.86
+  },
+  {
+   "start": 507.16,
+   "sents": [
+    [
+     507.16,
+     508.909,
+     "Now the risk of the mix."
+    ],
+    [
+     509.189,
+     512.496,
+     "We work with variance, which is just volatility squared."
+    ],
+    [
+     512.776,
+     516.061,
+     "Sigma p squared stands for the portfolio's variance."
+    ]
+   ],
+   "end": 516.061
+  },
+  {
+   "start": 516.811,
+   "sents": [
+    [
+     516.811,
+     520.907,
+     "The first piece is Asset 1's share squared, times its own variance."
+    ]
+   ],
+   "end": 520.907
+  },
+  {
+   "start": 521.657,
+   "sents": [
+    [
+     521.657,
+     524.644,
+     "The second piece is the same thing for Asset 2."
+    ]
+   ],
+   "end": 524.644
+  },
+  {
+   "start": 525.394,
+   "sents": [
+    [
+     525.394,
+     531.239,
+     "The third piece is the cross term: twice both shares, times the correlation, times both volatilities."
+    ],
+    [
+     531.519,
+     534.378,
+     "This is where moving together, or not, comes in."
+    ]
+   ],
+   "end": 534.378
+  },
+  {
+   "start": 535.128,
+   "sents": [
+    [
+     535.128,
+     536.707,
+     "And here's the fence."
+    ],
+    [
+     536.987,
+     543.301,
+     "The mix must expect 6 percent: Asset 1's share times 8, plus Asset 2's share times 4, equals 6."
+    ],
+    [
+     543.581,
+     548.04,
+     "Since the shares add to one, w 2 is just one minus w 1."
+    ]
+   ],
+   "end": 548.04
+  },
+  {
+   "start": 549.34,
+   "sents": [
+    [
+     549.34,
+     551.537,
+     "Here's one you can do in your head."
+    ],
+    [
+     551.817,
+     554.911,
+     "6 is exactly halfway between 4 and 8."
+    ],
+    [
+     555.191,
+     557.985,
+     "So what share of the money goes into Asset 1?"
+    ],
+    [
+     558.265,
+     559.887,
+     "Pause and decide."
+    ]
+   ],
+   "end": 559.887,
+   "ask": {
+    "q": "6% is halfway between 4% and 8%. What share goes into Asset 1?",
+    "at": 559.887,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 566.637,
+   "sents": [
+    [
+     566.637,
+     567.469,
+     "Half."
+    ],
+    [
+     567.749,
+     571.631,
+     "Multiply it out, and the left side is 4 plus 4 w 1."
+    ],
+    [
+     571.911,
+     574.834,
+     "That equals 6, so 4 w 1 is 2."
+    ]
+   ],
+   "end": 574.834
+  },
+  {
+   "start": 575.584,
+   "sents": [
+    [
+     575.584,
+     579.189,
+     "So w 1 is a half, and w 2 is a half too."
+    ],
+    [
+     579.469,
+     580.877,
+     "Half and half."
+    ]
+   ],
+   "end": 580.877
+  },
+  {
+   "start": 581.627,
+   "sents": [
+    [
+     581.627,
+     585.361,
+     "Notice: with only two assets, the rule alone fixed the answer."
+    ],
+    [
+     585.641,
+     587.198,
+     "Hold on to that."
+    ]
+   ],
+   "end": 587.198
+  },
+  {
+   "start": 588.498,
+   "sents": [
+    [
+     588.498,
+     591.122,
+     "Now put the numbers into the risk formula."
+    ],
+    [
+     591.402,
+     597.354,
+     "Volatilities go in as decimals: 20 percent is 0.20, and 10 percent is 0.10."
+    ]
+   ],
+   "end": 597.354
+  },
+  {
+   "start": 598.104,
+   "sents": [
+    [
+     598.104,
+     599.128,
+     "Term one."
+    ],
+    [
+     599.408,
+     601.435,
+     "A half squared is a quarter."
+    ],
+    [
+     601.715,
+     604.573,
+     "0.2 squared is 0.04."
+    ],
+    [
+     604.853,
+     607.477,
+     "And a quarter of that is 0.01."
+    ]
+   ],
+   "end": 607.477
+  },
+  {
+   "start": 608.227,
+   "sents": [
+    [
+     608.227,
+     609.379,
+     "Term two."
+    ],
+    [
+     609.659,
+     613.542,
+     "A quarter of 0.01 is 0.0025."
+    ]
+   ],
+   "end": 613.542
+  },
+  {
+   "start": 614.292,
+   "sents": [
+    [
+     614.292,
+     616.169,
+     "Term three, the cross term."
+    ],
+    [
+     616.449,
+     618.967,
+     "Twice a half times a half is a half."
+    ],
+    [
+     619.247,
+     624.687,
+     "Times 0.3, times 0.2 times 0.1, gives 0.003."
+    ]
+   ],
+   "end": 624.687
+  },
+  {
+   "start": 625.437,
+   "sents": [
+    [
+     625.437,
+     628.189,
+     "Add them up: 0.0155."
+    ],
+    [
+     628.469,
+     629.898,
+     "That's the variance."
+    ],
+    [
+     630.178,
+     635.298,
+     "Take the square root to get back to volatility, and you get about 12.4 percent."
+    ]
+   ],
+   "end": 635.298
+  },
+  {
+   "start": 636.048,
+   "sents": [
+    [
+     636.048,
+     641.744,
+     "That's below Asset 1's 20 percent, and even below 15 percent, the plain average of the two."
+    ],
+    [
+     642.024,
+     647.208,
+     "Because the assets don't move in lockstep, mixing cuts risk: diversification, for free."
+    ]
+   ],
+   "end": 647.208
+  },
+  {
+   "start": 648.508,
+   "sents": [
+    [
+     648.508,
+     651.473,
+     "Here are both halves of the lesson on one picture."
+    ],
+    [
+     651.753,
+     654.932,
+     "Along the bottom is the share of money in Asset 1."
+    ],
+    [
+     655.212,
+     657.58,
+     "Up the side is the risk of the mix."
+    ]
+   ],
+   "end": 657.58
+  },
+  {
+   "start": 658.33,
+   "sents": [
+    [
+     658.33,
+     664.133,
+     "With no rule at all, the lowest risk sits where the curve goes flat, at about 9.8 percent."
+    ],
+    [
+     664.413,
+     667.741,
+     "The curve bends up like a bowl there, so it's a true minimum."
+    ],
+    [
+     668.021,
+     670.197,
+     "That's the unconstrained answer."
+    ]
+   ],
+   "end": 670.197
+  },
+  {
+   "start": 670.947,
+   "sents": [
+    [
+     670.947,
+     674.168,
+     "Now add the fence: the mix must expect 6 percent."
+    ],
+    [
+     674.448,
+     677.179,
+     "That allows just one point, half and half."
+    ]
+   ],
+   "end": 677.179
+  },
+  {
+   "start": 677.929,
+   "sents": [
+    [
+     677.929,
+     681.705,
+     "The best you can do on the fence is 12.4 percent risk."
+    ],
+    [
+     681.985,
+     685.633,
+     "And all in Asset 1, at the far right, would be 20 percent."
+    ]
+   ],
+   "end": 685.633
+  },
+  {
+   "start": 686.383,
+   "sents": [
+    [
+     686.383,
+     691.353,
+     "The gap between the two, about 2.7 points of risk, is what the fence costs you."
+    ]
+   ],
+   "end": 691.353
+  },
+  {
+   "start": 692.653,
+   "sents": [
+    [
+     692.653,
+     694.019,
+     "Here's a puzzle."
+    ],
+    [
+     694.299,
+     697.541,
+     "In that whole example, we never worked out lambda at all."
+    ],
+    [
+     697.821,
+     698.888,
+     "Why not?"
+    ],
+    [
+     699.168,
+     700.789,
+     "Pause and decide."
+    ]
+   ],
+   "end": 700.789,
+   "ask": {
+    "q": "In the two-asset example, why did we never need to work out λ?",
+    "at": 700.789,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 707.539,
+   "sents": [
+    [
+     707.539,
+     711.827,
+     "With two assets that add to one, there's only one free choice, and one rule."
+    ],
+    [
+     712.107,
+     714.219,
+     "One equation, one unknown."
+    ],
+    [
+     714.499,
+     717.23,
+     "The rule settled it, with no trade-off left."
+    ]
+   ],
+   "end": 717.23
+  },
+  {
+   "start": 717.98,
+   "sents": [
+    [
+     717.98,
+     720.433,
+     "Add a third asset and that changes."
+    ],
+    [
+     720.713,
+     725.705,
+     "Many different mixes now hit 6 percent, and you must find the one with the lowest risk."
+    ],
+    [
+     725.985,
+     728.567,
+     "That trade-off needs the full machinery."
+    ]
+   ],
+   "end": 728.567
+  },
+  {
+   "start": 729.317,
+   "sents": [
+    [
+     729.317,
+     731.962,
+     "So you write a Lagrangian with two fences."
+    ],
+    [
+     732.242,
+     737.426,
+     "One multiplier for the return target, and another for the rule that the weights add up to one."
+    ]
+   ],
+   "end": 737.426
+  },
+  {
+   "start": 738.176,
+   "sents": [
+    [
+     738.176,
+     742.805,
+     "Set every slope to zero and solve: that's the general Markowitz problem."
+    ],
+    [
+     743.085,
+     745.987,
+     "Our two-asset case is its smallest example."
+    ]
+   ],
+   "end": 745.987
+  },
+  {
+   "start": 747.287,
+   "sents": [
+    [
+     747.287,
+     748.951,
+     "Back to our two assets."
+    ],
+    [
+     749.231,
+     752.772,
+     "At a 6 percent target, the fence pins you at half and half."
+    ],
+    [
+     753.052,
+     755.676,
+     "Now raise the target to 7 percent."
+    ],
+    [
+     755.956,
+     758.26,
+     "What share must go into Asset 1?"
+    ],
+    [
+     758.54,
+     760.161,
+     "Pause and decide."
+    ]
+   ],
+   "end": 760.161,
+   "ask": {
+    "q": "Raise the target from 6% to 7%. What share must now go into Asset 1?",
+    "at": 760.161,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 766.911,
+   "sents": [
+    [
+     766.911,
+     768.277,
+     "Three quarters."
+    ],
+    [
+     768.557,
+     772.077,
+     "7 minus 4 is 3, and 8 minus 4 is 4."
+    ],
+    [
+     772.357,
+     777.285,
+     "So each extra point of target moves a quarter of the money into the riskier asset."
+    ]
+   ],
+   "end": 777.285
+  },
+  {
+   "start": 778.035,
+   "sents": [
+    [
+     778.035,
+     783.091,
+     "And the risk climbs, from about 12.4 percent to about 15.9 percent."
+    ],
+    [
+     783.371,
+     787.104,
+     "Here's the lowest risk for every target from 4 to 8 percent."
+    ]
+   ],
+   "end": 787.104
+  },
+  {
+   "start": 787.854,
+   "sents": [
+    [
+     787.854,
+     793.294,
+     "That's what lambda measures: the extra risk you must accept for one more unit of target return."
+    ],
+    [
+     793.574,
+     799.547,
+     "Strictly it's counted in variance, risk squared, but think of it as the steepness of this curve at your target."
+    ]
+   ],
+   "end": 799.547
+  },
+  {
+   "start": 800.297,
+   "sents": [
+    [
+     800.297,
+     803.263,
+     "Past the lowest-risk point, the curve gets steeper."
+    ],
+    [
+     803.543,
+     806.977,
+     "Each extra unit of return costs more risk than the last."
+    ]
+   ],
+   "end": 806.977
+  },
+  {
+   "start": 808.277,
+   "sents": [
+    [
+     808.277,
+     809.941,
+     "Where did this come from?"
+    ],
+    [
+     810.221,
+     815.192,
+     "Before the 1950s, investors knew that diversification helped."
+    ],
+    [
+     815.472,
+     817.563,
+     "But nobody could say how much."
+    ],
+    [
+     817.843,
+     820.36,
+     "Each security was valued on its own."
+    ]
+   ],
+   "end": 820.36
+  },
+  {
+   "start": 821.11,
+   "sents": [
+    [
+     821.11,
+     822.987,
+     "The tool was much older."
+    ],
+    [
+     823.267,
+     829.667,
+     "Lagrange multipliers were devised in 1788, for problems in mechanics."
+    ]
+   ],
+   "end": 829.667
+  },
+  {
+   "start": 830.417,
+   "sents": [
+    [
+     830.417,
+     838.567,
+     "In 1952, Harry Markowitz, then a graduate student at Chicago, framed portfolio choice as exactly this problem."
+    ],
+    [
+     838.847,
+     842.943,
+     "The lowest variance, for a target return, with weights that add up to one."
+    ]
+   ],
+   "end": 842.943
+  },
+  {
+   "start": 843.693,
+   "sents": [
+    [
+     843.693,
+     849.709,
+     "It earned Markowitz a share of the 1990 Nobel memorial prize in economics."
+    ],
+    [
+     849.989,
+     859.162,
+     "In the early 1990s, Fischer Black and Robert Litterman at Goldman Sachs extended it, blending market-implied returns with a manager's views."
+    ]
+   ],
+   "end": 859.162
+  },
+  {
+   "start": 859.912,
+   "sents": [
+    [
+     859.912,
+     866.504,
+     "Today, constrained optimisers sit behind portfolios, risk budgets, hedge sizing and execution schedules."
+    ]
+   ],
+   "end": 866.504
+  },
+  {
+   "start": 867.804,
+   "sents": [
+    [
+     867.804,
+     873.948,
+     "Nobody solves a fifty-asset problem by hand: software called a quadratic program does the algebra."
+    ],
+    [
+     874.228,
+     876.105,
+     "People keep the vocabulary."
+    ]
+   ],
+   "end": 876.105
+  },
+  {
+   "start": 876.855,
+   "sents": [
+    [
+     876.855,
+     883.319,
+     "Solve it for many targets, and you trace the efficient frontier: the best possible trade-offs between risk and return."
+    ]
+   ],
+   "end": 883.319
+  },
+  {
+   "start": 884.069,
+   "sents": [
+    [
+     884.069,
+     890.235,
+     "A multiplier is read as a shadow price: how much better the answer gets for each unit you loosen a limit."
+    ],
+    [
+     890.515,
+     893.608,
+     "A risk budget, a leverage cap, or a sector limit."
+    ]
+   ],
+   "end": 893.608
+  },
+  {
+   "start": 894.358,
+   "sents": [
+    [
+     894.358,
+     899.862,
+     "Real solvers build the KKT conditions in; the hand maths is what you check them against."
+    ],
+    [
+     900.142,
+     905.497,
+     "And people check which limits bind, with a multiplier above zero, and which are slack, at zero."
+    ]
+   ],
+   "end": 905.497
+  },
+  {
+   "start": 906.247,
+   "sents": [
+    [
+     906.247,
+     911.58,
+     "The habit to keep: whenever you hear best, subject to something, this machinery is running underneath."
+    ],
+    [
+     911.86,
+     915.743,
+     "And any marginal cost of a limit is the multiplier lambda."
+    ]
+   ],
+   "end": 915.743
+  },
+  {
+   "start": 917.043,
+   "sents": [
+    [
+     917.043,
+     918.963,
+     "Four ways this goes wrong."
+    ],
+    [
+     919.243,
+     923.531,
+     "First, a flat point of the Lagrangian is a candidate, not a guarantee."
+    ],
+    [
+     923.811,
+     927.885,
+     "Without the bend check, or knowing the problem is convex, it could be a saddle."
+    ]
+   ],
+   "end": 927.885
+  },
+  {
+   "start": 928.635,
+   "sents": [
+    [
+     928.635,
+     931.11,
+     "Second, assuming every limit binds."
+    ],
+    [
+     931.39,
+     934.291,
+     "A risk limit is often slack at the best answer."
+    ],
+    [
+     934.571,
+     938.262,
+     "Forcing it to bind gives a worse, needlessly cramped solution."
+    ]
+   ],
+   "end": 938.262
+  },
+  {
+   "start": 939.012,
+   "sents": [
+    [
+     939.012,
+     941.188,
+     "Third, over-trusting the inputs."
+    ],
+    [
+     941.468,
+     949.916,
+     "The answer is exact for the numbers you feed it, but those are estimates from history, and it's very sensitive to small errors in expected returns."
+    ]
+   ],
+   "end": 949.916
+  },
+  {
+   "start": 950.666,
+   "sents": [
+    [
+     950.666,
+     953.077,
+     "Fourth, reading lambda's sign backwards."
+    ],
+    [
+     953.357,
+     956.151,
+     "Some books write plus lambda instead of minus."
+    ],
+    [
+     956.431,
+     960.037,
+     "Check each source's convention before comparing their numbers."
+    ]
+   ],
+   "end": 960.037
+  },
+  {
+   "start": 961.337,
+   "sents": [
+    [
+     961.337,
+     964.686,
+     "An illustrative situation, not a historical event."
+    ],
+    [
+     964.966,
+     967.483,
+     "Your client wants a 10 percent target."
+    ],
+    [
+     967.763,
+     974.142,
+     "The calculator says: 150 percent in Asset 1, and sell short 50 percent of Asset 2."
+    ],
+    [
+     974.422,
+     976.769,
+     "Risk: 28.9 percent."
+    ]
+   ],
+   "end": 976.769
+  },
+  {
+   "start": 977.519,
+   "sents": [
+    [
+     977.519,
+     978.884,
+     "Four choices."
+    ],
+    [
+     979.164,
+     981.703,
+     "Put it on, because the maths is exact."
+    ],
+    [
+     981.983,
+     986.847,
+     "Show the client what 10 percent takes, and offer a lower target or a no-short rule."
+    ],
+    [
+     987.127,
+     991.009,
+     "Quietly cap Asset 1 at 100 percent and deliver 8."
+    ],
+    [
+     991.289,
+     994.361,
+     "Or lower the correlation until the risk looks fine."
+    ],
+    [
+     994.641,
+     996.263,
+     "Pause and decide."
+    ]
+   ],
+   "end": 996.263,
+   "ask": {
+    "q": "Put it on / show the client and offer options / quietly cap at 8% / lower the correlation. Which?",
+    "at": 996.263,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 1003.013,
+   "sents": [
+    [
+     1003.013,
+     1005.039,
+     "The honest one is the second."
+    ],
+    [
+     1005.319,
+     1011.826,
+     "10 percent is above the best asset's own 8 percent, so the only way there is borrowing plus a short sale."
+    ],
+    [
+     1012.106,
+     1014.687,
+     "And that 8 percent is only an estimate."
+    ]
+   ],
+   "end": 1014.687
+  },
+  {
+   "start": 1015.437,
+   "sents": [
+    [
+     1015.437,
+     1021.24,
+     "A no-short rule caps Asset 1 at 100 percent: at most 8 percent, at 20 percent risk."
+    ],
+    [
+     1021.52,
+     1023.632,
+     "Capping quietly hides the miss."
+    ],
+    [
+     1023.912,
+     1027.709,
+     "Bending the correlation changes the answer, not the real risk."
+    ]
+   ],
+   "end": 1027.709
+  },
+  {
+   "start": 1028.459,
+   "sents": [
+    [
+     1028.459,
+     1032.15,
+     "An optimiser always obeys its fences and its inputs."
+    ],
+    [
+     1032.43,
+     1034.435,
+     "Your job is to check both."
+    ]
+   ],
+   "end": 1034.435
+  },
+  {
+   "start": 1035.735,
+   "sents": [
+    [
+     1035.735,
+     1037.293,
+     "One honest note."
+    ],
+    [
+     1037.573,
+     1040.453,
+     "This is a maths lesson, not a market claim."
+    ],
+    [
+     1040.733,
+     1045.831,
+     "It hasn't been built or tested as a strategy here, so there's no desk result to report."
+    ]
+   ],
+   "end": 1045.831
+  },
+  {
+   "start": 1046.581,
+   "sents": [
+    [
+     1046.581,
+     1052.021,
+     "But every best portfolio within limits that a risk system hands you is this lesson's Lagrangian."
+    ],
+    [
+     1052.301,
+     1055.971,
+     "And its multipliers tell you which limit is costing you the most."
+    ]
+   ],
+   "end": 1055.971
+  },
+  {
+   "start": 1056.721,
+   "sents": [
+    [
+     1056.721,
+     1061.009,
+     "Next, the Markowitz and Black-Litterman lesson takes this to many assets."
+    ]
+   ],
+   "end": 1061.009
+  },
+  {
+   "start": 1062.309,
+   "sents": [
+    [
+     1062.309,
+     1063.525,
+     "Let's recap."
+    ],
+    [
+     1063.805,
+     1067.111,
+     "With no rules, the best point is where the slope goes flat."
+    ],
+    [
+     1067.391,
+     1071.978,
+     "Then you check the bend: a bowl is a minimum, a dome a maximum, and a mix a saddle."
+    ]
+   ],
+   "end": 1071.978
+  },
+  {
+   "start": 1072.728,
+   "sents": [
+    [
+     1072.728,
+     1075.16,
+     "With a fence, you build the Lagrangian."
+    ],
+    [
+     1075.44,
+     1080.325,
+     "Its flat point keeps you on the fence, and lines up the hill's arrow with the fence's arrow."
+    ]
+   ],
+   "end": 1080.325
+  },
+  {
+   "start": 1081.075,
+   "sents": [
+    [
+     1081.075,
+     1084.169,
+     "And the multiplier lambda is the price of the fence."
+    ],
+    [
+     1084.449,
+     1089.291,
+     "In Markowitz's problem, it's the extra risk each unit of target return costs."
+    ]
+   ],
+   "end": 1089.291
+  },
+  {
+   "start": 1090.041,
+   "sents": [
+    [
+     1090.041,
+     1094.393,
+     "The full lesson has a live calculator and three practice rounds to try."
+    ],
+    [
+     1094.673,
+     1096.103,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1096.103
+  }
+ ]
+}

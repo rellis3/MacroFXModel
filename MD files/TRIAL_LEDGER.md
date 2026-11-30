@@ -4,20 +4,20 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-11-28.
+Generated 2026-11-29.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **685** |
+| claims tested (validated + null + underpowered) | **686** |
 | validated | 197 |
-| null | 263 |
+| null | 264 |
 | underpowered | 225 |
 | context (base rates, descriptions: not counted as tests) | 90 |
 | pre-registrations with no banked verdict (below) | 92 |
 
-**What the count says (Lesson 02 §05).** If none of the 685 claims were real, tests at the usual 5% size would still pass
+**What the count says (Lesson 02 §05).** If none of the 686 claims were real, tests at the usual 5% size would still pass
 about **34.3** of them by luck. 197 passed, so most passes are unlikely to be luck alone, but
 **roughly 34 of the 197 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
@@ -802,6 +802,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-11-28 | surprise-size-pooled-us-risk | events | validated | forge/SURPRISE_SIZE_POOLED_PREREG.md |
 | 2026-11-28 | yield-move-fx-range | volatility | underpowered | MD files/YIELD_MOVE_FX_RANGE_PREREG.md |
 | 2026-11-28 | yields-to-fx-direction | macro | null | analysis/output/rerun-2026-11-28/RESULTS.md |
+| 2026-11-29 | gold-line-poke-size | volatility | null | forge/GOLD_LINE_POKE_SIZE_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

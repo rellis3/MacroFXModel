@@ -239,12 +239,34 @@ await t('runDesk: a dropped connection is retried once; a 4xx is not', async () 
   assert.ok(run2.head.skipped);
 });
 
+await t('runDesk: yesterday reaches the Head, and an unexplained change of side is held (prereg A20)', async () => {
+  const m = fakeModel(); let headPrompt = '';
+  const fn = async a => { if (a.system.includes('You are the Head of Desk')) headPrompt = a.prompt; return m.fn(a); };
+  const yesterday = { date: '2026-11-26', book: { currencies: { JPY: { bias: 1 } }, instruments: { EURUSD: { rating: 'SHORT', size: 0.4 }, GOLD: { rating: 'LONG', size: 0.3 } } } };
+  const run = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: fn, parseJson, now: clock, mode: 'quick', yesterday });
+  assert.ok(headPrompt.includes("Yesterday's book") && headPrompt.includes('SHORT 0.4'));
+  const b = run.head.book;
+  assert.equal(b.instruments.EURUSD.rating, 'SHORT', 'the fake Head wrote LONG with no reason: held');
+  assert.equal(b.instruments.GOLD.rating, 'LONG');
+  assert.equal(b.currencies.JPY.bias, 1);
+  assert.deepEqual(b.stability.held.map(h => h.name).sort(), ['EURUSD', 'JPY']);
+});
+
 await t('head prompt lists every instrument with its legs and the analysts in global-first order', () => {
   const reports = { vol_iv: { skill: 'vol_iv', layer: 'asset', report: { confidence: 'high' } }, global_market: { skill: 'global_market', layer: 'global', report: { confidence: 'low' } } };
   const p = buildHeadPrompt({ role: roles.find(r => r.id === 'head_of_desk'), pack, reports, failed: ['options_oi'] });
   assert.ok(p.prompt.includes('EURJPY (EUR/JPY)') && p.prompt.includes('DE30 (EUR)') && p.prompt.includes('WHEAT (USD)'));
   assert.ok(p.prompt.indexOf('### global_market') < p.prompt.indexOf('### vol_iv'));
   assert.ok(p.prompt.includes('failed today') && p.prompt.includes('options_oi'));
+});
+
+await t('head prompt carries the rule engines as inputs to reconcile with (single voice, prereg A19)', () => {
+  const reports = { global_market: { skill: 'global_market', layer: 'global', report: { confidence: 'low' } } };
+  const engines = [['Bias process, per market', { markets: { EURUSD: 'BEARISH c3 (system)' } }]];
+  const p = buildHeadPrompt({ role: roles.find(r => r.id === 'head_of_desk'), pack, reports, engines });
+  assert.ok(p.prompt.includes('## Bias process, per market') && p.prompt.includes('BEARISH c3 (system)'));
+  assert.ok(p.system.includes('Reconcile with the desk'));
+  assert.ok(!buildHeadPrompt({ role: roles.find(r => r.id === 'head_of_desk'), pack, reports }).prompt.includes('Bias process'));
 });
 
 await t('runDesk: a run cut off mid-way (server restart) picks up from its checkpoint without paying again', async () => {

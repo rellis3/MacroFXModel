@@ -1,0 +1,5358 @@
+{
+ "slug": "regression-diagnostics",
+ "title": "Regression diagnostics, from scratch",
+ "lesson": "lessons/regression-diagnostics.html",
+ "minutes": 18,
+ "blurb": "Why a p-value of 0.01 can be manufactured: Durbin-Watson, Breusch-Pagan and Jarque-Bera check the leftovers, and sticky days mean 500 rows can carry the evidence of 88. No maths background needed.",
+ "sources": [
+  "lessons/regression-diagnostics.html",
+  "js/deskEvidence.js: vvix-ratio-range",
+  "MD files/CLAUDE.md (residual diagnostics rule)",
+  "js/metricsCore.js (skewness, excessKurtosis)"
+ ],
+ "scenes": [
+  {
+   "title": "Two different answers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a puzzle to start. You guess someone's height from their shoe size. Big feet, taller person. That guess is a line through some data.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a regression gives you two different things",
+       "size": 26
+      },
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 70,
+       "y": 90,
+       "s": 1.1,
+       "label": "height from shoe size"
+      }
+     ]
+    },
+    {
+     "say": "The first thing a regression hands you is the slope. For every extra shoe size, about this much more height. That's the guess itself.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 280,
+       "y": 90,
+       "w": 480,
+       "h": 100,
+       "text": "1. the slope",
+       "size": 24,
+       "sub": "\"one more size, this much taller\"",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second thing is a claim about the guess: and I'm ninety-nine percent sure it isn't zero. That's the standard error, the t-statistic and the p-value.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 280,
+       "y": 210,
+       "w": 480,
+       "h": 100,
+       "text": "2. how sure you are",
+       "size": 24,
+       "sub": "standard error, t-stat, p-value",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Those two break in different ways. The slope barely cares how clean your data was. The confidence claim only holds if the data followed certain rules. This class is about checking those rules.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "the guess can be fine while the confidence is fake",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The leftovers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, one word. Each data point sits a little above or below the fitted line. That gap is the residual, the leftover: what the line didn't explain.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 44,
+       "size": 34,
+       "parts": [
+        [
+         "eᵢ",
+         "e",
+         "amber"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "yᵢ",
+         "y"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "ŷᵢ",
+         "yh",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "chart": "s",
+       "x": 40,
+       "y": 80,
+       "w": 400,
+       "h": 330,
+       "title": "the line and its leftovers",
+       "xd": [
+        0,
+        9
+       ],
+       "yd": [
+        1,
+        6.5
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "fit",
+       "chart": "s",
+       "pts": [
+        [
+         0.5,
+         1.4333333333333318
+        ],
+        [
+         8.5,
+         5.166666666666668
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700
+      },
+      {
+       "dot": "d0",
+       "chart": "s",
+       "at": [
+        1,
+        2.2
+       ],
+       "r": 5
+      },
+      {
+       "dot": "d1",
+       "chart": "s",
+       "at": [
+        2,
+        1.5
+       ],
+       "r": 5
+      },
+      {
+       "dot": "d2",
+       "chart": "s",
+       "at": [
+        3,
+        2.9
+       ],
+       "r": 5
+      },
+      {
+       "dot": "d3",
+       "chart": "s",
+       "at": [
+        4,
+        2.2
+       ],
+       "r": 5
+      },
+      {
+       "dot": "d4",
+       "chart": "s",
+       "at": [
+        5,
+        4.1
+       ],
+       "r": 5
+      },
+      {
+       "dot": "d5",
+       "chart": "s",
+       "at": [
+        6,
+        3.7
+       ],
+       "r": 5
+      },
+      {
+       "dot": "d6",
+       "chart": "s",
+       "at": [
+        7,
+        5.4
+       ],
+       "r": 5
+      },
+      {
+       "dot": "d7",
+       "chart": "s",
+       "at": [
+        8,
+        4.4
+       ],
+       "r": 5
+      },
+      {
+       "series": "r0",
+       "chart": "s",
+       "pts": [
+        [
+         1,
+         2.2
+        ],
+        [
+         1,
+         1.667
+        ]
+       ],
+       "tone": "amber",
+       "ms": 150,
+       "width": 2.4
+      },
+      {
+       "series": "r1",
+       "chart": "s",
+       "pts": [
+        [
+         2,
+         1.5
+        ],
+        [
+         2,
+         2.133
+        ]
+       ],
+       "tone": "amber",
+       "ms": 150,
+       "width": 2.4
+      },
+      {
+       "series": "r2",
+       "chart": "s",
+       "pts": [
+        [
+         3,
+         2.9
+        ],
+        [
+         3,
+         2.6
+        ]
+       ],
+       "tone": "amber",
+       "ms": 150,
+       "width": 2.4
+      },
+      {
+       "series": "r3",
+       "chart": "s",
+       "pts": [
+        [
+         4,
+         2.2
+        ],
+        [
+         4,
+         3.067
+        ]
+       ],
+       "tone": "amber",
+       "ms": 150,
+       "width": 2.4
+      },
+      {
+       "series": "r4",
+       "chart": "s",
+       "pts": [
+        [
+         5,
+         4.1
+        ],
+        [
+         5,
+         3.533
+        ]
+       ],
+       "tone": "amber",
+       "ms": 150,
+       "width": 2.4
+      },
+      {
+       "series": "r5",
+       "chart": "s",
+       "pts": [
+        [
+         6,
+         3.7
+        ],
+        [
+         6,
+         4.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 150,
+       "width": 2.4
+      },
+      {
+       "series": "r6",
+       "chart": "s",
+       "pts": [
+        [
+         7,
+         5.4
+        ],
+        [
+         7,
+         4.467
+        ]
+       ],
+       "tone": "amber",
+       "ms": 150,
+       "width": 2.4
+      },
+      {
+       "series": "r7",
+       "chart": "s",
+       "pts": [
+        [
+         8,
+         4.4
+        ],
+        [
+         8,
+         4.933
+        ]
+       ],
+       "tone": "amber",
+       "ms": 150,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "The software's confidence number quietly assumes three promises about those leftovers. One: they have the same spread everywhere.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 465,
+       "y": 90,
+       "w": 305,
+       "h": 90,
+       "text": "1. same spread",
+       "size": 22,
+       "sub": "everywhere in the data",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: they aren't sticky. Today's leftover tells you nothing about tomorrow's.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 465,
+       "y": 195,
+       "w": 305,
+       "h": 90,
+       "text": "2. not sticky",
+       "size": 22,
+       "sub": "each one a fresh draw",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: in a small sample, their shape is roughly a bell curve. Break any promise and the printed standard error is the wrong number, most often too small.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 465,
+       "y": 300,
+       "w": 305,
+       "h": 90,
+       "text": "3. bell-shaped",
+       "size": 22,
+       "sub": "matters in small samples",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three questions, three tests",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So we ask the leftovers three questions, one test each. They should look like structureless noise. Not small, just patternless.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "are the leftovers really just noise?",
+       "size": 26
+      },
+      {
+       "chart": "c1",
+       "x": 30,
+       "y": 75,
+       "w": 240,
+       "h": 250,
+       "title": "sticky?",
+       "xd": [
+        0,
+        59
+       ],
+       "yd": [
+        -3.8,
+        3.8
+       ],
+       "zero": true,
+       "pl": 14,
+       "pb": 14
+      },
+      {
+       "chart": "c2",
+       "x": 280,
+       "y": 75,
+       "w": 240,
+       "h": 250,
+       "title": "fanning?",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -3.8,
+        3.8
+       ],
+       "zero": true,
+       "pl": 14,
+       "pb": 14
+      },
+      {
+       "chart": "c3",
+       "x": 530,
+       "y": 75,
+       "w": 240,
+       "h": 250,
+       "title": "lopsided?",
+       "xd": [
+        -5.2,
+        2.2
+       ],
+       "yd": [
+        0,
+        16
+       ],
+       "pl": 14,
+       "pb": 14
+      }
+     ]
+    },
+    {
+     "say": "Durbin-Watson asks: are they sticky? Do they move in slow waves, a run of positives, then a run of negatives?",
+     "speak": "Durbin Watson asks: are they sticky? Do they move in slow waves, a run of positives, then a run of negatives?",
+     "do": [
+      {
+       "series": "w1",
+       "chart": "c1",
+       "pts": [
+        [
+         0.0,
+         1.102
+        ],
+        [
+         1.0,
+         0.61
+        ],
+        [
+         2.0,
+         0.344
+        ],
+        [
+         3.0,
+         0.638
+        ],
+        [
+         4.0,
+         1.854
+        ],
+        [
+         5.0,
+         2.044
+        ],
+        [
+         6.0,
+         1.042
+        ],
+        [
+         7.0,
+         1.72
+        ],
+        [
+         8.0,
+         0.566
+        ],
+        [
+         9.0,
+         0.643
+        ],
+        [
+         10.0,
+         -0.957
+        ],
+        [
+         11.0,
+         0.897
+        ],
+        [
+         12.0,
+         3.351
+        ],
+        [
+         13.0,
+         2.799
+        ],
+        [
+         14.0,
+         1.781
+        ],
+        [
+         15.0,
+         2.817
+        ],
+        [
+         16.0,
+         2.021
+        ],
+        [
+         17.0,
+         2.083
+        ],
+        [
+         18.0,
+         0.848
+        ],
+        [
+         19.0,
+         1.786
+        ],
+        [
+         20.0,
+         2.423
+        ],
+        [
+         21.0,
+         2.097
+        ],
+        [
+         22.0,
+         1.136
+        ],
+        [
+         23.0,
+         2.523
+        ],
+        [
+         24.0,
+         0.686
+        ],
+        [
+         25.0,
+         0.179
+        ],
+        [
+         26.0,
+         -0.064
+        ],
+        [
+         27.0,
+         -1.773
+        ],
+        [
+         28.0,
+         -1.237
+        ],
+        [
+         29.0,
+         -0.595
+        ],
+        [
+         30.0,
+         0.425
+        ],
+        [
+         31.0,
+         0.93
+        ],
+        [
+         32.0,
+         0.255
+        ],
+        [
+         33.0,
+         -0.806
+        ],
+        [
+         34.0,
+         -0.102
+        ],
+        [
+         35.0,
+         -1.578
+        ],
+        [
+         36.0,
+         -1.109
+        ],
+        [
+         37.0,
+         -2.119
+        ],
+        [
+         38.0,
+         -0.145
+        ],
+        [
+         39.0,
+         -2.995
+        ],
+        [
+         40.0,
+         -0.274
+        ],
+        [
+         41.0,
+         -0.301
+        ],
+        [
+         42.0,
+         -1.242
+        ],
+        [
+         43.0,
+         0.343
+        ],
+        [
+         44.0,
+         0.443
+        ],
+        [
+         45.0,
+         0.104
+        ],
+        [
+         46.0,
+         1.964
+        ],
+        [
+         47.0,
+         1.396
+        ],
+        [
+         48.0,
+         1.698
+        ],
+        [
+         49.0,
+         1.034
+        ],
+        [
+         50.0,
+         -1.054
+        ],
+        [
+         51.0,
+         -1.655
+        ],
+        [
+         52.0,
+         0.573
+        ],
+        [
+         53.0,
+         -0.486
+        ],
+        [
+         54.0,
+         -1.905
+        ],
+        [
+         55.0,
+         -1.665
+        ],
+        [
+         56.0,
+         -2.892
+        ],
+        [
+         57.0,
+         -2.979
+        ],
+        [
+         58.0,
+         -1.991
+        ],
+        [
+         59.0,
+         -0.78
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 2.4
+      },
+      {
+       "note": "l1",
+       "x": 150,
+       "y": 360,
+       "text": "Durbin-Watson",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Breusch-Pagan asks: do they fan out? Tight in one part of the data, wide and scattered in another?",
+     "speak": "Broysh-Pagan asks: do they fan out? Tight in one part of the data, wide and scattered in another?",
+     "do": [
+      {
+       "series": "w2",
+       "chart": "c2",
+       "pts": [
+        [
+         0.2,
+         0.127
+        ],
+        [
+         0.404,
+         -0.08
+        ],
+        [
+         0.609,
+         0.134
+        ],
+        [
+         0.813,
+         0.199
+        ],
+        [
+         1.017,
+         0.045
+        ],
+        [
+         1.221,
+         0.637
+        ],
+        [
+         1.426,
+         -0.252
+        ],
+        [
+         1.63,
+         0.529
+        ],
+        [
+         1.834,
+         -0.072
+        ],
+        [
+         2.038,
+         -0.535
+        ],
+        [
+         2.243,
+         -0.408
+        ],
+        [
+         2.447,
+         -0.285
+        ],
+        [
+         2.651,
+         -0.308
+        ],
+        [
+         2.855,
+         0.725
+        ],
+        [
+         3.06,
+         0.027
+        ],
+        [
+         3.264,
+         -0.718
+        ],
+        [
+         3.468,
+         -0.672
+        ],
+        [
+         3.672,
+         1.273
+        ],
+        [
+         3.877,
+         0.692
+        ],
+        [
+         4.081,
+         -3.273
+        ],
+        [
+         4.285,
+         0.026
+        ],
+        [
+         4.489,
+         -0.584
+        ],
+        [
+         4.694,
+         -0.748
+        ],
+        [
+         4.898,
+         1.228
+        ],
+        [
+         5.102,
+         -0.216
+        ],
+        [
+         5.306,
+         0.969
+        ],
+        [
+         5.511,
+         -1.943
+        ],
+        [
+         5.715,
+         -2.055
+        ],
+        [
+         5.919,
+         -1.25
+        ],
+        [
+         6.123,
+         3.017
+        ],
+        [
+         6.328,
+         1.203
+        ],
+        [
+         6.532,
+         -3.268
+        ],
+        [
+         6.736,
+         2.826
+        ],
+        [
+         6.94,
+         2.674
+        ],
+        [
+         7.145,
+         3.01
+        ],
+        [
+         7.349,
+         0.339
+        ],
+        [
+         7.553,
+         -0.802
+        ],
+        [
+         7.757,
+         1.83
+        ],
+        [
+         7.962,
+         2.546
+        ],
+        [
+         8.166,
+         -1.688
+        ],
+        [
+         8.37,
+         1.493
+        ],
+        [
+         8.574,
+         0.148
+        ],
+        [
+         8.779,
+         -0.472
+        ],
+        [
+         8.983,
+         -0.389
+        ],
+        [
+         9.187,
+         2.773
+        ],
+        [
+         9.391,
+         1.097
+        ],
+        [
+         9.596,
+         -1.509
+        ],
+        [
+         9.8,
+         2.274
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1400,
+       "width": 2.2
+      },
+      {
+       "note": "l2",
+       "x": 400,
+       "y": 360,
+       "text": "Breusch-Pagan",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Jarque-Bera asks: is the overall shape lopsided, with a heavy tail on one side?",
+     "speak": "Harkay-Bera asks: is the overall shape lopsided, with a heavy tail on one side?",
+     "do": [
+      {
+       "bars": "h3",
+       "chart": "c3",
+       "data": [
+        [
+         -4.5,
+         1,
+         "",
+         "red"
+        ],
+        [
+         -3.5,
+         1,
+         "",
+         "red"
+        ],
+        [
+         -2.5,
+         2,
+         "",
+         "red"
+        ],
+        [
+         -1.5,
+         4,
+         "",
+         "green"
+        ],
+        [
+         -0.5,
+         9,
+         "",
+         "green"
+        ],
+        [
+         0.5,
+         14,
+         "",
+         "green"
+        ],
+        [
+         1.5,
+         9,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 22
+      },
+      {
+       "note": "l3",
+       "x": 650,
+       "y": 360,
+       "text": "Jarque-Bera",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Same object, three different angles. Any pattern left in the leftovers is information the model missed, and it quietly corrupts the confidence number.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "one object, three angles",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sticky misses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with stickiness. Think of throwing darts. If you overshoot today, are you likely to overshoot again tomorrow?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does today's miss predict tomorrow's?",
+       "size": 26
+      },
+      {
+       "chart": "a",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 170,
+       "title": "independent misses: bounce around (DW ≈ 2)",
+       "xd": [
+        0,
+        99
+       ],
+       "yd": [
+        -3.8,
+        3.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 44,
+       "pb": 14
+      }
+     ]
+    },
+    {
+     "say": "If your misses are independent, they bounce around at random. Up, down, down, up, with no memory.",
+     "do": [
+      {
+       "series": "wa",
+       "chart": "a",
+       "pts": [
+        [
+         0.0,
+         -1.044
+        ],
+        [
+         1.0,
+         0.663
+        ],
+        [
+         2.0,
+         -0.738
+        ],
+        [
+         3.0,
+         1.098
+        ],
+        [
+         4.0,
+         1.457
+        ],
+        [
+         5.0,
+         0.404
+        ],
+        [
+         6.0,
+         0.634
+        ],
+        [
+         7.0,
+         1.19
+        ],
+        [
+         8.0,
+         -1.389
+        ],
+        [
+         9.0,
+         -0.044
+        ],
+        [
+         10.0,
+         0.528
+        ],
+        [
+         11.0,
+         -0.082
+        ],
+        [
+         12.0,
+         0.064
+        ],
+        [
+         13.0,
+         -1.246
+        ],
+        [
+         14.0,
+         0.575
+        ],
+        [
+         15.0,
+         -0.848
+        ],
+        [
+         16.0,
+         -0.344
+        ],
+        [
+         17.0,
+         0.629
+        ],
+        [
+         18.0,
+         -0.166
+        ],
+        [
+         19.0,
+         0.91
+        ],
+        [
+         20.0,
+         -0.548
+        ],
+        [
+         21.0,
+         -0.954
+        ],
+        [
+         22.0,
+         0.193
+        ],
+        [
+         23.0,
+         -1.044
+        ],
+        [
+         24.0,
+         0.672
+        ],
+        [
+         25.0,
+         0.845
+        ],
+        [
+         26.0,
+         0.162
+        ],
+        [
+         27.0,
+         0.508
+        ],
+        [
+         28.0,
+         -0.675
+        ],
+        [
+         29.0,
+         -0.804
+        ],
+        [
+         30.0,
+         0.748
+        ],
+        [
+         31.0,
+         -0.504
+        ],
+        [
+         32.0,
+         0.511
+        ],
+        [
+         33.0,
+         0.633
+        ],
+        [
+         34.0,
+         -1.075
+        ],
+        [
+         35.0,
+         -0.174
+        ],
+        [
+         36.0,
+         0.681
+        ],
+        [
+         37.0,
+         0.985
+        ],
+        [
+         38.0,
+         0.422
+        ],
+        [
+         39.0,
+         0.433
+        ],
+        [
+         40.0,
+         -0.677
+        ],
+        [
+         41.0,
+         -1.844
+        ],
+        [
+         42.0,
+         -1.036
+        ],
+        [
+         43.0,
+         -1.687
+        ],
+        [
+         44.0,
+         0.762
+        ],
+        [
+         45.0,
+         1.899
+        ],
+        [
+         46.0,
+         -1.164
+        ],
+        [
+         47.0,
+         -0.755
+        ],
+        [
+         48.0,
+         -0.839
+        ],
+        [
+         49.0,
+         -0.511
+        ],
+        [
+         50.0,
+         -0.61
+        ],
+        [
+         51.0,
+         -0.228
+        ],
+        [
+         52.0,
+         0.45
+        ],
+        [
+         53.0,
+         0.933
+        ],
+        [
+         54.0,
+         0.912
+        ],
+        [
+         55.0,
+         -1.066
+        ],
+        [
+         56.0,
+         0.533
+        ],
+        [
+         57.0,
+         0.083
+        ],
+        [
+         58.0,
+         1.31
+        ],
+        [
+         59.0,
+         -2.521
+        ],
+        [
+         60.0,
+         -0.947
+        ],
+        [
+         61.0,
+         1.339
+        ],
+        [
+         62.0,
+         -0.235
+        ],
+        [
+         63.0,
+         0.551
+        ],
+        [
+         64.0,
+         0.406
+        ],
+        [
+         65.0,
+         -0.619
+        ],
+        [
+         66.0,
+         -0.783
+        ],
+        [
+         67.0,
+         -0.622
+        ],
+        [
+         68.0,
+         -0.631
+        ],
+        [
+         69.0,
+         0.322
+        ],
+        [
+         70.0,
+         0.516
+        ],
+        [
+         71.0,
+         -1.016
+        ],
+        [
+         72.0,
+         0.18
+        ],
+        [
+         73.0,
+         -0.708
+        ],
+        [
+         74.0,
+         -0.847
+        ],
+        [
+         75.0,
+         -0.937
+        ],
+        [
+         76.0,
+         -0.554
+        ],
+        [
+         77.0,
+         0.832
+        ],
+        [
+         78.0,
+         1.74
+        ],
+        [
+         79.0,
+         1.033
+        ],
+        [
+         80.0,
+         -1.238
+        ],
+        [
+         81.0,
+         0.458
+        ],
+        [
+         82.0,
+         -0.179
+        ],
+        [
+         83.0,
+         -0.636
+        ],
+        [
+         84.0,
+         0.462
+        ],
+        [
+         85.0,
+         -0.196
+        ],
+        [
+         86.0,
+         -0.844
+        ],
+        [
+         87.0,
+         0.269
+        ],
+        [
+         88.0,
+         1.069
+        ],
+        [
+         89.0,
+         -0.198
+        ],
+        [
+         90.0,
+         -0.556
+        ],
+        [
+         91.0,
+         -0.762
+        ],
+        [
+         92.0,
+         1.655
+        ],
+        [
+         93.0,
+         -0.893
+        ],
+        [
+         94.0,
+         0.382
+        ],
+        [
+         95.0,
+         0.299
+        ],
+        [
+         96.0,
+         -0.928
+        ],
+        [
+         97.0,
+         0.98
+        ],
+        [
+         98.0,
+         1.533
+        ],
+        [
+         99.0,
+         -0.032
+        ]
+       ],
+       "tone": "green",
+       "ms": 1800,
+       "width": 2.2
+      }
+     ]
+    },
+    {
+     "say": "If they're sticky, they drift. A run above zero, then a long run below. Whatever threw you off today is still throwing you off tomorrow.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 170,
+       "title": "sticky misses: slow waves (DW = 0.6)",
+       "xd": [
+        0,
+        99
+       ],
+       "yd": [
+        -3.8,
+        3.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 1"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         99,
+         "100"
+        ]
+       ],
+       "pl": 44,
+       "pb": 22
+      },
+      {
+       "series": "wb",
+       "chart": "b",
+       "pts": [
+        [
+         0.0,
+         1.102
+        ],
+        [
+         1.0,
+         0.61
+        ],
+        [
+         2.0,
+         0.344
+        ],
+        [
+         3.0,
+         0.638
+        ],
+        [
+         4.0,
+         1.854
+        ],
+        [
+         5.0,
+         2.044
+        ],
+        [
+         6.0,
+         1.042
+        ],
+        [
+         7.0,
+         1.72
+        ],
+        [
+         8.0,
+         0.566
+        ],
+        [
+         9.0,
+         0.643
+        ],
+        [
+         10.0,
+         -0.957
+        ],
+        [
+         11.0,
+         0.897
+        ],
+        [
+         12.0,
+         3.351
+        ],
+        [
+         13.0,
+         2.799
+        ],
+        [
+         14.0,
+         1.781
+        ],
+        [
+         15.0,
+         2.817
+        ],
+        [
+         16.0,
+         2.021
+        ],
+        [
+         17.0,
+         2.083
+        ],
+        [
+         18.0,
+         0.848
+        ],
+        [
+         19.0,
+         1.786
+        ],
+        [
+         20.0,
+         2.423
+        ],
+        [
+         21.0,
+         2.097
+        ],
+        [
+         22.0,
+         1.136
+        ],
+        [
+         23.0,
+         2.523
+        ],
+        [
+         24.0,
+         0.686
+        ],
+        [
+         25.0,
+         0.179
+        ],
+        [
+         26.0,
+         -0.064
+        ],
+        [
+         27.0,
+         -1.773
+        ],
+        [
+         28.0,
+         -1.237
+        ],
+        [
+         29.0,
+         -0.595
+        ],
+        [
+         30.0,
+         0.425
+        ],
+        [
+         31.0,
+         0.93
+        ],
+        [
+         32.0,
+         0.255
+        ],
+        [
+         33.0,
+         -0.806
+        ],
+        [
+         34.0,
+         -0.102
+        ],
+        [
+         35.0,
+         -1.578
+        ],
+        [
+         36.0,
+         -1.109
+        ],
+        [
+         37.0,
+         -2.119
+        ],
+        [
+         38.0,
+         -0.145
+        ],
+        [
+         39.0,
+         -2.995
+        ],
+        [
+         40.0,
+         -0.274
+        ],
+        [
+         41.0,
+         -0.301
+        ],
+        [
+         42.0,
+         -1.242
+        ],
+        [
+         43.0,
+         0.343
+        ],
+        [
+         44.0,
+         0.443
+        ],
+        [
+         45.0,
+         0.104
+        ],
+        [
+         46.0,
+         1.964
+        ],
+        [
+         47.0,
+         1.396
+        ],
+        [
+         48.0,
+         1.698
+        ],
+        [
+         49.0,
+         1.034
+        ],
+        [
+         50.0,
+         -1.054
+        ],
+        [
+         51.0,
+         -1.655
+        ],
+        [
+         52.0,
+         0.573
+        ],
+        [
+         53.0,
+         -0.486
+        ],
+        [
+         54.0,
+         -1.905
+        ],
+        [
+         55.0,
+         -1.665
+        ],
+        [
+         56.0,
+         -2.892
+        ],
+        [
+         57.0,
+         -2.979
+        ],
+        [
+         58.0,
+         -1.991
+        ],
+        [
+         59.0,
+         -0.78
+        ],
+        [
+         60.0,
+         -0.146
+        ],
+        [
+         61.0,
+         -1.314
+        ],
+        [
+         62.0,
+         -1.773
+        ],
+        [
+         63.0,
+         -1.513
+        ],
+        [
+         64.0,
+         -2.479
+        ],
+        [
+         65.0,
+         -2.629
+        ],
+        [
+         66.0,
+         -2.647
+        ],
+        [
+         67.0,
+         -2.695
+        ],
+        [
+         68.0,
+         -1.224
+        ],
+        [
+         69.0,
+         -0.476
+        ],
+        [
+         70.0,
+         -0.755
+        ],
+        [
+         71.0,
+         -1.446
+        ],
+        [
+         72.0,
+         -3.151
+        ],
+        [
+         73.0,
+         -0.434
+        ],
+        [
+         74.0,
+         0.736
+        ],
+        [
+         75.0,
+         0.909
+        ],
+        [
+         76.0,
+         0.207
+        ],
+        [
+         77.0,
+         1.298
+        ],
+        [
+         78.0,
+         -0.117
+        ],
+        [
+         79.0,
+         -1.091
+        ],
+        [
+         80.0,
+         -0.012
+        ],
+        [
+         81.0,
+         -1.613
+        ],
+        [
+         82.0,
+         -0.191
+        ],
+        [
+         83.0,
+         -1.126
+        ],
+        [
+         84.0,
+         -0.116
+        ],
+        [
+         85.0,
+         -0.019
+        ],
+        [
+         86.0,
+         -1.688
+        ],
+        [
+         87.0,
+         -1.246
+        ],
+        [
+         88.0,
+         -0.582
+        ],
+        [
+         89.0,
+         1.164
+        ],
+        [
+         90.0,
+         -0.778
+        ],
+        [
+         91.0,
+         -0.383
+        ],
+        [
+         92.0,
+         -0.327
+        ],
+        [
+         93.0,
+         -2.136
+        ],
+        [
+         94.0,
+         -1.085
+        ],
+        [
+         95.0,
+         -1.546
+        ],
+        [
+         96.0,
+         -2.431
+        ],
+        [
+         97.0,
+         -1.637
+        ],
+        [
+         98.0,
+         -0.088
+        ],
+        [
+         99.0,
+         -1.472
+        ]
+       ],
+       "tone": "red",
+       "ms": 1800,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Both pictures are simulated, a hundred days each. Durbin-Watson is the number that tells these two apart.",
+     "speak": "Both pictures are simulated, a hundred days each. Durbin Watson is the number that tells these two apart.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Building Durbin-Watson",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how it's built. Line up the leftovers in time order. e one, e two, all the way to e n.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "DW = ",
+         "l"
+        ],
+        [
+         "Σ (eₜ − eₜ₋₁)²",
+         "top",
+         "amber",
+         true
+        ],
+        [
+         "  ÷  ",
+         "div",
+         null,
+         true
+        ],
+        [
+         "Σ eₜ²",
+         "bot",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top: take each leftover, subtract yesterday's, square it, and add them all up. That measures how much the misses change from one day to the next.",
+     "do": [
+      {
+       "reveal": "d",
+       "part": "top"
+      },
+      {
+       "hl": "d",
+       "part": "top",
+       "tone": "amber"
+      },
+      {
+       "box": "bt",
+       "x": 40,
+       "y": 140,
+       "w": 340,
+       "h": 100,
+       "text": "top: day-to-day change",
+       "size": 22,
+       "sub": "how much each miss moves",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the bottom: square every leftover and add them up. That's how big the misses are overall.",
+     "do": [
+      {
+       "reveal": "d",
+       "part": [
+        "div",
+        "bot"
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "bot",
+       "tone": "blue"
+      },
+      {
+       "box": "bb",
+       "x": 420,
+       "y": 140,
+       "w": 340,
+       "h": 100,
+       "text": "bottom: overall size",
+       "size": 22,
+       "sub": "how big the misses are",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So Durbin-Watson is a ratio: change, compared with size. Sticky misses barely change from day to day, so the top is small and the ratio is small.",
+     "speak": "So Durbin Watson is a ratio: change, compared with size. Sticky misses barely change from day to day, so the top is small and the ratio is small.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "box": "bs",
+       "x": 140,
+       "y": 280,
+       "w": 520,
+       "h": 100,
+       "text": "sticky → small top → small DW",
+       "size": 24,
+       "sub": "jumpy → big top → big DW",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same misses, different order",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's compute one. Here are six leftovers: two, one, a half, minus a half, minus one, minus two. They drift downhill.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same six misses, in two orders",
+       "size": 26
+      },
+      {
+       "chart": "l",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 260,
+       "title": "drifting order",
+       "xd": [
+        0.4,
+        6.6
+       ],
+       "yd": [
+        -2.8,
+        2.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 40,
+       "pb": 14
+      },
+      {
+       "bars": "lb",
+       "chart": "l",
+       "data": [
+        [
+         1,
+         2,
+         "2"
+        ],
+        [
+         2,
+         1,
+         "1"
+        ],
+        [
+         3,
+         0.5,
+         "0.5"
+        ],
+        [
+         4,
+         -0.5,
+         "−0.5"
+        ],
+        [
+         5,
+         -1,
+         "−1"
+        ],
+        [
+         6,
+         -2,
+         "−2"
+        ]
+       ],
+       "bw": 30,
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "Now the very same six numbers, shuffled so they flip sign every day: two, minus two, one, minus one, a half, minus a half.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 260,
+       "title": "zig-zag order",
+       "xd": [
+        0.4,
+        6.6
+       ],
+       "yd": [
+        -2.8,
+        2.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 40,
+       "pb": 14
+      },
+      {
+       "bars": "rb",
+       "chart": "r",
+       "data": [
+        [
+         1,
+         2,
+         "2"
+        ],
+        [
+         2,
+         -2,
+         "−2"
+        ],
+        [
+         3,
+         1,
+         "1"
+        ],
+        [
+         4,
+         -1,
+         "−1"
+        ],
+        [
+         5,
+         0.5,
+         "0.5"
+        ],
+        [
+         6,
+         -0.5,
+         "−0.5"
+        ]
+       ],
+       "bw": 30,
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "The bottom of the ratio is identical for both: ten and a half. So which one has the smaller Durbin-Watson? Pause and decide.",
+     "speak": "The bottom of the ratio is identical for both: ten and a half. So which one has the smaller Durbin Watson? Pause and decide.",
+     "ask": {
+      "q": "Same six misses. Which order gives the smaller Durbin-Watson: drifting or zig-zag?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "bt",
+       "x": 400,
+       "y": 365,
+       "text": "bottom for both: 4 + 1 + 0.25 + 0.25 + 1 + 4 = 10.5",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The drifting one. Its day-to-day changes are small, adding to three and a half, so DW is 0.33, close to zero. The zig-zag's changes add to 32.25, so DW is 3.07, close to four.",
+     "speak": "The drifting one. Its day-to-day changes are small, adding to three and a half, so D W is nought point three three, close to zero. The zig-zag's changes add to 32 point two five, so D W is 3 point nought seven, close to four.",
+     "do": [
+      {
+       "hide": "bt"
+      },
+      {
+       "box": "ld",
+       "x": 50,
+       "y": 350,
+       "w": 320,
+       "h": 70,
+       "text": "3.5 ÷ 10.5 = 0.33",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "rd",
+       "x": 430,
+       "y": 350,
+       "w": 320,
+       "h": 70,
+       "text": "32.25 ÷ 10.5 = 3.07",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Same misses, same size. Only the order changed, and that's exactly what Durbin-Watson reads.",
+     "speak": "Same misses, same size. Only the order changed, and that's exactly what Durbin Watson reads.",
+     "do": [
+      {
+       "pulse": "ld"
+      },
+      {
+       "pulse": "rd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The 0 to 4 scale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does two mean no stickiness? Open up the top. Each squared change splits into three pieces.",
+     "do": [
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "(eₜ − eₜ₋₁)² = ",
+         "l"
+        ],
+        [
+         "eₜ²",
+         "a"
+        ],
+        [
+         " − 2 eₜ eₜ₋₁",
+         "cross",
+         null,
+         true
+        ],
+        [
+         " + eₜ₋₁²",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The two squares just repeat the bottom of the ratio, twice over. The middle piece is the cross term. If neighbours share a sign, it's positive, and it shrinks the top.",
+     "do": [
+      {
+       "hl": "x",
+       "part": [
+        "a",
+        "b"
+       ],
+       "tone": "blue"
+      },
+      {
+       "reveal": "x",
+       "part": "cross"
+      },
+      {
+       "hl": "x",
+       "part": "cross",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add it all up and you get a neat shortcut. Durbin-Watson is about two times one minus rho hat, where rho hat is the lag-one autocorrelation: how strongly each leftover tracks the one before.",
+     "speak": "Add it all up and you get a neat shortcut. Durbin Watson is about two times one minus rho hat, where rho hat is the lag-one autocorrelation: how strongly each leftover tracks the one before.",
+     "do": [
+      {
+       "hl": "x"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 140,
+       "size": 40,
+       "tone": "amber",
+       "parts": [
+        [
+         "DW ≈ 2(1 − ρ̂)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the scale runs from nought to four. No stickiness, rho zero, gives two. Very sticky, rho near one, gives nearly zero. Misses that flip sign every time push it toward four.",
+     "do": [
+      {
+       "line": "ax",
+       "points": [
+        [
+         100,
+         290
+        ],
+        [
+         700,
+         290
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "t0",
+       "points": [
+        [
+         100,
+         280
+        ],
+        [
+         100,
+         300
+        ]
+       ]
+      },
+      {
+       "line": "t2",
+       "points": [
+        [
+         400,
+         280
+        ],
+        [
+         400,
+         300
+        ]
+       ]
+      },
+      {
+       "line": "t4",
+       "points": [
+        [
+         700,
+         280
+        ],
+        [
+         700,
+         300
+        ]
+       ]
+      },
+      {
+       "note": "n0",
+       "x": 100,
+       "y": 260,
+       "text": "0",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 260,
+       "text": "2",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "n4",
+       "x": 700,
+       "y": 260,
+       "text": "4",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "note": "m0",
+       "x": 120,
+       "y": 330,
+       "text": "sticky, ρ̂ → 1",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "m2",
+       "x": 400,
+       "y": 330,
+       "text": "no stickiness, ρ̂ = 0",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "m4",
+       "x": 680,
+       "y": 330,
+       "text": "flip-flop, ρ̂ → −1",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "In practice, a value roughly between 1.5 and 2.5 is usually read as fine. The exact cut-offs depend on the sample size and come from a Durbin-Watson table.",
+     "speak": "In practice, a value roughly between 1 point five and 2 point five is usually read as fine. The exact cut-offs depend on the sample size and come from a Durbin Watson table.",
+     "do": [
+      {
+       "note": "ok",
+       "x": 400,
+       "y": 395,
+       "text": "rough rule: 1.5 to 2.5 looks fine (exact values: DW tables)",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why sticky flatters the p-value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the key question. Why does stickiness make a p-value look too good, rather than just a bit messy?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why sticky misses make p-values look too good",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Picture asking the same person the same question five hundred times. You don't have five hundred opinions. You have one opinion, repeated, dressed up as a big survey.",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 40,
+       "y": 80,
+       "s": 1.0,
+       "label": "500 answers…"
+      },
+      {
+       "icon": "pe",
+       "name": "person",
+       "x": 220,
+       "y": 80,
+       "s": 1.0,
+       "label": "…from one person"
+      }
+     ]
+    },
+    {
+     "say": "Sticky days are like that. Neighbouring days mostly echo the same miss. But the textbook formula treats every row as fresh, independent evidence, and it divides by the full row count.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 80,
+       "text": "formula counts every row",
+       "size": 22,
+       "sub": "as fresh evidence",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the standard error comes out too small. The t-statistic, the slope divided by that error, comes out too big. And the p-value comes out too small: too impressive.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 240,
+       "w": 200,
+       "h": 70,
+       "text": "SE too small",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "c3",
+       "x": 300,
+       "y": 240,
+       "w": 200,
+       "h": 70,
+       "text": "t too big",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "c4",
+       "x": 560,
+       "y": 240,
+       "w": 200,
+       "h": 70,
+       "text": "p too small",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's the mirror image of multiple testing. There, you overcount how many chances you took. Here, you overcount how much independent evidence you have.",
+     "do": [
+      {
+       "note": "mt",
+       "x": 400,
+       "y": 370,
+       "text": "multiple testing overcounts chances; stickiness overcounts evidence",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Effective sample size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "We can put a number on how much evidence you really have. It's called the effective sample size.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 50,
+       "size": 36,
+       "parts": [
+        [
+         "n_eff ≈ ",
+         "l",
+         "green"
+        ],
+        [
+         "n",
+         "n"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "(1 − ρ̂) ÷ (1 + ρ̂)",
+         "f",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Start from n, the number of rows. Then multiply by a shrink factor. One minus rho, over one plus rho. With no stickiness, rho is zero and the factor is one: every row counts.",
+     "do": [
+      {
+       "reveal": "n",
+       "part": "f"
+      },
+      {
+       "hl": "n",
+       "part": "f",
+       "tone": "amber"
+      },
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 95,
+       "w": 440,
+       "h": 320,
+       "title": "share of rows that count",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "DW 0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "kc",
+       "chart": "k",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.05,
+         0.0127
+        ],
+        [
+         0.1,
+         0.0256
+        ],
+        [
+         0.15,
+         0.039
+        ],
+        [
+         0.2,
+         0.0526
+        ],
+        [
+         0.25,
+         0.0667
+        ],
+        [
+         0.3,
+         0.0811
+        ],
+        [
+         0.35,
+         0.0959
+        ],
+        [
+         0.4,
+         0.1111
+        ],
+        [
+         0.45,
+         0.1268
+        ],
+        [
+         0.5,
+         0.1429
+        ],
+        [
+         0.55,
+         0.1594
+        ],
+        [
+         0.6,
+         0.1765
+        ],
+        [
+         0.65,
+         0.194
+        ],
+        [
+         0.7,
+         0.2121
+        ],
+        [
+         0.75,
+         0.2308
+        ],
+        [
+         0.8,
+         0.25
+        ],
+        [
+         0.85,
+         0.2698
+        ],
+        [
+         0.9,
+         0.2903
+        ],
+        [
+         0.95,
+         0.3115
+        ],
+        [
+         1.0,
+         0.3333
+        ],
+        [
+         1.05,
+         0.3559
+        ],
+        [
+         1.1,
+         0.3793
+        ],
+        [
+         1.15,
+         0.4035
+        ],
+        [
+         1.2,
+         0.4286
+        ],
+        [
+         1.25,
+         0.4545
+        ],
+        [
+         1.3,
+         0.4815
+        ],
+        [
+         1.35,
+         0.5094
+        ],
+        [
+         1.4,
+         0.5385
+        ],
+        [
+         1.45,
+         0.5686
+        ],
+        [
+         1.5,
+         0.6
+        ],
+        [
+         1.55,
+         0.6327
+        ],
+        [
+         1.6,
+         0.6667
+        ],
+        [
+         1.65,
+         0.7021
+        ],
+        [
+         1.7,
+         0.7391
+        ],
+        [
+         1.75,
+         0.7778
+        ],
+        [
+         1.8,
+         0.8182
+        ],
+        [
+         1.85,
+         0.8605
+        ],
+        [
+         1.9,
+         0.9048
+        ],
+        [
+         1.95,
+         0.9512
+        ],
+        [
+         2.0,
+         1.0
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "As Durbin-Watson falls below two, the share of rows that really count drops fast. It's a rule of thumb, but a telling one.",
+     "speak": "As Durbin Watson falls below two, the share of rows that really count drops fast. It's a rule of thumb, but a telling one.",
+     "do": [
+      {
+       "hl": "n"
+      }
+     ]
+    },
+    {
+     "say": "An example from the lesson. Five hundred days, Durbin-Watson of one. Rho is 0.5, so the factor is 0.5 over 1.5, a third. About 167 days of real evidence.",
+     "speak": "An example from the lesson. Five hundred days, Durbin Watson of one. Rho is nought point five, so the factor is nought point five over 1 point five, a third. About 167 days of real evidence.",
+     "do": [
+      {
+       "dot": "k1",
+       "chart": "k",
+       "at": [
+        1.0,
+        0.3333333333333333
+       ],
+       "text": "DW 1.0: a third",
+       "dx": 6,
+       "dy": -22,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "box": "e1",
+       "x": 510,
+       "y": 120,
+       "w": 260,
+       "h": 110,
+       "text": "n = 500, DW = 1.0",
+       "size": 22,
+       "sub": "ρ̂ = 0.5",
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 510,
+       "y": 260,
+       "w": 260,
+       "h": 110,
+       "text": "500 × 0.5 ÷ 1.5",
+       "size": 22,
+       "sub": "≈ 167 days",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A p-value of 0.01",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's main scenario. A researcher regresses tomorrow's FX return for a currency pair on a yield-spread signal: the gap between two countries' interest rates.",
+     "speak": "Now the lesson's main scenario. A researcher regresses tomorrow's F X return for a currency pair on a yield-spread signal: the gap between two countries' interest rates.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the worked scenario",
+       "size": 26
+      },
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 50,
+       "y": 75,
+       "s": 0.9,
+       "label": "FX pair"
+      },
+      {
+       "box": "s1",
+       "x": 200,
+       "y": 80,
+       "w": 560,
+       "h": 80,
+       "text": "tomorrow's return ~ today's yield spread",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two years of daily data, about five hundred days. The slope comes back with a p-value of 0.01. Way past the usual five percent bar. It looks like a discovery.",
+     "speak": "Two years of daily data, about five hundred days. The slope comes back with a p-value of nought point nought one. Way past the usual five percent bar. It looks like a discovery.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 200,
+       "y": 180,
+       "w": 560,
+       "h": 80,
+       "text": "500 days · p = 0.01",
+       "size": 22,
+       "sub": "looks like a discovery",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then the house rule kicks in, and the researcher checks the leftovers. Durbin-Watson comes back at 0.6. Roughly how many independent days of evidence does this sample really carry? Pause and work it out.",
+     "speak": "Then the house rule kicks in, and the researcher checks the leftovers. Durbin Watson comes back at nought point six. Roughly how many independent days of evidence does this sample really carry? Pause and work it out.",
+     "ask": {
+      "q": "500 days, Durbin-Watson 0.6. How many independent days of evidence?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "s3",
+       "x": 200,
+       "y": 280,
+       "w": 560,
+       "h": 80,
+       "text": "Durbin-Watson = 0.6",
+       "size": 22,
+       "sub": "how many independent days?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About 88. Rho is one minus 0.6 over two, so 0.7. The factor is 0.3 over 1.7. And 500 times that is about 88.",
+     "speak": "About 88. Rho is one minus nought point six over two, so nought point seven. The factor is nought point three over 1 point seven. And 500 times that is about 88.",
+     "do": [
+      {
+       "hide": "s1"
+      },
+      {
+       "hide": "s2"
+      },
+      {
+       "hide": "s3"
+      },
+      {
+       "hide": "g"
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "ρ̂ ≈ 1 − 0.6/2 = 0.7",
+         "a",
+         "blue"
+        ],
+        [
+         "   →   ",
+         "ar"
+        ],
+        [
+         "500 × 0.3/1.7 ≈ 88",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "chart": "v",
+       "x": 160,
+       "y": 140,
+       "w": 480,
+       "h": 270,
+       "title": "days of evidence",
+       "xd": [
+        0.3,
+        2.7
+       ],
+       "yd": [
+        0,
+        560
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         250,
+         "250"
+        ],
+        [
+         500,
+         "500"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "rows"
+        ],
+        [
+         2,
+         "independent"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "vb",
+       "chart": "v",
+       "data": [
+        [
+         1,
+         500,
+         "500",
+         "blue"
+        ],
+        [
+         2,
+         88,
+         "≈ 88",
+         "amber"
+        ]
+       ],
+       "bw": 90,
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Why so sticky? A yield spread changes slowly, so when the model is wrong, it stays wrong in the same direction for a stretch.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 430,
+       "text": "slow signal → slow-moving misses",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What 88 does to the t-stat",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's what that does. The textbook standard error shrinks with the square root of the row count. Using 500 rows instead of 88 makes it smaller by the square root of 500 over 88: about 2.4 times.",
+     "speak": "Here's what that does. The textbook standard error shrinks with the square root of the row count. Using 500 rows instead of 88 makes it smaller by the square root of 500 over 88: about 2 point four times.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "rough arithmetic: what 88 does to the t-stat",
+       "size": 26
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "√(500 ÷ 88) ≈ ",
+         "a"
+        ],
+        [
+         "2.4",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A p-value of 0.01 needs a t-statistic of about 2.58. Divide by 2.4 and you get about 1.1. That's a p-value somewhere near 0.28. As rough as this is, it's nowhere near 0.01.",
+     "speak": "A p-value of nought point nought one needs a t-statistic of about 2 point five eight. Divide by 2 point four and you get about 1 point one. That's a p-value somewhere near nought point two eight. As rough as this is, it's nowhere near nought point nought one.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 180,
+       "w": 300,
+       "h": 100,
+       "text": "t ≈ 2.58",
+       "size": 24,
+       "sub": "p = 0.01 (as printed)",
+       "tone": "red"
+      },
+      {
+       "box": "t2",
+       "x": 440,
+       "y": 180,
+       "w": 300,
+       "h": 100,
+       "text": "t ≈ 2.58 ÷ 2.4 ≈ 1.1",
+       "size": 22,
+       "sub": "p ≈ 0.28 (rough)",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "t1",
+        "t2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "hc",
+       "x": 400,
+       "y": 165,
+       "text": "count the evidence honestly",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The proper fix doesn't use the rule of thumb. It uses Newey-West standard errors, also called HAC: built to stay honest when misses are sticky and their spread changes.",
+     "speak": "The proper fix doesn't use the rule of thumb. It uses Newey West standard errors, also called H A C: built to stay honest when misses are sticky and their spread changes.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 70,
+       "text": "the proper fix: Newey-West (HAC) standard errors",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Notice what didn't change: the slope itself. It might still be a fair read of direction. The confidence was manufactured by the stickiness, not earned by the data.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 418,
+       "text": "slope unchanged; the certainty was the fake part",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. The recipe: rho is one minus DW over two. Then multiply the rows by one minus rho, over one plus rho.",
+     "speak": "Your turn. The recipe: rho is one minus D W over two. Then multiply the rows by one minus rho, over one plus rho.",
+     "do": [
+      {
+       "eq": "rc",
+       "x": 400,
+       "y": 44,
+       "size": 28,
+       "parts": [
+        [
+         "ρ̂ ≈ 1 − DW/2",
+         "a",
+         "blue"
+        ],
+        [
+         "  ·  ",
+         "g"
+        ],
+        [
+         "n_eff ≈ n(1 − ρ̂)/(1 + ρ̂)",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Three years of daily data: 750 rows, and Durbin-Watson of 1.2. Rho is 0.4. How many effective days? Pause and work it out.",
+     "speak": "Three years of daily data: 750 rows, and Durbin Watson of 1 point two. Rho is nought point four. How many effective days? Pause and work it out.",
+     "ask": {
+      "q": "750 rows, Durbin-Watson 1.2, so rho is 0.4. How many effective days?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 90,
+       "w": 360,
+       "h": 90,
+       "text": "n = 750, DW = 1.2",
+       "size": 22,
+       "sub": "ρ̂ = 0.4",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "750 times 0.6 over 1.4. About 321 days. Under half the rows.",
+     "speak": "750 times nought point six over 1 point four. About 321 days. Under half the rows.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 440,
+       "y": 90,
+       "w": 320,
+       "h": 90,
+       "text": "750 × 0.6 ÷ 1.4",
+       "size": 22,
+       "sub": "≈ 321 days",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Four years, a thousand rows, Durbin-Watson 0.8. Rho is 0.6, and a thousand times 0.4 over 1.6 is 250. A quarter of the rows.",
+     "speak": "Four years, a thousand rows, Durbin Watson nought point eight. Rho is nought point six, and a thousand times nought point four over 1 point six is 250. A quarter of the rows.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 40,
+       "y": 200,
+       "w": 360,
+       "h": 90,
+       "text": "n = 1000, DW = 0.8",
+       "size": 22,
+       "sub": "ρ̂ = 0.6",
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 440,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "1000 × 0.4 ÷ 1.6",
+       "size": 22,
+       "sub": "= 250 days",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One year, 260 rows, Durbin-Watson 0.5. Rho is 0.75, the factor is about 0.14, and that's about 37 days. A whole year of rows carries the evidence of about seven weeks of independent trading.",
+     "speak": "One year, 260 rows, Durbin Watson nought point five. Rho is nought point seven five, the factor is about nought point one four, and that's about 37 days. A whole year of rows carries the evidence of about seven weeks of independent trading.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 40,
+       "y": 310,
+       "w": 360,
+       "h": 90,
+       "text": "n = 260, DW = 0.5",
+       "size": 22,
+       "sub": "ρ̂ = 0.75",
+       "tone": "blue"
+      },
+      {
+       "box": "a3",
+       "x": 440,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "260 × 0.25 ÷ 1.75",
+       "size": 22,
+       "sub": "≈ 37 days: 7 weeks",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slope fine, confidence fake",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A question from the lesson. A regression fails Durbin-Watson but passes the other two tests cleanly. Is its slope necessarily wrong? Pause and decide.",
+     "speak": "A question from the lesson. A regression fails Durbin Watson but passes the other two tests cleanly. Is its slope necessarily wrong? Pause and decide.",
+     "ask": {
+      "q": "A regression fails Durbin-Watson but passes the other two. Is the slope itself wrong?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "fails Durbin-Watson, passes the rest",
+       "size": 26
+      },
+      {
+       "box": "q",
+       "x": 120,
+       "y": 80,
+       "w": 560,
+       "h": 80,
+       "text": "is the slope itself wrong?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No. The slope comes from one thing only: making the squared misses as small as possible. That calculation assumes nothing about stickiness, spread or shape.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 210,
+       "size": 34,
+       "parts": [
+        [
+         "β̂ = Cov(X, Y) ÷ Var(X)",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "bn",
+       "x": 400,
+       "y": 255,
+       "text": "no promise about the leftovers needed",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What breaks is the machine that turns the spread of the leftovers into confidence about the slope. So you fix the inference, not the coefficient.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 60,
+       "y": 300,
+       "w": 320,
+       "h": 100,
+       "text": "keep the slope",
+       "size": 22,
+       "sub": "still a fair estimate",
+       "tone": "green"
+      },
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 300,
+       "w": 320,
+       "h": 100,
+       "text": "redo the confidence",
+       "size": 22,
+       "sub": "robust standard errors",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Breusch-Pagan: a wobbly scale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Second test. Imagine a bathroom scale that's accurate to an ounce for light things, but wobbles by a whole pound for heavy ones.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does the size of the miss depend on where you are?",
+       "size": 24
+      },
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 40,
+       "y": 90,
+       "s": 1.0,
+       "label": "one sticker, ± 1 oz?"
+      }
+     ]
+    },
+    {
+     "say": "One margin-of-error sticker on that scale would mislead you for heavy objects. That's the problem of a changing spread. Its long name is heteroskedasticity.",
+     "do": [
+      {
+       "box": "hk",
+       "x": 30,
+       "y": 250,
+       "w": 200,
+       "h": 110,
+       "text": "changing spread",
+       "size": 20,
+       "sub": "heteroskedasticity",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's what it looks like: leftovers plotted against the fitted value. Tight on the left, fanning out on the right.",
+     "do": [
+      {
+       "chart": "f",
+       "x": 250,
+       "y": 75,
+       "w": 520,
+       "h": 345,
+       "title": "leftovers vs fitted value (simulated)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -3.8,
+        3.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -3,
+         "−3"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "+3"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "small"
+        ],
+        [
+         10,
+         "large"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "gap": "fg",
+       "chart": "f",
+       "top": [
+        [
+         0,
+         0.165
+        ],
+        [
+         1,
+         0.495
+        ],
+        [
+         2,
+         0.825
+        ],
+        [
+         3,
+         1.155
+        ],
+        [
+         4,
+         1.485
+        ],
+        [
+         5,
+         1.815
+        ],
+        [
+         6,
+         2.145
+        ],
+        [
+         7,
+         2.475
+        ],
+        [
+         8,
+         2.805
+        ],
+        [
+         9,
+         3.135
+        ],
+        [
+         10,
+         3.465
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         -0.165
+        ],
+        [
+         1,
+         -0.495
+        ],
+        [
+         2,
+         -0.825
+        ],
+        [
+         3,
+         -1.155
+        ],
+        [
+         4,
+         -1.485
+        ],
+        [
+         5,
+         -1.815
+        ],
+        [
+         6,
+         -2.145
+        ],
+        [
+         7,
+         -2.475
+        ],
+        [
+         8,
+         -2.805
+        ],
+        [
+         9,
+         -3.135
+        ],
+        [
+         10,
+         -3.465
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.16
+      },
+      {
+       "series": "fs",
+       "chart": "f",
+       "pts": [
+        [
+         0.2,
+         0.127
+        ],
+        [
+         0.404,
+         -0.08
+        ],
+        [
+         0.609,
+         0.134
+        ],
+        [
+         0.813,
+         0.199
+        ],
+        [
+         1.017,
+         0.045
+        ],
+        [
+         1.221,
+         0.637
+        ],
+        [
+         1.426,
+         -0.252
+        ],
+        [
+         1.63,
+         0.529
+        ],
+        [
+         1.834,
+         -0.072
+        ],
+        [
+         2.038,
+         -0.535
+        ],
+        [
+         2.243,
+         -0.408
+        ],
+        [
+         2.447,
+         -0.285
+        ],
+        [
+         2.651,
+         -0.308
+        ],
+        [
+         2.855,
+         0.725
+        ],
+        [
+         3.06,
+         0.027
+        ],
+        [
+         3.264,
+         -0.718
+        ],
+        [
+         3.468,
+         -0.672
+        ],
+        [
+         3.672,
+         1.273
+        ],
+        [
+         3.877,
+         0.692
+        ],
+        [
+         4.081,
+         -3.273
+        ],
+        [
+         4.285,
+         0.026
+        ],
+        [
+         4.489,
+         -0.584
+        ],
+        [
+         4.694,
+         -0.748
+        ],
+        [
+         4.898,
+         1.228
+        ],
+        [
+         5.102,
+         -0.216
+        ],
+        [
+         5.306,
+         0.969
+        ],
+        [
+         5.511,
+         -1.943
+        ],
+        [
+         5.715,
+         -2.055
+        ],
+        [
+         5.919,
+         -1.25
+        ],
+        [
+         6.123,
+         3.017
+        ],
+        [
+         6.328,
+         1.203
+        ],
+        [
+         6.532,
+         -3.268
+        ],
+        [
+         6.736,
+         2.826
+        ],
+        [
+         6.94,
+         2.674
+        ],
+        [
+         7.145,
+         3.01
+        ],
+        [
+         7.349,
+         0.339
+        ],
+        [
+         7.553,
+         -0.802
+        ],
+        [
+         7.757,
+         1.83
+        ],
+        [
+         7.962,
+         2.546
+        ],
+        [
+         8.166,
+         -1.688
+        ],
+        [
+         8.37,
+         1.493
+        ],
+        [
+         8.574,
+         0.148
+        ],
+        [
+         8.779,
+         -0.472
+        ],
+        [
+         8.983,
+         -0.389
+        ],
+        [
+         9.187,
+         2.773
+        ],
+        [
+         9.391,
+         1.097
+        ],
+        [
+         9.596,
+         -1.509
+        ],
+        [
+         9.8,
+         2.274
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1600,
+       "width": 2.2
+      }
+     ]
+    },
+    {
+     "say": "One standard error for the whole sample averages over rows that don't share the same amount of noise. It understates the uncertainty where the spread is widest.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "The squared-leftover trick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Breusch-Pagan catches this with a sly trick. A squared leftover is a rough estimate of the spread at that point. So if the spread depends on X, the squared leftovers should too.",
+     "speak": "Broysh-Pagan catches this with a sly trick. A squared leftover is a rough estimate of the spread at that point. So if the spread depends on X, the squared leftovers should too.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "regress the squared leftovers on X",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Step one: fit the normal regression and keep the leftovers. Step two: square them, and run a second regression, called the auxiliary regression, of those squares on the same X.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 80,
+       "text": "1. fit, keep the leftovers e",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 80,
+       "text": "2. regress e² on the same X",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "r1",
+        "r2"
+       ]
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "eᵢ²",
+         "e",
+         "purple"
+        ],
+        [
+         " = γ₀ + γ₁ Xᵢ + vᵢ",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step three: take that second regression's R squared, how much of the squares X can explain, and multiply by the number of rows. That's the test statistic, LM.",
+     "speak": "Step three: take that second regression's R squared, how much of the squares X can explain, and multiply by the number of rows. That's the test statistic, L M.",
+     "do": [
+      {
+       "eq": "lm",
+       "x": 400,
+       "y": 260,
+       "size": 34,
+       "parts": [
+        [
+         "LM = ",
+         "l"
+        ],
+        [
+         "n",
+         "n",
+         "blue"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "R²aux",
+         "r",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If the spread is constant, X can't predict the squares, R squared is tiny, and LM is small. Compare it with a chi-squared yardstick; with one X, the five percent line is 3.84.",
+     "speak": "If the spread is constant, X can't predict the squares, R squared is tiny, and L M is small. Compare it with a chi-squared yardstick; with one X, the five percent line is 3 point eight four.",
+     "do": [
+      {
+       "hl": "lm",
+       "part": "r",
+       "tone": "purple"
+      },
+      {
+       "box": "y",
+       "x": 40,
+       "y": 310,
+       "w": 340,
+       "h": 100,
+       "text": "constant spread",
+       "size": 22,
+       "sub": "R² tiny → LM small",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In our simulated fan, with 500 rows, R squared comes out at 0.03. 500 times 0.03 is 15. Well past 3.84: the spread changes.",
+     "speak": "In our simulated fan, with 500 rows, R squared comes out at nought point nought three. 500 times nought point nought three is 15. Well past 3 point eight four: the spread changes.",
+     "do": [
+      {
+       "hl": "lm"
+      },
+      {
+       "box": "z",
+       "x": 420,
+       "y": 310,
+       "w": 340,
+       "h": 100,
+       "text": "500 × 0.03 = 15",
+       "size": 22,
+       "sub": "> 3.84: spread changes",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A fan, or the wrong shape?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A warning from the lesson. A fan isn't always noise that changes. Sometimes the line is simply the wrong shape for the data.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a fan, or a curve forced into a line?",
+       "size": 26
+      },
+      {
+       "chart": "m",
+       "x": 40,
+       "y": 75,
+       "w": 460,
+       "h": 345,
+       "title": "a curve forced through a line (simulated)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -3.4,
+        3.4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "small"
+        ],
+        [
+         10,
+         "large"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "Force a straight line through a curve, and the leftovers bend: too high at both ends, too low in the middle. That can trip Breusch-Pagan too.",
+     "speak": "Force a straight line through a curve, and the leftovers bend: too high at both ends, too low in the middle. That can trip Broysh-Pagan too.",
+     "do": [
+      {
+       "series": "ms",
+       "chart": "m",
+       "pts": [
+        [
+         0.0,
+         2.034
+        ],
+        [
+         0.256,
+         1.902
+        ],
+        [
+         0.513,
+         1.448
+        ],
+        [
+         0.769,
+         0.61
+        ],
+        [
+         1.026,
+         1.132
+        ],
+        [
+         1.282,
+         0.737
+        ],
+        [
+         1.538,
+         0.173
+        ],
+        [
+         1.795,
+         0.361
+        ],
+        [
+         2.051,
+         0.098
+        ],
+        [
+         2.308,
+         -0.098
+        ],
+        [
+         2.564,
+         -0.347
+        ],
+        [
+         2.821,
+         -0.306
+        ],
+        [
+         3.077,
+         -0.88
+        ],
+        [
+         3.333,
+         -0.788
+        ],
+        [
+         3.59,
+         -0.992
+        ],
+        [
+         3.846,
+         -0.691
+        ],
+        [
+         4.103,
+         -0.948
+        ],
+        [
+         4.359,
+         -1.11
+        ],
+        [
+         4.615,
+         -1.311
+        ],
+        [
+         4.872,
+         -1.141
+        ],
+        [
+         5.128,
+         -1.047
+        ],
+        [
+         5.385,
+         -1.128
+        ],
+        [
+         5.641,
+         -0.546
+        ],
+        [
+         5.897,
+         -0.597
+        ],
+        [
+         6.154,
+         -1.833
+        ],
+        [
+         6.41,
+         -1.465
+        ],
+        [
+         6.667,
+         -0.768
+        ],
+        [
+         6.923,
+         -0.743
+        ],
+        [
+         7.179,
+         -0.392
+        ],
+        [
+         7.436,
+         -0.247
+        ],
+        [
+         7.692,
+         0.578
+        ],
+        [
+         7.949,
+         -0.377
+        ],
+        [
+         8.205,
+         0.071
+        ],
+        [
+         8.462,
+         1.125
+        ],
+        [
+         8.718,
+         0.859
+        ],
+        [
+         8.974,
+         1.103
+        ],
+        [
+         9.231,
+         0.945
+        ],
+        [
+         9.487,
+         0.818
+        ],
+        [
+         9.744,
+         1.74
+        ],
+        [
+         10.0,
+         2.021
+        ]
+       ],
+       "tone": "red",
+       "ms": 1500,
+       "width": 2.2
+      },
+      {
+       "series": "mm",
+       "chart": "m",
+       "pts": [
+        [
+         0.0,
+         1.949
+        ],
+        [
+         0.256,
+         1.649
+        ],
+        [
+         0.513,
+         1.365
+        ],
+        [
+         0.769,
+         1.097
+        ],
+        [
+         1.026,
+         0.844
+        ],
+        [
+         1.282,
+         0.607
+        ],
+        [
+         1.538,
+         0.387
+        ],
+        [
+         1.795,
+         0.181
+        ],
+        [
+         2.051,
+         -0.008
+        ],
+        [
+         2.308,
+         -0.181
+        ],
+        [
+         2.564,
+         -0.339
+        ],
+        [
+         2.821,
+         -0.481
+        ],
+        [
+         3.077,
+         -0.607
+        ],
+        [
+         3.333,
+         -0.718
+        ],
+        [
+         3.59,
+         -0.813
+        ],
+        [
+         3.846,
+         -0.892
+        ],
+        [
+         4.103,
+         -0.955
+        ],
+        [
+         4.359,
+         -1.002
+        ],
+        [
+         4.615,
+         -1.034
+        ],
+        [
+         4.872,
+         -1.049
+        ],
+        [
+         5.128,
+         -1.049
+        ],
+        [
+         5.385,
+         -1.034
+        ],
+        [
+         5.641,
+         -1.002
+        ],
+        [
+         5.897,
+         -0.955
+        ],
+        [
+         6.154,
+         -0.892
+        ],
+        [
+         6.41,
+         -0.813
+        ],
+        [
+         6.667,
+         -0.718
+        ],
+        [
+         6.923,
+         -0.607
+        ],
+        [
+         7.179,
+         -0.481
+        ],
+        [
+         7.436,
+         -0.339
+        ],
+        [
+         7.692,
+         -0.181
+        ],
+        [
+         7.949,
+         -0.008
+        ],
+        [
+         8.205,
+         0.181
+        ],
+        [
+         8.462,
+         0.387
+        ],
+        [
+         8.718,
+         0.607
+        ],
+        [
+         8.974,
+         0.844
+        ],
+        [
+         9.231,
+         1.097
+        ],
+        [
+         9.487,
+         1.365
+        ],
+        [
+         9.744,
+         1.649
+        ],
+        [
+         10.0,
+         1.949
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "the leftovers' average bends",
+       "lat": [
+        5,
+        -1.6
+       ],
+       "ldy": 26
+      }
+     ]
+    },
+    {
+     "say": "So always look at the picture, not just the p-value. Real changing noise fans out around a flat zero line. A wrong shape shows a curve in the middle of the cloud.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 520,
+       "y": 90,
+       "w": 250,
+       "h": 100,
+       "text": "fan, flat middle",
+       "size": 22,
+       "sub": "→ robust errors",
+       "tone": "purple"
+      },
+      {
+       "box": "w2",
+       "x": 520,
+       "y": 210,
+       "w": 250,
+       "h": 100,
+       "text": "curved middle",
+       "size": 22,
+       "sub": "→ fix the model",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fixes differ. Robust standard errors for the first. Rethinking the model's shape for the second.",
+     "do": [
+      {
+       "note": "n",
+       "x": 640,
+       "y": 360,
+       "text": "look at the scatter",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Jarque-Bera: the shape",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Third test: the overall shape. Is it a symmetric bell curve, or lopsided, with more extreme outliers than a bell would have?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "is the leftover shape a bell curve?",
+       "size": 26
+      },
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 75,
+       "w": 360,
+       "h": 270,
+       "title": "lopsided: a long left tail",
+       "xd": [
+        -5.2,
+        2.2
+       ],
+       "yd": [
+        0,
+        16
+       ],
+       "pl": 14,
+       "pb": 14
+      },
+      {
+       "bars": "hb",
+       "chart": "h",
+       "data": [
+        [
+         -4.5,
+         1,
+         "",
+         "red"
+        ],
+        [
+         -3.5,
+         1,
+         "",
+         "red"
+        ],
+        [
+         -2.5,
+         2,
+         "",
+         "red"
+        ],
+        [
+         -1.5,
+         4,
+         "",
+         "green"
+        ],
+        [
+         -0.5,
+         9,
+         "",
+         "green"
+        ],
+        [
+         0.5,
+         14,
+         "",
+         "green"
+        ],
+        [
+         1.5,
+         9,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    },
+    {
+     "say": "Two measures do the work. Skewness, S, measures lopsidedness. Negative means a long tail to the left, the side that hurts a strategy most.",
+     "do": [
+      {
+       "box": "sk",
+       "x": 430,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "S: skewness",
+       "size": 22,
+       "sub": "0 if symmetric",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Excess kurtosis, K, measures fat tails. A bell curve scores zero. Positive means more extreme values than a bell would give.",
+     "do": [
+      {
+       "box": "ku",
+       "x": 430,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "K: excess kurtosis",
+       "size": 22,
+       "sub": "0 for a bell curve",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Jarque-Bera squares both, weights them, and scales by the number of rows. A big number means not bell-shaped. The yardstick is chi-squared with two degrees of freedom; its five percent line is 5.99.",
+     "speak": "Harkay-Bera squares both, weights them, and scales by the number of rows. A big number means not bell-shaped. The yardstick is chi-squared with two degrees of freedom; its five percent line is 5 point nine nine.",
+     "do": [
+      {
+       "eq": "j",
+       "x": 400,
+       "y": 390,
+       "size": 34,
+       "parts": [
+        [
+         "JB = ",
+         "l"
+        ],
+        [
+         "(n/6)",
+         "n",
+         "amber"
+        ],
+        [
+         " (",
+         "o"
+        ],
+        [
+         "S²",
+         "s",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "K²/4",
+         "k",
+         "blue"
+        ],
+        [
+         ")",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "j",
+       "part": [
+        "s",
+        "k"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Both ingredients are already built into this project, a skewness function and an excess-kurtosis function. Jarque-Bera just points them at a regression's leftovers.",
+     "speak": "Both ingredients are already built into this project, a skewness function and an excess-kurtosis function. Harkay-Bera just points them at a regression's leftovers.",
+     "do": [
+      {
+       "hl": "j"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why small samples care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does shape matter mostly in small samples? Because the slope is a kind of average over many rows. With enough rows, averaging smooths odd shapes into a bell anyway. That's the Central Limit Theorem.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same JB, two very different worries",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "So here's a test. Sample one: 40 rows, skew minus 0.8, excess kurtosis 1.5. Jarque-Bera is 8.0. Sample two: ten thousand rows, skew 0.05, kurtosis 0.1. Jarque-Bera is 8.3.",
+     "speak": "So here's a test. Sample one: 40 rows, skew minus nought point eight, excess kurtosis 1 point five. Harkay-Bera is 8 point nought. Sample two: ten thousand rows, skew nought point nought five, kurtosis nought point one. Harkay-Bera is 8 point three.",
+     "do": [
+      {
+       "box": "s",
+       "x": 40,
+       "y": 90,
+       "w": 340,
+       "h": 130,
+       "text": "n = 40",
+       "size": 22,
+       "sub": "S = −0.8, K = 1.5 → JB 8.0",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 90,
+       "w": 340,
+       "h": 130,
+       "text": "n = 10,000",
+       "size": 22,
+       "sub": "S = 0.05, K = 0.1 → JB 8.3",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Both pass the 5.99 line, so both reject a bell. Which one should actually worry you? Pause and decide.",
+     "speak": "Both pass the 5 point nine nine line, so both reject a bell. Which one should actually worry you? Pause and decide.",
+     "ask": {
+      "q": "JB 8.0 on 40 rows, or JB 8.3 on 10,000 rows: which should worry you more?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 260,
+       "text": "both above 5.99. Which one matters?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The forty-row one. Its shape is really lopsided, and forty rows is too few for averaging to rescue the p-value. The big sample is almost perfectly bell-shaped. It only fails because Jarque-Bera grows with n.",
+     "speak": "The forty-row one. Its shape is really lopsided, and forty rows is too few for averaging to rescue the p-value. The big sample is almost perfectly bell-shaped. It only fails because Harkay-Bera grows with n.",
+     "do": [
+      {
+       "sub": "s",
+       "text": "S = −0.8, K = 1.5: worry"
+      },
+      {
+       "sub": "b",
+       "text": "tiny shape, huge n: fine"
+      },
+      {
+       "box": "v",
+       "x": 120,
+       "y": 300,
+       "w": 560,
+       "h": 100,
+       "text": "read S and K themselves, not just reject / pass",
+       "size": 22,
+       "sub": "and weight it by how small the sample is",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And remember: a trading sample often has far fewer independent rows than it looks. That's exactly when you're tempted to trust it.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Fixing what fails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "When a test flags a problem, there's a standard fix for each. None of them throws the slope away.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a fix for each failure",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Sticky misses: use Newey-West standard errors, or add lagged terms to the model that soak up the stickiness.",
+     "speak": "Sticky misses: use Newey West standard errors, or add lagged terms to the model that soak up the stickiness.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "Durbin-Watson",
+       "size": 22,
+       "sub": "sticky",
+       "tone": "blue"
+      },
+      {
+       "box": "df",
+       "x": 290,
+       "y": 80,
+       "w": 470,
+       "h": 90,
+       "text": "Newey-West (HAC) errors",
+       "size": 22,
+       "sub": "or add lagged terms",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "d",
+        "df"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Changing spread: use White's robust standard errors, or model the variance directly. A GARCH model is the time-series version of exactly this.",
+     "speak": "Changing spread: use White's robust standard errors, or model the variance directly. A garch model is the time-series version of exactly this.",
+     "do": [
+      {
+       "box": "p",
+       "x": 40,
+       "y": 190,
+       "w": 220,
+       "h": 90,
+       "text": "Breusch-Pagan",
+       "size": 22,
+       "sub": "fanning",
+       "tone": "purple"
+      },
+      {
+       "box": "pf",
+       "x": 290,
+       "y": 190,
+       "w": 470,
+       "h": 90,
+       "text": "White robust errors",
+       "size": 22,
+       "sub": "or model the variance (GARCH)",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "p",
+        "pf"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Lopsided shape in a small sample: get more independent data, use a bootstrap that resamples the data instead of assuming a shape, or report the result with a clear caveat.",
+     "do": [
+      {
+       "box": "j",
+       "x": 40,
+       "y": 300,
+       "w": 220,
+       "h": 90,
+       "text": "Jarque-Bera",
+       "size": 22,
+       "sub": "lopsided",
+       "tone": "red"
+      },
+      {
+       "box": "jf",
+       "x": 290,
+       "y": 300,
+       "w": 470,
+       "h": 90,
+       "text": "more data, or bootstrap",
+       "size": 22,
+       "sub": "or report with a caveat",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "j",
+        "jf"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Run all three before you quote the p-value to anyone, including yourself. They're a gate before trust, not a post-mortem.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 420,
+       "text": "a pre-trust gate, not a post-mortem",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "These fixes went straight into finance. Regress next month's return on a signal, and returns break both promises. Volatility clusters, and overlapping returns make neighbouring misses stick together.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a t-statistic of 3 that isn't",
+       "size": 26
+      },
+      {
+       "box": "o",
+       "x": 120,
+       "y": 80,
+       "w": 560,
+       "h": 80,
+       "text": "a 3-month return, measured every month",
+       "size": 22,
+       "sub": "neighbouring misses overlap",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1980, Halbert White gave standard errors that survive a changing spread.",
+     "do": [
+      {
+       "box": "w",
+       "x": 40,
+       "y": 200,
+       "w": 230,
+       "h": 110,
+       "text": "1980 · White",
+       "size": 22,
+       "sub": "changing spread",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The same year, Lars Hansen and Robert Hodrick, testing whether forward exchange rates predict future spot rates, built errors for overlapping horizons.",
+     "do": [
+      {
+       "box": "h",
+       "x": 285,
+       "y": 200,
+       "w": 230,
+       "h": 110,
+       "text": "1980 · Hansen-Hodrick",
+       "size": 19,
+       "sub": "overlapping, forward FX",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1987, Whitney Newey and Kenneth West gave a general version that handles both problems at once.",
+     "do": [
+      {
+       "box": "n",
+       "x": 530,
+       "y": 200,
+       "w": 230,
+       "h": 110,
+       "text": "1987 · Newey-West",
+       "size": 22,
+       "sub": "both at once",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Newey-West errors became standard in return-predictability work. On a desk today, the leftovers get checked first, and the p-value you report is the robust one.",
+     "speak": "Newey West errors became standard in return-predictability work. On a desk today, the leftovers get checked first, and the p-value you report is the robust one.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 370,
+       "text": "today: check the leftovers, report the robust p-value",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two more traps",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two more traps from the lesson. First: a Durbin-Watson near two does not mean the model is fine.",
+     "speak": "Two more traps from the lesson. First: a Durbin Watson near two does not mean the model is fine.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two more traps",
+       "size": 26
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 110,
+       "text": "DW ≈ 2 only rules out lag-1 stickiness",
+       "size": 20,
+       "sub": "a weekly pattern at lag 5 can still hide; spread and shape are separate",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It only checks one day back. A weekly pattern, five days back, can slip straight past it. And it says nothing about spread or shape. One check passed, not an all clear.",
+     "do": [
+      {
+       "pulse": "a"
+      }
+     ]
+    },
+    {
+     "say": "Second, and bigger: all three tests run on the same data the model was fitted on. Passing them means the in-sample p-value is honestly computed. That's all.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 110,
+       "text": "all three pass = the in-sample p-value is honest",
+       "size": 20,
+       "sub": "not that the link holds on data the model never saw",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A model can have perfect leftovers and still fail completely on new data. You need both checks: honest diagnostics, and an out-of-sample test.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "diagnostics and out-of-sample answer different questions",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A colleague brings you 0.01",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put it together. A colleague brings you the 500-day regression with a p-value of 0.01. Durbin-Watson is 0.6, Breusch-Pagan is unremarkable, Jarque-Bera shows mild skew.",
+     "speak": "Let's put it together. A colleague brings you the 500-day regression with a p-value of nought point nought one. Durbin Watson is nought point six, Broysh-Pagan is unremarkable, Harkay-Bera shows mild skew.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what do you tell them?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Option A: go ahead, two of three pass. Option B: drop it, it's fake. Option C: redo the inference with Newey-West, and if anything survives, test it out of sample. Option D: quote it with a caveat and move on. Pause and choose.",
+     "speak": "Option A: go ahead, two of three pass. Option B: drop it, it's fake. Option C: redo the inference with Newey West, and if anything survives, test it out of sample. Option D: quote it with a caveat and move on. Pause and choose.",
+     "ask": {
+      "q": "A: go ahead. B: drop it. C: Newey-West, then out of sample. D: caveat and move on. Which?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "A",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 90,
+       "text": "A. go ahead",
+       "size": 22,
+       "sub": "two of three passed"
+      },
+      {
+       "box": "B",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 90,
+       "text": "B. drop it",
+       "size": 22,
+       "sub": "the diagnostics failed"
+      },
+      {
+       "box": "C",
+       "x": 40,
+       "y": 185,
+       "w": 345,
+       "h": 90,
+       "text": "C. Newey-West, then",
+       "size": 22,
+       "sub": "out-of-sample test"
+      },
+      {
+       "box": "D",
+       "x": 415,
+       "y": 185,
+       "w": 345,
+       "h": 90,
+       "text": "D. caveat it",
+       "size": 22,
+       "sub": "and move on"
+      }
+     ]
+    },
+    {
+     "say": "C. One failure is enough to sink A: 500 rows were really about 88. B throws away a slope that may be fine. D is honest, but doesn't say how much the evidence shrinks.",
+     "do": [
+      {
+       "cross": "A"
+      },
+      {
+       "cross": "B"
+      },
+      {
+       "dim": "D"
+      },
+      {
+       "pulse": "C"
+      }
+     ]
+    },
+    {
+     "say": "The lesson simulated exactly this setup, with no real link between the signal and returns. The textbook test called the slope significant in about two samples out of five. Newey-West cut that to about one in nine.",
+     "speak": "The lesson simulated exactly this setup, with no real link between the signal and returns. The textbook test called the slope significant in about two samples out of five. Newey West cut that to about one in nine.",
+     "do": [
+      {
+       "chart": "q",
+       "x": 160,
+       "y": 285,
+       "w": 480,
+       "h": 150,
+       "title": "false 'significant' slopes (lesson's simulation)",
+       "xd": [
+        0.3,
+        2.7
+       ],
+       "yd": [
+        0,
+        0.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "40%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "textbook"
+        ],
+        [
+         2,
+         "Newey-West"
+        ]
+       ],
+       "pl": 50,
+       "pb": 22
+      },
+      {
+       "bars": "qb",
+       "chart": "q",
+       "data": [
+        [
+         1,
+         0.4,
+         "2 in 5",
+         "red"
+        ],
+        [
+         2,
+         0.111,
+         "1 in 9",
+         "green"
+        ]
+       ],
+       "bw": 70,
+       "size": 17
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What about this project? The rule is real. The house research rules say: run all three diagnostics on any regression signal before trusting its p-value.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "r",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 80,
+       "text": "house rule: Durbin-Watson, Breusch-Pagan, Jarque-Bera first",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the skewness and excess-kurtosis functions the lesson mentions are in the project's metrics code. The lesson itself doesn't cite a desk test.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 70,
+       "text": "skewness + excess kurtosis: built, in the metrics code",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One ledger entry shows why the error bar matters. A volatility ratio result was first scored with Newey-West errors, at a t-statistic of about minus 3.07.",
+     "speak": "One ledger entry shows why the error bar matters. A volatility ratio result was first scored with Newey West errors, at a t-statistic of about minus 3 point nought seven.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 260,
+       "w": 340,
+       "h": 110,
+       "text": "Newey-West",
+       "size": 22,
+       "sub": "t ≈ −3.07: 'validated'",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The November 2026 re-check swapped in a block bootstrap, which resamples whole stretches of sticky days. The t-statistic shrank to about minus 2.65, it failed the multiple-testing bar, and the verdict dropped to underpowered: context only, not validated.",
+     "speak": "The November 2026 re-check swapped in a block bootstrap, which resamples whole stretches of sticky days. The t-statistic shrank to about minus 2 point six five, it failed the multiple-testing bar, and the verdict dropped to underpowered: context only, not validated.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 420,
+       "y": 260,
+       "w": 340,
+       "h": 110,
+       "text": "block bootstrap",
+       "size": 22,
+       "sub": "t ≈ −2.65: underpowered",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "v1",
+        "v2"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "same slope; a more honest error bar changed the verdict",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A regression gives a slope and a confidence claim. The slope needs no promises about the leftovers. The confidence needs three.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "slope ≠ confidence",
+       "size": 22,
+       "sub": "a failed test means fix the error bar, not the slope",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Durbin-Watson checks stickiness. About two is fine. At 0.6, rho is 0.7, and 500 rows carry the evidence of about 88.",
+     "speak": "Durbin Watson checks stickiness. About two is fine. At nought point six, rho is nought point seven, and 500 rows carry the evidence of about 88.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "DW ≈ 2(1 − ρ̂)",
+       "size": 22,
+       "sub": "DW 0.6 → ρ̂ 0.7 → 500 rows ≈ 88 independent",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Breusch-Pagan checks a fanning spread with the squared-leftover trick. Jarque-Bera checks the shape, and matters most when samples are small.",
+     "speak": "Broysh-Pagan checks a fanning spread with the squared-leftover trick. Harkay-Bera checks the shape, and matters most when samples are small.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 90,
+       "text": "LM = n × R²aux  ·  JB = (n/6)(S² + K²/4)",
+       "size": 22,
+       "sub": "fanning spread · lopsided shape (small samples)",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And passing all three only makes the in-sample p-value honest. The full lesson has the practice rounds and the drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: practice rounds, the drill, further reading",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

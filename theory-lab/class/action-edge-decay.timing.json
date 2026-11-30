@@ -1,0 +1,2311 @@
+{
+ "slug": "action-edge-decay",
+ "hash": "8e6e008c",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1368.728,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.269,
+     "Picture a smoke alarm that goes off every time you make toast."
+    ],
+    [
+     6.549,
+     7.744,
+     "It's useless."
+    ],
+    [
+     8.024,
+     11.48,
+     "You take the battery out, and then it misses the real fire."
+    ]
+   ],
+   "end": 11.48
+  },
+  {
+   "start": 12.23,
+   "sents": [
+    [
+     12.23,
+     16.71,
+     "An alarm that only goes off when the kitchen is fully ablaze is useless too."
+    ]
+   ],
+   "end": 16.71
+  },
+  {
+   "start": 17.46,
+   "sents": [
+    [
+     17.46,
+     21.748,
+     "A good alarm keeps false alarms rare and catches real fires quickly."
+    ],
+    [
+     22.028,
+     24.225,
+     "But you can't have both perfectly."
+    ],
+    [
+     24.505,
+     27.62,
+     "Lower the threshold and you get more toast alarms."
+    ],
+    [
+     27.9,
+     30.929,
+     "Raise it and real fires take longer to notice."
+    ]
+   ],
+   "end": 30.929
+  },
+  {
+   "start": 31.679,
+   "sents": [
+    [
+     31.679,
+     34.453,
+     "Watching a trading edge is the same problem."
+    ],
+    [
+     34.733,
+     38.402,
+     "An edge just means a system that wins a bit more than chance."
+    ],
+    [
+     38.682,
+     41.903,
+     "Every loss is a little smoke, and most of it is toast."
+    ]
+   ],
+   "end": 41.903
+  },
+  {
+   "start": 42.653,
+   "sents": [
+    [
+     42.653,
+     46.963,
+     "Get it wrong one way, and you abandon a good edge in its first ordinary slump."
+    ],
+    [
+     47.243,
+     53.003,
+     "Get it wrong the other way, and you keep paying for an edge that crowding or higher costs has already removed."
+    ],
+    [
+     53.283,
+     56.824,
+     "So you decide in advance how much smoke counts as a fire."
+    ]
+   ],
+   "end": 56.824
+  },
+  {
+   "start": 58.124,
+   "sents": [
+    [
+     58.124,
+     60.236,
+     "These tools came from factories."
+    ],
+    [
+     60.516,
+     66.404,
+     "A factory needs to know when a machine drifts out of tolerance, without stopping the line for every odd part."
+    ]
+   ],
+   "end": 66.404
+  },
+  {
+   "start": 67.154,
+   "sents": [
+    [
+     67.154,
+     71.079,
+     "Abraham Wald built the sequential test in the 1940s."
+    ],
+    [
+     71.359,
+     76.714,
+     "In 1954 Page built on it to make the cumulative-sum chart: CUSUM for short."
+    ]
+   ],
+   "end": 76.714
+  },
+  {
+   "start": 77.464,
+   "sents": [
+    [
+     77.464,
+     79.896,
+     "Money managers had the same problem."
+    ],
+    [
+     80.176,
+     83.419,
+     "A manager has had a bad year: fire them, or hold?"
+    ],
+    [
+     83.699,
+     86.643,
+     "A year is too short to separate skill from luck."
+    ]
+   ],
+   "end": 86.643
+  },
+  {
+   "start": 87.393,
+   "sents": [
+    [
+     87.393,
+     93.046,
+     "In 2003 Philips, Yashchin and Stein set out a CUSUM for watching managers."
+    ],
+    [
+     93.326,
+     95.673,
+     "Any trading rule works the same way."
+    ],
+    [
+     95.953,
+     100.603,
+     "The live trades are the factory's parts, and the tested win rate is the tolerance."
+    ]
+   ],
+   "end": 100.603
+  },
+  {
+   "start": 101.903,
+   "sents": [
+    [
+     101.903,
+     103.823,
+     "Here's the case we'll follow."
+    ],
+    [
+     104.103,
+     109.735,
+     "A EUR/USD system, tested at a 55% win rate on data it was not built on."
+    ],
+    [
+     110.015,
+     111.743,
+     "That's called out of sample."
+    ]
+   ],
+   "end": 111.743
+  },
+  {
+   "start": 112.493,
+   "sents": [
+    [
+     112.493,
+     116.013,
+     "Its average win is the same size as its average loss."
+    ],
+    [
+     116.293,
+     118.576,
+     "So it breaks even at 50%."
+    ],
+    [
+     118.856,
+     121.032,
+     "Anything above that makes money."
+    ]
+   ],
+   "end": 121.032
+  },
+  {
+   "start": 121.782,
+   "sents": [
+    [
+     121.782,
+     126.198,
+     "Live, it has taken 180 trades and won 88 of them."
+    ],
+    [
+     126.478,
+     128.782,
+     "That's 48.9%."
+    ],
+    [
+     129.062,
+     132.582,
+     "The first 120 trades went roughly to plan."
+    ],
+    [
+     132.862,
+     136.702,
+     "The last 60 went badly, and it has just lost seven in a row."
+    ]
+   ],
+   "end": 136.702
+  },
+  {
+   "start": 137.452,
+   "sents": [
+    [
+     137.452,
+     138.775,
+     "Is it broken?"
+    ],
+    [
+     139.055,
+     140.591,
+     "Hold that question."
+    ]
+   ],
+   "end": 140.591
+  },
+  {
+   "start": 141.891,
+   "sents": [
+    [
+     141.891,
+     144.749,
+     "Start with the streak, because it's the part that hurts."
+    ],
+    [
+     145.029,
+     148.912,
+     "Call the win rate p, and the loss rate q, which is one minus p."
+    ],
+    [
+     149.192,
+     151.453,
+     "Here q is 0.45."
+    ]
+   ],
+   "end": 151.453
+  },
+  {
+   "start": 152.203,
+   "sents": [
+    [
+     152.203,
+     157.771,
+     "A run of seven losses starting at one particular trade has probability q to the power seven."
+    ],
+    [
+     158.051,
+     162.745,
+     "That's 0.0037, about 1 in 268."
+    ],
+    [
+     163.025,
+     164.753,
+     "It sounds terrifying."
+    ]
+   ],
+   "end": 164.753
+  },
+  {
+   "start": 165.503,
+   "sents": [
+    [
+     165.503,
+     167.871,
+     "But you didn't pick the trade in advance."
+    ],
+    [
+     168.151,
+     170.753,
+     "The run could start anywhere in the record."
+    ],
+    [
+     171.033,
+     172.761,
+     "So here's the question."
+    ],
+    [
+     173.041,
+     179.953,
+     "In 180 trades at a 55% win rate, what's the chance of a run of seven or more losses somewhere?"
+    ],
+    [
+     180.233,
+     181.855,
+     "Pause and decide."
+    ]
+   ],
+   "end": 181.855,
+   "ask": {
+    "q": "At 55% wins, what's the chance of a run of 7+ losses somewhere in 180 trades?",
+    "at": 181.855,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 190.605,
+   "sents": [
+    [
+     190.605,
+     192.439,
+     "About 31%."
+    ],
+    [
+     192.719,
+     196.026,
+     "Roughly one live record in three has a run like that."
+    ],
+    [
+     196.306,
+     199.357,
+     "Over 300 trades, it's 46%."
+    ],
+    [
+     199.637,
+     203.093,
+     "The drawdowns lesson shows the short recursion behind it."
+    ]
+   ],
+   "end": 203.093
+  },
+  {
+   "start": 204.393,
+   "sents": [
+    [
+     204.393,
+     206.419,
+     "Now the uncomfortable part."
+    ],
+    [
+     206.699,
+     214.23,
+     "Here is the chance of a losing run of at least k, somewhere in 180 trades, for our system at 55%."
+    ]
+   ],
+   "end": 214.23
+  },
+  {
+   "start": 214.98,
+   "sents": [
+    [
+     214.98,
+     219.716,
+     "And here is the same curve for a system with no edge at all, a pure coin flip."
+    ]
+   ],
+   "end": 219.716
+  },
+  {
+   "start": 220.466,
+   "sents": [
+    [
+     220.466,
+     223.517,
+     "The two curves sit only about one loss apart."
+    ],
+    [
+     223.797,
+     227.359,
+     "An edge and no edge produce streaks of almost the same length."
+    ]
+   ],
+   "end": 227.359
+  },
+  {
+   "start": 228.109,
+   "sents": [
+    [
+     228.109,
+     231.949,
+     "So a streak is a fact about the shape of the record, not its average."
+    ],
+    [
+     232.229,
+     236.475,
+     "It tells you about variance, the size of the ups and downs, not about the edge."
+    ],
+    [
+     236.755,
+     239.784,
+     "On its own, our seven-loss run is not evidence."
+    ]
+   ],
+   "end": 239.784
+  },
+  {
+   "start": 241.084,
+   "sents": [
+    [
+     241.084,
+     243.9,
+     "The question that does carry information is this."
+    ],
+    [
+     244.18,
+     247.871,
+     "Is the whole live record still consistent with the tested edge?"
+    ],
+    [
+     248.151,
+     250.732,
+     "Let's build the test one piece at a time."
+    ]
+   ],
+   "end": 250.732
+  },
+  {
+   "start": 251.482,
+   "sents": [
+    [
+     251.482,
+     253.807,
+     "First, what the tested edge expects."
+    ],
+    [
+     254.087,
+     257.885,
+     "n is the number of trades, and p nought is the tested win rate."
+    ],
+    [
+     258.165,
+     262.495,
+     "180 times 0.55 is 99 wins."
+    ]
+   ],
+   "end": 262.495
+  },
+  {
+   "start": 263.245,
+   "sents": [
+    [
+     263.245,
+     266.808,
+     "Subtract that from the wins you actually have, called W."
+    ],
+    [
+     267.088,
+     270.288,
+     "88 minus 99 is minus 11."
+    ],
+    [
+     270.568,
+     272.893,
+     "The record is 11 wins short."
+    ]
+   ],
+   "end": 272.893
+  },
+  {
+   "start": 273.643,
+   "sents": [
+    [
+     273.643,
+     280.022,
+     "Now divide by the noise: how far luck alone typically moves the win count after 180 trades."
+    ],
+    [
+     280.302,
+     283.694,
+     "It's the square root of n times p nought times q nought."
+    ],
+    [
+     283.974,
+     286.726,
+     "Here that's about 6.67 wins."
+    ]
+   ],
+   "end": 286.726
+  },
+  {
+   "start": 287.476,
+   "sents": [
+    [
+     287.476,
+     292.617,
+     "So z is minus 11 over 6.67: minus 1.65."
+    ],
+    [
+     292.897,
+     297.548,
+     "The record is 1.65 typical swings below what the edge expects."
+    ]
+   ],
+   "end": 297.548
+  },
+  {
+   "start": 298.298,
+   "sents": [
+    [
+     298.298,
+     299.642,
+     "One detail."
+    ],
+    [
+     299.922,
+     304.189,
+     "The test compares the live record with the tested number, not with zero."
+    ],
+    [
+     304.469,
+     310.655,
+     "And if you measure trades in R, profit in units of the amount risked, the same test works on the average R."
+    ]
+   ],
+   "end": 310.655
+  },
+  {
+   "start": 311.955,
+   "sents": [
+    [
+     311.955,
+     313.897,
+     "A z score needs a rule."
+    ],
+    [
+     314.177,
+     318.102,
+     "So we set three bands, written down before the system goes live."
+    ]
+   ],
+   "end": 318.102
+  },
+  {
+   "start": 318.852,
+   "sents": [
+    [
+     318.852,
+     321.497,
+     "Above minus 1.28: green."
+    ],
+    [
+     321.777,
+     323.804,
+     "No evidence of decay."
+    ],
+    [
+     324.084,
+     329.311,
+     "Below minus 1.28 is roughly one-in-ten territory if nothing has changed."
+    ]
+   ],
+   "end": 329.311
+  },
+  {
+   "start": 330.061,
+   "sents": [
+    [
+     330.061,
+     334.199,
+     "Between minus 1.28 and minus 2.33: amber."
+    ],
+    [
+     334.479,
+     336.506,
+     "Halve the size and review."
+    ],
+    [
+     336.786,
+     341.607,
+     "At or below minus 2.33, which is one-in-a-hundred territory: red."
+    ],
+    [
+     341.887,
+     343.551,
+     "Stop, and re-test."
+    ]
+   ],
+   "end": 343.551
+  },
+  {
+   "start": 344.301,
+   "sents": [
+    [
+     344.301,
+     348.141,
+     "Our system, at minus 1.65, lands in amber."
+    ],
+    [
+     348.421,
+     350.555,
+     "Suggestive, not conclusive."
+    ]
+   ],
+   "end": 350.555
+  },
+  {
+   "start": 351.305,
+   "sents": [
+    [
+     351.305,
+     352.393,
+     "Try one."
+    ],
+    [
+     352.673,
+     358.923,
+     "A system tested at 60% wins has won 105 of its first 200 live trades."
+    ],
+    [
+     359.203,
+     361.081,
+     "What's z, and which band?"
+    ],
+    [
+     361.361,
+     363.046,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 363.046,
+   "ask": {
+    "q": "Tested 60%, live 105 wins of 200. What is z, and which band?",
+    "at": 363.046,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 373.796,
+   "sents": [
+    [
+     373.796,
+     378.212,
+     "Expected is 200 times 0.6: 120."
+    ],
+    [
+     378.492,
+     384.7,
+     "The noise is the square root of 200 times 0.6 times 0.4: 6.93."
+    ],
+    [
+     384.98,
+     390.015,
+     "So z is minus 15 over 6.93, minus 2.17."
+    ],
+    [
+     390.295,
+     391.98,
+     "Amber, close to red."
+    ]
+   ],
+   "end": 391.98
+  },
+  {
+   "start": 393.28,
+   "sents": [
+    [
+     393.28,
+     395.925,
+     "So why didn't our record give a clear answer?"
+    ],
+    [
+     396.205,
+     399.363,
+     "Because 180 trades can barely tell."
+    ],
+    [
+     399.643,
+     401.456,
+     "Fix two things first."
+    ],
+    [
+     401.736,
+     406.749,
+     "The false-alarm rate, alpha: how often you switch off a healthy edge, say 5%."
+    ],
+    [
+     407.029,
+     410.592,
+     "And the power: how often you catch a dead one, say 80%."
+    ]
+   ],
+   "end": 410.592
+  },
+  {
+   "start": 411.342,
+   "sents": [
+    [
+     411.342,
+     416.974,
+     "Each comes with a number from the normal curve, 1.645 and 0.842."
+    ],
+    [
+     417.254,
+     420.582,
+     "They go on top of the formula, each times its noise."
+    ]
+   ],
+   "end": 420.582
+  },
+  {
+   "start": 421.332,
+   "sents": [
+    [
+     421.332,
+     426.943,
+     "Underneath is the size of the decay: the tested rate, p nought, minus the decayed rate, p one."
+    ],
+    [
+     427.223,
+     429.164,
+     "And the whole thing is squared."
+    ]
+   ],
+   "end": 429.164
+  },
+  {
+   "start": 429.914,
+   "sents": [
+    [
+     429.914,
+     432.175,
+     "That square is the painful part."
+    ],
+    [
+     432.455,
+     436.359,
+     "Halve the size of the decay, and the trades needed roughly quadruple."
+    ]
+   ],
+   "end": 436.359
+  },
+  {
+   "start": 437.109,
+   "sents": [
+    [
+     437.109,
+     439.797,
+     "Think of a coin that's a tiny bit unfair."
+    ],
+    [
+     440.077,
+     442.403,
+     "Flip it ten times and you can't tell."
+    ],
+    [
+     442.683,
+     445.285,
+     "Flip it a thousand times and you start to."
+    ],
+    [
+     445.565,
+     448.445,
+     "An edge is just a slightly unfair coin."
+    ]
+   ],
+   "end": 448.445
+  },
+  {
+   "start": 449.745,
+   "sents": [
+    [
+     449.745,
+     454.247,
+     "Here are the answers, at a 5% false alarm and 80% power."
+    ],
+    [
+     454.527,
+     459.455,
+     "Telling 63% from a coin-flip 50% takes about 88 trades."
+    ]
+   ],
+   "end": 459.455
+  },
+  {
+   "start": 460.205,
+   "sents": [
+    [
+     460.205,
+     464.194,
+     "60% to 50%: about 151."
+    ],
+    [
+     464.474,
+     469.274,
+     "And our case, 55% to 50%: about 615."
+    ]
+   ],
+   "end": 469.274
+  },
+  {
+   "start": 470.024,
+   "sents": [
+    [
+     470.024,
+     475.443,
+     "A smaller fall, 55% to 52%, takes about 1,706."
+    ],
+    [
+     475.723,
+     480.992,
+     "And 52% to 50% takes about 3,861."
+    ],
+    [
+     481.272,
+     488.803,
+     "Measured in R instead, it's the same story: a fall of 0.1R per trade needs about 619 trades."
+    ]
+   ],
+   "end": 488.803
+  },
+  {
+   "start": 489.553,
+   "sents": [
+    [
+     489.553,
+     490.982,
+     "Here's a question."
+    ],
+    [
+     491.262,
+     496.595,
+     "To tell 55% from 50% you need about 615 trades."
+    ],
+    [
+     496.875,
+     500.673,
+     "What does that mean for a strategy that trades 100 times a year?"
+    ],
+    [
+     500.953,
+     502.574,
+     "Pause and decide."
+    ]
+   ],
+   "end": 502.574,
+   "ask": {
+    "q": "615 trades needed. What does that mean for a strategy trading 100 times a year?",
+    "at": 502.574,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 511.324,
+   "sents": [
+    [
+     511.324,
+     512.839,
+     "About six years."
+    ],
+    [
+     513.119,
+     520.009,
+     "The live record can't rescue a bad research decision, so the out-of-sample test before launch carries most of the weight."
+    ]
+   ],
+   "end": 520.009
+  },
+  {
+   "start": 521.309,
+   "sents": [
+    [
+     521.309,
+     526.941,
+     "Testing the record every month has a hidden cost: every look is another chance of a false alarm."
+    ],
+    [
+     527.221,
+     531.488,
+     "Page's CUSUM looks after every trade, with a known false-alarm rate."
+    ]
+   ],
+   "end": 531.488
+  },
+  {
+   "start": 532.238,
+   "sents": [
+    [
+     532.238,
+     534.755,
+     "Each trade gets a score, called lambda."
+    ],
+    [
+     535.035,
+     541.179,
+     "It's the log of how much likelier that outcome is if the edge has decayed to p one, than if it's still p nought."
+    ]
+   ],
+   "end": 541.179
+  },
+  {
+   "start": 541.929,
+   "sents": [
+    [
+     541.929,
+     547.561,
+     "For 55% against 50%, a win scores minus 0.095."
+    ],
+    [
+     547.841,
+     550.956,
+     "A win is a little evidence the edge is still there."
+    ]
+   ],
+   "end": 550.956
+  },
+  {
+   "start": 551.706,
+   "sents": [
+    [
+     551.706,
+     554.501,
+     "A loss scores plus 0.105."
+    ],
+    [
+     554.781,
+     557.106,
+     "A little evidence the edge has gone."
+    ]
+   ],
+   "end": 557.106
+  },
+  {
+   "start": 557.856,
+   "sents": [
+    [
+     557.856,
+     559.904,
+     "Keep a running sum, S t."
+    ],
+    [
+     560.184,
+     563.96,
+     "Add each trade's score, but never let the sum go below zero."
+    ],
+    [
+     564.24,
+     568.315,
+     "When it reaches a threshold h, chosen in advance, the alarm goes off."
+    ]
+   ],
+   "end": 568.315
+  },
+  {
+   "start": 569.065,
+   "sents": [
+    [
+     569.065,
+     570.899,
+     "Why the floor at zero?"
+    ],
+    [
+     571.179,
+     572.801,
+     "Pause and decide."
+    ]
+   ],
+   "end": 572.801,
+   "ask": {
+    "q": "Why is the CUSUM's running sum never allowed below zero?",
+    "at": 572.801,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 581.551,
+   "sents": [
+    [
+     581.551,
+     587.631,
+     "Without the floor, a long good stretch would bank so much credit that a later decay would take forever to show."
+    ],
+    [
+     587.911,
+     590.492,
+     "The floor makes the sum forget old wins."
+    ],
+    [
+     590.772,
+     594.505,
+     "It measures evidence of a fall since the record last looked healthy."
+    ]
+   ],
+   "end": 594.505
+  },
+  {
+   "start": 595.805,
+   "sents": [
+    [
+     595.805,
+     598.088,
+     "Here's one simulated record."
+    ],
+    [
+     598.368,
+     602.251,
+     "The system wins 55% for its first 200 trades."
+    ],
+    [
+     602.531,
+     605.901,
+     "Then, without telling anyone, it drops to 50%."
+    ]
+   ],
+   "end": 605.901
+  },
+  {
+   "start": 606.651,
+   "sents": [
+    [
+     606.651,
+     610.534,
+     "The equity line, the running profit, climbs and then stops climbing."
+    ],
+    [
+     610.814,
+     614.419,
+     "But in the moment, the flat part just looks like an ordinary slump."
+    ]
+   ],
+   "end": 614.419
+  },
+  {
+   "start": 615.169,
+   "sents": [
+    [
+     615.169,
+     617.217,
+     "Now the CUSUM underneath."
+    ],
+    [
+     617.497,
+     620.399,
+     "Before the change it bobs up and down near zero."
+    ]
+   ],
+   "end": 620.399
+  },
+  {
+   "start": 621.149,
+   "sents": [
+    [
+     621.149,
+     624.157,
+     "After the change it climbs more often than it falls."
+    ],
+    [
+     624.437,
+     629.194,
+     "A few hundred trades later, it reaches h equals 3, and the alarm goes off."
+    ],
+    [
+     629.474,
+     633.847,
+     "That's one roll of the dice; another record could trip it sooner or later."
+    ]
+   ],
+   "end": 633.847
+  },
+  {
+   "start": 635.147,
+   "sents": [
+    [
+     635.147,
+     637.899,
+     "Choosing h is the smoke-alarm trade-off."
+    ],
+    [
+     638.179,
+     645.518,
+     "The lesson simulated 40,000 records for each setting, tested at 55% against a break-even 50%."
+    ]
+   ],
+   "end": 645.518
+  },
+  {
+   "start": 646.268,
+   "sents": [
+    [
+     646.268,
+     650.449,
+     "In red, false alarms within 300 trades when the edge is fine."
+    ],
+    [
+     650.729,
+     653.375,
+     "At h equals 2, 21%."
+    ],
+    [
+     653.655,
+     655.937,
+     "At 3, 3.5%."
+    ],
+    [
+     656.217,
+     658.436,
+     "At 4, 0.5%."
+    ],
+    [
+     658.716,
+     660.508,
+     "At 5, almost never."
+    ]
+   ],
+   "end": 660.508
+  },
+  {
+   "start": 661.258,
+   "sents": [
+    [
+     661.258,
+     666.207,
+     "In green, how often a real fall to 50% is caught within 1,000 trades."
+    ],
+    [
+     666.487,
+     668.919,
+     "At 2, 99.6%."
+    ],
+    [
+     669.199,
+     671.269,
+     "At 3, 95%."
+    ],
+    [
+     671.549,
+     674.173,
+     "At 4, 86.5%."
+    ],
+    [
+     674.453,
+     677.034,
+     "At 5, 73.6%."
+    ]
+   ],
+   "end": 677.034
+  },
+  {
+   "start": 677.784,
+   "sents": [
+    [
+     677.784,
+     678.893,
+     "Your turn."
+    ],
+    [
+     679.173,
+     682.693,
+     "You lower the threshold from 4 to 2 to catch decay faster."
+    ],
+    [
+     682.973,
+     684.189,
+     "What do you pay?"
+    ],
+    [
+     684.469,
+     686.091,
+     "Pause and decide."
+    ]
+   ],
+   "end": 686.091,
+   "ask": {
+    "q": "You lower h from 4 to 2 to catch decay faster. What do you pay?",
+    "at": 686.091,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 694.841,
+   "sents": [
+    [
+     694.841,
+     696.249,
+     "False alarms."
+    ],
+    [
+     696.529,
+     704.87,
+     "The chance a healthy system trips the alarm within 300 trades rises from about 0.5% to about 21%."
+    ],
+    [
+     705.15,
+     712.681,
+     "The typical time to catch a real decay falls from about 475 trades to about 194."
+    ],
+    [
+     712.961,
+     715.606,
+     "Faster and quieter can't both improve."
+    ]
+   ],
+   "end": 715.606
+  },
+  {
+   "start": 716.356,
+   "sents": [
+    [
+     716.356,
+     721.028,
+     "No setting is fast and quiet, because a five-point fall in win rate is small."
+    ],
+    [
+     721.308,
+     725.447,
+     "What the table buys you is honesty: you know in advance what to expect."
+    ]
+   ],
+   "end": 725.447
+  },
+  {
+   "start": 726.747,
+   "sents": [
+    [
+     726.747,
+     729.797,
+     "The CUSUM's scores come from a likelihood ratio."
+    ],
+    [
+     730.077,
+     735.773,
+     "Applied to the whole record, it says how many times likelier the record is if the edge has decayed."
+    ]
+   ],
+   "end": 735.773
+  },
+  {
+   "start": 736.523,
+   "sents": [
+    [
+     736.523,
+     739.638,
+     "One factor for every win, and one for every loss."
+    ]
+   ],
+   "end": 739.638
+  },
+  {
+   "start": 740.388,
+   "sents": [
+    [
+     740.388,
+     749.668,
+     "For our system: 0.50 over 0.55, to the power 88, times 0.50 over 0.45, to the power 92."
+    ],
+    [
+     749.948,
+     752.081,
+     "That comes to 3.7."
+    ],
+    [
+     752.361,
+     756.201,
+     "The record is 3.7 times likelier if the edge has gone."
+    ]
+   ],
+   "end": 756.201
+  },
+  {
+   "start": 756.951,
+   "sents": [
+    [
+     756.951,
+     759.554,
+     "An LR above 1 favours decayed."
+    ],
+    [
+     759.834,
+     762.714,
+     "To use it, multiply your starting odds by it."
+    ],
+    [
+     762.994,
+     766.877,
+     "That's Bayes' rule in one line, as in the Base Rates First lesson."
+    ]
+   ],
+   "end": 766.877
+  },
+  {
+   "start": 767.627,
+   "sents": [
+    [
+     767.627,
+     772.405,
+     "A strategy that passed an honest out-of-sample test deserves odds in its favour."
+    ],
+    [
+     772.685,
+     776.333,
+     "The live record moves those odds by the LR, and no more."
+    ]
+   ],
+   "end": 776.333
+  },
+  {
+   "start": 777.633,
+   "sents": [
+    [
+     777.633,
+     780.727,
+     "Now the full verdict on our system, step by step."
+    ],
+    [
+     781.007,
+     782.372,
+     "One: the streak."
+    ],
+    [
+     782.652,
+     789.223,
+     "Seven losses in 180 trades happens 30.6% of the time at 55%."
+    ],
+    [
+     789.503,
+     791.465,
+     "Not evidence on its own."
+    ]
+   ],
+   "end": 791.465
+  },
+  {
+   "start": 792.215,
+   "sents": [
+    [
+     792.215,
+     793.645,
+     "Two: the record."
+    ],
+    [
+     793.925,
+     799.151,
+     "z is minus 1.65, a one-sided p of about 0.05."
+    ],
+    [
+     799.431,
+     800.327,
+     "Amber."
+    ]
+   ],
+   "end": 800.327
+  },
+  {
+   "start": 801.077,
+   "sents": [
+    [
+     801.077,
+     802.485,
+     "Three: the odds."
+    ],
+    [
+     802.765,
+     805.005,
+     "The LR is 3.7."
+    ],
+    [
+     805.285,
+     809.253,
+     "From even odds, that's a 79% chance the edge has gone."
+    ],
+    [
+     809.533,
+     812.712,
+     "But the system passed an honest out-of-sample test."
+    ],
+    [
+     812.992,
+     818.88,
+     "Give it starting odds of 3 to 1 that it's real, and the chance it has gone is about 55%."
+    ],
+    [
+     819.16,
+     821.208,
+     "A coin flip, not a verdict."
+    ]
+   ],
+   "end": 821.208
+  },
+  {
+   "start": 821.958,
+   "sents": [
+    [
+     821.958,
+     824.859,
+     "Four: could 180 trades even tell?"
+    ],
+    [
+     825.139,
+     832.841,
+     "The power to detect 55% falling to 50% is only about 38% with 180 trades."
+    ],
+    [
+     833.121,
+     836.427,
+     "You'd need about 615 for 80%."
+    ]
+   ],
+   "end": 836.427
+  },
+  {
+   "start": 837.177,
+   "sents": [
+    [
+     837.177,
+     839.716,
+     "Five: the CUSUM, with h equals 3."
+    ],
+    [
+     839.996,
+     848.401,
+     "The bad last 60 trades alone add 39 losses times 0.105, minus 21 wins times 0.095."
+    ],
+    [
+     848.681,
+     852.393,
+     "That's plus 2.11: close to the alarm, not over it."
+    ]
+   ],
+   "end": 852.393
+  },
+  {
+   "start": 853.143,
+   "sents": [
+    [
+     853.143,
+     854.658,
+     "Six: the decision."
+    ],
+    [
+     854.938,
+     855.834,
+     "Amber."
+    ],
+    [
+     856.114,
+     864.05,
+     "Halve the size now, and look for a cause you can name: wider spreads, worse fills, a data or code change, a market the backtest never saw."
+    ],
+    [
+     864.33,
+     870.026,
+     "Red, stop and re-test, if the CUSUM reaches 3 or z falls to minus 2.33."
+    ],
+    [
+     870.306,
+     874.893,
+     "Back to green and full size if z recovers above minus 1.28."
+    ]
+   ],
+   "end": 874.893
+  },
+  {
+   "start": 876.193,
+   "sents": [
+    [
+     876.193,
+     878.625,
+     "Try the likelihood ratio yourself."
+    ],
+    [
+     878.905,
+     883.939,
+     "A system tested at 60% has won 52 of 100 live trades."
+    ],
+    [
+     884.219,
+     886.843,
+     "Its z is minus 1.63."
+    ]
+   ],
+   "end": 886.843
+  },
+  {
+   "start": 887.593,
+   "sents": [
+    [
+     887.593,
+     897.812,
+     "Against a decayed rate of 50%, the LR is 0.5 over 0.6, to the power 52, times 0.5 over 0.4, to the power 48."
+    ],
+    [
+     898.092,
+     899.713,
+     "Roughly what is it?"
+    ],
+    [
+     899.993,
+     901.615,
+     "Pause and estimate."
+    ]
+   ],
+   "end": 901.615,
+   "ask": {
+    "q": "Tested 60%, live 52 of 100. LR = (0.5/0.6)^52 × (0.5/0.4)^48. Roughly how big?",
+    "at": 901.615,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 912.365,
+   "sents": [
+    [
+     912.365,
+     916.567,
+     "About 3.42: three and a half times likelier under decayed."
+    ]
+   ],
+   "end": 916.567
+  },
+  {
+   "start": 917.317,
+   "sents": [
+    [
+     917.317,
+     918.832,
+     "And notice this."
+    ],
+    [
+     919.112,
+     928.008,
+     "A system tested at 55% that sits exactly at break-even, 60 wins in 120, has a z of minus 1.10."
+    ],
+    [
+     928.288,
+     932.149,
+     "Its record is still less than twice as likely under decayed."
+    ]
+   ],
+   "end": 932.149
+  },
+  {
+   "start": 933.449,
+   "sents": [
+    [
+     933.449,
+     938.249,
+     "The lesson turns all this into a review you fill in before the strategy goes live."
+    ]
+   ],
+   "end": 938.249
+  },
+  {
+   "start": 938.999,
+   "sents": [
+    [
+     938.999,
+     946.359,
+     "Before launch, the reference: the tested win rate, the break-even, trades per year, and the trades needed to see a fall to break-even."
+    ]
+   ],
+   "end": 946.359
+  },
+  {
+   "start": 947.109,
+   "sents": [
+    [
+     947.109,
+     950.821,
+     "Then the alarm: choose h for a false-alarm rate you can live with."
+    ],
+    [
+     951.101,
+     954.728,
+     "And write down the streak length to expect, so it doesn't frighten you."
+    ]
+   ],
+   "end": 954.728
+  },
+  {
+   "start": 955.478,
+   "sents": [
+    [
+     955.478,
+     957.761,
+     "Every trade, update the CUSUM."
+    ],
+    [
+     958.041,
+     960.259,
+     "If it reaches h: red, stop."
+    ],
+    [
+     960.539,
+     963.931,
+     "Every month, record z and the LR, and read the bands."
+    ]
+   ],
+   "end": 963.931
+  },
+  {
+   "start": 964.681,
+   "sents": [
+    [
+     964.681,
+     970.996,
+     "On amber or red, look for a cause: costs and fills, data or code changes, the kind of market, and crowding."
+    ],
+    [
+     971.276,
+     973.409,
+     "Is everyone trading this now?"
+    ]
+   ],
+   "end": 973.409
+  },
+  {
+   "start": 974.159,
+   "sents": [
+    [
+     974.159,
+     976.506,
+     "And never fix it on the live sample."
+    ],
+    [
+     976.786,
+     979.559,
+     "No re-tuning settings on the losing stretch."
+    ],
+    [
+     979.839,
+     983.743,
+     "A relaunch needs a fresh out-of-sample test, and a fresh review."
+    ]
+   ],
+   "end": 983.743
+  },
+  {
+   "start": 985.043,
+   "sents": [
+    [
+     985.043,
+     987.219,
+     "So why do edges die at all?"
+    ],
+    [
+     987.499,
+     989.291,
+     "Think of a fishing spot."
+    ],
+    [
+     989.571,
+     993.539,
+     "It can stop working because other people found it and caught all the fish."
+    ]
+   ],
+   "end": 993.539
+  },
+  {
+   "start": 994.289,
+   "sents": [
+    [
+     994.289,
+     996.679,
+     "You can't tell from one bad afternoon."
+    ],
+    [
+     996.959,
+     1001.396,
+     "But if you write down every trip, you can see when the spot has really gone quiet."
+    ]
+   ],
+   "end": 1001.396
+  },
+  {
+   "start": 1002.146,
+   "sents": [
+    [
+     1002.146,
+     1004.066,
+     "The chain runs like this."
+    ],
+    [
+     1004.346,
+     1007.781,
+     "The edge is published or crowded, or its regime ends."
+    ],
+    [
+     1008.061,
+     1010.685,
+     "The edge per trade shrinks, but costs don't."
+    ],
+    [
+     1010.965,
+     1013.823,
+     "A pre-set test on the live trades catches it."
+    ]
+   ],
+   "end": 1013.823
+  },
+  {
+   "start": 1014.573,
+   "sents": [
+    [
+     1014.573,
+     1016.877,
+     "Publication is a real cause."
+    ],
+    [
+     1017.157,
+     1023.472,
+     "In 2016 McLean and Pontiff studied 97 published variables that predicted stock returns."
+    ],
+    [
+     1023.752,
+     1029.555,
+     "Returns were 26% lower out of sample, and 58% lower after publication."
+    ]
+   ],
+   "end": 1029.555
+  },
+  {
+   "start": 1030.305,
+   "sents": [
+    [
+     1030.305,
+     1034.187,
+     "They read the bigger drop as investors trading on what they'd read."
+    ],
+    [
+     1034.467,
+     1038.094,
+     "And the decay was usually partial, not a switch from on to off."
+    ]
+   ],
+   "end": 1038.094
+  },
+  {
+   "start": 1039.394,
+   "sents": [
+    [
+     1039.394,
+     1043.533,
+     "Now a real episode: the second week of August 2007."
+    ],
+    [
+     1043.813,
+     1050.554,
+     "Many quantitative long-short equity funds, running different models, took sudden, severe losses in the same few days."
+    ],
+    [
+     1050.834,
+     1053.565,
+     "The broad market moved relatively little."
+    ]
+   ],
+   "end": 1053.565
+  },
+  {
+   "start": 1054.315,
+   "sents": [
+    [
+     1054.315,
+     1056.533,
+     "Imagine it's your fund that week."
+    ],
+    [
+     1056.813,
+     1058.883,
+     "Do you: A, liquidate today."
+    ],
+    [
+     1059.163,
+     1065.264,
+     "B, cut to a size you can survive under a pre-set rule, and judge decay separately on the long record."
+    ],
+    [
+     1065.544,
+     1067.336,
+     "C, hold full size."
+    ],
+    [
+     1067.616,
+     1070.325,
+     "Or D, re-fit the model on this week's data."
+    ],
+    [
+     1070.605,
+     1072.227,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1072.227,
+   "ask": {
+    "q": "Your quant fund has its worst days ever while the market barely moves. A, B, C or D?",
+    "at": 1072.227,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 1082.977,
+   "sents": [
+    [
+     1082.977,
+     1083.937,
+     "B."
+    ],
+    [
+     1084.217,
+     1087.502,
+     "Funds were hit hardest on the 7th and 8th of August."
+    ],
+    [
+     1087.782,
+     1092.987,
+     "Losses continued on the 9th, when the S&P 500 fell nearly 3%."
+    ],
+    [
+     1093.267,
+     1096.233,
+     "Much of the loss reversed on Friday the 10th."
+    ],
+    [
+     1096.513,
+     1099.414,
+     "But some funds had already cut near the worst point."
+    ]
+   ],
+   "end": 1099.414
+  },
+  {
+   "start": 1100.164,
+   "sents": [
+    [
+     1100.164,
+     1104.153,
+     "Khandani and Lo later explained it as a crowded unwind."
+    ],
+    [
+     1104.433,
+     1111.367,
+     "Many funds held similar positions, and the rapid selling of large portfolios pushed prices against all of them at once."
+    ]
+   ],
+   "end": 1111.367
+  },
+  {
+   "start": 1112.117,
+   "sents": [
+    [
+     1112.117,
+     1114.143,
+     "They also found something slower."
+    ],
+    [
+     1114.423,
+     1119.97,
+     "Their stand-in strategy's returns had been falling for years, as more money chased similar trades."
+    ],
+    [
+     1120.25,
+     1124.367,
+     "So funds used more leverage, which made the unwind more violent."
+    ]
+   ],
+   "end": 1124.367
+  },
+  {
+   "start": 1125.117,
+   "sents": [
+    [
+     1125.117,
+     1127.955,
+     "Both kinds of stopped working, in one episode."
+    ],
+    [
+     1128.235,
+     1132.459,
+     "A rule that only watched the last week would have read them exactly backwards."
+    ]
+   ],
+   "end": 1132.459
+  },
+  {
+   "start": 1133.759,
+   "sents": [
+    [
+     1133.759,
+     1135.913,
+     "How do practitioners use this?"
+    ],
+    [
+     1136.193,
+     1139.692,
+     "First, power before launch: know how many trades it would take."
+    ],
+    [
+     1139.972,
+     1143.471,
+     "If the answer is five years, the research has to be right."
+    ]
+   ],
+   "end": 1143.471
+  },
+  {
+   "start": 1144.221,
+   "sents": [
+    [
+     1144.221,
+     1146.269,
+     "Second, graded responses."
+    ],
+    [
+     1146.549,
+     1151.05,
+     "Cutting size on amber limits the cost of being wrong in either direction."
+    ]
+   ],
+   "end": 1151.05
+  },
+  {
+   "start": 1151.8,
+   "sents": [
+    [
+     1151.8,
+     1154.723,
+     "Third, replay the live period through the backtest."
+    ],
+    [
+     1155.003,
+     1158.032,
+     "If the backtest also loses there, it's the market."
+    ],
+    [
+     1158.312,
+     1161.619,
+     "If it wins, the gap is execution, data or code."
+    ],
+    [
+     1161.899,
+     1163.115,
+     "Not decay."
+    ]
+   ],
+   "end": 1163.115
+  },
+  {
+   "start": 1163.865,
+   "sents": [
+    [
+     1163.865,
+     1165.699,
+     "Fourth, name the mechanism."
+    ],
+    [
+     1165.979,
+     1170.267,
+     "An alarm plus a named cause is a much stronger case than either alone."
+    ]
+   ],
+   "end": 1170.267
+  },
+  {
+   "start": 1171.567,
+   "sents": [
+    [
+     1171.567,
+     1173.402,
+     "Now the common mistakes."
+    ],
+    [
+     1173.682,
+     1178.589,
+     "Judging by the streak: it's the most vivid part of the record and the least informative."
+    ]
+   ],
+   "end": 1178.589
+  },
+  {
+   "start": 1179.339,
+   "sents": [
+    [
+     1179.339,
+     1182.368,
+     "Testing against zero instead of the tested edge."
+    ],
+    [
+     1182.648,
+     1187.0,
+     "Still profitable can hide a fall from 60% to 52%."
+    ]
+   ],
+   "end": 1187.0
+  },
+  {
+   "start": 1187.75,
+   "sents": [
+    [
+     1187.75,
+     1190.694,
+     "Looking every week with a fixed 5% test."
+    ],
+    [
+     1190.974,
+     1195.369,
+     "After a year of weekly looks, a healthy system will very likely fail once."
+    ]
+   ],
+   "end": 1195.369
+  },
+  {
+   "start": 1196.119,
+   "sents": [
+    [
+     1196.119,
+     1200.62,
+     "Expecting a quick answer, when a small decay takes hundreds of trades to show."
+    ]
+   ],
+   "end": 1200.62
+  },
+  {
+   "start": 1201.37,
+   "sents": [
+    [
+     1201.37,
+     1202.991,
+     "Ignoring clustering."
+    ],
+    [
+     1203.271,
+     1208.434,
+     "Real losses bunch together in bad markets, so streaks run longer than the formulas say."
+    ],
+    [
+     1208.714,
+     1211.765,
+     "Treat every number here as the optimistic case."
+    ]
+   ],
+   "end": 1211.765
+  },
+  {
+   "start": 1212.515,
+   "sents": [
+    [
+     1212.515,
+     1214.477,
+     "And re-fitting on the loss."
+    ],
+    [
+     1214.757,
+     1219.301,
+     "Tuning settings until the live stretch looks good is fitting the worst sample you have."
+    ],
+    [
+     1219.581,
+     1221.117,
+     "It resets nothing."
+    ]
+   ],
+   "end": 1221.117
+  },
+  {
+   "start": 1222.417,
+   "sents": [
+    [
+     1222.417,
+     1224.508,
+     "Finally, what our own desk found."
+    ],
+    [
+     1224.788,
+     1229.503,
+     "The claim that a losing streak means the edge has decayed has not been tested here."
+    ],
+    [
+     1229.783,
+     1233.687,
+     "No desk strategy has run live long enough for a full decay test."
+    ]
+   ],
+   "end": 1233.687
+  },
+  {
+   "start": 1234.437,
+   "sents": [
+    [
+     1234.437,
+     1243.546,
+     "The lesson uses the desk's yield-spread sleeve as an example: 63% win, which would take about 88 live trades to tell from 50%."
+    ],
+    [
+     1243.826,
+     1246.557,
+     "But that box is out of date in one place."
+    ],
+    [
+     1246.837,
+     1250.485,
+     "The ledger says the sleeve did not hold up on an honest re-run."
+    ]
+   ],
+   "end": 1250.485
+  },
+  {
+   "start": 1251.235,
+   "sents": [
+    [
+     1251.235,
+     1260.941,
+     "Using only data that was really known on each day, its win rate was 46% and its profit factor 1.08, not 63% and 2.2."
+    ],
+    [
+     1261.221,
+     1264.379,
+     "It isn't trading, so there's no live record to test."
+    ],
+    [
+     1264.659,
+     1268.435,
+     "Treat the 63% as a worked-example number only."
+    ]
+   ],
+   "end": 1268.435
+  },
+  {
+   "start": 1269.185,
+   "sents": [
+    [
+     1269.185,
+     1270.913,
+     "Here's the last question."
+    ],
+    [
+     1271.193,
+     1274.435,
+     "A strategy's backtest won 80% of trades."
+    ],
+    [
+     1274.715,
+     1278.278,
+     "Live, it has won 42% from the very first trade."
+    ],
+    [
+     1278.558,
+     1279.966,
+     "Is that decay?"
+    ],
+    [
+     1280.246,
+     1281.867,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1281.867,
+   "ask": {
+    "q": "Backtest won 80%; live has won 42% from the very first trade. Is that decay?",
+    "at": 1281.867,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1290.617,
+   "sents": [
+    [
+     1290.617,
+     1292.324,
+     "Almost certainly not."
+    ],
+    [
+     1292.604,
+     1295.569,
+     "A gap that big from day one points at the backtest."
+    ],
+    [
+     1295.849,
+     1303.956,
+     "On our desk, one Fibonacci-level system won 85.7% in its backtest and 39.6% live."
+    ],
+    [
+     1304.236,
+     1308.588,
+     "Another system's whole edge came from stops that weren't live for the first hour."
+    ]
+   ],
+   "end": 1308.588
+  },
+  {
+   "start": 1309.338,
+   "sents": [
+    [
+     1309.338,
+     1312.602,
+     "A decay test assumes the tested number was real."
+    ],
+    [
+     1312.882,
+     1317.895,
+     "So replay the live period through the backtest first, and check what it could see at the time."
+    ]
+   ],
+   "end": 1317.895
+  },
+  {
+   "start": 1319.195,
+   "sents": [
+    [
+     1319.195,
+     1320.411,
+     "Let's recap."
+    ],
+    [
+     1320.691,
+     1322.462,
+     "Streaks are not verdicts."
+    ],
+    [
+     1322.742,
+     1330.635,
+     "At 55%, a run of seven turns up in 180 trades about 31% of the time, edge or no edge."
+    ]
+   ],
+   "end": 1330.635
+  },
+  {
+   "start": 1331.385,
+   "sents": [
+    [
+     1331.385,
+     1336.143,
+     "Test the whole record against the tested edge, with z and the likelihood ratio."
+    ],
+    [
+     1336.423,
+     1342.993,
+     "And know in advance how many trades it takes: 615 to tell 55% from 50%."
+    ]
+   ],
+   "end": 1342.993
+  },
+  {
+   "start": 1343.743,
+   "sents": [
+    [
+     1343.743,
+     1349.205,
+     "Let a CUSUM watch every trade, with h chosen from the trade-off table, not from how you feel."
+    ],
+    [
+     1349.485,
+     1352.194,
+     "Amber halves the size and looks for a cause."
+    ],
+    [
+     1352.474,
+     1355.674,
+     "Red stops and sends the idea back for a fresh test."
+    ]
+   ],
+   "end": 1355.674
+  },
+  {
+   "start": 1356.424,
+   "sents": [
+    [
+     1356.424,
+     1361.331,
+     "The full lesson has the decay simulator, the record checker and the review template."
+    ],
+    [
+     1361.611,
+     1364.619,
+     "Write down what broken means before you go live."
+    ],
+    [
+     1364.899,
+     1366.328,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1366.328
+  }
+ ]
+}

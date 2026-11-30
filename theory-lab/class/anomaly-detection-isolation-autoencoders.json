@@ -1,0 +1,3219 @@
+{
+ "slug": "anomaly-detection-isolation-autoencoders",
+ "title": "Anomaly detection, from scratch",
+ "lesson": "lessons/anomaly-detection-isolation-autoencoders.html",
+ "minutes": 19,
+ "blurb": "How a model spots \"this doesn't look like the rest\" across many variables at once: Isolation Forest's random cuts and its 0-to-1 score worked by hand, autoencoders' rebuild error, and why unusual never means wrong or tradeable. No maths background needed.",
+ "sources": [
+  "lessons/anomaly-detection-isolation-autoencoders.html",
+  "js/deskEvidence.js: no entry (searched isolation / autoencoder / anomaly)",
+  "repo search: no Isolation Forest or autoencoder code; MD files/to do.md lists an autoencoder 'market weirdness' dial as an untried idea"
+ ],
+ "scenes": [
+  {
+   "title": "This doesn't look like the rest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every market data feed carries some junk: a misplaced decimal, a stale quote, a trade reported out of order. You want to catch those before they reach a model or a risk number.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "spotting the odd one out",
+       "size": 26
+      },
+      {
+       "icon": "i1",
+       "name": "warn",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "tone": "red",
+       "label": "a bad tick"
+      }
+     ]
+    },
+    {
+     "say": "The simple way checks one number at a time. Is this price too far from its recent neighbours? If so, flag it.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 230,
+       "y": 80,
+       "w": 530,
+       "h": 90,
+       "text": "one number at a time",
+       "sub": "too far from its recent neighbours?",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But some odd ticks look normal on every single number. The spread is normal, the volume is normal, the quote rate is normal. It's the combination that has never happened before.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 230,
+       "y": 195,
+       "w": 530,
+       "h": 90,
+       "text": "every number normal...",
+       "sub": "...but the combination has never been seen",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "This class covers two tools that can see combinations. Isolation Forest, and the autoencoder. Neither needs you to write down a threshold rule by hand.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 60,
+       "y": 320,
+       "w": 330,
+       "h": 90,
+       "text": "Isolation Forest",
+       "sub": "random cuts",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "b4",
+       "x": 410,
+       "y": 320,
+       "w": 350,
+       "h": 90,
+       "text": "autoencoder",
+       "sub": "squeeze and rebuild",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two ways to notice",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the first idea as a picture. You want to single out one odd kid in a crowded classroom, by asking random yes or no questions.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two ways to notice the odd one",
+       "size": 26
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 60,
+       "y": 70,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "the crowd"
+      },
+      {
+       "icon": "od",
+       "name": "person",
+       "x": 250,
+       "y": 80,
+       "s": 0.9,
+       "tone": "red",
+       "label": "the odd one"
+      }
+     ]
+    },
+    {
+     "say": "Taller than the person next to you? Wearing blue? The kid who stands out on several things at once is separated in just a couple of questions. An ordinary kid, surrounded by similar classmates, takes many more.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 400,
+       "y": 75,
+       "w": 370,
+       "h": 110,
+       "text": "odd kid: 2 questions",
+       "sub": "ordinary kid: many more",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That's Isolation Forest. It doesn't need to know what makes a point unusual. Only that unusual points are quicker to isolate.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 400,
+       "y": 200,
+       "w": 370,
+       "h": 80,
+       "text": "fast to isolate = unusual",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The second idea is different. Train a network to squash each input down small, then rebuild it, using mostly normal data. It gets good at rebuilding normal things, and stays bad at strange ones. The size of the rebuild mistake is the score.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 40,
+       "y": 310,
+       "w": 730,
+       "h": 100,
+       "text": "autoencoder: squash, rebuild, measure the miss",
+       "sub": "practised on normal, so strange things rebuild badly",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What one-number filters miss",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Data Cleaning lesson already gives you the classical tools. One is a rolling median filter: flag a value more than, say, five MADs from its recent median. A MAD is the median absolute deviation, a robust measure of the usual spread.",
+     "speak": "The Data Cleaning lesson already gives you the classical tools. One is a rolling median filter: flag a value more than, say, five M A Ds from its recent median. A M A D is the median absolute deviation, a robust measure of the usual spread.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the classical baseline",
+       "size": 26
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 90,
+       "text": "flag if more than 5 MADs from the median",
+       "sub": "one series at a time",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Those rules are simple on purpose, and that's good for fat fingers and stale quotes. But they look at one series at a time.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 40,
+       "y": 185,
+       "w": 220,
+       "h": 90,
+       "text": "spread",
+       "sub": "normal ✓",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "m3",
+       "x": 290,
+       "y": 185,
+       "w": 220,
+       "h": 90,
+       "text": "volume",
+       "sub": "normal ✓",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "m4",
+       "x": 540,
+       "y": 185,
+       "w": 220,
+       "h": 90,
+       "text": "bid-ask width",
+       "sub": "normal ✓",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So if every variable stays inside its normal range, nothing is flagged, even when that exact mix has never occurred together. Catching it needs a model that reasons about many variables jointly.",
+     "do": [
+      {
+       "box": "m5",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 100,
+       "text": "the mix has never happened: invisible one at a time",
+       "sub": "needs a model of all the variables jointly",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The price you pay: these models are harder to explain in one sentence than five MADs from the median.",
+     "speak": "The price you pay: these models are harder to explain in one sentence than five M A Ds from the median.",
+     "do": [
+      {
+       "note": "m6",
+       "x": 400,
+       "y": 428,
+       "text": "cost: harder to explain than one rule",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first defences were single-variable rules. A widely cited one, from Brownlees and Gallo in 2006, drops a tick if it sits too far from a trimmed average of its neighbours.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a short history",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 80,
+       "text": "first: one-variable tick filters",
+       "sub": "e.g. Brownlees and Gallo, 2006",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Card issuers had used learned fraud scores since the 1990s. Then in 2008, Liu, Ting and Zhou published Isolation Forest. In the 2010s, autoencoders followed.",
+     "speak": "Card issuers had used learned fraud scores since the 1990s. Then in 2008, Lew, Ting and Joe published Isolation Forest. In the 2010s, autoencoders followed.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 80,
+       "text": "2008: Isolation Forest · 2010s: autoencoders",
+       "sub": "card fraud scores came first, in the 1990s",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Both spread into data-quality checks, and into trade surveillance, which scans orders for patterns like spoofing or wash trades.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 265,
+       "w": 720,
+       "h": 70,
+       "text": "data quality · trade surveillance",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "On a desk they sit at the front of the pipeline, flagging rows to clean or investigate. They're checks, not signals.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 70,
+       "text": "front of the pipeline: checks, not signals",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Random cuts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the mechanism. An isolation tree splits the data again and again, and every choice is random.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "building one isolation tree",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Step one: pick a feature at random. Spread, say, or volume.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 100,
+       "text": "1. random feature",
+       "sub": "e.g. spread",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Step two: pick a cut value at random, somewhere between that feature's smallest and largest value in the current group.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 430,
+       "y": 80,
+       "w": 330,
+       "h": 100,
+       "text": "2. random cut value",
+       "sub": "between min and max",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "r1",
+        "r2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step three: split the points into two groups, one either side of the cut.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 430,
+       "y": 220,
+       "w": 330,
+       "h": 100,
+       "text": "3. split in two",
+       "sub": "left of cut · right of cut",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "r2",
+        "r3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Repeat inside each group until every point is alone, or a depth limit is hit. Nothing is chosen cleverly. The randomness is the whole mechanism.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 40,
+       "y": 220,
+       "w": 330,
+       "h": 100,
+       "text": "4. repeat",
+       "sub": "until each point is alone",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "r3",
+        "r4"
+       ]
+      },
+      {
+       "arrow": [
+        "r4",
+        "r1"
+       ],
+       "dash": true
+      },
+      {
+       "note": "r5",
+       "x": 400,
+       "y": 380,
+       "text": "no feature or cut is chosen on purpose",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Watch the cuts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a made-up picture: thirty points in a crowd, and one loner up in the top right. The green dot sits in the middle of the crowd.",
+     "do": [
+      {
+       "chart": "tc",
+       "x": 30,
+       "y": 56,
+       "w": 400,
+       "h": 374,
+       "title": "toy data: 30 in a crowd, 1 apart",
+       "xd": [
+        0,
+        9
+       ],
+       "yd": [
+        0,
+        9
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "dot": "p0",
+       "chart": "tc",
+       "at": [
+        3.2,
+        3.18
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p1",
+       "chart": "tc",
+       "at": [
+        3.01,
+        2.47
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p2",
+       "chart": "tc",
+       "at": [
+        2.88,
+        2.41
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p3",
+       "chart": "tc",
+       "at": [
+        3.24,
+        3.8
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p4",
+       "chart": "tc",
+       "at": [
+        2.86,
+        2.63
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p5",
+       "chart": "tc",
+       "at": [
+        3.54,
+        3.21
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p6",
+       "chart": "tc",
+       "at": [
+        3.27,
+        2.44
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p7",
+       "chart": "tc",
+       "at": [
+        3.18,
+        3.42
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p8",
+       "chart": "tc",
+       "at": [
+        2.26,
+        2.73
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p9",
+       "chart": "tc",
+       "at": [
+        1.87,
+        2.23
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p10",
+       "chart": "tc",
+       "at": [
+        1.91,
+        2.86
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p11",
+       "chart": "tc",
+       "at": [
+        2.31,
+        3.16
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p12",
+       "chart": "tc",
+       "at": [
+        3.31,
+        2.89
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p13",
+       "chart": "tc",
+       "at": [
+        1.44,
+        2.68
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p14",
+       "chart": "tc",
+       "at": [
+        3.17,
+        3.07
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p15",
+       "chart": "tc",
+       "at": [
+        2.13,
+        2.71
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p16",
+       "chart": "tc",
+       "at": [
+        2.52,
+        2.51
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p17",
+       "chart": "tc",
+       "at": [
+        3.94,
+        2.52
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p18",
+       "chart": "tc",
+       "at": [
+        3.18,
+        3.53
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p20",
+       "chart": "tc",
+       "at": [
+        3.28,
+        3.04
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p21",
+       "chart": "tc",
+       "at": [
+        2.34,
+        3.05
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p22",
+       "chart": "tc",
+       "at": [
+        4.15,
+        2.07
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p23",
+       "chart": "tc",
+       "at": [
+        3.8,
+        3.07
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p24",
+       "chart": "tc",
+       "at": [
+        2.75,
+        4.2
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p25",
+       "chart": "tc",
+       "at": [
+        3.73,
+        2.28
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p26",
+       "chart": "tc",
+       "at": [
+        3.25,
+        3.35
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p27",
+       "chart": "tc",
+       "at": [
+        3.07,
+        3.41
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p28",
+       "chart": "tc",
+       "at": [
+        3.15,
+        3.4
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "p29",
+       "chart": "tc",
+       "at": [
+        4.21,
+        2.59
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "pc",
+       "chart": "tc",
+       "at": [
+        2.79,
+        2.93
+       ],
+       "r": 7,
+       "tone": "green"
+      },
+      {
+       "dot": "po",
+       "chart": "tc",
+       "at": [
+        7.2,
+        7.4
+       ],
+       "r": 7,
+       "tone": "red",
+       "text": "loner",
+       "dy": -18
+      }
+     ]
+    },
+    {
+     "say": "Which one gets walled off in fewer random cuts: the loner, or the green point in the crowd? Pause and decide.",
+     "ask": {
+      "q": "Which is isolated in fewer random cuts: the loner, or a point in the middle of the crowd?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "w0",
+       "x": 450,
+       "y": 70,
+       "w": 320,
+       "h": 90,
+       "text": "loner or crowd point?",
+       "sub": "fewer cuts = ?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The loner. Here's one real random tree. The first cut happens to land between the crowd and the loner, and the second cut leaves it completely alone. Two cuts.",
+     "do": [
+      {
+       "series": "co0",
+       "chart": "tc",
+       "pts": [
+        [
+         0,
+         3.97
+        ],
+        [
+         9,
+         3.97
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "series": "co1",
+       "chart": "tc",
+       "pts": [
+        [
+         6.08,
+         3.97
+        ],
+        [
+         6.08,
+         9
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "box": "w1",
+       "x": 450,
+       "y": 180,
+       "w": 320,
+       "h": 80,
+       "text": "loner: 2 cuts",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now the green crowd point, in another random tree. Cut after cut nibbles away its neighbours. This one needed 8 cuts before it stood alone.",
+     "do": [
+      {
+       "series": "cc0",
+       "chart": "tc",
+       "pts": [
+        [
+         6.12,
+         0
+        ],
+        [
+         6.12,
+         9
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "series": "cc1",
+       "chart": "tc",
+       "pts": [
+        [
+         2.04,
+         0
+        ],
+        [
+         2.04,
+         9
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "series": "cc2",
+       "chart": "tc",
+       "pts": [
+        [
+         4.18,
+         0
+        ],
+        [
+         4.18,
+         9
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "series": "cc3",
+       "chart": "tc",
+       "pts": [
+        [
+         2.04,
+         3.87
+        ],
+        [
+         4.18,
+         3.87
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "series": "cc4",
+       "chart": "tc",
+       "pts": [
+        [
+         2.18,
+         0
+        ],
+        [
+         2.18,
+         3.87
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "series": "cc5",
+       "chart": "tc",
+       "pts": [
+        [
+         2.77,
+         0
+        ],
+        [
+         2.77,
+         3.87
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "series": "cc6",
+       "chart": "tc",
+       "pts": [
+        [
+         3.05,
+         0
+        ],
+        [
+         3.05,
+         3.87
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "series": "cc7",
+       "chart": "tc",
+       "pts": [
+        [
+         2.83,
+         0
+        ],
+        [
+         2.83,
+         3.87
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4,
+       "ms": 500
+      },
+      {
+       "box": "w2",
+       "x": 450,
+       "y": 280,
+       "w": 320,
+       "h": 80,
+       "text": "crowd point: 8 cuts",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A random cut is much more likely to fall in the empty space around a loner than right next to a crowded point. That's the whole insight: anomalies are few and different.",
+     "do": [
+      {
+       "note": "w3",
+       "x": 610,
+       "y": 400,
+       "text": "few and different",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Twenty random questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's picture for this is a game of twenty questions, where every question is a random guess. Is it bigger than a shoebox? Is it red?",
+     "do": [
+      {
+       "icon": "dq",
+       "name": "dice",
+       "x": 60,
+       "y": 70,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "random questions"
+      }
+     ]
+    },
+    {
+     "say": "If you're thinking of a regular apple, random questions take forever, because so many things still fit. A flaming purple bicycle gets pinned down fast, because almost nothing else fits that combination.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 240,
+       "y": 70,
+       "w": 520,
+       "h": 80,
+       "text": "a regular apple: many questions",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "g2",
+       "x": 240,
+       "y": 165,
+       "w": 520,
+       "h": 80,
+       "text": "a flaming purple bicycle: few",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The count of cuts gets a name. h of x is the path length: how many random cuts one tree took to get the point x alone in its own leaf.",
+     "do": [
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 310,
+       "size": 40,
+       "parts": [
+        [
+         "h(x)",
+         "h",
+         "amber"
+        ],
+        [
+         " = cuts until x is alone",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Short path, likely odd. Long path, likely ordinary.",
+     "do": [
+      {
+       "note": "h2",
+       "x": 400,
+       "y": 390,
+       "text": "short h(x) → likely anomaly",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Average over a forest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One tree can be lucky or unlucky. In our toy, across 100 random trees, the loner needed anywhere from 1 to 4 cuts. The crowd point needed anywhere from 3 to 13.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one tree is noisy, so use many",
+       "size": 26
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "loner, 1 tree",
+       "sub": "1 to 4 cuts",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "crowd point, 1 tree",
+       "sub": "3 to 13 cuts",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So build a whole forest of independent random trees and average the count. That average is written E of h of x, the expected path length.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 225,
+       "size": 40,
+       "parts": [
+        [
+         "E[",
+         "e1",
+         "amber"
+        ],
+        [
+         "h(x)",
+         "h"
+        ],
+        [
+         "]",
+         "e2",
+         "amber"
+        ],
+        [
+         " = average over all trees",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Averaged, the loner took 1.60 cuts and the crowd point 7.62. The gap is now steady, not luck.",
+     "speak": "Averaged, the loner took 1 point six nought cuts and the crowd point 7 point six two. The gap is now steady, not luck.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 290,
+       "w": 340,
+       "h": 90,
+       "text": "loner, average",
+       "sub": "1.60 cuts",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "f4",
+       "x": 420,
+       "y": 290,
+       "w": 340,
+       "h": 90,
+       "text": "crowd point, average",
+       "sub": "7.62 cuts",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "These toy numbers are just for illustration. The lesson's own worked example comes next.",
+     "do": [
+      {
+       "note": "f5",
+       "x": 400,
+       "y": 415,
+       "text": "toy numbers, for illustration only",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The ordinary yardstick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Is 3 cuts a lot or a little? That depends on how many points there are. More points means more cuts for everyone. So we need a yardstick: c of n, the cuts an ordinary point would need among n points.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what counts as ordinary?",
+       "size": 26
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 120,
+       "size": 36,
+       "parts": [
+        [
+         "c(n)",
+         "c",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "2H(n−1)",
+         "a",
+         "blue",
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "2(n−1)/n",
+         "b",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It comes from computer science: the average path of an unsuccessful search in a binary search tree. The main part is two times H, a harmonic number, which is about the natural log of m, plus 0.5772.",
+     "speak": "It comes from computer science: the average path of an unsuccessful search in a binary search tree. The main part is two times H, a harmonic number, which is about the natural log of m, plus nought point five seven seven two.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "a"
+      },
+      {
+       "hl": "c",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "note": "c1",
+       "x": 400,
+       "y": 185,
+       "text": "H(m) ≈ natural log of m + 0.5772",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then subtract a small correction, two times n minus one, over n. That's just under 2.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "m",
+        "b"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "b",
+       "tone": "purple"
+      },
+      {
+       "note": "c2",
+       "x": 400,
+       "y": 225,
+       "text": "2(n−1)/n: just under 2",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Try n equals 256. H of 255 is about 6.12, doubled 12.24. Take away 1.99, and c of 256 is about 10.24 cuts. That's ordinary for 256 points.",
+     "speak": "Try n equals 256. H of 255 is about six point one two, doubled twelve point two four. Take away one point nine nine, and c of 256 is about ten point two four cuts. That's ordinary for 256 points.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "box": "c3",
+       "x": 110,
+       "y": 270,
+       "w": 580,
+       "h": 110,
+       "text": "n = 256:  2 × 6.12 − 1.99",
+       "sub": "c(256) ≈ 10.24 cuts",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the score",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now turn a path length into a score between 0 and 1. Start with the ratio: the point's average cuts divided by the ordinary cuts.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Liu, Ting and Zhou's score",
+       "size": 26
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 130,
+       "size": 42,
+       "parts": [
+        [
+         "s(x,n) = ",
+         "l",
+         "green",
+         true
+        ],
+        [
+         "2",
+         "two",
+         "green",
+         true
+        ],
+        [
+         "^(",
+         "car",
+         null,
+         true
+        ],
+        [
+         "−",
+         "neg",
+         "red",
+         true
+        ],
+        [
+         " E[h(x)] ",
+         "e",
+         "amber"
+        ],
+        [
+         "/ c(n)",
+         "c",
+         "amber"
+        ],
+        [
+         " )",
+         "cl",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A ratio below 1 means it fell out faster than usual. Put a minus sign in front, and raise 2 to that power.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": [
+        "neg",
+        "car",
+        "two",
+        "l",
+        "cl"
+       ]
+      },
+      {
+       "hl": "s",
+       "part": [
+        "two",
+        "neg"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "s1",
+       "x": 400,
+       "y": 200,
+       "text": "score = 2 to the power of minus the ratio",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why 2 to a minus power? If the ratio is near zero, 2 to the minus zero is 1, the top score. The faster the isolation, the closer to 1.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "s2",
+       "x": 40,
+       "y": 240,
+       "w": 340,
+       "h": 90,
+       "text": "ratio ≈ 0",
+       "sub": "score ≈ 1: likely anomaly",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Suppose a point takes exactly the ordinary number of cuts, so the ratio is 1. What score does it get? Pause and work it out.",
+     "ask": {
+      "q": "If a point's average cuts equal c(n), the ratio is 1. What is 2 to the minus 1?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "s3",
+       "x": 420,
+       "y": 240,
+       "w": 340,
+       "h": 90,
+       "text": "ratio = 1",
+       "sub": "score = ?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "2 to the minus 1 is one half. So 0.5 means ordinary. Scores near 1 are likely anomalies. Scores at 0.5 or below are likely normal points that took the usual number of cuts, or more.",
+     "speak": "2 to the minus 1 is one half. So nought point five means ordinary. Scores near 1 are likely anomalies. Scores at nought point five or below are likely normal points that took the usual number of cuts, or more.",
+     "do": [
+      {
+       "sub": "s3",
+       "text": "score = 0.5: ordinary"
+      },
+      {
+       "note": "s4",
+       "x": 400,
+       "y": 380,
+       "text": "near 1: anomaly   ·   0.5 or below: ordinary",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's worked example: a forest of 100 trees built on 256 points. One candidate point averages just 3.2 cuts, against the ordinary 10.24.",
+     "speak": "The lesson's worked example: a forest of 100 trees built on 256 points. One candidate point averages just three point two cuts, against the ordinary ten point two four.",
+     "do": [
+      {
+       "chart": "sc",
+       "x": 30,
+       "y": 56,
+       "w": 470,
+       "h": 374,
+       "title": "score for n = 256",
+       "xd": [
+        0,
+        25
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10.24,
+         "10.24"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         25,
+         "25"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "scv",
+       "chart": "sc",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.5,
+         0.9667
+        ],
+        [
+         1.0,
+         0.9346
+        ],
+        [
+         1.5,
+         0.9035
+        ],
+        [
+         2.0,
+         0.8734
+        ],
+        [
+         2.5,
+         0.8444
+        ],
+        [
+         3.0,
+         0.8163
+        ],
+        [
+         3.5,
+         0.7891
+        ],
+        [
+         4.0,
+         0.7629
+        ],
+        [
+         4.5,
+         0.7375
+        ],
+        [
+         5.0,
+         0.713
+        ],
+        [
+         5.5,
+         0.6893
+        ],
+        [
+         6.0,
+         0.6663
+        ],
+        [
+         6.5,
+         0.6442
+        ],
+        [
+         7.0,
+         0.6227
+        ],
+        [
+         7.5,
+         0.602
+        ],
+        [
+         8.0,
+         0.582
+        ],
+        [
+         8.5,
+         0.5626
+        ],
+        [
+         9.0,
+         0.5439
+        ],
+        [
+         9.5,
+         0.5258
+        ],
+        [
+         10.0,
+         0.5083
+        ],
+        [
+         10.5,
+         0.4914
+        ],
+        [
+         11.0,
+         0.4751
+        ],
+        [
+         11.5,
+         0.4593
+        ],
+        [
+         12.0,
+         0.444
+        ],
+        [
+         12.5,
+         0.4292
+        ],
+        [
+         13.0,
+         0.415
+        ],
+        [
+         13.5,
+         0.4012
+        ],
+        [
+         14.0,
+         0.3878
+        ],
+        [
+         14.5,
+         0.3749
+        ],
+        [
+         15.0,
+         0.3624
+        ],
+        [
+         15.5,
+         0.3504
+        ],
+        [
+         16.0,
+         0.3387
+        ],
+        [
+         16.5,
+         0.3275
+        ],
+        [
+         17.0,
+         0.3166
+        ],
+        [
+         17.5,
+         0.306
+        ],
+        [
+         18.0,
+         0.2959
+        ],
+        [
+         18.5,
+         0.286
+        ],
+        [
+         19.0,
+         0.2765
+        ],
+        [
+         19.5,
+         0.2673
+        ],
+        [
+         20.0,
+         0.2584
+        ],
+        [
+         20.5,
+         0.2498
+        ],
+        [
+         21.0,
+         0.2415
+        ],
+        [
+         21.5,
+         0.2335
+        ],
+        [
+         22.0,
+         0.2257
+        ],
+        [
+         22.5,
+         0.2182
+        ],
+        [
+         23.0,
+         0.2109
+        ],
+        [
+         23.5,
+         0.2039
+        ],
+        [
+         24.0,
+         0.1971
+        ],
+        [
+         24.5,
+         0.1906
+        ],
+        [
+         25.0,
+         0.1842
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "The ratio is 3.2 over 10.24, which is 0.3125. It fell out in under a third of the usual cuts. 2 to the minus 0.3125 is about 0.805. Well above a half, so it's flagged.",
+     "speak": "The ratio is 3 point two over 10 point two four, which is nought point three one two five. It fell out in under a third of the usual cuts. 2 to the minus nought point three one two five is about nought point eight nought five. Well above a half, so it's flagged.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "sc",
+       "at": [
+        3.2,
+        0.8053
+       ],
+       "r": 8,
+       "tone": "red",
+       "text": "3.2 → 0.805",
+       "dx": 12,
+       "dy": 18,
+       "anchor": "start",
+       "size": 19
+      },
+      {
+       "box": "k1",
+       "x": 520,
+       "y": 70,
+       "w": 250,
+       "h": 100,
+       "text": "3.2 / 10.24",
+       "sub": "= 0.3125 → 0.805",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A second point averages 9.8 cuts, close to ordinary. 9.8 over 10.24 is 0.957, and 2 to the minus 0.957 is about 0.515. Right around a half: a typical point.",
+     "speak": "A second point averages 9 point eight cuts, close to ordinary. 9 point eight over 10 point two four is nought point nine five seven, and 2 to the minus nought point nine five seven is about nought point five one five. Right around a half: a typical point.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "sc",
+       "at": [
+        9.8,
+        0.5151
+       ],
+       "r": 8,
+       "tone": "green",
+       "text": "9.8 → 0.515",
+       "dx": 10,
+       "dy": -20,
+       "anchor": "start",
+       "size": 19
+      },
+      {
+       "box": "k2",
+       "x": 520,
+       "y": 185,
+       "w": 250,
+       "h": 100,
+       "text": "9.8 / 10.24",
+       "sub": "= 0.957 → 0.515",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And twice the ordinary path, 20 cuts, scores about 0.26: a point buried deep in the crowd. The curve only falls as the cuts go up.",
+     "speak": "And twice the ordinary path, 20 cuts, scores about nought point two six: a point buried deep in the crowd. The curve only falls as the cuts go up.",
+     "do": [
+      {
+       "dot": "d3",
+       "chart": "sc",
+       "at": [
+        20,
+        0.2584
+       ],
+       "r": 8,
+       "tone": "blue",
+       "text": "20 → 0.26",
+       "dy": -22,
+       "size": 19
+      },
+      {
+       "box": "k3",
+       "x": 520,
+       "y": 300,
+       "w": 250,
+       "h": 100,
+       "text": "more cuts",
+       "sub": "→ lower score",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: a smaller forest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a forest built on 128 points. H of 127 is about 5.421, so c of 128 is 10.843 minus 1.984, which is 8.858 cuts.",
+     "speak": "Now a forest built on 128 points. H of 127 is about five point four two one, so c of 128 is ten point eight four three minus one point nine eight four, which is eight point eight five eight cuts.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same calculation, new numbers",
+       "size": 26
+      },
+      {
+       "box": "y1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 80,
+       "text": "n = 128:  c(128) = 10.843 − 1.984 = 8.858",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A point averages 4 cuts. So the ratio is 4 over 8.858, which is 0.452. What's the score, roughly? Above or below a half, and by how much? Pause and work it out.",
+     "speak": "A point averages 4 cuts. So the ratio is 4 over eight point eight five eight, which is nought point four five two. What's the score, roughly? Above or below a half, and by how much? Pause and work it out.",
+     "ask": {
+      "q": "Ratio 0.452. What is 2 to the minus 0.452, roughly?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "y2",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 80,
+       "text": "E[h(x)] = 4.0  →  ratio 0.452",
+       "sub": "score = ?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "2 to the minus 0.452 is about 0.73. A ratio under a half gives a score well above 0.5, so this point is flagged as likely unusual.",
+     "speak": "2 to the minus nought point four five two is about nought point seven three. A ratio under a half gives a score well above nought point five, so this point is flagged as likely unusual.",
+     "do": [
+      {
+       "sub": "y2",
+       "text": "score ≈ 0.73: likely anomaly"
+      }
+     ]
+    },
+    {
+     "say": "One more from the lesson. With 64 points, c of 64 is about 7.47. A point averaging 7.5 cuts scores about 0.50: almost exactly the usual path, so ordinary.",
+     "speak": "One more from the lesson. With 64 points, c of 64 is about seven point four seven. A point averaging seven point five cuts scores about nought point five nought: almost exactly the usual path, so ordinary.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 80,
+       "text": "n = 64, E[h(x)] = 7.5:  c(64) ≈ 7.47",
+       "sub": "score ≈ 0.50: ordinary",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From a score to a flag",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The score is continuous. When you need a yes or no flag, you choose a threshold, often the top 1 to 5% of scores.",
+     "speak": "The score is continuous. When you need a yes or no flag, you choose a threshold, often the top 1 to 5 percent of scores.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "turning the score into a flag",
+       "size": 26
+      },
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 80,
+       "text": "flag the top 1 to 5% of scores",
+       "sub": "a choice you make, not part of the model",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Careful here. A score of 0.8 does not mean an 80% chance this point is truly an anomaly.",
+     "speak": "Careful here. A score of nought point eight does not mean an 80 percent chance this point is truly an anomaly.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 80,
+       "text": "0.8 ≠ \"80% chance it's anomalous\"",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Both this score and an autoencoder's error are relative and model-specific. They rank points from most to least unusual. They are not probabilities.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 90,
+       "text": "a ranking, not a probability",
+       "sub": "relative to this model and its training data",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The artist who only drew dogs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second tool. Picture an artist who has only ever seen golden retrievers. You show them a cat for a moment, and ask them to sketch it from memory.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the autoencoder, as a picture",
+       "size": 26
+      },
+      {
+       "icon": "ar",
+       "name": "person",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "dog-only artist"
+      }
+     ]
+    },
+    {
+     "say": "They squash what they saw into a rough note: four legs, medium size, fur. Then they redraw from the note.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 230,
+       "y": 85,
+       "w": 530,
+       "h": 80,
+       "text": "squash to a note: \"four legs, medium, fur\"",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Because all their practice is dogs, the sketch comes out dog-shaped. It's not bad drawing. It's wrong in a telling way: the cat never fitted what they'd practised.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 230,
+       "y": 185,
+       "w": 530,
+       "h": 80,
+       "text": "the sketch comes out dog-shaped",
+       "sub": "wrong in an informative way",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The gap between the real cat and that sketch is the reconstruction error. A dog would have come back almost perfect.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 90,
+       "text": "gap between cat and sketch = the anomaly score",
+       "sub": "a dog rebuilds almost perfectly",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Squeeze and rebuild",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An autoencoder is a neural network with two halves. The input x is a list of numbers, say spread, volume and quote rate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "inside an autoencoder",
+       "size": 26
+      },
+      {
+       "box": "x",
+       "x": 40,
+       "y": 70,
+       "w": 130,
+       "h": 170,
+       "text": "x\nspread\nvolume\nquotes",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The encoder squeezes x down to a smaller list, z, called the bottleneck. Here, just one number.",
+     "do": [
+      {
+       "box": "z",
+       "x": 330,
+       "y": 120,
+       "w": 140,
+       "h": 70,
+       "text": "z",
+       "tone": "amber",
+       "size": 26
+      },
+      {
+       "arrow": [
+        "x",
+        "z"
+       ],
+       "label": "encoder"
+      }
+     ]
+    },
+    {
+     "say": "The decoder expands z back out into a rebuilt copy, written x hat.",
+     "do": [
+      {
+       "box": "xh",
+       "x": 630,
+       "y": 70,
+       "w": 130,
+       "h": 170,
+       "text": "x̂\nrebuilt\ncopy",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "z",
+        "xh"
+       ],
+       "label": "decoder"
+      }
+     ]
+    },
+    {
+     "say": "Training uses no labels at all. It only shrinks one number: the squared gap between the input and the rebuild.",
+     "do": [
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 320,
+       "size": 40,
+       "parts": [
+        [
+         "L(x) = ",
+         "l",
+         "amber"
+        ],
+        [
+         "‖ x − x̂ ‖",
+         "g",
+         "purple"
+        ],
+        [
+         "²",
+         "sq",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Square each feature's miss, and add them up. That's the reconstruction error.",
+     "do": [
+      {
+       "hl": "L",
+       "part": [
+        "g",
+        "sq"
+       ],
+       "tone": "purple"
+      },
+      {
+       "note": "L1",
+       "x": 400,
+       "y": 390,
+       "text": "square each feature's miss, then add",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the bottleneck",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a puzzle. Suppose the middle layer were as wide as the input. Why would the autoencoder be useless for spotting anomalies? Pause and decide.",
+     "ask": {
+      "q": "If the middle layer were as wide as the input, why would the error be useless as an anomaly score?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why must the middle be narrow?",
+       "size": 26
+      },
+      {
+       "box": "n0",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 80,
+       "text": "middle as wide as the input: what goes wrong?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It could just copy every input straight through. That's called the identity function. Every point, normal or strange, would rebuild perfectly, and every error would be near zero.",
+     "do": [
+      {
+       "box": "n1",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 80,
+       "text": "wide middle: copies everything",
+       "sub": "every error ≈ 0, so it tells you nothing",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The narrow bottleneck forbids copying. The network must choose which patterns are common enough to encode well, and only rebuild the rest roughly.",
+     "do": [
+      {
+       "box": "n2",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 70,
+       "text": "narrow middle: keep the common patterns",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Train it on mostly normal data, and it gets good at exactly the normal patterns. It never practised the rare ones, so they rebuild badly.",
+     "do": [
+      {
+       "box": "n3",
+       "x": 40,
+       "y": 360,
+       "w": 720,
+       "h": 70,
+       "text": "normal → small error   ·   unfamiliar → big error",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A rebuild error, by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A toy with made-up numbers, just to see it. Two features that usually move together: wider spread, busier quotes. Normal days sit along this line.",
+     "do": [
+      {
+       "chart": "ae",
+       "x": 30,
+       "y": 56,
+       "w": 400,
+       "h": 374,
+       "title": "toy: spread vs quote rate",
+       "xd": [
+        0,
+        6.5
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "series": "ln",
+       "chart": "ae",
+       "pts": [
+        [
+         0.5,
+         0.5
+        ],
+        [
+         6,
+         6
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "dot": "t0",
+       "chart": "ae",
+       "at": [
+        0.87,
+        1.11
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t1",
+       "chart": "ae",
+       "at": [
+        1.26,
+        1.28
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t2",
+       "chart": "ae",
+       "at": [
+        1.57,
+        1.7
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t3",
+       "chart": "ae",
+       "at": [
+        1.62,
+        1.69
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t4",
+       "chart": "ae",
+       "at": [
+        1.93,
+        2.08
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t5",
+       "chart": "ae",
+       "at": [
+        2.48,
+        2.32
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t6",
+       "chart": "ae",
+       "at": [
+        2.43,
+        2.54
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t7",
+       "chart": "ae",
+       "at": [
+        2.72,
+        2.89
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t8",
+       "chart": "ae",
+       "at": [
+        3.28,
+        3.02
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t9",
+       "chart": "ae",
+       "at": [
+        3.43,
+        3.49
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t10",
+       "chart": "ae",
+       "at": [
+        3.6,
+        3.78
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t11",
+       "chart": "ae",
+       "at": [
+        3.92,
+        3.78
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t12",
+       "chart": "ae",
+       "at": [
+        4.24,
+        4.16
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t13",
+       "chart": "ae",
+       "at": [
+        4.36,
+        4.36
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t14",
+       "chart": "ae",
+       "at": [
+        4.58,
+        4.56
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t15",
+       "chart": "ae",
+       "at": [
+        5.07,
+        5.11
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t16",
+       "chart": "ae",
+       "at": [
+        5.3,
+        5.21
+       ],
+       "r": 4.5
+      },
+      {
+       "dot": "t17",
+       "chart": "ae",
+       "at": [
+        5.5,
+        5.37
+       ],
+       "r": 4.5
+      }
+     ]
+    },
+    {
+     "say": "Suppose training taught the bottleneck one number: how far along the line a point sits, the average of its two values. The decoder puts it back on the line.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 450,
+       "y": 70,
+       "w": 320,
+       "h": 90,
+       "text": "z = average of the two",
+       "sub": "rebuild = (z, z)",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A normal point at 4.5, 4.7. Its average is 4.6, so it rebuilds as 4.6, 4.6. The misses are 0.1 each way: 0.01 plus 0.01, an error of 0.02.",
+     "speak": "A normal point at four point five, four point seven. Its average is four point six, so it rebuilds as four point six, four point six. The misses are nought point one each way: nought point nought one plus nought point nought one, an error of nought point nought two.",
+     "do": [
+      {
+       "dot": "pn",
+       "chart": "ae",
+       "at": [
+        4.5,
+        4.7
+       ],
+       "r": 7,
+       "tone": "green",
+       "text": "normal",
+       "dx": -12,
+       "dy": -16,
+       "anchor": "end"
+      },
+      {
+       "box": "e2",
+       "x": 450,
+       "y": 175,
+       "w": 320,
+       "h": 90,
+       "text": "(4.5, 4.7) → (4.6, 4.6)",
+       "sub": "error = 0.02",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now a point at 2, 4. Each value on its own is ordinary. But the pair is off the line. It rebuilds as 3, 3: misses of 1 each way, an error of 2. A hundred times bigger.",
+     "do": [
+      {
+       "dot": "pa",
+       "chart": "ae",
+       "at": [
+        2.0,
+        4.0
+       ],
+       "r": 7,
+       "tone": "red",
+       "text": "odd pair",
+       "dy": -18
+      },
+      {
+       "series": "pr",
+       "chart": "ae",
+       "pts": [
+        [
+         2.0,
+         4.0
+        ],
+        [
+         3.0,
+         3.0
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4
+      },
+      {
+       "dot": "pr2",
+       "chart": "ae",
+       "at": [
+        3.0,
+        3.0
+       ],
+       "r": 5,
+       "tone": "red",
+       "text": "rebuilt",
+       "dx": 14,
+       "dy": 14,
+       "anchor": "start"
+      },
+      {
+       "box": "e3",
+       "x": 450,
+       "y": 280,
+       "w": 320,
+       "h": 90,
+       "text": "(2, 4) → (3, 3)",
+       "sub": "error = 1 + 1 = 2",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Notice: the score is the very thing it trained on, just measured on new data. No separate scoring part is bolted on.",
+     "do": [
+      {
+       "note": "e4",
+       "x": 610,
+       "y": 410,
+       "text": "training loss = anomaly score",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The tick a filter misses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's scenario. One FX tick, three variables: the bid-ask spread, the trade volume, and how often quotes updated in the last minute.",
+     "speak": "The lesson's scenario. One F X tick, three variables: the bid-ask spread, the trade volume, and how often quotes updated in the last minute.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a multivariate anomaly",
+       "size": 26
+      },
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "spread",
+       "sub": "60th percentile",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "v2",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "volume",
+       "sub": "55th percentile",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "v3",
+       "x": 540,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "quote rate",
+       "sub": "65th percentile",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Each sits near the middle of its own history: the 60th, 55th and 65th percentile. Would a MAD filter, run on each series separately, flag this tick? Pause and decide.",
+     "speak": "Each sits near the middle of its own history: the 60th, 55th and 65th percentile. Would a M A D filter, run on each series separately, flag this tick? Pause and decide.",
+     "ask": {
+      "q": "Spread at the 60th percentile, volume 55th, quote rate 65th. Does a per-series MAD filter flag it?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "No. Nothing is a few MADs from its median on any single axis, so all three pass.",
+     "speak": "No. Nothing is a few M A Ds from its median on any single axis, so all three pass.",
+     "do": [
+      {
+       "sub": "v1",
+       "text": "60th: passes"
+      },
+      {
+       "sub": "v2",
+       "text": "55th: passes"
+      },
+      {
+       "sub": "v3",
+       "text": "65th: passes"
+      },
+      {
+       "box": "v4",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 70,
+       "text": "MAD filter: nothing flagged",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But in this pair's history, wide spreads and busy quotes come with clearly high or clearly low volume, never a bland middle. This exact mix has essentially never happened.",
+     "do": [
+      {
+       "box": "v5",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 70,
+       "text": "the mix has essentially never occurred",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A model of all three jointly isolates it in few cuts, or rebuilds it badly. That's purely an illustration. It hasn't been built or tested here.",
+     "do": [
+      {
+       "box": "v6",
+       "x": 40,
+       "y": 365,
+       "w": 720,
+       "h": 70,
+       "text": "joint model: few cuts or a bad rebuild → flagged",
+       "sub": "an illustration, not built or tested here",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Isolation Forest is the workhorse for tables of numbers. It trains fast, with no gradient descent, needs little tuning, and copes with dozens of fields per record.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use them",
+       "size": 26
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "Isolation Forest",
+       "sub": "fast, many fields, few knobs",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Autoencoders are used for sequences, images, or very high-dimensional data. And their error can be split by input, showing which feature rebuilt worst. That's a built-in diagnostic.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "autoencoder",
+       "sub": "sequences; error per feature",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The workflow is the same for both. Fit on a large window assumed mostly normal; a few hidden anomalies in it do little harm. Score new data. Send the scores to a person.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 205,
+       "w": 220,
+       "h": 80,
+       "text": "fit",
+       "sub": "mostly normal data",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "u4",
+       "x": 290,
+       "y": 205,
+       "w": 220,
+       "h": 80,
+       "text": "score",
+       "sub": "new rows",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "u5",
+       "x": 540,
+       "y": 205,
+       "w": 220,
+       "h": 80,
+       "text": "review",
+       "sub": "a person decides",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "u3",
+        "u4"
+       ]
+      },
+      {
+       "arrow": [
+        "u4",
+        "u5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its cousin is change-point detection. That asks whether the process has shifted over time. Anomaly detection asks whether this one observation is unusual right now. When the flags start to cluster in time, hand over to change-point tools.",
+     "do": [
+      {
+       "box": "u6",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 100,
+       "text": "change point: has it shifted over time?",
+       "sub": "anomaly: is this one row unusual now?",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it gets over-trusted",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways this goes wrong. One: reading anomalous as wrong. A real, sharp news move can score exactly like a data error.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 58,
+       "text": "1. anomalous ≠ wrong",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Two: reading anomalous as an opportunity. A high score says nothing about profit or repeatability.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 40,
+       "y": 138,
+       "w": 720,
+       "h": 58,
+       "text": "2. anomalous ≠ an opportunity",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Three: training on one regime and scoring another. Fit on a calm year, and a volatile but legitimate year looks like one long anomaly. Not because anything is wrong, but because it never saw anything like it.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 40,
+       "y": 206,
+       "w": 720,
+       "h": 58,
+       "text": "3. calm-trained model flags a new regime",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Four: treating the score as a calibrated probability. Five: skipping the human step. The model hands you a ranked list. Someone still has to decide what's unusual enough to act on.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 40,
+       "y": 274,
+       "w": 720,
+       "h": 58,
+       "text": "4. the score is not a probability",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "x5",
+       "x": 40,
+       "y": 342,
+       "w": 720,
+       "h": 58,
+       "text": "5. a ranked list, not a verdict: a person decides",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "15 January 2015",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's drill. You run an Isolation Forest on every FX tick, trained on months of data. For years EUR/CHF has traded just above the 1.20 floor the Swiss National Bank defended.",
+     "speak": "The lesson's drill. You run an Isolation Forest on every F X tick, trained on months of data. For years euro Swiss franc has traded just above the 1 point two nought floor the Swiss National Bank defended.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened",
+       "size": 26
+      },
+      {
+       "icon": "sn",
+       "name": "bank",
+       "x": 50,
+       "y": 75,
+       "s": 0.85,
+       "tone": "blue",
+       "label": "the floor at 1.20"
+      }
+     ]
+    },
+    {
+     "say": "One morning, within minutes, almost every EUR/CHF tick scores near 1. Prices far below 1.20, spreads blown out, quote rates unlike anything in training. Your pipeline drops flagged ticks automatically.",
+     "speak": "One morning, within minutes, almost every euro Swiss franc tick scores near 1. Prices far below 1 point two nought, spreads blown out, quote rates unlike anything in training. Your pipeline drops flagged ticks automatically.",
+     "do": [
+      {
+       "box": "z1",
+       "x": 230,
+       "y": 75,
+       "w": 530,
+       "h": 100,
+       "text": "every EUR/CHF tick scores near 1",
+       "sub": "the pipeline auto-drops flags",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "What do you do? Let it drop them, buy the move, retrain right now, or something else? Pause and decide.",
+     "ask": {
+      "q": "Every EUR/CHF tick is flagged at once. Let the pipeline drop them, buy the move, retrain now, or what?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "Stop the automatic drop. Have a person check the ticks against the news and other venues, and keep them if the move is real. Retraining makes sense later, but it doesn't answer today's question: are these ticks real?",
+     "do": [
+      {
+       "box": "z2",
+       "x": 230,
+       "y": 195,
+       "w": 530,
+       "h": 100,
+       "text": "stop the drop · check the news",
+       "sub": "keep the ticks if the move is real",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "On that day the Swiss National Bank abandoned the 1.20 minimum. EUR/CHF traded well below 1.00 within minutes. The ticks were unusual and entirely real. A pipeline that equated anomalous with wrong would have deleted some of the year's most important prints.",
+     "speak": "On that day the Swiss National Bank abandoned the 1 point two nought minimum. euro Swiss franc traded well below 1 point nought nought within minutes. The ticks were unusual and entirely real. A pipeline that equated anomalous with wrong would have deleted some of the year's most important prints.",
+     "do": [
+      {
+       "box": "z3",
+       "x": 40,
+       "y": 315,
+       "w": 720,
+       "h": 100,
+       "text": "15 Jan 2015: floor dropped, below 1.00 in minutes",
+       "sub": "unusual and entirely real",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's badge says this is a concept, not built or tested anywhere in this repo. As of today, that still holds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 80,
+       "text": "concept only: not built, not tested here",
+       "sub": "the lesson's badge is still right",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "There's no Isolation Forest or autoencoder code in the repo, and no entry in the evidence ledger. So there is no desk verdict to report, good or bad.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 80,
+       "text": "no code, no ledger entry",
+       "sub": "hasn't been tested here",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "An autoencoder market weirdness dial does sit on the research to-do list, as an untried idea. Untried means no evidence either way.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 80,
+       "text": "to-do list: an autoencoder \"weirdness dial\"",
+       "sub": "untried: no evidence either way",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "If it's ever built, it belongs where the lesson puts it: a check at the front of the data pipeline, not a signal.",
+     "do": [
+      {
+       "note": "w4",
+       "x": 400,
+       "y": 400,
+       "text": "if built: a pipeline check, not a signal",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Isolation Forest cuts the data at random and counts the cuts. Few and different points fall out fast. Two to the minus the cuts over c of n gives a score near 1 for anomalies, and 0.5 for ordinary.",
+     "speak": "Let's recap. Isolation Forest cuts the data at random and counts the cuts. Few and different points fall out fast. Two to the minus the cuts over c of n gives a score near 1 for anomalies, and nought point five for ordinary.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "random cuts: few cuts → score near 1",
+       "sub": "3.2 cuts of 10.24 → 0.805",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "An autoencoder squeezes each point through a narrow bottleneck and rebuilds it. The rebuild error is the score. Both catch odd combinations that one-number filters miss.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "squeeze and rebuild: the miss is the score",
+       "sub": "both see combinations",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And a high score means unusual. Not wrong, not an opportunity. A person decides what it means, and a new regime will look like one long anomaly.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "unusual, never wrong or tradeable",
+       "sub": "a person decides",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live score calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: live calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

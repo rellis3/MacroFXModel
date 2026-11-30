@@ -1,0 +1,1812 @@
+{
+ "slug": "fx-fixings-wm-reuters",
+ "hash": "a0386ef5",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1235.237,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.563,
+     "Imagine a class photo."
+    ],
+    [
+     4.843,
+     11.861,
+     "The children never stand still, but at four o'clock the photographer takes one picture, and that one picture goes in every yearbook."
+    ]
+   ],
+   "end": 11.861
+  },
+  {
+   "start": 12.611,
+   "sents": [
+    [
+     12.611,
+     15.299,
+     "Foreign exchange has a photo just like it."
+    ],
+    [
+     15.579,
+     20.059,
+     "At 4pm London time, one exchange rate is stamped for each currency."
+    ],
+    [
+     20.339,
+     26.057,
+     "It's called the fix, and the most important one is the WM/Reuters 4pm closing rate."
+    ]
+   ],
+   "end": 26.057
+  },
+  {
+   "start": 26.807,
+   "sents": [
+    [
+     26.807,
+     31.201,
+     "The yearbooks are index values, fund valuations and custody statements."
+    ],
+    [
+     31.481,
+     35.257,
+     "Everyone who will be judged by the photo wants to be standing in it."
+    ],
+    [
+     35.537,
+     38.609,
+     "Trading crowds into the minutes around 4pm."
+    ]
+   ],
+   "end": 38.609
+  },
+  {
+   "start": 39.359,
+   "sents": [
+    [
+     39.359,
+     40.981,
+     "Two problems follow."
+    ],
+    [
+     41.261,
+     44.546,
+     "A crowd that all wants to buy at once moves the price."
+    ],
+    [
+     44.826,
+     51.162,
+     "And the people organising the crowd, the banks taking the orders, know where everyone will stand before the shutter clicks."
+    ]
+   ],
+   "end": 51.162
+  },
+  {
+   "start": 52.462,
+   "sents": [
+    [
+     52.462,
+     55.022,
+     "Why does currency need a photo at all?"
+    ],
+    [
+     55.302,
+     58.203,
+     "Shares have a closing auction on one exchange."
+    ],
+    [
+     58.483,
+     63.262,
+     "Foreign exchange has neither: it trades around the clock, on dozens of platforms."
+    ]
+   ],
+   "end": 63.262
+  },
+  {
+   "start": 64.012,
+   "sents": [
+    [
+     64.012,
+     66.871,
+     "So the price of the euro depends on who you ask."
+    ],
+    [
+     67.151,
+     71.844,
+     "But anyone who must value something needs one agreed number, at one agreed time."
+    ]
+   ],
+   "end": 71.844
+  },
+  {
+   "start": 72.594,
+   "sents": [
+    [
+     72.594,
+     83.602,
+     "WM/Reuters began publishing its rates in 1994 for exactly that reason, and major index providers, including MSCI, FTSE Russell and S&P, use them."
+    ]
+   ],
+   "end": 83.602
+  },
+  {
+   "start": 84.352,
+   "sents": [
+    [
+     84.352,
+     86.336,
+     "Here's a self-test question."
+    ],
+    [
+     86.616,
+     93.336,
+     "Why would an index fund want to trade its currency at the 4pm fix, even if it isn't the cheapest moment of the day?"
+    ],
+    [
+     93.616,
+     95.237,
+     "Pause and decide."
+    ]
+   ],
+   "end": 95.237,
+   "ask": {
+    "q": "Why does an index fund trade FX at the 4pm fix, even if it isn't the cheapest moment?",
+    "at": 95.237,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 103.987,
+   "sents": [
+    [
+     103.987,
+     107.55,
+     "Because its index converts foreign holdings at that same rate."
+    ],
+    [
+     107.83,
+     112.929,
+     "Trade at the rate you're measured against, and whatever that rate is, you and your benchmark match."
+    ],
+    [
+     113.209,
+     114.787,
+     "No tracking error."
+    ]
+   ],
+   "end": 114.787
+  },
+  {
+   "start": 116.087,
+   "sents": [
+    [
+     116.087,
+     118.797,
+     "So how is one number made from a whole market?"
+    ],
+    [
+     119.077,
+     125.882,
+     "For the liquid currencies, about two dozen including all of the G10, the administrator takes a snapshot every second."
+    ]
+   ],
+   "end": 125.882
+  },
+  {
+   "start": 126.632,
+   "sents": [
+    [
+     126.632,
+     129.597,
+     "Each snapshot prefers real executed trades."
+    ],
+    [
+     129.877,
+     136.085,
+     "When trades are too thin, it falls back to the best bid and offer: the best prices to sell and to buy at that moment."
+    ]
+   ],
+   "end": 136.085
+  },
+  {
+   "start": 136.835,
+   "sents": [
+    [
+     136.835,
+     141.486,
+     "Then it takes the median of all those snapshots: sort them, and pick the one in the middle."
+    ],
+    [
+     141.766,
+     145.649,
+     "F is the fix, the median of the samples x one to x N."
+    ]
+   ],
+   "end": 145.649
+  },
+  {
+   "start": 146.399,
+   "sents": [
+    [
+     146.399,
+     152.991,
+     "For the much larger set of less-traded currencies, it samples quotes every fifteen seconds over its own window."
+    ],
+    [
+     153.271,
+     157.388,
+     "The fix there is the average of the median bid and the median offer."
+    ]
+   ],
+   "end": 157.388
+  },
+  {
+   "start": 158.688,
+   "sents": [
+    [
+     158.688,
+     161.909,
+     "The samples come from a window centred on 4pm."
+    ],
+    [
+     162.189,
+     171.469,
+     "Since the 15th of February 2015 it runs from 15:57:30 to 16:02:30: two and a half minutes either side."
+    ]
+   ],
+   "end": 171.469
+  },
+  {
+   "start": 172.219,
+   "sents": [
+    [
+     172.219,
+     177.574,
+     "One sample a second for five minutes, counting both ends, is 301 samples."
+    ]
+   ],
+   "end": 177.574
+  },
+  {
+   "start": 178.324,
+   "sents": [
+    [
+     178.324,
+     184.745,
+     "Before that the window was just one minute, 15:59:30 to 16:00:30."
+    ],
+    [
+     185.025,
+     187.159,
+     "That's only 61 samples."
+    ]
+   ],
+   "end": 187.159
+  },
+  {
+   "start": 187.909,
+   "sents": [
+    [
+     187.909,
+     190.063,
+     "Note it's London clock time."
+    ],
+    [
+     190.343,
+     199.794,
+     "4pm London is 11am New York for most of the year, but not in the few weeks around March and October when the two countries change clocks on different dates."
+    ]
+   ],
+   "end": 199.794
+  },
+  {
+   "start": 201.094,
+   "sents": [
+    [
+     201.094,
+     202.353,
+     "Why a median?"
+    ],
+    [
+     202.633,
+     207.113,
+     "Here are nine ordinary samples, scattered a pip or two around the clean level."
+    ]
+   ],
+   "end": 207.113
+  },
+  {
+   "start": 207.863,
+   "sents": [
+    [
+     207.863,
+     211.233,
+     "Now one trader slams in one trade 30 pips away."
+    ],
+    [
+     211.513,
+     216.335,
+     "An average moves by the size of that outlier, divided by the number of samples."
+    ]
+   ],
+   "end": 216.335
+  },
+  {
+   "start": 217.085,
+   "sents": [
+    [
+     217.085,
+     220.711,
+     "Here the average jumps from about zero to more than three pips."
+    ],
+    [
+     220.991,
+     224.831,
+     "Push the outlier further, and the average moves as far as you like."
+    ]
+   ],
+   "end": 224.831
+  },
+  {
+   "start": 225.581,
+   "sents": [
+    [
+     225.581,
+     228.717,
+     "The median doesn't care how far away the outlier is."
+    ],
+    [
+     228.997,
+     232.496,
+     "It only counts how many samples sit above and below the middle."
+    ],
+    [
+     232.776,
+     236.701,
+     "One wild print shifts it by at most one place in the sorted list."
+    ],
+    [
+     236.981,
+     238.837,
+     "Here it doesn't move at all."
+    ]
+   ],
+   "end": 238.837
+  },
+  {
+   "start": 239.587,
+   "sents": [
+    [
+     239.587,
+     242.937,
+     "Picture 301 kids lined up by height."
+    ],
+    [
+     243.217,
+     247.334,
+     "One giant joins the line, and the kid in the middle barely changes."
+    ],
+    [
+     247.614,
+     252.649,
+     "To change who is in the middle, you need to swap in about 150 tall kids."
+    ]
+   ],
+   "end": 252.649
+  },
+  {
+   "start": 253.949,
+   "sents": [
+    [
+     253.949,
+     255.677,
+     "Let's make that exact."
+    ],
+    [
+     255.957,
+     259.498,
+     "Call m the level the fix would print at with nobody pushing."
+    ],
+    [
+     259.778,
+     262.402,
+     "Someone wants it higher: m plus delta."
+    ]
+   ],
+   "end": 262.402
+  },
+  {
+   "start": 263.152,
+   "sents": [
+    [
+     263.152,
+     268.208,
+     "The median sits at or above the target only when at least half of the N samples do."
+    ],
+    [
+     268.488,
+     270.685,
+     "So the condition is: half of N."
+    ]
+   ],
+   "end": 270.685
+  },
+  {
+   "start": 271.435,
+   "sents": [
+    [
+     271.435,
+     274.635,
+     "The pusher holds the price at the target for k seconds."
+    ],
+    [
+     274.915,
+     276.985,
+     "Those k samples are theirs."
+    ]
+   ],
+   "end": 276.985
+  },
+  {
+   "start": 277.735,
+   "sents": [
+    [
+     277.735,
+     281.276,
+     "The other N minus k seconds are ordinary prices."
+    ],
+    [
+     281.556,
+     285.673,
+     "But a share q of them land at or above the target anyway, by chance."
+    ],
+    [
+     285.953,
+     288.449,
+     "So add N minus k, times q."
+    ]
+   ],
+   "end": 288.449
+  },
+  {
+   "start": 289.199,
+   "sents": [
+    [
+     289.199,
+     294.981,
+     "Rearrange, and the share of the window you must own is one half minus q, over one minus q."
+    ]
+   ],
+   "end": 294.981
+  },
+  {
+   "start": 296.281,
+   "sents": [
+    [
+     296.281,
+     297.561,
+     "What is q?"
+    ],
+    [
+     297.841,
+     305.009,
+     "Suppose ordinary prices in the window scatter around the clean level in a bell curve, with a spread called sigma w, in pips."
+    ]
+   ],
+   "end": 305.009
+  },
+  {
+   "start": 305.759,
+   "sents": [
+    [
+     305.759,
+     311.305,
+     "Then q is the chance that one ordinary sample lands at least delta above the clean level."
+    ],
+    [
+     311.585,
+     318.156,
+     "That's one minus phi of delta over sigma w, where phi is the area under the normal curve up to that point."
+    ]
+   ],
+   "end": 318.156
+  },
+  {
+   "start": 318.906,
+   "sents": [
+    [
+     318.906,
+     324.346,
+     "Put the two together, solve for k, and you get T hold: the seconds of the window you must control."
+    ]
+   ],
+   "end": 324.346
+  },
+  {
+   "start": 325.096,
+   "sents": [
+    [
+     325.096,
+     326.525,
+     "Read the pieces."
+    ],
+    [
+     326.805,
+     329.301,
+     "N is the window, set by the rules."
+    ],
+    [
+     329.581,
+     331.992,
+     "The fraction is the share you must own."
+    ],
+    [
+     332.272,
+     337.456,
+     "Together they are the cost of pushing: more seconds, more money, a longer and more visible footprint."
+    ]
+   ],
+   "end": 337.456
+  },
+  {
+   "start": 338.756,
+   "sents": [
+    [
+     338.756,
+     340.335,
+     "Self-test question."
+    ],
+    [
+     340.615,
+     345.756,
+     "Someone wants euro dollar one scatter above the clean level: delta equals sigma w."
+    ],
+    [
+     346.036,
+     350.111,
+     "Roughly how many seconds must they hold it, in the old window and the new?"
+    ],
+    [
+     350.391,
+     352.012,
+     "Pause and decide."
+    ]
+   ],
+   "end": 352.012,
+   "ask": {
+    "q": "A push of one scatter (Δ = σw): about how many seconds of holding, in a 61-second and a 301-second window?",
+    "at": 352.012,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 361.762,
+   "sents": [
+    [
+     361.762,
+     368.205,
+     "With delta equal to sigma w, q is one minus phi of one: about 0.1587."
+    ],
+    [
+     368.485,
+     374.053,
+     "The share you must own is about 0.406, roughly 41% of the window."
+    ]
+   ],
+   "end": 374.053
+  },
+  {
+   "start": 374.803,
+   "sents": [
+    [
+     374.803,
+     380.307,
+     "So 0.406 times 61 is about 25 seconds in the old window."
+    ],
+    [
+     380.587,
+     386.987,
+     "And 0.406 times 301 is about 122 seconds in the new one."
+    ]
+   ],
+   "end": 386.987
+  },
+  {
+   "start": 387.737,
+   "sents": [
+    [
+     387.737,
+     391.598,
+     "Push far beyond the natural scatter, and q falls towards zero."
+    ],
+    [
+     391.878,
+     398.449,
+     "Then you need half the window: about 30 seconds before 2015, and about 150 seconds now."
+    ],
+    [
+     398.729,
+     400.627,
+     "Both curves flatten there."
+    ]
+   ],
+   "end": 400.627
+  },
+  {
+   "start": 401.377,
+   "sents": [
+    [
+     401.377,
+     406.433,
+     "At every push, the five-minute window demands about five times the seconds of control."
+    ],
+    [
+     406.713,
+     411.599,
+     "The reform made manipulation slower, costlier and easier to see, not impossible."
+    ]
+   ],
+   "end": 411.599
+  },
+  {
+   "start": 412.349,
+   "sents": [
+    [
+     412.349,
+     416.317,
+     "The model is deliberately simple: real samples aren't independent."
+    ],
+    [
+     416.597,
+     421.802,
+     "But it shows why pooling several banks' orders made half a one-minute window easy to dominate."
+    ],
+    [
+     422.082,
+     423.362,
+     "Keep that thought."
+    ]
+   ],
+   "end": 423.362
+  },
+  {
+   "start": 424.662,
+   "sents": [
+    [
+     424.662,
+     426.113,
+     "Now, the orders."
+    ],
+    [
+     426.393,
+     431.321,
+     "A fund needs to buy €500m against dollars at today's fix."
+    ],
+    [
+     431.601,
+     436.379,
+     "Another client of the same bank needs to sell €200m at the fix."
+    ]
+   ],
+   "end": 436.379
+  },
+  {
+   "start": 437.129,
+   "sents": [
+    [
+     437.129,
+     438.964,
+     "The bank accepts both."
+    ],
+    [
+     439.244,
+     443.319,
+     "It promises each client the fix rate plus an agreed, disclosed fee."
+    ],
+    [
+     443.599,
+     447.737,
+     "That's a fixing order: a promise to deal at a rate nobody knows yet."
+    ]
+   ],
+   "end": 447.737
+  },
+  {
+   "start": 448.487,
+   "sents": [
+    [
+     448.487,
+     450.471,
+     "Here's a self-test question."
+    ],
+    [
+     450.751,
+     455.85,
+     "What does the bank actually need to trade in the market, and what is one pip worth on that amount?"
+    ],
+    [
+     456.13,
+     460.333,
+     "A pip in euro dollar is 0.0001 dollars per euro."
+    ],
+    [
+     460.613,
+     462.234,
+     "Pause and decide."
+    ]
+   ],
+   "end": 462.234,
+   "ask": {
+    "q": "Client orders: buy €500m and sell €200m at the fix. What must the bank trade, and what is a pip worth on it?",
+    "at": 462.234,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 471.984,
+   "sents": [
+    [
+     471.984,
+     479.792,
+     "It crosses €200m internally against the seller, at the fix, leaving €300m to buy in the market."
+    ],
+    [
+     480.072,
+     488.307,
+     "And 300 million times 0.0001 is $30,000 for every pip between the bank's buying price and the fix."
+    ]
+   ],
+   "end": 488.307
+  },
+  {
+   "start": 489.607,
+   "sents": [
+    [
+     489.607,
+     490.972,
+     "The honest fill."
+    ],
+    [
+     491.252,
+     497.951,
+     "The bank buys the €300m spread evenly through the window: the closest it can get to paying the median."
+    ]
+   ],
+   "end": 497.951
+  },
+  {
+   "start": 498.701,
+   "sents": [
+    [
+     498.701,
+     504.631,
+     "Say it averages 1.10012 and the fix prints 1.10010."
+    ],
+    [
+     504.911,
+     509.071,
+     "It paid 0.2 of a pip more than it charged: $6,000."
+    ],
+    [
+     509.351,
+     514.279,
+     "The agreed fee covers that: the bank is paid for carrying risk, not for moving the price."
+    ]
+   ],
+   "end": 514.279
+  },
+  {
+   "start": 515.029,
+   "sents": [
+    [
+     515.029,
+     516.565,
+     "The conflicted fill."
+    ],
+    [
+     516.845,
+     526.787,
+     "Instead, the bank buys the whole €300m between 15:50 and 15:57, before the window opens, averaging 1.09990."
+    ]
+   ],
+   "end": 526.787
+  },
+  {
+   "start": 527.537,
+   "sents": [
+    [
+     527.537,
+     532.465,
+     "Its own buying lifts the market, and the fix prints 1.10010."
+    ],
+    [
+     532.745,
+     535.134,
+     "It still sells to the client at the fix."
+    ],
+    [
+     535.414,
+     543.243,
+     "So it keeps 1.10010 minus 1.09990, times 300 million: $60,000."
+    ],
+    [
+     543.523,
+     545.742,
+     "Two pips, paid by its own client."
+    ]
+   ],
+   "end": 545.742
+  },
+  {
+   "start": 546.492,
+   "sents": [
+    [
+     546.492,
+     549.991,
+     "Those two pips exist partly because the bank bought first."
+    ],
+    [
+     550.271,
+     559.487,
+     "The FX Global Code calls it unacceptable to buy more than the client's interest just before the window, intending to inflate the price against them."
+    ]
+   ],
+   "end": 559.487
+  },
+  {
+   "start": 560.237,
+   "sents": [
+    [
+     560.237,
+     563.97,
+     "Trading early isn't banned in itself: the line is intent."
+    ],
+    [
+     564.25,
+     569.029,
+     "A client's fixing order is the client's information, never the bank's trading signal."
+    ]
+   ],
+   "end": 569.029
+  },
+  {
+   "start": 570.329,
+   "sents": [
+    [
+     570.329,
+     573.315,
+     "Now picture the activity around 4pm."
+    ],
+    [
+     573.595,
+     579.803,
+     "This shape is stylised, not measured data: it follows what the regulators and the administrator describe."
+    ]
+   ],
+   "end": 579.803
+  },
+  {
+   "start": 580.553,
+   "sents": [
+    [
+     580.553,
+     592.671,
+     "Activity rises gently from about 15:55, jumps as the window opens at 15:57:30, stays high, tails off in the last thirty to sixty seconds, and falls straight back after."
+    ]
+   ],
+   "end": 592.671
+  },
+  {
+   "start": 593.421,
+   "sents": [
+    [
+     593.421,
+     597.687,
+     "Price volatility rises a little, and peaks in the first thirty seconds."
+    ],
+    [
+     597.967,
+     603.215,
+     "And spreads tighten inside the window rather than widen, because so many people are trading."
+    ]
+   ],
+   "end": 603.215
+  },
+  {
+   "start": 603.965,
+   "sents": [
+    [
+     603.965,
+     607.379,
+     "Month-ends are consistently busier, so the spike is taller."
+    ]
+   ],
+   "end": 607.379
+  },
+  {
+   "start": 608.129,
+   "sents": [
+    [
+     608.129,
+     610.049,
+     "One real number for scale."
+    ],
+    [
+     610.329,
+     625.603,
+     "In the administrator's analysis of euro dollar from early 2020 to early 2021, the average move from the 3pm to the 4pm rate was 0.1209%, against 0.0810% from 4pm to 5pm."
+    ]
+   ],
+   "end": 625.603
+  },
+  {
+   "start": 626.903,
+   "sents": [
+    [
+     626.903,
+     629.89,
+     "Most days, the orders at the fix roughly cancel."
+    ],
+    [
+     630.17,
+     634.501,
+     "Month-end and quarter-end are the exception, because of hedge rebalancing."
+    ]
+   ],
+   "end": 634.501
+  },
+  {
+   "start": 635.251,
+   "sents": [
+    [
+     635.251,
+     637.213,
+     "An everyday picture first."
+    ],
+    [
+     637.493,
+     640.928,
+     "You promised to keep your umbrella as big as your sandcastle."
+    ],
+    [
+     641.208,
+     646.861,
+     "The sandcastle grew, so at month-end you buy a bigger umbrella, on the same afternoon as everyone else."
+    ]
+   ],
+   "end": 646.861
+  },
+  {
+   "start": 647.611,
+   "sents": [
+    [
+     647.611,
+     649.233,
+     "Now the real thing."
+    ],
+    [
+     649.513,
+     655.934,
+     "A European fund owns US shares and hedges away the dollar, adjusting once a month, at the month-end fix."
+    ],
+    [
+     656.214,
+     663.062,
+     "US shares rise 4%, so its hedge is 4% too small, and it sells that extra 4% of dollars."
+    ]
+   ],
+   "end": 663.062
+  },
+  {
+   "start": 663.812,
+   "sents": [
+    [
+     663.812,
+     669.785,
+     "A US fund holding hedged European shares that rose 1% sells 1% more euros."
+    ],
+    [
+     670.065,
+     672.433,
+     "Selling euros means buying dollars."
+    ]
+   ],
+   "end": 672.433
+  },
+  {
+   "start": 673.183,
+   "sents": [
+    [
+     673.183,
+     675.295,
+     "Net the two across the market."
+    ],
+    [
+     675.575,
+     679.906,
+     "Flow in dollars equals B times r F, minus A times r US."
+    ],
+    [
+     680.186,
+     685.882,
+     "A is the hedged US shares owned abroad, and B the hedged foreign shares owned by US investors."
+    ],
+    [
+     686.162,
+     688.615,
+     "The r's are their returns this month."
+    ]
+   ],
+   "end": 688.615
+  },
+  {
+   "start": 689.365,
+   "sents": [
+    [
+     689.365,
+     695.659,
+     "The rule of thumb falls out: at month-end, the currency of the stock market that rose most tends to get sold."
+    ],
+    [
+     695.939,
+     700.781,
+     "Melvin and Prins, in 2015, found exactly this before the month-end fix."
+    ]
+   ],
+   "end": 700.781
+  },
+  {
+   "start": 702.081,
+   "sents": [
+    [
+     702.081,
+     704.855,
+     "The lesson's numbers, made up for the example."
+    ],
+    [
+     705.135,
+     709.529,
+     "US shares are up 4% this month, and foreign shares up 1%."
+    ]
+   ],
+   "end": 709.529
+  },
+  {
+   "start": 710.279,
+   "sents": [
+    [
+     710.279,
+     714.973,
+     "Foreign hedgers sell 600 times 4%: $24bn."
+    ],
+    [
+     715.253,
+     719.69,
+     "US hedgers buy 400 times 1%: $4bn."
+    ],
+    [
+     719.97,
+     724.279,
+     "Net, 4 minus 24 is minus $20bn: dollar selling."
+    ]
+   ],
+   "end": 724.279
+  },
+  {
+   "start": 725.029,
+   "sents": [
+    [
+     725.029,
+     731.323,
+     "If about half goes through the fix itself, that's roughly $10bn of net dollar selling at 4pm."
+    ],
+    [
+     731.603,
+     735.827,
+     "Read it as a direction and an order of magnitude, not a precise size."
+    ]
+   ],
+   "end": 735.827
+  },
+  {
+   "start": 736.577,
+   "sents": [
+    [
+     736.577,
+     737.857,
+     "Now predict."
+    ],
+    [
+     738.137,
+     743.683,
+     "Keep the holdings, but swap the returns: US shares up 1%, foreign shares up 4%."
+    ],
+    [
+     743.963,
+     745.926,
+     "How many billion, and which way?"
+    ],
+    [
+     746.206,
+     747.827,
+     "Pause and decide."
+    ]
+   ],
+   "end": 747.827,
+   "ask": {
+    "q": "Same holdings, US up 1% and foreign up 4%: how big is the net dollar flow, and which way?",
+    "at": 747.827,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 756.577,
+   "sents": [
+    [
+     756.577,
+     759.223,
+     "About $10bn of dollar buying."
+    ],
+    [
+     759.503,
+     765.049,
+     "Foreign hedgers sell only $6bn, while US hedgers buy $16bn."
+    ],
+    [
+     765.329,
+     768.743,
+     "The sign flipped because the market that rose most flipped."
+    ]
+   ],
+   "end": 768.743
+  },
+  {
+   "start": 770.043,
+   "sents": [
+    [
+     770.043,
+     772.048,
+     "An illustrative scenario."
+    ],
+    [
+     772.328,
+     777.597,
+     "It's quarter-end, and US shares rallied hard while Japanese and European shares are flat."
+    ],
+    [
+     777.877,
+     781.312,
+     "You're long USD/JPY, with a stop 25 pips below."
+    ],
+    [
+     781.592,
+     783.683,
+     "It's 15:40 in London."
+    ]
+   ],
+   "end": 783.683
+  },
+  {
+   "start": 784.433,
+   "sents": [
+    [
+     784.433,
+     789.339,
+     "The sum points one way: hedgers abroad must sell dollars, and some of it will hit the fix."
+    ],
+    [
+     789.619,
+     795.827,
+     "One: decide before 15:57:30 whether to carry the position through the window at all."
+    ]
+   ],
+   "end": 795.827
+  },
+  {
+   "start": 796.577,
+   "sents": [
+    [
+     796.577,
+     802.999,
+     "Two: if you hold, widen the stop to something the fix can print through, or cut size so the wider stop costs the same."
+    ]
+   ],
+   "end": 802.999
+  },
+  {
+   "start": 803.749,
+   "sents": [
+    [
+     803.749,
+     807.162,
+     "Three: don't chase the move after 16:02:30."
+    ],
+    [
+     807.442,
+     813.074,
+     "The forced flow is finished, and research finds the dollar's pre-fix move tends to reverse afterwards."
+    ]
+   ],
+   "end": 813.074
+  },
+  {
+   "start": 813.824,
+   "sents": [
+    [
+     813.824,
+     817.813,
+     "What not to do: front-run the fix with size you wouldn't otherwise trade."
+    ],
+    [
+     818.093,
+     822.381,
+     "The edge is a few basis points, the estimate is rough, and everyone has it."
+    ]
+   ],
+   "end": 822.381
+  },
+  {
+   "start": 823.681,
+   "sents": [
+    [
+     823.681,
+     826.668,
+     "Every piece so far shows up in one real story."
+    ],
+    [
+     826.948,
+     837.081,
+     "In June 2013, Bloomberg News reported that traders at some of the biggest banks had pushed trades before and during the 60-second window, and colluded to improve their odds."
+    ]
+   ],
+   "end": 837.081
+  },
+  {
+   "start": 837.831,
+   "sents": [
+    [
+     837.831,
+     840.562,
+     "Regulators opened investigations."
+    ],
+    [
+     840.842,
+     845.002,
+     "The Financial Stability Board, the FSB, reviewed the benchmarks."
+    ],
+    [
+     845.282,
+     854.007,
+     "Its final report, in September 2014, recommended a wider window, open pricing, separate handling inside banks, and no sharing of flows."
+    ]
+   ],
+   "end": 854.007
+  },
+  {
+   "start": 854.757,
+   "sents": [
+    [
+     854.757,
+     858.96,
+     "On the 12th of November 2014, regulators acted together."
+    ],
+    [
+     859.24,
+     872.061,
+     "Britain's FCA found traders in tight groups, with names like the players, the 3 musketeers and the A-team, sharing client orders to try to manipulate the 4pm and ECB fixes, and to trigger clients' stop-losses."
+    ]
+   ],
+   "end": 872.061
+  },
+  {
+   "start": 872.811,
+   "sents": [
+    [
+     872.811,
+     874.454,
+     "The fines that day."
+    ],
+    [
+     874.734,
+     878.553,
+     "The FCA, £1.11bn on five banks."
+    ],
+    [
+     878.833,
+     884.123,
+     "The US CFTC, $1.475bn on the same five."
+    ],
+    [
+     884.403,
+     888.841,
+     "The OCC, $950m on three US banks."
+    ],
+    [
+     889.121,
+     894.625,
+     "And Switzerland's FINMA ordered UBS to pay CHF 134m."
+    ]
+   ],
+   "end": 894.625
+  },
+  {
+   "start": 895.375,
+   "sents": [
+    [
+     895.375,
+     898.98,
+     "Six banks, about $4.3bn, in one day."
+    ]
+   ],
+   "end": 898.98
+  },
+  {
+   "start": 900.28,
+   "sents": [
+    [
+     900.28,
+     905.955,
+     "On the 15th of February 2015, the 4pm window was widened from one minute to five."
+    ]
+   ],
+   "end": 905.955
+  },
+  {
+   "start": 906.705,
+   "sents": [
+    [
+     906.705,
+     918.139,
+     "Then, on the 20th of May 2015, four banks agreed to plead guilty in the US to conspiring to manipulate the price of dollars and euros: Citicorp, JPMorgan, Barclays and RBS."
+    ]
+   ],
+   "end": 918.139
+  },
+  {
+   "start": 918.889,
+   "sents": [
+    [
+     918.889,
+     929.791,
+     "The Justice Department said euro-dollar traders who called themselves The Cartel had coordinated around the ECB and 4pm fixes, and agreed to hold back bids or offers."
+    ],
+    [
+     930.071,
+     934.892,
+     "The same day, the Federal Reserve fined six banks more than $1.8bn."
+    ]
+   ],
+   "end": 934.892
+  },
+  {
+   "start": 935.642,
+   "sents": [
+    [
+     935.642,
+     942.469,
+     "Three traders from that chat room were charged in 2017, and acquitted by a jury in October 2018."
+    ]
+   ],
+   "end": 942.469
+  },
+  {
+   "start": 943.219,
+   "sents": [
+    [
+     943.219,
+     955.848,
+     "The lasting change was to the plumbing: the five-minute median, separate fix desks, open fees, and the FX Global Code of 2017, whose Principle 10 says what a bank handling a fixing order may and may not do."
+    ]
+   ],
+   "end": 955.848
+  },
+  {
+   "start": 957.148,
+   "sents": [
+    [
+     957.148,
+     959.324,
+     "Remember the hold-time maths?"
+    ],
+    [
+     959.604,
+     963.721,
+     "It assumed the ordinary samples are independent of whoever is pushing."
+    ]
+   ],
+   "end": 963.721
+  },
+  {
+   "start": 964.471,
+   "sents": [
+    [
+     964.471,
+     966.583,
+     "Collusion breaks exactly that."
+    ],
+    [
+     966.863,
+     974.693,
+     "If several banks trade together, or hold back the other way, q rises in the pusher's favour, and owning half the window gets much easier."
+    ]
+   ],
+   "end": 974.693
+  },
+  {
+   "start": 975.443,
+   "sents": [
+    [
+     975.443,
+     980.392,
+     "So a median protects against one big trader, not against a coordinated crowd."
+    ],
+    [
+     980.672,
+     985.536,
+     "The Cartel holding back bids and offers is the median's weak spot in plain sight."
+    ]
+   ],
+   "end": 985.536
+  },
+  {
+   "start": 986.286,
+   "sents": [
+    [
+     986.286,
+     995.865,
+     "That's why the deeper fix was behaviour: separate desks, recorded procedures, no shared client flow, and open fees, so banks are paid for risk, not for where the fix prints."
+    ]
+   ],
+   "end": 995.865
+  },
+  {
+   "start": 997.165,
+   "sents": [
+    [
+     997.165,
+     1000.791,
+     "The 4pm rate is the biggest, but not the only fix."
+    ],
+    [
+     1001.071,
+     1008.218,
+     "WMR also publishes intraday rates, a 2pm Central European fix and a 12 noon New York fix."
+    ]
+   ],
+   "end": 1008.218
+  },
+  {
+   "start": 1008.968,
+   "sents": [
+    [
+     1008.968,
+     1016.499,
+     "The ECB reference rates come from a daily concertation between central banks, around 14:10 Central European time."
+    ],
+    [
+     1016.779,
+     1022.027,
+     "The ECB says they're for information only, and strongly discourages trading on them."
+    ]
+   ],
+   "end": 1022.027
+  },
+  {
+   "start": 1022.777,
+   "sents": [
+    [
+     1022.777,
+     1029.923,
+     "In Tokyo, each Japanese bank sets its own customer rate from market prices at about 9:55 in the morning."
+    ],
+    [
+     1030.203,
+     1036.71,
+     "Payment days ending in five or zero, called gotobi, and month-ends bring heavier dollar demand from importers."
+    ]
+   ],
+   "end": 1036.71
+  },
+  {
+   "start": 1037.46,
+   "sents": [
+    [
+     1037.46,
+     1052.159,
+     "And across all three, Krohn, Mueller and Whelan, in 2024, found the dollar tends to rise into the Tokyo, ECB and London fixes and fall back afterwards: roughly 2.5 basis points each way, per day, from 1999 to 2019."
+    ]
+   ],
+   "end": 1052.159
+  },
+  {
+   "start": 1053.459,
+   "sents": [
+    [
+     1053.459,
+     1058.707,
+     "The regulators chose not to ban trading at a not-yet-known price, because clients need it."
+    ],
+    [
+     1058.987,
+     1061.397,
+     "Instead banks now do four things."
+    ]
+   ],
+   "end": 1061.397
+  },
+  {
+   "start": 1062.147,
+   "sents": [
+    [
+     1062.147,
+     1067.459,
+     "One, a disclosed fee, not an at-mid-for-free promise that pushed dealers to earn from the price."
+    ],
+    [
+     1067.739,
+     1072.369,
+     "Two, a separate, documented process, often a dedicated desk or algorithm."
+    ]
+   ],
+   "end": 1072.369
+  },
+  {
+   "start": 1073.119,
+   "sents": [
+    [
+     1073.119,
+     1076.447,
+     "Three, net client orders and trade only the leftover."
+    ],
+    [
+     1076.727,
+     1080.183,
+     "Four, work it through the window to track the fix, not move it."
+    ]
+   ],
+   "end": 1080.183
+  },
+  {
+   "start": 1080.933,
+   "sents": [
+    [
+     1080.933,
+     1082.533,
+     "The buy side splits."
+    ],
+    [
+     1082.813,
+     1088.167,
+     "Passive funds and ETFs favour the fix, because it removes currency tracking error."
+    ]
+   ],
+   "end": 1088.167
+  },
+  {
+   "start": 1088.917,
+   "sents": [
+    [
+     1088.917,
+     1097.003,
+     "Many active managers deliberately avoid it: the most liquid moment isn't always the best price, so they trade through the day with algorithms."
+    ]
+   ],
+   "end": 1097.003
+  },
+  {
+   "start": 1098.303,
+   "sents": [
+    [
+     1098.303,
+     1100.735,
+     "Four ways traders get the fix wrong."
+    ],
+    [
+     1101.015,
+     1103.575,
+     "First, confusing the fix with the close."
+    ],
+    [
+     1103.855,
+     1111.343,
+     "Many charts draw daily bars at the New York 5pm roll, so a daily candle and a fund's valuation rate are different prices."
+    ]
+   ],
+   "end": 1111.343
+  },
+  {
+   "start": 1112.093,
+   "sents": [
+    [
+     1112.093,
+     1114.375,
+     "Second, forgetting the clock changes."
+    ],
+    [
+     1114.655,
+     1121.141,
+     "In the weeks the UK and US change clocks on different dates, 4pm London isn't 11am New York."
+    ]
+   ],
+   "end": 1121.141
+  },
+  {
+   "start": 1121.891,
+   "sents": [
+    [
+     1121.891,
+     1125.155,
+     "Third, treating the month-end sum as a forecast of size."
+    ],
+    [
+     1125.435,
+     1131.792,
+     "Hedge ratios, timing and other flows all move the real number, and some is priced in before 4pm."
+    ]
+   ],
+   "end": 1131.792
+  },
+  {
+   "start": 1132.542,
+   "sents": [
+    [
+     1132.542,
+     1135.358,
+     "Fourth, reading every spike as manipulation."
+    ],
+    [
+     1135.638,
+     1139.926,
+     "Moves in the window are mostly real supply and demand finally meeting."
+    ],
+    [
+     1140.206,
+     1144.387,
+     "A big print at a quarter-end fix is usually just a big imbalance."
+    ]
+   ],
+   "end": 1144.387
+  },
+  {
+   "start": 1145.687,
+   "sents": [
+    [
+     1145.687,
+     1147.586,
+     "This is a concept lesson."
+    ],
+    [
+     1147.866,
+     1150.255,
+     "It explains how a benchmark works."
+    ],
+    [
+     1150.535,
+     1155.015,
+     "It is not a trading signal, and the lesson carries no desk verdict of its own."
+    ]
+   ],
+   "end": 1155.015
+  },
+  {
+   "start": 1155.765,
+   "sents": [
+    [
+     1155.765,
+     1161.419,
+     "The pre-fix dollar drift and the month-end hedge flow come from published research quoted in the lesson."
+    ],
+    [
+     1161.699,
+     1164.707,
+     "Our desk hasn't tested either on the fix itself."
+    ]
+   ],
+   "end": 1164.707
+  },
+  {
+   "start": 1165.457,
+   "sents": [
+    [
+     1165.457,
+     1168.742,
+     "The nearest desk test is about stocks, not currencies."
+    ],
+    [
+     1169.022,
+     1174.846,
+     "Does a strong month bring rebalancing sales in the S&P 500's last two or three sessions?"
+    ],
+    [
+     1175.126,
+     1176.491,
+     "Nothing found."
+    ]
+   ],
+   "end": 1176.491
+  },
+  {
+   "start": 1177.241,
+   "sents": [
+    [
+     1177.241,
+     1181.273,
+     "The ledger's use for it: month-end stays a calendar note, not a lean."
+    ],
+    [
+     1181.553,
+     1187.036,
+     "That matches the lesson: use the fix calendar to manage stops and execution, not as a signal."
+    ]
+   ],
+   "end": 1187.036
+  },
+  {
+   "start": 1188.336,
+   "sents": [
+    [
+     1188.336,
+     1189.552,
+     "Let's recap."
+    ],
+    [
+     1189.832,
+     1199.816,
+     "Since 2015 the 4pm fix is a five-minute median, and moving it means owning about half the window: about 150 seconds now, against 30 before."
+    ]
+   ],
+   "end": 1199.816
+  },
+  {
+   "start": 1200.566,
+   "sents": [
+    [
+     1200.566,
+     1203.787,
+     "Fixing orders are a promise at an unknown price."
+    ],
+    [
+     1204.067,
+     1212.921,
+     "Banks net them and trade the rest, and the client's order is never the bank's signal: misusing it cost six banks about $4.3bn in one day."
+    ]
+   ],
+   "end": 1212.921
+  },
+  {
+   "start": 1213.671,
+   "sents": [
+    [
+     1213.671,
+     1221.052,
+     "At month-end, hedge top-ups sell the currency of the stock market that rose most: a direction and a rough size, partly priced in."
+    ],
+    [
+     1221.332,
+     1224.511,
+     "Know when the fix is, and manage your stops around it."
+    ]
+   ],
+   "end": 1224.511
+  },
+  {
+   "start": 1225.261,
+   "sents": [
+    [
+     1225.261,
+     1231.127,
+     "The full lesson has the interactive hold-time chart, the month-end calculator and the chat-room drill."
+    ],
+    [
+     1231.407,
+     1232.837,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1232.837
+  }
+ ]
+}

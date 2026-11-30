@@ -1,0 +1,4251 @@
+{
+ "slug": "recurrent-networks-lstm-gru",
+ "title": "Recurrent networks: LSTM and GRU, from scratch",
+ "lesson": "lessons/recurrent-networks-lstm-gru.html",
+ "minutes": 20,
+ "blurb": "Why order matters, why a plain recurrent network forgets, and how the LSTM's additive memory belt and the GRU's blend keep the training signal alive, with a tiny LSTM worked by hand. No maths background needed.",
+ "sources": [
+  "lessons/recurrent-networks-lstm-gru.html",
+  "js/deskEvidence.js: none (no ledger entry for recurrent networks, LSTM or GRU; no such model in the repo code)"
+ ],
+ "scenes": [
+  {
+   "title": "Order is the information",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Take the last twenty days of returns, a return being how much the price moved that day. In order, they show a slow build, then a sharp reversal. The shape is made up, to show the idea.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "twenty daily returns (an invented shape)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "a",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 220,
+       "title": "in order",
+       "xd": [
+        0,
+        21
+       ],
+       "yd": [
+        -1.1,
+        1.0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         20,
+         "day 20"
+        ]
+       ],
+       "pl": 30,
+       "zero": true
+      },
+      {
+       "bars": "ab",
+       "chart": "a",
+       "data": [
+        [
+         1,
+         0.15,
+         "",
+         "green"
+        ],
+        [
+         2,
+         0.2,
+         "",
+         "green"
+        ],
+        [
+         3,
+         0.3,
+         "",
+         "green"
+        ],
+        [
+         4,
+         0.25,
+         "",
+         "green"
+        ],
+        [
+         5,
+         0.35,
+         "",
+         "green"
+        ],
+        [
+         6,
+         0.4,
+         "",
+         "green"
+        ],
+        [
+         7,
+         0.45,
+         "",
+         "green"
+        ],
+        [
+         8,
+         0.5,
+         "",
+         "green"
+        ],
+        [
+         9,
+         0.6,
+         "",
+         "green"
+        ],
+        [
+         10,
+         0.55,
+         "",
+         "green"
+        ],
+        [
+         11,
+         0.65,
+         "",
+         "green"
+        ],
+        [
+         12,
+         0.7,
+         "",
+         "green"
+        ],
+        [
+         13,
+         0.8,
+         "",
+         "green"
+        ],
+        [
+         14,
+         -0.3,
+         "",
+         "red"
+        ],
+        [
+         15,
+         -0.6,
+         "",
+         "red"
+        ],
+        [
+         16,
+         -0.8,
+         "",
+         "red"
+        ],
+        [
+         17,
+         -0.7,
+         "",
+         "red"
+        ],
+        [
+         18,
+         -0.9,
+         "",
+         "red"
+        ],
+        [
+         19,
+         -1.0,
+         "",
+         "red"
+        ],
+        [
+         20,
+         -0.85,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 11
+      }
+     ]
+    },
+    {
+     "say": "Hand them to a tree model, like a random forest, as twenty columns, then shuffle the columns. The model wouldn't notice. To it, each column is just another number.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 220,
+       "title": "shuffled",
+       "xd": [
+        0,
+        21
+       ],
+       "yd": [
+        -1.1,
+        1.0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "col 1"
+        ],
+        [
+         20,
+         "col 20"
+        ]
+       ],
+       "pl": 30,
+       "zero": true
+      },
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         0.4,
+         "",
+         "green"
+        ],
+        [
+         2,
+         0.6,
+         "",
+         "green"
+        ],
+        [
+         3,
+         0.2,
+         "",
+         "green"
+        ],
+        [
+         4,
+         0.3,
+         "",
+         "green"
+        ],
+        [
+         5,
+         0.8,
+         "",
+         "green"
+        ],
+        [
+         6,
+         -0.7,
+         "",
+         "red"
+        ],
+        [
+         7,
+         0.65,
+         "",
+         "green"
+        ],
+        [
+         8,
+         0.45,
+         "",
+         "green"
+        ],
+        [
+         9,
+         -0.6,
+         "",
+         "red"
+        ],
+        [
+         10,
+         -0.8,
+         "",
+         "red"
+        ],
+        [
+         11,
+         0.15,
+         "",
+         "green"
+        ],
+        [
+         12,
+         -0.85,
+         "",
+         "red"
+        ],
+        [
+         13,
+         0.55,
+         "",
+         "green"
+        ],
+        [
+         14,
+         0.35,
+         "",
+         "green"
+        ],
+        [
+         15,
+         -0.9,
+         "",
+         "red"
+        ],
+        [
+         16,
+         0.7,
+         "",
+         "green"
+        ],
+        [
+         17,
+         0.25,
+         "",
+         "green"
+        ],
+        [
+         18,
+         0.5,
+         "",
+         "green"
+        ],
+        [
+         19,
+         -1.0,
+         "",
+         "red"
+        ],
+        [
+         20,
+         -0.3,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 11
+      },
+      {
+       "note": "same",
+       "x": 590,
+       "y": 320,
+       "text": "same numbers · the shape is gone",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But in a price series, the order of the observations is the information. A slow build and then a reversal is a shape that only exists in order.",
+     "do": [
+      {
+       "note": "ord",
+       "x": 210,
+       "y": 320,
+       "text": "the order is the information",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Recurrent networks read day one, then day two, then day three, and carry forward what they learned.",
+     "do": [
+      {
+       "box": "rn",
+       "x": 120,
+       "y": 350,
+       "w": 560,
+       "h": 75,
+       "text": "a recurrent network reads in order",
+       "sub": "day 1 → day 2 → day 3 … and remembers",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A running note, one word at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the everyday picture. Read a sentence one word at a time, and after every word, squeeze everything so far into one short note. You can't re-read, only carry the note forward.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "reading one word at a time",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 75,
+       "w": 220,
+       "h": 60,
+       "text": "the",
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 60,
+       "text": "cat",
+       "tone": "blue"
+      },
+      {
+       "box": "w3",
+       "x": 540,
+       "y": 75,
+       "w": 220,
+       "h": 60,
+       "text": "sat",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Read the: a nearly blank note. Read cat: now it mentions a cat. Read sat: it updates again, blending the new word with what it already said.",
+     "do": [
+      {
+       "box": "nw1",
+       "x": 40,
+       "y": 175,
+       "w": 220,
+       "h": 70,
+       "text": "note",
+       "sub": "nearly blank",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "nw2",
+       "x": 290,
+       "y": 175,
+       "w": 220,
+       "h": 70,
+       "text": "note",
+       "sub": "a cat",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "nw3",
+       "x": 540,
+       "y": 175,
+       "w": 220,
+       "h": 70,
+       "text": "note",
+       "sub": "a cat, sitting",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "nw1",
+        "nw2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "nw2",
+        "nw3"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "w1",
+        "nw1"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "w2",
+        "nw2"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "w3",
+        "nw3"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That note is exactly a recurrent network's hidden state, written h sub t. At each step it takes the old note and the new piece of information, and produces an updated note.",
+     "do": [
+      {
+       "note": "map",
+       "x": 400,
+       "y": 290,
+       "text": "note = hidden state hₜ  ·  old note hₜ₋₁  ·  new word xₜ",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And here's the problem this whole lesson is about. If each update dilutes old information a little, then fifty words in, anything from word three has faded to almost nothing.",
+     "do": [
+      {
+       "box": "dil",
+       "x": 140,
+       "y": 330,
+       "w": 520,
+       "h": 80,
+       "text": "a little dilution, every step",
+       "sub": "by word 50, word 3 is nearly gone",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading? Classical models like ARIMA and GARCH use a fixed number of past values, called lags, and a near straight-line rule.",
+     "speak": "How did this reach trading? Classical models like Arima and Garch use a fixed number of past values, called lags, and a near straight-line rule.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "cl",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "ARIMA, GARCH",
+       "sub": "fixed lags · a near-linear rule",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the shape of the recent path matters, someone has to hand-craft a feature for it. The LSTM, built in 1997, carries a learned memory along the series and decides for itself what to keep.",
+     "speak": "If the shape of the recent path matters, someone has to hand-craft a feature for it. The L S T M, built in nineteen ninety seven, carries a learned memory along the series and decides for itself what to keep.",
+     "do": [
+      {
+       "box": "ls",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "LSTM · 1997",
+       "sub": "learns what to keep from the path",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Fischer and Krauss, in 2018, trained LSTMs on S&P 500 stocks from 1992 to 2015, to pick which would beat the median stock the next day. It beat a random forest, a standard deep network and logistic regression. But its returns faded sharply after about 2010.",
+     "speak": "Fischer and Krauss, in twenty eighteen, trained L S T Ms on S and P five hundred stocks from nineteen ninety two to twenty fifteen, to pick which would beat the median stock the next day. It beat a random forest, a standard deep network and logistic regression. But its returns faded sharply after about twenty ten.",
+     "do": [
+      {
+       "box": "fk",
+       "x": 40,
+       "y": 185,
+       "w": 340,
+       "h": 110,
+       "text": "Fischer & Krauss, 2018",
+       "sub": "beat rivals · faded after ~2010",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Sirignano and Cont, in 2019, trained LSTMs on order-book data, the live queue of buy and sell orders, for hundreds of US stocks. One universal model predicted price moves better than stock-by-stock models.",
+     "speak": "Sirinyano and Cont, in twenty nineteen, trained L S T Ms on order-book data, the live queue of buy and sell orders, for hundreds of US stocks. One universal model predicted price moves better than stock-by-stock models.",
+     "do": [
+      {
+       "box": "sc",
+       "x": 420,
+       "y": 185,
+       "w": 340,
+       "h": 110,
+       "text": "Sirignano & Cont, 2019",
+       "sub": "one universal order-book model",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "On desks they're used for order-book prediction, volatility forecasting and streaming signals, and judged against simpler models out of sample, because short, noisy price histories are easy to overfit.",
+     "do": [
+      {
+       "box": "ds",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 85,
+       "text": "used for: order books · volatility · streaming signals",
+       "sub": "always judged against simpler models, out of sample",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The recurrent rule, piece by piece",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one piece at a time. On the left, h sub t: the new note, the hidden state at time t.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a vanilla RNN, one step",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 140,
+       "size": 34,
+       "parts": [
+        [
+         "hₜ",
+         "h",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq",
+         null,
+         true
+        ],
+        [
+         "tanh( ",
+         "th",
+         "purple",
+         true
+        ],
+        [
+         "Wₕ·hₜ₋₁",
+         "old",
+         "blue",
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "Wₓ·xₜ",
+         "new",
+         "green",
+         true
+        ],
+        [
+         " + b",
+         "b",
+         null,
+         true
+        ],
+        [
+         " )",
+         "th2",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Inside, the old note, h sub t minus one, times a learned weight, W h. That weight says how much the old note counts.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "eq",
+        "old"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "old",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 260,
+       "y": 210,
+       "text": "the old note × how much it counts",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Plus today's input, x sub t, say today's return, times its own weight, W x. Plus b, a learned constant nudge.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "p1",
+        "new",
+        "b"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": [
+        "new",
+        "b"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 560,
+       "y": 240,
+       "text": "today's input × its weight, + a nudge",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then tanh squashes the total, so every hidden-state value stays between minus one and one.",
+     "speak": "Then tanch squashes the total, so every hidden-state value stays between minus one and one.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "th",
+        "th2"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": [
+        "th",
+        "th2"
+       ],
+       "tone": "purple"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 280,
+       "text": "tanh: keeps every value between −1 and 1",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The key detail: the same two weights are reused at every step. That sharing makes it recurrent, and it's the source of the trouble ahead.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "pulse": "r"
+      },
+      {
+       "box": "sh",
+       "x": 120,
+       "y": 310,
+       "w": 560,
+       "h": 70,
+       "text": "the same Wₕ and Wₓ at every step",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A forecast is read off the hidden state through one more learned layer.",
+     "do": [
+      {
+       "note": "out",
+       "x": 400,
+       "y": 410,
+       "text": "forecast:  ŷₜ = Wʸ·hₜ + bʸ",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Unrolling: training through time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How does it learn? Training lays the recurrence out flat, one copy per time step. This is called unrolling.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "unrolled: one copy per time step",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 175,
+       "w": 100,
+       "h": 60,
+       "text": "h₁",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 205,
+       "y": 175,
+       "w": 100,
+       "h": 60,
+       "text": "h₂",
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 350,
+       "y": 175,
+       "w": 100,
+       "h": 60,
+       "text": "h₃",
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 495,
+       "y": 175,
+       "w": 100,
+       "h": 60,
+       "text": "…",
+       "tone": "blue"
+      },
+      {
+       "box": "c5",
+       "x": 640,
+       "y": 175,
+       "w": 100,
+       "h": 60,
+       "text": "h₅₀",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ],
+       "label": "Wₕ",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ],
+       "label": "Wₕ",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ],
+       "label": "Wₕ",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ],
+       "label": "Wₕ",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each copy takes its own input from below, and passes its note to the right through the same weight, W h.",
+     "do": [
+      {
+       "chip": "xc1",
+       "x": 82,
+       "y": 270,
+       "text": "x₁",
+       "tone": "green"
+      },
+      {
+       "chip": "xc2",
+       "x": 227,
+       "y": 270,
+       "text": "x₂",
+       "tone": "green"
+      },
+      {
+       "chip": "xc3",
+       "x": 372,
+       "y": 270,
+       "text": "x₃",
+       "tone": "green"
+      },
+      {
+       "chip": "xc5",
+       "x": 662,
+       "y": 270,
+       "text": "x₅₀",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "xc1",
+        "c1"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "xc2",
+        "c2"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "xc3",
+        "c3"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "xc5",
+        "c5"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "xin",
+       "x": 400,
+       "y": 335,
+       "text": "inputs from below, the same Wₕ along the chain",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Say the model makes a mistake at step fifty. To learn from it, the error signal must travel back through every step, to step two.",
+     "do": [
+      {
+       "arrow": [
+        "c5",
+        "c2"
+       ],
+       "label": "error signal, travelling back",
+       "tone": "red",
+       "bend": 60,
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Sending the error back through every step is called backpropagation through time, or BPTT for short.",
+     "speak": "Sending the error back through every step is called backpropagation through time, or B P T T for short.",
+     "do": [
+      {
+       "box": "bp",
+       "x": 160,
+       "y": 360,
+       "w": 480,
+       "h": 60,
+       "text": "backpropagation through time (BPTT)",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A whisper down the line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture first. A whispered message passes down a line of people. Each person can only repeat about 70% of the volume they heard.",
+     "speak": "Here's the picture first. A whispered message passes down a line of people. Each person can only repeat about 70 percent of the volume they heard.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "each person repeats 70% of what they heard",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "icon": "p0",
+       "name": "person",
+       "x": 35,
+       "y": 80,
+       "s": 0.55,
+       "tone": "blue",
+       "label": "100%"
+      },
+      {
+       "icon": "p1",
+       "name": "person",
+       "x": 109,
+       "y": 80,
+       "s": 0.55,
+       "tone": "blue",
+       "label": "70%"
+      },
+      {
+       "icon": "p2",
+       "name": "person",
+       "x": 183,
+       "y": 80,
+       "s": 0.55,
+       "tone": "blue",
+       "label": "49%"
+      },
+      {
+       "icon": "p3",
+       "name": "person",
+       "x": 257,
+       "y": 80,
+       "s": 0.55,
+       "tone": "blue",
+       "label": "34%"
+      }
+     ]
+    },
+    {
+     "say": "Nobody makes a mistake. But by the tenth person, the message is down to about 4% of its first volume. Nearly silent.",
+     "speak": "Nobody makes a mistake. But by the tenth person, the message is down to about 4 percent of its first volume. Nearly silent.",
+     "do": [
+      {
+       "icon": "p4",
+       "name": "person",
+       "x": 331,
+       "y": 80,
+       "s": 0.55,
+       "tone": "blue",
+       "label": "24%"
+      },
+      {
+       "icon": "p5",
+       "name": "person",
+       "x": 405,
+       "y": 80,
+       "s": 0.55,
+       "tone": "amber",
+       "label": "17%"
+      },
+      {
+       "icon": "p6",
+       "name": "person",
+       "x": 479,
+       "y": 80,
+       "s": 0.55,
+       "tone": "amber",
+       "label": "12%"
+      },
+      {
+       "icon": "p7",
+       "name": "person",
+       "x": 553,
+       "y": 80,
+       "s": 0.55,
+       "tone": "amber",
+       "label": "8%"
+      },
+      {
+       "icon": "p8",
+       "name": "person",
+       "x": 627,
+       "y": 80,
+       "s": 0.55,
+       "tone": "red",
+       "label": "6%"
+      },
+      {
+       "icon": "p9",
+       "name": "person",
+       "x": 701,
+       "y": 80,
+       "s": 0.55,
+       "tone": "red",
+       "label": "4%"
+      },
+      {
+       "note": "ten",
+       "x": 400,
+       "y": 205,
+       "text": "person 10 hears 0.7 × 0.7 × … (9 times) ≈ 4%",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's the vanishing gradient. The signal about step one is multiplied down a little at every later step. Now say each step keeps three quarters, and the signal travels back fifteen steps. Roughly how much is left? Pause and guess.",
+     "ask": {
+      "q": "Three quarters kept per step, fifteen steps back: how much signal is left?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 280,
+       "size": 32,
+       "parts": [
+        [
+         "0.75 × 0.75 × … (15 times)",
+         "a",
+         "amber"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "0.013",
+         "b",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About one percent. Three quarters, multiplied by itself fifteen times, is about 0.013. The early days can barely teach the network anything.",
+     "speak": "About one percent. Three quarters, multiplied by itself fifteen times, is about nought point nought one three. The early days can barely teach the network anything.",
+     "do": [
+      {
+       "reveal": "q",
+       "part": [
+        "e",
+        "b"
+       ]
+      },
+      {
+       "hl": "q",
+       "part": "b",
+       "tone": "red"
+      },
+      {
+       "box": "one",
+       "x": 200,
+       "y": 330,
+       "w": 400,
+       "h": 75,
+       "text": "about 1% is left",
+       "sub": "the early steps can't teach much",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it shrinks: one long product",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now in symbols. This asks how sensitive the last note is to the very first one. Training needs that, to learn from that far back.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the gradient back to the first step",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "∂h₅₀ / ∂h₁",
+         "l",
+         "amber"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "∏ ",
+         "pr",
+         "red",
+         true
+        ],
+        [
+         "tanh′(·)",
+         "d",
+         "purple",
+         true
+        ],
+        [
+         " · ",
+         "dt",
+         null,
+         true
+        ],
+        [
+         "Wₕ",
+         "w",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "pl",
+       "x": 400,
+       "y": 175,
+       "text": "(one term for every step back, from step 50 to step 2)",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "The chain rule turns it into a product, one term per step: forty-nine terms for fifty steps. That's the big pi sign.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "e",
+        "pr"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "pr",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each term holds the slope of tanh, never more than one, and W h, the same matrix, again and again.",
+     "speak": "Each term holds the slope of tanch, never more than one, and W h, the same matrix, again and again.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "d",
+        "dt",
+        "w"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": [
+        "d",
+        "w"
+       ],
+       "tone": "purple"
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 80,
+       "text": "tanh′ ≤ 1",
+       "sub": "the squash's slope",
+       "tone": "purple"
+      },
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 80,
+       "text": "the same Wₕ every time",
+       "sub": "main stretch: dominant eigenvalue",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A matrix has a main stretching factor, called its dominant eigenvalue. If that factor, scaled by tanh's slope, is below one, the product shrinks toward zero exponentially. That's the vanishing gradient. What happens if it's above one? Pause and decide.",
+     "speak": "A matrix has a main stretching factor, called its dominant eigenvalue. If that factor, scaled by tanch's slope, is below one, the product shrinks toward zero exponentially. That's the vanishing gradient. What happens if it's above one? Pause and decide.",
+     "ask": {
+      "q": "If the per-step factor is above one, what does a product of many of them do?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "v",
+       "x": 40,
+       "y": 310,
+       "w": 340,
+       "h": 80,
+       "text": "factor below 1",
+       "sub": "shrinks to zero: vanishing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It grows exponentially: the exploding gradient, which makes training wildly unstable. That side is easy to patch by capping the gradient's size, called clipping. The vanishing side has no easy patch. This is the core result of Bengio, Simard and Frasconi, in 1994.",
+     "speak": "It grows exponentially: the exploding gradient, which makes training wildly unstable. That side is easy to patch by capping the gradient's size, called clipping. The vanishing side has no easy patch. This is the core result of Bengio, Simard and Frasconee, in nineteen ninety four.",
+     "do": [
+      {
+       "box": "x",
+       "x": 420,
+       "y": 310,
+       "w": 340,
+       "h": 80,
+       "text": "factor above 1",
+       "sub": "explodes · patched by clipping",
+       "tone": "amber"
+      },
+      {
+       "note": "ref",
+       "x": 400,
+       "y": 420,
+       "text": "Bengio, Simard & Frasconi (1994) · clipping: Pascanu et al. (2013)",
+       "size": 17
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The LSTM's idea: a conveyor belt",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do we fix it? Picture first. Instead of a line of people re-whispering, imagine a conveyor belt running the whole length of the line.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a conveyor belt down the line",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "line": "belt",
+       "points": [
+        [
+         40,
+         150
+        ],
+        [
+         760,
+         150
+        ]
+       ],
+       "tone": "amber",
+       "width": 6
+      },
+      {
+       "line": "belt2",
+       "points": [
+        [
+         40,
+         185
+        ],
+        [
+         760,
+         185
+        ]
+       ],
+       "tone": "amber",
+       "width": 6
+      },
+      {
+       "note": "bl",
+       "x": 400,
+       "y": 225,
+       "text": "the belt just carries what's on it forward",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Anyone can add a little to the belt, or scoop a little off. But the belt itself just carries things forward, without fading at every stop.",
+     "do": [
+      {
+       "chip": "add",
+       "x": 180,
+       "y": 95,
+       "text": "+ add",
+       "tone": "green"
+      },
+      {
+       "chip": "rem",
+       "x": 520,
+       "y": 95,
+       "text": "− scoop off",
+       "tone": "red"
+      },
+      {
+       "chip": "item",
+       "x": 80,
+       "y": 155,
+       "text": "memory",
+       "tone": "blue"
+      },
+      {
+       "move": "item",
+       "x": 640,
+       "y": 155
+      }
+     ]
+    },
+    {
+     "say": "That belt is the LSTM's cell state, written C sub t. LSTM is short for long short-term memory, from Hochreiter and Schmidhuber in 1997. It's a second, separate piece of state, next to the hidden state.",
+     "speak": "That belt is the L S T M's cell state, written C sub t. L S T M is short for long short-term memory, from Hoch-righter and Shmidhoober in nineteen ninety seven. It's a second, separate piece of state, next to the hidden state.",
+     "do": [
+      {
+       "box": "cs",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 75,
+       "text": "the belt = the cell state Cₜ",
+       "sub": "LSTM: Hochreiter & Schmidhuber, 1997",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Gates, small learned networks of their own, decide what to add and scoop off. The forget gate was added later, by Gers, Schmidhuber and Cummins, in 2000.",
+     "speak": "Gates, small learned networks of their own, decide what to add and scoop off. The forget gate was added later, by Gairs, Shmidhoober and Cummins, in two thousand.",
+     "do": [
+      {
+       "box": "gt",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 75,
+       "text": "gates decide what goes on and comes off",
+       "sub": "the forget gate: Gers, Schmidhuber & Cummins, 2000",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gates are dials between 0 and 1",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A gate is a dial that answers how much. It uses the sigmoid curve, sigma, which squashes any number into zero to one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two squashing curves",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "sq",
+       "x": 40,
+       "y": 65,
+       "w": 470,
+       "h": 240,
+       "title": "",
+       "xd": [
+        -5,
+        5
+       ],
+       "yd": [
+        -1.1,
+        1.1
+       ],
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "pl": 44,
+       "zero": true
+      },
+      {
+       "series": "sg",
+       "chart": "sq",
+       "pts": [
+        [
+         -5.0,
+         0.0067
+        ],
+        [
+         -4.88,
+         0.0076
+        ],
+        [
+         -4.75,
+         0.0086
+        ],
+        [
+         -4.62,
+         0.0097
+        ],
+        [
+         -4.5,
+         0.011
+        ],
+        [
+         -4.38,
+         0.0124
+        ],
+        [
+         -4.25,
+         0.0141
+        ],
+        [
+         -4.12,
+         0.0159
+        ],
+        [
+         -4.0,
+         0.018
+        ],
+        [
+         -3.88,
+         0.0203
+        ],
+        [
+         -3.75,
+         0.023
+        ],
+        [
+         -3.62,
+         0.026
+        ],
+        [
+         -3.5,
+         0.0293
+        ],
+        [
+         -3.38,
+         0.0331
+        ],
+        [
+         -3.25,
+         0.0373
+        ],
+        [
+         -3.12,
+         0.0421
+        ],
+        [
+         -3.0,
+         0.0474
+        ],
+        [
+         -2.88,
+         0.0534
+        ],
+        [
+         -2.75,
+         0.0601
+        ],
+        [
+         -2.62,
+         0.0675
+        ],
+        [
+         -2.5,
+         0.0759
+        ],
+        [
+         -2.38,
+         0.0851
+        ],
+        [
+         -2.25,
+         0.0953
+        ],
+        [
+         -2.12,
+         0.1067
+        ],
+        [
+         -2.0,
+         0.1192
+        ],
+        [
+         -1.88,
+         0.133
+        ],
+        [
+         -1.75,
+         0.148
+        ],
+        [
+         -1.62,
+         0.1645
+        ],
+        [
+         -1.5,
+         0.1824
+        ],
+        [
+         -1.38,
+         0.2018
+        ],
+        [
+         -1.25,
+         0.2227
+        ],
+        [
+         -1.12,
+         0.2451
+        ],
+        [
+         -1.0,
+         0.2689
+        ],
+        [
+         -0.88,
+         0.2942
+        ],
+        [
+         -0.75,
+         0.3208
+        ],
+        [
+         -0.62,
+         0.3486
+        ],
+        [
+         -0.5,
+         0.3775
+        ],
+        [
+         -0.38,
+         0.4073
+        ],
+        [
+         -0.25,
+         0.4378
+        ],
+        [
+         -0.12,
+         0.4688
+        ],
+        [
+         0.0,
+         0.5
+        ],
+        [
+         0.12,
+         0.5312
+        ],
+        [
+         0.25,
+         0.5622
+        ],
+        [
+         0.38,
+         0.5927
+        ],
+        [
+         0.5,
+         0.6225
+        ],
+        [
+         0.62,
+         0.6514
+        ],
+        [
+         0.75,
+         0.6792
+        ],
+        [
+         0.88,
+         0.7058
+        ],
+        [
+         1.0,
+         0.7311
+        ],
+        [
+         1.12,
+         0.7549
+        ],
+        [
+         1.25,
+         0.7773
+        ],
+        [
+         1.38,
+         0.7982
+        ],
+        [
+         1.5,
+         0.8176
+        ],
+        [
+         1.62,
+         0.8355
+        ],
+        [
+         1.75,
+         0.852
+        ],
+        [
+         1.88,
+         0.867
+        ],
+        [
+         2.0,
+         0.8808
+        ],
+        [
+         2.12,
+         0.8933
+        ],
+        [
+         2.25,
+         0.9047
+        ],
+        [
+         2.38,
+         0.9149
+        ],
+        [
+         2.5,
+         0.9241
+        ],
+        [
+         2.62,
+         0.9325
+        ],
+        [
+         2.75,
+         0.9399
+        ],
+        [
+         2.88,
+         0.9466
+        ],
+        [
+         3.0,
+         0.9526
+        ],
+        [
+         3.12,
+         0.9579
+        ],
+        [
+         3.25,
+         0.9627
+        ],
+        [
+         3.38,
+         0.9669
+        ],
+        [
+         3.5,
+         0.9707
+        ],
+        [
+         3.62,
+         0.974
+        ],
+        [
+         3.75,
+         0.977
+        ],
+        [
+         3.88,
+         0.9797
+        ],
+        [
+         4.0,
+         0.982
+        ],
+        [
+         4.12,
+         0.9841
+        ],
+        [
+         4.25,
+         0.9859
+        ],
+        [
+         4.38,
+         0.9876
+        ],
+        [
+         4.5,
+         0.989
+        ],
+        [
+         4.62,
+         0.9903
+        ],
+        [
+         4.75,
+         0.9914
+        ],
+        [
+         4.88,
+         0.9924
+        ],
+        [
+         5.0,
+         0.9933
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "label": "σ: 0 to 1",
+       "lat": [
+        3.2,
+        0.96
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Zero means shut. One means fully open. The purple tanh curve is the same shape, stretched from minus one to one, for content rather than fractions.",
+     "speak": "Zero means shut. One means fully open. The purple tanch curve is the same shape, stretched from minus one to one, for content rather than fractions.",
+     "do": [
+      {
+       "series": "tn",
+       "chart": "sq",
+       "pts": [
+        [
+         -5.0,
+         -0.9999
+        ],
+        [
+         -4.88,
+         -0.9999
+        ],
+        [
+         -4.75,
+         -0.9999
+        ],
+        [
+         -4.62,
+         -0.9998
+        ],
+        [
+         -4.5,
+         -0.9998
+        ],
+        [
+         -4.38,
+         -0.9997
+        ],
+        [
+         -4.25,
+         -0.9996
+        ],
+        [
+         -4.12,
+         -0.9995
+        ],
+        [
+         -4.0,
+         -0.9993
+        ],
+        [
+         -3.88,
+         -0.9991
+        ],
+        [
+         -3.75,
+         -0.9989
+        ],
+        [
+         -3.62,
+         -0.9986
+        ],
+        [
+         -3.5,
+         -0.9982
+        ],
+        [
+         -3.38,
+         -0.9977
+        ],
+        [
+         -3.25,
+         -0.997
+        ],
+        [
+         -3.12,
+         -0.9961
+        ],
+        [
+         -3.0,
+         -0.9951
+        ],
+        [
+         -2.88,
+         -0.9937
+        ],
+        [
+         -2.75,
+         -0.9919
+        ],
+        [
+         -2.62,
+         -0.9896
+        ],
+        [
+         -2.5,
+         -0.9866
+        ],
+        [
+         -2.38,
+         -0.9828
+        ],
+        [
+         -2.25,
+         -0.978
+        ],
+        [
+         -2.12,
+         -0.9719
+        ],
+        [
+         -2.0,
+         -0.964
+        ],
+        [
+         -1.88,
+         -0.954
+        ],
+        [
+         -1.75,
+         -0.9414
+        ],
+        [
+         -1.62,
+         -0.9253
+        ],
+        [
+         -1.5,
+         -0.9051
+        ],
+        [
+         -1.38,
+         -0.8798
+        ],
+        [
+         -1.25,
+         -0.8483
+        ],
+        [
+         -1.12,
+         -0.8093
+        ],
+        [
+         -1.0,
+         -0.7616
+        ],
+        [
+         -0.88,
+         -0.7039
+        ],
+        [
+         -0.75,
+         -0.6351
+        ],
+        [
+         -0.62,
+         -0.5546
+        ],
+        [
+         -0.5,
+         -0.4621
+        ],
+        [
+         -0.38,
+         -0.3584
+        ],
+        [
+         -0.25,
+         -0.2449
+        ],
+        [
+         -0.12,
+         -0.1244
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.12,
+         0.1244
+        ],
+        [
+         0.25,
+         0.2449
+        ],
+        [
+         0.38,
+         0.3584
+        ],
+        [
+         0.5,
+         0.4621
+        ],
+        [
+         0.62,
+         0.5546
+        ],
+        [
+         0.75,
+         0.6351
+        ],
+        [
+         0.88,
+         0.7039
+        ],
+        [
+         1.0,
+         0.7616
+        ],
+        [
+         1.12,
+         0.8093
+        ],
+        [
+         1.25,
+         0.8483
+        ],
+        [
+         1.38,
+         0.8798
+        ],
+        [
+         1.5,
+         0.9051
+        ],
+        [
+         1.62,
+         0.9253
+        ],
+        [
+         1.75,
+         0.9414
+        ],
+        [
+         1.88,
+         0.954
+        ],
+        [
+         2.0,
+         0.964
+        ],
+        [
+         2.12,
+         0.9719
+        ],
+        [
+         2.25,
+         0.978
+        ],
+        [
+         2.38,
+         0.9828
+        ],
+        [
+         2.5,
+         0.9866
+        ],
+        [
+         2.62,
+         0.9896
+        ],
+        [
+         2.75,
+         0.9919
+        ],
+        [
+         2.88,
+         0.9937
+        ],
+        [
+         3.0,
+         0.9951
+        ],
+        [
+         3.12,
+         0.9961
+        ],
+        [
+         3.25,
+         0.997
+        ],
+        [
+         3.38,
+         0.9977
+        ],
+        [
+         3.5,
+         0.9982
+        ],
+        [
+         3.62,
+         0.9986
+        ],
+        [
+         3.75,
+         0.9989
+        ],
+        [
+         3.88,
+         0.9991
+        ],
+        [
+         4.0,
+         0.9993
+        ],
+        [
+         4.12,
+         0.9995
+        ],
+        [
+         4.25,
+         0.9996
+        ],
+        [
+         4.38,
+         0.9997
+        ],
+        [
+         4.5,
+         0.9998
+        ],
+        [
+         4.62,
+         0.9998
+        ],
+        [
+         4.75,
+         0.9999
+        ],
+        [
+         4.88,
+         0.9999
+        ],
+        [
+         5.0,
+         0.9999
+        ]
+       ],
+       "tone": "purple",
+       "width": 3,
+       "dash": true,
+       "label": "tanh: −1 to 1",
+       "lat": [
+        1.2,
+        -0.55
+       ]
+      },
+      {
+       "box": "z",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 70,
+       "text": "σ = 0",
+       "sub": "shut: forget it",
+       "tone": "red"
+      },
+      {
+       "box": "o",
+       "x": 540,
+       "y": 165,
+       "w": 230,
+       "h": 70,
+       "text": "σ = 1",
+       "sub": "open: keep it all",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Every gate looks at the same thing: the old hidden state and today's input, glued into one list. That's what the square brackets mean.",
+     "do": [
+      {
+       "hide": "sq"
+      },
+      {
+       "hide": "sg"
+      },
+      {
+       "hide": "tn"
+      },
+      {
+       "hide": "z"
+      },
+      {
+       "hide": "o"
+      },
+      {
+       "hide": "t"
+      },
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 40,
+       "text": "the gates",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 105,
+       "size": 30,
+       "parts": [
+        [
+         "fₜ",
+         "f",
+         "red"
+        ],
+        [
+         " = σ( Wᶠ·",
+         "s"
+        ],
+        [
+         "[hₜ₋₁, xₜ]",
+         "in",
+         "blue"
+        ],
+        [
+         " + bᶠ )",
+         "b"
+        ]
+       ]
+      },
+      {
+       "note": "fn",
+       "x": 400,
+       "y": 145,
+       "text": "the forget gate: what to erase from the old cell state",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The input gate says how much to write. And the candidate, C tilde, uses tanh to propose the new content itself.",
+     "speak": "The input gate says how much to write. And the candidate, C tilde, uses tanch to propose the new content itself.",
+     "do": [
+      {
+       "eq": "i",
+       "x": 400,
+       "y": 190,
+       "size": 30,
+       "parts": [
+        [
+         "iₜ = σ( Wⁱ·[hₜ₋₁, xₜ] + bⁱ )",
+         "i",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "in",
+       "x": 400,
+       "y": 228,
+       "text": "the input gate: how much to write",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "eq": "ic",
+       "x": 400,
+       "y": 270,
+       "size": 30,
+       "parts": [
+        [
+         "C̃ₜ = tanh( Wᶜ·[hₜ₋₁, xₜ] + bᶜ )",
+         "c",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 308,
+       "text": "the candidate: what to write",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Each gate has its own learned weights, and works slot by slot: each memory slot gets its own dial. That slot-by-slot multiply is written as a dot in a circle.",
+     "do": [
+      {
+       "box": "od",
+       "x": 140,
+       "y": 335,
+       "w": 520,
+       "h": 80,
+       "text": "⊙ = multiply slot by slot",
+       "sub": "each memory slot has its own dial",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the memory update",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the belt's update, one term at a time. Start with a memory that is simply carried forward: today's cell state equals yesterday's.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the LSTM's memory update",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "Cₜ = ",
+         "l"
+        ],
+        [
+         "fₜ ⊙ ",
+         "f",
+         "red",
+         true
+        ],
+        [
+         "Cₜ₋₁",
+         "c",
+         "amber"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "iₜ ⊙ C̃ₜ",
+         "add",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Let the forget gate decide how much of the old memory to keep. A dial near one keeps nearly all of it.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "f"
+      },
+      {
+       "hl": "c",
+       "part": [
+        "f",
+        "c"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "k",
+       "x": 250,
+       "y": 165,
+       "text": "keep: old × forget gate",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then add new content: the candidate, scaled by the input gate. Notice the plus sign. The old memory enters by addition.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "p",
+        "add"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": [
+        "p",
+        "add"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "a",
+       "x": 560,
+       "y": 165,
+       "text": "add: new × input gate",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Last, the output gate decides what to show. The hidden state is a filtered view of the memory: the output gate times tanh of the cell state.",
+     "speak": "Last, the output gate decides what to show. The hidden state is a filtered view of the memory: the output gate times tanch of the cell state.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 215,
+       "size": 28,
+       "parts": [
+        [
+         "oₜ = σ( Wᵒ·[hₜ₋₁, xₜ] + bᵒ )",
+         "o",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "h2",
+       "x": 400,
+       "y": 265,
+       "size": 32,
+       "parts": [
+        [
+         "hₜ = oₜ ⊙ tanh(Cₜ)",
+         "hh",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the cell state is the belt, the long-term memory. The hidden state is the summary card the next step sees.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "Cₜ: the belt",
+       "sub": "long-term memory",
+       "tone": "amber"
+      },
+      {
+       "box": "m2",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "hₜ: the summary card",
+       "sub": "what the next step sees",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The payoff: just the forget gate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's why the plus sign matters. Ask how the new memory responds to the old memory, along the belt. Because the old memory was simply added in, scaled by the forget gate, the answer is just the forget gate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one step back along the belt",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 115,
+       "size": 38,
+       "parts": [
+        [
+         "∂Cₜ / ∂Cₜ₋₁",
+         "l",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "fₜ",
+         "f",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In the plain RNN, each step back multiplies in the same weight matrix again. Here, each step back is one dial, which the network can learn to hold near one for things that matter.",
+     "speak": "In the plain R N N, each step back multiplies in the same weight matrix again. Here, each step back is one dial, which the network can learn to hold near one for things that matter.",
+     "do": [
+      {
+       "box": "rnn",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 85,
+       "text": "plain RNN, per step",
+       "sub": "tanh′ · Wₕ, the same matrix",
+       "tone": "red"
+      },
+      {
+       "box": "lst",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 85,
+       "text": "LSTM belt, per step",
+       "sub": "fₜ, a dial it can hold near 1",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Say the forget gate learns to stay at 0.95. Fifteen steps back, how much of the signal survives? Pause and work it out.",
+     "speak": "Say the forget gate learns to stay at nought point nine five. Fifteen steps back, how much of the signal survives? Pause and work it out.",
+     "ask": {
+      "q": "Forget gate 0.95 per step, fifteen steps back: how much signal survives?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "parts": [
+        [
+         "0.95 × 0.95 × … (15 times)",
+         "a",
+         "green"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "0.46",
+         "b",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 0.46, almost half, against about one percent for the plain RNN. One change, from multiply to add. People call it an error highway.",
+     "speak": "About nought point four six, almost half, against about one percent for the plain R N N. One change, from multiply to add. People call it an error highway.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": [
+        "e",
+        "b"
+       ]
+      },
+      {
+       "hl": "s",
+       "part": "b",
+       "tone": "green"
+      },
+      {
+       "note": "hw",
+       "x": 400,
+       "y": 360,
+       "text": "≈ 46% survives, versus ≈ 1%: the “error highway”",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One honest note. The forget gate is at most one, so the signal still fades a little each step. And this is only the path along the belt; the gates also depend on the old hidden state.",
+     "do": [
+      {
+       "note": "hn",
+       "x": 400,
+       "y": 405,
+       "text": "still ≤ 1 per step: it fades, just far more gently",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Multiply, or add",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The whole idea in one picture: steps back through time along the bottom, training signal left up the side.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how much training signal survives (illustrative)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 290,
+       "title": "",
+       "xd": [
+        0,
+        15
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         15,
+         "15 steps back"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "The plain RNN, losing a quarter every step, is all but gone by step fifteen. About 0.01 left.",
+     "speak": "The plain R N N, losing a quarter every step, is all but gone by step fifteen. About nought point nought one left.",
+     "do": [
+      {
+       "series": "rn",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         0.75
+        ],
+        [
+         2,
+         0.5625
+        ],
+        [
+         3,
+         0.4219
+        ],
+        [
+         4,
+         0.3164
+        ],
+        [
+         5,
+         0.2373
+        ],
+        [
+         6,
+         0.178
+        ],
+        [
+         7,
+         0.1335
+        ],
+        [
+         8,
+         0.1001
+        ],
+        [
+         9,
+         0.0751
+        ],
+        [
+         10,
+         0.0563
+        ],
+        [
+         11,
+         0.0422
+        ],
+        [
+         12,
+         0.0317
+        ],
+        [
+         13,
+         0.0238
+        ],
+        [
+         14,
+         0.0178
+        ],
+        [
+         15,
+         0.0134
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 1500
+      },
+      {
+       "dot": "rd",
+       "chart": "d",
+       "at": [
+        15,
+        0.0134
+       ],
+       "text": "RNN, 0.75 a step: 0.01 left",
+       "dx": -10,
+       "dy": -18,
+       "anchor": "end",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The LSTM belt, with its forget gate at 0.95, still has 0.46 left.",
+     "speak": "The L S T M belt, with its forget gate at nought point nine five, still has nought point four six left.",
+     "do": [
+      {
+       "series": "ls",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         0.95
+        ],
+        [
+         2,
+         0.9025
+        ],
+        [
+         3,
+         0.8574
+        ],
+        [
+         4,
+         0.8145
+        ],
+        [
+         5,
+         0.7738
+        ],
+        [
+         6,
+         0.7351
+        ],
+        [
+         7,
+         0.6983
+        ],
+        [
+         8,
+         0.6634
+        ],
+        [
+         9,
+         0.6302
+        ],
+        [
+         10,
+         0.5987
+        ],
+        [
+         11,
+         0.5688
+        ],
+        [
+         12,
+         0.5404
+        ],
+        [
+         13,
+         0.5133
+        ],
+        [
+         14,
+         0.4877
+        ],
+        [
+         15,
+         0.4633
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "ms": 1500
+      },
+      {
+       "dot": "ld",
+       "chart": "d",
+       "at": [
+        15,
+        0.4633
+       ],
+       "text": "LSTM, 0.95 a step: 0.46 left",
+       "dx": -10,
+       "dy": 30,
+       "anchor": "end",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "These factors are illustrative, not measured from a trained model. The real point is the shape: multiplicative collapse, against a much gentler decay.",
+     "do": [
+      {
+       "note": "il",
+       "x": 400,
+       "y": 395,
+       "text": "illustrative factors · the point is the shape, not the numbers",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the setup, and step 1",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run a tiny LSTM by hand, with one memory slot. To keep the sums easy, every gate looks only at today's input.",
+     "speak": "Let's run a tiny L S T M by hand, with one memory slot. To keep the sums easy, every gate looks only at today's input.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a one-slot LSTM, by hand",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "set",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "gate weights = 2 · candidate weight = 1 · no biases · C₀ = 0",
+       "sub": "inputs:  x₁ = 1,  x₂ = 0.5,  x₃ = −1",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Step one, x equals one. Every gate is sigma of two times one, which is sigma of two, 0.881. The candidate is tanh of one, 0.762.",
+     "speak": "Step one, x equals one. Every gate is sigma of two times one, which is sigma of two, nought point eight eight one. The candidate is tanch of one, nought point seven six two.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 80,
+       "text": "gates = σ(2) = 0.881",
+       "sub": "forget, input, output alike",
+       "tone": "amber"
+      },
+      {
+       "box": "k1",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 80,
+       "text": "candidate = tanh(1) = 0.762",
+       "sub": "the new content",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The memory starts at zero, so there's nothing to keep. C one is just the input gate times the candidate: 0.881 times 0.762, which is 0.671.",
+     "speak": "The memory starts at zero, so there's nothing to keep. C one is just the input gate times the candidate: nought point eight eight one times nought point seven six two, which is nought point six seven one.",
+     "do": [
+      {
+       "eq": "c1",
+       "x": 400,
+       "y": 300,
+       "size": 30,
+       "parts": [
+        [
+         "C₁ = 0.881(0)",
+         "k",
+         "red"
+        ],
+        [
+         " + 0.881(0.762)",
+         "a",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "0.671",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the hidden state: the output gate times tanh of 0.671, which is 0.881 times 0.586, about 0.516.",
+     "speak": "And the hidden state: the output gate times tanch of nought point six seven one, which is nought point eight eight one times nought point five eight six, about nought point five one six.",
+     "do": [
+      {
+       "eq": "h1",
+       "x": 400,
+       "y": 375,
+       "size": 30,
+       "parts": [
+        [
+         "h₁ = 0.881 · tanh(0.671) = 0.881(0.586)",
+         "a",
+         "blue"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "0.516",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: the memory builds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two, x equals 0.5. Now the gates are sigma of one, 0.731. The candidate is tanh of 0.5, which is 0.462.",
+     "speak": "Step two, x equals nought point five. Now the gates are sigma of one, nought point seven three one. The candidate is tanch of nought point five, which is nought point four six two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 2:  x₂ = 0.5",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "g2",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "gates = σ(1) = 0.731",
+       "sub": "still mostly open",
+       "tone": "amber"
+      },
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "candidate = tanh(0.5) = 0.462",
+       "sub": "the new content",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Keep part of the old memory: 0.731 times 0.671 is 0.490. Add part of the new: 0.731 times 0.462 is 0.338.",
+     "speak": "Keep part of the old memory: nought point seven three one times nought point six seven one is nought point four nine nought. Add part of the new: nought point seven three one times nought point four six two is nought point three three eight.",
+     "do": [
+      {
+       "eq": "c2",
+       "x": 400,
+       "y": 205,
+       "size": 30,
+       "parts": [
+        [
+         "C₂ = ",
+         "l"
+        ],
+        [
+         "0.731(0.671)",
+         "k",
+         "red"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.731(0.462)",
+         "a",
+         "green"
+        ]
+       ]
+      },
+      {
+       "eq": "c2b",
+       "x": 400,
+       "y": 255,
+       "size": 30,
+       "parts": [
+        [
+         "= ",
+         "l"
+        ],
+        [
+         "0.490",
+         "k",
+         "red"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.338",
+         "a",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "0.828",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the memory grows to 0.828. Because the forget gate stayed open, most of step one's content survived and blended with today's.",
+     "speak": "So the memory grows to nought point eight two eight. Because the forget gate stayed open, most of step one's content survived and blended with today's.",
+     "do": [
+      {
+       "pulse": "c2b"
+      },
+      {
+       "note": "gr",
+       "x": 400,
+       "y": 305,
+       "text": "0.671 → 0.828: the memory builds",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The hidden state is 0.731 times tanh of 0.828, which is 0.731 times 0.680, about 0.497.",
+     "speak": "The hidden state is nought point seven three one times tanch of nought point eight two eight, which is nought point seven three one times nought point six eight nought, about nought point four nine seven.",
+     "do": [
+      {
+       "eq": "h2",
+       "x": 400,
+       "y": 375,
+       "size": 30,
+       "parts": [
+        [
+         "h₂ = 0.731(0.680)",
+         "a",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "0.497",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 3: one sharp input",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three. The cell is carrying 0.828 after two calm steps. Now a sharp negative input arrives: x equals minus one. What will the new memory be? Pause and make a guess.",
+     "speak": "Step three. The cell is carrying nought point eight two eight after two calm steps. Now a sharp negative input arrives: x equals minus one. What will the new memory be? Pause and make a guess.",
+     "ask": {
+      "q": "Memory 0.828, then x = −1 with the same weights: roughly what is the new cell state?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 3:  x₃ = −1",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "car",
+       "x": 220,
+       "y": 70,
+       "w": 360,
+       "h": 75,
+       "text": "carrying C₂ = 0.828",
+       "sub": "then x₃ = −1 arrives",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Almost zero. Every gate is sigma of minus two, just 0.119. The forget gate has nearly shut. The candidate is tanh of minus one, minus 0.762.",
+     "speak": "Almost zero. Every gate is sigma of minus two, just nought point one one nine. The forget gate has nearly shut. The candidate is tanch of minus one, minus nought point seven six two.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 40,
+       "y": 165,
+       "w": 340,
+       "h": 80,
+       "text": "gates = σ(−2) = 0.119",
+       "sub": "nearly shut",
+       "tone": "red"
+      },
+      {
+       "box": "k3",
+       "x": 420,
+       "y": 165,
+       "w": 340,
+       "h": 80,
+       "text": "candidate = tanh(−1) = −0.762",
+       "sub": "negative content",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Keep: 0.119 times 0.828, about 0.0986. Add: 0.119 times minus 0.762, about minus 0.0907. They nearly cancel, leaving 0.008.",
+     "speak": "Keep: nought point one one nine times nought point eight two eight, about nought point nought nine eight six. Add: nought point one one nine times minus nought point seven six two, about minus nought point nought nine nought seven. They nearly cancel, leaving nought point nought nought eight.",
+     "do": [
+      {
+       "eq": "c3",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "C₃ = 0.0986",
+         "k",
+         "red"
+        ],
+        [
+         " − 0.0907",
+         "a",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "0.008",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the hidden state is 0.119 times tanh of 0.008, about 0.001. One unusual input slammed the gates shut and flushed almost all the memory. That's keep versus discard, in numbers.",
+     "speak": "And the hidden state is nought point one one nine times tanch of nought point nought nought eight, about nought point nought nought one. One unusual input slammed the gates shut and flushed almost all the memory. That's keep versus discard, in numbers.",
+     "do": [
+      {
+       "note": "h3",
+       "x": 400,
+       "y": 345,
+       "text": "h₃ = 0.119 · tanh(0.008) ≈ 0.001",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "fl",
+       "x": 140,
+       "y": 370,
+       "w": 520,
+       "h": 55,
+       "text": "0.828 → 0.008: one input flushed the memory",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with the same rule. The memory holds 0.5, the input is 0.5, gate weight two, candidate weight one. The gates are 0.731, the candidate 0.462, and the new memory is 0.703.",
+     "speak": "Your turn, with the same rule. The memory holds nought point five, the input is nought point five, gate weight two, candidate weight one. The gates are nought point seven three one, the candidate nought point four six two, and the new memory is nought point seven nought three.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "practice: one step, new inputs",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 85,
+       "text": "Cₜ₋₁ = 0.5 · xₜ = 0.5 · gates 0.731 · candidate 0.462",
+       "sub": "Cₜ = 0.731(0.5) + 0.731(0.462) = 0.703",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One value is left to you: the hidden state, 0.731 times tanh of 0.703. Tanh of 0.703 is about 0.606. Pause and multiply.",
+     "speak": "One value is left to you: the hidden state, nought point seven three one times tanch of nought point seven nought three. Tanh of nought point seven nought three is about nought point six nought six. Pause and multiply.",
+     "ask": {
+      "q": "0.731 times 0.606: what is the hidden state?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "eq": "hr",
+       "x": 400,
+       "y": 210,
+       "size": 32,
+       "parts": [
+        [
+         "hₜ = 0.731 × 0.606",
+         "a",
+         "blue"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "0.443",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 0.443. Same rule as before: output gate, times tanh of the memory.",
+     "speak": "About nought point four four three. Same rule as before: output gate, times tanch of the memory.",
+     "do": [
+      {
+       "reveal": "hr",
+       "part": [
+        "e",
+        "v"
+       ]
+      },
+      {
+       "hl": "hr",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's third round: memory 1.0, input minus 0.5, both weights two. The gates fall to 0.269, the candidate is minus 0.762, and the memory drops to 0.064. Most of the stored 1.0 is gone.",
+     "speak": "The lesson's third round: memory 1 point nought, input minus nought point five, both weights two. The gates fall to nought point two six nine, the candidate is minus nought point seven six two, and the memory drops to nought point nought six four. Most of the stored 1 point nought is gone.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 95,
+       "text": "Cₜ₋₁ = 1.0 · xₜ = −0.5 · gates σ(−1) = 0.269",
+       "sub": "Cₜ = 0.269(1.0) + 0.269(−0.762) = 0.064",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "note": "r3n",
+       "x": 400,
+       "y": 410,
+       "text": "the full lesson has all three rounds and a live calculator",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The GRU: two gates, one state",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the GRU, the gated recurrent unit, from Cho and colleagues in 2014. If the LSTM keeps a long-term notebook plus a summary card, the GRU keeps one notebook, and decides page by page how much of the old page to keep or overwrite.",
+     "speak": "Now the G R U, the gated recurrent unit, from Cho and colleagues in twenty fourteen. If the L S T M keeps a long-term notebook plus a summary card, the G R U keeps one notebook, and decides page by page how much of the old page to keep or overwrite.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the GRU (Cho et al., 2014)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "icon": "nb",
+       "name": "scroll",
+       "x": 40,
+       "y": 70,
+       "s": 0.75,
+       "tone": "amber",
+       "label": "one notebook"
+      },
+      {
+       "box": "gi",
+       "x": 160,
+       "y": 80,
+       "w": 600,
+       "h": 75,
+       "text": "one state hₜ · two gates · no separate belt",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two gates. The update gate, z, says how much of the new candidate to blend in. The reset gate, r, says how much of the old state to use when writing that candidate.",
+     "do": [
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 210,
+       "size": 27,
+       "parts": [
+        [
+         "zₜ = σ( Wᶻ·[hₜ₋₁, xₜ] )",
+         "z",
+         "green"
+        ],
+        [
+         "  ·  ",
+         "g"
+        ],
+        [
+         "rₜ = σ( Wʳ·[hₜ₋₁, xₜ] )",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The candidate uses the old state, partly reset. Then the new state is a blend: one minus z of the old, plus z of the new.",
+     "do": [
+      {
+       "eq": "hc",
+       "x": 400,
+       "y": 270,
+       "size": 28,
+       "parts": [
+        [
+         "h̃ₜ = tanh( W[rₜ ⊙ hₜ₋₁, xₜ] )",
+         "c",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "eq": "hn",
+       "x": 400,
+       "y": 330,
+       "size": 32,
+       "parts": [
+        [
+         "hₜ = ",
+         "l"
+        ],
+        [
+         "(1 − zₜ) ⊙ hₜ₋₁",
+         "old",
+         "red"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "zₜ ⊙ h̃ₜ",
+         "new",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That blend is additive again: the old state is added in, not multiplied through the same matrix. The LSTM's trick, with one fused state and one fewer gate.",
+     "speak": "That blend is additive again: the old state is added in, not multiplied through the same matrix. The L S T M's trick, with one fused state and one fewer gate.",
+     "do": [
+      {
+       "pulse": "hn"
+      },
+      {
+       "note": "ad",
+       "x": 400,
+       "y": 390,
+       "text": "a blend by addition: the same escape from repeated multiplying",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "LSTM or GRU?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So which one? The LSTM has three gates plus a cell state: four weight matrices per layer. More parameters, and generally the safer default on bigger datasets or longer sequences.",
+     "speak": "So which one? The L S T M has three gates plus a cell state: four weight matrices per layer. More parameters, and generally the safer default on bigger datasets or longer sequences.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a genuine trade-off",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "L",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 150,
+       "text": "LSTM\n3 gates + a cell state\n4 weight matrices",
+       "sub": "safer on big data, long runs",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The GRU has two gates and no separate cell state: three weight matrices. Fewer parameters means faster training, and less risk of overfitting on small datasets.",
+     "speak": "The G R U has two gates and no separate cell state: three weight matrices. Fewer parameters means faster training, and less risk of overfitting on small datasets.",
+     "do": [
+      {
+       "box": "G",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 150,
+       "text": "GRU\n2 gates, one state\n3 weight matrices",
+       "sub": "faster · less overfitting risk",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Its performance is often comparable to an LSTM. Often, not always. Neither is a strict improvement on the other.",
+     "speak": "Its performance is often comparable to an L S T M. Often, not always. Neither is a strict improvement on the other.",
+     "do": [
+      {
+       "box": "nei",
+       "x": 140,
+       "y": 255,
+       "w": 520,
+       "h": 70,
+       "text": "often comparable · not always",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Which wins depends on the data and the task, so test both rather than assume.",
+     "do": [
+      {
+       "note": "chk",
+       "x": 400,
+       "y": 370,
+       "text": "check both on your data · don't assume",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A 20-bar EUR/USD forecaster",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A trading picture. A small LSTM reads the last twenty daily EUR/USD returns, one bar at a time, and reads a next-day direction forecast off the final state, h twenty.",
+     "speak": "A trading picture. A small L S T M reads the last twenty daily euro dollar returns, one bar at a time, and reads a next-day direction forecast off the final state, h twenty.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a small LSTM on twenty daily bars",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "b0",
+       "x": 40,
+       "y": 75,
+       "w": 80,
+       "h": 50,
+       "text": "h₁",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 165,
+       "y": 75,
+       "w": 80,
+       "h": 50,
+       "text": "h₂",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 290,
+       "y": 75,
+       "w": 80,
+       "h": 50,
+       "text": "h₃",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "b3",
+       "x": 415,
+       "y": 75,
+       "w": 80,
+       "h": 50,
+       "text": "…",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "b4",
+       "x": 540,
+       "y": 75,
+       "w": 80,
+       "h": 50,
+       "text": "h₁₉",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "b5",
+       "x": 665,
+       "y": 75,
+       "w": 80,
+       "h": 50,
+       "text": "h₂₀",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "b0",
+        "b1"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "b2",
+        "b3"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "b3",
+        "b4"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "b4",
+        "b5"
+       ],
+       "tone": "blue"
+      },
+      {
+       "chip": "fc",
+       "x": 600,
+       "y": 145,
+       "text": "forecast from h₂₀",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A plain feedforward network treats yesterday and twenty days ago as two more independent columns, with no idea which came first.",
+     "do": [
+      {
+       "box": "ff",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 90,
+       "text": "feedforward",
+       "sub": "20 interchangeable columns",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The LSTM reads in order, and its gates can, in principle, learn to hold on to a big early move, rather than treating it as one column among twenty.",
+     "speak": "The L S T M reads in order, and its gates can, in principle, learn to hold on to a big early move, rather than treating it as one column among twenty.",
+     "do": [
+      {
+       "box": "ll",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 90,
+       "text": "LSTM",
+       "sub": "in order · can hold an early move",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "But whether that beats a well-tuned feedforward or boosted-tree model on the same lags, out of sample, is a separate question. Order mattering in principle is not the same as a model winning in practice.",
+     "do": [
+      {
+       "box": "q",
+       "x": 90,
+       "y": 315,
+       "w": 620,
+       "h": 85,
+       "text": "in principle ≠ in practice",
+       "sub": "beat a tuned simple model out of sample first",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where LSTMs fit today",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "LSTMs were the main sequence tool before 2017. Then attention and transformers, the next lesson, largely took over for long sequences, because attention lets every output look directly at every input instead of relaying step by step.",
+     "speak": "L S T Ms were the main sequence tool before twenty seventeen. Then attention and transformers, the next lesson, largely took over for long sequences, because attention lets every output look directly at every input instead of relaying step by step.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "superseded for long sequences, not obsolete",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "tf",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 85,
+       "text": "long sequences: attention and transformers",
+       "sub": "look straight back, instead of relaying step by step",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "That's a real trade-off, not a sign LSTMs are obsolete. For shorter sequences, for streaming, where ticks or bars arrive one at a time, and for low-compute settings, a well-tuned LSTM or GRU is still a reasonable, current choice.",
+     "speak": "That's a real trade-off, not a sign L S T Ms are obsolete. For shorter sequences, for streaming, where ticks or bars arrive one at a time, and for low-compute settings, a well-tuned L S T M or G R U is still a reasonable, current choice.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 85,
+       "text": "short · streaming · low compute",
+       "sub": "a well-tuned LSTM or GRU is still a fair choice",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In practice people stack recurrent layers, add dropout between them, or read the sequence both ways, called bidirectional. That only works when the whole sequence is there up front, not on live data.",
+     "do": [
+      {
+       "box": "st",
+       "x": 40,
+       "y": 280,
+       "w": 340,
+       "h": 95,
+       "text": "stack layers · dropout",
+       "sub": "same gates, more cells",
+       "tone": "blue"
+      },
+      {
+       "box": "bi",
+       "x": 420,
+       "y": 280,
+       "w": 340,
+       "h": 95,
+       "text": "bidirectional",
+       "sub": "only if the whole sequence is known",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "None of these change the gates themselves.",
+     "do": [
+      {
+       "note": "ng",
+       "x": 400,
+       "y": 410,
+       "text": "the gate equations never change",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three quiet ways it goes wrong. One: LSTM does not mean immune to vanishing gradients. Over extremely long sequences memory still degrades, which is the real motivation for attention.",
+     "speak": "Three quiet ways it goes wrong. One: L S T M does not mean immune to vanishing gradients. Over extremely long sequences memory still degrades, which is the real motivation for attention.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where recurrent networks quietly go wrong",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 90,
+       "text": "1 · “LSTM” ≠ immune to vanishing gradients",
+       "sub": "it softens the problem, it doesn't remove it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: a small financial dataset plus a big recurrent model is a classic overfitting setup. An LSTM has many more parameters than a feedforward model on the same window, and price series are short and very noisy.",
+     "speak": "Two: a small financial dataset plus a big recurrent model is a classic overfitting setup. An L S T M has many more parameters than a feedforward model on the same window, and price series are short and very noisy.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 90,
+       "text": "2 · small, noisy data + a big model",
+       "sub": "it fits noise that looks like a pattern",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: building the sequence can leak. It's easy to include a bar that wasn't available yet at prediction time, especially around data revisions or reporting lags in macro data.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 90,
+       "text": "3 · the window itself can leak",
+       "sub": "only bars you'd really have had at that moment",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: the LSTM beats everything",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill, made up for practice. Your small LSTM reads twenty daily EUR/USD returns and forecasts tomorrow's direction. On your test period it beats the feedforward network you tried first.",
+     "speak": "A drill, made up for practice. Your small L S T M reads twenty daily euro dollar returns and forecasts tomorrow's direction. On your test period it beats the feedforward network you tried first.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "drill: an illustrative Friday",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "sit",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 75,
+       "text": "20-bar LSTM beats the first feedforward net",
+       "sub": "on one test period",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A colleague wants to scale it up: more layers, more units, a longer window. Another says switch to a transformer. A third says swap in a GRU. What's the right next step? Pause and decide.",
+     "speak": "A colleague wants to scale it up: more layers, more units, a longer window. Another says switch to a transformer. A third says swap in a G R U. What's the right next step? Pause and decide.",
+     "ask": {
+      "q": "Scale it up, switch to a transformer, swap in a GRU, or something else?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 165,
+       "w": 230,
+       "h": 75,
+       "text": "scale it up",
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 285,
+       "y": 165,
+       "w": 230,
+       "h": 75,
+       "text": "transformer",
+       "tone": "amber"
+      },
+      {
+       "box": "c",
+       "x": 530,
+       "y": 165,
+       "w": 230,
+       "h": 75,
+       "text": "swap in a GRU",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "None of those first. Scaling up mostly buys more room to fit noise. A transformer adds appetite for data, not evidence. A GRU is a fair hedge against overfitting, but it's another model choice, not a test.",
+     "speak": "None of those first. Scaling up mostly buys more room to fit noise. A transformer adds appetite for data, not evidence. A G R U is a fair hedge against overfitting, but it's another model choice, not a test.",
+     "do": [
+      {
+       "cross": "a"
+      },
+      {
+       "cross": "b"
+      },
+      {
+       "dim": "c"
+      }
+     ]
+    },
+    {
+     "say": "Instead, re-check the twenty-bar windows for leakage. Then run a walk-forward test, training on the past and testing on the next stretch, against ARIMA or boosted trees on the same lags, after costs.",
+     "speak": "Instead, re-check the twenty-bar windows for leakage. Then run a walk-forward test, training on the past and testing on the next stretch, against Arima or boosted trees on the same lags, after costs.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 95,
+       "text": "1 · check the windows for leakage",
+       "sub": "2 · walk-forward vs ARIMA and boosted trees, after costs",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Remember Fischer and Krauss: their LSTM beat a random forest, yet its returns faded sharply after about 2010.",
+     "speak": "Remember Fischer and Krauss: their L S T M beat a random forest, yet its returns faded sharply after about twenty ten.",
+     "do": [
+      {
+       "note": "fk",
+       "x": 400,
+       "y": 400,
+       "text": "beating one network is not evidence of an edge",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? Nothing, because nothing has been tested. The evidence ledger has no entry for recurrent networks, LSTMs or GRUs.",
+     "speak": "What has this desk found? Nothing, because nothing has been tested. The evidence ledger has no entry for recurrent networks, L S T Ms or G R Us.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 75,
+       "w": 500,
+       "h": 80,
+       "text": "no ledger entry",
+       "sub": "not tested here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson calls itself a concept page: explained here, not built or tested in this repo. We checked, and that still holds. There's no LSTM or GRU model anywhere in the code.",
+     "speak": "The lesson calls itself a concept page: explained here, not built or tested in this repo. We checked, and that still holds. There's no L S T M or G R U model anywhere in the code.",
+     "do": [
+      {
+       "box": "lab",
+       "x": 150,
+       "y": 180,
+       "w": 500,
+       "h": 90,
+       "text": "lesson: “concept only”",
+       "sub": "checked: still accurate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So this class shows how the method works, not evidence of an edge. Description, not advice.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 320,
+       "text": "how the method works, not evidence of an edge",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A recurrent network carries a hidden state forward, one step at a time. That gives it a sense of order that a feedforward network lacks.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 85,
+       "text": "hₜ = tanh(Wₕ·hₜ₋₁ + Wₓ·xₜ + b)",
+       "sub": "a running note, read in order",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Training multiplies the error by the same weight at every step, so it vanishes or explodes. The LSTM's belt adds instead, so one step back costs only the forget gate. The GRU does the same with two gates.",
+     "speak": "Training multiplies the error by the same weight at every step, so it vanishes or explodes. The L S T M's belt adds instead, so one step back costs only the forget gate. The G R U does the same with two gates.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 85,
+       "text": "Cₜ = fₜ ⊙ Cₜ₋₁ + iₜ ⊙ C̃ₜ",
+       "sub": "add, don't multiply: ≈ 46% survives, not ≈ 1%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And they're still a fair choice for short or streaming sequences. But on short, noisy price data they overfit easily. So beat a simple baseline, out of sample, before you believe one.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 85,
+       "text": "still current for short, streaming data",
+       "sub": "beat a simple baseline out of sample first",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and three practice rounds, and next comes attention and transformers. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: live calculator, practice rounds · next: Attention & Transformers",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1855 @@
+{
+ "slug": "decision-trees-random-forests",
+ "hash": "eb719b9d",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1094.28,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.395,
+     "Let's start with a game you know: twenty questions."
+    ],
+    [
+     5.675,
+     9.984,
+     "Someone thinks of something, and you narrow it down with yes or no questions."
+    ]
+   ],
+   "end": 9.984
+  },
+  {
+   "start": 10.734,
+   "sents": [
+    [
+     10.734,
+     15.129,
+     "A decision tree is exactly that game, played by a computer on your data."
+    ],
+    [
+     15.409,
+     24.817,
+     "At every step it tries every feature, meaning every input it could ask about, and every cut-off, and keeps the one question that best separates high outcomes from low ones."
+    ]
+   ],
+   "end": 24.817
+  },
+  {
+   "start": 25.567,
+   "sents": [
+    [
+     25.567,
+     27.231,
+     "Here's a small tree."
+    ],
+    [
+     27.511,
+     31.009,
+     "At the top, the root, sit all two hundred training examples."
+    ],
+    [
+     31.289,
+     34.255,
+     "The first question: is feature one at most five?"
+    ]
+   ],
+   "end": 34.255
+  },
+  {
+   "start": 35.005,
+   "sents": [
+    [
+     35.005,
+     39.143,
+     "Yes sends you left, to a leaf, an end point where the tree stops asking."
+    ],
+    [
+     39.423,
+     41.578,
+     "Its answer is 0.2."
+    ]
+   ],
+   "end": 41.578
+  },
+  {
+   "start": 42.328,
+   "sents": [
+    [
+     42.328,
+     48.109,
+     "No sends you right, to a hundred and twenty examples and a second question: is feature two at most three?"
+    ],
+    [
+     48.389,
+     51.781,
+     "Its two leaves answer 0.6 and 1.1."
+    ]
+   ],
+   "end": 51.781
+  },
+  {
+   "start": 52.531,
+   "sents": [
+    [
+     52.531,
+     57.438,
+     "Every leaf's answer is simply the average outcome of the training points that landed there."
+    ],
+    [
+     57.718,
+     59.958,
+     "These labels just show the structure."
+    ],
+    [
+     60.238,
+     62.03,
+     "It isn't a fitted model."
+    ]
+   ],
+   "end": 62.03
+  },
+  {
+   "start": 63.33,
+   "sents": [
+    [
+     63.33,
+     64.397,
+     "Why bother?"
+    ],
+    [
+     64.677,
+     67.514,
+     "Most tools you've met pick one shape in advance."
+    ],
+    [
+     67.794,
+     70.439,
+     "Ordinary regression draws a straight line."
+    ],
+    [
+     70.719,
+     74.197,
+     "A GARCH model writes down one fixed equation for variance."
+    ]
+   ],
+   "end": 74.197
+  },
+  {
+   "start": 74.947,
+   "sents": [
+    [
+     74.947,
+     77.421,
+     "A tree commits to nothing in advance."
+    ],
+    [
+     77.701,
+     81.221,
+     "It splits on whichever feature helps most, wherever it helps."
+    ],
+    [
+     81.501,
+     87.56,
+     "So it can catch uneven, bendy relationships, and rules where one thing only matters when another is true."
+    ]
+   ],
+   "end": 87.56
+  },
+  {
+   "start": 88.31,
+   "sents": [
+    [
+     88.31,
+     90.785,
+     "But that same freedom is the danger."
+    ],
+    [
+     91.065,
+     96.483,
+     "Nothing stops a tree from treating every last quirk in the data as a pattern worth splitting on."
+    ]
+   ],
+   "end": 96.483
+  },
+  {
+   "start": 97.233,
+   "sents": [
+    [
+     97.233,
+     106.897,
+     "It's the same tension as the model selection lesson on A I C and B I C: more complexity always fits the past better, and eventually predicts the future worse."
+    ],
+    [
+     107.177,
+     109.631,
+     "That lesson fixes it with a penalty."
+    ],
+    [
+     109.911,
+     113.153,
+     "Forests fix it a completely different way, by averaging."
+    ]
+   ],
+   "end": 113.153
+  },
+  {
+   "start": 114.453,
+   "sents": [
+    [
+     114.453,
+     117.419,
+     "Now a tiny example we'll use all the way through."
+    ],
+    [
+     117.699,
+     121.133,
+     "Eight points, one feature, x, running from one to eight."
+    ]
+   ],
+   "end": 121.133
+  },
+  {
+   "start": 121.883,
+   "sents": [
+    [
+     121.883,
+     125.894,
+     "The true pattern is a simple step: zero on the left, one on the right."
+    ]
+   ],
+   "end": 125.894
+  },
+  {
+   "start": 126.644,
+   "sents": [
+    [
+     126.644,
+     129.033,
+     "But two labels got flipped by noise."
+    ],
+    [
+     129.313,
+     132.044,
+     "The point at four should be zero but reads one."
+    ],
+    [
+     132.324,
+     135.161,
+     "The point at five should be one but reads zero."
+    ]
+   ],
+   "end": 135.161
+  },
+  {
+   "start": 135.911,
+   "sents": [
+    [
+     135.911,
+     140.306,
+     "So what we observe is: zero, zero, zero, one, zero, one, one, one."
+    ],
+    [
+     140.586,
+     143.871,
+     "A good model should find the step, and ignore the two flips."
+    ]
+   ],
+   "end": 143.871
+  },
+  {
+   "start": 145.171,
+   "sents": [
+    [
+     145.171,
+     148.691,
+     "To pick a question, the tree needs a score for how mixed a group is."
+    ],
+    [
+     148.971,
+     150.763,
+     "It's called impurity."
+    ],
+    [
+     151.043,
+     156.718,
+     "For numbers, it's the variance: the average squared distance of each outcome from the group's own average."
+    ]
+   ],
+   "end": 156.718
+  },
+  {
+   "start": 157.468,
+   "sents": [
+    [
+     157.468,
+     164.615,
+     "Here S is the group of points in one box of the tree, and y bar is their average, which is also what the box would predict."
+    ]
+   ],
+   "end": 164.615
+  },
+  {
+   "start": 165.365,
+   "sents": [
+    [
+     165.365,
+     168.309,
+     "A group that all agrees has impurity zero."
+    ],
+    [
+     168.589,
+     170.765,
+     "Three zeros: no spread at all."
+    ]
+   ],
+   "end": 170.765
+  },
+  {
+   "start": 171.515,
+   "sents": [
+    [
+     171.515,
+     177.168,
+     "For outcomes that are only zero or one, there's a shortcut: the average, times one minus the average."
+    ],
+    [
+     177.448,
+     184.275,
+     "Our eight points have four ones, so the average is a half, and the impurity is a half times a half: 0.25."
+    ]
+   ],
+   "end": 184.275
+  },
+  {
+   "start": 185.575,
+   "sents": [
+    [
+     185.575,
+     187.516,
+     "Now we can score a question."
+    ],
+    [
+     187.796,
+     190.121,
+     "Start with the parent group's impurity."
+    ],
+    [
+     190.401,
+     193.111,
+     "For our eight points, that's 0.25."
+    ]
+   ],
+   "end": 193.111
+  },
+  {
+   "start": 193.861,
+   "sents": [
+    [
+     193.861,
+     197.679,
+     "Try the cut between three and four: is x at most three and a half?"
+    ],
+    [
+     197.959,
+     200.05,
+     "The left group is three zeros."
+    ],
+    [
+     200.33,
+     203.445,
+     "That's three of the eight points, with impurity zero."
+    ]
+   ],
+   "end": 203.445
+  },
+  {
+   "start": 204.195,
+   "sents": [
+    [
+     204.195,
+     207.053,
+     "The right group is one, zero, one, one, one."
+    ],
+    [
+     207.333,
+     209.083,
+     "Five of the eight points."
+    ],
+    [
+     209.363,
+     215.507,
+     "Its average is 0.8, so its impurity is 0.8 times 0.2: 0.16."
+    ]
+   ],
+   "end": 215.507
+  },
+  {
+   "start": 216.257,
+   "sents": [
+    [
+     216.257,
+     219.115,
+     "Each child is weighted by its share of the points."
+    ],
+    [
+     219.395,
+     226.35,
+     "So: 0.25, minus three eighths of zero, minus five eighths of 0.16, which is 0.10."
+    ],
+    [
+     226.63,
+     229.019,
+     "The split buys 0.15."
+    ]
+   ],
+   "end": 229.019
+  },
+  {
+   "start": 229.769,
+   "sents": [
+    [
+     229.769,
+     233.524,
+     "That number, the drop in impurity, is the score for this question."
+    ],
+    [
+     233.804,
+     236.385,
+     "Delta I, the change in impurity."
+    ]
+   ],
+   "end": 236.385
+  },
+  {
+   "start": 237.685,
+   "sents": [
+    [
+     237.685,
+     238.795,
+     "Your turn."
+    ],
+    [
+     239.075,
+     241.443,
+     "Move the cut to four and a half."
+    ],
+    [
+     241.723,
+     247.76,
+     "Now both groups have four points: zero, zero, zero, one on the left, and zero, one, one, one on the right."
+    ],
+    [
+     248.04,
+     251.325,
+     "Each has impurity 0.1875."
+    ],
+    [
+     251.605,
+     254.827,
+     "Is this split better or worse than 0.15?"
+    ],
+    [
+     255.107,
+     256.792,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 256.792,
+   "ask": {
+    "q": "Cut at x ≤ 4.5: two groups of 4, each with impurity 0.1875. Better or worse than 0.15?",
+    "at": 256.792,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 265.542,
+   "sents": [
+    [
+     265.542,
+     266.459,
+     "Worse."
+    ],
+    [
+     266.739,
+     275.763,
+     "0.25 minus half of 0.1875, minus half of 0.1875, is 0.0625."
+    ],
+    [
+     276.043,
+     277.857,
+     "Less than half as good."
+    ],
+    [
+     278.137,
+     282.574,
+     "Each group still holds one of the noisy points, so neither gets much purer."
+    ]
+   ],
+   "end": 282.574
+  },
+  {
+   "start": 283.324,
+   "sents": [
+    [
+     283.324,
+     287.74,
+     "The tree does this sum for every feature and every cut, then takes the biggest."
+    ],
+    [
+     288.02,
+     290.409,
+     "Here that's the cut at three and a half."
+    ],
+    [
+     290.689,
+     293.1,
+     "A cut at five and a half ties with it."
+    ]
+   ],
+   "end": 293.1
+  },
+  {
+   "start": 293.85,
+   "sents": [
+    [
+     293.85,
+     300.399,
+     "And a perfect split, with two completely pure groups, would buy the full 0.25: all of the parent's impurity."
+    ]
+   ],
+   "end": 300.399
+  },
+  {
+   "start": 301.699,
+   "sents": [
+    [
+     301.699,
+     303.79,
+     "So here's the whole recipe."
+    ],
+    [
+     304.07,
+     309.403,
+     "It's called CART, from Breiman, Friedman, Olshen and Stone in 1984."
+    ],
+    [
+     309.683,
+     313.203,
+     "Step one: put every training example in one box, the root."
+    ]
+   ],
+   "end": 313.203
+  },
+  {
+   "start": 313.953,
+   "sents": [
+    [
+     313.953,
+     317.751,
+     "Step two: try every feature and every cut-off, and score each one."
+    ],
+    [
+     318.031,
+     321.828,
+     "In practice the cut-offs are the midpoints between neighbouring values."
+    ]
+   ],
+   "end": 321.828
+  },
+  {
+   "start": 322.578,
+   "sents": [
+    [
+     322.578,
+     324.818,
+     "Step three: take the single best one."
+    ],
+    [
+     325.098,
+     326.527,
+     "This is greedy."
+    ],
+    [
+     326.807,
+     331.714,
+     "It never looks ahead to see whether a worse split now would allow a better one two levels down."
+    ]
+   ],
+   "end": 331.714
+  },
+  {
+   "start": 332.464,
+   "sents": [
+    [
+     332.464,
+     337.499,
+     "Step four: repeat the same thing on each of the two new groups, and their children, and so on."
+    ]
+   ],
+   "end": 337.499
+  },
+  {
+   "start": 338.249,
+   "sents": [
+    [
+     338.249,
+     340.553,
+     "Step five: stop when a rule says so."
+    ],
+    [
+     340.833,
+     345.739,
+     "A maximum depth, a minimum number of points per leaf, or no split left that helps enough."
+    ],
+    [
+     346.019,
+     348.857,
+     "Each leaf then predicts the average of its points."
+    ]
+   ],
+   "end": 348.857
+  },
+  {
+   "start": 350.157,
+   "sents": [
+    [
+     350.157,
+     352.354,
+     "Now take the stopping rule away."
+    ],
+    [
+     352.634,
+     355.023,
+     "No depth limit, no minimum leaf."
+    ],
+    [
+     355.303,
+     357.266,
+     "What happens to our eight points?"
+    ]
+   ],
+   "end": 357.266
+  },
+  {
+   "start": 358.016,
+   "sents": [
+    [
+     358.016,
+     362.005,
+     "It cuts at three and a half, then at four and a half, then at five and a half."
+    ],
+    [
+     362.285,
+     367.789,
+     "It carves out a little box for each noisy point, and reproduces all eight labels exactly."
+    ]
+   ],
+   "end": 367.789
+  },
+  {
+   "start": 368.539,
+   "sents": [
+    [
+     368.539,
+     373.041,
+     "Its training error, the mistakes on the data it learned from, is exactly zero."
+    ],
+    [
+     373.321,
+     375.475,
+     "Good news, or a warning sign?"
+    ],
+    [
+     375.755,
+     377.377,
+     "Pause and decide."
+    ]
+   ],
+   "end": 377.377,
+   "ask": {
+    "q": "A tree gets zero errors on its own training data. Good news, or a warning sign?",
+    "at": 377.377,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 384.127,
+   "sents": [
+    [
+     384.127,
+     385.769,
+     "It's the warning sign."
+    ],
+    [
+     386.049,
+     393.58,
+     "It's like memorising last year's answer key word for word: a perfect score on last year's exam, and a terrible one on this year's."
+    ],
+    [
+     393.86,
+     395.716,
+     "The tree hasn't learned the step."
+    ],
+    [
+     395.996,
+     399.687,
+     "It has built a lookup table of the training set, noise included."
+    ],
+    [
+     399.967,
+     405.492,
+     "Ask it about a new point near four and a half, and it has no real reason to say zero or one."
+    ]
+   ],
+   "end": 405.492
+  },
+  {
+   "start": 406.242,
+   "sents": [
+    [
+     406.242,
+     411.575,
+     "That's overfitting in its most literal form: fitting the noise as confidently as the signal."
+    ],
+    [
+     411.855,
+     415.439,
+     "It's the single problem the rest of this class exists to fix."
+    ]
+   ],
+   "end": 415.439
+  },
+  {
+   "start": 416.739,
+   "sents": [
+    [
+     416.739,
+     418.873,
+     "The fix sounds almost too simple."
+    ],
+    [
+     419.153,
+     425.275,
+     "Instead of trusting one tree's elaborate story, grow hundreds of different trees, and average their answers."
+    ]
+   ],
+   "end": 425.275
+  },
+  {
+   "start": 426.025,
+   "sents": [
+    [
+     426.025,
+     429.161,
+     "Picture asking a hundred doctors instead of one."
+    ],
+    [
+     429.441,
+     436.396,
+     "Each doctor reviews a different, reshuffled set of the patient's test results, so no two saw exactly the same evidence."
+    ]
+   ],
+   "end": 436.396
+  },
+  {
+   "start": 437.146,
+   "sents": [
+    [
+     437.146,
+     442.415,
+     "And at each step of their reasoning, each doctor may only consider a random handful of symptoms."
+    ],
+    [
+     442.695,
+     447.047,
+     "So they don't all latch onto the one obvious symptom and reason identically."
+    ]
+   ],
+   "end": 447.047
+  },
+  {
+   "start": 447.797,
+   "sents": [
+    [
+     447.797,
+     449.248,
+     "Then take a vote."
+    ],
+    [
+     449.528,
+     452.451,
+     "Any one doctor's odd mistake gets drowned out."
+    ],
+    [
+     452.731,
+     456.016,
+     "The pattern most of them notice on their own survives."
+    ]
+   ],
+   "end": 456.016
+  },
+  {
+   "start": 457.316,
+   "sents": [
+    [
+     457.316,
+     461.433,
+     "The first ingredient is called bagging, short for bootstrap aggregation."
+    ],
+    [
+     461.713,
+     468.476,
+     "Each tree gets its own bootstrap resample: draw eight rows from our eight, with replacement, meaning a row can be picked again."
+    ]
+   ],
+   "end": 468.476
+  },
+  {
+   "start": 469.226,
+   "sents": [
+    [
+     469.226,
+     471.231,
+     "Here's one possible draw."
+    ],
+    [
+     471.511,
+     473.453,
+     "Some rows appear twice."
+    ],
+    [
+     473.733,
+     475.631,
+     "Others don't appear at all."
+    ]
+   ],
+   "end": 475.631
+  },
+  {
+   "start": 476.381,
+   "sents": [
+    [
+     476.381,
+     479.667,
+     "So every tree trains on a slightly different data set."
+    ],
+    [
+     479.947,
+     484.917,
+     "Which noisy points it happened to see changes, so each tree overfits in its own way."
+    ]
+   ],
+   "end": 484.917
+  },
+  {
+   "start": 485.667,
+   "sents": [
+    [
+     485.667,
+     487.886,
+     "Hold on to those missing rows."
+    ],
+    [
+     488.166,
+     490.47,
+     "They'll turn out to be useful later."
+    ]
+   ],
+   "end": 490.47
+  },
+  {
+   "start": 491.77,
+   "sents": [
+    [
+     491.77,
+     498.917,
+     "The second ingredient: at every single split, not just once per tree, the tree may only look at a random subset of the features."
+    ],
+    [
+     499.197,
+     503.143,
+     "Call the total number of features p, and the number it may look at m."
+    ]
+   ],
+   "end": 503.143
+  },
+  {
+   "start": 503.893,
+   "sents": [
+    [
+     503.893,
+     512.811,
+     "Breiman's usual defaults: m is about the square root of p for classification, picking a category, and about p over three for regression, predicting a number."
+    ]
+   ],
+   "end": 512.811
+  },
+  {
+   "start": 513.561,
+   "sents": [
+    [
+     513.561,
+     514.414,
+     "Why?"
+    ],
+    [
+     514.694,
+     517.233,
+     "Suppose feature one is the strongest."
+    ],
+    [
+     517.513,
+     523.486,
+     "Without this rule, every tree would split on it at the top, and the trees would all look alike, even after bagging."
+    ]
+   ],
+   "end": 523.486
+  },
+  {
+   "start": 524.236,
+   "sents": [
+    [
+     524.236,
+     527.969,
+     "With the rule, the strongest feature can't sit at the top of every tree."
+    ],
+    [
+     528.249,
+     530.191,
+     "The trees disagree more."
+    ],
+    [
+     530.471,
+     534.972,
+     "And, as we're about to see, that disagreement is exactly what the averaging needs."
+    ]
+   ],
+   "end": 534.972
+  },
+  {
+   "start": 536.272,
+   "sents": [
+    [
+     536.272,
+     537.936,
+     "Back to our eight points."
+    ],
+    [
+     538.216,
+     543.528,
+     "Grow three shallow trees, each allowed only one split, each on its own bootstrap resample."
+    ]
+   ],
+   "end": 543.528
+  },
+  {
+   "start": 544.278,
+   "sents": [
+    [
+     544.278,
+     548.587,
+     "Say they end up cutting at three and a half, four and a half, and five and a half."
+    ],
+    [
+     548.867,
+     553.838,
+     "One split can't chase both noisy points, so each tree is forced to find the broad step."
+    ]
+   ],
+   "end": 553.838
+  },
+  {
+   "start": 554.588,
+   "sents": [
+    [
+     554.588,
+     560.369,
+     "Average their answers, and you get a gentle staircase: zero, then a third, then two thirds, then one."
+    ]
+   ],
+   "end": 560.369
+  },
+  {
+   "start": 561.119,
+   "sents": [
+    [
+     561.119,
+     564.767,
+     "Just to the right of four and a half, two of the three trees say one."
+    ],
+    [
+     565.047,
+     571.597,
+     "Noisy, but it leans to the correct side of the true step more often than the single deep tree, which was fitted to the noise."
+    ]
+   ],
+   "end": 571.597
+  },
+  {
+   "start": 572.897,
+   "sents": [
+    [
+     572.897,
+     574.859,
+     "Why does averaging work?"
+    ],
+    [
+     575.139,
+     578.531,
+     "A deep tree has low bias: it can fit almost any shape."
+    ],
+    [
+     578.811,
+     584.571,
+     "But it has high variance: regrow it on a slightly different sample and you get a noticeably different tree."
+    ],
+    [
+     584.851,
+     591.977,
+     "If B trees were truly independent, each with variance sigma squared, their average would have variance sigma squared over B."
+    ],
+    [
+     592.257,
+     594.433,
+     "Ten trees, a tenth of the wobble."
+    ]
+   ],
+   "end": 594.433
+  },
+  {
+   "start": 595.183,
+   "sents": [
+    [
+     595.183,
+     597.423,
+     "And averaging doesn't shift the bias."
+    ],
+    [
+     597.703,
+     601.031,
+     "So you keep the low bias, and lose most of the variance."
+    ],
+    [
+     601.311,
+     604.191,
+     "That's the whole case for bagging in one sentence."
+    ]
+   ],
+   "end": 604.191
+  },
+  {
+   "start": 604.941,
+   "sents": [
+    [
+     604.941,
+     606.455,
+     "But there's a catch."
+    ],
+    [
+     606.735,
+     611.237,
+     "Bootstrapped trees all learned from the same data, so their errors are correlated."
+    ],
+    [
+     611.517,
+     616.978,
+     "The honest formula has rho, written like a curly p: the average correlation between trees."
+    ],
+    [
+     617.258,
+     620.223,
+     "The second part still shrinks as you add trees."
+    ]
+   ],
+   "end": 620.223
+  },
+  {
+   "start": 620.973,
+   "sents": [
+    [
+     620.973,
+     625.411,
+     "So, does growing more and more trees drive the variance all the way to zero?"
+    ],
+    [
+     625.691,
+     627.312,
+     "Pause and decide."
+    ]
+   ],
+   "end": 627.312,
+   "ask": {
+    "q": "Does adding more and more trees drive a forest's variance to zero?",
+    "at": 627.312,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 634.062,
+   "sents": [
+    [
+     634.062,
+     634.915,
+     "No."
+    ],
+    [
+     635.195,
+     639.185,
+     "The first part, rho times sigma squared, doesn't depend on B at all."
+    ],
+    [
+     639.465,
+     640.723,
+     "It's a floor."
+    ],
+    [
+     641.003,
+     646.87,
+     "With correlation 0.6, the forest never gets below 0.6 of one tree's variance."
+    ],
+    [
+     647.15,
+     650.777,
+     "More trees only remove the part the trees don't already share."
+    ]
+   ],
+   "end": 650.777
+  },
+  {
+   "start": 651.527,
+   "sents": [
+    [
+     651.527,
+     656.668,
+     "Now lower the correlation to 0.2, which is what random feature subsets do."
+    ],
+    [
+     656.948,
+     659.551,
+     "The floor itself drops to 0.2."
+    ],
+    [
+     659.831,
+     662.625,
+     "That, not just more trees, is the real lever."
+    ]
+   ],
+   "end": 662.625
+  },
+  {
+   "start": 663.925,
+   "sents": [
+    [
+     663.925,
+     665.845,
+     "Here's the everyday picture."
+    ],
+    [
+     666.125,
+     669.859,
+     "Ask ten people who all read the same newspaper for their opinion."
+    ]
+   ],
+   "end": 669.859
+  },
+  {
+   "start": 670.609,
+   "sents": [
+    [
+     670.609,
+     673.19,
+     "Averaging them barely beats asking one."
+    ],
+    [
+     673.47,
+     675.646,
+     "They're all repeating the same source."
+    ]
+   ],
+   "end": 675.646
+  },
+  {
+   "start": 676.396,
+   "sents": [
+    [
+     676.396,
+     680.812,
+     "Now ask ten people who each got their news from a different, independent source."
+    ],
+    [
+     681.092,
+     684.953,
+     "Their average really does get more trustworthy the more people you ask."
+    ]
+   ],
+   "end": 684.953
+  },
+  {
+   "start": 685.703,
+   "sents": [
+    [
+     685.703,
+     690.226,
+     "Trees grown on similar data with similar rules are the newspaper readers."
+    ],
+    [
+     690.506,
+     693.727,
+     "Random feature subsets make them read different papers."
+    ]
+   ],
+   "end": 693.727
+  },
+  {
+   "start": 695.027,
+   "sents": [
+    [
+     695.027,
+     698.099,
+     "Forests give two useful extras almost for free."
+    ],
+    [
+     698.379,
+     702.411,
+     "The first is feature importance: which inputs the forest leaned on."
+    ]
+   ],
+   "end": 702.411
+  },
+  {
+   "start": 703.161,
+   "sents": [
+    [
+     703.161,
+     706.148,
+     "Flavour one is mean decrease in impurity."
+    ],
+    [
+     706.428,
+     711.228,
+     "Add up the impurity drop from every split that used a feature, across every tree."
+    ],
+    [
+     711.508,
+     712.553,
+     "It's cheap."
+    ],
+    [
+     712.833,
+     718.593,
+     "But it's biased toward features with lots of possible cut-offs, which simply get more chances to be picked."
+    ]
+   ],
+   "end": 718.593
+  },
+  {
+   "start": 719.343,
+   "sents": [
+    [
+     719.343,
+     723.951,
+     "It's like counting how often a word appears in a book to judge how important it is."
+    ],
+    [
+     724.231,
+     727.815,
+     "Quick, but the word the shows up constantly without meaning much."
+    ]
+   ],
+   "end": 727.815
+  },
+  {
+   "start": 728.565,
+   "sents": [
+    [
+     728.565,
+     731.275,
+     "Flavour two is permutation importance."
+    ],
+    [
+     731.555,
+     736.973,
+     "Shuffle one feature's column in held-out data, and measure how much the forest's error goes up."
+    ],
+    [
+     737.253,
+     741.157,
+     "A feature the model truly relies on hurts a lot when scrambled."
+    ]
+   ],
+   "end": 741.157
+  },
+  {
+   "start": 741.907,
+   "sents": [
+    [
+     741.907,
+     747.347,
+     "That's like removing a word from every page and seeing how much the story stops making sense."
+    ],
+    [
+     747.627,
+     750.081,
+     "Slower, but the more trustworthy of the two."
+    ]
+   ],
+   "end": 750.081
+  },
+  {
+   "start": 751.381,
+   "sents": [
+    [
+     751.381,
+     754.943,
+     "The second extra uses those missing rows from the bootstrap."
+    ],
+    [
+     755.223,
+     758.039,
+     "In our draw, three of the eight rows were never picked."
+    ]
+   ],
+   "end": 758.039
+  },
+  {
+   "start": 758.789,
+   "sents": [
+    [
+     758.789,
+     765.189,
+     "With lots of rows, the chance a given row is left out of one draw settles at about 0.368."
+    ],
+    [
+     765.469,
+     771.421,
+     "So each tree sees about 63 percent of the rows, and never sees the other 37 percent."
+    ]
+   ],
+   "end": 771.421
+  },
+  {
+   "start": 772.171,
+   "sents": [
+    [
+     772.171,
+     774.902,
+     "Those unseen rows are called out-of-bag."
+    ],
+    [
+     775.182,
+     782.862,
+     "Score each row using only the trees that never saw it, and you get an honest error estimate without setting aside a separate test set."
+    ]
+   ],
+   "end": 782.862
+  },
+  {
+   "start": 783.612,
+   "sents": [
+    [
+     783.612,
+     786.577,
+     "Keep a mental asterisk on the word honest."
+    ],
+    [
+     786.857,
+     788.884,
+     "We'll come back to when it isn't."
+    ]
+   ],
+   "end": 788.884
+  },
+  {
+   "start": 790.184,
+   "sents": [
+    [
+     790.184,
+     792.168,
+     "How did trees reach trading?"
+    ],
+    [
+     792.448,
+     796.949,
+     "For decades, models of stock returns were straight lines on a few characteristics."
+    ],
+    [
+     797.229,
+     805.4,
+     "If momentum only works in small, illiquid stocks, a straight-line model misses it, unless someone thinks to add that combination by hand."
+    ]
+   ],
+   "end": 805.4
+  },
+  {
+   "start": 806.15,
+   "sents": [
+    [
+     806.15,
+     808.838,
+     "A tree finds rules like that on its own."
+    ],
+    [
+     809.118,
+     811.55,
+     "Finance used trees first for credit."
+    ],
+    [
+     811.83,
+     818.934,
+     "Khandani, Kim and Lo built tree-based consumer credit forecasts from a bank's transaction data, in 2010."
+    ]
+   ],
+   "end": 818.934
+  },
+  {
+   "start": 819.684,
+   "sents": [
+    [
+     819.684,
+     824.164,
+     "For returns, the landmark is Gu, Kelly and Xiu in 2020."
+    ],
+    [
+     824.444,
+     829.137,
+     "Nearly thirty thousand US stocks, sixty years, ninety-four characteristics."
+    ],
+    [
+     829.417,
+     838.655,
+     "Tree ensembles and neural networks beat linear regressions out of sample, mostly by catching interactions, led by momentum, liquidity and volatility."
+    ]
+   ],
+   "end": 838.655
+  },
+  {
+   "start": 839.405,
+   "sents": [
+    [
+     839.405,
+     843.906,
+     "On a desk today, a random forest is the standard first non-linear model."
+    ],
+    [
+     844.186,
+     846.959,
+     "Its importances are used to screen signals."
+    ],
+    [
+     847.239,
+     852.957,
+     "And it's often the second-stage model in meta-labelling: a model that asks, should I take this trade?"
+    ]
+   ],
+   "end": 852.957
+  },
+  {
+   "start": 854.257,
+   "sents": [
+    [
+     854.257,
+     857.243,
+     "Forests have only a few settings that really matter."
+    ],
+    [
+     857.523,
+     859.614,
+     "First, the number of trees, B."
+    ],
+    [
+     859.894,
+     862.667,
+     "More is essentially always at least as good."
+    ],
+    [
+     862.947,
+     865.998,
+     "It just gets slower, with smaller and smaller gains."
+    ]
+   ],
+   "end": 865.998
+  },
+  {
+   "start": 866.748,
+   "sents": [
+    [
+     866.748,
+     869.201,
+     "Second, the feature subset size, m."
+    ],
+    [
+     869.481,
+     872.98,
+     "That's the main lever on the correlation, and so on the floor."
+    ]
+   ],
+   "end": 872.98
+  },
+  {
+   "start": 873.73,
+   "sents": [
+    [
+     873.73,
+     876.674,
+     "Third, each tree's depth or minimum leaf size."
+    ],
+    [
+     876.954,
+     881.498,
+     "It's secondary, because averaging already tolerates trees that overfit on their own."
+    ]
+   ],
+   "end": 881.498
+  },
+  {
+   "start": 882.248,
+   "sents": [
+    [
+     882.248,
+     885.021,
+     "People often tune these with out-of-bag error."
+    ],
+    [
+     885.301,
+     892.576,
+     "And because so few settings matter, a forest is a common first sanity check before reaching for gradient boosting, the next lesson."
+    ]
+   ],
+   "end": 892.576
+  },
+  {
+   "start": 893.876,
+   "sents": [
+    [
+     893.876,
+     896.308,
+     "Three ways forests quietly go wrong."
+    ],
+    [
+     896.588,
+     898.935,
+     "One: reading importance as cause."
+    ],
+    [
+     899.215,
+     903.78,
+     "A feature that's just a stand-in for a more informative one can still rank high."
+    ],
+    [
+     904.06,
+     908.327,
+     "Treat importance as what the model leaned on, not what causes the outcome."
+    ]
+   ],
+   "end": 908.327
+  },
+  {
+   "start": 909.077,
+   "sents": [
+    [
+     909.077,
+     911.466,
+     "Two: market data breaks the bootstrap."
+    ],
+    [
+     911.746,
+     914.754,
+     "Resampling assumes rows are interchangeable."
+    ],
+    [
+     915.034,
+     918.191,
+     "Market days aren't: neighbouring days share regimes."
+    ],
+    [
+     918.471,
+     922.845,
+     "So a tree can learn from the days either side of a row it's later scored on."
+    ],
+    [
+     923.125,
+     927.498,
+     "Out-of-bag error is then not honest, and you still need a time-aware split."
+    ]
+   ],
+   "end": 927.498
+  },
+  {
+   "start": 928.248,
+   "sents": [
+    [
+     928.248,
+     931.619,
+     "Three: more trees always helps, but only down to the floor."
+    ],
+    [
+     931.899,
+     935.589,
+     "If the trees are too alike, no number of extra trees fixes it."
+    ]
+   ],
+   "end": 935.589
+  },
+  {
+   "start": 936.339,
+   "sents": [
+    [
+     936.339,
+     942.163,
+     "The leakage and walk-forward ideas are in the feature engineering class, and the research pipeline class."
+    ]
+   ],
+   "end": 942.163
+  },
+  {
+   "start": 943.463,
+   "sents": [
+    [
+     943.463,
+     945.575,
+     "Here's an illustrative Monday."
+    ],
+    [
+     945.855,
+     947.455,
+     "Not a real event."
+    ],
+    [
+     947.735,
+     957.186,
+     "You trained a forest on years of daily FX rows, meaning currency data: yesterday's volatility, some moving-average distances, a rate gap, the day of the week."
+    ],
+    [
+     957.466,
+     959.621,
+     "It predicts tomorrow's direction."
+    ]
+   ],
+   "end": 959.621
+  },
+  {
+   "start": 960.371,
+   "sents": [
+    [
+     960.371,
+     962.675,
+     "A colleague wants to trade it next week."
+    ],
+    [
+     962.955,
+     967.797,
+     "Does that importance ranking, plus the good out-of-bag score, show a real trading edge?"
+    ],
+    [
+     968.077,
+     969.741,
+     "What would you do first?"
+    ],
+    [
+     970.021,
+     971.643,
+     "Pause and decide."
+    ]
+   ],
+   "end": 971.643,
+   "ask": {
+    "q": "Great out-of-bag score and a clear importance ranking. Is that a trading edge? What do you do first?",
+    "at": 971.643,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 980.393,
+   "sents": [
+    [
+     980.393,
+     981.459,
+     "Not yet."
+    ],
+    [
+     981.739,
+     986.625,
+     "The out-of-bag score assumed interchangeable rows, and daily market rows aren't."
+    ],
+    [
+     986.905,
+     989.081,
+     "More trees is the wrong lever."
+    ],
+    [
+     989.361,
+     993.969,
+     "Permutation importance is a good habit, but it still only describes the model."
+    ]
+   ],
+   "end": 993.969
+  },
+  {
+   "start": 994.719,
+   "sents": [
+    [
+     994.719,
+     1000.393,
+     "The first step is a purged, walk-forward test on later data the model never touched, net of costs."
+    ],
+    [
+     1000.673,
+     1003.98,
+     "A good method and a real edge are two separate claims."
+    ]
+   ],
+   "end": 1003.98
+  },
+  {
+   "start": 1005.28,
+   "sents": [
+    [
+     1005.28,
+     1007.349,
+     "So, what did our own desk find?"
+    ],
+    [
+     1007.629,
+     1011.576,
+     "The lesson page calls this a concept, not tested anywhere here."
+    ],
+    [
+     1011.856,
+     1013.349,
+     "That's out of date."
+    ],
+    [
+     1013.629,
+     1018.152,
+     "A forest was tested here, as a meta-labelling model on the yield-spread book."
+    ]
+   ],
+   "end": 1018.152
+  },
+  {
+   "start": 1018.902,
+   "sents": [
+    [
+     1018.902,
+     1032.278,
+     "Over 3,144 test bets from 2019 to 2026, the forest's hit rate was 50.3 percent, against 51.6 percent for the simple rule it was meant to improve."
+    ],
+    [
+     1032.558,
+     1033.731,
+     "No better."
+    ]
+   ],
+   "end": 1033.731
+  },
+  {
+   "start": 1034.481,
+   "sents": [
+    [
+     1034.481,
+     1039.409,
+     "But it also failed a sanity check: it didn't recover an effect we already knew was there."
+    ],
+    [
+     1039.689,
+     1042.185,
+     "So the test can't tell us much either way."
+    ],
+    [
+     1042.465,
+     1044.641,
+     "A better meta-model wasn't shown."
+    ],
+    [
+     1044.921,
+     1047.225,
+     "That's not the same as proven useless."
+    ]
+   ],
+   "end": 1047.225
+  },
+  {
+   "start": 1047.975,
+   "sents": [
+    [
+     1047.975,
+     1053.799,
+     "The ledger's lesson: those bets were only about 395 effective, independent ones."
+    ],
+    [
+     1054.079,
+     1057.045,
+     "The limit was the effective sample, not the method."
+    ],
+    [
+     1057.325,
+     1059.479,
+     "Meta-labelling there is closed."
+    ]
+   ],
+   "end": 1059.479
+  },
+  {
+   "start": 1060.779,
+   "sents": [
+    [
+     1060.779,
+     1061.995,
+     "Let's recap."
+    ],
+    [
+     1062.275,
+     1067.395,
+     "A tree plays twenty questions, greedily picking the split that most reduces impurity."
+    ]
+   ],
+   "end": 1067.395
+  },
+  {
+   "start": 1068.145,
+   "sents": [
+    [
+     1068.145,
+     1073.841,
+     "Left to grow forever, it memorises noise: zero training error is a warning sign, not a win."
+    ]
+   ],
+   "end": 1073.841
+  },
+  {
+   "start": 1074.591,
+   "sents": [
+    [
+     1074.591,
+     1080.053,
+     "A forest averages many trees, each on its own resample and a random handful of features."
+    ],
+    [
+     1080.333,
+     1085.538,
+     "Averaging only gets you down to the correlation floor, so make the trees different on purpose."
+    ]
+   ],
+   "end": 1085.538
+  },
+  {
+   "start": 1086.288,
+   "sents": [
+    [
+     1086.288,
+     1090.171,
+     "The full lesson has the live split calculator and practice rounds."
+    ],
+    [
+     1090.451,
+     1091.88,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1091.88
+  }
+ ]
+}

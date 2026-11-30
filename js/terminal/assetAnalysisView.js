@@ -9,13 +9,15 @@
  */
 import { stateOf, controlsHtml, confirmReplace, pollWhile } from './sharedRead.js';
 import { tidyText, details } from './cardTidy.js';
+import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
 
 // every string from the read goes through tidyText first: the data pack's field names and raw timestamps in words (owner 2026-11-24)
 const h = s => tidyText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const FIT = { supports: ['up', 'supports'], contradicts: ['dn', 'contradicts'], mixed: ['gold', 'mixed'], 'no data': ['', 'no data'] };
-const AGREE = { agree: ['up', 'agrees with the card'], disagree: ['dn', 'disagrees with the card'], partly: ['gold', 'partly agrees with the card'] };
-// the shared read (every desk user) states a lean, never a position: what the data leans towards today, an observation
-const BIAS = { bullish: ['up', 'data leans bullish'], bearish: ['dn', 'data leans bearish'], neutral: ['', 'data leans neither way'], mixed: ['gold', 'data is mixed'] };
+// against the card: no up/down colour of its own (owner 2026-11-29, one voice: the book's card is the call; a read is evidence under it)
+const AGREE = { agree: ['', 'agrees with the card'], disagree: ['gold', 'disagrees with the card'], partly: ['', 'partly agrees with the card'] };
+// the shared read (every desk user) states a lean, never a position: shown as one evidence row against the book's current call
+const BIAS = { bullish: [1, 'data leans bullish'], bearish: [-1, 'data leans bearish'], neutral: [0, 'data leans neither way'], mixed: [0, 'data is mixed'] };
 
 export function boxHtml(inst) {
   return `<div class="card aa-box" data-aa="${h(inst)}" style="margin-top:14px"><div class="ch"><span class="lbl">Deep read · ${h(inst)}</span><span class="r" data-aa-btns></span></div><div data-aa-body><p class="muted" style="margin:0">Checking for today's read…</p></div><div data-aa-desk></div></div>`;
@@ -30,11 +32,12 @@ export function caseBullets(text) {
   return parts.length > 1 ? `<ul class="ct-bul">${parts.map(x => `<li>${bold(x)}</li>`).join('')}</ul>` : `<p style="margin:4px 0 0">${bold(t)}</p>`;
 }
 
-export function analysisHtml(r) {
+export function analysisHtml(r, inst = r?.inst ?? null) {
   const a = r.analysis, shared = a.audience === 'shared', ag = shared ? (BIAS[a.bias] ?? BIAS.mixed) : (AGREE[a.card?.agree] ?? AGREE.partly);
+  const lead = shared ? globalThis.callOfRecord.evidenceRow('deep read', ag[0], ag[1], { call: inst ? (globalThis.deskCallOf?.(inst) ?? null) : null, title: 'The on-demand deep read is evidence under the book\'s call, not a call of its own.' }) : `<span class="chip ${ag[0]}">${h(ag[1])}</span>`;
   const nContra = a.drivers.filter(d => d.fits === 'contradicts').length;
   return `<p style="margin:0 0 8px;font-weight:600">${h(a.headline)}</p>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="chip ${ag[0]}">${h(ag[1])}</span><span class="chip">confidence ${h(a.confidence)}</span>${nContra ? `<span class="chip dn">${nContra} driver${nContra === 1 ? '' : 's'} against</span>` : ''}${shared ? '' : r.card ? `<span class="chip">card ${h(r.card.rating)} · size ${h(r.card.size ?? '–')}</span>` : '<span class="chip gold">no morning card</span>'}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${lead}<span class="chip">confidence ${h(a.confidence)}</span>${nContra ? `<span class="chip dn">${nContra} driver${nContra === 1 ? '' : 's'} against</span>` : ''}${shared ? '' : r.card ? `<span class="chip">card ${h(r.card.rating)} · size ${h(r.card.size ?? '–')}</span>` : '<span class="chip gold">no morning card</span>'}</div>
 ${shared ? (a.biasWhy ? `<p class="muted" style="margin:0 0 10px">${h(a.biasWhy)}</p>` : '') : a.card?.why ? `<p class="muted" style="margin:0 0 10px">${h(a.card.why)}</p>` : ''}
 <div class="scroll"><table><thead><tr><th>Driver</th><th>Today</th><th></th></tr></thead><tbody>${a.drivers.map(d => { const f = FIT[d.fits] ?? FIT.mixed; return `<tr><td style="min-width:120px"><b>${h(d.driver)}</b></td><td class="muted" style="font-size:12.5px">${h(d.reading)}</td><td><span class="chip ${f[0]}" style="font-size:10px">${f[1]}</span></td></tr>`; }).join('')}</tbody></table></div>
 ${a.contradictions.length ? `<div class="lbl" style="margin-top:12px">What does not fit</div>${list(a.contradictions)}` : ''}
@@ -58,7 +61,7 @@ export async function mount(box) {
     btns.innerHTML = controlsHtml(vs, { genLabel: `Analyse ${inst}`, genTitle: 'Runs on DeepSeek, about a cent a read. The first press of the day writes it for everyone; after that the button goes.', busy });
     btns.querySelectorAll('[data-sr]').forEach(b => { b.onclick = () => run(b.dataset.sr === 'refresh'); });
     if (busy) return;
-    if (cur?.ok) body.innerHTML = analysisHtml(cur) + (vs.state === 'generating' ? '<p class="tt-note">A colleague is writing today\'s read now; this one is the earlier read and will refresh itself.</p>' : '');
+    if (cur?.ok) body.innerHTML = analysisHtml(cur, inst) + (vs.state === 'generating' ? '<p class="tt-note">A colleague is writing today\'s read now; this one is the earlier read and will refresh itself.</p>' : '');
     else if (vs.state === 'generating') body.innerHTML = `<p class="muted" style="margin:0">A colleague is writing today's ${h(inst)} read now. It will appear here, about 20-60 seconds.</p>`;
     else body.innerHTML = intro;
     if (vs.state === 'generating') watch();
@@ -77,7 +80,7 @@ export async function mount(box) {
     let r; try { r = await fetch('/api/desk-asset-analyse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inst, force }) }).then(x => x.json()); } catch (e) { r = { ok: false, error: e.message }; }
     busy = false; if (!box.isConnected) return;
     if (r?.ok) { cur = r; draw(); }
-    else { const keep = cur; draw(); body.innerHTML = `<p class="muted" style="margin:0">The read failed: ${h(r?.error ?? 'no answer')}.</p>` + (keep?.ok ? analysisHtml(keep) : ''); }
+    else { const keep = cur; draw(); body.innerHTML = `<p class="muted" style="margin:0">The read failed: ${h(r?.error ?? 'no answer')}.</p>` + (keep?.ok ? analysisHtml(keep, inst) : ''); }
   };
   // the ✦ Analyse button on a live Assets card opens the card with this set: run at once (today's shared read, if any, is shown free)
   mountDeskVersion(box, inst);

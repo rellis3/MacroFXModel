@@ -1,0 +1,79 @@
+// node --test js/terminal/worldMonitorCore.test.mjs: the world monitor on fixed fixtures (levels, changes in % and bp, the z of the 1d move, as-of and staleness).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { weekdaysBehind, moveZ, seriesRow, dxySeries, buildWorldMonitor, OANDA_OF, EQUITY, COMMODITIES, FX, YIELDS, londonDay } from './worldMonitorCore.js';
+import { shiftDate, cleanBars } from './fxPerfCore.js';
+import { worldMonitorHtml, asOfHtml, bp } from './worldMonitorView.js';
+import { dxyFrom } from '../dxyIce.js';
+
+// weekday series ending on `end`, value = f(i)
+function series(end = '2026-11-27', n = 300, f = i => 100 + i) {
+  const out = []; let d = end;
+  while (out.length < n) { const wd = new Date(`${d}T12:00:00Z`).getUTCDay(); if (wd !== 0 && wd !== 6) out.push(d); d = shiftDate(d, { days: 1 }); }
+  return out.reverse().map((date, i) => ({ date, close: f(i), high: f(i), low: f(i) }));
+}
+const NOW = Date.parse('2026-11-29T12:00:00Z');   // a Sunday
+
+test('weekdays behind: Friday is current on Sunday and Monday; Thursday is one behind on Monday', () => {
+  assert.equal(weekdaysBehind('2026-11-27', '2026-11-29'), 0);
+  assert.equal(weekdaysBehind('2026-11-27', '2026-11-30'), 0);
+  assert.equal(weekdaysBehind('2026-11-26', '2026-11-30'), 1);
+  assert.equal(weekdaysBehind('2026-11-20', '2026-11-30'), 5);
+  assert.equal(londonDay(NOW), '2026-11-29');
+});
+
+test('the z of the 1d move: against the past year of 1d moves, null with too little history', () => {
+  // alternating +1 / -1 % moves, then a +3 % day: the sd of the past moves is ~1, so z is ~3
+  const b = []; let v = 100; const s = series('2026-11-27', 260, () => 0);
+  for (let i = 0; i < s.length; i++) { if (i) v *= i === s.length - 1 ? 1.03 : (i % 2 ? 1.01 : 0.99); b.push({ date: s[i].date, close: v }); }
+  const z = moveZ(cleanBars(b), 'pct');
+  assert.ok(z > 2.8 && z < 3.2, String(z));
+  assert.equal(moveZ(cleanBars(b.slice(-50)), 'pct'), null);
+  // yields: bp moves
+  const y = cleanBars(series('2026-11-27', 260, i => 4 + (i % 2 ? 0.05 : 0) + (i === 259 ? 0.15 : 0)));
+  assert.ok(moveZ(y, 'bp') > 2, 'a 15-20bp day against 5bp wiggles is large');
+});
+
+test('a row: level, 1d / 1w / YTD in % for prices and bp for yields, as-of and stale', () => {
+  const p = seriesRow('SPX500', 'S&P 500', series(), { today: '2026-11-29', source: 'oanda' });
+  assert.equal(p.asOf, '2026-11-27'); assert.equal(p.level, 399); assert.equal(p.d1, +((399 / 398 - 1) * 100).toFixed(2));
+  assert.equal(p.w1, +((399 / 394 - 1) * 100).toFixed(2)); assert.equal(p.stale, false);
+  const y = seriesRow('USD2y', 'US 2y', series('2026-11-25', 300, i => 4 + i / 1000).map(b => ({ date: b.date, value: b.close })), { unit: 'bp', today: '2026-12-01', staleAfter: 2, dp: 3 });
+  assert.equal(y.d1, 0.1); assert.equal(y.w1, 0.5); assert.equal(y.unit, 'bp');
+  assert.equal(y.behind, 3); assert.equal(y.stale, true);   // Thursday 26, Friday 27 and Monday 30 missing on Tuesday 1 Dec
+  assert.ok(asOfHtml(y).includes('3 weekdays old'));
+  assert.equal(bp(-3.25), '−3.3bp');   // rounds half away from zero in display
+});
+
+test('the dollar index is rebuilt from its six legs on dates all six printed', () => {
+  const legs = { EURUSD: 1.1, USDJPY: 150, GBPUSD: 1.3, USDCAD: 1.4, USDSEK: 10.5, USDCHF: 0.8 };
+  const bars = Object.fromEntries(Object.entries(legs).map(([k, v]) => [k, [{ date: '2026-11-26', close: v }, { date: '2026-11-27', close: v * 1.01 }]]));
+  bars.USDSEK = bars.USDSEK.slice(0, 1);   // SEK did not print on the 27th
+  const d = dxySeries(bars);
+  assert.equal(d.length, 1); assert.equal(d[0].date, '2026-11-26');
+  assert.ok(Math.abs(d[0].close - dxyFrom({ eurusd: 1.1, usdjpy: 150, gbpusd: 1.3, usdcad: 1.4, usdsek: 10.5, usdchf: 0.8 })) < 1e-9);
+});
+
+test('the payload: five sections, labelled dollar rows, UK yield labelled 5y, sources with as-of, missing listed', () => {
+  const bars = Object.fromEntries(Object.keys(OANDA_OF).map(n => [n, series()]));
+  delete bars.HK33;
+  const yields = Object.fromEntries(YIELDS.map(([c]) => [c, { y2: series('2026-11-26', 300, i => 3 + i / 1000).map(b => ({ date: b.date, value: b.close })), y10: series('2026-11-26', 300, i => 4 + i / 1000).map(b => ({ date: b.date, value: b.close })) }]));
+  const broad = series('2026-11-20', 300, i => 120 + i / 100).map(b => ({ date: b.date, value: b.close }));
+  const d = buildWorldMonitor({ bars, yields, broad, errors: { HK33: 'HTTP 404' }, now: NOW });
+  assert.deepEqual(d.sections.map(s => s.id), ['equity', 'rates', 'dollar', 'commodities', 'fx']);
+  const sec = id => d.sections.find(s => s.id === id);
+  assert.equal(sec('equity').rows.length, EQUITY.length - 1);
+  assert.equal(sec('commodities').rows.length, COMMODITIES.length); assert.equal(sec('fx').rows.length, FX.length);
+  assert.deepEqual(sec('dollar').rows.map(r => r.id), ['DXY', 'BROAD']);
+  assert.match(sec('dollar').rows[0].label, /ICE/); assert.match(sec('dollar').rows[1].label, /Fed/);
+  assert.ok(sec('rates').rows.some(r => r.label === 'UK 5y') && !sec('rates').rows.some(r => r.label === 'UK 2y'));
+  assert.ok(sec('rates').rows.every(r => r.unit === 'bp'));
+  assert.equal(d.sources.find(s => s.id === 'broad').stale, false);   // weekly: 4 weekdays behind is normal
+  assert.equal(d.sources.find(s => s.id === 'oanda').asOf, '2026-11-27');
+  assert.deepEqual(d.missing, [{ key: 'HK33', why: 'HTTP 404' }]);
+  const h = worldMonitorHtml(d);
+  assert.ok(h.includes('data-surface="panel.world.monitor"') && h.includes('Government yields') && h.includes('changes in bp'));
+  assert.ok(h.includes('1 not loaded'));
+  assert.ok(!/wm-z[^"]*(up|dn)/.test(h), 'the z is never green or red');
+  assert.ok(worldMonitorHtml({ ok: false, error: 'x' }).includes('x'));
+});

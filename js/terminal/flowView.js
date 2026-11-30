@@ -43,6 +43,7 @@ export function mountFlow({ doc = document, win = window } = {}) {
   function go(target) {
     if (!target) return false;
     if (target === 'ov.regime') { const e = doc.querySelector('[data-surface="panel.ov.regime"]'); e?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); return !!e; }
+    if (target === 'ccy.strength' || target === 'panel.ccy.strength') return typeof win.openCcyStrength === 'function' ? win.openCcyStrength() !== false : goTab('ccy');   // the one currency strength board (2026-11-29)
     if (target.startsWith('insight.')) return openInsight(`panel.${target}`);
     if (target.startsWith('panel.insight.')) return openInsight(target);
     if (target.startsWith('tab.')) return goTab(target.slice(4));

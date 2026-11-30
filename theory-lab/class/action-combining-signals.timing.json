@@ -1,0 +1,2138 @@
+{
+ "slug": "action-combining-signals",
+ "hash": "467f271b",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1245.376,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.651,
+     "You want to know if it will rain, so you ask five friends."
+    ],
+    [
+     5.931,
+     7.36,
+     "Three say yes."
+    ],
+    [
+     7.64,
+     8.941,
+     "Two say no."
+    ],
+    [
+     9.221,
+     10.928,
+     "Do you take an umbrella?"
+    ]
+   ],
+   "end": 10.928
+  },
+  {
+   "start": 11.678,
+   "sents": [
+    [
+     11.678,
+     17.075,
+     "Then you notice: the three who said yes all read the same morning paper, and it said rain likely."
+    ],
+    [
+     17.355,
+     20.086,
+     "That's one opinion, repeated three times."
+    ]
+   ],
+   "end": 20.086
+  },
+  {
+   "start": 20.836,
+   "sents": [
+    [
+     20.836,
+     22.713,
+     "The other two are different."
+    ],
+    [
+     22.993,
+     24.679,
+     "One looked at the sky."
+    ],
+    [
+     24.959,
+     26.751,
+     "One checked a barometer."
+    ],
+    [
+     27.031,
+     29.527,
+     "Each of them is telling you something new."
+    ]
+   ],
+   "end": 29.527
+  },
+  {
+   "start": 30.277,
+   "sents": [
+    [
+     30.277,
+     36.25,
+     "Now suppose the barometer friend has been right for years, and the sky-watcher only started last week."
+    ],
+    [
+     36.53,
+     42.439,
+     "You'd lean on the barometer, count the paper once, and mostly ignore the sky-watcher until he has a record."
+    ]
+   ],
+   "end": 42.439
+  },
+  {
+   "start": 43.189,
+   "sents": [
+    [
+     43.189,
+     47.285,
+     "And if the evidence still points nowhere, the right answer is, I don't know."
+    ],
+    [
+     47.565,
+     50.488,
+     "This whole class is that story, done with numbers."
+    ]
+   ],
+   "end": 50.488
+  },
+  {
+   "start": 51.788,
+   "sents": [
+    [
+     51.788,
+     53.665,
+     "Here's the trading version."
+    ],
+    [
+     53.945,
+     56.847,
+     "You're deciding on EUR/USD for the next month."
+    ],
+    [
+     57.127,
+     62.161,
+     "Your screen shows five readings, each scored so plus means long and minus means short."
+    ]
+   ],
+   "end": 62.161
+  },
+  {
+   "start": 62.911,
+   "sents": [
+    [
+     62.911,
+     64.213,
+     "Count the votes."
+    ],
+    [
+     64.493,
+     66.605,
+     "Three say long, two say short."
+    ],
+    [
+     66.885,
+     69.103,
+     "Three beats two, so you go long."
+    ]
+   ],
+   "end": 69.103
+  },
+  {
+   "start": 69.853,
+   "sents": [
+    [
+     69.853,
+     71.453,
+     "But look at which three."
+    ],
+    [
+     71.733,
+     75.936,
+     "Twenty-day momentum, a moving-average cross, and a three-month breakout."
+    ],
+    [
+     76.216,
+     79.267,
+     "They are three ways of measuring the same thing: trend."
+    ]
+   ],
+   "end": 79.267
+  },
+  {
+   "start": 80.017,
+   "sents": [
+    [
+     80.017,
+     82.299,
+     "That's mistake one: counting votes."
+    ],
+    [
+     82.579,
+     86.675,
+     "Mistake two is its mirror image: believing the loudest record."
+    ],
+    [
+     86.955,
+     90.39,
+     "One indicator had a great year, so it gets all the weight."
+    ],
+    [
+     90.67,
+     93.721,
+     "But a year is only a few dozen observations."
+    ]
+   ],
+   "end": 93.721
+  },
+  {
+   "start": 95.021,
+   "sents": [
+    [
+     95.021,
+     99.309,
+     "For most of trading's history, combining indicators was a judgement call."
+    ],
+    [
+     99.589,
+     102.959,
+     "A trader looked at the screens and weighed it all up in their head."
+    ]
+   ],
+   "end": 102.959
+  },
+  {
+   "start": 103.709,
+   "sents": [
+    [
+     103.709,
+     109.405,
+     "In 1989, Richard Grinold published the fundamental law of active management."
+    ],
+    [
+     109.685,
+     116.469,
+     "A strategy's quality grows with the skill of each forecast, times the square root of the number of independent bets."
+    ]
+   ],
+   "end": 116.469
+  },
+  {
+   "start": 117.219,
+   "sents": [
+    [
+     117.219,
+     120.27,
+     "One word carries this whole lesson: independent."
+    ],
+    [
+     120.55,
+     123.409,
+     "Ten correlated signals are not ten bets."
+    ]
+   ],
+   "end": 123.409
+  },
+  {
+   "start": 124.159,
+   "sents": [
+    [
+     124.159,
+     133.673,
+     "In 1995, Grinold and Ronald Kahn turned it into a desk recipe: score every signal, then combine them with weights that account for how they correlate."
+    ],
+    [
+     133.953,
+     139.948,
+     "And the idea of blending forecasts goes back to Bates and Granger, in 1969."
+    ]
+   ],
+   "end": 139.948
+  },
+  {
+   "start": 141.248,
+   "sents": [
+    [
+     141.248,
+     142.485,
+     "First problem."
+    ],
+    [
+     142.765,
+     148.099,
+     "Momentum is in pips, a yield spread is in basis points, positioning is in contracts."
+    ],
+    [
+     148.379,
+     150.064,
+     "You can't add those."
+    ]
+   ],
+   "end": 150.064
+  },
+  {
+   "start": 150.814,
+   "sents": [
+    [
+     150.814,
+     156.766,
+     "So convert each to a score: how many of its own standard deviations it sits from its usual level."
+    ],
+    [
+     157.046,
+     160.971,
+     "Plus 1.5 means unusually bullish for this indicator."
+    ],
+    [
+     161.251,
+     163.193,
+     "Zero means nothing to say."
+    ]
+   ],
+   "end": 163.193
+  },
+  {
+   "start": 163.943,
+   "sents": [
+    [
+     163.943,
+     168.999,
+     "Each signal also has a track record, called its information coefficient, or IC."
+    ],
+    [
+     169.279,
+     173.673,
+     "It's the correlation between its past scores and the returns that came next."
+    ]
+   ],
+   "end": 173.673
+  },
+  {
+   "start": 174.423,
+   "sents": [
+    [
+     174.423,
+     176.279,
+     "And here's the surprise."
+    ],
+    [
+     176.559,
+     178.586,
+     "Real ICs are tiny."
+    ],
+    [
+     178.866,
+     183.346,
+     "Around 0.05 counts as good, and above 0.10 is rare."
+    ],
+    [
+     183.626,
+     188.042,
+     "With edges this small, how you combine matters as much as what you combine."
+    ]
+   ],
+   "end": 188.042
+  },
+  {
+   "start": 189.342,
+   "sents": [
+    [
+     189.342,
+     192.094,
+     "Now the key formula, one piece at a time."
+    ],
+    [
+     192.374,
+     197.323,
+     "If your signals were independent, averaging N of them cuts the noise to one over N."
+    ],
+    [
+     197.603,
+     199.95,
+     "Five signals, a fifth of the noise."
+    ],
+    [
+     200.23,
+     203.025,
+     "Statisticians call this noise the variance."
+    ]
+   ],
+   "end": 203.025
+  },
+  {
+   "start": 203.775,
+   "sents": [
+    [
+     203.775,
+     209.065,
+     "But correlated signals share part of their error, and averaging can't remove that shared part."
+    ],
+    [
+     209.345,
+     213.847,
+     "Each signal overlaps with the other N minus one by rho, the correlation."
+    ],
+    [
+     214.127,
+     216.004,
+     "So the noise becomes this."
+    ]
+   ],
+   "end": 216.004
+  },
+  {
+   "start": 216.754,
+   "sents": [
+    [
+     216.754,
+     220.957,
+     "Now ask: how many truly independent signals would give that same noise?"
+    ],
+    [
+     221.237,
+     225.311,
+     "Call that number N-eff, the effective number, and set the two equal."
+    ]
+   ],
+   "end": 225.311
+  },
+  {
+   "start": 226.061,
+   "sents": [
+    [
+     226.061,
+     228.472,
+     "Flip both sides over, and you get it."
+    ],
+    [
+     228.752,
+     233.488,
+     "N-eff equals N, divided by one plus N minus one times rho."
+    ]
+   ],
+   "end": 233.488
+  },
+  {
+   "start": 234.238,
+   "sents": [
+    [
+     234.238,
+     236.99,
+     "N is what you count: lines on your screen."
+    ],
+    [
+     237.27,
+     239.254,
+     "Rho is how alike they are."
+    ],
+    [
+     239.534,
+     241.923,
+     "N-eff is what you really have."
+    ],
+    [
+     242.203,
+     249.457,
+     "Three trend signals at a correlation of 0.8 give three over 2.6: just 1.15 opinions."
+    ]
+   ],
+   "end": 249.457
+  },
+  {
+   "start": 250.757,
+   "sents": [
+    [
+     250.757,
+     256.111,
+     "Watch what happens as you keep adding trend indicators at a correlation of 0.8."
+    ],
+    [
+     256.391,
+     259.527,
+     "The dashed line is what you'd have if they were independent."
+    ]
+   ],
+   "end": 259.527
+  },
+  {
+   "start": 260.277,
+   "sents": [
+    [
+     260.277,
+     262.944,
+     "Three signals give 1.15."
+    ],
+    [
+     263.224,
+     265.357,
+     "Five give 1.19."
+    ],
+    [
+     265.637,
+     270.245,
+     "And however many you add, it never passes one over rho: 1.25."
+    ],
+    [
+     270.525,
+     271.912,
+     "That's a ceiling."
+    ]
+   ],
+   "end": 271.912
+  },
+  {
+   "start": 272.662,
+   "sents": [
+    [
+     272.662,
+     273.771,
+     "Your turn."
+    ],
+    [
+     274.051,
+     278.958,
+     "You have four momentum indicators, with an average correlation of 0.7."
+    ],
+    [
+     279.238,
+     282.054,
+     "How many independent signals are they worth?"
+    ],
+    [
+     282.334,
+     284.019,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 284.019,
+   "ask": {
+    "q": "Four momentum indicators, average correlation 0.7. How many independent signals are they worth?",
+    "at": 284.019,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 293.769,
+   "sents": [
+    [
+     293.769,
+     296.863,
+     "Four over one plus three times 0.7."
+    ],
+    [
+     297.143,
+     300.663,
+     "That's four over 3.1: about 1.29."
+    ],
+    [
+     300.943,
+     305.615,
+     "A fifth would only reach 1.32, and the ceiling is 1.43."
+    ]
+   ],
+   "end": 305.615
+  },
+  {
+   "start": 306.365,
+   "sents": [
+    [
+     306.365,
+     308.114,
+     "It works at any size."
+    ],
+    [
+     308.394,
+     313.983,
+     "Twenty indicators at a correlation of 0.5 are worth only 1.90."
+    ],
+    [
+     314.263,
+     316.695,
+     "Twenty lines, fewer than two opinions."
+    ],
+    [
+     316.975,
+     320.965,
+     "Like asking three copies of the same parrot: you need a different animal."
+    ]
+   ],
+   "end": 320.965
+  },
+  {
+   "start": 322.265,
+   "sents": [
+    [
+     322.265,
+     324.163,
+     "So how should you combine them?"
+    ],
+    [
+     324.443,
+     325.894,
+     "Not by voting."
+    ],
+    [
+     326.174,
+     330.739,
+     "The honest answer is a regression, a method that weighs all the signals at once."
+    ],
+    [
+     331.019,
+     333.281,
+     "Here's what it gives, piece by piece."
+    ]
+   ],
+   "end": 333.281
+  },
+  {
+   "start": 334.031,
+   "sents": [
+    [
+     334.031,
+     336.292,
+     "F is the combined forecast."
+    ],
+    [
+     336.572,
+     340.369,
+     "You take each signal's score today, times its weight, and add them up."
+    ]
+   ],
+   "end": 340.369
+  },
+  {
+   "start": 341.119,
+   "sents": [
+    [
+     341.119,
+     342.762,
+     "The weights come from this."
+    ],
+    [
+     343.042,
+     346.818,
+     "R is the table of how correlated the signals are with each other."
+    ],
+    [
+     347.098,
+     352.346,
+     "R-inverse undoes it: it's the part that stops a correlated signal being counted twice."
+    ]
+   ],
+   "end": 352.346
+  },
+  {
+   "start": 353.096,
+   "sents": [
+    [
+     353.096,
+     357.747,
+     "And the skill of the whole combination, what all the signals together are worth, is this."
+    ],
+    [
+     358.027,
+     359.925,
+     "Call it IC-comb."
+    ]
+   ],
+   "end": 359.925
+  },
+  {
+   "start": 360.675,
+   "sents": [
+    [
+     360.675,
+     363.961,
+     "For a family of near-copies, it has a simple effect."
+    ],
+    [
+     364.241,
+     371.174,
+     "Each member's weight is its IC, divided by one plus m minus one times rho, where m is the family's size."
+    ],
+    [
+     371.454,
+     374.142,
+     "That's the same factor as in N-eff."
+    ],
+    [
+     374.422,
+     378.71,
+     "So three near-copies get about one signal's worth of influence between them."
+    ]
+   ],
+   "end": 378.71
+  },
+  {
+   "start": 380.01,
+   "sents": [
+    [
+     380.01,
+     381.887,
+     "Two signals make the point."
+    ],
+    [
+     382.167,
+     384.855,
+     "Each has an IC of 0.05."
+    ],
+    [
+     385.135,
+     390.81,
+     "For two signals, the combined skill is the IC times the square root of two over one plus rho."
+    ]
+   ],
+   "end": 390.81
+  },
+  {
+   "start": 391.56,
+   "sents": [
+    [
+     391.56,
+     398.835,
+     "If they're independent, rho is zero, and together they're worth 0.05 times root two: 0.071."
+    ]
+   ],
+   "end": 398.835
+  },
+  {
+   "start": 399.585,
+   "sents": [
+    [
+     399.585,
+     404.897,
+     "If they're correlated at 0.8, together they're worth only 0.053."
+    ],
+    [
+     405.177,
+     407.374,
+     "Barely more than one on its own."
+    ]
+   ],
+   "end": 407.374
+  },
+  {
+   "start": 408.124,
+   "sents": [
+    [
+     408.124,
+     409.233,
+     "Your turn."
+    ],
+    [
+     409.513,
+     412.863,
+     "Two signals each have an IC of 0.06."
+    ],
+    [
+     413.143,
+     416.343,
+     "What are they worth together if their correlation is zero?"
+    ],
+    [
+     416.623,
+     418.564,
+     "And if it's 0.5?"
+    ],
+    [
+     418.844,
+     420.529,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 420.529,
+   "ask": {
+    "q": "Two signals each with IC 0.06. What are they worth combined at correlation 0, and at 0.5?",
+    "at": 420.529,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 431.279,
+   "sents": [
+    [
+     431.279,
+     436.847,
+     "At zero: 0.06 times 1.414, which is 0.085."
+    ],
+    [
+     437.127,
+     444.167,
+     "At 0.5: 0.06 times the square root of 1.333, which is 0.069."
+    ]
+   ],
+   "end": 444.167
+  },
+  {
+   "start": 445.467,
+   "sents": [
+    [
+     445.467,
+     447.985,
+     "Now mistake two, the loud record."
+    ],
+    [
+     448.265,
+     450.931,
+     "A new player scores in their first two games."
+    ],
+    [
+     451.211,
+     453.665,
+     "You wouldn't call them the best in the league yet."
+    ],
+    [
+     453.945,
+     456.59,
+     "The fewer the games, the more you guess average."
+    ]
+   ],
+   "end": 456.59
+  },
+  {
+   "start": 457.34,
+   "sents": [
+    [
+     457.34,
+     459.921,
+     "Each IC is an estimate, and it wobbles."
+    ],
+    [
+     460.201,
+     462.74,
+     "You shrink it toward zero, by a factor B."
+    ],
+    [
+     463.02,
+     467.799,
+     "Tau is how widely true ICs vary across signals, 0.05 here."
+    ],
+    [
+     468.079,
+     471.577,
+     "And n is how many observations the record rests on."
+    ]
+   ],
+   "end": 471.577
+  },
+  {
+   "start": 472.327,
+   "sents": [
+    [
+     472.327,
+     474.653,
+     "Here's B for different record lengths."
+    ],
+    [
+     474.933,
+     478.794,
+     "Fifty observations keep 11 percent of the measured IC."
+    ],
+    [
+     479.074,
+     481.143,
+     "A hundred keep 20 percent."
+    ],
+    [
+     481.423,
+     483.215,
+     "Four hundred keep half."
+    ],
+    [
+     483.495,
+     485.991,
+     "Sixteen hundred keep 80 percent."
+    ],
+    [
+     486.271,
+     489.642,
+     "And no record keeps nothing, however good the chart looks."
+    ]
+   ],
+   "end": 489.642
+  },
+  {
+   "start": 490.392,
+   "sents": [
+    [
+     490.392,
+     491.501,
+     "Your turn."
+    ],
+    [
+     491.781,
+     496.624,
+     "A new indicator shows an IC of 0.12, over 100 trades."
+    ],
+    [
+     496.904,
+     498.163,
+     "That's huge."
+    ],
+    [
+     498.443,
+     502.368,
+     "With tau at 0.05, what IC should you actually use?"
+    ],
+    [
+     502.648,
+     504.333,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 504.333,
+   "ask": {
+    "q": "A new indicator shows IC 0.12 over 100 trades. With tau = 0.05, what IC should you use?",
+    "at": 504.333,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 515.083,
+   "sents": [
+    [
+     515.083,
+     517.857,
+     "A hundred observations keep 20 percent."
+    ],
+    [
+     518.137,
+     522.318,
+     "So 0.12 times 0.2 is 0.024."
+    ],
+    [
+     522.598,
+     526.929,
+     "Its wobble, about 0.10, is nearly as big as the measurement itself."
+    ]
+   ],
+   "end": 526.929
+  },
+  {
+   "start": 527.679,
+   "sents": [
+    [
+     527.679,
+     536.489,
+     "This is the forecast combination puzzle: simple equal-weight averages often beat weights estimated from data, because the estimates are so noisy."
+    ],
+    [
+     536.769,
+     538.881,
+     "Shrinkage sits between the two."
+    ]
+   ],
+   "end": 538.881
+  },
+  {
+   "start": 540.181,
+   "sents": [
+    [
+     540.181,
+     542.528,
+     "You have a combined forecast, F."
+    ],
+    [
+     542.808,
+     545.795,
+     "Three numbers turn it into something you can act on."
+    ]
+   ],
+   "end": 545.795
+  },
+  {
+   "start": 546.545,
+   "sents": [
+    [
+     546.545,
+     549.446,
+     "First, z: F divided by IC-comb."
+    ],
+    [
+     549.726,
+     554.27,
+     "It says how unusual today's reading is, in its own standard deviations."
+    ]
+   ],
+   "end": 554.27
+  },
+  {
+   "start": 555.02,
+   "sents": [
+    [
+     555.02,
+     561.655,
+     "Second, the expected move: sigma times F, where sigma is the instrument's volatility over the holding period."
+    ],
+    [
+     561.935,
+     564.068,
+     "That's what goes into the cost check."
+    ]
+   ],
+   "end": 564.068
+  },
+  {
+   "start": 564.818,
+   "sents": [
+    [
+     564.818,
+     567.399,
+     "Third, the chance you're right about direction."
+    ],
+    [
+     567.679,
+     570.602,
+     "Phi turns the forecast into a probability."
+    ]
+   ],
+   "end": 570.602
+  },
+  {
+   "start": 571.352,
+   "sents": [
+    [
+     571.352,
+     572.653,
+     "And it's sobering."
+    ],
+    [
+     572.933,
+     580.869,
+     "With a combined IC of 0.10, an excellent set of signals, a two-standard-deviation reading gives only 58 percent."
+    ],
+    [
+     581.149,
+     583.453,
+     "Small edges are the normal case."
+    ]
+   ],
+   "end": 583.453
+  },
+  {
+   "start": 584.753,
+   "sents": [
+    [
+     584.753,
+     589.212,
+     "Because edges are small, you need a written rule for when the answer is no view."
+    ],
+    [
+     589.492,
+     591.753,
+     "The lesson's rule has three parts."
+    ]
+   ],
+   "end": 591.753
+  },
+  {
+   "start": 592.503,
+   "sents": [
+    [
+     592.503,
+     595.959,
+     "One: if z is under one, today's reading is ordinary."
+    ],
+    [
+     596.239,
+     598.522,
+     "The signals cancel, or they're weak."
+    ]
+   ],
+   "end": 598.522
+  },
+  {
+   "start": 599.272,
+   "sents": [
+    [
+     599.272,
+     605.309,
+     "Two: if the expected move doesn't clear twice the round-trip cost, the edge is too small to pay for itself."
+    ],
+    [
+     605.589,
+     607.168,
+     "That's the next lesson."
+    ]
+   ],
+   "end": 607.168
+  },
+  {
+   "start": 607.918,
+   "sents": [
+    [
+     607.918,
+     611.715,
+     "Three: if IC-comb is near zero, nothing has a record."
+    ],
+    [
+     611.995,
+     614.299,
+     "Loud is not the same as tested."
+    ]
+   ],
+   "end": 614.299
+  },
+  {
+   "start": 615.049,
+   "sents": [
+    [
+     615.049,
+     617.524,
+     "The thresholds are a choice, not a law."
+    ],
+    [
+     617.804,
+     624.844,
+     "What matters is choosing them before you look at today's screen, so disagreement leads to a pre-agreed answer instead of a story."
+    ]
+   ],
+   "end": 624.844
+  },
+  {
+   "start": 626.144,
+   "sents": [
+    [
+     626.144,
+     629.109,
+     "Back to our EUR/USD screen, now with records."
+    ],
+    [
+     629.389,
+     635.0,
+     "Three trend signals, each with an IC of 0.04 over 400 observations."
+    ],
+    [
+     635.28,
+     638.672,
+     "A rates signal, IC 0.08 over 400."
+    ],
+    [
+     638.952,
+     642.749,
+     "And positioning, IC 0.06, but over only 50."
+    ]
+   ],
+   "end": 642.749
+  },
+  {
+   "start": 643.499,
+   "sents": [
+    [
+     643.499,
+     644.971,
+     "Which looks strongest?"
+    ],
+    [
+     645.251,
+     647.811,
+     "The rates signal, at 0.08."
+    ],
+    [
+     648.091,
+     652.251,
+     "And positioning, at 0.06, looks better than any trend line."
+    ],
+    [
+     652.531,
+     654.857,
+     "But records have to be shrunk first."
+    ]
+   ],
+   "end": 654.857
+  },
+  {
+   "start": 655.607,
+   "sents": [
+    [
+     655.607,
+     658.529,
+     "With 400 observations, B is a half."
+    ],
+    [
+     658.809,
+     664.121,
+     "So each trend signal keeps 0.020, and rates keeps 0.040."
+    ]
+   ],
+   "end": 664.121
+  },
+  {
+   "start": 664.871,
+   "sents": [
+    [
+     664.871,
+     668.562,
+     "With only 50 observations, B is 0.111."
+    ],
+    [
+     668.842,
+     673.429,
+     "So positioning's 0.06 shrinks to just 0.0067."
+    ],
+    [
+     673.709,
+     676.247,
+     "The loud record mostly disappears."
+    ]
+   ],
+   "end": 676.247
+  },
+  {
+   "start": 676.997,
+   "sents": [
+    [
+     676.997,
+     681.541,
+     "One more fact: the three trend signals are correlated 0.8 with each other."
+    ],
+    [
+     681.821,
+     685.021,
+     "The families are treated as unrelated to each other."
+    ]
+   ],
+   "end": 685.021
+  },
+  {
+   "start": 686.321,
+   "sents": [
+    [
+     686.321,
+     688.391,
+     "Count the trend family once."
+    ],
+    [
+     688.671,
+     695.135,
+     "Each trend signal gets its shrunk IC divided by 2.6: 0.00769."
+    ],
+    [
+     695.415,
+     700.471,
+     "Rates and positioning are in their own families, so they keep their shrunk ICs as weights."
+    ]
+   ],
+   "end": 700.471
+  },
+  {
+   "start": 701.221,
+   "sents": [
+    [
+     701.221,
+     703.013,
+     "Now weight times score."
+    ],
+    [
+     703.293,
+     708.967,
+     "The trend scores add to 3.7, so trend pulls long by 0.0285."
+    ]
+   ],
+   "end": 708.967
+  },
+  {
+   "start": 709.717,
+   "sents": [
+    [
+     709.717,
+     712.533,
+     "Rates pulls short by 0.040."
+    ],
+    [
+     712.813,
+     716.184,
+     "Positioning pulls short by 0.0033."
+    ]
+   ],
+   "end": 716.184
+  },
+  {
+   "start": 716.934,
+   "sents": [
+    [
+     716.934,
+     718.171,
+     "Add them up."
+    ],
+    [
+     718.451,
+     724.787,
+     "Plus 0.0285, minus 0.0400, minus 0.0033."
+    ],
+    [
+     725.067,
+     728.993,
+     "The combined forecast is minus 0.0149."
+    ],
+    [
+     729.273,
+     730.915,
+     "A faint lean short."
+    ]
+   ],
+   "end": 730.915
+  },
+  {
+   "start": 731.665,
+   "sents": [
+    [
+     731.665,
+     736.743,
+     "And the skill of this combination, IC-comb, works out at 0.046."
+    ]
+   ],
+   "end": 736.743
+  },
+  {
+   "start": 738.043,
+   "sents": [
+    [
+     738.043,
+     739.749,
+     "The screen looked bullish."
+    ],
+    [
+     740.029,
+     743.763,
+     "So what does the honest arithmetic say: long, short, or no view?"
+    ],
+    [
+     744.043,
+     745.664,
+     "Pause and decide."
+    ]
+   ],
+   "end": 745.664,
+   "ask": {
+    "q": "F = −0.0149 and IC_comb = 0.046. Long, short, or no view?",
+    "at": 745.664,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 754.414,
+   "sents": [
+    [
+     754.414,
+     761.518,
+     "Z is minus 0.0149 over 0.046: minus 0.32, far below one."
+    ],
+    [
+     761.798,
+     768.774,
+     "The expected move is 2 percent volatility times F: minus 0.030 percent, about 3 pips."
+    ],
+    [
+     769.054,
+     772.873,
+     "And the chance the direction is right is 50.6 percent."
+    ],
+    [
+     773.153,
+     774.561,
+     "A coin flip."
+    ]
+   ],
+   "end": 774.561
+  },
+  {
+   "start": 775.311,
+   "sents": [
+    [
+     775.311,
+     777.316,
+     "So the output is no view."
+    ],
+    [
+     777.596,
+     779.985,
+     "Write down: no view, signals cancel."
+    ],
+    [
+     780.265,
+     786.047,
+     "Three trend lines that looked like three confirmations were one opinion, and the rates signal cancelled it."
+    ]
+   ],
+   "end": 786.047
+  },
+  {
+   "start": 786.797,
+   "sents": [
+    [
+     786.797,
+     788.93,
+     "So what would turn it into a trade?"
+    ],
+    [
+     789.21,
+     790.895,
+     "Independent agreement."
+    ],
+    [
+     791.175,
+     804.743,
+     "If the yield spread read plus 1.0 instead of minus 1.0, the same arithmetic gives z of plus 1.42, an expected move of plus 0.13 percent, and a 52.6 percent chance of being right."
+    ]
+   ],
+   "end": 804.743
+  },
+  {
+   "start": 805.493,
+   "sents": [
+    [
+     805.493,
+     809.632,
+     "A modest, legitimate long, ready for the cost check in the next lesson."
+    ],
+    [
+     809.912,
+     812.685,
+     "Agreement counts when it comes from a different family."
+    ]
+   ],
+   "end": 812.685
+  },
+  {
+   "start": 813.985,
+   "sents": [
+    [
+     813.985,
+     816.673,
+     "Here's the same screen, read five ways."
+    ],
+    [
+     816.953,
+     819.407,
+     "Counting votes: three long, two short."
+    ],
+    [
+     819.687,
+     820.604,
+     "Long."
+    ]
+   ],
+   "end": 820.604
+  },
+  {
+   "start": 821.354,
+   "sents": [
+    [
+     821.354,
+     823.743,
+     "Adding the scores: plus 2.2."
+    ],
+    [
+     824.023,
+     824.941,
+     "Long."
+    ],
+    [
+     825.221,
+     830.063,
+     "Weighting by shrunk IC but ignoring correlation: plus 0.031."
+    ],
+    [
+     830.343,
+     831.559,
+     "Still long."
+    ]
+   ],
+   "end": 831.559
+  },
+  {
+   "start": 832.309,
+   "sents": [
+    [
+     832.309,
+     838.368,
+     "Correcting for correlation without shrinking gives no view, but it claims a skill of 0.109."
+    ],
+    [
+     838.648,
+     842.957,
+     "Doing both gives no view, with an honest skill of 0.046."
+    ]
+   ],
+   "end": 842.957
+  },
+  {
+   "start": 843.707,
+   "sents": [
+    [
+     843.707,
+     844.817,
+     "Your turn."
+    ],
+    [
+     845.097,
+     849.001,
+     "Why does ignoring correlation flip the answer from no view to long?"
+    ],
+    [
+     849.281,
+     850.902,
+     "Pause and decide."
+    ]
+   ],
+   "end": 850.902,
+   "ask": {
+    "q": "In the worked example, why does ignoring correlation flip the answer from no view to long?",
+    "at": 850.902,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 859.652,
+   "sents": [
+    [
+     859.652,
+     864.409,
+     "Without the correlation step, each trend signal keeps its full 0.020."
+    ],
+    [
+     864.689,
+     870.663,
+     "The trend family contributes 0.074, against the short side's 0.043."
+    ],
+    [
+     870.943,
+     872.095,
+     "Net long."
+    ],
+    [
+     872.375,
+     876.321,
+     "With it, trend contributes 0.028, and rates wins."
+    ],
+    [
+     876.601,
+     879.545,
+     "The trend idea was being counted three times."
+    ]
+   ],
+   "end": 879.545
+  },
+  {
+   "start": 880.845,
+   "sents": [
+    [
+     880.845,
+     887.523,
+     "The lesson turns all this into a card you fill in once per instrument and horizon, before you look at today's readings."
+    ],
+    [
+     887.803,
+     890.725,
+     "Then each day is arithmetic, not a debate."
+    ]
+   ],
+   "end": 890.725
+  },
+  {
+   "start": 891.475,
+   "sents": [
+    [
+     891.475,
+     893.886,
+     "One: list every signal and score it."
+    ],
+    [
+     894.166,
+     896.79,
+     "If you can't score it, it's context only."
+    ],
+    [
+     897.07,
+     902.254,
+     "Two: group them into families, checked with a correlation table of past scores, not by name."
+    ]
+   ],
+   "end": 902.254
+  },
+  {
+   "start": 903.004,
+   "sents": [
+    [
+     903.004,
+     905.372,
+     "Three: record and shrink each IC."
+    ],
+    [
+     905.652,
+     909.556,
+     "Out-of-sample records only, and no record means weight zero."
+    ],
+    [
+     909.836,
+     913.1,
+     "Four: write the no-view rule, fixed before today's numbers."
+    ]
+   ],
+   "end": 913.1
+  },
+  {
+   "start": 913.85,
+   "sents": [
+    [
+     913.85,
+     915.663,
+     "Five: one daily line."
+    ],
+    [
+     915.943,
+     920.701,
+     "Combined z, expected move, chance of direction, then long, short or no view."
+    ],
+    [
+     920.981,
+     924.266,
+     "That line, not the screen, goes in the plan and the journal."
+    ]
+   ],
+   "end": 924.266
+  },
+  {
+   "start": 925.566,
+   "sents": [
+    [
+     925.566,
+     927.081,
+     "It actually happened."
+    ],
+    [
+     927.361,
+     931.115,
+     "Imagine it's the week of the 6th of August 2007."
+    ],
+    [
+     931.395,
+     937.027,
+     "You run a market-neutral stock book built from many signals: value, momentum, earnings quality."
+    ],
+    [
+     937.307,
+     940.401,
+     "You run it with leverage, because it's diversified."
+    ]
+   ],
+   "end": 940.401
+  },
+  {
+   "start": 941.151,
+   "sents": [
+    [
+     941.151,
+     946.143,
+     "This week it's losing unusually fast, while the market as a whole has barely moved."
+    ],
+    [
+     946.423,
+     950.647,
+     "Do you add to it, hold and wait, switch off the worst signals, or something else?"
+    ],
+    [
+     950.927,
+     952.548,
+     "Pause and decide."
+    ]
+   ],
+   "end": 952.548,
+   "ask": {
+    "q": "August 2007: your many-signal book is losing fast while the market barely moves. What do you do?",
+    "at": 952.548,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 962.298,
+   "sents": [
+    [
+     962.298,
+     966.458,
+     "Measure how correlated your positions are right now, not in calm times."
+    ],
+    [
+     966.738,
+     970.77,
+     "Treat the book as the number of bets it really is, and cut risk to fit."
+    ],
+    [
+     971.05,
+     974.698,
+     "The signals you'd keep are probably in the same crowded trade."
+    ]
+   ],
+   "end": 974.698
+  },
+  {
+   "start": 975.448,
+   "sents": [
+    [
+     975.448,
+     976.963,
+     "Here's what happened."
+    ],
+    [
+     977.243,
+     980.677,
+     "Many large quant funds lost heavily within a few days."
+    ],
+    [
+     980.957,
+     986.227,
+     "Andrew Lo and Amir Khandani found their positions overlapped far more than anyone knew."
+    ],
+    [
+     986.507,
+     991.968,
+     "When some were unwound quickly, the selling pushed prices against everyone holding the same trades."
+    ]
+   ],
+   "end": 991.968
+  },
+  {
+   "start": 992.718,
+   "sents": [
+    [
+     992.718,
+     995.491,
+     "A sharp partial rebound followed within days."
+    ],
+    [
+     995.771,
+     998.929,
+     "The diversification had been counted, not measured."
+    ]
+   ],
+   "end": 998.929
+  },
+  {
+   "start": 1000.229,
+   "sents": [
+    [
+     1000.229,
+     1003.322,
+     "Nine years earlier, the same lesson at one fund."
+    ],
+    [
+     1003.602,
+     1012.178,
+     "Long-Term Capital Management ran many relative-value trades across many countries: bond spreads, swap spreads, equity pairs, volatility."
+    ]
+   ],
+   "end": 1012.178
+  },
+  {
+   "start": 1012.928,
+   "sents": [
+    [
+     1012.928,
+     1020.864,
+     "After Russia's default in August 1998, investors everywhere rushed to the safest, most liquid assets at once."
+    ],
+    [
+     1021.144,
+     1024.408,
+     "Spreads widened in almost all of its markets together."
+    ]
+   ],
+   "end": 1024.408
+  },
+  {
+   "start": 1025.158,
+   "sents": [
+    [
+     1025.158,
+     1031.643,
+     "In September, the New York Fed organised a rescue of about $3.6 billion by a group of banks."
+    ]
+   ],
+   "end": 1031.643
+  },
+  {
+   "start": 1032.393,
+   "sents": [
+    [
+     1032.393,
+     1039.839,
+     "The lesson: correlations measured in calm times can understate how much different-looking positions are really the same position."
+    ]
+   ],
+   "end": 1039.839
+  },
+  {
+   "start": 1041.139,
+   "sents": [
+    [
+     1041.139,
+     1043.656,
+     "How do practitioners actually use this?"
+    ],
+    [
+     1043.936,
+     1047.733,
+     "First, they average within a family before weighting across families."
+    ],
+    [
+     1048.013,
+     1051.853,
+     "That avoids strange weights when two members are almost identical."
+    ]
+   ],
+   "end": 1051.853
+  },
+  {
+   "start": 1052.603,
+   "sents": [
+    [
+     1052.603,
+     1057.339,
+     "Second, they shrink weights toward equal weights, because estimated weights are noisy."
+    ],
+    [
+     1057.619,
+     1061.523,
+     "Third, they test the combination itself out of sample, walk-forward."
+    ],
+    [
+     1061.803,
+     1065.643,
+     "Picking a combination from many is a multiple-testing problem."
+    ]
+   ],
+   "end": 1065.643
+  },
+  {
+   "start": 1066.393,
+   "sents": [
+    [
+     1066.393,
+     1070.681,
+     "Fourth, they check correlations in stress periods, not just on average."
+    ],
+    [
+     1070.961,
+     1076.913,
+     "In 1998 and 2007 they jumped toward one exactly when it mattered."
+    ]
+   ],
+   "end": 1076.913
+  },
+  {
+   "start": 1077.663,
+   "sents": [
+    [
+     1077.663,
+     1080.053,
+     "On this desk, combining is rare."
+    ],
+    [
+     1080.333,
+     1087.586,
+     "The one combination it runs is two yield-spread legs, accepted only after a pre-registered check that the second was different."
+    ],
+    [
+     1087.866,
+     1091.749,
+     "The worked example's numbers are illustrative, not desk measurements."
+    ]
+   ],
+   "end": 1091.749
+  },
+  {
+   "start": 1093.049,
+   "sents": [
+    [
+     1093.049,
+     1094.521,
+     "Five pitfalls."
+    ],
+    [
+     1094.801,
+     1096.742,
+     "One: counting indicators."
+    ],
+    [
+     1097.022,
+     1099.902,
+     "Three ways of measuring trend are one opinion."
+    ],
+    [
+     1100.182,
+     1102.251,
+     "Count families, not lines."
+    ]
+   ],
+   "end": 1102.251
+  },
+  {
+   "start": 1103.001,
+   "sents": [
+    [
+     1103.001,
+     1105.028,
+     "Two: trusting a short record."
+    ],
+    [
+     1105.308,
+     1109.276,
+     "An IC of 0.08 from 50 trades is noise-sized."
+    ],
+    [
+     1109.556,
+     1110.559,
+     "Shrink it."
+    ]
+   ],
+   "end": 1110.559
+  },
+  {
+   "start": 1111.309,
+   "sents": [
+    [
+     1111.309,
+     1114.423,
+     "Three: choosing weights on the same data you test on."
+    ],
+    [
+     1114.703,
+     1117.477,
+     "That overstates the result, often badly."
+    ]
+   ],
+   "end": 1117.477
+  },
+  {
+   "start": 1118.227,
+   "sents": [
+    [
+     1118.227,
+     1120.893,
+     "Four: trusting calm-period correlations."
+    ],
+    [
+     1121.173,
+     1125.589,
+     "Signals that look unrelated on average can move together in a crisis."
+    ]
+   ],
+   "end": 1125.589
+  },
+  {
+   "start": 1126.339,
+   "sents": [
+    [
+     1126.339,
+     1128.707,
+     "And five: treating no view as weakness."
+    ],
+    [
+     1128.987,
+     1132.891,
+     "A desk that always has a view is either very good, or not measuring."
+    ]
+   ],
+   "end": 1132.891
+  },
+  {
+   "start": 1134.191,
+   "sents": [
+    [
+     1134.191,
+     1136.026,
+     "What did this desk find?"
+    ],
+    [
+     1136.306,
+     1141.597,
+     "It tested the claim that when several independent macro domains agree, direction follows."
+    ],
+    [
+     1141.877,
+     1146.805,
+     "Liquidity, the yield curve and credit stress, all pointing the same way on the same day."
+    ]
+   ],
+   "end": 1146.805
+  },
+  {
+   "start": 1147.555,
+   "sents": [
+    [
+     1147.555,
+     1151.416,
+     "Nothing was found, even after two data fixes and a re-run."
+    ],
+    [
+     1151.696,
+     1155.792,
+     "The intervals are wide, so it rules out large effects, not small ones."
+    ]
+   ],
+   "end": 1155.792
+  },
+  {
+   "start": 1156.542,
+   "sents": [
+    [
+     1156.542,
+     1158.121,
+     "Pause on this one."
+    ],
+    [
+     1158.401,
+     1161.195,
+     "Does that mean combining signals is useless?"
+    ],
+    [
+     1161.475,
+     1163.097,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1163.097,
+   "ask": {
+    "q": "The desk found macro agreement did not predict direction. Does that mean combining signals is useless?",
+    "at": 1163.097,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 1170.847,
+   "sents": [
+    [
+     1170.847,
+     1171.7,
+     "No."
+    ],
+    [
+     1171.98,
+     1176.375,
+     "Agreement only adds information if the agreeing signals each carry some."
+    ],
+    [
+     1176.655,
+     1181.156,
+     "The second test was two yield-spread legs, correlated only 0.30."
+    ],
+    [
+     1181.436,
+     1190.823,
+     "By this lesson's arithmetic, they should blend into a better book, and the backtest showed a combined Sharpe ratio, its return per unit of risk, of 1.15."
+    ]
+   ],
+   "end": 1190.823
+  },
+  {
+   "start": 1191.573,
+   "sents": [
+    [
+     1191.573,
+     1193.258,
+     "But it's not confirmed."
+    ],
+    [
+     1193.538,
+     1199.639,
+     "The two-year leg doesn't hold on point-in-time data, and the ten-year leg can't yet be told apart from luck."
+    ],
+    [
+     1199.919,
+     1202.223,
+     "The ledger files it as context."
+    ],
+    [
+     1202.503,
+     1207.133,
+     "The lesson's top summary still calls it a better book, so that line is out of date."
+    ]
+   ],
+   "end": 1207.133
+  },
+  {
+   "start": 1208.433,
+   "sents": [
+    [
+     1208.433,
+     1209.649,
+     "Let's recap."
+    ],
+    [
+     1209.929,
+     1212.339,
+     "Correlated signals are one vote."
+    ],
+    [
+     1212.619,
+     1218.742,
+     "Three at 0.8 are worth 1.15, and no number of them is worth more than one over rho."
+    ]
+   ],
+   "end": 1218.742
+  },
+  {
+   "start": 1219.492,
+   "sents": [
+    [
+     1219.492,
+     1221.881,
+     "Shrink every record by its length."
+    ],
+    [
+     1222.161,
+     1227.175,
+     "Keep about half at 400 observations, a ninth at 50, and nothing at zero."
+    ],
+    [
+     1227.455,
+     1229.652,
+     "Then let a regression do the weighting."
+    ]
+   ],
+   "end": 1229.652
+  },
+  {
+   "start": 1230.402,
+   "sents": [
+    [
+     1230.402,
+     1232.663,
+     "And no view is a written output."
+    ],
+    [
+     1232.943,
+     1235.674,
+     "Fix the rule before you look at today's screen."
+    ]
+   ],
+   "end": 1235.674
+  },
+  {
+   "start": 1236.424,
+   "sents": [
+    [
+     1236.424,
+     1241.267,
+     "The full lesson has the signal combiner to try your own screen, and practice rounds."
+    ],
+    [
+     1241.547,
+     1242.976,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1242.976
+  }
+ ]
+}

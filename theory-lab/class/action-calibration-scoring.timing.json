@@ -1,0 +1,2010 @@
+{
+ "slug": "action-calibration-scoring",
+ "hash": "db72b972",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1230.547,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.696,
+     "A weather forecaster says there's a seventy percent chance of rain tomorrow."
+    ],
+    [
+     6.976,
+     9.259,
+     "Tomorrow comes, and it stays dry."
+    ],
+    [
+     9.539,
+     10.733,
+     "Was she wrong?"
+    ]
+   ],
+   "end": 10.733
+  },
+  {
+   "start": 11.483,
+   "sents": [
+    [
+     11.483,
+     13.254,
+     "You can't tell from one day."
+    ],
+    [
+     13.534,
+     17.161,
+     "Rain wouldn't prove her right, and sunshine doesn't prove her wrong."
+    ],
+    [
+     17.441,
+     21.409,
+     "A seventy percent call is meant to miss about three times in ten."
+    ]
+   ],
+   "end": 21.409
+  },
+  {
+   "start": 22.159,
+   "sents": [
+    [
+     22.159,
+     25.593,
+     "So collect every day she said seventy percent, and count."
+    ],
+    [
+     25.873,
+     29.905,
+     "If it rained on about seven in ten of them, her seventy means seventy."
+    ],
+    [
+     30.185,
+     35.241,
+     "If it rained on half, her seventy is really fifty, with extra confidence painted on."
+    ]
+   ],
+   "end": 35.241
+  },
+  {
+   "start": 35.991,
+   "sents": [
+    [
+     35.991,
+     37.463,
+     "A second question."
+    ],
+    [
+     37.743,
+     46.49,
+     "In a town where it rains on thirty percent of days, a forecaster who says thirty percent every day is perfectly calibrated, and completely useless."
+    ],
+    [
+     46.77,
+     49.714,
+     "She never tells you which day to take the umbrella."
+    ]
+   ],
+   "end": 49.714
+  },
+  {
+   "start": 50.464,
+   "sents": [
+    [
+     50.464,
+     52.533,
+     "Good forecasting is both."
+    ],
+    [
+     52.813,
+     57.72,
+     "Calibrated, and willing to say ten percent or ninety percent when the evidence is there."
+    ]
+   ],
+   "end": 57.72
+  },
+  {
+   "start": 59.02,
+   "sents": [
+    [
+     59.02,
+     65.612,
+     "The class Judge the Decision, Not the Result asked you to write a confidence on every call, before the outcome is known."
+    ],
+    [
+     65.892,
+     68.601,
+     "Without scoring, that journal is a diary."
+    ],
+    [
+     68.881,
+     74.023,
+     "With scoring, it answers one question: when you say seventy percent, is it really seventy?"
+    ]
+   ],
+   "end": 74.023
+  },
+  {
+   "start": 74.773,
+   "sents": [
+    [
+     74.773,
+     77.333,
+     "Everything downstream uses that number."
+    ],
+    [
+     77.613,
+     80.173,
+     "Expected value multiplies by it."
+    ],
+    [
+     80.453,
+     82.522,
+     "Kelly sizing is built from it."
+    ],
+    [
+     82.802,
+     90.631,
+     "If it runs too high, and for most people it does, as the Overconfidence class showed, every step is quietly wrong in the same direction."
+    ]
+   ],
+   "end": 90.631
+  },
+  {
+   "start": 91.381,
+   "sents": [
+    [
+     91.381,
+     93.28,
+     "The score for this is old."
+    ],
+    [
+     93.56,
+     101.197,
+     "Glenn Brier, a meteorologist at the US Weather Bureau, proposed it in 1950 to grade weather forecasts."
+    ],
+    [
+     101.477,
+     106.427,
+     "In 1973, Allan Murphy showed how it splits into three parts."
+    ]
+   ],
+   "end": 106.427
+  },
+  {
+   "start": 107.177,
+   "sents": [
+    [
+     107.177,
+     114.707,
+     "It reached finance through forecasting research: Philip Tetlock's studies of experts, and the Good Judgment Project, both scored with Brier."
+    ],
+    [
+     114.987,
+     119.105,
+     "And any model that outputs a probability is checked with the same tools."
+    ]
+   ],
+   "end": 119.105
+  },
+  {
+   "start": 120.405,
+   "sents": [
+    [
+     120.405,
+     122.815,
+     "First, write calls that can be scored."
+    ],
+    [
+     123.095,
+     132.183,
+     "That takes four parts: a yes or no event, a deadline, a probability written before the outcome, and a rule for what counts as true that leaves no room for argument."
+    ]
+   ],
+   "end": 132.183
+  },
+  {
+   "start": 132.933,
+   "sents": [
+    [
+     132.933,
+     135.024,
+     "Bullish euro can't be scored."
+    ],
+    [
+     135.304,
+     139.869,
+     "Sixty-two percent that EUR/USD closes Friday above today's close, can."
+    ]
+   ],
+   "end": 139.869
+  },
+  {
+   "start": 140.619,
+   "sents": [
+    [
+     140.619,
+     148.107,
+     "Phrase each call as the side you think more likely, so the number runs from fifty to a hundred percent, and round to the nearest ten."
+    ],
+    [
+     148.387,
+     151.011,
+     "That drops your calls into five buckets."
+    ],
+    [
+     151.291,
+     154.235,
+     "And buckets are what make calibration measurable."
+    ]
+   ],
+   "end": 154.235
+  },
+  {
+   "start": 154.985,
+   "sents": [
+    [
+     154.985,
+     157.097,
+     "And never write a hundred percent."
+    ],
+    [
+     157.377,
+     162.668,
+     "One wrong call at a hundred is an infinitely bad log score, and a very bad Brier score."
+    ]
+   ],
+   "end": 162.668
+  },
+  {
+   "start": 163.968,
+   "sents": [
+    [
+     163.968,
+     165.696,
+     "Now the report card."
+    ],
+    [
+     165.976,
+     169.624,
+     "For each bucket, count the calls, and count the ones that came true."
+    ],
+    [
+     169.904,
+     174.405,
+     "Hits divided by calls is that bucket's observed frequency, its hit rate."
+    ]
+   ],
+   "end": 174.405
+  },
+  {
+   "start": 175.155,
+   "sents": [
+    [
+     175.155,
+     178.419,
+     "Plot each bucket's hit rate against the number you wrote."
+    ],
+    [
+     178.699,
+     185.249,
+     "If you're calibrated, the points sit on the diagonal: your seventy percent calls come true seventy percent of the time."
+    ]
+   ],
+   "end": 185.249
+  },
+  {
+   "start": 185.999,
+   "sents": [
+    [
+     185.999,
+     190.585,
+     "A point below the line is overconfidence: you said eighty, it happened sixty."
+    ],
+    [
+     190.865,
+     193.212,
+     "A point above is underconfidence."
+    ]
+   ],
+   "end": 193.212
+  },
+  {
+   "start": 193.962,
+   "sents": [
+    [
+     193.962,
+     201.535,
+     "Explained like you're five: if you say I'm pretty sure ten times, and you're right only five times, then pretty sure really means fifty-fifty."
+    ],
+    [
+     201.815,
+     204.375,
+     "Counting tells you what your own words mean."
+    ]
+   ],
+   "end": 204.375
+  },
+  {
+   "start": 205.675,
+   "sents": [
+    [
+     205.675,
+     208.043,
+     "How close to the line is close enough?"
+    ],
+    [
+     208.323,
+     211.033,
+     "Even an honest forecaster's buckets wobble."
+    ],
+    [
+     211.313,
+     217.969,
+     "If you really are calibrated, the hit count in a bucket is like a run of coin flips, so its hit rate has a standard error."
+    ]
+   ],
+   "end": 217.969
+  },
+  {
+   "start": 218.719,
+   "sents": [
+    [
+     218.719,
+     221.215,
+     "On top, how uncertain each call is."
+    ],
+    [
+     221.495,
+     223.564,
+     "Underneath, the number of calls."
+    ],
+    [
+     223.844,
+     225.807,
+     "More calls, smaller wobble."
+    ]
+   ],
+   "end": 225.807
+  },
+  {
+   "start": 226.557,
+   "sents": [
+    [
+     226.557,
+     231.997,
+     "Ten calls at seventy percent give a standard error of 14.5 percentage points."
+    ],
+    [
+     232.277,
+     238.293,
+     "So anything from about 42 to 98 percent is consistent with being perfectly calibrated."
+    ]
+   ],
+   "end": 238.293
+  },
+  {
+   "start": 239.043,
+   "sents": [
+    [
+     239.043,
+     241.325,
+     "Calibration needs many calls."
+    ],
+    [
+     241.605,
+     244.315,
+     "A bucket with five calls in it is a rumour."
+    ]
+   ],
+   "end": 244.315
+  },
+  {
+   "start": 245.615,
+   "sents": [
+    [
+     245.615,
+     248.089,
+     "A stronger test pools all the buckets."
+    ],
+    [
+     248.369,
+     253.447,
+     "If you're calibrated, your total hits should be close to the sum of your stated probabilities."
+    ],
+    [
+     253.727,
+     257.396,
+     "Ten calls at seventy percent should produce about seven hits."
+    ]
+   ],
+   "end": 257.396
+  },
+  {
+   "start": 258.146,
+   "sents": [
+    [
+     258.146,
+     261.517,
+     "On top: how many came true, minus how many you said would."
+    ],
+    [
+     261.797,
+     265.445,
+     "Underneath: how much that count wobbles if your numbers were honest."
+    ]
+   ],
+   "end": 265.445
+  },
+  {
+   "start": 266.195,
+   "sents": [
+    [
+     266.195,
+     270.888,
+     "If z is below about minus two, you're overconfident beyond reasonable luck."
+    ],
+    [
+     271.168,
+     272.256,
+     "Try one."
+    ],
+    [
+     272.536,
+     275.8,
+     "Twenty calls at ninety percent, and fifteen came true."
+    ],
+    [
+     276.08,
+     277.957,
+     "Is that overconfidence?"
+    ],
+    [
+     278.237,
+     279.923,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 279.923,
+   "ask": {
+    "q": "Twenty calls at 90%, fifteen came true. Is that evidence of overconfidence?",
+    "at": 279.923,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 290.673,
+   "sents": [
+    [
+     290.673,
+     292.465,
+     "You expected eighteen."
+    ],
+    [
+     292.745,
+     300.489,
+     "The variance is twenty times 0.9 times 0.1, which is 1.8, so the standard error is 1.34."
+    ],
+    [
+     300.769,
+     305.803,
+     "z is fifteen minus eighteen, over 1.34: minus 2.24."
+    ],
+    [
+     306.083,
+     307.854,
+     "Yes, overconfident."
+    ],
+    [
+     308.134,
+     311.59,
+     "Those calls behave more like seventy-five percent calls."
+    ]
+   ],
+   "end": 311.59
+  },
+  {
+   "start": 312.89,
+   "sents": [
+    [
+     312.89,
+     316.111,
+     "Now one number for the whole record: the Brier score."
+    ],
+    [
+     316.391,
+     320.487,
+     "For each call, take what you said, f, as a number between nought and one."
+    ]
+   ],
+   "end": 320.487
+  },
+  {
+   "start": 321.237,
+   "sents": [
+    [
+     321.237,
+     324.203,
+     "Then what happened, o: one if it happened, nought if not."
+    ],
+    [
+     324.483,
+     327.32,
+     "Square the gap, and average over all your calls."
+    ],
+    [
+     327.6,
+     329.136,
+     "Nought is perfect."
+    ],
+    [
+     329.416,
+     331.016,
+     "Lower is better."
+    ]
+   ],
+   "end": 331.016
+  },
+  {
+   "start": 331.766,
+   "sents": [
+    [
+     331.766,
+     336.907,
+     "A seventy percent call that comes true costs 0.3 squared, 0.09."
+    ],
+    [
+     337.187,
+     341.262,
+     "One that fails costs 0.7 squared, 0.49."
+    ],
+    [
+     341.542,
+     343.675,
+     "More than five times as much."
+    ],
+    [
+     343.955,
+     348.435,
+     "That's the point of squaring: confident misses hurt far more than timid hits help."
+    ]
+   ],
+   "end": 348.435
+  },
+  {
+   "start": 349.185,
+   "sents": [
+    [
+     349.185,
+     350.188,
+     "Try it."
+    ],
+    [
+     350.468,
+     352.58,
+     "Three calls at eighty percent."
+    ],
+    [
+     352.86,
+     354.865,
+     "Two come true, one fails."
+    ],
+    [
+     355.145,
+     356.852,
+     "What's your Brier score?"
+    ],
+    [
+     357.132,
+     358.817,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 358.817,
+   "ask": {
+    "q": "Three calls at 80%: two came true, one failed. What is the Brier score?",
+    "at": 358.817,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 369.567,
+   "sents": [
+    [
+     369.567,
+     371.829,
+     "Each hit costs 0.04."
+    ],
+    [
+     372.109,
+     374.391,
+     "The miss costs 0.64."
+    ],
+    [
+     374.671,
+     379.301,
+     "That's 0.72 in total, divided by three: 0.24."
+    ],
+    [
+     379.581,
+     382.247,
+     "Just better than always saying fifty percent."
+    ],
+    [
+     382.527,
+     385.813,
+     "And three calls tell you almost nothing about calibration."
+    ]
+   ],
+   "end": 385.813
+  },
+  {
+   "start": 387.113,
+   "sents": [
+    [
+     387.113,
+     389.331,
+     "What counts as a good Brier score?"
+    ],
+    [
+     389.611,
+     390.763,
+     "Not nought."
+    ],
+    [
+     391.043,
+     392.835,
+     "There are two benchmarks."
+    ],
+    [
+     393.115,
+     397.553,
+     "Saying fifty percent on everything scores exactly 0.25."
+    ]
+   ],
+   "end": 397.553
+  },
+  {
+   "start": 398.303,
+   "sents": [
+    [
+     398.303,
+     403.252,
+     "The honest one uses the base rate, ō, the fraction of your calls that come true."
+    ],
+    [
+     403.532,
+     407.543,
+     "Quote it on every call and you score ō times one minus ō."
+    ],
+    [
+     407.823,
+     410.831,
+     "That's what no skill at telling calls apart earns."
+    ]
+   ],
+   "end": 410.831
+  },
+  {
+   "start": 411.581,
+   "sents": [
+    [
+     411.581,
+     420.797,
+     "For example, if sixty percent of your calls come true, quoting sixty percent every time earns 0.6 times 0.4, which is 0.24."
+    ],
+    [
+     421.077,
+     423.594,
+     "Your skill is how far below that you get."
+    ]
+   ],
+   "end": 423.594
+  },
+  {
+   "start": 424.344,
+   "sents": [
+    [
+     424.344,
+     430.083,
+     "The Brier skill score measures you against it: one, minus your score divided by the base-rate score."
+    ],
+    [
+     430.363,
+     432.432,
+     "Positive means you add something."
+    ],
+    [
+     432.712,
+     435.635,
+     "Negative means the base rate would have done better."
+    ]
+   ],
+   "end": 435.635
+  },
+  {
+   "start": 436.935,
+   "sents": [
+    [
+     436.935,
+     439.495,
+     "Can you game the score by shading your numbers?"
+    ],
+    [
+     439.775,
+     440.628,
+     "No."
+    ],
+    [
+     440.908,
+     442.807,
+     "The Brier score is proper."
+    ],
+    [
+     443.087,
+     446.521,
+     "Say your true chance of being right is p, and you write f."
+    ],
+    [
+     446.801,
+     448.871,
+     "Your expected score is this."
+    ]
+   ],
+   "end": 448.871
+  },
+  {
+   "start": 449.621,
+   "sents": [
+    [
+     449.621,
+     452.586,
+     "Plot it for a true hit rate of fifty-five percent."
+    ],
+    [
+     452.866,
+     456.194,
+     "The curve is lowest exactly where you write fifty-five."
+    ],
+    [
+     456.474,
+     460.314,
+     "Write seventy instead and you pay more, every call, on average."
+    ]
+   ],
+   "end": 460.314
+  },
+  {
+   "start": 461.064,
+   "sents": [
+    [
+     461.064,
+     466.333,
+     "The extra cost of writing f instead of the truth is exactly f minus p, squared."
+    ],
+    [
+     466.613,
+     470.645,
+     "That penalty is the reliability part of the score, coming up next."
+    ]
+   ],
+   "end": 470.645
+  },
+  {
+   "start": 471.395,
+   "sents": [
+    [
+     471.395,
+     473.827,
+     "Your turn, from the lesson's self-test."
+    ],
+    [
+     474.107,
+     478.801,
+     "Your true hit rate on a type of call is sixty percent, but you write seventy-five."
+    ],
+    [
+     479.081,
+     481.321,
+     "How much does that cost per call?"
+    ],
+    [
+     481.601,
+     483.286,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 483.286,
+   "ask": {
+    "q": "True hit rate 60%, you write 75%. What does that cost per call in expected Brier score?",
+    "at": 483.286,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 493.036,
+   "sents": [
+    [
+     493.036,
+     497.089,
+     "0.15 squared, which is 0.0225."
+    ],
+    [
+     497.369,
+     504.068,
+     "Writing seventy-five scores 0.2625 on average, against 0.24 at the honest sixty."
+    ],
+    [
+     504.348,
+     507.463,
+     "The gap is exactly 0.0225."
+    ]
+   ],
+   "end": 507.463
+  },
+  {
+   "start": 508.763,
+   "sents": [
+    [
+     508.763,
+     513.499,
+     "With calls grouped into buckets, the Brier score splits exactly into three parts."
+    ],
+    [
+     513.779,
+     517.32,
+     "This is Murphy's split from 1973."
+    ]
+   ],
+   "end": 517.32
+  },
+  {
+   "start": 518.07,
+   "sents": [
+    [
+     518.07,
+     523.83,
+     "Start with the last part, uncertainty: ō times one minus ō, how hard the questions were."
+    ],
+    [
+     524.11,
+     526.969,
+     "It depends only on the outcomes, not on you."
+    ],
+    [
+     527.249,
+     530.065,
+     "It's exactly what the base-rate quoter scores."
+    ]
+   ],
+   "end": 530.065
+  },
+  {
+   "start": 530.815,
+   "sents": [
+    [
+     530.815,
+     532.521,
+     "Add reliability."
+    ],
+    [
+     532.801,
+     538.775,
+     "Each bucket pays for the squared gap between its stated number and its hit rate, weighted by its number of calls."
+    ],
+    [
+     539.055,
+     542.809,
+     "It's zero only if every bucket comes true as often as it says."
+    ],
+    [
+     543.089,
+     545.223,
+     "This is the calibration error."
+    ],
+    [
+     545.503,
+     546.911,
+     "You want it small."
+    ]
+   ],
+   "end": 546.911
+  },
+  {
+   "start": 547.661,
+   "sents": [
+    [
+     547.661,
+     549.687,
+     "Then subtract resolution."
+    ],
+    [
+     549.967,
+     553.743,
+     "Buckets whose hit rates differ from the base rate earn you a reward."
+    ],
+    [
+     554.023,
+     557.138,
+     "Calls that all come true at the same rate earn nothing."
+    ],
+    [
+     557.418,
+     559.21,
+     "This is discrimination."
+    ],
+    [
+     559.49,
+     560.834,
+     "You want it big."
+    ]
+   ],
+   "end": 560.834
+  },
+  {
+   "start": 561.584,
+   "sents": [
+    [
+     561.584,
+     569.456,
+     "Since the base-rate quoter scores exactly the uncertainty term, you beat it only when resolution is bigger than your reliability error."
+    ]
+   ],
+   "end": 569.456
+  },
+  {
+   "start": 570.756,
+   "sents": [
+    [
+     570.756,
+     574.255,
+     "Explained like you're five, there are two ways to be a bad guesser."
+    ],
+    [
+     574.535,
+     577.287,
+     "Saying super sure when you're only a bit sure."
+    ],
+    [
+     577.567,
+     582.175,
+     "And saying a bit sure about everything, so your guesses never tell anyone anything."
+    ],
+    [
+     582.455,
+     584.268,
+     "The score catches both."
+    ]
+   ],
+   "end": 584.268
+  },
+  {
+   "start": 585.018,
+   "sents": [
+    [
+     585.018,
+     588.581,
+     "High reliability error means your numbers are inflated."
+    ],
+    [
+     588.861,
+     592.039,
+     "Fix it by mapping what you stated to what you observed."
+    ],
+    [
+     592.319,
+     597.653,
+     "Low resolution means your eighty percent calls do no better than your sixty percent ones."
+    ],
+    [
+     597.933,
+     601.602,
+     "That confidence carries no information, and shouldn't drive size."
+    ]
+   ],
+   "end": 601.602
+  },
+  {
+   "start": 602.352,
+   "sents": [
+    [
+     602.352,
+     604.037,
+     "A self-test question."
+    ],
+    [
+     604.317,
+     609.8,
+     "A forecaster's reliability term is 0.001, and her resolution is zero."
+    ],
+    [
+     610.08,
+     611.253,
+     "Is she good?"
+    ],
+    [
+     611.533,
+     613.155,
+     "Pause and decide."
+    ]
+   ],
+   "end": 613.155,
+   "ask": {
+    "q": "Reliability 0.001, resolution 0.000. Is this forecaster good?",
+    "at": 613.155,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 621.905,
+   "sents": [
+    [
+     621.905,
+     624.017,
+     "She's calibrated but useless."
+    ],
+    [
+     624.297,
+     626.878,
+     "Her calls don't separate outcomes at all."
+    ],
+    [
+     627.158,
+     631.617,
+     "She scores the base-rate score plus a little, so her skill is slightly negative."
+    ],
+    [
+     631.897,
+     634.755,
+     "Calibration is necessary, not sufficient."
+    ],
+    [
+     635.035,
+     638.086,
+     "Resolution is what makes calls worth acting on."
+    ]
+   ],
+   "end": 638.086
+  },
+  {
+   "start": 638.836,
+   "sents": [
+    [
+     638.836,
+     646.836,
+     "An aside: the log score, from I J Good in 1952, is also proper but punishes confident misses much harder."
+    ],
+    [
+     647.116,
+     652.919,
+     "A wrong ninety-nine percent call costs 4.6, against 0.69 for a wrong fifty."
+    ],
+    [
+     653.199,
+     657.508,
+     "Brier is friendlier for a journal, because one bad call can't dominate it."
+    ]
+   ],
+   "end": 657.508
+  },
+  {
+   "start": 658.808,
+   "sents": [
+    [
+     658.808,
+     661.048,
+     "Now the lesson's worked example."
+    ],
+    [
+     661.328,
+     665.573,
+     "Forty calls on FX, gold and indices, from January to March."
+    ],
+    [
+     665.853,
+     669.779,
+     "Every one written with a probability and a deadline before the trade."
+    ]
+   ],
+   "end": 669.779
+  },
+  {
+   "start": 670.529,
+   "sents": [
+    [
+     670.529,
+     673.43,
+     "Here's the tally on a reliability diagram."
+    ],
+    [
+     673.71,
+     678.105,
+     "Twenty-two of the forty came true, a base rate of fifty-five percent."
+    ],
+    [
+     678.385,
+     681.35,
+     "The fifty percent calls landed right on the line."
+    ]
+   ],
+   "end": 681.35
+  },
+  {
+   "start": 682.1,
+   "sents": [
+    [
+     682.1,
+     686.303,
+     "But the sixty and seventy percent calls came in at 58 and 60."
+    ],
+    [
+     686.583,
+     692.599,
+     "And the eighty and ninety percent calls came true only half the time, no better than the fifty percent calls."
+    ],
+    [
+     692.879,
+     696.271,
+     "Everything to the right sits below the line: overconfidence."
+    ]
+   ],
+   "end": 696.271
+  },
+  {
+   "start": 697.571,
+   "sents": [
+    [
+     697.571,
+     698.552,
+     "Score it."
+    ],
+    [
+     698.832,
+     701.883,
+     "The squared misses add up to 11.10."
+    ],
+    [
+     702.163,
+     706.557,
+     "Divide by forty: a Brier score of 0.2775."
+    ]
+   ],
+   "end": 706.557
+  },
+  {
+   "start": 707.307,
+   "sents": [
+    [
+     707.307,
+     716.31,
+     "The benchmark: quoting fifty-five percent on every call would have scored 0.55 times 0.45, which is 0.2475."
+    ],
+    [
+     716.59,
+     719.086,
+     "Lower is better, so the record lost."
+    ]
+   ],
+   "end": 719.086
+  },
+  {
+   "start": 719.836,
+   "sents": [
+    [
+     719.836,
+     727.217,
+     "Skill is one minus 0.2775 over 0.2475: minus 12.1 percent."
+    ],
+    [
+     727.497,
+     730.633,
+     "Worse even than saying fifty percent on everything."
+    ]
+   ],
+   "end": 730.633
+  },
+  {
+   "start": 731.383,
+   "sents": [
+    [
+     731.383,
+     732.706,
+     "Now split it."
+    ],
+    [
+     732.986,
+     742.693,
+     "Reliability, the calibration error, is 0.0321, mostly from the eighty and ninety percent buckets, which said 30 and 40 points more than they delivered."
+    ]
+   ],
+   "end": 742.693
+  },
+  {
+   "start": 743.443,
+   "sents": [
+    [
+     743.443,
+     748.499,
+     "Resolution is only 0.0021: the buckets barely separate anything."
+    ],
+    [
+     748.779,
+     754.88,
+     "Add the uncertainty, 0.2475, and it checks: 0.2775."
+    ]
+   ],
+   "end": 754.88
+  },
+  {
+   "start": 755.63,
+   "sents": [
+    [
+     755.63,
+     760.409,
+     "Reliability beats resolution, so the record loses to the base-rate quoter."
+    ],
+    [
+     760.689,
+     764.593,
+     "The numbers were inflated, and they barely told good calls from bad."
+    ]
+   ],
+   "end": 764.593
+  },
+  {
+   "start": 765.893,
+   "sents": [
+    [
+     765.893,
+     767.557,
+     "Could this be bad luck?"
+    ],
+    [
+     767.837,
+     773.81,
+     "Across all forty calls, the stated probabilities add up to 26.6 expected hits."
+    ],
+    [
+     774.09,
+     775.605,
+     "Twenty-two came."
+    ]
+   ],
+   "end": 775.605
+  },
+  {
+   "start": 776.355,
+   "sents": [
+    [
+     776.355,
+     781.005,
+     "The variance is 8.30, so the standard error is 2.88."
+    ],
+    [
+     781.285,
+     787.408,
+     "z is 22 minus 26.6, over 2.88: minus 1.60."
+    ],
+    [
+     787.688,
+     789.864,
+     "Suggestive, but not conclusive."
+    ]
+   ],
+   "end": 789.864
+  },
+  {
+   "start": 790.614,
+   "sents": [
+    [
+     790.614,
+     793.409,
+     "Now just the seventy to ninety percent calls."
+    ],
+    [
+     793.689,
+     800.771,
+     "Expected 15.4 hits, observed 11, variance 3.42, standard error 1.85."
+    ],
+    [
+     801.051,
+     803.462,
+     "z is minus 2.38."
+    ]
+   ],
+   "end": 803.462
+  },
+  {
+   "start": 804.212,
+   "sents": [
+    [
+     804.212,
+     809.353,
+     "Past minus two: the high-confidence calls are overconfident beyond reasonable luck."
+    ],
+    [
+     809.633,
+     812.236,
+     "The problem is the calls that felt surest."
+    ]
+   ],
+   "end": 812.236
+  },
+  {
+   "start": 813.536,
+   "sents": [
+    [
+     813.536,
+     815.52,
+     "Why does this matter for money?"
+    ],
+    [
+     815.8,
+     818.445,
+     "Because size is built from the probability."
+    ],
+    [
+     818.725,
+     824.421,
+     "At an even payoff, where a win pays what a loss costs, the Kelly fraction is two p minus one."
+    ]
+   ],
+   "end": 824.421
+  },
+  {
+   "start": 825.171,
+   "sents": [
+    [
+     825.171,
+     832.361,
+     "Size off your average stated number, 66.5 percent, and Kelly says risk thirty-three percent of the bankroll."
+    ],
+    [
+     832.641,
+     836.63,
+     "Size off what actually happened, fifty-five percent, and it says ten."
+    ]
+   ],
+   "end": 836.63
+  },
+  {
+   "start": 837.38,
+   "sents": [
+    [
+     837.38,
+     839.577,
+     "That's 3.3 times Kelly."
+    ],
+    [
+     839.857,
+     845.404,
+     "As the Drawdowns and Risk of Ruin lesson showed, that's past the point where growth turns negative."
+    ],
+    [
+     845.684,
+     848.5,
+     "Uncalibrated confidence is over-betting."
+    ]
+   ],
+   "end": 848.5
+  },
+  {
+   "start": 849.8,
+   "sents": [
+    [
+     849.8,
+     851.955,
+     "So what changes next quarter?"
+    ],
+    [
+     852.235,
+     861.685,
+     "Replace each stated number with the bucket's real hit rate, shrunk toward the fifty-five percent base rate by ten pretend calls, so a small bucket can't swing too far."
+    ]
+   ],
+   "end": 861.685
+  },
+  {
+   "start": 862.435,
+   "sents": [
+    [
+     862.435,
+     864.953,
+     "Fifty becomes 52.8."
+    ],
+    [
+     865.233,
+     867.665,
+     "Sixty becomes 56.8."
+    ],
+    [
+     867.945,
+     870.697,
+     "Seventy becomes 57.5."
+    ],
+    [
+     870.977,
+     873.43,
+     "Eighty becomes 53.1."
+    ],
+    [
+     873.71,
+     876.291,
+     "And ninety becomes 53.6."
+    ]
+   ],
+   "end": 876.291
+  },
+  {
+   "start": 877.041,
+   "sents": [
+    [
+     877.041,
+     878.236,
+     "And a rule."
+    ],
+    [
+     878.516,
+     884.063,
+     "Until my eighty and ninety percent calls beat my sixty percent calls, they get the same size."
+    ]
+   ],
+   "end": 884.063
+  },
+  {
+   "start": 884.813,
+   "sents": [
+    [
+     884.813,
+     887.181,
+     "Here's the lesson's scenario drill."
+    ],
+    [
+     887.461,
+     893.37,
+     "The morning after this review, a setup appears that feels like a ninety percent call, at an even payoff."
+    ],
+    [
+     893.65,
+     895.122,
+     "How do you size it?"
+    ],
+    [
+     895.402,
+     897.023,
+     "Pause and decide."
+    ]
+   ],
+   "end": 897.023,
+   "ask": {
+    "q": "A setup feels like a 90% call at an even payoff, right after this review. How do you size it?",
+    "at": 897.023,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 906.773,
+   "sents": [
+    [
+     906.773,
+     914.368,
+     "Use the corrected number, about 54 percent, and size it like your ordinary calls: a Kelly fraction of about seven percent."
+    ],
+    [
+     914.648,
+     920.387,
+     "The felt ninety would say eighty percent of the bankroll, and halving it still sizes off the felt number."
+    ],
+    [
+     920.667,
+     923.632,
+     "That gap is what an unscored confidence costs."
+    ]
+   ],
+   "end": 923.632
+  },
+  {
+   "start": 924.932,
+   "sents": [
+    [
+     924.932,
+     927.428,
+     "The lesson turns this into a routine."
+    ],
+    [
+     927.708,
+     932.316,
+     "Before: one line per call, with the event, deadline, probability and exact rule."
+    ],
+    [
+     932.596,
+     935.092,
+     "Written before the trade, never edited."
+    ]
+   ],
+   "end": 935.092
+  },
+  {
+   "start": 935.842,
+   "sents": [
+    [
+     935.842,
+     937.421,
+     "After: one mark."
+    ],
+    [
+     937.701,
+     942.394,
+     "At the deadline, a tick or a cross by the rule, not by whether the trade made money."
+    ],
+    [
+     942.674,
+     945.447,
+     "A stopped-out trade can still be a correct call."
+    ]
+   ],
+   "end": 945.447
+  },
+  {
+   "start": 946.197,
+   "sents": [
+    [
+     946.197,
+     953.451,
+     "Every quarter, or every forty calls: Brier, skill, the reliability diagram, and the pooled z for the high-confidence calls."
+    ],
+    [
+     953.731,
+     957.528,
+     "Is the problem inflated numbers, or numbers that separate nothing?"
+    ]
+   ],
+   "end": 957.528
+  },
+  {
+   "start": 958.278,
+   "sents": [
+    [
+     958.278,
+     959.643,
+     "And act on it."
+    ],
+    [
+     959.923,
+     961.609,
+     "Write the correction table."
+    ],
+    [
+     961.889,
+     964.918,
+     "Size from the corrected numbers, not the felt ones."
+    ],
+    [
+     965.198,
+     969.529,
+     "If resolution is near zero, size every call the same until it isn't."
+    ]
+   ],
+   "end": 969.529
+  },
+  {
+   "start": 970.829,
+   "sents": [
+    [
+     970.829,
+     972.791,
+     "Does anyone manage this?"
+    ],
+    [
+     973.071,
+     974.991,
+     "Weather forecasters do."
+    ],
+    [
+     975.271,
+     983.89,
+     "In the 1970s, Allan Murphy and Robert Winkler found US National Weather Service rain forecasts remarkably well calibrated."
+    ],
+    [
+     984.17,
+     987.626,
+     "They get many calls, quick outcomes, and a score on every one."
+    ]
+   ],
+   "end": 987.626
+  },
+  {
+   "start": 988.376,
+   "sents": [
+    [
+     988.376,
+     994.371,
+     "Nate Silver's book, The Signal and the Noise, describes a wet bias in some commercial TV forecasts."
+    ],
+    [
+     994.651,
+     1000.795,
+     "They overstated rain on purpose, because viewers forgive an unneeded umbrella more readily than a soaking."
+    ],
+    [
+     1001.075,
+     1004.232,
+     "Same science, different incentive, worse calibration."
+    ]
+   ],
+   "end": 1004.232
+  },
+  {
+   "start": 1004.982,
+   "sents": [
+    [
+     1004.982,
+     1008.822,
+     "Philip Tetlock scored experts' forecasts for about two decades."
+    ],
+    [
+     1009.102,
+     1012.793,
+     "On average they did little better than simple rules of thumb."
+    ],
+    [
+     1013.073,
+     1016.273,
+     "The better ones drew on many ideas, and adjusted."
+    ]
+   ],
+   "end": 1016.273
+  },
+  {
+   "start": 1017.023,
+   "sents": [
+    [
+     1017.023,
+     1025.663,
+     "From 2011, Tetlock and Barbara Mellers ran the Good Judgment Project in a US intelligence forecasting tournament, scored with Brier."
+    ],
+    [
+     1025.943,
+     1031.511,
+     "The best, the superforecasters, kept outperforming year after year, which is what skill looks like."
+    ],
+    [
+     1031.791,
+     1035.737,
+     "Their habits: precise probabilities, small updates, and keeping score."
+    ]
+   ],
+   "end": 1035.737
+  },
+  {
+   "start": 1037.037,
+   "sents": [
+    [
+     1037.037,
+     1038.765,
+     "How do desks use this?"
+    ],
+    [
+     1039.045,
+     1045.851,
+     "Desks that keep score write a number and a deadline on each idea, then review calibration per analyst and per type of call."
+    ]
+   ],
+   "end": 1045.851
+  },
+  {
+   "start": 1046.601,
+   "sents": [
+    [
+     1046.601,
+     1048.585,
+     "They calibrate models too."
+    ],
+    [
+     1048.865,
+     1056.481,
+     "Any model that outputs a probability gets a reliability diagram on out-of-sample data before it is allowed to set size."
+    ]
+   ],
+   "end": 1056.481
+  },
+  {
+   "start": 1057.231,
+   "sents": [
+    [
+     1057.231,
+     1060.388,
+     "Good desks quote Brier skill, never a raw hit rate."
+    ],
+    [
+     1060.668,
+     1065.34,
+     "Real edges are small: a skill of a few percent, out of sample, is meaningful."
+    ]
+   ],
+   "end": 1065.34
+  },
+  {
+   "start": 1066.09,
+   "sents": [
+    [
+     1066.09,
+     1069.994,
+     "And the calibrated probability goes into sizing, not the felt one."
+    ],
+    [
+     1070.274,
+     1075.266,
+     "With fractional Kelly on top, because even a calibrated number is only an estimate."
+    ]
+   ],
+   "end": 1075.266
+  },
+  {
+   "start": 1076.566,
+   "sents": [
+    [
+     1076.566,
+     1078.038,
+     "Five pitfalls."
+    ],
+    [
+     1078.318,
+     1080.601,
+     "One: scoring the profit, not the call."
+    ],
+    [
+     1080.881,
+     1083.462,
+     "A winning trade on a failed call is luck."
+    ]
+   ],
+   "end": 1083.462
+  },
+  {
+   "start": 1084.212,
+   "sents": [
+    [
+     1084.212,
+     1086.303,
+     "Two: judging a bucket of five."
+    ],
+    [
+     1086.583,
+     1091.105,
+     "Three out of five at eighty percent is consistent with being calibrated."
+    ],
+    [
+     1091.385,
+     1093.135,
+     "Wait, or pool buckets."
+    ]
+   ],
+   "end": 1093.135
+  },
+  {
+   "start": 1093.885,
+   "sents": [
+    [
+     1093.885,
+     1095.655,
+     "Three: hiding at fifty."
+    ],
+    [
+     1095.935,
+     1099.327,
+     "It keeps calibration perfect and resolution zero."
+    ],
+    [
+     1099.607,
+     1103.255,
+     "The score rewards the courage to say eighty when you can back it."
+    ]
+   ],
+   "end": 1103.255
+  },
+  {
+   "start": 1104.005,
+   "sents": [
+    [
+     1104.005,
+     1106.48,
+     "Four: editing calls after the fact."
+    ],
+    [
+     1106.76,
+     1109.107,
+     "Then the score measures your memory."
+    ]
+   ],
+   "end": 1109.107
+  },
+  {
+   "start": 1109.857,
+   "sents": [
+    [
+     1109.857,
+     1114.785,
+     "And five: a hit rate means nothing until you know how often the event happens anyway."
+    ]
+   ],
+   "end": 1114.785
+  },
+  {
+   "start": 1116.085,
+   "sents": [
+    [
+     1116.085,
+     1117.983,
+     "What has this desk found?"
+    ],
+    [
+     1118.263,
+     1120.013,
+     "First, the honest gap."
+    ],
+    [
+     1120.293,
+     1125.562,
+     "Whether the confidence on the desk's own calls matches its hit rate hasn't been tested here."
+    ],
+    [
+     1125.842,
+     1128.786,
+     "The ledger doesn't yet hold a Brier score for calls."
+    ]
+   ],
+   "end": 1128.786
+  },
+  {
+   "start": 1129.536,
+   "sents": [
+    [
+     1129.536,
+     1135.125,
+     "Second, a backtest system graded its own entries with a conviction vote, and nobody had checked it."
+    ],
+    [
+     1135.405,
+     1141.933,
+     "When it was tested, the vote turned out anti-predictive, and the system was a net loser on a thirty percent win rate."
+    ]
+   ],
+   "end": 1141.933
+  },
+  {
+   "start": 1142.683,
+   "sents": [
+    [
+     1142.683,
+     1146.395,
+     "That check is just a reliability diagram with two buckets."
+    ],
+    [
+     1146.675,
+     1150.323,
+     "The ruling: never scale size by a score that hasn't been scored."
+    ]
+   ],
+   "end": 1150.323
+  },
+  {
+   "start": 1151.073,
+   "sents": [
+    [
+     1151.073,
+     1161.271,
+     "Third, testing whether a confirmed turn in short-term rates leads the Nasdaq, the desk found a confirmed rates low was followed by an up-move 54.1 percent of the time."
+    ],
+    [
+     1161.551,
+     1164.367,
+     "The base rate was 54.1 percent."
+    ],
+    [
+     1164.647,
+     1168.721,
+     "Perfectly calibrated, zero resolution, a Brier skill of zero."
+    ]
+   ],
+   "end": 1168.721
+  },
+  {
+   "start": 1169.471,
+   "sents": [
+    [
+     1169.471,
+     1175.957,
+     "Both are still the ledger's current verdicts: nothing found, for those signals, not for rates or conviction in general."
+    ],
+    [
+     1176.237,
+     1181.314,
+     "Score any confidence before it sets size, and never quote a hit rate without its base rate."
+    ]
+   ],
+   "end": 1181.314
+  },
+  {
+   "start": 1182.614,
+   "sents": [
+    [
+     1182.614,
+     1183.83,
+     "Let's recap."
+    ],
+    [
+     1184.11,
+     1186.094,
+     "Calibration is countable."
+    ],
+    [
+     1186.374,
+     1191.259,
+     "Bucket your calls by the number you wrote, and compare each bucket's hit rate with it."
+    ],
+    [
+     1191.539,
+     1195.891,
+     "Below the diagonal is overconfidence, and it takes many calls to see."
+    ]
+   ],
+   "end": 1195.891
+  },
+  {
+   "start": 1196.641,
+   "sents": [
+    [
+     1196.641,
+     1200.652,
+     "Brier is reliability, minus resolution, plus uncertainty."
+    ],
+    [
+     1200.932,
+     1203.257,
+     "Beat the base-rate score, not zero."
+    ],
+    [
+     1203.537,
+     1208.508,
+     "And honesty pays: writing f instead of your true p costs f minus p, squared."
+    ]
+   ],
+   "end": 1208.508
+  },
+  {
+   "start": 1209.258,
+   "sents": [
+    [
+     1209.258,
+     1211.178,
+     "Size from the measured number."
+    ],
+    [
+     1211.458,
+     1219.778,
+     "Stated 66.5 percent against an actual 55 is a Kelly fraction of 33 percent against 10, at even odds."
+    ]
+   ],
+   "end": 1219.778
+  },
+  {
+   "start": 1220.528,
+   "sents": [
+    [
+     1220.528,
+     1226.437,
+     "The full lesson has the calibration scorer, where you can enter your own calls, and practice rounds to try."
+    ],
+    [
+     1226.717,
+     1228.147,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1228.147
+  }
+ ]
+}

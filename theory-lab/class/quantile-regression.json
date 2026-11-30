@@ -1,0 +1,6120 @@
+{
+ "slug": "quantile-regression",
+ "title": "Quantile regression, from scratch",
+ "lesson": "lessons/quantile-regression.html",
+ "minutes": 20,
+ "blurb": "How a lopsided penalty turns an ordinary fitted line into a line through the bad tail, and why that shows risk the average hides. No maths background needed.",
+ "sources": [
+  "lessons/quantile-regression.html",
+  "js/deskEvidence.js: vix-inversion, combined-range"
+ ],
+ "scenes": [
+  {
+   "title": "A guessing game",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a game. I pull a number out of a hat, and you have to guess it before you see it. If you miss, you pay a penalty, and a bigger miss costs more.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a guessing game",
+       "size": 28
+      },
+      {
+       "icon": "you",
+       "name": "person",
+       "x": 90,
+       "y": 90,
+       "s": 1.3,
+       "label": "you guess",
+       "tone": "blue"
+      },
+      {
+       "icon": "hat",
+       "name": "dice",
+       "x": 570,
+       "y": 90,
+       "s": 1.3,
+       "label": "the number",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "you",
+        "hat"
+       ],
+       "label": "miss → penalty"
+      }
+     ]
+    },
+    {
+     "say": "Here's the twist. If your guess comes out too high, you pay 19 times more than if it comes out too low, for the same size of miss.",
+     "do": [
+      {
+       "box": "hi",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "guess too high",
+       "size": 24,
+       "sub": "pay 19",
+       "tone": "red"
+      },
+      {
+       "box": "lo",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 90,
+       "text": "guess too low",
+       "size": 24,
+       "sub": "pay 1",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So, should you guess the average of the numbers in the hat, or something higher, or something lower? Pause and decide.",
+     "ask": {
+      "q": "Too high costs 19 times more than too low. Guess the average, higher, or lower?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 420,
+       "text": "average, higher, or lower?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The guess moves",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Lower. Guessing high is so expensive that you learn to play safe and guess low. Low enough that you come out too high only 5% of the time.",
+     "speak": "Lower. Guessing high is so expensive that you learn to play safe and guess low. Low enough that you come out too high only 5 percent of the time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the best guess slides to the low side",
+       "size": 26
+      },
+      {
+       "chart": "b",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 290,
+       "title": "the numbers in the hat",
+       "xd": [
+        -3.5,
+        3.5
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [],
+       "xt": [],
+       "pl": 30
+      },
+      {
+       "series": "bc",
+       "chart": "b",
+       "pts": [
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.45,
+         0.001
+        ],
+        [
+         -3.4,
+         0.0012
+        ],
+        [
+         -3.35,
+         0.0015
+        ],
+        [
+         -3.3,
+         0.0017
+        ],
+        [
+         -3.25,
+         0.002
+        ],
+        [
+         -3.2,
+         0.0024
+        ],
+        [
+         -3.15,
+         0.0028
+        ],
+        [
+         -3.1,
+         0.0033
+        ],
+        [
+         -3.05,
+         0.0038
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.95,
+         0.0051
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.85,
+         0.0069
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.75,
+         0.0091
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.65,
+         0.0119
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.55,
+         0.0154
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.45,
+         0.0198
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.35,
+         0.0252
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.25,
+         0.0317
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.15,
+         0.0396
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.05,
+         0.0488
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.95,
+         0.0596
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.85,
+         0.0721
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.75,
+         0.0863
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.65,
+         0.1023
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.55,
+         0.12
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.45,
+         0.1394
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.35,
+         0.1604
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.25,
+         0.1826
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.15,
+         0.2059
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.05,
+         0.2299
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.95,
+         0.2541
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.85,
+         0.278
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.75,
+         0.3011
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.65,
+         0.323
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.55,
+         0.3429
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.45,
+         0.3605
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.35,
+         0.3752
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.25,
+         0.3867
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.15,
+         0.3945
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         -0.05,
+         0.3984
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.05,
+         0.3984
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.15,
+         0.3945
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.25,
+         0.3867
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.35,
+         0.3752
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.45,
+         0.3605
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.55,
+         0.3429
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.65,
+         0.323
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.85,
+         0.278
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         0.95,
+         0.2541
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.05,
+         0.2299
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.15,
+         0.2059
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.25,
+         0.1826
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.35,
+         0.1604
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.45,
+         0.1394
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.55,
+         0.12
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.65,
+         0.1023
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.75,
+         0.0863
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.85,
+         0.0721
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         1.95,
+         0.0596
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.05,
+         0.0488
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.15,
+         0.0396
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.25,
+         0.0317
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.35,
+         0.0252
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.45,
+         0.0198
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.55,
+         0.0154
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.65,
+         0.0119
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.75,
+         0.0091
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.85,
+         0.0069
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         2.95,
+         0.0051
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.05,
+         0.0038
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.15,
+         0.0028
+        ],
+        [
+         3.2,
+         0.0024
+        ],
+        [
+         3.25,
+         0.002
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.35,
+         0.0015
+        ],
+        [
+         3.4,
+         0.0012
+        ],
+        [
+         3.45,
+         0.001
+        ],
+        [
+         3.5,
+         0.0009
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200,
+       "width": 2.6
+      },
+      {
+       "series": "av",
+       "chart": "b",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0.41
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "width": 2
+      },
+      {
+       "note": "avn",
+       "chart": "b",
+       "at": [
+        0.15,
+        0.41
+       ],
+       "text": "the average",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "gap": "tl",
+       "chart": "b",
+       "top": [
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.436,
+         0.0011
+        ],
+        [
+         -3.372,
+         0.0014
+        ],
+        [
+         -3.308,
+         0.0017
+        ],
+        [
+         -3.244,
+         0.0021
+        ],
+        [
+         -3.18,
+         0.0025
+        ],
+        [
+         -3.116,
+         0.0031
+        ],
+        [
+         -3.052,
+         0.0038
+        ],
+        [
+         -2.988,
+         0.0046
+        ],
+        [
+         -2.924,
+         0.0055
+        ],
+        [
+         -2.86,
+         0.0067
+        ],
+        [
+         -2.796,
+         0.008
+        ],
+        [
+         -2.732,
+         0.0095
+        ],
+        [
+         -2.668,
+         0.0113
+        ],
+        [
+         -2.604,
+         0.0134
+        ],
+        [
+         -2.541,
+         0.0158
+        ],
+        [
+         -2.477,
+         0.0186
+        ],
+        [
+         -2.413,
+         0.0217
+        ],
+        [
+         -2.349,
+         0.0253
+        ],
+        [
+         -2.285,
+         0.0293
+        ],
+        [
+         -2.221,
+         0.0339
+        ],
+        [
+         -2.157,
+         0.039
+        ],
+        [
+         -2.093,
+         0.0447
+        ],
+        [
+         -2.029,
+         0.0509
+        ],
+        [
+         -1.965,
+         0.0579
+        ],
+        [
+         -1.901,
+         0.0655
+        ],
+        [
+         -1.837,
+         0.0738
+        ],
+        [
+         -1.773,
+         0.0829
+        ],
+        [
+         -1.709,
+         0.0926
+        ],
+        [
+         -1.645,
+         0.1031
+        ]
+       ],
+       "bot": [
+        [
+         -3.5,
+         0
+        ],
+        [
+         -3.436,
+         0
+        ],
+        [
+         -3.372,
+         0
+        ],
+        [
+         -3.308,
+         0
+        ],
+        [
+         -3.244,
+         0
+        ],
+        [
+         -3.18,
+         0
+        ],
+        [
+         -3.116,
+         0
+        ],
+        [
+         -3.052,
+         0
+        ],
+        [
+         -2.988,
+         0
+        ],
+        [
+         -2.924,
+         0
+        ],
+        [
+         -2.86,
+         0
+        ],
+        [
+         -2.796,
+         0
+        ],
+        [
+         -2.732,
+         0
+        ],
+        [
+         -2.668,
+         0
+        ],
+        [
+         -2.604,
+         0
+        ],
+        [
+         -2.541,
+         0
+        ],
+        [
+         -2.477,
+         0
+        ],
+        [
+         -2.413,
+         0
+        ],
+        [
+         -2.349,
+         0
+        ],
+        [
+         -2.285,
+         0
+        ],
+        [
+         -2.221,
+         0
+        ],
+        [
+         -2.157,
+         0
+        ],
+        [
+         -2.093,
+         0
+        ],
+        [
+         -2.029,
+         0
+        ],
+        [
+         -1.965,
+         0
+        ],
+        [
+         -1.901,
+         0
+        ],
+        [
+         -1.837,
+         0
+        ],
+        [
+         -1.773,
+         0
+        ],
+        [
+         -1.709,
+         0
+        ],
+        [
+         -1.645,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.35
+      },
+      {
+       "series": "g5",
+       "chart": "b",
+       "pts": [
+        [
+         -1.645,
+         0
+        ],
+        [
+         -1.645,
+         0.25
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "g5n",
+       "chart": "b",
+       "at": [
+        -1.645,
+        0.27
+       ],
+       "text": "your guess",
+       "size": 20,
+       "tone": "amber",
+       "dy": -4
+      },
+      {
+       "note": "tn",
+       "chart": "b",
+       "at": [
+        -3.4,
+        0.1
+       ],
+       "text": "only 5% below",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "That guess has a name: the fifth percentile. It's the value with only 5% of the outcomes below it.",
+     "speak": "That guess has a name: the fifth percentile. It's the value with only 5 percent of the outcomes below it.",
+     "do": [
+      {
+       "note": "p5",
+       "x": 400,
+       "y": 385,
+       "text": "5th percentile: 5% of outcomes below it",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now make the penalty fair, so too high and too low cost the same. Then there's no reason to lean either way, and the best guess sits in the middle.",
+     "do": [
+      {
+       "hide": "p5"
+      },
+      {
+       "note": "fair",
+       "x": 400,
+       "y": 385,
+       "text": "fair penalty → the middle",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the whole lesson in one sentence. Change the penalty, and you change what the best guess is aiming at.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 425,
+       "text": "change the penalty, change what you estimate",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What ordinary regression fits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real tool. Ordinary least squares, OLS for short, is the usual way to fit a line through a cloud of points.",
+     "speak": "Now the real tool. Ordinary least squares, O L S for short, is the usual way to fit a line through a cloud of points.",
+     "do": [
+      {
+       "chart": "s",
+       "x": 30,
+       "y": 68,
+       "w": 450,
+       "h": 352,
+       "title": "outcome y against predictor x",
+       "xd": [
+        0,
+        10.5
+       ],
+       "yd": [
+        0,
+        20
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ]
+      },
+      {
+       "dot": "sp0",
+       "chart": "s",
+       "at": [
+        1.39,
+        4.58
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp1",
+       "chart": "s",
+       "at": [
+        1.57,
+        4.74
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp2",
+       "chart": "s",
+       "at": [
+        1.85,
+        4.27
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp3",
+       "chart": "s",
+       "at": [
+        2.15,
+        5.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp4",
+       "chart": "s",
+       "at": [
+        2.17,
+        5.35
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp5",
+       "chart": "s",
+       "at": [
+        2.39,
+        5.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp6",
+       "chart": "s",
+       "at": [
+        2.71,
+        6.88
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp7",
+       "chart": "s",
+       "at": [
+        2.75,
+        6.34
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp8",
+       "chart": "s",
+       "at": [
+        3.04,
+        7.25
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp9",
+       "chart": "s",
+       "at": [
+        3.05,
+        6.63
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp10",
+       "chart": "s",
+       "at": [
+        3.93,
+        8.25
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp11",
+       "chart": "s",
+       "at": [
+        4.19,
+        9.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp12",
+       "chart": "s",
+       "at": [
+        4.33,
+        6.6
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp13",
+       "chart": "s",
+       "at": [
+        4.34,
+        8.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp14",
+       "chart": "s",
+       "at": [
+        4.95,
+        8.75
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp15",
+       "chart": "s",
+       "at": [
+        4.99,
+        8.57
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp16",
+       "chart": "s",
+       "at": [
+        5.05,
+        9.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp17",
+       "chart": "s",
+       "at": [
+        5.2,
+        12.03
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp18",
+       "chart": "s",
+       "at": [
+        5.23,
+        8.54
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp19",
+       "chart": "s",
+       "at": [
+        5.28,
+        11.38
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp20",
+       "chart": "s",
+       "at": [
+        5.99,
+        8.18
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp21",
+       "chart": "s",
+       "at": [
+        6.69,
+        11.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp22",
+       "chart": "s",
+       "at": [
+        6.8,
+        12.5
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp23",
+       "chart": "s",
+       "at": [
+        7.03,
+        13.65
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp24",
+       "chart": "s",
+       "at": [
+        7.15,
+        14.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp25",
+       "chart": "s",
+       "at": [
+        7.28,
+        14.46
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp26",
+       "chart": "s",
+       "at": [
+        7.7,
+        12.84
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp27",
+       "chart": "s",
+       "at": [
+        7.82,
+        12.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp28",
+       "chart": "s",
+       "at": [
+        7.85,
+        15.56
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp29",
+       "chart": "s",
+       "at": [
+        7.97,
+        13.55
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp30",
+       "chart": "s",
+       "at": [
+        8.01,
+        11.31
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp31",
+       "chart": "s",
+       "at": [
+        8.08,
+        11.7
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp32",
+       "chart": "s",
+       "at": [
+        8.41,
+        12.58
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp33",
+       "chart": "s",
+       "at": [
+        8.45,
+        15.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp34",
+       "chart": "s",
+       "at": [
+        8.73,
+        15.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp35",
+       "chart": "s",
+       "at": [
+        9.04,
+        17.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp36",
+       "chart": "s",
+       "at": [
+        9.34,
+        14.98
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp37",
+       "chart": "s",
+       "at": [
+        9.71,
+        16.96
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp38",
+       "chart": "s",
+       "at": [
+        9.74,
+        18.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp39",
+       "chart": "s",
+       "at": [
+        9.78,
+        15.9
+       ],
+       "r": 4
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ordinary least squares (OLS)",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "It picks the line that makes the squared misses as small as possible. A squared miss above the line costs exactly as much as the same miss below it. So the line runs through the middle.",
+     "do": [
+      {
+       "series": "ols",
+       "chart": "s",
+       "pts": [
+        [
+         0.5,
+         2.904
+        ],
+        [
+         10.3,
+         17.251
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "label": "OLS",
+       "lat": [
+        10.3,
+        17.251
+       ],
+       "ldx": -8,
+       "lanchor": "end"
+      },
+      {
+       "box": "b1",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 90,
+       "text": "fair penalty",
+       "size": 22,
+       "sub": "both sides alike",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That line is the conditional mean: the average outcome, given x. We write it as E of Y given X.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 500,
+       "y": 185,
+       "w": 270,
+       "h": 90,
+       "text": "E[Y | X]",
+       "size": 24,
+       "sub": "the average, given x",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the right number for an expected return. But a risk question asks: given today's conditions, how bad could it get? That lives at the edge of the cloud.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 500,
+       "y": 290,
+       "w": 270,
+       "h": 120,
+       "text": "risk asks:\nhow bad, given x?",
+       "size": 22,
+       "sub": "the edge, not the middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The miss",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the new penalty one piece at a time. Start with the miss. We call it u: the actual outcome, Y, minus your guess, q.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 1: the miss",
+       "size": 26
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 48,
+       "parts": [
+        [
+         "u",
+         "u",
+         "amber"
+        ],
+        [
+         " = ",
+         "eqs"
+        ],
+        [
+         "Y",
+         "Y"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "q",
+         "q"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If u is positive, the outcome came in above your guess. You guessed too low.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "u",
+       "tone": "green"
+      },
+      {
+       "box": "p",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 100,
+       "text": "u > 0",
+       "size": 24,
+       "sub": "you guessed too low",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If u is negative, the outcome came in below your guess. You guessed too high.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "u",
+       "tone": "red"
+      },
+      {
+       "box": "n",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 100,
+       "text": "u < 0",
+       "size": 24,
+       "sub": "you guessed too high",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "An example. The outcome is 3, and you guessed 4. The miss is 3 minus 4, which is minus 1: a guess that came out 1 too high.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "ex",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 80,
+       "text": "Y = 3, q = 4  →  u = −1",
+       "size": 24,
+       "sub": "1 too high",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The pinball loss",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the penalty itself. We write it with the Greek letter rho, and a little tau. Tau is the target level, a number between 0 and 1. For the fifth percentile, tau is 0.05.",
+     "speak": "Now the penalty itself. We write it with the Greek letter rho, and a little tau. Tau is the target level, a number between 0 and 1. For the fifth percentile, tau is nought point nought five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 2: the penalty, ρτ(u)",
+       "size": 26
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 120,
+       "size": 46,
+       "parts": [
+        [
+         "ρτ(u) = ",
+         "l"
+        ],
+        [
+         "u",
+         "u"
+        ],
+        [
+         " (",
+         "o",
+         null,
+         true
+        ],
+        [
+         "τ",
+         "t"
+        ],
+        [
+         " − 1{u<0}",
+         "ind",
+         null,
+         true
+        ],
+        [
+         ")",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First piece. When you guessed too low, charge the miss at weight tau. At tau 0.05, a miss of 1 costs just 0.05.",
+     "speak": "First piece. When you guessed too low, charge the miss at weight tau. At tau nought point nought five, a miss of 1 costs just nought point nought five.",
+     "do": [
+      {
+       "hl": "p",
+       "part": [
+        "u",
+        "t"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "g",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 100,
+       "text": "too low: τ × miss",
+       "size": 24,
+       "sub": "1 × 0.05 = 0.05",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second piece: a switch. It reads 1 when the miss is negative, meaning you guessed too high, and 0 otherwise.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "o",
+        "ind",
+        "c"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "ind",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "When the switch is on, the weight becomes tau minus 1, and the minus on the miss cancels the minus on the weight. So a miss of 1 too high costs 1 minus tau, which is 0.95.",
+     "speak": "When the switch is on, the weight becomes tau minus 1, and the minus on the miss cancels the minus on the weight. So a miss of 1 too high costs 1 minus tau, which is nought point nine five.",
+     "do": [
+      {
+       "hl": "p",
+       "part": [
+        "u",
+        "o",
+        "t",
+        "ind",
+        "c"
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "r",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 100,
+       "text": "too high: (1 − τ) × miss",
+       "size": 24,
+       "sub": "1 × 0.95 = 0.95",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "0.95 against 0.05. Over-guessing is punished 19 times harder, and that lopsidedness is the entire mechanism.",
+     "speak": "Nought point nine five against nought point nought five. Over-guessing is punished 19 times harder, and that lopsidedness is the entire mechanism.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "box": "k",
+       "x": 200,
+       "y": 320,
+       "w": 400,
+       "h": 80,
+       "text": "0.95 ÷ 0.05 = 19×",
+       "size": 26,
+       "sub": "the whole trick",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A lopsided V",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Draw the penalty against the miss and you get a lopsided V. On the left, where you guessed too high, the wall is steep. On the right, where you guessed too low, it's almost flat.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the pinball (check) loss at τ = 0.05",
+       "size": 26
+      },
+      {
+       "chart": "v",
+       "x": 40,
+       "y": 70,
+       "w": 430,
+       "h": 340,
+       "title": "penalty against the miss, u",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        3
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ]
+      },
+      {
+       "series": "v05",
+       "chart": "v",
+       "pts": [
+        [
+         -3,
+         2.85
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         0.15
+        ]
+       ],
+       "tone": "red",
+       "width": 3.2
+      },
+      {
+       "note": "ln",
+       "chart": "v",
+       "at": [
+        -2.9,
+        2.6
+       ],
+       "text": "too high: steep",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "rn",
+       "chart": "v",
+       "at": [
+        1.0,
+        0.32
+       ],
+       "text": "too low: gentle",
+       "size": 18,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "This is called the pinball loss, or the check loss. It comes from Koenker and Bassett, in 1978.",
+     "do": [
+      {
+       "box": "kb",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 90,
+       "text": "pinball loss",
+       "size": 22,
+       "sub": "Koenker & Bassett, 1978",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now flip it, and aim at the top: tau is 0.9. Your guess came out 2 too high, so u is minus 2. What's the penalty? Pause and work it out.",
+     "speak": "Now flip it, and aim at the top: tau is nought point nine. Your guess came out 2 too high, so u is minus 2. What's the penalty? Pause and work it out.",
+     "ask": {
+      "q": "At tau 0.9, a guess 2 too high (u = −2). What is the penalty?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 500,
+       "y": 190,
+       "w": 270,
+       "h": 100,
+       "text": "τ = 0.9, u = −2",
+       "size": 24,
+       "sub": "penalty = ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's 0.2. The guess was too high, so the weight is 1 minus tau, which is 0.10. Two times 0.10 is 0.2.",
+     "speak": "It's nought point two. The guess was too high, so the weight is 1 minus tau, which is nought point one nought. Two times nought point one nought is nought point two.",
+     "do": [
+      {
+       "series": "v09",
+       "chart": "v",
+       "pts": [
+        [
+         -3,
+         0.3
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         2.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "dot": "d1",
+       "chart": "v",
+       "at": [
+        -2,
+        0.2
+       ],
+       "text": "0.2",
+       "dy": -16,
+       "tone": "blue"
+      },
+      {
+       "sub": "q",
+       "text": "2 × 0.10 = 0.2"
+      }
+     ]
+    },
+    {
+     "say": "Make the miss plus 2 instead, a guess 2 too low, and the penalty is 2 times 0.90, which is 1.8. Nine times more. At tau 0.9, guessing low is the expensive side, and that pushes the guess up, toward the 90th percentile.",
+     "speak": "Make the miss plus 2 instead, a guess 2 too low, and the penalty is 2 times nought point nine nought, which is 1 point eight. Nine times more. At tau nought point nine, guessing low is the expensive side, and that pushes the guess up, toward the 90th percentile.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "v",
+       "at": [
+        2,
+        1.8
+       ],
+       "text": "1.8",
+       "dx": -22,
+       "dy": -6,
+       "tone": "blue"
+      },
+      {
+       "box": "u9",
+       "x": 500,
+       "y": 305,
+       "w": 270,
+       "h": 100,
+       "text": "τ = 0.9",
+       "size": 24,
+       "sub": "guess pushed up",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The fair case",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Set tau to 0.5. Now both sides are weighted 0.5, and the V is symmetric.",
+     "speak": "Set tau to nought point five. Now both sides are weighted nought point five, and the V is symmetric.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "τ = 0.5: the fair case",
+       "size": 26
+      },
+      {
+       "chart": "v",
+       "x": 40,
+       "y": 70,
+       "w": 430,
+       "h": 340,
+       "title": "penalty against the miss, u",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        3
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ]
+      },
+      {
+       "series": "v50",
+       "chart": "v",
+       "pts": [
+        [
+         -3,
+         1.5
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         1.5
+        ]
+       ],
+       "tone": "green",
+       "width": 3.2
+      }
+     ]
+    },
+    {
+     "say": "Under a fair straight-line penalty like this, the best guess is the median: the middle value, with half the outcomes below it. Fitting a line this way is called median regression.",
+     "do": [
+      {
+       "box": "m",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 100,
+       "text": "τ = 0.5",
+       "size": 26,
+       "sub": "the median",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Ordinary least squares tells the same story with a different fair penalty: the squared miss. Its best guess is the plain average.",
+     "do": [
+      {
+       "box": "o",
+       "x": 500,
+       "y": 195,
+       "w": 270,
+       "h": 100,
+       "text": "squared miss",
+       "size": 24,
+       "sub": "the mean (OLS)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So OLS is the perfectly symmetric special case. Quantile regression lets you pick the split, say 5% against 95%.",
+     "speak": "So O L S is the perfectly symmetric special case. Quantile regression lets you pick the split, say 5 percent against 95 percent.",
+     "do": [
+      {
+       "box": "s",
+       "x": 500,
+       "y": 310,
+       "w": 270,
+       "h": 100,
+       "text": "pick the split",
+       "size": 24,
+       "sub": "τ against 1 − τ",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The balance argument",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does this penalty land exactly on a percentile? Here's a balance argument. Picture 100 possible outcomes, and tau 0.05.",
+     "speak": "Why does this penalty land exactly on a percentile? Here's a balance argument. Picture 100 possible outcomes, and tau nought point nought five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why it lands on a percentile",
+       "size": 26
+      },
+      {
+       "line": "nl",
+       "points": [
+        [
+         50,
+         150
+        ],
+        [
+         750,
+         150
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "tk",
+       "points": [
+        [
+         70,
+         150
+        ],
+        [
+         70,
+         140
+        ],
+        [
+         70,
+         160
+        ],
+        [
+         70,
+         150
+        ],
+        [
+         104,
+         150
+        ],
+        [
+         104,
+         140
+        ],
+        [
+         104,
+         160
+        ],
+        [
+         104,
+         150
+        ],
+        [
+         138,
+         150
+        ],
+        [
+         138,
+         140
+        ],
+        [
+         138,
+         160
+        ],
+        [
+         138,
+         150
+        ],
+        [
+         172,
+         150
+        ],
+        [
+         172,
+         140
+        ],
+        [
+         172,
+         160
+        ],
+        [
+         172,
+         150
+        ],
+        [
+         206,
+         150
+        ],
+        [
+         206,
+         140
+        ],
+        [
+         206,
+         160
+        ],
+        [
+         206,
+         150
+        ],
+        [
+         240,
+         150
+        ],
+        [
+         240,
+         140
+        ],
+        [
+         240,
+         160
+        ],
+        [
+         240,
+         150
+        ],
+        [
+         274,
+         150
+        ],
+        [
+         274,
+         140
+        ],
+        [
+         274,
+         160
+        ],
+        [
+         274,
+         150
+        ],
+        [
+         308,
+         150
+        ],
+        [
+         308,
+         140
+        ],
+        [
+         308,
+         160
+        ],
+        [
+         308,
+         150
+        ],
+        [
+         342,
+         150
+        ],
+        [
+         342,
+         140
+        ],
+        [
+         342,
+         160
+        ],
+        [
+         342,
+         150
+        ],
+        [
+         376,
+         150
+        ],
+        [
+         376,
+         140
+        ],
+        [
+         376,
+         160
+        ],
+        [
+         376,
+         150
+        ],
+        [
+         410,
+         150
+        ],
+        [
+         410,
+         140
+        ],
+        [
+         410,
+         160
+        ],
+        [
+         410,
+         150
+        ],
+        [
+         444,
+         150
+        ],
+        [
+         444,
+         140
+        ],
+        [
+         444,
+         160
+        ],
+        [
+         444,
+         150
+        ],
+        [
+         478,
+         150
+        ],
+        [
+         478,
+         140
+        ],
+        [
+         478,
+         160
+        ],
+        [
+         478,
+         150
+        ],
+        [
+         512,
+         150
+        ],
+        [
+         512,
+         140
+        ],
+        [
+         512,
+         160
+        ],
+        [
+         512,
+         150
+        ],
+        [
+         546,
+         150
+        ],
+        [
+         546,
+         140
+        ],
+        [
+         546,
+         160
+        ],
+        [
+         546,
+         150
+        ],
+        [
+         580,
+         150
+        ],
+        [
+         580,
+         140
+        ],
+        [
+         580,
+         160
+        ],
+        [
+         580,
+         150
+        ],
+        [
+         614,
+         150
+        ],
+        [
+         614,
+         140
+        ],
+        [
+         614,
+         160
+        ],
+        [
+         614,
+         150
+        ],
+        [
+         648,
+         150
+        ],
+        [
+         648,
+         140
+        ],
+        [
+         648,
+         160
+        ],
+        [
+         648,
+         150
+        ],
+        [
+         682,
+         150
+        ],
+        [
+         682,
+         140
+        ],
+        [
+         682,
+         160
+        ],
+        [
+         682,
+         150
+        ],
+        [
+         716,
+         150
+        ],
+        [
+         716,
+         140
+        ],
+        [
+         716,
+         160
+        ],
+        [
+         716,
+         150
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "line": "gq",
+       "points": [
+        [
+         104,
+         110
+        ],
+        [
+         104,
+         190
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "note": "gql",
+       "x": 104,
+       "y": 95,
+       "text": "your guess",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "bl",
+       "x": 80,
+       "y": 215,
+       "text": "5 below",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "al",
+       "x": 430,
+       "y": 215,
+       "text": "95 above (each tick = 5 outcomes)",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Nudge your guess up a little. Every outcome below it is now missed by a bit more on the too-high side, at 0.95 each. Every outcome above it is missed by a bit less, saving 0.05 each.",
+     "speak": "Nudge your guess up a little. Every outcome below it is now missed by a bit more on the too-high side, at nought point nine five each. Every outcome above it is missed by a bit less, saving nought point nought five each.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 240,
+       "w": 320,
+       "h": 80,
+       "text": "each one below",
+       "size": 22,
+       "sub": "costs 0.95 more",
+       "tone": "red"
+      },
+      {
+       "box": "v",
+       "x": 420,
+       "y": 240,
+       "w": 320,
+       "h": 80,
+       "text": "each one above",
+       "size": 22,
+       "sub": "saves 0.05",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Say 5 outcomes sit below your guess, and 95 above. Moving up costs 5 times 0.95, which is 4.75. It saves 95 times 0.05, also 4.75. A perfect balance: you can't do better.",
+     "speak": "Say 5 outcomes sit below your guess, and 95 above. Moving up costs 5 times nought point nine five, which is 4 point seven five. It saves 95 times nought point nought five, also 4 point seven five. A perfect balance: you can't do better.",
+     "do": [
+      {
+       "eq": "bal",
+       "x": 400,
+       "y": 360,
+       "size": 32,
+       "parts": [
+        [
+         "5 × 0.95 = 4.75",
+         "a",
+         "red"
+        ],
+        [
+         "  =  ",
+         "e"
+        ],
+        [
+         "95 × 0.05 = 4.75",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now suppose 10 outcomes sit below your guess, and 90 above. Should you move the guess up, or down? Pause and decide.",
+     "ask": {
+      "q": "10 outcomes below your guess, 90 above, tau 0.05. Move the guess up or down?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "hide": "bal"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 360,
+       "text": "10 below, 90 above: up or down?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Down. Moving up would cost 10 times 0.95, which is 9.5, and save only 90 times 0.05, which is 4.5. So moving down saves you more than it costs. You keep moving down until only 5 sit below: the fifth percentile.",
+     "speak": "Down. Moving up would cost 10 times nought point nine five, which is 9 point five, and save only 90 times nought point nought five, which is 4 point five. So moving down saves you more than it costs. You keep moving down until only 5 sit below: the fifth percentile.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "eq": "bal2",
+       "x": 400,
+       "y": 360,
+       "size": 30,
+       "parts": [
+        [
+         "up: cost 9.5",
+         "a",
+         "red"
+        ],
+        [
+         "  >  ",
+         "e"
+        ],
+        [
+         "save 4.5",
+         "b",
+         "green"
+        ],
+        [
+         "   → move down",
+         "d",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The same, with calculus",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson makes the same argument with calculus. Write F of q for the share of outcomes below q. That's called the cumulative distribution function.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the derivation, step by step",
+       "size": 26
+      },
+      {
+       "box": "f",
+       "x": 230,
+       "y": 65,
+       "w": 340,
+       "h": 70,
+       "text": "F(q) = share below q",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Split the average penalty in two. Outcomes above the guess are weighted tau. Outcomes below it are weighted 1 minus tau.",
+     "do": [
+      {
+       "eq": "d1",
+       "x": 400,
+       "y": 175,
+       "size": 30,
+       "parts": [
+        [
+         "E[ρ] = ",
+         "l"
+        ],
+        [
+         "τ · (above part)",
+         "a",
+         "green"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "(1 − τ) · (below part)",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now ask how the total changes as q moves up. The above part shrinks at a rate set by the share above, 1 minus F. The below part grows at a rate set by F.",
+     "do": [
+      {
+       "eq": "d2",
+       "x": 400,
+       "y": 245,
+       "size": 32,
+       "parts": [
+        [
+         "d/dq = ",
+         "l"
+        ],
+        [
+         "−τ(1 − F)",
+         "a",
+         "green"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(1 − τ)F",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Set that to zero and multiply out: minus tau, plus tau F, plus F, minus tau F. The two tau F terms cancel.",
+     "do": [
+      {
+       "eq": "d3",
+       "x": 400,
+       "y": 315,
+       "size": 32,
+       "parts": [
+        [
+         "−τ",
+         "a"
+        ],
+        [
+         " + τF",
+         "b",
+         "amber"
+        ],
+        [
+         " + F",
+         "c"
+        ],
+        [
+         " − τF",
+         "d",
+         "amber"
+        ],
+        [
+         " = 0",
+         "z"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "What's left is F of q equals tau. The best guess has a share tau of outcomes below it, which is exactly the tau-th quantile. Nothing else about the outcomes was assumed.",
+     "do": [
+      {
+       "hl": "d3",
+       "part": [
+        "a",
+        "c"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "r",
+       "x": 230,
+       "y": 355,
+       "w": 340,
+       "h": 70,
+       "text": "F(q) = τ",
+       "size": 26,
+       "sub": "the τ-th quantile",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Seeing the minimum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's check it on a picture. Take outcomes shaped like a bell curve, centred on 0. For every possible guess, plot the average penalty.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "average penalty for each guess (bell-shaped outcomes)",
+       "size": 22
+      },
+      {
+       "chart": "m",
+       "x": 30,
+       "y": 70,
+       "w": 480,
+       "h": 330,
+       "title": "",
+       "xd": [
+        -3,
+        2
+       ],
+       "yd": [
+        0,
+        2
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ]
+      },
+      {
+       "note": "xl",
+       "chart": "m",
+       "at": [
+        1.9,
+        0.08
+       ],
+       "text": "your guess, q →",
+       "size": 17,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "At tau 0.5, the curve bottoms out at 0: the middle of the bell.",
+     "speak": "At tau nought point five, the curve bottoms out at 0: the middle of the bell.",
+     "do": [
+      {
+       "series": "c50",
+       "chart": "m",
+       "pts": [
+        [
+         -3.0,
+         1.5004
+        ],
+        [
+         -2.95,
+         1.4755
+        ],
+        [
+         -2.9,
+         1.4505
+        ],
+        [
+         -2.85,
+         1.4256
+        ],
+        [
+         -2.8,
+         1.4008
+        ],
+        [
+         -2.75,
+         1.3759
+        ],
+        [
+         -2.7,
+         1.3511
+        ],
+        [
+         -2.65,
+         1.3262
+        ],
+        [
+         -2.6,
+         1.3015
+        ],
+        [
+         -2.55,
+         1.2767
+        ],
+        [
+         -2.5,
+         1.252
+        ],
+        [
+         -2.45,
+         1.2273
+        ],
+        [
+         -2.4,
+         1.2027
+        ],
+        [
+         -2.35,
+         1.1782
+        ],
+        [
+         -2.3,
+         1.1537
+        ],
+        [
+         -2.25,
+         1.1292
+        ],
+        [
+         -2.2,
+         1.1049
+        ],
+        [
+         -2.15,
+         1.0806
+        ],
+        [
+         -2.1,
+         1.0565
+        ],
+        [
+         -2.05,
+         1.0324
+        ],
+        [
+         -2.0,
+         1.0085
+        ],
+        [
+         -1.95,
+         0.9847
+        ],
+        [
+         -1.9,
+         0.9611
+        ],
+        [
+         -1.85,
+         0.9376
+        ],
+        [
+         -1.8,
+         0.9143
+        ],
+        [
+         -1.75,
+         0.8912
+        ],
+        [
+         -1.7,
+         0.8683
+        ],
+        [
+         -1.65,
+         0.8456
+        ],
+        [
+         -1.6,
+         0.8232
+        ],
+        [
+         -1.55,
+         0.8011
+        ],
+        [
+         -1.5,
+         0.7793
+        ],
+        [
+         -1.45,
+         0.7578
+        ],
+        [
+         -1.4,
+         0.7367
+        ],
+        [
+         -1.35,
+         0.7159
+        ],
+        [
+         -1.3,
+         0.6955
+        ],
+        [
+         -1.25,
+         0.6756
+        ],
+        [
+         -1.2,
+         0.6561
+        ],
+        [
+         -1.15,
+         0.6371
+        ],
+        [
+         -1.1,
+         0.6186
+        ],
+        [
+         -1.05,
+         0.6007
+        ],
+        [
+         -1.0,
+         0.5833
+        ],
+        [
+         -0.95,
+         0.5666
+        ],
+        [
+         -0.9,
+         0.5504
+        ],
+        [
+         -0.85,
+         0.535
+        ],
+        [
+         -0.8,
+         0.5202
+        ],
+        [
+         -0.75,
+         0.5062
+        ],
+        [
+         -0.7,
+         0.4929
+        ],
+        [
+         -0.65,
+         0.4804
+        ],
+        [
+         -0.6,
+         0.4687
+        ],
+        [
+         -0.55,
+         0.4578
+        ],
+        [
+         -0.5,
+         0.4478
+        ],
+        [
+         -0.45,
+         0.4387
+        ],
+        [
+         -0.4,
+         0.4304
+        ],
+        [
+         -0.35,
+         0.4231
+        ],
+        [
+         -0.3,
+         0.4168
+        ],
+        [
+         -0.25,
+         0.4113
+        ],
+        [
+         -0.2,
+         0.4069
+        ],
+        [
+         -0.15,
+         0.4034
+        ],
+        [
+         -0.1,
+         0.4009
+        ],
+        [
+         -0.05,
+         0.3994
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.05,
+         0.3994
+        ],
+        [
+         0.1,
+         0.4009
+        ],
+        [
+         0.15,
+         0.4034
+        ],
+        [
+         0.2,
+         0.4069
+        ],
+        [
+         0.25,
+         0.4113
+        ],
+        [
+         0.3,
+         0.4168
+        ],
+        [
+         0.35,
+         0.4231
+        ],
+        [
+         0.4,
+         0.4304
+        ],
+        [
+         0.45,
+         0.4387
+        ],
+        [
+         0.5,
+         0.4478
+        ],
+        [
+         0.55,
+         0.4578
+        ],
+        [
+         0.6,
+         0.4687
+        ],
+        [
+         0.65,
+         0.4804
+        ],
+        [
+         0.7,
+         0.4929
+        ],
+        [
+         0.75,
+         0.5062
+        ],
+        [
+         0.8,
+         0.5202
+        ],
+        [
+         0.85,
+         0.535
+        ],
+        [
+         0.9,
+         0.5504
+        ],
+        [
+         0.95,
+         0.5666
+        ],
+        [
+         1.0,
+         0.5833
+        ],
+        [
+         1.05,
+         0.6007
+        ],
+        [
+         1.1,
+         0.6186
+        ],
+        [
+         1.15,
+         0.6371
+        ],
+        [
+         1.2,
+         0.6561
+        ],
+        [
+         1.25,
+         0.6756
+        ],
+        [
+         1.3,
+         0.6955
+        ],
+        [
+         1.35,
+         0.7159
+        ],
+        [
+         1.4,
+         0.7367
+        ],
+        [
+         1.45,
+         0.7578
+        ],
+        [
+         1.5,
+         0.7793
+        ],
+        [
+         1.55,
+         0.8011
+        ],
+        [
+         1.6,
+         0.8232
+        ],
+        [
+         1.65,
+         0.8456
+        ],
+        [
+         1.7,
+         0.8683
+        ],
+        [
+         1.75,
+         0.8912
+        ],
+        [
+         1.8,
+         0.9143
+        ],
+        [
+         1.85,
+         0.9376
+        ],
+        [
+         1.9,
+         0.9611
+        ],
+        [
+         1.95,
+         0.9847
+        ],
+        [
+         2.0,
+         1.0085
+        ]
+       ],
+       "tone": "green",
+       "width": 3
+      },
+      {
+       "dot": "m50",
+       "chart": "m",
+       "at": [
+        0,
+        0.399
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "l50",
+       "x": 530,
+       "y": 90,
+       "w": 240,
+       "h": 90,
+       "text": "τ = 0.5",
+       "size": 22,
+       "sub": "lowest at 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "At tau 0.05, the lowest point moves left, to minus 1.645. That's the fifth percentile of a bell curve, the same number the Cornish-Fisher class started from.",
+     "speak": "At tau nought point nought five, the lowest point moves left, to minus 1 point six four five. That's the fifth percentile of a bell curve, the same number the Cornish-Fisher class started from.",
+     "do": [
+      {
+       "series": "c05",
+       "chart": "m",
+       "pts": [
+        [
+         -3.0,
+         0.1504
+        ],
+        [
+         -2.95,
+         0.148
+        ],
+        [
+         -2.9,
+         0.1455
+        ],
+        [
+         -2.85,
+         0.1431
+        ],
+        [
+         -2.8,
+         0.1408
+        ],
+        [
+         -2.75,
+         0.1384
+        ],
+        [
+         -2.7,
+         0.1361
+        ],
+        [
+         -2.65,
+         0.1337
+        ],
+        [
+         -2.6,
+         0.1315
+        ],
+        [
+         -2.55,
+         0.1292
+        ],
+        [
+         -2.5,
+         0.127
+        ],
+        [
+         -2.45,
+         0.1248
+        ],
+        [
+         -2.4,
+         0.1227
+        ],
+        [
+         -2.35,
+         0.1207
+        ],
+        [
+         -2.3,
+         0.1187
+        ],
+        [
+         -2.25,
+         0.1167
+        ],
+        [
+         -2.2,
+         0.1149
+        ],
+        [
+         -2.15,
+         0.1131
+        ],
+        [
+         -2.1,
+         0.1115
+        ],
+        [
+         -2.05,
+         0.1099
+        ],
+        [
+         -2.0,
+         0.1085
+        ],
+        [
+         -1.95,
+         0.1072
+        ],
+        [
+         -1.9,
+         0.1061
+        ],
+        [
+         -1.85,
+         0.1051
+        ],
+        [
+         -1.8,
+         0.1043
+        ],
+        [
+         -1.75,
+         0.1037
+        ],
+        [
+         -1.7,
+         0.1033
+        ],
+        [
+         -1.65,
+         0.1031
+        ],
+        [
+         -1.6,
+         0.1032
+        ],
+        [
+         -1.55,
+         0.1036
+        ],
+        [
+         -1.5,
+         0.1043
+        ],
+        [
+         -1.45,
+         0.1053
+        ],
+        [
+         -1.4,
+         0.1067
+        ],
+        [
+         -1.35,
+         0.1084
+        ],
+        [
+         -1.3,
+         0.1105
+        ],
+        [
+         -1.25,
+         0.1131
+        ],
+        [
+         -1.2,
+         0.1161
+        ],
+        [
+         -1.15,
+         0.1196
+        ],
+        [
+         -1.1,
+         0.1236
+        ],
+        [
+         -1.05,
+         0.1282
+        ],
+        [
+         -1.0,
+         0.1333
+        ],
+        [
+         -0.95,
+         0.1391
+        ],
+        [
+         -0.9,
+         0.1454
+        ],
+        [
+         -0.85,
+         0.1525
+        ],
+        [
+         -0.8,
+         0.1602
+        ],
+        [
+         -0.75,
+         0.1687
+        ],
+        [
+         -0.7,
+         0.1779
+        ],
+        [
+         -0.65,
+         0.1879
+        ],
+        [
+         -0.6,
+         0.1987
+        ],
+        [
+         -0.55,
+         0.2103
+        ],
+        [
+         -0.5,
+         0.2228
+        ],
+        [
+         -0.45,
+         0.2362
+        ],
+        [
+         -0.4,
+         0.2504
+        ],
+        [
+         -0.35,
+         0.2656
+        ],
+        [
+         -0.3,
+         0.2818
+        ],
+        [
+         -0.25,
+         0.2988
+        ],
+        [
+         -0.2,
+         0.3169
+        ],
+        [
+         -0.15,
+         0.3359
+        ],
+        [
+         -0.1,
+         0.3559
+        ],
+        [
+         -0.05,
+         0.3769
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.05,
+         0.4219
+        ],
+        [
+         0.1,
+         0.4459
+        ],
+        [
+         0.15,
+         0.4709
+        ],
+        [
+         0.2,
+         0.4969
+        ],
+        [
+         0.25,
+         0.5238
+        ],
+        [
+         0.3,
+         0.5518
+        ],
+        [
+         0.35,
+         0.5806
+        ],
+        [
+         0.4,
+         0.6104
+        ],
+        [
+         0.45,
+         0.6412
+        ],
+        [
+         0.5,
+         0.6728
+        ],
+        [
+         0.55,
+         0.7053
+        ],
+        [
+         0.6,
+         0.7387
+        ],
+        [
+         0.65,
+         0.7729
+        ],
+        [
+         0.7,
+         0.8079
+        ],
+        [
+         0.75,
+         0.8437
+        ],
+        [
+         0.8,
+         0.8802
+        ],
+        [
+         0.85,
+         0.9175
+        ],
+        [
+         0.9,
+         0.9554
+        ],
+        [
+         0.95,
+         0.9941
+        ],
+        [
+         1.0,
+         1.0333
+        ],
+        [
+         1.05,
+         1.0732
+        ],
+        [
+         1.1,
+         1.1136
+        ],
+        [
+         1.15,
+         1.1546
+        ],
+        [
+         1.2,
+         1.1961
+        ],
+        [
+         1.25,
+         1.2381
+        ],
+        [
+         1.3,
+         1.2805
+        ],
+        [
+         1.35,
+         1.3234
+        ],
+        [
+         1.4,
+         1.3667
+        ],
+        [
+         1.45,
+         1.4103
+        ],
+        [
+         1.5,
+         1.4543
+        ],
+        [
+         1.55,
+         1.4986
+        ],
+        [
+         1.6,
+         1.5432
+        ],
+        [
+         1.65,
+         1.5881
+        ],
+        [
+         1.7,
+         1.6333
+        ],
+        [
+         1.75,
+         1.6787
+        ],
+        [
+         1.8,
+         1.7243
+        ],
+        [
+         1.85,
+         1.7701
+        ],
+        [
+         1.9,
+         1.8161
+        ],
+        [
+         1.95,
+         1.8622
+        ],
+        [
+         2.0,
+         1.9085
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "dot": "m05",
+       "chart": "m",
+       "at": [
+        -1.645,
+        0.103
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "l05",
+       "x": 530,
+       "y": 200,
+       "w": 240,
+       "h": 90,
+       "text": "τ = 0.05",
+       "size": 22,
+       "sub": "lowest at −1.645",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Same data. Only the penalty changed, and the answer moved from the middle to the tail.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 425,
+       "text": "same outcomes, new penalty, new answer",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From a number to a line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far we found one number. Quantile regression lets the guess depend on a predictor, x. Today's volatility, for example.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from one number to a line",
+       "size": 26
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 115,
+       "size": 44,
+       "parts": [
+        [
+         "qτ(x)",
+         "q",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "β₀",
+         "b0"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "β₁",
+         "b1"
+        ],
+        [
+         " x",
+         "x"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The betas are an intercept and a slope, as in any straight line. But each tau gets its own pair of betas.",
+     "do": [
+      {
+       "hl": "q",
+       "part": [
+        "b0",
+        "b1"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 60,
+       "y": 165,
+       "w": 320,
+       "h": 85,
+       "text": "β₀, β₁",
+       "size": 24,
+       "sub": "a separate pair for each τ",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To fit them, choose the betas that make the total pinball loss across all the data points as small as possible. It's least squares again, with a different penalty.",
+     "do": [
+      {
+       "hl": "q"
+      },
+      {
+       "box": "m",
+       "x": 420,
+       "y": 165,
+       "w": 320,
+       "h": 85,
+       "text": "minimise total ρτ",
+       "size": 24,
+       "sub": "over all the points",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because the penalty is made of straight pieces, this is a linear program, a standard kind of problem computers solve exactly.",
+     "do": [
+      {
+       "box": "lp",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 60,
+       "text": "a linear program: solved exactly",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Picture it like this. Ordinary regression runs a line through the middle of the dots. Quantile regression at tau 0.1 draws a line with only 10% of the dots below it, hugging the bottom edge.",
+     "speak": "Picture it like this. Ordinary regression runs a line through the middle of the dots. Quantile regression at tau nought point one draws a line with only 10 percent of the dots below it, hugging the bottom edge.",
+     "do": [
+      {
+       "box": "e",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 75,
+       "text": "τ = 0.1: a line with 10% of the dots below it",
+       "size": 22,
+       "sub": "it hugs the bottom edge",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The toy data",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example: 40 made-up points. The outcome is roughly 2 plus 1.5 times x, plus some noise.",
+     "speak": "Now the lesson's worked example: 40 made-up points. The outcome is roughly 2 plus 1 point five times x, plus some noise.",
+     "do": [
+      {
+       "chart": "s",
+       "x": 30,
+       "y": 68,
+       "w": 450,
+       "h": 352,
+       "title": "the lesson's 40 toy points",
+       "xd": [
+        0,
+        10.5
+       ],
+       "yd": [
+        0,
+        20
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ]
+      },
+      {
+       "dot": "sp0",
+       "chart": "s",
+       "at": [
+        1.39,
+        4.58
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp1",
+       "chart": "s",
+       "at": [
+        1.57,
+        4.74
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp2",
+       "chart": "s",
+       "at": [
+        1.85,
+        4.27
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp3",
+       "chart": "s",
+       "at": [
+        2.15,
+        5.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp4",
+       "chart": "s",
+       "at": [
+        2.17,
+        5.35
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp5",
+       "chart": "s",
+       "at": [
+        2.39,
+        5.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp6",
+       "chart": "s",
+       "at": [
+        2.71,
+        6.88
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp7",
+       "chart": "s",
+       "at": [
+        2.75,
+        6.34
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp8",
+       "chart": "s",
+       "at": [
+        3.04,
+        7.25
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp9",
+       "chart": "s",
+       "at": [
+        3.05,
+        6.63
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp10",
+       "chart": "s",
+       "at": [
+        3.93,
+        8.25
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp11",
+       "chart": "s",
+       "at": [
+        4.19,
+        9.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp12",
+       "chart": "s",
+       "at": [
+        4.33,
+        6.6
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp13",
+       "chart": "s",
+       "at": [
+        4.34,
+        8.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp14",
+       "chart": "s",
+       "at": [
+        4.95,
+        8.75
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp15",
+       "chart": "s",
+       "at": [
+        4.99,
+        8.57
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp16",
+       "chart": "s",
+       "at": [
+        5.05,
+        9.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp17",
+       "chart": "s",
+       "at": [
+        5.2,
+        12.03
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp18",
+       "chart": "s",
+       "at": [
+        5.23,
+        8.54
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp19",
+       "chart": "s",
+       "at": [
+        5.28,
+        11.38
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp20",
+       "chart": "s",
+       "at": [
+        5.99,
+        8.18
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp21",
+       "chart": "s",
+       "at": [
+        6.69,
+        11.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp22",
+       "chart": "s",
+       "at": [
+        6.8,
+        12.5
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp23",
+       "chart": "s",
+       "at": [
+        7.03,
+        13.65
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp24",
+       "chart": "s",
+       "at": [
+        7.15,
+        14.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp25",
+       "chart": "s",
+       "at": [
+        7.28,
+        14.46
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp26",
+       "chart": "s",
+       "at": [
+        7.7,
+        12.84
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp27",
+       "chart": "s",
+       "at": [
+        7.82,
+        12.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp28",
+       "chart": "s",
+       "at": [
+        7.85,
+        15.56
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp29",
+       "chart": "s",
+       "at": [
+        7.97,
+        13.55
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp30",
+       "chart": "s",
+       "at": [
+        8.01,
+        11.31
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp31",
+       "chart": "s",
+       "at": [
+        8.08,
+        11.7
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp32",
+       "chart": "s",
+       "at": [
+        8.41,
+        12.58
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp33",
+       "chart": "s",
+       "at": [
+        8.45,
+        15.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp34",
+       "chart": "s",
+       "at": [
+        8.73,
+        15.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp35",
+       "chart": "s",
+       "at": [
+        9.04,
+        17.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp36",
+       "chart": "s",
+       "at": [
+        9.34,
+        14.98
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp37",
+       "chart": "s",
+       "at": [
+        9.71,
+        16.96
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp38",
+       "chart": "s",
+       "at": [
+        9.74,
+        18.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp39",
+       "chart": "s",
+       "at": [
+        9.78,
+        15.9
+       ],
+       "r": 4
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the worked example",
+       "size": 26
+      },
+      {
+       "box": "f",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 90,
+       "text": "y = 2 + 1.5x + noise",
+       "size": 22,
+       "sub": "x from about 1 to 10",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But the noise was built to grow as x grows. On the left, the points sit close together. On the right, they spread out.",
+     "do": [
+      {
+       "series": "nb",
+       "chart": "s",
+       "pts": [
+        [
+         1.0,
+         4.2
+        ],
+        [
+         1.0,
+         4.8
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "series": "wb",
+       "chart": "s",
+       "pts": [
+        [
+         10.2,
+         14.9
+        ],
+        [
+         10.2,
+         18.2
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "box": "w",
+       "x": 500,
+       "y": 190,
+       "w": 270,
+       "h": 100,
+       "text": "spread grows with x",
+       "size": 22,
+       "sub": "narrow left, wide right",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In plain words: the risk itself changes with x. That's exactly what we want a model to show.",
+     "do": [
+      {
+       "box": "r",
+       "x": 500,
+       "y": 305,
+       "w": 270,
+       "h": 100,
+       "text": "the risk changes",
+       "size": 22,
+       "sub": "can a line show it?",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three lines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three lines, all fitted to the same 40 points. First, the OLS mean line: 2.172 plus 1.464 x.",
+     "speak": "Three lines, all fitted to the same 40 points. First, the O L S mean line: 2 point one seven two plus 1 point four six four x.",
+     "do": [
+      {
+       "chart": "s",
+       "x": 30,
+       "y": 68,
+       "w": 450,
+       "h": 352,
+       "title": "",
+       "xd": [
+        0,
+        10.5
+       ],
+       "yd": [
+        0,
+        20
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ]
+      },
+      {
+       "dot": "sp0",
+       "chart": "s",
+       "at": [
+        1.39,
+        4.58
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp1",
+       "chart": "s",
+       "at": [
+        1.57,
+        4.74
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp2",
+       "chart": "s",
+       "at": [
+        1.85,
+        4.27
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp3",
+       "chart": "s",
+       "at": [
+        2.15,
+        5.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp4",
+       "chart": "s",
+       "at": [
+        2.17,
+        5.35
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp5",
+       "chart": "s",
+       "at": [
+        2.39,
+        5.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp6",
+       "chart": "s",
+       "at": [
+        2.71,
+        6.88
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp7",
+       "chart": "s",
+       "at": [
+        2.75,
+        6.34
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp8",
+       "chart": "s",
+       "at": [
+        3.04,
+        7.25
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp9",
+       "chart": "s",
+       "at": [
+        3.05,
+        6.63
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp10",
+       "chart": "s",
+       "at": [
+        3.93,
+        8.25
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp11",
+       "chart": "s",
+       "at": [
+        4.19,
+        9.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp12",
+       "chart": "s",
+       "at": [
+        4.33,
+        6.6
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp13",
+       "chart": "s",
+       "at": [
+        4.34,
+        8.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp14",
+       "chart": "s",
+       "at": [
+        4.95,
+        8.75
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp15",
+       "chart": "s",
+       "at": [
+        4.99,
+        8.57
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp16",
+       "chart": "s",
+       "at": [
+        5.05,
+        9.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp17",
+       "chart": "s",
+       "at": [
+        5.2,
+        12.03
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp18",
+       "chart": "s",
+       "at": [
+        5.23,
+        8.54
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp19",
+       "chart": "s",
+       "at": [
+        5.28,
+        11.38
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp20",
+       "chart": "s",
+       "at": [
+        5.99,
+        8.18
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp21",
+       "chart": "s",
+       "at": [
+        6.69,
+        11.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp22",
+       "chart": "s",
+       "at": [
+        6.8,
+        12.5
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp23",
+       "chart": "s",
+       "at": [
+        7.03,
+        13.65
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp24",
+       "chart": "s",
+       "at": [
+        7.15,
+        14.09
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp25",
+       "chart": "s",
+       "at": [
+        7.28,
+        14.46
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp26",
+       "chart": "s",
+       "at": [
+        7.7,
+        12.84
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp27",
+       "chart": "s",
+       "at": [
+        7.82,
+        12.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp28",
+       "chart": "s",
+       "at": [
+        7.85,
+        15.56
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp29",
+       "chart": "s",
+       "at": [
+        7.97,
+        13.55
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp30",
+       "chart": "s",
+       "at": [
+        8.01,
+        11.31
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp31",
+       "chart": "s",
+       "at": [
+        8.08,
+        11.7
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp32",
+       "chart": "s",
+       "at": [
+        8.41,
+        12.58
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp33",
+       "chart": "s",
+       "at": [
+        8.45,
+        15.77
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp34",
+       "chart": "s",
+       "at": [
+        8.73,
+        15.42
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp35",
+       "chart": "s",
+       "at": [
+        9.04,
+        17.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp36",
+       "chart": "s",
+       "at": [
+        9.34,
+        14.98
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp37",
+       "chart": "s",
+       "at": [
+        9.71,
+        16.96
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp38",
+       "chart": "s",
+       "at": [
+        9.74,
+        18.17
+       ],
+       "r": 4
+      },
+      {
+       "dot": "sp39",
+       "chart": "s",
+       "at": [
+        9.78,
+        15.9
+       ],
+       "r": 4
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same 40 points, three lines",
+       "size": 26
+      },
+      {
+       "series": "ols",
+       "chart": "s",
+       "pts": [
+        [
+         0.5,
+         2.904
+        ],
+        [
+         10.3,
+         17.251
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "box": "e1",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 80,
+       "text": "mean (OLS)",
+       "size": 22,
+       "sub": "2.172 + 1.464x",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Next, the quantile line at tau 0.1: 2.062 plus 1.194 x. Its slope is flatter.",
+     "speak": "Next, the quantile line at tau nought point one: 2 point nought six two plus 1 point one nine four x. Its slope is flatter.",
+     "do": [
+      {
+       "series": "q1",
+       "chart": "s",
+       "pts": [
+        [
+         0.5,
+         2.659
+        ],
+        [
+         10.3,
+         14.36
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "box": "e2",
+       "x": 500,
+       "y": 175,
+       "w": 270,
+       "h": 80,
+       "text": "τ = 0.1",
+       "size": 22,
+       "sub": "2.062 + 1.194x",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And at tau 0.9: 2.395 plus 1.658 x. Its slope is steeper.",
+     "speak": "And at tau nought point nine: 2 point three nine five plus 1 point six five eight x. Its slope is steeper.",
+     "do": [
+      {
+       "series": "q9",
+       "chart": "s",
+       "pts": [
+        [
+         0.5,
+         3.224
+        ],
+        [
+         10.3,
+         19.472
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "box": "e3",
+       "x": 500,
+       "y": 270,
+       "w": 270,
+       "h": 80,
+       "text": "τ = 0.9",
+       "size": 22,
+       "sub": "2.395 + 1.658x",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three different slopes from the same data. The two quantile lines fan apart as you move right, because the spread is widening. The mean line alone can't show that.",
+     "do": [
+      {
+       "gap": "band",
+       "chart": "s",
+       "top": [
+        [
+         0.5,
+         3.224
+        ],
+        [
+         10.3,
+         19.472
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         2.659
+        ],
+        [
+         10.3,
+         14.36
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.2
+      },
+      {
+       "note": "k",
+       "x": 635,
+       "y": 390,
+       "text": "they fan apart",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Measuring the band",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now measure the gap between the tau 0.1 and tau 0.9 lines. It's an 80% band: 80% of outcomes should fall between them.",
+     "speak": "Now measure the gap between the tau nought point one and tau nought point nine lines. It's an 80 percent band: 80 percent of outcomes should fall between them.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how wide is the 80% band?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "At x equals 1: OLS says 3.64. The tau 0.1 line says 3.26, and the tau 0.9 line says 4.05. The band is about 0.80 wide.",
+     "speak": "At x equals 1: O L S says 3 point six four. The tau nought point one line says 3 point two six, and the tau nought point nine line says 4 point nought five. The band is about nought point eight nought wide.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 210,
+       "text": "at x = 1\nτ = 0.1: 3.26\nmean: 3.64\nτ = 0.9: 4.05",
+       "size": 24,
+       "sub": "width ≈ 0.80",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "At x equals 10: OLS says 16.81. The tau 0.1 line says 14.00, and the tau 0.9 line says 18.98. The band is about 4.97 wide.",
+     "speak": "At x equals 10: O L S says 16 point eight one. The tau nought point one line says 14 point nought nought, and the tau nought point nine line says 18 point nine eight. The band is about 4 point nine seven wide.",
+     "do": [
+      {
+       "box": "b",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 210,
+       "text": "at x = 10\nτ = 0.1: 14.00\nmean: 16.81\nτ = 0.9: 18.98",
+       "size": 24,
+       "sub": "width ≈ 4.97",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "From 0.80 to 4.97: roughly six times wider. That's a direct number for how much riskier the outcomes get as x grows.",
+     "speak": "From nought point eight nought to 4 point nine seven: roughly six times wider. That's a direct number for how much riskier the outcomes get as x grows.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 335,
+       "size": 36,
+       "parts": [
+        [
+         "4.97 ÷ 0.80 ≈ 6×",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The mean line reports one number at each x. It says nothing about how far the outcomes may stray from it.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 405,
+       "text": "the mean line can't carry this",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. At x equals 4, the tau 0.1 line gives 6.838, and the tau 0.9 line gives 9.027. How wide is the band? Pause and work it out.",
+     "speak": "Your turn. At x equals 4, the tau nought point one line gives 6 point eight three eight, and the tau nought point nine line gives 9 point nought two seven. How wide is the band? Pause and work it out.",
+     "ask": {
+      "q": "At x = 4 the lines give 6.838 and 9.027. How wide is the band?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 28
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 110,
+       "text": "x = 4:  τ = 0.1 → 6.838,  τ = 0.9 → 9.027",
+       "size": 24,
+       "sub": "width = ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "9.027 minus 6.838 is 2.189.",
+     "speak": "9 point nought two seven minus 6 point eight three eight is 2 point one eight nine.",
+     "do": [
+      {
+       "sub": "a",
+       "text": "width = 9.027 − 6.838 = 2.189"
+      }
+     ]
+    },
+    {
+     "say": "One more, at x equals 7. The tau 0.1 line gives 10.42, the tau 0.9 line gives 14.001, and the width is 3.581.",
+     "speak": "One more, at x equals 7. The tau nought point one line gives 10 point four two, the tau nought point nine line gives 14 point nought nought one, and the width is 3 point five eight one.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 205,
+       "w": 680,
+       "h": 90,
+       "text": "x = 7:  10.42  and  14.001",
+       "size": 24,
+       "sub": "width = 3.581",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Notice the pattern. The width grows by 1.658 minus 1.194, which is 0.464, for every step of 1 in x. That's the widening spread, the heteroskedasticity, written as one number.",
+     "speak": "Notice the pattern. The width grows by 1 point six five eight minus 1 point one nine four, which is nought point four six four, for every step of 1 in x. That's the widening spread, the hetero-skedasticity, written as one number.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 100,
+       "text": "slope gap: 1.658 − 1.194 = 0.464",
+       "size": 24,
+       "sub": "extra width per unit of x",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Static versus conditional",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You may have met the Cornish-Fisher expansion in its own class. It answers the same question, where is the bad-outcome line, but from a different direction.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Cornish-Fisher vs quantile regression",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Think of umbrellas. Cornish-Fisher is like one umbrella size, printed once a year from the average rainy season. You carry it every day, whatever today's forecast says.",
+     "do": [
+      {
+       "icon": "u1",
+       "name": "umbrella",
+       "x": 120,
+       "y": 75,
+       "s": 1.1,
+       "label": "one size, all year",
+       "tone": "blue"
+      },
+      {
+       "box": "cf",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 150,
+       "text": "Cornish-Fisher: static",
+       "size": 22,
+       "sub": "same nudge every day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its nudge comes from the whole history's skew and kurtosis, its lopsidedness and fat tails. So the correction is the same on a quiet day and a stormy one.",
+     "do": [
+      {
+       "sub": "cf",
+       "text": "fixed from the history"
+      }
+     ]
+    },
+    {
+     "say": "Quantile regression is like checking today's weather and sizing the umbrella on the spot. The fitted quantile moves with live predictors, such as today's volatility.",
+     "do": [
+      {
+       "icon": "u2",
+       "name": "umbrella",
+       "x": 500,
+       "y": 75,
+       "s": 1.1,
+       "label": "sized for today",
+       "tone": "amber"
+      },
+      {
+       "box": "qr",
+       "x": 420,
+       "y": 230,
+       "w": 340,
+       "h": 150,
+       "text": "quantile regression:\nconditional",
+       "size": 22,
+       "sub": "moves with today's x",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The price: it's a real regression, so it costs more to build and check than a two-number nudge.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 420,
+       "text": "costs more to build and validate",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "On a risk desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how that looks on a risk desk. The desk reports a daily VaR, value at risk, for a currency pair, with a Cornish-Fisher nudge from its full history.",
+     "speak": "Here's how that looks on a risk desk. The desk reports a daily var, value at risk, for a currency pair, with a Cornish-Fisher nudge from its full history.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a conditional VaR",
+       "size": 26
+      },
+      {
+       "box": "cf",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 75,
+       "text": "today: Cornish-Fisher VaR",
+       "size": 22,
+       "sub": "one fixed correction, quiet day or stormy",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A quant instead fits a quantile regression of next-day return, at tau 0.05, on today's realised volatility and a short-term momentum measure.",
+     "speak": "A quant instead fits a quantile regression of next-day return, at tau nought point nought five, on today's realised volatility and a short-term momentum measure.",
+     "do": [
+      {
+       "box": "qr",
+       "x": 40,
+       "y": 165,
+       "w": 720,
+       "h": 75,
+       "text": "the quant: q at τ = 0.05",
+       "size": 22,
+       "sub": "on today's realised vol + momentum",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On an ordinary quiet day, the fitted fifth percentile sits close to what Cornish-Fisher already said.",
+     "do": [
+      {
+       "icon": "calm",
+       "name": "shield",
+       "x": 90,
+       "y": 255,
+       "s": 0.8,
+       "label": "quiet day",
+       "tone": "green"
+      },
+      {
+       "box": "c1",
+       "x": 210,
+       "y": 265,
+       "w": 170,
+       "h": 70,
+       "text": "about the same",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "During a volatility cluster, the fitted fifth percentile moves further out on its own, because its coefficient on volatility pulls the tail out. The Cornish-Fisher number stays put until someone re-estimates it.",
+     "do": [
+      {
+       "icon": "storm",
+       "name": "fire",
+       "x": 440,
+       "y": 255,
+       "s": 0.8,
+       "label": "vol cluster",
+       "tone": "red"
+      },
+      {
+       "box": "c2",
+       "x": 560,
+       "y": 265,
+       "w": 200,
+       "h": 70,
+       "text": "tail moves out",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. Think of icy roads on the drive to school. The usual trip time hardly changes, but the chance of a really long trip goes way up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "\"Vulnerable Growth\"",
+       "size": 28
+      },
+      {
+       "icon": "ic",
+       "name": "ice",
+       "x": 60,
+       "y": 75,
+       "s": 0.9,
+       "label": "icy roads",
+       "tone": "blue"
+      },
+      {
+       "icon": "cl",
+       "name": "clock",
+       "x": 220,
+       "y": 75,
+       "s": 0.9,
+       "label": "the bad day",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 2007 and 2008, economists forecasting US growth were mostly forecasting the mean. As the credit crisis spread, their central forecasts were cut, but in steps. The recession that followed was far deeper.",
+     "speak": "In 2007 and 2008, economists forecasting U S growth were mostly forecasting the mean. As the credit crisis spread, their central forecasts were cut, but in steps. The recession that followed was far deeper.",
+     "do": [
+      {
+       "box": "m",
+       "x": 400,
+       "y": 75,
+       "w": 360,
+       "h": 120,
+       "text": "2007-08: forecasting the mean",
+       "size": 20,
+       "sub": "cut in steps; recession far deeper",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Almost a decade later, Tobias Adrian, Nina Boyarchenko and Domenico Giannone, then at the New York Fed, ran quantile regressions of future US growth on current growth and a financial conditions index. That index sums up credit spreads, volatility and funding markets.",
+     "speak": "Almost a decade later, Tobias Adrian, Nina Boyarchenko and Domenico Giannone, then at the New York Fed, ran quantile regressions of future U S growth on current growth and a financial conditions index. That index sums up credit spreads, volatility and funding markets.",
+     "do": [
+      {
+       "box": "p",
+       "x": 40,
+       "y": 215,
+       "w": 720,
+       "h": 80,
+       "text": "quantile regressions of future US growth",
+       "size": 22,
+       "sub": "on current growth + financial conditions",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Their paper, Vulnerable Growth, in 2019, found a striking asymmetry. As conditions tightened, the low quantiles of next year's growth fell sharply, while the median barely moved.",
+     "do": [
+      {
+       "box": "f",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 100,
+       "text": "tighter conditions: the bottom fell away",
+       "size": 24,
+       "sub": "the median barely moved",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Policy, and the postscript",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the chain. Credit losses spread through banks. Lenders protect their capital, so spreads widen, volatility rises and funding gets scarce. The conditions index sums that up in one predictor, x.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from paper to policy",
+       "size": 26
+      },
+      {
+       "box": "a",
+       "x": 30,
+       "y": 75,
+       "w": 170,
+       "h": 95,
+       "text": "credit\nlosses",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 225,
+       "y": 75,
+       "w": 170,
+       "h": 95,
+       "text": "lenders\npull back",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 420,
+       "y": 75,
+       "w": 170,
+       "h": 95,
+       "text": "conditions\nindex: x",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And then this lesson's step: the same x moves the fifth percentile of growth far more than the median.",
+     "do": [
+      {
+       "box": "d",
+       "x": 615,
+       "y": 75,
+       "w": 160,
+       "h": 95,
+       "text": "★ q at 5%\nfalls far",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c",
+        "d"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The idea became policy. The IMF built its Growth-at-Risk framework on it, in its Global Financial Stability Report of October 2017. Growth at risk is the fifth percentile of the growth forecast, given today's financial conditions.",
+     "speak": "The idea became policy. The I M F built its Growth-at-Risk framework on it, in its Global Financial Stability Report of October 2017. Growth at risk is the fifth percentile of the growth forecast, given today's financial conditions.",
+     "do": [
+      {
+       "box": "g",
+       "x": 30,
+       "y": 195,
+       "w": 745,
+       "h": 80,
+       "text": "IMF Growth-at-Risk (Oct 2017)",
+       "size": 22,
+       "sub": "the 5th percentile of growth, given conditions",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The honest postscript. Later out-of-sample studies, including Plagborg-Møller and colleagues in 2020, found the tail signal weaker than the in-sample fits, and mostly at short horizons. The index also tightens as a crisis unfolds, not years before it.",
+     "speak": "The honest postscript. Later out-of-sample studies, including Plagborg-Moller and colleagues in 2020, found the tail signal weaker than the in-sample fits, and mostly at short horizons. The index also tightens as a crisis unfolds, not years before it.",
+     "do": [
+      {
+       "box": "h",
+       "x": 30,
+       "y": 290,
+       "w": 745,
+       "h": 65,
+       "text": "out of sample: weaker, mostly short horizons",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And severe recessions are rare, so a fit at tau 0.05 on post-war US data rests on a handful of episodes. The method can't see a crisis the predictor hasn't registered.",
+     "speak": "And severe recessions are rare, so a fit at tau nought point nought five on post-war U S data rests on a handful of episodes. The method can't see a crisis the predictor hasn't registered.",
+     "do": [
+      {
+       "box": "r",
+       "x": 30,
+       "y": 365,
+       "w": 745,
+       "h": 65,
+       "text": "a handful of recessions anchor the 5% line",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: 15 September 2008",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill. It's the 15th of September 2008, and Lehman Brothers has just filed for bankruptcy. Credit spreads are widening, volatility is rising, and funding markets are seizing up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "scenario drill: 15 September 2008",
+       "size": 26
+      },
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 40,
+       "y": 70,
+       "s": 0.8,
+       "tone": "red",
+       "label": "Lehman files"
+      }
+     ]
+    },
+    {
+     "say": "Your economists' central forecast for next year's growth has been cut, but only a little. It still shows modest growth. You size a macro book on next year's growth.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 170,
+       "y": 70,
+       "w": 590,
+       "h": 60,
+       "text": "A: the central forecast",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 170,
+       "y": 140,
+       "w": 590,
+       "h": 60,
+       "text": "B: the bad-case tail, given today's conditions",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 170,
+       "y": 210,
+       "w": 590,
+       "h": 60,
+       "text": "C: a fixed buffer from the long-run spread",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 170,
+       "y": 280,
+       "w": 590,
+       "h": 60,
+       "text": "D: wait for the forecast to be cut properly",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Which of the four do you size it on? Pause and decide.",
+     "ask": {
+      "q": "Lehman has failed and conditions are tightening. Size on A, B, C or D?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 380,
+       "text": "which one?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "B, the lower tail given today's conditions. The central forecast is a conditional mean, the number least likely to show the danger. The fixed buffer is static, and waiting means the mean catches up after the damage.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "pulse": "o2"
+      },
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o3"
+      },
+      {
+       "cross": "o4"
+      },
+      {
+       "box": "ans",
+       "x": 170,
+       "y": 355,
+       "w": 590,
+       "h": 70,
+       "text": "B: ask how far the bad-case quantile fell",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "What happened: US output fell at an annualised rate of about 8.5% in the last quarter of 2008, the worst quarter since 1958.",
+     "speak": "What happened: U S output fell at an annualised rate of about 8 point five percent in the last quarter of 2008, the worst quarter since 1958.",
+     "do": [
+      {
+       "note": "h",
+       "x": 85,
+       "y": 205,
+       "text": "Q4 2008:\n−8.5%\nannualised",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners actually use this? First, to model a conditional VaR directly: fit the 1% or 5% quantile against relevant predictors, so the risk number responds to today.",
+     "speak": "How do practitioners actually use this? First, to model a conditional var directly: fit the 1 percent or 5 percent quantile against relevant predictors, so the risk number responds to today.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "conditional VaR",
+       "size": 22,
+       "sub": "τ = 0.01 or 0.05, given x",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second, fit many taus, from 0.05 up to 0.95, to trace out the whole shape of the outcomes, without assuming any particular curve.",
+     "speak": "Second, fit many taus, from nought point nought five up to nought point nine five, to trace out the whole shape of the outcomes, without assuming any particular curve.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "many τ values",
+       "size": 22,
+       "sub": "the whole shape",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, it's standard outside finance too: econometrics, epidemiology, ecology.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "used widely",
+       "size": 22,
+       "sub": "econometrics, epidemiology",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And fourth, it complements the mean, it doesn't replace it. Report both: the expected outcome, and separately, how bad it could plausibly get.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "alongside the mean",
+       "size": 22,
+       "sub": "expected AND how bad",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the traps. First, quantile crossing. Each tau is fitted on its own, so nothing forces the lines to stay in order. At the edges, the tau 0.1 line can cross above the median line.",
+     "speak": "Now the traps. First, quantile crossing. Each tau is fitted on its own, so nothing forces the lines to stay in order. At the edges, the tau nought point one line can cross above the median line.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 75,
+       "text": "quantile crossing",
+       "size": 22,
+       "sub": "separate fits can swap order at the edges",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's the cousin of a Cornish-Fisher problem: push that method too far, and its answer stops being properly ordered too.",
+     "do": [
+      {
+       "sub": "f1",
+       "text": "cousin of Cornish-Fisher's ordering failure"
+      }
+     ]
+    },
+    {
+     "say": "Second, an extreme tau needs data in the tail. A 1% line is pinned down by the few points out there, so a modest sample leaves it shaky, even when the median line is fine.",
+     "speak": "Second, an extreme tau needs data in the tail. A 1 percent line is pinned down by the few points out there, so a modest sample leaves it shaky, even when the median line is fine.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 40,
+       "y": 165,
+       "w": 720,
+       "h": 75,
+       "text": "extreme τ needs tail data",
+       "size": 22,
+       "sub": "a 1% line rests on a few points",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, it's still a straight line. It changes the penalty, not the assumption that the quantile moves in a straight line with the predictors.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 255,
+       "w": 720,
+       "h": 75,
+       "text": "still a linear model",
+       "size": 22,
+       "sub": "a curved relationship gets misfit",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, more predictors mean more room to overfit. A tail line can look sharp in-sample and fall apart out of sample, so it needs the same checks as any regression.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 75,
+       "text": "more predictors, more overfitting",
+       "size": 22,
+       "sub": "sharp in-sample, worse out of sample",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What have our own tests found? First, a correction. The lesson calls itself a concept, not built or used anywhere in this project. That's now out of date.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "o",
+       "x": 40,
+       "y": 68,
+       "w": 720,
+       "h": 64,
+       "text": "lesson: \"not used anywhere here\"",
+       "size": 22,
+       "sub": "out of date",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The desk scores its daily range lines with this exact pinball loss. The IV-adjusted lines, which add implied volatility, held up: about 10% lower pinball loss on indices, and about 6% on FX and gold. A range study in the repo also fits quantile regressions directly.",
+     "speak": "The desk scores its daily range lines with this exact pinball loss. The I V-adjusted lines, which add implied volatility, held up: about 10 percent lower pinball loss on indices, and about 6 percent on F X and gold. A range study in the repo also fits quantile regressions directly.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 76,
+       "text": "range lines scored with pinball loss",
+       "size": 20,
+       "sub": "IV-adjusted lines held up: ~10% lower indices, ~6% FX + gold",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The nearest test of this lesson's idea is the VIX inversion: near-term fear priced above the 3-month. It held up. On the first day, the next five sessions ran wider than matched controls.",
+     "speak": "The nearest test of this lesson's idea is the vix inversion: near-term fear priced above the 3-month. It held up. On the first day, the next five sessions ran wider than matched controls.",
+     "do": [
+      {
+       "box": "v",
+       "x": 40,
+       "y": 228,
+       "w": 720,
+       "h": 80,
+       "text": "first day of a VIX inversion: next 5 sessions wider",
+       "size": 20,
+       "sub": "S&P 500 +0.76 ATR, Nasdaq +0.82, USD/JPY +0.44, gold +0.43",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's measured in ATR, a normal day's range, over 86 cases since 2008. Inversions are brief, a median of 1 session. And like Vulnerable Growth, it moves the spread, not the middle: a range statement, never a direction.",
+     "speak": "That's measured in A T R, a normal day's range, over 86 cases since 2008. Inversions are brief, a median of 1 session. And like Vulnerable Growth, it moves the spread, not the middle: a range statement, never a direction.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 318,
+       "w": 720,
+       "h": 56,
+       "text": "86 cases since 2008 · range, never direction",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The desk also checks forecast interval coverage: do the 50% and 75% range lines really hold 50% and 75% of days? That's the same test any fitted quantile has to pass.",
+     "speak": "The desk also checks forecast interval coverage: do the 50 percent and 75 percent range lines really hold 50 percent and 75 percent of days? That's the same test any fitted quantile has to pass.",
+     "do": [
+      {
+       "note": "cv",
+       "x": 400,
+       "y": 405,
+       "text": "coverage: the test every quantile must pass",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Ordinary least squares fits the mean. Quantile regression swaps squared error for the lopsided pinball loss, and the fitted line lands on a quantile instead.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "change the penalty, change the target",
+       "size": 22,
+       "sub": "squared → mean;  pinball at τ → τ-th quantile",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The proof is a balance. Setting the slope of the average penalty to zero gives F of q equals tau, with no assumption about the shape of the outcomes.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 80,
+       "text": "F(q) = τ",
+       "size": 22,
+       "sub": "a balance of τ against 1 − τ",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it's conditional. In the toy data the 80% band grew from 0.80 to 4.97 wide, which one mean line can't show. Watch for crossing lines and thin tails.",
+     "speak": "And it's conditional. In the toy data the 80 percent band grew from nought point eight nought to 4 point nine seven wide, which one mean line can't show. Watch for crossing lines and thin tails.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 265,
+       "w": 660,
+       "h": 80,
+       "text": "conditional: the band grows 0.80 → 4.97",
+       "size": 22,
+       "sub": "watch: crossing, thin tails, overfitting",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live pinball calculator, practice rounds and the 2008 drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: live calculator, practice rounds, 2008 drill",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

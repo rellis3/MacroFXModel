@@ -128,11 +128,16 @@ export function mountHelixRoutes(app, deps) {
     res.set('Cache-Control', 'no-store');
     const q = String(req.query.start ?? ''), cookie = req.headers.cookie ?? '', wk = comingWeek(/^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonIso(now()));
     cached(`a|${wk[0]}`, 20 * 60e3, async () => {
-      const [ev, cbx, cot, vixHist, wm, rr, st, last] = await Promise.all([self(cookie, '/api/events'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'),
+      // plus (owner, 29 Nov 2026: the first run explained nothing) the release study's rows for the usual 30-minute move after each big release, and four weeks of 15-minute bars
+      // for the release markets: the size of an ordinary half hour that move is measured against
+      const addD = (d, n) => iso(Date.parse(`${d}T12:00:00Z`) + n * 864e5);
+      const [ev, cbx, cot, vixHist, wm, rr, st, last, rel, m15] = await Promise.all([self(cookie, '/api/events'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'),
         self(cookie, '/api/fredhistory?keys=vix,vix3m'), self(cookie, '/api/weekmap'), self(cookie, '/api/release-reactions'), stress().catch(() => null),
-        weekBlock(iso(Date.parse(`${wk[0]}T12:00:00Z`) - 2 * 864e5), cookie).catch(() => null)]);
+        weekBlock(iso(Date.parse(`${wk[0]}T12:00:00Z`) - 2 * 864e5), cookie).catch(() => null), self(cookie, '/api/release-layer1'),
+        barsFor(TERRAIN_MARKETS.filter(m => REACT_KEYS.includes(m.key)), 'M15', addD(wk[0], -29), addD(wk[0], -2)).catch(() => ({}))]);
       const mv = st?.series?.MOVE, move = mv?.ok && Number.isFinite(+mv.last) ? { value: +mv.last } : null;
-      return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), cbx, cot, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move });
+      return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), cbx, cot, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
+        relRows: Array.isArray(rel?.rows) ? rel.rows : [], m15 });
     }).then(j => res.json(j)).catch(e => res.status(500).json({ ok: false, error: e.message }));
   });
 

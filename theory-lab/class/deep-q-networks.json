@@ -1,0 +1,4281 @@
+{
+ "slug": "deep-q-networks",
+ "title": "Deep Q-Networks, from scratch",
+ "lesson": "lessons/deep-q-networks.html",
+ "minutes": 20,
+ "blurb": "When the Q-table gets too big to write down: a neural network takes its place, experience replay and a frozen target network keep training stable, and one target and squared error are worked by hand. No maths background needed.",
+ "sources": [
+  "lessons/deep-q-networks.html",
+  "lessons/q-learning-temporal-difference.html (the tabular update and the flat/long/short book)",
+  "js/deskEvidence.js: none (no ledger entry for DQN or any reinforcement learning method)",
+  "plans/ml-ppo.md: a related RL plan, nothing run"
+ ],
+ "scenes": [
+  {
+   "title": "The table that got too big",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last lesson, Q-learning kept a table, one number for every situation and action. Our little book had three states, flat, long and short, so six cells.",
+     "speak": "Last lesson, Q learning kept a table, one number for every situation and action. Our little book had three states, flat, long and short, so six cells.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "last lesson: the Q-table",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "FS",
+       "x": 40,
+       "y": 75,
+       "w": 140,
+       "h": 68,
+       "text": "Flat · Stay",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "FO",
+       "x": 190,
+       "y": 75,
+       "w": 140,
+       "h": 68,
+       "text": "Flat · Open",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "LH",
+       "x": 40,
+       "y": 155,
+       "w": 140,
+       "h": 68,
+       "text": "Long · Hold",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "LC",
+       "x": 190,
+       "y": 155,
+       "w": 140,
+       "h": 68,
+       "text": "Long · Close",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "SH",
+       "x": 40,
+       "y": 235,
+       "w": 140,
+       "h": 68,
+       "text": "Short · Hold",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "SC",
+       "x": 190,
+       "y": 235,
+       "w": 140,
+       "h": 68,
+       "text": "Short · Close",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "six",
+       "x": 185,
+       "y": 335,
+       "text": "3 states → 6 cells",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A real market state isn't three labels. It's a list of numbers: recent returns, volatility, a few indicators, signals from other markets. Say thirty of them.",
+     "do": [
+      {
+       "box": "real",
+       "x": 370,
+       "y": 75,
+       "w": 390,
+       "h": 90,
+       "text": "a real state: 30 features",
+       "sub": "returns, volatility, indicators …",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Cut each feature into just ten levels. The table now needs ten times ten times ten, thirty times over. That's ten to the power thirty rows.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 565,
+       "y": 215,
+       "size": 28,
+       "parts": [
+        [
+         "10 × 10 × … × 10",
+         "a",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "10³⁰ rows",
+         "b",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "e2",
+       "x": 565,
+       "y": 250,
+       "text": "thirty tens multiplied together",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "And no two trading days ever have exactly the same features. A table looked up by exact state would never see the same row twice. It would learn nothing.",
+     "do": [
+      {
+       "cross": "FS"
+      },
+      {
+       "cross": "FO"
+      },
+      {
+       "cross": "LH"
+      },
+      {
+       "cross": "LC"
+      },
+      {
+       "cross": "SH"
+      },
+      {
+       "cross": "SC"
+      },
+      {
+       "box": "never",
+       "x": 370,
+       "y": 285,
+       "w": 390,
+       "h": 80,
+       "text": "never the same row twice",
+       "sub": "so the table learns nothing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This lesson fixes that one problem, and only that. Nothing else about Q-learning's update rule changes.",
+     "speak": "This lesson fixes that one problem, and only that. Nothing else about Q learning's update rule changes.",
+     "do": [
+      {
+       "note": "fix",
+       "x": 400,
+       "y": 410,
+       "text": "the fix: replace the table — keep the update rule",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Memorise every house, or learn the rules?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a picture. Imagine trying to memorise the price of every house that has ever existed, one by one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two ways to know what a house is worth",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "icon": "h1",
+       "name": "house",
+       "x": 40,
+       "y": 70,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "h2",
+       "name": "house",
+       "x": 130,
+       "y": 70,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "h3",
+       "name": "house",
+       "x": 220,
+       "y": 70,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "box": "mem",
+       "x": 40,
+       "y": 160,
+       "w": 330,
+       "h": 90,
+       "text": "memorise each price",
+       "sub": "= the Q-table",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That works, but only for houses you've literally seen. Show it a brand-new house and it just shrugs.",
+     "do": [
+      {
+       "icon": "new",
+       "name": "house",
+       "x": 355,
+       "y": 60,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "a new house"
+      },
+      {
+       "note": "shrug",
+       "x": 205,
+       "y": 280,
+       "text": "new house?  no answer at all",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now imagine learning general rules instead. Bigger houses cost more. Houses near good schools cost more. That's the neural network.",
+     "do": [
+      {
+       "box": "rul",
+       "x": 430,
+       "y": 160,
+       "w": 330,
+       "h": 90,
+       "text": "learn the rules",
+       "sub": "= the neural network",
+       "tone": "green"
+      },
+      {
+       "note": "r1",
+       "x": 595,
+       "y": 280,
+       "text": "bigger → dearer · good schools → dearer",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It can guess a fair price for a house it has never seen, as long as it's roughly like houses it learned from. That's called generalising, and it's the whole point.",
+     "do": [
+      {
+       "note": "gen",
+       "x": 595,
+       "y": 310,
+       "text": "new house? a sensible guess",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But it has a dark side. A network can be confidently wrong about a state that only looks similar. A table can't make that mistake, because for an unseen state it has no answer at all.",
+     "do": [
+      {
+       "box": "dark",
+       "x": 140,
+       "y": 345,
+       "w": 520,
+       "h": 80,
+       "text": "a network can be confidently wrong",
+       "sub": "a table is never wrong, only silent",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading? Table-based Q-learning only works if you chop the market into a few buckets. Execution research in 2006 did just that: a handful of levels for time, inventory and spread.",
+     "speak": "How did this reach trading? Table-based Q learning only works if you chop the market into a few buckets. Execution research in two thousand and six did just that: a handful of levels for time, inventory and spread.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "y06",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "2006: execution",
+       "sub": "a few buckets → a table",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But a real state has twenty order-book levels, recent returns, volatility and inventory. Far too many combinations for a table.",
+     "do": [
+      {
+       "box": "rich",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "a real order-book state",
+       "sub": "far too many combinations",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "DQN, short for deep Q-network, was built at DeepMind between 2013 and 2015 to play Atari video games from raw pixels. It swapped the table for a neural network, plus two fixes that keep training stable.",
+     "speak": "D Q N, short for deep Q network, was built at Deep Mind between twenty thirteen and twenty fifteen to play Atari video games from raw pixels. It swapped the table for a neural network, plus two fixes that keep training stable.",
+     "do": [
+      {
+       "icon": "game",
+       "name": "dice",
+       "x": 40,
+       "y": 180,
+       "s": 0.75,
+       "tone": "amber"
+      },
+      {
+       "box": "dm",
+       "x": 140,
+       "y": 185,
+       "w": 620,
+       "h": 80,
+       "text": "DQN · DeepMind · Atari from pixels",
+       "sub": "network + two stabilising fixes · Nature 2015",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Finance picked it up within a few years, for execution with order-book features. In 2020, Zhang, Zohren and Roberts tested it on about fifty futures, rewarded on volatility-scaled returns after costs. In their backtests, their agents beat classic time-series momentum.",
+     "speak": "Finance picked it up within a few years, for execution with order-book features. In twenty twenty, Zhang, Zoren and Roberts tested it on about fifty futures, rewarded on volatility-scaled returns after costs. In their backtests, their agents beat classic time-series momentum.",
+     "do": [
+      {
+       "box": "zz",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 80,
+       "text": "2020 · Zhang, Zohren & Roberts · ~50 futures",
+       "sub": "reward net of costs · beat time-series momentum in backtests",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Keep one caution from its origin. DQN was proven where the score is clean and frequent. A market reward is noisy, delayed and changes with the regime.",
+     "speak": "Keep one caution from its origin. D Q N was proven where the score is clean and frequent. A market reward is noisy, delayed and changes with the regime.",
+     "do": [
+      {
+       "note": "cau",
+       "x": 400,
+       "y": 405,
+       "text": "games: clean, frequent score · markets: noisy, delayed, shifting",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The update we already know",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recall the Q-learning update from last lesson. On the left, the new value for this state and action.",
+     "speak": "Let's recall the Q learning update from last lesson. On the left, the new value for this state and action.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the tabular Q-learning update (last lesson)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 120,
+       "size": 28,
+       "parts": [
+        [
+         "Q(s,a) ← ",
+         "l",
+         "blue"
+        ],
+        [
+         "Q(s,a)",
+         "old"
+        ],
+        [
+         " + α",
+         "al",
+         "purple"
+        ],
+        [
+         "[ ",
+         "b1"
+        ],
+        [
+         "r + γ·max Q(s′,a′)",
+         "tgt",
+         "green"
+        ],
+        [
+         " − Q(s,a)",
+         "m",
+         "red"
+        ],
+        [
+         " ]",
+         "b2"
+        ]
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "l",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Inside the brackets, the target. The reward r you actually got, plus gamma, the discount, times the best value you think the next state offers.",
+     "do": [
+      {
+       "hl": "u",
+       "part": "tgt",
+       "tone": "green"
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "the target",
+       "sub": "reward + discounted best next",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Subtract the old guess to get the surprise. Then alpha, the learning rate, says how far to move toward the target.",
+     "do": [
+      {
+       "hl": "u",
+       "part": [
+        "m",
+        "al"
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "surprise × step size",
+       "sub": "move part way toward the target",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Every one of those terms keeps its meaning in this lesson. What changes is what Q of s and a is. Before, it was a cell you could overwrite.",
+     "do": [
+      {
+       "hl": "u"
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 340,
+       "text": "same terms · what changes is what Q(s,a) is",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "c2",
+       "x": 400,
+       "y": 385,
+       "text": "before: a table cell, overwritten directly",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Swap the table for a network",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now swap the table for a neural network. It takes the state in: all thirty features at once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the table becomes a network",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "in",
+       "x": 110,
+       "y": 90,
+       "text": "state in",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "i0",
+       "x": 101,
+       "y": 121,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "blue"
+      },
+      {
+       "box": "i1",
+       "x": 101,
+       "y": 181,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "blue"
+      },
+      {
+       "box": "i2",
+       "x": 101,
+       "y": 241,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "blue"
+      },
+      {
+       "box": "i3",
+       "x": 101,
+       "y": 301,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "blue"
+      },
+      {
+       "note": "dots",
+       "x": 110,
+       "y": 350,
+       "text": "… 30 features",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Inside are thousands of dials, called weights. We write them all as one Greek letter, theta.",
+     "do": [
+      {
+       "box": "h0",
+       "x": 291,
+       "y": 151,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "purple"
+      },
+      {
+       "box": "h1",
+       "x": 291,
+       "y": 211,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "purple"
+      },
+      {
+       "box": "h2",
+       "x": 291,
+       "y": 271,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "purple"
+      },
+      {
+       "line": "l00",
+       "points": [
+        [
+         120,
+         130
+        ],
+        [
+         290,
+         160
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l01",
+       "points": [
+        [
+         120,
+         130
+        ],
+        [
+         290,
+         220
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l02",
+       "points": [
+        [
+         120,
+         130
+        ],
+        [
+         290,
+         280
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l10",
+       "points": [
+        [
+         120,
+         190
+        ],
+        [
+         290,
+         160
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l11",
+       "points": [
+        [
+         120,
+         190
+        ],
+        [
+         290,
+         220
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l12",
+       "points": [
+        [
+         120,
+         190
+        ],
+        [
+         290,
+         280
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l20",
+       "points": [
+        [
+         120,
+         250
+        ],
+        [
+         290,
+         160
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l21",
+       "points": [
+        [
+         120,
+         250
+        ],
+        [
+         290,
+         220
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l22",
+       "points": [
+        [
+         120,
+         250
+        ],
+        [
+         290,
+         280
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l30",
+       "points": [
+        [
+         120,
+         310
+        ],
+        [
+         290,
+         160
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l31",
+       "points": [
+        [
+         120,
+         310
+        ],
+        [
+         290,
+         220
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "l32",
+       "points": [
+        [
+         120,
+         310
+        ],
+        [
+         290,
+         280
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "note": "th",
+       "x": 300,
+       "y": 90,
+       "text": "weights θ",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "In one common design, it gives out a value for every action at once. Buy, hold, sell. So instead of Q of s and a, we write Q of s, a, and theta.",
+     "do": [
+      {
+       "line": "m00",
+       "points": [
+        [
+         310,
+         160
+        ],
+        [
+         480,
+         160
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "m01",
+       "points": [
+        [
+         310,
+         160
+        ],
+        [
+         480,
+         220
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "m02",
+       "points": [
+        [
+         310,
+         160
+        ],
+        [
+         480,
+         280
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "m10",
+       "points": [
+        [
+         310,
+         220
+        ],
+        [
+         480,
+         160
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "m11",
+       "points": [
+        [
+         310,
+         220
+        ],
+        [
+         480,
+         220
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "m12",
+       "points": [
+        [
+         310,
+         220
+        ],
+        [
+         480,
+         280
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "m20",
+       "points": [
+        [
+         310,
+         280
+        ],
+        [
+         480,
+         160
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "m21",
+       "points": [
+        [
+         310,
+         280
+        ],
+        [
+         480,
+         220
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "line": "m22",
+       "points": [
+        [
+         310,
+         280
+        ],
+        [
+         480,
+         280
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.5,
+       "ms": 200
+      },
+      {
+       "box": "o0",
+       "x": 481,
+       "y": 151,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "green"
+      },
+      {
+       "box": "o1",
+       "x": 481,
+       "y": 211,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "green"
+      },
+      {
+       "box": "o2",
+       "x": 481,
+       "y": 271,
+       "w": 18,
+       "h": 18,
+       "text": "",
+       "size": 6,
+       "tone": "green"
+      },
+      {
+       "note": "on0",
+       "x": 510,
+       "y": 160,
+       "text": "Q(s, buy; θ)",
+       "size": 18,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "on1",
+       "x": 510,
+       "y": 220,
+       "text": "Q(s, hold; θ)",
+       "size": 18,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "on2",
+       "x": 510,
+       "y": 280,
+       "text": "Q(s, sell; θ)",
+       "size": 18,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "out",
+       "x": 560,
+       "y": 120,
+       "text": "one value per action",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Before, learning meant rubbing out one number in a notebook and writing a better one. Now it means nudging the dials, so next time the guess for this situation is a little better.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 40,
+       "y": 375,
+       "w": 340,
+       "h": 60,
+       "text": "notebook: rewrite one number",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "dl",
+       "x": 420,
+       "y": 375,
+       "w": 340,
+       "h": 60,
+       "text": "network: nudge shared dials",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And because the dials are shared, nudging them for one situation quietly improves the guesses for similar situations too. A notebook of separate numbers could never do that.",
+     "do": [
+      {
+       "pulse": "dl"
+      },
+      {
+       "note": "sh",
+       "x": 400,
+       "y": 345,
+       "text": "shared → similar states improve too",
+       "size": 17,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the DQN loss",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now build the training rule, one piece at a time. Start with the target from Q-learning. One real reward plus the discounted best guess for the next state. That part never changes.",
+     "speak": "Now build the training rule, one piece at a time. Start with the target from Q learning. One real reward plus the discounted best guess for the next state. That part never changes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from the Q-table update to the DQN loss",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 130,
+       "size": 30,
+       "parts": [
+        [
+         "L(θ) = ",
+         "l",
+         "amber",
+         true
+        ],
+        [
+         "( ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "r + γ·max Q(s′,a′;θ)",
+         "tgt",
+         "green"
+        ],
+        [
+         " − Q(s,a;θ)",
+         "q",
+         "blue",
+         true
+        ],
+        [
+         " )²",
+         "sq",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 85,
+       "text": "1 · the target",
+       "sub": "same as Q-learning",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Next, subtract the network's current output for this state and action. There's no cell to overwrite any more, only a gap between the target and what the network says.",
+     "do": [
+      {
+       "reveal": "L",
+       "part": "q"
+      },
+      {
+       "hl": "L",
+       "part": "q",
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 85,
+       "text": "2 · minus the network's guess",
+       "sub": "a gap, not a cell",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Square that gap. Squaring makes every miss count as positive, and big misses count much more. Now it's a loss, a number we want to shrink.",
+     "do": [
+      {
+       "reveal": "L",
+       "part": [
+        "l",
+        "o",
+        "sq"
+       ]
+      },
+      {
+       "hl": "L",
+       "part": [
+        "l",
+        "o",
+        "sq"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "k3",
+       "x": 40,
+       "y": 305,
+       "w": 350,
+       "h": 85,
+       "text": "3 · square it",
+       "sub": "a loss L(θ) to shrink",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "To shrink it, use gradient descent. Work out which way each dial should turn to make the loss smaller, and turn it a little that way.",
+     "do": [
+      {
+       "hl": "L"
+      },
+      {
+       "box": "k4",
+       "x": 410,
+       "y": 305,
+       "w": 350,
+       "h": 85,
+       "text": "4 · gradient descent",
+       "sub": "turn each dial downhill",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why squaring gives back the old rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a neat check that nothing really changed. Imagine a network shaped exactly like the table: one weight per cell, and that weight is the cell's value.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a table-shaped network: one weight per cell",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "cell",
+       "x": 290,
+       "y": 70,
+       "w": 220,
+       "h": 60,
+       "text": "weight = Q(s,a)",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Hold the target fixed for this one step. The slope of the squared gap, with respect to Q, is minus two times the gap.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 180,
+       "size": 30,
+       "parts": [
+        [
+         "slope of ",
+         "a"
+        ],
+        [
+         "(target − Q)²",
+         "b",
+         "amber"
+        ],
+        [
+         "  =  ",
+         "c"
+        ],
+        [
+         "−2 · (target − Q)",
+         "e",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Gradient descent steps against the slope. Take a small step of size eta, and Q moves up by two eta times the gap.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 250,
+       "size": 30,
+       "parts": [
+        [
+         "Q ← Q + ",
+         "a"
+        ],
+        [
+         "2η",
+         "n",
+         "purple"
+        ],
+        [
+         "·(target − Q)",
+         "g",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Call two eta alpha, and that's exactly the table update from last lesson. So a deep Q-network isn't a new algorithm bolted on. It's the same rule, made to work on a network's weights instead of a table's cells.",
+     "speak": "Call two eta alpha, and that's exactly the table update from last lesson. So a deep Q network isn't a new algorithm bolted on. It's the same rule, made to work on a network's weights instead of a table's cells.",
+     "do": [
+      {
+       "note": "al",
+       "x": 400,
+       "y": 305,
+       "text": "call 2η = α  →  the old Q-learning update",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "same",
+       "x": 150,
+       "y": 340,
+       "w": 500,
+       "h": 75,
+       "text": "same rule, new container",
+       "sub": "weights instead of table cells",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Done naively, it's unstable",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So just put a network where the table was, and train it? Done naively, that turns out badly unstable.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the naive version is badly unstable",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 350,
+       "y": 60,
+       "s": 0.8,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "There are two problems, each with a name and a fix. Problem one: correlated samples. Moments next to each other look almost the same.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "text": "problem 1: correlated samples",
+       "sub": "neighbours look alike",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Its fix is experience replay. Store what happened, and train on a random draw from it.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "text": "fix: experience replay",
+       "sub": "train on a random draw",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "p1",
+        "f1"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Problem two: a moving target. The same weights being trained also build the target, so it shifts every step. Its fix is a target network, a frozen copy that only updates every so often.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 290,
+       "w": 340,
+       "h": 90,
+       "text": "problem 2: a moving target",
+       "sub": "it shifts every step",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 290,
+       "w": 340,
+       "h": 90,
+       "text": "fix: a target network",
+       "sub": "a frozen copy, synced every N",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "p2",
+        "f2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Problem 1: neighbours look alike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's one market feature drifting over time. This is just an illustration. Notice that a market state one tick later looks almost identical to the one before it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustration: one feature, step by step",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "f",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 250,
+       "title": "a slowly drifting feature (simulated)",
+       "xd": [
+        0,
+        199
+       ],
+       "yd": [
+        -3.2,
+        2.3
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "t"
+        ],
+        [
+         100,
+         "t+100"
+        ],
+        [
+         199,
+         "t+200"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "fs",
+       "chart": "f",
+       "pts": [
+        [
+         0,
+         0.985
+        ],
+        [
+         1,
+         0.832
+        ],
+        [
+         2,
+         0.943
+        ],
+        [
+         3,
+         1.015
+        ],
+        [
+         4,
+         1.444
+        ],
+        [
+         5,
+         1.21
+        ],
+        [
+         6,
+         0.771
+        ],
+        [
+         7,
+         0.668
+        ],
+        [
+         8,
+         0.703
+        ],
+        [
+         9,
+         0.706
+        ],
+        [
+         10,
+         0.598
+        ],
+        [
+         11,
+         0.429
+        ],
+        [
+         12,
+         0.952
+        ],
+        [
+         13,
+         0.992
+        ],
+        [
+         14,
+         0.72
+        ],
+        [
+         15,
+         0.535
+        ],
+        [
+         16,
+         0.548
+        ],
+        [
+         17,
+         1.016
+        ],
+        [
+         18,
+         0.662
+        ],
+        [
+         19,
+         0.875
+        ],
+        [
+         20,
+         1.052
+        ],
+        [
+         21,
+         0.822
+        ],
+        [
+         22,
+         0.878
+        ],
+        [
+         23,
+         0.771
+        ],
+        [
+         24,
+         0.767
+        ],
+        [
+         25,
+         0.86
+        ],
+        [
+         26,
+         1.261
+        ],
+        [
+         27,
+         1.004
+        ],
+        [
+         28,
+         1.489
+        ],
+        [
+         29,
+         1.391
+        ],
+        [
+         30,
+         1.424
+        ],
+        [
+         31,
+         0.957
+        ],
+        [
+         32,
+         0.732
+        ],
+        [
+         33,
+         1.048
+        ],
+        [
+         34,
+         0.926
+        ],
+        [
+         35,
+         1.007
+        ],
+        [
+         36,
+         1.468
+        ],
+        [
+         37,
+         1.597
+        ],
+        [
+         38,
+         1.362
+        ],
+        [
+         39,
+         1.352
+        ],
+        [
+         40,
+         1.178
+        ],
+        [
+         41,
+         1.323
+        ],
+        [
+         42,
+         1.526
+        ],
+        [
+         43,
+         1.554
+        ],
+        [
+         44,
+         1.733
+        ],
+        [
+         45,
+         1.222
+        ],
+        [
+         46,
+         0.802
+        ],
+        [
+         47,
+         0.534
+        ],
+        [
+         48,
+         0.37
+        ],
+        [
+         49,
+         0.883
+        ],
+        [
+         50,
+         0.965
+        ],
+        [
+         51,
+         0.627
+        ],
+        [
+         52,
+         0.489
+        ],
+        [
+         53,
+         0.217
+        ],
+        [
+         54,
+         -0.358
+        ],
+        [
+         55,
+         -0.033
+        ],
+        [
+         56,
+         -0.052
+        ],
+        [
+         57,
+         -0.157
+        ],
+        [
+         58,
+         -0.297
+        ],
+        [
+         59,
+         -0.395
+        ],
+        [
+         60,
+         -0.316
+        ],
+        [
+         61,
+         -0.242
+        ],
+        [
+         62,
+         -0.422
+        ],
+        [
+         63,
+         -0.515
+        ],
+        [
+         64,
+         -0.046
+        ],
+        [
+         65,
+         0.009
+        ],
+        [
+         66,
+         -0.018
+        ],
+        [
+         67,
+         -0.127
+        ],
+        [
+         68,
+         -0.764
+        ],
+        [
+         69,
+         -0.829
+        ],
+        [
+         70,
+         -0.64
+        ],
+        [
+         71,
+         -0.834
+        ],
+        [
+         72,
+         -0.156
+        ],
+        [
+         73,
+         -0.278
+        ],
+        [
+         74,
+         0.137
+        ],
+        [
+         75,
+         -0.029
+        ],
+        [
+         76,
+         0.079
+        ],
+        [
+         77,
+         0.163
+        ],
+        [
+         78,
+         0.458
+        ],
+        [
+         79,
+         0.572
+        ],
+        [
+         80,
+         0.531
+        ],
+        [
+         81,
+         0.658
+        ],
+        [
+         82,
+         0.116
+        ],
+        [
+         83,
+         -0.085
+        ],
+        [
+         84,
+         0.159
+        ],
+        [
+         85,
+         0.638
+        ],
+        [
+         86,
+         0.37
+        ],
+        [
+         87,
+         0.611
+        ],
+        [
+         88,
+         0.976
+        ],
+        [
+         89,
+         0.785
+        ],
+        [
+         90,
+         0.485
+        ],
+        [
+         91,
+         0.378
+        ],
+        [
+         92,
+         0.206
+        ],
+        [
+         93,
+         0.481
+        ],
+        [
+         94,
+         0.65
+        ],
+        [
+         95,
+         0.317
+        ],
+        [
+         96,
+         0.118
+        ],
+        [
+         97,
+         0.422
+        ],
+        [
+         98,
+         0.872
+        ],
+        [
+         99,
+         0.326
+        ],
+        [
+         100,
+         0.355
+        ],
+        [
+         101,
+         0.159
+        ],
+        [
+         102,
+         0.365
+        ],
+        [
+         103,
+         0.285
+        ],
+        [
+         104,
+         0.518
+        ],
+        [
+         105,
+         0.331
+        ],
+        [
+         106,
+         0.385
+        ],
+        [
+         107,
+         0.712
+        ],
+        [
+         108,
+         0.738
+        ],
+        [
+         109,
+         0.65
+        ],
+        [
+         110,
+         0.693
+        ],
+        [
+         111,
+         0.56
+        ],
+        [
+         112,
+         0.409
+        ],
+        [
+         113,
+         0.55
+        ],
+        [
+         114,
+         0.421
+        ],
+        [
+         115,
+         0.476
+        ],
+        [
+         116,
+         0.287
+        ],
+        [
+         117,
+         0.932
+        ],
+        [
+         118,
+         0.813
+        ],
+        [
+         119,
+         1.085
+        ],
+        [
+         120,
+         1.015
+        ],
+        [
+         121,
+         1.133
+        ],
+        [
+         122,
+         0.781
+        ],
+        [
+         123,
+         0.716
+        ],
+        [
+         124,
+         0.596
+        ],
+        [
+         125,
+         0.384
+        ],
+        [
+         126,
+         0.81
+        ],
+        [
+         127,
+         1.019
+        ],
+        [
+         128,
+         0.473
+        ],
+        [
+         129,
+         0.216
+        ],
+        [
+         130,
+         -0.284
+        ],
+        [
+         131,
+         -0.026
+        ],
+        [
+         132,
+         -0.032
+        ],
+        [
+         133,
+         -0.07
+        ],
+        [
+         134,
+         -0.016
+        ],
+        [
+         135,
+         -0.044
+        ],
+        [
+         136,
+         -0.241
+        ],
+        [
+         137,
+         -0.352
+        ],
+        [
+         138,
+         -0.228
+        ],
+        [
+         139,
+         -0.499
+        ],
+        [
+         140,
+         -0.666
+        ],
+        [
+         141,
+         -0.707
+        ],
+        [
+         142,
+         -0.815
+        ],
+        [
+         143,
+         -1.102
+        ],
+        [
+         144,
+         -1.073
+        ],
+        [
+         145,
+         -1.073
+        ],
+        [
+         146,
+         -1.273
+        ],
+        [
+         147,
+         -1.275
+        ],
+        [
+         148,
+         -1.979
+        ],
+        [
+         149,
+         -2.335
+        ],
+        [
+         150,
+         -2.233
+        ],
+        [
+         151,
+         -2.444
+        ],
+        [
+         152,
+         -2.016
+        ],
+        [
+         153,
+         -1.666
+        ],
+        [
+         154,
+         -1.748
+        ],
+        [
+         155,
+         -1.803
+        ],
+        [
+         156,
+         -1.36
+        ],
+        [
+         157,
+         -1.591
+        ],
+        [
+         158,
+         -1.411
+        ],
+        [
+         159,
+         -1.637
+        ],
+        [
+         160,
+         -1.646
+        ],
+        [
+         161,
+         -2.186
+        ],
+        [
+         162,
+         -2.058
+        ],
+        [
+         163,
+         -1.941
+        ],
+        [
+         164,
+         -1.771
+        ],
+        [
+         165,
+         -1.644
+        ],
+        [
+         166,
+         -1.04
+        ],
+        [
+         167,
+         -0.935
+        ],
+        [
+         168,
+         -0.704
+        ],
+        [
+         169,
+         -0.267
+        ],
+        [
+         170,
+         -0.113
+        ],
+        [
+         171,
+         -0.033
+        ],
+        [
+         172,
+         -0.189
+        ],
+        [
+         173,
+         -0.234
+        ],
+        [
+         174,
+         -0.526
+        ],
+        [
+         175,
+         -1.143
+        ],
+        [
+         176,
+         -0.97
+        ],
+        [
+         177,
+         -0.354
+        ],
+        [
+         178,
+         -0.026
+        ],
+        [
+         179,
+         0.028
+        ],
+        [
+         180,
+         -0.31
+        ],
+        [
+         181,
+         -0.487
+        ],
+        [
+         182,
+         -0.459
+        ],
+        [
+         183,
+         -0.838
+        ],
+        [
+         184,
+         -0.815
+        ],
+        [
+         185,
+         -0.595
+        ],
+        [
+         186,
+         -0.941
+        ],
+        [
+         187,
+         -0.526
+        ],
+        [
+         188,
+         -0.485
+        ],
+        [
+         189,
+         -0.935
+        ],
+        [
+         190,
+         -0.886
+        ],
+        [
+         191,
+         -0.796
+        ],
+        [
+         192,
+         -0.802
+        ],
+        [
+         193,
+         -1.016
+        ],
+        [
+         194,
+         -1.669
+        ],
+        [
+         195,
+         -2.191
+        ],
+        [
+         196,
+         -2.448
+        ],
+        [
+         197,
+         -2.486
+        ],
+        [
+         198,
+         -2.81
+        ],
+        [
+         199,
+         -2.741
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2000,
+       "width": 2.2
+      }
+     ]
+    },
+    {
+     "say": "Train on moments in strict order, and every batch looks like this run of neighbours, all bunched in one narrow spot.",
+     "do": [
+      {
+       "dot": "r0",
+       "chart": "f",
+       "at": [
+        120,
+        1.015
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "r1",
+       "chart": "f",
+       "at": [
+        121,
+        1.133
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "r2",
+       "chart": "f",
+       "at": [
+        122,
+        0.781
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "r3",
+       "chart": "f",
+       "at": [
+        123,
+        0.716
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "r4",
+       "chart": "f",
+       "at": [
+        124,
+        0.596
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "r5",
+       "chart": "f",
+       "at": [
+        125,
+        0.384
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "note": "rn",
+       "chart": "f",
+       "at": [
+        123,
+        1.1334414906682926
+       ],
+       "dy": -28,
+       "text": "6 in a row",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Gradient training assumes samples that are roughly independent. Fed neighbours, the network overfits whatever just happened, and can forget what it learned from earlier, different-looking times.",
+     "do": [
+      {
+       "box": "ov",
+       "x": 40,
+       "y": 340,
+       "w": 720,
+       "h": 80,
+       "text": "in order: overfits the recent stretch",
+       "sub": "and can forget the older, different stretches",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's like studying flashcards in the same order every time. You start remembering the sequence, using the card before as a hint, instead of learning each card on its own.",
+     "do": [
+      {
+       "hide": "ov"
+      },
+      {
+       "box": "fc",
+       "x": 40,
+       "y": 340,
+       "w": 720,
+       "h": 80,
+       "text": "flashcards in the same order",
+       "sub": "you learn the sequence, not the cards",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fix 1: experience replay",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix is to shuffle the deck. Each moment gives a transition: the state, the action, the reward, and the next state. Store every one in a big buffer as it happens.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "experience replay: store, then draw at random",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "box": "b0",
+       "x": 40,
+       "y": 80,
+       "w": 110,
+       "h": 60,
+       "text": "#1",
+       "sub": "(s,a,r,s′)",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 160,
+       "y": 80,
+       "w": 110,
+       "h": 60,
+       "text": "#2",
+       "sub": "(s,a,r,s′)",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 280,
+       "y": 80,
+       "w": 110,
+       "h": 60,
+       "text": "#3",
+       "sub": "(s,a,r,s′)",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "b3",
+       "x": 400,
+       "y": 80,
+       "w": 110,
+       "h": 60,
+       "text": "#4",
+       "sub": "(s,a,r,s′)",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "b4",
+       "x": 520,
+       "y": 80,
+       "w": 110,
+       "h": 60,
+       "text": "#5",
+       "sub": "(s,a,r,s′)",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "b5",
+       "x": 640,
+       "y": 80,
+       "w": 110,
+       "h": 60,
+       "text": "#6",
+       "sub": "(s,a,r,s′)",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "arr",
+       "x": 400,
+       "y": 286,
+       "text": "the buffer keeps arrival order; the draw ignores it",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then, instead of training on the newest transition, draw a random mini-batch from the whole buffer. Each batch mixes old and new moments.",
+     "do": [
+      {
+       "pulse": "b4"
+      },
+      {
+       "pulse": "b0"
+      },
+      {
+       "pulse": "b3"
+      },
+      {
+       "box": "mb",
+       "x": 250,
+       "y": 190,
+       "w": 300,
+       "h": 70,
+       "text": "random mini-batch",
+       "sub": "#5, #1, #4",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b4",
+        "mb"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b0",
+        "mb"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b3",
+        "mb"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That breaks the link between neighbouring, near-identical samples. And a bonus: each real transition can be reused for many training steps, instead of being seen once and thrown away.",
+     "do": [
+      {
+       "note": "bon",
+       "x": 400,
+       "y": 322,
+       "text": "breaks the link between neighbours · each transition reused",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On the board, this adds one piece to the loss. A big E with square brackets, meaning the average over a random mini-batch from the buffer.",
+     "do": [
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 374,
+       "size": 28,
+       "parts": [
+        [
+         "L(θ) = ",
+         "l"
+        ],
+        [
+         "E[ ",
+         "e1",
+         "green"
+        ],
+        [
+         "( r + γ·max Q(s′,a′;θ) − Q(s,a;θ) )²",
+         "mid"
+        ],
+        [
+         " ]",
+         "e2",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "L",
+       "part": [
+        "e1",
+        "e2"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "eav",
+       "x": 400,
+       "y": 420,
+       "text": "E[ ] = the average over a random draw",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Problem 2: the goalposts move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second problem. Picture practising free throws. But every time you release the ball, the hoop teleports two feet to the left.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the hoop that moves when you shoot",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "icon": "me",
+       "name": "person",
+       "x": 60,
+       "y": 150,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "you"
+      },
+      {
+       "chip": "hoop",
+       "x": 560,
+       "y": 150,
+       "text": "hoop",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You'd never get better, because the thing you're aiming at keeps changing in response to your own last shot.",
+     "do": [
+      {
+       "move": "hoop",
+       "x": 470,
+       "y": 210
+      },
+      {
+       "line": "sh",
+       "points": [
+        [
+         170,
+         190
+        ],
+        [
+         380,
+         110
+        ],
+        [
+         560,
+         160
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 700
+      },
+      {
+       "note": "miss",
+       "x": 590,
+       "y": 120,
+       "text": "it was here",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's the network version. If the target is built with the very same weights you're training, what happens to the target each time you take a step toward it? Pause and decide.",
+     "ask": {
+      "q": "If the target is built with the same weights you're training, what happens to the target each time you step toward it?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 330,
+       "size": 28,
+       "parts": [
+        [
+         "r + γ·max Q(s′,a′;",
+         "a",
+         "green"
+        ],
+        [
+         "θ",
+         "th",
+         "red"
+        ],
+        [
+         ")",
+         "b",
+         "green"
+        ],
+        [
+         "  −  Q(s,a;",
+         "c",
+         "blue"
+        ],
+        [
+         "θ",
+         "th2",
+         "red"
+        ],
+        [
+         ")",
+         "d",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "q",
+       "part": [
+        "th",
+        "th2"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It moves too. Each step that changes theta, to bring the guess closer, also changes what the target equals. The network chases a goal that shifts every time it moves. In practice it tends to wobble or blow up.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 140,
+       "y": 365,
+       "w": 520,
+       "h": 70,
+       "text": "the target moves with every step",
+       "sub": "it wobbles or blows up",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fix 2: a frozen target network",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix is to stop moving the hoop on every shot. Keep a second copy of the network, same design, with its own frozen weights. We call them theta minus.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "fix 2: a frozen copy builds the target",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "box": "on",
+       "x": 40,
+       "y": 75,
+       "w": 330,
+       "h": 95,
+       "text": "online network, θ",
+       "sub": "trained every step",
+       "tone": "blue"
+      },
+      {
+       "box": "tg",
+       "x": 430,
+       "y": 75,
+       "w": 330,
+       "h": 95,
+       "text": "target network, θ⁻",
+       "sub": "frozen between syncs",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The frozen copy is used only to build the target. Only the online weights get trained.",
+     "do": [
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 252,
+       "size": 28,
+       "parts": [
+        [
+         "L(θ) = E[ ( r + γ·max Q(s′,a′;",
+         "a"
+        ],
+        [
+         "θ⁻",
+         "tm",
+         "green"
+        ],
+        [
+         ") − Q(s,a;",
+         "b"
+        ],
+        [
+         "θ",
+         "th",
+         "blue"
+        ],
+        [
+         ") )² ]",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "L",
+       "part": [
+        "tm",
+        "th"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Every N steps, copy the online weights into the frozen copy. Some versions blend them in slowly instead. In between, for N steps, the target really is fixed, so the online network has time to close in on it.",
+     "do": [
+      {
+       "arrow": [
+        "on",
+        "tg"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "cp",
+       "x": 400,
+       "y": 198,
+       "text": "copy θ → θ⁻ every N steps",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 300,
+       "text": "between syncs, the goalposts stay put",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Notice the trade. The target is a little stale on purpose. That staleness isn't a bug. It's the whole mechanism. A little staleness buys a lot of stability.",
+     "do": [
+      {
+       "hl": "L"
+      },
+      {
+       "box": "stale",
+       "x": 150,
+       "y": 330,
+       "w": 500,
+       "h": 85,
+       "text": "a little stale, on purpose",
+       "sub": "staleness is the mechanism, not a bug",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole machine on one board. The agent's experience streams in, one transition after another.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "DQN on one board",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "str",
+       "x": 30,
+       "y": 75,
+       "w": 140,
+       "h": 80,
+       "text": "experience",
+       "sub": "t, t+1, t+2 …",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "buf",
+       "x": 215,
+       "y": 75,
+       "w": 185,
+       "h": 80,
+       "text": "replay buffer",
+       "sub": "(s,a,r,s′) stored",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "str",
+        "buf"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It lands in the replay buffer. A random sample makes a shuffled mini-batch, and the online network trains on it every step.",
+     "do": [
+      {
+       "box": "onl",
+       "x": 550,
+       "y": 75,
+       "w": 220,
+       "h": 80,
+       "text": "online network θ",
+       "sub": "trained every step",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "buf",
+        "onl"
+       ],
+       "label": "random draw",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Off to the side sits the target network, frozen between syncs. It works out the target side of the loss.",
+     "do": [
+      {
+       "box": "tgt",
+       "x": 550,
+       "y": 230,
+       "w": 220,
+       "h": 80,
+       "text": "target network θ⁻",
+       "sub": "frozen between syncs",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "onl",
+        "tgt"
+       ],
+       "label": "copy every N",
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "box": "loss",
+       "x": 30,
+       "y": 230,
+       "w": 370,
+       "h": 80,
+       "text": "loss: (target − online guess)²",
+       "sub": "target from θ⁻, guess from θ",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "tgt",
+        "loss"
+       ],
+       "label": "builds target"
+      }
+     ]
+    },
+    {
+     "say": "Both fixes attack one problem from two angles. Replay settles the data. The frozen copy settles the target.",
+     "do": [
+      {
+       "note": "two",
+       "x": 400,
+       "y": 370,
+       "text": "replay settles the data · the frozen copy settles the target",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "only",
+       "x": 400,
+       "y": 410,
+       "text": "only θ is trained by the gradient — θ⁻ moves only on a sync",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: a six-transition buffer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a worked example with toy numbers. The buffer holds exactly six transitions, numbered in the order they arrived. Number six is the newest.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the buffer: six transitions, in arrival order",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "t0",
+       "x": 40,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "#1",
+       "sub": "(s₁, a, +0.2, s₂)",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "t1",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "#2",
+       "sub": "(s₂, a, −0.1, s₃)",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 530,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "#3",
+       "sub": "(s₃, b, +0.4, s₄)",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 165,
+       "w": 230,
+       "h": 80,
+       "text": "#4",
+       "sub": "(s₄, a, +0.1, s₅)",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "t4",
+       "x": 285,
+       "y": 165,
+       "w": 230,
+       "h": 80,
+       "text": "#5",
+       "sub": "(s₅, b, −0.3, s₆)",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "t5",
+       "x": 530,
+       "y": 165,
+       "w": 230,
+       "h": 80,
+       "text": "#6",
+       "sub": "(s₆, a, +0.5, s₇)",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each one reads: where I was, what I did, what I got, and where I landed. Number four says: in state four, I took action a, earned 0.1, and landed in state five.",
+     "speak": "Each one reads: where I was, what I did, what I got, and where I landed. Number four says: in state four, I took action a, earned nought point one, and landed in state five.",
+     "do": [
+      {
+       "pulse": "t3"
+      },
+      {
+       "note": "rd",
+       "x": 400,
+       "y": 285,
+       "text": "(where I was, what I did, what I got, where I landed)",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Training on them in arrival order would mean the early batches are all about whatever the agent did at the very start.",
+     "do": [
+      {
+       "note": "ord",
+       "x": 400,
+       "y": 320,
+       "text": "in order: early batches all look like the start",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So draw a uniform random batch of three. Say we get numbers five, one and four: a recent one, the oldest one, and one from the middle, mixed in one batch. That's all experience replay is.",
+     "do": [
+      {
+       "pulse": "t4"
+      },
+      {
+       "pulse": "t0"
+      },
+      {
+       "pulse": "t3"
+      },
+      {
+       "box": "mb",
+       "x": 230,
+       "y": 345,
+       "w": 340,
+       "h": 75,
+       "text": "mini-batch: #5, #1, #4",
+       "sub": "drawn at random, not in order",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One target, by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Take transition four. The reward is 0.1, and the discount, gamma, is 0.9.",
+     "speak": "Take transition four. The reward is nought point one, and the discount, gamma, is nought point nine.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "transition #4: (s₄, a, +0.1, s₅)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "r",
+       "x": 40,
+       "y": 75,
+       "w": 200,
+       "h": 80,
+       "text": "reward r",
+       "sub": "0.1",
+       "tone": "green"
+      },
+      {
+       "box": "g",
+       "x": 40,
+       "y": 175,
+       "w": 200,
+       "h": 80,
+       "text": "discount γ",
+       "sub": "0.9",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The frozen target network looks at the next state, state five. It says holding is worth 2.0, and closing is worth 1.2.",
+     "speak": "The frozen target network looks at the next state, state five. It says holding is worth 2 point nought, and closing is worth 1 point two.",
+     "do": [
+      {
+       "box": "h",
+       "x": 300,
+       "y": 75,
+       "w": 200,
+       "h": 80,
+       "text": "Hold (θ⁻)",
+       "sub": "2.0",
+       "tone": "green"
+      },
+      {
+       "box": "c",
+       "x": 300,
+       "y": 175,
+       "w": 200,
+       "h": 80,
+       "text": "Close (θ⁻)",
+       "sub": "1.2",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The target takes the best of those, so 2.0. Your turn. The target is the reward plus gamma times that best value. What number do you get? Pause and work it out.",
+     "speak": "The target takes the best of those, so 2 point nought. Your turn. The target is the reward plus gamma times that best value. What number do you get? Pause and work it out.",
+     "ask": {
+      "q": "Reward 0.1, discount 0.9, best next value 2.0. What is the target?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "mx",
+       "x": 560,
+       "y": 125,
+       "w": 200,
+       "h": 80,
+       "text": "best",
+       "sub": "2.0",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "h",
+        "mx"
+       ],
+       "tone": "amber"
+      },
+      {
+       "dim": "c"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 320,
+       "size": 34,
+       "parts": [
+        [
+         "target = ",
+         "l"
+        ],
+        [
+         "0.1",
+         "r",
+         "green"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.9",
+         "g",
+         "purple"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "2.0",
+         "b",
+         "amber"
+        ],
+        [
+         " = ",
+         "q",
+         null,
+         true
+        ],
+        [
+         "1.9",
+         "ans",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "0.9 times 2.0 is 1.8. Add the reward of 0.1, and the target is 1.9.",
+     "speak": "nought point nine times 2 point nought is 1 point eight. Add the reward of nought point one, and the target is 1 point nine.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "q",
+        "ans"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "ans",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "0.9 × 2.0 = 1.8,  then + 0.1  →  1.9",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Against the online guess",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the online network, the one being trained, gives its current guess for state four and action a. It says 1.6.",
+     "speak": "Now the online network, the one being trained, gives its current guess for state four and action a. It says 1 point six.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "target vs the online network's guess",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "tg",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 85,
+       "text": "target (from θ⁻)",
+       "sub": "1.9",
+       "tone": "amber"
+      },
+      {
+       "box": "og",
+       "x": 440,
+       "y": 80,
+       "w": 300,
+       "h": 85,
+       "text": "online guess (θ)",
+       "sub": "1.6",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The gap is 1.9 minus 1.6, so 0.3. Squared, that's 0.09. That's this transition's share of the loss.",
+     "speak": "The gap is 1 point nine minus 1 point six, so nought point three. Squared, that's nought point nought nine. That's this transition's share of the loss.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 235,
+       "size": 36,
+       "parts": [
+        [
+         "(1.9 − 1.6)²",
+         "a"
+        ],
+        [
+         " = ",
+         "b"
+        ],
+        [
+         "0.3²",
+         "c"
+        ],
+        [
+         " = ",
+         "d"
+        ],
+        [
+         "0.09",
+         "ans",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "ans",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Gradient descent nudges theta to shrink that 0.09. But here's the key point. The 1.9 came from theta minus, not theta.",
+     "speak": "Gradient descent nudges theta to shrink that nought point nought nine. But here's the key point. The 1 point nine came from theta minus, not theta.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "k",
+       "x": 110,
+       "y": 290,
+       "w": 580,
+       "h": 70,
+       "text": "nudge θ to shrink 0.09 · the 1.9 used θ⁻",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If the target had used the online network's own guess for state five, the 1.9 would be out of date before the update even finished. The frozen copy only catches up at the next sync.",
+     "speak": "If the target had used the online network's own guess for state five, the 1 point nine would be out of date before the update even finished. The frozen copy only catches up at the next sync.",
+     "do": [
+      {
+       "note": "st",
+       "x": 400,
+       "y": 395,
+       "text": "built from θ, the 1.9 would be stale before the step ends",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Move the goalposts once",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's see how far one sync can move things. At the next sync, the target network changes its view of state five. Closing rises to 2.5. Holding stays at 2.0. The online guess is still 1.6.",
+     "speak": "Let's see how far one sync can move things. At the next sync, the target network changes its view of state five. Closing rises to 2 point five. Holding stays at 2 point nought. The online guess is still 1 point six.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "at the next sync: Close rises to 2.5",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "h",
+       "x": 40,
+       "y": 75,
+       "w": 220,
+       "h": 80,
+       "text": "Hold (θ⁻)",
+       "sub": "2.0",
+       "tone": "green"
+      },
+      {
+       "box": "c",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 80,
+       "text": "Close (θ⁻)",
+       "sub": "1.2 → 2.5",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "o",
+       "x": 540,
+       "y": 75,
+       "w": 220,
+       "h": 80,
+       "text": "online guess",
+       "sub": "1.6",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What is the squared error now? Remember, the target uses the best action. Pause and work it out.",
+     "ask": {
+      "q": "Close rises to 2.5, Hold stays 2.0, online guess 1.6, reward 0.1, discount 0.9. What is the squared error?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "hint",
+       "x": 400,
+       "y": 195,
+       "text": "target = 0.1 + 0.9 × (the best value) · then (target − 1.6)²",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The best action switches to closing, at 2.5. So the target is 0.1 plus 0.9 times 2.5, which is 2.35. The gap is 0.75, and squared that's 0.5625.",
+     "speak": "The best action switches to closing, at 2 point five. So the target is nought point one plus nought point nine times 2 point five, which is 2 point three five. The gap is nought point seven five, and squared that's nought point five six two five.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 265,
+       "size": 28,
+       "parts": [
+        [
+         "0.1 + 0.9 × 2.5 = ",
+         "a"
+        ],
+        [
+         "2.35",
+         "t",
+         "amber"
+        ],
+        [
+         "   →   ",
+         "b"
+        ],
+        [
+         "(2.35 − 1.6)² = ",
+         "c"
+        ],
+        [
+         "0.5625",
+         "ans",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": [
+        "t",
+        "ans"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's more than six times the old 0.09. One change in the target network moved the goalposts a long way. That's exactly why it changes only every N steps, not after every single step.",
+     "speak": "That's more than six times the old nought point nought nine. One change in the target network moved the goalposts a long way. That's exactly why it changes only every N steps, not after every single step.",
+     "do": [
+      {
+       "box": "x6",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 85,
+       "text": "0.09  →  0.5625 · over 6× bigger",
+       "sub": "so the target moves only every N steps",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with new numbers. The reward is minus 0.3, and gamma is 0.95. The frozen network says hold 1.4 and close 1.8. The online network says 1.2.",
+     "speak": "Your turn, with new numbers. The reward is minus nought point three, and gamma is nought point nine five. The frozen network says hold 1 point four and close 1 point eight. The online network says 1 point two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn · round 1",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "in",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "r = −0.3 · γ = 0.95 · Hold 1.4 · Close 1.8 · online 1.2",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The best value is 1.8, so the target is minus 0.3 plus 0.95 times 1.8, which is 1.41. What is the squared error? Pause and work it out.",
+     "speak": "The best value is 1 point eight, so the target is minus nought point three plus nought point nine five times 1 point eight, which is 1 point four one. What is the squared error? Pause and work it out.",
+     "ask": {
+      "q": "Target 1.41, online guess 1.2. What is the squared error?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "−0.3 + 0.95 × 1.8 = ",
+         "a"
+        ],
+        [
+         "1.41",
+         "t",
+         "amber"
+        ],
+        [
+         "   →   (1.41 − 1.2)² = ",
+         "c"
+        ],
+        [
+         "?",
+         "q",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The gap is 0.21. Squared, it's 0.0441.",
+     "speak": "The gap is nought point two one. Squared, it's nought point nought four four one.",
+     "do": [
+      {
+       "hide": "e"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "−0.3 + 0.95 × 1.8 = ",
+         "a"
+        ],
+        [
+         "1.41",
+         "t",
+         "amber"
+        ],
+        [
+         "   →   (1.41 − 1.2)² = ",
+         "c"
+        ],
+        [
+         "0.0441",
+         "q",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two more, for practice. With reward 0.2, gamma 0.9, hold 0.8, close 0.5 and online 0.7, the best value is 0.8, the target 0.92, and the squared error 0.0484.",
+     "speak": "Two more, for practice. With reward nought point two, gamma nought point nine, hold nought point eight, close nought point five and online nought point seven, the best value is nought point eight, the target nought point nine two, and the squared error nought point nought four eight four.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 75,
+       "text": "round 2: best 0.8 · target 0.92 · error 0.0484",
+       "sub": "r 0.2 · γ 0.9 · Hold 0.8 · Close 0.5 · online 0.7",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And with reward 0.5, gamma 0.99, hold minus 0.5, close 0.3 and online 0.6, the best is 0.3, the target 0.797, and the error about 0.0388.",
+     "speak": "And with reward nought point five, gamma nought point nine nine, hold minus nought point five, close nought point three and online nought point six, the best is nought point three, the target nought point seven nine seven, and the error about nought point nought three eight eight.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 335,
+       "w": 720,
+       "h": 75,
+       "text": "round 3: best 0.3 · target 0.797 · error ≈ 0.0388",
+       "sub": "r 0.5 · γ 0.99 · Hold −0.5 · Close 0.3 · online 0.6",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A rich state, and a bigger risk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to markets. Picture a state of thirty-odd inputs: volatility over a few windows, momentum and mean-reversion signals, a cross-asset correlation, time of day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a state no table could ever hold",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "st",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "~30 inputs: vol windows · momentum · mean reversion",
+       "sub": "cross-asset correlation · time of day · session",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A table would have to see each near-unique combination before it had any opinion at all. A deep Q-network can give a reasonable estimate for a state it has never seen exactly, as long as it resembles ones it trained on.",
+     "speak": "A table would have to see each near-unique combination before it had any opinion at all. A deep Q network can give a reasonable estimate for a state it has never seen exactly, as long as it resembles ones it trained on.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 80,
+       "text": "table",
+       "sub": "no opinion until seen exactly",
+       "tone": "red"
+      },
+      {
+       "box": "nw",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 80,
+       "text": "network",
+       "sub": "an estimate for similar states",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the honest part. Reinforcement learning is an optimiser, not a trading strategy. It will faithfully optimise whatever reward and simulated market you hand it. Does swapping the table for a network make that risk bigger or smaller? Pause and decide.",
+     "ask": {
+      "q": "Does swapping a Q-table for a neural network make a bad reward or an unrealistic simulator a bigger risk, or a smaller one?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "opt",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 70,
+       "text": "an optimiser, not a strategy: it optimises what you hand it",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Bigger, not smaller. A network has millions of weights instead of a few table cells. You can read a table cell, but you usually can't see how a network will behave on an unseen state. More moving parts and less visibility make a solved-looking backtest harder to trust.",
+     "do": [
+      {
+       "box": "big",
+       "x": 140,
+       "y": 355,
+       "w": 520,
+       "h": 80,
+       "text": "bigger risk, not smaller",
+       "sub": "more complexity · less you can inspect",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A menu or a dial?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where does DQN fit? It's a value-based method. At every target it still takes the max over actions, just like table Q-learning.",
+     "speak": "Where does D Q N fit? It's a value-based method. At every target it still takes the max over actions, just like table Q learning.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "value-based: it still needs the max",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "max",
+         "mx",
+         "amber"
+        ],
+        [
+         " over a′ of ",
+         "o"
+        ],
+        [
+         "Q(s′,a′;θ⁻)",
+         "q",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Over a small menu, that's trivial. Buy, hold, sell: three network outputs, take the biggest. That's what DQN was built for.",
+     "speak": "Over a small menu, that's trivial. Buy, hold, sell: three network outputs, take the biggest. That's what D Q N was built for.",
+     "do": [
+      {
+       "box": "menu",
+       "x": 40,
+       "y": 150,
+       "w": 340,
+       "h": 100,
+       "text": "a menu: buy · hold · sell",
+       "sub": "max = pick the biggest of 3",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose the action is a position size, any number on a dial. What goes wrong with that max? Pause and decide.",
+     "ask": {
+      "q": "If the action is any position size on a continuous dial, what goes wrong with the max over actions?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "dial",
+       "x": 420,
+       "y": 150,
+       "w": 340,
+       "h": 100,
+       "text": "a dial: any position size",
+       "sub": "max = … ?",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "There's no finite list to scan any more. The max becomes its own optimisation problem, at every single decision. That's why the policy gradient and actor-critic lesson exists. Those methods train the policy directly, and never need that max.",
+     "do": [
+      {
+       "sub": "dial",
+       "text": "max = a new search, every step"
+      },
+      {
+       "box": "pg",
+       "x": 420,
+       "y": 288,
+       "w": 340,
+       "h": 72,
+       "text": "policy gradients, actor-critic",
+       "sub": "optimise the policy directly",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "dial",
+        "pg"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the two families aren't rivals. Value-based ones, like DQN and its descendants, suit small menus. Policy-based ones, like actor-critic and PPO, suit continuous actions. It's a question of the action's shape.",
+     "speak": "So the two families aren't rivals. Value-based ones, like D Q N and its descendants, suit small menus. Policy-based ones, like actor-critic and P P O, suit continuous actions. It's a question of the action's shape.",
+     "do": [
+      {
+       "note": "sh",
+       "x": 400,
+       "y": 395,
+       "text": "small menu → value-based · continuous dial → policy-based",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where DQN quietly goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four pitfalls. One: skipping the target network because it trains faster. Copying the weights across every single step removes the whole fix and brings back the moving target.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four pitfalls",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 95,
+       "text": "1 · sync every step",
+       "sub": "brings the moving target back",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: a buffer that's too small. If it only holds the last few hundred transitions, it's still all recent, look-alike experience. And prioritised replay, which samples surprising transitions more often, needs a correction called importance weighting, or it adds a new bias.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 95,
+       "text": "2 · a tiny buffer",
+       "sub": "prioritised? needs weights",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: the max over noisy estimates runs high, as we saw last lesson. A network doesn't fix that, and it's harder to spot. Double DQN exists to split choosing the action from scoring it.",
+     "speak": "Three: the max over noisy estimates runs high, as we saw last lesson. A network doesn't fix that, and it's harder to spot. Double D Q N exists to split choosing the action from scoring it.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 95,
+       "text": "3 · the max runs high",
+       "sub": "harder to see · Double DQN",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: treating a high simulated reward as proof. A high score in a backtest only shows it optimised that reward, inside that simulator. Using a network doesn't make that less true.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 95,
+       "text": "4 · a high backtest score",
+       "sub": "proves only: it fit that simulator",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 340,
+       "text": "the staleness and the shuffling are the mechanism — don't remove them",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: sync every step?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill, made up for practice, not a real episode. A colleague's DQN chooses buy, hold or sell from thirty market features. Training swings wildly: the loss falls, jumps, then falls again.",
+     "speak": "A drill, made up for practice, not a real episode. A colleague's D Q N chooses buy, hold or sell from thirty market features. Training swings wildly: the loss falls, jumps, then falls again.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "drill: an illustrative research meeting",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "sit",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 75,
+       "text": "buy / hold / sell · 30 features",
+       "sub": "the loss falls, jumps, falls again",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They propose two speed-ups. Copy the online weights into the target network after every step. And shrink the buffer to the last few hundred transitions, so it only holds fresh data.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 85,
+       "text": "sync every step",
+       "sub": "\"fresher targets\"",
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 85,
+       "text": "tiny, fresh buffer",
+       "sub": "\"fresher data\"",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both undo the fixes. Syncing every step brings back the moving target. A tiny buffer is all near-identical recent transitions, so replay no longer decorrelates anything.",
+     "do": [
+      {
+       "cross": "a"
+      },
+      {
+       "cross": "b"
+      },
+      {
+       "note": "both",
+       "x": 400,
+       "y": 285,
+       "text": "both bring back the instability the fixes exist to stop",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A better answer: keep a periodic sync and a large buffer sampled at random. If anything, sync less often. Then check the reward and the simulator before chasing speed.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 85,
+       "text": "keep: periodic sync · big random buffer",
+       "sub": "then check the reward and the simulator",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? Nothing yet, because nothing has been tested. The evidence ledger has no entry for deep Q-networks, or any reinforcement learning method.",
+     "speak": "What has this desk found? Nothing yet, because nothing has been tested. The evidence ledger has no entry for deep Q networks, or any reinforcement learning method.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 80,
+       "text": "no ledger entry",
+       "sub": "not tested here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson calls itself a concept page: explained here, not built or tested in this repo. That still holds. The code has no DQN, and a written plan for a related method, PPO, has never been run.",
+     "speak": "The lesson calls itself a concept page: explained here, not built or tested in this repo. That still holds. The code has no D Q N, and a written plan for a related method, P P O, has never been run.",
+     "do": [
+      {
+       "box": "lab",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "lesson: “concept only”",
+       "sub": "still accurate",
+       "tone": "green"
+      },
+      {
+       "box": "ppo",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "a PPO plan exists",
+       "sub": "a plan, nothing run",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So treat everything in this class as how the method works, not as evidence that it finds an edge. Description, not advice.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 340,
+       "text": "how the method works, not evidence of an edge",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. When the state is too rich for a table, a neural network replaces it. It generalises to similar states, but it can also be confidently wrong.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 85,
+       "text": "a network replaces the table",
+       "sub": "generalises · can be confidently wrong",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The loss is the old Q-learning target, squared against the network's guess, and shrunk by gradient descent. Two fixes keep it stable. Replay shuffles the data, and a frozen target network holds the goalposts still.",
+     "speak": "The loss is the old Q learning target, squared against the network's guess, and shrunk by gradient descent. Two fixes keep it stable. Replay shuffles the data, and a frozen target network holds the goalposts still.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 85,
+       "text": "(r + γ·max Q(s′,a′;θ⁻) − Q(s,a;θ))²",
+       "sub": "replay shuffles the data · θ⁻ holds the target still",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it needs more doubt, not less. It's an optimiser, it suits small menus of actions, and a backtest score proves only that it fit the simulator.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 85,
+       "text": "more doubt, not less",
+       "sub": "an optimiser · small menus · a score proves only the fit",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and three practice rounds. For when the action is a size, not a menu, see the policy gradients lesson. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: live calculator, practice rounds · see also: Policy Gradients",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

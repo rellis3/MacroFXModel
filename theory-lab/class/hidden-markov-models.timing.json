@@ -1,0 +1,2053 @@
+{
+ "slug": "hidden-markov-models",
+ "hash": "bcf0ed5e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1172.004,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.053,
+     "Here's a secret about trading rules."
+    ],
+    [
+     5.333,
+     10.56,
+     "A huge number of them are quietly a bet on the regime: the kind of market we're in right now."
+    ]
+   ],
+   "end": 10.56
+  },
+  {
+   "start": 11.31,
+   "sents": [
+    [
+     11.31,
+     14.361,
+     "A trend-following rule makes sense only in a trend."
+    ],
+    [
+     14.641,
+     17.649,
+     "In a choppy, back-and-forth stretch, it bleeds money."
+    ]
+   ],
+   "end": 17.649
+  },
+  {
+   "start": 18.399,
+   "sents": [
+    [
+     18.399,
+     23.263,
+     "A mean-reversion rule, which bets on price coming back to the middle, is the mirror image."
+    ],
+    [
+     23.543,
+     26.252,
+     "It works in chop and bleeds in a trend."
+    ]
+   ],
+   "end": 26.252
+  },
+  {
+   "start": 27.002,
+   "sents": [
+    [
+     27.002,
+     29.242,
+     "Markets don't announce their regime."
+    ],
+    [
+     29.522,
+     34.45,
+     "This desk's classifyRegime and dayTypeScore use hand-set thresholds instead."
+    ],
+    [
+     34.73,
+     40.063,
+     "For example: volatility above one and a half times its 20-day average means turbulent."
+    ]
+   ],
+   "end": 40.063
+  },
+  {
+   "start": 40.813,
+   "sents": [
+    [
+     40.813,
+     44.397,
+     "A hidden Markov model, or HMM, takes a different route."
+    ],
+    [
+     44.677,
+     50.523,
+     "It treats the regime as hidden, something to infer from the data, with an honest probability attached."
+    ]
+   ],
+   "end": 50.523
+  },
+  {
+   "start": 51.823,
+   "sents": [
+    [
+     51.823,
+     54.127,
+     "Here's the picture to keep in mind."
+    ],
+    [
+     54.407,
+     60.081,
+     "A friend in another city texts you a photo of a stranger every day, but never tells you the weather."
+    ]
+   ],
+   "end": 60.081
+  },
+  {
+   "start": 60.831,
+   "sents": [
+    [
+     60.831,
+     64.949,
+     "Some days the stranger wears a heavy coat, other days a t-shirt."
+    ],
+    [
+     65.229,
+     67.959,
+     "The weather is the hidden state: you never see it."
+    ],
+    [
+     68.239,
+     72.421,
+     "The clothes are the emission: what the weather produces, and what you do see."
+    ]
+   ],
+   "end": 72.421
+  },
+  {
+   "start": 73.171,
+   "sents": [
+    [
+     73.171,
+     75.155,
+     "Two things make this solvable."
+    ],
+    [
+     75.435,
+     79.744,
+     "First, weather is sticky: cold yesterday probably means cold today."
+    ],
+    [
+     80.024,
+     81.624,
+     "It doesn't teleport."
+    ]
+   ],
+   "end": 81.624
+  },
+  {
+   "start": 82.374,
+   "sents": [
+    [
+     82.374,
+     84.827,
+     "Second, the clothes are a clue, not proof."
+    ],
+    [
+     85.107,
+     89.203,
+     "A coat is likelier on a cold day, but someone might simply overdress."
+    ]
+   ],
+   "end": 89.203
+  },
+  {
+   "start": 89.953,
+   "sents": [
+    [
+     89.953,
+     95.756,
+     "Now swap the weather for the market's regime, trending or choppy, and the clothes for each day's return."
+    ],
+    [
+     96.036,
+     97.871,
+     "That's the trading version."
+    ]
+   ],
+   "end": 97.871
+  },
+  {
+   "start": 99.171,
+   "sents": [
+    [
+     99.171,
+     101.475,
+     "We'll build the model in three layers."
+    ],
+    [
+     101.755,
+     106.064,
+     "Layer one is a plain Markov chain: one state per day, from a short list."
+    ],
+    [
+     106.344,
+     108.627,
+     "Here, just two: trending or choppy."
+    ]
+   ],
+   "end": 108.627
+  },
+  {
+   "start": 109.377,
+   "sents": [
+    [
+     109.377,
+     112.406,
+     "The one big assumption is the Markov property."
+    ],
+    [
+     112.686,
+     114.841,
+     "Let's build it a piece at a time."
+    ]
+   ],
+   "end": 114.841
+  },
+  {
+   "start": 115.591,
+   "sents": [
+    [
+     115.591,
+     117.98,
+     "S t is the state on day t."
+    ],
+    [
+     118.26,
+     123.188,
+     "On the left is the chance of tomorrow's state, given the whole history of states before it."
+    ]
+   ],
+   "end": 123.188
+  },
+  {
+   "start": 123.938,
+   "sents": [
+    [
+     123.938,
+     126.861,
+     "On the right, the chance given only today's state."
+    ],
+    [
+     127.141,
+     130.191,
+     "The equals sign says the two are exactly the same."
+    ],
+    [
+     130.471,
+     133.607,
+     "Once you know today, everything earlier adds nothing."
+    ]
+   ],
+   "end": 133.607
+  },
+  {
+   "start": 134.357,
+   "sents": [
+    [
+     134.357,
+     137.429,
+     "Like guessing tomorrow's weather from today's alone."
+    ],
+    [
+     137.709,
+     143.021,
+     "Real markets may have a longer memory, but this simplification is what makes the maths solvable."
+    ]
+   ],
+   "end": 143.021
+  },
+  {
+   "start": 144.321,
+   "sents": [
+    [
+     144.321,
+     145.495,
+     "Layer two."
+    ],
+    [
+     145.775,
+     150.404,
+     "Put every one-step chance into one table, called the transition matrix, A."
+    ]
+   ],
+   "end": 150.404
+  },
+  {
+   "start": 151.154,
+   "sents": [
+    [
+     151.154,
+     155.741,
+     "Read A i j as: in state i today, the chance of state j tomorrow."
+    ],
+    [
+     156.021,
+     158.495,
+     "Rows are today; columns are tomorrow."
+    ]
+   ],
+   "end": 158.495
+  },
+  {
+   "start": 159.245,
+   "sents": [
+    [
+     159.245,
+     162.147,
+     "The diagonal holds the chances of staying put."
+    ],
+    [
+     162.427,
+     164.859,
+     "That's how sticky each regime is."
+    ],
+    [
+     165.139,
+     167.955,
+     "The other two cells say how often it switches."
+    ]
+   ],
+   "end": 167.955
+  },
+  {
+   "start": 168.705,
+   "sents": [
+    [
+     168.705,
+     171.521,
+     "Near one means a slow, persistent regime."
+    ],
+    [
+     171.801,
+     176.323,
+     "For two states, near one half means a daily coin flip, with no persistence."
+    ]
+   ],
+   "end": 176.323
+  },
+  {
+   "start": 177.073,
+   "sents": [
+    [
+     177.073,
+     179.569,
+     "A question from the lesson's self-test."
+    ],
+    [
+     179.849,
+     182.537,
+     "Every row of this table must add up to one."
+    ],
+    [
+     182.817,
+     184.588,
+     "The columns don't have to."
+    ],
+    [
+     184.868,
+     185.935,
+     "Why not?"
+    ],
+    [
+     186.215,
+     187.836,
+     "Pause and decide."
+    ]
+   ],
+   "end": 187.836,
+   "ask": {
+    "q": "Why must every row of A sum to 1, but not every column?",
+    "at": 187.836,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 195.136,
+   "sents": [
+    [
+     195.136,
+     199.104,
+     "Each row is a complete list of where you can go next from today's state."
+    ],
+    [
+     199.384,
+     202.477,
+     "You have to go somewhere, even if it's back where you were."
+    ],
+    [
+     202.757,
+     204.784,
+     "So the row adds up to one."
+    ]
+   ],
+   "end": 204.784
+  },
+  {
+   "start": 205.534,
+   "sents": [
+    [
+     205.534,
+     208.521,
+     "A column is the chance of arriving at one state."
+    ],
+    [
+     208.801,
+     214.795,
+     "Nothing forces those to total one, because arrivals depend on how often you were in each starting state."
+    ]
+   ],
+   "end": 214.795
+  },
+  {
+   "start": 215.545,
+   "sents": [
+    [
+     215.545,
+     219.492,
+     "Now the lesson's worked example: made up but sensible, not fitted."
+    ],
+    [
+     219.772,
+     225.724,
+     "Trending stays trending with chance 0.70, and flips to choppy with 0.30."
+    ]
+   ],
+   "end": 225.724
+  },
+  {
+   "start": 226.474,
+   "sents": [
+    [
+     226.474,
+     231.871,
+     "Choppy stays choppy with 0.85, and flips to trending with 0.15."
+    ],
+    [
+     232.151,
+     234.733,
+     "Both rows sum to one, as they must."
+    ]
+   ],
+   "end": 234.733
+  },
+  {
+   "start": 235.483,
+   "sents": [
+    [
+     235.483,
+     238.299,
+     "Notice that choppy is the stickier regime."
+    ],
+    [
+     238.579,
+     244.979,
+     "For currencies that's a sensible prior: range-bound trading is the common baseline, and real trends are rarer."
+    ]
+   ],
+   "end": 244.979
+  },
+  {
+   "start": 246.279,
+   "sents": [
+    [
+     246.279,
+     248.988,
+     "A question in the spirit of the self-test."
+    ],
+    [
+     249.268,
+     252.639,
+     "Trending stays put with chance 0.70 a day."
+    ],
+    [
+     252.919,
+     255.713,
+     "On average, how many days does a trend last?"
+    ],
+    [
+     255.993,
+     257.615,
+     "Pause and decide."
+    ]
+   ],
+   "end": 257.615,
+   "ask": {
+    "q": "Trending stays put with chance 0.70 a day. How many days does a trend last on average?",
+    "at": 257.615,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 264.365,
+   "sents": [
+    [
+     264.365,
+     265.581,
+     "Build it up."
+    ],
+    [
+     265.861,
+     271.023,
+     "A spell of exactly k days means staying k minus one times, then leaving once."
+    ]
+   ],
+   "end": 271.023
+  },
+  {
+   "start": 271.773,
+   "sents": [
+    [
+     271.773,
+     273.715,
+     "Times the chance of leaving."
+    ],
+    [
+     273.995,
+     276.853,
+     "This shape is called a geometric distribution."
+    ],
+    [
+     277.133,
+     281.677,
+     "A one-day spell is the most likely, and each longer spell is steadily rarer."
+    ]
+   ],
+   "end": 281.677
+  },
+  {
+   "start": 282.427,
+   "sents": [
+    [
+     282.427,
+     286.886,
+     "The average of a geometric spell is simple: one over the chance of leaving."
+    ]
+   ],
+   "end": 286.886
+  },
+  {
+   "start": 287.636,
+   "sents": [
+    [
+     287.636,
+     291.753,
+     "Trending: one over 0.30, about 3.3 days."
+    ],
+    [
+     292.033,
+     296.193,
+     "Choppy: one over 0.15, about 6.7 days."
+    ],
+    [
+     296.473,
+     298.799,
+     "Choppy lasts about twice as long."
+    ]
+   ],
+   "end": 298.799
+  },
+  {
+   "start": 299.549,
+   "sents": [
+    [
+     299.549,
+     306.781,
+     "So the table already tells you something concrete and checkable about how long regimes last, before you've looked at a single return."
+    ]
+   ],
+   "end": 306.781
+  },
+  {
+   "start": 308.081,
+   "sents": [
+    [
+     308.081,
+     312.646,
+     "Next: over a very long run, what share of days does the chain spend in each state?"
+    ],
+    [
+     312.926,
+     315.934,
+     "That's called the stationary distribution, pi star."
+    ]
+   ],
+   "end": 315.934
+  },
+  {
+   "start": 316.684,
+   "sents": [
+    [
+     316.684,
+     319.201,
+     "For two states there's a direct formula."
+    ],
+    [
+     319.481,
+     322.788,
+     "Call a the chance of leaving trending, 0.30."
+    ],
+    [
+     323.068,
+     326.375,
+     "Call b the chance of leaving choppy, 0.15."
+    ]
+   ],
+   "end": 326.375
+  },
+  {
+   "start": 327.125,
+   "sents": [
+    [
+     327.125,
+     332.053,
+     "So trending's share is 0.15 over 0.45, about a third."
+    ],
+    [
+     332.333,
+     334.509,
+     "Choppy gets the other two thirds."
+    ]
+   ],
+   "end": 334.509
+  },
+  {
+   "start": 335.259,
+   "sents": [
+    [
+     335.259,
+     338.693,
+     "The check: the state you leave more often, you spend less time in."
+    ],
+    [
+     338.973,
+     342.877,
+     "Trending leaves 30% of the time, so it gets the smaller share."
+    ]
+   ],
+   "end": 342.877
+  },
+  {
+   "start": 343.627,
+   "sents": [
+    [
+     343.627,
+     345.995,
+     "Now predict, as the lesson asks."
+    ],
+    [
+     346.275,
+     352.227,
+     "Keep stay-trending at 0.70, but make chop stickier: stay-choppy at 0.95."
+    ],
+    [
+     352.507,
+     355.43,
+     "What share of the time is the market choppy now?"
+    ],
+    [
+     355.71,
+     357.331,
+     "Pause and decide."
+    ]
+   ],
+   "end": 357.331,
+   "ask": {
+    "q": "Stay trending 0.70, stay choppy 0.95: what share of the time is the market choppy?",
+    "at": 357.331,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 364.081,
+   "sents": [
+    [
+     364.081,
+     366.513,
+     "About 85.7%."
+    ],
+    [
+     366.793,
+     373.279,
+     "Leaving choppy is now 0.05, so the choppy share is 0.30 over 0.35."
+    ],
+    [
+     373.559,
+     377.761,
+     "And a chop spell now lasts one over 0.05: twenty days."
+    ]
+   ],
+   "end": 377.761
+  },
+  {
+   "start": 378.511,
+   "sents": [
+    [
+     378.511,
+     385.381,
+     "A small change on the diagonal, from 0.85 to 0.95, tripled the length of a choppy spell."
+    ],
+    [
+     385.661,
+     388.306,
+     "Near one, small changes matter a lot."
+    ]
+   ],
+   "end": 388.306
+  },
+  {
+   "start": 389.606,
+   "sents": [
+    [
+     389.606,
+     393.019,
+     "An HMM adds one twist: you can't see the state."
+    ],
+    [
+     393.299,
+     398.227,
+     "Each day the hidden state emits an observation, O t, such as that day's return."
+    ]
+   ],
+   "end": 398.227
+  },
+  {
+   "start": 398.977,
+   "sents": [
+    [
+     398.977,
+     406.209,
+     "The standard choice for returns is a bell curve, a Gaussian, with its own mean, mu, and its own variance, sigma squared, for each state."
+    ]
+   ],
+   "end": 406.209
+  },
+  {
+   "start": 406.959,
+   "sents": [
+    [
+     406.959,
+     413.359,
+     "In the lesson's example, trending days drift up a little, about 0.04% a day, with less noise."
+    ],
+    [
+     413.639,
+     416.455,
+     "Choppy days sit near zero, with more noise."
+    ]
+   ],
+   "end": 416.455
+  },
+  {
+   "start": 417.205,
+   "sents": [
+    [
+     417.205,
+     419.36,
+     "Look how little the centres differ."
+    ],
+    [
+     419.64,
+     423.8,
+     "In this set-up, what really tells the two apart is the width: the noise."
+    ],
+    [
+     424.08,
+     426.725,
+     "Keep that in mind for our tests at the end."
+    ]
+   ],
+   "end": 426.725
+  },
+  {
+   "start": 427.475,
+   "sents": [
+    [
+     427.475,
+     431.55,
+     "So one return is like one photo of a coat: a hint, not proof."
+    ]
+   ],
+   "end": 431.55
+  },
+  {
+   "start": 432.85,
+   "sents": [
+    [
+     432.85,
+     436.839,
+     "Put the layers together and the whole model is one bundle, called theta."
+    ]
+   ],
+   "end": 436.839
+  },
+  {
+   "start": 437.589,
+   "sents": [
+    [
+     437.589,
+     442.197,
+     "A, the transition matrix: how the hidden state moves from one day to the next."
+    ]
+   ],
+   "end": 442.197
+  },
+  {
+   "start": 442.947,
+   "sents": [
+    [
+     442.947,
+     447.875,
+     "Pi, the starting odds: where the chain is likely to begin, before any data comes in."
+    ]
+   ],
+   "end": 447.875
+  },
+  {
+   "start": 448.625,
+   "sents": [
+    [
+     448.625,
+     454.279,
+     "And the emission settings, a mean and a variance per state: what each state looks like once you can see it."
+    ]
+   ],
+   "end": 454.279
+  },
+  {
+   "start": 455.029,
+   "sents": [
+    [
+     455.029,
+     457.973,
+     "One more choice is yours: N, the number of states."
+    ],
+    [
+     458.253,
+     461.303,
+     "Two, or three with a high-volatility crisis state."
+    ]
+   ],
+   "end": 461.303
+  },
+  {
+   "start": 462.603,
+   "sents": [
+    [
+     462.603,
+     467.211,
+     "Here's a simulated market built from this model: a hundred days of returns."
+    ],
+    [
+     467.491,
+     469.219,
+     "Some days are quiet."
+    ],
+    [
+     469.499,
+     470.907,
+     "Some are noisy."
+    ]
+   ],
+   "end": 470.907
+  },
+  {
+   "start": 471.657,
+   "sents": [
+    [
+     471.657,
+     474.26,
+     "This is all you ever get in real data."
+    ],
+    [
+     474.54,
+     476.439,
+     "No labels, no colours."
+    ],
+    [
+     476.719,
+     478.063,
+     "Just the line."
+    ]
+   ],
+   "end": 478.063
+  },
+  {
+   "start": 478.813,
+   "sents": [
+    [
+     478.813,
+     480.583,
+     "Now let's lift the curtain."
+    ],
+    [
+     480.863,
+     484.746,
+     "The blue bands are the days the simulation was secretly trending."
+    ],
+    [
+     485.026,
+     486.861,
+     "Everything else was choppy."
+    ]
+   ],
+   "end": 486.861
+  },
+  {
+   "start": 487.611,
+   "sents": [
+    [
+     487.611,
+     489.275,
+     "That's the inference problem."
+    ],
+    [
+     489.555,
+     494.589,
+     "Given only the line, how confident can you be about which hidden state produced each stretch?"
+    ]
+   ],
+   "end": 494.589
+  },
+  {
+   "start": 495.889,
+   "sents": [
+    [
+     495.889,
+     502.161,
+     "Nearly all practical use of an HMM comes down to three questions, each with its own classic tool."
+    ]
+   ],
+   "end": 502.161
+  },
+  {
+   "start": 502.911,
+   "sents": [
+    [
+     502.911,
+     504.597,
+     "One, evaluation."
+    ],
+    [
+     504.877,
+     507.735,
+     "How believable is this whole story overall?"
+    ],
+    [
+     508.015,
+     510.383,
+     "The tool is the forward algorithm."
+    ]
+   ],
+   "end": 510.383
+  },
+  {
+   "start": 511.133,
+   "sents": [
+    [
+     511.133,
+     512.563,
+     "Two, decoding."
+    ],
+    [
+     512.843,
+     516.256,
+     "What's the single most likely thing that happened, day by day?"
+    ],
+    [
+     516.536,
+     518.392,
+     "The tool is Viterbi."
+    ]
+   ],
+   "end": 518.392
+  },
+  {
+   "start": 519.142,
+   "sents": [
+    [
+     519.142,
+     520.443,
+     "Three, learning."
+    ],
+    [
+     520.723,
+     523.219,
+     "I don't even know the rules of the game yet."
+    ],
+    [
+     523.499,
+     525.718,
+     "Can you work them out just by watching?"
+    ],
+    [
+     525.998,
+     527.918,
+     "The tool is Baum-Welch."
+    ]
+   ],
+   "end": 527.918
+  },
+  {
+   "start": 529.218,
+   "sents": [
+    [
+     529.218,
+     533.847,
+     "Evaluation asks: how likely is the whole observed sequence, given the model?"
+    ],
+    [
+     534.127,
+     537.071,
+     "It's written P of O one to T, given theta."
+    ]
+   ],
+   "end": 537.071
+  },
+  {
+   "start": 537.821,
+   "sents": [
+    [
+     537.821,
+     542.024,
+     "The trouble is the number of hidden paths that could have produced the same data."
+    ],
+    [
+     542.304,
+     545.44,
+     "Here are two states per day, and every route between them."
+    ]
+   ],
+   "end": 545.44
+  },
+  {
+   "start": 546.19,
+   "sents": [
+    [
+     546.19,
+     549.795,
+     "With two states, each extra day doubles the number of paths."
+    ],
+    [
+     550.075,
+     552.571,
+     "Ten days is already over a thousand."
+    ],
+    [
+     552.851,
+     556.435,
+     "Adding them all up one by one is hopeless for real data."
+    ]
+   ],
+   "end": 556.435
+  },
+  {
+   "start": 557.185,
+   "sents": [
+    [
+     557.185,
+     559.98,
+     "The forward algorithm walks through day by day."
+    ],
+    [
+     560.26,
+     566.169,
+     "For each state it keeps one running number: the chance of being here now, having produced everything so far."
+    ],
+    [
+     566.449,
+     569.116,
+     "Each day reuses yesterday's numbers."
+    ]
+   ],
+   "end": 569.116
+  },
+  {
+   "start": 569.866,
+   "sents": [
+    [
+     569.866,
+     573.343,
+     "So the work grows only in step with the length of the data."
+    ],
+    [
+     573.623,
+     577.399,
+     "It's the tool for comparing models, say two states against three."
+    ]
+   ],
+   "end": 577.399
+  },
+  {
+   "start": 578.699,
+   "sents": [
+    [
+     578.699,
+     583.243,
+     "Decoding asks a different question: what was the single most likely hidden path?"
+    ],
+    [
+     583.523,
+     586.702,
+     "That gives each past day a label, trending or choppy."
+    ]
+   ],
+   "end": 586.702
+  },
+  {
+   "start": 587.452,
+   "sents": [
+    [
+     587.452,
+     590.268,
+     "Viterbi also walks the grid day by day."
+    ],
+    [
+     590.548,
+     595.22,
+     "But at each state it keeps only the best path arriving there, and throws the rest away."
+    ],
+    [
+     595.5,
+     599.873,
+     "A path that's already beaten can never become part of the overall best one."
+    ]
+   ],
+   "end": 599.873
+  },
+  {
+   "start": 600.623,
+   "sents": [
+    [
+     600.623,
+     602.949,
+     "The lesson's self-test asks this."
+    ],
+    [
+     603.229,
+     606.685,
+     "The forward algorithm and Viterbi walk through the same grid."
+    ],
+    [
+     606.965,
+     610.037,
+     "So what's the difference in the question each one answers?"
+    ],
+    [
+     610.317,
+     611.938,
+     "Pause and decide."
+    ]
+   ],
+   "end": 611.938,
+   "ask": {
+    "q": "Forward algorithm vs Viterbi: what question does each answer, and why are they different?",
+    "at": 611.938,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 618.688,
+   "sents": [
+    [
+     618.688,
+     623.637,
+     "The forward algorithm adds up every path: how plausible is the data overall."
+    ],
+    [
+     623.917,
+     627.629,
+     "Viterbi picks out the one best path: what specifically happened."
+    ]
+   ],
+   "end": 627.629
+  },
+  {
+   "start": 628.379,
+   "sents": [
+    [
+     628.379,
+     634.587,
+     "They differ because many so-so paths can add up to a plausible story, without any single path standing out."
+    ]
+   ],
+   "end": 634.587
+  },
+  {
+   "start": 635.887,
+   "sents": [
+    [
+     635.887,
+     641.626,
+     "The hardest question in practice: you don't know the transition odds, or each state's mean and variance."
+    ],
+    [
+     641.906,
+     643.89,
+     "You have to learn them from history."
+    ]
+   ],
+   "end": 643.89
+  },
+  {
+   "start": 644.64,
+   "sents": [
+    [
+     644.64,
+     651.104,
+     "The standard tool is Baum-Welch, a special case of a method called expectation-maximisation, or EM."
+    ],
+    [
+     651.384,
+     653.219,
+     "It alternates two steps."
+    ]
+   ],
+   "end": 653.219
+  },
+  {
+   "start": 653.969,
+   "sents": [
+    [
+     653.969,
+     659.814,
+     "The E-step: using the current guess of the model, work out for every day the probability of each hidden state."
+    ],
+    [
+     660.094,
+     662.974,
+     "It's a soft labelling, not a single best path."
+    ]
+   ],
+   "end": 662.974
+  },
+  {
+   "start": 663.724,
+   "sents": [
+    [
+     663.724,
+     671.788,
+     "The M-step: treat those probabilities as weights, and re-estimate the transition table and each state's mean and variance, as if the guess were true."
+    ]
+   ],
+   "end": 671.788
+  },
+  {
+   "start": 672.538,
+   "sents": [
+    [
+     672.538,
+     675.311,
+     "Repeat until the parameters stop changing."
+    ],
+    [
+     675.591,
+     678.855,
+     "Each full round never lowers the model's fit to the data."
+    ]
+   ],
+   "end": 678.855
+  },
+  {
+   "start": 679.605,
+   "sents": [
+    [
+     679.605,
+     685.408,
+     "It only promises a local best, so real fits restart from several random starts and keep the best."
+    ],
+    [
+     685.688,
+     689.592,
+     "The same guess, refit, repeat pattern drives K-means clustering."
+    ]
+   ],
+   "end": 689.592
+  },
+  {
+   "start": 690.892,
+   "sents": [
+    [
+     690.892,
+     697.079,
+     "Now the classic trap: label every past day with Viterbi, then backtest a rule that trades on those labels."
+    ]
+   ],
+   "end": 697.079
+  },
+  {
+   "start": 697.829,
+   "sents": [
+    [
+     697.829,
+     699.749,
+     "Same simulated market."
+    ],
+    [
+     700.029,
+     707.666,
+     "This dashed line is the model's chance that each day was a trending day, worked out from the whole sequence, including days that came later."
+    ],
+    [
+     707.946,
+     710.122,
+     "It's called the smoothed probability."
+    ]
+   ],
+   "end": 710.122
+  },
+  {
+   "start": 710.872,
+   "sents": [
+    [
+     710.872,
+     716.333,
+     "Those labels quietly know the future, so the backtest uses information it could never have had."
+    ]
+   ],
+   "end": 716.333
+  },
+  {
+   "start": 717.083,
+   "sents": [
+    [
+     717.083,
+     719.579,
+     "A live system only knows the past."
+    ],
+    [
+     719.859,
+     725.854,
+     "It needs the filtered probability: the chance of today's state given data up to today, and nothing after."
+    ],
+    [
+     726.134,
+     727.926,
+     "Here it is, in green."
+    ]
+   ],
+   "end": 727.926
+  },
+  {
+   "start": 728.676,
+   "sents": [
+    [
+     728.676,
+     733.135,
+     "The green line often reacts later and wobbles more: that's the honest version."
+    ],
+    [
+     733.415,
+     737.916,
+     "And it's a probability: 72% trending is not 99%."
+    ]
+   ],
+   "end": 737.916
+  },
+  {
+   "start": 739.216,
+   "sents": [
+    [
+     739.216,
+     741.093,
+     "Now a real episode."
+    ],
+    [
+     741.373,
+     748.733,
+     "For roughly twenty years before 2022, US stocks and Treasury bonds mostly moved in opposite directions."
+    ],
+    [
+     749.013,
+     751.979,
+     "On a bad day for stocks, bonds usually rallied."
+    ]
+   ],
+   "end": 751.979
+  },
+  {
+   "start": 752.729,
+   "sents": [
+    [
+     752.729,
+     759.577,
+     "A two-state model fitted on those years would learn calm, stocks up and bonds quiet, and stress, stocks down and bonds up."
+    ]
+   ],
+   "end": 759.577
+  },
+  {
+   "start": 760.327,
+   "sents": [
+    [
+     760.327,
+     762.353,
+     "Then inflation took over."
+    ],
+    [
+     762.633,
+     768.607,
+     "US CPI inflation peaked at 9.1% in June 2022."
+    ],
+    [
+     768.887,
+     774.711,
+     "The Fed began raising rates in March, then moved in 75bp steps from June."
+    ]
+   ],
+   "end": 774.711
+  },
+  {
+   "start": 775.461,
+   "sents": [
+    [
+     775.461,
+     777.594,
+     "Higher rates hurt both at once."
+    ],
+    [
+     777.874,
+     784.039,
+     "Bond prices fell as yields reset higher, and stocks fell as higher rates cut what future earnings were worth."
+    ]
+   ],
+   "end": 784.039
+  },
+  {
+   "start": 784.789,
+   "sents": [
+    [
+     784.789,
+     789.931,
+     "Over the year, the S&P 500 lost about 18% including dividends."
+    ],
+    [
+     790.211,
+     796.269,
+     "The broad US investment-grade bond index lost about 13%, its worst year on record."
+    ]
+   ],
+   "end": 796.269
+  },
+  {
+   "start": 797.019,
+   "sents": [
+    [
+     797.019,
+     801.414,
+     "So the model had no state for this, and drifted toward the least-wrong one it knew."
+    ],
+    [
+     801.694,
+     807.966,
+     "Before about 2000 the stock-bond link was often positive; it was new only to models trained after that."
+    ]
+   ],
+   "end": 807.966
+  },
+  {
+   "start": 809.266,
+   "sents": [
+    [
+     809.266,
+     815.005,
+     "The textbook HMM assumes a fixed set of states, fixed emissions and a fixed transition table."
+    ],
+    [
+     815.285,
+     818.442,
+     "2022 broke all three at once."
+    ]
+   ],
+   "end": 818.442
+  },
+  {
+   "start": 819.192,
+   "sents": [
+    [
+     819.192,
+     821.304,
+     "The lesson's scenario drill."
+    ],
+    [
+     821.584,
+     827.237,
+     "13 July 2022, and CPI has printed 9.1%."
+    ],
+    [
+     827.517,
+     833.427,
+     "Your model, fitted on 2000 to 2021, says stress, and Treasuries hedge your stocks."
+    ],
+    [
+     833.707,
+     838.613,
+     "Trust it, add a third state on the same data, or judge the hedge from outside the model?"
+    ],
+    [
+     838.893,
+     840.515,
+     "Pause and decide."
+    ]
+   ],
+   "end": 840.515,
+   "ask": {
+    "q": "13 July 2022: trust the model, add a third state on the same data, or judge the hedge from outside the model?",
+    "at": 840.515,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 848.265,
+   "sents": [
+    [
+     848.265,
+     850.334,
+     "Judge it from outside the model."
+    ],
+    [
+     850.614,
+     853.729,
+     "Both legs are falling, so the bonds aren't protecting you."
+    ],
+    [
+     854.009,
+     857.486,
+     "Today's data doesn't look like either state the model knows."
+    ]
+   ],
+   "end": 857.486
+  },
+  {
+   "start": 858.236,
+   "sents": [
+    [
+     858.236,
+     862.652,
+     "Adding a state doesn't help: Baum-Welch can't learn a state the data never showed."
+    ],
+    [
+     862.932,
+     867.284,
+     "A longer history, reaching back before 2000, could help in principle."
+    ],
+    [
+     867.564,
+     870.892,
+     "But that's a research project, not today's risk decision."
+    ]
+   ],
+   "end": 870.892
+  },
+  {
+   "start": 871.642,
+   "sents": [
+    [
+     871.642,
+     873.242,
+     "Back to the photos."
+    ],
+    [
+     873.522,
+     879.453,
+     "If you'd only ever seen coats on cold days, a cold year full of t-shirts would leave you guessing warm."
+    ],
+    [
+     879.733,
+     881.759,
+     "You'd have no box to put it in."
+    ]
+   ],
+   "end": 881.759
+  },
+  {
+   "start": 883.059,
+   "sents": [
+    [
+     883.059,
+     886.601,
+     "So how do people use HMMs in real research?"
+    ],
+    [
+     886.881,
+     889.249,
+     "Four roles come up again and again."
+    ]
+   ],
+   "end": 889.249
+  },
+  {
+   "start": 889.999,
+   "sents": [
+    [
+     889.999,
+     897.06,
+     "One: regime-aware sizing or strategy choice, switched on the current filtered probability, not on a hard Viterbi label."
+    ]
+   ],
+   "end": 897.06
+  },
+  {
+   "start": 897.81,
+   "sents": [
+    [
+     897.81,
+     901.991,
+     "Two: labelling history after the fact, for study, not for live decisions."
+    ],
+    [
+     902.271,
+     904.682,
+     "Those labels have lookahead baked in."
+    ]
+   ],
+   "end": 904.682
+  },
+  {
+   "start": 905.432,
+   "sents": [
+    [
+     905.432,
+     913.901,
+     "Three: comparing models by likelihood, for example two states against three, with a penalty for extra parameters called AIC or BIC."
+    ]
+   ],
+   "end": 913.901
+  },
+  {
+   "start": 914.651,
+   "sents": [
+    [
+     914.651,
+     916.806,
+     "Four: one voice among several."
+    ],
+    [
+     917.086,
+     920.521,
+     "Practitioners rarely bet size on an HMM alone."
+    ],
+    [
+     920.801,
+     926.177,
+     "It's blended with other regime signals, the same idea as this desk's scores and selectors."
+    ]
+   ],
+   "end": 926.177
+  },
+  {
+   "start": 927.477,
+   "sents": [
+    [
+     927.477,
+     930.314,
+     "Five ways HMMs get misused."
+    ],
+    [
+     930.594,
+     934.242,
+     "One: using smoothed or Viterbi labels in a live signal."
+    ],
+    [
+     934.522,
+     936.229,
+     "That's using the future."
+    ]
+   ],
+   "end": 936.229
+  },
+  {
+   "start": 936.979,
+   "sents": [
+    [
+     936.979,
+     939.645,
+     "Two: assuming markets are stably Markov."
+    ],
+    [
+     939.925,
+     946.133,
+     "A trending regime in 2015 and one in 2023 may not behave alike."
+    ]
+   ],
+   "end": 946.133
+  },
+  {
+   "start": 946.883,
+   "sents": [
+    [
+     946.883,
+     948.441,
+     "Three: adding states."
+    ],
+    [
+     948.721,
+     953.67,
+     "More states almost always raise the fit, and that alone isn't evidence they're real."
+    ],
+    [
+     953.95,
+     958.323,
+     "Use AIC or BIC, and above all a true out-of-sample test."
+    ]
+   ],
+   "end": 958.323
+  },
+  {
+   "start": 959.073,
+   "sents": [
+    [
+     959.073,
+     966.924,
+     "Four: Baum-Welch landing on a poor local best, or a degenerate one where a state's variance collapses onto a few near-identical days."
+    ],
+    [
+     967.204,
+     971.727,
+     "Restart several times, and check the states really look like trend and chop."
+    ]
+   ],
+   "end": 971.727
+  },
+  {
+   "start": 972.477,
+   "sents": [
+    [
+     972.477,
+     974.93,
+     "Five: treating the hard label as certain."
+    ],
+    [
+     975.21,
+     982.613,
+     "Collapsing 72% and 99% into the same flag throws away exactly what a sizing rule could use."
+    ]
+   ],
+   "end": 982.613
+  },
+  {
+   "start": 983.363,
+   "sents": [
+    [
+     983.363,
+     987.544,
+     "And from the self-test: two states may be too simple for real markets."
+    ],
+    [
+     987.824,
+     990.448,
+     "But more states means less data for each one."
+    ]
+   ],
+   "end": 990.448
+  },
+  {
+   "start": 991.748,
+   "sents": [
+    [
+     991.748,
+     994.159,
+     "What did this desk's own tests find?"
+    ],
+    [
+     994.439,
+     996.935,
+     "The lesson cites two regime results."
+    ],
+    [
+     997.215,
+     1002.036,
+     "First, a base rate: how long do spells of stocks and bonds falling together last?"
+    ]
+   ],
+   "end": 1002.036
+  },
+  {
+   "start": 1002.786,
+   "sents": [
+    [
+     1002.786,
+     1009.058,
+     "Measured as a negative 20-day stock-yield correlation: 71 episodes since 2008."
+    ],
+    [
+     1009.338,
+     1013.669,
+     "The median lasted 5 sessions, and one in four ran past 17."
+    ],
+    [
+     1013.949,
+     1016.317,
+     "They covered 17% of days."
+    ]
+   ],
+   "end": 1016.317
+  },
+  {
+   "start": 1017.067,
+   "sents": [
+    [
+     1017.067,
+     1020.288,
+     "A rough check against the lesson's formula, not a test."
+    ],
+    [
+     1020.568,
+     1026.755,
+     "A constant stay chance with a median of 5 would put the 75th percentile near 10, not 17."
+    ],
+    [
+     1027.035,
+     1030.363,
+     "Real spells have a longer tail than a fixed table gives."
+    ]
+   ],
+   "end": 1030.363
+  },
+  {
+   "start": 1031.113,
+   "sents": [
+    [
+     1031.113,
+     1035.081,
+     "With only 36 clean flips, there are too few to test what follows."
+    ],
+    [
+     1035.361,
+     1039.35,
+     "So the desk uses it only to say how long such spells have lasted."
+    ]
+   ],
+   "end": 1039.35
+  },
+  {
+   "start": 1040.1,
+   "sents": [
+    [
+     1040.1,
+     1045.497,
+     "Second, a real test: do growth and inflation regime labels set up currency trades?"
+    ],
+    [
+     1045.777,
+     1047.143,
+     "Nothing found."
+    ],
+    [
+     1047.423,
+     1057.385,
+     "Diverging against aligned months, the EUR/USD range moved plus 0.03 points, with an interval from minus 0.48 to plus 0.52."
+    ]
+   ],
+   "end": 1057.385
+  },
+  {
+   "start": 1058.135,
+   "sents": [
+    [
+     1058.135,
+     1060.738,
+     "Knowing the regimes described the backdrop."
+    ],
+    [
+     1061.018,
+     1062.938,
+     "It did not set up a trade."
+    ]
+   ],
+   "end": 1062.938
+  },
+  {
+   "start": 1064.238,
+   "sents": [
+    [
+     1064.238,
+     1065.497,
+     "One update."
+    ],
+    [
+     1065.777,
+     1069.382,
+     "The lesson's box says this is a concept, not yet built here."
+    ],
+    [
+     1069.662,
+     1071.155,
+     "That's out of date."
+    ],
+    [
+     1071.435,
+     1074.507,
+     "The desk has since built an HMM and tested it."
+    ]
+   ],
+   "end": 1074.507
+  },
+  {
+   "start": 1075.257,
+   "sents": [
+    [
+     1075.257,
+     1081.167,
+     "Test one: does the HMM's trend label call the next day's direction, across seven dollar pairs?"
+    ],
+    [
+     1081.447,
+     1086.268,
+     "Nothing found: a score of minus 0.011, with an interval through zero."
+    ]
+   ],
+   "end": 1086.268
+  },
+  {
+   "start": 1087.018,
+   "sents": [
+    [
+     1087.018,
+     1093.098,
+     "Test two: when HMM states agree across timeframes, from weekly down to hourly, does following them help?"
+    ],
+    [
+     1093.378,
+     1095.789,
+     "At one and three days, nothing found."
+    ],
+    [
+     1096.069,
+     1100.165,
+     "Its direction was mostly just the drift sign, plus a variance switch."
+    ]
+   ],
+   "end": 1100.165
+  },
+  {
+   "start": 1100.915,
+   "sents": [
+    [
+     1100.915,
+     1105.885,
+     "Test three: can its volatility state pick which rule to trade: fade, follow or break?"
+    ],
+    [
+     1106.165,
+     1107.68,
+     "Too small to tell."
+    ],
+    [
+     1107.96,
+     1112.867,
+     "It did no better than a plain ATR percentile, and the rules lost in every state."
+    ]
+   ],
+   "end": 1112.867
+  },
+  {
+   "start": 1113.617,
+   "sents": [
+    [
+     1113.617,
+     1118.033,
+     "So the desk's reading: an HMM state reads variance, not direction."
+    ],
+    [
+     1118.313,
+     1120.766,
+     "Use it for how wide, never for which way."
+    ],
+    [
+     1121.046,
+     1124.289,
+     "Remember the bell curves: the width was doing the work."
+    ]
+   ],
+   "end": 1124.289
+  },
+  {
+   "start": 1125.589,
+   "sents": [
+    [
+     1125.589,
+     1126.805,
+     "Let's recap."
+    ],
+    [
+     1127.085,
+     1129.901,
+     "An HMM treats the regime as hidden."
+    ],
+    [
+     1130.181,
+     1136.325,
+     "Each state emits returns from its own bell curve, and you infer the state from the data, with a probability."
+    ]
+   ],
+   "end": 1136.325
+  },
+  {
+   "start": 1137.075,
+   "sents": [
+    [
+     1137.075,
+     1140.04,
+     "The transition table's diagonal is stickiness."
+    ],
+    [
+     1140.32,
+     1149.579,
+     "A spell lasts one over one minus the stay chance on average: 3.3 days for 0.70, 6.7 days for 0.85."
+    ]
+   ],
+   "end": 1149.579
+  },
+  {
+   "start": 1150.329,
+   "sents": [
+    [
+     1150.329,
+     1155.342,
+     "Three tools: forward for evaluation, Viterbi for decoding, Baum-Welch for learning."
+    ],
+    [
+     1155.622,
+     1158.353,
+     "Live, use only the filtered probability."
+    ],
+    [
+     1158.633,
+     1163.561,
+     "And it can't know a state its history never showed, as 2022 showed."
+    ]
+   ],
+   "end": 1163.561
+  },
+  {
+   "start": 1164.311,
+   "sents": [
+    [
+     1164.311,
+     1167.895,
+     "The full lesson has the live calculator and practice rounds."
+    ],
+    [
+     1168.175,
+     1169.604,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1169.604
+  }
+ ]
+}

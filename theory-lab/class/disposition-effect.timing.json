@@ -1,0 +1,2016 @@
+{
+ "slug": "disposition-effect",
+ "hash": "51acf0bb",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1148.114,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.629,
+     "Imagine you have a box of toys to swap with friends."
+    ],
+    [
+     5.909,
+     8.043,
+     "Some are now worth more than you paid."
+    ],
+    [
+     8.323,
+     9.773,
+     "Some are worth less."
+    ]
+   ],
+   "end": 9.773
+  },
+  {
+   "start": 10.523,
+   "sents": [
+    [
+     10.523,
+     14.982,
+     "You keep swapping away the good ones, because swapping a good toy feels like winning."
+    ]
+   ],
+   "end": 14.982
+  },
+  {
+   "start": 15.732,
+   "sents": [
+    [
+     15.732,
+     20.681,
+     "And you keep the broken ones, because giving them up would mean admitting you made a bad swap."
+    ]
+   ],
+   "end": 20.681
+  },
+  {
+   "start": 21.431,
+   "sents": [
+    [
+     21.431,
+     24.375,
+     "After a while, your box is full of broken toys."
+    ],
+    [
+     24.655,
+     26.938,
+     "That's the whole idea of this class."
+    ],
+    [
+     27.218,
+     32.594,
+     "Investors do exactly this with stocks, and it has been measured in thousands of real accounts."
+    ]
+   ],
+   "end": 32.594
+  },
+  {
+   "start": 33.894,
+   "sents": [
+    [
+     33.894,
+     39.675,
+     "In 1985, Hersh Shefrin and Meir Statman gave it a name: the disposition effect."
+    ],
+    [
+     39.955,
+     44.115,
+     "It's the habit of selling winners too early and riding losers too long."
+    ]
+   ],
+   "end": 44.115
+  },
+  {
+   "start": 44.865,
+   "sents": [
+    [
+     44.865,
+     46.785,
+     "Why would anyone do that?"
+    ],
+    [
+     47.065,
+     50.287,
+     "Selling a winner closes a story with a happy ending."
+    ],
+    [
+     50.567,
+     52.679,
+     "You were right, and the gain is safe."
+    ]
+   ],
+   "end": 52.679
+  },
+  {
+   "start": 53.429,
+   "sents": [
+    [
+     53.429,
+     58.997,
+     "Selling a loser closes a story with an unhappy ending, and the regret is real and immediate."
+    ],
+    [
+     59.277,
+     61.431,
+     "Holding it keeps the story open."
+    ],
+    [
+     61.711,
+     63.269,
+     "Maybe it comes back."
+    ]
+   ],
+   "end": 63.269
+  },
+  {
+   "start": 64.019,
+   "sents": [
+    [
+     64.019,
+     66.771,
+     "Shefrin and Statman used four ingredients."
+    ],
+    [
+     67.051,
+     69.632,
+     "The loss-aversion curve from the last lesson."
+    ],
+    [
+     69.912,
+     75.139,
+     "Mental accounting, where each position is its own little account you want to close in the black."
+    ],
+    [
+     75.419,
+     76.891,
+     "Regret aversion."
+    ],
+    [
+     77.171,
+     79.795,
+     "And the plain difficulty of self-control."
+    ]
+   ],
+   "end": 79.795
+  },
+  {
+   "start": 81.095,
+   "sents": [
+    [
+     81.095,
+     85.191,
+     "Here's the curve from the previous lesson, how a gain or a loss feels."
+    ],
+    [
+     85.471,
+     89.716,
+     "Across is the profit or loss on a position, measured from what you paid."
+    ],
+    [
+     89.996,
+     91.703,
+     "Up is how it feels."
+    ]
+   ],
+   "end": 91.703
+  },
+  {
+   "start": 92.453,
+   "sents": [
+    [
+     92.453,
+     94.607,
+     "On the gain side it bends over."
+    ],
+    [
+     94.887,
+     98.621,
+     "That's concave, and it makes a sure gain feel better than a gamble."
+    ],
+    [
+     98.901,
+     101.098,
+     "So you lock gains in by selling."
+    ]
+   ],
+   "end": 101.098
+  },
+  {
+   "start": 101.848,
+   "sents": [
+    [
+     101.848,
+     104.493,
+     "On the loss side it's convex, and steeper."
+    ],
+    [
+     104.773,
+     107.973,
+     "A sure loss feels worse than a gamble on getting back."
+    ],
+    [
+     108.253,
+     110.92,
+     "So you hold, and gamble rather than book it."
+    ]
+   ],
+   "end": 110.92
+  },
+  {
+   "start": 111.67,
+   "sents": [
+    [
+     111.67,
+     114.465,
+     "The last lesson was about single choices."
+    ],
+    [
+     114.745,
+     118.563,
+     "This one is what the curve does to a whole portfolio over months."
+    ],
+    [
+     118.843,
+     123.75,
+     "You end up holding a collection of your worst ideas, while your best ones have been sold."
+    ]
+   ],
+   "end": 123.75
+  },
+  {
+   "start": 125.05,
+   "sents": [
+    [
+     125.05,
+     126.671,
+     "Here's the key fact."
+    ],
+    [
+     126.951,
+     129.959,
+     "The market doesn't know or care what price you paid."
+    ]
+   ],
+   "end": 129.959
+  },
+  {
+   "start": 130.709,
+   "sents": [
+    [
+     130.709,
+     135.147,
+     "Whether you should hold a stock tomorrow depends on its future, not on your entry."
+    ]
+   ],
+   "end": 135.147
+  },
+  {
+   "start": 135.897,
+   "sents": [
+    [
+     135.897,
+     140.334,
+     "The disposition effect is what happens when your entry price gets a vote anyway."
+    ]
+   ],
+   "end": 140.334
+  },
+  {
+   "start": 141.084,
+   "sents": [
+    [
+     141.084,
+     144.135,
+     "And it's one of the best-measured biases in finance."
+    ],
+    [
+     144.415,
+     150.601,
+     "It's been found in real brokerage records, in other countries, in laboratory markets and among professionals."
+    ],
+    [
+     150.881,
+     155.169,
+     "By the end of this class, you can measure it in your own trades with two numbers."
+    ]
+   ],
+   "end": 155.169
+  },
+  {
+   "start": 156.469,
+   "sents": [
+    [
+     156.469,
+     158.475,
+     "How would you measure this fairly?"
+    ],
+    [
+     158.755,
+     160.888,
+     "The obvious test is to count."
+    ],
+    [
+     161.168,
+     163.344,
+     "Here's a question from the lesson."
+    ],
+    [
+     163.624,
+     167.123,
+     "Someone says: I sold more winners than losers last year."
+    ],
+    [
+     167.403,
+     170.155,
+     "Is that evidence of the disposition effect?"
+    ],
+    [
+     170.435,
+     172.056,
+     "Pause and decide."
+    ]
+   ],
+   "end": 172.056,
+   "ask": {
+    "q": "Why is 'I sold more winners than losers last year' not evidence of the disposition effect?",
+    "at": 172.056,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 179.806,
+   "sents": [
+    [
+     179.806,
+     180.937,
+     "It isn't."
+    ],
+    [
+     181.217,
+     184.118,
+     "In a rising market most positions are winners."
+    ],
+    [
+     184.398,
+     186.659,
+     "Say you hold ten, and eight are up."
+    ]
+   ],
+   "end": 186.659
+  },
+  {
+   "start": 187.409,
+   "sents": [
+    [
+     187.409,
+     191.676,
+     "Now sell half of everything, completely at random, with no feelings at all."
+    ],
+    [
+     191.956,
+     194.089,
+     "That's four winners and one loser."
+    ],
+    [
+     194.369,
+     197.868,
+     "It looks like a strong bias, but it's just what was in the account."
+    ]
+   ],
+   "end": 197.868
+  },
+  {
+   "start": 198.618,
+   "sents": [
+    [
+     198.618,
+     202.159,
+     "The fix is to compare what was sold with what could have been sold."
+    ],
+    [
+     202.439,
+     204.999,
+     "Four out of eight winners is one half."
+    ],
+    [
+     205.279,
+     208.095,
+     "One out of two losers is also one half."
+    ],
+    [
+     208.375,
+     209.89,
+     "No tilt at all."
+    ],
+    [
+     210.17,
+     212.645,
+     "That comparison is the whole method."
+    ]
+   ],
+   "end": 212.645
+  },
+  {
+   "start": 213.945,
+   "sents": [
+    [
+     213.945,
+     216.142,
+     "Terrance Odean built that method."
+    ],
+    [
+     216.422,
+     224.379,
+     "On each day an investor sells anything, every position in the account goes into one of four boxes, measured against its own buy price."
+    ]
+   ],
+   "end": 224.379
+  },
+  {
+   "start": 225.129,
+   "sents": [
+    [
+     225.129,
+     230.399,
+     "A winner, above its buy price, that was sold that day is a realised gain, R G for short."
+    ]
+   ],
+   "end": 230.399
+  },
+  {
+   "start": 231.149,
+   "sents": [
+    [
+     231.149,
+     234.093,
+     "A winner that was held is a paper gain, P G."
+    ],
+    [
+     234.373,
+     236.975,
+     "On paper only, because you haven't banked it."
+    ]
+   ],
+   "end": 236.975
+  },
+  {
+   "start": 237.725,
+   "sents": [
+    [
+     237.725,
+     241.395,
+     "Below the buy price and sold is a realised loss, R L."
+    ],
+    [
+     241.675,
+     244.981,
+     "Below the buy price and held is a paper loss, P L."
+    ]
+   ],
+   "end": 244.981
+  },
+  {
+   "start": 245.731,
+   "sents": [
+    [
+     245.731,
+     248.355,
+     "Add the counts up over every sale day."
+    ],
+    [
+     248.635,
+     250.918,
+     "Then two simple shares do the rest."
+    ]
+   ],
+   "end": 250.918
+  },
+  {
+   "start": 252.218,
+   "sents": [
+    [
+     252.218,
+     253.754,
+     "Start with the winners."
+    ],
+    [
+     254.034,
+     260.519,
+     "On each sale day, count every winner you could have sold: the ones you did sell, R G, plus the ones you held, P G."
+    ]
+   ],
+   "end": 260.519
+  },
+  {
+   "start": 261.269,
+   "sents": [
+    [
+     261.269,
+     264.149,
+     "Now put the winners you actually sold on top."
+    ]
+   ],
+   "end": 264.149
+  },
+  {
+   "start": 264.899,
+   "sents": [
+    [
+     264.899,
+     268.206,
+     "That's P G R, the proportion of gains realised."
+    ],
+    [
+     268.486,
+     271.451,
+     "Of the winners you could have sold, it's the share you did."
+    ]
+   ],
+   "end": 271.451
+  },
+  {
+   "start": 272.201,
+   "sents": [
+    [
+     272.201,
+     276.745,
+     "Because it divides by what was available, a rising market can't inflate it."
+    ]
+   ],
+   "end": 276.745
+  },
+  {
+   "start": 278.045,
+   "sents": [
+    [
+     278.045,
+     279.859,
+     "Do the same for losers."
+    ],
+    [
+     280.139,
+     283.701,
+     "Of the losing positions you could have sold, what share did you sell?"
+    ],
+    [
+     283.981,
+     287.139,
+     "That's P L R, the proportion of losses realised."
+    ]
+   ],
+   "end": 287.139
+  },
+  {
+   "start": 287.889,
+   "sents": [
+    [
+     287.889,
+     292.347,
+     "If your entry price didn't affect your selling, the two shares would be about equal."
+    ]
+   ],
+   "end": 292.347
+  },
+  {
+   "start": 293.097,
+   "sents": [
+    [
+     293.097,
+     297.321,
+     "A gap above zero means you bank winners more readily than you take losses."
+    ],
+    [
+     297.601,
+     300.652,
+     "That gap is the disposition effect, as a number."
+    ]
+   ],
+   "end": 300.652
+  },
+  {
+   "start": 301.402,
+   "sents": [
+    [
+     301.402,
+     302.661,
+     "One warning."
+    ],
+    [
+     302.941,
+     306.311,
+     "These shares measure a tendency across many decisions."
+    ],
+    [
+     306.591,
+     309.386,
+     "They can't tell you whether any one sale was right."
+    ]
+   ],
+   "end": 309.386
+  },
+  {
+   "start": 310.686,
+   "sents": [
+    [
+     310.686,
+     312.222,
+     "Try one yourself."
+    ],
+    [
+     312.502,
+     315.723,
+     "On a sale day you hold five winners and three losers."
+    ],
+    [
+     316.003,
+     318.307,
+     "You sell two winners and no losers."
+    ],
+    [
+     318.587,
+     321.361,
+     "What are P G R and P L R for that day?"
+    ],
+    [
+     321.641,
+     323.326,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 323.326,
+   "ask": {
+    "q": "5 winners and 3 losers; you sell 2 winners and 0 losers. What are PGR and PLR?",
+    "at": 323.326,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 331.076,
+   "sents": [
+    [
+     331.076,
+     333.572,
+     "R G is 2 and P G is 3."
+    ],
+    [
+     333.852,
+     337.692,
+     "So P G R is 2 out of 5, which is 0.40."
+    ]
+   ],
+   "end": 337.692
+  },
+  {
+   "start": 338.442,
+   "sents": [
+    [
+     338.442,
+     341.002,
+     "R L is 0 and P L is 3."
+    ],
+    [
+     341.282,
+     344.589,
+     "So P L R is 0 out of 3, which is zero."
+    ]
+   ],
+   "end": 344.589
+  },
+  {
+   "start": 345.339,
+   "sents": [
+    [
+     345.339,
+     347.515,
+     "A gap of 0.40."
+    ],
+    [
+     347.795,
+     350.312,
+     "That's a strong disposition-style day."
+    ],
+    [
+     350.592,
+     354.795,
+     "One day on its own proves nothing, but count enough of them and a pattern shows."
+    ]
+   ],
+   "end": 354.795
+  },
+  {
+   "start": 356.095,
+   "sents": [
+    [
+     356.095,
+     357.716,
+     "Now the real thing."
+    ],
+    [
+     357.996,
+     371.564,
+     "In the 1990s, Terrance Odean got the trading records of 10,000 randomly selected accounts at a large US discount broker, from 1987 to 1993."
+    ],
+    [
+     371.844,
+     376.025,
+     "Real investors, trading their own money, with no advice from the broker."
+    ]
+   ],
+   "end": 376.025
+  },
+  {
+   "start": 376.775,
+   "sents": [
+    [
+     376.775,
+     380.295,
+     "He applied the four boxes to every sale day in the data."
+    ],
+    [
+     380.575,
+     385.098,
+     "Investors realised 14.8% of the gains available to them."
+    ]
+   ],
+   "end": 385.098
+  },
+  {
+   "start": 385.848,
+   "sents": [
+    [
+     385.848,
+     388.685,
+     "But only 9.8% of the losses."
+    ]
+   ],
+   "end": 388.685
+  },
+  {
+   "start": 389.435,
+   "sents": [
+    [
+     389.435,
+     394.726,
+     "0.148 divided by 0.098 is about 1.5."
+    ],
+    [
+     395.006,
+     400.169,
+     "On any sale day, a winner was about one and a half times as likely to be sold as a loser."
+    ]
+   ],
+   "end": 400.169
+  },
+  {
+   "start": 401.469,
+   "sents": [
+    [
+     401.469,
+     404.263,
+     "Odean then checked the innocent explanations."
+    ],
+    [
+     404.543,
+     408.789,
+     "Rebalancing, trimming a position that has grown too big, didn't account for it."
+    ],
+    [
+     409.069,
+     412.333,
+     "Neither did the higher trading costs of low-priced shares."
+    ],
+    [
+     412.613,
+     414.213,
+     "The pattern held up."
+    ]
+   ],
+   "end": 414.213
+  },
+  {
+   "start": 414.963,
+   "sents": [
+    [
+     414.963,
+     416.755,
+     "There's one more defence."
+    ],
+    [
+     417.035,
+     419.723,
+     "I sold the winner because it had run its course."
+    ],
+    [
+     420.003,
+     422.563,
+     "I kept the loser because it was due a bounce."
+    ],
+    [
+     422.843,
+     425.851,
+     "If that were true, the kept losers should do better next."
+    ],
+    [
+     426.131,
+     427.773,
+     "Odean tested it."
+    ],
+    [
+     428.053,
+     429.632,
+     "What do you think he found?"
+    ],
+    [
+     429.912,
+     431.533,
+     "Pause and decide."
+    ]
+   ],
+   "end": 431.533,
+   "ask": {
+    "q": "Over the next year, did the winners investors sold or the losers they kept do better?",
+    "at": 431.533,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 439.283,
+   "sents": [
+    [
+     439.283,
+     447.731,
+     "Over the following year, the winners investors sold beat the losers they kept, by about 3.4 percentage points, in returns above the market."
+    ],
+    [
+     448.011,
+     450.251,
+     "On average, the bounce never came."
+    ]
+   ],
+   "end": 450.251
+  },
+  {
+   "start": 451.001,
+   "sents": [
+    [
+     451.001,
+     455.268,
+     "These investors would have done better doing the exact opposite of their instinct."
+    ]
+   ],
+   "end": 455.268
+  },
+  {
+   "start": 456.568,
+   "sents": [
+    [
+     456.568,
+     461.176,
+     "Now a hands-on example from the lesson, with made-up names and round numbers."
+    ],
+    [
+     461.456,
+     466.107,
+     "You hold six stocks, and you need $9,500 in cash by Friday."
+    ]
+   ],
+   "end": 466.107
+  },
+  {
+   "start": 466.857,
+   "sents": [
+    [
+     466.857,
+     469.523,
+     "Each is measured against its own buy price."
+    ],
+    [
+     469.803,
+     475.265,
+     "Three are winners: Alder and Cedar up $1,200 each, and Elm up $600."
+    ],
+    [
+     475.545,
+     482.99,
+     "Three are losers: Birch down $2,000, Delta down $1,200, and Fir down $900."
+    ]
+   ],
+   "end": 482.99
+  },
+  {
+   "start": 483.74,
+   "sents": [
+    [
+     483.74,
+     485.063,
+     "Predict first."
+    ],
+    [
+     485.343,
+     489.161,
+     "Say you sell Alder, a winner, and Birch, a loser, and keep the rest."
+    ],
+    [
+     489.441,
+     492.023,
+     "What's your P G R for this sale day?"
+    ],
+    [
+     492.303,
+     493.924,
+     "Pause and decide."
+    ]
+   ],
+   "end": 493.924,
+   "ask": {
+    "q": "You sell Alder (a winner) and Birch (a loser). What is PGR for this sale day?",
+    "at": 493.924,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 501.674,
+   "sents": [
+    [
+     501.674,
+     507.839,
+     "Three winners were available and you sold one, so P G R is 1 out of 3, about 0.33."
+    ],
+    [
+     508.119,
+     512.791,
+     "You also sold one of three losers, so P L R is 0.33 too."
+    ],
+    [
+     513.071,
+     514.266,
+     "No tilt."
+    ],
+    [
+     514.546,
+     517.853,
+     "It raises $11,200, which is enough."
+    ]
+   ],
+   "end": 517.853
+  },
+  {
+   "start": 519.153,
+   "sents": [
+    [
+     519.153,
+     523.313,
+     "Now make the sale instinct wants: the two big winners, Alder and Cedar."
+    ],
+    [
+     523.593,
+     526.046,
+     "Selling a winner feels like being right."
+    ],
+    [
+     526.326,
+     529.185,
+     "Together they raise $11,400."
+    ]
+   ],
+   "end": 529.185
+  },
+  {
+   "start": 529.935,
+   "sents": [
+    [
+     529.935,
+     533.305,
+     "That realises +$2,400 of gains."
+    ],
+    [
+     533.585,
+     539.26,
+     "At an illustrative tax rate of 20%, that's a $480 bill, paid now."
+    ]
+   ],
+   "end": 539.26
+  },
+  {
+   "start": 540.01,
+   "sents": [
+    [
+     540.01,
+     541.546,
+     "Score the sale day."
+    ],
+    [
+     541.826,
+     547.714,
+     "Three winners could have been sold and you sold two: P G R is 2 out of 3, or 0.67."
+    ],
+    [
+     547.994,
+     552.069,
+     "Three losers could have been sold and you sold none: P L R is zero."
+    ]
+   ],
+   "end": 552.069
+  },
+  {
+   "start": 552.819,
+   "sents": [
+    [
+     552.819,
+     555.485,
+     "That's the disposition effect in one sale."
+    ],
+    [
+     555.765,
+     559.371,
+     "And you're now left holding Birch, Delta and Fir, the three losers."
+    ]
+   ],
+   "end": 559.371
+  },
+  {
+   "start": 560.671,
+   "sents": [
+    [
+     560.671,
+     562.185,
+     "Now the other way."
+    ],
+    [
+     562.465,
+     566.199,
+     "Put the winners back and sell the two biggest losers, Birch and Delta."
+    ],
+    [
+     566.479,
+     569.06,
+     "They raise $9,800."
+    ],
+    [
+     569.34,
+     570.513,
+     "Still enough."
+    ]
+   ],
+   "end": 570.513
+  },
+  {
+   "start": 571.263,
+   "sents": [
+    [
+     571.263,
+     574.25,
+     "That realises −$3,200."
+    ],
+    [
+     574.53,
+     581.634,
+     "A realised loss can offset gains elsewhere, so at 20% it's worth up to $640 of tax saved."
+    ]
+   ],
+   "end": 581.634
+  },
+  {
+   "start": 582.384,
+   "sents": [
+    [
+     582.384,
+     586.693,
+     "This time P G R is zero and P L R is 2 out of 3."
+    ]
+   ],
+   "end": 586.693
+  },
+  {
+   "start": 587.443,
+   "sents": [
+    [
+     587.443,
+     589.001,
+     "Same cash need."
+    ],
+    [
+     589.281,
+     592.886,
+     "The portfolio's total value is identical either way."
+    ],
+    [
+     593.166,
+     601.337,
+     "But the tax outcome is $1,120 apart: $480 paid against up to $640 saved."
+    ],
+    [
+     601.617,
+     604.113,
+     "And you now own the opposite set of stocks."
+    ],
+    [
+     604.393,
+     608.297,
+     "Odean's data says which set tends to do better next: the winners."
+    ]
+   ],
+   "end": 608.297
+  },
+  {
+   "start": 609.597,
+   "sents": [
+    [
+     609.597,
+     611.986,
+     "Here's the lesson's simplest picture."
+    ],
+    [
+     612.266,
+     616.447,
+     "When you sell something for more than you paid, the tax collector takes a slice."
+    ],
+    [
+     616.727,
+     620.098,
+     "When you sell for less, the tax collector gives you a little credit."
+    ]
+   ],
+   "end": 620.098
+  },
+  {
+   "start": 620.848,
+   "sents": [
+    [
+     620.848,
+     623.749,
+     "So tax logic says the opposite of the bias."
+    ],
+    [
+     624.029,
+     626.248,
+     "Defer gains, and take losses."
+    ],
+    [
+     626.528,
+     632.907,
+     "George Constantinides showed in 1983 that tax-optimal trading does exactly that."
+    ]
+   ],
+   "end": 632.907
+  },
+  {
+   "start": 633.657,
+   "sents": [
+    [
+     633.657,
+     637.689,
+     "In Odean's data, the pattern reversed in just one month: December."
+    ],
+    [
+     637.969,
+     641.702,
+     "That's when US investors sell losers to cut their tax bill."
+    ],
+    [
+     641.982,
+     645.459,
+     "In December, losses were realised more readily than gains."
+    ]
+   ],
+   "end": 645.459
+  },
+  {
+   "start": 646.209,
+   "sents": [
+    [
+     646.209,
+     648.663,
+     "So people knew losses were worth taking."
+    ],
+    [
+     648.943,
+     652.036,
+     "They just needed a deadline to get past the reluctance."
+    ],
+    [
+     652.316,
+     654.876,
+     "It's a choice, not something they couldn't do."
+    ]
+   ],
+   "end": 654.876
+  },
+  {
+   "start": 656.176,
+   "sents": [
+    [
+     656.176,
+     658.224,
+     "It isn't just one dataset."
+    ],
+    [
+     658.504,
+     667.635,
+     "Mark Grinblatt and Matti Keloharju found the same reluctance to realise losses in Finland's complete national shareholding records, in 2001."
+    ]
+   ],
+   "end": 667.635
+  },
+  {
+   "start": 668.385,
+   "sents": [
+    [
+     668.385,
+     674.379,
+     "Martin Weber and Colin Camerer produced it in a laboratory market in 1998."
+    ],
+    [
+     674.659,
+     679.31,
+     "The made-up stocks were built so that a past rise made a further rise more likely."
+    ],
+    [
+     679.59,
+     683.067,
+     "So holding losers there can't be a sensible bet on a bounce."
+    ],
+    [
+     683.347,
+     685.011,
+     "People did it anyway."
+    ]
+   ],
+   "end": 685.011
+  },
+  {
+   "start": 685.761,
+   "sents": [
+    [
+     685.761,
+     687.532,
+     "And it reaches prices."
+    ],
+    [
+     687.812,
+     694.873,
+     "Andrea Frazzini, in 2006, estimated the gains and losses sitting in each stock from mutual-fund holdings."
+    ],
+    [
+     695.153,
+     697.393,
+     "Prices under-reacted to news."
+    ],
+    [
+     697.673,
+     701.108,
+     "Holders sitting on gains sold into good news too early."
+    ],
+    [
+     701.388,
+     704.972,
+     "Holders sitting on losses refused to sell into bad news."
+    ]
+   ],
+   "end": 704.972
+  },
+  {
+   "start": 705.722,
+   "sents": [
+    [
+     705.722,
+     712.101,
+     "Grinblatt and Bing Han, in 2005, linked the same mechanism to momentum in stock returns."
+    ]
+   ],
+   "end": 712.101
+  },
+  {
+   "start": 713.401,
+   "sents": [
+    [
+     713.401,
+     716.046,
+     "Not every sale of a winner is the bias."
+    ],
+    [
+     716.326,
+     721.318,
+     "Trimming a position that has grown to an oversized share of the book is risk management."
+    ],
+    [
+     721.598,
+     725.502,
+     "And a profit target set before entry is a plan, not a feeling."
+    ]
+   ],
+   "end": 725.502
+  },
+  {
+   "start": 726.252,
+   "sents": [
+    [
+     726.252,
+     728.3,
+     "And there's a gap in the method."
+    ],
+    [
+     728.58,
+     730.607,
+     "Another question from the lesson."
+    ],
+    [
+     730.887,
+     733.617,
+     "You only ever hold one position at a time."
+    ],
+    [
+     733.897,
+     736.735,
+     "How do you check yourself for the disposition effect?"
+    ],
+    [
+     737.015,
+     738.636,
+     "Pause and decide."
+    ]
+   ],
+   "end": 738.636,
+   "ask": {
+    "q": "You only ever hold one position at a time. How do you check yourself for the disposition effect?",
+    "at": 738.636,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 746.386,
+   "sents": [
+    [
+     746.386,
+     751.847,
+     "P G R and P L R need other open positions on the sale day, so they don't apply."
+    ],
+    [
+     752.127,
+     756.565,
+     "Instead, compare how long you held losing trades with how long you held winners."
+    ],
+    [
+     756.845,
+     760.557,
+     "Compare the average loss size with the average win size too."
+    ],
+    [
+     760.837,
+     764.314,
+     "Losers held clearly longer than winners is the fingerprint."
+    ]
+   ],
+   "end": 764.314
+  },
+  {
+   "start": 765.614,
+   "sents": [
+    [
+     765.614,
+     768.025,
+     "Here's the lesson's trading scenario."
+    ],
+    [
+     768.305,
+     771.462,
+     "A swing trader's journal shows 60% winners."
+    ],
+    [
+     771.742,
+     775.774,
+     "That feels like a good strategy, but the account is flat over the year."
+    ]
+   ],
+   "end": 775.774
+  },
+  {
+   "start": 776.524,
+   "sents": [
+    [
+     776.524,
+     778.337,
+     "The audit explains it."
+    ],
+    [
+     778.617,
+     781.156,
+     "Winners were held 3 days on average."
+    ],
+    [
+     781.436,
+     783.185,
+     "Losers were held 9."
+    ]
+   ],
+   "end": 783.185
+  },
+  {
+   "start": 783.935,
+   "sents": [
+    [
+     783.935,
+     787.967,
+     "And the average loss was about 1.5 times the average win."
+    ],
+    [
+     788.247,
+     791.191,
+     "So call a win 1, and a loss 1.5."
+    ],
+    [
+     791.471,
+     797.039,
+     "Per trade, you expect 0.6 times 1, minus 0.4 times 1.5."
+    ]
+   ],
+   "end": 797.039
+  },
+  {
+   "start": 797.789,
+   "sents": [
+    [
+     797.789,
+     801.331,
+     "That's 0.6 minus 0.6, which is zero."
+    ],
+    [
+     801.611,
+     803.296,
+     "The edge is real."
+    ],
+    [
+     803.576,
+     806.392,
+     "The disposition effect is giving all of it back."
+    ]
+   ],
+   "end": 806.392
+  },
+  {
+   "start": 807.142,
+   "sents": [
+    [
+     807.142,
+     809.275,
+     "The fix isn't a new signal."
+    ],
+    [
+     809.555,
+     812.585,
+     "It's a written exit rule, applied to both sides."
+    ]
+   ],
+   "end": 812.585
+  },
+  {
+   "start": 813.885,
+   "sents": [
+    [
+     813.885,
+     816.125,
+     "The lesson has a self-audit tool."
+    ],
+    [
+     816.405,
+     820.906,
+     "For each of your last 20 exits, note whether it closed as a win or a loss."
+    ]
+   ],
+   "end": 820.906
+  },
+  {
+   "start": 821.656,
+   "sents": [
+    [
+     821.656,
+     826.307,
+     "Note how many other open positions were in profit and in loss at that moment."
+    ],
+    [
+     826.587,
+     829.488,
+     "Those are your paper gains and paper losses."
+    ],
+    [
+     829.768,
+     831.987,
+     "And note how many days you held it."
+    ],
+    [
+     832.267,
+     834.869,
+     "Your broker's trade history has all of this."
+    ]
+   ],
+   "end": 834.869
+  },
+  {
+   "start": 835.619,
+   "sents": [
+    [
+     835.619,
+     837.497,
+     "A worked round from the lesson."
+    ],
+    [
+     837.777,
+     841.979,
+     "R G is 3, P G is 7, R L is 1 and P L is 9."
+    ],
+    [
+     842.259,
+     845.779,
+     "P G R is 3 out of 10, or 0.30."
+    ],
+    [
+     846.059,
+     849.43,
+     "P L R is 1 out of 10, or 0.10."
+    ],
+    [
+     849.71,
+     852.803,
+     "A winner was three times as likely to be sold."
+    ]
+   ],
+   "end": 852.803
+  },
+  {
+   "start": 853.553,
+   "sents": [
+    [
+     853.553,
+     854.876,
+     "But be careful."
+    ],
+    [
+     855.156,
+     857.481,
+     "Twenty trades is a small sample."
+    ],
+    [
+     857.761,
+     865.313,
+     "A ratio of P G R to P L R between about 0.8 and 1.25 is no clear pattern either way."
+    ]
+   ],
+   "end": 865.313
+  },
+  {
+   "start": 866.613,
+   "sents": [
+    [
+     866.613,
+     868.853,
+     "So how do professionals handle it?"
+    ],
+    [
+     869.133,
+     871.459,
+     "First, exits written at entry."
+    ],
+    [
+     871.739,
+     875.429,
+     "A stop and a target, or a trailing rule, decided while flat."
+    ],
+    [
+     875.709,
+     880.872,
+     "Then the exit is a plan being carried out, not a judgement made while feeling the P&L."
+    ]
+   ],
+   "end": 880.872
+  },
+  {
+   "start": 881.622,
+   "sents": [
+    [
+     881.622,
+     883.627,
+     "Second, the fresh-eyes test."
+    ],
+    [
+     883.907,
+     888.707,
+     "For each holding, ask: if I had this much cash instead, would I buy this today?"
+    ],
+    [
+     888.987,
+     891.611,
+     "A no is a sell, whatever the entry price."
+    ]
+   ],
+   "end": 891.611
+  },
+  {
+   "start": 892.361,
+   "sents": [
+    [
+     892.361,
+     894.431,
+     "Third, tax-loss harvesting."
+    ],
+    [
+     894.711,
+     899.66,
+     "Deliberately realising losses to offset gains, in the spirit of Constantinides."
+    ],
+    [
+     899.94,
+     902.543,
+     "Check your local wash-sale rules first."
+    ]
+   ],
+   "end": 902.543
+  },
+  {
+   "start": 903.293,
+   "sents": [
+    [
+     903.293,
+     905.191,
+     "Fourth, measure, don't guess."
+    ],
+    [
+     905.471,
+     907.861,
+     "Run the self-audit every quarter."
+    ],
+    [
+     908.141,
+     911.191,
+     "Professionals review the exits, not just the entries."
+    ],
+    [
+     911.471,
+     914.821,
+     "Most disposition is invisible until it's counted."
+    ]
+   ],
+   "end": 914.821
+  },
+  {
+   "start": 916.121,
+   "sents": [
+    [
+     916.121,
+     917.529,
+     "One last drill."
+    ],
+    [
+     917.809,
+     920.966,
+     "You need $10,000 this week."
+    ],
+    [
+     921.246,
+     925.385,
+     "Two holdings are each worth about $10,000."
+    ],
+    [
+     925.665,
+     929.185,
+     "One is up 40%, and you feel it has run its course."
+    ],
+    [
+     929.465,
+     933.113,
+     "The other is down 30%, and you feel it's due a bounce."
+    ]
+   ],
+   "end": 933.113
+  },
+  {
+   "start": 933.863,
+   "sents": [
+    [
+     933.863,
+     935.655,
+     "Instinct sells the winner."
+    ],
+    [
+     935.935,
+     944.809,
+     "That realises a taxable gain of about $2,857, around $571 of tax at 20%."
+    ],
+    [
+     945.089,
+     947.265,
+     "And a usable loss sits idle."
+    ]
+   ],
+   "end": 947.265
+  },
+  {
+   "start": 948.015,
+   "sents": [
+    [
+     948.015,
+     954.351,
+     "The fresh-eyes test asks of each: if I had $10,000 in cash, would I buy this today?"
+    ],
+    [
+     954.631,
+     956.381,
+     "Sell the one you wouldn't buy."
+    ],
+    [
+     956.661,
+     958.879,
+     "If it's a toss-up, sell the loser."
+    ],
+    [
+     959.159,
+     966.605,
+     "Its realised loss of about $4,286 can offset up to about $857 of tax."
+    ]
+   ],
+   "end": 966.605
+  },
+  {
+   "start": 967.355,
+   "sents": [
+    [
+     967.355,
+     969.275,
+     "Two tempting middle paths."
+    ],
+    [
+     969.555,
+     974.632,
+     "Selling half of each banks some of the tax offset, but still lets the entry prices vote."
+    ],
+    [
+     974.912,
+     981.056,
+     "Waiting for the loser to get back to even, and borrowing meanwhile, is the break-even effect from the last lesson."
+    ],
+    [
+     981.336,
+     983.832,
+     "The market doesn't know about back to even."
+    ]
+   ],
+   "end": 983.832
+  },
+  {
+   "start": 985.132,
+   "sents": [
+    [
+     985.132,
+     986.519,
+     "Four pitfalls."
+    ],
+    [
+     986.799,
+     989.615,
+     "One: counting sales instead of opportunities."
+    ],
+    [
+     989.895,
+     994.161,
+     "I sold 12 winners and 8 losers says nothing in a rising market."
+    ]
+   ],
+   "end": 994.161
+  },
+  {
+   "start": 994.911,
+   "sents": [
+    [
+     994.911,
+     996.49,
+     "Two: over-correcting."
+    ],
+    [
+     996.77,
+     999.799,
+     "Dumping every loser instantly isn't the cure."
+    ],
+    [
+     1000.079,
+     1002.533,
+     "Following a pre-set exit rule is."
+    ]
+   ],
+   "end": 1002.533
+  },
+  {
+   "start": 1003.283,
+   "sents": [
+    [
+     1003.283,
+     1006.205,
+     "Three: anchoring on the entry when you've averaged in."
+    ],
+    [
+     1006.485,
+     1009.493,
+     "If you bought at three prices, which one is the entry?"
+    ],
+    [
+     1009.773,
+     1012.76,
+     "Your brain picks the one that tells the nicest story."
+    ],
+    [
+     1013.04,
+     1016.283,
+     "Use the average cost, or better, the fresh-eyes test."
+    ]
+   ],
+   "end": 1016.283
+  },
+  {
+   "start": 1017.033,
+   "sents": [
+    [
+     1017.033,
+     1019.486,
+     "Four: treating tax as an afterthought."
+    ],
+    [
+     1019.766,
+     1025.697,
+     "The tax difference between selling winners and selling losers is real money, every year, and it compounds."
+    ]
+   ],
+   "end": 1025.697
+  },
+  {
+   "start": 1026.997,
+   "sents": [
+    [
+     1026.997,
+     1029.109,
+     "So what has this desk measured?"
+    ],
+    [
+     1029.389,
+     1034.615,
+     "The claim that cutting losers and letting winners run beats the reverse hasn't been tested here."
+    ],
+    [
+     1034.895,
+     1038.458,
+     "That's still the current position in the desk's evidence ledger."
+    ]
+   ],
+   "end": 1038.458
+  },
+  {
+   "start": 1039.208,
+   "sents": [
+    [
+     1039.208,
+     1043.667,
+     "The ledger tests claims about markets, not how the desk's own trades are closed."
+    ],
+    [
+     1043.947,
+     1049.259,
+     "So there's no P G R and P L R, and no holding-time comparison, on record."
+    ],
+    [
+     1049.539,
+     1053.464,
+     "The evidence in this class is from investors in published studies."
+    ]
+   ],
+   "end": 1053.464
+  },
+  {
+   "start": 1054.214,
+   "sents": [
+    [
+     1054.214,
+     1057.115,
+     "The lesson writes down how a fair test would work."
+    ],
+    [
+     1057.395,
+     1065.011,
+     "Score P G R and P L R on every exit day in the desk's trade log, and compare winners' and losers' median hold times."
+    ],
+    [
+     1065.291,
+     1075.083,
+     "The bar, fixed in advance, is a gap above 0.05 that a bootstrap over sale days says isn't zero, measured against a shuffle of the winner and loser labels."
+    ]
+   ],
+   "end": 1075.083
+  },
+  {
+   "start": 1075.833,
+   "sents": [
+    [
+     1075.833,
+     1081.913,
+     "The desk's research does fix exit rules in advance, which keeps discretionary exits out of the studies."
+    ],
+    [
+     1082.193,
+     1087.697,
+     "And the Bot Audit page shows each live bot's median hold, and how far winners and losers ran."
+    ],
+    [
+     1087.977,
+     1090.495,
+     "That's the raw material, not a verdict."
+    ]
+   ],
+   "end": 1090.495
+  },
+  {
+   "start": 1091.795,
+   "sents": [
+    [
+     1091.795,
+     1093.011,
+     "Let's recap."
+    ],
+    [
+     1093.291,
+     1097.237,
+     "The disposition effect is the S-curve acted out on a portfolio."
+    ],
+    [
+     1097.517,
+     1100.333,
+     "You bank gains, and you avoid booking losses."
+    ]
+   ],
+   "end": 1100.333
+  },
+  {
+   "start": 1101.083,
+   "sents": [
+    [
+     1101.083,
+     1105.947,
+     "Measure it with P G R and P L R: of what you could have sold, what share you did."
+    ],
+    [
+     1106.227,
+     1115.806,
+     "Odean's 10,000 accounts showed 0.148 against 0.098, a winner about 1.5 times as likely to be sold."
+    ],
+    [
+     1116.086,
+     1122.977,
+     "And it cost them twice: the sold winners beat the kept losers by about 3.4 points, and the tax went the wrong way."
+    ]
+   ],
+   "end": 1122.977
+  },
+  {
+   "start": 1123.727,
+   "sents": [
+    [
+     1123.727,
+     1126.841,
+     "So ask of every holding: would I buy this today?"
+    ],
+    [
+     1127.121,
+     1130.812,
+     "Write exits at entry, and audit your own last 20 trades."
+    ],
+    [
+     1131.092,
+     1133.289,
+     "On this desk, it's untested."
+    ]
+   ],
+   "end": 1133.289
+  },
+  {
+   "start": 1134.039,
+   "sents": [
+    [
+     1134.039,
+     1140.29,
+     "The full lesson has the six-stock sale you can click through, practice rounds, and the self-audit for your own trades."
+    ],
+    [
+     1140.57,
+     1144.005,
+     "The market doesn't know your entry price, so don't let it vote."
+    ],
+    [
+     1144.285,
+     1145.714,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1145.714
+  }
+ ]
+}

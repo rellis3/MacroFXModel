@@ -1,0 +1,1756 @@
+{
+ "slug": "fx-options-quoting-rr-bf",
+ "hash": "6f9bd3fa",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1163.267,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.293,
+     "Imagine you ring a broker and ask for a price on a one-month EUR/USD option."
+    ],
+    [
+     7.573,
+     9.707,
+     "He says twenty-one point six."
+    ],
+    [
+     9.987,
+     12.333,
+     "That isn't a price in money at all."
+    ]
+   ],
+   "end": 12.333
+  },
+  {
+   "start": 13.083,
+   "sents": [
+    [
+     13.083,
+     14.683,
+     "It's a volatility."
+    ],
+    [
+     14.963,
+     22.387,
+     "FX options, options on exchange rates, are quoted in implied volatility: how jumpy the market thinks the rate will be."
+    ],
+    [
+     22.667,
+     25.697,
+     "Agree that, and a standard formula gives the premium."
+    ]
+   ],
+   "end": 25.697
+  },
+  {
+   "start": 26.447,
+   "sents": [
+    [
+     26.447,
+     28.409,
+     "Bond traders do the same."
+    ],
+    [
+     28.689,
+     34.705,
+     "They quote yields, not prices, because a yield means the same thing for every bond and changes slowly."
+    ]
+   ],
+   "end": 34.705
+  },
+  {
+   "start": 35.455,
+   "sents": [
+    [
+     35.455,
+     38.677,
+     "FX options traders quote the vol, not the premium."
+    ],
+    [
+     38.957,
+     41.709,
+     "Think of it as quoting the recipe, not the cake."
+    ]
+   ],
+   "end": 41.709
+  },
+  {
+   "start": 43.009,
+   "sents": [
+    [
+     43.009,
+     44.609,
+     "First, some names."
+    ],
+    [
+     44.889,
+     48.451,
+     "In EUR/USD, the first currency is the base, or foreign."
+    ],
+    [
+     48.731,
+     51.697,
+     "The second is the terms currency, or domestic."
+    ]
+   ],
+   "end": 51.697
+  },
+  {
+   "start": 52.447,
+   "sents": [
+    [
+     52.447,
+     56.948,
+     "A call is the right to buy one euro for a fixed number of dollars at expiry."
+    ],
+    [
+     57.228,
+     59.276,
+     "That number is the strike, K."
+    ],
+    [
+     59.556,
+     61.455,
+     "A put is the right to sell."
+    ]
+   ],
+   "end": 61.455
+  },
+  {
+   "start": 62.205,
+   "sents": [
+    [
+     62.205,
+     73.149,
+     "Garman and Kohlhagen showed in 1983 that it is priced exactly like Black-Scholes, which has its own class, on a stock that pays a dividend equal to the foreign interest rate."
+    ]
+   ],
+   "end": 73.149
+  },
+  {
+   "start": 73.899,
+   "sents": [
+    [
+     73.899,
+     79.744,
+     "The first piece is what you receive: spot, S, shrunk by the foreign rate over the time to expiry, tau."
+    ],
+    [
+     80.024,
+     81.837,
+     "That's the dividend part."
+    ]
+   ],
+   "end": 81.837
+  },
+  {
+   "start": 82.587,
+   "sents": [
+    [
+     82.587,
+     86.47,
+     "The second is what you pay: the strike, shrunk by the domestic rate."
+    ],
+    [
+     86.75,
+     89.907,
+     "Phi is plus one for a call, minus one for a put."
+    ]
+   ],
+   "end": 89.907
+  },
+  {
+   "start": 91.207,
+   "sents": [
+    [
+     91.207,
+     93.021,
+     "Now look at the ingredients."
+    ],
+    [
+     93.301,
+     95.05,
+     "Spot is on the screen."
+    ],
+    [
+     95.33,
+     98.082,
+     "The two deposit rates are on another screen."
+    ],
+    [
+     98.362,
+     101.413,
+     "The strike and the expiry are written in the contract."
+    ]
+   ],
+   "end": 101.413
+  },
+  {
+   "start": 102.163,
+   "sents": [
+    [
+     102.163,
+     106.387,
+     "Only one ingredient is a matter of opinion: implied vol, sigma."
+    ],
+    [
+     106.667,
+     110.379,
+     "So that's what traders argue about, and the recipe bakes the cake."
+    ]
+   ],
+   "end": 110.379
+  },
+  {
+   "start": 111.129,
+   "sents": [
+    [
+     111.129,
+     115.545,
+     "And the premium changes every time spot ticks, while the vol barely moves."
+    ],
+    [
+     115.825,
+     118.598,
+     "A vol quote stays good while the market moves."
+    ]
+   ],
+   "end": 118.598
+  },
+  {
+   "start": 119.348,
+   "sents": [
+    [
+     119.348,
+     125.492,
+     "One more piece hides in the formula: the forward rate F, spot grown by the gap between the two interest rates."
+    ],
+    [
+     125.772,
+     129.548,
+     "That's covered interest parity, from the Interest Rate Parity lesson."
+    ]
+   ],
+   "end": 129.548
+  },
+  {
+   "start": 130.298,
+   "sents": [
+    [
+     130.298,
+     136.207,
+     "So the high-yielding currency trades at a forward discount, and the option formula inherits that through F."
+    ]
+   ],
+   "end": 136.207
+  },
+  {
+   "start": 137.507,
+   "sents": [
+    [
+     137.507,
+     139.598,
+     "Clients don't name strikes either."
+    ],
+    [
+     139.878,
+     142.353,
+     "They ask for a 25-delta put."
+    ],
+    [
+     142.633,
+     144.126,
+     "Picture it this way."
+    ],
+    [
+     144.406,
+     149.654,
+     "Instead of the house at number 37, say the house a quarter of the way to the edge of town."
+    ]
+   ],
+   "end": 149.654
+  },
+  {
+   "start": 150.404,
+   "sents": [
+    [
+     150.404,
+     155.033,
+     "If the town grows overnight, number 37 is now somewhere quite different."
+    ],
+    [
+     155.313,
+     158.791,
+     "But a quarter of the way out still points to the same kind of house."
+    ]
+   ],
+   "end": 158.791
+  },
+  {
+   "start": 159.541,
+   "sents": [
+    [
+     159.541,
+     164.49,
+     "Delta is how much the option's value moves for each unit move in the exchange rate."
+    ],
+    [
+     164.77,
+     172.322,
+     "A 25-delta call is the out-of-the-money call that moves about a quarter as much as the currency, wherever spot is today."
+    ]
+   ],
+   "end": 172.322
+  },
+  {
+   "start": 173.622,
+   "sents": [
+    [
+     173.622,
+     175.883,
+     "FX has two kinds of delta."
+    ],
+    [
+     176.163,
+     181.134,
+     "Spot delta is the hedge done in spot; forward delta, the same hedge in the forward."
+    ],
+    [
+     181.414,
+     183.995,
+     "They differ by the foreign-rate discount."
+    ]
+   ],
+   "end": 183.995
+  },
+  {
+   "start": 184.745,
+   "sents": [
+    [
+     184.745,
+     191.081,
+     "Because the normal curve, N, can be run backwards, a delta and a vol together pin down exactly one strike."
+    ],
+    [
+     191.361,
+     193.58,
+     "Solve for the strike and you get this."
+    ]
+   ],
+   "end": 193.58
+  },
+  {
+   "start": 194.33,
+   "sents": [
+    [
+     194.33,
+     197.402,
+     "Look where the vol sits: inside the strike formula."
+    ],
+    [
+     197.682,
+     209.287,
+     "A 25-delta strike at 22% vol is further from the forward than one at 10%, because a jumpier currency needs a strike further away before the option moves only a quarter as much."
+    ]
+   ],
+   "end": 209.287
+  },
+  {
+   "start": 210.037,
+   "sents": [
+    [
+     210.037,
+     217.888,
+     "That's why you can't turn deltas into strikes until you know the vol at that delta, and why the smile is quoted against delta in the first place."
+    ]
+   ],
+   "end": 217.888
+  },
+  {
+   "start": 218.638,
+   "sents": [
+    [
+     218.638,
+     224.931,
+     "Delta also carries the side: plus 0.25 for the call, minus 0.25 for the put."
+    ],
+    [
+     225.211,
+     231.099,
+     "With forward deltas, a 25-delta put is the same strike as a 75-delta call."
+    ]
+   ],
+   "end": 231.099
+  },
+  {
+   "start": 232.399,
+   "sents": [
+    [
+     232.399,
+     234.341,
+     "At the money sounds obvious."
+    ],
+    [
+     234.621,
+     235.474,
+     "Spot?"
+    ],
+    [
+     235.754,
+     236.906,
+     "The forward?"
+    ],
+    [
+     237.186,
+     240.642,
+     "In FX, for short-dated options, it's usually neither."
+    ]
+   ],
+   "end": 240.642
+  },
+  {
+   "start": 241.392,
+   "sents": [
+    [
+     241.392,
+     244.912,
+     "The default is the delta-neutral straddle, or DNS."
+    ],
+    [
+     245.192,
+     248.008,
+     "A straddle is a call and a put at one strike."
+    ],
+    [
+     248.288,
+     253.557,
+     "Pick the strike where their deltas are equal and opposite, and the straddle has no delta at all."
+    ]
+   ],
+   "end": 253.557
+  },
+  {
+   "start": 254.307,
+   "sents": [
+    [
+     254.307,
+     259.385,
+     "Setting the call's N of d plus to a half makes d plus zero, which gives this strike."
+    ],
+    [
+     259.665,
+     261.435,
+     "Just above the forward."
+    ]
+   ],
+   "end": 261.435
+  },
+  {
+   "start": 262.185,
+   "sents": [
+    [
+     262.185,
+     264.596,
+     "The shift is tiny at short tenors."
+    ],
+    [
+     264.876,
+     273.175,
+     "For one-month EUR/USD at 21.6% vol, it puts the strike about 26 pips above a forward of 1.3070."
+    ],
+    [
+     273.455,
+     276.164,
+     "But it grows with sigma squared times tau."
+    ]
+   ],
+   "end": 276.164
+  },
+  {
+   "start": 276.914,
+   "sents": [
+    [
+     276.914,
+     285.874,
+     "Some quotes use the forward itself, called ATMF: common for long maturities and for pairs with a big interest-rate gap, like many emerging-market pairs."
+    ]
+   ],
+   "end": 285.874
+  },
+  {
+   "start": 287.174,
+   "sents": [
+    [
+     287.174,
+     290.587,
+     "Now the screen itself: three numbers for each expiry."
+    ],
+    [
+     290.867,
+     293.385,
+     "Picture a cheap rope held at three points."
+    ]
+   ],
+   "end": 293.385
+  },
+  {
+   "start": 294.135,
+   "sents": [
+    [
+     294.135,
+     296.801,
+     "The ATM vol sets the height of the middle."
+    ],
+    [
+     297.081,
+     300.559,
+     "That's the level: how much movement the market expects overall."
+    ]
+   ],
+   "end": 300.559
+  },
+  {
+   "start": 301.309,
+   "sents": [
+    [
+     301.309,
+     307.069,
+     "The risk reversal is the 25-delta call vol minus the 25-delta put vol."
+    ],
+    [
+     307.349,
+     310.122,
+     "It tips the rope, one end up and one end down."
+    ],
+    [
+     310.402,
+     313.303,
+     "That's the tilt: which side the market pays up for."
+    ]
+   ],
+   "end": 313.303
+  },
+  {
+   "start": 314.053,
+   "sents": [
+    [
+     314.053,
+     318.405,
+     "The butterfly is how far the average of the two wings sits above ATM."
+    ],
+    [
+     318.685,
+     320.627,
+     "It lifts both ends together."
+    ],
+    [
+     320.907,
+     324.491,
+     "That's the curvature: the extra price of big moves either way."
+    ]
+   ],
+   "end": 324.491
+  },
+  {
+   "start": 325.241,
+   "sents": [
+    [
+     325.241,
+     327.779,
+     "Written down, those are the two definitions."
+    ],
+    [
+     328.059,
+     330.257,
+     "Two equations, two unknowns."
+    ]
+   ],
+   "end": 330.257
+  },
+  {
+   "start": 331.557,
+   "sents": [
+    [
+     331.557,
+     335.503,
+     "So turn three quotes into the two wing vols, one piece at a time."
+    ],
+    [
+     335.783,
+     340.669,
+     "Take ATM 10%, risk reversal minus 2, butterfly 0.5."
+    ],
+    [
+     340.949,
+     342.314,
+     "Start at the middle."
+    ],
+    [
+     342.594,
+     346.605,
+     "With no tilt and no curve, every strike would have the ATM vol."
+    ]
+   ],
+   "end": 346.605
+  },
+  {
+   "start": 347.355,
+   "sents": [
+    [
+     347.355,
+     348.891,
+     "Add the butterfly."
+    ],
+    [
+     349.171,
+     355.507,
+     "It lifts both wings by the same amount, so with no tilt both 25-delta points sit at 10.5."
+    ]
+   ],
+   "end": 355.507
+  },
+  {
+   "start": 356.257,
+   "sents": [
+    [
+     356.257,
+     358.07,
+     "Now the risk reversal."
+    ],
+    [
+     358.35,
+     359.843,
+     "Split it in half."
+    ],
+    [
+     360.123,
+     362.662,
+     "The put side takes minus a half of it."
+    ],
+    [
+     362.942,
+     367.955,
+     "With a risk reversal of minus 2, the put gains a full vol, and the call loses one."
+    ]
+   ],
+   "end": 367.955
+  },
+  {
+   "start": 368.705,
+   "sents": [
+    [
+     368.705,
+     369.623,
+     "Check it."
+    ],
+    [
+     369.903,
+     374.233,
+     "11.5 minus 9.5 is 2, the risk reversal."
+    ],
+    [
+     374.513,
+     379.484,
+     "Their average, 10.5, minus ATM is 0.5, the butterfly."
+    ],
+    [
+     379.764,
+     385.311,
+     "So both wings at once: ATM plus butterfly, plus or minus half the risk reversal."
+    ]
+   ],
+   "end": 385.311
+  },
+  {
+   "start": 386.611,
+   "sents": [
+    [
+     386.611,
+     389.704,
+     "Your turn, with a question from the lesson's self-test."
+    ],
+    [
+     389.984,
+     395.851,
+     "A one-month quote shows ATM 8.0%, risk reversal plus 1.0, butterfly 0.30."
+    ],
+    [
+     396.131,
+     401.357,
+     "What are the 25-delta call and put vols, and which side is the market paying up for?"
+    ],
+    [
+     401.637,
+     403.323,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 403.323,
+   "ask": {
+    "q": "ATM 8.0%, RR +1.0, BF 0.30: what are the 25-delta call and put vols, and which side is dearer?",
+    "at": 403.323,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 413.073,
+   "sents": [
+    [
+     413.073,
+     418.065,
+     "The call is 8.0 plus 0.30 plus 0.5: 8.8%."
+    ],
+    [
+     418.345,
+     423.401,
+     "The put is 8.0 plus 0.30 minus 0.5: 7.8%."
+    ]
+   ],
+   "end": 423.401
+  },
+  {
+   "start": 424.151,
+   "sents": [
+    [
+     424.151,
+     428.503,
+     "A positive risk reversal means calls on the base currency are dearer."
+    ],
+    [
+     428.783,
+     432.921,
+     "The market is paying up for protection against the base currency rising."
+    ]
+   ],
+   "end": 432.921
+  },
+  {
+   "start": 433.671,
+   "sents": [
+    [
+     433.671,
+     437.426,
+     "Desks also say a risk reversal is in favour of a side."
+    ],
+    [
+     437.706,
+     444.149,
+     "Sterling at 7.9, in favour of sterling puts, is a risk reversal of minus 7.9."
+    ]
+   ],
+   "end": 444.149
+  },
+  {
+   "start": 445.449,
+   "sents": [
+    [
+     445.449,
+     448.158,
+     "The same structure repeats at 10 delta."
+    ],
+    [
+     448.438,
+     454.987,
+     "Those far wings are where crash protection lives, quoted separately because the middle doesn't tell you the shape far out."
+    ]
+   ],
+   "end": 454.987
+  },
+  {
+   "start": 455.737,
+   "sents": [
+    [
+     455.737,
+     462.031,
+     "Add a 10-delta risk reversal of minus 3.8 and a 10-delta butterfly of 1.6."
+    ],
+    [
+     462.311,
+     467.623,
+     "The call is 10 plus 1.6 minus 1.9: 9.7%."
+    ],
+    [
+     467.903,
+     473.129,
+     "The put is 10 plus 1.6 plus 1.9: 13.5%."
+    ]
+   ],
+   "end": 473.129
+  },
+  {
+   "start": 473.879,
+   "sents": [
+    [
+     473.879,
+     476.183,
+     "Five vols on a delta axis."
+    ],
+    [
+     476.463,
+     479.578,
+     "Steep on the put side, nearly flat on the call side."
+    ],
+    [
+     479.858,
+     483.25,
+     "That's the shape of a currency the market fears will fall."
+    ]
+   ],
+   "end": 483.25
+  },
+  {
+   "start": 484.0,
+   "sents": [
+    [
+     484.0,
+     489.611,
+     "The dashed curve is Malz's parabola, a standard way to picture the three 25-delta quotes."
+    ],
+    [
+     489.891,
+     494.456,
+     "Out at 10 delta it's only a guess, and here it misses the real 10-delta put."
+    ]
+   ],
+   "end": 494.456
+  },
+  {
+   "start": 495.756,
+   "sents": [
+    [
+     495.756,
+     499.02,
+     "Now real numbers, published by Reiswich and Wystup."
+    ],
+    [
+     499.3,
+     509.433,
+     "EUR/USD, one month, 20 January 2009: ATM 21.62%, risk reversal minus 0.5, butterfly 0.74."
+    ]
+   ],
+   "end": 509.433
+  },
+  {
+   "start": 510.183,
+   "sents": [
+    [
+     510.183,
+     511.506,
+     "Predict first."
+    ],
+    [
+     511.786,
+     514.325,
+     "What is the 25-delta put vol?"
+    ],
+    [
+     514.605,
+     516.29,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 516.29,
+   "ask": {
+    "q": "ATM 21.62%, RR −0.50, BF 0.74: what is the 25-delta put vol?",
+    "at": 516.29,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 525.04,
+   "sents": [
+    [
+     525.04,
+     527.515,
+     "22.61%."
+    ],
+    [
+     527.795,
+     537.203,
+     "That's 21.62 plus 0.74, plus 0.25, because minus a half of minus 0.5 is plus 0.25."
+    ],
+    [
+     537.483,
+     544.864,
+     "The call is 21.62 plus 0.74 minus 0.25: 22.11%."
+    ]
+   ],
+   "end": 544.864
+  },
+  {
+   "start": 545.614,
+   "sents": [
+    [
+     545.614,
+     550.841,
+     "With a risk reversal of only minus 0.5, the wings are just half a vol apart."
+    ]
+   ],
+   "end": 550.841
+  },
+  {
+   "start": 552.141,
+   "sents": [
+    [
+     552.141,
+     554.445,
+     "Now turn those vols into strikes."
+    ],
+    [
+     554.725,
+     564.815,
+     "Spot 1.3088, with a dollar rate of 0.35% and a euro rate of 2.01%, gives a forward of 1.3070."
+    ]
+   ],
+   "end": 564.815
+  },
+  {
+   "start": 565.565,
+   "sents": [
+    [
+     565.565,
+     574.419,
+     "Running the normal curve backwards from the call's delta gives 0.6732: how many standard deviations out a 25-delta call sits."
+    ]
+   ],
+   "end": 574.419
+  },
+  {
+   "start": 575.169,
+   "sents": [
+    [
+     575.169,
+     585.387,
+     "One standard deviation to expiry is 22.11% times the square root of 31 over 365, about 6.4%."
+    ],
+    [
+     585.667,
+     591.214,
+     "Into the strike formula, and the 25-delta call strike is 1.3677."
+    ]
+   ],
+   "end": 591.214
+  },
+  {
+   "start": 591.964,
+   "sents": [
+    [
+     591.964,
+     600.839,
+     "The put at 22.61% gives 1.2530, and the ATM strike is 1.3096, all matching the paper."
+    ],
+    [
+     601.119,
+     604.041,
+     "The smile is now three points in strike space."
+    ]
+   ],
+   "end": 604.041
+  },
+  {
+   "start": 605.341,
+   "sents": [
+    [
+     605.341,
+     607.24,
+     "Here's the honest caveat."
+    ],
+    [
+     607.52,
+     614.581,
+     "Our shortcut is exact for the smile strangle: the smile's own two 25-delta vols, averaged, minus ATM."
+    ]
+   ],
+   "end": 614.581
+  },
+  {
+   "start": 615.331,
+   "sents": [
+    [
+     615.331,
+     624.547,
+     "But a broker's butterfly is a market strangle: find both 25-delta strikes at one single vol, ATM plus the quoted fly, and price both at it."
+    ],
+    [
+     624.827,
+     628.859,
+     "A correct smile only has to reprice that strangle's total premium."
+    ]
+   ],
+   "end": 628.859
+  },
+  {
+   "start": 629.609,
+   "sents": [
+    [
+     629.609,
+     632.745,
+     "When the risk reversal is near zero, the two agree."
+    ],
+    [
+     633.025,
+     635.201,
+     "When it's large, they drift apart."
+    ],
+    [
+     635.481,
+     643.972,
+     "Take USD/JPY on the same day: ATM 21.00%, risk reversal minus 5.3, quoted butterfly 0.184."
+    ]
+   ],
+   "end": 643.972
+  },
+  {
+   "start": 644.722,
+   "sents": [
+    [
+     644.722,
+     650.503,
+     "The shortcut gives 18.534% and 23.834%."
+    ],
+    [
+     650.783,
+     663.242,
+     "The smile that really reprices the market strangle has 18.769% and 24.069%: its own strangle is 0.419, more than double the quoted fly."
+    ]
+   ],
+   "end": 663.242
+  },
+  {
+   "start": 663.992,
+   "sents": [
+    [
+     663.992,
+     674.296,
+     "For EUR/USD that day, with a risk reversal of minus 0.5, the two were 0.7375 and 0.7377, effectively identical."
+    ],
+    [
+     674.576,
+     677.776,
+     "With big skews, desks solve for the smile numerically."
+    ]
+   ],
+   "end": 677.776
+  },
+  {
+   "start": 679.076,
+   "sents": [
+    [
+     679.076,
+     681.273,
+     "FX adds one more wrinkle."
+    ],
+    [
+     681.553,
+     685.244,
+     "In some pairs the premium is paid in the base currency itself."
+    ]
+   ],
+   "end": 685.244
+  },
+  {
+   "start": 685.994,
+   "sents": [
+    [
+     685.994,
+     691.221,
+     "A EUR/USD call on one million euros costs $102,400."
+    ],
+    [
+     691.501,
+     696.727,
+     "At a spot of 1.3900 that is €73,669."
+    ]
+   ],
+   "end": 696.727
+  },
+  {
+   "start": 697.477,
+   "sents": [
+    [
+     697.477,
+     703.941,
+     "Its delta is 60%, so the dealer who sold it buys €600,000 to hedge."
+    ],
+    [
+     704.221,
+     714.931,
+     "But if the premium was paid in euros, the dealer already holds €73,669, and buys only €526,331."
+    ]
+   ],
+   "end": 714.931
+  },
+  {
+   "start": 715.681,
+   "sents": [
+    [
+     715.681,
+     719.755,
+     "That's a premium-adjusted delta of 52.63%."
+    ],
+    [
+     720.035,
+     723.747,
+     "Paid in the very thing you might hand over, you need to get a bit less."
+    ]
+   ],
+   "end": 723.747
+  },
+  {
+   "start": 724.497,
+   "sents": [
+    [
+     724.497,
+     726.183,
+     "A self-test question."
+    ],
+    [
+     726.463,
+     730.879,
+     "In both EUR/USD and USD/JPY, the premium is normally paid in dollars."
+    ],
+    [
+     731.159,
+     735.959,
+     "So why are USD/JPY deltas premium-adjusted, while EUR/USD deltas are not?"
+    ],
+    [
+     736.239,
+     737.86,
+     "Pause and decide."
+    ]
+   ],
+   "end": 737.86,
+   "ask": {
+    "q": "Both pairs pay the premium in USD. Why are USD/JPY deltas premium-adjusted but EUR/USD deltas not?",
+    "at": 737.86,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 747.16,
+   "sents": [
+    [
+     747.16,
+     748.973,
+     "Look where the dollar sits."
+    ],
+    [
+     749.253,
+     754.139,
+     "In EUR/USD it's the terms currency, so the premium isn't part of the euro hedge."
+    ],
+    [
+     754.419,
+     759.176,
+     "In USD/JPY it's the base, so a dealer paid in dollars already holds some of the hedge."
+    ]
+   ],
+   "end": 759.176
+  },
+  {
+   "start": 759.926,
+   "sents": [
+    [
+     759.926,
+     764.939,
+     "Rule of thumb: the premium is paid in the more commonly traded currency, and yen never."
+    ],
+    [
+     765.219,
+     768.697,
+     "When that's the base currency, deltas are premium-adjusted."
+    ],
+    [
+     768.977,
+     772.305,
+     "Exceptions exist, so check the broker's convention."
+    ]
+   ],
+   "end": 772.305
+  },
+  {
+   "start": 773.055,
+   "sents": [
+    [
+     773.055,
+     778.367,
+     "Then spot or forward: OECD pairs use spot delta to one year, forward beyond."
+    ],
+    [
+     778.647,
+     781.676,
+     "Emerging-market pairs use forward delta throughout."
+    ]
+   ],
+   "end": 781.676
+  },
+  {
+   "start": 782.426,
+   "sents": [
+    [
+     782.426,
+     783.706,
+     "Does it matter?"
+    ],
+    [
+     783.986,
+     785.991,
+     "Take one-month USD/JPY."
+    ],
+    [
+     786.271,
+     801.141,
+     "Read as premium-adjusted or as regular delta, the 25-delta call strike is 94.10 or 94.23, the put 86.51 or 86.71, and ATM 90.52 or 90.86."
+    ]
+   ],
+   "end": 801.141
+  },
+  {
+   "start": 801.891,
+   "sents": [
+    [
+     801.891,
+     805.859,
+     "Thirteen to thirty-four yen pips off, from the convention alone."
+    ],
+    [
+     806.139,
+     810.491,
+     "Premium-adjusted also moves the ATM strike just below the forward."
+    ]
+   ],
+   "end": 810.491
+  },
+  {
+   "start": 811.241,
+   "sents": [
+    [
+     811.241,
+     817.235,
+     "And the premium-adjusted call delta rises then falls with strike, so one delta can match two strikes."
+    ],
+    [
+     817.515,
+     819.713,
+     "Desks take the out-of-the-money one."
+    ]
+   ],
+   "end": 819.713
+  },
+  {
+   "start": 821.013,
+   "sents": [
+    [
+     821.013,
+     823.253,
+     "A risk reversal is a price."
+    ],
+    [
+     823.533,
+     829.997,
+     "A deeply negative one means people pay several vols more for options that pay off if the base currency falls."
+    ],
+    [
+     830.277,
+     834.138,
+     "Three overlapping reasons, which the number alone can't separate."
+    ]
+   ],
+   "end": 834.138
+  },
+  {
+   "start": 834.888,
+   "sents": [
+    [
+     834.888,
+     837.896,
+     "Crash risk: a big fall looks likelier, or faster."
+    ],
+    [
+     838.176,
+     842.827,
+     "Hedging demand: importers, investors or carry traders buying protection."
+    ],
+    [
+     843.107,
+     847.48,
+     "And if vol rises when spot falls, a put gains twice in a sell-off."
+    ]
+   ],
+   "end": 847.48
+  },
+  {
+   "start": 848.23,
+   "sents": [
+    [
+     848.23,
+     851.814,
+     "What a risk reversal is not, is a forecast of direction."
+    ],
+    [
+     852.094,
+     856.19,
+     "It says the downside is expensive to insure, not that it will happen."
+    ]
+   ],
+   "end": 856.19
+  },
+  {
+   "start": 856.94,
+   "sents": [
+    [
+     856.94,
+     865.623,
+     "In money, it depends on vega, the value per vol point: about $12,100 on €10 million of one-month 25-delta EUR/USD."
+    ],
+    [
+     865.903,
+     873.519,
+     "So minus 0.5 is roughly $6,000, and minus 5 about $60,000."
+    ]
+   ],
+   "end": 873.519
+  },
+  {
+   "start": 874.819,
+   "sents": [
+    [
+     874.819,
+     877.187,
+     "Every tenor has its own three quotes."
+    ],
+    [
+     877.467,
+     886.384,
+     "Read down the ATM column for the term structure: usually sloping up when calm, inverted in a crisis, as in the Vega and Volatility Surface class."
+    ]
+   ],
+   "end": 886.384
+  },
+  {
+   "start": 887.134,
+   "sents": [
+    [
+     887.134,
+     888.947,
+     "Events leave fingerprints."
+    ],
+    [
+     889.227,
+     897.355,
+     "An expiry spanning a central-bank meeting, election or referendum carries that day's extra variance, and the first tenor to cover it jumps."
+    ]
+   ],
+   "end": 897.355
+  },
+  {
+   "start": 898.105,
+   "sents": [
+    [
+     898.105,
+     901.753,
+     "Variances add, so two tenors imply the vol between them."
+    ],
+    [
+     902.033,
+     908.412,
+     "One month at 10% and two at 12% give 13.71% for month two alone."
+    ],
+    [
+     908.692,
+     911.145,
+     "An election in that month would live there."
+    ]
+   ],
+   "end": 911.145
+  },
+  {
+   "start": 911.895,
+   "sents": [
+    [
+     911.895,
+     913.794,
+     "Another self-test question."
+    ],
+    [
+     914.074,
+     920.73,
+     "A one-month risk reversal jumps from minus 1.3 to minus 5.4 overnight, with no news."
+    ],
+    [
+     921.01,
+     923.698,
+     "What is the most likely mechanical reason?"
+    ],
+    [
+     923.978,
+     925.599,
+     "Pause and decide."
+    ]
+   ],
+   "end": 925.599,
+   "ask": {
+    "q": "A 1-month risk reversal jumps from −1.3 to −5.4 overnight with no news. What is the likely mechanical reason?",
+    "at": 925.599,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 934.899,
+   "sents": [
+    [
+     934.899,
+     938.483,
+     "The one-month expiry had just rolled over a scheduled event."
+    ],
+    [
+     938.763,
+     942.881,
+     "Yesterday's option expired before it; today's expires after."
+    ],
+    [
+     943.161,
+     947.043,
+     "That's exactly what happened to sterling in 2016."
+    ]
+   ],
+   "end": 947.043
+  },
+  {
+   "start": 947.793,
+   "sents": [
+    [
+     947.793,
+     951.42,
+     "On 20 February the referendum was set for 23 June."
+    ],
+    [
+     951.7,
+     958.868,
+     "Until then, short-dated sterling risk reversals sat roughly between minus 0.5 and minus 1.5."
+    ]
+   ],
+   "end": 958.868
+  },
+  {
+   "start": 959.618,
+   "sents": [
+    [
+     959.618,
+     963.735,
+     "Then each tenor flinched the day its expiry first reached past the vote."
+    ],
+    [
+     964.015,
+     970.287,
+     "The one-month went from minus 1.3 on 25 May to minus 5.4 on 26 May."
+    ]
+   ],
+   "end": 970.287
+  },
+  {
+   "start": 971.037,
+   "sents": [
+    [
+     971.037,
+     974.152,
+     "By 10 June it reached minus 7.9."
+    ],
+    [
+     974.432,
+     979.125,
+     "The market was paying about eight vols more for sterling puts than for sterling calls."
+    ]
+   ],
+   "end": 979.125
+  },
+  {
+   "start": 980.425,
+   "sents": [
+    [
+     980.425,
+     982.324,
+     "And yet spot was rising."
+    ],
+    [
+     982.604,
+     991.5,
+     "With polls drifting towards Remain, sterling went from 1.4390 on 10 June to 1.4877 by the close on polling day."
+    ]
+   ],
+   "end": 991.5
+  },
+  {
+   "start": 992.25,
+   "sents": [
+    [
+     992.25,
+     993.999,
+     "Then the result: Leave."
+    ],
+    [
+     994.279,
+     1006.354,
+     "Sterling closed 24 June at 1.3622, down about 8.4%, after briefly trading around 1.32 to 1.33, its weakest since 1985."
+    ]
+   ],
+   "end": 1006.354
+  },
+  {
+   "start": 1007.104,
+   "sents": [
+    [
+     1007.104,
+     1008.896,
+     "Both readings were right."
+    ],
+    [
+     1009.176,
+     1014.04,
+     "The market thought Remain likelier, and paid heavily for protection in case it was wrong."
+    ],
+    [
+     1014.32,
+     1019.397,
+     "Like umbrella prices before a storm, it priced how expensive the wrong side would be."
+    ]
+   ],
+   "end": 1019.397
+  },
+  {
+   "start": 1020.147,
+   "sents": [
+    [
+     1020.147,
+     1021.449,
+     "There's a limit."
+    ],
+    [
+     1021.729,
+     1026.849,
+     "The true picture had two humps: one outcome near 1.47, another far below."
+    ],
+    [
+     1027.129,
+     1033.721,
+     "Three numbers can only say wide and lopsided, so Clark and Amen fitted a mixture of two scenarios instead."
+    ]
+   ],
+   "end": 1033.721
+  },
+  {
+   "start": 1035.021,
+   "sents": [
+    [
+     1035.021,
+     1042.935,
+     "Dealers trade the building blocks directly: a risk reversal as a call-against-put package, a butterfly as a strangle against a straddle."
+    ]
+   ],
+   "end": 1042.935
+  },
+  {
+   "start": 1043.685,
+   "sents": [
+    [
+     1043.685,
+     1050.277,
+     "Everything else, say a 17-day expiry, is filled in with a model: Malz's parabola, vanna-volga, or SABR."
+    ]
+   ],
+   "end": 1050.277
+  },
+  {
+   "start": 1051.027,
+   "sents": [
+    [
+     1051.027,
+     1057.086,
+     "Strategists read risk reversals as a gauge of lopsided fear, and changes matter more than levels."
+    ],
+    [
+     1057.366,
+     1062.849,
+     "USD/JPY has long favoured yen calls, so a normal level for one pair is extreme for another."
+    ]
+   ],
+   "end": 1062.849
+  },
+  {
+   "start": 1063.599,
+   "sents": [
+    [
+     1063.599,
+     1065.839,
+     "Hedgers use it to choose tools."
+    ],
+    [
+     1066.119,
+     1073.265,
+     "In the lesson's drill, a fund long sterling in June 2016 would double its bet by selling those rich puts."
+    ],
+    [
+     1073.545,
+     1077.193,
+     "Forwards carry no vol at all, at the cost of giving up the rally."
+    ]
+   ],
+   "end": 1077.193
+  },
+  {
+   "start": 1077.943,
+   "sents": [
+    [
+     1077.943,
+     1086.157,
+     "And a treasurer who understands the quote can see that a zero-premium collar may be selling them a call at a low vol and buying a put at a high one."
+    ]
+   ],
+   "end": 1086.157
+  },
+  {
+   "start": 1087.457,
+   "sents": [
+    [
+     1087.457,
+     1090.038,
+     "Five ways reading the screen goes wrong."
+    ],
+    [
+     1090.318,
+     1092.558,
+     "One: the wrong delta convention."
+    ]
+   ],
+   "end": 1092.558
+  },
+  {
+   "start": 1093.308,
+   "sents": [
+    [
+     1093.308,
+     1096.188,
+     "Two: taking at the money to mean spot or the forward."
+    ],
+    [
+     1096.468,
+     1100.479,
+     "Three: plugging the quoted butterfly into the shortcut when the skew is big."
+    ]
+   ],
+   "end": 1100.479
+  },
+  {
+   "start": 1101.229,
+   "sents": [
+    [
+     1101.229,
+     1104.173,
+     "Four: reading the risk reversal as a forecast."
+    ],
+    [
+     1104.453,
+     1107.418,
+     "Five: comparing tenors without checking the calendar."
+    ]
+   ],
+   "end": 1107.418
+  },
+  {
+   "start": 1108.168,
+   "sents": [
+    [
+     1108.168,
+     1110.771,
+     "This lesson is about how the market quotes."
+    ],
+    [
+     1111.051,
+     1112.8,
+     "It describes the screen."
+    ],
+    [
+     1113.08,
+     1116.877,
+     "It is not a trading signal, and it hasn't been tested here as one."
+    ]
+   ],
+   "end": 1116.877
+  },
+  {
+   "start": 1118.177,
+   "sents": [
+    [
+     1118.177,
+     1119.393,
+     "Let's recap."
+    ],
+    [
+     1119.673,
+     1122.639,
+     "FX options are quoted in vol and delta."
+    ],
+    [
+     1122.919,
+     1129.425,
+     "Vol is the only negotiable input to the formula, and delta names a strike in a way that survives spot moving."
+    ]
+   ],
+   "end": 1129.425
+  },
+  {
+   "start": 1130.175,
+   "sents": [
+    [
+     1130.175,
+     1137.471,
+     "Three quotes per expiry rebuild the smile: ATM is the level, the risk reversal the tilt, the butterfly the curvature."
+    ],
+    [
+     1137.751,
+     1142.295,
+     "The wings are ATM plus butterfly, plus or minus half the risk reversal."
+    ],
+    [
+     1142.575,
+     1144.986,
+     "Exact only for the smile strangle."
+    ]
+   ],
+   "end": 1144.986
+  },
+  {
+   "start": 1145.736,
+   "sents": [
+    [
+     1145.736,
+     1152.456,
+     "Check the conventions, which delta and which at the money, and read the risk reversal as the price of fear, not a forecast."
+    ]
+   ],
+   "end": 1152.456
+  },
+  {
+   "start": 1153.206,
+   "sents": [
+    [
+     1153.206,
+     1159.158,
+     "The full lesson has a live calculator that turns three quotes into strikes, for any pair and convention."
+    ],
+    [
+     1159.438,
+     1160.867,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1160.867
+  }
+ ]
+}

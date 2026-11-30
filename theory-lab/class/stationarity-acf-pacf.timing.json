@@ -1,0 +1,1983 @@
+{
+ "slug": "stationarity-acf-pacf",
+ "hash": "8ba833f5",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1185.987,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.333,
+     "Almost every trading tool looks back over some stretch of the past."
+    ],
+    [
+     6.613,
+     8.363,
+     "A twenty-day average."
+    ],
+    [
+     8.643,
+     10.968,
+     "A twenty-day lookback for everything."
+    ]
+   ],
+   "end": 10.968
+  },
+  {
+   "start": 11.718,
+   "sents": [
+    [
+     11.718,
+     13.873,
+     "That number is usually a guess."
+    ],
+    [
+     14.153,
+     17.31,
+     "This class is about checking the guess against the data."
+    ]
+   ],
+   "end": 17.31
+  },
+  {
+   "start": 18.06,
+   "sents": [
+    [
+     18.06,
+     19.617,
+     "We check two things."
+    ],
+    [
+     19.897,
+     23.737,
+     "First: does the series behave the same way whenever you look at it?"
+    ],
+    [
+     24.017,
+     25.745,
+     "That's called stationary."
+    ]
+   ],
+   "end": 25.745
+  },
+  {
+   "start": 26.495,
+   "sents": [
+    [
+     26.495,
+     30.207,
+     "Second: how far back does the series' own memory really reach?"
+    ],
+    [
+     30.487,
+     33.858,
+     "Two plots answer that, the ACF and the PACF."
+    ],
+    [
+     34.138,
+     36.442,
+     "By the end you'll be able to read both."
+    ]
+   ],
+   "end": 36.442
+  },
+  {
+   "start": 37.742,
+   "sents": [
+    [
+     37.742,
+     39.214,
+     "Start with the weather."
+    ],
+    [
+     39.494,
+     43.057,
+     "How useful is yesterday's temperature for guessing today's?"
+    ],
+    [
+     43.337,
+     44.233,
+     "Very."
+    ],
+    [
+     44.513,
+     47.606,
+     "A hot day is usually followed by another warm one."
+    ]
+   ],
+   "end": 47.606
+  },
+  {
+   "start": 48.356,
+   "sents": [
+    [
+     48.356,
+     50.169,
+     "What about ten days ago?"
+    ],
+    [
+     50.449,
+     52.711,
+     "It matters much less directly."
+    ],
+    [
+     52.991,
+     56.063,
+     "But it isn't zero, because of the chain in between."
+    ]
+   ],
+   "end": 56.063
+  },
+  {
+   "start": 56.813,
+   "sents": [
+    [
+     56.813,
+     63.618,
+     "Ten days ago influenced nine days ago, which influenced eight, link by link, down to yesterday, which influences today."
+    ]
+   ],
+   "end": 63.618
+  },
+  {
+   "start": 64.368,
+   "sents": [
+    [
+     64.368,
+     71.003,
+     "The ACF measures the total link at each distance back: direct memory, plus everything carried along the chain."
+    ]
+   ],
+   "end": 71.003
+  },
+  {
+   "start": 71.753,
+   "sents": [
+    [
+     71.753,
+     74.547,
+     "The PACF asks the sharper question."
+    ],
+    [
+     74.827,
+     79.777,
+     "Once you already know all the days in between, does ten days ago add anything extra?"
+    ],
+    [
+     80.057,
+     85.134,
+     "For weather, and for many market series, past a short horizon the honest answer is no."
+    ]
+   ],
+   "end": 85.134
+  },
+  {
+   "start": 86.434,
+   "sents": [
+    [
+     86.434,
+     89.165,
+     "Before either plot, we need the word stationary."
+    ],
+    [
+     89.445,
+     93.754,
+     "It just means a series behaves the same way no matter when you look at it."
+    ]
+   ],
+   "end": 93.754
+  },
+  {
+   "start": 94.504,
+   "sents": [
+    [
+     94.504,
+     98.003,
+     "Picture a bouncy ball dropped in the same spot every day."
+    ],
+    [
+     98.283,
+     106.091,
+     "It settles around the same height, bounces about the same amount, and today's bounce relates to yesterday's in the same way, Monday or Friday."
+    ]
+   ],
+   "end": 106.091
+  },
+  {
+   "start": 106.841,
+   "sents": [
+    [
+     106.841,
+     112.451,
+     "A series that keeps drifting to new heights, or gets wilder and calmer over the years, is the opposite."
+    ],
+    [
+     112.731,
+     116.017,
+     "The rules of the game are quietly changing underneath you."
+    ]
+   ],
+   "end": 116.017
+  },
+  {
+   "start": 117.317,
+   "sents": [
+    [
+     117.317,
+     118.725,
+     "Now precisely."
+    ],
+    [
+     119.005,
+     122.482,
+     "Call the series X, and its value at time t, X t."
+    ],
+    [
+     122.762,
+     128.031,
+     "The first condition: its expected value, the long-run average, is one fixed number, mu."
+    ]
+   ],
+   "end": 128.031
+  },
+  {
+   "start": 128.781,
+   "sents": [
+    [
+     128.781,
+     131.32,
+     "Second: a fixed variance, sigma squared."
+    ],
+    [
+     131.6,
+     134.48,
+     "The swings around that mean don't grow over time."
+    ]
+   ],
+   "end": 134.48
+  },
+  {
+   "start": 135.23,
+   "sents": [
+    [
+     135.23,
+     137.982,
+     "Third: the autocovariance, gamma of k."
+    ],
+    [
+     138.262,
+     142.486,
+     "That's how related one observation is to the one k steps away."
+    ],
+    [
+     142.766,
+     145.475,
+     "The lag k is the number of periods back."
+    ],
+    [
+     145.755,
+     148.785,
+     "It must depend only on the lag, never on the date."
+    ]
+   ],
+   "end": 148.785
+  },
+  {
+   "start": 149.535,
+   "sents": [
+    [
+     149.535,
+     152.351,
+     "All three hold, and the series is stationary."
+    ],
+    [
+     152.631,
+     156.663,
+     "This is the same definition the cointegration class opened with."
+    ],
+    [
+     156.943,
+     163.535,
+     "It's what a mean-reverting spread needs to be tradeable, and it's what the ACF and PACF need to be read at all."
+    ]
+   ],
+   "end": 163.535
+  },
+  {
+   "start": 164.835,
+   "sents": [
+    [
+     164.835,
+     167.949,
+     "Picture a dog on a stretchy leash tied to a post."
+    ],
+    [
+     168.229,
+     171.067,
+     "It roams a bit, but it always gets pulled back."
+    ],
+    [
+     171.347,
+     174.547,
+     "That's stationary: a home base it keeps returning to."
+    ]
+   ],
+   "end": 174.547
+  },
+  {
+   "start": 175.297,
+   "sents": [
+    [
+     175.297,
+     177.515,
+     "The other dog has no leash at all."
+    ],
+    [
+     177.795,
+     181.614,
+     "It just keeps wandering, with nowhere it's likely to circle back to."
+    ],
+    [
+     181.894,
+     183.537,
+     "That's the random walk."
+    ]
+   ],
+   "end": 183.537
+  },
+  {
+   "start": 184.287,
+   "sents": [
+    [
+     184.287,
+     186.655,
+     "You've met both in earlier classes."
+    ],
+    [
+     186.935,
+     191.18,
+     "The Ornstein-Uhlenbeck process has a pull back toward its mean built in."
+    ],
+    [
+     191.46,
+     195.428,
+     "Its variance settles to a constant, sigma squared over two theta."
+    ]
+   ],
+   "end": 195.428
+  },
+  {
+   "start": 196.178,
+   "sents": [
+    [
+     196.178,
+     198.802,
+     "The pure random walk has no pull back."
+    ],
+    [
+     199.082,
+     205.247,
+     "Each value is the last one plus a fresh shock, so its variance grows with time: t times sigma squared."
+    ],
+    [
+     205.527,
+     208.002,
+     "The second condition fails outright."
+    ]
+   ],
+   "end": 208.002
+  },
+  {
+   "start": 208.752,
+   "sents": [
+    [
+     208.752,
+     214.171,
+     "Raw currency rates, stock indices and bond yield levels are generally treated like the stray."
+    ],
+    [
+     214.451,
+     219.613,
+     "Most well-built spreads, and most return series, are treated as closer to the leashed dog."
+    ],
+    [
+     219.893,
+     222.347,
+     "The plots let you check which world you're in."
+    ]
+   ],
+   "end": 222.347
+  },
+  {
+   "start": 223.647,
+   "sents": [
+    [
+     223.647,
+     225.225,
+     "Now the first plot."
+    ],
+    [
+     225.505,
+     229.132,
+     "Take the series, and a copy of itself shifted back k steps."
+    ],
+    [
+     229.412,
+     233.316,
+     "The ACF at lag k is just the correlation between the two."
+    ]
+   ],
+   "end": 233.316
+  },
+  {
+   "start": 234.066,
+   "sents": [
+    [
+     234.066,
+     238.653,
+     "Written out: the autocovariance at lag k, divided by gamma of zero."
+    ]
+   ],
+   "end": 238.653
+  },
+  {
+   "start": 239.403,
+   "sents": [
+    [
+     239.403,
+     244.331,
+     "Gamma of zero is the autocovariance at lag zero, which is just the variance."
+    ],
+    [
+     244.611,
+     249.837,
+     "Dividing by it turns raw units into a pure correlation, between minus one and one."
+    ]
+   ],
+   "end": 249.837
+  },
+  {
+   "start": 250.587,
+   "sents": [
+    [
+     250.587,
+     255.985,
+     "At lag zero it's always exactly one: any series is perfectly correlated with itself."
+    ],
+    [
+     256.265,
+     262.878,
+     "Plot the ACF against the lag, usually for the first ten to forty lags, and you get a chart called a correlogram."
+    ]
+   ],
+   "end": 262.878
+  },
+  {
+   "start": 264.178,
+   "sents": [
+    [
+     264.178,
+     265.714,
+     "A worked example."
+    ],
+    [
+     265.994,
+     271.839,
+     "Take a series where each day keeps 70 percent of yesterday's distance from the mean, plus some new noise."
+    ],
+    [
+     272.119,
+     276.023,
+     "That's called an AR(1) process, autoregressive with one lag."
+    ],
+    [
+     276.303,
+     279.311,
+     "The fraction it keeps is phi, here 0.7."
+    ]
+   ],
+   "end": 279.311
+  },
+  {
+   "start": 280.061,
+   "sents": [
+    [
+     280.061,
+     283.368,
+     "One day back, the correlation is 0.70."
+    ]
+   ],
+   "end": 283.368
+  },
+  {
+   "start": 284.118,
+   "sents": [
+    [
+     284.118,
+     287.617,
+     "Two days back, 70 percent of that: 0.49."
+    ],
+    [
+     287.897,
+     290.585,
+     "Three days back, 0.343."
+    ]
+   ],
+   "end": 290.585
+  },
+  {
+   "start": 291.335,
+   "sents": [
+    [
+     291.335,
+     293.895,
+     "Each lag is phi times the one before."
+    ],
+    [
+     294.175,
+     297.567,
+     "So the ACF of an AR(1) is phi to the power k."
+    ],
+    [
+     297.847,
+     300.023,
+     "A smooth geometric decay."
+    ]
+   ],
+   "end": 300.023
+  },
+  {
+   "start": 300.773,
+   "sents": [
+    [
+     300.773,
+     303.141,
+     "It fades, but it never cleanly stops."
+    ],
+    [
+     303.421,
+     306.087,
+     "Technically it's above zero at every lag."
+    ],
+    [
+     306.367,
+     310.911,
+     "Hold that thought: it's why we'll need a second plot to find where the real memory ends."
+    ]
+   ],
+   "end": 310.911
+  },
+  {
+   "start": 312.211,
+   "sents": [
+    [
+     312.211,
+     317.801,
+     "Here are three simulated series, four hundred days each, and their ACFs out to lag twenty."
+    ],
+    [
+     318.081,
+     320.534,
+     "The shaded strip is the noise band."
+    ],
+    [
+     320.814,
+     323.822,
+     "Bars inside it can't be told apart from zero."
+    ]
+   ],
+   "end": 323.822
+  },
+  {
+   "start": 324.572,
+   "sents": [
+    [
+     324.572,
+     328.967,
+     "White noise has no memory at all: each value is an independent draw."
+    ],
+    [
+     329.247,
+     332.895,
+     "Its bars scatter randomly inside the band, with no pattern."
+    ]
+   ],
+   "end": 332.895
+  },
+  {
+   "start": 333.645,
+   "sents": [
+    [
+     333.645,
+     341.282,
+     "The AR(1) series decays gradually: high at lag 1, smaller at lag 2, smaller still, and into the band by around lag 7."
+    ]
+   ],
+   "end": 341.282
+  },
+  {
+   "start": 342.032,
+   "sents": [
+    [
+     342.032,
+     344.485,
+     "The random walk barely decays at all."
+    ],
+    [
+     344.765,
+     347.048,
+     "It's still way up, twenty lags out."
+    ],
+    [
+     347.328,
+     354.197,
+     "That slow fade is the classic visual tell of non-stationarity, a unit root, which the cointegration class covered."
+    ]
+   ],
+   "end": 354.197
+  },
+  {
+   "start": 355.497,
+   "sents": [
+    [
+     355.497,
+     358.228,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     358.508,
+     363.116,
+     "Why does a random walk's ACF decay so slowly, compared with the AR(1)?"
+    ],
+    [
+     363.396,
+     364.74,
+     "Pause and think."
+    ]
+   ],
+   "end": 364.74,
+   "ask": {
+    "q": "Why does a random walk's ACF stay high, when the AR(1)'s fades?",
+    "at": 364.74,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 373.49,
+   "sents": [
+    [
+     373.49,
+     378.439,
+     "Because a random walk's value today is literally the sum of every shock since it began."
+    ]
+   ],
+   "end": 378.439
+  },
+  {
+   "start": 379.189,
+   "sents": [
+    [
+     379.189,
+     381.365,
+     "So it's tied to its whole history."
+    ],
+    [
+     381.645,
+     386.125,
+     "Past values are still fully baked into the current level, at every lag, forever."
+    ],
+    [
+     386.405,
+     389.541,
+     "There's no fading memory, just an ever-growing sum."
+    ]
+   ],
+   "end": 389.541
+  },
+  {
+   "start": 390.291,
+   "sents": [
+    [
+     390.291,
+     392.382,
+     "The AR(1) has a pull back."
+    ],
+    [
+     392.662,
+     398.465,
+     "Each day keeps only phi of yesterday's gap, so old shocks shrink away, and the ACF dies down."
+    ],
+    [
+     398.745,
+     403.886,
+     "That's why practitioners glance at a correlogram before running a formal unit-root test."
+    ]
+   ],
+   "end": 403.886
+  },
+  {
+   "start": 405.186,
+   "sents": [
+    [
+     405.186,
+     406.807,
+     "Back to our AR(1)."
+    ],
+    [
+     407.087,
+     410.799,
+     "Three days back still shows a correlation of 0.34."
+    ],
+    [
+     411.079,
+     413.426,
+     "Does three days back really matter?"
+    ]
+   ],
+   "end": 413.426
+  },
+  {
+   "start": 414.176,
+   "sents": [
+    [
+     414.176,
+     415.456,
+     "That's the trap."
+    ],
+    [
+     415.736,
+     420.728,
+     "It only looks related because it fed two days back, which fed yesterday, which fed today."
+    ],
+    [
+     421.008,
+     423.077,
+     "It's an echo along a chain."
+    ]
+   ],
+   "end": 423.077
+  },
+  {
+   "start": 423.827,
+   "sents": [
+    [
+     423.827,
+     427.667,
+     "The partial autocorrelation, the PACF, removes the echo."
+    ],
+    [
+     427.947,
+     429.761,
+     "Here's one way to see it."
+    ],
+    [
+     430.041,
+     434.67,
+     "Regress today on all the lags at once, from yesterday back to k days ago."
+    ],
+    [
+     434.95,
+     438.065,
+     "Regress just means fit the best straight-line formula."
+    ]
+   ],
+   "end": 438.065
+  },
+  {
+   "start": 438.815,
+   "sents": [
+    [
+     438.815,
+     443.977,
+     "The coefficient on the very last term, k days back, is the PACF at lag k."
+    ],
+    [
+     444.257,
+     448.46,
+     "It's what that lag still explains once every closer lag has had its say."
+    ]
+   ],
+   "end": 448.46
+  },
+  {
+   "start": 449.21,
+   "sents": [
+    [
+     449.21,
+     457.978,
+     "In practice software computes it with a faster method, the Durbin-Levinson recursion, but the regression is the right way to understand what the number means."
+    ]
+   ],
+   "end": 457.978
+  },
+  {
+   "start": 459.278,
+   "sents": [
+    [
+     459.278,
+     464.398,
+     "Here's the AR(1) series' ACF again, from the simulation, with lags one to ten."
+    ],
+    [
+     464.678,
+     466.363,
+     "It fades gradually."
+    ]
+   ],
+   "end": 466.363
+  },
+  {
+   "start": 467.113,
+   "sents": [
+    [
+     467.113,
+     469.268,
+     "What will its PACF look like?"
+    ],
+    [
+     469.548,
+     471.596,
+     "The same fade a little lower?"
+    ],
+    [
+     471.876,
+     473.753,
+     "One tall bar, then nothing?"
+    ],
+    [
+     474.033,
+     475.847,
+     "Or bars that stay high?"
+    ],
+    [
+     476.127,
+     477.748,
+     "Pause and decide."
+    ]
+   ],
+   "end": 477.748,
+   "ask": {
+    "q": "Same fade but lower, one tall bar then nothing, or bars that stay high?",
+    "at": 477.748,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 486.498,
+   "sents": [
+    [
+     486.498,
+     488.418,
+     "One tall bar, then nothing."
+    ],
+    [
+     488.698,
+     492.666,
+     "Lags two, three and four were the lag-one link echoing down the chain."
+    ],
+    [
+     492.946,
+     496.893,
+     "The PACF removes that echo, so only lag one is left."
+    ]
+   ],
+   "end": 496.893
+  },
+  {
+   "start": 497.643,
+   "sents": [
+    [
+     497.643,
+     500.117,
+     "And bars that stay high all the way out?"
+    ],
+    [
+     500.397,
+     506.371,
+     "That would be the unit-root signature instead: a sign to test for stationarity before reading either plot."
+    ]
+   ],
+   "end": 506.371
+  },
+  {
+   "start": 507.671,
+   "sents": [
+    [
+     507.671,
+     509.996,
+     "Picture dropping a pebble in a pond."
+    ],
+    [
+     510.276,
+     514.18,
+     "The ripple keeps spreading, getting fainter, but never stops all at once."
+    ],
+    [
+     514.46,
+     516.06,
+     "That's the ACF."
+    ]
+   ],
+   "end": 516.06
+  },
+  {
+   "start": 516.81,
+   "sents": [
+    [
+     516.81,
+     520.117,
+     "But ask: did the pebble itself splash again a moment ago?"
+    ],
+    [
+     520.397,
+     523.831,
+     "A clean yes right after the drop, then a flat no forever."
+    ],
+    [
+     524.111,
+     526.607,
+     "The single splash is the whole cause."
+    ],
+    [
+     526.887,
+     528.679,
+     "That's the PACF."
+    ]
+   ],
+   "end": 528.679
+  },
+  {
+   "start": 529.429,
+   "sents": [
+    [
+     529.429,
+     534.08,
+     "So the signature to memorise is: ACF decays, PACF cuts off."
+    ]
+   ],
+   "end": 534.08
+  },
+  {
+   "start": 535.38,
+   "sents": [
+    [
+     535.38,
+     538.26,
+     "This rule is named after Box and Jenkins."
+    ],
+    [
+     538.54,
+     544.044,
+     "Take an AR(p) process, where today depends directly on the last p values, plus noise."
+    ],
+    [
+     544.324,
+     546.009,
+     "p is called the order."
+    ]
+   ],
+   "end": 546.009
+  },
+  {
+   "start": 546.759,
+   "sents": [
+    [
+     546.759,
+     552.285,
+     "Its ACF decays gradually, because the dependence echoes forward through every later lag."
+    ],
+    [
+     552.565,
+     555.722,
+     "Its PACF cuts off sharply after lag p."
+    ],
+    [
+     556.002,
+     560.887,
+     "Once lags one to p are in, there's nothing left for lag p plus one to explain."
+    ]
+   ],
+   "end": 560.887
+  },
+  {
+   "start": 561.637,
+   "sents": [
+    [
+     561.637,
+     562.811,
+     "Self-test."
+    ],
+    [
+     563.091,
+     569.277,
+     "A PACF is clearly nonzero at lags one and two, then drops into the noise band from lag three on."
+    ],
+    [
+     569.557,
+     571.904,
+     "What model order does that suggest?"
+    ],
+    [
+     572.184,
+     573.805,
+     "Pause and decide."
+    ]
+   ],
+   "end": 573.805,
+   "ask": {
+    "q": "PACF nonzero at lags 1 and 2, then inside the band from lag 3. What order?",
+    "at": 573.805,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 581.555,
+   "sents": [
+    [
+     581.555,
+     582.985,
+     "An AR(2)."
+    ],
+    [
+     583.265,
+     589.729,
+     "Today depends directly on the last two values, and once those are partialled out, no further lag adds anything."
+    ],
+    [
+     590.009,
+     593.934,
+     "Its ACF would still decay gradually, just like the AR(1)'s."
+    ]
+   ],
+   "end": 593.934
+  },
+  {
+   "start": 594.684,
+   "sents": [
+    [
+     594.684,
+     602.556,
+     "There's a mirror-image rule for a moving-average process, called MA(q): its ACF cuts off after lag q, and its PACF decays."
+    ],
+    [
+     602.836,
+     607.529,
+     "That's why the two plots together are the classic first step in choosing an ARIMA model."
+    ]
+   ],
+   "end": 607.529
+  },
+  {
+   "start": 608.829,
+   "sents": [
+    [
+     608.829,
+     611.645,
+     "How do you know a bar is inside the noise band?"
+    ],
+    [
+     611.925,
+     619.541,
+     "Under pure white noise, the band is roughly plus or minus 1.96 over the square root of N, where N is the sample size."
+    ],
+    [
+     619.821,
+     622.253,
+     "That's about a 95 percent band."
+    ]
+   ],
+   "end": 622.253
+  },
+  {
+   "start": 623.003,
+   "sents": [
+    [
+     623.003,
+     624.177,
+     "Round one."
+    ],
+    [
+     624.457,
+     627.401,
+     "Phi is 0.6 and N is 400."
+    ],
+    [
+     627.681,
+     634.678,
+     "The ACF goes 0.6, then 0.36, then 0.6 cubed, which is 0.216."
+    ],
+    [
+     634.958,
+     639.331,
+     "The band is 1.96 over twenty, 0.098."
+    ],
+    [
+     639.611,
+     642.086,
+     "So lag three is still well outside."
+    ]
+   ],
+   "end": 642.086
+  },
+  {
+   "start": 642.836,
+   "sents": [
+    [
+     642.836,
+     644.052,
+     "Round two."
+    ],
+    [
+     644.332,
+     647.212,
+     "Phi 0.8, N 250."
+    ],
+    [
+     647.492,
+     655.343,
+     "Lag two is 0.64, lag three is 0.512, and the band is about plus or minus 0.124."
+    ]
+   ],
+   "end": 655.343
+  },
+  {
+   "start": 656.093,
+   "sents": [
+    [
+     656.093,
+     658.098,
+     "Round three, on your own."
+    ],
+    [
+     658.378,
+     661.514,
+     "Phi is 0.5 and N is 100."
+    ],
+    [
+     661.794,
+     665.058,
+     "Which is the first lag whose bar falls inside the band?"
+    ],
+    [
+     665.338,
+     667.023,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 667.023,
+   "ask": {
+    "q": "φ = 0.5, N = 100. Lag 2 = ?, lag 3 = ?, band = ? First lag inside?",
+    "at": 667.023,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 677.773,
+   "sents": [
+    [
+     677.773,
+     682.232,
+     "Lag two is 0.25 and lag three is 0.125."
+    ],
+    [
+     682.512,
+     686.736,
+     "The band is 1.96 over ten, 0.196."
+    ],
+    [
+     687.016,
+     689.619,
+     "So lag three is the first one inside."
+    ]
+   ],
+   "end": 689.619
+  },
+  {
+   "start": 690.919,
+   "sents": [
+    [
+     690.919,
+     692.881,
+     "Now a real design choice."
+    ],
+    [
+     693.161,
+     696.852,
+     "A trader has a spread that has already passed a stationarity check."
+    ],
+    [
+     697.132,
+     699.905,
+     "How far back should a mean-reversion signal look?"
+    ],
+    [
+     700.185,
+     701.401,
+     "Ten days?"
+    ],
+    [
+     701.681,
+     702.641,
+     "Twenty?"
+    ]
+   ],
+   "end": 702.641
+  },
+  {
+   "start": 703.391,
+   "sents": [
+    [
+     703.391,
+     706.229,
+     "Picking a round number that feels right is a guess."
+    ],
+    [
+     706.509,
+     712.333,
+     "Trying several and keeping the best backtest is worse: it quietly fits a tunable setting to history."
+    ],
+    [
+     712.613,
+     714.106,
+     "That's overfitting."
+    ]
+   ],
+   "end": 714.106
+  },
+  {
+   "start": 714.856,
+   "sents": [
+    [
+     714.856,
+     723.731,
+     "Suppose the spread's ACF looks like our phi 0.7 series: elevated at lag one, decaying through lags two to five, gone by about lag seven."
+    ],
+    [
+     724.011,
+     727.104,
+     "That alone might tempt a five-to-seven-day lookback."
+    ]
+   ],
+   "end": 727.104
+  },
+  {
+   "start": 727.854,
+   "sents": [
+    [
+     727.854,
+     732.633,
+     "But the PACF has one tall bar at lag one, then nothing from lag two on."
+    ],
+    [
+     732.913,
+     737.798,
+     "Everything the ACF shows at lags two to seven is the lag-one link echoing."
+    ],
+    [
+     738.078,
+     739.699,
+     "Not new information."
+    ]
+   ],
+   "end": 739.699
+  },
+  {
+   "start": 740.449,
+   "sents": [
+    [
+     740.449,
+     741.623,
+     "Self-test."
+    ],
+    [
+     741.903,
+     744.377,
+     "Why not just use more lags to be safe?"
+    ],
+    [
+     744.657,
+     746.001,
+     "Pause and think."
+    ]
+   ],
+   "end": 746.001,
+   "ask": {
+    "q": "Why not always use more lags \"to be safe\"?",
+    "at": 746.001,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 754.301,
+   "sents": [
+    [
+     754.301,
+     759.507,
+     "Because extra lags mostly re-add what yesterday already told you, several times over."
+    ],
+    [
+     759.787,
+     766.699,
+     "What they do add is estimation noise: every extra lag is one more number estimated from finite, noisy data."
+    ],
+    [
+     766.979,
+     769.709,
+     "That's closer to overfitting than to signal."
+    ]
+   ],
+   "end": 769.709
+  },
+  {
+   "start": 770.459,
+   "sents": [
+    [
+     770.459,
+     774.811,
+     "So the PACF says stop at lag one, with evidence, instead of a guess."
+    ]
+   ],
+   "end": 774.811
+  },
+  {
+   "start": 775.561,
+   "sents": [
+    [
+     775.561,
+     776.735,
+     "But careful."
+    ],
+    [
+     777.015,
+     781.879,
+     "That settles the lag order: how many past values the signal uses as predictors."
+    ],
+    [
+     782.159,
+     787.577,
+     "It does not set the window for the spread's rolling average and standard deviation in a z-score."
+    ]
+   ],
+   "end": 787.577
+  },
+  {
+   "start": 788.327,
+   "sents": [
+    [
+     788.327,
+     794.151,
+     "That window trades estimation noise against how long the spread's level and volatility stay stable."
+    ],
+    [
+     794.431,
+     798.677,
+     "Even an AR(1) spread needs many observations to pin down its mean."
+    ]
+   ],
+   "end": 798.677
+  },
+  {
+   "start": 799.977,
+   "sents": [
+    [
+     799.977,
+     801.875,
+     "How did this reach trading?"
+    ],
+    [
+     802.155,
+     809.067,
+     "Before the 1970s, someone who regressed one trending price on another usually got an impressive fit."
+    ],
+    [
+     809.347,
+     812.249,
+     "A high R squared, a large t-statistic."
+    ],
+    [
+     812.529,
+     814.854,
+     "And they took it as a relationship."
+    ]
+   ],
+   "end": 814.854
+  },
+  {
+   "start": 815.604,
+   "sents": [
+    [
+     815.604,
+     820.233,
+     "Yule had warned of nonsense correlations in 1926."
+    ],
+    [
+     820.513,
+     831.756,
+     "Then in 1974, Clive Granger and Paul Newbold showed by simulation that regressions between two completely independent random walks routinely look that significant."
+    ]
+   ],
+   "end": 831.756
+  },
+  {
+   "start": 832.506,
+   "sents": [
+    [
+     832.506,
+     837.263,
+     "In 1979 David Dickey and Wayne Fuller supplied the test."
+    ],
+    [
+     837.543,
+     841.661,
+     "Does a series have a unit root, where shocks never fade, or does it revert?"
+    ]
+   ],
+   "end": 841.661
+  },
+  {
+   "start": 842.411,
+   "sents": [
+    [
+     842.411,
+     849.771,
+     "In 1982, Nelson and Plosser found that many US macro and price series could not reject a unit root."
+    ]
+   ],
+   "end": 849.771
+  },
+  {
+   "start": 850.521,
+   "sents": [
+    [
+     850.521,
+     861.721,
+     "And in 1987, Engle and Granger's cointegration framework built on it: a spread between two prices is tradeable only if the spread itself passes a stationarity test."
+    ],
+    [
+     862.001,
+     865.35,
+     "That became the statistical basis of pairs trading."
+    ]
+   ],
+   "end": 865.35
+  },
+  {
+   "start": 866.65,
+   "sents": [
+    [
+     866.65,
+     869.573,
+     "A drill from the lesson, an illustrative morning."
+    ],
+    [
+     869.853,
+     874.674,
+     "You regress one currency pair's daily price level on another's, over five years."
+    ],
+    [
+     874.954,
+     877.941,
+     "R squared 0.8, t-statistic 12."
+    ],
+    [
+     878.221,
+     882.082,
+     "You plan to trade the gap, the residual, as a mean-reverting spread."
+    ],
+    [
+     882.362,
+     886.437,
+     "But its ACF is still well outside the band at lag 25."
+    ]
+   ],
+   "end": 886.437
+  },
+  {
+   "start": 887.187,
+   "sents": [
+    [
+     887.187,
+     888.424,
+     "What do you do?"
+    ],
+    [
+     888.704,
+     890.325,
+     "Pause and decide."
+    ]
+   ],
+   "end": 890.325,
+   "ask": {
+    "q": "Trade it, test it first, widen the z-score window, or difference both series?",
+    "at": 890.325,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 899.075,
+   "sents": [
+    [
+     899.075,
+     900.035,
+     "B."
+    ],
+    [
+     900.315,
+     905.734,
+     "A correlogram still elevated that far out is the cheap first-pass sign of a unit root."
+    ],
+    [
+     906.014,
+     909.747,
+     "Run the formal test, and trade the spread only if it's stationary."
+    ]
+   ],
+   "end": 909.747
+  },
+  {
+   "start": 910.497,
+   "sents": [
+    [
+     910.497,
+     916.897,
+     "A falls for Granger and Newbold: on non-stationary levels the usual significance numbers mean very little."
+    ],
+    [
+     917.177,
+     921.508,
+     "C fails because a longer window can't create a home level that isn't there."
+    ]
+   ],
+   "end": 921.508
+  },
+  {
+   "start": 922.258,
+   "sents": [
+    [
+     922.258,
+     928.381,
+     "D is sound statistics for reading the plots, but it throws away the level relationship you wanted to trade."
+    ],
+    [
+     928.661,
+     932.117,
+     "Testing the residual answers the question you actually have."
+    ]
+   ],
+   "end": 932.117
+  },
+  {
+   "start": 933.417,
+   "sents": [
+    [
+     933.417,
+     935.23,
+     "Four everyday uses."
+    ],
+    [
+     935.51,
+     937.558,
+     "One: choosing a model's order."
+    ],
+    [
+     937.838,
+     941.699,
+     "Before fitting an ARIMA model, plot the ACF and PACF."
+    ],
+    [
+     941.979,
+     947.611,
+     "If both decay, it's a mixed process, and scores called A I C and B I C usually take over."
+    ]
+   ],
+   "end": 947.611
+  },
+  {
+   "start": 948.361,
+   "sents": [
+    [
+     948.361,
+     951.092,
+     "Two: a sanity check before the fancy model."
+    ],
+    [
+     951.372,
+     956.215,
+     "GARCH, VAR systems and the cointegration test all assume stationarity."
+    ],
+    [
+     956.495,
+     961.529,
+     "An ACF still high at lag twenty or thirty says difference, detrend or test first."
+    ]
+   ],
+   "end": 961.529
+  },
+  {
+   "start": 962.279,
+   "sents": [
+    [
+     962.279,
+     965.906,
+     "Three: the lag length for the augmented Dickey-Fuller test itself."
+    ],
+    [
+     966.186,
+     969.877,
+     "Too few lagged terms and leftover structure distorts the test."
+    ],
+    [
+     970.157,
+     972.226,
+     "Too many and it loses power."
+    ],
+    [
+     972.506,
+     976.474,
+     "The PACF of the differenced residual is a principled guide."
+    ]
+   ],
+   "end": 976.474
+  },
+  {
+   "start": 977.224,
+   "sents": [
+    [
+     977.224,
+     983.453,
+     "Four: any feature that uses the last N values as predictors is quietly claiming those lags matter."
+    ],
+    [
+     983.733,
+     987.915,
+     "The ACF and PACF are the checkable version of that claim."
+    ],
+    [
+     988.195,
+     990.392,
+     "Again, not the z-score's window."
+    ]
+   ],
+   "end": 990.392
+  },
+  {
+   "start": 991.692,
+   "sents": [
+    [
+     991.692,
+     993.057,
+     "Now the traps."
+    ],
+    [
+     993.337,
+     996.857,
+     "First: reading an ACF on a raw, trending price level."
+    ],
+    [
+     997.137,
+     1001.831,
+     "Its slow decay mostly reflects the unit root, not any short-memory structure."
+    ],
+    [
+     1002.111,
+     1005.247,
+     "Difference the series first, and read the plots of that."
+    ]
+   ],
+   "end": 1005.247
+  },
+  {
+   "start": 1005.997,
+   "sents": [
+    [
+     1005.997,
+     1007.767,
+     "Second, a self-test."
+    ],
+    [
+     1008.047,
+     1012.357,
+     "Why doesn't a single bar poking outside the band prove that lag is real?"
+    ],
+    [
+     1012.637,
+     1015.495,
+     "Here's white noise, which has no memory at all."
+    ],
+    [
+     1015.775,
+     1017.119,
+     "Pause and think."
+    ]
+   ],
+   "end": 1017.119,
+   "ask": {
+    "q": "Pure white noise, yet lag 17 pokes out of the band. Why?",
+    "at": 1017.119,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1025.869,
+   "sents": [
+    [
+     1025.869,
+     1029.24,
+     "The band is a five percent test for one lag on its own."
+    ],
+    [
+     1029.52,
+     1034.213,
+     "Check twenty lags at once and, by chance alone, about one in twenty will clear it."
+    ]
+   ],
+   "end": 1034.213
+  },
+  {
+   "start": 1034.963,
+   "sents": [
+    [
+     1034.963,
+     1040.51,
+     "That's a multiple-comparisons problem, the same look-elsewhere logic as scanning many strategies."
+    ],
+    [
+     1040.79,
+     1043.158,
+     "A lonely spike is weak evidence."
+    ],
+    [
+     1043.438,
+     1048.217,
+     "A smooth decay or a clean early cut-off across several lags is far stronger."
+    ]
+   ],
+   "end": 1048.217
+  },
+  {
+   "start": 1049.517,
+   "sents": [
+    [
+     1049.517,
+     1055.469,
+     "Third: a spike at one specific lag, say lag five in daily data, often reflects a real cycle."
+    ],
+    [
+     1055.749,
+     1058.885,
+     "A weekday effect, or a monthly rebalancing flow."
+    ]
+   ],
+   "end": 1058.885
+  },
+  {
+   "start": 1059.635,
+   "sents": [
+    [
+     1059.635,
+     1062.216,
+     "That can be real, and sometimes tradeable."
+    ],
+    [
+     1062.496,
+     1068.213,
+     "But it's a different thing from ordinary decay, and it calls for a seasonal term, not a longer plain lookback."
+    ]
+   ],
+   "end": 1068.213
+  },
+  {
+   "start": 1068.963,
+   "sents": [
+    [
+     1068.963,
+     1072.675,
+     "Fourth: expecting the clean textbook cut-off from a real market."
+    ],
+    [
+     1072.955,
+     1075.985,
+     "The sharp signature is exact for a pure AR(1)."
+    ],
+    [
+     1076.265,
+     1080.467,
+     "Most real financial series are a noisy approximation at best."
+    ]
+   ],
+   "end": 1080.467
+  },
+  {
+   "start": 1081.217,
+   "sents": [
+    [
+     1081.217,
+     1085.825,
+     "In practice both plots show some decay, and the cut-off is a fade into the band."
+    ],
+    [
+     1086.105,
+     1091.993,
+     "Use the shapes as a strong guide to how many lags carry information, not as proof of an exact model."
+    ]
+   ],
+   "end": 1091.993
+  },
+  {
+   "start": 1093.293,
+   "sents": [
+    [
+     1093.293,
+     1095.469,
+     "Why does this matter on a desk?"
+    ],
+    [
+     1095.749,
+     1104.112,
+     "Before you trade a spread or pick a lookback, these two plots tell you whether the series has a home level, and how many past days carry real information."
+    ]
+   ],
+   "end": 1104.112
+  },
+  {
+   "start": 1104.862,
+   "sents": [
+    [
+     1104.862,
+     1110.451,
+     "On this desk, the Hedge Signals page only trades a pair whose spread passes a stationarity test."
+    ],
+    [
+     1110.731,
+     1114.827,
+     "And it shows each spread's half-life, the time for a gap to shrink by half."
+    ]
+   ],
+   "end": 1114.827
+  },
+  {
+   "start": 1115.577,
+   "sents": [
+    [
+     1115.577,
+     1121.743,
+     "For an AR(1) spread with lag-one coefficient phi, the half-life is log of a half over log of phi."
+    ],
+    [
+     1122.023,
+     1125.137,
+     "With phi at 0.7, that's about two days."
+    ]
+   ],
+   "end": 1125.137
+  },
+  {
+   "start": 1125.887,
+   "sents": [
+    [
+     1125.887,
+     1130.41,
+     "This lesson doesn't score a desk test of the ACF or PACF themselves."
+    ],
+    [
+     1130.69,
+     1132.589,
+     "That hasn't been tested here."
+    ],
+    [
+     1132.869,
+     1138.287,
+     "For what our tests found on spreads and mean reversion, see the cointegration and OU classes."
+    ],
+    [
+     1138.567,
+     1141.191,
+     "This is a description, not a trade signal."
+    ]
+   ],
+   "end": 1141.191
+  },
+  {
+   "start": 1142.491,
+   "sents": [
+    [
+     1142.491,
+     1143.707,
+     "Let's recap."
+    ],
+    [
+     1143.987,
+     1150.793,
+     "Stationary means a fixed mean, a fixed variance, and a link between days that depends only on the lag, never on the date."
+    ],
+    [
+     1151.073,
+     1152.374,
+     "Check it first."
+    ]
+   ],
+   "end": 1152.374
+  },
+  {
+   "start": 1153.124,
+   "sents": [
+    [
+     1153.124,
+     1157.135,
+     "The ACF is the total link with the past, echoes included."
+    ],
+    [
+     1157.415,
+     1163.068,
+     "For an AR(1) it's phi to the k: 0.70, 0.49, 0.343."
+    ],
+    [
+     1163.348,
+     1165.631,
+     "It fades, but never cleanly stops."
+    ]
+   ],
+   "end": 1165.631
+  },
+  {
+   "start": 1166.381,
+   "sents": [
+    [
+     1166.381,
+     1168.791,
+     "The PACF strips out the echo."
+    ],
+    [
+     1169.071,
+     1173.829,
+     "ACF decays, PACF cuts off, and where it cuts off is the lag order."
+    ],
+    [
+     1174.109,
+     1177.245,
+     "That's not the same as the window for a rolling average."
+    ]
+   ],
+   "end": 1177.245
+  },
+  {
+   "start": 1177.995,
+   "sents": [
+    [
+     1177.995,
+     1181.877,
+     "The full lesson has the interactive charts and more practice rounds."
+    ],
+    [
+     1182.157,
+     1183.587,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1183.587
+  }
+ ]
+}

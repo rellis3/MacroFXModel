@@ -1,0 +1,2544 @@
+{
+ "slug": "institutional-covar",
+ "title": "CoVaR: your risk when someone else is in trouble",
+ "lesson": "lessons/institutional-covar.html",
+ "minutes": 17,
+ "blurb": "Plain VaR asks how bad one position gets on its own. CoVaR asks how much worse it gets when another market is already in distress, read off one tail line. No maths background needed.",
+ "sources": [
+  "lessons/institutional-covar.html",
+  "js/deskEvidence.js: no ledger entry for CoVaR or ΔCoVaR (lesson's CONCEPT status stands; nothing in this repo computes it)"
+ ],
+ "scenes": [
+  {
+   "title": "Two roommates",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture two roommates. Each has their own chance of getting sick this month. Some people just catch everything.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two roommates, two health risks",
+       "size": 24
+      },
+      {
+       "icon": "r1",
+       "name": "person",
+       "x": 130,
+       "y": 72,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "roommate i"
+      },
+      {
+       "icon": "r2",
+       "name": "person",
+       "x": 580,
+       "y": 72,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "roommate j"
+      }
+     ]
+    },
+    {
+     "say": "Measuring each person's risk on their own, with no reference to the other, is like plain value at risk, VaR for short. A standalone number.",
+     "speak": "Measuring each person's risk on their own, with no reference to the other, is like plain value at risk, var for short. A standalone number.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 60,
+       "text": "j's risk on its own  =  plain VaR",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now ask a different question. Roommate i has already come down with something contagious. How bad is j's risk now? That's CoVaR.",
+     "speak": "Now ask a different question. Roommate i has already come down with something contagious. How bad is j's risk now? That's co-var.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 295,
+       "w": 680,
+       "h": 60,
+       "text": "j's risk, GIVEN i is sick  =  CoVaR",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the really useful number is the gap: j's risk when i is sick, minus j's risk when i is healthy. That gap is ΔCoVaR, delta CoVaR. It strips out how sickly j is anyway, and keeps only what spills over from i.",
+     "speak": "And the really useful number is the gap: j's risk when i is sick, minus j's risk when i is healthy. That gap is delta co-var. It strips out how sickly j is anyway, and keeps only what spills over from i.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 370,
+       "w": 680,
+       "h": 60,
+       "text": "the gap: i sick − i healthy  =  ΔCoVaR, the spillover",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most risk numbers answer one question about one portfolio, taken alone. How bad can its own losses get?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why a standalone number isn't enough",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 76,
+       "text": "VaR, CVaR, a volatility estimate",
+       "size": 22,
+       "sub": "all about ONE portfolio, taken alone",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That quietly assumes one institution's trouble doesn't change anyone else's risk. A financial system almost never delivers that.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 76,
+       "text": "the hidden assumption",
+       "size": 22,
+       "sub": "i's distress doesn't change j's risk",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One big institution failing, or one currency's funding market seizing up, can make losses elsewhere worse at exactly the same moment. A number computed on each piece separately can't see that.",
+     "do": [
+      {
+       "icon": "d",
+       "name": "domino",
+       "x": 90,
+       "y": 268,
+       "s": 0.95,
+       "tone": "red",
+       "label": "one falls"
+      },
+      {
+       "box": "c",
+       "x": 260,
+       "y": 280,
+       "w": 480,
+       "h": 90,
+       "text": "losses elsewhere get worse, together",
+       "size": 22,
+       "sub": "invisible to each standalone number",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Tobias Adrian and Markus Brunnermeier built CoVaR for exactly this. Not how risky is j, but how much riskier does j get when i is in trouble.",
+     "speak": "Tobias Adrian and Markus Brunnermeier built co-var for exactly this. Not how risky is j, but how much riskier does j get when i is in trouble.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "not 'how risky is j?' but 'how much riskier when i is in trouble?'",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before 2008, VaR was measured one institution or one book at a time. It said nothing about how much worse losses get when a counterparty, or a funding market, is already in distress. That's exactly what drove losses in 2007 and 2008.",
+     "speak": "Before 2008, var was measured one institution or one book at a time. It said nothing about how much worse losses get when a counterparty, or a funding market, is already in distress. That's exactly what drove losses in 2007 and 2008.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from a 2008 working paper to the desk",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 110,
+       "text": "before 2008\nVaR one book",
+       "size": 21,
+       "sub": "at a time",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Adrian and Brunnermeier circulated CoVaR as a New York Fed staff report in 2008, and published it in the American Economic Review in 2016.",
+     "speak": "Adrian and Brunnermeier circulated co-var as a New York Fed staff report in 2008, and published it in the American Economic Review in 2016.",
+     "do": [
+      {
+       "box": "b",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 110,
+       "text": "2008 NY Fed\nstaff report",
+       "size": 21,
+       "sub": "AER, 2016",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Alongside NYU's SRISK and the marginal expected shortfall, it became one of the standard market-based systemic-risk measures in central-bank work.",
+     "speak": "Alongside N Y U's S risk and the marginal expected shortfall, it became one of the standard market-based systemic-risk measures in central-bank work.",
+     "do": [
+      {
+       "box": "c",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 110,
+       "text": "standard\nsystemic-risk",
+       "size": 21,
+       "sub": "measure",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On a desk, the same idea answers a conditional question. If this funding market, currency or counterparty hits its own VaR, what does my book's VaR become?",
+     "speak": "On a desk, the same idea answers a conditional question. If this funding market, currency or counterparty hits its own var, what does my book's var become?",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 100,
+       "text": "the desk question",
+       "size": 22,
+       "sub": "if THAT market hits its own VaR, what does MY VaR become?",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Returns, not losses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One warning about signs before any maths. The coherent risk measures class worked in losses, where a bigger number is worse.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a sign convention to get right first",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "the CVaR class: losses",
+       "size": 22,
+       "sub": "bigger = worse",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The CoVaR literature works in returns. A large NEGATIVE number is the bad outcome, and distress means a very negative return. This class follows that, all the way through.",
+     "speak": "The co-var literature works in returns. A large NEGATIVE number is the bad outcome, and distress means a very negative return. This class follows that, all the way through.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "this class: returns",
+       "size": 22,
+       "sub": "more negative = worse",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now a reminder of plain VaR, in returns. Call j's return Xj, and pick a small tail probability q, say 5%.",
+     "speak": "Now a reminder of plain var, in returns. Call j's return Xj, and pick a small tail probability q, say 5 percent.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 260,
+       "size": 34,
+       "parts": [
+        [
+         "P( ",
+         "p"
+        ],
+        [
+         "Xj ≤ VaRq(Xj)",
+         "x",
+         null,
+         true
+        ],
+        [
+         " ) = ",
+         "eq",
+         null,
+         true
+        ],
+        [
+         "q",
+         "q",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "VaR of j is the return that j falls below with probability q. On roughly the worst day in twenty, j does at least this badly. And notice: it looks at j alone.",
+     "speak": "var of j is the return that j falls below with probability q. On roughly the worst day in twenty, j does at least this badly. And notice: it looks at j alone.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": [
+        "x",
+        "eq",
+        "q"
+       ]
+      },
+      {
+       "hl": "v",
+       "part": "x",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "j's own 5% cutoff · no one else involved",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CoVaR: condition on someone else",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "CoVaR makes one change. Keep the same 5% quantile of j, but only on days when i sits at its own VaR, its own distress level.",
+     "speak": "co-var makes one change. Keep the same 5 percent quantile of j, but only on days when i sits at its own var, its own distress level.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "CoVaR: the same question, on i's bad days",
+       "size": 24
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 130,
+       "size": 32,
+       "parts": [
+        [
+         "P( Xj ≤ ",
+         "a"
+        ],
+        [
+         "CoVaR",
+         "cv",
+         null,
+         true
+        ],
+        [
+         "  |  ",
+         "bar",
+         null,
+         true
+        ],
+        [
+         "Xi = VaRq(Xi)",
+         "cond",
+         null,
+         true
+        ],
+        [
+         " ) = q",
+         "q"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This vertical bar means given. Everything after it is the condition: i's return equals i's own 5% worst level.",
+     "speak": "This vertical bar means given. Everything after it is the condition: i's return equals i's own 5 percent worst level.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "bar",
+        "cond"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": [
+        "bar",
+        "cond"
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 200,
+       "w": 330,
+       "h": 90,
+       "text": "| Xi = VaRq(Xi)",
+       "size": 22,
+       "sub": "given: i is in distress",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And CoVaR is the cutoff j falls below 5% of the time, inside that conditioned world.",
+     "speak": "And co-var is the cutoff j falls below 5 percent of the time, inside that conditioned world.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "cv"
+      },
+      {
+       "hl": "c",
+       "part": "cv",
+       "tone": "amber"
+      },
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 200,
+       "w": 330,
+       "h": 90,
+       "text": "CoVaR",
+       "size": 22,
+       "sub": "j's 5% cutoff on those days",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So it's still a full VaR of j. The only thing that changed is the world it's computed in: conditioned on a different variable, i. Same style of worst-case question, asked about a different kind of day.",
+     "speak": "So it's still a full var of j. The only thing that changed is the world it's computed in: conditioned on a different variable, i. Same style of worst-case question, asked about a different kind of day.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 345,
+       "text": "plain VaR: j alone  ·  CoVaR: j, on i's bad days",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ΔCoVaR: keep only the spillover",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "CoVaR on its own mixes two things. Whatever baseline risk j already has, plus the extra that comes from i's distress.",
+     "speak": "co-var on its own mixes two things. Whatever baseline risk j already has, plus the extra that comes from i's distress.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ΔCoVaR: subtract the normal day",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "j's baseline risk",
+       "size": 22,
+       "sub": "there anyway",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "+ the extra from i",
+       "size": 22,
+       "sub": "the spillover",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "To keep only the second piece, read CoVaR twice. Once with i in distress, and once with i on a normal, nothing-going-on day, its median.",
+     "speak": "To keep only the second piece, read co-var twice. Once with i in distress, and once with i on a normal, nothing-going-on day, its median.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 225,
+       "size": 28,
+       "parts": [
+        [
+         "ΔCoVaR = ",
+         "l"
+        ],
+        [
+         "CoVaR(i in distress)",
+         "dis",
+         "red"
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "CoVaR(i at median)",
+         "med",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Subtract the median reading. The median is the middle return, an ordinary day for i.",
+     "do": [
+      {
+       "reveal": "d",
+       "part": [
+        "m",
+        "med"
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "med",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question from the lesson. Why do people rank institutions by ΔCoVaR, and not by CoVaR alone? Pause and decide.",
+     "speak": "Here's a self-test question from the lesson. Why do people rank institutions by delta co-var, and not by co-var alone? Pause and decide.",
+     "ask": {
+      "q": "Why rank by ΔCoVaR, not by CoVaR alone?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "d"
+      }
+     ]
+    },
+    {
+     "say": "Because CoVaR alone still has j's own baseline bundled in. A naturally jumpy j would look dangerous whoever its neighbour was. Subtracting the normal-day reading nets that out, leaving only how much i's distress adds.",
+     "speak": "Because co-var alone still has j's own baseline bundled in. A naturally jumpy j would look dangerous whoever its neighbour was. Subtracting the normal-day reading nets that out, leaving only how much i's distress adds.",
+     "do": [
+      {
+       "box": "e",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "large negative ΔCoVaR: i's distress drags j's tail down",
+       "size": 22,
+       "sub": "near zero: i's condition barely moves j",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A line along the bottom edge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do you estimate any of this? Distress days are rare. The standard tool is a quantile regression.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "quantile regression: fit the bottom edge",
+       "size": 24
+      },
+      {
+       "chart": "q",
+       "x": 50,
+       "y": 66,
+       "w": 700,
+       "h": 340,
+       "title": "j's return vs i's return (%)",
+       "xd": [
+        -5,
+        3
+       ],
+       "yd": [
+        -5,
+        3
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "yt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 48,
+       "zero": true
+      },
+      {
+       "dot": "qp0",
+       "chart": "q",
+       "at": [
+        -4.5,
+        -4.3
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp1",
+       "chart": "q",
+       "at": [
+        -3.0,
+        -2.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp2",
+       "chart": "q",
+       "at": [
+        -2.0,
+        -1.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp3",
+       "chart": "q",
+       "at": [
+        -1.0,
+        -0.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp4",
+       "chart": "q",
+       "at": [
+        -0.5,
+        -0.3
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp5",
+       "chart": "q",
+       "at": [
+        0.2,
+        0.4
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp6",
+       "chart": "q",
+       "at": [
+        0.6,
+        0.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp7",
+       "chart": "q",
+       "at": [
+        1.0,
+        1.0
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp8",
+       "chart": "q",
+       "at": [
+        1.8,
+        1.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "qp9",
+       "chart": "q",
+       "at": [
+        2.4,
+        2.1
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "An ordinary regression fits a line through the middle of the cloud, the average. A quantile regression fits a line along its bottom edge instead: j's worst day in twenty, given i's return.",
+     "do": [
+      {
+       "series": "ql",
+       "chart": "q",
+       "pts": [
+        [
+         -5,
+         -4.4
+        ],
+        [
+         3,
+         2.0000000000000004
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "qn",
+       "chart": "q",
+       "at": [
+        -4.8,
+        2.3
+       ],
+       "text": "j's 5% line",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "It does that with a lopsided penalty, the pinball loss, instead of squared error. The Quantile Regression lesson derives it in full. Here we only need the result.",
+     "do": [
+      {
+       "note": "qn2",
+       "chart": "q",
+       "at": [
+        0.3,
+        -3.6
+       ],
+       "text": "lopsided 'pinball' penalty",
+       "size": 18,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The fitted line has an intercept, alpha, and a slope, beta. Beta says how strongly j's tail moves with i. And x is whatever state of i you plug in.",
+     "do": [
+      {
+       "hide": "qn2"
+      },
+      {
+       "eq": "f",
+       "x": 560,
+       "y": 372,
+       "size": 24,
+       "parts": [
+        [
+         "q(Xj | Xi = x) = ",
+         "l"
+        ],
+        [
+         "α",
+         "a",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "β",
+         "b",
+         "amber"
+        ],
+        [
+         "x",
+         "x"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Read the line twice",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the whole trick. One fitted line, read off at two values of x.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one line, two readings, one subtraction",
+       "size": 24
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "CoVaR(distress) = ",
+         "l"
+        ],
+        [
+         "α",
+         "a",
+         "blue"
+        ],
+        [
+         " + β·",
+         "b"
+        ],
+        [
+         "VaRq(Xi)",
+         "v",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Plug in i's own VaR, its distress level, and you get CoVaR in distress.",
+     "speak": "Plug in i's own var, its distress level, and you get co-var in distress.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": "v",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Plug in i's median, a normal day, and you get CoVaR at the median.",
+     "speak": "Plug in i's median, a normal day, and you get co-var at the median.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 175,
+       "size": 28,
+       "parts": [
+        [
+         "CoVaR(median) = ",
+         "l"
+        ],
+        [
+         "α",
+         "a",
+         "blue"
+        ],
+        [
+         " + β·",
+         "b"
+        ],
+        [
+         "Median(Xi)",
+         "m",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": "m",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Subtract the two. Both have the same alpha, so the intercept cancels.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "hl": "e1",
+       "part": "a",
+       "tone": "purple"
+      },
+      {
+       "hl": "e2",
+       "part": "a",
+       "tone": "purple"
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 230,
+       "text": "the α in both lines cancels",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "What's left is the slope, times how far i's distress level sits from its normal level. The whole systemic-risk number is one coefficient, times one distance.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "hl": "e2"
+      },
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 305,
+       "size": 30,
+       "parts": [
+        [
+         "ΔCoVaR = ",
+         "l",
+         "green"
+        ],
+        [
+         "β",
+         "b",
+         "amber"
+        ],
+        [
+         " × [",
+         "x",
+         "green"
+        ],
+        [
+         "VaRq(Xi) − Median(Xi)",
+         "dist",
+         "green"
+        ],
+        [
+         "]",
+         "c",
+         "green"
+        ]
+       ]
+      },
+      {
+       "box": "k",
+       "x": 160,
+       "y": 350,
+       "w": 480,
+       "h": 66,
+       "text": "slope  ×  distance",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Beta does all the work",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Sit with that last line. If beta is zero, j's tail doesn't move with i at all. Then ΔCoVaR is zero, however extreme i's distress gets.",
+     "speak": "Sit with that last line. If beta is zero, j's tail doesn't move with i at all. Then delta co-var is zero, however extreme i's distress gets.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "β does all the systemic-risk work",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "β = 0",
+       "size": 22,
+       "sub": "ΔCoVaR = 0, whatever i does",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "large |β|",
+       "size": 22,
+       "sub": "i's state really matters",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the reverse: i can have a huge gap between its bad days and its normal days, but with a near-zero beta, almost nothing spills onto j.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 215,
+       "w": 680,
+       "h": 80,
+       "text": "a big VaR gap for i, a tiny β",
+       "size": 22,
+       "sub": "almost no spillover onto j",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Everything new in this lesson, beyond fit a quantile regression, is in that one substitution.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 345,
+       "text": "slope × distance: the whole idea",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: ten days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the lesson's worked example. Ten paired days of returns, in percent, for i and j. A deliberately small sample.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ten toy days, in percent",
+       "size": 24
+      },
+      {
+       "chart": "w",
+       "x": 50,
+       "y": 66,
+       "w": 700,
+       "h": 340,
+       "title": "j's return vs i's return (%)",
+       "xd": [
+        -5,
+        3
+       ],
+       "yd": [
+        -5,
+        3
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "yt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 48,
+       "zero": true
+      },
+      {
+       "dot": "wp0",
+       "chart": "w",
+       "at": [
+        -4.5,
+        -4.3
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp1",
+       "chart": "w",
+       "at": [
+        -3.0,
+        -2.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp2",
+       "chart": "w",
+       "at": [
+        -2.0,
+        -1.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp3",
+       "chart": "w",
+       "at": [
+        -1.0,
+        -0.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp4",
+       "chart": "w",
+       "at": [
+        -0.5,
+        -0.3
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp5",
+       "chart": "w",
+       "at": [
+        0.2,
+        0.4
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp6",
+       "chart": "w",
+       "at": [
+        0.6,
+        0.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp7",
+       "chart": "w",
+       "at": [
+        1.0,
+        1.0
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp8",
+       "chart": "w",
+       "at": [
+        1.8,
+        1.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "wp9",
+       "chart": "w",
+       "at": [
+        2.4,
+        2.1
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take as given a 5% quantile regression fitted to these points. The line is minus 0.4, plus 0.8 times i's return.",
+     "speak": "Take as given a 5% quantile regression fitted to these points. The line is minus nought point four, plus nought point eight times i's return.",
+     "do": [
+      {
+       "series": "wl",
+       "chart": "w",
+       "pts": [
+        [
+         -5,
+         -4.4
+        ],
+        [
+         3,
+         2.0000000000000004
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "wn",
+       "chart": "w",
+       "at": [
+        -4.8,
+        2.3
+       ],
+       "text": "q₀.₀₅ = −0.4 + 0.8x",
+       "size": 21,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Check it. Exactly one point of the ten falls below the line: the day i lost 4.5%, where j's minus 4.3 sits below the line's minus 4.0.",
+     "speak": "Check it. Exactly one point of the ten falls below the line: the day i lost four point five percent, where j's minus four point three sits below the line's minus four point nought.",
+     "do": [
+      {
+       "dot": "wlow",
+       "chart": "w",
+       "at": [
+        -4.5,
+        -4.3
+       ],
+       "tone": "red",
+       "r": 8
+      },
+      {
+       "note": "lown",
+       "chart": "w",
+       "at": [
+        -4.3,
+        -4.75
+       ],
+       "text": "the only point below",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "That's 10%, not 5%. With only ten points, 10% is as close as you can get. Remember it: small samples are the first pitfall.",
+     "speak": "That's 10 percent, not 5 percent. With only ten points, 10 percent is as close as you can get. Remember it: small samples are the first pitfall.",
+     "do": [
+      {
+       "note": "smn",
+       "chart": "w",
+       "at": [
+        0.3,
+        -3.6
+       ],
+       "text": "1 of 10 = 10%, not 5%",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: CoVaR by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step one. i's own median and VaR come from a longer history, as a real desk would do. For clean arithmetic: median 0%, and a 5% VaR of minus 3%.",
+     "speak": "Step one. i's own median and var come from a longer history, as a real desk would do. For clean arithmetic: median 0 percent, and a 5 percent var of minus 3 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "read the line at i = 0 and at i = −3",
+       "size": 24
+      },
+      {
+       "chart": "h",
+       "x": 50,
+       "y": 66,
+       "w": 700,
+       "h": 340,
+       "title": "j's return vs i's return (%)",
+       "xd": [
+        -5,
+        3
+       ],
+       "yd": [
+        -5,
+        3
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "yt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 48,
+       "zero": true
+      },
+      {
+       "dot": "hp0",
+       "chart": "h",
+       "at": [
+        -4.5,
+        -4.3
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp1",
+       "chart": "h",
+       "at": [
+        -3.0,
+        -2.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp2",
+       "chart": "h",
+       "at": [
+        -2.0,
+        -1.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp3",
+       "chart": "h",
+       "at": [
+        -1.0,
+        -0.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp4",
+       "chart": "h",
+       "at": [
+        -0.5,
+        -0.3
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp5",
+       "chart": "h",
+       "at": [
+        0.2,
+        0.4
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp6",
+       "chart": "h",
+       "at": [
+        0.6,
+        0.7
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp7",
+       "chart": "h",
+       "at": [
+        1.0,
+        1.0
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp8",
+       "chart": "h",
+       "at": [
+        1.8,
+        1.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "hp9",
+       "chart": "h",
+       "at": [
+        2.4,
+        2.1
+       ],
+       "tone": "blue"
+      },
+      {
+       "series": "hl",
+       "chart": "h",
+       "pts": [
+        [
+         -5,
+         -4.4
+        ],
+        [
+         3,
+         2.0000000000000004
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Step two, the baseline. With i at its median: minus 0.4, plus 0.8 times 0. CoVaR at the median is minus 0.4%.",
+     "speak": "Step two, the baseline. With i at its median: minus nought point four, plus nought point eight times nought. Co-var at the median is minus nought point four percent.",
+     "do": [
+      {
+       "series": "hv0",
+       "chart": "h",
+       "pts": [
+        [
+         0,
+         -5
+        ],
+        [
+         0,
+         -0.4
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "width": 2
+      },
+      {
+       "dot": "hm",
+       "chart": "h",
+       "at": [
+        0,
+        -0.4
+       ],
+       "tone": "blue",
+       "r": 8
+      },
+      {
+       "note": "hmn",
+       "chart": "h",
+       "at": [
+        0.25,
+        -1.3
+       ],
+       "text": "i normal → −0.4%",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Step three, distress. With i at minus 3: minus 0.4, plus 0.8 times minus 3. That's minus 0.4, minus another 2.4. CoVaR in distress is minus 2.8%.",
+     "speak": "Step three, distress. With i at minus three: minus nought point four, plus nought point eight times minus three. That's minus nought point four, minus another two point four. Co-var in distress is minus two point eight percent.",
+     "do": [
+      {
+       "series": "hv1",
+       "chart": "h",
+       "pts": [
+        [
+         -3,
+         -5
+        ],
+        [
+         -3,
+         -2.8000000000000003
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2
+      },
+      {
+       "dot": "hd",
+       "chart": "h",
+       "at": [
+        -3,
+        -2.8000000000000003
+       ],
+       "tone": "red",
+       "r": 8
+      },
+      {
+       "note": "hdn",
+       "chart": "h",
+       "at": [
+        -2.85,
+        -3.7
+       ],
+       "text": "i in distress → −2.8%",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Step four. ΔCoVaR is minus 2.8, minus minus 0.4: minus 2.4%. Or straight from the formula, 0.8 times minus 3. i's distress drags j's bad-day return down 2.4 extra points.",
+     "speak": "Step four. Delta co-var is minus two point eight, minus minus nought point four: minus two point four percent. Or straight from the formula, nought point eight times minus three. i's distress drags j's bad-day return down two point four extra points.",
+     "do": [
+      {
+       "series": "hg",
+       "chart": "h",
+       "pts": [
+        [
+         0,
+         -0.4
+        ],
+        [
+         -3.4,
+         -0.4
+        ],
+        [
+         -3.4,
+         -2.8000000000000003
+        ],
+        [
+         -3,
+         -2.8000000000000003
+        ]
+       ],
+       "tone": "green",
+       "width": 3
+      },
+      {
+       "note": "hgn",
+       "chart": "h",
+       "at": [
+        -3.5,
+        -1.6
+       ],
+       "text": "ΔCoVaR −2.4",
+       "size": 19,
+       "tone": "green",
+       "anchor": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Move the slope",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's predict-first question. Keep everything the same, but suppose j's tail moved only half as strongly with i: a slope of 0.4. What's ΔCoVaR now? Pause and decide.",
+     "speak": "The lesson's predict-first question. Keep everything the same, but suppose j's tail moved only half as strongly with i: a slope of nought point four. What's delta co-var now? Pause and decide.",
+     "ask": {
+      "q": "Slope 0.4 instead of 0.8, everything else the same. What is ΔCoVaR?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "slope 0.4 instead of 0.8: ΔCoVaR?",
+       "size": 24
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "ΔCoVaR = ",
+         "l"
+        ],
+        [
+         "0.4",
+         "b",
+         "amber"
+        ],
+        [
+         " × (−3 − 0) = ",
+         "d"
+        ],
+        [
+         "−1.2%",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Minus 1.2%. Halve the slope and you halve the spillover. The intercept never enters. Set the slope to zero, and ΔCoVaR vanishes, however deep i's distress.",
+     "speak": "Minus one point two percent. Halve the slope and you halve the spillover. The intercept never enters. Set the slope to zero, and delta co-var vanishes, however deep i's distress.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": "r"
+      },
+      {
+       "hl": "s",
+       "part": [
+        "b",
+        "r"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 76,
+       "text": "half the slope → half the spillover",
+       "size": 21,
+       "sub": "the intercept never enters",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now a practice round. A new line: minus 0.6, plus 0.5 x. i's median is 0.1%, its VaR minus 2.5%. CoVaR at the median is minus 0.55%, in distress minus 1.85%. So what's ΔCoVaR? Pause and decide.",
+     "speak": "Now a practice round. A new line: minus nought point six, plus nought point five x. i's median is nought point one percent, its var minus two point five percent. Co-var at the median is minus nought point five five percent, in distress minus one point eight five percent. So what's delta co-var? Pause and decide.",
+     "ask": {
+      "q": "At the median −0.55%, in distress −1.85%. What is ΔCoVaR?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "p",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 76,
+       "text": "line −0.6 + 0.5x · median 0.1% · VaR −2.5%",
+       "size": 21,
+       "sub": "at median −0.55% · in distress −1.85%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Minus 1.3%. Minus 1.85, minus minus 0.55. Check it the short way: 0.5 times the distance, minus 2.5 minus 0.1, which is minus 2.6. Half of that is minus 1.3.",
+     "speak": "Minus one point three percent. Minus one point eight five, minus minus nought point five five. Check it the short way: nought point five times the distance, minus two point five minus nought point one, which is minus two point six. Half of that is minus one point three.",
+     "do": [
+      {
+       "box": "pa",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 66,
+       "text": "ΔCoVaR = −1.85 − (−0.55) = −1.3%  =  0.5 × (−2.6)",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CoVaR is not CVaR",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a naming trap. One letter apart, and completely different ideas. A colleague says: CoVaR and CVaR are basically the same thing, spelled differently. What's the precise correction? Pause and decide.",
+     "speak": "Now a naming trap. One letter apart, and completely different ideas. A colleague says: co-var and see-var are basically the same thing, spelled differently. What's the precise correction? Pause and decide.",
+     "ask": {
+      "q": "'CoVaR and CVaR are basically the same thing.' What's the precise correction?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "CoVaR vs CVaR: one letter, two questions",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "CVaR, from the coherent risk measures class, is the average loss inside one variable's own tail. Conditional only on being past that same variable's own line. One random variable.",
+     "speak": "See-var, from the coherent risk measures class, is the average loss inside one variable's own tail. Conditional only on being past that same variable's own line. One random variable.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 170,
+       "text": "CVaR\nexpected shortfall",
+       "size": 22,
+       "sub": "averages ONE variable's tail",
+       "tone": "blue"
+      },
+      {
+       "eq": "ca",
+       "x": 215,
+       "y": 215,
+       "size": 20,
+       "parts": [
+        [
+         "E[ L | L > VaR(L) ]",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "CoVaR is a VaR of one variable, j, conditioned on a different variable's distress. Always at least two random variables: the target, and the one you condition on.",
+     "speak": "Co-var is a var of one variable, j, conditioned on a different variable's distress. Always at least two random variables: the target, and the one you condition on.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 170,
+       "text": "CoVaR\nVaR of j, given i",
+       "size": 22,
+       "sub": "conditions on ANOTHER variable",
+       "tone": "amber"
+      },
+      {
+       "eq": "cb",
+       "x": 585,
+       "y": 215,
+       "size": 20,
+       "parts": [
+        [
+         "q of Xj | Xi = VaR(Xi)",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In one sentence: CVaR averages over a tail. CoVaR conditions on someone else's distress. A CVaR in a risk report and a CoVaR in a systemic-risk report are not interchangeable, and not even roughly equal.",
+     "speak": "In one sentence: see-var averages over a tail. Co-var conditions on someone else's distress. A see-var in a risk report and a co-var in a systemic-risk report are not interchangeable, and not even roughly equal.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 90,
+       "text": "CVaR averages over a tail",
+       "size": 22,
+       "sub": "CoVaR conditions on someone else's distress",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From banks to currencies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The original paper is about banks: which banks' distress spills over most into the rest of the financial system. Its results speak to that setting.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an application by analogy",
+       "size": 24
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 60,
+       "y": 70,
+       "s": 0.85,
+       "tone": "blue",
+       "label": "the paper: banks"
+      }
+     ]
+    },
+    {
+     "say": "But nothing in the maths needs i and j to be banks. Let i be a measure of dollar funding stress, such as a cross-currency basis spread, scaled so a big negative move means tighter funding. Let j be a basket of emerging-market currencies against the dollar.",
+     "do": [
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 590,
+       "y": 70,
+       "s": 0.85,
+       "tone": "amber",
+       "label": "funding → EM FX"
+      },
+      {
+       "arrow": [
+        "b",
+        "g"
+       ],
+       "label": "same maths",
+       "dash": true
+      },
+      {
+       "box": "m",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 60,
+       "text": "i = USD funding stress  ·  j = EM currency basket",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the same toy line reads: on a normal funding day, the basket's 5% bad-day return is minus 0.4%. When funding stress hits its own worst 5%, it's minus 2.8%. A ΔCoVaR of minus 2.4%, from the funding spillover.",
+     "speak": "Then the same toy line reads: on a normal funding day, the basket's 5% bad-day return is minus nought point four percent. When funding stress hits its own worst 5%, it's minus two point eight percent. A delta co-var of minus two point four percent, from the funding spillover.",
+     "do": [
+      {
+       "box": "n",
+       "x": 60,
+       "y": 275,
+       "w": 680,
+       "h": 72,
+       "text": "normal funding: −0.4% · funding at its worst 5%: −2.8%",
+       "size": 21,
+       "sub": "ΔCoVaR −2.4%: the same toy numbers, relabelled",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Self-test question. Did Adrian and Brunnermeier's paper study currencies like this? And how should you describe this use honestly? Pause and decide.",
+     "ask": {
+      "q": "Did the original paper study FX? How should this use be described?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "No. It studied banks. Pointing it at funding stress and currencies is an application by analogy: a useful extension, but say so. And these numbers are the toy figures relabelled, not an estimate anyone has made.",
+     "do": [
+      {
+       "box": "h",
+       "x": 60,
+       "y": 360,
+       "w": 680,
+       "h": 72,
+       "text": "honest label: borrowed tool, new job",
+       "size": 22,
+       "sub": "not the paper's result · not a real estimate",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, ranking. Compute ΔCoVaR of the whole system against each institution, and rank by size. That's the paper's own headline use: who adds most to system-wide tail risk.",
+     "speak": "First, ranking. Compute delta co-var of the whole system against each institution, and rank by size. That's the paper's own headline use: who adds most to system-wide tail risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 24
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "ranking institutions\nΔCoVaR of the system",
+       "size": 21,
+       "sub": "on each institution i",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, a complement to too big to fail. A small but highly connected institution can have a large ΔCoVaR. A huge one can add little. The two rankings really do differ.",
+     "speak": "Second, a complement to too big to fail. A small but highly connected institution can have a large delta co-var. A huge one can add little. The two rankings really do differ.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "beyond size\nsmall + connected can",
+       "size": 21,
+       "sub": "outrank big + isolated",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, richer versions add macro state variables to the regression, like a VIX-style volatility index, a credit spread, or the slope of the yield curve. So ΔCoVaR depends on the wider backdrop too.",
+     "speak": "Third, richer versions add macro state variables to the regression, like a VIX-style volatility index, a credit spread, or the slope of the yield curve. So delta co-var depends on the wider backdrop too.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "add state variables\nvolatility, credit spread",
+       "size": 21,
+       "sub": "yield-curve slope",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, it's usually computed for many pairs and read as a set of separate spillover strengths. A building block, not a finished network map.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "many pairs\na set of pairwise",
+       "size": 21,
+       "sub": "strengths, not a network",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two currencies, same VaR",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's scenario. You hold two emerging-market currencies, X and Y, of equal size. On their own, their 5% VaRs are almost identical.",
+     "speak": "Here's the lesson's scenario. You hold two emerging-market currencies, X and Y, of equal size. On their own, their 5% vars are almost identical.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same standalone VaR, different spillover",
+       "size": 24
+      },
+      {
+       "box": "x",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 100,
+       "text": "currency X",
+       "size": 21,
+       "sub": "VaR ≈ Y's · slope 0.8",
+       "tone": "red"
+      },
+      {
+       "box": "y",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 100,
+       "text": "currency Y",
+       "size": 21,
+       "sub": "VaR ≈ X's · slope ≈ 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A tail regression on dollar funding stress gives X a slope of 0.8, our worked line, so its ΔCoVaR is minus 2.4%. Y's slope is close to zero, and so is its ΔCoVaR. Y's losses are mostly its own country's story.",
+     "speak": "A tail regression on dollar funding stress gives X a slope of nought point eight, our worked line, so its delta co-var is minus two point four percent. Y's slope is close to zero, and so is its delta co-var. Y's losses are mostly its own country's story.",
+     "do": [
+      {
+       "pulse": "x"
+      }
+     ]
+    },
+    {
+     "say": "Funding is starting to tighten, and you must cut risk in one place. Do nothing, cut both equally, cut X, or cut Y? Pause and decide.",
+     "ask": {
+      "q": "Funding is tightening. Do nothing, cut both, cut X first, or cut Y?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "o",
+       "x": 60,
+       "y": 205,
+       "w": 680,
+       "h": 66,
+       "text": "nothing · both equally · X first · Y first",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's answer is X first. Its bad-day return drops about 2.4 extra points when funding stress hits its own VaR, and Y's barely moves. Cutting both spends half the cut on Y, for little protection. Doing nothing trusts two VaRs that can't see the spillover at all.",
+     "speak": "The lesson's answer is X first. Its bad-day return drops about 2 point four extra points when funding stress hits its own var, and Y's barely moves. Cutting both spends half the cut on Y, for little protection. Doing nothing trusts two vars that can't see the spillover at all.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "X carries the co-moving exposure",
+       "size": 22,
+       "sub": "standalone VaR can't show it · ΔCoVaR can",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This is an illustrative case, built on the toy line, not a real episode. And the caveats still apply: a tail slope fitted on few points is noisy, and it shows co-movement, not cause.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "illustrative, not advice · noisy slope · co-movement, not cause",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: noise and thresholds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now where CoVaR gets over-trusted. Pitfall one: quantile regression on short or shifting samples is noisy.",
+     "speak": "Now where co-var gets over-trusted. Pitfall one: quantile regression on short or shifting samples is noisy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls, part one",
+       "size": 24
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "1. noisy tails\nfew points pin the line",
+       "size": 21,
+       "sub": "our 10 points: 10%, not 5%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A tail line is pinned down mostly by the handful of points near that tail. Our ten-point example could only get 10% below the line. And when markets change regime, assuming the relationship is stable needs checking.",
+     "speak": "A tail line is pinned down mostly by the handful of points near that tail. Our ten-point example could only get 10 percent below the line. And when markets change regime, assuming the relationship is stable needs checking.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 215,
+       "y": 260,
+       "text": "regime shifts: stability is an assumption",
+       "size": 17,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pitfall two: the distress threshold is somewhat arbitrary. Nothing in the theory says whether distress means the 5%, the 1% or the 10% quantile.",
+     "speak": "Pitfall two: the distress threshold is somewhat arbitrary. Nothing in the theory says whether distress means the 5 percent, the 1 percent or the 10 percent quantile.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "2. which threshold?\n5%? 1%? 10%?",
+       "size": 21,
+       "sub": "nothing in the theory decides",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A different q can give a noticeably different slope, and so a different ΔCoVaR, especially if the link between i and j isn't the same across the tail.",
+     "speak": "A different q can give a noticeably different slope, and so a different delta co-var, especially if the link between i and j isn't the same across the tail.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 585,
+       "y": 260,
+       "text": "different q → different β → different ΔCoVaR",
+       "size": 17,
+       "tone": "amber"
+      },
+      {
+       "box": "s",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 76,
+       "text": "state the threshold alongside any ΔCoVaR",
+       "size": 21,
+       "sub": "results can be sensitive to it",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: pairs and causes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pitfall three: CoVaR is one pairwise relationship. It doesn't describe distress travelling through several institutions in sequence, feeding back on itself, or several hitting at once.",
+     "speak": "Pitfall three: co-var is one pairwise relationship. It doesn't describe distress travelling through several institutions in sequence, feeding back on itself, or several hitting at once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls, part two",
+       "size": 24
+      },
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "3. one pair at a time\nnot a network map",
+       "size": 21,
+       "sub": "no chains, no feedback",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the job of network models. The Systemic Risk Networks lesson covers them, and the domino-chain and rehypothecation classes show how chains of links form.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 215,
+       "y": 265,
+       "text": "chains: see the domino-chain class",
+       "size": 17,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Pitfall four: avoid causal language. A large ΔCoVaR shows that j's tail and i's distress move together. It isn't proof that i causes j's losses.",
+     "speak": "Pitfall four: avoid causal language. A large delta co-var shows that j's tail and i's distress move together. It isn't proof that i causes j's losses.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "4. co-movement\nnot cause",
+       "size": 21,
+       "sub": "a big ΔCoVaR isn't proof",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Both could be hit by one shared shock, a common macro event, with neither causing the other.",
+     "do": [
+      {
+       "icon": "sh",
+       "name": "bolt",
+       "x": 352,
+       "y": 290,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "shared shock"
+      },
+      {
+       "box": "ci",
+       "x": 90,
+       "y": 305,
+       "w": 180,
+       "h": 60,
+       "text": "i falls",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "cj",
+       "x": 530,
+       "y": 305,
+       "w": 180,
+       "h": 60,
+       "text": "j falls",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "sh",
+        "ci"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "sh",
+        "cj"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What's built and tested here? Nothing in this project computes CoVaR or any spillover measure. The lesson is marked concept.",
+     "speak": "What's built and tested here? Nothing in this project computes co-var or any spillover measure. The lesson is marked concept.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "this project: concept only, not tested",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 84,
+       "text": "no CoVaR or spillover measure in the code",
+       "size": 20,
+       "sub": "the only 'systemic risk' text: a VIX label, a display message",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the claim that ΔCoVaR ranks which positions carry spillover risk hasn't been tested here. The evidence ledger has no entry on it, so the lesson's box is still current.",
+     "speak": "So the claim that delta co-var ranks which positions carry spillover risk hasn't been tested here. The evidence ledger has no entry on it, so the lesson's box is still current.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 84,
+       "text": "'ΔCoVaR flags the co-moving exposure'",
+       "size": 21,
+       "sub": "hasn't been tested here · no ledger entry",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "On the desk, the Book Stress page asks a related question. It recomputes how many independent bets the book holds inside declared crisis windows, against the calm baseline. It isn't CoVaR, but it asks how much worse things get together once something else is in trouble.",
+     "speak": "On the desk, the Book Stress page asks a related question. It recomputes how many independent bets the book holds inside declared crisis windows, against the calm baseline. It isn't co-var, but it asks how much worse things get together once something else is in trouble.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 84,
+       "text": "Book Stress: independent bets in crisis vs calm",
+       "size": 21,
+       "sub": "not CoVaR · the same question, asked another way",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And to turn a distress state into a full scenario, the stress-testing class picks up where this one stops.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "next: the stress-testing class",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Plain VaR asks how bad j gets on its own. CoVaR asks how bad j gets on the days i is at its own VaR.",
+     "speak": "Let's recap. Plain var asks how bad j gets on its own. Co-var asks how bad j gets on the days i is at its own var.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "VaR: j alone · CoVaR: j, given i in distress",
+       "size": 22,
+       "sub": "not CVaR: that averages one variable's own tail",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "ΔCoVaR subtracts the normal-day reading, so only the spillover is left. Off one quantile line it's just slope times distance: 0.8 times minus 3, minus 2.4 points.",
+     "speak": "Delta co-var subtracts the normal-day reading, so only the spillover is left. Off one quantile line it's just slope times distance: nought point eight times minus three, minus two point four points.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "ΔCoVaR = β × [VaR(i) − Median(i)]",
+       "size": 22,
+       "sub": "0.8 × (−3 − 0) = −2.4 points",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And read it with care. Tail lines are noisy, the threshold is a choice, it's one pair, not a network, and it shows co-movement, not cause.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "noisy · threshold-dependent · pairwise",
+       "size": 22,
+       "sub": "co-movement, not cause",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, three practice rounds and the funding-stress drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the live calculator, practice rounds, the funding drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

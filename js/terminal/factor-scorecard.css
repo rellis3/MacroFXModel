@@ -1,0 +1,26 @@
+/* js/terminal/factor-scorecard.css: the G10 factor scorecard on the Currencies tab (js/terminal/factorScorecardView.js).
+   A compact heatmap; it scrolls sideways inside its own box so the page never does (390px phones). Theme tokens only. */
+.fxf{margin-bottom:14px;min-width:0}
+.fxf .hhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.fxf-at{font-size:11px}
+.fxf-box{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
+.fxf-t{border-collapse:collapse;font-size:12px;width:100%;min-width:760px}
+.fxf-t th{padding:2px 6px 6px;text-align:center;vertical-align:bottom;font-weight:600;color:var(--tx2);white-space:nowrap;border-bottom:1px solid var(--line2)}
+.fxf-t th small{display:block;font-weight:400;font-size:10px;color:var(--tx3);letter-spacing:.02em}
+.fxf-t td{padding:4px 6px;text-align:center;font-family:var(--mono);border-bottom:1px solid var(--line)}
+.fxf-t th.fxf-ccy{text-align:left;position:sticky;left:0;background:var(--bg2);z-index:1}
+.fxf-t tbody th.fxf-ccy{font:600 12px var(--mono);color:var(--tx);border-bottom:1px solid var(--line)}
+.fxf-c.up{background:rgba(var(--uprgb),var(--a))}
+.fxf-c.dn{background:rgba(var(--dnrgb),var(--a))}
+.fxf-na{color:var(--tx3)}
+.fxf-cz{font-weight:700;border-left:1px solid var(--line2)}
+.fxf-cz small{font-weight:400;font-size:10px;color:var(--tx3)}
+.fxf-comp,.fxf-bias{border-left:1px solid var(--line2)}
+.fxf-b{white-space:nowrap;text-align:left !important;font-family:inherit !important;border-left:1px solid var(--line2)}
+.fxf-bw{display:inline-block;min-width:64px;color:var(--tx2);font-size:11.5px;margin-right:4px}
+.fxf-b .chip{font-size:10.5px;padding:1px 7px}
+.fxf-ev{display:inline-block;margin-top:3px;padding:0 5px;border-radius:7px;font-size:9.5px;font-weight:500;letter-spacing:.03em;border:1px solid var(--line2);color:var(--tx3);cursor:help}
+.fxf-ev-validated{color:var(--up);border-color:rgba(var(--uprgb),.45)}
+.fxf-ev-null{color:var(--tx3)}
+.fxf-ev-underpowered{color:var(--gold);border-color:rgba(var(--goldrgb),.4)}
+.fxf-foot{font-size:11px;margin:8px 0 0;line-height:1.45}

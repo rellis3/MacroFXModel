@@ -1,0 +1,3464 @@
+{
+ "slug": "q-learning-temporal-difference",
+ "title": "Q-learning and TD learning, from scratch",
+ "lesson": "lessons/q-learning-temporal-difference.html",
+ "minutes": 20,
+ "blurb": "Learn values from a fills log with no map of the market: the TD error, the Q-learning update worked by hand on a flat/long/short book, off-policy versus SARSA, and why exploring and shrinking steps matter. No maths background needed.",
+ "sources": [
+  "lessons/q-learning-temporal-difference.html",
+  "lessons/mdp-bellman-equation.html (the same 3-state book, Q*(Long, Hold) = 10)",
+  "js/deskEvidence.js: none (no ledger entry for Q-learning or TD learning)",
+  "plans/ml-ppo.md: a related RL plan, nothing run"
+ ],
+ "scenes": [
+  {
+   "title": "No map, only experience",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last lesson, we solved a tiny trading problem by hand. We could only do it because someone handed us a map: the odds of every move, and the reward for each one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "last lesson: the map was handed to us",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "icon": "map",
+       "name": "scroll",
+       "x": 70,
+       "y": 75,
+       "s": 0.9,
+       "label": "the odds of every move",
+       "tone": "blue"
+      },
+      {
+       "box": "mdp",
+       "x": 330,
+       "y": 85,
+       "w": 420,
+       "h": 90,
+       "text": "known odds + known rewards",
+       "sub": "solve it by hand",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Real markets don't hand you that map. Nobody can write down the odds of a market.",
+     "do": [
+      {
+       "cross": "mdp"
+      },
+      {
+       "note": "no",
+       "x": 540,
+       "y": 205,
+       "text": "no market comes with this table",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "What you do have is experience. Each record says four things. Where I was, what I did, what I got, and where I landed.",
+     "do": [
+      {
+       "box": "s",
+       "x": 50,
+       "y": 245,
+       "w": 160,
+       "h": 80,
+       "text": "state s",
+       "sub": "where I was",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 235,
+       "y": 245,
+       "w": 160,
+       "h": 80,
+       "text": "action a",
+       "sub": "what I did",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "r",
+       "x": 420,
+       "y": 245,
+       "w": 160,
+       "h": 80,
+       "text": "reward r",
+       "sub": "what I got",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s2",
+       "x": 605,
+       "y": 245,
+       "w": 160,
+       "h": 80,
+       "text": "next state s′",
+       "sub": "where I landed",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "s",
+        "a"
+       ]
+      },
+      {
+       "arrow": [
+        "a",
+        "r"
+       ]
+      },
+      {
+       "arrow": [
+        "r",
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's exactly what a fills log looks like. Temporal-difference learning, TD for short, turns a stream of these records into values, with no map at all.",
+     "speak": "That's exactly what a fills log looks like. Temporal-difference learning, T D for short, turns a stream of these records into values, with no map at all.",
+     "do": [
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 365,
+       "text": "a fills log of (s, a, r, s′)  →  values, no map needed",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's the gap the Kelly lesson ended on. Its formula assumes you know the inputs, but in real life you only have estimates from data.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 410,
+       "text": "like Kelly: the true inputs are never handed to you",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wait for the end, or look one step ahead?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine guessing how a road trip will go. One way is to wait until the trip is over, then learn from how it went. That's called Monte Carlo.",
+     "do": [
+      {
+       "line": "road",
+       "points": [
+        [
+         70,
+         120
+        ],
+        [
+         730,
+         120
+        ]
+       ],
+       "tone": "blue",
+       "width": 4
+      },
+      {
+       "note": "st",
+       "x": 70,
+       "y": 90,
+       "text": "start",
+       "size": 20
+      },
+      {
+       "note": "en",
+       "x": 730,
+       "y": 90,
+       "text": "finish",
+       "size": 20
+      },
+      {
+       "box": "mc",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 100,
+       "text": "Monte Carlo",
+       "sub": "wait for the finish, then learn",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's accurate, but slow. You learn nothing until the end. And one weird detour can throw the whole lesson off.",
+     "do": [
+      {
+       "note": "mc2",
+       "x": 215,
+       "y": 320,
+       "text": "slow · one detour skews it",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The other way is to update your guess after every single mile, using your best current guess about the rest of the trip. That's temporal-difference learning.",
+     "do": [
+      {
+       "line": "m1",
+       "points": [
+        [
+         180,
+         108
+        ],
+        [
+         180,
+         132
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "line": "m2",
+       "points": [
+        [
+         290,
+         108
+        ],
+        [
+         290,
+         132
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "line": "m3",
+       "points": [
+        [
+         400,
+         108
+        ],
+        [
+         400,
+         132
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "line": "m4",
+       "points": [
+        [
+         510,
+         108
+        ],
+        [
+         510,
+         132
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "line": "m5",
+       "points": [
+        [
+         620,
+         108
+        ],
+        [
+         620,
+         132
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "td",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 100,
+       "text": "TD learning",
+       "sub": "update after every mile",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Quicker feedback. But notice the catch. Your guess about the rest of the trip is itself still a work in progress.",
+     "do": [
+      {
+       "note": "td2",
+       "x": 585,
+       "y": 320,
+       "text": "fast · but leans on a guess",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 395,
+       "text": "the guess you lean on is still being learned",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bootstrapping: a guess built from a guess",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the TD idea in trading words. I thought holding this position was worth X. I took one step and got a real reward. Now I'm somewhere I think is worth Y.",
+     "speak": "Here's the T D idea in trading words. I thought holding this position was worth X. I took one step and got a real reward. Now I'm somewhere I think is worth Y.",
+     "do": [
+      {
+       "box": "x",
+       "x": 40,
+       "y": 60,
+       "w": 220,
+       "h": 90,
+       "text": "old guess",
+       "sub": "worth X",
+       "tone": "blue"
+      },
+      {
+       "box": "step",
+       "x": 290,
+       "y": 60,
+       "w": 220,
+       "h": 90,
+       "text": "one real step",
+       "sub": "reward r",
+       "tone": "green"
+      },
+      {
+       "box": "y",
+       "x": 540,
+       "y": 60,
+       "w": 220,
+       "h": 90,
+       "text": "where I landed",
+       "sub": "worth Y",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "x",
+        "step"
+       ]
+      },
+      {
+       "arrow": [
+        "step",
+        "y"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The real reward plus my discounted guess about Y should have matched my old guess about X. To the extent it didn't, nudge X toward that new number.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 195,
+       "size": 32,
+       "parts": [
+        [
+         "X",
+         "x",
+         "blue"
+        ],
+        [
+         "   should match   ",
+         "m"
+        ],
+        [
+         "r",
+         "r",
+         "green"
+        ],
+        [
+         " + discounted ",
+         "p"
+        ],
+        [
+         "Y",
+         "y",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Building a guess partly out of another guess has a name: bootstrapping. It lets you update after every single step.",
+     "do": [
+      {
+       "note": "bs",
+       "x": 400,
+       "y": 250,
+       "text": "bootstrapping: a guess built from a guess",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. Compared with waiting for the end of the episode, what does bootstrapping give up, and what does it gain? Pause and decide.",
+     "ask": {
+      "q": "Compared with waiting for the end, what does bootstrapping give up, and what does it gain?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "lose",
+       "x": 40,
+       "y": 290,
+       "w": 350,
+       "h": 100,
+       "text": "gives up …?",
+       "tone": "red"
+      },
+      {
+       "box": "gain",
+       "x": 410,
+       "y": 290,
+       "w": 350,
+       "h": 100,
+       "text": "gains …?",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It gives up a little accuracy. The target is only as good as your current guess about Y, and early on that guess is wrong. That's called bias. In return, each update is far less noisy, and you learn after every step instead of waiting for the whole episode.",
+     "do": [
+      {
+       "sub": "lose",
+       "text": "a little bias: Y may be wrong"
+      },
+      {
+       "sub": "gain",
+       "text": "less noise, learns every step"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From the Bellman equation to one sample",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Recall the Bellman equation from the last lesson. The value of a state is the average of two things added together: the reward now, plus the discount times the value of where you land.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Bellman equation (last lesson)",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "V(s)",
+         "v",
+         "blue"
+        ],
+        [
+         " = average of [ ",
+         "av"
+        ],
+        [
+         "r",
+         "r",
+         "green"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "γ",
+         "g",
+         "purple"
+        ],
+        [
+         "·V(s′)",
+         "n",
+         "amber"
+        ],
+        [
+         " ]",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "V of s is the value of state s. r is the reward now. Gamma is the discount, 0.9 in our example, so a reward one step later counts for 90% as much. And V of s prime is the value of the next state.",
+     "speak": "V of s is the value of state s. r is the reward now. Gamma is the discount, nought point nine in our example, so a reward one step later counts for 90 percent as much. And V of s prime is the value of the next state.",
+     "do": [
+      {
+       "hl": "b",
+       "part": [
+        "v",
+        "r",
+        "g",
+        "n"
+       ]
+      },
+      {
+       "note": "d1",
+       "x": 160,
+       "y": 165,
+       "text": "V(s): value of s",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "d2",
+       "x": 400,
+       "y": 165,
+       "text": "r: reward now",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "d3",
+       "x": 640,
+       "y": 165,
+       "text": "γ = 0.9: the discount",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "d4",
+       "x": 400,
+       "y": 200,
+       "text": "V(s′): value of the next state, where you land",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Without the map, we can't work out that average. But every record is one noisy sample of it. So move toward each sample a little at a time.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 70,
+       "y": 245,
+       "s": 0.9,
+       "label": "one record",
+       "tone": "amber"
+      },
+      {
+       "box": "one",
+       "x": 220,
+       "y": 255,
+       "w": 540,
+       "h": 90,
+       "text": "one (s, r, s′) = one noisy sample",
+       "sub": "of the average inside the brackets",
+       "tone": "amber"
+      },
+      {
+       "note": "lt",
+       "x": 490,
+       "y": 385,
+       "text": "so: move toward it a little at a time, not all the way",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "TD zero, built one piece at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now build the update. Start from your current guess, V of s, before this update.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the TD(0) update",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 115,
+       "size": 34,
+       "parts": [
+        [
+         "V(s) ← ",
+         "l"
+        ],
+        [
+         "V(s)",
+         "old",
+         "blue"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "α",
+         "al",
+         "purple",
+         true
+        ],
+        [
+         "[ ",
+         "b1",
+         null,
+         true
+        ],
+        [
+         "r + γ·V(s′)",
+         "tgt",
+         "green",
+         true
+        ],
+        [
+         " − V(s)",
+         "m",
+         "red",
+         true
+        ],
+        [
+         " ]",
+         "b2",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "old",
+       "tone": "blue"
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 95,
+       "text": "current guess",
+       "sub": "V(s), before the update",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Next, the target. One real reward, plus the discounted guess for the next state. That's called the TD target.",
+     "speak": "Next, the target. One real reward, plus the discounted guess for the next state. That's called the T D target.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": "tgt"
+      },
+      {
+       "hl": "u",
+       "part": "tgt",
+       "tone": "green"
+      },
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 95,
+       "text": "TD target",
+       "sub": "real reward + next guess",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Subtract the old guess. What's left is the TD error, usually written delta. It's how wrong the old guess turned out to be, given this one sample.",
+     "speak": "Subtract the old guess. What's left is the T D error, usually written delta. It's how wrong the old guess turned out to be, given this one sample.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": [
+        "b1",
+        "m",
+        "b2"
+       ]
+      },
+      {
+       "hl": "u",
+       "part": [
+        "b1",
+        "tgt",
+        "m",
+        "b2"
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "k3",
+       "x": 40,
+       "y": 300,
+       "w": 350,
+       "h": 95,
+       "text": "TD error, δ",
+       "sub": "target minus old guess",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Finally, multiply by alpha, the learning rate, a number above zero and at most one. You don't jump all the way to the target. You move part of the way, because any single sample is noisy.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": [
+        "p",
+        "al"
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "al",
+       "tone": "purple"
+      },
+      {
+       "box": "k4",
+       "x": 410,
+       "y": 300,
+       "w": 350,
+       "h": 95,
+       "text": "learning rate, α",
+       "sub": "how far to move: 0 < α ≤ 1",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "That's TD zero. One step of experience, one small nudge toward the target.",
+     "speak": "That's T D zero. One step of experience, one small nudge toward the target.",
+     "do": [
+      {
+       "hl": "u"
+      },
+      {
+       "pulse": "u"
+      },
+      {
+       "note": "z",
+       "x": 400,
+       "y": 425,
+       "text": "one step of experience  →  one small nudge",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Surprise, and how much it moves you",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The TD error is just: how surprised was I? You expected one thing, one step showed you another, and the gap is the surprise.",
+     "speak": "The T D error is just: how surprised was I? You expected one thing, one step showed you another, and the gap is the surprise.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the TD error = how surprised was I?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 90,
+       "size": 32,
+       "parts": [
+        [
+         "δ",
+         "d",
+         "red"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "r + γ·V(s′)",
+         "t",
+         "green"
+        ],
+        [
+         " − ",
+         "mi"
+        ],
+        [
+         "V(s)",
+         "v",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The true values are exactly the ones where the TD error is zero, on average. It's the Bellman equation again, with the equals sign turned into a gap you can measure.",
+     "speak": "The true values are exactly the ones where the T D error is zero, on average. It's the Bellman equation again, with the equals sign turned into a gap you can measure.",
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 135,
+       "text": "true values: δ is zero on average",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Alpha decides how much one surprise changes your mind. Take numbers from the worked example coming up: an old guess of 0.5 and a target of 1.45.",
+     "speak": "Alpha decides how much one surprise changes your mind. Take numbers from the worked example coming up: an old guess of nought point five and a target of 1 point four five.",
+     "do": [
+      {
+       "chart": "al",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 225,
+       "title": "how far one update moves the guess",
+       "xd": [
+        0,
+        1.6
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "old 0.5"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         1.45,
+         "target 1.45"
+        ]
+       ],
+       "yt": [],
+       "pl": 30,
+       "pr": 20
+      },
+      {
+       "series": "o",
+       "chart": "al",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         0.5,
+         1
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "tg",
+       "chart": "al",
+       "pts": [
+        [
+         1.45,
+         0
+        ],
+        [
+         1.45,
+         1
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "With alpha of a half, you move halfway, to 0.975. With alpha of 0.1, you'd only reach 0.595. With alpha of one, you'd jump all the way to 1.45.",
+     "speak": "With alpha of a half, you move halfway, to nought point nine seven five. With alpha of nought point one, you'd only reach nought point five nine five. With alpha of one, you'd jump all the way to 1 point four five.",
+     "do": [
+      {
+       "series": "s5",
+       "chart": "al",
+       "pts": [
+        [
+         0.5,
+         0.5
+        ],
+        [
+         0.975,
+         0.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "dot": "p5",
+       "chart": "al",
+       "at": [
+        0.975,
+        0.5
+       ],
+       "text": "α = 0.5 → 0.975",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "series": "s1",
+       "chart": "al",
+       "pts": [
+        [
+         0.5,
+         0.22
+        ],
+        [
+         0.595,
+         0.22
+        ]
+       ],
+       "tone": "purple",
+       "width": 4
+      },
+      {
+       "dot": "p1",
+       "chart": "al",
+       "at": [
+        0.595,
+        0.22
+       ],
+       "text": "α = 0.1 → 0.595",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "series": "s9",
+       "chart": "al",
+       "pts": [
+        [
+         0.5,
+         0.8
+        ],
+        [
+         1.45,
+         0.8
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "dot": "p9",
+       "chart": "al",
+       "at": [
+        1.45,
+        0.8
+       ],
+       "text": "α = 1 → 1.45",
+       "dx": -10,
+       "dy": -16,
+       "anchor": "end",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So a small alpha is stable but slow. A big alpha is fast but noisy. It's the same trade any learning rate makes.",
+     "do": [
+      {
+       "note": "tr",
+       "x": 400,
+       "y": 418,
+       "text": "small α: stable but slow  ·  big α: fast but noisy",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Monte Carlo versus TD, side by side",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now compare the two properly. Monte Carlo waits for the episode to end, then adds up the actual rewards from here on, each one discounted a bit more. Call that total G.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 50,
+       "size": 30,
+       "parts": [
+        [
+         "G",
+         "g",
+         "amber"
+        ],
+        [
+         " = r₁ + γ·r₂ + γ²·r₃ + …",
+         "rest"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then it nudges the guess toward that real total, G. TD nudges it toward the one-step target instead. Same shape of update, different target.",
+     "speak": "Then it nudges the guess toward that real total, G. T D nudges it toward the one-step target instead. Same shape of update, different target.",
+     "do": [
+      {
+       "eq": "mc",
+       "x": 400,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "Monte Carlo:  V(s) ← V(s) + α[ ",
+         "a"
+        ],
+        [
+         "G",
+         "t",
+         "amber"
+        ],
+        [
+         " − V(s) ]",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "tdq",
+       "x": 400,
+       "y": 160,
+       "size": 28,
+       "parts": [
+        [
+         "TD:  V(s) ← V(s) + α[ ",
+         "a"
+        ],
+        [
+         "r + γ·V(s′)",
+         "t",
+         "green"
+        ],
+        [
+         " − V(s) ]",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo's target is the real thing, so it's unbiased. But it has to wait for the end, and it carries the noise of the entire path.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 150,
+       "text": "Monte Carlo\nunbiased: the real total",
+       "sub": "but waits, and very noisy",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "TD's target arrives after one step, with much less noise. But it's biased whenever the next guess is still wrong, and early in learning it always is.",
+     "speak": "T D's target arrives after one step, with much less noise. But it's biased whenever the next guess is still wrong, and early in learning it always is.",
+     "do": [
+      {
+       "box": "tdb",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 150,
+       "text": "TD\nready after one step",
+       "sub": "less noise, but biased early",
+       "tone": "green"
+      },
+      {
+       "note": "x",
+       "x": 400,
+       "y": 395,
+       "text": "the trade: bias for speed and lower noise",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From states to actions: the Q-table",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far we've valued states. But knowing a state is good doesn't tell you which action to take, unless you also know the map. So we value actions instead.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "value the actions, not just the states",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 80,
+       "text": "Q(s, a) = value of taking action a in state s, then carrying on well",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Q of s and a is the value of taking action a in state s, and then carrying on as well as you can. We keep one guess for every pair, in a table. Our three-state book has six cells.",
+     "do": [
+      {
+       "note": "rf",
+       "x": 115,
+       "y": 152,
+       "text": "Flat",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "rl",
+       "x": 115,
+       "y": 237,
+       "text": "Long",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "rs",
+       "x": 115,
+       "y": 322,
+       "text": "Short",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "a1",
+       "x": 200,
+       "y": 115,
+       "w": 260,
+       "h": 72,
+       "text": "Stay",
+       "sub": "Q = ?",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 490,
+       "y": 115,
+       "w": 260,
+       "h": 72,
+       "text": "Open",
+       "sub": "Q = ?",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "a3",
+       "x": 200,
+       "y": 200,
+       "w": 260,
+       "h": 72,
+       "text": "Hold",
+       "sub": "Q = ?",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "a4",
+       "x": 490,
+       "y": 200,
+       "w": 260,
+       "h": 72,
+       "text": "Close",
+       "sub": "Q = ?",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "a5",
+       "x": 200,
+       "y": 285,
+       "w": 260,
+       "h": 72,
+       "text": "Hold",
+       "sub": "Q = ?",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "a6",
+       "x": 490,
+       "y": 285,
+       "w": 260,
+       "h": 72,
+       "text": "Close",
+       "sub": "Q = ?",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "To choose, read across the row and take the higher value. Q-learning is the same TD nudge, applied cell by cell to this table.",
+     "speak": "To choose, read across the row and take the higher value. Q learning is the same T D nudge, applied cell by cell to this table.",
+     "do": [
+      {
+       "pulse": "a3"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 400,
+       "text": "Q-learning: the TD nudge, applied cell by cell",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Q-learning update, one term at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the Q-learning update, one term at a time. Start from the current guess for taking action a in state s. Before any learning it's zero. At the point in our example we'll use, it's 0.5.",
+     "speak": "Here's the Q learning update, one term at a time. Start from the current guess for taking action a in state s. Before any learning it's zero. At the point in our example we'll use, it's nought point five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Q-learning update",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "Q(s,a) ← ",
+         "l"
+        ],
+        [
+         "Q(s,a)",
+         "old",
+         "blue"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "α",
+         "al",
+         "purple",
+         true
+        ],
+        [
+         "[ ",
+         "b1",
+         null,
+         true
+        ],
+        [
+         "r",
+         "r",
+         "green",
+         true
+        ],
+        [
+         " + γ·max Q(s′,a′)",
+         "boot",
+         "green",
+         true
+        ],
+        [
+         " − Q(s,a)",
+         "m",
+         "red",
+         true
+        ],
+        [
+         " ]",
+         "b2",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "q",
+       "part": "old",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 145,
+       "text": "old guess: 0.5",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Build the target. One real reward, plus the discount times the best guess for the state you landed in. Best means the highest value over the next actions. In the example: one, plus 0.9 times 0.5, which is 1.45.",
+     "speak": "Build the target. One real reward, plus the discount times the best guess for the state you landed in. Best means the highest value over the next actions. In the example: one, plus nought point nine times nought point five, which is 1 point four five.",
+     "do": [
+      {
+       "reveal": "q",
+       "part": [
+        "r",
+        "boot"
+       ]
+      },
+      {
+       "hl": "q",
+       "part": [
+        "r",
+        "boot"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 180,
+       "text": "target: 1 + 0.9 × 0.5 = 1.45",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Subtract the old guess to get the TD error, how surprised you are. Here, 1.45 minus 0.5 is 0.95.",
+     "speak": "Subtract the old guess to get the T D error, how surprised you are. Here, 1 point four five minus nought point five is nought point nine five.",
+     "do": [
+      {
+       "reveal": "q",
+       "part": [
+        "b1",
+        "m",
+        "b2"
+       ]
+      },
+      {
+       "hl": "q",
+       "part": [
+        "b1",
+        "r",
+        "boot",
+        "m",
+        "b2"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 215,
+       "text": "error: 1.45 − 0.5 = 0.95",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Move only a fraction, alpha, of that error. With alpha of a half: 0.5 plus half of 0.95 is 0.975. Put together, that's Q-learning.",
+     "speak": "Move only a fraction, alpha, of that error. With alpha of a half: nought point five plus half of nought point nine five is nought point nine seven five. Put together, that's Q learning.",
+     "do": [
+      {
+       "reveal": "q",
+       "part": [
+        "p",
+        "al"
+       ]
+      },
+      {
+       "hl": "q"
+      },
+      {
+       "note": "n4",
+       "x": 400,
+       "y": 250,
+       "text": "new: 0.5 + 0.5 × 0.95 = 0.975",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Three pieces to remember. The reward is the only part that's real. The max is the bootstrap, a best-case guess that may still be wrong. And the old Q gets nudged a small step.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 295,
+       "w": 230,
+       "h": 100,
+       "text": "r",
+       "sub": "real, observed",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 295,
+       "w": 230,
+       "h": 100,
+       "text": "max Q(s′,a′)",
+       "sub": "the bootstrap: a guess",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 295,
+       "w": 230,
+       "h": 100,
+       "text": "Q(s,a)",
+       "sub": "nudged a step α",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked example: same book, no map",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run it on the same three-state book as last lesson. You can be Flat, Long or Short, and the discount is 0.9.",
+     "speak": "Let's run it on the same three-state book as last lesson. You can be Flat, Long or Short, and the discount is nought point nine.",
+     "do": [
+      {
+       "box": "F",
+       "x": 40,
+       "y": 165,
+       "w": 150,
+       "h": 64,
+       "text": "Flat",
+       "tone": "blue"
+      },
+      {
+       "box": "Lg",
+       "x": 430,
+       "y": 70,
+       "w": 160,
+       "h": 64,
+       "text": "Long",
+       "tone": "green"
+      },
+      {
+       "box": "Sh",
+       "x": 430,
+       "y": 280,
+       "w": 160,
+       "h": 64,
+       "text": "Short",
+       "tone": "red"
+      },
+      {
+       "note": "g",
+       "x": 115,
+       "y": 90,
+       "text": "γ = 0.9",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "From Flat you can Stay, for zero, or Open. Opening costs 0.1 and lands you Long or Short, half and half.",
+     "speak": "From Flat you can Stay, for zero, or Open. Opening costs nought point one and lands you Long or Short, half and half.",
+     "do": [
+      {
+       "arrow": [
+        "F",
+        "Lg"
+       ],
+       "label": "Open ½",
+       "tone": "blue",
+       "bend": -18,
+       "id": "fl"
+      },
+      {
+       "arrow": [
+        "F",
+        "Sh"
+       ],
+       "label": "Open ½",
+       "tone": "blue",
+       "bend": 18,
+       "id": "fs"
+      },
+      {
+       "note": "stay",
+       "x": 115,
+       "y": 255,
+       "text": "Stay: 0",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "oc",
+       "x": 115,
+       "y": 285,
+       "text": "Open: −0.1",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Long pays plus one a step if you Hold. Short costs 0.5 a step if you Hold. Closing either one costs 0.1 and takes you back to Flat.",
+     "speak": "Long pays plus one a step if you Hold. Short costs nought point five a step if you Hold. Closing either one costs nought point one and takes you back to Flat.",
+     "do": [
+      {
+       "note": "hl",
+       "x": 605,
+       "y": 102,
+       "text": "Hold: +1 a step",
+       "size": 19,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "hs",
+       "x": 605,
+       "y": 312,
+       "text": "Hold: −0.5 a step",
+       "size": 19,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "Lg",
+        "F"
+       ],
+       "label": "Close −0.1",
+       "tone": "amber",
+       "bend": -18,
+       "id": "lf"
+      },
+      {
+       "arrow": [
+        "Sh",
+        "F"
+       ],
+       "label": "Close −0.1",
+       "tone": "amber",
+       "bend": 18,
+       "id": "sf"
+      }
+     ]
+    },
+    {
+     "say": "Last lesson, with the full map, holding Long came out worth exactly ten. Now forget the map. Start every Q at zero, and use a big learning rate, alpha of a half, so the arithmetic stays readable.",
+     "do": [
+      {
+       "note": "was",
+       "x": 400,
+       "y": 385,
+       "text": "with the map: value of Hold at Long = 10",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "now",
+       "x": 400,
+       "y": 420,
+       "text": "now: no map, every Q starts at 0, α = 0.5",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sample 1: open from Flat",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First sample. You're Flat, you take Open, you land Long, and the reward is minus 0.1, the cost of opening.",
+     "speak": "First sample. You're Flat, you take Open, you land Long, and the reward is minus nought point one, the cost of opening.",
+     "do": [
+      {
+       "note": "qt",
+       "x": 625,
+       "y": 53,
+       "text": "the Q-table",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "FS",
+       "x": 480,
+       "y": 75,
+       "w": 140,
+       "h": 72,
+       "text": "Flat · Stay",
+       "sub": "0",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "FO",
+       "x": 630,
+       "y": 75,
+       "w": 140,
+       "h": 72,
+       "text": "Flat · Open",
+       "sub": "0",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "LH",
+       "x": 480,
+       "y": 160,
+       "w": 140,
+       "h": 72,
+       "text": "Long · Hold",
+       "sub": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "LC",
+       "x": 630,
+       "y": 160,
+       "w": 140,
+       "h": 72,
+       "text": "Long · Close",
+       "sub": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "SH",
+       "x": 480,
+       "y": 245,
+       "w": 140,
+       "h": 72,
+       "text": "Short · Hold",
+       "sub": "0",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "SC",
+       "x": 630,
+       "y": 245,
+       "w": 140,
+       "h": 72,
+       "text": "Short · Close",
+       "sub": "0",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "t",
+       "x": 35,
+       "y": 40,
+       "text": "sample 1",
+       "size": 26,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "l1",
+       "x": 35,
+       "y": 95,
+       "text": "Flat, Open → Long,  r = −0.1",
+       "size": 20,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "pulse": "FO"
+      }
+     ]
+    },
+    {
+     "say": "The target is minus 0.1, plus 0.9 times the best guess at Long. Both Long guesses are still zero, so the target is just minus 0.1.",
+     "speak": "The target is minus nought point one, plus nought point nine times the best guess at Long. Both Long guesses are still zero, so the target is just minus nought point one.",
+     "do": [
+      {
+       "note": "l2",
+       "x": 35,
+       "y": 140,
+       "text": "target = −0.1 + 0.9 × max(0, 0)",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "l3",
+       "x": 35,
+       "y": 175,
+       "text": "         = −0.1",
+       "size": 20,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The TD error is minus 0.1, minus the old guess of zero. Move half of it. Q of Flat, Open becomes minus 0.05.",
+     "speak": "The T D error is minus nought point one, minus the old guess of zero. Move half of it. Q of Flat, Open becomes minus nought point nought five.",
+     "do": [
+      {
+       "note": "l4",
+       "x": 35,
+       "y": 220,
+       "text": "error = −0.1 − 0 = −0.1",
+       "size": 20,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "note": "l5",
+       "x": 35,
+       "y": 260,
+       "text": "new Q = 0 + 0.5 × (−0.1) = −0.05",
+       "size": 20,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "count": "FO",
+       "from": 0,
+       "to": -0.05,
+       "dp": 2
+      },
+      {
+       "pulse": "FO"
+      }
+     ]
+    },
+    {
+     "say": "Now something odd. Open really is the better move from Flat. So why does it now look worse than Stay, which is still zero? Pause and decide.",
+     "ask": {
+      "q": "Open is really the better move from Flat. Why does it now look worse than Stay?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "pulse": "FS"
+      },
+      {
+       "note": "odd",
+       "x": 400,
+       "y": 345,
+       "text": "Open now looks worse than Stay. Why?",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Because that one sample only showed the cost of opening. Nothing has yet revealed what being Long is worth, so the bootstrap term added nothing. That's normal early on. Only more samples, and exploration that keeps trying Open anyway, will straighten the ranking out.",
+     "do": [
+      {
+       "hide": "odd"
+      },
+      {
+       "note": "a1",
+       "x": 400,
+       "y": 345,
+       "text": "one sample saw only the cost of opening",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 385,
+       "text": "more samples + exploration fix the ranking",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Samples 2 and 3: holding Long",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Second sample. You're Long, you Hold, you stay Long, and you earn plus one. The target is one plus 0.9 times zero, which is one. The error is one. Move half: Q of Long, Hold becomes 0.5.",
+     "speak": "Second sample. You're Long, you Hold, you stay Long, and you earn plus one. The target is one plus nought point nine times zero, which is one. The error is one. Move half: Q of Long, Hold becomes nought point five.",
+     "do": [
+      {
+       "note": "qt",
+       "x": 625,
+       "y": 53,
+       "text": "the Q-table",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "FS",
+       "x": 480,
+       "y": 75,
+       "w": 140,
+       "h": 72,
+       "text": "Flat · Stay",
+       "sub": "0",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "FO",
+       "x": 630,
+       "y": 75,
+       "w": 140,
+       "h": 72,
+       "text": "Flat · Open",
+       "sub": "−0.05",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "LH",
+       "x": 480,
+       "y": 160,
+       "w": 140,
+       "h": 72,
+       "text": "Long · Hold",
+       "sub": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "LC",
+       "x": 630,
+       "y": 160,
+       "w": 140,
+       "h": 72,
+       "text": "Long · Close",
+       "sub": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "SH",
+       "x": 480,
+       "y": 245,
+       "w": 140,
+       "h": 72,
+       "text": "Short · Hold",
+       "sub": "0",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "SC",
+       "x": 630,
+       "y": 245,
+       "w": 140,
+       "h": 72,
+       "text": "Short · Close",
+       "sub": "0",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "t",
+       "x": 35,
+       "y": 40,
+       "text": "samples 2 and 3",
+       "size": 26,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "l1",
+       "x": 35,
+       "y": 95,
+       "text": "#2  Long, Hold → Long,  r = +1",
+       "size": 20,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "l2",
+       "x": 35,
+       "y": 130,
+       "text": "target 1 + 0.9 × 0 = 1 · error 1",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "l3",
+       "x": 35,
+       "y": 165,
+       "text": "Q = 0 + 0.5 × 1 = 0.5",
+       "size": 20,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "count": "LH",
+       "from": 0,
+       "to": 0.5,
+       "dp": 3
+      },
+      {
+       "pulse": "LH"
+      }
+     ]
+    },
+    {
+     "say": "Third sample, the same move again. Now the best guess at Long is 0.5. Target: one plus 0.9 times 0.5, which is 1.45. Error: 1.45 minus 0.5, which is 0.95. Half of that, added on, gives 0.975.",
+     "speak": "Third sample, the same move again. Now the best guess at Long is nought point five. Target: one plus nought point nine times nought point five, which is 1 point four five. Error: 1 point four five minus nought point five, which is nought point nine five. Half of that, added on, gives nought point nine seven five.",
+     "do": [
+      {
+       "note": "l4",
+       "x": 35,
+       "y": 215,
+       "text": "#3  same move again",
+       "size": 20,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "l5",
+       "x": 35,
+       "y": 250,
+       "text": "target 1 + 0.9 × 0.5 = 1.45",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "l6",
+       "x": 35,
+       "y": 285,
+       "text": "error 1.45 − 0.5 = 0.95",
+       "size": 20,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "note": "l7",
+       "x": 35,
+       "y": 320,
+       "text": "Q = 0.5 + 0.5 × 0.95 = 0.975",
+       "size": 20,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "count": "LH",
+       "from": 0.5,
+       "to": 0.975,
+       "dp": 3
+      },
+      {
+       "pulse": "LH"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. You hold once more, earn one, and stay Long. The current guess and the best next guess are both 0.975. What's the new Q? Pause and work it out.",
+     "speak": "Your turn. You hold once more, earn one, and stay Long. The current guess and the best next guess are both nought point nine seven five. What's the new Q? Pause and work it out.",
+     "ask": {
+      "q": "Hold again, earn +1, stay Long. Old Q and best next guess are both 0.975. What is the new Q?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "hide": "l1"
+      },
+      {
+       "hide": "l2"
+      },
+      {
+       "hide": "l3"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 380,
+       "text": "#4: hold again, r = +1. Old Q and best next guess both 0.975. New Q?",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About 1.426. The target is one plus 0.9 times 0.975, which is 1.8775. The error is 0.9025. Half of that, added on, gives 1.426. It still climbs fast, because it's far below ten.",
+     "speak": "About 1 point four two six. The target is one plus nought point nine times nought point nine seven five, which is 1 point eight seven seven five. The error is nought point nine nought two five. Half of that, added on, gives 1 point four two six. It still climbs fast, because it's far below ten.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 375,
+       "text": "target 1.8775 · error 0.9025 · new Q ≈ 1.426",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "count": "LH",
+       "from": 0.975,
+       "to": 1.426,
+       "dp": 3
+      },
+      {
+       "pulse": "LH"
+      },
+      {
+       "note": "far",
+       "x": 400,
+       "y": 415,
+       "text": "still far below 10, so it still climbs fast",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Climbing toward ten",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Keep feeding it that same sample, and the update becomes a simple rule. Take Q, add half of one plus 0.9 Q minus Q. Tidy it up, and the next Q is 0.95 times this Q, plus 0.5.",
+     "speak": "Keep feeding it that same sample, and the update becomes a simple rule. Take Q, add half of one plus nought point nine Q minus Q. Tidy it up, and the next Q is nought point nine five times this Q, plus nought point five.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 45,
+       "size": 28,
+       "parts": [
+        [
+         "next Q = Q + 0.5 × (1 + 0.9·Q − Q)",
+         "a"
+        ],
+        [
+         "  =  0.95·Q + 0.5",
+         "b",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "r",
+       "part": "b"
+      }
+     ]
+    },
+    {
+     "say": "Where does that stop moving? Where Q equals 0.95 Q plus 0.5. Solve it, and Q is ten. That's the same ten the last lesson found with the full map.",
+     "speak": "Where does that stop moving? Where Q equals nought point nine five Q plus nought point five. Solve it, and Q is ten. That's the same ten the last lesson found with the full map.",
+     "do": [
+      {
+       "note": "fp",
+       "x": 400,
+       "y": 90,
+       "text": "stops moving when Q = 0.95·Q + 0.5   →   Q = 10",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each update closes five percent of the gap that's left. That five percent is alpha times one minus gamma: a half, times 0.1.",
+     "speak": "Each update closes five percent of the gap that's left. That five percent is alpha times one minus gamma: a half, times nought point one.",
+     "do": [
+      {
+       "chart": "cl",
+       "x": 40,
+       "y": 120,
+       "w": 720,
+       "h": 300,
+       "title": "Q(Long, Hold), same sample again and again",
+       "xd": [
+        0,
+        80
+       ],
+       "yd": [
+        0,
+        11
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         60,
+         "60"
+        ],
+        [
+         80,
+         "80"
+        ]
+       ],
+       "pl": 46,
+       "pr": 30
+      },
+      {
+       "series": "tv",
+       "chart": "cl",
+       "pts": [
+        [
+         0,
+         10
+        ],
+        [
+         80,
+         10
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "note": "tvl",
+       "chart": "cl",
+       "at": [
+        6,
+        10
+       ],
+       "text": "with the map: 10",
+       "dx": 0,
+       "dy": -14,
+       "size": 17,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "series": "cv",
+       "chart": "cl",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         2,
+         0.975
+        ],
+        [
+         4,
+         1.855
+        ],
+        [
+         6,
+         2.649
+        ],
+        [
+         8,
+         3.366
+        ],
+        [
+         10,
+         4.013
+        ],
+        [
+         12,
+         4.596
+        ],
+        [
+         14,
+         5.123
+        ],
+        [
+         16,
+         5.599
+        ],
+        [
+         18,
+         6.028
+        ],
+        [
+         20,
+         6.415
+        ],
+        [
+         22,
+         6.765
+        ],
+        [
+         24,
+         7.08
+        ],
+        [
+         26,
+         7.365
+        ],
+        [
+         28,
+         7.622
+        ],
+        [
+         30,
+         7.854
+        ],
+        [
+         32,
+         8.063
+        ],
+        [
+         34,
+         8.252
+        ],
+        [
+         36,
+         8.422
+        ],
+        [
+         38,
+         8.576
+        ],
+        [
+         40,
+         8.715
+        ],
+        [
+         42,
+         8.84
+        ],
+        [
+         44,
+         8.953
+        ],
+        [
+         46,
+         9.055
+        ],
+        [
+         48,
+         9.147
+        ],
+        [
+         50,
+         9.231
+        ],
+        [
+         52,
+         9.306
+        ],
+        [
+         54,
+         9.373
+        ],
+        [
+         56,
+         9.434
+        ],
+        [
+         58,
+         9.49
+        ],
+        [
+         60,
+         9.539
+        ],
+        [
+         62,
+         9.584
+        ],
+        [
+         64,
+         9.625
+        ],
+        [
+         66,
+         9.661
+        ],
+        [
+         68,
+         9.694
+        ],
+        [
+         70,
+         9.724
+        ],
+        [
+         72,
+         9.751
+        ],
+        [
+         74,
+         9.775
+        ],
+        [
+         76,
+         9.797
+        ],
+        [
+         78,
+         9.817
+        ],
+        [
+         80,
+         9.835
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 1600
+      },
+      {
+       "note": "gap",
+       "chart": "cl",
+       "at": [
+        44,
+        3.5
+       ],
+       "text": "each update closes 5% of the gap",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fast at first, then a long, slow approach. After two updates it's 0.975. After sixty, it's about 9.5. It got there from samples alone. Nobody told it the map.",
+     "speak": "Fast at first, then a long, slow approach. After two updates it's nought point nine seven five. After sixty, it's about 9 point five. It got there from samples alone. Nobody told it the map.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "cl",
+       "at": [
+        2,
+        0.975
+       ],
+       "text": "0.975 after 2",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "d60",
+       "chart": "cl",
+       "at": [
+        60,
+        9.539
+       ],
+       "text": "≈ 9.5 after 60",
+       "dx": 0,
+       "dy": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Exploring: the mouse in the maze",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To learn every value, the learner has to keep trying things. Picture a mouse in a maze that sometimes runs down a random tunnel, just to see what's there.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "to learn, you have to keep trying things",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "icon": "me",
+       "name": "person",
+       "x": 350,
+       "y": 65,
+       "s": 1.0,
+       "label": "the learner",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The usual rule is called epsilon-greedy. Most of the time, take the action that currently looks best. With a small chance, called epsilon, take a random action instead, purely to gather information.",
+     "do": [
+      {
+       "box": "best",
+       "x": 40,
+       "y": 240,
+       "w": 330,
+       "h": 100,
+       "text": "best-known move",
+       "sub": "most of the time: 1 − ε",
+       "tone": "green"
+      },
+      {
+       "box": "rnd",
+       "x": 430,
+       "y": 240,
+       "w": 330,
+       "h": 100,
+       "text": "a random move",
+       "sub": "small chance ε: to learn",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "me",
+        "best"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "me",
+        "rnd"
+       ],
+       "tone": "purple",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Without that, a purely greedy learner can lock onto one habit and never find out that an untried move was better.",
+     "do": [
+      {
+       "note": "stuck",
+       "x": 400,
+       "y": 390,
+       "text": "no exploring: stuck on one habit, never checks the others",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Off-policy: the notebook and the feet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now look again at the update. It always uses the max, the best next action. It doesn't care what the agent actually did next.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 50,
+       "size": 28,
+       "parts": [
+        [
+         "Q(s,a) ← Q(s,a) + α[ r + γ·",
+         "a"
+        ],
+        [
+         "max",
+         "mx",
+         "amber"
+        ],
+        [
+         " Q(s′,a′) − Q(s,a) ]",
+         "b"
+        ]
+       ]
+      },
+      {
+       "hl": "q",
+       "part": "mx",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So Q-learning is like the mouse keeping a private notebook that always assumes: from here on, I'd take the best path. Even on the runs where its feet wandered off to explore.",
+     "speak": "So Q learning is like the mouse keeping a private notebook that always assumes: from here on, I'd take the best path. Even on the runs where its feet wandered off to explore.",
+     "do": [
+      {
+       "icon": "nb",
+       "name": "scroll",
+       "x": 120,
+       "y": 95,
+       "s": 0.9,
+       "label": "notebook: assumes the best path",
+       "tone": "amber"
+      },
+      {
+       "icon": "ft",
+       "name": "person",
+       "x": 560,
+       "y": 95,
+       "s": 0.9,
+       "label": "feet: sometimes wander",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Learning about one policy while following another is called off-policy learning. A policy is just a rule for which action to take. Q-learning learns the values of the greedy rule while it behaves the exploring way.",
+     "speak": "Learning about one policy while following another is called off-policy learning. A policy is just a rule for which action to take. Q learning learns the values of the greedy rule while it behaves the exploring way.",
+     "do": [
+      {
+       "note": "op",
+       "x": 400,
+       "y": 270,
+       "text": "learn about one policy while following another = off-policy",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "pol",
+       "x": 400,
+       "y": 305,
+       "text": "policy: a rule for which action to take",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "That suits a system that must keep testing alternatives. It keeps exploring, yet its values still head toward what the fully greedy rule is worth.",
+     "do": [
+      {
+       "box": "sys",
+       "x": 70,
+       "y": 335,
+       "w": 660,
+       "h": 85,
+       "text": "keep exploring, and still learn the greedy rule's worth",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "SARSA: change one term",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "SARSA is the on-policy sibling. It changes exactly one thing. Replace the max with the value of the action the agent really took next.",
+     "speak": "Sarsa is the on-policy sibling. It changes exactly one thing. Replace the max with the value of the action the agent really took next.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 35,
+       "text": "the only difference is the target",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "eq": "ql",
+       "x": 400,
+       "y": 80,
+       "size": 28,
+       "parts": [
+        [
+         "Q-learning target:  r + γ·",
+         "a"
+        ],
+        [
+         "max Q(s′,a′)",
+         "m",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "sa",
+       "x": 400,
+       "y": 125,
+       "size": 28,
+       "parts": [
+        [
+         "SARSA target:  r + γ·",
+         "a"
+        ],
+        [
+         "Q(s′,a′)",
+         "m",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "note": "an",
+       "x": 590,
+       "y": 150,
+       "text": "a′ = the action really taken",
+       "size": 17,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So SARSA's notebook is more honest. If the exploring habit sometimes sends the mouse down a dangerous tunnel, SARSA's numbers include that real risk. Q-learning's numbers pretend the mouse always takes the best tunnel from here on.",
+     "speak": "So Sarsa's notebook is more honest. If the exploring habit sometimes sends the mouse down a dangerous tunnel, Sarsa's numbers include that real risk. Q learning's numbers pretend the mouse always takes the best tunnel from here on.",
+     "do": [
+      {
+       "box": "qb",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 95,
+       "text": "Q-learning",
+       "sub": "values the greedy path",
+       "tone": "amber"
+      },
+      {
+       "box": "sb",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 95,
+       "text": "SARSA",
+       "sub": "values what it really does",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Picture a route that's best if you never slip, but costly whenever an exploring step goes wrong. Which learner is more likely to prefer it? Pause and decide.",
+     "ask": {
+      "q": "A route is best if you never slip, but costly when an exploring step goes wrong. Which learner prefers it?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "rt",
+       "x": 150,
+       "y": 290,
+       "w": 500,
+       "h": 80,
+       "text": "a risky route",
+       "sub": "best if you never slip",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Q-learning. It values the purely greedy path, so it can prefer riskier routes that are only best once exploring stops. SARSA counts the cost of its own exploring. More honest, but it mixes the rule's true worth with the cost of learning it.",
+     "speak": "Q learning. It values the purely greedy path, so it can prefer riskier routes that are only best once exploring stops. Sarsa counts the cost of its own exploring. More honest, but it mixes the rule's true worth with the cost of learning it.",
+     "do": [
+      {
+       "sub": "rt",
+       "text": "Q-learning is likelier to prefer it"
+      },
+      {
+       "pulse": "qb"
+      },
+      {
+       "note": "s",
+       "x": 400,
+       "y": 410,
+       "text": "SARSA counts the cost of its own exploring",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading? Q-learning came out of machine-learning research in 1989, and it learns from exactly the records a fills log holds.",
+     "speak": "How did this reach trading? Q learning came out of machine-learning research in nineteen eighty nine, and it learns from exactly the records a fills log holds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "1989: Q-learning, from machine-learning research",
+       "sub": "learns from (s, a, r, s′) records, no map",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In work from the late 1990s, John Moody and Matthew Saffell tested it on stock-index allocation. They compared it with a method that learns the policy directly, and the direct approach did better.",
+     "speak": "In work from the late nineteen nineties, John Moody and Matthew Saffle tested it on stock-index allocation. They compared it with a method that learns the policy directly, and the direct approach did better.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 80,
+       "text": "late 1990s: Moody & Saffell, stock-index allocation",
+       "sub": "a direct policy learner did better",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The cleaner success came in execution. In 2006, Nevmyvaka, Feng and Kearns used a table-based, Q-learning-style method on historical order-book data for NASDAQ stocks. The state was time left, shares left and a few market variables. The action was where to place the limit price.",
+     "speak": "The cleaner success came in execution. In two thousand and six, Nev mee vah ka, Feng and Kearns used a table-based, Q learning-style method on historical order-book data for Nazdak stocks. The state was time left, shares left and a few market variables. The action was where to place the limit price.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 80,
+       "text": "2006: Nevmyvaka, Feng & Kearns, execution",
+       "sub": "state: time and shares left · action: the limit price",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Their learned policies cut trading costs substantially, compared with simple submit-and-leave orders. Directional trading results have been weaker.",
+     "do": [
+      {
+       "sub": "h3",
+       "text": "costs cut substantially vs submit-and-leave"
+      },
+      {
+       "pulse": "h3"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 395,
+       "text": "clearest use: execution · direction: weaker",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A table only works when you can list every state. Deep Q-Networks, from Mnih and colleagues in 2015, swapped the table for a neural network. That's what made Q-learning work on raw Atari game screens. Same update, but as a small step on the network's weights instead of overwriting a cell.",
+     "speak": "A table only works when you can list every state. Deep Q networks, from Nee and colleagues in twenty fifteen, swapped the table for a neural network. That's what made Q learning work on raw Atari game screens. Same update, but as a small step on the network's weights instead of overwriting a cell.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 40,
+       "y": 60,
+       "w": 220,
+       "h": 90,
+       "text": "a table",
+       "sub": "small state spaces",
+       "tone": "blue"
+      },
+      {
+       "box": "dq",
+       "x": 300,
+       "y": 60,
+       "w": 460,
+       "h": 90,
+       "text": "Deep Q-Network",
+       "sub": "Mnih et al. 2015: a network, same update",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "tb",
+        "dq"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "TD zero is only the simplest member of a family. Multi-step versions and eligibility traces, called TD lambda, extend it.",
+     "speak": "T D zero is only the simplest member of a family. Multi-step versions and eligibility traces, called T D lambda, extend it.",
+     "do": [
+      {
+       "box": "fam",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 70,
+       "text": "TD(0) is the simplest: multi-step and TD(λ) extend it",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In markets, Q-learning-style methods live mainly in execution and market-making research, such as Spooner and colleagues' 2018 market-making agents.",
+     "speak": "In markets, Q learning-style methods live mainly in execution and market-making research, such as Spooner and colleagues' twenty eighteen market-making agents.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 120,
+       "text": "execution &\nmarket making",
+       "sub": "e.g. Spooner et al. 2018",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And in offline evaluation. You take fills logged under your current rule, and ask what a different rule would have earned, without running it live first. That's off-policy learning doing exactly what it was built for.",
+     "do": [
+      {
+       "box": "of",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 120,
+       "text": "offline evaluation",
+       "sub": "another rule, from old logs",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfall: a fixed step size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. First: with alpha fixed at a half, why does Q of Long, Hold never exactly reach ten, however many updates you run? Pause and decide.",
+     "ask": {
+      "q": "With alpha fixed at 0.5, why does Q(Long, Hold) never exactly reach 10?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pitfall 1: a step size that never shrinks",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Because every update closes the same five percent of whatever gap is left. The gap after k updates is ten times 0.95 to the power k. After sixty it's still about 0.46. It never hits zero at any finite step.",
+     "speak": "Because every update closes the same five percent of whatever gap is left. The gap after k updates is ten times nought point nine five to the power k. After sixty it's still about nought point four six. It never hits zero at any finite step.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 95,
+       "size": 30,
+       "parts": [
+        [
+         "gap after k updates  =  10 × 0.95",
+         "a"
+        ],
+        [
+         "ᵏ",
+         "k",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "g60",
+       "x": 400,
+       "y": 140,
+       "text": "after 60 updates: still ≈ 0.46 short",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In this toy, the reward never varies, so the gap does shrink toward nothing in the limit. Real samples are noisy, though. With a fixed step, each new sample keeps knocking the guess around, so it jitters near the answer for good.",
+     "do": [
+      {
+       "box": "toy",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 100,
+       "text": "this toy",
+       "sub": "same reward every time",
+       "tone": "blue"
+      },
+      {
+       "box": "real",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 100,
+       "text": "real, noisy samples",
+       "sub": "fixed step: jitters forever",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the formal guarantees need a step size that shrinks over time. These are the Robbins-Monro conditions. The steps must add up to infinity, so you can travel as far as you need. Their squares must add up to something finite, so the noise averages out.",
+     "speak": "So the formal guarantees need a step size that shrinks over time. These are the Robbins Monroe conditions. The steps must add up to infinity, so you can travel as far as you need. Their squares must add up to something finite, so the noise averages out.",
+     "do": [
+      {
+       "eq": "rm",
+       "x": 400,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "Σ αₖ = ∞",
+         "a",
+         "green"
+        ],
+        [
+         "      and      ",
+         "and"
+        ],
+        [
+         "Σ αₖ² < ∞",
+         "b",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "note": "ra",
+       "x": 220,
+       "y": 370,
+       "text": "travel far enough",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "rb",
+       "x": 590,
+       "y": 370,
+       "text": "noise averages out",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 415,
+       "text": "the fixed α = 0.5 here was only to keep the arithmetic readable",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: too little exploring, too much optimism",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Second pitfall: too little exploration. The guarantees need every state and action pair tried again and again. A purely greedy learner can miss a better move forever. So exploration isn't optional: the maths depends on it.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 50,
+       "w": 720,
+       "h": 90,
+       "text": "pitfall 2: too little exploration",
+       "sub": "untried pairs are never learned: exploring is part of the maths",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third: optimism. Ask five noisy weather apps for tomorrow's temperature, then trust whichever gave the highest number. You'll tend to be too warm. Not because any app lies, but because picking the max favours whichever one happened to overshoot.",
+     "do": [
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 60,
+       "y": 165,
+       "s": 0.8,
+       "label": "trust the highest of 5",
+       "tone": "amber"
+      },
+      {
+       "box": "p3",
+       "x": 260,
+       "y": 170,
+       "w": 500,
+       "h": 90,
+       "text": "the max of noisy guesses",
+       "sub": "runs high",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Q-learning takes a max over its own noisy guesses at every update. So its values tend to run high, especially early on, and more so when a network replaces the table.",
+     "speak": "Q learning takes a max over its own noisy guesses at every update. So its values tend to run high, especially early on, and more so when a network replaces the table.",
+     "do": [
+      {
+       "sub": "p3",
+       "text": "runs high: Q-values too optimistic, early"
+      }
+     ]
+    },
+    {
+     "say": "The standard fix is Double Q-learning, from van Hasselt in 2010. It keeps two separate estimates. One picks the best action, and the other scores it.",
+     "speak": "The standard fix is Double Q learning, from van Hasselt in twenty ten. It keeps two separate estimates. One picks the best action, and the other scores it.",
+     "do": [
+      {
+       "box": "fix",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 90,
+       "text": "fix: Double Q-learning (van Hasselt, 2010)",
+       "sub": "two estimates: one picks the action, the other scores it",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: do you trust the table?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an illustrative drill, not a real episode. You trained a Q-table on a year of logged order-book data to place limit orders. The state is time left, shares left, and the spread.",
+     "speak": "Here's an illustrative drill, not a real episode. You trained a Q table on a year of logged order-book data to place limit orders. The state is time left, shares left, and the spread.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative drill, not a real episode",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "icon": "lg",
+       "name": "scroll",
+       "x": 60,
+       "y": 65,
+       "s": 0.8,
+       "label": "a year of order-book logs",
+       "tone": "blue"
+      },
+      {
+       "box": "top",
+       "x": 280,
+       "y": 70,
+       "w": 480,
+       "h": 80,
+       "text": "aggressive limit price: rated top",
+       "sub": "tried only 3 times",
+       "tone": "amber"
+      },
+      {
+       "box": "nb",
+       "x": 280,
+       "y": 165,
+       "w": 480,
+       "h": 60,
+       "text": "its neighbours: tried thousands of times",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In one state, the table rates an aggressive limit price far above every other action. But that pair was tried only three times. Do you trust it, ban it, raise alpha, or treat it as unproven? Pause and decide.",
+     "ask": {
+      "q": "Top-rated action, tried only 3 times: trust it, ban it, raise alpha, or treat it as unproven?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 255,
+       "w": 170,
+       "h": 60,
+       "text": "trust it",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 225,
+       "y": 255,
+       "w": 170,
+       "h": 60,
+       "text": "ban it",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 410,
+       "y": 255,
+       "w": 170,
+       "h": 60,
+       "text": "raise α",
+       "size": 20
+      },
+      {
+       "box": "o4",
+       "x": 595,
+       "y": 255,
+       "w": 170,
+       "h": 60,
+       "text": "unproven",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Treat it as unproven. Three samples are mostly noise, and the max in the target runs high. A rarely tried action at the top of the table is exactly where that bias bites hardest.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "hide": "o4"
+      },
+      {
+       "box": "o4g",
+       "x": 595,
+       "y": 255,
+       "w": 170,
+       "h": 60,
+       "text": "unproven ✓",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 345,
+       "text": "3 samples + an upward-biased max = the bias bites hardest",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So gather more experience in that state, and check it with a less biased estimate such as Double Q-learning, before real orders depend on it. Banning it stops learning. Raising alpha makes three data points even louder.",
+     "speak": "So gather more experience in that state, and check it with a less biased estimate such as Double Q learning, before real orders depend on it. Banning it stops learning. Raising alpha makes three data points even louder.",
+     "do": [
+      {
+       "cross": "o2"
+      },
+      {
+       "cross": "o3"
+      },
+      {
+       "note": "d",
+       "x": 400,
+       "y": 385,
+       "text": "more samples + Double Q-learning, then decide",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "d2",
+       "x": 400,
+       "y": 420,
+       "text": "ban: stops learning · bigger α: louder noise",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? Nothing yet, because nothing has been tested. The evidence ledger has no entry for Q-learning or TD learning.",
+     "speak": "What has this desk found? Nothing yet, because nothing has been tested. The evidence ledger has no entry for Q learning or T D learning.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 80,
+       "text": "no ledger entry",
+       "sub": "not tested here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson calls itself a concept page: explained here, not built or tested in this repo. That still holds. The code has no Q-learning or TD learner, and a written plan for a related method, PPO, has never been run.",
+     "speak": "The lesson calls itself a concept page: explained here, not built or tested in this repo. That still holds. The code has no Q learning or T D learner, and a written plan for a related method, P P O, has never been run.",
+     "do": [
+      {
+       "box": "lab",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "lesson: “concept only”",
+       "sub": "still accurate",
+       "tone": "green"
+      },
+      {
+       "box": "ppo",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "a PPO plan exists",
+       "sub": "a plan, nothing run",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So treat everything in this class as how the method works, not as evidence that it finds an edge. Description, not advice.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 340,
+       "text": "how the method works, not evidence of an edge",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. TD learning nudges a guess part of the way toward one real reward plus its own discounted guess about the next step. The gap it closes is the TD error.",
+     "speak": "Let's recap. T D learning nudges a guess part of the way toward one real reward plus its own discounted guess about the next step. The gap it closes is the T D error.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 85,
+       "text": "move part way toward: real reward + next guess",
+       "sub": "the gap is the TD error, δ",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Q-learning does that for every state and action, always bootstrapping off the best next action. That makes it off-policy. SARSA uses the action really taken, so it's on-policy.",
+     "speak": "Q learning does that for every state and action, always bootstrapping off the best next action. That makes it off-policy. Sarsa uses the action really taken, so it's on-policy.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 85,
+       "text": "Q-learning: max next action (off-policy)",
+       "sub": "SARSA: the action really taken (on-policy)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it needs care. Keep exploring, shrink the steps for real convergence, and remember the max runs high.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 85,
+       "text": "explore · shrinking steps · the max runs high",
+       "sub": "0 → 0.5 → 0.975 → … → 10, from samples alone",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and three practice rounds. Next comes Deep Q-Networks, where a network replaces the table. Thanks for watching.",
+     "speak": "The full lesson has a live calculator and three practice rounds. Next comes Deep Q networks, where a network replaces the table. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: live calculator, practice rounds · next: Deep Q-Networks",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

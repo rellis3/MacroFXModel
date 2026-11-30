@@ -1,0 +1,8115 @@
+{
+ "slug": "bayesian-conjugate-priors",
+ "title": "Conjugate priors, from scratch",
+ "lesson": "lessons/bayesian-conjugate-priors.html",
+ "minutes": 20,
+ "blurb": "Watch a belief about the trend-day rate narrow, update after update: pretend counts, the Beta curve, precision that adds up, and why a narrow curve is not a validated edge. No maths background needed.",
+ "sources": [
+  "lessons/bayesian-conjugate-priors.html",
+  "js/deskEvidence.js: none (no ledger entry for conjugate updating)",
+  "js/analystScorecard.js: Beta(10,10) hit-rate prior and N(0, tau^2) edge prior (descriptive, feedback switch default OFF)"
+ ],
+ "scenes": [
+  {
+   "title": "A belief is a shape",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question a trader might ask. How often do we really get a trend day? Not a call for tomorrow. The long-run rate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how often is a day a trend day, in the long run?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "icon": "tr",
+       "name": "up",
+       "x": 570,
+       "y": 80,
+       "s": 0.8,
+       "label": "a trend day",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A trend day is a day that keeps moving one way. Suppose your honest answer is: somewhere around 30%, but it could be 20%, or 40%.",
+     "speak": "A trend day is a day that keeps moving one way. Suppose your honest answer is: somewhere around 30 percent, but it could be 20 percent, or 40 percent.",
+     "do": [
+      {
+       "box": "g",
+       "x": 540,
+       "y": 230,
+       "w": 230,
+       "h": 90,
+       "text": "around 30%?",
+       "sub": "maybe 20, maybe 40",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That answer isn't one number. It's a curve over every possible rate, higher where you think the rate probably sits.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 75,
+       "w": 470,
+       "h": 345,
+       "title": "your belief about the rate",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "xt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         0.2,
+         "20%"
+        ],
+        [
+         0.4,
+         "40%"
+        ],
+        [
+         0.6,
+         "60%"
+        ],
+        [
+         0.8,
+         "80%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "yt": [],
+       "pl": 30
+      },
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.0
+        ],
+        [
+         0.02,
+         0.0
+        ],
+        [
+         0.03,
+         0.0
+        ],
+        [
+         0.04,
+         0.0
+        ],
+        [
+         0.05,
+         0.0
+        ],
+        [
+         0.06,
+         0.0
+        ],
+        [
+         0.07,
+         0.0
+        ],
+        [
+         0.08,
+         0.001
+        ],
+        [
+         0.09,
+         0.002
+        ],
+        [
+         0.1,
+         0.007
+        ],
+        [
+         0.11,
+         0.017
+        ],
+        [
+         0.12,
+         0.037
+        ],
+        [
+         0.13,
+         0.075
+        ],
+        [
+         0.14,
+         0.138
+        ],
+        [
+         0.15,
+         0.239
+        ],
+        [
+         0.16,
+         0.388
+        ],
+        [
+         0.17,
+         0.595
+        ],
+        [
+         0.18,
+         0.87
+        ],
+        [
+         0.19,
+         1.216
+        ],
+        [
+         0.2,
+         1.632
+        ],
+        [
+         0.21,
+         2.11
+        ],
+        [
+         0.22,
+         2.636
+        ],
+        [
+         0.23,
+         3.19
+        ],
+        [
+         0.24,
+         3.748
+        ],
+        [
+         0.25,
+         4.283
+        ],
+        [
+         0.26,
+         4.767
+        ],
+        [
+         0.27,
+         5.177
+        ],
+        [
+         0.28,
+         5.491
+        ],
+        [
+         0.29,
+         5.696
+        ],
+        [
+         0.3,
+         5.783
+        ],
+        [
+         0.31,
+         5.752
+        ],
+        [
+         0.32,
+         5.609
+        ],
+        [
+         0.33,
+         5.365
+        ],
+        [
+         0.34,
+         5.037
+        ],
+        [
+         0.35,
+         4.645
+        ],
+        [
+         0.36,
+         4.207
+        ],
+        [
+         0.37,
+         3.745
+        ],
+        [
+         0.38,
+         3.278
+        ],
+        [
+         0.39,
+         2.821
+        ],
+        [
+         0.4,
+         2.388
+        ],
+        [
+         0.41,
+         1.988
+        ],
+        [
+         0.42,
+         1.628
+        ],
+        [
+         0.43,
+         1.312
+        ],
+        [
+         0.44,
+         1.04
+        ],
+        [
+         0.45,
+         0.812
+        ],
+        [
+         0.46,
+         0.623
+        ],
+        [
+         0.47,
+         0.47
+        ],
+        [
+         0.48,
+         0.349
+        ],
+        [
+         0.49,
+         0.255
+        ],
+        [
+         0.5,
+         0.183
+        ],
+        [
+         0.51,
+         0.129
+        ],
+        [
+         0.52,
+         0.09
+        ],
+        [
+         0.53,
+         0.061
+        ],
+        [
+         0.54,
+         0.041
+        ],
+        [
+         0.55,
+         0.027
+        ],
+        [
+         0.56,
+         0.017
+        ],
+        [
+         0.57,
+         0.011
+        ],
+        [
+         0.58,
+         0.007
+        ],
+        [
+         0.59,
+         0.004
+        ],
+        [
+         0.6,
+         0.002
+        ],
+        [
+         0.61,
+         0.001
+        ],
+        [
+         0.62,
+         0.001
+        ],
+        [
+         0.63,
+         0.0
+        ],
+        [
+         0.64,
+         0.0
+        ],
+        [
+         0.65,
+         0.0
+        ],
+        [
+         0.66,
+         0.0
+        ],
+        [
+         0.67,
+         0.0
+        ],
+        [
+         0.68,
+         0.0
+        ],
+        [
+         0.69,
+         0.0
+        ],
+        [
+         0.7,
+         0.0
+        ],
+        [
+         0.71,
+         0.0
+        ],
+        [
+         0.72,
+         0.0
+        ],
+        [
+         0.73,
+         0.0
+        ],
+        [
+         0.74,
+         0.0
+        ],
+        [
+         0.75,
+         0.0
+        ],
+        [
+         0.76,
+         0.0
+        ],
+        [
+         0.77,
+         0.0
+        ],
+        [
+         0.78,
+         0.0
+        ],
+        [
+         0.79,
+         0.0
+        ],
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.81,
+         0.0
+        ],
+        [
+         0.82,
+         0.0
+        ],
+        [
+         0.83,
+         0.0
+        ],
+        [
+         0.84,
+         0.0
+        ],
+        [
+         0.85,
+         0.0
+        ],
+        [
+         0.86,
+         0.0
+        ],
+        [
+         0.87,
+         0.0
+        ],
+        [
+         0.88,
+         0.0
+        ],
+        [
+         0.89,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.91,
+         0.0
+        ],
+        [
+         0.92,
+         0.0
+        ],
+        [
+         0.93,
+         0.0
+        ],
+        [
+         0.94,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.96,
+         0.0
+        ],
+        [
+         0.97,
+         0.0
+        ],
+        [
+         0.98,
+         0.0
+        ],
+        [
+         0.99,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "That curve is your belief. Its peak is your best guess. Its width is how unsure you are.",
+     "do": [
+      {
+       "dot": "pk",
+       "chart": "c",
+       "at": [
+        0.3,
+        5.78
+       ],
+       "text": "peak: best guess",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "box": "wd",
+       "x": 540,
+       "y": 340,
+       "w": 230,
+       "h": 80,
+       "text": "width =",
+       "sub": "how unsure you are",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "This whole class is about one thing. How does that curve change when real days come in?",
+     "do": [
+      {
+       "pulse": "b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why we need a shortcut",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The earlier lesson, Bayesian inference, gave the rule for updating a belief. The posterior is proportional to the prior times the likelihood.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 55,
+       "size": 32,
+       "parts": [
+        [
+         "posterior",
+         "po",
+         "amber"
+        ],
+        [
+         "  ∝  ",
+         "pr"
+        ],
+        [
+         "prior",
+         "pi",
+         "purple"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "likelihood",
+         "li",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 95,
+       "text": "∝ means “proportional to”: equal, up to a fixed scale",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Three words. The prior is what you believed before. The likelihood is how well each possible rate explains the data you saw. The posterior is your updated belief.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 125,
+       "w": 230,
+       "h": 80,
+       "text": "prior",
+       "sub": "belief before",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "b",
+       "x": 285,
+       "y": 125,
+       "w": 230,
+       "h": 80,
+       "text": "likelihood",
+       "sub": "fit to the data",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "c",
+       "x": 530,
+       "y": 125,
+       "w": 230,
+       "h": 80,
+       "text": "posterior",
+       "sub": "belief after",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With a whole curve, you multiply two curves point by point, then rescale. In general that needs numerical integration, or simulation.",
+     "do": [
+      {
+       "box": "hard",
+       "x": 40,
+       "y": 235,
+       "w": 340,
+       "h": 90,
+       "text": "in general: hard",
+       "sub": "integration or simulation",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But there's a shortcut. Pick the right family of curves for your starting belief, and the updated belief lands in the same family. Only two numbers change.",
+     "do": [
+      {
+       "box": "easy",
+       "x": 420,
+       "y": 235,
+       "w": 340,
+       "h": 90,
+       "text": "the shortcut",
+       "sub": "same family in, same family out",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's a conjugate prior. Conjugate just means matched. The prior is matched to the kind of data, so updating becomes algebra, not number crunching.",
+     "do": [
+      {
+       "note": "cj",
+       "x": 400,
+       "y": 380,
+       "text": "conjugate = matched:  the update is algebra on two numbers",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Beta curve: pretend counts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For a rate between zero and one, the matching family is called the Beta distribution. It has two settings, named alpha and beta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Beta(α, β) curve: a belief about a rate",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of them as pretend counts. Picture two jars. The alpha jar holds pretend trend days you imagine you've already seen. The beta jar holds pretend quiet days.",
+     "do": [
+      {
+       "box": "ja",
+       "x": 545,
+       "y": 75,
+       "w": 220,
+       "h": 80,
+       "text": "α jar",
+       "sub": "pretend trend days",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "jb",
+       "x": 545,
+       "y": 170,
+       "w": 220,
+       "h": 80,
+       "text": "β jar",
+       "sub": "pretend quiet days",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Beta one one is flat. Every rate is equally likely.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 70,
+       "w": 490,
+       "h": 350,
+       "title": "three starting beliefs",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        2.2
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.6,
+         "0.6"
+        ],
+        [
+         0.8,
+         "0.8"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 34
+      },
+      {
+       "series": "f",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ],
+       "tone": "blue",
+       "label": "Beta(1,1)",
+       "lat": [
+        0.86,
+        1.0
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Beta two two is a gentle hump, centred on a half.",
+     "do": [
+      {
+       "series": "s22",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.059
+        ],
+        [
+         0.02,
+         0.118
+        ],
+        [
+         0.03,
+         0.175
+        ],
+        [
+         0.04,
+         0.23
+        ],
+        [
+         0.05,
+         0.285
+        ],
+        [
+         0.06,
+         0.338
+        ],
+        [
+         0.07,
+         0.391
+        ],
+        [
+         0.08,
+         0.442
+        ],
+        [
+         0.09,
+         0.491
+        ],
+        [
+         0.1,
+         0.54
+        ],
+        [
+         0.11,
+         0.587
+        ],
+        [
+         0.12,
+         0.634
+        ],
+        [
+         0.13,
+         0.679
+        ],
+        [
+         0.14,
+         0.722
+        ],
+        [
+         0.15,
+         0.765
+        ],
+        [
+         0.16,
+         0.806
+        ],
+        [
+         0.17,
+         0.847
+        ],
+        [
+         0.18,
+         0.886
+        ],
+        [
+         0.19,
+         0.923
+        ],
+        [
+         0.2,
+         0.96
+        ],
+        [
+         0.21,
+         0.995
+        ],
+        [
+         0.22,
+         1.03
+        ],
+        [
+         0.23,
+         1.063
+        ],
+        [
+         0.24,
+         1.094
+        ],
+        [
+         0.25,
+         1.125
+        ],
+        [
+         0.26,
+         1.154
+        ],
+        [
+         0.27,
+         1.183
+        ],
+        [
+         0.28,
+         1.21
+        ],
+        [
+         0.29,
+         1.235
+        ],
+        [
+         0.3,
+         1.26
+        ],
+        [
+         0.31,
+         1.283
+        ],
+        [
+         0.32,
+         1.306
+        ],
+        [
+         0.33,
+         1.327
+        ],
+        [
+         0.34,
+         1.346
+        ],
+        [
+         0.35,
+         1.365
+        ],
+        [
+         0.36,
+         1.382
+        ],
+        [
+         0.37,
+         1.399
+        ],
+        [
+         0.38,
+         1.414
+        ],
+        [
+         0.39,
+         1.427
+        ],
+        [
+         0.4,
+         1.44
+        ],
+        [
+         0.41,
+         1.451
+        ],
+        [
+         0.42,
+         1.462
+        ],
+        [
+         0.43,
+         1.471
+        ],
+        [
+         0.44,
+         1.478
+        ],
+        [
+         0.45,
+         1.485
+        ],
+        [
+         0.46,
+         1.49
+        ],
+        [
+         0.47,
+         1.495
+        ],
+        [
+         0.48,
+         1.498
+        ],
+        [
+         0.49,
+         1.499
+        ],
+        [
+         0.5,
+         1.5
+        ],
+        [
+         0.51,
+         1.499
+        ],
+        [
+         0.52,
+         1.498
+        ],
+        [
+         0.53,
+         1.495
+        ],
+        [
+         0.54,
+         1.49
+        ],
+        [
+         0.55,
+         1.485
+        ],
+        [
+         0.56,
+         1.478
+        ],
+        [
+         0.57,
+         1.471
+        ],
+        [
+         0.58,
+         1.462
+        ],
+        [
+         0.59,
+         1.451
+        ],
+        [
+         0.6,
+         1.44
+        ],
+        [
+         0.61,
+         1.427
+        ],
+        [
+         0.62,
+         1.414
+        ],
+        [
+         0.63,
+         1.399
+        ],
+        [
+         0.64,
+         1.382
+        ],
+        [
+         0.65,
+         1.365
+        ],
+        [
+         0.66,
+         1.346
+        ],
+        [
+         0.67,
+         1.327
+        ],
+        [
+         0.68,
+         1.306
+        ],
+        [
+         0.69,
+         1.283
+        ],
+        [
+         0.7,
+         1.26
+        ],
+        [
+         0.71,
+         1.235
+        ],
+        [
+         0.72,
+         1.21
+        ],
+        [
+         0.73,
+         1.183
+        ],
+        [
+         0.74,
+         1.154
+        ],
+        [
+         0.75,
+         1.125
+        ],
+        [
+         0.76,
+         1.094
+        ],
+        [
+         0.77,
+         1.063
+        ],
+        [
+         0.78,
+         1.03
+        ],
+        [
+         0.79,
+         0.995
+        ],
+        [
+         0.8,
+         0.96
+        ],
+        [
+         0.81,
+         0.923
+        ],
+        [
+         0.82,
+         0.886
+        ],
+        [
+         0.83,
+         0.847
+        ],
+        [
+         0.84,
+         0.806
+        ],
+        [
+         0.85,
+         0.765
+        ],
+        [
+         0.86,
+         0.722
+        ],
+        [
+         0.87,
+         0.679
+        ],
+        [
+         0.88,
+         0.634
+        ],
+        [
+         0.89,
+         0.587
+        ],
+        [
+         0.9,
+         0.54
+        ],
+        [
+         0.91,
+         0.491
+        ],
+        [
+         0.92,
+         0.442
+        ],
+        [
+         0.93,
+         0.391
+        ],
+        [
+         0.94,
+         0.338
+        ],
+        [
+         0.95,
+         0.285
+        ],
+        [
+         0.96,
+         0.23
+        ],
+        [
+         0.97,
+         0.175
+        ],
+        [
+         0.98,
+         0.118
+        ],
+        [
+         0.99,
+         0.059
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "purple",
+       "label": "Beta(2,2)",
+       "lat": [
+        0.66,
+        1.62
+       ],
+       "ldy": 0,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And Beta two three leans a little below a half. Its centre is 2 out of 5, which is 40%. That's the one we'll use.",
+     "speak": "And Beta two three leans a little below a half. Its centre is 2 out of 5, which is 40 percent. That's the one we'll use.",
+     "do": [
+      {
+       "series": "s23",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.118
+        ],
+        [
+         0.02,
+         0.23
+        ],
+        [
+         0.03,
+         0.339
+        ],
+        [
+         0.04,
+         0.442
+        ],
+        [
+         0.05,
+         0.541
+        ],
+        [
+         0.06,
+         0.636
+        ],
+        [
+         0.07,
+         0.727
+        ],
+        [
+         0.08,
+         0.813
+        ],
+        [
+         0.09,
+         0.894
+        ],
+        [
+         0.1,
+         0.972
+        ],
+        [
+         0.11,
+         1.046
+        ],
+        [
+         0.12,
+         1.115
+        ],
+        [
+         0.13,
+         1.181
+        ],
+        [
+         0.14,
+         1.243
+        ],
+        [
+         0.15,
+         1.3
+        ],
+        [
+         0.16,
+         1.355
+        ],
+        [
+         0.17,
+         1.405
+        ],
+        [
+         0.18,
+         1.452
+        ],
+        [
+         0.19,
+         1.496
+        ],
+        [
+         0.2,
+         1.536
+        ],
+        [
+         0.21,
+         1.573
+        ],
+        [
+         0.22,
+         1.606
+        ],
+        [
+         0.23,
+         1.636
+        ],
+        [
+         0.24,
+         1.663
+        ],
+        [
+         0.25,
+         1.687
+        ],
+        [
+         0.26,
+         1.709
+        ],
+        [
+         0.27,
+         1.727
+        ],
+        [
+         0.28,
+         1.742
+        ],
+        [
+         0.29,
+         1.754
+        ],
+        [
+         0.3,
+         1.764
+        ],
+        [
+         0.31,
+         1.771
+        ],
+        [
+         0.32,
+         1.776
+        ],
+        [
+         0.33,
+         1.778
+        ],
+        [
+         0.34,
+         1.777
+        ],
+        [
+         0.35,
+         1.774
+        ],
+        [
+         0.36,
+         1.769
+        ],
+        [
+         0.37,
+         1.762
+        ],
+        [
+         0.38,
+         1.753
+        ],
+        [
+         0.39,
+         1.741
+        ],
+        [
+         0.4,
+         1.728
+        ],
+        [
+         0.41,
+         1.713
+        ],
+        [
+         0.42,
+         1.695
+        ],
+        [
+         0.43,
+         1.676
+        ],
+        [
+         0.44,
+         1.656
+        ],
+        [
+         0.45,
+         1.633
+        ],
+        [
+         0.46,
+         1.61
+        ],
+        [
+         0.47,
+         1.584
+        ],
+        [
+         0.48,
+         1.558
+        ],
+        [
+         0.49,
+         1.529
+        ],
+        [
+         0.5,
+         1.5
+        ],
+        [
+         0.51,
+         1.469
+        ],
+        [
+         0.52,
+         1.438
+        ],
+        [
+         0.53,
+         1.405
+        ],
+        [
+         0.54,
+         1.371
+        ],
+        [
+         0.55,
+         1.336
+        ],
+        [
+         0.56,
+         1.301
+        ],
+        [
+         0.57,
+         1.265
+        ],
+        [
+         0.58,
+         1.228
+        ],
+        [
+         0.59,
+         1.19
+        ],
+        [
+         0.6,
+         1.152
+        ],
+        [
+         0.61,
+         1.113
+        ],
+        [
+         0.62,
+         1.074
+        ],
+        [
+         0.63,
+         1.035
+        ],
+        [
+         0.64,
+         0.995
+        ],
+        [
+         0.65,
+         0.955
+        ],
+        [
+         0.66,
+         0.916
+        ],
+        [
+         0.67,
+         0.876
+        ],
+        [
+         0.68,
+         0.836
+        ],
+        [
+         0.69,
+         0.796
+        ],
+        [
+         0.7,
+         0.756
+        ],
+        [
+         0.71,
+         0.717
+        ],
+        [
+         0.72,
+         0.677
+        ],
+        [
+         0.73,
+         0.639
+        ],
+        [
+         0.74,
+         0.6
+        ],
+        [
+         0.75,
+         0.562
+        ],
+        [
+         0.76,
+         0.525
+        ],
+        [
+         0.77,
+         0.489
+        ],
+        [
+         0.78,
+         0.453
+        ],
+        [
+         0.79,
+         0.418
+        ],
+        [
+         0.8,
+         0.384
+        ],
+        [
+         0.81,
+         0.351
+        ],
+        [
+         0.82,
+         0.319
+        ],
+        [
+         0.83,
+         0.288
+        ],
+        [
+         0.84,
+         0.258
+        ],
+        [
+         0.85,
+         0.229
+        ],
+        [
+         0.86,
+         0.202
+        ],
+        [
+         0.87,
+         0.176
+        ],
+        [
+         0.88,
+         0.152
+        ],
+        [
+         0.89,
+         0.129
+        ],
+        [
+         0.9,
+         0.108
+        ],
+        [
+         0.91,
+         0.088
+        ],
+        [
+         0.92,
+         0.071
+        ],
+        [
+         0.93,
+         0.055
+        ],
+        [
+         0.94,
+         0.041
+        ],
+        [
+         0.95,
+         0.029
+        ],
+        [
+         0.96,
+         0.018
+        ],
+        [
+         0.97,
+         0.01
+        ],
+        [
+         0.98,
+         0.005
+        ],
+        [
+         0.99,
+         0.001
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3.6,
+       "label": "Beta(2,3)",
+       "lat": [
+        0.2,
+        1.88
+       ],
+       "ldy": 0
+      },
+      {
+       "box": "m",
+       "x": 545,
+       "y": 275,
+       "w": 220,
+       "h": 80,
+       "text": "centre 2 / 5",
+       "sub": "= 0.40",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every real day you watch, you drop one more token into the matching jar. That's the whole update. Now let's see why it works.",
+     "do": [
+      {
+       "note": "tk",
+       "x": 655,
+       "y": 395,
+       "text": "real day → +1 token",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Beta formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the Beta curve written down. Theta, the Greek letter, is the unknown rate, something between zero and one. The little hat sign means to the power of.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 80,
+       "size": 34,
+       "parts": [
+        [
+         "f(θ) = ",
+         "l"
+        ],
+        [
+         "θ^(α−1) (1−θ)^(β−1)",
+         "k",
+         null,
+         true
+        ],
+        [
+         "  ÷  ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "B(α, β)",
+         "n",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "note": "th",
+       "x": 400,
+       "y": 130,
+       "text": "θ = the unknown rate, between 0 and 1",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The top part is called the kernel. Theta to the power alpha minus one, times one minus theta to the power beta minus one. It's the only part that depends on theta, so it sets the shape.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "k"
+      },
+      {
+       "hl": "f",
+       "part": "k",
+       "tone": "amber"
+      },
+      {
+       "box": "kb",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "the kernel",
+       "sub": "depends on θ: sets the shape",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The bottom, B of alpha and beta, is just a number that makes the area under the curve add up to one. It doesn't change the shape.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "d",
+        "n"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "n",
+       "tone": "blue"
+      },
+      {
+       "box": "nb",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "B(α, β): a constant",
+       "sub": "makes the area = 1",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Keep your eye on the kernel. The whole trick is what happens to those two powers.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "k",
+       "tone": "amber"
+      },
+      {
+       "note": "eye",
+       "x": 400,
+       "y": 350,
+       "text": "watch the two powers",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The likelihood: counting days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the data. You watch n days, and s of them are trend days. That leaves n minus s quiet days.",
+     "do": [
+      {
+       "box": "n",
+       "x": 60,
+       "y": 60,
+       "w": 200,
+       "h": 80,
+       "text": "n days",
+       "sub": "watched",
+       "size": 22
+      },
+      {
+       "box": "s",
+       "x": 300,
+       "y": 60,
+       "w": 200,
+       "h": 80,
+       "text": "s trend",
+       "sub": "successes",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "q",
+       "x": 540,
+       "y": 60,
+       "w": 200,
+       "h": 80,
+       "text": "n − s quiet",
+       "sub": "failures",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "If the true rate were theta, the chance of this exact count is the Binomial likelihood. Binomial just means counting yes or no outcomes.",
+     "do": [
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 210,
+       "size": 34,
+       "parts": [
+        [
+         "L(θ) = ",
+         "l"
+        ],
+        [
+         "C(n, s)",
+         "c"
+        ],
+        [
+         " ",
+         "sp"
+        ],
+        [
+         "θ^s (1−θ)^(n−s)",
+         "k"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The front part counts the ways to arrange s trend days among n days. It doesn't involve theta, so it's just another constant.",
+     "do": [
+      {
+       "hl": "L",
+       "part": "c",
+       "tone": "blue"
+      },
+      {
+       "box": "cb",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 90,
+       "text": "C(n, s): a constant",
+       "sub": "ways to arrange the days",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The part that matters is theta to the power s, times one minus theta to the power n minus s. One theta per trend day, one minus theta per quiet day.",
+     "do": [
+      {
+       "hl": "L",
+       "part": "k",
+       "tone": "green"
+      },
+      {
+       "box": "kb",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 90,
+       "text": "the likelihood kernel",
+       "sub": "one factor per day",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One factor per day quietly assumes the days are independent. That comes back as a pitfall.",
+     "do": [
+      {
+       "note": "ind",
+       "x": 400,
+       "y": 405,
+       "text": "assumes each day is independent",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Multiply: the powers add",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Bayes says the posterior is proportional to prior times likelihood. Drop the constants. They don't involve theta, so we can put them back at the end.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "θ^(α−1) (1−θ)^(β−1)",
+         "p",
+         "purple"
+        ],
+        [
+         "  ×  ",
+         "x"
+        ],
+        [
+         "θ^s (1−θ)^(n−s)",
+         "d",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "pl",
+       "x": 230,
+       "y": 100,
+       "text": "prior kernel",
+       "size": 19,
+       "tone": "purple"
+      },
+      {
+       "note": "dl",
+       "x": 600,
+       "y": 100,
+       "text": "likelihood kernel",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now multiply. Theta goes with theta. One minus theta goes with one minus theta. And when you multiply powers of the same thing, the powers add.",
+     "do": [
+      {
+       "note": "add",
+       "x": 400,
+       "y": 150,
+       "text": "x^a × x^b = x^(a+b)",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the theta power becomes alpha plus s, minus one. And the other power becomes beta plus n minus s, minus one.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 215,
+       "size": 32,
+       "parts": [
+        [
+         "θ^(",
+         "a"
+        ],
+        [
+         "α+s",
+         "x1",
+         "amber"
+        ],
+        [
+         "−1) (1−θ)^(",
+         "b"
+        ],
+        [
+         "β+n−s",
+         "x2",
+         "amber"
+        ],
+        [
+         "−1)",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at that shape. It's exactly a Beta kernel, with new settings. And a kernel pins down its curve, because only one constant makes the area one. So the posterior is a Beta.",
+     "do": [
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 300,
+       "size": 36,
+       "parts": [
+        [
+         "θ | data  ~  ",
+         "a"
+        ],
+        [
+         "Beta(α + s,  β + n − s)",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "zz",
+       "x": 400,
+       "y": 340,
+       "text": "the bar | reads “given”;  ~ reads “is distributed as”",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "That's conjugacy, proved in four lines. Real counts land on top of the pretend counts. No integration anywhere.",
+     "do": [
+      {
+       "pulse": "z"
+      },
+      {
+       "note": "fin",
+       "x": 400,
+       "y": 400,
+       "text": "real counts land on top of pretend counts",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Best guess and spread",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The centre of a Beta is its first setting over the total. So the posterior mean is alpha plus s, over alpha plus beta plus n.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 55,
+       "size": 30,
+       "parts": [
+        [
+         "mean = ",
+         "l"
+        ],
+        [
+         "(α + s)",
+         "t",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(α + β + n)",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read it as a tug of war. On one side, the prior's own guess, alpha over alpha plus beta. On the other, the data's own guess, s over n. Each side pulls with its weight.",
+     "do": [
+      {
+       "box": "pw",
+       "x": 40,
+       "y": 95,
+       "w": 320,
+       "h": 90,
+       "text": "prior's guess α/(α+β)",
+       "sub": "weight α+β pretend days",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "box": "dw",
+       "x": 440,
+       "y": 95,
+       "w": 320,
+       "h": 90,
+       "text": "data's guess s/n",
+       "sub": "weight n real days",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "vs",
+       "x": 400,
+       "y": 140,
+       "text": "vs",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So a prior worth two or three pretend days gets swamped fast. A prior that feels like 200 pretend days takes a lot of data to move.",
+     "do": [
+      {
+       "note": "sw",
+       "x": 400,
+       "y": 215,
+       "text": "few pretend days → swamped fast;  200 → hard to move",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the spread. The posterior variance is this. Don't memorise it. Just look at the sizes.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 270,
+       "size": 28,
+       "parts": [
+        [
+         "Var = ",
+         "l"
+        ],
+        [
+         "(α+s)(β+n−s)",
+         "t",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(α+β+n)² (α+β+n+1)",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top, two counts multiplied. That grows like n squared. Underneath, three counts multiplied. That grows like n cubed. Bigger underneath means the variance shrinks towards zero as the days pile up.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 300,
+       "y": 310,
+       "text": "≈ n²",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "n3",
+       "x": 560,
+       "y": 310,
+       "text": "≈ n³",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "sh",
+       "x": 150,
+       "y": 340,
+       "w": 500,
+       "h": 80,
+       "text": "more days → narrower belief",
+       "sub": "spread = √variance, the standard deviation",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the prior",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers, from the lesson. Start with Beta two three. Two pretend trend days, three pretend quiet ones.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "start: Beta(2, 3)",
+       "size": 28,
+       "tone": "purple"
+      },
+      {
+       "box": "ja",
+       "x": 150,
+       "y": 70,
+       "w": 220,
+       "h": 70,
+       "text": "α = 2",
+       "sub": "pretend trend",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "jb",
+       "x": 430,
+       "y": 70,
+       "w": 220,
+       "h": 70,
+       "text": "β = 3",
+       "sub": "pretend quiet",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Its mean is 2 over 5, which is 0.40. In words: I lean towards trend days being a bit less than half of all days, but I'm not confident.",
+     "speak": "Its mean is 2 over 5, which is nought point four nought. In words: I lean towards trend days being a bit less than half of all days, but I'm not confident.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 185,
+       "size": 32,
+       "parts": [
+        [
+         "mean = 2 ÷ 5 = ",
+         "a"
+        ],
+        [
+         "0.40",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its variance is 2 times 3, over 5 squared times 6. That's 6 over 150, which is 0.04.",
+     "speak": "Its variance is 2 times 3, over 5 squared times 6. That's 6 over 150, which is nought point nought four.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 250,
+       "size": 32,
+       "parts": [
+        [
+         "Var = (2×3) ÷ (5²×6) = 6 ÷ 150 = ",
+         "a"
+        ],
+        [
+         "0.04",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The spread is its square root, 0.20, or 20 points either way. A wide belief, which is right before you've seen anything.",
+     "speak": "The spread is its square root, nought point two nought, or 20 points either way. A wide belief, which is right before you've seen anything.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 315,
+       "size": 32,
+       "parts": [
+        [
+         "spread = √0.04 = ",
+         "a"
+        ],
+        [
+         "0.20",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "wd",
+       "x": 400,
+       "y": 380,
+       "text": "± 20 points: wide on purpose",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Round one: ten days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Round one. You watch ten real days, and three of them are trend days. What's the new Beta? Just add. Pause and work it out.",
+     "ask": {
+      "q": "Prior Beta(2,3). Ten days, three are trend days. What is the new Beta?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Beta(2, 3)  +  10 days, 3 trend",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "q",
+       "x": 250,
+       "y": 75,
+       "w": 300,
+       "h": 80,
+       "text": "Beta( ? , ? )",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "2 plus 3 is 5 trend. 3 plus 7 is 10 quiet. So the posterior is Beta five ten.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 185,
+       "w": 320,
+       "h": 80,
+       "text": "α: 2 + 3 = 5",
+       "sub": "trend days",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 185,
+       "w": 320,
+       "h": 80,
+       "text": "β: 3 + 7 = 10",
+       "sub": "quiet days",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "sub": "q",
+       "text": "= Beta(5, 10)"
+      }
+     ]
+    },
+    {
+     "say": "Its mean is 5 over 15, which is 0.333, a third. Its variance is 50 over 3,600, which is 0.0139. So the spread is 0.118.",
+     "speak": "Its mean is 5 over 15, which is nought point three three three, a third. Its variance is 50 over three thousand six hundred, which is nought point nought one three nine. So the spread is nought point one one eight.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 310,
+       "size": 28,
+       "parts": [
+        [
+         "mean 5 ÷ 15 = ",
+         "a"
+        ],
+        [
+         "0.333",
+         "b",
+         "amber"
+        ],
+        [
+         " · spread ",
+         "c"
+        ],
+        [
+         "0.118",
+         "d",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "After only ten days, the spread is already less than half what it was.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 385,
+       "text": "spread 0.20 → 0.118: less than half",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Round two: thirty more days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Round two. Thirty more days, and nine more trend days. Round one's answer becomes round two's prior, and you add again. 5 plus 9 is 14. 10 plus 21 is 31.",
+     "do": [
+      {
+       "box": "r0",
+       "x": 40,
+       "y": 60,
+       "w": 200,
+       "h": 80,
+       "text": "Beta(2, 3)",
+       "sub": "the start",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "r1",
+       "x": 300,
+       "y": 60,
+       "w": 200,
+       "h": 80,
+       "text": "Beta(5, 10)",
+       "sub": "round one",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 560,
+       "y": 60,
+       "w": 200,
+       "h": 80,
+       "text": "Beta(14, 31)",
+       "sub": "round two",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "r0",
+        "r1"
+       ]
+      },
+      {
+       "arrow": [
+        "r1",
+        "r2"
+       ]
+      },
+      {
+       "note": "a1",
+       "x": 270,
+       "y": 165,
+       "text": "+3, +7",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "a2",
+       "x": 530,
+       "y": 165,
+       "text": "+9, +21",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Or add all forty days to the original prior at once. 2 plus 12, and 3 plus 28. The same answer, Beta fourteen thirty one. One batch or many, the counts just add up.",
+     "do": [
+      {
+       "box": "once",
+       "x": 100,
+       "y": 205,
+       "w": 600,
+       "h": 80,
+       "text": "Beta(2 + 12, 3 + 28) = Beta(14, 31)",
+       "sub": "all 40 days at once: same answer",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The new mean is 14 over 45, which is 0.311, much closer to the data's own 30%. The spread is down to 0.068.",
+     "speak": "The new mean is 14 over 45, which is nought point three one one, much closer to the data's own 30 percent. The spread is down to nought point nought six eight.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 340,
+       "size": 28,
+       "parts": [
+        [
+         "mean 14 ÷ 45 = ",
+         "a"
+        ],
+        [
+         "0.311",
+         "b",
+         "amber"
+        ],
+        [
+         " · spread ",
+         "c"
+        ],
+        [
+         "0.068",
+         "d",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Watch the curve narrow",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are all three beliefs on one board. First the prior, Beta two three. Low and wide, centred at 0.40.",
+     "speak": "Here are all three beliefs on one board. First the prior, Beta two three. Low and wide, centred at nought point four nought.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 60,
+       "w": 500,
+       "h": 360,
+       "title": "belief about the trend-day rate",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.6,
+         "0.6"
+        ],
+        [
+         0.8,
+         "0.8"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 34
+      },
+      {
+       "series": "p0",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.118
+        ],
+        [
+         0.02,
+         0.23
+        ],
+        [
+         0.03,
+         0.339
+        ],
+        [
+         0.04,
+         0.442
+        ],
+        [
+         0.05,
+         0.541
+        ],
+        [
+         0.06,
+         0.636
+        ],
+        [
+         0.07,
+         0.727
+        ],
+        [
+         0.08,
+         0.813
+        ],
+        [
+         0.09,
+         0.894
+        ],
+        [
+         0.1,
+         0.972
+        ],
+        [
+         0.11,
+         1.046
+        ],
+        [
+         0.12,
+         1.115
+        ],
+        [
+         0.13,
+         1.181
+        ],
+        [
+         0.14,
+         1.243
+        ],
+        [
+         0.15,
+         1.3
+        ],
+        [
+         0.16,
+         1.355
+        ],
+        [
+         0.17,
+         1.405
+        ],
+        [
+         0.18,
+         1.452
+        ],
+        [
+         0.19,
+         1.496
+        ],
+        [
+         0.2,
+         1.536
+        ],
+        [
+         0.21,
+         1.573
+        ],
+        [
+         0.22,
+         1.606
+        ],
+        [
+         0.23,
+         1.636
+        ],
+        [
+         0.24,
+         1.663
+        ],
+        [
+         0.25,
+         1.687
+        ],
+        [
+         0.26,
+         1.709
+        ],
+        [
+         0.27,
+         1.727
+        ],
+        [
+         0.28,
+         1.742
+        ],
+        [
+         0.29,
+         1.754
+        ],
+        [
+         0.3,
+         1.764
+        ],
+        [
+         0.31,
+         1.771
+        ],
+        [
+         0.32,
+         1.776
+        ],
+        [
+         0.33,
+         1.778
+        ],
+        [
+         0.34,
+         1.777
+        ],
+        [
+         0.35,
+         1.774
+        ],
+        [
+         0.36,
+         1.769
+        ],
+        [
+         0.37,
+         1.762
+        ],
+        [
+         0.38,
+         1.753
+        ],
+        [
+         0.39,
+         1.741
+        ],
+        [
+         0.4,
+         1.728
+        ],
+        [
+         0.41,
+         1.713
+        ],
+        [
+         0.42,
+         1.695
+        ],
+        [
+         0.43,
+         1.676
+        ],
+        [
+         0.44,
+         1.656
+        ],
+        [
+         0.45,
+         1.633
+        ],
+        [
+         0.46,
+         1.61
+        ],
+        [
+         0.47,
+         1.584
+        ],
+        [
+         0.48,
+         1.558
+        ],
+        [
+         0.49,
+         1.529
+        ],
+        [
+         0.5,
+         1.5
+        ],
+        [
+         0.51,
+         1.469
+        ],
+        [
+         0.52,
+         1.438
+        ],
+        [
+         0.53,
+         1.405
+        ],
+        [
+         0.54,
+         1.371
+        ],
+        [
+         0.55,
+         1.336
+        ],
+        [
+         0.56,
+         1.301
+        ],
+        [
+         0.57,
+         1.265
+        ],
+        [
+         0.58,
+         1.228
+        ],
+        [
+         0.59,
+         1.19
+        ],
+        [
+         0.6,
+         1.152
+        ],
+        [
+         0.61,
+         1.113
+        ],
+        [
+         0.62,
+         1.074
+        ],
+        [
+         0.63,
+         1.035
+        ],
+        [
+         0.64,
+         0.995
+        ],
+        [
+         0.65,
+         0.955
+        ],
+        [
+         0.66,
+         0.916
+        ],
+        [
+         0.67,
+         0.876
+        ],
+        [
+         0.68,
+         0.836
+        ],
+        [
+         0.69,
+         0.796
+        ],
+        [
+         0.7,
+         0.756
+        ],
+        [
+         0.71,
+         0.717
+        ],
+        [
+         0.72,
+         0.677
+        ],
+        [
+         0.73,
+         0.639
+        ],
+        [
+         0.74,
+         0.6
+        ],
+        [
+         0.75,
+         0.562
+        ],
+        [
+         0.76,
+         0.525
+        ],
+        [
+         0.77,
+         0.489
+        ],
+        [
+         0.78,
+         0.453
+        ],
+        [
+         0.79,
+         0.418
+        ],
+        [
+         0.8,
+         0.384
+        ],
+        [
+         0.81,
+         0.351
+        ],
+        [
+         0.82,
+         0.319
+        ],
+        [
+         0.83,
+         0.288
+        ],
+        [
+         0.84,
+         0.258
+        ],
+        [
+         0.85,
+         0.229
+        ],
+        [
+         0.86,
+         0.202
+        ],
+        [
+         0.87,
+         0.176
+        ],
+        [
+         0.88,
+         0.152
+        ],
+        [
+         0.89,
+         0.129
+        ],
+        [
+         0.9,
+         0.108
+        ],
+        [
+         0.91,
+         0.088
+        ],
+        [
+         0.92,
+         0.071
+        ],
+        [
+         0.93,
+         0.055
+        ],
+        [
+         0.94,
+         0.041
+        ],
+        [
+         0.95,
+         0.029
+        ],
+        [
+         0.96,
+         0.018
+        ],
+        [
+         0.97,
+         0.01
+        ],
+        [
+         0.98,
+         0.005
+        ],
+        [
+         0.99,
+         0.001
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "purple",
+       "label": "prior",
+       "lat": [
+        0.62,
+        1.4
+       ],
+       "ldx": 10,
+       "lanchor": "start"
+      },
+      {
+       "box": "k0",
+       "x": 550,
+       "y": 70,
+       "w": 220,
+       "h": 80,
+       "text": "prior",
+       "sub": "0.40 ± 0.20",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "After ten days, Beta five ten. Taller, thinner, and shifted left.",
+     "do": [
+      {
+       "series": "p1",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.0
+        ],
+        [
+         0.02,
+         0.001
+        ],
+        [
+         0.03,
+         0.006
+        ],
+        [
+         0.04,
+         0.018
+        ],
+        [
+         0.05,
+         0.039
+        ],
+        [
+         0.06,
+         0.074
+        ],
+        [
+         0.07,
+         0.125
+        ],
+        [
+         0.08,
+         0.194
+        ],
+        [
+         0.09,
+         0.281
+        ],
+        [
+         0.1,
+         0.388
+        ],
+        [
+         0.11,
+         0.513
+        ],
+        [
+         0.12,
+         0.657
+        ],
+        [
+         0.13,
+         0.816
+        ],
+        [
+         0.14,
+         0.99
+        ],
+        [
+         0.15,
+         1.174
+        ],
+        [
+         0.16,
+         1.366
+        ],
+        [
+         0.17,
+         1.563
+        ],
+        [
+         0.18,
+         1.761
+        ],
+        [
+         0.19,
+         1.958
+        ],
+        [
+         0.2,
+         2.15
+        ],
+        [
+         0.21,
+         2.333
+        ],
+        [
+         0.22,
+         2.506
+        ],
+        [
+         0.23,
+         2.665
+        ],
+        [
+         0.24,
+         2.809
+        ],
+        [
+         0.25,
+         2.936
+        ],
+        [
+         0.26,
+         3.044
+        ],
+        [
+         0.27,
+         3.132
+        ],
+        [
+         0.28,
+         3.199
+        ],
+        [
+         0.29,
+         3.246
+        ],
+        [
+         0.3,
+         3.272
+        ],
+        [
+         0.31,
+         3.277
+        ],
+        [
+         0.32,
+         3.263
+        ],
+        [
+         0.33,
+         3.23
+        ],
+        [
+         0.34,
+         3.179
+        ],
+        [
+         0.35,
+         3.111
+        ],
+        [
+         0.36,
+         3.029
+        ],
+        [
+         0.37,
+         2.933
+        ],
+        [
+         0.38,
+         2.825
+        ],
+        [
+         0.39,
+         2.708
+        ],
+        [
+         0.4,
+         2.582
+        ],
+        [
+         0.41,
+         2.45
+        ],
+        [
+         0.42,
+         2.314
+        ],
+        [
+         0.43,
+         2.174
+        ],
+        [
+         0.44,
+         2.032
+        ],
+        [
+         0.45,
+         1.89
+        ],
+        [
+         0.46,
+         1.75
+        ],
+        [
+         0.47,
+         1.612
+        ],
+        [
+         0.48,
+         1.477
+        ],
+        [
+         0.49,
+         1.347
+        ],
+        [
+         0.5,
+         1.222
+        ],
+        [
+         0.51,
+         1.103
+        ],
+        [
+         0.52,
+         0.99
+        ],
+        [
+         0.53,
+         0.884
+        ],
+        [
+         0.54,
+         0.785
+        ],
+        [
+         0.55,
+         0.693
+        ],
+        [
+         0.56,
+         0.608
+        ],
+        [
+         0.57,
+         0.531
+        ],
+        [
+         0.58,
+         0.461
+        ],
+        [
+         0.59,
+         0.397
+        ],
+        [
+         0.6,
+         0.34
+        ],
+        [
+         0.61,
+         0.289
+        ],
+        [
+         0.62,
+         0.244
+        ],
+        [
+         0.63,
+         0.205
+        ],
+        [
+         0.64,
+         0.171
+        ],
+        [
+         0.65,
+         0.141
+        ],
+        [
+         0.66,
+         0.115
+        ],
+        [
+         0.67,
+         0.094
+        ],
+        [
+         0.68,
+         0.075
+        ],
+        [
+         0.69,
+         0.06
+        ],
+        [
+         0.7,
+         0.047
+        ],
+        [
+         0.71,
+         0.037
+        ],
+        [
+         0.72,
+         0.028
+        ],
+        [
+         0.73,
+         0.022
+        ],
+        [
+         0.74,
+         0.016
+        ],
+        [
+         0.75,
+         0.012
+        ],
+        [
+         0.76,
+         0.009
+        ],
+        [
+         0.77,
+         0.006
+        ],
+        [
+         0.78,
+         0.004
+        ],
+        [
+         0.79,
+         0.003
+        ],
+        [
+         0.8,
+         0.002
+        ],
+        [
+         0.81,
+         0.001
+        ],
+        [
+         0.82,
+         0.001
+        ],
+        [
+         0.83,
+         0.001
+        ],
+        [
+         0.84,
+         0.0
+        ],
+        [
+         0.85,
+         0.0
+        ],
+        [
+         0.86,
+         0.0
+        ],
+        [
+         0.87,
+         0.0
+        ],
+        [
+         0.88,
+         0.0
+        ],
+        [
+         0.89,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.91,
+         0.0
+        ],
+        [
+         0.92,
+         0.0
+        ],
+        [
+         0.93,
+         0.0
+        ],
+        [
+         0.94,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.96,
+         0.0
+        ],
+        [
+         0.97,
+         0.0
+        ],
+        [
+         0.98,
+         0.0
+        ],
+        [
+         0.99,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "label": "10 days",
+       "lat": [
+        0.42,
+        3.0
+       ],
+       "ldx": 8,
+       "ldy": 0,
+       "lanchor": "start"
+      },
+      {
+       "box": "k1",
+       "x": 550,
+       "y": 170,
+       "w": 220,
+       "h": 80,
+       "text": "10 days",
+       "sub": "0.333 ± 0.118",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "After forty days, Beta fourteen thirty one. The peak has drifted towards the data's 0.30, and the curve is much narrower.",
+     "speak": "After forty days, Beta fourteen thirty one. The peak has drifted towards the data's nought point three nought, and the curve is much narrower.",
+     "do": [
+      {
+       "series": "p2",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.0
+        ],
+        [
+         0.02,
+         0.0
+        ],
+        [
+         0.03,
+         0.0
+        ],
+        [
+         0.04,
+         0.0
+        ],
+        [
+         0.05,
+         0.0
+        ],
+        [
+         0.06,
+         0.0
+        ],
+        [
+         0.07,
+         0.0
+        ],
+        [
+         0.08,
+         0.001
+        ],
+        [
+         0.09,
+         0.002
+        ],
+        [
+         0.1,
+         0.007
+        ],
+        [
+         0.11,
+         0.017
+        ],
+        [
+         0.12,
+         0.037
+        ],
+        [
+         0.13,
+         0.075
+        ],
+        [
+         0.14,
+         0.138
+        ],
+        [
+         0.15,
+         0.239
+        ],
+        [
+         0.16,
+         0.388
+        ],
+        [
+         0.17,
+         0.595
+        ],
+        [
+         0.18,
+         0.87
+        ],
+        [
+         0.19,
+         1.216
+        ],
+        [
+         0.2,
+         1.632
+        ],
+        [
+         0.21,
+         2.11
+        ],
+        [
+         0.22,
+         2.636
+        ],
+        [
+         0.23,
+         3.19
+        ],
+        [
+         0.24,
+         3.748
+        ],
+        [
+         0.25,
+         4.283
+        ],
+        [
+         0.26,
+         4.767
+        ],
+        [
+         0.27,
+         5.177
+        ],
+        [
+         0.28,
+         5.491
+        ],
+        [
+         0.29,
+         5.696
+        ],
+        [
+         0.3,
+         5.783
+        ],
+        [
+         0.31,
+         5.752
+        ],
+        [
+         0.32,
+         5.609
+        ],
+        [
+         0.33,
+         5.365
+        ],
+        [
+         0.34,
+         5.037
+        ],
+        [
+         0.35,
+         4.645
+        ],
+        [
+         0.36,
+         4.207
+        ],
+        [
+         0.37,
+         3.745
+        ],
+        [
+         0.38,
+         3.278
+        ],
+        [
+         0.39,
+         2.821
+        ],
+        [
+         0.4,
+         2.388
+        ],
+        [
+         0.41,
+         1.988
+        ],
+        [
+         0.42,
+         1.628
+        ],
+        [
+         0.43,
+         1.312
+        ],
+        [
+         0.44,
+         1.04
+        ],
+        [
+         0.45,
+         0.812
+        ],
+        [
+         0.46,
+         0.623
+        ],
+        [
+         0.47,
+         0.47
+        ],
+        [
+         0.48,
+         0.349
+        ],
+        [
+         0.49,
+         0.255
+        ],
+        [
+         0.5,
+         0.183
+        ],
+        [
+         0.51,
+         0.129
+        ],
+        [
+         0.52,
+         0.09
+        ],
+        [
+         0.53,
+         0.061
+        ],
+        [
+         0.54,
+         0.041
+        ],
+        [
+         0.55,
+         0.027
+        ],
+        [
+         0.56,
+         0.017
+        ],
+        [
+         0.57,
+         0.011
+        ],
+        [
+         0.58,
+         0.007
+        ],
+        [
+         0.59,
+         0.004
+        ],
+        [
+         0.6,
+         0.002
+        ],
+        [
+         0.61,
+         0.001
+        ],
+        [
+         0.62,
+         0.001
+        ],
+        [
+         0.63,
+         0.0
+        ],
+        [
+         0.64,
+         0.0
+        ],
+        [
+         0.65,
+         0.0
+        ],
+        [
+         0.66,
+         0.0
+        ],
+        [
+         0.67,
+         0.0
+        ],
+        [
+         0.68,
+         0.0
+        ],
+        [
+         0.69,
+         0.0
+        ],
+        [
+         0.7,
+         0.0
+        ],
+        [
+         0.71,
+         0.0
+        ],
+        [
+         0.72,
+         0.0
+        ],
+        [
+         0.73,
+         0.0
+        ],
+        [
+         0.74,
+         0.0
+        ],
+        [
+         0.75,
+         0.0
+        ],
+        [
+         0.76,
+         0.0
+        ],
+        [
+         0.77,
+         0.0
+        ],
+        [
+         0.78,
+         0.0
+        ],
+        [
+         0.79,
+         0.0
+        ],
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.81,
+         0.0
+        ],
+        [
+         0.82,
+         0.0
+        ],
+        [
+         0.83,
+         0.0
+        ],
+        [
+         0.84,
+         0.0
+        ],
+        [
+         0.85,
+         0.0
+        ],
+        [
+         0.86,
+         0.0
+        ],
+        [
+         0.87,
+         0.0
+        ],
+        [
+         0.88,
+         0.0
+        ],
+        [
+         0.89,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.91,
+         0.0
+        ],
+        [
+         0.92,
+         0.0
+        ],
+        [
+         0.93,
+         0.0
+        ],
+        [
+         0.94,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.96,
+         0.0
+        ],
+        [
+         0.97,
+         0.0
+        ],
+        [
+         0.98,
+         0.0
+        ],
+        [
+         0.99,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "green",
+       "width": 3.6,
+       "label": "40 days",
+       "lat": [
+        0.31,
+        5.9
+       ],
+       "ldy": -14
+      },
+      {
+       "box": "k2",
+       "x": 550,
+       "y": 270,
+       "w": 220,
+       "h": 80,
+       "text": "40 days",
+       "sub": "0.311 ± 0.068",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's the whole lesson in three numbers. There's no separate confidence calculation bolted on. The width of the curve is the confidence.",
+     "do": [
+      {
+       "note": "w",
+       "x": 660,
+       "y": 395,
+       "text": "width = confidence",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's like guessing a new coworker's age. At first your guess spreads from 25 to 45. After a few conversations you feel much surer, even if the central guess barely moves.",
+     "do": [
+      {
+       "icon": "pp",
+       "name": "person",
+       "x": 400,
+       "y": 70,
+       "s": 0.6,
+       "label": "25 to 45?",
+       "tone": "chalk"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Narrowing, day by day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a slider that does this live. It feeds the same Beta two three prior with days at a true rate of 30%. Here's the spread as the days pile up.",
+     "speak": "The lesson has a slider that does this live. It feeds the same Beta two three prior with days at a true rate of 30 percent. Here's the spread as the days pile up.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 55,
+       "w": 720,
+       "h": 300,
+       "title": "spread of the belief (standard deviation)",
+       "xd": [
+        0,
+        200
+       ],
+       "yd": [
+        0,
+        0.22
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         160,
+         "160"
+        ],
+        [
+         200,
+         "200 days"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.05,
+         "0.05"
+        ],
+        [
+         0.1,
+         "0.10"
+        ],
+        [
+         0.15,
+         "0.15"
+        ],
+        [
+         0.2,
+         "0.20"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "sd",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.2
+        ],
+        [
+         2,
+         0.175
+        ],
+        [
+         4,
+         0.1491
+        ],
+        [
+         6,
+         0.1389
+        ],
+        [
+         8,
+         0.1234
+        ],
+        [
+         10,
+         0.1179
+        ],
+        [
+         12,
+         0.1126
+        ],
+        [
+         14,
+         0.1039
+        ],
+        [
+         16,
+         0.1005
+        ],
+        [
+         18,
+         0.0939
+        ],
+        [
+         20,
+         0.0915
+        ],
+        [
+         22,
+         0.0891
+        ],
+        [
+         24,
+         0.0845
+        ],
+        [
+         26,
+         0.0826
+        ],
+        [
+         28,
+         0.0788
+        ],
+        [
+         30,
+         0.0774
+        ],
+        [
+         32,
+         0.0759
+        ],
+        [
+         34,
+         0.073
+        ],
+        [
+         36,
+         0.0718
+        ],
+        [
+         38,
+         0.0692
+        ],
+        [
+         40,
+         0.0683
+        ],
+        [
+         42,
+         0.0673
+        ],
+        [
+         44,
+         0.0652
+        ],
+        [
+         46,
+         0.0643
+        ],
+        [
+         48,
+         0.0625
+        ],
+        [
+         50,
+         0.0618
+        ],
+        [
+         52,
+         0.061
+        ],
+        [
+         54,
+         0.0594
+        ],
+        [
+         56,
+         0.0588
+        ],
+        [
+         58,
+         0.0574
+        ],
+        [
+         60,
+         0.0568
+        ],
+        [
+         62,
+         0.0563
+        ],
+        [
+         64,
+         0.055
+        ],
+        [
+         66,
+         0.0545
+        ],
+        [
+         68,
+         0.0533
+        ],
+        [
+         70,
+         0.0529
+        ],
+        [
+         72,
+         0.0524
+        ],
+        [
+         74,
+         0.0514
+        ],
+        [
+         76,
+         0.051
+        ],
+        [
+         78,
+         0.0501
+        ],
+        [
+         80,
+         0.0497
+        ],
+        [
+         82,
+         0.0493
+        ],
+        [
+         84,
+         0.0485
+        ],
+        [
+         86,
+         0.0481
+        ],
+        [
+         88,
+         0.0473
+        ],
+        [
+         90,
+         0.047
+        ],
+        [
+         92,
+         0.0467
+        ],
+        [
+         94,
+         0.046
+        ],
+        [
+         96,
+         0.0457
+        ],
+        [
+         98,
+         0.045
+        ],
+        [
+         100,
+         0.0447
+        ],
+        [
+         102,
+         0.0444
+        ],
+        [
+         104,
+         0.0438
+        ],
+        [
+         106,
+         0.0436
+        ],
+        [
+         108,
+         0.043
+        ],
+        [
+         110,
+         0.0427
+        ],
+        [
+         112,
+         0.0425
+        ],
+        [
+         114,
+         0.0419
+        ],
+        [
+         116,
+         0.0417
+        ],
+        [
+         118,
+         0.0412
+        ],
+        [
+         120,
+         0.041
+        ],
+        [
+         122,
+         0.0408
+        ],
+        [
+         124,
+         0.0403
+        ],
+        [
+         126,
+         0.0401
+        ],
+        [
+         128,
+         0.0396
+        ],
+        [
+         130,
+         0.0394
+        ],
+        [
+         132,
+         0.0392
+        ],
+        [
+         134,
+         0.0388
+        ],
+        [
+         136,
+         0.0386
+        ],
+        [
+         138,
+         0.0382
+        ],
+        [
+         140,
+         0.038
+        ],
+        [
+         142,
+         0.0379
+        ],
+        [
+         144,
+         0.0375
+        ],
+        [
+         146,
+         0.0373
+        ],
+        [
+         148,
+         0.037
+        ],
+        [
+         150,
+         0.0368
+        ],
+        [
+         152,
+         0.0367
+        ],
+        [
+         154,
+         0.0363
+        ],
+        [
+         156,
+         0.0362
+        ],
+        [
+         158,
+         0.0358
+        ],
+        [
+         160,
+         0.0357
+        ],
+        [
+         162,
+         0.0355
+        ],
+        [
+         164,
+         0.0352
+        ],
+        [
+         166,
+         0.0351
+        ],
+        [
+         168,
+         0.0348
+        ],
+        [
+         170,
+         0.0346
+        ],
+        [
+         172,
+         0.0345
+        ],
+        [
+         174,
+         0.0342
+        ],
+        [
+         176,
+         0.0341
+        ],
+        [
+         178,
+         0.0338
+        ],
+        [
+         180,
+         0.0337
+        ],
+        [
+         182,
+         0.0336
+        ],
+        [
+         184,
+         0.0333
+        ],
+        [
+         186,
+         0.0332
+        ],
+        [
+         188,
+         0.0329
+        ],
+        [
+         190,
+         0.0328
+        ],
+        [
+         192,
+         0.0327
+        ],
+        [
+         194,
+         0.0325
+        ],
+        [
+         196,
+         0.0323
+        ],
+        [
+         198,
+         0.0321
+        ],
+        [
+         200,
+         0.032
+        ]
+       ],
+       "tone": "amber",
+       "width": 3.4,
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "It starts at 0.20, falls to 0.118 after ten days, and to 0.068 after forty.",
+     "speak": "It starts at nought point two nought, falls to nought point one one eight after ten days, and to nought point nought six eight after forty.",
+     "do": [
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        0,
+        0.2
+       ],
+       "text": "0.20",
+       "dx": 14,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "d10",
+       "chart": "c",
+       "at": [
+        10,
+        0.1179
+       ],
+       "text": "10 days: 0.118",
+       "dx": 14,
+       "dy": -6,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "d40",
+       "chart": "c",
+       "at": [
+        40,
+        0.0683
+       ],
+       "text": "40 days: 0.068",
+       "dx": 12,
+       "dy": -16,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The first few days do most of the work. After that, each extra day narrows the belief a little less.",
+     "do": [
+      {
+       "note": "sh",
+       "x": 400,
+       "y": 395,
+       "text": "big gains early, smaller gains later",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A question from the lesson's self-test. The prior is Beta four six. You see 8 successes in 20 trials. What's the exact posterior, and its mean? Pause and decide.",
+     "ask": {
+      "q": "Prior Beta(4,6). You see 8 successes in 20 trials. Exact posterior, and its mean?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "self-test: Beta(4, 6) + 8 of 20",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "4 plus 8 is 12. 6 plus 12 is 18. So Beta twelve eighteen, with mean 12 over 30, which is 0.40.",
+     "speak": "4 plus 8 is 12. 6 plus 12 is 18. So Beta twelve eighteen, with mean 12 over 30, which is nought point four nought.",
+     "do": [
+      {
+       "box": "a",
+       "x": 150,
+       "y": 75,
+       "w": 500,
+       "h": 80,
+       "text": "Beta(4+8, 6+12) = Beta(12, 18)",
+       "sub": "mean 12 ÷ 30 = 0.40",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The prior's mean was also 0.40, and so was the data's rate, 8 out of 20. That match is a coincidence. When the data agrees with the prior, the centre stays put.",
+     "speak": "The prior's mean was also nought point four nought, and so was the data's rate, 8 out of 20. That match is a coincidence. When the data agrees with the prior, the centre stays put.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 185,
+       "w": 320,
+       "h": 80,
+       "text": "prior mean 0.40",
+       "sub": "4 ÷ 10",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 185,
+       "w": 320,
+       "h": 80,
+       "text": "data rate 0.40",
+       "sub": "8 ÷ 20",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In the lesson's third practice round, the same prior meets 20 successes in 50 days, giving Beta twenty four thirty six. The mean stays 0.40, but the spread falls from 0.148 to 0.063.",
+     "speak": "In the lesson's third practice round, the same prior meets 20 successes in 50 days, giving Beta twenty four thirty six. The mean stays nought point four nought, but the spread falls from nought point one four eight to nought point nought six three.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 150,
+       "y": 295,
+       "w": 500,
+       "h": 90,
+       "text": "Beta(4,6) + 20 of 50 = Beta(24, 36)",
+       "sub": "mean stays 0.40 · spread 0.148 → 0.063",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How heavy is your prior?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a prediction from the lesson. Same mean, ten times heavier prior: Beta twenty thirty, still centred at 0.40. Same forty days, same twelve trend days. Where does the mean land? Pause and guess.",
+     "speak": "Now a prediction from the lesson. Same mean, ten times heavier prior: Beta twenty thirty, still centred at nought point four nought. Same forty days, same twelve trend days. Where does the mean land? Pause and guess.",
+     "ask": {
+      "q": "Prior Beta(20,30), mean 0.40. Same 40 days with 12 trend days. Posterior mean?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same data, heavier prior",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "w",
+       "x": 40,
+       "y": 70,
+       "w": 230,
+       "h": 90,
+       "text": "Beta(2, 3)",
+       "sub": "→ 0.311",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "h",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 90,
+       "text": "Beta(20, 30)",
+       "sub": "→ ?",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "0.356. The posterior is Beta thirty two fifty eight, and 32 over 90 is 0.356. The prior is now worth 50 pretend days against 40 real ones, so it keeps more than half the say.",
+     "speak": "nought point three five six. The posterior is Beta thirty two fifty eight, and 32 over 90 is nought point three five six. The prior is now worth 50 pretend days against 40 real ones, so it keeps more than half the say.",
+     "do": [
+      {
+       "sub": "h",
+       "text": "→ 0.356"
+      },
+      {
+       "pulse": "h"
+      }
+     ]
+    },
+    {
+     "say": "Make it Beta two hundred three hundred, and the same data barely moves it, to about 0.393.",
+     "speak": "Make it Beta two hundred three hundred, and the same data barely moves it, to about nought point three nine three.",
+     "do": [
+      {
+       "box": "x",
+       "x": 530,
+       "y": 70,
+       "w": 230,
+       "h": 90,
+       "text": "Beta(200, 300)",
+       "sub": "→ 0.393",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So how heavy your prior is, alpha plus beta, is a choice. Say it out loud.",
+     "do": [
+      {
+       "note": "ch",
+       "x": 400,
+       "y": 205,
+       "text": "prior weight α + β is a choice: state it",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The trap: a flat prior, Beta one one, is not the same as no assumption. It says a 95% trend-day rate was as plausible as 30%, which nobody seriously believes.",
+     "speak": "The trap: a flat prior, Beta one one, is not the same as no assumption. It says a 95 percent trend-day rate was as plausible as 30 percent, which nobody seriously believes.",
+     "do": [
+      {
+       "box": "fl",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 90,
+       "text": "Beta(1, 1) “flat” still claims something",
+       "sub": "that 95% was as plausible as 30%",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The honest move: pick alpha and beta from a real base rate, before you look at the data.",
+     "do": [
+      {
+       "note": "hb",
+       "x": 400,
+       "y": 390,
+       "text": "build the prior from a real base rate",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Normal-Normal: an unknown average",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The same idea works for an unknown average instead of a rate. Say mu is a strategy's true average daily return. Mu is just the Greek letter m, for mean.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the second pair: Normal prior, Normal data",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "mu",
+       "x": 250,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "μ = true average",
+       "sub": "daily return, unknown",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Your prior belief about mu is a bell curve, a Normal, with its own centre and its own variance. And each day's return is a Normal around mu, with a variance you assume you know.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 230,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "μ ~ N(μ₀, σ₀²)",
+         "a",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "eq": "p2",
+       "x": 580,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "each day ~ N(μ, σ²)",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "pn",
+       "x": 230,
+       "y": 225,
+       "text": "prior centre, prior variance",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "note": "dn",
+       "x": 580,
+       "y": 225,
+       "text": "known daily variance",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The cleanest way to combine them uses precision. Precision is one over the variance. The surer you are, the bigger the number.",
+     "do": [
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 285,
+       "size": 32,
+       "parts": [
+        [
+         "precision  τ = 1 ÷ variance",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Picture two friends guessing the jellybeans in a jar. One is an expert, one is eyeballing it. A sensible combined guess leans towards the expert. Precision weighting does that automatically.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 60,
+       "y": 325,
+       "w": 320,
+       "h": 90,
+       "text": "the expert",
+       "sub": "high precision: more say",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "ey",
+       "x": 420,
+       "y": 325,
+       "w": 320,
+       "h": 90,
+       "text": "the eyeballer",
+       "sub": "low precision: less say",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Precision adds up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The prior brings precision tau nought, one over its variance. The data, through its average, brings n over sigma squared. More days, more precision.",
+     "do": [
+      {
+       "box": "t0",
+       "x": 40,
+       "y": 55,
+       "w": 340,
+       "h": 80,
+       "text": "prior:  τ₀ = 1 ÷ σ₀²",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "td",
+       "x": 420,
+       "y": 55,
+       "w": 340,
+       "h": 80,
+       "text": "data:  τ_data = n ÷ σ²",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then the posterior is again exactly Normal. Its mean is a precision-weighted average of the prior's centre and the data's average.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 180,
+       "size": 30,
+       "parts": [
+        [
+         "μₙ = ",
+         "l"
+        ],
+        [
+         "(τ₀ μ₀ + τ_data x̄)",
+         "t",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(τ₀ + τ_data)",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "xb",
+       "x": 400,
+       "y": 220,
+       "text": "x̄ = the data's average",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "And its variance is one over the total precision.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 270,
+       "size": 30,
+       "parts": [
+        [
+         "σₙ² = 1 ÷ ",
+         "l"
+        ],
+        [
+         "(τ₀ + τ_data)",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Self-test. Why is it easier to reason in precision than in variance? Pause and decide.",
+     "ask": {
+      "q": "Why is it easier to reason in precision (1/variance) than in variance directly?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because precisions from independent sources simply add, while variances combine through a clumsier reciprocal formula. So confidence becomes a number that piles up as evidence arrives. Information accumulates and never disappears.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "box": "ad",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 90,
+       "text": "posterior precision = prior + data",
+       "sub": "always tighter than either alone",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Normal-Normal, with numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's numbers. Prior: the drift is zero, with a spread of 0.5%. So the prior precision is 1 over 0.25, which is 4.",
+     "speak": "The lesson's numbers. Prior: the drift is zero, with a spread of nought point five percent. So the prior precision is 1 over nought point two five, which is 4.",
+     "do": [
+      {
+       "box": "a",
+       "x": 545,
+       "y": 55,
+       "w": 225,
+       "h": 80,
+       "text": "prior τ₀ = 4",
+       "sub": "0 ± 0.5%",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Data: 20 days with an average of 0.15%, and a known daily volatility of 1%. So the data precision is 20 over 1, which is 20.",
+     "speak": "Data: 20 days with an average of nought point one five percent, and a known daily volatility of 1 percent. So the data precision is 20 over 1, which is 20.",
+     "do": [
+      {
+       "box": "b",
+       "x": 545,
+       "y": 150,
+       "w": 225,
+       "h": 80,
+       "text": "data τ = 20",
+       "sub": "20 days, avg 0.15%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The posterior mean is 4 times 0 plus 20 times 0.15, over 24. That's 3 over 24, which is 0.125%. Pulled most of the way to the data, because 20 dwarfs 4. But not all the way.",
+     "speak": "The posterior mean is 4 times 0 plus 20 times nought point one five, over 24. That's 3 over 24, which is nought point one two five percent. Pulled most of the way to the data, because 20 dwarfs 4. But not all the way.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 55,
+       "w": 495,
+       "h": 365,
+       "title": "belief about the daily drift (%)",
+       "xd": [
+        -1,
+        1
+       ],
+       "yd": [
+        0,
+        2.2
+       ],
+       "xt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         -0.5,
+         "−0.5"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 34
+      },
+      {
+       "series": "pr",
+       "chart": "c",
+       "pts": [
+        [
+         -1.0,
+         0.108
+        ],
+        [
+         -0.975,
+         0.119
+        ],
+        [
+         -0.95,
+         0.131
+        ],
+        [
+         -0.925,
+         0.144
+        ],
+        [
+         -0.9,
+         0.158
+        ],
+        [
+         -0.875,
+         0.173
+        ],
+        [
+         -0.85,
+         0.188
+        ],
+        [
+         -0.825,
+         0.205
+        ],
+        [
+         -0.8,
+         0.222
+        ],
+        [
+         -0.775,
+         0.24
+        ],
+        [
+         -0.75,
+         0.259
+        ],
+        [
+         -0.725,
+         0.279
+        ],
+        [
+         -0.7,
+         0.299
+        ],
+        [
+         -0.675,
+         0.321
+        ],
+        [
+         -0.65,
+         0.343
+        ],
+        [
+         -0.625,
+         0.365
+        ],
+        [
+         -0.6,
+         0.388
+        ],
+        [
+         -0.575,
+         0.412
+        ],
+        [
+         -0.55,
+         0.436
+        ],
+        [
+         -0.525,
+         0.46
+        ],
+        [
+         -0.5,
+         0.484
+        ],
+        [
+         -0.475,
+         0.508
+        ],
+        [
+         -0.45,
+         0.532
+        ],
+        [
+         -0.425,
+         0.556
+        ],
+        [
+         -0.4,
+         0.579
+        ],
+        [
+         -0.375,
+         0.602
+        ],
+        [
+         -0.35,
+         0.625
+        ],
+        [
+         -0.325,
+         0.646
+        ],
+        [
+         -0.3,
+         0.666
+        ],
+        [
+         -0.275,
+         0.686
+        ],
+        [
+         -0.25,
+         0.704
+        ],
+        [
+         -0.225,
+         0.721
+        ],
+        [
+         -0.2,
+         0.737
+        ],
+        [
+         -0.175,
+         0.75
+        ],
+        [
+         -0.15,
+         0.763
+        ],
+        [
+         -0.125,
+         0.773
+        ],
+        [
+         -0.1,
+         0.782
+        ],
+        [
+         -0.075,
+         0.789
+        ],
+        [
+         -0.05,
+         0.794
+        ],
+        [
+         -0.025,
+         0.797
+        ],
+        [
+         0.0,
+         0.798
+        ],
+        [
+         0.025,
+         0.797
+        ],
+        [
+         0.05,
+         0.794
+        ],
+        [
+         0.075,
+         0.789
+        ],
+        [
+         0.1,
+         0.782
+        ],
+        [
+         0.125,
+         0.773
+        ],
+        [
+         0.15,
+         0.763
+        ],
+        [
+         0.175,
+         0.75
+        ],
+        [
+         0.2,
+         0.737
+        ],
+        [
+         0.225,
+         0.721
+        ],
+        [
+         0.25,
+         0.704
+        ],
+        [
+         0.275,
+         0.686
+        ],
+        [
+         0.3,
+         0.666
+        ],
+        [
+         0.325,
+         0.646
+        ],
+        [
+         0.35,
+         0.625
+        ],
+        [
+         0.375,
+         0.602
+        ],
+        [
+         0.4,
+         0.579
+        ],
+        [
+         0.425,
+         0.556
+        ],
+        [
+         0.45,
+         0.532
+        ],
+        [
+         0.475,
+         0.508
+        ],
+        [
+         0.5,
+         0.484
+        ],
+        [
+         0.525,
+         0.46
+        ],
+        [
+         0.55,
+         0.436
+        ],
+        [
+         0.575,
+         0.412
+        ],
+        [
+         0.6,
+         0.388
+        ],
+        [
+         0.625,
+         0.365
+        ],
+        [
+         0.65,
+         0.343
+        ],
+        [
+         0.675,
+         0.321
+        ],
+        [
+         0.7,
+         0.299
+        ],
+        [
+         0.725,
+         0.279
+        ],
+        [
+         0.75,
+         0.259
+        ],
+        [
+         0.775,
+         0.24
+        ],
+        [
+         0.8,
+         0.222
+        ],
+        [
+         0.825,
+         0.205
+        ],
+        [
+         0.85,
+         0.188
+        ],
+        [
+         0.875,
+         0.173
+        ],
+        [
+         0.9,
+         0.158
+        ],
+        [
+         0.925,
+         0.144
+        ],
+        [
+         0.95,
+         0.131
+        ],
+        [
+         0.975,
+         0.119
+        ],
+        [
+         1.0,
+         0.108
+        ]
+       ],
+       "tone": "purple",
+       "label": "prior",
+       "lat": [
+        -0.62,
+        0.38
+       ],
+       "lanchor": "middle"
+      },
+      {
+       "series": "da",
+       "chart": "c",
+       "pts": [
+        [
+         -1.0,
+         0.0
+        ],
+        [
+         -0.975,
+         0.0
+        ],
+        [
+         -0.95,
+         0.0
+        ],
+        [
+         -0.925,
+         0.0
+        ],
+        [
+         -0.9,
+         0.0
+        ],
+        [
+         -0.875,
+         0.0
+        ],
+        [
+         -0.85,
+         0.0
+        ],
+        [
+         -0.825,
+         0.0
+        ],
+        [
+         -0.8,
+         0.0
+        ],
+        [
+         -0.775,
+         0.0
+        ],
+        [
+         -0.75,
+         0.001
+        ],
+        [
+         -0.725,
+         0.001
+        ],
+        [
+         -0.7,
+         0.001
+        ],
+        [
+         -0.675,
+         0.002
+        ],
+        [
+         -0.65,
+         0.003
+        ],
+        [
+         -0.625,
+         0.004
+        ],
+        [
+         -0.6,
+         0.006
+        ],
+        [
+         -0.575,
+         0.009
+        ],
+        [
+         -0.55,
+         0.013
+        ],
+        [
+         -0.525,
+         0.019
+        ],
+        [
+         -0.5,
+         0.026
+        ],
+        [
+         -0.475,
+         0.036
+        ],
+        [
+         -0.45,
+         0.049
+        ],
+        [
+         -0.425,
+         0.065
+        ],
+        [
+         -0.4,
+         0.087
+        ],
+        [
+         -0.375,
+         0.113
+        ],
+        [
+         -0.35,
+         0.146
+        ],
+        [
+         -0.325,
+         0.187
+        ],
+        [
+         -0.3,
+         0.235
+        ],
+        [
+         -0.275,
+         0.293
+        ],
+        [
+         -0.25,
+         0.36
+        ],
+        [
+         -0.225,
+         0.437
+        ],
+        [
+         -0.2,
+         0.524
+        ],
+        [
+         -0.175,
+         0.62
+        ],
+        [
+         -0.15,
+         0.725
+        ],
+        [
+         -0.125,
+         0.838
+        ],
+        [
+         -0.1,
+         0.955
+        ],
+        [
+         -0.075,
+         1.075
+        ],
+        [
+         -0.05,
+         1.196
+        ],
+        [
+         -0.025,
+         1.313
+        ],
+        [
+         0.0,
+         1.425
+        ],
+        [
+         0.025,
+         1.526
+        ],
+        [
+         0.05,
+         1.614
+        ],
+        [
+         0.075,
+         1.687
+        ],
+        [
+         0.1,
+         1.74
+        ],
+        [
+         0.125,
+         1.773
+        ],
+        [
+         0.15,
+         1.784
+        ],
+        [
+         0.175,
+         1.773
+        ],
+        [
+         0.2,
+         1.74
+        ],
+        [
+         0.225,
+         1.687
+        ],
+        [
+         0.25,
+         1.614
+        ],
+        [
+         0.275,
+         1.526
+        ],
+        [
+         0.3,
+         1.425
+        ],
+        [
+         0.325,
+         1.313
+        ],
+        [
+         0.35,
+         1.196
+        ],
+        [
+         0.375,
+         1.075
+        ],
+        [
+         0.4,
+         0.955
+        ],
+        [
+         0.425,
+         0.838
+        ],
+        [
+         0.45,
+         0.725
+        ],
+        [
+         0.475,
+         0.62
+        ],
+        [
+         0.5,
+         0.524
+        ],
+        [
+         0.525,
+         0.437
+        ],
+        [
+         0.55,
+         0.36
+        ],
+        [
+         0.575,
+         0.293
+        ],
+        [
+         0.6,
+         0.235
+        ],
+        [
+         0.625,
+         0.187
+        ],
+        [
+         0.65,
+         0.146
+        ],
+        [
+         0.675,
+         0.113
+        ],
+        [
+         0.7,
+         0.087
+        ],
+        [
+         0.725,
+         0.065
+        ],
+        [
+         0.75,
+         0.049
+        ],
+        [
+         0.775,
+         0.036
+        ],
+        [
+         0.8,
+         0.026
+        ],
+        [
+         0.825,
+         0.019
+        ],
+        [
+         0.85,
+         0.013
+        ],
+        [
+         0.875,
+         0.009
+        ],
+        [
+         0.9,
+         0.006
+        ],
+        [
+         0.925,
+         0.004
+        ],
+        [
+         0.95,
+         0.003
+        ],
+        [
+         0.975,
+         0.002
+        ],
+        [
+         1.0,
+         0.001
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "data",
+       "lat": [
+        0.5,
+        0.75
+       ],
+       "ldx": 6,
+       "lanchor": "start"
+      },
+      {
+       "series": "po",
+       "chart": "c",
+       "pts": [
+        [
+         -1.0,
+         0.0
+        ],
+        [
+         -0.975,
+         0.0
+        ],
+        [
+         -0.95,
+         0.0
+        ],
+        [
+         -0.925,
+         0.0
+        ],
+        [
+         -0.9,
+         0.0
+        ],
+        [
+         -0.875,
+         0.0
+        ],
+        [
+         -0.85,
+         0.0
+        ],
+        [
+         -0.825,
+         0.0
+        ],
+        [
+         -0.8,
+         0.0
+        ],
+        [
+         -0.775,
+         0.0
+        ],
+        [
+         -0.75,
+         0.0
+        ],
+        [
+         -0.725,
+         0.0
+        ],
+        [
+         -0.7,
+         0.001
+        ],
+        [
+         -0.675,
+         0.001
+        ],
+        [
+         -0.65,
+         0.001
+        ],
+        [
+         -0.625,
+         0.002
+        ],
+        [
+         -0.6,
+         0.004
+        ],
+        [
+         -0.575,
+         0.005
+        ],
+        [
+         -0.55,
+         0.008
+        ],
+        [
+         -0.525,
+         0.012
+        ],
+        [
+         -0.5,
+         0.018
+        ],
+        [
+         -0.475,
+         0.026
+        ],
+        [
+         -0.45,
+         0.037
+        ],
+        [
+         -0.425,
+         0.052
+        ],
+        [
+         -0.4,
+         0.072
+        ],
+        [
+         -0.375,
+         0.097
+        ],
+        [
+         -0.35,
+         0.13
+        ],
+        [
+         -0.325,
+         0.172
+        ],
+        [
+         -0.3,
+         0.224
+        ],
+        [
+         -0.275,
+         0.287
+        ],
+        [
+         -0.25,
+         0.362
+        ],
+        [
+         -0.225,
+         0.449
+        ],
+        [
+         -0.2,
+         0.55
+        ],
+        [
+         -0.175,
+         0.664
+        ],
+        [
+         -0.15,
+         0.789
+        ],
+        [
+         -0.125,
+         0.923
+        ],
+        [
+         -0.1,
+         1.065
+        ],
+        [
+         -0.075,
+         1.209
+        ],
+        [
+         -0.05,
+         1.353
+        ],
+        [
+         -0.025,
+         1.492
+        ],
+        [
+         0.0,
+         1.62
+        ],
+        [
+         0.025,
+         1.733
+        ],
+        [
+         0.05,
+         1.827
+        ],
+        [
+         0.075,
+         1.897
+        ],
+        [
+         0.1,
+         1.94
+        ],
+        [
+         0.125,
+         1.954
+        ],
+        [
+         0.15,
+         1.94
+        ],
+        [
+         0.175,
+         1.897
+        ],
+        [
+         0.2,
+         1.827
+        ],
+        [
+         0.225,
+         1.733
+        ],
+        [
+         0.25,
+         1.62
+        ],
+        [
+         0.275,
+         1.492
+        ],
+        [
+         0.3,
+         1.353
+        ],
+        [
+         0.325,
+         1.209
+        ],
+        [
+         0.35,
+         1.065
+        ],
+        [
+         0.375,
+         0.923
+        ],
+        [
+         0.4,
+         0.789
+        ],
+        [
+         0.425,
+         0.664
+        ],
+        [
+         0.45,
+         0.55
+        ],
+        [
+         0.475,
+         0.449
+        ],
+        [
+         0.5,
+         0.362
+        ],
+        [
+         0.525,
+         0.287
+        ],
+        [
+         0.55,
+         0.224
+        ],
+        [
+         0.575,
+         0.172
+        ],
+        [
+         0.6,
+         0.13
+        ],
+        [
+         0.625,
+         0.097
+        ],
+        [
+         0.65,
+         0.072
+        ],
+        [
+         0.675,
+         0.052
+        ],
+        [
+         0.7,
+         0.037
+        ],
+        [
+         0.725,
+         0.026
+        ],
+        [
+         0.75,
+         0.018
+        ],
+        [
+         0.775,
+         0.012
+        ],
+        [
+         0.8,
+         0.008
+        ],
+        [
+         0.825,
+         0.005
+        ],
+        [
+         0.85,
+         0.004
+        ],
+        [
+         0.875,
+         0.002
+        ],
+        [
+         0.9,
+         0.001
+        ],
+        [
+         0.925,
+         0.001
+        ],
+        [
+         0.95,
+         0.001
+        ],
+        [
+         0.975,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3.6,
+       "label": "posterior 0.125",
+       "lat": [
+        0.125,
+        1.96
+       ],
+       "ldx": 14,
+       "lanchor": "start"
+      },
+      {
+       "box": "c",
+       "x": 545,
+       "y": 245,
+       "w": 225,
+       "h": 80,
+       "text": "mean 0.125%",
+       "sub": "3 ÷ 24",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The posterior variance is 1 over 24, about 0.0417. So the spread is about 0.204%.",
+     "speak": "The posterior variance is 1 over 24, about nought point nought four one seven. So the spread is about nought point two nought four percent.",
+     "do": [
+      {
+       "box": "d",
+       "x": 545,
+       "y": 340,
+       "w": 225,
+       "h": 80,
+       "text": "spread 0.204%",
+       "sub": "√(1 ÷ 24)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's narrower than the prior's 0.5%, and narrower than the data's own standard error, 0.224%. It's tighter than either source alone, because it combines both.",
+     "speak": "That's narrower than the prior's nought point five percent, and narrower than the data's own standard error, nought point two two four percent. It's tighter than either source alone, because it combines both.",
+     "do": [
+      {
+       "pulse": "po"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A trader's log",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's real-world scenario. A trader logs one setup. Price touches the prior day's high with volume confirmation. Does it hold as resistance?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does the prior-day high hold?",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 60,
+       "w": 500,
+       "h": 360,
+       "title": "belief about the hold rate",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        8
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.6,
+         "0.6"
+        ],
+        [
+         0.8,
+         "0.8"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "pl": 34
+      }
+     ]
+    },
+    {
+     "say": "With no track record yet, they start from Beta three three: a fifty-fifty guess with mild conviction.",
+     "do": [
+      {
+       "series": "l0",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.003
+        ],
+        [
+         0.02,
+         0.012
+        ],
+        [
+         0.03,
+         0.025
+        ],
+        [
+         0.04,
+         0.044
+        ],
+        [
+         0.05,
+         0.068
+        ],
+        [
+         0.06,
+         0.095
+        ],
+        [
+         0.07,
+         0.127
+        ],
+        [
+         0.08,
+         0.163
+        ],
+        [
+         0.09,
+         0.201
+        ],
+        [
+         0.1,
+         0.243
+        ],
+        [
+         0.11,
+         0.288
+        ],
+        [
+         0.12,
+         0.335
+        ],
+        [
+         0.13,
+         0.384
+        ],
+        [
+         0.14,
+         0.435
+        ],
+        [
+         0.15,
+         0.488
+        ],
+        [
+         0.16,
+         0.542
+        ],
+        [
+         0.17,
+         0.597
+        ],
+        [
+         0.18,
+         0.654
+        ],
+        [
+         0.19,
+         0.711
+        ],
+        [
+         0.2,
+         0.768
+        ],
+        [
+         0.21,
+         0.826
+        ],
+        [
+         0.22,
+         0.883
+        ],
+        [
+         0.23,
+         0.941
+        ],
+        [
+         0.24,
+         0.998
+        ],
+        [
+         0.25,
+         1.055
+        ],
+        [
+         0.26,
+         1.111
+        ],
+        [
+         0.27,
+         1.165
+        ],
+        [
+         0.28,
+         1.219
+        ],
+        [
+         0.29,
+         1.272
+        ],
+        [
+         0.3,
+         1.323
+        ],
+        [
+         0.31,
+         1.373
+        ],
+        [
+         0.32,
+         1.42
+        ],
+        [
+         0.33,
+         1.467
+        ],
+        [
+         0.34,
+         1.511
+        ],
+        [
+         0.35,
+         1.553
+        ],
+        [
+         0.36,
+         1.593
+        ],
+        [
+         0.37,
+         1.63
+        ],
+        [
+         0.38,
+         1.665
+        ],
+        [
+         0.39,
+         1.698
+        ],
+        [
+         0.4,
+         1.728
+        ],
+        [
+         0.41,
+         1.755
+        ],
+        [
+         0.42,
+         1.78
+        ],
+        [
+         0.43,
+         1.802
+        ],
+        [
+         0.44,
+         1.821
+        ],
+        [
+         0.45,
+         1.838
+        ],
+        [
+         0.46,
+         1.851
+        ],
+        [
+         0.47,
+         1.862
+        ],
+        [
+         0.48,
+         1.869
+        ],
+        [
+         0.49,
+         1.874
+        ],
+        [
+         0.5,
+         1.875
+        ],
+        [
+         0.51,
+         1.874
+        ],
+        [
+         0.52,
+         1.869
+        ],
+        [
+         0.53,
+         1.862
+        ],
+        [
+         0.54,
+         1.851
+        ],
+        [
+         0.55,
+         1.838
+        ],
+        [
+         0.56,
+         1.821
+        ],
+        [
+         0.57,
+         1.802
+        ],
+        [
+         0.58,
+         1.78
+        ],
+        [
+         0.59,
+         1.755
+        ],
+        [
+         0.6,
+         1.728
+        ],
+        [
+         0.61,
+         1.698
+        ],
+        [
+         0.62,
+         1.665
+        ],
+        [
+         0.63,
+         1.63
+        ],
+        [
+         0.64,
+         1.593
+        ],
+        [
+         0.65,
+         1.553
+        ],
+        [
+         0.66,
+         1.511
+        ],
+        [
+         0.67,
+         1.467
+        ],
+        [
+         0.68,
+         1.42
+        ],
+        [
+         0.69,
+         1.373
+        ],
+        [
+         0.7,
+         1.323
+        ],
+        [
+         0.71,
+         1.272
+        ],
+        [
+         0.72,
+         1.219
+        ],
+        [
+         0.73,
+         1.165
+        ],
+        [
+         0.74,
+         1.111
+        ],
+        [
+         0.75,
+         1.055
+        ],
+        [
+         0.76,
+         0.998
+        ],
+        [
+         0.77,
+         0.941
+        ],
+        [
+         0.78,
+         0.883
+        ],
+        [
+         0.79,
+         0.826
+        ],
+        [
+         0.8,
+         0.768
+        ],
+        [
+         0.81,
+         0.711
+        ],
+        [
+         0.82,
+         0.654
+        ],
+        [
+         0.83,
+         0.597
+        ],
+        [
+         0.84,
+         0.542
+        ],
+        [
+         0.85,
+         0.488
+        ],
+        [
+         0.86,
+         0.435
+        ],
+        [
+         0.87,
+         0.384
+        ],
+        [
+         0.88,
+         0.335
+        ],
+        [
+         0.89,
+         0.288
+        ],
+        [
+         0.9,
+         0.243
+        ],
+        [
+         0.91,
+         0.201
+        ],
+        [
+         0.92,
+         0.163
+        ],
+        [
+         0.93,
+         0.127
+        ],
+        [
+         0.94,
+         0.095
+        ],
+        [
+         0.95,
+         0.068
+        ],
+        [
+         0.96,
+         0.044
+        ],
+        [
+         0.97,
+         0.025
+        ],
+        [
+         0.98,
+         0.012
+        ],
+        [
+         0.99,
+         0.003
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "purple",
+       "label": "Beta(3,3)",
+       "lat": [
+        0.18,
+        1.4
+       ],
+       "ldy": 0
+      },
+      {
+       "box": "k0",
+       "x": 550,
+       "y": 70,
+       "w": 220,
+       "h": 80,
+       "text": "start",
+       "sub": "Beta(3, 3) · 0.50",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "After 15 occurrences, 9 held and 6 didn't. The belief becomes Beta twelve nine. Mean about 0.571, with a spread of about 0.11.",
+     "speak": "After 15 occurrences, 9 held and 6 didn't. The belief becomes Beta twelve nine. Mean about nought point five seven one, with a spread of about nought point one one.",
+     "do": [
+      {
+       "series": "l1",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.0
+        ],
+        [
+         0.02,
+         0.0
+        ],
+        [
+         0.03,
+         0.0
+        ],
+        [
+         0.04,
+         0.0
+        ],
+        [
+         0.05,
+         0.0
+        ],
+        [
+         0.06,
+         0.0
+        ],
+        [
+         0.07,
+         0.0
+        ],
+        [
+         0.08,
+         0.0
+        ],
+        [
+         0.09,
+         0.0
+        ],
+        [
+         0.1,
+         0.0
+        ],
+        [
+         0.11,
+         0.0
+        ],
+        [
+         0.12,
+         0.0
+        ],
+        [
+         0.13,
+         0.0
+        ],
+        [
+         0.14,
+         0.0
+        ],
+        [
+         0.15,
+         0.0
+        ],
+        [
+         0.16,
+         0.001
+        ],
+        [
+         0.17,
+         0.001
+        ],
+        [
+         0.18,
+         0.002
+        ],
+        [
+         0.19,
+         0.003
+        ],
+        [
+         0.2,
+         0.005
+        ],
+        [
+         0.21,
+         0.008
+        ],
+        [
+         0.22,
+         0.012
+        ],
+        [
+         0.23,
+         0.018
+        ],
+        [
+         0.24,
+         0.026
+        ],
+        [
+         0.25,
+         0.036
+        ],
+        [
+         0.26,
+         0.05
+        ],
+        [
+         0.27,
+         0.068
+        ],
+        [
+         0.28,
+         0.091
+        ],
+        [
+         0.29,
+         0.119
+        ],
+        [
+         0.3,
+         0.154
+        ],
+        [
+         0.31,
+         0.197
+        ],
+        [
+         0.32,
+         0.249
+        ],
+        [
+         0.33,
+         0.31
+        ],
+        [
+         0.34,
+         0.382
+        ],
+        [
+         0.35,
+         0.465
+        ],
+        [
+         0.36,
+         0.56
+        ],
+        [
+         0.37,
+         0.667
+        ],
+        [
+         0.38,
+         0.787
+        ],
+        [
+         0.39,
+         0.92
+        ],
+        [
+         0.4,
+         1.065
+        ],
+        [
+         0.41,
+         1.221
+        ],
+        [
+         0.42,
+         1.389
+        ],
+        [
+         0.43,
+         1.565
+        ],
+        [
+         0.44,
+         1.75
+        ],
+        [
+         0.45,
+         1.939
+        ],
+        [
+         0.46,
+         2.133
+        ],
+        [
+         0.47,
+         2.327
+        ],
+        [
+         0.48,
+         2.518
+        ],
+        [
+         0.49,
+         2.705
+        ],
+        [
+         0.5,
+         2.883
+        ],
+        [
+         0.51,
+         3.05
+        ],
+        [
+         0.52,
+         3.202
+        ],
+        [
+         0.53,
+         3.336
+        ],
+        [
+         0.54,
+         3.45
+        ],
+        [
+         0.55,
+         3.541
+        ],
+        [
+         0.56,
+         3.607
+        ],
+        [
+         0.57,
+         3.646
+        ],
+        [
+         0.58,
+         3.657
+        ],
+        [
+         0.59,
+         3.64
+        ],
+        [
+         0.6,
+         3.594
+        ],
+        [
+         0.61,
+         3.52
+        ],
+        [
+         0.62,
+         3.42
+        ],
+        [
+         0.63,
+         3.295
+        ],
+        [
+         0.64,
+         3.147
+        ],
+        [
+         0.65,
+         2.979
+        ],
+        [
+         0.66,
+         2.794
+        ],
+        [
+         0.67,
+         2.596
+        ],
+        [
+         0.68,
+         2.389
+        ],
+        [
+         0.69,
+         2.176
+        ],
+        [
+         0.7,
+         1.961
+        ],
+        [
+         0.71,
+         1.748
+        ],
+        [
+         0.72,
+         1.539
+        ],
+        [
+         0.73,
+         1.339
+        ],
+        [
+         0.74,
+         1.15
+        ],
+        [
+         0.75,
+         0.974
+        ],
+        [
+         0.76,
+         0.813
+        ],
+        [
+         0.77,
+         0.668
+        ],
+        [
+         0.78,
+         0.539
+        ],
+        [
+         0.79,
+         0.428
+        ],
+        [
+         0.8,
+         0.332
+        ],
+        [
+         0.81,
+         0.253
+        ],
+        [
+         0.82,
+         0.188
+        ],
+        [
+         0.83,
+         0.136
+        ],
+        [
+         0.84,
+         0.095
+        ],
+        [
+         0.85,
+         0.065
+        ],
+        [
+         0.86,
+         0.042
+        ],
+        [
+         0.87,
+         0.027
+        ],
+        [
+         0.88,
+         0.016
+        ],
+        [
+         0.89,
+         0.009
+        ],
+        [
+         0.9,
+         0.005
+        ],
+        [
+         0.91,
+         0.002
+        ],
+        [
+         0.92,
+         0.001
+        ],
+        [
+         0.93,
+         0.0
+        ],
+        [
+         0.94,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.96,
+         0.0
+        ],
+        [
+         0.97,
+         0.0
+        ],
+        [
+         0.98,
+         0.0
+        ],
+        [
+         0.99,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "label": "15 seen",
+       "lat": [
+        0.5,
+        3.5
+       ],
+       "ldx": -8,
+       "ldy": 0,
+       "lanchor": "end"
+      },
+      {
+       "box": "k1",
+       "x": 550,
+       "y": 170,
+       "w": 220,
+       "h": 80,
+       "text": "15 seen",
+       "sub": "0.571 ± 0.11",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Sixty more occurrences arrive over the next months, and 38 hold. Now it's Beta fifty thirty one. Mean about 0.617, spread about 0.05.",
+     "speak": "Sixty more occurrences arrive over the next months, and 38 hold. Now it's Beta fifty thirty one. Mean about nought point six one seven, spread about nought point nought five.",
+     "do": [
+      {
+       "series": "l2",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.0
+        ],
+        [
+         0.02,
+         0.0
+        ],
+        [
+         0.03,
+         0.0
+        ],
+        [
+         0.04,
+         0.0
+        ],
+        [
+         0.05,
+         0.0
+        ],
+        [
+         0.06,
+         0.0
+        ],
+        [
+         0.07,
+         0.0
+        ],
+        [
+         0.08,
+         0.0
+        ],
+        [
+         0.09,
+         0.0
+        ],
+        [
+         0.1,
+         0.0
+        ],
+        [
+         0.11,
+         0.0
+        ],
+        [
+         0.12,
+         0.0
+        ],
+        [
+         0.13,
+         0.0
+        ],
+        [
+         0.14,
+         0.0
+        ],
+        [
+         0.15,
+         0.0
+        ],
+        [
+         0.16,
+         0.0
+        ],
+        [
+         0.17,
+         0.0
+        ],
+        [
+         0.18,
+         0.0
+        ],
+        [
+         0.19,
+         0.0
+        ],
+        [
+         0.2,
+         0.0
+        ],
+        [
+         0.21,
+         0.0
+        ],
+        [
+         0.22,
+         0.0
+        ],
+        [
+         0.23,
+         0.0
+        ],
+        [
+         0.24,
+         0.0
+        ],
+        [
+         0.25,
+         0.0
+        ],
+        [
+         0.26,
+         0.0
+        ],
+        [
+         0.27,
+         0.0
+        ],
+        [
+         0.28,
+         0.0
+        ],
+        [
+         0.29,
+         0.0
+        ],
+        [
+         0.3,
+         0.0
+        ],
+        [
+         0.31,
+         0.0
+        ],
+        [
+         0.32,
+         0.0
+        ],
+        [
+         0.33,
+         0.0
+        ],
+        [
+         0.34,
+         0.0
+        ],
+        [
+         0.35,
+         0.0
+        ],
+        [
+         0.36,
+         0.0
+        ],
+        [
+         0.37,
+         0.0
+        ],
+        [
+         0.38,
+         0.001
+        ],
+        [
+         0.39,
+         0.001
+        ],
+        [
+         0.4,
+         0.003
+        ],
+        [
+         0.41,
+         0.006
+        ],
+        [
+         0.42,
+         0.012
+        ],
+        [
+         0.43,
+         0.023
+        ],
+        [
+         0.44,
+         0.042
+        ],
+        [
+         0.45,
+         0.073
+        ],
+        [
+         0.46,
+         0.124
+        ],
+        [
+         0.47,
+         0.203
+        ],
+        [
+         0.48,
+         0.322
+        ],
+        [
+         0.49,
+         0.494
+        ],
+        [
+         0.5,
+         0.734
+        ],
+        [
+         0.51,
+         1.056
+        ],
+        [
+         0.52,
+         1.474
+        ],
+        [
+         0.53,
+         1.993
+        ],
+        [
+         0.54,
+         2.612
+        ],
+        [
+         0.55,
+         3.32
+        ],
+        [
+         0.56,
+         4.09
+        ],
+        [
+         0.57,
+         4.885
+        ],
+        [
+         0.58,
+         5.655
+        ],
+        [
+         0.59,
+         6.342
+        ],
+        [
+         0.6,
+         6.889
+        ],
+        [
+         0.61,
+         7.245
+        ],
+        [
+         0.62,
+         7.373
+        ],
+        [
+         0.63,
+         7.256
+        ],
+        [
+         0.64,
+         6.9
+        ],
+        [
+         0.65,
+         6.335
+        ],
+        [
+         0.66,
+         5.61
+        ],
+        [
+         0.67,
+         4.787
+        ],
+        [
+         0.68,
+         3.93
+        ],
+        [
+         0.69,
+         3.1
+        ],
+        [
+         0.7,
+         2.346
+        ],
+        [
+         0.71,
+         1.7
+        ],
+        [
+         0.72,
+         1.178
+        ],
+        [
+         0.73,
+         0.777
+        ],
+        [
+         0.74,
+         0.488
+        ],
+        [
+         0.75,
+         0.291
+        ],
+        [
+         0.76,
+         0.163
+        ],
+        [
+         0.77,
+         0.086
+        ],
+        [
+         0.78,
+         0.043
+        ],
+        [
+         0.79,
+         0.02
+        ],
+        [
+         0.8,
+         0.008
+        ],
+        [
+         0.81,
+         0.003
+        ],
+        [
+         0.82,
+         0.001
+        ],
+        [
+         0.83,
+         0.0
+        ],
+        [
+         0.84,
+         0.0
+        ],
+        [
+         0.85,
+         0.0
+        ],
+        [
+         0.86,
+         0.0
+        ],
+        [
+         0.87,
+         0.0
+        ],
+        [
+         0.88,
+         0.0
+        ],
+        [
+         0.89,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.91,
+         0.0
+        ],
+        [
+         0.92,
+         0.0
+        ],
+        [
+         0.93,
+         0.0
+        ],
+        [
+         0.94,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.96,
+         0.0
+        ],
+        [
+         0.97,
+         0.0
+        ],
+        [
+         0.98,
+         0.0
+        ],
+        [
+         0.99,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "green",
+       "width": 3.6,
+       "label": "75 seen",
+       "lat": [
+        0.62,
+        7.45
+       ],
+       "ldx": 14,
+       "lanchor": "start"
+      },
+      {
+       "box": "k2",
+       "x": 550,
+       "y": 270,
+       "w": 220,
+       "h": 80,
+       "text": "75 seen",
+       "sub": "0.617 ± 0.05",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The mean barely moved. The confidence did. But it says nothing about whether 0.617 is a good enough hit rate after costs. That's a separate question.",
+     "speak": "The mean barely moved. The confidence did. But it says nothing about whether nought point six one seven is a good enough hit rate after costs. That's a separate question.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 660,
+       "y": 395,
+       "text": "a hit rate is not profit",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fifteen in: what now?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's drill, an illustrative situation, not a dated event. You're fifteen occurrences in, at Beta twelve nine. This morning the setup appears again. Pause and decide which reading is sound.",
+     "ask": {
+      "q": "Fifteen occurrences in, Beta(12,9). Which reading of the estimate is sound?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Beta(12, 9), mean 0.571: the setup appears again",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "treat 57% as known",
+       "sub": "and size as if certain",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "small, add the result",
+       "sub": "let the curve narrow first",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "switch to a heavier,",
+       "sub": "more optimistic prior",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "ignore the log",
+       "sub": "until 100 occurrences",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Treating 57% as known ignores the spread. At about 0.11, anything from the high 40s to the high 60s fits what you've seen.",
+     "speak": "Treating 57 percent as known ignores the spread. At about nought point one one, anything from the high 40s to the high 60s fits what you've seen.",
+     "do": [
+      {
+       "cross": "c1"
+      }
+     ]
+    },
+    {
+     "say": "Picking a heavier prior now, after peeking at the data, is p-hacking in a Bayesian costume.",
+     "do": [
+      {
+       "cross": "c3"
+      }
+     ]
+    },
+    {
+     "say": "Waiting for 100 is safe, but it wastes what you already know. The posterior already tells you how unsure you are.",
+     "do": [
+      {
+       "cross": "c4"
+      }
+     ]
+    },
+    {
+     "say": "The sound reading: size to the belief you have, not the one you hope to have, and add each new result to the counts. Description, not advice. That's what the arithmetic says.",
+     "do": [
+      {
+       "pulse": "c2"
+      },
+      {
+       "box": "ok",
+       "x": 150,
+       "y": 280,
+       "w": 500,
+       "h": 90,
+       "text": "size to the belief you have",
+       "sub": "each occurrence is one more count",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1961, Raiffa and Schlaifer, at Harvard Business School, named and catalogued these natural conjugate priors, so business decisions could be updated by hand.",
+     "speak": "In nineteen sixty one, Ray fa and Shly fer, at Harvard Business School, named and catalogued these natural conjugate priors, so business decisions could be updated by hand.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "closed-form updates, every trade",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "rs",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "Raiffa & Schlaifer, 1961",
+       "sub": "updates by hand",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In markets, the Black-Litterman blend of market prices and a manager's views is exactly the Normal-Normal case. That's why it has a closed form. It was published 1990 to 92.",
+     "speak": "In markets, the Black-Litter man blend of market prices and a manager's views is exactly the Normal-Normal case. That's why it has a closed form. It was published nineteen ninety to ninety two.",
+     "do": [
+      {
+       "box": "bl",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "Black–Litterman",
+       "sub": "Normal-Normal blend",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And the Kalman filter's update step, used for hedge ratios and betas that drift over time, is the same bell-curve algebra, run once per bar.",
+     "do": [
+      {
+       "box": "kf",
+       "x": 230,
+       "y": 180,
+       "w": 340,
+       "h": 90,
+       "text": "Kalman filter",
+       "sub": "the same update, every bar",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On a desk today, conjugate pairs are the fast first answer. Beta-Binomial for a hit rate. Normal-Normal for a drifting mean. Gamma-type priors for a variance.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "Beta-Binomial",
+       "sub": "hit rates",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "p2",
+       "x": 285,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "Normal-Normal",
+       "sub": "a mean",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "p3",
+       "x": 530,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "Gamma-type",
+       "sub": "a variance",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it's used, where it stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Outside trading, Beta-Binomial is the standard model behind Bayesian A/B testing. Each version's conversion rate gets its own Beta, updated as visits come in.",
+     "speak": "Outside trading, Beta-Binomial is the standard model behind Bayesian A B testing. Each version's conversion rate gets its own Beta, updated as visits come in.",
+     "do": [
+      {
+       "icon": "ab",
+       "name": "scales",
+       "x": 40,
+       "y": 60,
+       "s": 0.7,
+       "label": "A/B tests",
+       "tone": "green"
+      },
+      {
+       "note": "a",
+       "x": 160,
+       "y": 100,
+       "text": "each version: its own Beta",
+       "size": 20,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Factories track defect rates the same way. A small early sample gives a wide belief. It tightens as production grows.",
+     "do": [
+      {
+       "icon": "fc",
+       "name": "factory",
+       "x": 420,
+       "y": 60,
+       "s": 0.7,
+       "label": "defect rates",
+       "tone": "blue"
+      },
+      {
+       "note": "b",
+       "x": 540,
+       "y": 100,
+       "text": "wide early, tighter later",
+       "size": 20,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The common thread is speed. One line of arithmetic, no simulation, and every number has a plain meaning.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 200,
+       "text": "one line of arithmetic, plain-English numbers",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Self-test. Why doesn't conjugate updating exist for every prior and likelihood? Pause and decide.",
+     "ask": {
+      "q": "Why doesn't a conjugate update exist for every prior and likelihood?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because the two kernels have to multiply into a shape from the same family. That only happens for a short list of matched pairs, like Beta-Binomial, Normal-Normal and Gamma-Poisson. Most real models have no tidy match. That's why the next lesson covers MCMC, which finds the posterior by simulation.",
+     "speak": "Because the two kernels have to multiply into a shape from the same family. That only happens for a short list of matched pairs, like Beta-Binomial, Normal-Normal and Gamma-Poisson. Most real models have no tidy match. That's why the next lesson covers M C M C, which finds the posterior by simulation.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 250,
+       "w": 340,
+       "h": 100,
+       "text": "a short list of pairs",
+       "sub": "kernels must match",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "no",
+       "x": 420,
+       "y": 250,
+       "w": 340,
+       "h": 100,
+       "text": "everything else",
+       "sub": "→ MCMC, by simulation",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 390,
+       "text": "conjugacy is the exception, not the rule",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four ways it goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. One: assuming days are independent. Trend days cluster, so a plain update narrows the curve faster than it should.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where conjugate updating quietly goes wrong",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "1) days are not\nindependent",
+       "sub": "narrows too fast",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: forgetting the known variance. In real life it's unknown too. Then the right pair is Normal-Inverse-Gamma, and the belief about the mean has fatter tails, a Student-t. Using the Normal formula anyway understates your uncertainty.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "2) variance is not\nreally known",
+       "sub": "fatter tails: Student-t",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: a tight posterior is not validation. It says you're confident about the sample you saw. It doesn't promise the future looks the same.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "3) narrow ≠\nvalidated",
+       "sub": "about the past only",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: picking the prior after peeking at the data. That's p-hacking wearing a Bayesian costume. State the prior, and why, before you look.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "4) prior chosen\nafter peeking",
+       "sub": "state it first",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? The evidence ledger has no test of conjugate updating. It's a method, not a signal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 80,
+       "text": "no ledger entry",
+       "sub": "a method, not a tested signal",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson labels itself a concept page: explained here, not built here. That label is now out of date. The desk's analyst scorecard uses these exact formulas.",
+     "do": [
+      {
+       "box": "old",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 90,
+       "text": "lesson: “concept only”",
+       "sub": "out of date",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "new",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 90,
+       "text": "analyst scorecard",
+       "sub": "uses the formulas",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "old",
+        "new"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each analyst's hit rate gets a Beta ten ten prior, so it reads 50% until the calls pile up. And each analyst's daily edge gets a Normal prior centred on zero, a sceptical starting point.",
+     "speak": "Each analyst's hit rate gets a Beta ten ten prior, so it reads 50 percent until the calls pile up. And each analyst's daily edge gets a Normal prior centred on zero, a sceptical starting point.",
+     "do": [
+      {
+       "box": "b10",
+       "x": 40,
+       "y": 295,
+       "w": 340,
+       "h": 90,
+       "text": "hit rate: Beta(10, 10)",
+       "sub": "50% until calls pile up",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "n0",
+       "x": 420,
+       "y": 295,
+       "w": 340,
+       "h": 90,
+       "text": "daily edge: Normal prior",
+       "sub": "centred on zero",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But it's a measuring tool. It never changes a card, and the switch that would let the rulings read it is off by default. So: built, as a measurement. Not tested as an edge.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 415,
+       "text": "built as a measurement · not tested as an edge",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Conjugate means same family in, same family out. A Beta prior plus counted days gives a Beta posterior. You just add the counts.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 80,
+       "text": "Beta(α, β) + s of n  →  Beta(α + s, β + n − s)",
+       "sub": "same family: the update is addition",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The mean is a tug of war between pretend days and real days, and the width of the curve is the confidence. The prior's weight is a choice you state out loud.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 80,
+       "text": "0.40 ± 0.20 → 0.333 ± 0.118 → 0.311 ± 0.068",
+       "sub": "width = confidence · prior weight is a choice",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For an average, precisions add. The posterior mean is a precision-weighted average, always tighter than either source alone.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 80,
+       "text": "precision: prior + data",
+       "sub": "precision-weighted mean",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live slider, a calculator, and three practice rounds. And when no conjugate pair fits, the next lesson, MCMC, takes over. Thanks for watching.",
+     "speak": "The full lesson has a live slider, a calculator, and three practice rounds. And when no conjugate pair fits, the next lesson, M C M C, takes over. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: slider, calculator, practice rounds · next: MCMC",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+/**
+ * Desk Terminal, Macro tab: three institutional macro boards (HTML only; the numbers come from the pure cores).
+ *   totHtml     Terms of trade per commodity currency   (/api/tot-board,    js/termsOfTradeCore.js)      Markets & FX
+ *   fciHtml     Financial conditions by region          (/api/fci-board,    js/financialConditionsCore.js) Credit & liquidity
+ *   taylorHtml  Central-bank reaction function (Taylor) (/api/taylor-board, js/taylorRuleCore.js)        Rates & central banks (a fold)
+ * Each returns '' while its feed has not landed (never a spinner) and says so in its own card when the feed failed. Terminal tokens only
+ * (themeTokens.test.mjs forbids a hard-coded colour). Tables scroll inside their own box on a phone (.scroll).
+ */
+import { esc, fin } from './boardViz.js';
+
+const sg = (v, d = 1) => (!fin(v) ? '–' : `${+v > 0 ? '+' : +v < 0 ? '−' : ''}${Math.abs(+v).toFixed(d)}`);
+const nf = (v, d = 2) => (!fin(v) ? '–' : (+v).toFixed(d));
+const pc = v => (!fin(v) ? '–' : `${Math.round(+v * 100)}%`);
+const tone = (v, hot = 'dn', cool = 'up', band = 0.5) => (!fin(v) ? '' : +v > band ? hot : +v < -band ? cool : '');
+/** an inline text colour (the terminal has no global .gold text class): gold above +band, purple below -band */
+const ink = (v, band) => (!fin(v) ? '' : +v > band ? ' style="color:var(--gold)"' : +v < -band ? ' style="color:var(--pur2)"' : '');
+const failCard = (title, p) => `<div class="card"><div class="ch"><span class="lbl">${esc(title)}</span></div><p class="muted" style="font-size:12px">${esc(p?.error ?? 'did not load')}.</p></div>`;
+const S = 'font-size:12px';
+
+/** Two normalised series as one small drawing: the basket (purple) and the currency (gold). pts = [{tot, fx}]. */
+export function pairSpark(pts, { w = 120, h = 30 } = {}) {
+  const a = (pts ?? []).filter(p => fin(p.tot) && fin(p.fx)); if (a.length < 3) return '';
+  const all = a.flatMap(p => [p.tot, p.fx]), lo = Math.min(...all), hi = Math.max(...all), span = hi - lo || 1;
+  const x = i => ((i / (a.length - 1)) * (w - 4) + 2).toFixed(1), y = v => (2 + (1 - (v - lo) / span) * (h - 4)).toFixed(1);
+  const path = k => a.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p[k])}`).join('');
+  return `<svg class="bv-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="the basket and the currency, both as z-scores over three years"><path d="${path('tot')}" fill="none" stroke="var(--pur2)" stroke-width="1.5"/><path d="${path('fx')}" fill="none" stroke="var(--gold)" stroke-width="1.5"/></svg>`;
+}
+/** A one-series drawing (the FCI history). */
+function lineSpark(vals, { w = 110, h = 26 } = {}) {
+  const v = (vals ?? []).filter(fin); if (v.length < 3) return '';
+  const lo = Math.min(0, ...v), hi = Math.max(0, ...v), span = hi - lo || 1, x = i => ((i / (v.length - 1)) * (w - 4) + 2).toFixed(1), y = a => (2 + (1 - (a - lo) / span) * (h - 4)).toFixed(1);
+  return `<svg class="bv-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="the index over the last year, weekly"><line x1="2" x2="${w - 2}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line2)" stroke-dasharray="2 2"/><path d="${v.map((a, i) => `${i ? 'L' : 'M'}${x(i)},${y(a)}`).join('')}" fill="none" stroke="var(--pur2)" stroke-width="1.5"/></svg>`;
+}
+
+// ── 1. Terms of trade ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/** The weights tooltip for one currency: each part's fixed and renormalised weight, its series and last date; the source line. */
+export function weightsTip(r) {
+  const lines = (r.parts ?? []).map(p => p.held
+    ? `${p.label} ${p.w}% → ${Math.round(p.wNorm * 1000) / 10}% (${p.seriesLabel ?? ''}${p.lastDate ? `, last ${p.lastDate}` : ''})`
+    : `${p.label} ${p.w}%: no series (${p.why ?? 'not held'})`);
+  return [`${r.name ?? r.ccy} export basket, fixed weights → renormalised over the priced parts`, ...lines, `Source: ${r.source ?? ''}.`].join('\n');
+}
+export function totHtml(p) {
+  if (p === undefined) return '';
+  const title = 'Terms of trade: the commodity currencies against their export baskets';
+  if (!p?.ok) return failCard(title, p);
+  const rows = (p.rows ?? []).map(r => {
+    const tip = esc(weightsTip(r)), cov = `<span class="chip ${r.coverage >= 0.8 ? 'up' : r.coverage >= 0.6 ? 'gold' : 'dn'}" title="${tip}">${pc(r.coverage)}</span>`;
+    if (!r.ok) return `<tr><td title="${tip}"><b>${esc(r.ccy)}</b></td><td>${cov}</td><td colspan="9" class="muted" style="${S}">${esc(r.error ?? 'no reading')}</td></tr>`;
+    return `<tr><td title="${tip}"><b>${esc(r.ccy)}</b><div class="muted" style="font-size:10.5px">${esc(r.fxSym?.replace('_', '/') ?? '')}</div></td><td>${cov}${r.monthlyShare > 0 ? `<div class="muted" style="font-size:10.5px" title="the share of the priced basket that is a monthly IMF price (moves in steps)">${pc(r.monthlyShare)} monthly</div>` : ''}</td>
+<td class="n mono" title="100 on ${esc(r.from)}">${nf(r.index, 1)}</td><td class="n mono">${sg(r.chg1m)}%</td><td class="n mono">${sg(r.chg3m)}%</td><td class="n mono">${sg(r.chg12m)}%</td>
+<td class="n mono ${tone(r.z, 'up', 'dn', 1)}" title="against the trailing ${r.zWindow} sessions">${sg(r.z, 2)}</td><td class="n mono">${sg(r.corr60, 2)}</td><td class="n mono">${sg(r.corr250, 2)}</td>
+<td class="n mono"${ink(r.gapZ, 1)} title="currency z less basket z over the same three years: positive = the currency is rich against its basket">${sg(r.gapZ, 2)}</td><td>${pairSpark(r.spark)}</td></tr>`;
+  }).join('');
+  const nz = (p.rows ?? []).find(r => r.ccy === 'NZD'), dairy = nz?.parts?.find(x => /dairy/i.test(x.label) && !x.held);
+  return `<div class="card"><div class="ch"><span class="lbl">${esc(title)}</span><span class="r muted" style="${S}">${esc(p.today ?? '')} · daily</span></div>
+<div class="scroll"><table><thead><tr><th>Currency</th><th title="the share of the export basket (by its fixed weights) that we price; hover for the weights and their source">Coverage</th><th class="n">Index</th><th class="n">1m</th><th class="n">3m</th><th class="n">12m</th><th class="n" title="the index level against its own last three years">z 3y</th><th class="n" title="daily log changes of the basket and the currency (in US$), last 60 sessions">corr 60d</th><th class="n">corr 250d</th><th class="n" title="currency z less basket z: positive = the currency is rich against its basket">Gap</th><th><span style="color:var(--pur2)">basket</span> · <span style="color:var(--gold)">ccy</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="muted" style="${S};margin:6px 0 0">${esc(p.method ?? '')}${dairy ? ` NZD: ${esc(dairy.why)}, so ${pc(1 - nz.coverage)} of its basket is unpriced.` : ''} ${esc(p.caveat ?? '')} Gap: gold = the currency rich against its basket by more than one z, purple = cheap. Hover a currency or its coverage for the weights and their source.</p></div>`;
+}
+
+// ── 2. Financial conditions ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const PART_SHORT = { y2: '2y', y10: '10y', credit: 'Credit', equity: 'Equity', fx: 'FX', vol: 'Vol' };
+export function fciHtml(p) {
+  if (p === undefined) return '';
+  const title = 'Financial conditions by region (higher = tighter)';
+  if (!p?.ok) return failCard(title, p);
+  const keys = Object.keys(PART_SHORT);
+  const rows = (p.regions ?? []).map(r => {
+    const cells = keys.map(k => {
+      const x = (r.parts ?? []).find(q => q.key === k);
+      if (!x?.held) return `<td class="n muted" style="font-size:11px" title="${esc(x?.why ?? 'no series')}">no series</td>`;
+      const t = `${x.source}${x.asOf ? `; last ${x.asOf}` : ''}${fin(x.value) ? `; reading ${x.value}` : ''}; z ${sg(x.z, 2)}${x.why ? `; ${x.why}` : ''}`;
+      return `<td class="n mono ${x.inIndex ? tone(x.contribution, 'dn', 'up', 0.15) : 'muted'}" title="${esc(t)}">${x.inIndex ? sg(x.contribution, 2) : '–'}</td>`;
+    }).join('');
+    if (!r.ok) return `<tr><td><b>${esc(r.name ?? r.region)}</b></td><td colspan="${4 + keys.length}" class="muted" style="${S}">${esc(r.error ?? 'no reading')}</td></tr>`;
+    return `<tr><td><b>${esc(r.name)}</b><div class="muted" style="font-size:10.5px">${esc(r.asOf ?? '')}</div></td><td class="n mono ${tone(r.index, 'dn', 'up', 0.5)}" style="font-size:15px">${sg(r.index, 2)}</td><td class="n mono">${sg(r.chg1w, 2)}</td><td class="n mono">${sg(r.chg1m, 2)}</td><td class="n mono" title="parts held of six; ${r.partsInIndex} in today's index">${r.partsInIndex}/6</td>${cells}<td>${lineSpark((r.history ?? []).map(h => h.v))}</td></tr>`;
+  }).join('');
+  return `<div class="card"><div class="ch"><span class="lbl">${esc(title)}</span><span class="r muted" style="${S}">z-scores against three years · daily</span></div>
+<div class="scroll"><table><thead><tr><th>Region</th><th class="n">Index</th><th class="n">1w</th><th class="n">1m</th><th class="n" title="parts in the index of the six">Parts</th>${keys.map(k => `<th class="n" title="contribution to the index (its z divided by the parts in the index); hover a cell for the series and its date">${PART_SHORT[k]}</th>`).join('')}<th>1 year</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="muted" style="${S};margin:6px 0 0"><b>How it is built.</b> ${esc(p.method ?? '')} Red = tighter than usual, green = easier. ${esc(p.caveat ?? '')}</p></div>`;
+}
+
+// ── 3. Taylor rule ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/** The fold's one-line title: the banks whose rule sits well above / below their policy rate. */
+export function taylorSummary(p) {
+  const base = 'Taylor rule (rule of thumb): rule vs policy vs market';
+  if (!p?.ok) return base;
+  const ok = (p.rows ?? []).filter(r => fin(r.ruleLessPolicyBp));
+  if (!ok.length) return base;
+  const up = ok.filter(r => r.ruleLessPolicyBp >= 50).map(r => r.bank), dn = ok.filter(r => r.ruleLessPolicyBp <= -50).map(r => r.bank);
+  return `${base} · rule above policy by 50bp+: ${up.length ? up.join(', ') : 'none'} · below: ${dn.length ? dn.join(', ') : 'none'} (${ok.length} of ${p.of ?? ok.length} banks)`;
+}
+export function taylorHtml(p) {
+  if (p === undefined) return '';
+  const title = 'Central-bank reaction function: a Taylor rule of thumb';
+  if (!p?.ok) return failCard(title, p);
+  const bp = v => (!fin(v) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}bp`);
+  const rows = (p.rows ?? []).map(r => {
+    const i = r.inputs ?? {}, t = r.terms ?? {};
+    const inf = i.infl ? `<span title="${esc(i.infl.measure ?? '')}">${nf(i.infl.value, 1)}%</span> <span class="muted" style="font-size:10.5px">${esc(i.infl.date ?? '')}</span>` : '<span class="muted">no series</span>';
+    const un = i.unemp ? `${nf(i.unemp.value, 1)}% <span class="muted" style="font-size:10.5px">${esc(i.unemp.date ?? '')}</span>` : '<span class="muted">no series</span>';
+    const pol = i.policy ? `<span title="${esc(`${i.policy.source ?? ''}, as of ${i.policy.asOf ?? ''}`)}">${nf(i.policy.rate, 2)}</span>` : '–';
+    const mk = i.market ? `<span title="${esc(`${i.market.source ?? ''}, contract month ${i.market.month ?? ''}, pulled ${i.market.asOf ?? ''}`)}">${nf(i.market.rate, 2)}</span>` : `<span class="muted" style="font-size:11px" title="${esc(r.marketWhy ?? '')}">pending</span>`;
+    const terms = r.ok ? `${nf(t.rStar, 2)} + ${nf(t.infl, 1)} ${sg(t.inflGapTerm, 2)} ${sg(t.gapTerm, 2)}` : esc(`needs ${r.missing.join(', ')}`);
+    return `<tr title="${esc(r.notes ?? '')}"><td><b>${esc(r.bank)}</b> <span class="muted" style="font-size:10.5px">${esc(r.ccy)}</span></td><td class="n mono" style="font-size:14px">${r.ok ? nf(r.rule, 2) : '–'}</td><td class="n mono">${pol}</td><td class="n mono"${ink(r.ruleLessPolicyBp, 49)}>${bp(r.ruleLessPolicyBp)}</td><td class="n mono">${mk}</td><td class="n mono">${bp(r.marketLessPolicyBp)}</td><td class="mono" style="white-space:nowrap">${inf}</td><td class="n mono muted">${nf(i.target, 1)}</td><td class="mono" style="white-space:nowrap">${un}</td><td class="n mono muted">${nf(i.uStar, 2)}</td><td class="mono muted" style="font-size:11px;white-space:nowrap">${terms}</td></tr>`;
+  }).join('');
+  return `<div class="card"><div class="ch"><span class="lbl">${esc(title)}</span><span class="r"><span class="chip gold">rule of thumb</span></span></div>
+<div class="scroll"><table><thead><tr><th>Bank</th><th class="n" title="r* + π + 0.5(π − π*) + 0.5 × gap">Rule</th><th class="n">Policy</th><th class="n">Rule − policy</th><th class="n" title="what the short-rate futures price about 12 months ahead (cb-expectations m12 contract)">Market 12m</th><th class="n">Market − policy</th><th title="latest CPI y/y held, with its date">π</th><th class="n">π*</th><th title="latest unemployment rate held, with its date">u</th><th class="n" title="natural rate of unemployment: a stated constant">u*</th><th title="r* + π + 0.5(π − π*) + 0.5 × gap">r* + π + infl. gap + output gap</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="muted" style="${S};margin:6px 0 0"><b>${esc(p.formula ?? '')}.</b> Gold = the rule sits 50bp or more above the policy rate (policy easy against the rule), purple = 50bp or more below. r* (neutral real rate) and u* are stated constants per bank in js/taylorRuleCore.js; hover a row for what each is and where it comes from. ${esc(p.caveat ?? '')}${p.marketAsOf ? ` Market column: the futures pull of ${esc(p.marketAsOf)}.` : ''}</p></div>`;
+}

@@ -1,0 +1,3330 @@
+{
+ "slug": "institutional-avellaneda-stoikov",
+ "title": "Avellaneda-Stoikov market making, from scratch",
+ "lesson": "lessons/institutional-avellaneda-stoikov.html",
+ "minutes": 18,
+ "blurb": "Why a market maker holding inventory quotes around a shifted price, not the mid: the reservation price, the two-part spread, and the skew that walks you back to flat.",
+ "sources": [
+  "lessons/institutional-avellaneda-stoikov.html",
+  "js/deskEvidence.js: none (no ledger entry; lesson status CONCEPT)"
+ ],
+ "scenes": [
+  {
+   "title": "The bookshop with too many copies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a secondhand bookshop that buys and sells the same book. It offers a lower price to anyone selling a copy, and a higher price to anyone buying one. The shop keeps the gap.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a bookshop that buys and sells",
+       "size": 28
+      },
+      {
+       "icon": "shop",
+       "name": "house",
+       "x": 330,
+       "y": 70,
+       "s": 1.3,
+       "label": "the shop",
+       "tone": "blue"
+      },
+      {
+       "box": "buy",
+       "x": 30,
+       "y": 110,
+       "w": 290,
+       "h": 76,
+       "text": "we buy at 2",
+       "sub": "from sellers",
+       "tone": "blue"
+      },
+      {
+       "box": "sell",
+       "x": 475,
+       "y": 110,
+       "w": 295,
+       "h": 76,
+       "text": "we sell at 3",
+       "sub": "to buyers",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose forty unsold copies are already sitting on the shelf. Someone walks in wanting to sell a forty-first. Would a sensible owner offer the same price as usual? Pause and decide.",
+     "ask": {
+      "q": "The shop already holds forty unsold copies. Does it keep the same buy and sell prices?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "icon": "pile",
+       "name": "scroll",
+       "x": 360,
+       "y": 250,
+       "s": 0.8,
+       "label": "40 copies on the shelf",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No. They'd cut the buy price, because they don't want even more. And they'd sweeten the sell price a little, to finally shift some of the pile.",
+     "do": [
+      {
+       "sub": "buy",
+       "text": "pay less: don't want more"
+      },
+      {
+       "pulse": "buy"
+      },
+      {
+       "sub": "sell",
+       "text": "sell cheaper: shift the pile"
+      },
+      {
+       "pulse": "sell"
+      }
+     ]
+    },
+    {
+     "say": "Notice that the book's real value didn't change at all. Only the shop's own position did. And that alone is reason enough to shade both prices.",
+     "do": [
+      {
+       "note": "key",
+       "x": 400,
+       "y": 420,
+       "text": "same book, new position → shade both prices",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Every fill leaves a position",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A market maker does the same job with a security instead of books. They post a bid, the price they'll pay you, and an ask, the price they'll sell at. The gap is the spread, and halfway between sits the mid-price. We met all this in the market microstructure class.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a market maker",
+       "size": 28
+      },
+      {
+       "box": "bid",
+       "x": 90,
+       "y": 90,
+       "w": 240,
+       "h": 76,
+       "text": "bid",
+       "sub": "what they pay you",
+       "tone": "blue"
+      },
+      {
+       "box": "ask",
+       "x": 470,
+       "y": 90,
+       "w": 240,
+       "h": 76,
+       "text": "ask",
+       "sub": "what they sell at",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "bid",
+        "ask"
+       ],
+       "label": "the spread",
+       "tone": "amber",
+       "id": "spa"
+      }
+     ]
+    },
+    {
+     "say": "Here's the catch. Fills rarely arrive in neat pairs. If someone sells into your bid, you are suddenly long. That holding is called inventory, and it's a bet on direction you're now carrying, whether you wanted one or not.",
+     "do": [
+      {
+       "box": "inv",
+       "x": 200,
+       "y": 220,
+       "w": 400,
+       "h": 80,
+       "text": "a sell hits your bid",
+       "sub": "now you're long 1 unit",
+       "tone": "red"
+      },
+      {
+       "note": "bet",
+       "x": 400,
+       "y": 360,
+       "text": "inventory = a bet you didn't choose",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose the market maker always quotes the same distance either side of the mid. Same gap, both sides, whatever they hold.",
+     "do": [
+      {
+       "hide": "bid"
+      },
+      {
+       "hide": "ask"
+      },
+      {
+       "hide": "spa"
+      },
+      {
+       "hide": "inv"
+      },
+      {
+       "hide": "bet"
+      },
+      {
+       "hide": "ttl"
+      },
+      {
+       "note": "ttl2",
+       "x": 400,
+       "y": 40,
+       "text": "same distance, both sides, forever",
+       "size": 28
+      },
+      {
+       "chart": "rc",
+       "x": 60,
+       "y": 80,
+       "w": 450,
+       "h": 330,
+       "title": "inventory after each fill",
+       "xd": [
+        0.4,
+        6.6
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "A wave of real sellers comes through. Sell, sell, sell. Every fill lands on the bid, and every fill adds one more unit.",
+     "do": [
+      {
+       "bars": "rb",
+       "chart": "rc",
+       "data": [
+        [
+         1,
+         1,
+         "1",
+         "red"
+        ],
+        [
+         2,
+         2,
+         "2",
+         "red"
+        ],
+        [
+         3,
+         3,
+         "3",
+         "red"
+        ],
+        [
+         4,
+         4,
+         "4",
+         "red"
+        ],
+        [
+         5,
+         5,
+         "5",
+         "red"
+        ],
+        [
+         6,
+         6,
+         "6",
+         "red"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Nothing in a symmetric quote discourages the next seller. So the position just keeps growing. A runaway position, with no internal brake.",
+     "do": [
+      {
+       "box": "rw",
+       "x": 540,
+       "y": 130,
+       "w": 230,
+       "h": 110,
+       "text": "no brake",
+       "sub": "keeps buying",
+       "tone": "red",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Avellaneda and Stoikov's 2008 paper asks the obvious next question. If you're holding some inventory, how should that change where you quote? Not just how eagerly, but where.",
+     "do": [
+      {
+       "box": "qq",
+       "x": 540,
+       "y": 270,
+       "w": 230,
+       "h": 110,
+       "text": "so where\nshould I quote?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Dealers had always shaded their quotes when they were long or short. And Ho and Stoll's 1981 dealer model explained why.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 86,
+       "text": "dealers shade by hand",
+       "sub": "Ho & Stoll, 1981",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What an electronic market maker lacked was a rule a machine could run every few milliseconds. Given my inventory, the volatility, and how fast fills dry up away from the mid, exactly where should my quotes sit?",
+     "do": [
+      {
+       "box": "h2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 86,
+       "text": "a rule a machine can run",
+       "sub": "every few milliseconds",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Marco Avellaneda and Sasha Stoikov gave that answer in closed form, in 2008, just as trading was moving onto fully electronic order books.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 140,
+       "y": 200,
+       "w": 520,
+       "h": 80,
+       "text": "Avellaneda & Stoikov, 2008",
+       "sub": "a closed-form answer",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Later, Guéant, Lehalle and Fernandez-Tapia added hard inventory limits, in 2013. And a 2015 textbook by Cartea, Jaimungal and Penalva made it the standard teaching model.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 40,
+       "y": 310,
+       "w": 340,
+       "h": 86,
+       "text": "inventory limits, 2013",
+       "sub": "Guéant, Lehalle & Fernandez-Tapia",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "h5",
+       "x": 420,
+       "y": 310,
+       "w": 340,
+       "h": 86,
+       "text": "the teaching model",
+       "sub": "Cartea, Jaimungal, Penalva 2015",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Setting the stage",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every model needs a starting picture. Here, the mid-price just wanders at random. No drift, no pull back to anywhere. Just jostling.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the set-up",
+       "size": 28
+      },
+      {
+       "eq": "bm",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "ds",
+         "ds"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "σ",
+         "s",
+         "amber",
+         true
+        ],
+        [
+         " dW",
+         "w",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "D W is a tiny random shock, the Brownian motion from the Ito's lemma class. Sigma scales how big the shocks are. It's the volatility.",
+     "do": [
+      {
+       "reveal": "bm",
+       "part": [
+        "s",
+        "w"
+       ]
+      },
+      {
+       "hl": "bm",
+       "part": [
+        "s"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 185,
+       "text": "σ = volatility: size of each random shock",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If you know the Ornstein-Uhlenbeck model, this is that model with the rubber band removed. Same sigma, no pull back to a mean.",
+     "do": [
+      {
+       "hl": "bm"
+      },
+      {
+       "note": "ou",
+       "x": 400,
+       "y": 225,
+       "text": "a mean-reverting model with no rubber band",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Second piece: how much does the market maker dislike risk? That's a number called gamma, the risk aversion. A bigger gamma means a market maker who hates swings in their final wealth, and wants more pay for carrying any position.",
+     "do": [
+      {
+       "box": "ga",
+       "x": 150,
+       "y": 270,
+       "w": 500,
+       "h": 80,
+       "text": "γ = risk aversion",
+       "sub": "bigger γ: hates risk more, wants more pay",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The paper solves for the best quotes with heavy machinery, which the lesson skips. What matters is the result: two formulas. Where to centre the quotes, and how wide to make them.",
+     "do": [
+      {
+       "note": "two",
+       "x": 400,
+       "y": 400,
+       "text": "two answers: where to centre · how wide",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The reservation price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The central idea is the reservation price, called r. It's where the market maker actually centres their quotes. Start where a symmetric quoter does: right on the mid, s.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the reservation price",
+       "size": 28
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 140,
+       "size": 40,
+       "parts": [
+        [
+         "r",
+         "r",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "s",
+         "s",
+         "blue"
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "q",
+         "q",
+         null,
+         true
+        ],
+        [
+         " γ",
+         "g",
+         null,
+         true
+        ],
+        [
+         " σ²",
+         "v",
+         null,
+         true
+        ],
+        [
+         " (T − t)",
+         "t",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "s",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now shift it. Subtract q, your current inventory. Q is signed. Positive if you're long, negative if you're short, zero if you're flat.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "m",
+        "q"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "q",
+       "tone": "amber"
+      },
+      {
+       "box": "bq",
+       "x": 30,
+       "y": 220,
+       "w": 240,
+       "h": 80,
+       "text": "q",
+       "sub": "+ long, − short",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Multiply by gamma, your risk aversion. And by sigma squared, the variance: how jumpy the price is.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "g",
+        "v"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": [
+        "g",
+        "v"
+       ],
+       "tone": "purple"
+      },
+      {
+       "box": "bg",
+       "x": 280,
+       "y": 220,
+       "w": 240,
+       "h": 80,
+       "text": "γ σ²",
+       "sub": "risk × variance",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "And by T minus t, the time left until the session ends. More time left is more time for your inventory to move against you.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": "t"
+      },
+      {
+       "hl": "r",
+       "part": "t",
+       "tone": "blue"
+      },
+      {
+       "box": "bt",
+       "x": 530,
+       "y": 220,
+       "w": 240,
+       "h": 80,
+       "text": "T − t",
+       "sub": "time left",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Hold more, fear risk more, face a jumpier market, or have longer to go, and the shift gets bigger. And r equals the mid only when you're flat, or the clock has run out.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "note": "eqs",
+       "x": 400,
+       "y": 360,
+       "text": "r = s only when q = 0 or T − t = 0",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which way does it shift?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the first test. A market maker is long: q is positive. Does the reservation price sit above the mid, or below it? And why would that push the inventory back toward flat? Pause and decide.",
+     "ask": {
+      "q": "A market maker is long (q > 0). Is r above or below the mid, and why does that push inventory back toward flat?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "long: above or below the mid?",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Below. With q positive, you subtract a positive amount, so r is less than s.",
+     "do": [
+      {
+       "line": "midl",
+       "points": [
+        [
+         80,
+         201.5
+        ],
+        [
+         720,
+         201.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "note": "midn",
+       "x": 90,
+       "y": 191.5,
+       "text": "mid s",
+       "size": 20,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "line": "rl",
+       "points": [
+        [
+         80,
+         298.5
+        ],
+        [
+         720,
+         298.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "rn",
+       "x": 90,
+       "y": 288.5,
+       "text": "r (long)",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Now centre both quotes on that lower r. The ask, above r, ends up closer to the mid than usual. More attractive to a buyer. Every buyer takes some of your position off you.",
+     "do": [
+      {
+       "line": "ak",
+       "points": [
+        [
+         380,
+         225.7
+        ],
+        [
+         460,
+         225.7
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "note": "akn",
+       "x": 470,
+       "y": 232.7,
+       "text": "ask: closer to mid → sells",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The bid, below r, ends up further from the mid than usual. Less attractive to a seller. So you're less likely to get even longer.",
+     "do": [
+      {
+       "line": "bd",
+       "points": [
+        [
+         380,
+         371.3
+        ],
+        [
+         460,
+         371.3
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "note": "bdn",
+       "x": 470,
+       "y": 378.3,
+       "text": "bid: further away → buys less",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Short inventory is the exact mirror image. R sits above the mid, the bid becomes the attractive side, and you buy back toward flat. Either way, the shift always points toward flat.",
+     "do": [
+      {
+       "note": "flat",
+       "x": 400,
+       "y": 432,
+       "text": "the shift always points toward flat",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A price, not a forecast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This sign is easy to get backward. It's tempting to think: I'm long, so I must expect the price to rise, so my price should be higher.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "read the sign carefully",
+       "size": 28
+      },
+      {
+       "box": "wr",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 76,
+       "text": "\"I'm long, so my price should be higher\"",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "cross": "wr"
+      }
+     ]
+    },
+    {
+     "say": "But the reservation price isn't a forecast of where the market is going. It's the price at which you'd be indifferent between your current position and one more unit. That's why it's also called the indifference price.",
+     "do": [
+      {
+       "box": "rt",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 86,
+       "text": "r = your indifference price",
+       "sub": "not a guess about direction",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Back to stickers. If you already hold far too many dinosaur stickers, would you pay the same for one more as a friend who has none? No. You'd only take one more if it were cheaper than usual.",
+     "do": [
+      {
+       "icon": "st",
+       "name": "pawn",
+       "x": 90,
+       "y": 290,
+       "s": 0.95,
+       "label": "too many stickers",
+       "tone": "amber"
+      },
+      {
+       "box": "ch",
+       "x": 280,
+       "y": 300,
+       "w": 460,
+       "h": 80,
+       "text": "\"only if it's cheaper\"",
+       "sub": "that cheaper price is r",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Nothing about stickers changed. You just already have plenty. That honest lower price is the reservation price.",
+     "do": [
+      {
+       "pulse": "ch"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How wide: the first part",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That's where to centre. Now, how wide? Delta b is how far the bid sits below r. Delta a is how far the ask sits above r. Their sum is the total spread.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the optimal spread",
+       "size": 28
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 130,
+       "size": 30,
+       "parts": [
+        [
+         "δb + δa",
+         "l",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "γ σ² (T − t)",
+         "i",
+         "amber",
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "(2/γ) ln(1 + γ/k)",
+         "m",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 185,
+       "text": "measured from r, not from the mid",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The spread has two parts that answer different questions. The first is gamma, times sigma squared, times the time left.",
+     "do": [
+      {
+       "reveal": "d",
+       "part": "i"
+      },
+      {
+       "hl": "d",
+       "part": "i",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This is the inventory-risk part. It asks: how much extra margin do I need, just for the risk of holding any position, for the time I have left?",
+     "do": [
+      {
+       "box": "ir",
+       "x": 60,
+       "y": 225,
+       "w": 680,
+       "h": 90,
+       "text": "inventory risk: γ σ² (T − t)",
+       "sub": "pay for holding risk over the time left",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "It grows with risk aversion, with variance, and with time remaining. And it has nothing to do with getting filled. It's pure pay for risk.",
+     "do": [
+      {
+       "note": "gr",
+       "x": 400,
+       "y": 360,
+       "text": "grows with γ, σ², and time left",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How wide: the second part",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second part needs a picture of how quotes get filled. The further your quote sits from the mid, the less often anyone trades with it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "fills dry up with distance",
+       "size": 28
+      },
+      {
+       "chart": "fl",
+       "x": 40,
+       "y": 70,
+       "w": 420,
+       "h": 300,
+       "title": "how often a quote gets filled",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "½A"
+        ],
+        [
+         1,
+         "A"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "at the touch"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "The lesson models that as lambda equals A, times e to the minus k delta. A is the fill rate right at the touch. K is how fast it falls away.",
+     "do": [
+      {
+       "series": "lc",
+       "chart": "fl",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.05,
+         0.9277
+        ],
+        [
+         0.1,
+         0.8607
+        ],
+        [
+         0.15,
+         0.7985
+        ],
+        [
+         0.2,
+         0.7408
+        ],
+        [
+         0.25,
+         0.6873
+        ],
+        [
+         0.3,
+         0.6376
+        ],
+        [
+         0.35,
+         0.5916
+        ],
+        [
+         0.4,
+         0.5488
+        ],
+        [
+         0.45,
+         0.5092
+        ],
+        [
+         0.5,
+         0.4724
+        ],
+        [
+         0.55,
+         0.4382
+        ],
+        [
+         0.6,
+         0.4066
+        ],
+        [
+         0.65,
+         0.3772
+        ],
+        [
+         0.7,
+         0.3499
+        ],
+        [
+         0.75,
+         0.3247
+        ],
+        [
+         0.8,
+         0.3012
+        ],
+        [
+         0.85,
+         0.2794
+        ],
+        [
+         0.9,
+         0.2592
+        ],
+        [
+         0.95,
+         0.2405
+        ],
+        [
+         1.0,
+         0.2231
+        ],
+        [
+         1.05,
+         0.207
+        ],
+        [
+         1.1,
+         0.192
+        ],
+        [
+         1.15,
+         0.1782
+        ],
+        [
+         1.2,
+         0.1653
+        ],
+        [
+         1.25,
+         0.1534
+        ],
+        [
+         1.3,
+         0.1423
+        ],
+        [
+         1.35,
+         0.132
+        ],
+        [
+         1.4,
+         0.1225
+        ],
+        [
+         1.45,
+         0.1136
+        ],
+        [
+         1.5,
+         0.1054
+        ],
+        [
+         1.55,
+         0.0978
+        ],
+        [
+         1.6,
+         0.0907
+        ],
+        [
+         1.65,
+         0.0842
+        ],
+        [
+         1.7,
+         0.0781
+        ],
+        [
+         1.75,
+         0.0724
+        ],
+        [
+         1.8,
+         0.0672
+        ],
+        [
+         1.85,
+         0.0623
+        ],
+        [
+         1.9,
+         0.0578
+        ],
+        [
+         1.95,
+         0.0537
+        ],
+        [
+         2.0,
+         0.0498
+        ],
+        [
+         2.05,
+         0.0462
+        ],
+        [
+         2.1,
+         0.0429
+        ],
+        [
+         2.15,
+         0.0398
+        ],
+        [
+         2.2,
+         0.0369
+        ],
+        [
+         2.25,
+         0.0342
+        ],
+        [
+         2.3,
+         0.0317
+        ],
+        [
+         2.35,
+         0.0295
+        ],
+        [
+         2.4,
+         0.0273
+        ],
+        [
+         2.45,
+         0.0253
+        ],
+        [
+         2.5,
+         0.0235
+        ],
+        [
+         2.55,
+         0.0218
+        ],
+        [
+         2.6,
+         0.0202
+        ],
+        [
+         2.65,
+         0.0188
+        ],
+        [
+         2.7,
+         0.0174
+        ],
+        [
+         2.75,
+         0.0162
+        ],
+        [
+         2.8,
+         0.015
+        ],
+        [
+         2.85,
+         0.0139
+        ],
+        [
+         2.9,
+         0.0129
+        ],
+        [
+         2.95,
+         0.012
+        ],
+        [
+         3.0,
+         0.0111
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "width": 3
+      },
+      {
+       "eq": "la",
+       "x": 625,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "λ(δ) = A·e^(",
+         "a"
+        ],
+        [
+         "−kδ",
+         "k",
+         "amber"
+        ],
+        [
+         ")",
+         "c"
+        ]
+       ]
+      },
+      {
+       "box": "kb",
+       "x": 476,
+       "y": 140,
+       "w": 294,
+       "h": 80,
+       "text": "big k",
+       "sub": "price-sensitive traders",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Quote further out and you earn more per fill, but get filled less often. The second part of the spread balances those two forces.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 476,
+       "y": 240,
+       "w": 294,
+       "h": 80,
+       "text": "further out:",
+       "sub": "more per fill, fewer fills",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That's two over gamma, times the log of one plus gamma over k. The market-making profit part. For a market maker who doesn't mind risk at all, it becomes simply two over k.",
+     "do": [
+      {
+       "eq": "pt",
+       "x": 400,
+       "y": 400,
+       "size": 28,
+       "parts": [
+        [
+         "profit part: (2/γ) ln(1 + γ/k)",
+         "a",
+         "green"
+        ],
+        [
+         "   → 2/k as γ → 0",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The width ignores inventory",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the two parts together. And here's a question people often get wrong. When you're long, does the spread get wider? Pause and check the formula.",
+     "ask": {
+      "q": "Look at the spread formula. When you're long, does the spread get wider?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "does inventory widen the spread?",
+       "size": 28
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 130,
+       "size": 30,
+       "parts": [
+        [
+         "δb + δa",
+         "l",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "γ σ² (T − t)",
+         "i",
+         "amber"
+        ],
+        [
+         " + ",
+         "p",
+         null
+        ],
+        [
+         "(2/γ) ln(1 + γ/k)",
+         "m",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "No. Look for q. It isn't there. Neither part contains inventory. However much you hold, the window stays exactly the same width.",
+     "do": [
+      {
+       "hl": "d",
+       "part": [
+        "i",
+        "m"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "noq",
+       "x": 400,
+       "y": 200,
+       "text": "no q anywhere in the width",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What inventory changes is only where that fixed window sits. Skew is a re-centring, not a widening of one side.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "box": "rc",
+       "x": 120,
+       "y": 240,
+       "w": 560,
+       "h": 80,
+       "text": "inventory moves the window, not its width",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "And notice: gamma sigma squared T minus t appears twice. Once as the shift per unit of inventory, and once as the inventory-risk part of the spread. Both come from the same step in the paper. The cost of holding one more unit is priced the same wherever it shows up.",
+     "do": [
+      {
+       "box": "tw",
+       "x": 120,
+       "y": 340,
+       "w": 560,
+       "h": 80,
+       "text": "γ σ² (T − t) shows up twice",
+       "sub": "shift per unit · inventory-risk part",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the shift",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run the lesson's example. The mid is 100.00. The market maker is long 5 units. Risk aversion is 0.1. Volatility is 2, so the variance is 4. Half the session is left. And k is 1.5.",
+     "speak": "Let's run the lesson's example. The mid is one hundred. The market maker is long 5 units. Risk aversion is nought point one. Volatility is 2, so the variance is 4. Half the session is left. And k is one point five.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "long 5 units, halfway through",
+       "size": 28
+      },
+      {
+       "box": "in",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 70,
+       "text": "s = 100 · q = +5 · γ = 0.1 · σ = 2 · T − t = 0.5 · k = 1.5",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "These are round, illustrative numbers in generic price units. Not any real instrument.",
+     "do": [
+      {
+       "note": "il",
+       "x": 400,
+       "y": 170,
+       "text": "illustrative numbers, generic price units",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Step one, the shift. 5, times 0.1, times 4, times 0.5. That's exactly 1.00.",
+     "speak": "Step one, the shift. 5, times nought point one, times 4, times nought point five. That's exactly one.",
+     "do": [
+      {
+       "eq": "sh",
+       "x": 400,
+       "y": 230,
+       "size": 34,
+       "parts": [
+        [
+         "shift = ",
+         "l"
+        ],
+        [
+         "5 × 0.1 × 4 × 0.5",
+         "a",
+         "amber"
+        ],
+        [
+         " = 1.00",
+         "v",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "sh",
+       "part": "v"
+      }
+     ]
+    },
+    {
+     "say": "Step two, the reservation price. 100.00 minus 1.00 is 99.00. Being long pulled the centre a full point below the mid.",
+     "speak": "Step two, the reservation price. one hundred minus one is ninety-nine. Being long pulled the centre a full point below the mid.",
+     "do": [
+      {
+       "eq": "rr",
+       "x": 400,
+       "y": 310,
+       "size": 34,
+       "parts": [
+        [
+         "r = 100.00 − 1.00 = ",
+         "l"
+        ],
+        [
+         "99.00",
+         "v",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "fp",
+       "x": 400,
+       "y": 380,
+       "text": "a full point below the mid",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the quotes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three, the two spread parts. Inventory risk: 0.1 times 4 times 0.5, which is 0.20. The profit part: 20 times the log of 1.0667, about 1.2908.",
+     "speak": "Step three, the two spread parts. Inventory risk: nought point one times 4 times nought point five, which is nought point two nought. The profit part: 20 times the log of one point nought six six seven, about one point two nine nought eight.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the spread, then the quotes",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 76,
+       "text": "inventory risk",
+       "sub": "0.1 × 4 × 0.5 = 0.20",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 76,
+       "text": "profit part",
+       "sub": "20 × ln(1.0667) ≈ 1.2908",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Step four, add them. The total spread is about 1.4908. Half of it, 0.7454, goes on each side of r.",
+     "speak": "Step four, add them. The total spread is about one point four nine nought eight. Half of it, nought point seven four five four, goes on each side of r.",
+     "do": [
+      {
+       "eq": "tot",
+       "x": 400,
+       "y": 190,
+       "size": 30,
+       "parts": [
+        [
+         "spread ≈ 1.4908",
+         "a",
+         "blue"
+        ],
+        [
+         "  ·  half = 0.7454",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step five, the quotes. Bid is 99.00 minus 0.7454, about 98.2546. Ask is 99.00 plus 0.7454, about 99.7454.",
+     "speak": "Step five, the quotes. Bid is ninety-nine minus nought point seven four five four, about ninety-eight point two five four six. Ask is ninety-nine plus nought point seven four five four, about ninety-nine point seven four five four.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 120,
+       "y": 240,
+       "w": 560,
+       "h": 76,
+       "text": "bid ≈ 98.2546 · ask ≈ 99.7454",
+       "sub": "centred on r = 99.00",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "A symmetric quoter, ignoring inventory, would sit at about 99.2546 and 100.7454. The inventory-aware quotes are a full point cheaper on both sides. Selling is easier, buying more is harder.",
+     "speak": "A symmetric quoter, ignoring inventory, would sit at about ninety-nine point two five four six and one hundred point seven four five four. The inventory-aware quotes are a full point cheaper on both sides. Selling is easier, buying more is harder.",
+     "do": [
+      {
+       "box": "q0",
+       "x": 120,
+       "y": 335,
+       "w": 560,
+       "h": 76,
+       "text": "symmetric: 99.2546 · 100.7454",
+       "sub": "a full point higher on both sides",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole idea in one picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the whole idea in one picture. On the left, the symmetric quotes, around the mid of 100.00. Bid near 99.25, ask near 100.75.",
+     "speak": "Here is the whole idea in one picture. On the left, the symmetric quotes, around the mid of one hundred. Bid near ninety-nine point two five, ask near one hundred point seven five.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "same width, moved onto r",
+       "size": 28
+      },
+      {
+       "line": "midl",
+       "points": [
+        [
+         60,
+         201.5
+        ],
+        [
+         740,
+         201.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "note": "midn",
+       "x": 400,
+       "y": 193.5,
+       "text": "mid 100.00",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "line": "s_a",
+       "points": [
+        [
+         130,
+         128.7
+        ],
+        [
+         230,
+         128.7
+        ]
+       ],
+       "tone": null,
+       "width": 4
+      },
+      {
+       "note": "s_an",
+       "x": 245,
+       "y": 135.7,
+       "text": "ask 100.75",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "line": "s_b",
+       "points": [
+        [
+         130,
+         274.3
+        ],
+        [
+         230,
+         274.3
+        ]
+       ],
+       "tone": null,
+       "width": 4
+      },
+      {
+       "note": "s_bn",
+       "x": 245,
+       "y": 281.3,
+       "text": "bid 99.25",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "line": "s_w",
+       "points": [
+        [
+         180,
+         128.7
+        ],
+        [
+         180,
+         274.3
+        ]
+       ],
+       "tone": null,
+       "width": 2
+      },
+      {
+       "note": "s_t",
+       "x": 180,
+       "y": 432,
+       "text": "symmetric",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "On the right, long 5 units. The same window, the same width of 1.4908, slid down a full point onto r at 99.00. Bid near 98.25, ask near 99.75.",
+     "speak": "On the right, long 5 units. The same window, the same width of one point four nine nought eight, slid down a full point onto r at ninety-nine. Bid near ninety-eight point two five, ask near ninety-nine point seven five.",
+     "do": [
+      {
+       "line": "r_r",
+       "points": [
+        [
+         470,
+         298.5
+        ],
+        [
+         570,
+         298.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "note": "r_rn",
+       "x": 585,
+       "y": 305.5,
+       "text": "r = 99.00",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      },
+      {
+       "line": "r_a",
+       "points": [
+        [
+         470,
+         225.7
+        ],
+        [
+         570,
+         225.7
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "note": "r_an",
+       "x": 585,
+       "y": 232.7,
+       "text": "ask 99.75",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "line": "r_b",
+       "points": [
+        [
+         470,
+         371.3
+        ],
+        [
+         570,
+         371.3
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "note": "r_bn",
+       "x": 585,
+       "y": 378.3,
+       "text": "bid 98.25",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "line": "r_w",
+       "points": [
+        [
+         520,
+         225.7
+        ],
+        [
+         520,
+         371.3
+        ]
+       ],
+       "tone": "amber",
+       "width": 2
+      },
+      {
+       "note": "r_t",
+       "x": 520,
+       "y": 432,
+       "text": "long 5 units",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Holding inventory moves where you quote, not how wide. The ask comes closer to the mid so the position sells down. The bid moves away so it stops growing.",
+     "do": [
+      {
+       "pulse": "r_a"
+      },
+      {
+       "pulse": "r_b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The mirror: short 5 units",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now flip it. Same numbers, but the flow went the other way, and you're short 5 units. Q is minus 5. Where is the reservation price? Pause and work it out.",
+     "ask": {
+      "q": "Same numbers, but short 5 units (q = −5). Where is r, and which quote becomes more attractive?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "short 5 instead of long 5",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "101.00. The shift is minus 5 times 0.1 times 4 times 0.5, which is minus 1.00. And 100 minus minus 1.00 is 101.00.",
+     "speak": "one hundred and one. The shift is minus 5 times nought point one times 4 times nought point five, which is minus one. And 100 minus minus one is one hundred and one.",
+     "do": [
+      {
+       "eq": "sr",
+       "x": 400,
+       "y": 120,
+       "size": 32,
+       "parts": [
+        [
+         "r = 100 − (−5)(0.1)(4)(0.5) = ",
+         "l"
+        ],
+        [
+         "101.00",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The quotes become about 100.2546 bid and 101.7454 ask. Both a point above the mid-centred quotes. And the width is still 1.4908.",
+     "speak": "The quotes become about one hundred point two five four six bid and one hundred and one point seven four five four ask. Both a point above the mid-centred quotes. And the width is still one point four nine nought eight.",
+     "do": [
+      {
+       "box": "sq",
+       "x": 140,
+       "y": 170,
+       "w": 520,
+       "h": 80,
+       "text": "bid ≈ 100.2546 · ask ≈ 101.7454",
+       "sub": "width still 1.4908",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Now the bid sits closer to the mid, so it's the attractive side for a seller. Each fill on the bid buys back some of the short position. Back toward flat again.",
+     "do": [
+      {
+       "box": "sb",
+       "x": 140,
+       "y": 280,
+       "w": 520,
+       "h": 80,
+       "text": "short → the bid attracts sellers",
+       "sub": "you buy back toward flat",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Skew from short to long",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's sweep inventory from short 10 on the left to long 10 on the right, with the example's other numbers held fixed.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "r, bid and ask as inventory sweeps",
+       "size": 28
+      },
+      {
+       "chart": "sw",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 340,
+       "title": "",
+       "xd": [
+        -10,
+        10
+       ],
+       "yd": [
+        96.8,
+        103.2
+       ],
+       "yt": [
+        [
+         97,
+         "97"
+        ],
+        [
+         99,
+         "99"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         101,
+         "101"
+        ],
+        [
+         103,
+         "103"
+        ]
+       ],
+       "xt": [
+        [
+         -10,
+         "short 10"
+        ],
+        [
+         0,
+         "flat"
+        ],
+        [
+         5,
+         "+5"
+        ],
+        [
+         10,
+         "+10"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "ms",
+       "chart": "sw",
+       "pts": [
+        [
+         -10,
+         100
+        ],
+        [
+         10,
+         100
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "label": "mid",
+       "lat": [
+        -9,
+        100.0
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The reservation price is a straight line, sloping down. Every extra unit long pulls it down by 0.20.",
+     "speak": "The reservation price is a straight line, sloping down. Every extra unit long pulls it down by nought point two nought.",
+     "do": [
+      {
+       "series": "rS",
+       "chart": "sw",
+       "pts": [
+        [
+         -10,
+         102.0
+        ],
+        [
+         -9,
+         101.8
+        ],
+        [
+         -8,
+         101.6
+        ],
+        [
+         -7,
+         101.4
+        ],
+        [
+         -6,
+         101.2
+        ],
+        [
+         -5,
+         101.0
+        ],
+        [
+         -4,
+         100.8
+        ],
+        [
+         -3,
+         100.6
+        ],
+        [
+         -2,
+         100.4
+        ],
+        [
+         -1,
+         100.2
+        ],
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         99.8
+        ],
+        [
+         2,
+         99.6
+        ],
+        [
+         3,
+         99.4
+        ],
+        [
+         4,
+         99.2
+        ],
+        [
+         5,
+         99.0
+        ],
+        [
+         6,
+         98.8
+        ],
+        [
+         7,
+         98.6
+        ],
+        [
+         8,
+         98.4
+        ],
+        [
+         9,
+         98.2
+        ],
+        [
+         10,
+         98.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "The ask and the bid ride either side of it, always the same distance apart.",
+     "do": [
+      {
+       "series": "aS",
+       "chart": "sw",
+       "pts": [
+        [
+         -10,
+         102.7454
+        ],
+        [
+         -9,
+         102.5454
+        ],
+        [
+         -8,
+         102.3454
+        ],
+        [
+         -7,
+         102.1454
+        ],
+        [
+         -6,
+         101.9454
+        ],
+        [
+         -5,
+         101.7454
+        ],
+        [
+         -4,
+         101.5454
+        ],
+        [
+         -3,
+         101.3454
+        ],
+        [
+         -2,
+         101.1454
+        ],
+        [
+         -1,
+         100.9454
+        ],
+        [
+         0,
+         100.7454
+        ],
+        [
+         1,
+         100.5454
+        ],
+        [
+         2,
+         100.3454
+        ],
+        [
+         3,
+         100.1454
+        ],
+        [
+         4,
+         99.9454
+        ],
+        [
+         5,
+         99.7454
+        ],
+        [
+         6,
+         99.5454
+        ],
+        [
+         7,
+         99.3454
+        ],
+        [
+         8,
+         99.1454
+        ],
+        [
+         9,
+         98.9454
+        ],
+        [
+         10,
+         98.7454
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200
+      },
+      {
+       "series": "bS",
+       "chart": "sw",
+       "pts": [
+        [
+         -10,
+         101.2546
+        ],
+        [
+         -9,
+         101.0546
+        ],
+        [
+         -8,
+         100.8546
+        ],
+        [
+         -7,
+         100.6546
+        ],
+        [
+         -6,
+         100.4546
+        ],
+        [
+         -5,
+         100.2546
+        ],
+        [
+         -4,
+         100.0546
+        ],
+        [
+         -3,
+         99.8546
+        ],
+        [
+         -2,
+         99.6546
+        ],
+        [
+         -1,
+         99.4546
+        ],
+        [
+         0,
+         99.2546
+        ],
+        [
+         1,
+         99.0546
+        ],
+        [
+         2,
+         98.8546
+        ],
+        [
+         3,
+         98.6546
+        ],
+        [
+         4,
+         98.4546
+        ],
+        [
+         5,
+         98.2546
+        ],
+        [
+         6,
+         98.0546
+        ],
+        [
+         7,
+         97.8546
+        ],
+        [
+         8,
+         97.6546
+        ],
+        [
+         9,
+         97.4546
+        ],
+        [
+         10,
+         97.2546
+        ]
+       ],
+       "tone": "red",
+       "ms": 1200
+      },
+      {
+       "note": "an",
+       "chart": "sw",
+       "at": [
+        -6.5,
+        102.6
+       ],
+       "text": "ask",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "bn",
+       "chart": "sw",
+       "at": [
+        6.5,
+        97.25
+       ],
+       "text": "bid",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three parallel lines. Moving right, more long, drags all three down together. Moving left drags them up. The worked example is just one point on these lines, at long 5.",
+     "do": [
+      {
+       "dot": "we",
+       "chart": "sw",
+       "at": [
+        5,
+        99.0
+       ],
+       "text": ""
+      },
+      {
+       "note": "wen",
+       "chart": "sw",
+       "at": [
+        6,
+        102.2
+       ],
+       "text": "worked example: q = +5, r = 99",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the clock runs out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every formula here carries T minus t, the time left. So here's a question. As the session's end gets close, what happens to the reservation price? And what happens to the spread? Do they behave the same way? Pause and decide.",
+     "ask": {
+      "q": "As the time left shrinks to zero, what happens to r, and to the total spread? The same thing?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "as the time left shrinks to zero",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Here's our long-5 market maker through the second half of the session. In amber, the shift. It starts at 1.00 and falls to zero at the close. So r slides back to the mid.",
+     "speak": "Here's our long-5 market maker through the second half of the session. In amber, the shift. It starts at one and falls to zero at the close. So r slides back to the mid.",
+     "do": [
+      {
+       "chart": "ck",
+       "x": 60,
+       "y": 70,
+       "w": 520,
+       "h": 330,
+       "title": "",
+       "xd": [
+        0.5,
+        1.0
+       ],
+       "yd": [
+        0,
+        1.7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1.0"
+        ],
+        [
+         1.5,
+         "1.5"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "half left"
+        ],
+        [
+         0.75,
+         ""
+        ],
+        [
+         1.0,
+         "close"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "shT",
+       "chart": "ck",
+       "pts": [
+        [
+         0.5,
+         1.0
+        ],
+        [
+         0.55,
+         0.9
+        ],
+        [
+         0.6,
+         0.8
+        ],
+        [
+         0.65,
+         0.7
+        ],
+        [
+         0.7,
+         0.6
+        ],
+        [
+         0.75,
+         0.5
+        ],
+        [
+         0.8,
+         0.4
+        ],
+        [
+         0.85,
+         0.3
+        ],
+        [
+         0.9,
+         0.2
+        ],
+        [
+         0.95,
+         0.1
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "box": "k1",
+       "x": 600,
+       "y": 90,
+       "w": 180,
+       "h": 80,
+       "text": "shift → 0",
+       "sub": "r → mid",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "In blue, the spread. Only its inventory-risk part fades away. The profit part has no time in it. So the spread settles at about 1.2908, not at zero.",
+     "speak": "In blue, the spread. Only its inventory-risk part fades away. The profit part has no time in it. So the spread settles at about one point two nine nought eight, not at zero.",
+     "do": [
+      {
+       "series": "spT",
+       "chart": "ck",
+       "pts": [
+        [
+         0.5,
+         1.4908
+        ],
+        [
+         0.55,
+         1.4708
+        ],
+        [
+         0.6,
+         1.4508
+        ],
+        [
+         0.65,
+         1.4308
+        ],
+        [
+         0.7,
+         1.4108
+        ],
+        [
+         0.75,
+         1.3908
+        ],
+        [
+         0.8,
+         1.3708
+        ],
+        [
+         0.85,
+         1.3508
+        ],
+        [
+         0.9,
+         1.3308
+        ],
+        [
+         0.95,
+         1.3108
+        ],
+        [
+         1.0,
+         1.2908
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "box": "k2",
+       "x": 600,
+       "y": 200,
+       "w": 180,
+       "h": 80,
+       "text": "spread",
+       "sub": "→ 1.2908, not 0",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So, no, they're not the same. The skew disappears at the close. The quoting margin survives right to the last instant.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 600,
+       "y": 310,
+       "w": 180,
+       "h": 80,
+       "text": "skew goes",
+       "sub": "margin stays",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Why build it that way? Think of a toy store closing forever at five today. As five gets close, the owner stops caring about stock. The model's market maker is like that: they want to end the session flat, and the reservation price enforces it as the clock runs out.",
+     "do": [
+      {
+       "hide": "ck"
+      },
+      {
+       "hide": "shT"
+      },
+      {
+       "hide": "spT"
+      },
+      {
+       "hide": "k1"
+      },
+      {
+       "hide": "k2"
+      },
+      {
+       "hide": "k3"
+      },
+      {
+       "hide": "ttl"
+      },
+      {
+       "note": "ttl2",
+       "x": 400,
+       "y": 40,
+       "text": "a hard closing time",
+       "size": 28
+      },
+      {
+       "icon": "tc",
+       "name": "clock",
+       "x": 80,
+       "y": 80,
+       "s": 1.1,
+       "label": "closing forever at 5",
+       "tone": "amber"
+      },
+      {
+       "box": "fh",
+       "x": 300,
+       "y": 95,
+       "w": 460,
+       "h": 86,
+       "text": "a market maker who wants",
+       "sub": "to end the session flat",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "But a real store reopens tomorrow. Most real desks run session after session and never close the book. Later work built versions without forced flattening. Flat by the close is a simplification that keeps the maths clean, not a claim about every desk.",
+     "do": [
+      {
+       "icon": "sh2",
+       "name": "house",
+       "x": 80,
+       "y": 250,
+       "s": 1.0,
+       "label": "opens again tomorrow",
+       "tone": "blue"
+      },
+      {
+       "box": "ct",
+       "x": 300,
+       "y": 265,
+       "w": 460,
+       "h": 86,
+       "text": "real desks never close the book",
+       "sub": "flat by the close = a simplification",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What this model leaves out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a question about the people on the other side of your trades. Does this model account for the risk that whoever fills your quote is an informed trader, someone who knows more than you? Pause and decide.",
+     "ask": {
+      "q": "Does this model account for the risk that the trader filling your quote knows more than you?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what it leaves out",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "No. Every arriving order is treated the same, informed or not. Nothing in r or the spread asks what the trader on the other side knows.",
+     "do": [
+      {
+       "box": "as",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 86,
+       "text": "adverse selection: not in this model",
+       "sub": "see the Glosten-Milgrom class",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "That's adverse selection, and it's the Glosten-Milgrom class. There, a spread exists even with no inventory worry at all, just because some traders are informed. A real desk faces both risks at once. This lesson honestly covers only one.",
+     "do": [
+      {
+       "note": "both",
+       "x": 400,
+       "y": 190,
+       "text": "a real spread pays for both risks",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two more neighbours. This model just takes the mid as given. The order flow imbalance class built the microprice, and a live desk would plausibly feed that in as a better centre than the plain mid.",
+     "do": [
+      {
+       "box": "mp",
+       "x": 40,
+       "y": 220,
+       "w": 340,
+       "h": 90,
+       "text": "a better centre",
+       "sub": "the microprice",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "And none of this matters unless the quotes are real resting orders, waiting in a queue. That mechanical layer is the limit order books class. This model takes it for granted.",
+     "do": [
+      {
+       "box": "lob",
+       "x": 420,
+       "y": 220,
+       "w": 340,
+       "h": 90,
+       "text": "the queue itself",
+       "sub": "limit order books",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "note": "wh",
+       "x": 400,
+       "y": 370,
+       "text": "this model: where to quote · the queue: what happens next",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how is it used in practice? First, A and k aren't known constants. They're estimated from a venue's own fill history. A poor fit means the optimal spread is optimal for the wrong market.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how desks use it",
+       "size": 28
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "calibrate A and k",
+       "sub": "from the venue's own fills",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, it's a building block. It sits inside bigger engines, next to toxicity filters, position limits and fast requoting logic.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "a building block",
+       "sub": "plus filters, limits, requoting",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, even where the exact formula isn't used, the intuition is close to universal among human market makers. Centre on an inventory-shifted price, not the raw mid.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 185,
+       "w": 340,
+       "h": 90,
+       "text": "a teaching device",
+       "sub": "centre on r, not the mid",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And fourth, it's re-solved constantly. The mid, the inventory and the fitted inputs change tick by tick. Our worked example is one frozen instant of a process meant to run nonstop.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 420,
+       "y": 185,
+       "w": 340,
+       "h": 90,
+       "text": "re-solved every tick",
+       "sub": "one frozen instant",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Today it's the template electronic market making starts from. Open-source crypto market-making bots ship a version of it, and professional desks add an adverse-selection charge on top.",
+     "do": [
+      {
+       "box": "u5",
+       "x": 120,
+       "y": 300,
+       "w": 560,
+       "h": 86,
+       "text": "the starting template",
+       "sub": "plus an adverse-selection charge on top",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: hit on the bid all afternoon",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a drill. It's an illustrative scenario, not a real day. You've been quoting a currency pair symmetrically. For the last hour, sellers kept hitting your bid, and now you're long 5 units, our worked example. Your quotes are still 99.25 bid and 100.75 offer.",
+     "speak": "Now a drill. It's an illustrative scenario, not a real day. You've been quoting a currency pair symmetrically. For the last hour, sellers kept hitting your bid, and now you're long 5 units, our worked example. Your quotes are still ninety-nine point two five bid and one hundred point seven five offer.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "long 5, still quoting 99.25 / 100.75",
+       "size": 28
+      },
+      {
+       "box": "A",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "A. change nothing",
+       "sub": "the flow will even out",
+       "size": 20
+      },
+      {
+       "box": "B",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "B. re-centre on r = 99.00",
+       "sub": "bid ≈ 98.25, offer ≈ 99.75",
+       "size": 20
+      },
+      {
+       "box": "C",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "C. widen both sides",
+       "sub": "around the mid",
+       "size": 20
+      },
+      {
+       "box": "D",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "D. pull the bid",
+       "sub": "keep the offer where it is",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "What do you change? Pause and choose.",
+     "ask": {
+      "q": "Change nothing, re-centre on r, widen both sides, or pull the bid?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "B. Re-centre both quotes on the reservation price. The offer moves closer to the mid so buyers take inventory off you. The bid moves away so you stop adding. And the skew fades as you get back to flat.",
+     "do": [
+      {
+       "pulse": "B"
+      },
+      {
+       "dim": "A"
+      },
+      {
+       "dim": "C"
+      },
+      {
+       "dim": "D"
+      },
+      {
+       "box": "why",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "B: same width 1.4908, centred on r",
+       "sub": "A: no brake · C: harder to sell too · D: blunt, like a hard cap",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A has no brake. C makes it harder to sell as well as to buy, so the position just sits there. D stops the growth, like a hard position cap, but it's blunt. You stop earning on one side and do nothing to help the offer.",
+     "do": []
+    },
+    {
+     "say": "One caveat the model doesn't cover. If that one-sided selling was informed, being long is worse than just risky. Then the spread needs an adverse-selection charge on top.",
+     "do": [
+      {
+       "note": "cv",
+       "x": 400,
+       "y": 415,
+       "text": "if the sellers knew something: add an adverse-selection charge",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four places where this model quietly stops matching reality. One: it assumes moving a quote is instant and free. On a real venue, cancelling and replacing an order loses its place in the queue.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "four pitfalls",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "1. requoting is not free",
+       "sub": "a replaced order loses its place in the queue",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: it assumes volatility is known and constant, and that fills really decay exponentially with distance. Real volatility clusters and shifts. And fills may decay in some other shape. A poor fit gives numbers that are precise, but not accurate.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 155,
+       "w": 720,
+       "h": 70,
+       "text": "2. constant σ and an exponential fill curve",
+       "sub": "precise, but maybe not accurate",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: adverse selection isn't in here at all. Relying on this model alone in toxic flow prices one real risk correctly, and another not at all.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 70,
+       "text": "3. no adverse selection",
+       "sub": "one risk priced, one ignored",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: the flatten-by-the-close behaviour is a simplification. It fits a desk that truly wants to end the session flat. It's not automatically right for a desk that runs nonstop.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 70,
+       "text": "4. flat by the close is a modelling choice",
+       "sub": "not right for every desk",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. This model hasn't been built here, and it hasn't been tested here. The lesson marks it as a concept.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 86,
+       "text": "Avellaneda-Stoikov: not built, not tested here",
+       "sub": "the lesson's status: concept",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Nothing in our code quotes both a bid and an ask, tracks a running inventory, or computes a reservation price. And there's no desk test of it in our evidence ledger.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 40,
+       "y": 186,
+       "w": 720,
+       "h": 86,
+       "text": "no two-sided quoting, no inventory tracking",
+       "sub": "no ledger entry for this model",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So, why do traders care anyway? Anyone who quotes both sides needs a rule for when the fills stop being balanced. And this is the standard one.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 292,
+       "w": 720,
+       "h": 86,
+       "text": "why traders care",
+       "sub": "the standard rule for unbalanced fills",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Quote around the reservation price, not the mid. It's the mid shifted against what you hold, by inventory times risk aversion times variance times time left.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "centre on r = s − q γ σ² (T − t)",
+       "sub": "long → below the mid · short → above",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The spread has two parts: pay for holding risk over the time left, and a profit margin set by how fast fills dry up. Neither part contains inventory, so inventory moves the window, never its width.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "spread = inventory risk + profit part",
+       "sub": "no q: inventory moves the window, not the width",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At the close, the skew fades to zero but the profit margin stays. And the model covers inventory risk only. Adverse selection needs its own charge on top.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "skew fades at the close · margin stays",
+       "sub": "inventory risk only: add adverse selection",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator that sweeps inventory from short to long, and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a live skew calculator + practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

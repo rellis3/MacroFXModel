@@ -1,0 +1,1941 @@
+{
+ "slug": "copulas",
+ "hash": "f6db72f5",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1188.383,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.627,
+     "Here are two currency pairs."
+    ],
+    [
+     4.907,
+     7.637,
+     "Their correlation is about 0.4."
+    ],
+    [
+     7.917,
+     10.008,
+     "Related, but not the same bet."
+    ],
+    [
+     10.288,
+     12.955,
+     "A book holding both looks diversified."
+    ]
+   ],
+   "end": 12.955
+  },
+  {
+   "start": 13.705,
+   "sents": [
+    [
+     13.705,
+     15.881,
+     "On an ordinary day, that's fair."
+    ],
+    [
+     16.161,
+     19.702,
+     "But the question that matters is what happens on the worst days."
+    ],
+    [
+     19.982,
+     22.051,
+     "And that one number can't tell you."
+    ]
+   ],
+   "end": 22.051
+  },
+  {
+   "start": 22.801,
+   "sents": [
+    [
+     22.801,
+     27.452,
+     "Two pairs can carry the same correlation in a calm year and in a crisis year."
+    ],
+    [
+     27.732,
+     33.812,
+     "Copulas answer the question it can't: do these two crash together far more often than the correlation suggests?"
+    ]
+   ],
+   "end": 33.812
+  },
+  {
+   "start": 35.112,
+   "sents": [
+    [
+     35.112,
+     38.952,
+     "An everyday picture first: two towns, and their daily temperatures."
+    ]
+   ],
+   "end": 38.952
+  },
+  {
+   "start": 39.702,
+   "sents": [
+    [
+     39.702,
+     46.379,
+     "You can describe each town completely on its own: its typical range, how often it gets very hot or very cold."
+    ],
+    [
+     46.659,
+     48.878,
+     "That's called the marginal description."
+    ],
+    [
+     49.158,
+     52.059,
+     "Everything about one town, ignoring the other."
+    ]
+   ],
+   "end": 52.059
+  },
+  {
+   "start": 52.809,
+   "sents": [
+    [
+     52.809,
+     54.452,
+     "Now a different question."
+    ],
+    [
+     54.732,
+     59.255,
+     "On the days town A has a cold snap, how likely is town B to have one too?"
+    ],
+    [
+     59.535,
+     62.18,
+     "Neither town's own climate answers that."
+    ]
+   ],
+   "end": 62.18
+  },
+  {
+   "start": 62.93,
+   "sents": [
+    [
+     62.93,
+     68.05,
+     "Maybe they're on opposite sides of a mountain range, and their cold days barely relate."
+    ],
+    [
+     68.33,
+     72.021,
+     "Maybe they're twenty miles apart and share every cold front."
+    ],
+    [
+     72.301,
+     75.394,
+     "Both can give the same average-day correlation."
+    ]
+   ],
+   "end": 75.394
+  },
+  {
+   "start": 76.144,
+   "sents": [
+    [
+     76.144,
+     80.453,
+     "A copula is that town-to-town link, cut away from each town's own weather."
+    ],
+    [
+     80.733,
+     83.123,
+     "Now swap thermometers for currencies."
+    ]
+   ],
+   "end": 83.123
+  },
+  {
+   "start": 84.423,
+   "sents": [
+    [
+     84.423,
+     86.897,
+     "So what is a correlation number, really?"
+    ],
+    [
+     87.177,
+     89.887,
+     "The usual one is Pearson's correlation."
+    ],
+    [
+     90.167,
+     92.876,
+     "Fit the best straight line through a scatter of points."
+    ],
+    [
+     93.156,
+     96.655,
+     "It tells you how tight that fit is, and which way it slopes."
+    ]
+   ],
+   "end": 96.655
+  },
+  {
+   "start": 97.405,
+   "sents": [
+    [
+     97.405,
+     99.218,
+     "It assumes two things."
+    ],
+    [
+     99.498,
+     102.293,
+     "That the relationship is roughly a straight line."
+    ],
+    [
+     102.573,
+     107.501,
+     "And that departures from that line are about as likely on the upside as the downside."
+    ]
+   ],
+   "end": 107.501
+  },
+  {
+   "start": 108.251,
+   "sents": [
+    [
+     108.251,
+     112.112,
+     "Now picture two worlds, both with correlation 0.4."
+    ],
+    [
+     112.392,
+     116.787,
+     "In the first, the link is the same strength on calm days and crisis days."
+    ],
+    [
+     117.067,
+     122.251,
+     "In the second, the two are loosely linked most days, but move almost as one on their worst days."
+    ]
+   ],
+   "end": 122.251
+  },
+  {
+   "start": 123.001,
+   "sents": [
+    [
+     123.001,
+     126.563,
+     "The difference between those worlds has a name: tail dependence."
+    ],
+    [
+     126.843,
+     130.086,
+     "A single correlation can't see it; a copula can."
+    ]
+   ],
+   "end": 130.086
+  },
+  {
+   "start": 131.386,
+   "sents": [
+    [
+     131.386,
+     133.797,
+     "Before the big theorem, one small move."
+    ],
+    [
+     134.077,
+     137.149,
+     "Take any value of a series, say today's return."
+    ],
+    [
+     137.429,
+     140.415,
+     "Ask: what fraction of days was the return below this?"
+    ]
+   ],
+   "end": 140.415
+  },
+  {
+   "start": 141.165,
+   "sents": [
+    [
+     141.165,
+     147.288,
+     "That fraction is called the marginal CDF, the cumulative distribution function, written F sub X."
+    ],
+    [
+     147.568,
+     150.853,
+     "It turns any value into a number between nought and one."
+    ]
+   ],
+   "end": 150.853
+  },
+  {
+   "start": 151.603,
+   "sents": [
+    [
+     151.603,
+     155.849,
+     "A value of 0.01 means one of the worst 1% of days."
+    ],
+    [
+     156.129,
+     158.923,
+     "A value of 0.5 is a middling day."
+    ],
+    [
+     159.203,
+     161.87,
+     "And 0.99 is one of the best."
+    ]
+   ],
+   "end": 161.87
+  },
+  {
+   "start": 162.62,
+   "sents": [
+    [
+     162.62,
+     166.055,
+     "Do this for both series and you get two ranks, u and v."
+    ],
+    [
+     166.335,
+     170.623,
+     "All the shape of each series, its fat tails, its scale, has been washed out."
+    ],
+    [
+     170.903,
+     173.74,
+     "What's left is only how the two ranks line up."
+    ]
+   ],
+   "end": 173.74
+  },
+  {
+   "start": 175.04,
+   "sents": [
+    [
+     175.04,
+     179.413,
+     "Now the foundation, due to Abe Sklar in 1959."
+    ],
+    [
+     179.693,
+     186.115,
+     "Any joint distribution of two variables can be split, without losing any information, into two separate pieces."
+    ]
+   ],
+   "end": 186.115
+  },
+  {
+   "start": 186.865,
+   "sents": [
+    [
+     186.865,
+     192.454,
+     "On the left, H is the joint distribution: everything about how X and Y behave together."
+    ]
+   ],
+   "end": 192.454
+  },
+  {
+   "start": 193.204,
+   "sents": [
+    [
+     193.204,
+     198.495,
+     "Inside the brackets are the marginals, each variable's own distribution, ignoring the other."
+    ],
+    [
+     198.775,
+     201.228,
+     "Those are the two ranks we just made."
+    ]
+   ],
+   "end": 201.228
+  },
+  {
+   "start": 201.978,
+   "sents": [
+    [
+     201.978,
+     203.77,
+     "And C is the copula."
+    ],
+    [
+     204.05,
+     208.807,
+     "Its only job is to combine two probabilities into one joint probability."
+    ],
+    [
+     209.087,
+     213.333,
+     "It holds the link, and nothing about what the variables themselves look like."
+    ]
+   ],
+   "end": 213.333
+  },
+  {
+   "start": 214.083,
+   "sents": [
+    [
+     214.083,
+     216.451,
+     "Read it as a recipe, not a proof."
+    ],
+    [
+     216.731,
+     220.571,
+     "Each town's climate goes in, the town-to-town link combines them."
+    ],
+    [
+     220.851,
+     226.163,
+     "And for smooth, continuous data like returns, that split is always possible and unique."
+    ]
+   ],
+   "end": 226.163
+  },
+  {
+   "start": 227.463,
+   "sents": [
+    [
+     227.463,
+     229.831,
+     "A self-test question from the lesson."
+    ],
+    [
+     230.111,
+     233.823,
+     "Why is this split the whole point, rather than a technical detail?"
+    ],
+    [
+     234.103,
+     236.257,
+     "Think about what it lets you choose."
+    ],
+    [
+     236.537,
+     238.159,
+     "Pause and decide."
+    ]
+   ],
+   "end": 238.159,
+   "ask": {
+    "q": "Why does separating the marginals from the copula matter in practice?",
+    "at": 238.159,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 247.909,
+   "sents": [
+    [
+     247.909,
+     251.471,
+     "Because you can build the two pieces separately, then combine them."
+    ],
+    [
+     251.751,
+     258.45,
+     "Stage one: a realistic shape for each series on its own, like the fat-tailed fit from the extreme value theory class."
+    ]
+   ],
+   "end": 258.45
+  },
+  {
+   "start": 259.2,
+   "sents": [
+    [
+     259.2,
+     261.525,
+     "Stage two: separately, pick a link."
+    ],
+    [
+     261.805,
+     267.672,
+     "Including one that tightens in a crash, which a plain bell-curve model for the pair would miss entirely."
+    ]
+   ],
+   "end": 267.672
+  },
+  {
+   "start": 268.422,
+   "sents": [
+    [
+     268.422,
+     274.438,
+     "A multivariate normal model, the bell curve for two variables at once, bundles both choices together."
+    ],
+    [
+     274.718,
+     277.833,
+     "It usually gets joint crashes wrong by assuming none."
+    ]
+   ],
+   "end": 277.833
+  },
+  {
+   "start": 279.133,
+   "sents": [
+    [
+     279.133,
+     282.93,
+     "The simplest and most widely used link is the Gaussian copula."
+    ],
+    [
+     283.21,
+     285.151,
+     "Gaussian means bell curve."
+    ],
+    [
+     285.431,
+     287.074,
+     "It works in two moves."
+    ]
+   ],
+   "end": 287.074
+  },
+  {
+   "start": 287.824,
+   "sents": [
+    [
+     287.824,
+     292.539,
+     "Move one: Phi inverse turns each rank, u and v, back into a bell-curve number."
+    ],
+    [
+     292.819,
+     298.387,
+     "A rank of 0.5 becomes zero; a rank near zero becomes a big negative number."
+    ]
+   ],
+   "end": 298.387
+  },
+  {
+   "start": 299.137,
+   "sents": [
+    [
+     299.137,
+     304.427,
+     "Move two: treat the two bell-curve numbers as jointly normal, with a single correlation, rho."
+    ],
+    [
+     304.707,
+     309.145,
+     "That's Phi sub rho: the familiar bell-shaped cloud from a basic stats course."
+    ]
+   ],
+   "end": 309.145
+  },
+  {
+   "start": 309.895,
+   "sents": [
+    [
+     309.895,
+     312.497,
+     "One number, rho, sets the entire link."
+    ],
+    [
+     312.777,
+     316.767,
+     "It's symmetric, easy to compute, and works fine most of the time."
+    ]
+   ],
+   "end": 316.767
+  },
+  {
+   "start": 317.517,
+   "sents": [
+    [
+     317.517,
+     324.045,
+     "But it quietly assumes the two never become more tightly linked in the extremes than their everyday correlation says."
+    ],
+    [
+     324.325,
+     327.503,
+     "That's exactly where real markets tend to disagree."
+    ]
+   ],
+   "end": 327.503
+  },
+  {
+   "start": 328.803,
+   "sents": [
+    [
+     328.803,
+     331.299,
+     "Now let's make crash together precise."
+    ],
+    [
+     331.579,
+     335.249,
+     "The lower tail dependence coefficient is written lambda L."
+    ]
+   ],
+   "end": 335.249
+  },
+  {
+   "start": 335.999,
+   "sents": [
+    [
+     335.999,
+     337.449,
+     "Start on the right."
+    ],
+    [
+     337.729,
+     340.46,
+     "Suppose X is in its worst q of days."
+    ],
+    [
+     340.74,
+     342.681,
+     "Say its worst 1%."
+    ]
+   ],
+   "end": 342.681
+  },
+  {
+   "start": 343.431,
+   "sents": [
+    [
+     343.431,
+     347.335,
+     "Then ask: how often is Y also in its own worst 1%?"
+    ],
+    [
+     347.615,
+     349.301,
+     "That bar means given."
+    ]
+   ],
+   "end": 349.301
+  },
+  {
+   "start": 350.051,
+   "sents": [
+    [
+     350.051,
+     352.291,
+     "Now push q smaller and smaller."
+    ],
+    [
+     352.571,
+     356.261,
+     "The worst 1%, the worst 0.1%, and on."
+    ],
+    [
+     356.541,
+     359.912,
+     "Lambda L is where that chance ends up, deep in the tail."
+    ]
+   ],
+   "end": 359.912
+  },
+  {
+   "start": 360.662,
+   "sents": [
+    [
+     360.662,
+     366.315,
+     "If it stays around 50 or 60 in 100, one crash is a real warning about the other."
+    ],
+    [
+     366.595,
+     369.795,
+     "Lambda U is the mirror image, for joint rallies."
+    ],
+    [
+     370.075,
+     375.238,
+     "And for the Gaussian copula, lambda L is zero for any correlation short of perfect."
+    ]
+   ],
+   "end": 375.238
+  },
+  {
+   "start": 376.538,
+   "sents": [
+    [
+     376.538,
+     380.293,
+     "Here's an alternative built on purpose to have tail dependence."
+    ],
+    [
+     380.573,
+     385.415,
+     "Picture two climbers tied with a bungee cord that only tightens when both are falling."
+    ],
+    [
+     385.695,
+     387.85,
+     "When both climb, it stays loose."
+    ]
+   ],
+   "end": 387.85
+  },
+  {
+   "start": 388.6,
+   "sents": [
+    [
+     388.6,
+     390.477,
+     "That's the Clayton copula."
+    ],
+    [
+     390.757,
+     394.683,
+     "Its formula has one dependence setting, theta, bigger than zero."
+    ]
+   ],
+   "end": 394.683
+  },
+  {
+   "start": 395.433,
+   "sents": [
+    [
+     395.433,
+     397.822,
+     "Don't read the algebra; read the shape."
+    ],
+    [
+     398.102,
+     401.601,
+     "A bigger theta means stronger clustering in the crash corner."
+    ]
+   ],
+   "end": 401.601
+  },
+  {
+   "start": 402.351,
+   "sents": [
+    [
+     402.351,
+     406.532,
+     "Its lower tail dependence is two to the power minus one over theta."
+    ],
+    [
+     406.812,
+     411.057,
+     "A fixed positive number that does not shrink as you look deeper into the tail."
+    ]
+   ],
+   "end": 411.057
+  },
+  {
+   "start": 411.807,
+   "sents": [
+    [
+     411.807,
+     414.367,
+     "And its upper tail dependence is zero."
+    ],
+    [
+     414.647,
+     418.999,
+     "Lopsided by design: crash together, don't necessarily rally together."
+    ],
+    [
+     419.279,
+     421.306,
+     "That matches something real."
+    ],
+    [
+     421.586,
+     424.615,
+     "Panics spread and synchronise; rallies usually don't."
+    ]
+   ],
+   "end": 424.615
+  },
+  {
+   "start": 425.915,
+   "sents": [
+    [
+     425.915,
+     428.134,
+     "A third family is worth knowing."
+    ],
+    [
+     428.414,
+     436.307,
+     "The Student-t copula looks like the Gaussian in the body of the cloud, but has tail dependence in both tails, symmetric, unlike Clayton."
+    ]
+   ],
+   "end": 436.307
+  },
+  {
+   "start": 437.057,
+   "sents": [
+    [
+     437.057,
+     442.412,
+     "Its strength is set by a degrees of freedom setting: fewer means stronger tail links, both ways."
+    ]
+   ],
+   "end": 442.412
+  },
+  {
+   "start": 443.162,
+   "sents": [
+    [
+     443.162,
+     447.855,
+     "Which family fits a pair of markets is a question for the data, not an assumption."
+    ]
+   ],
+   "end": 447.855
+  },
+  {
+   "start": 449.155,
+   "sents": [
+    [
+     449.155,
+     450.969,
+     "Now the worked example."
+    ],
+    [
+     451.249,
+     456.667,
+     "To compare Gaussian and Clayton fairly, tune both to the same overall strength of dependence."
+    ]
+   ],
+   "end": 456.667
+  },
+  {
+   "start": 457.417,
+   "sents": [
+    [
+     457.417,
+     460.596,
+     "The yardstick is Kendall's tau, a rank-based measure."
+    ],
+    [
+     460.876,
+     462.732,
+     "Take every pair of days."
+    ],
+    [
+     463.012,
+     465.785,
+     "Do the two series agree on which day was higher?"
+    ],
+    [
+     466.065,
+     467.943,
+     "Tau scores that agreement."
+    ],
+    [
+     468.223,
+     471.423,
+     "It's like correlation in spirit, but not the same number."
+    ]
+   ],
+   "end": 471.423
+  },
+  {
+   "start": 472.173,
+   "sents": [
+    [
+     472.173,
+     474.775,
+     "Pick tau equals 0.40 for both."
+    ],
+    [
+     475.055,
+     478.661,
+     "For the Gaussian, rho is the sine of pi times tau over two."
+    ],
+    [
+     478.941,
+     482.973,
+     "That's the sine of 0.2 pi, about 0.588."
+    ]
+   ],
+   "end": 482.973
+  },
+  {
+   "start": 483.723,
+   "sents": [
+    [
+     483.723,
+     487.136,
+     "For Clayton, theta is two tau over one minus tau."
+    ],
+    [
+     487.416,
+     490.253,
+     "Two times 0.40, over 0.60."
+    ],
+    [
+     490.533,
+     492.731,
+     "That's 1.333."
+    ]
+   ],
+   "end": 492.731
+  },
+  {
+   "start": 493.481,
+   "sents": [
+    [
+     493.481,
+     498.11,
+     "Two different settings, but by construction the same overall dependence strength."
+    ],
+    [
+     498.39,
+     500.097,
+     "Same headline number."
+    ],
+    [
+     500.377,
+     502.19,
+     "Now let's look in the corner."
+    ]
+   ],
+   "end": 502.19
+  },
+  {
+   "start": 503.49,
+   "sents": [
+    [
+     503.49,
+     507.714,
+     "The Gaussian's crash link deep in the tail: zero, for any rho below one."
+    ]
+   ],
+   "end": 507.714
+  },
+  {
+   "start": 508.464,
+   "sents": [
+    [
+     508.464,
+     512.197,
+     "Clayton's: two to the minus one over 1.333."
+    ],
+    [
+     512.477,
+     516.296,
+     "One over 1.333 is 0.75."
+    ],
+    [
+     516.576,
+     521.312,
+     "So two to the minus 0.75, about 0.595."
+    ]
+   ],
+   "end": 521.312
+  },
+  {
+   "start": 522.062,
+   "sents": [
+    [
+     522.062,
+     529.23,
+     "In plain words: when X has one of its very worst days, the Gaussian says Y joins in, deep in the tail, essentially never."
+    ],
+    [
+     529.51,
+     532.347,
+     "Clayton says about 60% of the time."
+    ],
+    [
+     532.627,
+     534.782,
+     "Same tau of 0.40."
+    ]
+   ],
+   "end": 534.782
+  },
+  {
+   "start": 535.532,
+   "sents": [
+    [
+     535.532,
+     538.007,
+     "Here's the whole lesson in one picture."
+    ],
+    [
+     538.287,
+     540.527,
+     "Across the bottom, the matched tau."
+    ],
+    [
+     540.807,
+     543.345,
+     "Up the side, the deep-tail crash chance."
+    ]
+   ],
+   "end": 543.345
+  },
+  {
+   "start": 544.095,
+   "sents": [
+    [
+     544.095,
+     547.082,
+     "The Gaussian sits flat on zero at every tau."
+    ],
+    [
+     547.362,
+     550.882,
+     "Clayton climbs: about 60% at 0.40."
+    ]
+   ],
+   "end": 550.882
+  },
+  {
+   "start": 551.632,
+   "sents": [
+    [
+     551.632,
+     558.565,
+     "One risk model calls the pair diversified in the tail; the other calls it nearly one position when things go badly."
+    ],
+    [
+     558.845,
+     561.341,
+     "The headline number can't tell them apart."
+    ]
+   ],
+   "end": 561.341
+  },
+  {
+   "start": 562.641,
+   "sents": [
+    [
+     562.641,
+     563.751,
+     "Your turn."
+    ],
+    [
+     564.031,
+     568.105,
+     "At tau 0.40, Clayton's link was 0.595."
+    ],
+    [
+     568.385,
+     570.988,
+     "Raise the matched tau to 0.60."
+    ],
+    [
+     571.268,
+     574.191,
+     "Theta is two tau over one minus tau."
+    ],
+    [
+     574.471,
+     576.647,
+     "What's Clayton's lambda L now?"
+    ],
+    [
+     576.927,
+     578.612,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 578.612,
+   "ask": {
+    "q": "At τ = 0.60, what is Clayton's lower-tail dependence?",
+    "at": 578.612,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 589.362,
+   "sents": [
+    [
+     589.362,
+     592.989,
+     "Theta is 1.2 over 0.4, which is 3."
+    ],
+    [
+     593.269,
+     597.791,
+     "So lambda L is two to the minus one third, about 0.79."
+    ],
+    [
+     598.071,
+     599.394,
+     "And the Gaussian?"
+    ],
+    [
+     599.674,
+     601.53,
+     "Still exactly zero."
+    ],
+    [
+     601.81,
+     605.757,
+     "A stronger correlation never gives it a crash link in the deep tail."
+    ]
+   ],
+   "end": 605.757
+  },
+  {
+   "start": 606.507,
+   "sents": [
+    [
+     606.507,
+     609.045,
+     "Go the other way, to tau 0.10."
+    ],
+    [
+     609.325,
+     612.355,
+     "Clayton's link falls to about 0.04."
+    ]
+   ],
+   "end": 612.355
+  },
+  {
+   "start": 613.105,
+   "sents": [
+    [
+     613.105,
+     615.601,
+     "The lesson's practice rounds give the rest."
+    ],
+    [
+     615.881,
+     620.318,
+     "Tau 0.20 is the one to remember: the link is 0.25."
+    ],
+    [
+     620.598,
+     626.422,
+     "Even a weak rank correlation leaves a one-in-four crash link under Clayton, and none under the Gaussian."
+    ]
+   ],
+   "end": 626.422
+  },
+  {
+   "start": 627.722,
+   "sents": [
+    [
+     627.722,
+     628.874,
+     "Let's see it."
+    ],
+    [
+     629.154,
+     635.191,
+     "Each dot is one simulated day: across, pair A's rank from nought to a hundred; up, pair B's rank."
+    ],
+    [
+     635.471,
+     639.589,
+     "Left, 400 days from a Gaussian copula at tau 0.40."
+    ]
+   ],
+   "end": 639.589
+  },
+  {
+   "start": 640.339,
+   "sents": [
+    [
+     640.339,
+     644.221,
+     "Right, 400 days from a Clayton copula with the same tau."
+    ],
+    [
+     644.501,
+     650.005,
+     "In the body, they look much the same, and a rolling correlation would read a similar number on either."
+    ]
+   ],
+   "end": 650.005
+  },
+  {
+   "start": 650.755,
+   "sents": [
+    [
+     650.755,
+     655.491,
+     "Now look at the bottom-left corner: days when both are in their own worst ten percent."
+    ],
+    [
+     655.771,
+     658.395,
+     "The Gaussian cloud has 13 days there."
+    ],
+    [
+     658.675,
+     663.411,
+     "The Clayton cloud has 27, a denser cluster of simultaneous crashes."
+    ]
+   ],
+   "end": 663.411
+  },
+  {
+   "start": 664.161,
+   "sents": [
+    [
+     664.161,
+     667.98,
+     "And the top-right corner, joint best days, is not denser for Clayton."
+    ],
+    [
+     668.26,
+     670.223,
+     "In this draw it has 9."
+    ],
+    [
+     670.503,
+     672.273,
+     "That's the one-way cord."
+    ],
+    [
+     672.553,
+     675.753,
+     "Only looking at the joint extreme reveals the difference."
+    ]
+   ],
+   "end": 675.753
+  },
+  {
+   "start": 677.053,
+   "sents": [
+    [
+     677.053,
+     678.952,
+     "Another self-test question."
+    ],
+    [
+     679.232,
+     682.901,
+     "The Gaussian copula's tail dependence is exactly zero."
+    ],
+    [
+     683.181,
+     689.539,
+     "Does that mean it predicts no joint crashes at all, at the 5% or 1% level people actually use?"
+    ],
+    [
+     689.819,
+     691.44,
+     "Pause and decide."
+    ]
+   ],
+   "end": 691.44,
+   "ask": {
+    "q": "Does λ_L = 0 mean a Gaussian copula predicts no joint crashes at the 1% level?",
+    "at": 691.44,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 701.19,
+   "sents": [
+    [
+     701.19,
+     702.043,
+     "No."
+    ],
+    [
+     702.323,
+     705.331,
+     "Zero is a limit, as you look infinitely deep."
+    ],
+    [
+     705.611,
+     713.569,
+     "Here's the chance Y is in its worst q given X is, as q shrinks to the left, computed from the two formulas at tau 0.40."
+    ]
+   ],
+   "end": 713.569
+  },
+  {
+   "start": 714.319,
+   "sents": [
+    [
+     714.319,
+     717.945,
+     "At practical levels, the Gaussian still shows some joint crashes."
+    ],
+    [
+     718.225,
+     721.98,
+     "It's just smaller, and it keeps shrinking toward zero the deeper you look."
+    ]
+   ],
+   "end": 721.98
+  },
+  {
+   "start": 722.73,
+   "sents": [
+    [
+     722.73,
+     726.463,
+     "Clayton's line levels off near 0.6 and stays there."
+    ],
+    [
+     726.743,
+     730.157,
+     "That's the real difference: one fades away, the other doesn't."
+    ],
+    [
+     730.437,
+     736.389,
+     "Mixing up asymptotically zero with zero at any practical level is itself a common misreading."
+    ]
+   ],
+   "end": 736.389
+  },
+  {
+   "start": 737.689,
+   "sents": [
+    [
+     737.689,
+     739.203,
+     "It actually happened."
+    ],
+    [
+     739.483,
+     745.713,
+     "A CDO, a collateralised debt obligation, pools many loans or bonds and slices up the losses."
+    ]
+   ],
+   "end": 745.713
+  },
+  {
+   "start": 746.463,
+   "sents": [
+    [
+     746.463,
+     749.108,
+     "The bottom slice takes the first defaults."
+    ],
+    [
+     749.388,
+     753.42,
+     "Each slice above loses only once everything beneath it is gone."
+    ]
+   ],
+   "end": 753.42
+  },
+  {
+   "start": 754.17,
+   "sents": [
+    [
+     754.17,
+     760.186,
+     "The top, super-senior slice loses money only if a large share of the pool defaults at the same time."
+    ],
+    [
+     760.466,
+     764.029,
+     "So its price is a direct bet on the joint lower tail."
+    ],
+    [
+     764.309,
+     766.421,
+     "The very corner we just measured."
+    ]
+   ],
+   "end": 766.421
+  },
+  {
+   "start": 767.171,
+   "sents": [
+    [
+     767.171,
+     774.147,
+     "Under a Gaussian copula, lambda L is zero, so mass default looked close to impossible and the slice close to riskless."
+    ],
+    [
+     774.427,
+     780.912,
+     "It paid a thin spread, and the banks that built CDOs often kept it, or bought protection on it from insurers."
+    ]
+   ],
+   "end": 780.912
+  },
+  {
+   "start": 782.212,
+   "sents": [
+    [
+     782.212,
+     784.324,
+     "The misfit was visible early."
+    ],
+    [
+     784.604,
+     791.964,
+     "Junior and senior slices of the same pool implied different correlations, which one Gaussian copula can't produce if it fits."
+    ],
+    [
+     792.244,
+     796.703,
+     "The market quoted a correlation per slice, rather than replacing the model."
+    ]
+   ],
+   "end": 796.703
+  },
+  {
+   "start": 797.453,
+   "sents": [
+    [
+     797.453,
+     805.922,
+     "Then US house prices fell nationwide: one common shock hitting every region at once, rarely seen in the history the models were calibrated on."
+    ]
+   ],
+   "end": 805.922
+  },
+  {
+   "start": 806.672,
+   "sents": [
+    [
+     806.672,
+     808.891,
+     "Mortgage defaults rose together."
+    ],
+    [
+     809.171,
+     815.677,
+     "The bottom slices of mortgage bonds inside CDOs were wiped out together, and losses climbed the structure."
+    ]
+   ],
+   "end": 815.677
+  },
+  {
+   "start": 816.427,
+   "sents": [
+    [
+     816.427,
+     819.009,
+     "The starred link is this lesson's idea."
+    ],
+    [
+     819.289,
+     824.771,
+     "A zero-tail-dependence model had priced most-of-the-pool-defaults-together as near impossible."
+    ]
+   ],
+   "end": 824.771
+  },
+  {
+   "start": 825.521,
+   "sents": [
+    [
+     825.521,
+     833.308,
+     "Rating agencies downgraded top-rated CDO tranches in large numbers through 2007 and 2008."
+    ],
+    [
+     833.588,
+     840.991,
+     "UBS, Merrill Lynch and Citigroup wrote down tens of billions of dollars, much of it on super-senior positions they had kept."
+    ],
+    [
+     841.271,
+     846.433,
+     "The chief executives of Merrill Lynch and Citigroup left in late 2007."
+    ]
+   ],
+   "end": 846.433
+  },
+  {
+   "start": 847.733,
+   "sents": [
+    [
+     847.733,
+     854.987,
+     "The convenient version used one Gaussian copula, with one flat correlation for the whole pool, calibrated on calm years."
+    ],
+    [
+     855.267,
+     857.549,
+     "Three of those assumptions failed."
+    ]
+   ],
+   "end": 857.549
+  },
+  {
+   "start": 858.299,
+   "sents": [
+    [
+     858.299,
+     862.246,
+     "One: the joint tail was thicker than a lambda L of zero allows."
+    ]
+   ],
+   "end": 862.246
+  },
+  {
+   "start": 862.996,
+   "sents": [
+    [
+     862.996,
+     868.201,
+     "Two: one correlation couldn't even fit all the slices of a single pool at the same time."
+    ]
+   ],
+   "end": 868.201
+  },
+  {
+   "start": 868.951,
+   "sents": [
+    [
+     868.951,
+     874.285,
+     "Three: the stress itself, a nationwide house-price fall, was barely in the calibration sample."
+    ],
+    [
+     874.565,
+     877.786,
+     "So no fitting method could have recovered it from that data."
+    ]
+   ],
+   "end": 877.786
+  },
+  {
+   "start": 878.536,
+   "sents": [
+    [
+     878.536,
+     886.429,
+     "The Gaussian copula came to credit from David Li's 2000 paper, and spread because it was simple and gave one clean number to quote."
+    ],
+    [
+     886.709,
+     890.251,
+     "The lesson isn't that copulas, or that paper, were bad maths."
+    ],
+    [
+     890.531,
+     894.947,
+     "A thin-tailed choice was trusted far past the calm regime it was fitted on."
+    ]
+   ],
+   "end": 894.947
+  },
+  {
+   "start": 896.247,
+   "sents": [
+    [
+     896.247,
+     901.452,
+     "Copulas show up wherever a joint model is needed and the bell curve isn't an honest answer."
+    ]
+   ],
+   "end": 901.452
+  },
+  {
+   "start": 902.202,
+   "sents": [
+    [
+     902.202,
+     903.461,
+     "One: credit."
+    ],
+    [
+     903.741,
+     911.399,
+     "Pricing a basket, like a CDO tranche, needs a model of how many names default together, not just each one's own default chance."
+    ],
+    [
+     911.679,
+     916.543,
+     "That's Sklar's split exactly: each name's default chance, plus a copula linking them."
+    ]
+   ],
+   "end": 916.543
+  },
+  {
+   "start": 917.293,
+   "sents": [
+    [
+     917.293,
+     919.085,
+     "Two: portfolio risk."
+    ],
+    [
+     919.365,
+     928.155,
+     "To simulate a multi-asset book's value at risk or expected shortfall, the loss measures from the extreme value theory class, do it in two stages."
+    ]
+   ],
+   "end": 928.155
+  },
+  {
+   "start": 928.905,
+   "sents": [
+    [
+     928.905,
+     934.985,
+     "Fat-tailed returns for each instrument, linked by a copula chosen for how they behave together in stress."
+    ],
+    [
+     935.265,
+     939.958,
+     "Not one correlation matrix assumed to fit calm and crisis equally well."
+    ]
+   ],
+   "end": 939.958
+  },
+  {
+   "start": 941.258,
+   "sents": [
+    [
+     941.258,
+     945.994,
+     "Back to our two currency pairs, correlated about 0.4 most of the time."
+    ],
+    [
+     946.274,
+     950.562,
+     "A diversification check reads that as related, but not redundant."
+    ]
+   ],
+   "end": 950.562
+  },
+  {
+   "start": 951.312,
+   "sents": [
+    [
+     951.312,
+     952.997,
+     "A self-test question."
+    ],
+    [
+     953.277,
+     956.52,
+     "Suppose the pair really has strong lower tail dependence."
+    ],
+    [
+     956.8,
+     961.941,
+     "Why does the 0.4 give false comfort, and what would a tail-dependent copula reveal?"
+    ],
+    [
+     962.221,
+     963.843,
+     "Pause and decide."
+    ]
+   ],
+   "end": 963.843,
+   "ask": {
+    "q": "Why does a 0.4 rolling correlation give false comfort here?",
+    "at": 963.843,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 973.593,
+   "sents": [
+    [
+     973.593,
+     978.435,
+     "The 0.4 is computed mostly from ordinary days, and for those it's right."
+    ],
+    [
+     978.715,
+     983.515,
+     "But it can sit alongside a much higher chance that both crash together in a risk-off shock."
+    ]
+   ],
+   "end": 983.515
+  },
+  {
+   "start": 984.265,
+   "sents": [
+    [
+     984.265,
+     993.737,
+     "A tail-dependent copula, fitted to include crisis days rather than average them away, would show a high lambda L even while the correlation looked unremarkable."
+    ]
+   ],
+   "end": 993.737
+  },
+  {
+   "start": 994.487,
+   "sents": [
+    [
+     994.487,
+     997.218,
+     "The diversification doesn't fail at random."
+    ],
+    [
+     997.498,
+     1001.359,
+     "It fails during the shock, exactly when the book relies on it most."
+    ]
+   ],
+   "end": 1001.359
+  },
+  {
+   "start": 1002.659,
+   "sents": [
+    [
+     1002.659,
+     1005.155,
+     "Four ways copula modelling goes wrong."
+    ],
+    [
+     1005.435,
+     1010.193,
+     "One: fitting the link on calm data and trusting it in a crisis, whatever the family."
+    ],
+    [
+     1010.473,
+     1014.419,
+     "Test against crisis periods, not just full-sample averages."
+    ]
+   ],
+   "end": 1014.419
+  },
+  {
+   "start": 1015.169,
+   "sents": [
+    [
+     1015.169,
+     1017.985,
+     "Two: treating same correlation as same risk."
+    ],
+    [
+     1018.265,
+     1025.497,
+     "Quoting a correlation as the whole joint risk silently assumes the Gaussian, because that's how a plain correlation behaves."
+    ]
+   ],
+   "end": 1025.497
+  },
+  {
+   "start": 1026.247,
+   "sents": [
+    [
+     1026.247,
+     1029.895,
+     "Three: estimating tail dependence from too little tail data."
+    ],
+    [
+     1030.175,
+     1036.191,
+     "A handful of joint crashes in ten years can't tell a lambda L of 0.3 from 0.6."
+    ],
+    [
+     1036.471,
+     1040.674,
+     "The same small-sample caution as in the extreme value theory class."
+    ]
+   ],
+   "end": 1040.674
+  },
+  {
+   "start": 1041.424,
+   "sents": [
+    [
+     1041.424,
+     1044.624,
+     "Four: choosing a family for convenience, not evidence."
+    ],
+    [
+     1044.904,
+     1048.616,
+     "Tractable is a fine reason for a baseline, not proof it fits."
+    ],
+    [
+     1048.896,
+     1054.763,
+     "A claim that a tail-dependent copula improves risk management needs its own out-of-sample check."
+    ]
+   ],
+   "end": 1054.763
+  },
+  {
+   "start": 1056.063,
+   "sents": [
+    [
+     1056.063,
+     1058.047,
+     "What has this desk tested?"
+    ],
+    [
+     1058.327,
+     1064.833,
+     "The lesson's claim, that our instruments crash together more often than their correlation implies, hasn't been tested here."
+    ],
+    [
+     1065.113,
+     1070.468,
+     "No copula has been fitted on our data, and the evidence ledger has no copula test yet."
+    ]
+   ],
+   "end": 1070.468
+  },
+  {
+   "start": 1071.218,
+   "sents": [
+    [
+     1071.218,
+     1073.287,
+     "The lesson sets out the test."
+    ],
+    [
+     1073.567,
+     1081.311,
+     "Fit a Gaussian and a tail-dependent copula on a calm window, such as 2015–2019, and freeze both."
+    ],
+    [
+     1081.591,
+     1089.826,
+     "Then count joint worst-1% days in later windows that include stress, like March 2020, against each model's prediction."
+    ]
+   ],
+   "end": 1089.826
+  },
+  {
+   "start": 1090.576,
+   "sents": [
+    [
+     1090.576,
+     1093.691,
+     "Joint tail days are few, so state the power first."
+    ],
+    [
+     1093.971,
+     1097.555,
+     "No costs enter; it grades a risk forecast, not a trade."
+    ],
+    [
+     1097.835,
+     1106.283,
+     "Meanwhile, the Book Stress page recomputes the number of independent bets inside each crisis window, where vanishing diversification would show."
+    ]
+   ],
+   "end": 1106.283
+  },
+  {
+   "start": 1107.033,
+   "sents": [
+    [
+     1107.033,
+     1110.681,
+     "One nearby count does exist, though it's not a copula test."
+    ],
+    [
+     1110.961,
+     1120.049,
+     "Rule A, one of our strategies, against the main portfolio book: their worst 5% days coincided 6 times, against 3.9 by chance."
+    ],
+    [
+     1120.329,
+     1123.294,
+     "Not beyond chance, so they count as separate bets."
+    ]
+   ],
+   "end": 1123.294
+  },
+  {
+   "start": 1124.044,
+   "sents": [
+    [
+     1124.044,
+     1132.812,
+     "Inside rule A, a description rather than a scored test found its currency-and-gold half and its index half shared 10 worst days against 3.9."
+    ],
+    [
+     1133.092,
+     1138.852,
+     "Low average correlation, yet bad days that arrive together, because both trade the same mornings."
+    ]
+   ],
+   "end": 1138.852
+  },
+  {
+   "start": 1140.152,
+   "sents": [
+    [
+     1140.152,
+     1141.368,
+     "Let's recap."
+    ],
+    [
+     1141.648,
+     1144.677,
+     "A correlation number describes ordinary days."
+    ],
+    [
+     1144.957,
+     1147.688,
+     "It can't say whether two series crash together."
+    ]
+   ],
+   "end": 1147.688
+  },
+  {
+   "start": 1148.438,
+   "sents": [
+    [
+     1148.438,
+     1154.838,
+     "Sklar's theorem splits any joint distribution into each series' own shape, plus a copula holding only the link."
+    ],
+    [
+     1155.118,
+     1157.507,
+     "Model them separately, then combine."
+    ]
+   ],
+   "end": 1157.507
+  },
+  {
+   "start": 1158.257,
+   "sents": [
+    [
+     1158.257,
+     1163.164,
+     "The Gaussian copula has zero deep-tail crash link for any correlation below one."
+    ],
+    [
+     1163.444,
+     1166.964,
+     "Clayton is built to crash together without rallying together."
+    ],
+    [
+     1167.244,
+     1171.895,
+     "Matched on the same tau of 0.40: zero, against about 60%."
+    ]
+   ],
+   "end": 1171.895
+  },
+  {
+   "start": 1172.645,
+   "sents": [
+    [
+     1172.645,
+     1177.807,
+     "Before you call two positions diversified, ask what they do together on the worst days."
+    ],
+    [
+     1178.087,
+     1184.274,
+     "The full lesson has the live tau slider, the practice rounds and the 2007 scenario drill."
+    ],
+    [
+     1184.554,
+     1185.983,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1185.983
+  }
+ ]
+}

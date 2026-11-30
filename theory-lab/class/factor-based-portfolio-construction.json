@@ -1,0 +1,3221 @@
+{
+ "slug": "factor-based-portfolio-construction",
+ "title": "Factor-based portfolio construction, from scratch",
+ "lesson": "lessons/factor-based-portfolio-construction.html",
+ "minutes": 20,
+ "blurb": "Describe every currency pair by a few shared traits, then solve for the weights that give you exactly the exposure you want, and why that still doesn't make the factor pay.",
+ "sources": [
+  "lessons/factor-based-portfolio-construction.html",
+  "js/deskEvidence.js: fx-factor-book-v2, trend-following-fx, fx-factor-stack, fx-factor-value, fx-factor-carry, fx-factor-momentum"
+ ],
+ "scenes": [
+  {
+   "title": "Too many pairs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine a big party. You want to track how every guest gets along with every other guest. As more people arrive, it turns into a nightmare.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "every guest, against every other guest",
+       "size": 26
+      },
+      {
+       "icon": "party",
+       "name": "crowd",
+       "x": 50,
+       "y": 90,
+       "s": 1.3,
+       "label": "the party",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Markets have the same problem. A risk model wants a number for how every currency pair moves with every other pair. That number is called a covariance: how much two things tend to move together.",
+     "do": [
+      {
+       "box": "cov",
+       "x": 40,
+       "y": 260,
+       "w": 300,
+       "h": 110,
+       "text": "covariance",
+       "sub": "do two move together?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Let's count. Suppose you trade just four currency pairs. How many different pairings need their own number? Pause and count.",
+     "ask": {
+      "q": "Four currency pairs. How many different pairings, each needing its own number?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "chip": "AUDUSD",
+       "x": 430,
+       "y": 180,
+       "text": "AUDUSD",
+       "tone": "blue"
+      },
+      {
+       "chip": "USDJPY",
+       "x": 690,
+       "y": 180,
+       "text": "USDJPY",
+       "tone": "blue"
+      },
+      {
+       "chip": "EURUSD",
+       "x": 430,
+       "y": 360,
+       "text": "EURUSD",
+       "tone": "blue"
+      },
+      {
+       "chip": "GBPUSD",
+       "x": 690,
+       "y": 360,
+       "text": "GBPUSD",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Six. Each pair links to three others, which is four times three, but that counts every link twice, so halve it. The general rule is N times N minus one, over two, where N is the number of assets.",
+     "do": [
+      {
+       "line": "l0",
+       "points": [
+        [
+         430,
+         180
+        ],
+        [
+         690,
+         180
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "l1",
+       "points": [
+        [
+         430,
+         180
+        ],
+        [
+         430,
+         360
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "l2",
+       "points": [
+        [
+         430,
+         180
+        ],
+        [
+         690,
+         360
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "l3",
+       "points": [
+        [
+         690,
+         180
+        ],
+        [
+         430,
+         360
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "l4",
+       "points": [
+        [
+         690,
+         180
+        ],
+        [
+         690,
+         360
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "line": "l5",
+       "points": [
+        [
+         430,
+         360
+        ],
+        [
+         690,
+         360
+        ]
+       ],
+       "tone": "amber",
+       "width": 2,
+       "ms": 350
+      },
+      {
+       "eq": "nn",
+       "x": 560,
+       "y": 425,
+       "size": 28,
+       "tone": "amber",
+       "parts": [
+        [
+         "6 links  =  N(N − 1) / 2",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With thirty pairs, it's four hundred and thirty-five numbers, and every one is a noisy guess.",
+     "do": [
+      {
+       "note": "boom",
+       "x": 190,
+       "y": 405,
+       "text": "30 pairs → 435 numbers",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Describe by traits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the way out. Picture a fruit basket. Instead of comparing every fruit with every other fruit, describe each fruit along a few shared traits: how sweet, how ripe, how sour.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "a few traits per fruit, not one number per pair",
+       "size": 26
+      },
+      {
+       "box": "f0",
+       "x": 50,
+       "y": 90,
+       "w": 180,
+       "h": 70,
+       "text": "apple",
+       "tone": "blue"
+      },
+      {
+       "box": "f1",
+       "x": 50,
+       "y": 185,
+       "w": 180,
+       "h": 70,
+       "text": "orange",
+       "tone": "blue"
+      },
+      {
+       "box": "f2",
+       "x": 50,
+       "y": 280,
+       "w": 180,
+       "h": 70,
+       "text": "banana",
+       "tone": "blue"
+      },
+      {
+       "chip": "t0",
+       "x": 400,
+       "y": 110,
+       "text": "sweet?",
+       "tone": "amber"
+      },
+      {
+       "chip": "t1",
+       "x": 530,
+       "y": 110,
+       "text": "ripe?",
+       "tone": "amber"
+      },
+      {
+       "chip": "t2",
+       "x": 660,
+       "y": 110,
+       "text": "sour?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now any two fruits can be compared just by comparing those few numbers. And every number comes with a story about why two fruits are alike.",
+     "do": [
+      {
+       "note": "cmpf",
+       "x": 400,
+       "y": 420,
+       "text": "compare a few numbers, each with a reason",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A factor model does exactly this for currency pairs. The traits are called factors: shared forces that push many assets at the same time.",
+     "do": [
+      {
+       "box": "fac",
+       "x": 300,
+       "y": 170,
+       "w": 460,
+       "h": 90,
+       "text": "FACTOR",
+       "sub": "a shared force that moves many assets",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "How strongly one asset responds to a factor is called its loading, or its exposure. A big loading means the asset moves a lot when that factor moves.",
+     "do": [
+      {
+       "box": "ld",
+       "x": 300,
+       "y": 290,
+       "w": 460,
+       "h": 90,
+       "text": "LOADING (exposure)",
+       "sub": "how hard one asset responds to it",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three named factors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In currencies, three factors come up again and again. First, carry. Sort currencies by their interest rate. Historically, high-rate currencies have paid a premium over low-rate ones.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "the standard FX trio",
+       "size": 26
+      },
+      {
+       "box": "c",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 130,
+       "text": "CARRY\nhigh-rate vs\nlow-rate",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second, momentum, also called trend. Currencies that have recently trended have tended to keep trending for a while.",
+     "do": [
+      {
+       "box": "m",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 130,
+       "text": "MOMENTUM\nrecent trend\nkeeps going",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, value. Currencies that look cheap against a fair-value anchor, the real exchange rate, have tended to do better over long horizons.",
+     "do": [
+      {
+       "box": "v",
+       "x": 536,
+       "y": 80,
+       "w": 235,
+       "h": 130,
+       "text": "VALUE\ncheap vs a\nfair anchor",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Each one has serious research behind it. Carry from Menkhoff and colleagues in 2012, and momentum and value from Asness, Moskowitz and Pedersen in 2013.",
+     "do": [
+      {
+       "note": "lit",
+       "x": 400,
+       "y": 260,
+       "text": "Menkhoff et al. 2012  ·  Asness, Moskowitz & Pedersen 2013",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "But hold on to one thing. A factor working in a published paper is not the same as it working on our own data. That's a separate test, and we'll come back to it.",
+     "do": [
+      {
+       "box": "warn",
+       "x": 130,
+       "y": 310,
+       "w": 540,
+       "h": 80,
+       "text": "cited in research ≠ tested here",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Start with one factor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the formula one piece at a time. Start with a single factor.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "one factor",
+       "size": 26
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 130,
+       "size": 52,
+       "parts": [
+        [
+         "r",
+         "r",
+         "blue"
+        ],
+        [
+         "  =  ",
+         "q"
+        ],
+        [
+         "β",
+         "b",
+         "amber",
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "f",
+         "f",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left, r is the asset's return over some period, say a month.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "r",
+       "tone": "blue"
+      },
+      {
+       "note": "nr",
+       "x": 220,
+       "y": 230,
+       "text": "r = the asset's return",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On the right, f is the factor's own return in that same month. If the factor is the whole market, f is how much the market moved.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "f"
+      },
+      {
+       "hl": "e",
+       "part": "f",
+       "tone": "green"
+      },
+      {
+       "note": "nf",
+       "x": 580,
+       "y": 230,
+       "text": "f = the factor's return",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And beta, in front, is the loading. It says how many units the asset moves for each unit the factor moves.",
+     "speak": "And beta, in front, is the loading. It says how many units the asset moves for each unit the factor moves.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "b",
+        "x"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 280,
+       "text": "β = the loading: units of move per unit of factor",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If you've seen the Alpha versus Beta lesson, this is exactly its market model. That lesson is simply the one-factor case of this one.",
+     "speak": "If you've seen the Alpha versus Beta lesson, this is exactly its market model. That lesson is simply the one-factor case of this one.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "k1",
+       "x": 150,
+       "y": 330,
+       "w": 500,
+       "h": 80,
+       "text": "K = 1 factor: the Alpha vs Beta lesson",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "More factors, plus a leftover",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add more factors. Each asset gets one loading for each factor. Here's carry.",
+     "speak": "Now add more factors. Each asset gets one loading for each factor. Here's carry.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "the full factor model",
+       "size": 26
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "r = ",
+         "r"
+        ],
+        [
+         "β₁f₁",
+         "c",
+         "green"
+        ],
+        [
+         " + β₂f₂",
+         "m",
+         "blue",
+         true
+        ],
+        [
+         " + β₃f₃",
+         "v",
+         "purple",
+         true
+        ],
+        [
+         " + ε",
+         "eps",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "lc",
+       "x": 400,
+       "y": 175,
+       "text": "1 = carry",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then momentum, and then value. Three factors, three loadings for every asset.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "m",
+        "v"
+       ]
+      },
+      {
+       "note": "lc2",
+       "x": 400,
+       "y": 205,
+       "text": "2 = momentum   ·   3 = value",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Last, the leftover, written with the Greek letter epsilon. It's whatever the factors don't explain. We assume one asset's leftover is unrelated to another's.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "eps"
+      },
+      {
+       "hl": "e",
+       "part": "eps",
+       "tone": "red"
+      },
+      {
+       "note": "le",
+       "x": 400,
+       "y": 245,
+       "text": "ε = the leftover, private to each asset",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "An example from the lesson. Aussie dollar against the US dollar has a carry loading of 1.0 and a momentum loading of 0.2. So its return is one times carry, plus nought point two times momentum, plus its own leftover.",
+     "speak": "An example from the lesson. Aussie dollar against the US dollar has a carry loading of one point nought and a momentum loading of nought point two. So its return is one times carry, plus nought point two times momentum, plus its own leftover.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "aud",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "AUDUSD:  r = 1.0 × carry + 0.2 × momentum + ε",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Written compactly, it's a sum over the factors. That's the whole model.",
+     "speak": "Written compactly, it's a sum over the factors. That's the whole model.",
+     "do": [
+      {
+       "note": "cmp",
+       "x": 400,
+       "y": 415,
+       "text": "compactly:  r = Σ βₖ fₖ + ε",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rebuilding the risk table",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the clever part. From those few numbers, you can rebuild the whole table of co-movements.",
+     "speak": "Now the clever part. From those few numbers, you can rebuild the whole table of co-movements.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "the big table, from a few pieces",
+       "size": 26
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 110,
+       "size": 48,
+       "parts": [
+        [
+         "Σ",
+         "S",
+         "amber"
+        ],
+        [
+         "  =  ",
+         "q"
+        ],
+        [
+         "B",
+         "B",
+         "blue",
+         true
+        ],
+        [
+         " F ",
+         "F",
+         "green",
+         true
+        ],
+        [
+         "Bᵀ",
+         "Bt",
+         "blue",
+         true
+        ],
+        [
+         "  +  ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "D",
+         "D",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The capital sigma on the left is that full table. B is the table of loadings: one row per asset, one column per factor.",
+     "speak": "The capital sigma on the left is that full table. B is the table of loadings: one row per asset, one column per factor.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": [
+        "B",
+        "Bt"
+       ]
+      },
+      {
+       "hl": "s",
+       "part": [
+        "B",
+        "Bt"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "bB",
+       "x": 30,
+       "y": 190,
+       "w": 240,
+       "h": 110,
+       "text": "B: loadings",
+       "sub": "N assets × K factors",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "F is a small table of how the factors themselves move together. With three factors, it's just three by three.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": "F"
+      },
+      {
+       "hl": "s",
+       "part": "F",
+       "tone": "green"
+      },
+      {
+       "box": "bF",
+       "x": 280,
+       "y": 190,
+       "w": 240,
+       "h": 110,
+       "text": "F: factors",
+       "sub": "K × K co-movement",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And D holds each asset's leftover wobble, one number per asset, and nothing else. Because leftovers are assumed unrelated, all the off-diagonal entries are zero.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": [
+        "p",
+        "D"
+       ]
+      },
+      {
+       "hl": "s",
+       "part": "D",
+       "tone": "red"
+      },
+      {
+       "box": "bD",
+       "x": 530,
+       "y": 190,
+       "w": 240,
+       "h": 110,
+       "text": "D: leftovers",
+       "sub": "one per asset",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two assets look alike only through the factors they share. That's the fruit basket again.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "note": "fb",
+       "x": 400,
+       "y": 360,
+       "text": "similar assets = similar loadings",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "126 numbers, not 465",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how many numbers does that need? Take the lesson's case: thirty currency pairs and three factors. First, the loadings. How many is that? Pause and work it out.",
+     "speak": "So how many numbers does that need? Take the lesson's case: thirty currency pairs and three factors. First, the loadings. How many is that? Pause and work it out.",
+     "ask": {
+      "q": "30 currency pairs, 3 factors each. How many loadings?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "30 pairs, 3 factors: count the pieces",
+       "size": 26
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 70,
+       "text": "loadings: 30 × 3",
+       "sub": "= ?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Ninety: three loadings for each of thirty pairs. Then the factor table, which needs six distinct numbers, because three by three has six unique entries. Then thirty leftovers, one per pair.",
+     "speak": "Ninety: three loadings for each of thirty pairs. Then the factor table, which needs six distinct numbers, because three by three has six unique entries. Then thirty leftovers, one per pair.",
+     "do": [
+      {
+       "sub": "c1",
+       "text": "= 90"
+      },
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 170,
+       "w": 330,
+       "h": 70,
+       "text": "factor table: 3×4/2",
+       "sub": "= 6",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 260,
+       "w": 330,
+       "h": 70,
+       "text": "leftovers: 30",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Add them up: ninety, plus six, plus thirty, is one hundred and twenty-six.",
+     "do": [
+      {
+       "note": "tot",
+       "x": 205,
+       "y": 375,
+       "text": "total = 126",
+       "size": 30,
+       "tone": "amber"
+      },
+      {
+       "chart": "bc",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 340,
+       "title": "numbers to estimate",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        520
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         200,
+         "200"
+        ],
+        [
+         400,
+         "400"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "direct"
+        ],
+        [
+         2,
+         "3 factors"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b2",
+       "chart": "bc",
+       "data": [
+        [
+         2,
+         126,
+         "126",
+         "green"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Doing it directly needs the four hundred and thirty-five pairings, plus thirty variances, the wobble of each pair on its own. That's four hundred and sixty-five. The lesson quotes four hundred and thirty-five, which leaves out those thirty, but either way it's more than three times as many.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "bc",
+       "data": [
+        [
+         1,
+         465,
+         "465",
+         "red"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "note": "fair",
+       "x": 595,
+       "y": 430,
+       "text": "435 pairings + 30 variances",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fewer, and steadier",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The gap grows with the size of the universe. The direct table grows with the square of the number of assets. The factor version grows in a straight line.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "how the count grows",
+       "size": 26
+      },
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 370,
+       "title": "numbers to estimate (3 factors)",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        0,
+        5200
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2000,
+         "2000"
+        ],
+        [
+         4000,
+         "4000"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         100,
+         "100 assets"
+        ]
+       ],
+       "pl": 50,
+       "pr": 40
+      },
+      {
+       "series": "gd",
+       "chart": "g",
+       "pts": [
+        [
+         2,
+         3
+        ],
+        [
+         4,
+         10
+        ],
+        [
+         6,
+         21
+        ],
+        [
+         8,
+         36
+        ],
+        [
+         10,
+         55
+        ],
+        [
+         12,
+         78
+        ],
+        [
+         14,
+         105
+        ],
+        [
+         16,
+         136
+        ],
+        [
+         18,
+         171
+        ],
+        [
+         20,
+         210
+        ],
+        [
+         22,
+         253
+        ],
+        [
+         24,
+         300
+        ],
+        [
+         26,
+         351
+        ],
+        [
+         28,
+         406
+        ],
+        [
+         30,
+         465
+        ],
+        [
+         32,
+         528
+        ],
+        [
+         34,
+         595
+        ],
+        [
+         36,
+         666
+        ],
+        [
+         38,
+         741
+        ],
+        [
+         40,
+         820
+        ],
+        [
+         42,
+         903
+        ],
+        [
+         44,
+         990
+        ],
+        [
+         46,
+         1081
+        ],
+        [
+         48,
+         1176
+        ],
+        [
+         50,
+         1275
+        ],
+        [
+         52,
+         1378
+        ],
+        [
+         54,
+         1485
+        ],
+        [
+         56,
+         1596
+        ],
+        [
+         58,
+         1711
+        ],
+        [
+         60,
+         1830
+        ],
+        [
+         62,
+         1953
+        ],
+        [
+         64,
+         2080
+        ],
+        [
+         66,
+         2211
+        ],
+        [
+         68,
+         2346
+        ],
+        [
+         70,
+         2485
+        ],
+        [
+         72,
+         2628
+        ],
+        [
+         74,
+         2775
+        ],
+        [
+         76,
+         2926
+        ],
+        [
+         78,
+         3081
+        ],
+        [
+         80,
+         3240
+        ],
+        [
+         82,
+         3403
+        ],
+        [
+         84,
+         3570
+        ],
+        [
+         86,
+         3741
+        ],
+        [
+         88,
+         3916
+        ],
+        [
+         90,
+         4095
+        ],
+        [
+         92,
+         4278
+        ],
+        [
+         94,
+         4465
+        ],
+        [
+         96,
+         4656
+        ],
+        [
+         98,
+         4851
+        ],
+        [
+         100,
+         5050
+        ]
+       ],
+       "tone": "red",
+       "label": "direct",
+       "lat": [
+        78,
+        3160
+       ],
+       "ldx": -30
+      },
+      {
+       "series": "gf",
+       "chart": "g",
+       "pts": [
+        [
+         2,
+         14
+        ],
+        [
+         4,
+         22
+        ],
+        [
+         6,
+         30
+        ],
+        [
+         8,
+         38
+        ],
+        [
+         10,
+         46
+        ],
+        [
+         12,
+         54
+        ],
+        [
+         14,
+         62
+        ],
+        [
+         16,
+         70
+        ],
+        [
+         18,
+         78
+        ],
+        [
+         20,
+         86
+        ],
+        [
+         22,
+         94
+        ],
+        [
+         24,
+         102
+        ],
+        [
+         26,
+         110
+        ],
+        [
+         28,
+         118
+        ],
+        [
+         30,
+         126
+        ],
+        [
+         32,
+         134
+        ],
+        [
+         34,
+         142
+        ],
+        [
+         36,
+         150
+        ],
+        [
+         38,
+         158
+        ],
+        [
+         40,
+         166
+        ],
+        [
+         42,
+         174
+        ],
+        [
+         44,
+         182
+        ],
+        [
+         46,
+         190
+        ],
+        [
+         48,
+         198
+        ],
+        [
+         50,
+         206
+        ],
+        [
+         52,
+         214
+        ],
+        [
+         54,
+         222
+        ],
+        [
+         56,
+         230
+        ],
+        [
+         58,
+         238
+        ],
+        [
+         60,
+         246
+        ],
+        [
+         62,
+         254
+        ],
+        [
+         64,
+         262
+        ],
+        [
+         66,
+         270
+        ],
+        [
+         68,
+         278
+        ],
+        [
+         70,
+         286
+        ],
+        [
+         72,
+         294
+        ],
+        [
+         74,
+         302
+        ],
+        [
+         76,
+         310
+        ],
+        [
+         78,
+         318
+        ],
+        [
+         80,
+         326
+        ],
+        [
+         82,
+         334
+        ],
+        [
+         84,
+         342
+        ],
+        [
+         86,
+         350
+        ],
+        [
+         88,
+         358
+        ],
+        [
+         90,
+         366
+        ],
+        [
+         92,
+         374
+        ],
+        [
+         94,
+         382
+        ],
+        [
+         96,
+         390
+        ],
+        [
+         98,
+         398
+        ],
+        [
+         100,
+         406
+        ]
+       ],
+       "tone": "green",
+       "label": "factor model",
+       "lat": [
+        80,
+        326
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "At a hundred assets, it's five thousand and fifty numbers against four hundred and six.",
+     "do": [
+      {
+       "box": "h",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "100 assets",
+       "sub": "5050 vs 406",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "To be fair, for a tiny basket there's no saving. With three factors, the factor model only needs fewer numbers once you have nine or more assets.",
+     "do": [
+      {
+       "box": "sm",
+       "x": 540,
+       "y": 190,
+       "w": 230,
+       "h": 90,
+       "text": "tiny basket?",
+       "sub": "wins from 9 assets",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the numbers that remain are steadier. Every loading is measured against the same few factor series, so each estimate pools information, instead of being one noisy guess per pair.",
+     "do": [
+      {
+       "box": "st",
+       "x": 540,
+       "y": 300,
+       "w": 230,
+       "h": 110,
+       "text": "steadier",
+       "sub": "shared factor series",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A portfolio's exposure",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build a portfolio. Think of a recipe. Each ingredient has a spiciness rating. The spiciness of the whole dish is how much of each ingredient you use, times its spiciness, added up.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "exposure = a weighted sum",
+       "size": 26
+      },
+      {
+       "icon": "pot",
+       "name": "fire",
+       "x": 40,
+       "y": 80,
+       "s": 1.0,
+       "label": "the dish",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A portfolio works the same way. The weight w is how much of each asset you hold. Your exposure to a factor is each weight times that asset's loading, added up.",
+     "do": [
+      {
+       "eq": "bp",
+       "x": 470,
+       "y": 140,
+       "size": 34,
+       "parts": [
+        [
+         "exposure  =  ",
+         "l"
+        ],
+        [
+         "w₁β₁",
+         "a",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "w₂β₂",
+         "b",
+         "purple"
+        ],
+        [
+         " + …",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In matrix shorthand, that's B p equals w transpose B. It's just a dot product, the same weighted sum you use for a portfolio's expected return.",
+     "speak": "In matrix shorthand, that's B p equals w transpose B. It's just a dot product, the same weighted sum you use for a portfolio's expected return.",
+     "do": [
+      {
+       "eq": "bp2",
+       "x": 470,
+       "y": 220,
+       "size": 34,
+       "tone": "amber",
+       "parts": [
+        [
+         "Bₚ = wᵀB",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Example. Hold only AUDUSD, at a weight of one. Your carry exposure is 1.0, and your momentum exposure is 0.2. You get both, whether you wanted them or not.",
+     "speak": "Example. Hold only AUDUSD, at a weight of one. Your carry exposure is one point nought, and your momentum exposure is nought point two. You get both, whether you wanted them or not.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 140,
+       "y": 290,
+       "w": 520,
+       "h": 110,
+       "text": "hold AUDUSD only, weight 1",
+       "sub": "carry 1.0  ·  momentum 0.2",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Run it backwards",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now flip it around. Instead of asking what exposure some weights give you, choose the exposure you want, and solve for the weights.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "choose the exposure, solve for the weights",
+       "size": 26
+      },
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 120,
+       "size": 54,
+       "parts": [
+        [
+         "Bᵀ",
+         "B",
+         "blue"
+        ],
+        [
+         " w ",
+         "w",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "q",
+         "q",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "q is the target: one number per factor. w is what we're solving for. And B transpose is the loadings table turned on its side, so each row is one factor.",
+     "speak": "q is the target: one number per factor. w is what we're solving for. And B transpose is the loadings table turned on its side, so each row is one factor.",
+     "do": [
+      {
+       "hl": "t",
+       "part": "q",
+       "tone": "green"
+      },
+      {
+       "note": "nq",
+       "x": 400,
+       "y": 200,
+       "text": "q = the target, one entry per factor",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's target is long carry at exactly plus one, and momentum at exactly zero. Why zero? Say the desk already runs a separate trend book, and doesn't want to double up.",
+     "speak": "The lesson's target is long carry at exactly plus one, and momentum at exactly zero. Why zero? Say the desk already runs a separate trend book, and doesn't want to double up.",
+     "do": [
+      {
+       "hl": "t"
+      },
+      {
+       "box": "q",
+       "x": 170,
+       "y": 240,
+       "w": 460,
+       "h": 80,
+       "text": "q = (carry +1.0, momentum 0)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Aussie is the classic carry currency. Can you hit this target by holding AUDUSD alone? Pause and decide.",
+     "ask": {
+      "q": "Target: carry +1, momentum 0. Can holding AUDUSD alone (carry 1.0, momentum 0.2) hit it?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. Every unit of carry from AUDUSD drags along nought point two of momentum. At the size that gives carry of one, you also get momentum of nought point two, which you didn't ask for. You need a second pair to cancel it.",
+     "speak": "No. Every unit of carry from AUDUSD drags along nought point two of momentum. At the size that gives carry of one, you also get momentum of nought point two, which you didn't ask for. You need a second pair to cancel it.",
+     "do": [
+      {
+       "box": "no",
+       "x": 170,
+       "y": 340,
+       "w": 460,
+       "h": 80,
+       "text": "AUDUSD alone → momentum 0.2",
+       "sub": "unwanted: needs cancelling",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two equations, two unknowns",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Enter the dollar against the yen. Its carry loading is minus 0.8, and its momentum loading is plus 0.6.",
+     "speak": "Enter the dollar against the yen. Its carry loading is minus nought point eight, and its momentum loading is plus nought point six.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "the lesson's 2 × 2 system",
+       "size": 26
+      },
+      {
+       "box": "a",
+       "x": 80,
+       "y": 75,
+       "w": 300,
+       "h": 90,
+       "text": "AUDUSD  (w₁)",
+       "sub": "carry 1.0 · mom 0.2",
+       "tone": "blue"
+      },
+      {
+       "box": "j",
+       "x": 420,
+       "y": 75,
+       "w": 300,
+       "h": 90,
+       "text": "USDJPY  (w₂)",
+       "sub": "carry −0.8 · mom 0.6",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Write one equation per factor. Carry: 1.0 times w one, minus 0.8 times w two, must equal one.",
+     "speak": "Write one equation per factor. Carry: one point nought times w one, minus nought point eight times w two, must equal one.",
+     "do": [
+      {
+       "eq": "q1",
+       "x": 400,
+       "y": 230,
+       "size": 34,
+       "parts": [
+        [
+         "1.0 w₁ − 0.8 w₂",
+         "l",
+         "green"
+        ],
+        [
+         "  =  1.0",
+         "r"
+        ],
+        [
+         "  (carry)",
+         "n",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Momentum: 0.2 times w one, plus 0.6 times w two, must equal zero.",
+     "speak": "Momentum: nought point two times w one, plus nought point six times w two, must equal zero.",
+     "do": [
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 300,
+       "size": 34,
+       "parts": [
+        [
+         "0.2 w₁ + 0.6 w₂",
+         "l",
+         "blue"
+        ],
+        [
+         "  =  0.0",
+         "r"
+        ],
+        [
+         "  (momentum)",
+         "n",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two equations, two unknowns. Like any pair of simultaneous equations from school, that pins down exactly one answer.",
+     "do": [
+      {
+       "note": "one",
+       "x": 400,
+       "y": 390,
+       "text": "as many equations as unknowns → one exact answer",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Solving it by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the momentum equation, because it equals zero. Nought point two w one equals minus nought point six w two. Divide both sides by nought point two, and w one equals minus three w two.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "solve, one line at a time",
+       "size": 26
+      },
+      {
+       "eq": "s1",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "0.2 w₁ = −0.6 w₂",
+         "a"
+        ],
+        [
+         "   →   ",
+         "b"
+        ],
+        [
+         "w₁ = −3 w₂",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now put that into the carry equation. Minus three w two, minus nought point eight w two, is minus three point eight w two. And that must equal one.",
+     "do": [
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 170,
+       "size": 32,
+       "parts": [
+        [
+         "−3 w₂ − 0.8 w₂ = 1.0",
+         "a"
+        ],
+        [
+         "   →   ",
+         "b"
+        ],
+        [
+         "−3.8 w₂ = 1.0",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So w two is one divided by minus three point eight: minus nought point two six three. And w one is minus three times that: plus nought point seven eight nine.",
+     "do": [
+      {
+       "eq": "s3",
+       "x": 400,
+       "y": 240,
+       "size": 34,
+       "tone": "amber",
+       "parts": [
+        [
+         "w₂ = −0.263",
+         "a"
+        ],
+        [
+         "   ·   ",
+         "b"
+        ],
+        [
+         "w₁ = +0.789",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In plain words: go long AUDUSD at 78.9% of notional, and short USDJPY at 26.3% of notional. Notional is the size of each position.",
+     "speak": "In plain words: go long AUDUSD at seventy-eight point nine percent of notional, and short USDJPY at twenty-six point three percent of notional. Notional is the size of each position.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 110,
+       "y": 300,
+       "w": 580,
+       "h": 100,
+       "text": "long AUDUSD 78.9%  ·  short USDJPY 26.3%",
+       "sub": "of notional (position size)",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Check the answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question before we check. We want carry, and USDJPY has negative carry. So why hold it short, instead of just leaving it out? Pause and decide.",
+     "ask": {
+      "q": "Why is USDJPY held SHORT, rather than left out of the portfolio?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "why is USDJPY in there at all?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "It's there to cancel momentum. Shorting it flips its momentum loading to negative, which offsets the momentum AUDUSD brings along. And as a bonus, shorting negative carry adds carry.",
+     "do": [
+      {
+       "box": "why",
+       "x": 120,
+       "y": 75,
+       "w": 560,
+       "h": 80,
+       "text": "the short leg cancels AUDUSD's momentum",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now check carry. 0.789 times 1.0 is 0.789. Minus 0.263 times minus 0.8 is plus 0.211. Together, 1.000, exactly on target.",
+     "speak": "Now check carry. Nought point seven eight nine times one is nought point seven eight nine. Minus nought point two six three times minus nought point eight is plus nought point two one one. Together, one, exactly on target.",
+     "do": [
+      {
+       "eq": "k1",
+       "x": 400,
+       "y": 195,
+       "size": 28,
+       "parts": [
+        [
+         "carry:  0.789 × 1.0",
+         "a"
+        ],
+        [
+         "  +  (−0.263) × (−0.8)",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "k1r",
+       "x": 400,
+       "y": 235,
+       "size": 28,
+       "tone": "green",
+       "parts": [
+        [
+         "=  0.789 + 0.211  =  1.000 ✓",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And momentum. 0.789 times 0.2 is 0.158. Minus 0.263 times 0.6 is minus 0.158. They cancel to zero.",
+     "speak": "And momentum. Nought point seven eight nine times nought point two is nought point one five eight. Minus nought point two six three times nought point six is minus nought point one five eight. They cancel to zero.",
+     "do": [
+      {
+       "eq": "k2",
+       "x": 400,
+       "y": 295,
+       "size": 28,
+       "parts": [
+        [
+         "momentum:  0.789 × 0.2",
+         "a"
+        ],
+        [
+         "  +  (−0.263) × 0.6",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "k2r",
+       "x": 400,
+       "y": 335,
+       "size": 28,
+       "tone": "blue",
+       "parts": [
+        [
+         "=  0.158 − 0.158  =  0.000 ✓",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Long carry, neutral momentum, delivered exactly. And notice: no free settings at all, beyond the target itself.",
+     "do": [
+      {
+       "note": "nf",
+       "x": 400,
+       "y": 400,
+       "text": "zero free parameters beyond the target",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The picture: adding arrows",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the same thing as a picture. Put carry across the bottom and momentum up the side. Each pair is an arrow pointing to its two loadings.",
+     "speak": "Here's the same thing as a picture. Put carry across the bottom and momentum up the side. Each pair is an arrow pointing to its two loadings.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "each pair is an arrow of loadings",
+       "size": 26
+      },
+      {
+       "chart": "p",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 370,
+       "title": "carry → across · momentum ↑ up",
+       "xd": [
+        -1.0,
+        1.3
+       ],
+       "yd": [
+        -0.3,
+        0.7
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.2,
+         "−0.2"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.6,
+         "0.6"
+        ]
+       ],
+       "xt": [
+        [
+         -0.8,
+         "−0.8"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1.0,
+         "1.0 carry"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "aA",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1.0,
+         0.2
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "dot": "dA",
+       "chart": "p",
+       "at": [
+        1.0,
+        0.2
+       ],
+       "text": "AUDUSD (1.0, 0.2)",
+       "dy": -16
+      },
+      {
+       "series": "aJ",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         -0.8,
+         0.6
+        ]
+       ],
+       "tone": "purple",
+       "dash": true
+      },
+      {
+       "dot": "dJ",
+       "chart": "p",
+       "at": [
+        -0.8,
+        0.6
+       ],
+       "text": "USDJPY (−0.8, 0.6)",
+       "dy": 18,
+       "anchor": "start",
+       "dx": 6
+      }
+     ]
+    },
+    {
+     "say": "Shrink the AUDUSD arrow to 78.9% of its length. That gets you most of the carry, but the arrow still tilts upward, into momentum.",
+     "speak": "Shrink the AUDUSD arrow to seventy-eight point nine percent of its length. That gets you most of the carry, but the arrow still tilts upward, into momentum.",
+     "do": [
+      {
+       "series": "wA",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         0.789,
+         0.158
+        ]
+       ],
+       "tone": "blue",
+       "width": 4
+      },
+      {
+       "dot": "dA2",
+       "chart": "p",
+       "at": [
+        0.789,
+        0.158
+       ],
+       "text": "× 0.789",
+       "dy": 24,
+       "dx": -12,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Now add the USDJPY arrow, flipped and shrunk to 26.3%. It points right and down, so it adds a little carry and pulls momentum back to zero.",
+     "speak": "Now add the USDJPY arrow, flipped and shrunk to twenty-six point three percent. It points right and down, so it adds a little carry and pulls momentum back to zero.",
+     "do": [
+      {
+       "series": "wJ",
+       "chart": "p",
+       "pts": [
+        [
+         0.789,
+         0.158
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "purple",
+       "width": 4
+      },
+      {
+       "dot": "tip",
+       "chart": "p",
+       "at": [
+        1.0,
+        0.0
+       ],
+       "text": "target hit: (1.0, 0)",
+       "dy": 20,
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "A portfolio is just a weighted sum of arrows. The solve finds the weights that land exactly on the spot you chose.",
+     "do": [
+      {
+       "pulse": "tip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What if Aussie were pure carry?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a prediction for you. The short USDJPY leg is only there because AUDUSD has momentum of nought point two. Suppose instead AUDUSD were pure carry, with momentum zero. What would its weight be? Pause and decide.",
+     "ask": {
+      "q": "If AUDUSD's momentum loading were 0 (pure carry), what weight would AUDUSD get?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "change one loading",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One hundred percent, and the USDJPY leg disappears. Nothing needs cancelling, so AUDUSD alone delivers carry of one.",
+     "do": [
+      {
+       "chart": "w",
+       "x": 120,
+       "y": 70,
+       "w": 560,
+       "h": 340,
+       "title": "solved weights as AUDUSD's momentum loading grows",
+       "xd": [
+        0.5,
+        3.5
+       ],
+       "yd": [
+        -0.6,
+        1.15
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.4,
+         "−40%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1.0,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "mom 0"
+        ],
+        [
+         2,
+         "mom 0.2"
+        ],
+        [
+         3,
+         "mom 0.4"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "b0",
+       "chart": "w",
+       "data": [
+        [
+         0.85,
+         1.0,
+         "100%",
+         "blue"
+        ],
+        [
+         1.15,
+         0.0,
+         "0",
+         "purple"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    },
+    {
+     "say": "The lesson's own example, momentum nought point two, gives the 78.9% and minus 26.3% we just solved.",
+     "speak": "The lesson's own example, momentum nought point two, gives the seventy-eight point nine percent and minus twenty-six point three percent we just solved.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "w",
+       "data": [
+        [
+         1.85,
+         0.789,
+         "78.9%",
+         "blue"
+        ],
+        [
+         2.15,
+         -0.263,
+         "−26.3%",
+         "purple"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    },
+    {
+     "say": "Push AUDUSD's momentum up to nought point four, and the short leg grows to about 43%, to cancel the extra momentum. Blue is AUDUSD, purple is USDJPY.",
+     "speak": "Push AUDUSD's momentum up to nought point four, and the short leg grows to about forty-three percent, to cancel the extra momentum. Blue is AUDUSD, purple is USDJPY.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "w",
+       "data": [
+        [
+         2.85,
+         0.652,
+         "65%",
+         "blue"
+        ],
+        [
+         3.15,
+         -0.435,
+         "−43%",
+         "purple"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now you try one from the lesson. Pair one has loadings 1.0 and 0.4. Pair two has minus 0.6 and 0.8. Same target: carry one, momentum zero.",
+     "speak": "Now you try one from the lesson. Pair one has loadings one point nought and nought point four. Pair two has minus nought point six and nought point eight. Same target: carry one, momentum zero.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "your turn: same solve, new loadings",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 80,
+       "y": 75,
+       "w": 300,
+       "h": 80,
+       "text": "pair 1 (w₁)",
+       "sub": "carry 1.0 · mom 0.4",
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 75,
+       "w": 300,
+       "h": 80,
+       "text": "pair 2 (w₂)",
+       "sub": "carry −0.6 · mom 0.8",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Momentum neutral means 0.4 w one plus 0.8 w two equals zero, so w one is minus two w two. The carry equation then gives w two equals minus 0.385. So what is w one? Pause and work it out.",
+     "speak": "Momentum neutral means nought point four w one plus nought point eight w two equals zero, so w one is minus two w two. The carry equation then gives w two equals minus nought point three eight five. So what is w one? Pause and work it out.",
+     "ask": {
+      "q": "w₁ = −2 × w₂, and w₂ = −0.385. What is w₁?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "eq": "y1",
+       "x": 400,
+       "y": 210,
+       "size": 30,
+       "parts": [
+        [
+         "0.4w₁ + 0.8w₂ = 0  →  w₁ = −2w₂",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 265,
+       "size": 30,
+       "parts": [
+        [
+         "w₂ = −1/2.6 = −0.385",
+         "a"
+        ],
+        [
+         "   ·   w₁ = ?",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Plus 0.769: minus two times minus 0.385. Check carry: 0.769 plus 0.231 is one. Check momentum: 0.308 minus 0.308 is zero.",
+     "speak": "Plus nought point seven six nine: minus two times minus nought point three eight five. Check carry: nought point seven six nine plus nought point two three one is one. Check momentum: nought point three zero eight minus nought point three zero eight is zero.",
+     "do": [
+      {
+       "eq": "y3",
+       "x": 400,
+       "y": 330,
+       "size": 30,
+       "tone": "green",
+       "parts": [
+        [
+         "w₁ = +0.769",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "ck",
+       "x": 400,
+       "y": 390,
+       "text": "carry 0.769 + 0.231 = 1  ·  momentum 0.308 − 0.308 = 0",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "More pairs than factors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Real desks hold more pairs than they have factors. The lesson's scenario: a desk wants long carry and neutral momentum across five pairs.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "5 pairs, 2 factors",
+       "size": 26
+      },
+      {
+       "box": "eqs",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "2 equations",
+       "sub": "carry, momentum",
+       "tone": "blue"
+      },
+      {
+       "box": "unk",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "5 unknowns",
+       "sub": "one weight per pair",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now there are only two equations, but five weights to choose. That leaves three directions of freedom: a whole family of portfolios that all hit the target exactly.",
+     "do": [
+      {
+       "note": "fam",
+       "x": 400,
+       "y": 220,
+       "text": "5 − 2 = 3 dimensions of freedom → many exact answers",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's like having more ingredients than flavours you're targeting. Many recipes taste the same, so you need another rule to pick one.",
+     "do": [
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 50,
+       "y": 265,
+       "s": 0.9,
+       "label": "which one?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Common tie-breakers: the least leftover risk, a cap on any single pair, or the smallest total position size. Each gives a different portfolio. That choice is a real modelling decision, not a neutral detail.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 200,
+       "y": 270,
+       "w": 560,
+       "h": 130,
+       "text": "tie-breakers: least leftover risk\ncap each pair · smallest total size",
+       "sub": "each gives a different book",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Macro funds build multi-factor currency books along this path. Step one: estimate every pair's loadings on each named factor.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "the practitioner's pipeline",
+       "size": 26
+      },
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 120,
+       "w": 230,
+       "h": 110,
+       "text": "1. estimate\nloadings",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step two: solve, or optimise, for the weights that deliver the chosen combined exposure.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 285,
+       "y": 120,
+       "w": 230,
+       "h": 110,
+       "text": "2. solve for\nweights",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step three: a risk-based sizing rule is often layered on top, like the risk parity of the previous two lessons.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 540,
+       "y": 120,
+       "w": 230,
+       "h": 110,
+       "text": "3. risk-based\nsizing on top",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Everything so far is arithmetic, and the arithmetic can't go wrong. Whether the factor pays you is a completely different question.",
+     "do": [
+      {
+       "box": "q",
+       "x": 130,
+       "y": 300,
+       "w": 540,
+       "h": 90,
+       "text": "the construction can't go wrong",
+       "sub": "the factor can",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: the value winter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It actually happened. Value, buying what's cheap and selling what's expensive, is one of the oldest and most studied factors in finance. In US shares it's called H M L, high minus low.",
+     "speak": "It actually happened. Value, buying what's cheap and selling what's expensive, is one of the oldest and most studied factors in finance. In US shares it's called H M L, high minus low.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "the value winter, 2018 to 2020",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "v",
+       "x": 30,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "VALUE (HML)",
+       "sub": "buy cheap, sell expensive",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "By the late 2010s, a lot of money ran deliberate value tilts, built exactly the way this lesson builds a target exposure.",
+     "speak": "By the late 2010s, a lot of money ran deliberate value tilts, built exactly the way this lesson builds a target exposure.",
+     "do": [
+      {
+       "box": "tilt",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "value-tilted books",
+       "sub": "built with Bᵀw = q",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then value stopped paying, for years. Low rates and a tech boom lifted expensive growth stocks, and cheap stocks got cheaper. By many measures, it was the deepest and longest drawdown in the factor's recorded history.",
+     "speak": "Then value stopped paying, for years. Low rates and a tech boom lifted expensive growth stocks, and cheap stocks got cheaper. By many measures, it was the deepest and longest drawdown in the factor's recorded history.",
+     "do": [
+      {
+       "box": "dd",
+       "x": 30,
+       "y": 185,
+       "w": 740,
+       "h": 90,
+       "text": "peak December 2006 → about 58% below it by September 2020",
+       "sub": "worst stretch 2018 to 2020",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Clients lost patience and pulled money out. Value managers were pushed to sell, or cut the tilt, near the low.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 150,
+       "y": 310,
+       "text": "clients redeem",
+       "tone": "red"
+      },
+      {
+       "chip": "c2",
+       "x": 400,
+       "y": 310,
+       "text": "managers cut near the low",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then on the ninth of November 2020, Pfizer announced its vaccine results. Value jumped 6.7% that day, its biggest daily gain since 1933, and went on to gain 22% in 2021 and 32% in 2022. Those who had cut near the bottom missed the turn.",
+     "speak": "Then on the ninth of November 2020, Pfizer announced its vaccine results. Value jumped six point seven percent that day, its biggest daily gain since 1933, and went on to gain twenty-two percent in 2021 and thirty-two percent in 2022. Those who had cut near the bottom missed the turn.",
+     "do": [
+      {
+       "box": "turn",
+       "x": 30,
+       "y": 345,
+       "w": 740,
+       "h": 90,
+       "text": "9 Nov 2020: +6.7% in a day",
+       "sub": "+22% in 2021 · +32% in 2022",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Exposure is not the premium",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson in it. The value-tilted books did their maths perfectly. They held exactly the exposure they solved for.",
+     "speak": "Here's the lesson in it. The value-tilted books did their maths perfectly. They held exactly the exposure they solved for.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "the exposure was there; the premium wasn't",
+       "size": 26
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 42,
+       "parts": [
+        [
+         "r = Σ ",
+         "a"
+        ],
+        [
+         "β",
+         "b",
+         "green"
+        ],
+        [
+         " ",
+         "s"
+        ],
+        [
+         "f",
+         "f",
+         "red"
+        ],
+        [
+         " + ε",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So they earned exactly the factor's return. And nothing in this formula says the factor's return must be positive over any stretch you can sit through.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "f",
+       "tone": "red"
+      },
+      {
+       "note": "nf",
+       "x": 400,
+       "y": 185,
+       "text": "nothing says f > 0 over YOUR horizon",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of a lunchbox built to be exactly half apples, because apples have been the tastiest fruit for a hundred years. The box was built perfectly. But for a few years apples tasted bad, and kids swapped them away, just before they got tasty again.",
+     "do": [
+      {
+       "icon": "lb",
+       "name": "scales",
+       "x": 40,
+       "y": 240,
+       "s": 0.9,
+       "label": "half and half",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Crowding made it worse. The outflows of the factor's own holders deepened the drawdown. The lesson's point is that the lever is size: hold a tilt small enough that years of losing won't force you out.",
+     "do": [
+      {
+       "box": "sz",
+       "x": 200,
+       "y": 245,
+       "w": 560,
+       "h": 130,
+       "text": "the lever is size",
+       "sub": "a tilt you could hold through years of losing",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways this goes wrong in practice. First, loadings are estimated, not known. Each one has its own error, so the target is only hit as well as the loadings were measured.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "where it goes wrong",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 150,
+       "text": "loadings are\nestimates",
+       "sub": "each has its own error",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, there's no standard recipe. Momentum or value built with a different lookback, a different set of currencies, or different scaling, gives different factors.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 150,
+       "text": "no standard\ndefinition",
+       "sub": "lookback, universe, scaling",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, crowding and decay. As more money chases a factor, its premium can shrink.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 30,
+       "y": 245,
+       "w": 360,
+       "h": 150,
+       "text": "crowding\nand decay",
+       "sub": "the premium can shrink",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, with more pairs than factors, the tie-breaker is a hidden choice. It changes the book, so say which one you used.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 245,
+       "w": 360,
+       "h": 150,
+       "text": "hidden\ntie-breaker",
+       "sub": "it changes the book",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: carry and trend",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what have our own tests found? Let's start with the desk's carry and trend baskets, ledger entry F X factor book v2. The verdict: too small to tell.",
+     "speak": "So what have our own tests found? Let's start with the desk's carry and trend baskets, ledger entry F X factor book v two. The verdict: too small to tell.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "desk test: fx-factor-book-v2 · too small to tell",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Out of sample, meaning on data the model never saw while being built, the trend basket's Sharpe ratio was minus 0.16. The Sharpe ratio is return per unit of risk.",
+     "speak": "Out of sample, meaning on data the model never saw while being built, the trend basket's Sharpe ratio was minus nought point one six. The Sharpe ratio is return per unit of risk.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 100,
+       "text": "trend basket",
+       "sub": "Sharpe −0.16 out of sample",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The carry basket came in at plus 0.61. But that's only one and a half standard errors, it sits in the 2021 to 2026 era of diverging interest rates, and in-sample it was minus 0.12.",
+     "speak": "The carry basket came in at plus nought point six one. But that's only one and a half standard errors, it sits in the 2021 to 2026 era of diverging interest rates, and in-sample it was minus nought point one two.",
+     "do": [
+      {
+       "box": "ca",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 100,
+       "text": "carry basket",
+       "sub": "+0.61, only 1.5 SE",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With seven dollar pairs over 5.7 years, the uncertainty in a Sharpe ratio is about 0.41. So neither a real premium nor its absence can be shown, and that carry number must not be quoted as an edge.",
+     "speak": "With seven dollar pairs over five point seven years, the uncertainty in a Sharpe ratio is about nought point four one. So neither a real premium nor its absence can be shown, and that carry number must not be quoted as an edge.",
+     "do": [
+      {
+       "box": "se",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 80,
+       "text": "7 pairs × 5.7 years → Sharpe uncertainty ≈ 0.41",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Separately, trend following on currencies alone found nothing, checked with an independent rebuild. A trend reading on a currency pair here describes the past, not the next month.",
+     "speak": "Separately, trend following on currencies alone found nothing, checked with an independent rebuild. A trend reading on a currency pair here describes the past, not the next month.",
+     "do": [
+      {
+       "box": "tf",
+       "x": 40,
+       "y": 305,
+       "w": 720,
+       "h": 100,
+       "text": "trend-following-fx · nothing found",
+       "sub": "a trend reading describes the past",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Newer tests: all four factors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson page says value has never been tested here, and that no factor portfolio has been built. That's out of date.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 36,
+       "text": "the lesson page is out of date here",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In November 2026 the desk built a four-factor blend over eight currencies: carry, momentum, a value stand-in, and data surprises. Ledger entry F X factor stack. Too small to tell: out-of-sample Sharpe plus 0.05, with an interval from minus 1.01 to plus 1.21.",
+     "speak": "In November 2026 the desk built a four-factor blend over eight currencies: carry, momentum, a value stand-in, and data surprises. Ledger entry F X factor stack. Too small to tell: out-of-sample Sharpe plus nought point nought five, with an interval from minus one point nought one to plus one point two one.",
+     "do": [
+      {
+       "box": "stk",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 100,
+       "text": "fx-factor-stack · too small to tell",
+       "sub": "blend of 4: Sharpe +0.05, interval −1.01 to +1.21",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Value was tested with a crude stand-in: the five-year reversal in the exchange rate. It was too small to tell, and it says nothing about proper inflation-adjusted value, which couldn't be built.",
+     "do": [
+      {
+       "box": "val",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 110,
+       "text": "value proxy",
+       "sub": "too small to tell",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Carry and data surprises are kept as candidates on a forward record, not as signals. Cross-sectional momentum has no support in this decade on this sample.",
+     "do": [
+      {
+       "box": "cm",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 110,
+       "text": "carry: a candidate",
+       "sub": "momentum: no support",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the honest reading: eight and a half years can't see a modest premium. This doesn't show these factors don't exist. It shows our data can't yet tell.",
+     "do": [
+      {
+       "box": "hon",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 85,
+       "text": "not 'factors don't exist': 'our data can't tell yet'",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A factor model describes each asset by a few shared loadings, plus a private leftover. For thirty pairs and three factors, that's 126 numbers instead of 465.",
+     "speak": "Let's recap. A factor model describes each asset by a few shared loadings, plus a private leftover. For thirty pairs and three factors, that's one hundred and twenty-six numbers instead of four hundred and sixty-five.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 85,
+       "text": "r = Σ βₖ fₖ + ε",
+       "sub": "a few loadings per asset, not one number per pair",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A portfolio's exposure is a weighted sum of loadings. Run it backwards, B transpose w equals q, and you can solve for the weights that hit a target exactly: 78.9% long AUDUSD, 26.3% short USDJPY.",
+     "speak": "A portfolio's exposure is a weighted sum of loadings. Run it backwards, B transpose w equals q, and you can solve for the weights that hit a target exactly: seventy-eight point nine percent long AUDUSD, twenty-six point three percent short USDJPY.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 85,
+       "text": "Bᵀw = q",
+       "sub": "solve for the weights that hit the target",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But hitting the exposure isn't earning the premium. The value winter showed that. On our own data, carry, momentum and value are all still too small to tell, and plain FX trend following found nothing.",
+     "speak": "But hitting the exposure isn't earning the premium. The value winter showed that. On our own data, carry, momentum and value are all still too small to tell, and plain F X trend following found nothing.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 85,
+       "text": "exposure ≠ premium",
+       "sub": "our tests: too small to tell · FX trend: nothing found",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live solver where you can change every loading, and two more practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: a live 2 × 2 solver and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

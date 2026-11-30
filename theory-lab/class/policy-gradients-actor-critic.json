@@ -1,0 +1,3298 @@
+{
+ "slug": "policy-gradients-actor-critic",
+ "title": "Policy gradients and actor-critic, from scratch",
+ "lesson": "lessons/policy-gradients-actor-critic.html",
+ "minutes": 20,
+ "blurb": "Tune a policy directly, even a continuous one like a position size: the score-function trick, REINFORCE, the advantage and the critic, one softmax update worked by hand, and why a powerful optimizer is not an edge. No maths background needed.",
+ "sources": [
+  "lessons/policy-gradients-actor-critic.html",
+  "lessons/q-learning-temporal-difference.html (the TD error and TD(0) critic)",
+  "js/deskEvidence.js: none (no ledger entry for policy gradients, actor-critic or PPO)",
+  "plans/ml-ppo.md: a PPO trade-manager plan, nothing run"
+ ],
+ "scenes": [
+  {
+   "title": "A dial, not a menu",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the last two lessons, the agent chose from a short menu. Stay or open. Hold or close. To act, it scored every choice and took the best one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a menu of choices",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 80,
+       "w": 150,
+       "h": 60,
+       "text": "Stay",
+       "tone": "blue"
+      },
+      {
+       "box": "m2",
+       "x": 60,
+       "y": 155,
+       "w": 150,
+       "h": 60,
+       "text": "Open",
+       "tone": "blue"
+      },
+      {
+       "box": "m3",
+       "x": 60,
+       "y": 230,
+       "w": 150,
+       "h": 60,
+       "text": "Close",
+       "tone": "blue"
+      },
+      {
+       "note": "mx",
+       "x": 135,
+       "y": 320,
+       "text": "score each, take the max",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But a real position size isn't a menu. It's a dial. Half a lot, one lot, two and a bit, any number at all.",
+     "do": [
+      {
+       "note": "dt",
+       "x": 560,
+       "y": 90,
+       "text": "a position size is a dial",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "line": "dial",
+       "points": [
+        [
+         360,
+         190
+        ],
+        [
+         760,
+         190
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "note": "d0",
+       "x": 360,
+       "y": 222,
+       "text": "0",
+       "size": 20
+      },
+      {
+       "note": "d1",
+       "x": 760,
+       "y": 222,
+       "text": "max size",
+       "size": 20,
+       "anchor": "end"
+      },
+      {
+       "chip": "knob",
+       "x": 470,
+       "y": 176,
+       "text": "size?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So here's a question. Why is 'score every choice and take the best' awkward when the choice is a dial? Pause and decide.",
+     "ask": {
+      "q": "Why is 'score every choice, take the best' awkward for a dial?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "move": "knob",
+       "x": 610,
+       "y": 176
+      }
+     ]
+    },
+    {
+     "say": "Because a dial has endless settings. Finding the best one is its own hard search, and you'd have to run it at every single step. Policy gradients skip that search. They learn the rule that outputs the size directly.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 330,
+       "y": 260,
+       "w": 440,
+       "h": 64,
+       "text": "max over endless sizes, every step",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "a2",
+       "x": 330,
+       "y": 340,
+       "w": 440,
+       "h": 64,
+       "text": "learn the rule that outputs the size",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A slot machine with a dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to keep in your head. A slot machine with a dial. Turning the dial changes how likely the machine is to pick each action.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the slot machine with a dial",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "slot",
+       "name": "dice",
+       "x": 60,
+       "y": 90,
+       "s": 1.1,
+       "label": "the machine",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Start with the dial in the middle, so every action is equally likely. Pull the lever. See which action came out, and what return followed.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 250,
+       "y": 80,
+       "w": 500,
+       "h": 60,
+       "text": "1. dial in the middle: all equally likely",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 250,
+       "y": 155,
+       "w": 500,
+       "h": 60,
+       "text": "2. pull: see the action and the return",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the return beat what you usually get here, turn the dial a little toward that action. If it was worse, turn it a little away.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 250,
+       "y": 230,
+       "w": 500,
+       "h": 60,
+       "text": "3. better than usual: turn toward it",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "s4",
+       "x": 250,
+       "y": 305,
+       "w": 500,
+       "h": 60,
+       "text": "worse than usual: turn away from it",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Repeat that many times, and the dial settles on the actions that have been paying off. That's the whole idea. The rest of this class makes 'turn the dial' precise.",
+     "do": [
+      {
+       "note": "rep",
+       "x": 400,
+       "y": 410,
+       "text": "repeat: the dial settles on what has been paying off",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A policy with knobs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In maths, the dial is a set of numbers called theta, the parameters. The policy, pi, gives the probability of each action a in each state s.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 45,
+       "size": 34,
+       "parts": [
+        [
+         "π",
+         "pi",
+         "amber"
+        ],
+        [
+         "θ",
+         "th",
+         "purple"
+        ],
+        [
+         "(a | s)",
+         "as"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 88,
+       "text": "θ = the knobs;  π = chance of action a in state s",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For a few separate actions, a common choice is a softmax. Each action gets a score, called a logit. Bigger scores become bigger probabilities, and two equal scores give fifty-fifty.",
+     "speak": "For a few separate actions, a common choice is a softmax. Each action gets a score, called a logit. Bigger scores become bigger probabilities, and two equal scores give fifty fifty.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 40,
+       "y": 120,
+       "w": 340,
+       "h": 290,
+       "title": "softmax: two actions",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "small"
+        ],
+        [
+         2,
+         "large"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         0.5,
+         "50%",
+         "blue"
+        ],
+        [
+         2,
+         0.5,
+         "50%",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "For a continuous action like a size, the common choice is a bell curve, a Gaussian. Theta sets its centre, the mean, and its spread, the standard deviation. Each trade draws a size from that curve.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 420,
+       "y": 120,
+       "w": 340,
+       "h": 290,
+       "title": "Gaussian: a size",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1.6,
+         "mean"
+        ],
+        [
+         4,
+         "size"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "series": "gs",
+       "chart": "g",
+       "pts": [
+        [
+         0.0,
+         0.0131
+        ],
+        [
+         0.1,
+         0.0218
+        ],
+        [
+         0.2,
+         0.0353
+        ],
+        [
+         0.3,
+         0.0551
+        ],
+        [
+         0.4,
+         0.0833
+        ],
+        [
+         0.5,
+         0.1218
+        ],
+        [
+         0.6,
+         0.1723
+        ],
+        [
+         0.7,
+         0.2359
+        ],
+        [
+         0.8,
+         0.3125
+        ],
+        [
+         0.9,
+         0.4004
+        ],
+        [
+         1.0,
+         0.4964
+        ],
+        [
+         1.1,
+         0.5954
+        ],
+        [
+         1.2,
+         0.6909
+        ],
+        [
+         1.3,
+         0.7756
+        ],
+        [
+         1.4,
+         0.8424
+        ],
+        [
+         1.5,
+         0.8852
+        ],
+        [
+         1.6,
+         0.9
+        ],
+        [
+         1.7,
+         0.8852
+        ],
+        [
+         1.8,
+         0.8424
+        ],
+        [
+         1.9,
+         0.7756
+        ],
+        [
+         2.0,
+         0.6909
+        ],
+        [
+         2.1,
+         0.5954
+        ],
+        [
+         2.2,
+         0.4964
+        ],
+        [
+         2.3,
+         0.4004
+        ],
+        [
+         2.4,
+         0.3125
+        ],
+        [
+         2.5,
+         0.2359
+        ],
+        [
+         2.6,
+         0.1723
+        ],
+        [
+         2.7,
+         0.1218
+        ],
+        [
+         2.8,
+         0.0833
+        ],
+        [
+         2.9,
+         0.0551
+        ],
+        [
+         3.0,
+         0.0353
+        ],
+        [
+         3.1,
+         0.0218
+        ],
+        [
+         3.2,
+         0.0131
+        ],
+        [
+         3.3,
+         0.0076
+        ],
+        [
+         3.4,
+         0.0043
+        ],
+        [
+         3.5,
+         0.0023
+        ],
+        [
+         3.6,
+         0.0012
+        ],
+        [
+         3.7,
+         0.0006
+        ],
+        [
+         3.8,
+         0.0003
+        ],
+        [
+         3.9,
+         0.0001
+        ],
+        [
+         4.0,
+         0.0001
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1400
+      },
+      {
+       "note": "sd",
+       "chart": "g",
+       "at": [
+        2.75,
+        0.55
+       ],
+       "text": "spread",
+       "tone": "purple",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The goal: expected return",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What are we trying to make big? The expected total return under the policy. It's called J of theta.",
+     "do": [
+      {
+       "eq": "j",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "J(θ)",
+         "j",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "E",
+         "E",
+         "blue"
+        ],
+        [
+         "[ G₀ ]",
+         "g"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 120,
+       "text": "the average total return, when actions come from π",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "G nought is the return from one played-out run. Each reward is discounted by gamma for every step you wait, and they're all added up.",
+     "do": [
+      {
+       "eq": "g0",
+       "x": 400,
+       "y": 180,
+       "size": 32,
+       "parts": [
+        [
+         "G₀",
+         "g",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Σ",
+         "s"
+        ],
+        [
+         " γᵗ",
+         "gm",
+         "purple"
+        ],
+        [
+         " rₜ",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 225,
+       "text": "add up every reward r, each shrunk by γ per step waited",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "We want to push theta uphill on J. That's gradient ascent, the same uphill step used to train most models in this course.",
+     "do": [
+      {
+       "box": "up",
+       "x": 60,
+       "y": 270,
+       "w": 300,
+       "h": 70,
+       "text": "goal: move θ uphill on J",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's the snag. Changing theta changes which states you visit, and the market's rules for moving between states are unknown. So how can you take the slope of J without a model of the market?",
+     "do": [
+      {
+       "box": "sn",
+       "x": 400,
+       "y": 270,
+       "w": 350,
+       "h": 100,
+       "text": "snag: θ changes where you go,\nand the market's rules are unknown",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The score-function trick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The answer is one clever identity. Start from a fact about logs. The slope of log f is the slope of f, divided by f.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the score-function trick",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "∇ log f",
+         "a",
+         "blue"
+        ],
+        [
+         "  =  ",
+         "e"
+        ],
+        [
+         "∇f",
+         "b",
+         "amber"
+        ],
+        [
+         " / f",
+         "c"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 145,
+       "text": "the chain rule, applied to log",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Rearrange it. The slope of a probability equals that probability, times the slope of its log.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 210,
+       "size": 34,
+       "parts": [
+        [
+         "∇π",
+         "a",
+         "amber"
+        ],
+        [
+         "  =  ",
+         "e"
+        ],
+        [
+         "π",
+         "p",
+         "green"
+        ],
+        [
+         " · ",
+         "d"
+        ],
+        [
+         "∇ log π",
+         "s",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Why does that help? A probability times something is exactly what an average over the policy's own actions looks like. So the slope can be estimated from actions you actually sampled, with no exact sum over every action.",
+     "do": [
+      {
+       "hl": "r",
+       "part": "p",
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 262,
+       "text": "π · (something)  =  an average over sampled actions",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And nowhere did we need the slope of the market itself. Only the policy's own log probability, which we know exactly, because we chose its form.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 310,
+       "w": 320,
+       "h": 80,
+       "text": "market's slope",
+       "sub": "never needed",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 310,
+       "w": 320,
+       "h": 80,
+       "text": "policy's log probability",
+       "sub": "known exactly",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "REINFORCE: direction times weight",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the result, the policy gradient theorem, built one piece at a time. On the left, the slope we want: which way to move theta to raise expected return.",
+     "do": [
+      {
+       "eq": "pg",
+       "x": 400,
+       "y": 55,
+       "size": 30,
+       "parts": [
+        [
+         "∇J(θ)",
+         "lhs",
+         "amber"
+        ],
+        [
+         " = E[ ",
+         "e"
+        ],
+        [
+         "∇ log π(a|s)",
+         "sc",
+         "blue",
+         true
+        ],
+        [
+         " · ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "Q(s,a)",
+         "q",
+         "green",
+         true
+        ],
+        [
+         " ]",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "pg",
+       "part": "lhs",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, the score function. It's the direction in theta that would make this exact action more likely next time.",
+     "do": [
+      {
+       "reveal": "pg",
+       "part": "sc"
+      },
+      {
+       "hl": "pg",
+       "part": "sc",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 100,
+       "w": 340,
+       "h": 80,
+       "text": "the direction",
+       "sub": "make this action more likely",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the weight. Q, how good that action actually turned out to be.",
+     "do": [
+      {
+       "reveal": "pg",
+       "part": [
+        "d",
+        "q"
+       ]
+      },
+      {
+       "hl": "pg",
+       "part": "q",
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 100,
+       "w": 340,
+       "h": 80,
+       "text": "the weight",
+       "sub": "how good it turned out",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Average that weighted direction over many samples, and you get an unbiased estimate of the true slope. This is REINFORCE, from Williams in 1992. In plain words: after each try, nudge your habits toward doing it again. Harder if it went really well, softer if just okay, and backward if it went badly.",
+     "speak": "Average that weighted direction over many samples, and you get an unbiased estimate of the true slope. This is REINFORCE, from Williams in nineteen ninety two. In plain words: after each try, nudge your habits toward doing it again. Harder if it went really well, softer if just okay, and backward if it went badly.",
+     "do": [
+      {
+       "hl": "pg"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 215,
+       "text": "REINFORCE (Williams, 1992): unbiased, from samples",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This is also why the dial is no problem. For a bell-curve policy, the log probability and its slope are simple formulas. No max over endless sizes appears anywhere. Value methods must search over actions to act. Policy gradients only evaluate and differentiate their own chosen curve.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 265,
+       "w": 340,
+       "h": 120,
+       "text": "value methods",
+       "sub": "search for the max to act",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "v2",
+       "x": 420,
+       "y": 265,
+       "w": 340,
+       "h": 120,
+       "text": "policy gradients",
+       "sub": "differentiate their own curve",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Too noisy, and a free fix",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Raw REINFORCE works, but it's noisy. Its weight carries a whole run's worth of accumulated luck.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the noise problem",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "nz",
+       "x": 200,
+       "y": 70,
+       "w": 400,
+       "h": 64,
+       "text": "weight = a whole run of luck",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's a useful fact. Subtract anything that doesn't depend on the action from the weight, and the average slope doesn't change.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 170,
+       "text": "weight − (anything that ignores the action)  →  same average",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why? Take our two-action policy at fifty-fifty, and the large position's knob. If the large position is sampled, the score for that knob is plus 0.5. If the small one is sampled, the score is minus 0.5.",
+     "speak": "Why? Take our two-action policy at fifty fifty, and the large position's knob. If the large position is sampled, the score for that knob is plus nought point five. If the small one is sampled, the score is minus nought point five.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 80,
+       "y": 215,
+       "w": 300,
+       "h": 85,
+       "text": "large sampled (50%)",
+       "sub": "score: 1 − 0.5 = +0.5",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 215,
+       "w": 300,
+       "h": 85,
+       "text": "small sampled (50%)",
+       "sub": "score: 0 − 0.5 = −0.5",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each happens half the time. What does the score average to? Pause and work it out.",
+     "ask": {
+      "q": "Half the time +0.5, half the time −0.5. What is the average score?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Zero. Half of plus 0.5, plus half of minus 0.5, is zero. The score always averages to zero over the policy's own actions. So subtracting something that ignores the action adds nothing on average. It only changes the noise.",
+     "speak": "Zero. Half of plus nought point five, plus half of minus nought point five, is zero. The score always averages to zero over the policy's own actions. So subtracting something that ignores the action adds nothing on average. It only changes the noise.",
+     "do": [
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 345,
+       "size": 30,
+       "tone": "amber",
+       "parts": [
+        [
+         "½(+0.5) + ½(−0.5) = 0",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "same average, less noise",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Grading against the usual result",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of grading a test score against how the class usually does on that test. The same score on an easy test and on a hard test shouldn't count the same.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "grade against the usual result",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "cls",
+       "name": "crowd",
+       "x": 50,
+       "y": 70,
+       "s": 0.85,
+       "label": "the usual result",
+       "tone": "blue"
+      },
+      {
+       "icon": "stu",
+       "name": "person",
+       "x": 220,
+       "y": 70,
+       "s": 0.85,
+       "label": "this answer",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For actions, the usual result is the state's value, V of s. Subtract it from Q, and you get the advantage. A equals Q minus V.",
+     "speak": "For actions, the usual result is the state's value, V of S. Subtract it from Q, and you get the advantage. A equals Q minus V.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 580,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "A(s,a)",
+         "A",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Q(s,a)",
+         "Q",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "V(s)",
+         "V",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The advantage asks a sharper question. Not 'was the outcome good?', but 'was it better than this state usually delivers?'",
+     "do": [
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 210,
+       "w": 320,
+       "h": 70,
+       "text": "was it good?",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "q2",
+       "x": 420,
+       "y": 210,
+       "w": 320,
+       "h": 70,
+       "text": "was it better than usual?",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "cross": "q1"
+      }
+     ]
+    },
+    {
+     "say": "In a great state where every action pays, raw returns would push every action up. The advantage strips out the part all actions share, so only the choice that beat the usual gets pushed. Same direction on average, far less noise.",
+     "do": [
+      {
+       "eq": "pg2",
+       "x": 400,
+       "y": 345,
+       "size": 30,
+       "tone": "green",
+       "parts": [
+        [
+         "∇J(θ) = E[ ∇ log π(a|s) · ",
+         "l"
+        ],
+        [
+         "A(s,a)",
+         "A",
+         "amber"
+        ],
+        [
+         " ]",
+         "r"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "the policy gradient, with the advantage as the weight",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The actor and the critic",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice nobody hands you V of s. So a second model learns it, alongside the policy. That model is called the critic.",
+     "speak": "In practice nobody hands you V of S. So a second model learns it, alongside the policy. That model is called the critic.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two roles, one loop",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "act",
+       "name": "person",
+       "x": 60,
+       "y": 70,
+       "s": 0.9,
+       "label": "actor: the policy",
+       "tone": "amber"
+      },
+      {
+       "icon": "mkt",
+       "name": "globe",
+       "x": 350,
+       "y": 70,
+       "s": 0.9,
+       "label": "the market",
+       "tone": "blue"
+      },
+      {
+       "icon": "cri",
+       "name": "scales",
+       "x": 640,
+       "y": 70,
+       "s": 0.9,
+       "label": "critic: V(s)",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The actor is the policy itself. It makes the decisions and chooses the size. The critic is like a coach on the sidelines, keeping an opinion of how good this situation usually is.",
+     "do": [
+      {
+       "note": "c1",
+       "x": 105,
+       "y": 210,
+       "text": "decides",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "c2",
+       "x": 685,
+       "y": 210,
+       "text": "judges the state",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Round the loop. The actor acts. The market answers with a return. The critic says what was expected, and the difference, the advantage, pushes the actor.",
+     "do": [
+      {
+       "arrow": [
+        "act",
+        "mkt"
+       ],
+       "label": "an action",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "mkt",
+        "cri"
+       ],
+       "label": "a return",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "cri",
+        "act"
+       ],
+       "label": "advantage",
+       "tone": "purple",
+       "bend": -130
+      }
+     ]
+    },
+    {
+     "say": "The critic is usually trained with the TD zero update from the Q-learning lesson. Move V of s part of the way toward one real reward, plus the discounted guess for the next state.",
+     "speak": "The critic is usually trained with the T D zero update from the Q learning lesson. Move V of S part of the way toward one real reward, plus the discounted guess for the next state.",
+     "do": [
+      {
+       "eq": "td",
+       "x": 400,
+       "y": 340,
+       "size": 30,
+       "parts": [
+        [
+         "V(s) ← V(s) + α",
+         "l",
+         "purple"
+        ],
+        [
+         "[ r + γV(s′) − V(s) ]",
+         "br",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "TD(0), from the Q-learning lesson",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two lessons, one number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Look at the bracket in that critic update. One reward, plus the discounted next value, minus this state's value. A one-step guess of the advantage is exactly that. What did the Q-learning lesson call it? Pause and decide.",
+     "speak": "Look at the bracket in that critic update. One reward, plus the discounted next value, minus this state's value. A one-step guess of the advantage is exactly that. What did the Q learning lesson call it? Pause and decide.",
+     "ask": {
+      "q": "What did the Q-learning lesson call r + γV(s′) − V(s)?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "td",
+       "x": 400,
+       "y": 90,
+       "size": 34,
+       "parts": [
+        [
+         "A(s,a) ≈ ",
+         "l",
+         "amber"
+        ],
+        [
+         "r + γV(s′) − V(s)",
+         "br",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's the TD error, called delta. TD learning reads it as 'how wrong was my value guess?' Actor-critic reads the very same number as 'how much better than expected did this action do?'",
+     "speak": "It's the T D error, called delta. T D learning reads it as 'how wrong was my value guess?' Actor critic reads the very same number as 'how much better than expected did this action do?'",
+     "do": [
+      {
+       "box": "t1",
+       "x": 50,
+       "y": 160,
+       "w": 330,
+       "h": 100,
+       "text": "TD learning: δ",
+       "sub": "how wrong was my guess?",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 160,
+       "w": 330,
+       "h": 100,
+       "text": "actor-critic: A",
+       "sub": "better than expected?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two lessons, one number, two uses. An actor-critic method is, in substance, TD learning's critic feeding a policy gradient actor.",
+     "speak": "Two lessons, one number, two uses. An actor critic method is, in substance, T D learning's critic feeding a policy gradient actor.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 320,
+       "text": "two lessons, one number, two uses",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 370,
+       "text": "TD's critic  →  feeds  →  the policy-gradient actor",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the setup",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's do one update by hand. One state, two actions: a small position and a large position.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one update, by hand",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 80,
+       "w": 190,
+       "h": 64,
+       "text": "a₁: small",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 250,
+       "y": 80,
+       "w": 190,
+       "h": 64,
+       "text": "a₂: large",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The policy is a softmax with two scores, both starting at zero. So each action has a fifty percent chance.",
+     "do": [
+      {
+       "chart": "w",
+       "x": 470,
+       "y": 80,
+       "w": 300,
+       "h": 330,
+       "title": "the policy",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "small"
+        ],
+        [
+         2,
+         "large"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "p0",
+       "chart": "w",
+       "data": [
+        [
+         1,
+         0.5,
+         "50%",
+         "blue"
+        ],
+        [
+         2,
+         0.5,
+         "50%",
+         "amber"
+        ]
+       ],
+       "bw": 54
+      },
+      {
+       "note": "th",
+       "x": 240,
+       "y": 175,
+       "text": "θ₁ = θ₂ = 0",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The critic expects a return of one from this state. The agent samples the large position, and the return is two.",
+     "do": [
+      {
+       "box": "v",
+       "x": 40,
+       "y": 210,
+       "w": 190,
+       "h": 80,
+       "text": "critic: V = 1",
+       "sub": "expected",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "r",
+       "x": 250,
+       "y": 210,
+       "w": 190,
+       "h": 80,
+       "text": "large: R = 2",
+       "sub": "what happened",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Step one, the advantage. Two minus one is plus one. The large position beat this state's own expectation by one full unit of return.",
+     "do": [
+      {
+       "eq": "A",
+       "x": 240,
+       "y": 345,
+       "size": 30,
+       "tone": "amber",
+       "parts": [
+        [
+         "A = R − V = 2 − 1 = +1",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step two: the score",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two, the score for each knob. For a softmax, it's one for the action you took, zero for the other, minus that action's probability.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 2: the score for each knob",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 105,
+       "size": 32,
+       "parts": [
+        [
+         "score",
+         "s",
+         "blue"
+        ],
+        [
+         "ᵢ",
+         "i",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "1[i = taken]",
+         "one",
+         "green"
+        ],
+        [
+         " − π(aᵢ)",
+         "p",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For the large position's knob: one minus 0.5, which is plus 0.5. For the small position's knob: zero minus 0.5, which is minus 0.5.",
+     "speak": "For the large position's knob: one minus nought point five, which is plus nought point five. For the small position's knob: zero minus nought point five, which is minus nought point five.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 60,
+       "y": 170,
+       "w": 320,
+       "h": 90,
+       "text": "large knob θ₂",
+       "sub": "1 − 0.5 = +0.5",
+       "tone": "green"
+      },
+      {
+       "box": "k1",
+       "x": 420,
+       "y": 170,
+       "w": 320,
+       "h": 90,
+       "text": "small knob θ₁",
+       "sub": "0 − 0.5 = −0.5",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the update will push the large knob up and the small knob down. The action you took gains, the one you didn't loses.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 320,
+       "text": "here A = +1: taken goes up, not taken goes down",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Steps three and four: nudge, then read off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three, apply the update, with a step size, alpha, of 0.1. Each new knob is the old knob, plus alpha, times its score, times the advantage.",
+     "speak": "Step three, apply the update, with a step size, alpha, of nought point one. Each new knob is the old knob, plus alpha, times its score, times the advantage.",
+     "do": [
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 45,
+       "size": 30,
+       "parts": [
+        [
+         "θᵢ ← θᵢ + ",
+         "l"
+        ],
+        [
+         "α",
+         "al",
+         "purple"
+        ],
+        [
+         " · ",
+         "d"
+        ],
+        [
+         "scoreᵢ",
+         "s",
+         "blue"
+        ],
+        [
+         " · ",
+         "d2"
+        ],
+        [
+         "A",
+         "A",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 90,
+       "w": 380,
+       "h": 70,
+       "text": "θ₂ = 0 + 0.1(0.5)(1) = 0.05",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 170,
+       "w": 380,
+       "h": 70,
+       "text": "θ₁ = 0 + 0.1(−0.5)(1) = −0.05",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Large: zero plus 0.1 times 0.5 times one, which is 0.05. Small: zero plus 0.1 times minus 0.5 times one, which is minus 0.05.",
+     "speak": "Large: zero plus nought point one times nought point five times one, which is nought point nought five. Small: zero plus nought point one times minus nought point five times one, which is minus nought point nought five.",
+     "do": [
+      {
+       "pulse": "u2"
+      },
+      {
+       "pulse": "u1"
+      }
+     ]
+    },
+    {
+     "say": "Before we turn the knobs back into chances, predict. Does the large position's chance go up or down from fifty percent? And by a lot, or a little? Pause and decide.",
+     "ask": {
+      "q": "After the nudge, does π(large) go up or down from 50%? A lot or a little?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chart": "w",
+       "x": 470,
+       "y": 110,
+       "w": 300,
+       "h": 310,
+       "title": "the policy",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "small"
+        ],
+        [
+         2,
+         "large"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "p0",
+       "chart": "w",
+       "data": [
+        [
+         1,
+         0.5,
+         "50%",
+         "blue"
+        ],
+        [
+         2,
+         0.5,
+         "50%",
+         "amber"
+        ]
+       ],
+       "bw": 54
+      }
+     ]
+    },
+    {
+     "say": "Up, by a little. Through the softmax, e to the 0.05, over e to the 0.05 plus e to the minus 0.05, gives about 0.525. So fifty percent becomes about 52.5 percent, and the small position drops to 47.5.",
+     "speak": "Up, by a little. Through the softmax, e to the nought point nought five, over e to the nought point nought five plus e to the minus nought point nought five, gives about nought point five two five. So fifty percent becomes about 52 point five percent, and the small position drops to 47 point five.",
+     "do": [
+      {
+       "hide": "p0"
+      },
+      {
+       "bars": "p1",
+       "chart": "w",
+       "data": [
+        [
+         1,
+         0.475,
+         "47.5%",
+         "blue"
+        ],
+        [
+         2,
+         0.525,
+         "52.5%",
+         "amber"
+        ]
+       ],
+       "bw": 54
+      },
+      {
+       "eq": "pi",
+       "x": 230,
+       "y": 290,
+       "size": 26,
+       "parts": [
+        [
+         "π(a₂) = e^0.05 / (e^0.05 + e^−0.05)",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "pv",
+       "x": 230,
+       "y": 335,
+       "text": "≈ 0.525",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One good surprise, one small shift. The action that beat expectations got a little more likely.",
+     "do": [
+      {
+       "note": "n",
+       "x": 230,
+       "y": 390,
+       "text": "beat expectations → a bit more likely",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Profitable, and still less likely",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's predict-first question. Keep the return at two, a profit. But suppose the critic expected more from this state: three.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same profit, higher expectation",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "r",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 80,
+       "text": "large: R = 2",
+       "sub": "a profit",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "v",
+       "x": 440,
+       "y": 80,
+       "w": 300,
+       "h": 80,
+       "text": "critic: V = 3",
+       "sub": "expected more",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "After one update, is the large position more likely or less likely than fifty percent? Pause and decide.",
+     "ask": {
+      "q": "R = 2, a profit, but V = 3. After one update, is π(large) above or below 50%?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Less likely, about 0.475. The advantage is two minus three, minus one. So the large knob falls to minus 0.05, and the small knob rises to plus 0.05.",
+     "speak": "Less likely, about nought point four seven five. The advantage is two minus three, minus one. So the large knob falls to minus nought point nought five, and the small knob rises to plus nought point nought five.",
+     "do": [
+      {
+       "eq": "A",
+       "x": 400,
+       "y": 205,
+       "size": 30,
+       "tone": "red",
+       "parts": [
+        [
+         "A = 2 − 3 = −1   →   π(a₂) ≈ 0.475",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The trade made money, and still became less likely, because it did worse than this state usually delivers.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 265,
+       "text": "made money, yet less likely: it lagged the usual",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And if the critic expected exactly two, the advantage is zero. Nothing moves at all.",
+     "do": [
+      {
+       "box": "z",
+       "x": 200,
+       "y": 310,
+       "w": 400,
+       "h": 80,
+       "text": "V = 2  →  A = 0",
+       "sub": "nothing moves",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two practice rounds, solved",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has three practice rounds. Here are the first two, solved. Round one: start from zero, the critic expects 1.5, the agent samples the small position and gets 3.5, with a step size of 0.2.",
+     "speak": "The lesson has three practice rounds. Here are the first two, solved. Round one: start from zero, the critic expects 1 point five, the agent samples the small position and gets 3 point five, with a step size of nought point two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "practice rounds 1 and 2",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 70,
+       "text": "Round 1: V = 1.5, small taken, R = 3.5, α = 0.2",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The advantage is two. The small knob goes to 0.2 and the large knob to minus 0.2. The small position's chance rises to 0.5987.",
+     "speak": "The advantage is two. The small knob goes to nought point two and the large knob to minus nought point two. The small position's chance rises to nought point five nine eight seven.",
+     "do": [
+      {
+       "note": "a1",
+       "x": 400,
+       "y": 180,
+       "text": "A = 2  ·  θ₁ = 0.2, θ₂ = −0.2  ·  π(a₁) = 0.5987",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Round two carries on from there, so the large position starts at 0.4013. This time the agent samples large, the critic expects one, the return is 0.4, and the step size is 0.1.",
+     "speak": "Round two carries on from there, so the large position starts at nought point four nought one three. This time the agent samples large, the critic expects one, the return is nought point four, and the step size is nought point one.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 70,
+       "text": "Round 2: from π(a₂) = 0.4013; large taken, V = 1, R = 0.4, α = 0.1",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The advantage is minus 0.6. The large knob's score is 0.5987, so it moves to minus 0.2359, and the small knob rises to 0.2359. The large position's chance falls to 0.3842, lower than before, as a worse-than-expected sample should leave it.",
+     "speak": "The advantage is minus nought point six. The large knob's score is nought point five nine eight seven, so it moves to minus nought point two three five nine, and the small knob rises to nought point two three five nine. The large position's chance falls to nought point three eight four two, lower than before, as a worse-than-expected sample should leave it.",
+     "do": [
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 325,
+       "text": "A = −0.6  ·  θ₂ = −0.2359  ·  π(a₂) = 0.3842",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "r3",
+       "x": 400,
+       "y": 395,
+       "text": "round 3 is yours, in the full lesson",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Repeating the nudge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What if the same good surprise kept coming? Hold the advantage at plus one, and repeat the update ten times.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 330,
+       "title": "π(large) over 10 updates, advantage held at +1, α = 0.1",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0.45,
+        0.75
+       ],
+       "yt": [
+        [
+         0.5,
+         "0.50"
+        ],
+        [
+         0.6,
+         "0.60"
+        ],
+        [
+         0.7,
+         "0.70"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 58
+      },
+      {
+       "series": "half",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.5
+        ],
+        [
+         10,
+         0.5
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "start: 0.5",
+       "lat": [
+        8.6,
+        0.5
+       ],
+       "ldy": 16
+      },
+      {
+       "series": "cv",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.5
+        ],
+        [
+         1,
+         0.525
+        ],
+        [
+         2,
+         0.5486
+        ],
+        [
+         3,
+         0.5708
+        ],
+        [
+         4,
+         0.5917
+        ],
+        [
+         5,
+         0.6113
+        ],
+        [
+         6,
+         0.6296
+        ],
+        [
+         7,
+         0.6467
+        ],
+        [
+         8,
+         0.6627
+        ],
+        [
+         9,
+         0.6776
+        ],
+        [
+         10,
+         0.6915
+        ]
+       ],
+       "tone": "purple",
+       "ms": 2200
+      }
+     ]
+    },
+    {
+     "say": "The large position's chance climbs: 0.525 after one update, and about 0.69 after ten. Each nudge is a little smaller, because the score, one minus the probability, shrinks as the action becomes likely.",
+     "speak": "The large position's chance climbs: nought point five two five after one update, and about nought point six nine after ten. Each nudge is a little smaller, because the score, one minus the probability, shrinks as the action becomes likely.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        0.525
+       ],
+       "text": "0.525",
+       "tone": "amber",
+       "dy": -18
+      },
+      {
+       "dot": "d10",
+       "chart": "c",
+       "at": [
+        10,
+        0.6915
+       ],
+       "text": "0.69",
+       "tone": "amber",
+       "dx": -28,
+       "dy": -14
+      }
+     ]
+    },
+    {
+     "say": "This is a deliberate simplification. In a real run the advantage itself shrinks as the critic catches up. So the curve shows the direction of the effect, not its real speed.",
+     "do": [
+      {
+       "note": "cav",
+       "x": 400,
+       "y": 400,
+       "text": "illustration only: the direction, not the real-world speed",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sizing with a bell curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the trading picture. A policy that outputs a size directly: a bell curve with a centre, the size it leans toward in this state, and a spread, how much it randomizes to keep exploring.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 290,
+       "title": "a sizing policy (illustrative shapes)",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "size"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "g0",
+       "chart": "g",
+       "pts": [
+        [
+         0.0,
+         0.01
+        ],
+        [
+         0.1,
+         0.0179
+        ],
+        [
+         0.2,
+         0.0306
+        ],
+        [
+         0.3,
+         0.0505
+        ],
+        [
+         0.4,
+         0.08
+        ],
+        [
+         0.5,
+         0.1218
+        ],
+        [
+         0.6,
+         0.1781
+        ],
+        [
+         0.7,
+         0.2502
+        ],
+        [
+         0.8,
+         0.3378
+        ],
+        [
+         0.9,
+         0.4381
+        ],
+        [
+         1.0,
+         0.5459
+        ],
+        [
+         1.1,
+         0.6535
+        ],
+        [
+         1.2,
+         0.7517
+        ],
+        [
+         1.3,
+         0.8308
+        ],
+        [
+         1.4,
+         0.8822
+        ],
+        [
+         1.5,
+         0.9
+        ],
+        [
+         1.6,
+         0.8822
+        ],
+        [
+         1.7,
+         0.8308
+        ],
+        [
+         1.8,
+         0.7517
+        ],
+        [
+         1.9,
+         0.6535
+        ],
+        [
+         2.0,
+         0.5459
+        ],
+        [
+         2.1,
+         0.4381
+        ],
+        [
+         2.2,
+         0.3378
+        ],
+        [
+         2.3,
+         0.2502
+        ],
+        [
+         2.4,
+         0.1781
+        ],
+        [
+         2.5,
+         0.1218
+        ],
+        [
+         2.6,
+         0.08
+        ],
+        [
+         2.7,
+         0.0505
+        ],
+        [
+         2.8,
+         0.0306
+        ],
+        [
+         2.9,
+         0.0179
+        ],
+        [
+         3.0,
+         0.01
+        ],
+        [
+         3.1,
+         0.0054
+        ],
+        [
+         3.2,
+         0.0028
+        ],
+        [
+         3.3,
+         0.0014
+        ],
+        [
+         3.4,
+         0.0007
+        ],
+        [
+         3.5,
+         0.0003
+        ],
+        [
+         3.6,
+         0.0001
+        ],
+        [
+         3.7,
+         0.0001
+        ],
+        [
+         3.8,
+         0.0
+        ],
+        [
+         3.9,
+         0.0
+        ],
+        [
+         4.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "label": "before",
+       "lat": [
+        1.5,
+        0.9
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Each trade draws a size, sees a return, and the same machinery runs. The critic sets the baseline, the advantage compares, and the centre shifts toward sizes that have beaten the baseline.",
+     "do": [
+      {
+       "series": "g1",
+       "chart": "g",
+       "pts": [
+        [
+         0.0,
+         0.0001
+        ],
+        [
+         0.1,
+         0.0003
+        ],
+        [
+         0.2,
+         0.0007
+        ],
+        [
+         0.3,
+         0.0014
+        ],
+        [
+         0.4,
+         0.0028
+        ],
+        [
+         0.5,
+         0.0054
+        ],
+        [
+         0.6,
+         0.01
+        ],
+        [
+         0.7,
+         0.0179
+        ],
+        [
+         0.8,
+         0.0306
+        ],
+        [
+         0.9,
+         0.0505
+        ],
+        [
+         1.0,
+         0.08
+        ],
+        [
+         1.1,
+         0.1218
+        ],
+        [
+         1.2,
+         0.1781
+        ],
+        [
+         1.3,
+         0.2502
+        ],
+        [
+         1.4,
+         0.3378
+        ],
+        [
+         1.5,
+         0.4381
+        ],
+        [
+         1.6,
+         0.5459
+        ],
+        [
+         1.7,
+         0.6535
+        ],
+        [
+         1.8,
+         0.7517
+        ],
+        [
+         1.9,
+         0.8308
+        ],
+        [
+         2.0,
+         0.8822
+        ],
+        [
+         2.1,
+         0.9
+        ],
+        [
+         2.2,
+         0.8822
+        ],
+        [
+         2.3,
+         0.8308
+        ],
+        [
+         2.4,
+         0.7517
+        ],
+        [
+         2.5,
+         0.6535
+        ],
+        [
+         2.6,
+         0.5459
+        ],
+        [
+         2.7,
+         0.4381
+        ],
+        [
+         2.8,
+         0.3378
+        ],
+        [
+         2.9,
+         0.2502
+        ],
+        [
+         3.0,
+         0.1781
+        ],
+        [
+         3.1,
+         0.1218
+        ],
+        [
+         3.2,
+         0.08
+        ],
+        [
+         3.3,
+         0.0505
+        ],
+        [
+         3.4,
+         0.0306
+        ],
+        [
+         3.5,
+         0.0179
+        ],
+        [
+         3.6,
+         0.01
+        ],
+        [
+         3.7,
+         0.0054
+        ],
+        [
+         3.8,
+         0.0028
+        ],
+        [
+         3.9,
+         0.0014
+        ],
+        [
+         4.0,
+         0.0007
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "after updates",
+       "lat": [
+        2.4,
+        0.9
+       ],
+       "ldy": -14
+      },
+      {
+       "note": "sh",
+       "x": 400,
+       "y": 352,
+       "text": "the centre moves toward sizes that beat the baseline",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Seen this way, sizing and entry timing aren't two separate problems. Both are actions inside one policy. That's why it's attractive on paper. Whether it works in practice is the next scene.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "sizing and timing: actions in one policy, attractive on paper",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The obedient genie",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of reinforcement learning as an extremely obedient genie. It grants exactly the wish you phrase, as literally as possible, with no judgement about whether it was a good wish.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an optimizer, not an edge",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "icon": "gen",
+       "name": "bolt",
+       "x": 50,
+       "y": 80,
+       "s": 1.0,
+       "label": "grants the wish, literally",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Ask for raw profit with no penalty for risk, and it will learn to carry catastrophic tail risk, because nothing said not to.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 260,
+       "y": 80,
+       "w": 500,
+       "h": 80,
+       "text": "wish: raw profit, no risk penalty",
+       "sub": "gets: hidden tail risk",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Hand it a simulator with no costs, no market impact, or any peek at the future, and it will 'solve' it beautifully. It did exactly what it was asked. What it was asked was wrong.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 260,
+       "y": 180,
+       "w": 500,
+       "h": 80,
+       "text": "wish: win in a costless simulator",
+       "sub": "gets: exploits the free fills",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So keep two claims apart. Reinforcement learning solves a decision problem you have already specified correctly. It can't supply a missing edge, a missing risk penalty, or missing realism.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 60,
+       "y": 300,
+       "w": 320,
+       "h": 80,
+       "text": "a powerful optimizer",
+       "sub": "yes",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "o2",
+       "x": 420,
+       "y": 300,
+       "w": 320,
+       "h": 80,
+       "text": "a trading edge",
+       "sub": "no, not by itself",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This has reached real trading. John Moody and Matthew Saffell brought 'direct reinforcement' to trading in papers from 1998 to 2001.",
+     "speak": "This has reached real trading. John Moody and Matthew Saffle brought 'direct reinforcement' to trading in papers from nineteen ninety eight to two thousand and one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "line": "tl",
+       "points": [
+        [
+         60,
+         110
+        ],
+        [
+         740,
+         110
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "chip": "c1",
+       "x": 70,
+       "y": 96,
+       "text": "1998–2001",
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 600,
+       "y": 96,
+       "text": "2019",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Their trader's position was a smooth function of recent returns. Its knobs were trained by gradient ascent on a running Sharpe ratio, net of costs. They found it more robust than Q-learning.",
+     "speak": "Their trader's position was a smooth function of recent returns. Its knobs were trained by gradient ascent on a running Sharpe ratio, net of costs. They found it more robust than Q learning.",
+     "do": [
+      {
+       "box": "ms",
+       "x": 40,
+       "y": 150,
+       "w": 340,
+       "h": 150,
+       "text": "Moody & Saffell\nposition = smooth rule\nreward: Sharpe, net of costs",
+       "sub": "more robust than Q-learning",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 2019, Hans Buehler, Lukas Gonon, Josef Teichmann and Ben Wood, from JP Morgan and ETH Zurich, published Deep hedging. A neural network chose the hedge at each step. It was trained on simulated paths to minimise a risk measure of the hedged result, with costs included.",
+     "speak": "In twenty nineteen, Hans Bueller, Lukas Go non, Josef Tyke man and Ben Wood, from J P Morgan and E T H Zurich, published Deep hedging. A neural network chose the hedge at each step. It was trained on simulated paths to minimise a risk measure of the hedged result, with costs included.",
+     "do": [
+      {
+       "box": "dh",
+       "x": 420,
+       "y": 150,
+       "w": 340,
+       "h": 150,
+       "text": "Deep hedging\nnetwork picks the hedge\ngoal: a risk measure, costs in",
+       "sub": "Buehler et al.",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It showed how to hedge where Black-Scholes delta has no answer, such as with costs, or when no perfect hedge exists. Notice what both did. They put the costs and the risk inside the problem first.",
+     "speak": "It showed how to hedge where Black Scholes delta has no answer, such as with costs, or when no perfect hedge exists. Notice what both did. They put the costs and the risk inside the problem first.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "both put the costs and the risk inside the reward first",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On desks, these ideas show up in hedging exotic option books under costs, in execution-schedule research, and in allocation experiments with actor-critic methods such as PPO.",
+     "speak": "On desks, these ideas show up in hedging exotic option books under costs, in execution-schedule research, and in allocation experiments with actor critic methods such as P P O.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "in practice",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 70,
+       "w": 230,
+       "h": 70,
+       "text": "hedging exotics",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "d2",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 70,
+       "text": "execution schedules",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "d3",
+       "x": 530,
+       "y": 70,
+       "w": 230,
+       "h": 70,
+       "text": "allocation (PPO)",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Modern methods rarely use plain REINFORCE. PPO, from Schulman and colleagues in 2017, and TRPO limit how far each update can move the policy. One big step can wreck the policy, and the very data used for the next step.",
+     "speak": "Modern methods rarely use plain REINFORCE. P P O, from Schulman and colleagues in twenty seventeen, and T R P O limit how far each update can move the policy. One big step can wreck the policy, and the very data used for the next step.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "PPO, TRPO",
+       "sub": "cap the size of each step",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "GAE, from 2016, blends multi-step returns with the critic's baseline, to balance bias and noise in the advantage. All of these are elaborations on the same two ideas: a score-function gradient, and a learned baseline.",
+     "speak": "G A E, from twenty sixteen, blends multi-step returns with the critic's baseline, to balance bias and noise in the advantage. All of these are elaborations on the same two ideas: a score function gradient, and a learned baseline.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "GAE",
+       "sub": "a better advantage estimate",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "two",
+       "x": 400,
+       "y": 275,
+       "text": "same two ideas: score-function gradient + learned baseline",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The same machinery trains large language models from human feedback, called RLHF. A reward model learned from human comparisons stands in for the reward, and PPO updates the model. Same caution: it optimizes the reward it's given, even if that reward is a flawed stand-in.",
+     "speak": "The same machinery trains large language models from human feedback, called R L H F. A reward model learned from human comparisons stands in for the reward, and P P O updates the model. Same caution: it optimizes the reward it's given, even if that reward is a flawed stand-in.",
+     "do": [
+      {
+       "box": "rl",
+       "x": 120,
+       "y": 310,
+       "w": 560,
+       "h": 90,
+       "text": "RLHF: reward model from human comparisons",
+       "sub": "optimizes the stand-in, flaws included",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three ways this quietly goes wrong. First, a badly specified reward is invisible until it's too late. A reward with no drawdown or tail-risk penalty looks excellent, right up to the tail event it never punished. It's the most repeated failure in applied reinforcement learning.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where it quietly goes wrong",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 90,
+       "text": "1. reward with no risk penalty",
+       "sub": "fine until the tail event it never punished",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, an unrealistic simulator gets optimized just as eagerly as a realistic one. Free fills are not honest. A policy gradient will actively search out and amplify any fake edge the simulator offers.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 90,
+       "text": "2. a simulator with free fills or look-ahead",
+       "sub": "the optimizer finds and amplifies the fake edge",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, noise and instability. Even with a critic, these estimates are noisier than value methods in many settings, and one oversized update can throw the policy somewhere it struggles to recover from. That's what PPO and TRPO exist to limit.",
+     "speak": "Third, noise and instability. Even with a critic, these estimates are noisier than value methods in many settings, and one oversized update can throw the policy somewhere it struggles to recover from. That's what P P O and T R P O exist to limit.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 90,
+       "text": "3. noisy, unstable updates",
+       "sub": "one big step can break it: PPO / TRPO cap it",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: the brilliant sizing agent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A practice scenario, made up for illustration. A colleague trained an actor-critic agent to size a futures position. The reward is raw daily profit and loss. The simulator fills every order at the mid price, with no costs.",
+     "speak": "A practice scenario, made up for illustration. A colleague trained an actor critic agent to size a futures position. The reward is raw daily profit and loss. The simulator fills every order at the mid price, with no costs.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative backtest review",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "sc",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "reward: raw daily profit and loss · fills: mid price, no costs",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The backtest Sharpe ratio is far above anything the team has run, and the agent sits near maximum size. Which do you do first? Pause and decide.",
+     "ask": {
+      "q": "Brilliant backtest, raw profit reward, free fills. What do you do first?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "oA",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 70,
+       "text": "A. deploy at small size",
+       "size": 19
+      },
+      {
+       "box": "oB",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 70,
+       "text": "B. add costs + risk penalty, retest",
+       "size": 19
+      },
+      {
+       "box": "oC",
+       "x": 40,
+       "y": 255,
+       "w": 350,
+       "h": 70,
+       "text": "C. switch to PPO, retrain",
+       "size": 19
+      },
+      {
+       "box": "oD",
+       "x": 410,
+       "y": 255,
+       "w": 350,
+       "h": 70,
+       "text": "D. train longer, better critic",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "B. Fix the problem before trusting the answer. Add costs and impact to the simulator, put a drawdown or tail-risk penalty in the reward, retrain, and test walk-forward.",
+     "do": [
+      {
+       "pulse": "oB"
+      },
+      {
+       "box": "oB2",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 70,
+       "text": "B. add costs + risk penalty, retest",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Small size doesn't fix a wrong objective. PPO optimizes the same flawed reward, just more smoothly. And a better critic cuts noise, but doesn't change where the gradient points. More training on the wrong goal gives a more confident wrong policy.",
+     "speak": "Small size doesn't fix a wrong objective. P P O optimizes the same flawed reward, just more smoothly. And a better critic cuts noise, but doesn't change where the gradient points. More training on the wrong goal gives a more confident wrong policy.",
+     "do": [
+      {
+       "cross": "oA"
+      },
+      {
+       "cross": "oC"
+      },
+      {
+       "cross": "oD"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "the backtest measured the gaps, not an edge",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? Nothing, because nothing has been tested. The evidence ledger has no entry for policy gradients or actor-critic methods.",
+     "speak": "What has this desk found? Nothing, because nothing has been tested. The evidence ledger has no entry for policy gradients or actor critic methods.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 80,
+       "text": "no ledger entry",
+       "sub": "not tested here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson calls itself a concept page: explained here, not built or tested in this repo. That still holds. There is a written plan to use PPO as a trade manager, choosing hold, take half, move the stop, or exit. It has never been run.",
+     "speak": "The lesson calls itself a concept page: explained here, not built or tested in this repo. That still holds. There is a written plan to use P P O as a trade manager, choosing hold, take half, move the stop, or exit. It has never been run.",
+     "do": [
+      {
+       "box": "lab",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "lesson: “concept only”",
+       "sub": "still accurate",
+       "tone": "green"
+      },
+      {
+       "box": "ppo",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "a PPO exit plan",
+       "sub": "written, never run",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So treat everything in this class as how the method works, not as evidence that it finds an edge. Description, not advice.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 340,
+       "text": "how the method works, not evidence of an edge",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Policy gradients tune the policy directly, so a continuous choice like a size needs no max over endless actions.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 85,
+       "text": "tune the policy directly: no max needed",
+       "sub": "push up what beat expectations, down what didn't",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The critic supplies a baseline. Subtracting it keeps the average and cuts the noise, and the advantage it gives is the TD error from the last lesson. In our example, one better-than-expected trade moved fifty percent to 52.5.",
+     "speak": "The critic supplies a baseline. Subtracting it keeps the average and cuts the noise, and the advantage it gives is the T D error from the last lesson. In our example, one better-than-expected trade moved fifty percent to 52 point five.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 85,
+       "text": "advantage = Q − V ≈ the TD error",
+       "sub": "A = 2 − 1 = +1: 50% → 52.5%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it's an optimizer, not an edge. Put the costs and the risk into the reward, because it will find every gap you leave.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 85,
+       "text": "an optimizer, not an edge",
+       "sub": "put costs and risk inside the reward",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and three practice rounds. Next comes Deep Q-Networks, value learning when the state is large. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: live calculator, practice rounds · next: Deep Q-Networks",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

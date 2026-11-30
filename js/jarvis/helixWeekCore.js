@@ -15,6 +15,7 @@ import { RBNZ_MEETINGS } from '../rbnzCalendar.js';
 import { SNB_MEETINGS } from '../snbCalendar.js';
 import { RBA_MEETINGS } from '../rbaCalendar.js';
 import { MEETINGS as PATH_MEETINGS } from '../cbMeetingPath.js';
+import { playbook, familyOf } from '../releasePlaybook.js';
 
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const num = v => (fin(v) ? +v : null);
@@ -332,6 +333,52 @@ export function evidenceFor(rows, mon, fri, { inverted = false } = {}) {
   return ids.map(id => ({ id, ...WEEK_EVIDENCE[id] }));
 }
 
+// ── the week ahead, deeper (owner, 29 Nov 2026: the first Sunday run lasted 2 min 50 s and explained nothing) ──
+/**
+ * An ordinary half hour AT A CLOCK TIME: the median absolute move from hh:mm London to 30 minutes later over the last `days` weekdays of 15-minute bars (8 at least), so a 13:30 release
+ * is set against other 13:30 half hours, not against the quiet Asian night. null without enough days.
+ */
+export function usualAt(m15, hm, { days = 20, min = 8 } = {}) {
+  const bars = normBars(m15), [hh, mm] = String(hm ?? '').split(':').map(Number); if (!bars.length || !Number.isFinite(hh) || !Number.isFinite(mm)) return null;
+  const at = new Map(bars.map(b => [b.t, b]));
+  const ds = [...new Set(bars.map(b => londonIso(b.t * 1000)))].filter(d => dow(d) >= 1 && dow(d) <= 5).sort(), a = [];
+  for (const d of ds) { const t0 = londonMs(d, hh, mm) / 1000, b0 = at.get(t0), b1 = at.get(t0 + 900); if (b0 && b1 && b0.open > 0) a.push(Math.abs(b1.close / b0.open - 1) * 100); }
+  const last = a.slice(-days); return last.length >= min ? median(last) : null;
+}
+/** The release study's market ids (js/releasePlaybook.js) that the desk prices as one of its own markets. */
+export const PB_KEY = { eurusd: 'EURUSD', usdjpy: 'USDJPY', gbpusd: 'GBPUSD', gold: 'GOLD', nq: 'NQ', audusd: 'AUDUSD', usdcad: 'USDCAD' };
+/**
+ * The big releases of the week explained: one row per release (prints in the same currency at the same minute are one release), central-bank decisions left to the meetings, at most `cap`,
+ * ranked by impact. Each carries its consensus and previous print as the calendar has them and, where the release study has the family (analysis/output/release_layer1 via
+ * /api/release-layer1), the usual 30-minute move after it: the median absolute move over its past releases, for the desk market that moves most against an ordinary half hour
+ * (usual(key, hm): the same clock half hour on the weekdays of the four weeks before, from 15-minute bars). HISTORY WITH ITS COUNT, never a forecast; no direction.
+ */
+export function releaseExplain(rows, { relRows = [], usual = () => null, cap = 4, minN = 8 } = {}) {
+  const groups = [];
+  for (const x of (rows ?? []).filter(y => !y.cb)) { const g = groups.find(q => q.ccy === x.ccy && q.ms === x.ms); if (g) g.rows.push(x); else groups.push({ ccy: x.ccy, ms: x.ms, rows: [x] }); }
+  const pbs = {};
+  const out = groups.map(g => {
+    const rs = [...g.rows].sort((a, b) => rankScore(b) - rankScore(a)), lead = rs[0];
+    const family = familyOf(lead.event, lead.ccy === 'USD' ? 'US' : lead.ccy);
+    const pb = family ? (pbs[family] ??= playbook(relRows, family)) : null;
+    let hist = null;
+    if (pb?.markets) {
+      for (const [id, m] of Object.entries(pb.markets)) {
+        const key = PB_KEY[id], u = key ? usual(key, lead.time) : null; if (!key || !(u > 0) || !fin(m.abs30) || !(m.n >= minN)) continue;
+        const x30 = m.abs30 / u; if (!hist || x30 > hist.x30) hist = { family, n: pb.n, from: pb.from ?? null, key, abs30: r(m.abs30, 3), usual30: r(u, 3), x30: r(x30, 1), nMarket: m.n };
+      }
+    }
+    return { date: lead.date, day: lead.day, time: lead.time, ms: g.ms, ccy: g.ccy, event: lead.event, forecast: lead.forecast, previous: lead.previous, tier1: lead.tier1, big: lead.big,
+      also: rs.slice(1).map(y => ({ event: y.event, forecast: y.forecast, previous: y.previous })), family, hist, score: Math.max(...rs.map(rankScore)) };
+  });
+  return out.filter(x => x.big || x.tier1).sort((a, b) => b.score - a.score || a.ms - b.ms).slice(0, cap).sort((a, b) => a.ms - b.ms);
+}
+/** The usual weekly range of the main markets (median high-to-low week over the previous 26 weeks, from the week block): history, not a forecast. */
+export const RANGE_KEYS = ['GOLD', 'NQ', 'SPX500', 'EURUSD', 'USDJPY', 'GBPUSD'];
+export function weekRanges(moves, keys = RANGE_KEYS) {
+  return keys.map(k => (moves ?? []).find(m => m.key === k)).filter(m => m && fin(m.usualHl) && m.usualHl > 0).map(m => ({ key: m.key, usualHl: r(m.usualHl, 2), weeks: m.weeks ?? null }));
+}
+
 // ── the blocks ──
 const CAP = { moves: 30, days: 5, cot: 7, cb: 9 };
 /**
@@ -366,7 +413,8 @@ export function buildWeek(inp = {}) {
     moves: mv.rows.slice(0, CAP.moves), breadth: mv.breadth, days: days.slice(0, CAP.days), releases, cb: { decisions: decisions.slice(0, CAP.cb), priced: priced.slice(0, CAP.cb), events: cbEv.events, speakers: cbEv.speakers, speakerCount: cbEv.speakerCount, next: nextDec.slice(0, CAP.cb) },
     rates, cot: cot ? { ...cot, rows: cot.rows.slice(0, CAP.cot) } : null, chain, score, next, missing, recordDays: week.filter(d => inp.records?.[d]) };
 }
-/** THE WEEK AHEAD. inp = { start (the Monday, ISO), now, events, cbx, cot, vixHist, weekmap, reactions, closures: [{date, market, name, kind}], last: buildWeek() of the week before or null, move: { value, chg } or null }. */
+/** THE WEEK AHEAD. inp = { start (the Monday, ISO), now, events, cbx, cot, vixHist, weekmap, reactions, closures: [{date, market, name, kind}], last: buildWeek() of the week before or null, move: { value, chg } or null,
+ *  relRows: the release study's rows (/api/release-layer1), m15: { KEY: 15-minute bars of the four weeks before } for an ordinary half hour at each release's clock time }. */
 export function buildWeekAhead(inp = {}) {
   const week = weekDates(inp.start ?? ''); if (!week.length) return { ok: false, error: 'start=YYYY-MM-DD' };
   const mon = week[0], fri = week[4], now = inp.now ?? Date.now(), missing = [];
@@ -380,7 +428,11 @@ export function buildWeekAhead(inp = {}) {
   const evidence = evidenceFor(rows, mon, fri, { inverted: !!rates.curve?.inverted });
   const L = inp.last?.ok ? inp.last : null;
   const last = L ? { label: L.label, top: (L.moves ?? []).slice(0, 2).map(m => ({ key: m.key, oc: m.oc, moveX: m.moveX })), breadth: L.breadth, releases: (L.releases ?? []).length } : null;
+  const usual = typeof inp.usual === 'function' ? inp.usual : (key, hm) => { const u = usualAt(inp.m15?.[key], hm); return u > 0 ? u : null; };
+  const explain = releaseExplain(rows, { relRows: inp.relRows ?? [], usual }); if (!explain.length) missing.push('explain');
+  const cbev = cbEvents(inp.events ?? [], mon, fri), ranges = weekRanges(L?.moves); if (!ranges.length) missing.push('ranges');
   return { ok: true, kind: 'weekahead', from: mon, to: fri, label: weekAheadLabel(mon, fri), builtAt: new Date(now).toISOString(),
     events: rows.slice(0, 40), top: topEvents(rows, 3), counts: { high: rows.length, byDay: week.map(d => ({ date: d, day: dayLabel(d), n: rows.filter(x => x.date === d).length })) },
-    meetings, priced: priced.slice(0, CAP.cb), nextDecisions: nextDecisions(addDays(mon, -1), inp.cbx).slice(0, CAP.cb), closures, cot: cot ? { ...cot, rows: cot.rows.slice(0, CAP.cot) } : null, vol, evidence, last, missing };
+    meetings, priced: priced.slice(0, CAP.cb), nextDecisions: nextDecisions(addDays(mon, -1), inp.cbx).slice(0, CAP.cb), closures, cot: cot ? { ...cot, rows: cot.rows.slice(0, CAP.cot) } : null, vol, evidence, last,
+    explain, cbEvents: cbev, ranges, missing };
 }
