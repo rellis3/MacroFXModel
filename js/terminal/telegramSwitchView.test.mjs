@@ -1,6 +1,6 @@
 // Tests for js/terminal/telegramSwitchView.js.   node js/terminal/telegramSwitchView.test.mjs
 import assert from 'node:assert/strict';
-import { splitLabel, switchOn, rowHtml, modalHtml } from './telegramSwitchView.js';
+import { splitLabel, switchOn, rowHtml, modalHtml, mount } from './telegramSwitchView.js';
 import { buildCommands } from './commandCore.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
@@ -38,5 +38,27 @@ t('the TELEGRAM command opens the panel', () => {
   const c = cmds.find(x => x.id === 'telegram');
   assert.ok(c && c.aliases.includes('TG') && c.action?.kind === 'telegram');
 });
+
+// three quick clicks: no reload of the list, every box keeps its new state, saves go one at a time in click order
+{
+  const posts = []; let gets = 0, inFlight = 0, maxInFlight = 0;
+  const els = {}; const el = id => (els[id] ??= { textContent: '', style: {}, value: '' });
+  const cbs = D.senders.map(s => ({ dataset: { key: s.key }, checked: switchOn(s), closest: () => null }));
+  const doc = { getElementById: el, querySelectorAll: q => (q === '.tgs-cb' ? cbs : []) };
+  const fetchFn = async (url, o) => {
+    if (o.method === 'GET') { gets++; return { status: 200, json: async () => structuredClone(D) }; }
+    inFlight++; maxInFlight = Math.max(maxInFlight, inFlight); await new Promise(r => setTimeout(r, 5)); inFlight--;
+    posts.push(JSON.parse(o.body)); return { status: 200, json: async () => ({ ok: true }) };
+  };
+  await mount({ doc, fetchFn, open: () => {} }).show();
+  cbs[0].checked = false; cbs[0].onchange(); cbs[1].checked = true; cbs[1].onchange(); cbs[2].checked = false; cbs[2].onchange();
+  await new Promise(r => setTimeout(r, 60));
+  t('quick clicks: each saved once, in order, one at a time, list never reloaded, boxes keep their state', () => {
+    assert.deepEqual(posts, [{ key: 'liveLayer', on: false }, { key: 'deskWatch', on: true }, { key: 'levelProximity', on: false }]);
+    assert.equal(maxInFlight, 1); assert.equal(gets, 1);
+    assert.deepEqual(cbs.map(c => c.checked), [false, true, false]);
+    assert.match(el('tgs-count').textContent, /1 of 3 feeds on/);
+  });
+}
 
 console.log(`telegramSwitchView: ${n} passed`);

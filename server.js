@@ -1487,9 +1487,12 @@ async function reloadConfig() {
   state.tg      = tgRaw ? JSON.parse(tgRaw) : null;
 
   const cfgRaw  = await kv.get('ai_alert_cfg');
-  state.cfg     = cfgRaw
-    ? { ...DEFAULT_CFG, ...(JSON.parse(cfgRaw).data ?? {}) }
+  const cfgEnv  = cfgRaw ? JSON.parse(cfgRaw) : null;
+  state.cfg     = cfgEnv
+    ? { ...DEFAULT_CFG, ...(cfgEnv.data ?? {}) }
     : { ...DEFAULT_CFG };
+  // KV reads can lag a write by up to a minute: a terminal switch flipped since the stored copy keeps its in-memory value.
+  if (_tgSwitchLocal && !((cfgEnv?.timestamp ?? 0) >= _tgSwitchLocal.at)) state.cfg.tgMaster = { ..._tgSwitchLocal.tgMaster };
 
   // Merge KV cooldowns into in-memory state — never replace, only fill gaps.
   // Replacing would wipe cooldowns set since the last KV write (every 60 s reload
@@ -3524,16 +3527,24 @@ app.get('/api/telegram/senders', (_req, res) => {
 
 // POST /api/telegram/senders { key, on } → flip ONE sender's switch (the Desk Terminal's Telegram feeds panel). Owner only. Merged into
 // ai_alert_cfg.tgMaster in KV (the same store the ⚙ Alerts modal writes) and applied at once, not at the next 60 s reload.
+var _tgSwitchLocal = null;    // { at, tgMaster }: the last terminal switch write, authoritative until KV shows a copy at least as new
+var _tgSwitchChain = Promise.resolve();   // switch writes one at a time, so quick clicks never overwrite each other
 app.post('/api/telegram/senders', async (req, res) => {
   if (deskSessionRole(req) !== 'owner') return res.status(403).json({ ok: false, error: 'owner only' });
   const { key, on } = req.body ?? {};
   if (!Object.hasOwn(TG_SENDERS, key) || typeof on !== 'boolean') return res.status(400).json({ ok: false, error: 'send { "key": <a sender>, "on": true|false }' });
   try {
-    let env = {}; try { env = JSON.parse(await kv.get('ai_alert_cfg') ?? '{}') ?? {}; } catch { env = {}; }
-    const data = { ...(env.data ?? {}) };
-    data.tgMaster = _tgApplySwitch(data.tgMaster, key, on);
-    await kv.put('ai_alert_cfg', JSON.stringify({ ...env, data, timestamp: Date.now() }));
-    state.cfg = { ...(state.cfg ?? {}), tgMaster: data.tgMaster };
+    const run = _tgSwitchChain.then(async () => {
+      let env = {}; try { env = JSON.parse(await kv.get('ai_alert_cfg') ?? '{}') ?? {}; } catch { env = {}; }
+      // the switches start from memory (newest), never from the KV read, which may predate the last click
+      const tgMaster = _tgApplySwitch(state.cfg?.tgMaster ?? env.data?.tgMaster, key, on);
+      const at = Date.now();
+      state.cfg = { ...(state.cfg ?? {}), tgMaster };
+      _tgSwitchLocal = { at, tgMaster };
+      await kv.put('ai_alert_cfg', JSON.stringify({ ...env, data: { ...(env.data ?? {}), tgMaster }, timestamp: at }));
+    });
+    _tgSwitchChain = run.catch(() => {});
+    await run;
     console.log(`[TG] ${key} switched ${on ? 'ON' : 'OFF'} (terminal)`);
     res.json({ ok: true, key, on, master: tgAllOn() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

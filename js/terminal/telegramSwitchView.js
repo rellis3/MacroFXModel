@@ -55,22 +55,32 @@ export function mount({ doc = document, fetchFn = (...a) => fetch(...a), open })
     if (!d?.ok) return;
     const say = (t, bad) => { const m = g('tgs-msg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--dn)' : ''; } };
     const count = () => { const all = [...doc.querySelectorAll('.tgs-cb')]; const c = g('tgs-count'); if (c) c.textContent = `${all.filter(x => x.checked).length} of ${all.length} feeds on`; };
-    doc.querySelectorAll('.tgs-cb').forEach(cb => { cb.onchange = async () => {
-      const on = cb.checked; cb.disabled = true;
-      const r = await call('/api/telegram/senders', 'POST', { key: cb.dataset.key, on });
-      cb.disabled = false;
-      if (!r.ok) { cb.checked = !on; return say(`Not changed: ${r.error ?? 'unknown problem'}`, true); }
-      const row = d.senders.find(s => s.key === cb.dataset.key);
-      const q = g('tgs-find')?.value ?? '';
-      await show(); say(`${splitLabel(row?.label ?? cb.dataset.key).name} turned ${on ? 'on' : 'off'}.`);
-      const f2 = g('tgs-find'); if (f2 && q) { f2.value = q; f2.oninput(); }
-    }; });
-    const m = g('tgs-master'); if (m) m.onchange = async () => {
+    let masterOn = d.master?.on !== false;
+    // Each click updates only its own row (never a reload of the list), and the saves go to the server one at a time in click order.
+    let queue = Promise.resolve();
+    const paintRow = (cb, s) => { const chip = cb.closest('.tgs-row')?.querySelector('b'); if (!chip) return; chip.parentElement.querySelectorAll('.chip').forEach(x => x.remove()); const tag = !switchOn(s) ? ' <span class="chip">off</span>' : masterOn === false ? ' <span class="chip dn">muted by master</span>' : ''; if (tag) chip.insertAdjacentHTML('afterend', tag); };
+    doc.querySelectorAll('.tgs-cb').forEach(cb => {
+      const s = d.senders.find(x => x.key === cb.dataset.key) ?? { key: cb.dataset.key, label: cb.dataset.key };
+      cb.onchange = () => {
+        const on = cb.checked; s.switch = on; paintRow(cb, s); count(); say('Saving…');
+        queue = queue.then(async () => {
+          const r = await call('/api/telegram/senders', 'POST', { key: s.key, on });
+          if (!r.ok) { s.switch = !on; cb.checked = !on; paintRow(cb, s); count(); return say(`Not changed: ${splitLabel(s.label).name}: ${r.error ?? 'unknown problem'}`, true); }
+          say(`${splitLabel(s.label).name} turned ${on ? 'on' : 'off'}. Saved.`);
+        });
+      };
+    });
+    const m = g('tgs-master'); if (m) m.onchange = () => {
       const on = m.checked;
       if (!on && !confirm('Mute ALL Telegram messages from the bot?')) { m.checked = true; return; }
-      const r = await call('/api/telegram/master', 'POST', { on });
-      if (!r.ok) { m.checked = !on; return say(`Not changed: ${r.error ?? 'unknown problem'}`, true); }
-      await show(); say(on ? 'All Telegram messages back on (each feed keeps its own switch).' : 'All Telegram messages muted.');
+      queue = queue.then(async () => {
+        const r = await call('/api/telegram/master', 'POST', { on });
+        if (!r.ok) { m.checked = !on; return say(`Not changed: ${r.error ?? 'unknown problem'}`, true); }
+        masterOn = on;
+        const chip = m.parentElement.querySelector('.chip'); if (chip) { chip.className = `chip ${on ? 'up' : 'dn'}`; chip.textContent = on ? 'on' : 'all muted'; }
+        doc.querySelectorAll('.tgs-cb').forEach(cb => paintRow(cb, d.senders.find(x => x.key === cb.dataset.key) ?? {}));
+        say(on ? 'All Telegram messages back on (each feed keeps its own switch).' : 'All Telegram messages muted.');
+      });
     };
     const f = g('tgs-find'); if (f) f.oninput = () => { const q = f.value.trim().toLowerCase(); doc.querySelectorAll('.tgs-row').forEach(r => { r.style.display = !q || r.textContent.toLowerCase().includes(q) ? '' : 'none'; }); };
     count();
