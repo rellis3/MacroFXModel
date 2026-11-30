@@ -528,7 +528,7 @@
   {
    "slug": "institutional-apt",
    "title": "Arbitrage Pricing Theory, from scratch",
-   "minutes": 18,
+   "minutes": 16,
    "blurb": "How one weak rule, no free lunches, forces expected returns into a straight line of risk exposures, and why the theory never tells you which risks.",
    "lesson": "lessons/institutional-apt.html"
   },
