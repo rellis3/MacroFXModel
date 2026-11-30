@@ -72,6 +72,60 @@
     Array.prototype.forEach.call(picker.pop.querySelectorAll('.tl-topt'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-theme-id') === id)); });
   }
   apply(current());
+  // ── Text size: A− / A+ in the bar. Lesson CSS is in px, so the page column (#page) is zoomed rather than the root font.
+  //    Saved per device under theoryLabTextSize; the bar itself and slide decks keep their size.
+  var SIZE_KEY = 'theoryLabTextSize';
+  var SIZES = [0.85, 0.92, 1, 1.1, 1.2, 1.32, 1.45];
+  var sizeUi = null; // { dn, up, n }
+  function sizeIdx() { var i = SIZES.indexOf(parseFloat(get(SIZE_KEY))); return i < 0 ? 2 : i; }
+  function applySize(i) {
+    i = Math.max(0, Math.min(SIZES.length - 1, i));
+    var z = SIZES[i];
+    root.style.setProperty('--tl-zoom', String(z));
+    root.classList.toggle('tl-zoomed', z !== 1);
+    if (sizeUi) {
+      sizeUi.n.textContent = Math.round(z * 100) + '%';
+      sizeUi.n.setAttribute('aria-label', 'Text size ' + Math.round(z * 100) + '%. Press to reset to 100%.');
+      sizeUi.dn.disabled = i === 0; sizeUi.up.disabled = i === SIZES.length - 1;
+    }
+    return i;
+  }
+  function setSize(i) { i = applySize(i); put(SIZE_KEY, String(SIZES[i])); }
+  (function sizeStyle() {
+    if (document.getElementById('tl-size-css')) return;
+    var st = document.createElement('style'); st.id = 'tl-size-css';
+    st.textContent = 'html.tl-zoomed #page{zoom:var(--tl-zoom,1)}' +
+      // the wide-screen tools sidebar is fixed to the window (assets/lessonfmt.css): keep it at its own size and place
+      '@media (min-width:1200px){html.tl-zoomed #page .tl-tools{zoom:calc(1 / var(--tl-zoom,1))}html.tl-zoomed body.tl-has-tools #page{max-width:calc(1140px / var(--tl-zoom,1));padding-right:calc(280px / var(--tl-zoom,1))}}' +
+      // bigger text on a phone: a formula too long for the line scrolls inside itself instead of pushing the page sideways
+      'html.tl-zoomed #page mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}html.tl-zoomed #page mjx-container:not([display]){display:inline-block;vertical-align:middle}html.tl-zoomed #page :where(div,section,li,p,figure,td,span,a){min-width:0}html.tl-zoomed #page{overflow-wrap:break-word}html.tl-zoomed #page :where(code,a){overflow-wrap:anywhere}' +
+      '.tl-fs{display:inline-flex;align-items:stretch;flex:none;border:1px solid var(--line2);border-radius:8px;overflow:hidden}' +
+      '.tl-fs button{background:transparent;border:0;color:var(--tx2);font:600 11px/1 var(--mono);letter-spacing:.02em;min-height:32px;padding:0 9px;cursor:pointer}' +
+      '.tl-fs button+button{border-left:1px solid var(--line2)}' +
+      '.tl-fs button:hover:not(:disabled){color:var(--pur2);background:var(--purbg)}' +
+      '.tl-fs button:disabled{opacity:.4;cursor:default}' +
+      '.tl-fs .tl-fs-n{min-width:46px;color:var(--tx3);font-weight:500}' +
+      '@media (max-width:480px){.tl-fs .tl-fs-n{display:none}.tl-fs button{padding:0 8px}}' +
+      '@media print{html.tl-zoomed #page{zoom:1}}';
+    (document.head || root).appendChild(st);
+  })();
+  applySize(sizeIdx());
+  window.addEventListener('storage', function (e) { if (e.key === SIZE_KEY) applySize(sizeIdx()); });
+  function buildSize() {
+    var g = el('div', 'tl-fs'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Text size');
+    var dn = el('button', 'tl-fs-dn', 'A−'), n = el('button', 'tl-fs-n'), up = el('button', 'tl-fs-up', 'A+');
+    dn.type = n.type = up.type = 'button';
+    dn.title = 'Smaller text'; dn.setAttribute('aria-label', 'Smaller text');
+    up.title = 'Bigger text'; up.setAttribute('aria-label', 'Bigger text');
+    n.title = 'Reset text size';
+    g.appendChild(dn); g.appendChild(n); g.appendChild(up);
+    sizeUi = { dn: dn, up: up, n: n };
+    dn.addEventListener('click', function () { setSize(sizeIdx() - 1); });
+    up.addEventListener('click', function () { setSize(sizeIdx() + 1); });
+    n.addEventListener('click', function () { setSize(2); });
+    applySize(sizeIdx());
+    return g;
+  }
   (function loadThemeList() {
     if (window.TL_THEMES) return;
     var s = document.createElement('script'); s.src = base + 'assets/terminal-themes.js?v=1'; s.async = true;
@@ -180,6 +234,7 @@
 
     // theme picker (it replaces the old ☀ Light switch; vark.js no longer makes one either)
     var old = document.querySelector('body > .tl-theme-toggle'); if (old) old.remove();
+    if (document.getElementById('page')) right.appendChild(buildSize());   // pages with a reading column (not slide decks)
     right.appendChild(buildPicker());
 
     var deck = document.getElementById('deck');
