@@ -11,3 +11,6 @@ GoldV2/logs/
 .claude/worktrees
 VolRangeForecaster/data
 portfolioBacktest/cache
+
+# Theory Lab Class narration is streamed from R2 (js/classAudio.js), not shipped in the image.
+theory-lab/class/audio/*.m4a

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLASS_AUDIO_RE } from './classAudio.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
@@ -27,6 +28,15 @@ for (const p of ['/theory-lab/class.html', '/theory-lab/class/ito-lemma.json', '
 for (const p of ['/theory-lab/classroom.html', '/theory-lab/lessons/class-notes.html', '/theory-lab/assets/class.js', '/theory-lab/index.html'])
   ok(!CLASS_PAGE_RE.test(p), `404 rule leaves ${p} alone`);
 
+// The narration is streamed from R2 (js/classAudio.js), not the repo: its route must sit behind the class gate, and
+// only plain slugs may reach R2.
+const gateAt = server.indexOf('if (HIDE_CLASS_EDUCATION) {'), audioAt = server.indexOf('app.get(CLASS_AUDIO_RE, makeClassAudioHandler(');
+ok(audioAt > 0 && gateAt > 0 && gateAt < audioAt, 'class audio route registered after the class gate (non-admins get the 404 first)');
+ok(CLASS_AUDIO_RE.exec('/theory-lab/class/audio/ito-lemma.m4a')?.[1] === 'ito-lemma', 'audio route takes a plain slug');
+for (const p of ['/theory-lab/class/audio/../server.m4a', '/theory-lab/class/audio/..%2fserver.m4a', '/theory-lab/class/audio/a/b.m4a',
+                 '/theory-lab/class/audio/Ito.m4a', '/theory-lab/class/audio/-x.m4a', '/theory-lab/class/audio/x.m4a.bak'])
+  ok(!CLASS_AUDIO_RE.test(p), `audio route refuses ${p}`);
+
 const strip = h => h.replace(MICRO_CALLOUT_RE, '').replace(CLASS_BLOCK_RE, '');
 const index = fs.readFileSync(path.join(ROOT, 'theory-lab', 'index.html'), 'utf8');
 ok(/class\.html/.test(index), 'start page links the classes for admins');
@@ -36,6 +46,29 @@ const cdir = path.join(ROOT, 'theory-lab', 'class');
 // the published list (build_class.py / publish_classes.py write it); drafts still being written are not in it yet
 const classes = JSON.parse(fs.readFileSync(path.join(cdir, 'index.json'), 'utf8')).classes.map(c => c.slug + '.json');
 ok(classes.length > 0, 'at least one class');
+// Narrated classes: the timing file must match the script (class.js plays the audio only when the hash matches), and
+// the audio must be in R2 for that same timing. The .m4a files are not in git; scripts/upload_class_audio_r2.py
+// uploads them and writes theory-lab/class/audio/manifest.json (slug -> bytes, sha256, md5, timing hash).
+const fnv = text => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
+const askKey = t => t.ask ? '\n?' + t.ask.q + '|' + (t.ask.wait == null ? 6 : t.ask.wait) : '';
+const sayText = c => c.scenes.map(s => s.steps.map(t => (t.speak || t.say) + askKey(t)).join('\n')).join('\n\n');
+const classJs = fs.readFileSync(path.join(ROOT, 'theory-lab', 'assets', 'class.js'), 'utf8');
+ok(classJs.includes("A.src = 'class/audio/' + SLUG + '.m4a'"), 'class.js still asks for class/audio/<slug>.m4a (the R2-backed route)');
+const audioManifest = JSON.parse(fs.readFileSync(path.join(cdir, 'audio', 'manifest.json'), 'utf8')).classes;
+for (const f of classes) {
+  const slug = f.slice(0, -5), tp = path.join(cdir, slug + '.timing.json');
+  if (!fs.existsSync(tp)) continue;               // script only: browser voice until narrated
+  const timing = JSON.parse(fs.readFileSync(tp, 'utf8')).hash;
+  // A script edited after its narration is allowed (class.js falls back to the browser voice until it is re-narrated),
+  // so a stale timing is reported, not failed. A matching one means class.js WILL play the file: it must be in R2.
+  if (timing !== fnv(sayText(JSON.parse(fs.readFileSync(path.join(cdir, f), 'utf8'))))) {
+    console.log(`  note ${slug}: timing is for an older script; browser voice until build_class.py re-narrates it`);
+    continue;
+  }
+  const a = audioManifest[slug];
+  ok(a && a.bytes > 0 && /^[0-9a-f]{64}$/.test(a.sha256), `${slug}: narration listed in audio/manifest.json (run scripts/upload_class_audio_r2.py)`);
+  ok(a.timing === timing, `${slug}: the audio in R2 was rendered for this timing (re-upload after re-narrating)`);
+}
 for (const f of classes) {
   const c = JSON.parse(fs.readFileSync(path.join(cdir, f), 'utf8'));
   const html = fs.readFileSync(path.join(ROOT, 'theory-lab', c.lesson), 'utf8');

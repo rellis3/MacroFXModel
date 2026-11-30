@@ -465,7 +465,8 @@ import { fetchYahooFundAum as _fetchYahooFundAumAuth } from './js/yahooFundAum.j
 import { todayUtc as _gefToday, cacheTtlMs as _gefTtl, reasonOf as _gefReason, fetchBlock as _gefFetchBlock, routeBody as _gefRouteBody, healthParts as _gefHealth, mergeTonnes as _gefMergeTonnes, tonnesBlock as _gefTonnesBlock } from './js/goldEtfFlowCore.js';
 import { fundPoint as _gefFundPoint } from './js/goldEtfSources.js';   // issuer files first (tonnes), Yahoo second (net assets only)
 import { saveCorrHistory as _corrSaveR2, restoreCorrHistory as _corrRestoreR2 } from './js/corrHistoryPersist.js';
-import { putJSON as _r2PutJSON, getJSON as _r2GetJSON, getBuffer as _r2GetBuffer, putBuffer as _r2PutBuffer, r2Configured as _r2Ok, listKeys as _r2ListKeys } from './js/r2Store.js';
+import { putJSON as _r2PutJSON, getJSON as _r2GetJSON, getBuffer as _r2GetBuffer, putBuffer as _r2PutBuffer, r2Configured as _r2Ok, listKeys as _r2ListKeys, getObjectStream as _r2GetObjectStream, headObject as _r2HeadObject } from './js/r2Store.js';
+import { makeClassAudioHandler, CLASS_AUDIO_RE } from './js/classAudio.js';
 import { INSTRUMENTS as _DL_INSTRUMENTS, HORIZONS as _DL_HORIZONS, closesFromCandles as _dlClosesFromCandles, issueRecord as _dlIssue, outcomeRecord as _dlOutcome, summarise as _dlSummarise } from './js/directionLedger.js';
 import { RESEARCH as _DL_RESEARCH, volFlags as _dlVolFlags, FX_CARRY_EUR_OFFSET as _DL_EUR_OFFSET, FX_CARRY_MAX_AGE_DAYS as _DL_RATE_MAX_AGE_DAYS } from './js/directionResearch.js';
 import { SAMEDAY_INSTRUMENTS as _BS_INSTRUMENTS, SAMEDAY_TARGETS as _BS_TARGETS, issueSameDay as _bsIssue, outcomeSameDay as _bsOutcome, summariseSameDay as _bsSummarise, midAt as _bsMidAt, sigmaDay as _bsSigmaDay, londonMs as _bsLondonMs, targetEndMs as _bsEndMs, isWeekday as _bsIsWeekday, MID_LOOKBACK_MS as _BS_LOOKBACK } from './js/directionLedger.js';   // bias-scoreboard same-day rows (forge/BIAS_SCOREBOARD_PREREG.md)
@@ -486,7 +487,7 @@ import { cmeBookContracts as _cmeBook, priceDigits as _priceDigits } from './js/
 import { buildOiProfile, buildProfileText, shiftProfilePrices, chunkText } from './js/oiProfile.js';   // OI Profile indicator export   // CME listed book → hedging contracts (FX, US30)
 import compression from 'compression';
 import { tfOf as _dbTfOf, clampDays as _dbClampDays, candlesUrl as _dbCandlesUrl, shapeCandles as _dbShape, describeBars as _dbDescribe } from './js/deskBarsCore.js';
-import { egressMiddleware, egressSnapshot, egressPersist } from './js/egressMeter.js';
+import { egressMiddleware, egressSnapshot, egressPersist, noteBytes as _egressNoteBytes } from './js/egressMeter.js';
 import { spreadProfileInit, spreadProfileSample, spreadProfileFlush, spreadProfileReport, MOTIF_UNIVERSE as _SPREAD_UNIVERSE } from './js/spreadProfile.js';
 import { loadM1Resampled as _loadM1ForAB } from './js/weeklyVolBacktestEngine.js';
 import { evaluateSessions, dailySessionContributions } from './js/forecastSessionResearch.js';
@@ -47942,6 +47943,13 @@ if (HIDE_CLASS_EDUCATION) {
     res.status(404).type('html').send('<!doctype html><title>Not Found</title><p>Not found.</p>');
   });
 }
+
+// Class narration (theory-lab/class/audio/<slug>.m4a) is not in git or the image: it is streamed from R2 with Range
+// passed through (js/classAudio.js), unless the file exists locally. Registered AFTER the class gate above, so a
+// non-admin still gets its 404 while classes are hidden.
+app.get(CLASS_AUDIO_RE, makeClassAudioHandler({
+  root: __dirname, getObjectStream: _r2GetObjectStream, headObject: _r2HeadObject, noteBytes: _egressNoteBytes,
+}));
 
 // Every Theory Lab page for a non-admin reader goes through the same rewrites, so no
 // desk block survives on any page (lessons, visual guides, hub, stories, paths,
