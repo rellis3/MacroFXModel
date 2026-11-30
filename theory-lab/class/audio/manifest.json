@@ -517,6 +517,12 @@
    "md5": "9b4ced12fbb1daa9256178ca1975ccb9",
    "timing": "890f9a93"
   },
+  "institutional-har-rv": {
+   "bytes": 7839926,
+   "sha256": "ca280eb33c9fcb4526588fa689a9535cf445d49c2fc5b296ebea70238af5bd0a",
+   "md5": "d48a0f7f63d2984efea79bbf6e4ec3c9",
+   "timing": "b7ec8870"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
