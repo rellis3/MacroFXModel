@@ -92,6 +92,29 @@ main() {
         }
       }' "$TMP/have" "$TMP/seen" "$TMP/changed"
 
+    # Second look before blocking: a file that differs only in line endings (CRLF vs LF) is not someone's
+    # work. Its hash differs from the blob, but git status calls it clean (2026-11-30: 4 such files blocked
+    # the morning pull). Compare with CRs stripped against the HEAD and main versions.
+    if [ -s "$TMP/block" ]; then
+      : > "$TMP/block2"
+      while IFS= read -r p; do
+        old="$(awk -F'\t' -v p="$p" '$1==p{print $2; exit}' "$TMP/changed")"
+        new="$(awk -F'\t' -v p="$p" '$1==p{print $3; exit}' "$TMP/changed")"
+        if [ -f "$p" ]; then
+          tr -d '\r' < "$p" > "$TMP/w"
+          if [ "$new" != "$Z" ] && git cat-file blob "$new" | tr -d '\r' | cmp -s - "$TMP/w"; then
+            # already main's content: rewrite in place so line endings match git's checkout (keeps status clean)
+            echo "$p" >> "$TMP/write"; continue
+          fi
+          if [ "$old" != "$Z" ] && git cat-file blob "$old" | tr -d '\r' | cmp -s - "$TMP/w"; then
+            if [ "$new" = "$Z" ]; then echo "$p" >> "$TMP/del"; else echo "$p" >> "$TMP/write"; fi; continue
+          fi
+        fi
+        echo "$p" >> "$TMP/block2"
+      done < "$TMP/block"
+      mv "$TMP/block2" "$TMP/block"
+    fi
+
     if [ -s "$TMP/block" ]; then
       log "would overwrite local work in:"; sed 's/^/    /' "$TMP/block" >> "$LOG"
       fail "pull skipped: $(wc -l < "$TMP/block") file(s) above have uncommitted changes main also changes - nothing touched"
