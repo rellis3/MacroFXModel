@@ -1,0 +1,1976 @@
+{
+ "slug": "girsanov-risk-neutral",
+ "hash": "da1fae63",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1025.814,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.285,
+     "Here's something odd."
+    ],
+    [
+     4.565,
+     8.939,
+     "The formula that prices an option never asks where you think the stock is going."
+    ]
+   ],
+   "end": 8.939
+  },
+  {
+   "start": 9.689,
+   "sents": [
+    [
+     9.689,
+     13.251,
+     "Isn't the expected return the most important number there is?"
+    ],
+    [
+     13.531,
+     15.323,
+     "For a forecast, yes."
+    ],
+    [
+     15.603,
+     17.161,
+     "For a price, no."
+    ]
+   ],
+   "end": 17.161
+  },
+  {
+   "start": 17.911,
+   "sents": [
+    [
+     17.911,
+     24.353,
+     "The Black-Scholes class called N of d two the risk-neutral chance the option finishes in the money, and moved on."
+    ],
+    [
+     24.633,
+     26.788,
+     "This class is about that phrase."
+    ]
+   ],
+   "end": 26.788
+  },
+  {
+   "start": 27.538,
+   "sents": [
+    [
+     27.538,
+     29.565,
+     "What is a probability measure?"
+    ],
+    [
+     29.845,
+     34.581,
+     "And what gives you the right to swap one for another, and still call the answer a real price?"
+    ],
+    [
+     34.861,
+     39.533,
+     "A theorem from 1960, by Igor Girsanov, answers both."
+    ]
+   ],
+   "end": 39.533
+  },
+  {
+   "start": 40.833,
+   "sents": [
+    [
+     40.833,
+     42.305,
+     "Start with a picture."
+    ],
+    [
+     42.585,
+     43.865,
+     "A horse race."
+    ],
+    [
+     44.145,
+     47.729,
+     "The same horses, the same track, the same possible finishes."
+    ]
+   ],
+   "end": 47.729
+  },
+  {
+   "start": 48.479,
+   "sents": [
+    [
+     48.479,
+     50.825,
+     "A bookmaker writes odds on a sheet."
+    ],
+    [
+     51.105,
+     52.855,
+     "Then he rewrites the sheet."
+    ],
+    [
+     53.135,
+     55.311,
+     "Nothing about the horses changed."
+    ],
+    [
+     55.591,
+     57.767,
+     "Only the odds written next to them."
+    ]
+   ],
+   "end": 57.767
+  },
+  {
+   "start": 58.517,
+   "sents": [
+    [
+     58.517,
+     60.906,
+     "That's all a probability measure is."
+    ],
+    [
+     61.186,
+     64.386,
+     "A weighting of how likely each possible outcome is."
+    ],
+    [
+     64.666,
+     66.927,
+     "Mathematicians call it a measure."
+    ]
+   ],
+   "end": 66.927
+  },
+  {
+   "start": 67.677,
+   "sents": [
+    [
+     67.677,
+     72.029,
+     "For a stock, the outcomes are all its possible price paths over the next year."
+    ],
+    [
+     72.309,
+     75.509,
+     "Change the measure, and you change the odds on those paths."
+    ],
+    [
+     75.789,
+     77.667,
+     "Not the paths themselves."
+    ]
+   ],
+   "end": 77.667
+  },
+  {
+   "start": 78.967,
+   "sents": [
+    [
+     78.967,
+     81.548,
+     "The first odds sheet is the real world."
+    ],
+    [
+     81.828,
+     84.623,
+     "Mathematicians write it as a fancy P."
+    ],
+    [
+     84.903,
+     87.228,
+     "It's what investors truly expect."
+    ]
+   ],
+   "end": 87.228
+  },
+  {
+   "start": 87.978,
+   "sents": [
+    [
+     87.978,
+     90.709,
+     "You met this price model in the Itô class."
+    ],
+    [
+     90.989,
+     94.679,
+     "d S is the price's change over a tiny moment, d t."
+    ]
+   ],
+   "end": 94.679
+  },
+  {
+   "start": 95.429,
+   "sents": [
+    [
+     95.429,
+     99.867,
+     "The drift: mu, the expected return, times the price, times the time step."
+    ],
+    [
+     100.147,
+     103.133,
+     "It's the number every forecaster argues about."
+    ]
+   ],
+   "end": 103.133
+  },
+  {
+   "start": 103.883,
+   "sents": [
+    [
+     103.883,
+     108.875,
+     "The kick: sigma, the volatility, times the price, times d W, a Brownian wiggle."
+    ],
+    [
+     109.155,
+     112.739,
+     "The little P says the wiggle lives under the real-world odds."
+    ]
+   ],
+   "end": 112.739
+  },
+  {
+   "start": 113.489,
+   "sents": [
+    [
+     113.489,
+     116.967,
+     "For a risky stock, mu sits above the risk-free rate, r."
+    ],
+    [
+     117.247,
+     118.953,
+     "That's what cash pays."
+    ],
+    [
+     119.233,
+     124.119,
+     "The extra is the risk premium: pay for carrying risk you can't diversify away."
+    ]
+   ],
+   "end": 124.119
+  },
+  {
+   "start": 125.419,
+   "sents": [
+    [
+     125.419,
+     128.576,
+     "Now the second odds sheet, written as a fancy Q."
+    ],
+    [
+     128.856,
+     130.733,
+     "It's the risk-neutral measure."
+    ]
+   ],
+   "end": 130.733
+  },
+  {
+   "start": 131.483,
+   "sents": [
+    [
+     131.483,
+     132.699,
+     "Same stock."
+    ],
+    [
+     132.979,
+     134.238,
+     "Same sigma."
+    ],
+    [
+     134.518,
+     136.481,
+     "Same source of randomness."
+    ],
+    [
+     136.761,
+     140.601,
+     "But under Q, the drift is the risk-free rate, r, instead of mu."
+    ]
+   ],
+   "end": 140.601
+  },
+  {
+   "start": 141.351,
+   "sents": [
+    [
+     141.351,
+     145.532,
+     "So paths that would end far above where mu would put them become less likely."
+    ],
+    [
+     145.812,
+     148.436,
+     "Paths that end lower become more likely."
+    ]
+   ],
+   "end": 148.436
+  },
+  {
+   "start": 149.186,
+   "sents": [
+    [
+     149.186,
+     151.639,
+     "The volatility term is untouched."
+    ],
+    [
+     151.919,
+     155.589,
+     "How much the price moves around isn't up for renegotiation."
+    ],
+    [
+     155.869,
+     157.575,
+     "Only its centre is."
+    ]
+   ],
+   "end": 157.575
+  },
+  {
+   "start": 158.875,
+   "sents": [
+    [
+     158.875,
+     160.838,
+     "One rule makes this honest."
+    ],
+    [
+     161.118,
+     164.467,
+     "The new odds sheet may not invent a path that couldn't happen."
+    ],
+    [
+     164.747,
+     167.073,
+     "And it may not rule out a path that could."
+    ]
+   ],
+   "end": 167.073
+  },
+  {
+   "start": 167.823,
+   "sents": [
+    [
+     167.823,
+     171.407,
+     "Probability zero stays probability zero, both ways."
+    ],
+    [
+     171.687,
+     174.78,
+     "Two measures that agree like this are called equivalent."
+    ]
+   ],
+   "end": 174.78
+  },
+  {
+   "start": 175.53,
+   "sents": [
+    [
+     175.53,
+     178.943,
+     "They only disagree on how likely the possible things are."
+    ],
+    [
+     179.223,
+     182.999,
+     "Same coin, same set of flips, different odds on the betting sheet."
+    ]
+   ],
+   "end": 182.999
+  },
+  {
+   "start": 184.299,
+   "sents": [
+    [
+     184.299,
+     185.985,
+     "How far do you shift?"
+    ],
+    [
+     186.265,
+     189.102,
+     "The two wiggles are linked by one simple line."
+    ]
+   ],
+   "end": 189.102
+  },
+  {
+   "start": 189.852,
+   "sents": [
+    [
+     189.852,
+     194.183,
+     "The Q wiggle is the P wiggle plus a steady shift, theta times time."
+    ],
+    [
+     194.463,
+     196.703,
+     "Theta is the Greek letter theta."
+    ],
+    [
+     196.983,
+     198.945,
+     "Here, it isn't time decay."
+    ],
+    [
+     199.225,
+     201.38,
+     "It's the market price of risk."
+    ]
+   ],
+   "end": 201.38
+  },
+  {
+   "start": 202.13,
+   "sents": [
+    [
+     202.13,
+     203.687,
+     "Now build theta."
+    ],
+    [
+     203.967,
+     206.591,
+     "On top: mu minus r, the risk premium."
+    ],
+    [
+     206.871,
+     209.026,
+     "The extra return over cash."
+    ]
+   ],
+   "end": 209.026
+  },
+  {
+   "start": 209.776,
+   "sents": [
+    [
+     209.776,
+     211.952,
+     "Underneath: sigma, the yardstick."
+    ],
+    [
+     212.232,
+     217.587,
+     "Dividing by volatility cancels the units, like a z-score from the statistics class."
+    ]
+   ],
+   "end": 217.587
+  },
+  {
+   "start": 218.337,
+   "sents": [
+    [
+     218.337,
+     221.515,
+     "So theta is extra return per unit of risk."
+    ],
+    [
+     221.795,
+     223.886,
+     "That's the stock's Sharpe ratio."
+    ],
+    [
+     224.166,
+     227.11,
+     "With our numbers: 8 minus 4 is 4 points."
+    ],
+    [
+     227.39,
+     230.867,
+     "Divide by 20%, and theta is 0.2."
+    ]
+   ],
+   "end": 230.867
+  },
+  {
+   "start": 232.167,
+   "sents": [
+    [
+     232.167,
+     234.023,
+     "Your turn, with a new stock."
+    ],
+    [
+     234.303,
+     236.394,
+     "Real-world drift 10%."
+    ],
+    [
+     236.674,
+     238.53,
+     "Cash pays 3%."
+    ],
+    [
+     238.81,
+     241.093,
+     "Volatility 25%."
+    ],
+    [
+     241.373,
+     242.759,
+     "What is theta?"
+    ],
+    [
+     243.039,
+     244.725,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 244.725,
+   "ask": {
+    "q": "μ = 10%, r = 3%, σ = 25%. What is θ = (μ − r) ÷ σ?",
+    "at": 244.725,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 253.475,
+   "sents": [
+    [
+     253.475,
+     255.757,
+     "10 minus 3 is 7 points."
+    ],
+    [
+     256.037,
+     260.837,
+     "0.07 divided by 0.25 is 0.28."
+    ],
+    [
+     261.117,
+     263.421,
+     "So theta is 0.28."
+    ]
+   ],
+   "end": 263.421
+  },
+  {
+   "start": 264.171,
+   "sents": [
+    [
+     264.171,
+     266.475,
+     "Notice what each centre uses."
+    ],
+    [
+     266.755,
+     273.966,
+     "The real-world average price in a year is 100 times e to the 0.10: about 110.52."
+    ],
+    [
+     274.246,
+     281.755,
+     "The risk-neutral one uses only r: 100 times e to the 0.03, about 103.05."
+    ]
+   ],
+   "end": 281.755
+  },
+  {
+   "start": 283.055,
+   "sents": [
+    [
+     283.055,
+     285.999,
+     "Now watch the drift change, one step at a time."
+    ],
+    [
+     286.279,
+     288.135,
+     "Start in the real world."
+    ]
+   ],
+   "end": 288.135
+  },
+  {
+   "start": 288.885,
+   "sents": [
+    [
+     288.885,
+     293.365,
+     "From the shift line, a P wiggle equals a Q wiggle minus theta d t."
+    ],
+    [
+     293.645,
+     294.84,
+     "Swap it in."
+    ]
+   ],
+   "end": 294.84
+  },
+  {
+   "start": 295.59,
+   "sents": [
+    [
+     295.59,
+     297.51,
+     "Gather the d t pieces."
+    ],
+    [
+     297.79,
+     300.841,
+     "The drift is now mu minus sigma times theta."
+    ]
+   ],
+   "end": 300.841
+  },
+  {
+   "start": 301.591,
+   "sents": [
+    [
+     301.591,
+     305.431,
+     "But sigma times theta is just mu minus r, the risk premium."
+    ],
+    [
+     305.711,
+     308.185,
+     "So mu minus the premium leaves r."
+    ],
+    [
+     308.465,
+     313.351,
+     "In numbers: 8% minus 0.2 times 20% is 4%."
+    ]
+   ],
+   "end": 313.351
+  },
+  {
+   "start": 314.101,
+   "sents": [
+    [
+     314.101,
+     315.53,
+     "And there it is."
+    ],
+    [
+     315.81,
+     320.077,
+     "The drift is the risk-free rate, and the volatility term never moved."
+    ]
+   ],
+   "end": 320.077
+  },
+  {
+   "start": 321.377,
+   "sents": [
+    [
+     321.377,
+     322.955,
+     "But is that allowed?"
+    ],
+    [
+     323.235,
+     327.886,
+     "The shifted wiggle has to be a real Brownian motion, or the whole thing is a trick."
+    ],
+    [
+     328.166,
+     332.241,
+     "That's exactly what Girsanov proved in 1960."
+    ]
+   ],
+   "end": 332.241
+  },
+  {
+   "start": 332.991,
+   "sents": [
+    [
+     332.991,
+     337.129,
+     "In words: take a Brownian motion under P, and a well-behaved shift theta."
+    ],
+    [
+     337.409,
+     339.777,
+     "Theta can even change over time."
+    ],
+    [
+     340.057,
+     343.449,
+     "That's why it's written as a sum over time, this curly S."
+    ]
+   ],
+   "end": 343.449
+  },
+  {
+   "start": 344.199,
+   "sents": [
+    [
+     344.199,
+     350.578,
+     "Then there's an equivalent measure Q under which the shifted process is itself a standard Brownian motion."
+    ]
+   ],
+   "end": 350.578
+  },
+  {
+   "start": 351.328,
+   "sents": [
+    [
+     351.328,
+     353.184,
+     "That's the surprising part."
+    ],
+    [
+     353.464,
+     355.768,
+     "It isn't just something that looks random."
+    ],
+    [
+     356.048,
+     363.835,
+     "It keeps every defining property: increments that average zero, variance that grows with time, and no memory from one step to the next."
+    ]
+   ],
+   "end": 363.835
+  },
+  {
+   "start": 364.585,
+   "sents": [
+    [
+     364.585,
+     367.166,
+     "As long as you reweight the odds to match."
+    ]
+   ],
+   "end": 367.166
+  },
+  {
+   "start": 368.466,
+   "sents": [
+    [
+     368.466,
+     370.343,
+     "So what does the reweighting?"
+    ],
+    [
+     370.623,
+     374.271,
+     "A factor with a long name: the Radon-Nikodym derivative."
+    ],
+    [
+     374.551,
+     377.709,
+     "Think of it as an exchange rate between the two odds sheets."
+    ]
+   ],
+   "end": 377.709
+  },
+  {
+   "start": 378.459,
+   "sents": [
+    [
+     378.459,
+     383.579,
+     "Multiply a path's real-world odds by it, and you get that path's risk-neutral odds."
+    ]
+   ],
+   "end": 383.579
+  },
+  {
+   "start": 384.329,
+   "sents": [
+    [
+     384.329,
+     388.339,
+     "Look at the first piece: minus theta times where the noise ended up."
+    ],
+    [
+     388.619,
+     392.395,
+     "Here's an example, with theta at 0.2 over one year."
+    ],
+    [
+     392.675,
+     398.499,
+     "A path whose noise ended up one unit high gets its odds multiplied by about 0.8."
+    ]
+   ],
+   "end": 398.499
+  },
+  {
+   "start": 399.249,
+   "sents": [
+    [
+     399.249,
+     404.604,
+     "A path whose noise ended up one unit low gets multiplied by about 1.2."
+    ],
+    [
+     404.884,
+     407.167,
+     "High paths get a little less likely."
+    ],
+    [
+     407.447,
+     409.345,
+     "Low paths, a little more."
+    ]
+   ],
+   "end": 409.345
+  },
+  {
+   "start": 410.095,
+   "sents": [
+    [
+     410.095,
+     418.501,
+     "Proving this factor works takes real stochastic calculus, and a technical rule called Novikov's condition, so that no probability leaks away."
+    ],
+    [
+     418.781,
+     420.466,
+     "That's beyond this class."
+    ],
+    [
+     420.746,
+     424.287,
+     "What matters: it exists, and it's unique for a given theta."
+    ]
+   ],
+   "end": 424.287
+  },
+  {
+   "start": 425.587,
+   "sents": [
+    [
+     425.587,
+     428.126,
+     "Here's the whole idea in one picture."
+    ],
+    [
+     428.406,
+     430.582,
+     "A stock at 100 today."
+    ],
+    [
+     430.862,
+     433.081,
+     "This is where it might be in a year."
+    ],
+    [
+     433.361,
+     438.225,
+     "The blue curve is the real world: drift 8%, volatility 20%."
+    ]
+   ],
+   "end": 438.225
+  },
+  {
+   "start": 438.975,
+   "sents": [
+    [
+     438.975,
+     445.055,
+     "The green curve is risk-neutral: drift 4%, the cash rate, and the same 20% volatility."
+    ]
+   ],
+   "end": 445.055
+  },
+  {
+   "start": 445.805,
+   "sents": [
+    [
+     445.805,
+     446.978,
+     "Same shape."
+    ],
+    [
+     447.258,
+     448.474,
+     "Same width."
+    ],
+    [
+     448.754,
+     450.589,
+     "Only the centre moved."
+    ],
+    [
+     450.869,
+     455.498,
+     "The green centre is 100 times e to the r T, with no mu in it at all."
+    ]
+   ],
+   "end": 455.498
+  },
+  {
+   "start": 456.248,
+   "sents": [
+    [
+     456.248,
+     458.36,
+     "Prices come from the green curve."
+    ],
+    [
+     458.64,
+     460.795,
+     "Forecasts come from the blue one."
+    ]
+   ],
+   "end": 460.795
+  },
+  {
+   "start": 462.095,
+   "sents": [
+    [
+     462.095,
+     463.417,
+     "Predict first."
+    ],
+    [
+     463.697,
+     467.345,
+     "Keep cash at 4% and volatility at 20%."
+    ],
+    [
+     467.625,
+     473.129,
+     "Investors get more bullish, and the real-world drift rises from 8% to 12%."
+    ],
+    [
+     473.409,
+     476.247,
+     "What happens to the green, risk-neutral curve?"
+    ],
+    [
+     476.527,
+     478.148,
+     "Pause and decide."
+    ]
+   ],
+   "end": 478.148,
+   "ask": {
+    "q": "μ rises from 8% to 12%; r and σ stay. What happens to the green ℚ curve?",
+    "at": 478.148,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 486.898,
+   "sents": [
+    [
+     486.898,
+     489.01,
+     "It stays exactly where it is."
+    ],
+    [
+     489.29,
+     492.874,
+     "Its centre depends on the cash rate, and its width on sigma."
+    ],
+    [
+     493.154,
+     494.647,
+     "Neither changed."
+    ],
+    [
+     494.927,
+     497.125,
+     "Only the blue curve moves right."
+    ]
+   ],
+   "end": 497.125
+  },
+  {
+   "start": 497.875,
+   "sents": [
+    [
+     497.875,
+     499.923,
+     "The shift between them grows."
+    ],
+    [
+     500.203,
+     503.275,
+     "Theta goes from 0.2 to 0.4."
+    ],
+    [
+     503.555,
+     507.139,
+     "And that's why a bullish view leaves the option's price unchanged."
+    ]
+   ],
+   "end": 507.139
+  },
+  {
+   "start": 508.439,
+   "sents": [
+    [
+     508.439,
+     510.508,
+     "Girsanov allows any shift."
+    ],
+    [
+     510.788,
+     514.201,
+     "So why pick the one that lands the drift exactly on r?"
+    ],
+    [
+     514.481,
+     518.727,
+     "Because it's the only one that makes the price, in today's money, a fair game."
+    ]
+   ],
+   "end": 518.727
+  },
+  {
+   "start": 519.477,
+   "sents": [
+    [
+     519.477,
+     521.29,
+     "First, discount the price."
+    ],
+    [
+     521.57,
+     526.477,
+     "Multiply by e to the minus r t, just as in the time value of money class."
+    ],
+    [
+     526.757,
+     529.743,
+     "Call it S tilde: the price in today's dollars."
+    ]
+   ],
+   "end": 529.743
+  },
+  {
+   "start": 530.493,
+   "sents": [
+    [
+     530.493,
+     532.157,
+     "Now take its change."
+    ],
+    [
+     532.437,
+     534.656,
+     "The product rule gives two pieces."
+    ],
+    [
+     534.936,
+     537.368,
+     "One from the discount factor shrinking."
+    ],
+    [
+     537.648,
+     539.504,
+     "One from the price moving."
+    ],
+    [
+     539.784,
+     544.499,
+     "No Itô term is needed here, because e to the minus r t isn't random."
+    ]
+   ],
+   "end": 544.499
+  },
+  {
+   "start": 545.249,
+   "sents": [
+    [
+     545.249,
+     549.174,
+     "Put in the price's change under Q: r S d t, plus the kick."
+    ],
+    [
+     549.454,
+     553.486,
+     "And e to the minus r t, times S, is just S tilde again."
+    ]
+   ],
+   "end": 553.486
+  },
+  {
+   "start": 554.236,
+   "sents": [
+    [
+     554.236,
+     555.047,
+     "Look."
+    ],
+    [
+     555.327,
+     559.359,
+     "Minus r S tilde d t, and plus r S tilde d t."
+    ],
+    [
+     559.639,
+     561.751,
+     "The two drifts cancel exactly."
+    ]
+   ],
+   "end": 561.751
+  },
+  {
+   "start": 562.501,
+   "sents": [
+    [
+     562.501,
+     564.314,
+     "Only noise is left."
+    ],
+    [
+     564.594,
+     567.346,
+     "The discounted price has no drift at all."
+    ]
+   ],
+   "end": 567.346
+  },
+  {
+   "start": 568.646,
+   "sents": [
+    [
+     568.646,
+     571.739,
+     "A process with no drift is called a martingale."
+    ],
+    [
+     572.019,
+     576.542,
+     "That's a fair game: knowing everything so far gives you no edge on the next move."
+    ]
+   ],
+   "end": 576.542
+  },
+  {
+   "start": 577.292,
+   "sents": [
+    [
+     577.292,
+     578.892,
+     "Read it left to right."
+    ],
+    [
+     579.172,
+     585.529,
+     "The expected value under Q, of the discounted price at a later time, given everything known up to now."
+    ]
+   ],
+   "end": 585.529
+  },
+  {
+   "start": 586.279,
+   "sents": [
+    [
+     586.279,
+     588.455,
+     "Here's a question from the lesson."
+    ],
+    [
+     588.735,
+     590.933,
+     "What is that best guess equal to?"
+    ],
+    [
+     591.213,
+     592.834,
+     "Pause and decide."
+    ]
+   ],
+   "end": 592.834,
+   "ask": {
+    "q": "Under ℚ, what is the best guess for the future discounted price?",
+    "at": 592.834,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 599.584,
+   "sents": [
+    [
+     599.584,
+     602.037,
+     "It's simply today's discounted price."
+    ],
+    [
+     602.317,
+     605.539,
+     "No predictable drift is left after discounting."
+    ]
+   ],
+   "end": 605.539
+  },
+  {
+   "start": 606.289,
+   "sents": [
+    [
+     606.289,
+     609.531,
+     "You've seen this before, in the market efficiency class."
+    ],
+    [
+     609.811,
+     614.761,
+     "There, a fair game was a claim about real markets, under P, that you test with data."
+    ],
+    [
+     615.041,
+     617.174,
+     "Here it's true by construction."
+    ],
+    [
+     617.454,
+     619.63,
+     "That's why Q was built this way."
+    ]
+   ],
+   "end": 619.63
+  },
+  {
+   "start": 620.93,
+   "sents": [
+    [
+     620.93,
+     622.317,
+     "Now the payoff."
+    ],
+    [
+     622.597,
+     629.338,
+     "No arbitrage, meaning no free money, forces every derivative's discounted price to be a fair game under Q too."
+    ],
+    [
+     629.618,
+     633.373,
+     "Harrison and Kreps showed that in 1979."
+    ]
+   ],
+   "end": 633.373
+  },
+  {
+   "start": 634.123,
+   "sents": [
+    [
+     634.123,
+     636.576,
+     "So the price today, V nought, is this."
+    ],
+    [
+     636.856,
+     639.693,
+     "Start with V of T, the payoff at expiry."
+    ]
+   ],
+   "end": 639.693
+  },
+  {
+   "start": 640.443,
+   "sents": [
+    [
+     640.443,
+     643.259,
+     "Average it under Q, the risk-neutral odds."
+    ],
+    [
+     643.539,
+     645.054,
+     "Never under P."
+    ]
+   ],
+   "end": 645.054
+  },
+  {
+   "start": 645.804,
+   "sents": [
+    [
+     645.804,
+     649.004,
+     "Then bring it back to today's money at the risk-free rate."
+    ]
+   ],
+   "end": 649.004
+  },
+  {
+   "start": 649.754,
+   "sents": [
+    [
+     649.754,
+     650.949,
+     "Look for mu."
+    ],
+    [
+     651.229,
+     652.594,
+     "It isn't there."
+    ],
+    [
+     652.874,
+     659.039,
+     "Not as an approximation, but because r is exactly the drift that makes the discounted price a fair game."
+    ],
+    [
+     659.319,
+     662.349,
+     "Pricing needs a volatility, never a forecast."
+    ]
+   ],
+   "end": 662.349
+  },
+  {
+   "start": 663.649,
+   "sents": [
+    [
+     663.649,
+     665.419,
+     "Back to N of d two."
+    ],
+    [
+     665.699,
+     673.123,
+     "Under Q, the log price in T years is bell-shaped, centred on log S nought plus r minus sigma squared over two, times T."
+    ]
+   ],
+   "end": 673.123
+  },
+  {
+   "start": 673.873,
+   "sents": [
+    [
+     673.873,
+     679.121,
+     "So N of d two is exactly the chance, under Q, that the price ends above the strike, K."
+    ],
+    [
+     679.401,
+     681.876,
+     "A real, well-defined probability."
+    ]
+   ],
+   "end": 681.876
+  },
+  {
+   "start": 682.626,
+   "sents": [
+    [
+     682.626,
+     684.247,
+     "A self-test question."
+    ],
+    [
+     684.527,
+     688.922,
+     "Why isn't N of d two the real-world chance the option finishes in the money?"
+    ],
+    [
+     689.202,
+     690.546,
+     "Pause and think."
+    ]
+   ],
+   "end": 690.546,
+   "ask": {
+    "q": "Why is N(d₂) not the real-world chance of finishing in the money?",
+    "at": 690.546,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 698.296,
+   "sents": [
+    [
+     698.296,
+     700.536,
+     "Because it uses r, not mu."
+    ],
+    [
+     700.816,
+     705.275,
+     "The real-world chance uses mu, and for a risky stock mu is usually higher."
+    ],
+    [
+     705.555,
+     708.477,
+     "So the real-world chance is usually higher too."
+    ],
+    [
+     708.757,
+     712.149,
+     "They match only when mu equals r, and theta is zero."
+    ]
+   ],
+   "end": 712.149
+  },
+  {
+   "start": 712.899,
+   "sents": [
+    [
+     712.899,
+     716.078,
+     "Think of a casino game rigged so every bet is fair."
+    ],
+    [
+     716.358,
+     718.79,
+     "The odds you read off are real maths."
+    ],
+    [
+     719.07,
+     722.825,
+     "Just remember they describe the rigged game, not the street outside."
+    ],
+    [
+     723.105,
+     724.769,
+     "The number is real."
+    ],
+    [
+     725.049,
+     727.097,
+     "The odds sheet is the device."
+    ]
+   ],
+   "end": 727.097
+  },
+  {
+   "start": 728.397,
+   "sents": [
+    [
+     728.397,
+     730.53,
+     "How did this reach trading desks?"
+    ],
+    [
+     730.81,
+     734.757,
+     "Black-Scholes priced one product, with one hedge and one equation."
+    ],
+    [
+     735.037,
+     737.618,
+     "Every new payoff needed a new argument."
+    ]
+   ],
+   "end": 737.618
+  },
+  {
+   "start": 738.368,
+   "sents": [
+    [
+     738.368,
+     744.917,
+     "In 1976, Cox and Ross noticed you could price options as if investors were risk-neutral."
+    ],
+    [
+     745.197,
+     747.16,
+     "But not why it always works."
+    ]
+   ],
+   "end": 747.16
+  },
+  {
+   "start": 747.91,
+   "sents": [
+    [
+     747.91,
+     755.206,
+     "Harrison and Kreps in 1979, and Harrison and Pliska in 1981, gave the reason."
+    ],
+    [
+     755.486,
+     763.507,
+     "No arbitrage means there's a measure where discounted prices are fair games, and any derivative's price is its discounted average under it."
+    ],
+    [
+     763.787,
+     767.073,
+     "Girsanov's theorem is the tool that builds that measure."
+    ]
+   ],
+   "end": 767.073
+  },
+  {
+   "start": 767.823,
+   "sents": [
+    [
+     767.823,
+     770.297,
+     "That turned pricing into simulation."
+    ],
+    [
+     770.577,
+     776.337,
+     "Simulate many paths under Q, average the discounted payoff, and you can price any payoff at all."
+    ]
+   ],
+   "end": 776.337
+  },
+  {
+   "start": 777.087,
+   "sents": [
+    [
+     777.087,
+     783.381,
+     "Then in 1995, Geman, El Karoui and Rochet carried it into rates and currencies."
+    ],
+    [
+     783.661,
+     788.183,
+     "There, forward-measure and quanto adjustments are Girsanov drift changes too."
+    ]
+   ],
+   "end": 788.183
+  },
+  {
+   "start": 789.483,
+   "sents": [
+    [
+     789.483,
+     791.681,
+     "Now a scenario from the lesson."
+    ],
+    [
+     791.961,
+     794.627,
+     "It's illustrative, not a dated episode."
+    ],
+    [
+     794.907,
+     796.955,
+     "You're bullish on euro dollar."
+    ],
+    [
+     797.235,
+     801.822,
+     "You think it'll rise over six months by more than the interest-rate gap implies."
+    ]
+   ],
+   "end": 801.822
+  },
+  {
+   "start": 802.572,
+   "sents": [
+    [
+     802.572,
+     806.839,
+     "A client asks you to quote a six-month call, and you'll hedge whatever you sell."
+    ],
+    [
+     807.119,
+     808.548,
+     "How do you price it?"
+    ],
+    [
+     808.828,
+     813.073,
+     "With your own bullish drift, or the rate differential everyone else uses?"
+    ],
+    [
+     813.353,
+     814.975,
+     "Pause and decide."
+    ]
+   ],
+   "end": 814.975,
+   "ask": {
+    "q": "Bullish EUR/USD, client wants a 6-month call you'll hedge. Price it with your view, or the rate differential?",
+    "at": 814.975,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 823.725,
+   "sents": [
+    [
+     823.725,
+     827.266,
+     "Price and hedge it at the rate differential, like everyone else."
+    ],
+    [
+     827.546,
+     831.045,
+     "In currencies, that gap is the risk-free drift under Q."
+    ]
+   ],
+   "end": 831.045
+  },
+  {
+   "start": 831.795,
+   "sents": [
+    [
+     831.795,
+     834.333,
+     "Then put the view on as a separate trade."
+    ],
+    [
+     834.613,
+     837.344,
+     "Buy the spot, or hold a call and don't hedge it."
+    ]
+   ],
+   "end": 837.344
+  },
+  {
+   "start": 838.094,
+   "sents": [
+    [
+     838.094,
+     841.145,
+     "Put your view inside the price, and you quote too high."
+    ],
+    [
+     841.425,
+     843.643,
+     "Your hedge ratio is wrong too."
+    ],
+    [
+     843.923,
+     846.633,
+     "Counterparties who hedge properly pick you off."
+    ],
+    [
+     846.913,
+     850.454,
+     "Shading it in a little is still a mispriced number, just smaller."
+    ]
+   ],
+   "end": 850.454
+  },
+  {
+   "start": 851.754,
+   "sents": [
+    [
+     851.754,
+     856.085,
+     "No desk derives the Radon-Nikodym factor before pricing a swap."
+    ],
+    [
+     856.365,
+     858.562,
+     "Girsanov is infrastructure."
+    ],
+    [
+     858.842,
+     861.487,
+     "But the habits it justifies are everywhere."
+    ]
+   ],
+   "end": 861.487
+  },
+  {
+   "start": 862.237,
+   "sents": [
+    [
+     862.237,
+     863.069,
+     "One."
+    ],
+    [
+     863.349,
+     870.155,
+     "Every pricing model, from plain Black-Scholes to stochastic volatility, is a discounted average under some Q."
+    ],
+    [
+     870.435,
+     871.395,
+     "Two."
+    ],
+    [
+     871.675,
+     876.688,
+     "Monte Carlo engines simulate every path with drift r, or the currency rate gap."
+    ],
+    [
+     876.968,
+     878.141,
+     "Never mu."
+    ]
+   ],
+   "end": 878.141
+  },
+  {
+   "start": 878.891,
+   "sents": [
+    [
+     878.891,
+     879.745,
+     "Three."
+    ],
+    [
+     880.025,
+     885.209,
+     "Backing out implied volatility from a traded price gives a number about Q, not P."
+    ],
+    [
+     885.489,
+     890.289,
+     "That's why implied and realised volatility are related, but not the same thing."
+    ]
+   ],
+   "end": 890.289
+  },
+  {
+   "start": 891.039,
+   "sents": [
+    [
+     891.039,
+     891.999,
+     "Four."
+    ],
+    [
+     892.279,
+     894.689,
+     "Risk management switches back to P."
+    ],
+    [
+     894.969,
+     898.361,
+     "How bad could this actually get is a real-world question."
+    ]
+   ],
+   "end": 898.361
+  },
+  {
+   "start": 899.111,
+   "sents": [
+    [
+     899.111,
+     902.226,
+     "So one book uses both measures in the same day."
+    ],
+    [
+     902.506,
+     904.298,
+     "Q to price and hedge."
+    ],
+    [
+     904.578,
+     906.861,
+     "P to ask what could really happen."
+    ]
+   ],
+   "end": 906.861
+  },
+  {
+   "start": 908.161,
+   "sents": [
+    [
+     908.161,
+     909.867,
+     "Four common pitfalls."
+    ],
+    [
+     910.147,
+     912.857,
+     "One: reading Q chances as forecasts."
+    ],
+    [
+     913.137,
+     918.641,
+     "A rising risk-neutral chance isn't the same as the market thinking something is more likely."
+    ],
+    [
+     918.921,
+     921.502,
+     "The gap between them is the risk premium."
+    ]
+   ],
+   "end": 921.502
+  },
+  {
+   "start": 922.252,
+   "sents": [
+    [
+     922.252,
+     926.028,
+     "Two: thinking risk-neutral means investors don't care about risk."
+    ],
+    [
+     926.308,
+     928.847,
+     "It's a property of the measure, not of people."
+    ],
+    [
+     929.127,
+     931.473,
+     "Real investors are risk-averse."
+    ],
+    [
+     931.753,
+     935.423,
+     "That's exactly why mu beats r, and a shift is needed at all."
+    ]
+   ],
+   "end": 935.423
+  },
+  {
+   "start": 936.173,
+   "sents": [
+    [
+     936.173,
+     939.181,
+     "Three: assuming any drift can be shifted away for free."
+    ],
+    [
+     939.461,
+     946.885,
+     "The Novikov condition is easy with a constant theta, but it can fail in some stochastic-volatility and interest-rate models."
+    ]
+   ],
+   "end": 946.885
+  },
+  {
+   "start": 947.635,
+   "sents": [
+    [
+     947.635,
+     952.435,
+     "Four: putting your directional view inside the pricing model, instead of on top of it."
+    ],
+    [
+     952.715,
+     955.637,
+     "A view belongs in its own, visible position."
+    ]
+   ],
+   "end": 955.637
+  },
+  {
+   "start": 956.937,
+   "sents": [
+    [
+     956.937,
+     958.729,
+     "Why should a trader care?"
+    ],
+    [
+     959.009,
+     962.252,
+     "Every option price you see is a risk-neutral number."
+    ],
+    [
+     962.532,
+     966.415,
+     "Reading it as a forecast is a classic, and costly, mistake."
+    ]
+   ],
+   "end": 966.415
+  },
+  {
+   "start": 967.165,
+   "sents": [
+    [
+     967.165,
+     969.277,
+     "And what did our own tests find?"
+    ],
+    [
+     969.557,
+     973.077,
+     "This lesson is maths, the ground option prices stand on."
+    ],
+    [
+     973.357,
+     976.599,
+     "It isn't a trading signal, and it hasn't been tested here."
+    ]
+   ],
+   "end": 976.599
+  },
+  {
+   "start": 977.349,
+   "sents": [
+    [
+     977.349,
+     981.381,
+     "If you hold a view on direction, that's a real bet about the real world."
+    ],
+    [
+     981.661,
+     984.541,
+     "Size it on its own merits, as its own trade."
+    ]
+   ],
+   "end": 984.541
+  },
+  {
+   "start": 985.841,
+   "sents": [
+    [
+     985.841,
+     987.057,
+     "Let's recap."
+    ],
+    [
+     987.337,
+     993.567,
+     "Girsanov's theorem lets you shift a Brownian motion's drift by theta, and still have a real Brownian motion."
+    ],
+    [
+     993.847,
+     996.129,
+     "Same paths, same volatility."
+    ],
+    [
+     996.409,
+     998.18,
+     "Only the odds change."
+    ]
+   ],
+   "end": 998.18
+  },
+  {
+   "start": 998.93,
+   "sents": [
+    [
+     998.93,
+     1006.226,
+     "That particular shift, the market price of risk, is the one that makes the discounted price a fair game, a martingale, under Q."
+    ]
+   ],
+   "end": 1006.226
+  },
+  {
+   "start": 1006.976,
+   "sents": [
+    [
+     1006.976,
+     1011.435,
+     "So an option's price is a discounted average under Q, with no mu in it."
+    ],
+    [
+     1011.715,
+     1014.723,
+     "N of d two is a real chance, but under Q."
+    ],
+    [
+     1015.003,
+     1016.965,
+     "Your view is a separate bet."
+    ]
+   ],
+   "end": 1016.965
+  },
+  {
+   "start": 1017.715,
+   "sents": [
+    [
+     1017.715,
+     1021.705,
+     "The full lesson has the two-curve chart, and three rounds of practice."
+    ],
+    [
+     1021.985,
+     1023.414,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1023.414
+  }
+ ]
+}
