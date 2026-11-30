@@ -67,7 +67,7 @@ import * as CbPricing from './cbPricingCore.js';
 import { flagRetired } from '../riskFlagStripCore.js';
 import { mountFx as mountFxMatrix } from './fxMatrixView.js';
 import { boardById as paperBoardById } from './paperBoardsView.js';
-import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
+import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, fillStrengthSummaries, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
 import * as VCV from './volClockView.js';
 import { fedPathYields, chainLine as fedPathChainLine } from '../fedPathYieldsCore.js';
 import * as ML from './mapLayers.js';
@@ -1126,6 +1126,8 @@ globalThis.overviewMoreHtml = overviewMoreHtml;                   // the Overvie
 globalThis.liveLayerMount = getAnalyst => { try { mountLive(getJson, getAnalyst); } catch (e) { console.warn('live layer', e); } };   // intraday overlay + the price read (js/terminal/liveLayerView.js)
 globalThis.liveEmCell = liveEmCell; globalThis.liveWiderChip = liveWiderChip;
 globalThis.ccyStrengthMount = () => { try { mountOverview(getJson); } catch (e) { console.warn('ccy strength', e); } };
+globalThis.ccyStrengthSummary = () => { try { fillStrengthSummaries(getJson); } catch (e) { console.warn('ccy strength summary', e); } };   // the Assets tab's one line + link ([data-cs-sum])
+globalThis.ccyStrengthSummary();   // a slot the page drew before this module loaded
 // the Currencies tab's strength board: "who has out-run whom" under the live board (js/terminal/fxMatrixView.js); one mount at a time, the old one is stopped
 let FXM = null;
 globalThis.ccyMatrixMount = host => { try { FXM?.destroy?.(); FXM = null; if (host) FXM = mountFxMatrix(host, { fetchJson: getJson, win: window, doc: document, go: () => false }, { matrixOnly: true }); } catch (e) { console.warn('ccy matrix', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)

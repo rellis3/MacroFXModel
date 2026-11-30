@@ -33,6 +33,20 @@ export function mountOverview(getJson) {
   if (sum && getJson && !sum.dataset.busy) { sum.dataset.busy = '1'; Promise.resolve(getJson('/api/ccy-strength')).then(p => { sum.innerHTML = CS.summaryLineHtml(p); }).catch(() => { sum.innerHTML = CS.summaryLineHtml(null); }).finally(() => { delete sum.dataset.busy; }); }
 }
 
+/** The one-line strength summary wherever a tab leaves a [data-cs-sum] slot (the Assets tab, 2026-11-30: it had its own live strip, a second strength
+ *  board). One /api/ccy-strength read per 90 s, shared by every slot; a repaint between reads puts the last line back without a fetch. */
+const SUM = { at: 0, html: '', busy: false };
+export function fillStrengthSummaries(getJson, doc = typeof document !== 'undefined' ? document : null, now = Date.now()) {
+  if (!doc) return;
+  const put = () => doc.querySelectorAll('[data-cs-sum]').forEach(el => { if (SUM.html && el.innerHTML !== SUM.html) el.innerHTML = SUM.html; });
+  put();
+  if (SUM.busy || !getJson || (SUM.html && now - SUM.at < 90e3) || !doc.querySelector('[data-cs-sum]')) return;
+  SUM.busy = true;
+  return Promise.resolve().then(() => getJson('/api/ccy-strength')).then(p => CS.summaryLineHtml(p)).catch(() => CS.summaryLineHtml(null))
+    .then(html => { SUM.html = html; SUM.at = now; SUM.busy = false; put(); });
+}
+export const _sum = SUM;
+
 /** E = the terminal's enrichment store ({ 'feed-name': payload }). Returns the HTML for every board whose feed has landed. */
 export function macroMoreHtml(E, extra = {}) {
   let out = '';
