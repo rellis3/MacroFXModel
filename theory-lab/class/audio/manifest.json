@@ -505,6 +505,12 @@
    "md5": "5af1407f51faa775192eb7585a41d82c",
    "timing": "4f3f7efc"
   },
+  "institutional-glosten-milgrom": {
+   "bytes": 6555646,
+   "sha256": "6853e8ee098f8a49837a7247fb1dbe49423b5c804014e3e2740efc6cd0d535eb",
+   "md5": "eb7cbf65a6719e0177db4fae91fd61dc",
+   "timing": "fc21fcc0"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
