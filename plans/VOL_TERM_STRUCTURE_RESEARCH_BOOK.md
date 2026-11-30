@@ -982,3 +982,62 @@ acceleration". It enters the outcome step two ways:
 
 Market finding, aimed at C.OG's part 3 (continuation vs reversion) at the place he trades. Goes into the A4 brief;
 needs the owner's go. (A display tick box on vol-forecast-v3 was built by mistake and taken back out.)
+
+---
+
+## 14. Calibration phase (owner decision, 2026-11-30)
+
+**Why the change.** C.OG: "It will take quite a while to calibrate and set everything up." A1-A3 validated the
+readings (tool checks); they did not calibrate anything, and their pre-outcome stability rules dropped acceleration
+before the market had a say. From here the programme calibrates against outcomes, run after run, with honesty kept by
+walking forward in time rather than by pass/fail rules on each reading.
+
+**Decision (owner, 2026-11-30): history back to 2017, calibration on a shorter, rolling window.**
+- Data: sessions 2017-10-02 → 2026-08-21 (nothing after: lockbox).
+- Calibrate on a trailing **3-year** window; score on the **next 6 months**, which the calibration never saw; roll
+  forward 6 months and repeat. First test block 2020-10 → 2021-03; last 2026-03 → 2026-08-21 (11 blocks).
+- Everything chosen (thresholds, pairings, lags, model) is chosen inside the calibration window only.
+- Reported block by block, so drift is visible; **2025-26 blocks reported on their own** (closest to now).
+- A relationship that changes between calm and busy years is a finding, not a failure: the 4-week vol level is in the
+  state to capture it.
+- A/B dropped items come back: acceleration (3 lags) and build-up are calibration inputs; the outcomes decide.
+
+### Brief C1: state map + first outcomes (waiting for owner go)
+
+**Tool check or market finding:** market finding, the first one. **How it moves toward C.OG's output:** it produces
+the first version of "from all of the above you can solve historically for what tends to lead to what": for each vol
+state, the odds of continuation, reversion or a big move, and whether that beats the forecast alone.
+
+**What we test.** At each checkpoint (every 30 minutes, 07:00-20:00 London) and at each **midnight-open retouch**:
+- *State* (all point-in-time, from A3's live-exact readings): per timeframe (5m same-slot, 30m, 2h, 1d, 1w, 4w)
+  level percentile and speed percentile (speed against its own timeframe's distribution); the short-vs-long gap and
+  its speed; acceleration at lags ½, 1, 2 × h; position against the midnight open (distance ÷ short vol, and ÷ the
+  day's forecast range); time of day.
+- *Outcomes* (from the next bar's open; nothing uses the checkpoint bar's close):
+  1. **Continue / revert / neither:** barriers ±0.5 × the day's median-line distance around the current price,
+     oriented by the side of the open price is on; further-from-open first = continuation, back-toward-open first =
+     reversion, neither by 20:00 = neither.
+  2. **Vol expansion:** the next 2 hours' realised vol vs what the forecast implies for that slot.
+  3. **Day vs forecast:** does the day's H-L finish beyond the forecast p50 / p75 / p90.
+  4. **Retouch only:** open holds or breaks (stop just beyond the open vs the 75th line first), and 75th / 90th reached.
+- *Method, inside each calibration window:* frequency tables (state cells → outcome odds) first, then a simple
+  logistic model; sweep "significant increase" thresholds (vol-ratio units), timeframe pairs and lags, choosing only
+  on the calibration window.
+- *Baseline:* forecast alone plus time of day. *Score on each test block:* log-loss / Brier improvement over the
+  baseline and calibration (do 60% calls happen 60% of the time).
+
+**What counts as worth pursuing (fixed now).** Improvement over the baseline in most test blocks, including the 2025-26
+blocks, on at least one outcome. Not a final verdict: a final confirmation is a separate, pre-registered step.
+Both fill bounds reported on the retouch outcome.
+
+**What each outcome leads to.** Improvement that holds → C2 refines that state family (finer thresholds, which
+timeframes carry it) and starts the "position early" question. Improvement only in early or only in recent blocks →
+the 4-week regime split becomes the next run. No improvement anywhere → we check the outcome definitions against C.OG's
+wording before concluding, then look at the external factor he named for pinning vs acceleration (open interest).
+
+**One idea worth learning: walk-forward.** Calibrate on the past, score on a future the calibration never saw, step
+forward and repeat. It is how you'd use the map live, and it shows whether the relationship drifts.
+
+**Cost.** Local CPU only, no paid data, nothing written to R2 or live stores. The sweep needs readings beyond A3's
+saved canonical set, so it recomputes per instrument, two at a time for memory; several hours in total.
+Gold and NQ 30m/2h readings carry the "partly clock" label.
