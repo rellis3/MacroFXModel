@@ -12,6 +12,7 @@ const P = buildScorecard({
   fairValueRows: G10.map((c, i) => ({ ccy: c, z: i / 4 - 1, devPct: i * 2 - 8, period: '2026-10' })),
   cot: { reportDate: '2026-11-17', instruments: { EURUSD: { sym: 'EUR', pct: 1 }, GBPUSD: { sym: 'GBP', pct: 37 }, AUDUSD: { sym: 'AUD', pct: 68 }, NZDUSD: { sym: 'NZD', pct: 20 }, USDJPY: { sym: 'JPY', pct: 26 }, USDCAD: { sym: 'CAD', pct: 51 }, USDCHF: { sym: 'CHF', pct: 91 } } },
   surprise: { USD: { score: 0.36 }, EUR: { score: 0.1 }, JPY: { score: -0.19 }, AUD: { score: -0.08 }, GBP: { score: 0.24 }, NZD: { score: 0.43 }, CHF: { score: -0.3 }, CAD: { score: 0.2 } },
+  totRows: [{ ccy: 'NZD', ok: true, z: 0.9, index: 101, asOf: '2026-11-27' }, { ccy: 'CAD', ok: true, z: -1.4, index: 92, asOf: '2026-11-27' }, { ccy: 'NOK', ok: true, z: 1 }],
 }, { evidence: DESK_EVIDENCE, now: '2026-11-29T12:00:00Z' });
 
 test('one row per currency, every factor column, composite then the desk bias LAST', () => {
@@ -49,6 +50,19 @@ test('the box scrolls inside itself (390px phones), heat from theme tokens only'
   const css = fs.readFileSync(new URL('./factor-scorecard.css', import.meta.url), 'utf8');
   assert.match(css, /\.fxf-box\{[^}]*overflow-x:auto/);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,6}\b/, 'no colour literals');
+});
+
+test('terms of trade: a column for AUD, NZD, CAD only (z vs own 3y), "untested"; the rest a dash that says why; composite n/7 vs n/6', () => {
+  const h = tableHtml(P, {}), row = c => h.split('<tr>').find(r => r.includes(`>${c}</th>`));
+  const th = h.split('<th').find(t => t.includes('>Terms of trade<small>'));
+  assert.match(th, /own 3y history/); assert.match(th, />untested</); assert.match(th, /Coverage 2\/3 \(none for AUD\)/); assert.match(th, /In the composite\./);
+  assert.match(row('NZD'), /title="NZD Terms of trade: commodity index 101\.0[^"]*">\+0\.9</);
+  assert.match(row('CAD'), />−1\.4</);
+  assert.match(row('EUR'), /fxf-nap" title="EUR Terms of trade: not a commodity currency">–</);
+  assert.match(row('AUD'), /AUD Terms of trade: no terms-of-trade read/);
+  assert.match(row('CAD'), /<small> \d\/7<\/small>/); assert.match(row('USD'), /<small> \d\/6<\/small>/);
+  assert.match(h, />Composite<small>n\/of<\/small>/);
+  assert.doesNotMatch(h, /not a column yet/);
 });
 
 test('desk-terminal.html places the board after the bias record line and before the cards', () => {
