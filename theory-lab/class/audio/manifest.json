@@ -523,6 +523,12 @@
    "md5": "d48a0f7f63d2984efea79bbf6e4ec3c9",
    "timing": "b7ec8870"
   },
+  "institutional-hasbrouck-information-share": {
+   "bytes": 7161467,
+   "sha256": "8029cc61f90efa3ba93b461705d46b61ed01ef9ee1085fc4907edaf8ae5c6e17",
+   "md5": "db27fd927d6ca296da46b88df741429b",
+   "timing": "1417f4ee"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
