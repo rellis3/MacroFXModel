@@ -973,8 +973,8 @@ function driverBlocks() {
   return B;
 }
 // Options skew (Assets tab): what the options market pays for protection each way, from the laptop's IBKR pull.
-function skewHtml() {
-  const sk = E['options-skew'];
+function skewHtml(skIn) {   // skIn: the payload cut to the open Options sub-section's rows (js/terminal/optionsGroups.js skewFor); default the whole pull
+  const sk = skIn ?? E['options-skew'];
   if (!sk) return '';
   if (!sk.ok) return `<div class="sec"><h2>Options skew</h2><span class="lbl">risk reversals, butterflies, at-the-money vol</span></div><div class="card muted">${esc(sk.error ?? 'No options pull yet.')}</div>`;
   const rrCell = v => `<td class="n mono" style="background:${v == null ? 'transparent' : v > 0 ? `rgba(var(--uprgb),${Math.min(0.5, 0.08 + Math.abs(v) / 4).toFixed(2)})` : `rgba(var(--dnrgb),${Math.min(0.5, 0.08 + Math.abs(v) / 4).toFixed(2)})`}">${sgn(v)}</td>`;

@@ -941,7 +941,14 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
     for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OG.shows(g, id) ? '' : 'none'; }
     const note = el('opt-grp-note'); if (note) note.textContent = g === 'fx' ? 'FX and commodity options: risk reversals, the option lines, the terrain and path of the market you pick, calls against puts and dealer hedging. The S&P, Nasdaq, Dow and Russell boards (gamma terrain, the IV smile, the VIX) are under Equity index options.' : 'Equity index options: gamma and open interest for the S&P 500, Nasdaq 100, Dow and Russell 2000, the IV smile from the Cboe index chains, dealer hedging and the VIX fear gauge.';
     markets = OG.marketsFor(g, allMarkets); T.optMkt = OG.pickMarket(g, allMarkets, T.optMkt); fillSel();
-    drawTables();
+    drawTables(); drawSkew();
+  };
+  // the skew board keeps the open sub-section's rows too: FX and commodities under FX, the Nasdaq and S&P under Equity index (OG.skewFor)
+  const drawSkew = () => {
+    const skb = el('opt-skew'); if (!skb || typeof E === 'undefined' || !E) return;
+    E['options-skew'] ??= sk;
+    const s = OG.skewFor(T.optGroup, E['options-skew'], r => OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair));
+    skb.innerHTML = s?.ok && !s.rows.length ? `<div class="card muted">No options skew for ${T.optGroup === 'index' ? 'the equity indices' : 'FX or commodities'} in the latest pull.</div>` : globalThis.skewHtml?.(s) ?? '';
   };
   if (!root.dataset.grpBound) {
     root.dataset.grpBound = '1';
@@ -950,7 +957,6 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
   }
   T.optRedraw = () => { showGroup(); drawMarket(); };
   showGroup();
-  const skb = el('opt-skew'); if (skb && typeof E !== 'undefined' && E) { E['options-skew'] ??= sk; skb.innerHTML = globalThis.skewHtml?.() ?? ''; }
   const vx = el('opt-vix'); if (vx) vx.innerHTML = OPV.vixHtml(hist) || '<div class="card muted">No VIX series.</div>';
   const drawPath = async (inst, anchor = T.optAnchor ?? 'gammaCentre') => {
     const box = el('opt-path'); if (!box) return;
