@@ -48022,9 +48022,39 @@ if (HIDE_DRILL_PRACTICE) {
 // main-zone; only the requested ids and only the public fields go out -- never
 // the ledger's `doc` paths. Its `use` line (how the desk may use a finding) goes to the
 // education admin only, never to a shared-password reader.
+// ?lessons=1 (the admin's All-lessons table, theory-lab/assets/library.js): per lesson, the ledger ids its verdict
+// boxes cite with their CURRENT verdicts, its read time and self-test size (the admin-only lessons are missing from
+// the public generated indexes), and which lessons have a narrated class. Read from the lesson files once per 10 min.
+let _tlLessonMap = null, _tlLessonMapAt = 0;
+function tlLessonMap() {
+  if (_tlLessonMap && Date.now() - _tlLessonMapAt < 600_000) return _tlLessonMap;
+  const dir = path.join(__dirname, 'theory-lab', 'lessons'), lessons = {};
+  for (const f of fs.readdirSync(dir)) {
+    if (!/^[a-z0-9-]+\.html$/.test(f) || f.endsWith('-micro.html')) continue;
+    const html = fs.readFileSync(path.join(dir, f), 'utf8');
+    const ids = [...new Set([...html.matchAll(/data-evidence="([a-z0-9-]{1,64})"/g)].map(m => m[1]))];
+    const min = +((html.match(/~?(\d{1,3})\s*min read/) || [])[1] || 0) || null;
+    lessons[f.slice(0, -5)] = { ids, min, q: (html.match(/<details class="tl-quiz"/g) || []).length };
+  }
+  let classes = [];
+  try { classes = fs.readdirSync(path.join(__dirname, 'theory-lab', 'class')).filter(f => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.timing.json')).map(f => f.slice(0, -5)); } catch {}
+  _tlLessonMap = { lessons, classes }; _tlLessonMapAt = Date.now();
+  return _tlLessonMap;
+}
 app.get('/theory-lab/desk-verdicts.json', (req, res) => {
   if (HIDE_DESK_EDUCATION && !isEducationAdmin(req)) return res.status(404).json({ error: 'not found' });
-  const ids = String(req.query.ids || '').split(',').filter(id => /^[a-z0-9-]{1,64}$/.test(id)).slice(0, 60);
+  if (req.query.lessons === '1') {
+    const m = tlLessonMap(), byId = new Map(_DESK_EVIDENCE.map(e => [e.id, e])), lessons = {};
+    for (const [slug, l] of Object.entries(m.lessons)) {
+      const ev = l.ids.map(id => byId.get(id)).filter(Boolean).map(e => {
+        const o = { id: e.id, verdict: e.verdict, date: e.date }; const au = _EVIDENCE_AUDIT[e.id]; if (au) o.audit = au.status; return o;
+      });
+      lessons[slug] = { ev, min: l.min, q: l.q };
+    }
+    const classes = HIDE_CLASS_EDUCATION && !isEducationAdmin(req) ? [] : m.classes;
+    return res.set('Cache-Control', 'no-cache').json({ lessons, classes });
+  }
+  const ids =String(req.query.ids || '').split(',').filter(id => /^[a-z0-9-]{1,64}$/.test(id)).slice(0, 60);
   const admin = isEducationAdmin(req);
   const entries = {};
   for (const e of _DESK_EVIDENCE) {
