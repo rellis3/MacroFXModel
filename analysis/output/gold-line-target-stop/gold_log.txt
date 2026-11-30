@@ -1,0 +1,39 @@
+control: A2 rebuilt +0.05479 on 936 trades; parent +0.05479 on 936 trades; counts {'armed': 1087, 'chased': 16, 'cancelled': 121, 'filled': 936} vs parent {'armed': 1087, 'chased': 16, 'cancelled': 121, 'filled': 936}
+POSITIVE CONTROL PASS
+f0.15|T1_vwap+1s|BEoff       +0.094 [+0.008,+0.149] halves +0.044/+0.129 PL1 p95 +0.071 n 957 tgt 33% CFD +nan
+f0.15|T1_vwap+1s|BEon        +0.075 [-0.003,+0.130] halves +0.007/+0.122 PL1 p95 +0.068 n 957 tgt 29% CFD +nan
+f0.15|T2_vwap+0.5s|BEoff     +0.112 [+0.018,+0.185] halves +0.034/+0.166 PL1 p95 +0.066 n 957 tgt 26% CFD +nan
+f0.15|T2_vwap+0.5s|BEon      +0.094 [+0.006,+0.157] halves +0.016/+0.149 PL1 p95 +0.068 n 957 tgt 22% CFD +nan
+f0.15|T3_vwap|BEoff          +0.056 [-0.046,+0.136] halves -0.029/+0.114 PL1 p95 +0.045 n 956 tgt 18% CFD +nan
+f0.15|T3_vwap|BEon           +0.059 [-0.034,+0.127] halves -0.003/+0.103 PL1 p95 +0.047 n 957 tgt 14% CFD +nan
+f0.15|T4_p50|BEoff           +0.068 [-0.028,+0.133] halves +0.038/+0.089 PL1 p95 +0.047 n 957 tgt 26% CFD +0.012
+f0.15|T4_p50|BEon            +0.066 [-0.020,+0.128] halves +0.008/+0.105 PL1 p95 +0.054 n 957 tgt 21% CFD -0.015
+f0.15|T5_open|BEoff          +0.054 [-0.050,+0.148] halves +0.012/+0.082 PL1 p95 +0.036 n 956 tgt 9% CFD +0.020
+f0.15|T5_open|BEon           +0.063 [-0.033,+0.145] halves +0.045/+0.076 PL1 p95 +0.052 n 957 tgt 6% CFD -0.020
+f0.15|T6_none|BEoff          +0.022 [-0.106,+0.113] halves +0.001/+0.036 PL1 p95 +0.038 n 945 tgt 0% CFD -0.005
+f0.15|T6_none|BEon           +0.040 [-0.068,+0.106] halves +0.043/+0.038 PL1 p95 +0.052 n 949 tgt 0% CFD -0.031
+f0.25|T1_vwap+1s|BEoff       -0.023 [-0.068,+0.013] halves -0.042/-0.010 PL1 p95 +0.044 n 950 tgt 37% CFD +nan
+f0.25|T1_vwap+1s|BEon        -0.031 [-0.077,+0.007] halves -0.057/-0.012 PL1 p95 +0.036 n 950 tgt 35% CFD +nan
+f0.25|T2_vwap+0.5s|BEoff     -0.019 [-0.072,+0.028] halves -0.042/-0.004 PL1 p95 +0.022 n 950 tgt 29% CFD +nan
+f0.25|T2_vwap+0.5s|BEon      -0.028 [-0.081,+0.017] halves -0.063/-0.004 PL1 p95 +0.022 n 950 tgt 27% CFD +nan
+f0.25|T3_vwap|BEoff          -0.044 [-0.102,+0.009] halves -0.050/-0.040 PL1 p95 +0.008 n 950 tgt 21% CFD +nan
+f0.25|T3_vwap|BEon           -0.052 [-0.109,-0.004] halves -0.076/-0.035 PL1 p95 +0.012 n 950 tgt 19% CFD +nan
+f0.25|T4_p50|BEoff           -0.047 [-0.100,-0.001] halves -0.051/-0.044 PL1 p95 +0.020 n 950 tgt 29% CFD -0.083
+f0.25|T4_p50|BEon            -0.041 [-0.094,-0.003] halves -0.049/-0.036 PL1 p95 +0.021 n 950 tgt 29% CFD -0.088
+f0.25|T5_open|BEoff          -0.035 [-0.093,+0.028] halves -0.009/-0.053 PL1 p95 +0.007 n 950 tgt 10% CFD -0.079
+f0.25|T5_open|BEon           -0.038 [-0.099,+0.026] halves -0.023/-0.049 PL1 p95 +0.012 n 950 tgt 9% CFD -0.091
+f0.25|T6_none|BEoff          -0.047 [-0.123,+0.017] halves -0.016/-0.070 PL1 p95 +0.001 n 934 tgt 0% CFD -0.090
+f0.25|T6_none|BEon           -0.048 [-0.124,+0.018] halves -0.041/-0.054 PL1 p95 +0.013 n 937 tgt 0% CFD -0.102
+f0.35|T1_vwap+1s|BEoff       -0.047 [-0.089,-0.007] halves -0.037/-0.055 PL1 p95 +0.029 n 919 tgt 40% CFD +nan
+f0.35|T1_vwap+1s|BEon        -0.051 [-0.094,-0.008] halves -0.041/-0.058 PL1 p95 +0.026 n 919 tgt 39% CFD +nan
+f0.35|T2_vwap+0.5s|BEoff     -0.056 [-0.104,-0.010] halves -0.047/-0.062 PL1 p95 +0.010 n 920 tgt 31% CFD +nan
+f0.35|T2_vwap+0.5s|BEon      -0.059 [-0.106,-0.008] halves -0.057/-0.061 PL1 p95 +0.011 n 920 tgt 31% CFD +nan
+f0.35|T3_vwap|BEoff          -0.072 [-0.123,-0.022] halves -0.051/-0.087 PL1 p95 -0.006 n 920 tgt 23% CFD +nan
+f0.35|T3_vwap|BEon           -0.077 [-0.127,-0.027] halves -0.059/-0.089 PL1 p95 +0.000 n 920 tgt 22% CFD +nan
+f0.35|T4_p50|BEoff           -0.072 [-0.117,-0.033] halves -0.053/-0.086 PL1 p95 +0.003 n 919 tgt 30% CFD -0.106
+f0.35|T4_p50|BEon            -0.076 [-0.120,-0.034] halves -0.054/-0.092 PL1 p95 +0.005 n 919 tgt 30% CFD -0.109
+f0.35|T5_open|BEoff          -0.075 [-0.125,-0.015] halves -0.026/-0.109 PL1 p95 -0.003 n 920 tgt 10% CFD -0.101
+f0.35|T5_open|BEon           -0.077 [-0.126,-0.021] halves -0.026/-0.114 PL1 p95 -0.004 n 920 tgt 9% CFD -0.107
+f0.35|T6_none|BEoff          -0.082 [-0.142,-0.027] halves -0.026/-0.122 PL1 p95 -0.013 n 905 tgt 0% CFD -0.103
+f0.35|T6_none|BEon           -0.081 [-0.140,-0.029] halves -0.030/-0.118 PL1 p95 -0.002 n 907 tgt 0% CFD -0.107
+gold-selected cell: f0.15|T2_vwap+0.5s|BEoff UNDERPOWERED

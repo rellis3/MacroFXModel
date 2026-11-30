@@ -1,0 +1,39 @@
+track F: 1659 test sessions, 1659 with M1
+track C: 1699 test sessions, 1699 with M1
+A1 fixed/export: meanR -0.025 [-0.097,+0.040] p=0.744 n=1021 halves +0.012/-0.054 PL1 mean -0.041 p95 +0.033 | raw -0.066 | opt -0.013 | CFD -0.068 (opt -0.060)
+A2 fixed/shadow: meanR +0.055 [-0.029,+0.112] p=0.190 n=936 halves +0.040/+0.065 PL1 mean -0.025 p95 +0.034 | raw -0.021 | opt +0.075 | CFD +0.019 (opt +0.032)
+A3 scaled/export: meanR -0.030 [-0.077,+0.019] p=0.845 n=968 halves +0.004/-0.055 PL1 mean -0.040 p95 -0.004 | raw -0.062 | opt -0.030 | CFD -0.077 (opt -0.076)
+A4 scaled/shadow: meanR -0.069 [-0.113,-0.008] p=0.974 n=903 halves -0.028/-0.098 PL1 mean -0.038 p95 -0.003 | raw -0.081 | opt -0.069 | CFD -0.083 (opt -0.083)
+A1: NULL
+A2: UNDERPOWERED
+A3: NULL
+A4: NULL
+A1 variant fixed $20 target: {'trades': 1021, 'meanR': np.float64(-0.0012258854695921047), 'win%': np.float64(37.21841332027424), 'target%': np.float64(14.985308521057785), 'stop%': np.float64(51.90989226248776), 'time%': np.float64(33.10479921645445), 'avg_win_R': np.float64(1.54918357064858), 'avg_loss_R': np.float64(-0.920345375836059), 'stop_$_median': np.float64(7.5), 'net_$_per_MGC_per_year': np.float64(-13.410311404858769), 'half_2020_22': np.float64(0.03191351962671271), 'half_2023_26': np.float64(-0.02652401509405965)}
+A1 variant P50 lines added: {'trades': 2385, 'meanR': np.float64(-0.047631860247831684), 'win%': np.float64(37.14884696016772), 'target%': np.float64(19.832285115303982), 'stop%': np.float64(53.66876310272537), 'time%': np.float64(26.498951781970646), 'avg_win_R': np.float64(1.463183820239876), 'avg_loss_R': np.float64(-0.9406156447122139), 'stop_$_median': np.float64(7.5), 'net_$_per_MGC_per_year': np.float64(-1217.1641431186974), 'half_2020_22': np.float64(-0.01047268805132184), 'half_2023_26': np.float64(-0.07695777859046363)}
+A1 by side/level:
+                 count   mean
+side        k                
+long @LOW   P75    342  0.022
+            P90    150 -0.076
+short @HIGH P75    380 -0.061
+            P90    149  0.008
+A1 by year:
+        n  meanR  stop_pct
+date                      
+2020  165  0.067    47.273
+2021  130  0.018    41.538
+2022  147 -0.055    46.259
+2023  126 -0.093    42.063
+2024  176 -0.028    53.409
+2025  173 -0.007    69.364
+2026  104 -0.129    79.808
+A3 by year:
+        n  meanR  stop_med
+date                      
+2020  153 -0.017    11.524
+2021  129  0.007     9.586
+2022  135  0.025     9.947
+2023  125 -0.106     9.216
+2024  164  0.006    12.886
+2025  157 -0.033    20.601
+2026  105 -0.125    38.276

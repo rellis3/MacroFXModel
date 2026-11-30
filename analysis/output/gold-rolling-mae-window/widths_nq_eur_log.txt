@@ -1,0 +1,7 @@
+2 to build: ['NQ', 'EURUSD']
+F: 2181 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.89e-15 on 2181 sessions
+  common sample (all arms finite) 2020+: 1656 sessions; dropped 30
+F: 2196 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 2.00e-15 on 2196 sessions
+  common sample (all arms finite) 2020+: 1681 sessions; dropped 10
+NQ: OK F: 2196 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 2.00e-15 on 2196 sessions | common sample (all arms finite) 2020+: 1681 sessions; dropped 10
+EURUSD: OK F: 2181 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.89e-15 on 2181 sessions | common sample (all arms finite) 2020+: 1656 sessions; dropped 30

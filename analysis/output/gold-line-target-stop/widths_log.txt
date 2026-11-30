@@ -1,0 +1,52 @@
+17 to build: ['NQ', 'EURUSD', 'USDJPY', 'AUDUSD', 'BRENT', 'COPPER', 'DE30', 'GBPUSD', 'NZDUSD', 'PLATINUM', 'SILVER', 'SPX500', 'US2000', 'US30', 'USDCAD', 'USDCHF', 'WTI']
+F: 2181 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.89e-15 on 2181 sessions
+  common sample (all arms finite) 2020+: 1656 sessions; dropped 30
+F: 2182 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 2182 sessions
+  common sample (all arms finite) 2020+: 1652 sessions; dropped 33
+F: 2181 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 2.00e-15 on 2181 sessions
+  common sample (all arms finite) 2020+: 1641 sessions; dropped 44
+F: 2196 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 2.00e-15 on 2196 sessions
+  common sample (all arms finite) 2020+: 1681 sessions; dropped 10
+NQ: OK F: 2196 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 2.00e-15 on 2196 sessions | common sample (all arms finite) 2020+: 1681 sessions; dropped 10
+EURUSD: OK F: 2181 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.89e-15 on 2181 sessions | common sample (all arms finite) 2020+: 1656 sessions; dropped 30
+USDJPY: OK F: 2181 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 2.00e-15 on 2181 sessions | common sample (all arms finite) 2020+: 1641 sessions; dropped 44
+AUDUSD: OK F: 2182 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 2182 sessions | common sample (all arms finite) 2020+: 1652 sessions; dropped 33
+F: 2095 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 2095 sessions
+  common sample (all arms finite) 2020+: 0 sessions; dropped 1615
+F: 2162 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.89e-15 on 2162 sessions
+  common sample (all arms finite) 2020+: 1628 sessions; dropped 44
+BRENT: OK F: 2162 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.89e-15 on 2162 sessions | common sample (all arms finite) 2020+: 1628 sessions; dropped 44
+F: 2053 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.11e-15 on 2053 sessions
+  common sample (all arms finite) 2020+: 1551 sessions; dropped 23
+COPPER: OK F: 2053 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.11e-15 on 2053 sessions | common sample (all arms finite) 2020+: 1551 sessions; dropped 23
+DE30: OK F: 2095 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 2095 sessions | common sample (all arms finite) 2020+: 0 sessions; dropped 1615
+F: 2181 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.89e-15 on 2181 sessions
+  common sample (all arms finite) 2020+: 1659 sessions; dropped 25
+GBPUSD: OK F: 2181 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.89e-15 on 2181 sessions | common sample (all arms finite) 2020+: 1659 sessions; dropped 25
+F: 2152 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 2152 sessions
+  common sample (all arms finite) 2020+: 1606 sessions; dropped 56
+F: 1901 sessions 2018-01-09 -> 2026-08-21; positive control HARCJ max rel diff 1.11e-15 on 1901 sessions
+NZDUSD: OK F: 2152 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 2152 sessions | common sample (all arms finite) 2020+: 1606 sessions; dropped 56
+  common sample (all arms finite) 2020+: 1423 sessions; dropped 27
+PLATINUM: OK F: 1901 sessions 2018-01-09 -> 2026-08-21; positive control HARCJ max rel diff 1.11e-15 on 1901 sessions | common sample (all arms finite) 2020+: 1423 sessions; dropped 27
+F: 2046 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.11e-15 on 2046 sessions
+  common sample (all arms finite) 2020+: 1553 sessions; dropped 17
+SILVER: OK F: 2046 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.11e-15 on 2046 sessions | common sample (all arms finite) 2020+: 1553 sessions; dropped 17
+F: 2197 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.67e-15 on 2197 sessions
+  common sample (all arms finite) 2020+: 1676 sessions; dropped 13
+SPX500: OK F: 2197 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.67e-15 on 2197 sessions | common sample (all arms finite) 2020+: 1676 sessions; dropped 13
+F: 1940 sessions 2019-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 1940 sessions
+  common sample (all arms finite) 2020+: 1666 sessions; dropped 16
+US2000: OK F: 1940 sessions 2019-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 1940 sessions | common sample (all arms finite) 2020+: 1666 sessions; dropped 16
+F: 2192 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 2192 sessions
+  common sample (all arms finite) 2020+: 1678 sessions; dropped 6
+US30: OK F: 2192 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.78e-15 on 2192 sessions | common sample (all arms finite) 2020+: 1678 sessions; dropped 6
+F: 2154 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 2.00e-15 on 2154 sessions
+  common sample (all arms finite) 2020+: 1620 sessions; dropped 37
+USDCAD: OK F: 2154 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 2.00e-15 on 2154 sessions | common sample (all arms finite) 2020+: 1620 sessions; dropped 37
+F: 2154 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.11e-15 on 2154 sessions
+  common sample (all arms finite) 2020+: 1627 sessions; dropped 38
+USDCHF: OK F: 2154 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.11e-15 on 2154 sessions | common sample (all arms finite) 2020+: 1627 sessions; dropped 38
+F: 2227 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.55e-15 on 2227 sessions
+  common sample (all arms finite) 2020+: 1697 sessions; dropped 15
+WTI: OK F: 2227 sessions 2018-01-02 -> 2026-08-21; positive control HARCJ max rel diff 1.55e-15 on 2227 sessions | common sample (all arms finite) 2020+: 1697 sessions; dropped 15
