@@ -1,0 +1,1926 @@
+{
+ "slug": "fokker-planck-equation",
+ "hash": "fa68f3f4",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1117.746,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.603,
+     "Welcome."
+    ],
+    [
+     3.883,
+     6.741,
+     "This class is about the Fokker-Planck equation."
+    ],
+    [
+     7.021,
+     10.051,
+     "By the end you'll know what it says, and why it matters."
+    ]
+   ],
+   "end": 10.051
+  },
+  {
+   "start": 10.801,
+   "sents": [
+    [
+     10.801,
+     17.094,
+     "In the Itô's lemma class we asked how a function of a random price moves, like its log, or an option's value."
+    ]
+   ],
+   "end": 17.094
+  },
+  {
+   "start": 17.844,
+   "sents": [
+    [
+     17.844,
+     20.041,
+     "This class asks the mirror question."
+    ],
+    [
+     20.321,
+     23.884,
+     "Run the same random price a million times from one start."
+    ],
+    [
+     24.164,
+     27.556,
+     "How does the whole cloud of outcomes change shape over time?"
+    ]
+   ],
+   "end": 27.556
+  },
+  {
+   "start": 28.306,
+   "sents": [
+    [
+     28.306,
+     33.213,
+     "The answer is a surprise: an ordinary equation, with no randomness in it at all."
+    ],
+    [
+     33.493,
+     38.335,
+     "It also has a twin that runs backwards in time, and people often mix the two up."
+    ]
+   ],
+   "end": 38.335
+  },
+  {
+   "start": 39.635,
+   "sents": [
+    [
+     39.635,
+     42.857,
+     "Picture a cloud of particles, all released from zero."
+    ],
+    [
+     43.137,
+     48.278,
+     "Each one drifts up 0.5 per unit of time, plus random kicks of size one."
+    ],
+    [
+     48.558,
+     50.606,
+     "These are illustrative numbers."
+    ]
+   ],
+   "end": 50.606
+  },
+  {
+   "start": 51.356,
+   "sents": [
+    [
+     51.356,
+     53.041,
+     "Here are five of them."
+    ],
+    [
+     53.321,
+     55.753,
+     "Each path is one possible future."
+    ],
+    [
+     56.033,
+     58.359,
+     "Jagged, and impossible to predict."
+    ]
+   ],
+   "end": 58.359
+  },
+  {
+   "start": 59.109,
+   "sents": [
+    [
+     59.109,
+     60.922,
+     "Here's a question for you."
+    ],
+    [
+     61.202,
+     63.186,
+     "Every particle is random."
+    ],
+    [
+     63.466,
+     66.261,
+     "So is the shape of the whole cloud random too?"
+    ],
+    [
+     66.541,
+     68.546,
+     "Or could it follow a fixed rule?"
+    ],
+    [
+     68.826,
+     70.447,
+     "Pause and decide."
+    ]
+   ],
+   "end": 70.447,
+   "ask": {
+    "q": "Each particle is random. Is the shape of the whole cloud random too?",
+    "at": 70.447,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 78.197,
+   "sents": [
+    [
+     78.197,
+     80.011,
+     "It follows a fixed rule."
+    ],
+    [
+     80.291,
+     85.069,
+     "Fade the paths, and look at the band holding about 95% of the particles."
+    ],
+    [
+     85.349,
+     91.92,
+     "Its centre climbs 0.5 per unit of time, and its half-width grows as two times the square root of time."
+    ],
+    [
+     92.2,
+     95.08,
+     "No particle is predictable, but the cloud is."
+    ]
+   ],
+   "end": 95.08
+  },
+  {
+   "start": 96.38,
+   "sents": [
+    [
+     96.38,
+     102.311,
+     "Freeze time at t equals 1.2, and sort 4,000 particles into bins by where they are."
+    ],
+    [
+     102.591,
+     104.169,
+     "That's a histogram."
+    ]
+   ],
+   "end": 104.169
+  },
+  {
+   "start": 104.919,
+   "sents": [
+    [
+     104.919,
+     108.93,
+     "With more particles and thinner bins, the bars smooth into a curve."
+    ],
+    [
+     109.21,
+     112.538,
+     "That curve is the density, written p of x and t."
+    ],
+    [
+     112.818,
+     116.53,
+     "It's tall where particles crowd together, and low where they're rare."
+    ]
+   ],
+   "end": 116.53
+  },
+  {
+   "start": 117.28,
+   "sents": [
+    [
+     117.28,
+     121.888,
+     "Its total area is always exactly one, because every particle is somewhere."
+    ],
+    [
+     122.168,
+     124.429,
+     "Probability never disappears."
+    ],
+    [
+     124.709,
+     126.139,
+     "It only moves."
+    ]
+   ],
+   "end": 126.139
+  },
+  {
+   "start": 127.439,
+   "sents": [
+    [
+     127.439,
+     129.849,
+     "Now watch the density over time."
+    ],
+    [
+     130.129,
+     136.7,
+     "At t equals 0.4 it's a tall, narrow bell, centred at 0.2, with a spread of 0.63."
+    ]
+   ],
+   "end": 136.7
+  },
+  {
+   "start": 137.45,
+   "sents": [
+    [
+     137.45,
+     144.917,
+     "At t equals 1.2 it has moved to 0.6, which is the drift, and widened to 1.10, which is the noise."
+    ],
+    [
+     145.197,
+     147.949,
+     "It's lower too, because the area must stay one."
+    ]
+   ],
+   "end": 147.949
+  },
+  {
+   "start": 148.699,
+   "sents": [
+    [
+     148.699,
+     158.981,
+     "At t equals 2.5 and 4.5, the centre reaches 1.25 and 2.25, and the spread grows to 1.58 and 2.12."
+    ]
+   ],
+   "end": 158.981
+  },
+  {
+   "start": 159.731,
+   "sents": [
+    [
+     159.731,
+     161.843,
+     "So two things happen at once."
+    ],
+    [
+     162.123,
+     165.195,
+     "The centre shifts, and the bell spreads and flattens."
+    ],
+    [
+     165.475,
+     170.105,
+     "The Fokker-Planck equation is the rule for exactly this, instant by instant."
+    ]
+   ],
+   "end": 170.105
+  },
+  {
+   "start": 171.405,
+   "sents": [
+    [
+     171.405,
+     176.61,
+     "Here's the picture to keep in mind: a small puff of smoke, released into a gentle breeze."
+    ]
+   ],
+   "end": 176.61
+  },
+  {
+   "start": 177.36,
+   "sents": [
+    [
+     177.36,
+     181.264,
+     "The breeze carries the whole puff sideways, without changing its shape."
+    ],
+    [
+     181.544,
+     182.824,
+     "That's the drift."
+    ]
+   ],
+   "end": 182.824
+  },
+  {
+   "start": 183.574,
+   "sents": [
+    [
+     183.574,
+     187.713,
+     "Meanwhile, the smoke blurs outward on its own, breeze or no breeze."
+    ],
+    [
+     187.993,
+     189.529,
+     "That's the diffusion."
+    ]
+   ],
+   "end": 189.529
+  },
+  {
+   "start": 190.279,
+   "sents": [
+    [
+     190.279,
+     195.783,
+     "The Fokker-Planck equation is the rule for both, happening to a cloud of probability at once."
+    ]
+   ],
+   "end": 195.783
+  },
+  {
+   "start": 197.083,
+   "sents": [
+    [
+     197.083,
+     201.2,
+     "First, the process itself, in the same form the Itô class used."
+    ],
+    [
+     201.48,
+     204.744,
+     "The change in X over a tiny moment has two parts."
+    ]
+   ],
+   "end": 204.744
+  },
+  {
+   "start": 205.494,
+   "sents": [
+    [
+     205.494,
+     207.67,
+     "The first part is the drift, mu."
+    ],
+    [
+     207.95,
+     211.449,
+     "It's how the process moves on average, per unit of time."
+    ]
+   ],
+   "end": 211.449
+  },
+  {
+   "start": 212.199,
+   "sents": [
+    [
+     212.199,
+     214.545,
+     "The second part is the random kick."
+    ],
+    [
+     214.825,
+     218.815,
+     "Sigma, called the diffusion coefficient, sets the size of the shock."
+    ],
+    [
+     219.095,
+     222.593,
+     "And d W is the Brownian wiggle from the Itô class."
+    ]
+   ],
+   "end": 222.593
+  },
+  {
+   "start": 223.343,
+   "sents": [
+    [
+     223.343,
+     227.29,
+     "Mu and sigma are allowed to depend on where X is, and on the time."
+    ],
+    [
+     227.57,
+     230.642,
+     "Everything in this class works for that general case."
+    ]
+   ],
+   "end": 230.642
+  },
+  {
+   "start": 231.942,
+   "sents": [
+    [
+     231.942,
+     233.542,
+     "Here's the equation."
+    ],
+    [
+     233.822,
+     238.707,
+     "On the left: how fast the density's height is changing, at each point x, right now."
+    ]
+   ],
+   "end": 238.707
+  },
+  {
+   "start": 239.457,
+   "sents": [
+    [
+     239.457,
+     241.911,
+     "First on the right is the drift term."
+    ],
+    [
+     242.191,
+     247.652,
+     "Take mu times p, see how it changes as you move along x, and put a minus sign in front."
+    ],
+    [
+     247.932,
+     250.471,
+     "It carries probability the way mu points."
+    ]
+   ],
+   "end": 250.471
+  },
+  {
+   "start": 251.221,
+   "sents": [
+    [
+     251.221,
+     253.418,
+     "Second is the diffusion term."
+    ],
+    [
+     253.698,
+     258.05,
+     "It's half the bend, the second change in x, of sigma squared times p."
+    ],
+    [
+     258.33,
+     260.25,
+     "It spreads probability out."
+    ]
+   ],
+   "end": 260.25
+  },
+  {
+   "start": 261.0,
+   "sents": [
+    [
+     261.0,
+     262.92,
+     "Now notice what's missing."
+    ],
+    [
+     263.2,
+     265.995,
+     "There's no d W, no noise term at all."
+    ],
+    [
+     266.275,
+     269.261,
+     "The randomness has been soaked into the shape of p."
+    ]
+   ],
+   "end": 269.261
+  },
+  {
+   "start": 270.561,
+   "sents": [
+    [
+     270.561,
+     273.079,
+     "The drift term is a pure translation."
+    ],
+    [
+     273.359,
+     279.396,
+     "The diffusion term has the same form as the heat equation, the rule for how heat spreads along a metal bar."
+    ],
+    [
+     279.676,
+     282.983,
+     "Sigma squared plays the part of how well the metal conducts."
+    ]
+   ],
+   "end": 282.983
+  },
+  {
+   "start": 283.733,
+   "sents": [
+    [
+     283.733,
+     284.842,
+     "Your turn."
+    ],
+    [
+     285.122,
+     288.087,
+     "Suppose sigma is zero: no noise at all."
+    ],
+    [
+     288.367,
+     290.202,
+     "What happens to the cloud?"
+    ],
+    [
+     290.482,
+     292.103,
+     "Pause and decide."
+    ]
+   ],
+   "end": 292.103,
+   "ask": {
+    "q": "If σ = 0 (no noise), what happens to the cloud?",
+    "at": 292.103,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 299.853,
+   "sents": [
+    [
+     299.853,
+     301.24,
+     "It just slides."
+    ],
+    [
+     301.52,
+     308.005,
+     "With sigma at zero, the diffusion term vanishes, so a starting bump moves rigidly, with no spreading at all."
+    ],
+    [
+     308.285,
+     311.784,
+     "That's exactly an ordinary equation with no randomness."
+    ]
+   ],
+   "end": 311.784
+  },
+  {
+   "start": 313.084,
+   "sents": [
+    [
+     313.084,
+     315.132,
+     "Where does the equation come from?"
+    ],
+    [
+     315.412,
+     319.231,
+     "Start with Itô's lemma, for any smooth function f of the process."
+    ]
+   ],
+   "end": 319.231
+  },
+  {
+   "start": 319.981,
+   "sents": [
+    [
+     319.981,
+     322.391,
+     "Now average over all the particles."
+    ],
+    [
+     322.671,
+     325.274,
+     "That's called the expectation, written E."
+    ],
+    [
+     325.554,
+     329.031,
+     "The d W piece averages to zero, so it drops out."
+    ]
+   ],
+   "end": 329.031
+  },
+  {
+   "start": 329.781,
+   "sents": [
+    [
+     329.781,
+     333.408,
+     "What's left is called the generator, written with a curly L."
+    ],
+    [
+     333.688,
+     338.552,
+     "It's the non-random part of Itô's lemma, and it says how the average of f changes."
+    ]
+   ],
+   "end": 338.552
+  },
+  {
+   "start": 339.302,
+   "sents": [
+    [
+     339.302,
+     343.142,
+     "An average is f times the density, added up over every x."
+    ],
+    [
+     343.422,
+     345.577,
+     "That adding up is an integral."
+    ],
+    [
+     345.857,
+     348.822,
+     "So both sides become integrals against p."
+    ]
+   ],
+   "end": 348.822
+  },
+  {
+   "start": 349.572,
+   "sents": [
+    [
+     349.572,
+     352.26,
+     "The left side already has the change in p."
+    ],
+    [
+     352.54,
+     355.633,
+     "On the right, the derivatives sit on f, not on p."
+    ],
+    [
+     355.913,
+     357.748,
+     "We need to move them across."
+    ]
+   ],
+   "end": 357.748
+  },
+  {
+   "start": 359.048,
+   "sents": [
+    [
+     359.048,
+     361.715,
+     "The tool is called integration by parts."
+    ],
+    [
+     361.995,
+     367.392,
+     "The integral of f-prime times g equals minus the integral of f times g-prime."
+    ]
+   ],
+   "end": 367.392
+  },
+  {
+   "start": 368.142,
+   "sents": [
+    [
+     368.142,
+     371.619,
+     "The derivative hops from f onto g, and the sign flips."
+    ],
+    [
+     371.899,
+     377.062,
+     "That needs the density to fade to zero far out, so the leftover edge terms vanish."
+    ]
+   ],
+   "end": 377.062
+  },
+  {
+   "start": 377.812,
+   "sents": [
+    [
+     377.812,
+     382.527,
+     "The drift term has one derivative on f: one hop, one flip, a minus sign."
+    ],
+    [
+     382.807,
+     386.54,
+     "The diffusion term has a second derivative, so it needs two hops."
+    ],
+    [
+     386.82,
+     388.804,
+     "What sign does it end up with?"
+    ],
+    [
+     389.084,
+     390.769,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 390.769,
+   "ask": {
+    "q": "One hop flips the sign. What sign after two hops?",
+    "at": 390.769,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 398.519,
+   "sents": [
+    [
+     398.519,
+     399.415,
+     "Plus."
+    ],
+    [
+     399.695,
+     401.21,
+     "Two flips cancel."
+    ],
+    [
+     401.49,
+     407.89,
+     "So the drift term comes out with a minus, and the diffusion term with a plus: exactly the Fokker-Planck signs."
+    ]
+   ],
+   "end": 407.89
+  },
+  {
+   "start": 408.64,
+   "sents": [
+    [
+     408.64,
+     414.165,
+     "This holds for every f you could choose, so the things multiplying f must match on both sides."
+    ],
+    [
+     414.445,
+     417.752,
+     "Set them equal, and out drops the Fokker-Planck equation."
+    ]
+   ],
+   "end": 417.752
+  },
+  {
+   "start": 419.052,
+   "sents": [
+    [
+     419.052,
+     423.809,
+     "This operator has a name: the formal adjoint of the generator, written L star."
+    ],
+    [
+     424.089,
+     429.06,
+     "Adjoint just means the same operator, moved across by integration by parts."
+    ]
+   ],
+   "end": 429.06
+  },
+  {
+   "start": 429.81,
+   "sents": [
+    [
+     429.81,
+     435.229,
+     "The generator takes a particle's view: given where I am now, how does something I care about change?"
+    ],
+    [
+     435.509,
+     439.135,
+     "The adjoint takes the cloud's view: how does the whole shape change?"
+    ]
+   ],
+   "end": 439.135
+  },
+  {
+   "start": 439.885,
+   "sents": [
+    [
+     439.885,
+     442.125,
+     "To run it, you need a starting shape."
+    ],
+    [
+     442.405,
+     447.739,
+     "If you know exactly where the process starts, all the probability sits at one point, x nought."
+    ],
+    [
+     448.019,
+     450.472,
+     "That spike is called a Dirac delta."
+    ]
+   ],
+   "end": 450.472
+  },
+  {
+   "start": 451.222,
+   "sents": [
+    [
+     451.222,
+     456.342,
+     "So start from the spike and march forward in time, and it spreads into the whole distribution."
+    ],
+    [
+     456.622,
+     460.142,
+     "That's the idea, and the lesson points to the full rigorous proof."
+    ]
+   ],
+   "end": 460.142
+  },
+  {
+   "start": 461.442,
+   "sents": [
+    [
+     461.442,
+     462.743,
+     "Now the twin."
+    ],
+    [
+     463.023,
+     466.757,
+     "Take a payoff g, paid at a fixed future time, capital T."
+    ],
+    [
+     467.037,
+     471.303,
+     "Let u be the average payoff, given the process is at x at time t."
+    ]
+   ],
+   "end": 471.303
+  },
+  {
+   "start": 472.053,
+   "sents": [
+    [
+     472.053,
+     475.296,
+     "This u obeys the backward Kolmogorov equation."
+    ],
+    [
+     475.576,
+     479.501,
+     "It's the plain generator acting on u, plus a change in time."
+    ],
+    [
+     479.781,
+     482.597,
+     "No adjoint, no integration by parts."
+    ]
+   ],
+   "end": 482.597
+  },
+  {
+   "start": 483.347,
+   "sents": [
+    [
+     483.347,
+     485.246,
+     "The fixed piece is at the end."
+    ],
+    [
+     485.526,
+     487.873,
+     "At time T, u equals the payoff."
+    ],
+    [
+     488.153,
+     491.758,
+     "That's a terminal condition, so you solve backwards, to today."
+    ]
+   ],
+   "end": 491.758
+  },
+  {
+   "start": 492.508,
+   "sents": [
+    [
+     492.508,
+     496.775,
+     "And u is a value, not a probability, so it doesn't have to add up to one."
+    ]
+   ],
+   "end": 496.775
+  },
+  {
+   "start": 498.075,
+   "sents": [
+    [
+     498.075,
+     499.653,
+     "Side by side."
+    ],
+    [
+     499.933,
+     505.907,
+     "Forward: the unknown is a density, the start is fixed, the operator is the adjoint, and you solve forward."
+    ],
+    [
+     506.187,
+     512.48,
+     "Backward: the unknown is a value, the end is fixed, the operator is the plain generator, and you solve backward."
+    ]
+   ],
+   "end": 512.48
+  },
+  {
+   "start": 513.23,
+   "sents": [
+    [
+     513.23,
+     517.838,
+     "Forward is a weather forecast: you know today, and want the range of what might happen."
+    ],
+    [
+     518.118,
+     523.558,
+     "Backward is an insurance payout: you know what you'll owe on a fixed date, and want what that's worth today."
+    ]
+   ],
+   "end": 523.558
+  },
+  {
+   "start": 524.308,
+   "sents": [
+    [
+     524.308,
+     525.417,
+     "Your turn."
+    ],
+    [
+     525.697,
+     530.668,
+     "One: given today's price, what's the fair value of an option paying out in six months?"
+    ],
+    [
+     530.948,
+     534.255,
+     "Two: given today's price, where might it be in six months?"
+    ],
+    [
+     534.535,
+     536.775,
+     "Which is forward, and which is backward?"
+    ],
+    [
+     537.055,
+     538.676,
+     "Pause and decide."
+    ]
+   ],
+   "end": 538.676,
+   "ask": {
+    "q": "Option value in six months, or the spread of prices in six months: which is forward, which backward?",
+    "at": 538.676,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 547.426,
+   "sents": [
+    [
+     547.426,
+     549.474,
+     "The option value is backward."
+    ],
+    [
+     549.754,
+     554.191,
+     "It starts from a known payoff at a fixed future time, and works back to today."
+    ],
+    [
+     554.471,
+     556.455,
+     "The distribution is forward."
+    ],
+    [
+     556.735,
+     560.063,
+     "It starts from today's known price, and spreads it forward."
+    ]
+   ],
+   "end": 560.063
+  },
+  {
+   "start": 561.363,
+   "sents": [
+    [
+     561.363,
+     565.523,
+     "Here's the Black-Scholes equation for an option's value, V, on a price S."
+    ]
+   ],
+   "end": 565.523
+  },
+  {
+   "start": 566.273,
+   "sents": [
+    [
+     566.273,
+     568.599,
+     "Compare it with the backward equation."
+    ],
+    [
+     568.879,
+     574.404,
+     "The drift is r times S, the risk-free rate times the price, and the noise is sigma times S."
+    ],
+    [
+     574.684,
+     580.679,
+     "It's solved backward from the payoff at expiry: S minus the strike K, or zero, whichever is bigger."
+    ]
+   ],
+   "end": 580.679
+  },
+  {
+   "start": 581.429,
+   "sents": [
+    [
+     581.429,
+     585.375,
+     "One piece of this equation is not in the plain backward equation."
+    ],
+    [
+     585.655,
+     587.661,
+     "Which one, and what is it doing?"
+    ],
+    [
+     587.941,
+     589.562,
+     "Pause and decide."
+    ]
+   ],
+   "end": 589.562,
+   "ask": {
+    "q": "Which piece of Black-Scholes is not in the plain backward equation?",
+    "at": 589.562,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 597.312,
+   "sents": [
+    [
+     597.312,
+     600.064,
+     "It's the minus r V, a discounting term."
+    ],
+    [
+     600.344,
+     603.821,
+     "The backward equation gives the average payoff at expiry."
+    ],
+    [
+     604.101,
+     608.347,
+     "An option's price needs that average discounted back to today's money."
+    ]
+   ],
+   "end": 608.347
+  },
+  {
+   "start": 609.097,
+   "sents": [
+    [
+     609.097,
+     612.745,
+     "Strip it out, and Black-Scholes is exactly the backward equation."
+    ],
+    [
+     613.025,
+     617.675,
+     "Not a loose cousin of Fokker-Planck: its mirror image, plus one discounting term."
+    ]
+   ],
+   "end": 617.675
+  },
+  {
+   "start": 618.975,
+   "sents": [
+    [
+     618.975,
+     621.941,
+     "Now a worked example where we check the algebra."
+    ],
+    [
+     622.221,
+     626.487,
+     "Geometric Brownian motion is the price model inside Black-Scholes."
+    ],
+    [
+     626.767,
+     630.565,
+     "Its drift and noise both grow in proportion to the price, x."
+    ]
+   ],
+   "end": 630.565
+  },
+  {
+   "start": 631.315,
+   "sents": [
+    [
+     631.315,
+     633.704,
+     "Its density is called the lognormal."
+    ],
+    [
+     633.984,
+     640.555,
+     "Read it slowly: it's a bell curve in the log of x, centred at m of t, with spread sigma times the square root of t."
+    ]
+   ],
+   "end": 640.555
+  },
+  {
+   "start": 641.305,
+   "sents": [
+    [
+     641.305,
+     643.417,
+     "Textbooks state this as a fact."
+    ],
+    [
+     643.697,
+     649.67,
+     "Let's check that it really solves its own Fokker-Planck equation, with drift mu x and noise sigma x."
+    ]
+   ],
+   "end": 649.67
+  },
+  {
+   "start": 650.97,
+   "sents": [
+    [
+     650.97,
+     653.445,
+     "Step one: switch to y, the log of x."
+    ],
+    [
+     653.725,
+     659.997,
+     "Then p equals q over x, where q is an ordinary bell curve in y, with variance sigma squared t."
+    ],
+    [
+     660.277,
+     663.605,
+     "That's an exact change of variables, not an approximation."
+    ]
+   ],
+   "end": 663.605
+  },
+  {
+   "start": 664.355,
+   "sents": [
+    [
+     664.355,
+     671.501,
+     "Step two: the chain rule turns derivatives of p in x into derivatives of q in y, divided by powers of x."
+    ],
+    [
+     671.781,
+     674.171,
+     "The dashes mean changes in y."
+    ]
+   ],
+   "end": 674.171
+  },
+  {
+   "start": 674.921,
+   "sents": [
+    [
+     674.921,
+     677.011,
+     "Step three: the x's cancel."
+    ],
+    [
+     677.291,
+     681.729,
+     "x times p is just q, and x squared times p is x times q."
+    ],
+    [
+     682.009,
+     686.297,
+     "GBM's drift and noise grow with the price, and the log undoes that."
+    ]
+   ],
+   "end": 686.297
+  },
+  {
+   "start": 687.597,
+   "sents": [
+    [
+     687.597,
+     694.85,
+     "Substitute, divide through by one over x, and the whole equation collapses to this: a constant drift, and a constant diffusion."
+    ]
+   ],
+   "end": 694.85
+  },
+  {
+   "start": 695.6,
+   "sents": [
+    [
+     695.6,
+     698.544,
+     "The drift is mu minus sigma squared over two."
+    ],
+    [
+     698.824,
+     703.475,
+     "That's exactly the log-price drift Itô's lemma gave: the volatility drag."
+    ]
+   ],
+   "end": 703.475
+  },
+  {
+   "start": 704.225,
+   "sents": [
+    [
+     704.225,
+     705.611,
+     "Put in numbers."
+    ],
+    [
+     705.891,
+     710.222,
+     "A price drifts at 5% a year, with 20% volatility."
+    ],
+    [
+     710.502,
+     715.537,
+     "What's the drift of the log price: 5%, 3%, 7%, or zero?"
+    ],
+    [
+     715.817,
+     717.502,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 717.502,
+   "ask": {
+    "q": "μ = 5%, σ = 20%. What is the drift of the log price?",
+    "at": 717.502,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 726.252,
+   "sents": [
+    [
+     726.252,
+     727.724,
+     "It's 3%."
+    ],
+    [
+     728.004,
+     737.049,
+     "Twenty percent squared is 0.04, half of that is 0.02, and 0.05 minus 0.02 is 0.03."
+    ],
+    [
+     737.329,
+     743.879,
+     "At 40% volatility the drag is 8%, and the log drift turns negative: minus 3%."
+    ]
+   ],
+   "end": 743.879
+  },
+  {
+   "start": 745.179,
+   "sents": [
+    [
+     745.179,
+     746.309,
+     "Last step."
+    ],
+    [
+     746.589,
+     749.576,
+     "Call the constant drift a, and the diffusion b."
+    ],
+    [
+     749.856,
+     755.552,
+     "Does a bell curve whose centre moves at a, and whose variance grows at b, solve this simpler equation?"
+    ]
+   ],
+   "end": 755.552
+  },
+  {
+   "start": 756.302,
+   "sents": [
+    [
+     756.302,
+     758.03,
+     "Work out both sides."
+    ],
+    [
+     758.31,
+     762.427,
+     "The left side, the change in time, comes out as q times three pieces."
+    ],
+    [
+     762.707,
+     764.457,
+     "So does the right side."
+    ]
+   ],
+   "end": 764.457
+  },
+  {
+   "start": 765.207,
+   "sents": [
+    [
+     765.207,
+     766.721,
+     "Now match them up."
+    ],
+    [
+     767.001,
+     768.495,
+     "The a terms match."
+    ],
+    [
+     768.775,
+     771.185,
+     "The b over v squared terms match."
+    ],
+    [
+     771.465,
+     774.175,
+     "And the minus b over two v terms match."
+    ],
+    [
+     774.455,
+     776.417,
+     "Identical, term for term."
+    ]
+   ],
+   "end": 776.417
+  },
+  {
+   "start": 777.167,
+   "sents": [
+    [
+     777.167,
+     783.802,
+     "So the bell curve solves the simple equation, which means the lognormal solves GBM's own Fokker-Planck equation."
+    ],
+    [
+     784.082,
+     785.405,
+     "Not assumed."
+    ],
+    [
+     785.685,
+     786.815,
+     "Computed."
+    ]
+   ],
+   "end": 786.815
+  },
+  {
+   "start": 788.115,
+   "sents": [
+    [
+     788.115,
+     789.566,
+     "Now some numbers."
+    ],
+    [
+     789.846,
+     794.134,
+     "In log terms, the centre is m of t and the spread is sigma root t."
+    ],
+    [
+     794.414,
+     801.966,
+     "So the median price is e to the m, and one standard deviation either side is e to the m, plus or minus sigma root t."
+    ]
+   ],
+   "end": 801.966
+  },
+  {
+   "start": 802.716,
+   "sents": [
+    [
+     802.716,
+     808.305,
+     "EUR/USD at 1.10, drift 2%, volatility 8%, six months ahead."
+    ],
+    [
+     808.585,
+     814.836,
+     "The log drift is 0.02 minus half of 0.08 squared: 0.0168."
+    ],
+    [
+     815.116,
+     819.105,
+     "The median in six months is about 1.1093."
+    ]
+   ],
+   "end": 819.105
+  },
+  {
+   "start": 819.855,
+   "sents": [
+    [
+     819.855,
+     824.847,
+     "USD/JPY at 150, zero drift, 10% volatility, one year."
+    ],
+    [
+     825.127,
+     834.322,
+     "The log drift is minus 0.005, so the median is 149.25: below today's price, even with zero drift."
+    ],
+    [
+     834.602,
+     839.935,
+     "One standard deviation above it is about 164.95."
+    ]
+   ],
+   "end": 839.935
+  },
+  {
+   "start": 840.685,
+   "sents": [
+    [
+     840.685,
+     845.272,
+     "A stock at 100, drift 6%, volatility 30%, two years."
+    ],
+    [
+     845.552,
+     850.267,
+     "The log drift is 0.015, and the spread about 0.42."
+    ],
+    [
+     850.547,
+     857.608,
+     "The median is 103.05, and one standard deviation below it is 67.42."
+    ],
+    [
+     857.888,
+     864.693,
+     "The drift alone would give 112.75, so high volatility drags the median well below that."
+    ]
+   ],
+   "end": 864.693
+  },
+  {
+   "start": 865.993,
+   "sents": [
+    [
+     865.993,
+     867.828,
+     "Now a real-world scene."
+    ],
+    [
+     868.108,
+     873.975,
+     "A desk's option pricer marches Black-Scholes backward, from a payoff at expiry to one price today."
+    ],
+    [
+     874.255,
+     878.905,
+     "Now risk wants the full six-month distribution of a currency pair, by tonight."
+    ],
+    [
+     879.185,
+     881.639,
+     "A colleague says: just reuse the pricer."
+    ],
+    [
+     881.919,
+     883.711,
+     "Here are four choices."
+    ]
+   ],
+   "end": 883.711
+  },
+  {
+   "start": 884.461,
+   "sents": [
+    [
+     884.461,
+     886.743,
+     "One: reuse the pricer as it is."
+    ],
+    [
+     887.023,
+     887.813,
+     "Bad."
+    ],
+    [
+     888.093,
+     891.869,
+     "It returns today's value of one payoff, not a distribution."
+    ],
+    [
+     892.149,
+     893.685,
+     "And it won't crash."
+    ],
+    [
+     893.965,
+     897.25,
+     "It gives a stable, confident answer to the wrong question."
+    ]
+   ],
+   "end": 897.25
+  },
+  {
+   "start": 898.0,
+   "sents": [
+    [
+     898.0,
+     902.139,
+     "Two: march Fokker-Planck six months forward, from a spike at today's spot."
+    ],
+    [
+     902.419,
+     903.208,
+     "Good."
+    ],
+    [
+     903.488,
+     905.728,
+     "That's exactly the forward question."
+    ]
+   ],
+   "end": 905.728
+  },
+  {
+   "start": 906.478,
+   "sents": [
+    [
+     906.478,
+     910.318,
+     "Three: simulate many paths and take a histogram of where they end."
+    ],
+    [
+     910.598,
+     913.414,
+     "Valid, and often what risk systems really do."
+    ],
+    [
+     913.694,
+     917.513,
+     "But it's noisier and slower to settle, so check you ran enough paths."
+    ]
+   ],
+   "end": 917.513
+  },
+  {
+   "start": 918.263,
+   "sents": [
+    [
+     918.263,
+     921.313,
+     "Four: read the distribution off the pricer's grid."
+    ],
+    [
+     921.593,
+     922.383,
+     "Bad."
+    ],
+    [
+     922.663,
+     926.865,
+     "Those are option values, not probabilities, and they don't add up to one."
+    ]
+   ],
+   "end": 926.865
+  },
+  {
+   "start": 928.165,
+   "sents": [
+    [
+     928.165,
+     930.384,
+     "The idea began in finance."
+    ],
+    [
+     930.664,
+     937.064,
+     "Bachelier's 1900 thesis on Paris bond prices already had probability spreading like heat."
+    ]
+   ],
+   "end": 937.064
+  },
+  {
+   "start": 937.814,
+   "sents": [
+    [
+     937.814,
+     944.747,
+     "In 1978, Breeden and Litzenberger showed that option prices contain the market's own distribution."
+    ],
+    [
+     945.027,
+     948.931,
+     "It's the second derivative of the call price with respect to the strike."
+    ]
+   ],
+   "end": 948.931
+  },
+  {
+   "start": 949.681,
+   "sents": [
+    [
+     949.681,
+     954.844,
+     "In 1994, Dupire wrote the forward equation in strikes and maturities."
+    ],
+    [
+     955.124,
+     960.009,
+     "That gives the one local volatility model that matches every quoted plain option."
+    ]
+   ],
+   "end": 960.009
+  },
+  {
+   "start": 960.759,
+   "sents": [
+    [
+     960.759,
+     966.69,
+     "So calibration runs forward: one forward solve prices every strike and every maturity at once."
+    ],
+    [
+     966.97,
+     969.957,
+     "Pricing a single exotic option runs backward."
+    ]
+   ],
+   "end": 969.957
+  },
+  {
+   "start": 971.257,
+   "sents": [
+    [
+     971.257,
+     977.529,
+     "In practice, only a few models have a neat formula for the density: GBM, Ornstein-Uhlenbeck, and CIR."
+    ],
+    [
+     977.809,
+     981.969,
+     "Everything else is solved on a computer, or replaced by simulation."
+    ]
+   ],
+   "end": 981.969
+  },
+  {
+   "start": 982.719,
+   "sents": [
+    [
+     982.719,
+     989.353,
+     "A histogram of simulated paths is a Monte Carlo estimate of p, without ever writing the equation down."
+    ],
+    [
+     989.633,
+     991.895,
+     "That's what our very first picture was."
+    ]
+   ],
+   "end": 991.895
+  },
+  {
+   "start": 992.645,
+   "sents": [
+    [
+     992.645,
+     996.869,
+     "It shows up in risk systems projecting where a rate might be in N days."
+    ],
+    [
+     997.149,
+     1000.583,
+     "Before reusing any solver, check which direction it runs."
+    ],
+    [
+     1000.863,
+     1006.709,
+     "And models that talk of a potential, or a stationary distribution, borrow this equation from physics."
+    ]
+   ],
+   "end": 1006.709
+  },
+  {
+   "start": 1007.459,
+   "sents": [
+    [
+     1007.459,
+     1012.941,
+     "On our desk, the Expected Moves page draws each pair's expected-move cone forward from now."
+    ],
+    [
+     1013.221,
+     1014.928,
+     "That's a forward question."
+    ],
+    [
+     1015.208,
+     1017.811,
+     "It's a description tool, not a trade signal."
+    ]
+   ],
+   "end": 1017.811
+  },
+  {
+   "start": 1018.561,
+   "sents": [
+    [
+     1018.561,
+     1020.459,
+     "This is a concept lesson."
+    ],
+    [
+     1020.739,
+     1025.923,
+     "It cites no desk test, and our evidence ledger has none, so there's no verdict to report."
+    ]
+   ],
+   "end": 1025.923
+  },
+  {
+   "start": 1027.223,
+   "sents": [
+    [
+     1027.223,
+     1028.418,
+     "Four traps."
+    ],
+    [
+     1028.698,
+     1031.919,
+     "The biggest by far is mixing up forward and backward."
+    ],
+    [
+     1032.199,
+     1037.725,
+     "Same mu, same sigma, similar-looking equations, so tie every question to its direction."
+    ]
+   ],
+   "end": 1037.725
+  },
+  {
+   "start": 1038.475,
+   "sents": [
+    [
+     1038.475,
+     1041.227,
+     "Two: thinking the equation itself is random."
+    ],
+    [
+     1041.507,
+     1042.637,
+     "It isn't."
+    ],
+    [
+     1042.917,
+     1045.669,
+     "The randomness is already in the shape of p."
+    ],
+    [
+     1045.949,
+     1051.923,
+     "An equation where the evolving thing has its own noise term is a stochastic PDE, the next lesson."
+    ]
+   ],
+   "end": 1051.923
+  },
+  {
+   "start": 1052.673,
+   "sents": [
+    [
+     1052.673,
+     1054.849,
+     "Three: expecting a neat formula."
+    ],
+    [
+     1055.129,
+     1059.203,
+     "GBM, Ornstein-Uhlenbeck and CIR are the special cases."
+    ],
+    [
+     1059.483,
+     1063.515,
+     "Most models still obey the equation, but need a computer to solve it."
+    ]
+   ],
+   "end": 1063.515
+  },
+  {
+   "start": 1064.265,
+   "sents": [
+    [
+     1064.265,
+     1066.377,
+     "Four: forgetting well-posedness."
+    ],
+    [
+     1066.657,
+     1072.609,
+     "If the random equation has no unique solution, there's no density p for Fokker-Planck to describe."
+    ]
+   ],
+   "end": 1072.609
+  },
+  {
+   "start": 1073.909,
+   "sents": [
+    [
+     1073.909,
+     1075.061,
+     "To recap."
+    ],
+    [
+     1075.341,
+     1080.056,
+     "The Fokker-Planck equation is the rule for how a density changes over time."
+    ],
+    [
+     1080.336,
+     1085.285,
+     "Drift shifts it, diffusion spreads it, and no noise is left in the equation itself."
+    ]
+   ],
+   "end": 1085.285
+  },
+  {
+   "start": 1086.035,
+   "sents": [
+    [
+     1086.035,
+     1088.019,
+     "It comes from Itô's lemma."
+    ],
+    [
+     1088.299,
+     1093.462,
+     "Average out the noise, write it as an integral, and move the derivatives onto p by parts."
+    ],
+    [
+     1093.742,
+     1096.473,
+     "That makes it the adjoint of the generator."
+    ]
+   ],
+   "end": 1096.473
+  },
+  {
+   "start": 1097.223,
+   "sents": [
+    [
+     1097.223,
+     1100.785,
+     "And it runs forward, from a known start to the whole distribution."
+    ],
+    [
+     1101.065,
+     1104.905,
+     "Its twin runs backward, from a known payoff to one price today."
+    ],
+    [
+     1105.185,
+     1108.279,
+     "Black-Scholes is that backward twin, plus discounting."
+    ]
+   ],
+   "end": 1108.279
+  },
+  {
+   "start": 1109.029,
+   "sents": [
+    [
+     1109.029,
+     1113.637,
+     "The full lesson has every step of the GBM check, and more practice numbers."
+    ],
+    [
+     1113.917,
+     1115.346,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1115.346
+  }
+ ]
+}
