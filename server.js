@@ -5257,10 +5257,18 @@ async function _deskTrial(date, n, job) {
   // runs are kept in KV, each run checkpoints its stages like the morning run, and a restart picks the trial up (see the boot hook below).
   let runs = [];
   try { const raw = await kv.get(_DT_PART_KEY(date)); const p = raw ? JSON.parse(raw) : null; if (p?.n === n && Array.isArray(p.runs)) runs = p.runs; } catch { runs = []; }
+  // a saved trial with a failed run: keep its good runs and run only what is missing (30 Nov: "only 1 of 2 runs finished")
+  if (!runs.length && !job.fresh) {
+    try { const raw = await kv.get(_DT_KEY(date)); const t = raw ? JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')) : null; runs = (t?.runs ?? []).filter(r => r.headOk).slice(0, n); } catch { runs = []; }
+  }
   for (let i = runs.length; i < n; i++) {
     job.stage = `run ${i + 1} of ${n}`;
     const checkpoint = await _drCheckpoint(date, `desk_trial_ckpt_${date}_${i}`);
-    const run = await _runDesk({ checkpoint,
+    let run = null;
+    // a failed Head (or failed stages) is asked once more: the checkpoint keeps every stage that succeeded, so only the failures are paid again
+    for (let attempt = 0; attempt < 2 && !run?.head?.ok; attempt++) {
+    if (attempt) job.stage = `run ${i + 1} of ${n}: retrying what failed`;
+    run = await _runDesk({ checkpoint,
       pack, roles, ledger: _DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
       bookRisk: _bkrDraftRead, exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4), styleExamples: [],
       parseJson: (txt, label) => _parseModelJson(txt, label),
@@ -5270,8 +5278,9 @@ async function _deskTrial(date, n, job) {
       },
       onProgress: p => { job.stage = `run ${i + 1} of ${n}: ${p.label ?? p.stage}`; },
     });
+    }
     const slim = b => (b ? { currencies: b.currencies, instruments: Object.fromEntries(Object.entries(b.instruments ?? {}).map(([k, c]) => [k, { rating: c.rating, size: c.size ?? null, conviction: c.conviction, why: c.why }])), headline: b.headline } : null);
-    runs.push({ finishedAt: run.finishedAt, headOk: !!run.head?.ok, book: slim(run.head?.book), control: slim(run.control?.book), usage: run.usage, calls: run.calls, resumedStages: checkpoint.found });
+    runs.push({ finishedAt: run.finishedAt, headOk: !!run.head?.ok, headErrors: (run.head?.errors ?? []).slice(0, 4).map(e => String(e).slice(0, 300)), failedStages: [...(run.failed ?? []), ...(run.debate?.failed ?? [])].slice(0, 12), book: slim(run.head?.book), control: slim(run.control?.book), usage: run.usage, calls: run.calls, resumedStages: checkpoint.found });
     await kv.put(_DT_PART_KEY(date), JSON.stringify({ n, runs })).catch(e => console.warn('[desk-trial] partial save failed:', e.message));
     await checkpoint.clear();
   }
@@ -5284,7 +5293,7 @@ async function _deskTrial(date, n, job) {
   return out;
 }
 function _dtStart(date, n, { resumes = 0, fresh = false } = {}) {
-  const job = _dtJob = { status: 'running', date, n, stage: resumes ? 'resuming after a server restart' : 'starting', startedAt: Date.now(), finishedAt: null, error: null, summary: null, resumes };
+  const job = _dtJob = { status: 'running', date, n, fresh, stage: resumes ? 'resuming after a server restart' : 'starting', startedAt: Date.now(), finishedAt: null, error: null, summary: null, resumes };
   (async () => {
     if (fresh) await kv.del(_DT_PART_KEY(date)).catch(() => {});
     await kv.put(_DT_JOB_KV, JSON.stringify({ status: 'running', date, n, resumes })).catch(() => {});

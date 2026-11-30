@@ -295,9 +295,12 @@ async function trialShow(date) {
   if (j?.status === 'running' && j.date === date) { $('out').innerHTML = `<div class="panel running"><div class="big">Consistency test on ${esc(date)}: ${esc(j.stage)}</div><div class="bar"><i></i></div><div class="muted">Two full runs, about 20-40 minutes. You can leave this page.</div></div>`; setTimeout(() => trialShow(date), 10000); return; }
   if (j?.status === 'error' && j.date === date) { $('out').innerHTML = `<div class="panel fail">The consistency test failed: ${esc(j.error)}</div>`; return; }
   const tr = t.trial; if (!tr) { $('out').innerHTML = '<div class="panel">No consistency test saved for this day.</div>'; return; }
-  const rows = (tr.compare?.currencies?.rows ?? []).map(r => `<tr><td>${esc(r.name)}</td><td>${sgn(r.a)}</td><td>${sgn(r.b)}</td><td>${r.sameSide ? 'same side' : r.opposite ? '<b>opposite</b>' : 'one at 0'}</td></tr>`).join('');
+  const bad = (tr.runs ?? []).map((r, i) => (r.headOk ? '' : `<p class="fail">Run ${i + 1} did not finish: ${esc((r.headErrors ?? []).join('; ') || 'the Head of Desk failed')}${(r.failedStages ?? []).length ? ` (stages that failed: ${esc(r.failedStages.join(', '))})` : ''}. Press Consistency test again: the finished run is kept and only the missing one runs.</p>`)).join('');
+  const one = !tr.compare ? (tr.runs ?? []).find(r => r.headOk) : null;
+  const oneRows = one ? Object.entries(one.book?.currencies ?? {}).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${sgn(v?.bias)}</td><td>–</td><td></td></tr>`).join('') : '';
+  const rows = oneRows + (tr.compare?.currencies?.rows ?? []).map(r => `<tr><td>${esc(r.name)}</td><td>${sgn(r.a)}</td><td>${sgn(r.b)}</td><td>${r.sameSide ? 'same side' : r.opposite ? '<b>opposite</b>' : 'one at 0'}</td></tr>`).join('');
   const cards = (tr.compare?.cards?.rows ?? []).map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.a)}</td><td>${esc(r.b)}</td><td>${r.opposite ? '<b>opposite</b>' : 'one flat'}</td></tr>`).join('');
-  $('out').innerHTML = `<div class="panel"><div class="big">Consistency test · ${esc(tr.date)}</div><p>${esc(tr.summary)}</p>${tr.compareControl ? `<p class="muted">Single-prompt control, same test: ${esc(tr.compareControl.currencies.sameSide)} of ${esc(tr.compareControl.currencies.n)} currencies on the same side; ${esc(tr.compareControl.cards.sameSide)} of ${esc(tr.compareControl.cards.n)} cards in the same direction.</p>` : ''}
+  $('out').innerHTML = `<div class="panel"><div class="big">Consistency test · ${esc(tr.date)}</div><p>${esc(tr.summary)}</p>${bad}${tr.compareControl ? `<p class="muted">Single-prompt control, same test: ${esc(tr.compareControl.currencies.sameSide)} of ${esc(tr.compareControl.currencies.n)} currencies on the same side; ${esc(tr.compareControl.cards.sameSide)} of ${esc(tr.compareControl.cards.n)} cards in the same direction.</p>` : ''}
 <h3>Currency biases, run 1 vs run 2</h3><table><tr><th>Currency</th><th>Run 1</th><th>Run 2</th><th></th></tr>${rows}</table>
 ${cards ? `<h3>Cards whose direction differed</h3><table><tr><th>Market</th><th>Run 1</th><th>Run 2</th><th></th></tr>${cards}</table>` : ''}
 <p class="muted">Same saved pack both times (built ${esc(tr.packBuiltAt)}), no yesterday's book and no engines, so only the model differs. ${esc(tr.rolesNote)}.</p></div>`;
@@ -306,9 +309,11 @@ $('trial').addEventListener('click', async () => {
   const date = $('day').value || null;
   if (!date) return;
   const t = await getJson(`/api/desk-run/trial?date=${date}`).catch(() => null);
-  if (t?.trial && !confirm(`A consistency test for ${date} is already saved. Run it again (two full runs, about $3-4)?`)) return trialShow(date);
+  const partialOk = t?.trial && (t.trial.runs ?? []).filter(r => r.headOk).length < 2;
+  if (partialOk && !confirm(`The ${date} test has a run that did not finish. Run only the missing one (about $2)?`)) return trialShow(date);
+  if (t?.trial && !partialOk && !confirm(`A consistency test for ${date} is already saved. Run it again (two full runs, about $3-4)?`)) return trialShow(date);
   if (!t?.trial && !confirm(`Run the desk twice on ${date}'s saved pack and compare? Two full runs, about $3-4.`)) return;
-  const r = await getJson(`/api/desk-run/trial?date=${date}&n=2`, { method: 'POST' }).catch(e => ({ ok: false, error: e.message }));
+  const r = await getJson(`/api/desk-run/trial?date=${date}&n=2${t?.trial && !partialOk ? '&fresh=1' : ''}`, { method: 'POST' }).catch(e => ({ ok: false, error: e.message }));
   if (!r.ok && !r.job) { $('out').innerHTML = `<div class="panel fail">${esc(r.error)}</div>`; return; }
   trialShow(date);
 });
