@@ -1,0 +1,1776 @@
+{
+ "slug": "hedging-with-options",
+ "hash": "ba77fb47",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1134.29,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.629,
+     "You don't insure your house because you expect a fire."
+    ],
+    [
+     5.909,
+     10.965,
+     "You pay a small, known amount each year, so that one ruinous outcome stops being ruinous."
+    ]
+   ],
+   "end": 10.965
+  },
+  {
+   "start": 11.715,
+   "sents": [
+    [
+     11.715,
+     16.025,
+     "Most years the policy wastes your money, and nobody calls that a mistake."
+    ],
+    [
+     16.305,
+     18.289,
+     "A hedge works the same way."
+    ],
+    [
+     18.569,
+     22.814,
+     "You already own something, or owe something, and you're buying a better worst case."
+    ],
+    [
+     23.094,
+     24.822,
+     "You are not forecasting."
+    ]
+   ],
+   "end": 24.822
+  },
+  {
+   "start": 25.572,
+   "sents": [
+    [
+     25.572,
+     32.143,
+     "Options are the natural tool, because they pay only when the bad thing happens and leave the good outcome mostly open."
+    ],
+    [
+     32.423,
+     36.924,
+     "Selling the asset also removes the risk, but it removes the benefit too."
+    ]
+   ],
+   "end": 36.924
+  },
+  {
+   "start": 37.674,
+   "sents": [
+    [
+     37.674,
+     41.066,
+     "The class on the four option positions covers the basics."
+    ],
+    [
+     41.346,
+     45.911,
+     "Here we mostly need one: a put, the right to sell at a fixed price, called the strike."
+    ]
+   ],
+   "end": 45.911
+  },
+  {
+   "start": 47.211,
+   "sents": [
+    [
+     47.211,
+     50.027,
+     "The same house shows every trap in this lesson."
+    ],
+    [
+     50.307,
+     54.915,
+     "A policy with a big excess is cheap, but pays little in a small disaster."
+    ],
+    [
+     55.195,
+     58.481,
+     "Premium is a certain loss, and you can pay too much of it."
+    ]
+   ],
+   "end": 58.481
+  },
+  {
+   "start": 59.231,
+   "sents": [
+    [
+     59.231,
+     64.457,
+     "A policy that excludes flood is cheaper still, but silent exactly when the worst happens."
+    ],
+    [
+     64.737,
+     66.743,
+     "That's a hole you didn't look for."
+    ]
+   ],
+   "end": 66.743
+  },
+  {
+   "start": 67.493,
+   "sents": [
+    [
+     67.493,
+     72.079,
+     "Insure the neighbour's house instead of yours, and it may not pay when yours burns."
+    ],
+    [
+     72.359,
+     76.285,
+     "And a policy bought while the house is already burning costs the most."
+    ]
+   ],
+   "end": 76.285
+  },
+  {
+   "start": 77.035,
+   "sents": [
+    [
+     77.035,
+     79.637,
+     "The failures are rarely in the arithmetic."
+    ],
+    [
+     79.917,
+     81.304,
+     "They're these four."
+    ]
+   ],
+   "end": 81.304
+  },
+  {
+   "start": 82.604,
+   "sents": [
+    [
+     82.604,
+     85.036,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     85.316,
+     87.236,
+     "Start with the shares alone."
+    ],
+    [
+     87.516,
+     89.948,
+     "You bought at S nought, today's price."
+    ],
+    [
+     90.228,
+     92.553,
+     "At expiry they're worth S T."
+    ],
+    [
+     92.833,
+     96.481,
+     "Profit is the difference, and it falls one for one with the market."
+    ]
+   ],
+   "end": 96.481
+  },
+  {
+   "start": 97.231,
+   "sents": [
+    [
+     97.231,
+     98.447,
+     "Add the put."
+    ],
+    [
+     98.727,
+     104.445,
+     "It pays the strike, K, minus the price, whenever the shares end below the strike, and nothing otherwise."
+    ],
+    [
+     104.725,
+     108.394,
+     "So below K, every point the shares lose, the put gives back."
+    ]
+   ],
+   "end": 108.394
+  },
+  {
+   "start": 109.144,
+   "sents": [
+    [
+     109.144,
+     111.896,
+     "Then subtract the premium, P, paid today."
+    ],
+    [
+     112.176,
+     117.509,
+     "It's the one cost you can't avoid, and it shifts the whole line down by the same amount everywhere."
+    ]
+   ],
+   "end": 117.509
+  },
+  {
+   "start": 118.259,
+   "sents": [
+    [
+     118.259,
+     120.457,
+     "Below the strike the profit gets stuck."
+    ],
+    [
+     120.737,
+     124.065,
+     "It can't go lower than K minus S nought minus P."
+    ],
+    [
+     124.345,
+     128.419,
+     "That's the floor, and it's fixed the day you buy, whatever the market does next."
+    ]
+   ],
+   "end": 128.419
+  },
+  {
+   "start": 129.719,
+   "sents": [
+    [
+     129.719,
+     131.362,
+     "The lesson's numbers."
+    ],
+    [
+     131.642,
+     138.234,
+     "A fund at 100, a six-month put struck at 95, 4 percent interest and 20 percent volatility."
+    ],
+    [
+     138.514,
+     141.522,
+     "Black-Scholes prices the put at 2.68."
+    ]
+   ],
+   "end": 141.522
+  },
+  {
+   "start": 142.272,
+   "sents": [
+    [
+     142.272,
+     153.493,
+     "So the floor is 95 minus 100 minus 2.68: a worst case of 7.68, about 7.68 percent of the position, however far the market falls."
+    ]
+   ],
+   "end": 153.493
+  },
+  {
+   "start": 154.243,
+   "sents": [
+    [
+     154.243,
+     157.465,
+     "Breakeven is 100 plus 2.68."
+    ],
+    [
+     157.745,
+     162.886,
+     "The shares must reach 102.68 before the hedged position is ahead."
+    ],
+    [
+     163.166,
+     165.321,
+     "Above that, you keep every gain."
+    ]
+   ],
+   "end": 165.321
+  },
+  {
+   "start": 166.071,
+   "sents": [
+    [
+     166.071,
+     168.396,
+     "Now one from the lesson's self-test."
+    ],
+    [
+     168.676,
+     172.409,
+     "You own a share at 100 and buy a 90 put for 3."
+    ],
+    [
+     172.689,
+     175.74,
+     "What's the most you can lose, and where do you break even?"
+    ],
+    [
+     176.02,
+     177.641,
+     "Pause and decide."
+    ]
+   ],
+   "end": 177.641,
+   "ask": {
+    "q": "Share at 100, a 90 put for 3. Worst case? Breakeven?",
+    "at": 177.641,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 186.391,
+   "sents": [
+    [
+     186.391,
+     188.525,
+     "A loss of 13, not 10."
+    ],
+    [
+     188.805,
+     192.218,
+     "The gap to the strike is 10, and the premium sits on top."
+    ],
+    [
+     192.498,
+     194.994,
+     "You break even at 103."
+    ],
+    [
+     195.274,
+     197.599,
+     "The floor is never just the strike."
+    ]
+   ],
+   "end": 197.599
+  },
+  {
+   "start": 198.899,
+   "sents": [
+    [
+     198.899,
+     201.779,
+     "2.68 for six months is a lot."
+    ],
+    [
+     202.059,
+     205.707,
+     "Repeated every six months, that's over 5 percent a year."
+    ],
+    [
+     205.987,
+     209.294,
+     "The only way to make it cheaper is to add a leg you sell."
+    ]
+   ],
+   "end": 209.294
+  },
+  {
+   "start": 210.044,
+   "sents": [
+    [
+     210.044,
+     211.665,
+     "First, the put spread."
+    ],
+    [
+     211.945,
+     216.511,
+     "Keep the 95 put, and sell an 85 put, worth 0.60."
+    ],
+    [
+     216.791,
+     218.945,
+     "Net cost, 2.08."
+    ],
+    [
+     219.225,
+     223.663,
+     "Between 95 and 85 the loss is capped at 7.08."
+    ]
+   ],
+   "end": 223.663
+  },
+  {
+   "start": 224.413,
+   "sents": [
+    [
+     224.413,
+     229.383,
+     "But below 85, the put you sold cancels the one you bought, and the loss grows again."
+    ],
+    [
+     229.663,
+     232.885,
+     "A crash to 70 costs 22.08."
+    ],
+    [
+     233.165,
+     237.154,
+     "That's the flood exclusion: cover stops exactly where it hurts most."
+    ]
+   ],
+   "end": 237.154
+  },
+  {
+   "start": 238.454,
+   "sents": [
+    [
+     238.454,
+     239.905,
+     "Second, the collar."
+    ],
+    [
+     240.185,
+     244.345,
+     "Keep the 95 put, and sell a call at 110 instead."
+    ],
+    [
+     244.625,
+     250.747,
+     "Selling that right to buy earns 2.76, so the net is a tiny credit of 0.08."
+    ]
+   ],
+   "end": 250.747
+  },
+  {
+   "start": 251.497,
+   "sents": [
+    [
+     251.497,
+     256.191,
+     "The worst case is a loss of 4.92, the best crash outcome of the three."
+    ],
+    [
+     256.471,
+     260.823,
+     "But above 110 the call you sold takes back every extra point."
+    ],
+    [
+     261.103,
+     263.364,
+     "Gains stop at 10.08."
+    ],
+    [
+     263.644,
+     265.884,
+     "The hole is now above the market."
+    ]
+   ],
+   "end": 265.884
+  },
+  {
+   "start": 266.634,
+   "sents": [
+    [
+     266.634,
+     268.191,
+     "Self-test time."
+    ],
+    [
+     268.471,
+     271.181,
+     "A collar is advertised as zero cost."
+    ],
+    [
+     271.461,
+     273.402,
+     "What has been paid instead?"
+    ],
+    [
+     273.682,
+     275.303,
+     "Pause and decide."
+    ]
+   ],
+   "end": 275.303,
+   "ask": {
+    "q": "A collar is advertised as \"zero cost\". What has been paid instead?",
+    "at": 275.303,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 284.053,
+   "sents": [
+    [
+     284.053,
+     285.824,
+     "Gains above the cap."
+    ],
+    [
+     286.104,
+     289.475,
+     "The premium hasn't vanished, it's been swapped for the upside."
+    ],
+    [
+     289.755,
+     296.539,
+     "And real puts trade at a higher volatility than calls, called skew, so a real collar needs a lower cap or a small payment."
+    ]
+   ],
+   "end": 296.539
+  },
+  {
+   "start": 297.289,
+   "sents": [
+    [
+     297.289,
+     300.659,
+     "The habit to keep: when a hedge looks cheap, ask where the hole is."
+    ]
+   ],
+   "end": 300.659
+  },
+  {
+   "start": 301.959,
+   "sents": [
+    [
+     301.959,
+     303.602,
+     "Another way to see it."
+    ],
+    [
+     303.882,
+     311.157,
+     "Put-call parity, from the covered-call class, says a call minus a put equals the share minus the cash that grows to the strike."
+    ]
+   ],
+   "end": 311.157
+  },
+  {
+   "start": 311.907,
+   "sents": [
+    [
+     311.907,
+     315.747,
+     "Rearrange, and a share plus a put equals a call plus cash."
+    ],
+    [
+     316.027,
+     319.141,
+     "A protective put is a long call in disguise."
+    ]
+   ],
+   "end": 319.141
+  },
+  {
+   "start": 319.891,
+   "sents": [
+    [
+     319.891,
+     323.475,
+     "By the same reshuffle, a collar is a call spread plus cash."
+    ],
+    [
+     323.755,
+     326.251,
+     "The four positions are the only bricks."
+    ],
+    [
+     326.531,
+     328.729,
+     "Every hedge is a stack of them."
+    ]
+   ],
+   "end": 328.729
+  },
+  {
+   "start": 330.029,
+   "sents": [
+    [
+     330.029,
+     332.567,
+     "2.68 is a model price."
+    ],
+    [
+     332.847,
+     336.794,
+     "In a real market you pay the ask, the seller's price, plus commission."
+    ],
+    [
+     337.074,
+     343.559,
+     "Say the put trades at 2.66 to 2.70, and commission is 65 cents a contract."
+    ]
+   ],
+   "end": 343.559
+  },
+  {
+   "start": 344.309,
+   "sents": [
+    [
+     344.309,
+     352.267,
+     "On ten contracts that's $2,706.50, and the true floor becomes a loss of 7.71 percent."
+    ],
+    [
+     352.547,
+     354.424,
+     "Small for a liquid fund."
+    ],
+    [
+     354.704,
+     358.523,
+     "For a thinly traded option, the spread alone can eat the protection."
+    ]
+   ],
+   "end": 358.523
+  },
+  {
+   "start": 359.273,
+   "sents": [
+    [
+     359.273,
+     361.193,
+     "The bigger driver is fear."
+    ],
+    [
+     361.473,
+     366.998,
+     "The premium comes from implied volatility, the market's view of how far the price might move."
+    ],
+    [
+     367.278,
+     372.803,
+     "If it jumped from 20 percent to 30, the same put would cost 5.17 percent."
+    ]
+   ],
+   "end": 372.803
+  },
+  {
+   "start": 373.553,
+   "sents": [
+    [
+     373.553,
+     378.14,
+     "Volatility rose by half, and the premium rose by 93 percent."
+    ],
+    [
+     378.42,
+     383.561,
+     "A put below the market gains more than proportionally when a big fall starts to look likelier."
+    ]
+   ],
+   "end": 383.561
+  },
+  {
+   "start": 384.861,
+   "sents": [
+    [
+     384.861,
+     387.037,
+     "A real-world job from the lesson."
+    ],
+    [
+     387.317,
+     392.267,
+     "A risk limit says the position may not lose more than 8 percent over the next six months."
+    ],
+    [
+     392.547,
+     394.36,
+     "Which hedge keeps within it?"
+    ]
+   ],
+   "end": 394.36
+  },
+  {
+   "start": 395.11,
+   "sents": [
+    [
+     395.11,
+     399.611,
+     "The 95 put: worst case 7.68 percent, within the limit."
+    ],
+    [
+     399.891,
+     404.862,
+     "A 94 put is cheaper, but its worst case is 8.37, which breaks it."
+    ]
+   ],
+   "end": 404.862
+  },
+  {
+   "start": 405.612,
+   "sents": [
+    [
+     405.612,
+     409.879,
+     "The put spread: 7.08 percent, but only above 85."
+    ],
+    [
+     410.159,
+     413.359,
+     "At 70 the loss is 22.08."
+    ],
+    [
+     413.639,
+     416.86,
+     "It fails in the very scenario the limit exists for."
+    ],
+    [
+     417.14,
+     421.449,
+     "The collar: worst 4.92, with gains capped at 10.08."
+    ]
+   ],
+   "end": 421.449
+  },
+  {
+   "start": 422.199,
+   "sents": [
+    [
+     422.199,
+     427.17,
+     "A limit is about the worst case, so judge a structure by its worst case, not its premium."
+    ],
+    [
+     427.45,
+     432.527,
+     "Paying 2.68 or giving up gains beyond 10 is then a choice, not a rule."
+    ]
+   ],
+   "end": 432.527
+  },
+  {
+   "start": 433.827,
+   "sents": [
+    [
+     433.827,
+     438.009,
+     "A hedge has two more dials: how much it covers, and how often you pay."
+    ],
+    [
+     438.289,
+     442.299,
+     "Hedge the exact shares the option is written on, and it's one for one."
+    ],
+    [
+     442.579,
+     446.419,
+     "Hedge a portfolio with an index option, and you scale by beta."
+    ]
+   ],
+   "end": 446.419
+  },
+  {
+   "start": 447.169,
+   "sents": [
+    [
+     447.169,
+     452.161,
+     "Beta is how much your portfolio tends to move for each 1 percent in the index."
+    ],
+    [
+     452.441,
+     455.044,
+     "1.2 means 1.2 percent."
+    ],
+    [
+     455.324,
+     457.628,
+     "V is the value you're protecting."
+    ],
+    [
+     457.908,
+     461.705,
+     "Index level times the multiplier is one contract's size."
+    ]
+   ],
+   "end": 461.705
+  },
+  {
+   "start": 462.455,
+   "sents": [
+    [
+     462.455,
+     467.959,
+     "$2m at beta 1.2, index at 5,000, 100 dollars a point."
+    ],
+    [
+     468.239,
+     474.042,
+     "That's 2.4 million divided by half a million: 4.8 contracts, rounded to 5."
+    ]
+   ],
+   "end": 474.042
+  },
+  {
+   "start": 474.792,
+   "sents": [
+    [
+     474.792,
+     476.776,
+     "Your turn, from the self-test."
+    ],
+    [
+     477.056,
+     483.392,
+     "A $3m portfolio, beta 0.9, the index at 4,000, multiplier 100."
+    ],
+    [
+     483.672,
+     485.272,
+     "How many contracts?"
+    ],
+    [
+     485.552,
+     487.237,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 487.237,
+   "ask": {
+    "q": "$3m portfolio, beta 0.9, index 4,000, multiplier 100. How many contracts?",
+    "at": 487.237,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 496.537,
+   "sents": [
+    [
+     496.537,
+     502.532,
+     "2.7 million over 400 thousand is 6.75, so 7 contracts."
+    ],
+    [
+     502.812,
+     505.991,
+     "But even sized exactly, something is left over."
+    ]
+   ],
+   "end": 505.991
+  },
+  {
+   "start": 506.741,
+   "sents": [
+    [
+     506.741,
+     511.477,
+     "Beta comes from correlation, rho, times the ratio of the two volatilities."
+    ],
+    [
+     511.757,
+     515.575,
+     "The share of your risk a perfect hedge can remove is rho squared."
+    ]
+   ],
+   "end": 515.575
+  },
+  {
+   "start": 516.325,
+   "sents": [
+    [
+     516.325,
+     523.131,
+     "At a correlation of 0.8, the hedge removes 64 percent of the variance, and 36 percent stays."
+    ],
+    [
+     523.411,
+     526.611,
+     "That's basis risk: your holdings are not the index."
+    ]
+   ],
+   "end": 526.611
+  },
+  {
+   "start": 527.361,
+   "sents": [
+    [
+     527.361,
+     536.065,
+     "In the lesson's example, if the index falls 20 percent and your shares fall 24, as beta says, the hedged loss is 8.60 percent."
+    ],
+    [
+     536.345,
+     542.553,
+     "If your shares fall 24 while the index falls only 10, the loss is 21.10 percent."
+    ],
+    [
+     542.833,
+     546.203,
+     "The hedge worked as designed and covered about a quarter."
+    ]
+   ],
+   "end": 546.203
+  },
+  {
+   "start": 547.503,
+   "sents": [
+    [
+     547.503,
+     549.914,
+     "The second dial is how often you pay."
+    ],
+    [
+     550.194,
+     557.298,
+     "Here's what a 95 put costs per year at 20 percent volatility, if you keep re-buying it and the market goes nowhere."
+    ]
+   ],
+   "end": 557.298
+  },
+  {
+   "start": 558.048,
+   "sents": [
+    [
+     558.048,
+     561.077,
+     "Shorter hedges are cheaper each time, but not per year."
+    ],
+    [
+     561.357,
+     567.011,
+     "A one-month put costs 0.52 percent, but twelve of them add up to 6.22."
+    ],
+    [
+     567.291,
+     569.829,
+     "Like monthly phone-screen insurance."
+    ]
+   ],
+   "end": 569.829
+  },
+  {
+   "start": 570.579,
+   "sents": [
+    [
+     570.579,
+     575.401,
+     "That cost is the decay you pay for being protected, the theta from the theta class."
+    ],
+    [
+     575.681,
+     579.158,
+     "About $9.73 a day on 1,000 shares."
+    ]
+   ],
+   "end": 579.158
+  },
+  {
+   "start": 579.908,
+   "sents": [
+    [
+     579.908,
+     581.188,
+     "Turn it round."
+    ],
+    [
+     581.468,
+     585.884,
+     "A budget of 2 percent a year buys three-month puts struck near 89."
+    ],
+    [
+     586.164,
+     589.556,
+     "The budget decides how much disaster you can insure."
+    ]
+   ],
+   "end": 589.556
+  },
+  {
+   "start": 590.856,
+   "sents": [
+    [
+     590.856,
+     592.349,
+     "A different hedger."
+    ],
+    [
+     592.629,
+     596.256,
+     "A US importer owes 10 million euros in six months."
+    ],
+    [
+     596.536,
+     599.693,
+     "If the euro rises, the bill in dollars gets bigger."
+    ]
+   ],
+   "end": 599.693
+  },
+  {
+   "start": 600.443,
+   "sents": [
+    [
+     600.443,
+     603.878,
+     "Today a euro costs 1.0800 dollars."
+    ],
+    [
+     604.158,
+     608.766,
+     "The dollar interest rate is 4.5 percent, the euro rate 3 percent."
+    ],
+    [
+     609.046,
+     614.465,
+     "The simplest hedge is a forward: a deal today to swap on the payment date at a rate fixed now."
+    ],
+    [
+     614.745,
+     616.089,
+     "No premium."
+    ]
+   ],
+   "end": 616.089
+  },
+  {
+   "start": 616.839,
+   "sents": [
+    [
+     616.839,
+     623.537,
+     "The forward comes out at 1.0881, above today's rate, though nobody is forecasting the euro to rise."
+    ],
+    [
+     623.817,
+     624.671,
+     "Why?"
+    ],
+    [
+     624.951,
+     626.572,
+     "Pause and decide."
+    ]
+   ],
+   "end": 626.572,
+   "ask": {
+    "q": "Why is the forward rate (1.0881) above spot (1.0800) when nobody forecasts the euro to rise?",
+    "at": 626.572,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 635.322,
+   "sents": [
+    [
+     635.322,
+     637.455,
+     "Because dollar rates are higher."
+    ],
+    [
+     637.735,
+     642.343,
+     "Buy euros today and you'd earn 3 percent instead of 4.5 on dollars."
+    ],
+    [
+     642.623,
+     647.509,
+     "The 81.3 pips over spot pay for that gap: covered interest parity."
+    ],
+    [
+     647.789,
+     650.349,
+     "Interest, not a fee, and not a forecast."
+    ]
+   ],
+   "end": 650.349
+  },
+  {
+   "start": 651.649,
+   "sents": [
+    [
+     651.649,
+     653.313,
+     "A forward is firm."
+    ],
+    [
+     653.593,
+     663.726,
+     "If the euro falls to 1.00, the importer still pays 1.0881, an opportunity cost of $881,305."
+    ],
+    [
+     664.006,
+     668.657,
+     "And as an obligation, the bank may ask for collateral if the rate moves against it."
+    ]
+   ],
+   "end": 668.657
+  },
+  {
+   "start": 669.407,
+   "sents": [
+    [
+     669.407,
+     676.361,
+     "A currency option is priced by Black-Scholes with the euro rate standing in for a dividend, the Garman-Kohlhagen form."
+    ],
+    [
+     676.641,
+     680.396,
+     "The first piece is today's rate discounted at the euro rate."
+    ],
+    [
+     680.676,
+     683.833,
+     "The second is the strike discounted at the dollar rate."
+    ]
+   ],
+   "end": 683.833
+  },
+  {
+   "start": 684.583,
+   "sents": [
+    [
+     684.583,
+     691.581,
+     "At 8 percent volatility, a euro call struck at 1.10 costs 0.0188 dollars per euro."
+    ],
+    [
+     691.861,
+     700.202,
+     "That's 1.74 percent of the amount, or $187,776 on 10 million euros."
+    ]
+   ],
+   "end": 700.202
+  },
+  {
+   "start": 700.952,
+   "sents": [
+    [
+     700.952,
+     705.133,
+     "The rule of thumb: a forward for certainty, an option for contingency."
+    ]
+   ],
+   "end": 705.133
+  },
+  {
+   "start": 706.433,
+   "sents": [
+    [
+     706.433,
+     709.228,
+     "Here is the bill per euro at the payment date."
+    ],
+    [
+     709.508,
+     714.436,
+     "The forward is a flat line at 1.0881: no surprise either way."
+    ]
+   ],
+   "end": 714.436
+  },
+  {
+   "start": 715.186,
+   "sents": [
+    [
+     715.186,
+     722.183,
+     "The option pays the market rate below 1.10, and 1.10 above it, plus its premium either way."
+    ]
+   ],
+   "end": 722.183
+  },
+  {
+   "start": 722.933,
+   "sents": [
+    [
+     722.933,
+     728.523,
+     "Its worst case, 1.1188, is worse than the forward's 1.0881."
+    ],
+    [
+     728.803,
+     732.173,
+     "An out-of-the-money option is insurance with an excess."
+    ],
+    [
+     732.453,
+     736.549,
+     "What you get for that is the upside: if the euro falls, you buy it cheap."
+    ]
+   ],
+   "end": 736.549
+  },
+  {
+   "start": 737.299,
+   "sents": [
+    [
+     737.299,
+     740.094,
+     "Read every line against the dashed diagonal."
+    ],
+    [
+     740.374,
+     743.723,
+     "Below it, the structure saves money compared with no hedge."
+    ],
+    [
+     744.003,
+     745.625,
+     "Above it, it costs."
+    ]
+   ],
+   "end": 745.625
+  },
+  {
+   "start": 746.925,
+   "sents": [
+    [
+     746.925,
+     751.085,
+     "Companies often won't pay a premium, so they sell something to fund the option."
+    ],
+    [
+     751.365,
+     758.106,
+     "The zero-cost collar buys the 1.10 call and sells a euro put at 1.0769."
+    ],
+    [
+     758.386,
+     764.658,
+     "Protected above 1.10, but obliged to pay 1.0769 if the euro falls."
+    ],
+    [
+     764.938,
+     767.071,
+     "Almost all the benefit is sold."
+    ]
+   ],
+   "end": 767.071
+  },
+  {
+   "start": 767.821,
+   "sents": [
+    [
+     767.821,
+     775.651,
+     "The participating forward buys the same call, but sells the 1.10 put on only 61.8 percent of the amount."
+    ],
+    [
+     775.931,
+     779.237,
+     "So below 1.10 it keeps a share of the benefit."
+    ],
+    [
+     779.517,
+     783.059,
+     "At 1.00 it pays 1.0618."
+    ]
+   ],
+   "end": 783.059
+  },
+  {
+   "start": 783.809,
+   "sents": [
+    [
+     783.809,
+     786.945,
+     "Both cap the bad outcome and keep part of the good one."
+    ],
+    [
+     787.225,
+     788.782,
+     "Neither is free."
+    ],
+    [
+     789.062,
+     791.793,
+     "The premium was paid in benefit given up."
+    ]
+   ],
+   "end": 791.793
+  },
+  {
+   "start": 793.093,
+   "sents": [
+    [
+     793.093,
+     794.522,
+     "Last, the seagull."
+    ],
+    [
+     794.802,
+     803.122,
+     "Buy the 1.10 call, sell a 1.14 call, and sell a put at 1.0576, so the premiums net to zero."
+    ],
+    [
+     803.402,
+     805.685,
+     "Where does a seagull stop protecting?"
+    ],
+    [
+     805.965,
+     807.586,
+     "Pause and decide."
+    ]
+   ],
+   "end": 807.586,
+   "ask": {
+    "q": "Seagull: buy a 1.10 call, sell a 1.14 call and a 1.0576 put. Where does it stop protecting?",
+    "at": 807.586,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 816.336,
+   "sents": [
+    [
+     816.336,
+     820.432,
+     "It protects only between 1.10 and 1.14."
+    ],
+    [
+     820.712,
+     824.083,
+     "Above that, each extra cent costs the importer again."
+    ],
+    [
+     824.363,
+     827.499,
+     "At 1.20 it pays 1.16."
+    ],
+    [
+     827.779,
+     831.171,
+     "It's the only line that comes back up to meet the diagonal."
+    ],
+    [
+     831.451,
+     832.752,
+     "That's the hole."
+    ]
+   ],
+   "end": 832.752
+  },
+  {
+   "start": 833.502,
+   "sents": [
+    [
+     833.502,
+     839.497,
+     "The moves that frighten a treasurer, a very big jump in the euro, are exactly where a seagull stops covering."
+    ],
+    [
+     839.777,
+     841.355,
+     "Fair if you know it."
+    ],
+    [
+     841.635,
+     843.897,
+     "A trap if you bought it for the tail."
+    ]
+   ],
+   "end": 843.897
+  },
+  {
+   "start": 844.647,
+   "sents": [
+    [
+     844.647,
+     846.204,
+     "Two practical notes."
+    ],
+    [
+     846.484,
+     853.524,
+     "Firms often hedge only part of a forecast payment and add in steps, because a hedge on money that never arrives is a bet."
+    ],
+    [
+     853.804,
+     858.135,
+     "And accounting rules shape the choice, so the finance team belongs in the room."
+    ]
+   ],
+   "end": 858.135
+  },
+  {
+   "start": 859.435,
+   "sents": [
+    [
+     859.435,
+     862.315,
+     "Now proof that a hedge's price moves with fear."
+    ],
+    [
+     862.595,
+     874.008,
+     "On 19 February 2020 the S&P 500 closed at a record, and the VIX, the market's gauge of thirty-day implied volatility, closed at 14.38."
+    ],
+    [
+     874.288,
+     876.72,
+     "Protection was cheap, and few wanted it."
+    ]
+   ],
+   "end": 876.72
+  },
+  {
+   "start": 877.47,
+   "sents": [
+    [
+     877.47,
+     888.883,
+     "By 16 March the index was 29.5 percent below that peak, and the VIX closed at 82.69, the highest close in a series going back to 1990."
+    ]
+   ],
+   "end": 888.883
+  },
+  {
+   "start": 889.633,
+   "sents": [
+    [
+     889.633,
+     893.879,
+     "Price the same three-month put, 10 percent below the market, in each world."
+    ],
+    [
+     894.159,
+     899.321,
+     "At 15 percent volatility it costs 0.26 percent of the portfolio."
+    ],
+    [
+     899.601,
+     902.652,
+     "At 60 percent, 7.01 percent."
+    ],
+    [
+     902.932,
+     906.196,
+     "Same insurance, about 27 times the price."
+    ]
+   ],
+   "end": 906.196
+  },
+  {
+   "start": 906.946,
+   "sents": [
+    [
+     906.946,
+     918.893,
+     "The 60 is a round illustration, not 82.69, because the VIX measures thirty days and three-month options were priced lower: VIX3M closed at 67.70."
+    ]
+   ],
+   "end": 918.893
+  },
+  {
+   "start": 919.643,
+   "sents": [
+    [
+     919.643,
+     923.867,
+     "By 16 June the index was 31 percent above the March close."
+    ],
+    [
+     924.147,
+     927.325,
+     "A put bought at the panic price would have expired worthless."
+    ],
+    [
+     927.605,
+     931.381,
+     "Like umbrellas: a pound in the sunshine, ten pounds once it pours."
+    ]
+   ],
+   "end": 931.381
+  },
+  {
+   "start": 932.681,
+   "sents": [
+    [
+     932.681,
+     935.775,
+     "Stand in that moment, as the lesson's drill does."
+    ],
+    [
+     936.055,
+     943.308,
+     "A $10m portfolio tracking the S&P 500, unhedged, at the close on 16 March 2020."
+    ],
+    [
+     943.588,
+     945.892,
+     "The committee wants three months of cover."
+    ],
+    [
+     946.172,
+     948.924,
+     "Assume a flat 60 percent volatility."
+    ]
+   ],
+   "end": 948.924
+  },
+  {
+   "start": 949.674,
+   "sents": [
+    [
+     949.674,
+     953.962,
+     "At-the-money puts cost about 11.9 percent of the portfolio."
+    ],
+    [
+     954.242,
+     959.341,
+     "Puts 10 percent out cost about 7, for a worst case of about 17 percent more."
+    ]
+   ],
+   "end": 959.341
+  },
+  {
+   "start": 960.091,
+   "sents": [
+    [
+     960.091,
+     970.032,
+     "A collar, the 90 put and a sold 120 call, nets only about 1.6 percent, with a worst case of 11.6 more and gains capped at 20."
+    ],
+    [
+     970.312,
+     975.581,
+     "When volatility is dear, the leg you sell pays well too, though real skew would make it cost more."
+    ]
+   ],
+   "end": 975.581
+  },
+  {
+   "start": 976.331,
+   "sents": [
+    [
+     976.331,
+     979.361,
+     "Or wait for volatility to fall, fully exposed."
+    ],
+    [
+     979.641,
+     985.977,
+     "A week later the index was another 6.2 percent lower, the VIX still 61.59."
+    ],
+    [
+     986.257,
+     989.563,
+     "Hindsight favoured the unhedged, and that proves nothing."
+    ],
+    [
+     989.843,
+     993.79,
+     "A decision is graded on the prices and the mandate at the time."
+    ]
+   ],
+   "end": 993.79
+  },
+  {
+   "start": 995.09,
+   "sents": [
+    [
+     995.09,
+     1002.983,
+     "Treasurers hedge fixed currency bills mainly with forwards, and use options when the exposure is uncertain, like a bid that may not be won."
+    ],
+    [
+     1003.263,
+     1007.061,
+     "Fund managers use put spreads and collars around a known window."
+    ],
+    [
+     1007.341,
+     1010.029,
+     "Investors with one big holding use collars."
+    ]
+   ],
+   "end": 1010.029
+  },
+  {
+   "start": 1010.779,
+   "sents": [
+    [
+     1010.779,
+     1013.424,
+     "A hedge is also a position with Greeks."
+    ],
+    [
+     1013.704,
+     1018.163,
+     "A bought put gains when volatility jumps and bleeds when markets are calm."
+    ],
+    [
+     1018.443,
+     1021.301,
+     "That's why a hedge can look like a drag for years."
+    ]
+   ],
+   "end": 1021.301
+  },
+  {
+   "start": 1022.051,
+   "sents": [
+    [
+     1022.051,
+     1028.771,
+     "Options tend to be poor value right after a spike, or when the exposure is certain and a forward does it for no premium."
+    ],
+    [
+     1029.051,
+     1034.747,
+     "And always list the legs you're short: each sold leg has a tail where it behaves like the thing you hedged."
+    ]
+   ],
+   "end": 1034.747
+  },
+  {
+   "start": 1035.497,
+   "sents": [
+    [
+     1035.497,
+     1036.585,
+     "Why care?"
+    ],
+    [
+     1036.865,
+     1041.644,
+     "Hedging is where options earn their keep, and where they cost the most when used carelessly."
+    ],
+    [
+     1041.924,
+     1045.252,
+     "This lesson describes how hedges are built and priced."
+    ],
+    [
+     1045.532,
+     1049.393,
+     "It hasn't been tested here as a strategy, and none of it is advice."
+    ]
+   ],
+   "end": 1049.393
+  },
+  {
+   "start": 1050.693,
+   "sents": [
+    [
+     1050.693,
+     1057.264,
+     "A treasurer says: the option cost us $188,000 and expired unused, so it was a waste."
+    ],
+    [
+     1057.544,
+     1060.147,
+     "The premium bought a defined worst case."
+    ],
+    [
+     1060.427,
+     1064.864,
+     "The euro not rising is the outcome the hedge was meant to be wasted in."
+    ]
+   ],
+   "end": 1064.864
+  },
+  {
+   "start": 1065.614,
+   "sents": [
+    [
+     1065.614,
+     1071.523,
+     "Hedging a different date or thing: a one-month put against a six-month exposure leaves five months open."
+    ],
+    [
+     1071.803,
+     1074.363,
+     "Pricing a collar at flat volatility."
+    ],
+    [
+     1074.643,
+     1077.907,
+     "Hedging more than you have, which becomes a bet the other way."
+    ]
+   ],
+   "end": 1077.907
+  },
+  {
+   "start": 1078.657,
+   "sents": [
+    [
+     1078.657,
+     1081.196,
+     "And treating the strike as the loss limit."
+    ],
+    [
+     1081.476,
+     1086.575,
+     "The floor is the strike minus the premium, and with a put spread it stops at the lower strike."
+    ]
+   ],
+   "end": 1086.575
+  },
+  {
+   "start": 1087.875,
+   "sents": [
+    [
+     1087.875,
+     1089.091,
+     "Let's recap."
+    ],
+    [
+     1089.371,
+     1095.365,
+     "A hedge buys a better worst case for a certain cost, and on average it costs money, as insurance does."
+    ],
+    [
+     1095.645,
+     1099.613,
+     "The put's floor is the strike minus today's price minus the premium."
+    ]
+   ],
+   "end": 1099.613
+  },
+  {
+   "start": 1100.363,
+   "sents": [
+    [
+     1100.363,
+     1102.795,
+     "Every cheaper hedge is a different shape."
+    ],
+    [
+     1103.075,
+     1108.067,
+     "The put spread has a hole below, the collar a cap above, and the seagull is not tail cover."
+    ]
+   ],
+   "end": 1108.067
+  },
+  {
+   "start": 1108.817,
+   "sents": [
+    [
+     1108.817,
+     1111.655,
+     "Size by beta and expect basis risk."
+    ],
+    [
+     1111.935,
+     1114.836,
+     "Forward for certainty, option for contingency."
+    ],
+    [
+     1115.116,
+     1122.903,
+     "And set the budget in calm, because the same cover cost about 27 times as much after the March 2020 spike."
+    ]
+   ],
+   "end": 1122.903
+  },
+  {
+   "start": 1123.653,
+   "sents": [
+    [
+     1123.653,
+     1130.181,
+     "The tail-risk class takes this to a whole portfolio, and the full lesson has live calculators and practice rounds."
+    ],
+    [
+     1130.461,
+     1131.89,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1131.89
+  }
+ ]
+}
