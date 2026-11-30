@@ -306,7 +306,7 @@ def main(sym):
         if a == "P" or a == "BP":
             c["poc_used_pct"] = float((oo.notgt == 0).mean() * 100) if len(oo) else np.nan
         if len(oo):
-            ci, dci = boot(oo, base_oos if a in ("B", "P", "BP") else None)
+            ci, dci = boot(oo, base_oos if (a in ARMS and a != "base") else None)
             c["OOS_ci"] = ci; c["diff_ci"] = dci
         if a in ARMS:
             fm = []; fc = []
