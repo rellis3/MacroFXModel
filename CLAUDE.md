@@ -1,5 +1,15 @@
 # MacroFXModel: rules for every session
 
+## Push to main once per piece of work
+
+Every push to `main` restarts the live server. Each restart reloads data, which costs memory and money: there were 161
+deploys on 2026-11-29, and these restarts were the main cause of the 2 to 4 GB memory spikes.
+
+- Commit as often as you like. Push to `main` once, when the piece of work is finished, not after each small step.
+- A series (lessons, classes, pages, research results): commit each one, then push once at the end of the batch.
+- Don't push between 00:00 and 00:45 London (the overnight rebuild window).
+- Exception: if something on the live site is broken, push the fix straight away, at any hour.
+
 ## Before you push to main
 
 Every push to `main` runs the GitHub "Tests" job, deploys to Railway, and sends the owner an email if the job fails.
