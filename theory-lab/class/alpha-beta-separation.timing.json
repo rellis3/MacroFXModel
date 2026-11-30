@@ -1,0 +1,1849 @@
+{
+ "slug": "alpha-beta-separation",
+ "hash": "adc125b9",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1090.962,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.987,
+     "Picture a harbour."
+    ],
+    [
+     4.267,
+     9.024,
+     "When the tide comes in, every boat in it rises, whether anyone is rowing or not."
+    ]
+   ],
+   "end": 9.024
+  },
+  {
+   "start": 9.774,
+   "sents": [
+    [
+     9.774,
+     13.806,
+     "Say the tide rises 10 percent, and your boat rises 12."
+    ],
+    [
+     14.086,
+     18.246,
+     "Was that your rowing, or were you just sitting a bit higher on the same tide?"
+    ]
+   ],
+   "end": 18.246
+  },
+  {
+   "start": 18.996,
+   "sents": [
+    [
+     18.996,
+     21.321,
+     "The tide's share has a name: beta."
+    ],
+    [
+     21.601,
+     24.609,
+     "It's measurable, and anyone can buy it directly."
+    ],
+    [
+     24.889,
+     29.732,
+     "Whatever is left after you honestly subtract the tide is alpha, the actual rowing."
+    ]
+   ],
+   "end": 29.732
+  },
+  {
+   "start": 30.482,
+   "sents": [
+    [
+     30.482,
+     35.943,
+     "The lesson's warning: most of what looks like skill in a rising market is beta wearing a costume."
+    ]
+   ],
+   "end": 35.943
+  },
+  {
+   "start": 37.243,
+   "sents": [
+    [
+     37.243,
+     42.193,
+     "Ask a trader how they did this year, and the single number almost never tells you enough."
+    ]
+   ],
+   "end": 42.193
+  },
+  {
+   "start": 42.943,
+   "sents": [
+    [
+     42.943,
+     47.359,
+     "A stock strategy made 18 percent in a year the market made 16."
+    ],
+    [
+     47.639,
+     49.473,
+     "That may not be skill at all."
+    ],
+    [
+     49.753,
+     54.937,
+     "It may just hold a slightly more aggressive version of the market, in a year the market went up."
+    ]
+   ],
+   "end": 54.937
+  },
+  {
+   "start": 55.687,
+   "sents": [
+    [
+     55.687,
+     60.594,
+     "And a macro strategy that lost money in a fearful, risk-off quarter may not have failed."
+    ],
+    [
+     60.874,
+     65.589,
+     "It may have carried the same exposure every other risky asset carried that quarter."
+    ]
+   ],
+   "end": 65.589
+  },
+  {
+   "start": 66.339,
+   "sents": [
+    [
+     66.339,
+     68.216,
+     "Here's one to think about."
+    ],
+    [
+     68.496,
+     70.608,
+     "A manager made 20 percent."
+    ],
+    [
+     70.888,
+     72.616,
+     "The market made 15."
+    ],
+    [
+     72.896,
+     74.859,
+     "Is that 5 points of skill?"
+    ],
+    [
+     75.139,
+     76.76,
+     "Pause and decide."
+    ]
+   ],
+   "end": 76.76,
+   "ask": {
+    "q": "Manager 20%, market 15%. Is the gap of 5 points the manager's skill?",
+    "at": 76.76,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 83.51,
+   "sents": [
+    [
+     83.51,
+     84.577,
+     "Not yet."
+    ],
+    [
+     84.857,
+     88.867,
+     "First you have to ask how much of the 20 was just riding the market."
+    ],
+    [
+     89.147,
+     94.673,
+     "We'll see later that, for this manager, the honest answer is about 2 points of skill, not 5."
+    ]
+   ],
+   "end": 94.673
+  },
+  {
+   "start": 95.973,
+   "sents": [
+    [
+     95.973,
+     98.341,
+     "Before any maths, one small step."
+    ],
+    [
+     98.621,
+     100.605,
+     "We don't use raw returns."
+    ],
+    [
+     100.885,
+     104.618,
+     "We use excess returns: the return minus the risk-free rate."
+    ]
+   ],
+   "end": 104.618
+  },
+  {
+   "start": 105.368,
+   "sents": [
+    [
+     105.368,
+     109.571,
+     "The risk-free rate is what you'd earn on cash, safely, with no risk at all."
+    ],
+    [
+     109.851,
+     112.432,
+     "In the lesson's example it's 4 percent."
+    ]
+   ],
+   "end": 112.432
+  },
+  {
+   "start": 113.182,
+   "sents": [
+    [
+     113.182,
+     114.803,
+     "Why subtract it?"
+    ],
+    [
+     115.083,
+     118.155,
+     "Because anyone can earn it without taking any risk."
+    ],
+    [
+     118.435,
+     121.891,
+     "So only the part above it is a reward for taking risk."
+    ]
+   ],
+   "end": 121.891
+  },
+  {
+   "start": 122.641,
+   "sents": [
+    [
+     122.641,
+     127.569,
+     "So a market that made 15 percent, with cash at 4, beat cash by 11 points."
+    ],
+    [
+     127.849,
+     130.687,
+     "That 11 is the market's excess return."
+    ]
+   ],
+   "end": 130.687
+  },
+  {
+   "start": 131.987,
+   "sents": [
+    [
+     131.987,
+     135.272,
+     "Now we build the main equation, one piece at a time."
+    ],
+    [
+     135.552,
+     138.261,
+     "On the left, the strategy's excess return."
+    ],
+    [
+     138.541,
+     140.717,
+     "On the right, we start with the ride."
+    ]
+   ],
+   "end": 140.717
+  },
+  {
+   "start": 141.467,
+   "sents": [
+    [
+     141.467,
+     145.926,
+     "This part is the market's excess return, the 11 points we just found."
+    ]
+   ],
+   "end": 145.926
+  },
+  {
+   "start": 146.676,
+   "sents": [
+    [
+     146.676,
+     152.244,
+     "And beta is the multiplier: how many units of market risk one unit of the strategy carries."
+    ],
+    [
+     152.524,
+     154.956,
+     "A beta of 1 moves with the market."
+    ],
+    [
+     155.236,
+     159.076,
+     "A beta of 1.2 moves 1.2 times as much."
+    ]
+   ],
+   "end": 159.076
+  },
+  {
+   "start": 159.826,
+   "sents": [
+    [
+     159.826,
+     162.919,
+     "For the lesson's manager, beta is 1.2."
+    ],
+    [
+     163.199,
+     167.871,
+     "So the ride is 1.2 times 11, which is 13.2 percent."
+    ],
+    [
+     168.151,
+     170.583,
+     "That's the part that just tracks the market."
+    ]
+   ],
+   "end": 170.583
+  },
+  {
+   "start": 171.883,
+   "sents": [
+    [
+     171.883,
+     173.419,
+     "Next, add alpha."
+    ],
+    [
+     173.699,
+     179.054,
+     "Alpha is the average return left over once the ride has been taken away, year after year."
+    ],
+    [
+     179.334,
+     182.086,
+     "For our manager, about 2 percent a year."
+    ]
+   ],
+   "end": 182.086
+  },
+  {
+   "start": 182.836,
+   "sents": [
+    [
+     182.836,
+     190.025,
+     "This leftover has a formal name: Jensen's alpha, after the economist who introduced it in 1968."
+    ]
+   ],
+   "end": 190.025
+  },
+  {
+   "start": 190.775,
+   "sents": [
+    [
+     190.775,
+     192.951,
+     "Last, add epsilon, the noise."
+    ],
+    [
+     193.231,
+     197.007,
+     "It's whatever the market alone does not explain in any one period."
+    ],
+    [
+     197.287,
+     199.997,
+     "It's supposed to be unrelated to the market."
+    ]
+   ],
+   "end": 199.997
+  },
+  {
+   "start": 200.747,
+   "sents": [
+    [
+     200.747,
+     204.437,
+     "So any return splits into three pieces: alpha, the skill."
+    ],
+    [
+     204.717,
+     207.0,
+     "Beta times the market, the ride."
+    ],
+    [
+     207.28,
+     209.648,
+     "And epsilon, the luck of that period."
+    ]
+   ],
+   "end": 209.648
+  },
+  {
+   "start": 210.948,
+   "sents": [
+    [
+     210.948,
+     213.977,
+     "Here is what that equation looks like as a picture."
+    ],
+    [
+     214.257,
+     219.868,
+     "Each dot is one period: the market's excess return along the bottom, the strategy's up the side."
+    ],
+    [
+     220.148,
+     222.665,
+     "These points are made up, for illustration."
+    ]
+   ],
+   "end": 222.665
+  },
+  {
+   "start": 223.415,
+   "sents": [
+    [
+     223.415,
+     225.911,
+     "Draw the best-fit straight line through them."
+    ],
+    [
+     226.191,
+     231.525,
+     "Its slope is beta: tilt it, and you change how strongly the strategy follows the market."
+    ]
+   ],
+   "end": 231.525
+  },
+  {
+   "start": 232.275,
+   "sents": [
+    [
+     232.275,
+     236.456,
+     "Where the line crosses zero on the market axis, its height is alpha."
+    ],
+    [
+     236.736,
+     240.299,
+     "That's what the strategy earns on a day the market goes nowhere."
+    ]
+   ],
+   "end": 240.299
+  },
+  {
+   "start": 241.049,
+   "sents": [
+    [
+     241.049,
+     248.579,
+     "The slope is calculated exactly as in our regression primer: the covariance of the two, divided by the variance of the market."
+    ],
+    [
+     248.859,
+     251.526,
+     "The dots' scatter around the line is epsilon."
+    ]
+   ],
+   "end": 251.526
+  },
+  {
+   "start": 252.826,
+   "sents": [
+    [
+     252.826,
+     255.258,
+     "The lesson has a school version of this."
+    ],
+    [
+     255.538,
+     258.546,
+     "Your test score goes up and down with the class average."
+    ],
+    [
+     258.826,
+     263.967,
+     "How much of your grade came from the curve, and how much from you actually knowing the material?"
+    ]
+   ],
+   "end": 263.967
+  },
+  {
+   "start": 264.717,
+   "sents": [
+    [
+     264.717,
+     268.152,
+     "Beta says how tightly your score tracks the class average."
+    ],
+    [
+     268.432,
+     271.717,
+     "A high beta means you basically move with everyone else."
+    ]
+   ],
+   "end": 271.717
+  },
+  {
+   "start": 272.467,
+   "sents": [
+    [
+     272.467,
+     276.755,
+     "Alpha is what your score does that the class average alone can't explain."
+    ],
+    [
+     277.035,
+     279.446,
+     "That's the part that is genuinely yours."
+    ]
+   ],
+   "end": 279.446
+  },
+  {
+   "start": 280.746,
+   "sents": [
+    [
+     280.746,
+     283.626,
+     "Two things fall out of this equation straight away."
+    ],
+    [
+     283.906,
+     285.869,
+     "The first: beta is cheap."
+    ]
+   ],
+   "end": 285.869
+  },
+  {
+   "start": 286.619,
+   "sents": [
+    [
+     286.619,
+     293.595,
+     "Once you know the beta, you can copy that whole piece of the return yourself, by holding beta times as much of the market."
+    ],
+    [
+     293.875,
+     300.552,
+     "An index future, which is a contract that tracks a whole stock index, or a cheap index fund called an ETF."
+    ]
+   ],
+   "end": 300.552
+  },
+  {
+   "start": 301.302,
+   "sents": [
+    [
+     301.302,
+     305.078,
+     "No skill needed, so no manager's fee is justified for it."
+    ]
+   ],
+   "end": 305.078
+  },
+  {
+   "start": 305.828,
+   "sents": [
+    [
+     305.828,
+     308.751,
+     "Alpha is the part that's genuinely hard to get."
+    ],
+    [
+     309.031,
+     313.233,
+     "It's what a big investor, an allocator, is really paying a manager for."
+    ]
+   ],
+   "end": 313.233
+  },
+  {
+   "start": 314.533,
+   "sents": [
+    [
+     314.533,
+     317.2,
+     "The second fact: beta can be hedged away."
+    ],
+    [
+     317.48,
+     322.067,
+     "To hedge means to take an opposite position that cancels a risk you don't want."
+    ]
+   ],
+   "end": 322.067
+  },
+  {
+   "start": 322.817,
+   "sents": [
+    [
+     322.817,
+     326.123,
+     "You hold the strategy, with its beta of 1.2."
+    ],
+    [
+     326.403,
+     329.817,
+     "How much of the market should you sell short to cancel the ride?"
+    ],
+    [
+     330.097,
+     331.718,
+     "Pause and decide."
+    ]
+   ],
+   "end": 331.718,
+   "ask": {
+    "q": "A strategy has beta 1.2. How much of the market do you short to cancel its ride?",
+    "at": 331.718,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 338.468,
+   "sents": [
+    [
+     338.468,
+     340.708,
+     "1.2 times the position."
+    ],
+    [
+     340.988,
+     347.26,
+     "Selling short means you profit when the market falls and lose when it rises: the exact opposite of the ride."
+    ]
+   ],
+   "end": 347.26
+  },
+  {
+   "start": 348.01,
+   "sents": [
+    [
+     348.01,
+     350.421,
+     "Subtract the ride from the strategy."
+    ],
+    [
+     350.701,
+     354.754,
+     "The two beta terms cancel, and what's left is alpha plus noise."
+    ]
+   ],
+   "end": 354.754
+  },
+  {
+   "start": 355.504,
+   "sents": [
+    [
+     355.504,
+     359.109,
+     "That's a market-neutral version of the very same strategy."
+    ],
+    [
+     359.389,
+     363.741,
+     "In expectation, it keeps only the alpha, and that's before the costs of the hedge."
+    ]
+   ],
+   "end": 363.741
+  },
+  {
+   "start": 365.041,
+   "sents": [
+    [
+     365.041,
+     367.239,
+     "Think of the hedge as a dial."
+    ],
+    [
+     367.519,
+     372.169,
+     "At zero percent hedged, the strategy keeps its full beta of 1.2."
+    ]
+   ],
+   "end": 372.169
+  },
+  {
+   "start": 372.919,
+   "sents": [
+    [
+     372.919,
+     374.391,
+     "Turn it to half."
+    ],
+    [
+     374.671,
+     377.189,
+     "You short 0.6 of the market."
+    ],
+    [
+     377.469,
+     380.903,
+     "The line flattens, and the net beta is 0.6."
+    ]
+   ],
+   "end": 380.903
+  },
+  {
+   "start": 381.653,
+   "sents": [
+    [
+     381.653,
+     383.168,
+     "Turn it all the way."
+    ],
+    [
+     383.448,
+     386.051,
+     "The line goes flat at the height of alpha."
+    ],
+    [
+     386.331,
+     390.811,
+     "Whatever the market does, the hedged stream expects about 2 percent, plus noise."
+    ]
+   ],
+   "end": 390.811
+  },
+  {
+   "start": 391.561,
+   "sents": [
+    [
+     391.561,
+     395.913,
+     "The net beta is simply 1.2 times one minus the fraction you hedged."
+    ]
+   ],
+   "end": 395.913
+  },
+  {
+   "start": 397.213,
+   "sents": [
+    [
+     397.213,
+     401.821,
+     "Once the alpha is cut loose from the market, it doesn't have to stay on that market."
+    ],
+    [
+     402.101,
+     404.149,
+     "This is called portable alpha."
+    ]
+   ],
+   "end": 404.149
+  },
+  {
+   "start": 404.899,
+   "sents": [
+    [
+     404.899,
+     407.779,
+     "You can leave it with no market exposure at all."
+    ],
+    [
+     408.059,
+     415.888,
+     "Or you can buy, separately, whatever market exposure you actually want, and carry the alpha on top: bonds, a different stock index, or just cash."
+    ]
+   ],
+   "end": 415.888
+  },
+  {
+   "start": 416.638,
+   "sents": [
+    [
+     416.638,
+     422.867,
+     "In the school picture, it's like taking your true skill score to a harder class, an easier class, or no class at all."
+    ],
+    [
+     423.147,
+     424.79,
+     "The skill didn't change."
+    ],
+    [
+     425.07,
+     428.377,
+     "It's just no longer glued to the one setting where it was measured."
+    ]
+   ],
+   "end": 428.377
+  },
+  {
+   "start": 429.677,
+   "sents": [
+    [
+     429.677,
+     432.194,
+     "Now the lesson's worked example in full."
+    ],
+    [
+     432.474,
+     437.402,
+     "A manager made 20 percent in a year the S&P 500 made 15."
+    ],
+    [
+     437.682,
+     439.41,
+     "Cash paid 4 percent."
+    ]
+   ],
+   "end": 439.41
+  },
+  {
+   "start": 440.16,
+   "sents": [
+    [
+     440.16,
+     446.283,
+     "The regression on monthly returns gives a beta of 1.2, and an alpha of about 2 percent a year."
+    ],
+    [
+     446.563,
+     448.632,
+     "First, the cash: 4 percent."
+    ]
+   ],
+   "end": 448.632
+  },
+  {
+   "start": 449.382,
+   "sents": [
+    [
+     449.382,
+     450.662,
+     "Then the ride."
+    ],
+    [
+     450.942,
+     457.193,
+     "1.2 times 15 minus 4, which is 1.2 times 11: 13.2 percent."
+    ]
+   ],
+   "end": 457.193
+  },
+  {
+   "start": 457.943,
+   "sents": [
+    [
+     457.943,
+     459.927,
+     "Then the alpha, 2 percent."
+    ],
+    [
+     460.207,
+     464.367,
+     "4 plus 13.2 plus 2 is 19.2 percent."
+    ],
+    [
+     464.647,
+     467.633,
+     "That's very close to the 20 they actually made."
+    ],
+    [
+     467.913,
+     471.583,
+     "The last 0.8 is noise, the luck of that one year."
+    ]
+   ],
+   "end": 471.583
+  },
+  {
+   "start": 472.333,
+   "sents": [
+    [
+     472.333,
+     477.41,
+     "So the manager's genuine, hard-won contribution was the 2 percent, not the 20."
+    ],
+    [
+     477.69,
+     482.063,
+     "Most of the 20 was a ride anyone could have bought with an index future."
+    ]
+   ],
+   "end": 482.063
+  },
+  {
+   "start": 483.363,
+   "sents": [
+    [
+     483.363,
+     488.782,
+     "To keep only that 2 percent, short S&P futures worth 1.2 times the position."
+    ]
+   ],
+   "end": 488.782
+  },
+  {
+   "start": 489.532,
+   "sents": [
+    [
+     489.532,
+     493.756,
+     "The combined beta is now 1.2 minus 1.2: zero."
+    ],
+    [
+     494.036,
+     497.748,
+     "What's left, in expectation, is the 2 percent alpha stream."
+    ]
+   ],
+   "end": 497.748
+  },
+  {
+   "start": 498.498,
+   "sents": [
+    [
+     498.498,
+     502.743,
+     "Before the costs, mind you: the financing and borrowing costs of the short."
+    ],
+    [
+     503.023,
+     506.33,
+     "And notice: the hedge doesn't create any new return."
+    ],
+    [
+     506.61,
+     509.554,
+     "It leaves roughly the same 2 percent, not more."
+    ]
+   ],
+   "end": 509.554
+  },
+  {
+   "start": 510.304,
+   "sents": [
+    [
+     510.304,
+     513.589,
+     "So this only helps once a real alpha already exists."
+    ],
+    [
+     513.869,
+     518.904,
+     "The Kelly Criterion lesson has the same catch: it needs an edge that's already proven."
+    ]
+   ],
+   "end": 518.904
+  },
+  {
+   "start": 520.204,
+   "sents": [
+    [
+     520.204,
+     521.868,
+     "Let's test the idea."
+    ],
+    [
+     522.148,
+     526.991,
+     "Same manager, same 20 percent, same beta of 1.2, cash still 4."
+    ],
+    [
+     527.271,
+     530.94,
+     "But this time, the market made 25 percent, not 15."
+    ],
+    [
+     531.22,
+     532.969,
+     "How big is the ride?"
+    ],
+    [
+     533.249,
+     534.935,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 534.935,
+   "ask": {
+    "q": "Beta 1.2, market 25%, cash 4%. How big is the ride, beta times (market − cash)?",
+    "at": 534.935,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 541.685,
+   "sents": [
+    [
+     541.685,
+     543.711,
+     "25.2 percent."
+    ],
+    [
+     543.991,
+     546.189,
+     "1.2 times 21."
+    ],
+    [
+     546.469,
+     552.378,
+     "Add 4 percent cash and 2 percent alpha, and this strategy should have made 31.2 percent."
+    ]
+   ],
+   "end": 552.378
+  },
+  {
+   "start": 553.128,
+   "sents": [
+    [
+     553.128,
+     554.515,
+     "It made 20."
+    ],
+    [
+     554.795,
+     558.976,
+     "So the leftover, the residual, is minus 11.2 percent."
+    ]
+   ],
+   "end": 558.976
+  },
+  {
+   "start": 559.726,
+   "sents": [
+    [
+     559.726,
+     562.563,
+     "Identical headline number, opposite verdict."
+    ],
+    [
+     562.843,
+     569.009,
+     "Against a strong market, a strategy that carries 1.2 times the market risk should have done far better."
+    ]
+   ],
+   "end": 569.009
+  },
+  {
+   "start": 570.309,
+   "sents": [
+    [
+     570.309,
+     572.378,
+     "The lesson has practice rounds."
+    ],
+    [
+     572.658,
+     577.202,
+     "Round one: a strategy made 14 percent, the market made 10, cash 3."
+    ],
+    [
+     577.482,
+     579.85,
+     "Beta 0.8, alpha 3."
+    ],
+    [
+     580.13,
+     584.055,
+     "The ride is 0.8 times 7, which is 5.6."
+    ],
+    [
+     584.335,
+     588.602,
+     "Rebuilt, that's 3 plus 5.6 plus 3: 11.6."
+    ],
+    [
+     588.882,
+     593.639,
+     "So the residual is 14 minus 11.6: 2.4 percent."
+    ]
+   ],
+   "end": 593.639
+  },
+  {
+   "start": 594.389,
+   "sents": [
+    [
+     594.389,
+     596.096,
+     "Round two is harder."
+    ],
+    [
+     596.376,
+     600.621,
+     "A strategy made 9 percent, in a year the market lost 5 percent."
+    ],
+    [
+     600.901,
+     603.781,
+     "Cash 2, beta 1.5, alpha 1."
+    ],
+    [
+     604.061,
+     605.875,
+     "What's the ride this time?"
+    ],
+    [
+     606.155,
+     607.84,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 607.84,
+   "ask": {
+    "q": "Beta 1.5, market −5%, cash 2%. What is the ride, beta times (market − cash)?",
+    "at": 607.84,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 614.59,
+   "sents": [
+    [
+     614.59,
+     616.766,
+     "Minus 10.5 percent."
+    ],
+    [
+     617.046,
+     623.211,
+     "The market was 7 points below cash, and 1.5 times minus 7 is minus 10.5."
+    ],
+    [
+     623.491,
+     628.099,
+     "Rebuilt, that's 2 minus 10.5 plus 1: minus 7.5."
+    ],
+    [
+     628.379,
+     632.411,
+     "It actually made 9, so the residual is plus 16.5."
+    ]
+   ],
+   "end": 632.411
+  },
+  {
+   "start": 633.161,
+   "sents": [
+    [
+     633.161,
+     639.817,
+     "A high-beta book that rose in a falling market got there on the residual, the luck term, not on its 1 percent alpha."
+    ]
+   ],
+   "end": 639.817
+  },
+  {
+   "start": 641.117,
+   "sents": [
+    [
+     641.117,
+     642.333,
+     "Round three."
+    ],
+    [
+     642.613,
+     648.053,
+     "A strategy made 25 percent in a year the market made 20, with cash at 5."
+    ],
+    [
+     648.333,
+     650.872,
+     "Beta 1.4, alpha zero."
+    ]
+   ],
+   "end": 650.872
+  },
+  {
+   "start": 651.622,
+   "sents": [
+    [
+     651.622,
+     655.249,
+     "The ride is 1.4 times 15, which is 21."
+    ],
+    [
+     655.529,
+     659.027,
+     "Rebuilt: 5 plus 21 plus nothing is 26."
+    ],
+    [
+     659.307,
+     663.083,
+     "The residual is 25 minus 26: minus 1."
+    ]
+   ],
+   "end": 663.083
+  },
+  {
+   "start": 663.833,
+   "sents": [
+    [
+     663.833,
+     667.204,
+     "And to hedge it, you'd short 1.4 times the position."
+    ]
+   ],
+   "end": 667.204
+  },
+  {
+   "start": 667.954,
+   "sents": [
+    [
+     667.954,
+     671.047,
+     "Five points ahead of the market, and none of it was skill."
+    ],
+    [
+     671.327,
+     674.399,
+     "It was simply carrying more market risk in a good year."
+    ]
+   ],
+   "end": 674.399
+  },
+  {
+   "start": 675.699,
+   "sents": [
+    [
+     675.699,
+     678.963,
+     "It works for currencies too, with a different market factor."
+    ],
+    [
+     679.243,
+     684.193,
+     "Picture a trader whose euro-dollar book did very well in a volatile, risk-off quarter."
+    ]
+   ],
+   "end": 684.193
+  },
+  {
+   "start": 684.943,
+   "sents": [
+    [
+     684.943,
+     689.615,
+     "But a simple basket trade did well too: short the risk-on currencies, long the dollar."
+    ],
+    [
+     689.895,
+     696.935,
+     "A factor like that is what a PCA read on a basket of pairs surfaces first, as PC1, the biggest common move."
+    ]
+   ],
+   "end": 696.935
+  },
+  {
+   "start": 697.685,
+   "sents": [
+    [
+     697.685,
+     703.082,
+     "Regress the trader on that factor, and you find a large beta and only a small alpha on top."
+    ]
+   ],
+   "end": 703.082
+  },
+  {
+   "start": 703.832,
+   "sents": [
+    [
+     703.832,
+     710.659,
+     "That small alpha is the part to judge, and to size, on its own, hedged against the factor rather than left riding on it."
+    ]
+   ],
+   "end": 710.659
+  },
+  {
+   "start": 711.959,
+   "sents": [
+    [
+     711.959,
+     714.092,
+     "Now, a time it actually happened."
+    ],
+    [
+     714.372,
+     719.535,
+     "Through the mid-2000s, portable alpha became popular with US pension plans."
+    ]
+   ],
+   "end": 719.535
+  },
+  {
+   "start": 720.285,
+   "sents": [
+    [
+     720.285,
+     724.082,
+     "They held their stock market beta through index futures or swaps."
+    ],
+    [
+     724.362,
+     729.333,
+     "Those need only a slice of the money, put up as margin, a deposit against losses."
+    ]
+   ],
+   "end": 729.333
+  },
+  {
+   "start": 730.083,
+   "sents": [
+    [
+     730.083,
+     739.469,
+     "The rest of the cash went into an alpha source: hedge funds, funds of hedge funds, or enhanced cash and credit strategies, meant to earn a little more than the cost of the futures."
+    ]
+   ],
+   "end": 739.469
+  },
+  {
+   "start": 740.219,
+   "sents": [
+    [
+     740.219,
+     746.47,
+     "On paper, it's our equation run in reverse: pick the beta you want, and attach an alpha found somewhere else."
+    ]
+   ],
+   "end": 746.47
+  },
+  {
+   "start": 747.77,
+   "sents": [
+    [
+     747.77,
+     752.229,
+     "In 2008, the S&P 500 fell by more than a third."
+    ],
+    [
+     752.509,
+     756.775,
+     "The beta leg did what beta does: it lost roughly what the index lost."
+    ],
+    [
+     757.055,
+     758.869,
+     "That part was expected."
+    ]
+   ],
+   "end": 758.869
+  },
+  {
+   "start": 759.619,
+   "sents": [
+    [
+     759.619,
+     761.155,
+     "Two things were not."
+    ],
+    [
+     761.435,
+     768.581,
+     "First, futures settle in cash as they go, so the falling market brought margin calls, demands for more cash, every day."
+    ]
+   ],
+   "end": 768.581
+  },
+  {
+   "start": 769.331,
+   "sents": [
+    [
+     769.331,
+     774.451,
+     "But the money meant to cover them sat in hedge funds that paid out only monthly or quarterly."
+    ],
+    [
+     774.731,
+     778.059,
+     "Some put up gates and stopped paying out at all for a while."
+    ]
+   ],
+   "end": 778.059
+  },
+  {
+   "start": 778.809,
+   "sents": [
+    [
+     778.809,
+     782.265,
+     "Second, the alpha leg was not independent of the market."
+    ],
+    [
+     782.545,
+     788.305,
+     "Hedge fund indices had one of their worst years on record, and credit strategies lost money too."
+    ]
+   ],
+   "end": 788.305
+  },
+  {
+   "start": 789.055,
+   "sents": [
+    [
+     789.055,
+     795.178,
+     "So plans lost on both legs at once, and some had to sell other assets at bad prices to meet the calls."
+    ]
+   ],
+   "end": 795.178
+  },
+  {
+   "start": 796.478,
+   "sents": [
+    [
+     796.478,
+     804.585,
+     "The lesson's simple version: you rented a car, the beta, with a small deposit, and lent the rest of your money to a friend for a bit extra, the alpha."
+    ],
+    [
+     804.865,
+     808.257,
+     "The car got dented, and the rental shop wants cash now."
+    ],
+    [
+     808.537,
+     812.526,
+     "But your friend lost money in the same storm, and can't pay you back yet."
+    ]
+   ],
+   "end": 812.526
+  },
+  {
+   "start": 813.276,
+   "sents": [
+    [
+     813.276,
+     816.135,
+     "In maths terms, the model assumes two things."
+    ],
+    [
+     816.415,
+     820.361,
+     "Epsilon is unrelated to the market, and the hedge is frictionless."
+    ],
+    [
+     820.641,
+     822.945,
+     "2008 broke both."
+    ]
+   ],
+   "end": 822.945
+  },
+  {
+   "start": 823.695,
+   "sents": [
+    [
+     823.695,
+     829.562,
+     "The residual hid extra betas, to credit and to liquidity, that a one-factor regression never saw."
+    ],
+    [
+     829.842,
+     836.413,
+     "And a regression fitted on calm years reports a clean beta and a clean alpha, and says nothing about either problem."
+    ]
+   ],
+   "end": 836.413
+  },
+  {
+   "start": 837.713,
+   "sents": [
+    [
+     837.713,
+     840.337,
+     "The lesson ends this section with a drill."
+    ],
+    [
+     840.617,
+     844.009,
+     "You run a plan like this in autumn 2008."
+    ],
+    [
+     844.289,
+     846.977,
+     "Futures want cash margin every day."
+    ],
+    [
+     847.257,
+     851.459,
+     "The hedge fund money is down, pays out quarterly, and some funds are gated."
+    ],
+    [
+     851.739,
+     852.977,
+     "What do you do?"
+    ]
+   ],
+   "end": 852.977,
+   "ask": {
+    "q": "Daily margin calls, gated hedge funds. Wait, add futures, cut to a fundable size, or close everything?",
+    "at": 852.977,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 859.727,
+   "sents": [
+    [
+     859.727,
+     864.889,
+     "Waiting fails, because margin is due now, and the redemptions arrive in months, if at all."
+    ],
+    [
+     865.169,
+     867.26,
+     "Adding futures fails too."
+    ],
+    [
+     867.54,
+     871.999,
+     "The alpha leg is clearly not uncorrelated, and you'd just get bigger calls."
+    ]
+   ],
+   "end": 871.999
+  },
+  {
+   "start": 872.749,
+   "sents": [
+    [
+     872.749,
+     878.829,
+     "Closing everything stops the cash drain, but locks in the loss and leaves the plan with the wrong stock exposure."
+    ]
+   ],
+   "end": 878.829
+  },
+  {
+   "start": 879.579,
+   "sents": [
+    [
+     879.579,
+     881.563,
+     "The lesson's answer is C."
+    ],
+    [
+     881.843,
+     887.816,
+     "Treat the two legs as one exposure, and cut the futures to a size your truly liquid money can fund."
+    ]
+   ],
+   "end": 887.816
+  },
+  {
+   "start": 889.116,
+   "sents": [
+    [
+     889.116,
+     895.025,
+     "Big investors run this exact regression on every manager, before deciding how much to pay for what."
+    ],
+    [
+     895.305,
+     901.449,
+     "A manager whose outperformance is mostly beta in disguise is just an expensive way to buy an index."
+    ]
+   ],
+   "end": 901.449
+  },
+  {
+   "start": 902.199,
+   "sents": [
+    [
+     902.199,
+     904.973,
+     "And portable alpha lets them mix and match."
+    ],
+    [
+     905.253,
+     913.722,
+     "Hold bond-market beta, say, while still capturing a stock picker's genuine alpha, instead of being forced to take the stock market too as a package deal."
+    ]
+   ],
+   "end": 913.722
+  },
+  {
+   "start": 914.472,
+   "sents": [
+    [
+     914.472,
+     920.381,
+     "None of this works unless the alpha is a real, statistically defensible number, and not a lucky sample."
+    ]
+   ],
+   "end": 920.381
+  },
+  {
+   "start": 921.681,
+   "sents": [
+    [
+     921.681,
+     923.473,
+     "Four ways it goes wrong."
+    ],
+    [
+     923.753,
+     925.759,
+     "One: a noisy intercept."
+    ],
+    [
+     926.039,
+     931.329,
+     "A positive alpha from a short or noisy sample can be impossible to tell from zero."
+    ],
+    [
+     931.609,
+     937.796,
+     "Check its standard error, and remember the multiple testing warning if you screened many managers to find this one."
+    ]
+   ],
+   "end": 937.796
+  },
+  {
+   "start": 938.546,
+   "sents": [
+    [
+     938.546,
+     940.082,
+     "Two: beta drifts."
+    ],
+    [
+     940.362,
+     945.823,
+     "Say you sized the hedge to a beta of 1.2, but today's true beta is 1.5."
+    ],
+    [
+     946.103,
+     948.663,
+     "How much market risk is still in the book?"
+    ],
+    [
+     948.943,
+     950.629,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 950.629,
+   "ask": {
+    "q": "Hedge sized to beta 1.2, true beta now 1.5. How much beta is left in the book?",
+    "at": 950.629,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 957.379,
+   "sents": [
+    [
+     957.379,
+     961.411,
+     "0.3 of a beta: 1.5 minus 1.2."
+    ],
+    [
+     961.691,
+     965.936,
+     "You're under-hedged, and the very risk the hedge was meant to remove is back."
+    ],
+    [
+     966.216,
+     970.312,
+     "The Kalman filter lesson's adaptive estimate is the principled fix."
+    ]
+   ],
+   "end": 970.312
+  },
+  {
+   "start": 971.062,
+   "sents": [
+    [
+     971.062,
+     973.003,
+     "Three: backtest inflation."
+    ],
+    [
+     973.283,
+     978.766,
+     "Alpha measured only on the data a strategy was built on is the classic in-sample trap."
+    ],
+    [
+     979.046,
+     981.073,
+     "Four: hedging isn't free."
+    ],
+    [
+     981.353,
+     986.537,
+     "The deliverable alpha is the regression's alpha minus financing, borrowing and slippage."
+    ]
+   ],
+   "end": 986.537
+  },
+  {
+   "start": 987.837,
+   "sents": [
+    [
+     987.837,
+     989.586,
+     "Has the desk tried this?"
+    ],
+    [
+     989.866,
+     992.533,
+     "Once, on its yield-spread currency sleeves."
+    ],
+    [
+     992.813,
+     997.911,
+     "It regressed them on the factors that all six dollar pairs share, and hedged those factors out."
+    ]
+   ],
+   "end": 997.911
+  },
+  {
+   "start": 998.661,
+   "sents": [
+    [
+     998.661,
+     1008.773,
+     "On the original backtest, hedging raised the out-of-sample Sharpe ratio, combined 0.98 to 1.36, and cut the swings by about 60 percent."
+    ],
+    [
+     1009.053,
+     1013.747,
+     "About 55 percent of the raw book's risk was factor risk that did not pay."
+    ]
+   ],
+   "end": 1013.747
+  },
+  {
+   "start": 1014.497,
+   "sents": [
+    [
+     1014.497,
+     1016.694,
+     "But the ledger has since corrected it."
+    ],
+    [
+     1016.974,
+     1023.118,
+     "The 2-year sleeve it hedged does not hold up on point-in-time data, with a Sharpe of 0.09."
+    ],
+    [
+     1023.398,
+     1027.558,
+     "So every number in that audit is unconfirmed until it's re-run."
+    ]
+   ],
+   "end": 1027.558
+  },
+  {
+   "start": 1028.308,
+   "sents": [
+    [
+     1028.308,
+     1034.943,
+     "And the hedge could leave a net dollar bet in the book, so whether it's relative value, not a dollar bet, is unconfirmed too."
+    ],
+    [
+     1035.223,
+     1038.977,
+     "The ledger files it as context, not a validated result."
+    ],
+    [
+     1039.257,
+     1046.681,
+     "The lesson's badge says this hasn't been computed for any desk strategy, but this audit is one try; it just isn't trustworthy yet."
+    ],
+    [
+     1046.961,
+     1048.839,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1048.839
+  },
+  {
+   "start": 1050.139,
+   "sents": [
+    [
+     1050.139,
+     1051.355,
+     "Let's recap."
+    ],
+    [
+     1051.635,
+     1056.861,
+     "Any return splits into a ride on the market, beta, and a leftover, alpha, plus noise."
+    ],
+    [
+     1057.141,
+     1060.875,
+     "Beta is the slope of the regression; alpha is the intercept."
+    ]
+   ],
+   "end": 1060.875
+  },
+  {
+   "start": 1061.625,
+   "sents": [
+    [
+     1061.625,
+     1070.009,
+     "Beta is cheap, and it's hedgeable: short beta units of the market and only alpha plus noise is left, which you can carry onto any other exposure."
+    ],
+    [
+     1070.289,
+     1072.806,
+     "But that's a repackaging, not a new edge."
+    ]
+   ],
+   "end": 1072.806
+  },
+  {
+   "start": 1073.556,
+   "sents": [
+    [
+     1073.556,
+     1077.033,
+     "And the residual can hide betas the regression never saw."
+    ],
+    [
+     1077.313,
+     1081.516,
+     "In 2008, credit and liquidity sank both legs at once."
+    ]
+   ],
+   "end": 1081.516
+  },
+  {
+   "start": 1082.266,
+   "sents": [
+    [
+     1082.266,
+     1086.853,
+     "The full lesson has the live calculator, the practice rounds, and the self-test."
+    ],
+    [
+     1087.133,
+     1088.562,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1088.562
+  }
+ ]
+}
