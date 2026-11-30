@@ -1,0 +1,1775 @@
+{
+ "slug": "execution-algorithms",
+ "hash": "aa34e0c2",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1083.696,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.461,
+     "Imagine you need to buy forty thousand shares of one stock today."
+    ],
+    [
+     6.741,
+     10.709,
+     "Your boss, the portfolio manager, decided it at half past nine."
+    ]
+   ],
+   "end": 10.709
+  },
+  {
+   "start": 11.459,
+   "sents": [
+    [
+     11.459,
+     16.302,
+     "Send it all as one big order and you push the price up against yourself, all at once."
+    ],
+    [
+     16.582,
+     22.171,
+     "That is market impact, and the Almgren-Chriss class showed why it grows the more you dump in one go."
+    ]
+   ],
+   "end": 22.171
+  },
+  {
+   "start": 22.921,
+   "sents": [
+    [
+     22.921,
+     24.415,
+     "So you spread it out."
+    ],
+    [
+     24.695,
+     26.529,
+     "But that brings a new risk."
+    ],
+    [
+     26.809,
+     32.548,
+     "While you wait, the price may simply drift away from you, for reasons that have nothing to do with your own trading."
+    ]
+   ],
+   "end": 32.548
+  },
+  {
+   "start": 33.298,
+   "sents": [
+    [
+     33.298,
+     35.645,
+     "This lesson is about the next question."
+    ],
+    [
+     35.925,
+     39.999,
+     "Given that you must spread it out somehow, exactly what should somehow mean?"
+    ]
+   ],
+   "end": 39.999
+  },
+  {
+   "start": 41.299,
+   "sents": [
+    [
+     41.299,
+     45.417,
+     "Four names come up whenever traders talk about how an order was worked."
+    ],
+    [
+     45.697,
+     49.153,
+     "TWAP, VWAP, POV, and Implementation Shortfall."
+    ]
+   ],
+   "end": 49.153
+  },
+  {
+   "start": 49.903,
+   "sents": [
+    [
+     49.903,
+     52.121,
+     "The first three are pacing rules."
+    ],
+    [
+     52.401,
+     55.9,
+     "Each is a different way to split the same order across the day."
+    ]
+   ],
+   "end": 55.9
+  },
+  {
+   "start": 56.65,
+   "sents": [
+    [
+     56.65,
+     59.274,
+     "The fourth is not a pacing rule at all."
+    ],
+    [
+     59.554,
+     62.477,
+     "Implementation Shortfall is the scorecard."
+    ],
+    [
+     62.757,
+     66.661,
+     "Afterwards, it tells you in dollars how well any of the three actually did."
+    ]
+   ],
+   "end": 66.661
+  },
+  {
+   "start": 67.411,
+   "sents": [
+    [
+     67.411,
+     69.779,
+     "It also ties the threads together."
+    ],
+    [
+     70.059,
+     74.453,
+     "Its impact piece is exactly the cost Almgren-Chriss tries to keep small."
+    ]
+   ],
+   "end": 74.453
+  },
+  {
+   "start": 75.753,
+   "sents": [
+    [
+     75.753,
+     77.908,
+     "Start with the simplest idea."
+    ],
+    [
+     78.188,
+     81.132,
+     "Picture a bottle of water you must finish today."
+    ],
+    [
+     81.412,
+     85.231,
+     "You drink exactly one eighth of it every half hour, no matter what."
+    ]
+   ],
+   "end": 85.231
+  },
+  {
+   "start": 85.981,
+   "sents": [
+    [
+     85.981,
+     88.946,
+     "That is TWAP, the time-weighted average price."
+    ],
+    [
+     89.226,
+     94.581,
+     "Split the order, called X, into K equal time slots, and trade the same amount in each."
+    ]
+   ],
+   "end": 94.581
+  },
+  {
+   "start": 95.331,
+   "sents": [
+    [
+     95.331,
+     98.147,
+     "Little x k is the shares in slot k."
+    ],
+    [
+     98.427,
+     100.475,
+     "Big X is the whole order."
+    ],
+    [
+     100.755,
+     102.824,
+     "Big K is how many slots."
+    ],
+    [
+     103.104,
+     106.965,
+     "Forty thousand shares in four slots is ten thousand in each."
+    ]
+   ],
+   "end": 106.965
+  },
+  {
+   "start": 107.715,
+   "sents": [
+    [
+     107.715,
+     109.742,
+     "Its appeal is simplicity."
+    ],
+    [
+     110.022,
+     116.273,
+     "Anyone, a client or a compliance checker, can verify with a calculator what should have traded in any slot."
+    ]
+   ],
+   "end": 116.273
+  },
+  {
+   "start": 117.573,
+   "sents": [
+    [
+     117.573,
+     121.135,
+     "But real markets don't trade the same amount every half hour."
+    ],
+    [
+     121.415,
+     126.173,
+     "Volume, the number of shares changing hands, is heaviest at the open and the close."
+    ]
+   ],
+   "end": 126.173
+  },
+  {
+   "start": 126.923,
+   "sents": [
+    [
+     126.923,
+     129.227,
+     "And it is thinnest around midday."
+    ],
+    [
+     129.507,
+     136.931,
+     "In this lesson's stylised profile, the open and close each carry thirty-five percent of the day, and each midday bucket fifteen."
+    ]
+   ],
+   "end": 136.931
+  },
+  {
+   "start": 137.681,
+   "sents": [
+    [
+     137.681,
+     140.177,
+     "Here is the first self-test question."
+    ],
+    [
+     140.457,
+     143.486,
+     "TWAP trades ten thousand shares in every bucket."
+    ],
+    [
+     143.766,
+     145.302,
+     "Where does that hurt?"
+    ],
+    [
+     145.582,
+     148.803,
+     "What blind spot does a smarter schedule need to fix?"
+    ],
+    [
+     149.083,
+     150.705,
+     "Pause and decide."
+    ]
+   ],
+   "end": 150.705,
+   "ask": {
+    "q": "TWAP trades the same 10,000 shares in every bucket. Where does that hurt, and what blind spot needs fixing?",
+    "at": 150.705,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 159.455,
+   "sents": [
+    [
+     159.455,
+     162.655,
+     "TWAP assumes volume is even, and it never is."
+    ],
+    [
+     162.935,
+     167.692,
+     "So in the thin midday stretch, its slices are a big share of a quiet market."
+    ],
+    [
+     167.972,
+     171.3,
+     "That is exactly where the same size costs more impact."
+    ],
+    [
+     171.58,
+     174.567,
+     "And in the busy open and close it trades too little."
+    ]
+   ],
+   "end": 174.567
+  },
+  {
+   "start": 175.867,
+   "sents": [
+    [
+     175.867,
+     177.275,
+     "Back to the water."
+    ],
+    [
+     177.555,
+     183.528,
+     "Now you drink more when you're thirstiest, after waking and before bed, and less in the quiet middle of the day."
+    ]
+   ],
+   "end": 183.528
+  },
+  {
+   "start": 184.278,
+   "sents": [
+    [
+     184.278,
+     187.393,
+     "That is VWAP, the volume-weighted average price."
+    ],
+    [
+     187.673,
+     194.67,
+     "Each slot gets a weight, w k: the share of a normal day's volume that usually trades then, read from recent past sessions."
+    ]
+   ],
+   "end": 194.67
+  },
+  {
+   "start": 195.42,
+   "sents": [
+    [
+     195.42,
+     199.388,
+     "The weights must add up to one, so the slots add back up to the whole order."
+    ]
+   ],
+   "end": 199.388
+  },
+  {
+   "start": 200.138,
+   "sents": [
+    [
+     200.138,
+     203.338,
+     "Unlike TWAP, the weight isn't fixed at one over K."
+    ],
+    [
+     203.618,
+     209.954,
+     "It follows the stock's own volume curve, so your order trades at roughly the same pace as everyone else, all day."
+    ]
+   ],
+   "end": 209.954
+  },
+  {
+   "start": 211.254,
+   "sents": [
+    [
+     211.254,
+     213.089,
+     "Now the lesson's numbers."
+    ],
+    [
+     213.369,
+     218.51,
+     "Forty thousand shares, with weights of thirty-five, fifteen, fifteen and thirty-five percent."
+    ]
+   ],
+   "end": 218.51
+  },
+  {
+   "start": 219.26,
+   "sents": [
+    [
+     219.26,
+     223.953,
+     "The blue bars are TWAP, for comparison: a flat ten thousand in every bucket."
+    ]
+   ],
+   "end": 223.953
+  },
+  {
+   "start": 224.703,
+   "sents": [
+    [
+     224.703,
+     227.583,
+     "VWAP multiplies the order by each weight."
+    ],
+    [
+     227.863,
+     233.261,
+     "The open gets forty thousand times nought point three five, which is fourteen thousand shares."
+    ]
+   ],
+   "end": 233.261
+  },
+  {
+   "start": 234.011,
+   "sents": [
+    [
+     234.011,
+     239.024,
+     "Each midday bucket gets forty thousand times nought point one five, six thousand."
+    ],
+    [
+     239.304,
+     241.928,
+     "And the close gets fourteen thousand again."
+    ]
+   ],
+   "end": 241.928
+  },
+  {
+   "start": 242.678,
+   "sents": [
+    [
+     242.678,
+     243.595,
+     "Check it."
+    ],
+    [
+     243.875,
+     249.785,
+     "Fourteen plus six plus six plus fourteen is forty thousand: the whole order, in the market's own shape."
+    ],
+    [
+     250.065,
+     253.009,
+     "You are never an outsized part of a quiet stretch."
+    ]
+   ],
+   "end": 253.009
+  },
+  {
+   "start": 254.309,
+   "sents": [
+    [
+     254.309,
+     256.57,
+     "The word VWAP has a second meaning."
+    ],
+    [
+     256.85,
+     263.186,
+     "It is also a price: the average price everyone traded at today, weighted by how much traded at each price."
+    ]
+   ],
+   "end": 263.186
+  },
+  {
+   "start": 263.936,
+   "sents": [
+    [
+     263.936,
+     269.056,
+     "On top, for each slot, multiply its price by the volume that traded there, and add them up."
+    ],
+    [
+     269.336,
+     271.917,
+     "Underneath, divide by the total volume."
+    ]
+   ],
+   "end": 271.917
+  },
+  {
+   "start": 272.667,
+   "sents": [
+    [
+     272.667,
+     279.195,
+     "An order that follows the usual weights, trading at each slot's going price, tends to land close to that benchmark."
+    ],
+    [
+     279.475,
+     284.19,
+     "That is why VWAP names both the schedule and the yardstick it is measured against."
+    ]
+   ],
+   "end": 284.19
+  },
+  {
+   "start": 284.94,
+   "sents": [
+    [
+     284.94,
+     287.265,
+     "Hold on to one warning for later."
+    ],
+    [
+     287.545,
+     291.279,
+     "Matching that benchmark only means you traded like the market did."
+    ],
+    [
+     291.559,
+     293.713,
+     "It doesn't mean you got a good price."
+    ]
+   ],
+   "end": 293.713
+  },
+  {
+   "start": 295.013,
+   "sents": [
+    [
+     295.013,
+     298.768,
+     "TWAP and VWAP both fix their schedule before the day starts."
+    ],
+    [
+     299.048,
+     302.483,
+     "POV, percentage of volume, throws the schedule away."
+    ]
+   ],
+   "end": 302.483
+  },
+  {
+   "start": 303.233,
+   "sents": [
+    [
+     303.233,
+     304.534,
+     "Water again."
+    ],
+    [
+     304.814,
+     310.105,
+     "Drink ten percent of however much everyone else in the room is drinking, whenever they drink it."
+    ],
+    [
+     310.385,
+     312.881,
+     "If the room gets thirsty, you speed up."
+    ],
+    [
+     313.161,
+     315.379,
+     "If it goes quiet, you slow down."
+    ]
+   ],
+   "end": 315.379
+  },
+  {
+   "start": 316.129,
+   "sents": [
+    [
+     316.129,
+     323.745,
+     "In symbols, the shares you trade in a slot are p, your target participation rate, times the volume actually observed in that slot."
+    ],
+    [
+     324.025,
+     326.543,
+     "Not a forecast: the real, live volume."
+    ]
+   ],
+   "end": 326.543
+  },
+  {
+   "start": 327.293,
+   "sents": [
+    [
+     327.293,
+     333.65,
+     "So a news headline or a big trade from someone else speeds you up automatically, and a quiet patch slows you down."
+    ],
+    [
+     333.93,
+     337.407,
+     "POV adapts to the session as it really unfolds."
+    ]
+   ],
+   "end": 337.407
+  },
+  {
+   "start": 338.707,
+   "sents": [
+    [
+     338.707,
+     340.627,
+     "Self-test question two."
+    ],
+    [
+     340.907,
+     344.406,
+     "With TWAP or VWAP you know when you'll finish before you start."
+    ],
+    [
+     344.686,
+     347.289,
+     "Why can't you know that for a POV order?"
+    ],
+    [
+     347.569,
+     349.19,
+     "Pause and decide."
+    ]
+   ],
+   "end": 349.19,
+   "ask": {
+    "q": "Why can't you know in advance when a POV order will finish?",
+    "at": 349.19,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 356.94,
+   "sents": [
+    [
+     356.94,
+     363.66,
+     "Because POV trades a fixed share of whatever volume turns up, and nobody knows in advance how much will turn up."
+    ],
+    [
+     363.94,
+     367.716,
+     "The finish time depends on everyone else's pace, not yours."
+    ]
+   ],
+   "end": 367.716
+  },
+  {
+   "start": 368.466,
+   "sents": [
+    [
+     368.466,
+     375.037,
+     "An unexpectedly quiet day can leave a POV order unfinished long after a TWAP or VWAP would be done."
+    ],
+    [
+     375.317,
+     376.831,
+     "Keep that in mind."
+    ],
+    [
+     377.111,
+     381.079,
+     "Shares you never buy have a cost too, and the scorecard charges for it."
+    ]
+   ],
+   "end": 381.079
+  },
+  {
+   "start": 381.829,
+   "sents": [
+    [
+     381.829,
+     384.795,
+     "Here are the three pacing rules side by side."
+    ],
+    [
+     385.075,
+     387.208,
+     "TWAP: evenly by the clock."
+    ],
+    [
+     387.488,
+     392.501,
+     "Simple and fully predictable, but it over-trades thin periods and under-trades heavy ones."
+    ]
+   ],
+   "end": 392.501
+  },
+  {
+   "start": 393.251,
+   "sents": [
+    [
+     393.251,
+     395.641,
+     "VWAP: by the usual volume shape."
+    ],
+    [
+     395.921,
+     398.246,
+     "Smarter, but still fixed in advance."
+    ],
+    [
+     398.526,
+     405.502,
+     "If today doesn't look like a normal day, it can fall out of step with the real liquidity, meaning the shares actually on offer."
+    ]
+   ],
+   "end": 405.502
+  },
+  {
+   "start": 406.252,
+   "sents": [
+    [
+     406.252,
+     409.153,
+     "POV: a fixed percentage of live volume."
+    ],
+    [
+     409.433,
+     413.977,
+     "It reacts rather than commits, and the price of that is not knowing when you'll be done."
+    ]
+   ],
+   "end": 413.977
+  },
+  {
+   "start": 415.277,
+   "sents": [
+    [
+     415.277,
+     416.835,
+     "Now the scorecard."
+    ],
+    [
+     417.115,
+     421.189,
+     "In 1988 André Perold started from one sharp idea."
+    ],
+    [
+     421.469,
+     426.013,
+     "The real cost of a trade isn't just the commission and spread on the shares you got."
+    ]
+   ],
+   "end": 426.013
+  },
+  {
+   "start": 426.763,
+   "sents": [
+    [
+     426.763,
+     428.363,
+     "Picture two worlds."
+    ],
+    [
+     428.643,
+     434.275,
+     "In the paper world, the whole order fills instantly, at the price at the moment of the decision, for free."
+    ]
+   ],
+   "end": 434.275
+  },
+  {
+   "start": 435.025,
+   "sents": [
+    [
+     435.025,
+     440.444,
+     "In the real world, execution takes time, moves the price, and sometimes never finishes at all."
+    ]
+   ],
+   "end": 440.444
+  },
+  {
+   "start": 441.194,
+   "sents": [
+    [
+     441.194,
+     445.589,
+     "Implementation Shortfall is the gap between those two worlds, in dollars."
+    ],
+    [
+     445.869,
+     449.73,
+     "And its real value is splitting that gap into three separate causes."
+    ],
+    [
+     450.01,
+     454.085,
+     "The separate delay piece was added later, notably by Wayne Wagner."
+    ]
+   ],
+   "end": 454.085
+  },
+  {
+   "start": 455.385,
+   "sents": [
+    [
+     455.385,
+     458.329,
+     "Let's build it one cost at a time, for a buy order."
+    ],
+    [
+     458.609,
+     465.201,
+     "First, delay: how far the price drifted between the decision and your first trade, charged on the shares that filled."
+    ]
+   ],
+   "end": 465.201
+  },
+  {
+   "start": 465.951,
+   "sents": [
+    [
+     465.951,
+     471.092,
+     "Second, impact: how far your own trading pushed your average fill above where you started."
+    ],
+    [
+     471.372,
+     473.079,
+     "That is your footprint."
+    ]
+   ],
+   "end": 473.079
+  },
+  {
+   "start": 473.829,
+   "sents": [
+    [
+     473.829,
+     475.151,
+     "Now add them."
+    ],
+    [
+     475.431,
+     479.997,
+     "The start price appears once with a plus and once with a minus, so it cancels."
+    ],
+    [
+     480.277,
+     485.546,
+     "Delay plus impact is simply what you paid above the decision price, on the shares you got."
+    ]
+   ],
+   "end": 485.546
+  },
+  {
+   "start": 486.296,
+   "sents": [
+    [
+     486.296,
+     489.155,
+     "So the start price never changes the total."
+    ],
+    [
+     489.435,
+     493.893,
+     "It only decides how the cost on filled shares is split between the two pieces."
+    ]
+   ],
+   "end": 493.893
+  },
+  {
+   "start": 494.643,
+   "sents": [
+    [
+     494.643,
+     500.873,
+     "Third, opportunity cost: the shares you never got, valued where the price ended up, against the decision price."
+    ]
+   ],
+   "end": 500.873
+  },
+  {
+   "start": 501.623,
+   "sents": [
+    [
+     501.623,
+     504.353,
+     "Add all three and you have the whole scorecard."
+    ],
+    [
+     504.633,
+     509.156,
+     "Delay plus impact plus opportunity equals Implementation Shortfall."
+    ]
+   ],
+   "end": 509.156
+  },
+  {
+   "start": 510.456,
+   "sents": [
+    [
+     510.456,
+     513.72,
+     "Now the lesson's numbers, on a separate, smaller trade."
+    ],
+    [
+     514.0,
+     518.011,
+     "At half past nine, the manager decides to buy ten thousand shares."
+    ],
+    [
+     518.291,
+     521.789,
+     "The price at that moment, the decision price, is $50.00."
+    ]
+   ],
+   "end": 521.789
+  },
+  {
+   "start": 522.539,
+   "sents": [
+    [
+     522.539,
+     527.723,
+     "By the time the desk actually starts trading, the price has drifted to $50.05."
+    ]
+   ],
+   "end": 527.723
+  },
+  {
+   "start": 528.473,
+   "sents": [
+    [
+     528.473,
+     534.681,
+     "It fills in two clips: six thousand shares at $50.10, and three thousand at $50.20."
+    ],
+    [
+     534.961,
+     539.42,
+     "A thousand shares never fill, and the day closes at $50.30."
+    ]
+   ],
+   "end": 539.42
+  },
+  {
+   "start": 540.17,
+   "sents": [
+    [
+     540.17,
+     544.031,
+     "The average fill is the total paid divided by shares filled."
+    ],
+    [
+     544.311,
+     551.373,
+     "Four hundred and fifty-one thousand two hundred dollars, over nine thousand shares, is about $50.1333."
+    ]
+   ],
+   "end": 551.373
+  },
+  {
+   "start": 552.673,
+   "sents": [
+    [
+     552.673,
+     553.675,
+     "Delay."
+    ],
+    [
+     553.955,
+     557.454,
+     "The price drifted five cents before a single share traded."
+    ],
+    [
+     557.734,
+     562.342,
+     "Five cents times nine thousand filled shares is $450."
+    ]
+   ],
+   "end": 562.342
+  },
+  {
+   "start": 563.092,
+   "sents": [
+    [
+     563.092,
+     564.116,
+     "Impact."
+    ],
+    [
+     564.396,
+     571.991,
+     "From the start at $50.05 to the average fill of about $50.1333 is about eight and a third cents."
+    ],
+    [
+     572.271,
+     576.708,
+     "Times nine thousand is $750: your own footprint."
+    ]
+   ],
+   "end": 576.708
+  },
+  {
+   "start": 577.458,
+   "sents": [
+    [
+     577.458,
+     578.781,
+     "Opportunity."
+    ],
+    [
+     579.061,
+     583.626,
+     "The thousand shares you never got ended thirty cents above the decision price."
+    ],
+    [
+     583.906,
+     585.954,
+     "That is $300."
+    ]
+   ],
+   "end": 585.954
+  },
+  {
+   "start": 586.704,
+   "sents": [
+    [
+     586.704,
+     589.328,
+     "Total: $1,500."
+    ],
+    [
+     589.608,
+     596.413,
+     "On a five hundred thousand dollar order, that is thirty basis points, where a basis point is a hundredth of one percent."
+    ],
+    [
+     596.693,
+     601.6,
+     "And the split tells you why: half is your footprint, the rest is hesitation and giving up."
+    ]
+   ],
+   "end": 601.6
+  },
+  {
+   "start": 602.9,
+   "sents": [
+    [
+     602.9,
+     604.884,
+     "Self-test question three."
+    ],
+    [
+     605.164,
+     610.668,
+     "Delay cost is charged only on the nine thousand filled shares, not the full ten thousand."
+    ],
+    [
+     610.948,
+     611.801,
+     "Why?"
+    ],
+    [
+     612.081,
+     613.703,
+     "Pause and decide."
+    ]
+   ],
+   "end": 613.703,
+   "ask": {
+    "q": "Why is delay cost charged on the 9,000 filled shares, not the full 10,000-share order?",
+    "at": 613.703,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 621.453,
+   "sents": [
+    [
+     621.453,
+     628.023,
+     "Because the unfilled thousand already have their own cost: the opportunity term, measured straight from the decision price."
+    ],
+    [
+     628.303,
+     631.866,
+     "Charge delay on them as well and you'd count their drift twice."
+    ]
+   ],
+   "end": 631.866
+  },
+  {
+   "start": 632.616,
+   "sents": [
+    [
+     632.616,
+     635.603,
+     "This way every share is counted exactly once."
+    ],
+    [
+     635.883,
+     640.853,
+     "Nothing is double-counted, nothing is left out, and the three pieces add back to the total."
+    ]
+   ],
+   "end": 640.853
+  },
+  {
+   "start": 641.603,
+   "sents": [
+    [
+     641.603,
+     644.014,
+     "Here's the lesson's predict-first puzzle."
+    ],
+    [
+     644.294,
+     648.859,
+     "Suppose the desk had started trading at $50.00, with no delay at all."
+    ],
+    [
+     649.139,
+     651.038,
+     "Same fills, same close."
+    ],
+    [
+     651.318,
+     653.622,
+     "What happens to the total shortfall?"
+    ],
+    [
+     653.902,
+     656.419,
+     "Does it fall, stay the same, or rise?"
+    ],
+    [
+     656.699,
+     658.321,
+     "Pause and decide."
+    ]
+   ],
+   "end": 658.321,
+   "ask": {
+    "q": "Start at $50.00 instead of $50.05, same fills and close. Does the $1,500 total fall, stay the same, or rise?",
+    "at": 658.321,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 666.071,
+   "sents": [
+    [
+     666.071,
+     668.951,
+     "It stays at $1,500."
+    ],
+    [
+     669.231,
+     671.556,
+     "Remember, the start price cancels."
+    ],
+    [
+     671.836,
+     676.679,
+     "Delay drops to nothing, and impact grows to about $1,200."
+    ]
+   ],
+   "end": 676.679
+  },
+  {
+   "start": 677.429,
+   "sents": [
+    [
+     677.429,
+     683.146,
+     "The total only compares the decision price with what you paid and where the unfilled shares ended."
+    ],
+    [
+     683.426,
+     687.351,
+     "The start price just moves cost between the delay and impact boxes."
+    ]
+   ],
+   "end": 687.351
+  },
+  {
+   "start": 688.651,
+   "sents": [
+    [
+     688.651,
+     690.571,
+     "So which schedule should you pick?"
+    ],
+    [
+     690.851,
+     693.902,
+     "It comes down to two fears pulling against each other."
+    ],
+    [
+     694.182,
+     698.193,
+     "Across: urgency, the fear that the price runs away before you're done."
+    ],
+    [
+     698.473,
+     703.593,
+     "High conviction, a fast-moving stock, or news that could leak all push you to finish fast."
+    ]
+   ],
+   "end": 703.593
+  },
+  {
+   "start": 704.343,
+   "sents": [
+    [
+     704.343,
+     707.82,
+     "Up: impact concern, the fear of moving the price yourself."
+    ],
+    [
+     708.1,
+     713.668,
+     "A big order compared with normal daily volume, or a thinly traded stock, pushes you to be patient."
+    ]
+   ],
+   "end": 713.668
+  },
+  {
+   "start": 714.418,
+   "sents": [
+    [
+     714.418,
+     718.813,
+     "Low urgency, high impact concern: VWAP, patient and footprint-light."
+    ],
+    [
+     719.093,
+     724.021,
+     "High urgency with real impact concern too: POV, the adaptive middle path."
+    ]
+   ],
+   "end": 724.021
+  },
+  {
+   "start": 724.771,
+   "sents": [
+    [
+     724.771,
+     728.291,
+     "Neither fear pressing: plain TWAP, because simple wins."
+    ],
+    [
+     728.571,
+     734.416,
+     "High urgency, low impact concern: an aggressive schedule that finishes fast and pays the impact."
+    ]
+   ],
+   "end": 734.416
+  },
+  {
+   "start": 735.166,
+   "sents": [
+    [
+     735.166,
+     740.649,
+     "It's the same trade-off the Almgren-Chriss class captured in one number, lambda, for risk aversion."
+    ],
+    [
+     740.929,
+     743.446,
+     "High lambda means front-load the order."
+    ],
+    [
+     743.726,
+     745.817,
+     "Low lambda means near-even."
+    ],
+    [
+     746.097,
+     750.854,
+     "And the lesson stresses this grid is illustrative, not a precise optimisation."
+    ]
+   ],
+   "end": 750.854
+  },
+  {
+   "start": 752.154,
+   "sents": [
+    [
+     752.154,
+     754.031,
+     "Now a real episode."
+    ],
+    [
+     754.311,
+     757.106,
+     "The afternoon of the sixth of May, 2010."
+    ],
+    [
+     757.386,
+     760.906,
+     "US markets are already falling on European debt worries."
+    ]
+   ],
+   "end": 760.906
+  },
+  {
+   "start": 761.656,
+   "sents": [
+    [
+     761.656,
+     769.421,
+     "A large mutual fund group decides to hedge by selling seventy-five thousand E-mini S&P 500 futures contracts."
+    ],
+    [
+     769.701,
+     772.347,
+     "That is about $4.1bn."
+    ]
+   ],
+   "end": 772.347
+  },
+  {
+   "start": 773.097,
+   "sents": [
+    [
+     773.097,
+     783.678,
+     "According to the joint SEC/CFTC staff report, the order went to an algorithm set to sell nine percent of the previous minute's volume, without regard to price or time."
+    ]
+   ],
+   "end": 783.678
+  },
+  {
+   "start": 784.428,
+   "sents": [
+    [
+     784.428,
+     789.911,
+     "In this lesson's words, that is POV with p equal to nine percent, and no limits at all."
+    ],
+    [
+     790.191,
+     797.423,
+     "The same trader had sold an order that size before, mixing manual and automated trading that watched price, time and volume."
+    ],
+    [
+     797.703,
+     799.943,
+     "That sale took more than five hours."
+    ]
+   ],
+   "end": 799.943
+  },
+  {
+   "start": 801.243,
+   "sents": [
+    [
+     801.243,
+     805.275,
+     "This time the algorithm watched only volume, and volume exploded."
+    ],
+    [
+     805.555,
+     812.275,
+     "High-frequency traders and other intermediaries bought the first contracts, then sold them on, more and more to each other."
+    ]
+   ],
+   "end": 812.275
+  },
+  {
+   "start": 813.025,
+   "sents": [
+    [
+     813.025,
+     821.046,
+     "In one fourteen-second stretch they traded more than twenty-seven thousand contracts, while their net position changed by only about two hundred."
+    ]
+   ],
+   "end": 821.046
+  },
+  {
+   "start": 821.796,
+   "sents": [
+    [
+     821.796,
+     824.825,
+     "Every contract passed around counted as volume."
+    ],
+    [
+     825.105,
+     831.164,
+     "So the algorithm sold faster, which put more contracts into the hot potato, which raised volume again."
+    ],
+    [
+     831.444,
+     832.873,
+     "A feedback loop."
+    ]
+   ],
+   "end": 832.873
+  },
+  {
+   "start": 833.623,
+   "sents": [
+    [
+     833.623,
+     837.527,
+     "The seventy-five thousand contracts went through in about twenty minutes."
+    ],
+    [
+     837.807,
+     841.285,
+     "Buy-side depth fell below one percent of its morning level."
+    ],
+    [
+     841.565,
+     849.309,
+     "The contract fell more than five percent in about four and a half minutes, until an automatic five-second trading pause let buyers come back."
+    ]
+   ],
+   "end": 849.309
+  },
+  {
+   "start": 850.609,
+   "sents": [
+    [
+     850.609,
+     852.827,
+     "Where did the textbook version break?"
+    ],
+    [
+     853.107,
+     857.651,
+     "POV assumes the volume you follow has nothing to do with your own order."
+    ],
+    [
+     857.931,
+     862.006,
+     "Trade a small share of what everyone else does, and you hide inside it."
+    ]
+   ],
+   "end": 862.006
+  },
+  {
+   "start": 862.756,
+   "sents": [
+    [
+     862.756,
+     867.449,
+     "That afternoon, much of the volume was the algorithm's own selling, recycled."
+    ],
+    [
+     867.729,
+     871.399,
+     "So the rule meant to slow down in thin markets sped up instead."
+    ],
+    [
+     871.679,
+     874.239,
+     "Depth was collapsing while volume soared."
+    ]
+   ],
+   "end": 874.239
+  },
+  {
+   "start": 874.989,
+   "sents": [
+    [
+     874.989,
+     882.797,
+     "On the lesson's urgency and impact grid, a $4.1bn hedge in a nervous market sits squarely in high impact concern."
+    ],
+    [
+     883.077,
+     889.967,
+     "That is where patience belongs, and a POV rule with no price limit is only as patient as the market's volume."
+    ]
+   ],
+   "end": 889.967
+  },
+  {
+   "start": 890.717,
+   "sents": [
+    [
+     890.717,
+     896.904,
+     "That is why practitioners attach a price limit, and often a cap on participation, to a POV order."
+    ],
+    [
+     897.184,
+     898.805,
+     "With a person watching."
+    ]
+   ],
+   "end": 898.805
+  },
+  {
+   "start": 900.105,
+   "sents": [
+    [
+     900.105,
+     904.649,
+     "On a real desk, the choice is made trade by trade, weighing those two fears."
+    ],
+    [
+     904.929,
+     907.767,
+     "But anyone can claim they chose the right schedule."
+    ]
+   ],
+   "end": 907.767
+  },
+  {
+   "start": 908.517,
+   "sents": [
+    [
+     908.517,
+     911.503,
+     "Implementation Shortfall keeps that claim honest."
+    ],
+    [
+     911.783,
+     914.941,
+     "Patient VWAP trades should show low impact cost."
+    ],
+    [
+     915.221,
+     919.189,
+     "Urgent, aggressive trades should show low delay and opportunity cost."
+    ]
+   ],
+   "end": 919.189
+  },
+  {
+   "start": 919.939,
+   "sents": [
+    [
+     919.939,
+     929.325,
+     "Transaction cost analysis desks, TCA for short, exist to run this three-way split on every trade, rather than trusting one blended average cost number."
+    ]
+   ],
+   "end": 929.325
+  },
+  {
+   "start": 930.625,
+   "sents": [
+    [
+     930.625,
+     933.121,
+     "Five ways this reasoning goes wrong."
+    ],
+    [
+     933.401,
+     936.111,
+     "First: treating VWAP as good execution."
+    ],
+    [
+     936.391,
+     941.361,
+     "If the price trended against you all day, a perfect VWAP still pays that whole trend."
+    ]
+   ],
+   "end": 941.361
+  },
+  {
+   "start": 942.111,
+   "sents": [
+    [
+     942.111,
+     945.589,
+     "Second: forgetting VWAP's curve is history, not a promise."
+    ],
+    [
+     945.869,
+     952.781,
+     "Surprise news can put today's volume somewhere the usual profile never expected, and POV would have coped better."
+    ]
+   ],
+   "end": 952.781
+  },
+  {
+   "start": 953.531,
+   "sents": [
+    [
+     953.531,
+     956.987,
+     "Third: moving the decision price after seeing the result."
+    ],
+    [
+     957.267,
+     961.619,
+     "Pick a kinder moment afterwards and an honest scorecard becomes flattery."
+    ],
+    [
+     961.899,
+     966.144,
+     "It is the same discipline as fixing a backtest's test period before you look."
+    ]
+   ],
+   "end": 966.144
+  },
+  {
+   "start": 966.894,
+   "sents": [
+    [
+     966.894,
+     971.459,
+     "Fourth: comparing totals across trades of very different urgency without the split."
+    ],
+    [
+     971.739,
+     975.217,
+     "Equal headline numbers can hide completely different stories."
+    ]
+   ],
+   "end": 975.217
+  },
+  {
+   "start": 975.967,
+   "sents": [
+    [
+     975.967,
+     978.271,
+     "Fifth: forgetting opportunity cost."
+    ],
+    [
+     978.551,
+     983.372,
+     "An order that never finishes can look cheap if you only report the shares that traded."
+    ]
+   ],
+   "end": 983.372
+  },
+  {
+   "start": 984.672,
+   "sents": [
+    [
+     984.672,
+     986.571,
+     "This is a concept lesson."
+    ],
+    [
+     986.851,
+     990.691,
+     "The four schedules themselves haven't been built or tested on our desk."
+    ]
+   ],
+   "end": 990.691
+  },
+  {
+   "start": 991.441,
+   "sents": [
+    [
+     991.441,
+     994.598,
+     "But one desk test is right next door, and it held up."
+    ],
+    [
+     994.878,
+     1000.446,
+     "It's about the cost no schedule can remove: the spread, the gap between the buying and selling price."
+    ]
+   ],
+   "end": 1000.446
+  },
+  {
+   "start": 1001.196,
+   "sents": [
+    [
+     1001.196,
+     1006.124,
+     "Measure the spread as a share of a typical day's range, called spread over ATR."
+    ],
+    [
+     1006.404,
+     1012.185,
+     "Above 0.15, zero of thirty strategy and timeframe combinations were profitable."
+    ],
+    [
+     1012.465,
+     1018.119,
+     "Cost outruns edge as the timeframe speeds up, and the crossover is the same across strategies."
+    ]
+   ],
+   "end": 1018.119
+  },
+  {
+   "start": 1018.869,
+   "sents": [
+    [
+     1018.869,
+     1026.485,
+     "Slicing manages impact, but it does nothing about the spread, and this desk sends single small orders where the spread is most of the cost."
+    ],
+    [
+     1026.765,
+     1031.565,
+     "So the ledger's use is: check spread over ATR before any new intraday idea."
+    ],
+    [
+     1031.845,
+     1035.002,
+     "Above 0.15, no schedule will save it."
+    ]
+   ],
+   "end": 1035.002
+  },
+  {
+   "start": 1036.302,
+   "sents": [
+    [
+     1036.302,
+     1037.518,
+     "Let's recap."
+    ],
+    [
+     1037.798,
+     1047.035,
+     "Three pacing rules: TWAP slices by the clock, VWAP by the usual volume shape, and POV by a fixed share of live volume, with an unknown finish time."
+    ]
+   ],
+   "end": 1047.035
+  },
+  {
+   "start": 1047.785,
+   "sents": [
+    [
+     1047.785,
+     1053.119,
+     "Implementation Shortfall is the honest scorecard: delay, plus impact, plus opportunity."
+    ],
+    [
+     1053.399,
+     1061.953,
+     "In the example, $450, $750 and $300, making $1,500, or thirty basis points."
+    ]
+   ],
+   "end": 1061.953
+  },
+  {
+   "start": 1062.703,
+   "sents": [
+    [
+     1062.703,
+     1067.162,
+     "Pick the schedule for your urgency and your footprint, and give it a price limit."
+    ],
+    [
+     1067.442,
+     1070.727,
+     "Volume is not liquidity, as the Flash Crash showed."
+    ],
+    [
+     1071.007,
+     1073.247,
+     "And no schedule removes the spread."
+    ]
+   ],
+   "end": 1073.247
+  },
+  {
+   "start": 1073.997,
+   "sents": [
+    [
+     1073.997,
+     1079.587,
+     "The full lesson has a live shortfall calculator, three practice rounds, and the Flash Crash drill."
+    ],
+    [
+     1079.867,
+     1081.296,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1081.296
+  }
+ ]
+}
