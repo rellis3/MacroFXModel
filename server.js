@@ -5049,9 +5049,9 @@ let _drLatest = null, _drJob = null;
 const _DR_CKPT_KEY = date => `desk_run_ckpt_${date}`;
 const _DR_JOB_KV = 'desk_run_job';
 const _DR_CKPT_MAX_AGE_MS = 6 * 3600_000, _DR_MAX_RESUMES = 3;
-async function _drCheckpoint(date) {
+async function _drCheckpoint(date, key = _DR_CKPT_KEY(date)) {
   let saved = null;
-  try { const raw = await kv.get(_DR_CKPT_KEY(date)); if (raw) saved = JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')); } catch { saved = null; }
+  try { const raw = await kv.get(key); if (raw) saved = JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')); } catch { saved = null; }
   const fresh = saved && Date.now() - Date.parse(saved.startedAt) < _DR_CKPT_MAX_AGE_MS;
   const state = { startedAt: fresh ? saved.startedAt : new Date().toISOString(), entries: fresh ? (saved.entries ?? {}) : {} };
   let chain = Promise.resolve();
@@ -5059,8 +5059,8 @@ async function _drCheckpoint(date) {
     found: fresh ? Object.keys(state.entries).length : 0,
     get: k => state.entries[k],
     // Saves run one after another, each writing the whole store (about 40 stages at most).
-    put: (k, v) => { state.entries[k] = v; chain = chain.then(() => kv.put(_DR_CKPT_KEY(date), zlib.gzipSync(Buffer.from(JSON.stringify(state)), { level: 6 }).toString('base64'))).catch(e => console.warn('[desk-run] checkpoint save failed:', e.message)); return chain; },
-    clear: async () => { await chain; await kv.del(_DR_CKPT_KEY(date)).catch(() => {}); },
+    put: (k, v) => { state.entries[k] = v; chain = chain.then(() => kv.put(key, zlib.gzipSync(Buffer.from(JSON.stringify(state)), { level: 6 }).toString('base64'))).catch(e => console.warn('[desk-run] checkpoint save failed:', e.message)); return chain; },
+    clear: async () => { await chain; await kv.del(key).catch(() => {}); },
   };
 }
 function _deskLoadRoles() {
@@ -5236,15 +5236,20 @@ app.get('/api/desk-bias-record', async (_req, res) => {
 // desk_run_trial_<date> and never as the day's book. Measures how much of the day-to-day churn is the model's own noise
 // (js/deskConsistency.js). No yesterday, no engines, no newsletter or economist: the analysts, debate, Head and control only.
 let _dtJob = null;
+const _DT_PART_KEY = date => `desk_trial_partial_${date}`, _DT_JOB_KV = 'desk_trial_job';
 const _DT_KEY = date => `desk_run_trial_${date}`;
 async function _deskTrial(date, n, job) {
   const pack = await _dpLoad(date);
   if (!pack) throw new Error(`no saved desk pack for ${date}`);
   const roles = _deskLoadRoles().filter(r => !['newsletter_writer', 'economist'].includes(r.id));
-  const runs = [];
-  for (let i = 0; i < n; i++) {
+  // Restarts (every push to main redeploys) would kill a 40-minute trial held in memory (30 Nov: four deploys in one evening). Finished
+  // runs are kept in KV, each run checkpoints its stages like the morning run, and a restart picks the trial up (see the boot hook below).
+  let runs = [];
+  try { const raw = await kv.get(_DT_PART_KEY(date)); const p = raw ? JSON.parse(raw) : null; if (p?.n === n && Array.isArray(p.runs)) runs = p.runs; } catch { runs = []; }
+  for (let i = runs.length; i < n; i++) {
     job.stage = `run ${i + 1} of ${n}`;
-    const run = await _runDesk({
+    const checkpoint = await _drCheckpoint(date, `desk_trial_ckpt_${date}_${i}`);
+    const run = await _runDesk({ checkpoint,
       pack, roles, ledger: _DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
       bookRisk: _bkrDraftRead, exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4), styleExamples: [],
       parseJson: (txt, label) => _parseModelJson(txt, label),
@@ -5255,7 +5260,9 @@ async function _deskTrial(date, n, job) {
       onProgress: p => { job.stage = `run ${i + 1} of ${n}: ${p.label ?? p.stage}`; },
     });
     const slim = b => (b ? { currencies: b.currencies, instruments: Object.fromEntries(Object.entries(b.instruments ?? {}).map(([k, c]) => [k, { rating: c.rating, size: c.size ?? null, conviction: c.conviction, why: c.why }])), headline: b.headline } : null);
-    runs.push({ finishedAt: run.finishedAt, headOk: !!run.head?.ok, book: slim(run.head?.book), control: slim(run.control?.book), usage: run.usage, calls: run.calls });
+    runs.push({ finishedAt: run.finishedAt, headOk: !!run.head?.ok, book: slim(run.head?.book), control: slim(run.control?.book), usage: run.usage, calls: run.calls, resumedStages: checkpoint.found });
+    await kv.put(_DT_PART_KEY(date), JSON.stringify({ n, runs })).catch(e => console.warn('[desk-trial] partial save failed:', e.message));
+    await checkpoint.clear();
   }
   const ok = runs.filter(r => r.headOk);
   const out = { date, packBuiltAt: pack.builtAt, startedAt: new Date(job.startedAt).toISOString(), finishedAt: new Date().toISOString(), rolesNote: 'role files as of the trial, not as of the date', runs,
@@ -5265,17 +5272,35 @@ async function _deskTrial(date, n, job) {
   await kv.put(_DT_KEY(date), zlib.gzipSync(Buffer.from(JSON.stringify(out))).toString('base64'));
   return out;
 }
+function _dtStart(date, n, { resumes = 0, fresh = false } = {}) {
+  const job = _dtJob = { status: 'running', date, n, stage: resumes ? 'resuming after a server restart' : 'starting', startedAt: Date.now(), finishedAt: null, error: null, summary: null, resumes };
+  (async () => {
+    if (fresh) await kv.del(_DT_PART_KEY(date)).catch(() => {});
+    await kv.put(_DT_JOB_KV, JSON.stringify({ status: 'running', date, n, resumes })).catch(() => {});
+    return _deskTrial(date, n, job);
+  })().then(async r => { job.status = 'done'; job.summary = r.summary; await kv.del(_DT_PART_KEY(date)).catch(() => {}); })
+    .catch(e => { job.status = 'error'; job.error = e.message; console.error('[desk-trial]', e.message); })
+    .finally(async () => { job.finishedAt = Date.now(); await kv.del(_DT_JOB_KV).catch(() => {}); });
+  return job;
+}
+// On boot: a trial cut off by a restart carries on from its last finished run and stage (at most 3 restarts).
+setTimeout(async () => {
+  try {
+    const raw = await kv.get(_DT_JOB_KV); if (!raw) return;
+    const m = JSON.parse(raw);
+    if (m?.status !== 'running' || (m.resumes ?? 0) >= 3 || !_aiAnyKey() || _drJob?.status === 'running') { await kv.del(_DT_JOB_KV).catch(() => {}); return; }
+    _dtStart(m.date, m.n, { resumes: (m.resumes ?? 0) + 1 });
+    console.log(`[desk-trial] resuming the ${m.date} trial after a server restart`);
+  } catch (e) { console.warn('[desk-trial] resume check failed:', e.message); }
+}, 25_000);
 app.post('/api/desk-run/trial', _ownerOnly, (req, res) => {
   if (!_aiAnyKey()) return res.status(503).json({ ok: false, error: 'no model provider configured' });
   if (_dtJob?.status === 'running' || _drJob?.status === 'running') return res.status(409).json({ ok: false, error: 'a desk run or trial is already running', job: _dtJob });
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : null;
   if (!date) return res.status(400).json({ ok: false, error: 'date=YYYY-MM-DD (a day with a saved desk pack) is required' });
   const n = Math.max(2, Math.min(3, Number(req.query.n) || 2));
-  const job = _dtJob = { status: 'running', date, n, stage: 'starting', startedAt: Date.now(), finishedAt: null, error: null, summary: null };
-  _deskTrial(date, n, job).then(r => { job.status = 'done'; job.summary = r.summary; })
-    .catch(e => { job.status = 'error'; job.error = e.message; console.error('[desk-trial]', e.message); })
-    .finally(() => { job.finishedAt = Date.now(); });
-  res.status(202).json({ ok: true, job });
+  const fresh = req.query.fresh === '1';
+  res.status(202).json({ ok: true, job: _dtStart(date, n, { fresh }) });
 });
 app.get('/api/desk-run/trial', _ownerOnly, async (req, res) => {
   res.set('Cache-Control', 'no-store');
