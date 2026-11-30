@@ -1,0 +1,2036 @@
+{
+ "slug": "convex-optimization",
+ "hash": "16e3b2ed",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1180.09,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.168,
+     "In the last lesson, gradient descent and Newton's method walked downhill until the slope was zero."
+    ]
+   ],
+   "end": 8.168
+  },
+  {
+   "start": 8.918,
+   "sents": [
+    [
+     8.918,
+     11.499,
+     "But is that spot the best answer there is?"
+    ],
+    [
+     11.779,
+     15.299,
+     "Or just a comfortable spot, with a better one hiding elsewhere?"
+    ]
+   ],
+   "end": 15.299
+  },
+  {
+   "start": 16.049,
+   "sents": [
+    [
+     16.049,
+     20.721,
+     "This lesson is about the one property that answers yes, it's the best, guaranteed."
+    ],
+    [
+     21.001,
+     23.369,
+     "That property is called convexity."
+    ]
+   ],
+   "end": 23.369
+  },
+  {
+   "start": 24.119,
+   "sents": [
+    [
+     24.119,
+     29.431,
+     "And we'll see exactly which real trading rule breaks that guarantee, and what desks do about it."
+    ]
+   ],
+   "end": 29.431
+  },
+  {
+   "start": 30.731,
+   "sents": [
+    [
+     30.731,
+     32.374,
+     "Picture a mixing bowl."
+    ],
+    [
+     32.654,
+     36.217,
+     "Drop a marble anywhere in it, and it rolls to the one bottom."
+    ]
+   ],
+   "end": 36.217
+  },
+  {
+   "start": 36.967,
+   "sents": [
+    [
+     36.967,
+     38.887,
+     "Now picture an egg carton."
+    ],
+    [
+     39.167,
+     42.431,
+     "It has many dips, and only one of them is the deepest."
+    ]
+   ],
+   "end": 42.431
+  },
+  {
+   "start": 43.181,
+   "sents": [
+    [
+     43.181,
+     48.599,
+     "A marble dropped into a shallow dip settles there and stops, even with a deeper dip right next door."
+    ]
+   ],
+   "end": 48.599
+  },
+  {
+   "start": 49.349,
+   "sents": [
+    [
+     49.349,
+     51.205,
+     "A solver is that marble."
+    ],
+    [
+     51.485,
+     57.096,
+     "It only feels the slope under its feet, so from inside one dip it can't tell a bowl from an egg carton."
+    ]
+   ],
+   "end": 57.096
+  },
+  {
+   "start": 57.846,
+   "sents": [
+    [
+     57.846,
+     62.667,
+     "Convexity is the maths for saying: this landscape is a bowl, not an egg carton."
+    ]
+   ],
+   "end": 62.667
+  },
+  {
+   "start": 63.967,
+   "sents": [
+    [
+     63.967,
+     67.53,
+     "The same shape idea applies to the set of allowed answers."
+    ],
+    [
+     67.81,
+     74.103,
+     "A set is convex if, whenever two points are allowed, every point on the straight line between them is allowed too."
+    ]
+   ],
+   "end": 74.103
+  },
+  {
+   "start": 74.853,
+   "sents": [
+    [
+     74.853,
+     76.944,
+     "A solid disk is convex."
+    ],
+    [
+     77.224,
+     80.317,
+     "So is a solid rectangle, or a solid triangle."
+    ]
+   ],
+   "end": 80.317
+  },
+  {
+   "start": 81.067,
+   "sents": [
+    [
+     81.067,
+     83.585,
+     "A ring with a hole in the middle is not."
+    ],
+    [
+     83.865,
+     89.113,
+     "Pick two points on opposite sides, and the line between them crosses the hole, which is forbidden."
+    ]
+   ],
+   "end": 89.113
+  },
+  {
+   "start": 89.863,
+   "sents": [
+    [
+     89.863,
+     92.444,
+     "Two separate blobs aren't convex either."
+    ],
+    [
+     92.724,
+     95.668,
+     "The line between them runs through empty space."
+    ]
+   ],
+   "end": 95.668
+  },
+  {
+   "start": 96.418,
+   "sents": [
+    [
+     96.418,
+     98.039,
+     "Both halves matter."
+    ],
+    [
+     98.319,
+     106.554,
+     "A convex function minimised over a convex set is a convex optimisation problem, and that's what makes a local bottom the global bottom."
+    ]
+   ],
+   "end": 106.554
+  },
+  {
+   "start": 107.854,
+   "sents": [
+    [
+     107.854,
+     109.731,
+     "Why does a trader care?"
+    ],
+    [
+     110.011,
+     114.854,
+     "A portfolio optimiser with no rules has a neat formula, and it's unusable."
+    ],
+    [
+     115.134,
+     118.206,
+     "It shorts heavily, levers up, and swings wildly."
+    ]
+   ],
+   "end": 118.206
+  },
+  {
+   "start": 118.956,
+   "sents": [
+    [
+     118.956,
+     124.119,
+     "Real mandates add rules: no shorting, position caps, sector limits, turnover budgets."
+    ],
+    [
+     124.399,
+     126.575,
+     "Then there's no formula any more."
+    ]
+   ],
+   "end": 126.575
+  },
+  {
+   "start": 127.325,
+   "sents": [
+    [
+     127.325,
+     134.727,
+     "Markowitz, in 1952, posed portfolio choice as exactly this kind of constrained convex problem."
+    ],
+    [
+     135.007,
+     140.831,
+     "In 1956 he published the critical-line algorithm to solve it with those rules."
+    ]
+   ],
+   "end": 140.831
+  },
+  {
+   "start": 141.581,
+   "sents": [
+    [
+     141.581,
+     148.365,
+     "The Karush-Kuhn-Tucker conditions, from around 1950, certify that an answer is the true best."
+    ],
+    [
+     148.645,
+     156.304,
+     "And Jagannathan and Ma, in 2003, showed a long-only cap also acts like shrinkage on a noisy covariance matrix."
+    ]
+   ],
+   "end": 156.304
+  },
+  {
+   "start": 157.604,
+   "sents": [
+    [
+     157.604,
+     160.697,
+     "Now the definition itself, one piece at a time."
+    ],
+    [
+     160.977,
+     164.86,
+     "Take two points, x and y, and a weight theta between nought and one."
+    ]
+   ],
+   "end": 164.86
+  },
+  {
+   "start": 165.61,
+   "sents": [
+    [
+     165.61,
+     168.703,
+     "This mix is a point on the straight line between them."
+    ],
+    [
+     168.983,
+     171.202,
+     "Theta equal to one gives x."
+    ],
+    [
+     171.482,
+     173.701,
+     "Theta equal to nought gives y."
+    ]
+   ],
+   "end": 173.701
+  },
+  {
+   "start": 174.451,
+   "sents": [
+    [
+     174.451,
+     176.541,
+     "Feed that point into the function."
+    ],
+    [
+     176.821,
+     180.683,
+     "That's the height of the actual curve, part way between x and y."
+    ]
+   ],
+   "end": 180.683
+  },
+  {
+   "start": 181.433,
+   "sents": [
+    [
+     181.433,
+     187.513,
+     "The right side is the height of the straight chord, the line joining the two points on the graph, at the same spot."
+    ]
+   ],
+   "end": 187.513
+  },
+  {
+   "start": 188.263,
+   "sents": [
+    [
+     188.263,
+     190.588,
+     "And the sign in the middle says at most."
+    ],
+    [
+     190.868,
+     192.532,
+     "So here's a question."
+    ],
+    [
+     192.812,
+     196.14,
+     "In plain words, what does this whole line say about the graph?"
+    ],
+    [
+     196.42,
+     198.041,
+     "Pause and decide."
+    ]
+   ],
+   "end": 198.041,
+   "ask": {
+    "q": "In plain words: what does f(θx+(1−θ)y) ≤ θf(x)+(1−θ)f(y) say about the graph?",
+    "at": 198.041,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 204.791,
+   "sents": [
+    [
+     204.791,
+     209.911,
+     "It says the curve never rises above its own chord, anywhere between any two of its points."
+    ],
+    [
+     210.191,
+     212.239,
+     "It's bowl-shaped, never wavy."
+    ],
+    [
+     212.519,
+     214.61,
+     "That's the entire definition."
+    ]
+   ],
+   "end": 214.61
+  },
+  {
+   "start": 215.91,
+   "sents": [
+    [
+     215.91,
+     223.249,
+     "Let's check it on the curve f of x equals 0.15 x squared, with x at one, y at eight, and theta at a half."
+    ]
+   ],
+   "end": 223.249
+  },
+  {
+   "start": 223.999,
+   "sents": [
+    [
+     223.999,
+     226.068,
+     "Halfway is 4.5."
+    ],
+    [
+     226.348,
+     232.428,
+     "The curve there is 0.15 times 4.5 squared, which is about 3.04."
+    ]
+   ],
+   "end": 232.428
+  },
+  {
+   "start": 233.178,
+   "sents": [
+    [
+     233.178,
+     239.386,
+     "The chord there is the average of 0.15 and 9.6, which is about 4.88."
+    ],
+    [
+     239.666,
+     241.949,
+     "The curve sits well under the chord."
+    ]
+   ],
+   "end": 241.949
+  },
+  {
+   "start": 242.699,
+   "sents": [
+    [
+     242.699,
+     246.837,
+     "Slide theta to a quarter, and the point moves to 6.25."
+    ],
+    [
+     247.117,
+     251.576,
+     "The curve is about 5.86, the chord about 7.24."
+    ],
+    [
+     251.856,
+     253.925,
+     "Still under, for any theta."
+    ]
+   ],
+   "end": 253.925
+  },
+  {
+   "start": 254.675,
+   "sents": [
+    [
+     254.675,
+     260.03,
+     "If the curve is always strictly below, with no flat stretches, we call it strictly convex."
+    ],
+    [
+     260.31,
+     263.062,
+     "Then the bottom, if there is one, is unique."
+    ]
+   ],
+   "end": 263.062
+  },
+  {
+   "start": 264.362,
+   "sents": [
+    [
+     264.362,
+     267.242,
+     "Checking every possible chord would take forever."
+    ],
+    [
+     267.522,
+     271.639,
+     "So there's a shortcut, using the second derivative: how the curve bends."
+    ]
+   ],
+   "end": 271.639
+  },
+  {
+   "start": 272.389,
+   "sents": [
+    [
+     272.389,
+     278.576,
+     "In one dimension, f is convex exactly when f″ of x is at least nought, for every x."
+    ]
+   ],
+   "end": 278.576
+  },
+  {
+   "start": 279.326,
+   "sents": [
+    [
+     279.326,
+     284.041,
+     "In words: the curve is either bending upward, like a bowl, or momentarily flat."
+    ],
+    [
+     284.321,
+     286.731,
+     "It never bends the wrong way, anywhere."
+    ]
+   ],
+   "end": 286.731
+  },
+  {
+   "start": 287.481,
+   "sents": [
+    [
+     287.481,
+     293.945,
+     "Our bowl, 0.15 x squared, has a slope of 0.3 x, and a bend of 0.3."
+    ],
+    [
+     294.225,
+     297.319,
+     "That's positive everywhere, so it's convex everywhere."
+    ]
+   ],
+   "end": 297.319
+  },
+  {
+   "start": 298.619,
+   "sents": [
+    [
+     298.619,
+     304.187,
+     "With many inputs, like many portfolio weights, the second derivative becomes a grid of numbers."
+    ],
+    [
+     304.467,
+     306.728,
+     "That grid is called the Hessian, H."
+    ]
+   ],
+   "end": 306.728
+  },
+  {
+   "start": 307.478,
+   "sents": [
+    [
+     307.478,
+     313.131,
+     "The test becomes: v transpose H v is at least nought, for every direction v, at every point."
+    ]
+   ],
+   "end": 313.131
+  },
+  {
+   "start": 313.881,
+   "sents": [
+    [
+     313.881,
+     316.441,
+     "Here v is any direction you might look."
+    ],
+    [
+     316.721,
+     320.967,
+     "So in plain words: there's no direction where the surface curves downward."
+    ],
+    [
+     321.247,
+     325.556,
+     "A matrix like that is called positive semi-definite, or PSD."
+    ]
+   ],
+   "end": 325.556
+  },
+  {
+   "start": 326.306,
+   "sents": [
+    [
+     326.306,
+     331.469,
+     "It's the same test the linear algebra lesson uses for a valid covariance matrix."
+    ]
+   ],
+   "end": 331.469
+  },
+  {
+   "start": 332.219,
+   "sents": [
+    [
+     332.219,
+     336.379,
+     "For a small matrix there's a hand check called Sylvester's criterion."
+    ],
+    [
+     336.659,
+     341.715,
+     "Take the determinants of the top-left blocks: one by one, then two by two, and so on."
+    ],
+    [
+     341.995,
+     346.005,
+     "All strictly positive means positive definite, the stronger version."
+    ]
+   ],
+   "end": 346.005
+  },
+  {
+   "start": 346.755,
+   "sents": [
+    [
+     346.755,
+     348.249,
+     "One careful note."
+    ],
+    [
+     348.529,
+     351.878,
+     "The lesson says all of them at least nought means PSD."
+    ],
+    [
+     352.158,
+     357.897,
+     "That's not quite right: for the weaker case you must check every principal block, not just the top-left ones."
+    ]
+   ],
+   "end": 357.897
+  },
+  {
+   "start": 359.197,
+   "sents": [
+    [
+     359.197,
+     360.583,
+     "Now the payoff."
+    ],
+    [
+     360.863,
+     365.855,
+     "Suppose x star is a local bottom, and some point y, far away, is lower still."
+    ]
+   ],
+   "end": 365.855
+  },
+  {
+   "start": 366.605,
+   "sents": [
+    [
+     366.605,
+     368.035,
+     "Here's a question."
+    ],
+    [
+     368.315,
+     371.643,
+     "If the function is convex, can both of those be true?"
+    ],
+    [
+     371.923,
+     373.501,
+     "Think about the chord."
+    ],
+    [
+     373.781,
+     375.403,
+     "Pause and decide."
+    ]
+   ],
+   "end": 375.403,
+   "ask": {
+    "q": "Convex f, a local bottom x*, and a lower point y elsewhere: can all three be true?",
+    "at": 375.403,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 382.153,
+   "sents": [
+    [
+     382.153,
+     383.006,
+     "No."
+    ],
+    [
+     383.286,
+     386.785,
+     "Convexity says the curve must sit on or under that chord."
+    ],
+    [
+     387.065,
+     393.187,
+     "And the chord slopes down towards y, so right next to x star, the curve must already be lower than x star."
+    ]
+   ],
+   "end": 393.187
+  },
+  {
+   "start": 393.937,
+   "sents": [
+    [
+     393.937,
+     396.412,
+     "So x star was never a bottom at all."
+    ],
+    [
+     396.692,
+     398.761,
+     "The lower y can't exist."
+    ],
+    [
+     399.041,
+     403.009,
+     "On a convex function, every local minimum is the global minimum."
+    ]
+   ],
+   "end": 403.009
+  },
+  {
+   "start": 403.759,
+   "sents": [
+    [
+     403.759,
+     408.581,
+     "Not because you searched everywhere, but because the shape makes a better answer impossible."
+    ],
+    [
+     408.861,
+     413.127,
+     "So a zero slope is enough: the guarantee the last lesson was missing."
+    ]
+   ],
+   "end": 413.127
+  },
+  {
+   "start": 414.427,
+   "sents": [
+    [
+     414.427,
+     416.219,
+     "Now to portfolios."
+    ],
+    [
+     416.499,
+     422.025,
+     "Portfolio variance, the risk measure from Markowitz, is w transpose sigma w."
+    ],
+    [
+     422.305,
+     426.657,
+     "Here w is the list of weights, and sigma is the covariance matrix."
+    ]
+   ],
+   "end": 426.657
+  },
+  {
+   "start": 427.407,
+   "sents": [
+    [
+     427.407,
+     431.097,
+     "Its Hessian, the grid of second derivatives, is just two sigma."
+    ],
+    [
+     431.377,
+     433.703,
+     "It doesn't even depend on the weights."
+    ]
+   ],
+   "end": 433.703
+  },
+  {
+   "start": 434.453,
+   "sents": [
+    [
+     434.453,
+     436.117,
+     "So here's a question."
+    ],
+    [
+     436.397,
+     441.773,
+     "Why is this always a bowl, for any real covariance matrix, with no extra assumptions?"
+    ],
+    [
+     442.053,
+     443.674,
+     "Pause and decide."
+    ]
+   ],
+   "end": 443.674,
+   "ask": {
+    "q": "Why is portfolio variance wᵀΣw convex for ANY valid covariance matrix Σ?",
+    "at": 443.674,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 450.424,
+   "sents": [
+    [
+     450.424,
+     452.984,
+     "Because a variance can never be negative."
+    ],
+    [
+     453.264,
+     460.261,
+     "No mix of real assets can give negative risk, so sigma is PSD, and two sigma is PSD everywhere."
+    ]
+   ],
+   "end": 460.261
+  },
+  {
+   "start": 461.011,
+   "sents": [
+    [
+     461.011,
+     465.982,
+     "The usual rules are straight lines: weights add to one, a target return, no shorting."
+    ],
+    [
+     466.262,
+     469.099,
+     "Straight-line rules always give a convex set."
+    ]
+   ],
+   "end": 469.099
+  },
+  {
+   "start": 469.849,
+   "sents": [
+    [
+     469.849,
+     475.055,
+     "A convex quadratic bowl over a convex set is called a convex quadratic program."
+    ],
+    [
+     475.335,
+     479.388,
+     "That's why minimum-variance optimisation is reliably solvable."
+    ]
+   ],
+   "end": 479.388
+  },
+  {
+   "start": 480.688,
+   "sents": [
+    [
+     480.688,
+     482.992,
+     "Let's do the lesson's worked example."
+    ],
+    [
+     483.272,
+     484.509,
+     "Two assets."
+    ],
+    [
+     484.789,
+     491.595,
+     "Asset one has a volatility of 20 percent, asset two 30 percent, and their correlation is 0.2."
+    ]
+   ],
+   "end": 491.595
+  },
+  {
+   "start": 492.345,
+   "sents": [
+    [
+     492.345,
+     500.387,
+     "The diagonal holds each variance: 0.20 squared is 0.04, and 0.30 squared is 0.09."
+    ]
+   ],
+   "end": 500.387
+  },
+  {
+   "start": 501.137,
+   "sents": [
+    [
+     501.137,
+     505.596,
+     "The off-diagonal holds the covariance: correlation times both vols."
+    ],
+    [
+     505.876,
+     511.039,
+     "0.2 times 0.20 times 0.30 is 0.012."
+    ]
+   ],
+   "end": 511.039
+  },
+  {
+   "start": 511.789,
+   "sents": [
+    [
+     511.789,
+     514.093,
+     "Is this sigma really PSD?"
+    ],
+    [
+     514.373,
+     516.463,
+     "Let's run Sylvester's check."
+    ]
+   ],
+   "end": 516.463
+  },
+  {
+   "start": 517.763,
+   "sents": [
+    [
+     517.763,
+     520.217,
+     "First, the top-left one by one block."
+    ],
+    [
+     520.497,
+     523.526,
+     "That's just 0.04, which is above nought."
+    ],
+    [
+     523.806,
+     524.553,
+     "Tick."
+    ]
+   ],
+   "end": 524.553
+  },
+  {
+   "start": 525.303,
+   "sents": [
+    [
+     525.303,
+     527.841,
+     "Second, the full two by two determinant."
+    ],
+    [
+     528.121,
+     534.628,
+     "Multiply down the diagonal: 0.04 times 0.09 is 0.0036."
+    ]
+   ],
+   "end": 534.628
+  },
+  {
+   "start": 535.378,
+   "sents": [
+    [
+     535.378,
+     541.842,
+     "Then take away the off-diagonal squared: 0.012 squared is 0.000144."
+    ]
+   ],
+   "end": 541.842
+  },
+  {
+   "start": 542.592,
+   "sents": [
+    [
+     542.592,
+     545.813,
+     "That leaves 0.003456."
+    ],
+    [
+     546.093,
+     547.352,
+     "Above nought."
+    ],
+    [
+     547.632,
+     548.379,
+     "Tick."
+    ]
+   ],
+   "end": 548.379
+  },
+  {
+   "start": 549.129,
+   "sents": [
+    [
+     549.129,
+     555.635,
+     "Both minors are strictly positive, so sigma is positive definite, which is stronger than just semi-definite."
+    ]
+   ],
+   "end": 555.635
+  },
+  {
+   "start": 556.935,
+   "sents": [
+    [
+     556.935,
+     562.717,
+     "The lesson confirms it with the eigenvalues, the curvatures along the matrix's two main directions."
+    ],
+    [
+     562.997,
+     565.685,
+     "For a two by two, there's a short formula."
+    ]
+   ],
+   "end": 565.685
+  },
+  {
+   "start": 566.435,
+   "sents": [
+    [
+     566.435,
+     573.453,
+     "Here tr, the trace, is the diagonal added up: 0.04 plus 0.09 is 0.13."
+    ]
+   ],
+   "end": 573.453
+  },
+  {
+   "start": 574.203,
+   "sents": [
+    [
+     574.203,
+     583.035,
+     "Inside the square root: 0.13 squared is 0.0169, take away four times the determinant, 0.013824."
+    ],
+    [
+     583.315,
+     586.451,
+     "The root is about 0.0555."
+    ]
+   ],
+   "end": 586.451
+  },
+  {
+   "start": 587.201,
+   "sents": [
+    [
+     587.201,
+     596.268,
+     "So the two eigenvalues are half of 0.13 plus or minus that: about 0.0927, and about 0.0373."
+    ],
+    [
+     596.548,
+     597.999,
+     "Both positive."
+    ]
+   ],
+   "end": 597.999
+  },
+  {
+   "start": 598.749,
+   "sents": [
+    [
+     598.749,
+     604.317,
+     "So risk built from this sigma is a strict bowl, with one and only one minimum-variance answer."
+    ]
+   ],
+   "end": 604.317
+  },
+  {
+   "start": 605.617,
+   "sents": [
+    [
+     605.617,
+     607.067,
+     "Now a prediction."
+    ],
+    [
+     607.347,
+     612.979,
+     "At a correlation of 0.2, the smaller eigenvalue is 0.0373."
+    ],
+    [
+     613.259,
+     618.145,
+     "Keep the vols at 20 and 30 percent, and set the correlation to exactly one."
+    ],
+    [
+     618.425,
+     619.897,
+     "What does it become?"
+    ],
+    [
+     620.177,
+     621.798,
+     "Pause and decide."
+    ]
+   ],
+   "end": 621.798,
+   "ask": {
+    "q": "Vols 20% and 30%, correlation exactly 1: what does the smaller eigenvalue λ₂ become?",
+    "at": 621.798,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 628.548,
+   "sents": [
+    [
+     628.548,
+     629.529,
+     "Zero."
+    ],
+    [
+     629.809,
+     635.932,
+     "The covariance becomes one times 0.20 times 0.30, which is 0.06."
+    ],
+    [
+     636.212,
+     642.036,
+     "The determinant is 0.0036 minus 0.0036, which is nought."
+    ]
+   ],
+   "end": 642.036
+  },
+  {
+   "start": 642.786,
+   "sents": [
+    [
+     642.786,
+     646.327,
+     "A zero determinant means one eigenvalue is zero."
+    ],
+    [
+     646.607,
+     649.018,
+     "Sigma is only semi-definite now."
+    ],
+    [
+     649.298,
+     653.33,
+     "The bowl has a flat direction, so the minimum is no longer unique."
+    ]
+   ],
+   "end": 653.33
+  },
+  {
+   "start": 654.08,
+   "sents": [
+    [
+     654.08,
+     655.808,
+     "Here's the whole curve."
+    ],
+    [
+     656.088,
+     660.952,
+     "At 0.9 it's already down near 0.0055, nearly flat."
+    ],
+    [
+     661.232,
+     665.776,
+     "Notice the left side too: a negative correlation doesn't threaten the bowl."
+    ],
+    [
+     666.056,
+     669.384,
+     "Only a correlation near plus or minus one does."
+    ]
+   ],
+   "end": 669.384
+  },
+  {
+   "start": 670.684,
+   "sents": [
+    [
+     670.684,
+     672.071,
+     "Now the rules."
+    ],
+    [
+     672.351,
+     679.967,
+     "Minimise f of x, subject to at-most rules, written g of x at most nought, and exact rules, written h of x equals nought."
+    ]
+   ],
+   "end": 679.967
+  },
+  {
+   "start": 680.717,
+   "sents": [
+    [
+     680.717,
+     684.023,
+     "The Lagrangian folds every rule into one expression."
+    ],
+    [
+     684.303,
+     686.735,
+     "It starts with the thing you're minimising."
+    ]
+   ],
+   "end": 686.735
+  },
+  {
+   "start": 687.485,
+   "sents": [
+    [
+     687.485,
+     691.005,
+     "Then each at-most rule gets its own multiplier, lambda."
+    ]
+   ],
+   "end": 691.005
+  },
+  {
+   "start": 691.755,
+   "sents": [
+    [
+     691.755,
+     695.531,
+     "And each exact rule gets its own multiplier too, called nu."
+    ]
+   ],
+   "end": 695.531
+  },
+  {
+   "start": 696.281,
+   "sents": [
+    [
+     696.281,
+     702.681,
+     "If you watched the optimisation basics class, this is the same trick: a multiplier is the price of a fence."
+    ],
+    [
+     702.961,
+     708.167,
+     "For a convex problem, f and each g are convex, and each h is a straight-line rule."
+    ]
+   ],
+   "end": 708.167
+  },
+  {
+   "start": 709.467,
+   "sents": [
+    [
+     709.467,
+     713.84,
+     "For a convex problem, four conditions together pick out the true best answer."
+    ],
+    [
+     714.12,
+     718.152,
+     "They're the Karush-Kuhn-Tucker conditions, or KKT for short."
+    ]
+   ],
+   "end": 718.152
+  },
+  {
+   "start": 718.902,
+   "sents": [
+    [
+     718.902,
+     722.358,
+     "One, stationarity: the Lagrangian's slope is zero."
+    ],
+    [
+     722.638,
+     726.307,
+     "It's the old zero-slope rule, with the rules' pull included."
+    ]
+   ],
+   "end": 726.307
+  },
+  {
+   "start": 727.057,
+   "sents": [
+    [
+     727.057,
+     731.281,
+     "Two, primal feasibility: the answer actually obeys every rule."
+    ]
+   ],
+   "end": 731.281
+  },
+  {
+   "start": 732.031,
+   "sents": [
+    [
+     732.031,
+     736.362,
+     "Three, dual feasibility: every at-most multiplier is at least nought."
+    ],
+    [
+     736.642,
+     739.671,
+     "Otherwise a rule would be rewarded for being broken."
+    ]
+   ],
+   "end": 739.671
+  },
+  {
+   "start": 740.421,
+   "sents": [
+    [
+     740.421,
+     744.304,
+     "Four, complementary slackness: lambda times g equals nought."
+    ],
+    [
+     744.584,
+     750.045,
+     "Each rule is either pressing right on its limit, or its multiplier is zero and it does nothing."
+    ]
+   ],
+   "end": 750.045
+  },
+  {
+   "start": 750.795,
+   "sents": [
+    [
+     750.795,
+     752.865,
+     "Here's the convexity bonus."
+    ],
+    [
+     753.145,
+     755.641,
+     "In general, these are only necessary."
+    ],
+    [
+     755.921,
+     761.425,
+     "For a convex problem they're also sufficient: tick all four, and you've found the true global best."
+    ]
+   ],
+   "end": 761.425
+  },
+  {
+   "start": 762.725,
+   "sents": [
+    [
+     762.725,
+     765.711,
+     "Back to the two assets, with no shorting allowed."
+    ],
+    [
+     765.991,
+     771.367,
+     "Minimise variance, so the weights add to one, hit a target return, and stay at or above nought."
+    ]
+   ],
+   "end": 771.367
+  },
+  {
+   "start": 772.117,
+   "sents": [
+    [
+     772.117,
+     777.003,
+     "The no-short rule is written minus w at most nought, to match the standard form."
+    ]
+   ],
+   "end": 777.003
+  },
+  {
+   "start": 777.753,
+   "sents": [
+    [
+     777.753,
+     785.113,
+     "The Lagrangian puts nu one on the budget, nu two on the return target, and lambda one and lambda two on the two no-short rules."
+    ]
+   ],
+   "end": 785.113
+  },
+  {
+   "start": 785.863,
+   "sents": [
+    [
+     785.863,
+     794.055,
+     "And the line that matters most is complementary slackness: lambda one times w one is nought, and lambda two times w two is nought."
+    ]
+   ],
+   "end": 794.055
+  },
+  {
+   "start": 794.805,
+   "sents": [
+    [
+     794.805,
+     796.469,
+     "So here's a question."
+    ],
+    [
+     796.749,
+     803.277,
+     "Suppose the best answer already holds a positive amount of asset two, so its no-short rule isn't in the way."
+    ],
+    [
+     803.557,
+     805.498,
+     "What must lambda two be?"
+    ],
+    [
+     805.778,
+     807.399,
+     "Pause and decide."
+    ]
+   ],
+   "end": 807.399,
+   "ask": {
+    "q": "If w₂ > 0 at the optimum (the no-short rule has slack), what must λ₂ be?",
+    "at": 807.399,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 814.149,
+   "sents": [
+    [
+     814.149,
+     815.707,
+     "Exactly zero."
+    ],
+    [
+     815.987,
+     822.856,
+     "A rule with room to spare contributes nothing; only a rule pressing on its limit can carry a non-zero multiplier."
+    ],
+    [
+     823.136,
+     826.485,
+     "That's how KKT shows which rules shape the answer."
+    ]
+   ],
+   "end": 826.485
+  },
+  {
+   "start": 827.785,
+   "sents": [
+    [
+     827.785,
+     829.577,
+     "Let's put numbers on it."
+    ],
+    [
+     829.857,
+     836.193,
+     "To keep the arithmetic short, drop the return target: just the lowest-risk mix that adds to one, with no shorting."
+    ],
+    [
+     836.473,
+     839.268,
+     "These numbers are worked from the lesson's inputs."
+    ]
+   ],
+   "end": 839.268
+  },
+  {
+   "start": 840.018,
+   "sents": [
+    [
+     840.018,
+     846.738,
+     "With the lesson's sigma, the lowest-risk mix is about 74 percent asset one and 26 percent asset two."
+    ],
+    [
+     847.018,
+     850.474,
+     "Both are positive, so neither no-short rule is pressing."
+    ],
+    [
+     850.754,
+     852.695,
+     "Both lambdas are zero."
+    ]
+   ],
+   "end": 852.695
+  },
+  {
+   "start": 853.445,
+   "sents": [
+    [
+     853.445,
+     858.139,
+     "Its risk is about 18.1 percent, below either asset on its own."
+    ]
+   ],
+   "end": 858.139
+  },
+  {
+   "start": 858.889,
+   "sents": [
+    [
+     858.889,
+     865.331,
+     "Now use the lesson's third practice inputs: vols of 30 and 20 percent, correlation 0.9."
+    ],
+    [
+     865.611,
+     873.142,
+     "With no rules, the lowest-risk mix wants minus 64 percent of asset one, and 164 percent of asset two."
+    ],
+    [
+     873.422,
+     874.723,
+     "A short sale."
+    ]
+   ],
+   "end": 874.723
+  },
+  {
+   "start": 875.473,
+   "sents": [
+    [
+     875.473,
+     877.223,
+     "Add the no-short rule."
+    ],
+    [
+     877.503,
+     884.223,
+     "Now it bites: asset one is pinned at exactly nought, and all the money goes to asset two, at a risk of 20 percent."
+    ],
+    [
+     884.503,
+     889.601,
+     "The rule's multiplier, lambda one, turns positive, about 0.028."
+    ]
+   ],
+   "end": 889.601
+  },
+  {
+   "start": 890.351,
+   "sents": [
+    [
+     890.351,
+     895.45,
+     "That positive lambda absorbs exactly the pull that wanted to push the weight below nought."
+    ],
+    [
+     895.73,
+     899.613,
+     "Lambda two stays zero: asset two's rule has room to spare."
+    ]
+   ],
+   "end": 899.613
+  },
+  {
+   "start": 900.913,
+   "sents": [
+    [
+     900.913,
+     903.089,
+     "Now the rule that breaks everything."
+    ],
+    [
+     903.369,
+     905.225,
+     "Hold at most ten names."
+    ],
+    [
+     905.505,
+     907.894,
+     "That's called a cardinality constraint."
+    ],
+    [
+     908.174,
+     911.609,
+     "It limits how many weights are non-zero, not how big they are."
+    ]
+   ],
+   "end": 911.609
+  },
+  {
+   "start": 912.359,
+   "sents": [
+    [
+     912.359,
+     915.644,
+     "Shrink it to two assets and the rule at most one name."
+    ],
+    [
+     915.924,
+     919.913,
+     "The weights must add to one, so the allowed mixes lie along this line."
+    ]
+   ],
+   "end": 919.913
+  },
+  {
+   "start": 920.663,
+   "sents": [
+    [
+     920.663,
+     925.933,
+     "With at most one name, only the two ends survive: all in asset one, or all in asset two."
+    ],
+    [
+     926.213,
+     929.498,
+     "Fifty-fifty, on the line between them, holds two names."
+    ],
+    [
+     929.778,
+     930.823,
+     "Forbidden."
+    ]
+   ],
+   "end": 930.823
+  },
+  {
+   "start": 931.573,
+   "sents": [
+    [
+     931.573,
+     935.371,
+     "So the allowed set is separate pieces, not one connected shape."
+    ],
+    [
+     935.651,
+     939.576,
+     "It isn't convex, and the local-equals-global guarantee is gone."
+    ]
+   ],
+   "end": 939.576
+  },
+  {
+   "start": 940.326,
+   "sents": [
+    [
+     940.326,
+     946.534,
+     "With sixty names and at most ten, there's one piece for every choice of ten: about 75 billion of them."
+    ],
+    [
+     946.814,
+     948.947,
+     "Checking them all is out of reach."
+    ],
+    [
+     949.227,
+     951.745,
+     "Technically, the problem is NP-hard."
+    ]
+   ],
+   "end": 951.745
+  },
+  {
+   "start": 953.045,
+   "sents": [
+    [
+     953.045,
+     954.922,
+     "The lesson's scenario."
+    ],
+    [
+     955.202,
+     962.562,
+     "Your minimum-variance optimiser runs on sixty names, with no shorting, and solves to the guaranteed best in under a second."
+    ]
+   ],
+   "end": 962.562
+  },
+  {
+   "start": 963.312,
+   "sents": [
+    [
+     963.312,
+     969.456,
+     "Your portfolio manager says the mandate now allows only ten positions: just add that as a constraint."
+    ],
+    [
+     969.736,
+     971.08,
+     "What do you tell them?"
+    ],
+    [
+     971.36,
+     972.981,
+     "Pause and decide."
+    ]
+   ],
+   "end": 972.981,
+   "ask": {
+    "q": "One more line / cap at 10% / greedy pick then re-solve / an ℓ1 penalty: what do you tell the PM?",
+    "at": 972.981,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 979.731,
+   "sents": [
+    [
+     979.731,
+     981.011,
+     "Not the first."
+    ],
+    [
+     981.291,
+     985.366,
+     "At most ten is a choice among about 75 billion subsets."
+    ],
+    [
+     985.646,
+     988.377,
+     "The convex solver can't even express it."
+    ]
+   ],
+   "end": 988.377
+  },
+  {
+   "start": 989.127,
+   "sents": [
+    [
+     989.127,
+     990.407,
+     "Not the second."
+    ],
+    [
+     990.687,
+     997.855,
+     "A 10 percent cap keeps the bowl, but does the opposite job: with weights adding to 100 percent, it forces at least ten names."
+    ]
+   ],
+   "end": 997.855
+  },
+  {
+   "start": 998.605,
+   "sents": [
+    [
+     998.605,
+     1005.026,
+     "An L one penalty is sensible: it stays convex and nudges towards fewer names, like LASSO regression."
+    ],
+    [
+     1005.306,
+     1007.567,
+     "But it doesn't force ten or fewer."
+    ]
+   ],
+   "end": 1007.567
+  },
+  {
+   "start": 1008.317,
+   "sents": [
+    [
+     1008.317,
+     1010.493,
+     "The honest answer is the third."
+    ],
+    [
+     1010.773,
+     1017.536,
+     "Pick ten names greedily, re-solve the convex problem on those ten, and call it a strong candidate, not a proven best."
+    ],
+    [
+     1017.816,
+     1020.952,
+     "A mixed-integer solver can run overnight if needed."
+    ]
+   ],
+   "end": 1020.952
+  },
+  {
+   "start": 1022.252,
+   "sents": [
+    [
+     1022.252,
+     1024.364,
+     "Quants lean on this constantly."
+    ],
+    [
+     1024.644,
+     1030.02,
+     "Writing a problem so it stays convex is one of the most valuable design choices they make."
+    ]
+   ],
+   "end": 1030.02
+  },
+  {
+   "start": 1030.77,
+   "sents": [
+    [
+     1030.77,
+     1036.594,
+     "Modern interior-point solvers handle thousands of variables and rules in a fraction of a second."
+    ],
+    [
+     1036.874,
+     1042.037,
+     "Desks use them for portfolio construction, risk parity and cost-aware rebalancing."
+    ]
+   ],
+   "end": 1042.037
+  },
+  {
+   "start": 1042.787,
+   "sents": [
+    [
+     1042.787,
+     1049.613,
+     "When a rule does break convexity, they keep the convex core as the engine, with a heuristic or relaxation on top."
+    ]
+   ],
+   "end": 1049.613
+  },
+  {
+   "start": 1050.363,
+   "sents": [
+    [
+     1050.363,
+     1053.542,
+     "And they learn which rules are free and which are expensive."
+    ],
+    [
+     1053.822,
+     1058.622,
+     "Caps, no shorting, budgets and target returns are straight lines, so they're free."
+    ],
+    [
+     1058.902,
+     1063.489,
+     "Counting names, minimum lot sizes and all-or-nothing positions are expensive."
+    ]
+   ],
+   "end": 1063.489
+  },
+  {
+   "start": 1064.789,
+   "sents": [
+    [
+     1064.789,
+     1066.709,
+     "Four ways this goes wrong."
+    ],
+    [
+     1066.989,
+     1071.618,
+     "One: reading converged as found the global best, without checking convexity."
+    ],
+    [
+     1071.898,
+     1075.973,
+     "The honest claim is a solution the solver found, from this starting point."
+    ]
+   ],
+   "end": 1075.973
+  },
+  {
+   "start": 1076.723,
+   "sents": [
+    [
+     1076.723,
+     1078.685,
+     "Two: forgetting the allowed set."
+    ],
+    [
+     1078.965,
+     1082.997,
+     "A convex function over a non-convex set loses the guarantee."
+    ]
+   ],
+   "end": 1082.997
+  },
+  {
+   "start": 1083.747,
+   "sents": [
+    [
+     1083.747,
+     1086.222,
+     "Three: treating a small kink as harmless."
+    ],
+    [
+     1086.502,
+     1090.769,
+     "A tiny cost term with a kink, or a threshold rule, can break convexity."
+    ],
+    [
+     1091.049,
+     1094.654,
+     "It's all or nothing: the guarantee holds everywhere, or not at all."
+    ]
+   ],
+   "end": 1094.654
+  },
+  {
+   "start": 1095.404,
+   "sents": [
+    [
+     1095.404,
+     1097.751,
+     "Four: misreading a multiplier."
+    ],
+    [
+     1098.031,
+     1101.721,
+     "A rule with slack must have a multiplier of exactly zero."
+    ],
+    [
+     1102.001,
+     1107.804,
+     "A small non-zero one there means an imprecise or unfinished solve, not an economic message."
+    ]
+   ],
+   "end": 1107.804
+  },
+  {
+   "start": 1109.104,
+   "sents": [
+    [
+     1109.104,
+     1111.088,
+     "What has this desk tested?"
+    ],
+    [
+     1111.368,
+     1113.139,
+     "Nothing, for this lesson."
+    ],
+    [
+     1113.419,
+     1116.555,
+     "It's marked as a concept: not built or tested here."
+    ]
+   ],
+   "end": 1116.555
+  },
+  {
+   "start": 1117.305,
+   "sents": [
+    [
+     1117.305,
+     1120.185,
+     "There's no entry for it in the evidence ledger."
+    ],
+    [
+     1120.465,
+     1128.614,
+     "The desk code computes risk-parity weights with a simple repeated update, but has no general convex solver and no test of these ideas."
+    ]
+   ],
+   "end": 1128.614
+  },
+  {
+   "start": 1129.364,
+   "sents": [
+    [
+     1129.364,
+     1133.012,
+     "So treat this as the maths underneath portfolio tools."
+    ],
+    [
+     1133.292,
+     1135.745,
+     "It's a description, not a trading signal."
+    ]
+   ],
+   "end": 1135.745
+  },
+  {
+   "start": 1137.045,
+   "sents": [
+    [
+     1137.045,
+     1138.261,
+     "Let's recap."
+    ],
+    [
+     1138.541,
+     1141.891,
+     "A convex function never rises above its own chord."
+    ],
+    [
+     1142.171,
+     1145.541,
+     "It's a bowl, so any local bottom is the global bottom."
+    ]
+   ],
+   "end": 1145.541
+  },
+  {
+   "start": 1146.291,
+   "sents": [
+    [
+     1146.291,
+     1149.193,
+     "You check it with curvature: a PSD Hessian."
+    ],
+    [
+     1149.473,
+     1154.657,
+     "Portfolio variance always passes, because a covariance matrix is PSD."
+    ],
+    [
+     1154.937,
+     1160.91,
+     "Then KKT certifies the best answer, and complementary slackness shows which rules are pressing."
+    ]
+   ],
+   "end": 1160.91
+  },
+  {
+   "start": 1161.66,
+   "sents": [
+    [
+     1161.66,
+     1164.071,
+     "Rules that cap sizes keep the bowl."
+    ],
+    [
+     1164.351,
+     1170.367,
+     "Rules that count names turn it into an egg carton, and then you need heuristics on top of the convex core."
+    ]
+   ],
+   "end": 1170.367
+  },
+  {
+   "start": 1171.117,
+   "sents": [
+    [
+     1171.117,
+     1175.981,
+     "The full lesson has a live chord slider, a matrix checker and three practice rounds."
+    ],
+    [
+     1176.261,
+     1177.69,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1177.69
+  }
+ ]
+}
