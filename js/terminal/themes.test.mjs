@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { THEMES, TOKENS, THEME_IDS, THEME_KEY, themesCssText, contrast, luminance, themeById, loginThemeCss, LOGIN_DEFAULT } from './themes.js';
+import { THEMES, TOKENS, THEME_IDS, THEME_KEY, themesCssText, labThemesCssText, LAB_THEMES_CSS_PATH, contrast, luminance, themeById, loginThemeCss, LOGIN_DEFAULT } from './themes.js';
 import { deskLoginPage } from '../deskLoginPage.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -89,6 +89,10 @@ test('a theme\'s rgb triples match its hex colours', () => {
 
 test('themes.css is exactly what themes.js generates', () => {
   assert.equal(read('js/terminal/themes.css').replace(/\r\n/g, '\n'), themesCssText(), 'run: node scripts/build_theme_css.mjs');
+});
+
+test('the Theory Lab copy (theory-lab/assets/terminal-themes.css) is exactly what themes.js generates', () => {
+  assert.equal(read(LAB_THEMES_CSS_PATH).replace(/\r\n/g, '\n'), labThemesCssText(), 'run: node scripts/build_theme_css.mjs');
 });
 
 test('desk-terminal.html wires it: the head script, the stylesheets, the chip and the module, and the console font link matches', () => {
