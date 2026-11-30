@@ -1,0 +1,1959 @@
+{
+ "slug": "fft-option-pricing-carr-madan",
+ "hash": "99006464",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1160.287,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.544,
+     "Picture two ways to make two hundred price labels."
+    ],
+    [
+     5.824,
+     7.979,
+     "You can write each one by hand."
+    ],
+    [
+     8.259,
+     12.355,
+     "Or you can feed one sheet into a machine that stamps all two hundred at once."
+    ]
+   ],
+   "end": 12.355
+  },
+  {
+   "start": 13.105,
+   "sents": [
+    [
+     13.105,
+     15.835,
+     "Every label comes out the same either way."
+    ],
+    [
+     16.115,
+     19.507,
+     "What changes is how much work it takes to make the whole set."
+    ]
+   ],
+   "end": 19.507
+  },
+  {
+   "start": 20.257,
+   "sents": [
+    [
+     20.257,
+     23.415,
+     "This class is about that machine, for option prices."
+    ],
+    [
+     23.695,
+     28.772,
+     "A call option is a contract that gives you the right to buy at a fixed price, called the strike."
+    ]
+   ],
+   "end": 28.772
+  },
+  {
+   "start": 29.522,
+   "sents": [
+    [
+     29.522,
+     34.45,
+     "The method comes from Peter Carr and Dilip Madan, in 1999."
+    ],
+    [
+     34.73,
+     39.295,
+     "It prices a whole row of strikes in one step, instead of one strike at a time."
+    ]
+   ],
+   "end": 39.295
+  },
+  {
+   "start": 40.595,
+   "sents": [
+    [
+     40.595,
+     43.625,
+     "Start with what a model like Heston actually gives you."
+    ],
+    [
+     43.905,
+     45.931,
+     "Not a simple price formula."
+    ],
+    [
+     46.211,
+     48.409,
+     "It gives a characteristic function."
+    ]
+   ],
+   "end": 48.409
+  },
+  {
+   "start": 49.159,
+   "sents": [
+    [
+     49.159,
+     50.588,
+     "Read it slowly."
+    ],
+    [
+     50.868,
+     53.855,
+     "S T is the price at the expiry date, T."
+    ],
+    [
+     54.135,
+     60.471,
+     "We take its log, multiply by a number u and by i, the imaginary unit from the complex numbers class."
+    ]
+   ],
+   "end": 60.471
+  },
+  {
+   "start": 61.221,
+   "sents": [
+    [
+     61.221,
+     64.869,
+     "Then E means the average over every way the price could end up."
+    ],
+    [
+     65.149,
+     69.223,
+     "The result is a closed-form fingerprint of the whole spread of outcomes."
+    ]
+   ],
+   "end": 69.223
+  },
+  {
+   "start": 69.973,
+   "sents": [
+    [
+     69.973,
+     72.085,
+     "You don't need to know where it comes from."
+    ],
+    [
+     72.365,
+     74.285,
+     "The Heston class builds it."
+    ],
+    [
+     74.565,
+     77.189,
+     "What matters here is what you can do with it."
+    ]
+   ],
+   "end": 77.189
+  },
+  {
+   "start": 77.939,
+   "sents": [
+    [
+     77.939,
+     87.411,
+     "From the fingerprint you can price one call, at one strike, with one numerical integration: an area worked out by computer, as in the numerical integration class."
+    ]
+   ],
+   "end": 87.411
+  },
+  {
+   "start": 88.711,
+   "sents": [
+    [
+     88.711,
+     90.653,
+     "For one option, that's fine."
+    ],
+    [
+     90.933,
+     92.917,
+     "The trouble is calibration."
+    ],
+    [
+     93.197,
+     98.53,
+     "That means tuning the model's settings until its prices match the prices you can see in the market."
+    ]
+   ],
+   "end": 98.53
+  },
+  {
+   "start": 99.28,
+   "sents": [
+    [
+     99.28,
+     103.44,
+     "A search program, called an optimizer, tries one set of parameters."
+    ],
+    [
+     103.72,
+     107.389,
+     "Then it reprices every strike, and compares with the market."
+    ]
+   ],
+   "end": 107.389
+  },
+  {
+   "start": 108.139,
+   "sents": [
+    [
+     108.139,
+     109.569,
+     "Not close enough?"
+    ],
+    [
+     109.849,
+     113.07,
+     "It tries another set, and reprices everything again."
+    ],
+    [
+     113.35,
+     115.014,
+     "Hundreds of times."
+    ]
+   ],
+   "end": 115.014
+  },
+  {
+   "start": 115.764,
+   "sents": [
+    [
+     115.764,
+     117.428,
+     "So here's a question."
+    ],
+    [
+     117.708,
+     121.207,
+     "Two hundred strikes, and five hundred parameter sets tried."
+    ],
+    [
+     121.487,
+     125.689,
+     "If each strike needs its own integration, how many integrations is that?"
+    ],
+    [
+     125.969,
+     127.655,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 127.655,
+   "ask": {
+    "q": "200 strikes × 500 parameter sets, one integration per strike: how many integrations?",
+    "at": 127.655,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 136.405,
+   "sents": [
+    [
+     136.405,
+     141.418,
+     "Two hundred times five hundred is 100,000 integrations."
+    ],
+    [
+     141.698,
+     145.367,
+     "And that's for one expiry date, on one day, for one underlying."
+    ],
+    [
+     145.647,
+     148.357,
+     "That might not finish before the market opens."
+    ]
+   ],
+   "end": 148.357
+  },
+  {
+   "start": 149.657,
+   "sents": [
+    [
+     149.657,
+     151.022,
+     "A quick history."
+    ],
+    [
+     151.302,
+     157.19,
+     "In 1965, Cooley & Tukey published the fast Fourier transform, the FFT."
+    ],
+    [
+     157.47,
+     161.374,
+     "It was a signal-processing algorithm, not an option-pricing one."
+    ]
+   ],
+   "end": 161.374
+  },
+  {
+   "start": 162.124,
+   "sents": [
+    [
+     162.124,
+     167.777,
+     "In 1999, Carr & Madan damped the call price so that it has a Fourier transform."
+    ],
+    [
+     168.057,
+     172.708,
+     "Then one FFT returns prices on a whole grid of strikes in one pass."
+    ]
+   ],
+   "end": 172.708
+  },
+  {
+   "start": 173.458,
+   "sents": [
+    [
+     173.458,
+     181.159,
+     "That made characteristic-function models practical to calibrate: Heston, Bates, and the variance-gamma model that Madan had helped develop."
+    ]
+   ],
+   "end": 181.159
+  },
+  {
+   "start": 181.909,
+   "sents": [
+    [
+     181.909,
+     187.307,
+     "Successors followed, such as the COS method of Fang & Oosterlee, in 2008."
+    ],
+    [
+     187.587,
+     194.179,
+     "On desks they sit inside volatility-surface calibration, where speed is what makes frequent refits possible."
+    ]
+   ],
+   "end": 194.179
+  },
+  {
+   "start": 195.479,
+   "sents": [
+    [
+     195.479,
+     197.911,
+     "One small change of language first."
+    ],
+    [
+     198.191,
+     201.903,
+     "Carr-Madan works with the log of the strike, not the strike itself."
+    ],
+    [
+     202.183,
+     203.569,
+     "We call it k."
+    ]
+   ],
+   "end": 203.569
+  },
+  {
+   "start": 204.319,
+   "sents": [
+    [
+     204.319,
+     206.837,
+     "A strike of 1 gives k of 0."
+    ],
+    [
+     207.117,
+     210.445,
+     "A strike of 2 gives about plus 0.69."
+    ],
+    [
+     210.725,
+     214.437,
+     "A strike of a half gives about minus 0.69."
+    ]
+   ],
+   "end": 214.437
+  },
+  {
+   "start": 215.187,
+   "sents": [
+    [
+     215.187,
+     219.517,
+     "As the strike falls toward zero, k heads off toward minus infinity."
+    ],
+    [
+     219.797,
+     221.312,
+     "Keep that in mind."
+    ],
+    [
+     221.592,
+     223.491,
+     "It's where the trouble will be."
+    ]
+   ],
+   "end": 223.491
+  },
+  {
+   "start": 224.241,
+   "sents": [
+    [
+     224.241,
+     233.414,
+     "For pictures, we'll use the lesson's example: a Black-Scholes call with spot price 1, 20% volatility, one year to expiry, and zero interest rates."
+    ],
+    [
+     233.694,
+     235.273,
+     "Any model would do."
+    ],
+    [
+     235.553,
+     237.558,
+     "This one is easy to draw."
+    ]
+   ],
+   "end": 237.558
+  },
+  {
+   "start": 238.858,
+   "sents": [
+    [
+     238.858,
+     241.439,
+     "Here's the call price for every log-strike."
+    ],
+    [
+     241.719,
+     244.962,
+     "On the right, high strikes, the option is nearly worthless."
+    ],
+    [
+     245.242,
+     248.229,
+     "Moving left, the strike falls, and the price climbs."
+    ]
+   ],
+   "end": 248.229
+  },
+  {
+   "start": 248.979,
+   "sents": [
+    [
+     248.979,
+     250.323,
+     "Now a question."
+    ],
+    [
+     250.603,
+     253.589,
+     "Keep going left, toward a strike of nearly zero."
+    ],
+    [
+     253.869,
+     256.173,
+     "What does the call price head toward?"
+    ],
+    [
+     256.453,
+     260.272,
+     "Pause and think about what a right to buy for almost nothing is worth."
+    ]
+   ],
+   "end": 260.272,
+   "ask": {
+    "q": "As the strike falls toward zero, what does the call price head toward?",
+    "at": 260.272,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 269.022,
+   "sents": [
+    [
+     269.022,
+     272.051,
+     "It heads toward the price of the thing itself, the spot."
+    ],
+    [
+     272.331,
+     273.633,
+     "Here that's 1."
+    ],
+    [
+     273.913,
+     279.929,
+     "At k of minus 4, a strike of about 0.02, the call is already worth 0.98."
+    ]
+   ],
+   "end": 279.929
+  },
+  {
+   "start": 280.679,
+   "sents": [
+    [
+     280.679,
+     284.263,
+     "A right to buy for almost nothing is worth almost the whole share."
+    ],
+    [
+     284.543,
+     287.103,
+     "So the curve never fades away on the left."
+    ],
+    [
+     287.383,
+     289.175,
+     "It stays big, forever."
+    ]
+   ],
+   "end": 289.175
+  },
+  {
+   "start": 290.475,
+   "sents": [
+    [
+     290.475,
+     292.203,
+     "Why does that matter?"
+    ],
+    [
+     292.483,
+     297.389,
+     "The Fourier transform, from the Fourier class, rewrites a curve as a mix of waves."
+    ],
+    [
+     297.669,
+     299.675,
+     "It's the tool we want to use."
+    ]
+   ],
+   "end": 299.675
+  },
+  {
+   "start": 300.425,
+   "sents": [
+    [
+     300.425,
+     303.966,
+     "But it only works cleanly on a curve that dies off at the edges."
+    ],
+    [
+     304.246,
+     309.643,
+     "Mathematicians say square-integrable: the total area under the curve squared has to be finite."
+    ]
+   ],
+   "end": 309.643
+  },
+  {
+   "start": 310.393,
+   "sents": [
+    [
+     310.393,
+     312.591,
+     "Our call price fails that test."
+    ],
+    [
+     312.871,
+     317.628,
+     "Out on the left, it sits near 1 for ever, so the area keeps growing without limit."
+    ]
+   ],
+   "end": 317.628
+  },
+  {
+   "start": 318.378,
+   "sents": [
+    [
+     318.378,
+     322.282,
+     "Notice where the trouble is: the low-strike end, far from the money."
+    ],
+    [
+     322.562,
+     328.173,
+     "Transform this curve directly and the integral blows up, before any FFT can even start."
+    ]
+   ],
+   "end": 328.173
+  },
+  {
+   "start": 329.473,
+   "sents": [
+    [
+     329.473,
+     331.691,
+     "Carr and Madan's fix is simple."
+    ],
+    [
+     331.971,
+     334.105,
+     "Don't transform the raw price."
+    ],
+    [
+     334.385,
+     336.625,
+     "Transform a shrunk version of it."
+    ]
+   ],
+   "end": 336.625
+  },
+  {
+   "start": 337.375,
+   "sents": [
+    [
+     337.375,
+     339.593,
+     "Big C is the true call price."
+    ],
+    [
+     339.873,
+     342.028,
+     "Little c is the damped price."
+    ],
+    [
+     342.308,
+     346.959,
+     "And e to the alpha k is the damping factor, with alpha a positive number."
+    ],
+    [
+     347.239,
+     350.097,
+     "The lesson's picture uses 1.5."
+    ]
+   ],
+   "end": 350.097
+  },
+  {
+   "start": 350.847,
+   "sents": [
+    [
+     350.847,
+     354.389,
+     "On the left, k is very negative, so the factor is tiny."
+    ],
+    [
+     354.669,
+     359.618,
+     "At k of minus 4 it's e to the minus 6, about 0.0025."
+    ],
+    [
+     359.898,
+     363.845,
+     "That crushes 0.98 down to 0.0024."
+    ]
+   ],
+   "end": 363.845
+  },
+  {
+   "start": 364.595,
+   "sents": [
+    [
+     364.595,
+     368.819,
+     "At k of 0 the factor is exactly 1, so nothing changes there."
+    ],
+    [
+     369.099,
+     372.128,
+     "And on the right, the price was already fading fast."
+    ],
+    [
+     372.408,
+     374.84,
+     "So the damped curve fades at both ends."
+    ]
+   ],
+   "end": 374.84
+  },
+  {
+   "start": 376.14,
+   "sents": [
+    [
+     376.14,
+     378.316,
+     "Think of posting a big poster."
+    ],
+    [
+     378.596,
+     382.756,
+     "You shrink it to fit the envelope, and the other person enlarges it again."
+    ],
+    [
+     383.036,
+     385.404,
+     "The poster itself never changed."
+    ]
+   ],
+   "end": 385.404
+  },
+  {
+   "start": 386.154,
+   "sents": [
+    [
+     386.154,
+     387.839,
+     "Damping is the same."
+    ],
+    [
+     388.119,
+     395.906,
+     "At k of minus 2, the true price 0.865 is multiplied by e to the minus 3, giving 0.043."
+    ],
+    [
+     396.186,
+     402.735,
+     "At the very end, multiply by e to the plus 3, about 20.1, and you're back at 0.865."
+    ]
+   ],
+   "end": 402.735
+  },
+  {
+   "start": 403.485,
+   "sents": [
+    [
+     403.485,
+     407.496,
+     "So alpha is a purely technical device, not an economic one."
+    ],
+    [
+     407.776,
+     410.123,
+     "It doesn't change what a call is worth."
+    ],
+    [
+     410.403,
+     412.536,
+     "It just makes the maths possible."
+    ]
+   ],
+   "end": 412.536
+  },
+  {
+   "start": 413.286,
+   "sents": [
+    [
+     413.286,
+     417.147,
+     "Undoing it means multiplying by e to the minus alpha k."
+    ],
+    [
+     417.427,
+     420.435,
+     "You'll see that factor again in the final formula."
+    ]
+   ],
+   "end": 420.435
+  },
+  {
+   "start": 421.735,
+   "sents": [
+    [
+     421.735,
+     423.975,
+     "Now the paper's central result."
+    ],
+    [
+     424.255,
+     431.637,
+     "The Fourier transform of the damped price is called psi, and v is its frequency variable, like the test speeds in the Fourier class."
+    ]
+   ],
+   "end": 431.637
+  },
+  {
+   "start": 432.387,
+   "sents": [
+    [
+     432.387,
+     436.184,
+     "On top sits the characteristic function, our model's fingerprint."
+    ],
+    [
+     436.464,
+     441.712,
+     "But it's evaluated at a shifted, complex point: v minus alpha plus one, times i."
+    ]
+   ],
+   "end": 441.712
+  },
+  {
+   "start": 442.462,
+   "sents": [
+    [
+     442.462,
+     444.873,
+     "In front, e to the minus r T."
+    ],
+    [
+     445.153,
+     451.254,
+     "That's discounting: it brings the expected payoff back to today's money, as everywhere in option pricing."
+    ]
+   ],
+   "end": 451.254
+  },
+  {
+   "start": 452.004,
+   "sents": [
+    [
+     452.004,
+     455.524,
+     "Underneath, a denominator built only from alpha and v."
+    ],
+    [
+     455.804,
+     460.177,
+     "It falls out of transforming the damped price, and it's the same for every model."
+    ]
+   ],
+   "end": 460.177
+  },
+  {
+   "start": 460.927,
+   "sents": [
+    [
+     460.927,
+     468.266,
+     "With alpha at 1.5 and v at 0, it's 2.25 plus 1.5, which is 3.75."
+    ],
+    [
+     468.546,
+     470.53,
+     "Each piece has a clear job."
+    ],
+    [
+     470.81,
+     475.717,
+     "The lesson states this result as published, rather than deriving it line by line."
+    ]
+   ],
+   "end": 475.717
+  },
+  {
+   "start": 477.017,
+   "sents": [
+    [
+     477.017,
+     479.363,
+     "Here's a test of what you just saw."
+    ],
+    [
+     479.643,
+     484.422,
+     "Suppose you swap Heston for a different model, say Bates, which is Heston plus jumps."
+    ],
+    [
+     484.702,
+     487.198,
+     "Which piece of that formula has to change?"
+    ],
+    [
+     487.478,
+     489.099,
+     "Pause and decide."
+    ]
+   ],
+   "end": 489.099,
+   "ask": {
+    "q": "Swap Heston for Bates. Which piece of ψ has to change?",
+    "at": 489.099,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 497.849,
+   "sents": [
+    [
+     497.849,
+     500.047,
+     "Only the characteristic function."
+    ],
+    [
+     500.327,
+     503.889,
+     "The discounting and the denominator are generic machinery."
+    ],
+    [
+     504.169,
+     506.388,
+     "They don't care which model you use."
+    ]
+   ],
+   "end": 506.388
+  },
+  {
+   "start": 507.138,
+   "sents": [
+    [
+     507.138,
+     512.279,
+     "So the same pipeline prices Heston, Bates, variance gamma, or Merton's jump model."
+    ],
+    [
+     512.559,
+     517.317,
+     "Plug in a different fingerprint, and everything downstream stays exactly as it was."
+    ]
+   ],
+   "end": 517.317
+  },
+  {
+   "start": 518.617,
+   "sents": [
+    [
+     518.617,
+     520.387,
+     "We have the transform."
+    ],
+    [
+     520.667,
+     522.715,
+     "Now turn it back into a price."
+    ],
+    [
+     522.995,
+     525.321,
+     "That's called inverting the transform."
+    ]
+   ],
+   "end": 525.321
+  },
+  {
+   "start": 526.071,
+   "sents": [
+    [
+     526.071,
+     528.439,
+     "First, e to the minus alpha k."
+    ],
+    [
+     528.719,
+     531.471,
+     "That undoes the damping, just as we promised."
+    ]
+   ],
+   "end": 531.471
+  },
+  {
+   "start": 532.221,
+   "sents": [
+    [
+     532.221,
+     538.194,
+     "Then the integral over v, from zero up to infinity, of psi times e to the minus i v k."
+    ],
+    [
+     538.474,
+     541.781,
+     "That's the same inversion kernel as in the Fourier class."
+    ],
+    [
+     542.061,
+     545.73,
+     "By Euler's identity, it packages a cosine and a sine."
+    ]
+   ],
+   "end": 545.73
+  },
+  {
+   "start": 546.48,
+   "sents": [
+    [
+     546.48,
+     549.104,
+     "One detail the lesson leaves unwritten."
+    ],
+    [
+     549.384,
+     553.779,
+     "The result comes out as a complex number, and the price is its real part."
+    ]
+   ],
+   "end": 553.779
+  },
+  {
+   "start": 554.529,
+   "sents": [
+    [
+     554.529,
+     556.662,
+     "We checked it on our example call."
+    ],
+    [
+     556.942,
+     563.022,
+     "At a strike of 1, this integral gives 0.0797, exactly the Black-Scholes price."
+    ],
+    [
+     563.302,
+     566.481,
+     "But notice: for one strike, it's still just one integral."
+    ],
+    [
+     566.761,
+     568.318,
+     "No faster yet."
+    ]
+   ],
+   "end": 568.318
+  },
+  {
+   "start": 569.618,
+   "sents": [
+    [
+     569.618,
+     572.007,
+     "Here's the move that unlocks the speed."
+    ],
+    [
+     572.287,
+     576.255,
+     "A computer can't integrate over infinitely many values of v."
+    ],
+    [
+     576.535,
+     580.631,
+     "So lay v out on an even grid, with a fixed spacing called eta."
+    ]
+   ],
+   "end": 580.631
+  },
+  {
+   "start": 581.381,
+   "sents": [
+    [
+     581.381,
+     588.272,
+     "Now the integral becomes a sum: for each grid point, psi times e to the minus i v k, times the spacing eta."
+    ],
+    [
+     588.552,
+     590.045,
+     "Add them all up."
+    ]
+   ],
+   "end": 590.045
+  },
+  {
+   "start": 590.795,
+   "sents": [
+    [
+     590.795,
+     592.075,
+     "Look at the shape."
+    ],
+    [
+     592.355,
+     596.046,
+     "A sum of a list of numbers, each times a turning complex arrow."
+    ],
+    [
+     596.326,
+     605.051,
+     "That's exactly the discrete Fourier transform from the Fourier class: X of f equals the sum of x t times e to the minus i two pi f t."
+    ]
+   ],
+   "end": 605.051
+  },
+  {
+   "start": 605.801,
+   "sents": [
+    [
+     605.801,
+     607.743,
+     "And it's not one strike now."
+    ],
+    [
+     608.023,
+     613.655,
+     "The same sum, read at a whole grid of log-strikes k u, gives a price for every one of them together."
+    ]
+   ],
+   "end": 613.655
+  },
+  {
+   "start": 614.955,
+   "sents": [
+    [
+     614.955,
+     616.811,
+     "Here's the whole pipeline."
+    ],
+    [
+     617.091,
+     619.395,
+     "The characteristic function goes in."
+    ],
+    [
+     619.675,
+     623.195,
+     "The damping turns it into psi, which has a clean closed form."
+    ]
+   ],
+   "end": 623.195
+  },
+  {
+   "start": 623.945,
+   "sents": [
+    [
+     623.945,
+     628.659,
+     "Then the fast Fourier transform does that big sum, for every strike, in one call."
+    ],
+    [
+     628.939,
+     631.393,
+     "Out comes a whole grid of call prices."
+    ]
+   ],
+   "end": 631.393
+  },
+  {
+   "start": 632.143,
+   "sents": [
+    [
+     632.143,
+     633.849,
+     "How fast is fast?"
+    ],
+    [
+     634.129,
+     638.161,
+     "The cost grows like N log N, where N is the number of grid points."
+    ],
+    [
+     638.441,
+     642.601,
+     "With 4,096 points, log base two of N is 12."
+    ],
+    [
+     642.881,
+     649.089,
+     "So about 4,096 × 12, which is 49,152 basic steps."
+    ]
+   ],
+   "end": 649.089
+  },
+  {
+   "start": 649.839,
+   "sents": [
+    [
+     649.839,
+     655.919,
+     "Compare that with the old way: a separate numerical integration for every strike, each with its own cost."
+    ],
+    [
+     656.199,
+     659.314,
+     "The FFT shares the work across the whole grid."
+    ]
+   ],
+   "end": 659.314
+  },
+  {
+   "start": 660.614,
+   "sents": [
+    [
+     660.614,
+     662.321,
+     "Let's check it ourselves."
+    ],
+    [
+     662.601,
+     671.859,
+     "We ran one FFT on our example call, with 4,096 points, a grid spacing eta of 0.25, and alpha of 1.5."
+    ]
+   ],
+   "end": 671.859
+  },
+  {
+   "start": 672.609,
+   "sents": [
+    [
+     672.609,
+     677.26,
+     "At a strike of 0.9, the exact price is 0.1359."
+    ],
+    [
+     677.54,
+     680.761,
+     "The FFT gives 0.1359."
+    ]
+   ],
+   "end": 680.761
+  },
+  {
+   "start": 681.511,
+   "sents": [
+    [
+     681.511,
+     685.181,
+     "At a strike of 1, both say 0.0797."
+    ],
+    [
+     685.461,
+     688.895,
+     "At 1.1, both say 0.0429."
+    ]
+   ],
+   "end": 688.895
+  },
+  {
+   "start": 689.645,
+   "sents": [
+    [
+     689.645,
+     694.829,
+     "And those were just three of the 4,096 prices that single call handed back."
+    ],
+    [
+     695.109,
+     697.392,
+     "The rest of the grid came for free."
+    ]
+   ],
+   "end": 697.392
+  },
+  {
+   "start": 698.692,
+   "sents": [
+    [
+     698.692,
+     700.527,
+     "There's a catch in the grid."
+    ],
+    [
+     700.807,
+     706.204,
+     "The spacing eta in v, and the spacing lambda between the strikes you get back, are tied together."
+    ]
+   ],
+   "end": 706.204
+  },
+  {
+   "start": 706.954,
+   "sents": [
+    [
+     706.954,
+     709.173,
+     "N is the number of grid points."
+    ],
+    [
+     709.453,
+     711.927,
+     "Eta is the spacing in frequency."
+    ],
+    [
+     712.207,
+     714.831,
+     "Lambda is the spacing in log-strike."
+    ],
+    [
+     715.111,
+     717.33,
+     "Their product is fixed at two pi."
+    ]
+   ],
+   "end": 717.33
+  },
+  {
+   "start": 718.08,
+   "sents": [
+    [
+     718.08,
+     724.885,
+     "With N of 4,096 and eta of 0.25, N times eta is 1,024."
+    ],
+    [
+     725.165,
+     730.456,
+     "So lambda is two pi over 1,024, about 0.0061."
+    ],
+    [
+     730.736,
+     733.765,
+     "That's strikes about 0.6% apart."
+    ]
+   ],
+   "end": 733.765
+  },
+  {
+   "start": 734.515,
+   "sents": [
+    [
+     734.515,
+     735.625,
+     "Your turn."
+    ],
+    [
+     735.905,
+     741.473,
+     "Keep N at 4,096, but you want strikes twice as close together: half the lambda."
+    ],
+    [
+     741.753,
+     745.849,
+     "What has to happen to N times eta, the range of frequencies covered?"
+    ],
+    [
+     746.129,
+     747.75,
+     "Pause and decide."
+    ]
+   ],
+   "end": 747.75,
+   "ask": {
+    "q": "Keep N fixed and halve λ. What happens to N·η, the frequency range?",
+    "at": 747.75,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 756.5,
+   "sents": [
+    [
+     756.5,
+     762.687,
+     "It has to double, from 1,024 to 2,048, so eta becomes 0.5."
+    ],
+    [
+     762.967,
+     765.975,
+     "Finer strikes force a wider range of frequencies."
+    ],
+    [
+     766.255,
+     771.247,
+     "Like a sharper zoomed photo, more detail in one place costs you something somewhere else."
+    ]
+   ],
+   "end": 771.247
+  },
+  {
+   "start": 772.547,
+   "sents": [
+    [
+     772.547,
+     777.795,
+     "Back to the desk's job: 200 strikes, at one expiry, 500 parameter sets."
+    ],
+    [
+     778.075,
+     782.939,
+     "The direct route, we worked out, is 100,000 integrations."
+    ]
+   ],
+   "end": 782.939
+  },
+  {
+   "start": 783.689,
+   "sents": [
+    [
+     783.689,
+     787.102,
+     "Carr-Madan needs one FFT call per parameter set."
+    ],
+    [
+     787.382,
+     790.326,
+     "So 500 FFT calls in total."
+    ],
+    [
+     790.606,
+     793.166,
+     "On the same scale, the bar is barely there."
+    ]
+   ],
+   "end": 793.166
+  },
+  {
+   "start": 793.916,
+   "sents": [
+    [
+     793.916,
+     796.689,
+     "That's 200 times fewer pricing calls."
+    ],
+    [
+     796.969,
+     802.409,
+     "The factor is exactly the strike count, because that's the dimension the FFT collapses."
+    ]
+   ],
+   "end": 802.409
+  },
+  {
+   "start": 803.159,
+   "sents": [
+    [
+     803.159,
+     805.25,
+     "And each FFT is cheap."
+    ],
+    [
+     805.53,
+     811.845,
+     "In practice N is a power of two, like 4,096, even when you only want 200 strikes."
+    ],
+    [
+     812.125,
+     815.026,
+     "The extra grid points are simply thrown away."
+    ]
+   ],
+   "end": 815.026
+  },
+  {
+   "start": 815.776,
+   "sents": [
+    [
+     815.776,
+     819.957,
+     "So the real speed-up is bigger still: fewer calls, and each call is cheap."
+    ]
+   ],
+   "end": 819.957
+  },
+  {
+   "start": 821.257,
+   "sents": [
+    [
+     821.257,
+     827.956,
+     "Now the desk wants 1,000 strikes instead of 200, still with 500 parameter sets."
+    ],
+    [
+     828.236,
+     831.415,
+     "How many FFT calls does Carr-Madan need now?"
+    ],
+    [
+     831.695,
+     833.316,
+     "Pause and decide."
+    ]
+   ],
+   "end": 833.316,
+   "ask": {
+    "q": "1,000 strikes, 500 parameter sets: how many FFT calls?",
+    "at": 833.316,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 841.066,
+   "sents": [
+    [
+     841.066,
+     842.623,
+     "Still 500."
+    ],
+    [
+     842.903,
+     847.981,
+     "One call prices every strike on its grid, so the number of strikes never enters the count."
+    ],
+    [
+     848.261,
+     852.805,
+     "The direct route grows to 500,000 integrations."
+    ],
+    [
+     853.085,
+     857.479,
+     "The gap jumps from 200 times to 1,000 times."
+    ]
+   ],
+   "end": 857.479
+  },
+  {
+   "start": 858.229,
+   "sents": [
+    [
+     858.229,
+     862.688,
+     "Go the other way, to just 10 strikes, and the advantage shrinks to 10 times."
+    ],
+    [
+     862.968,
+     866.936,
+     "That's why it matters most for whole curves, repriced over and over."
+    ]
+   ],
+   "end": 866.936
+  },
+  {
+   "start": 867.686,
+   "sents": [
+    [
+     867.686,
+     870.075,
+     "A whole surface works the same way."
+    ],
+    [
+     870.355,
+     878.761,
+     "300 strikes, at each of 6 expiries, with 400 parameter sets, is 720,000 integrations."
+    ],
+    [
+     879.041,
+     883.329,
+     "The FFT needs one call per expiry per set: 2,400."
+    ],
+    [
+     883.609,
+     885.806,
+     "Still 300 times fewer."
+    ]
+   ],
+   "end": 885.806
+  },
+  {
+   "start": 887.106,
+   "sents": [
+    [
+     887.106,
+     889.133,
+     "Here's the real-world picture."
+    ],
+    [
+     889.413,
+     897.306,
+     "A quant on a volatility desk recalibrates Heston's five parameters every night, against that morning's implied-volatility surface."
+    ]
+   ],
+   "end": 897.306
+  },
+  {
+   "start": 898.056,
+   "sents": [
+    [
+     898.056,
+     901.555,
+     "That's a few hundred quoted options across several expiries."
+    ],
+    [
+     901.835,
+     909.621,
+     "The optimizer tries thousands of parameter sets, repricing the whole surface each time, and it has to finish before the market opens."
+    ]
+   ],
+   "end": 909.621
+  },
+  {
+   "start": 910.371,
+   "sents": [
+    [
+     910.371,
+     915.086,
+     "Priced one strike, one integration at a time, the run can simply fail to finish."
+    ],
+    [
+     915.366,
+     920.507,
+     "With one FFT per expiry and parameter set, it becomes a routine batch job."
+    ]
+   ],
+   "end": 920.507
+  },
+  {
+   "start": 921.257,
+   "sents": [
+    [
+     921.257,
+     923.711,
+     "Notice what the FFT is not."
+    ],
+    [
+     923.991,
+     927.041,
+     "It isn't a new pricing model, or a new source of edge."
+    ],
+    [
+     927.321,
+     931.759,
+     "It's the plumbing that makes running the existing model, at that scale, possible at all."
+    ]
+   ],
+   "end": 931.759
+  },
+  {
+   "start": 933.059,
+   "sents": [
+    [
+     933.059,
+     935.0,
+     "Let's make that a decision."
+    ],
+    [
+     935.28,
+     938.736,
+     "Last night's run was still going when the desk needed the fit."
+    ],
+    [
+     939.016,
+     940.765,
+     "Here are four fixes."
+    ],
+    [
+     941.045,
+     943.499,
+     "Which one removes the real bottleneck?"
+    ],
+    [
+     943.779,
+     945.144,
+     "Pause and pick."
+    ]
+   ],
+   "end": 945.144,
+   "ask": {
+    "q": "Four fixes. Which one removes the real bottleneck?",
+    "at": 945.144,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 953.894,
+   "sents": [
+    [
+     953.894,
+     954.747,
+     "A."
+    ],
+    [
+     955.027,
+     958.889,
+     "It removes one integration per strike without changing the model."
+    ],
+    [
+     959.169,
+     966.294,
+     "Then check a handful of its prices against the direct integration, because a bad alpha or grid gives fast, wrong prices."
+    ]
+   ],
+   "end": 966.294
+  },
+  {
+   "start": 967.044,
+   "sents": [
+    [
+     967.044,
+     972.121,
+     "B fits the model to a sketch of the smile, and the dropped wings are often where the trades are."
+    ],
+    [
+     972.401,
+     976.668,
+     "C stops before the fit converges, and each reprice is still slow."
+    ],
+    [
+     976.948,
+     982.409,
+     "D fails: many local-volatility models have no characteristic function to transform."
+    ]
+   ],
+   "end": 982.409
+  },
+  {
+   "start": 983.709,
+   "sents": [
+    [
+     983.709,
+     986.44,
+     "That last option shows the honest boundary."
+    ],
+    [
+     986.72,
+     990.347,
+     "Carr-Madan isn't a universal speed-up for option pricing."
+    ]
+   ],
+   "end": 990.347
+  },
+  {
+   "start": 991.097,
+   "sents": [
+    [
+     991.097,
+     996.537,
+     "The whole method is built on having the characteristic function in closed form, to plug into psi."
+    ],
+    [
+     996.817,
+     1001.723,
+     "Stochastic-volatility and jump models, like Heston, Bates and Merton's, have one."
+    ]
+   ],
+   "end": 1001.723
+  },
+  {
+   "start": 1002.473,
+   "sents": [
+    [
+     1002.473,
+     1008.98,
+     "Many local-volatility models, and most models with no tractable formula for where the price ends up, have none."
+    ],
+    [
+     1009.26,
+     1011.415,
+     "There's simply nothing to feed in."
+    ]
+   ],
+   "end": 1011.415
+  },
+  {
+   "start": 1012.165,
+   "sents": [
+    [
+     1012.165,
+     1020.89,
+     "Those fall back to the tools from the numerical integration class: Monte Carlo simulation, or solving a partial differential equation, a PDE."
+    ],
+    [
+     1021.17,
+     1025.223,
+     "Reaching for the FFT there is a category error, not a workaround."
+    ]
+   ],
+   "end": 1025.223
+  },
+  {
+   "start": 1026.523,
+   "sents": [
+    [
+     1026.523,
+     1028.721,
+     "Three things go wrong in practice."
+    ],
+    [
+     1029.001,
+     1032.585,
+     "First, treating alpha and the grid as free, harmless choices."
+    ]
+   ],
+   "end": 1032.585
+  },
+  {
+   "start": 1033.335,
+   "sents": [
+    [
+     1033.335,
+     1036.897,
+     "Alpha must be large enough to make the damped price square-integrable."
+    ],
+    [
+     1037.177,
+     1042.895,
+     "But too large, and the characteristic function's shifted argument can behave badly for some models."
+    ],
+    [
+     1043.175,
+     1046.396,
+     "Together with the grid trade-off, it's a real tuning job."
+    ]
+   ],
+   "end": 1046.396
+  },
+  {
+   "start": 1047.146,
+   "sents": [
+    [
+     1047.146,
+     1051.285,
+     "Second, it only works when a closed-form characteristic function exists."
+    ],
+    [
+     1051.565,
+     1052.973,
+     "We just saw that."
+    ]
+   ],
+   "end": 1052.973
+  },
+  {
+   "start": 1053.723,
+   "sents": [
+    [
+     1053.723,
+     1058.437,
+     "Third, and most important for traders: a fast calibration is still curve-fitting."
+    ],
+    [
+     1058.717,
+     1060.509,
+     "Speed makes the loop quick."
+    ],
+    [
+     1060.789,
+     1066.827,
+     "It says nothing about whether the fitted parameters are right, or hold up on new data, or give a trading edge."
+    ]
+   ],
+   "end": 1066.827
+  },
+  {
+   "start": 1068.127,
+   "sents": [
+    [
+     1068.127,
+     1069.62,
+     "Now our own desk."
+    ],
+    [
+     1069.9,
+     1074.423,
+     "The lesson's badge says this is a concept, not built or tested in this repo."
+    ],
+    [
+     1074.703,
+     1077.028,
+     "We checked the code, and that's still true."
+    ]
+   ],
+   "end": 1077.028
+  },
+  {
+   "start": 1077.778,
+   "sents": [
+    [
+     1077.778,
+     1082.621,
+     "There's no Carr-Madan pricer, and no Heston code, anywhere in the desk's models."
+    ],
+    [
+     1082.901,
+     1087.743,
+     "The only Carr-Madan code is the small script that draws the lesson's own picture."
+    ]
+   ],
+   "end": 1087.743
+  },
+  {
+   "start": 1088.493,
+   "sents": [
+    [
+     1088.493,
+     1091.117,
+     "And the evidence book has no entry for it."
+    ],
+    [
+     1091.397,
+     1093.275,
+     "So it hasn't been tested here."
+    ],
+    [
+     1093.555,
+     1095.176,
+     "That's not a failure."
+    ],
+    [
+     1095.456,
+     1099.211,
+     "There's no trading claim in it to test: it's a computing tool."
+    ]
+   ],
+   "end": 1099.211
+  },
+  {
+   "start": 1099.961,
+   "sents": [
+    [
+     1099.961,
+     1102.35,
+     "Its use for us is understanding."
+    ],
+    [
+     1102.63,
+     1110.182,
+     "Any smile-fitted price you see from a stochastic-volatility model leans on a calibration that runs fast because of this trick."
+    ]
+   ],
+   "end": 1110.182
+  },
+  {
+   "start": 1111.482,
+   "sents": [
+    [
+     1111.482,
+     1112.698,
+     "Let's recap."
+    ],
+    [
+     1112.978,
+     1117.522,
+     "The raw call price never fades at low strikes, so it has no clean transform."
+    ],
+    [
+     1117.802,
+     1121.535,
+     "Multiply by e to the alpha k, and it fades at both ends."
+    ],
+    [
+     1121.815,
+     1124.909,
+     "Undo that at the end, and the price is unchanged."
+    ]
+   ],
+   "end": 1124.909
+  },
+  {
+   "start": 1125.659,
+   "sents": [
+    [
+     1125.659,
+     1133.872,
+     "The damped price's transform psi is a closed form, and the model enters in one place only: its characteristic function, at a shifted point."
+    ]
+   ],
+   "end": 1133.872
+  },
+  {
+   "start": 1134.622,
+   "sents": [
+    [
+     1134.622,
+     1139.209,
+     "Put v on an even grid, and inverting psi is a discrete Fourier transform."
+    ],
+    [
+     1139.489,
+     1146.529,
+     "One FFT prices the whole strip: 500 calls instead of 100,000 integrations."
+    ],
+    [
+     1146.809,
+     1151.011,
+     "It needs a closed-form fingerprint, and a fast fit is not a right fit."
+    ]
+   ],
+   "end": 1151.011
+  },
+  {
+   "start": 1151.761,
+   "sents": [
+    [
+     1151.761,
+     1156.177,
+     "The full lesson has the live operation counter and practice rounds to try."
+    ],
+    [
+     1156.457,
+     1157.887,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1157.887
+  }
+ ]
+}
