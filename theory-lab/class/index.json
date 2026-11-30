@@ -374,14 +374,14 @@
   {
    "slug": "foundation-multivariable-calculus",
    "title": "Partial derivatives, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Turn one dial, freeze the rest: partial derivatives, the gradient, the Hessian and the chain rule, and why the option Greeks are all partial derivatives. No maths background needed.",
    "lesson": "lessons/foundation-multivariable-calculus.html"
   },
   {
    "slug": "foundation-optimization-basics",
    "title": "Optimization basics, from scratch",
-   "minutes": 20,
+   "minutes": 18,
    "blurb": "How calculus finds the best value of something: flat slopes, fences and Lagrange multipliers, ending at the maths under Markowitz portfolios. No maths background needed.",
    "lesson": "lessons/foundation-optimization-basics.html"
   },

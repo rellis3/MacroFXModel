@@ -1,0 +1,1874 @@
+{
+ "slug": "foundation-multivariable-calculus",
+ "hash": "e4ad19c3",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1152.397,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.885,
+     "Picture a room where the temperature isn't the same everywhere."
+    ],
+    [
+     6.165,
+     10.752,
+     "It's warmer near the radiator, cooler near the window, and it changes through the day."
+    ]
+   ],
+   "end": 10.752
+  },
+  {
+   "start": 11.502,
+   "sents": [
+    [
+     11.502,
+     18.457,
+     "So the temperature depends on more than one thing at once: where you stand, east to west and north to south, and the time of day."
+    ]
+   ],
+   "end": 18.457
+  },
+  {
+   "start": 19.207,
+   "sents": [
+    [
+     19.207,
+     22.065,
+     "Now ask how fast the temperature is changing."
+    ],
+    [
+     22.345,
+     24.948,
+     "The honest answer is: in which direction?"
+    ],
+    [
+     25.228,
+     28.279,
+     "Walk towards the radiator and it rises quickly."
+    ],
+    [
+     28.559,
+     31.247,
+     "Walk along the wall and it may hardly change."
+    ],
+    [
+     31.527,
+     34.385,
+     "Stand still for an hour and it rises slowly."
+    ]
+   ],
+   "end": 34.385
+  },
+  {
+   "start": 35.135,
+   "sents": [
+    [
+     35.135,
+     42.389,
+     "Each of those answers is a partial derivative: how fast something changes when you let one thing move and freeze everything else."
+    ]
+   ],
+   "end": 42.389
+  },
+  {
+   "start": 43.689,
+   "sents": [
+    [
+     43.689,
+     48.19,
+     "In the earlier foundation classes, every function had exactly one input."
+    ],
+    [
+     48.47,
+     53.057,
+     "Like the function machines from the algebra class: put in x, get out f of x."
+    ]
+   ],
+   "end": 53.057
+  },
+  {
+   "start": 53.807,
+   "sents": [
+    [
+     53.807,
+     56.559,
+     "Almost nothing in finance is that simple."
+    ],
+    [
+     56.839,
+     62.641,
+     "An option's value depends on the price, the time left, the volatility and the interest rate, all at once."
+    ]
+   ],
+   "end": 62.641
+  },
+  {
+   "start": 63.391,
+   "sents": [
+    [
+     63.391,
+     66.997,
+     "A portfolio's value depends on every position at once."
+    ],
+    [
+     67.277,
+     71.394,
+     "A bond's price depends on its yield and on its time to maturity."
+    ]
+   ],
+   "end": 71.394
+  },
+  {
+   "start": 72.144,
+   "sents": [
+    [
+     72.144,
+     75.856,
+     "So the plain question, what is the derivative, stops making sense."
+    ],
+    [
+     76.136,
+     79.677,
+     "The derivative with respect to what, holding what else fixed?"
+    ],
+    [
+     79.957,
+     84.907,
+     "Multivariable calculus is the small set of tools that answers exactly that."
+    ]
+   ],
+   "end": 84.907
+  },
+  {
+   "start": 85.657,
+   "sents": [
+    [
+     85.657,
+     89.006,
+     "And it hides in words you may have seen: the option Greeks."
+    ],
+    [
+     89.286,
+     97.435,
+     "The same tools also run gradient descent, the check on whether a fitted model found a true minimum, and the chain rule behind Itô's lemma."
+    ]
+   ],
+   "end": 97.435
+  },
+  {
+   "start": 98.735,
+   "sents": [
+    [
+     98.735,
+     103.557,
+     "An option's value depends on the price, time, volatility and rates all at once."
+    ],
+    [
+     103.837,
+     112.989,
+     "Before 1973, traders had no consistent way to say how much risk came from each source, or how to hedge one without disturbing the others."
+    ]
+   ],
+   "end": 112.989
+  },
+  {
+   "start": 113.739,
+   "sents": [
+    [
+     113.739,
+     120.117,
+     "In 1973, Black, Scholes and Merton published a model that is a partial differential equation."
+    ],
+    [
+     120.397,
+     125.539,
+     "Its hedge, the delta, is a partial derivative: the shares you hold against each option."
+    ]
+   ],
+   "end": 125.539
+  },
+  {
+   "start": 126.289,
+   "sents": [
+    [
+     126.289,
+     130.065,
+     "The same year, the Chicago Board Options Exchange opened."
+    ],
+    [
+     130.345,
+     136.702,
+     "As listed options grew, books came to be hedged and reported by these partials: delta, gamma, theta and vega."
+    ]
+   ],
+   "end": 136.702
+  },
+  {
+   "start": 137.452,
+   "sents": [
+    [
+     137.452,
+     144.151,
+     "Today a risk report is a list of partial derivatives, and profit and loss is explained by adding up their pieces."
+    ],
+    [
+     144.431,
+     149.231,
+     "Fitting a model uses the same object, the gradient, stepping downhill on the error."
+    ],
+    [
+     149.511,
+     154.716,
+     "That method was first described by Cauchy in 1847."
+    ]
+   ],
+   "end": 154.716
+  },
+  {
+   "start": 156.016,
+   "sents": [
+    [
+     156.016,
+     158.256,
+     "Think of a judge scoring a dish."
+    ],
+    [
+     158.536,
+     162.931,
+     "Not just on how sweet it is, but on sweet, salty and crunchy, all at once."
+    ],
+    [
+     163.211,
+     165.557,
+     "Then the judge gives back one score."
+    ]
+   ],
+   "end": 165.557
+  },
+  {
+   "start": 166.307,
+   "sents": [
+    [
+     166.307,
+     171.129,
+     "A function of several variables is just that: several inputs in, one output out."
+    ],
+    [
+     171.409,
+     174.182,
+     "For two inputs, we write f of x and y."
+    ]
+   ],
+   "end": 174.182
+  },
+  {
+   "start": 174.932,
+   "sents": [
+    [
+     174.932,
+     176.959,
+     "What changes is the picture."
+    ],
+    [
+     177.239,
+     179.905,
+     "One input gives a curve on flat paper."
+    ],
+    [
+     180.185,
+     184.772,
+     "Two inputs give a surface, like a bumpy landscape where the height is the output."
+    ]
+   ],
+   "end": 184.772
+  },
+  {
+   "start": 186.072,
+   "sents": [
+    [
+     186.072,
+     188.077,
+     "Imagine baking cookies."
+    ],
+    [
+     188.357,
+     192.56,
+     "The oven temperature and the baking time both change how done they get."
+    ],
+    [
+     192.84,
+     199.133,
+     "Turn up only the temperature dial, leave the timer exactly where it is, and ask: how much more done do they get?"
+    ]
+   ],
+   "end": 199.133
+  },
+  {
+   "start": 199.883,
+   "sents": [
+    [
+     199.883,
+     201.782,
+     "That's a partial derivative."
+    ],
+    [
+     202.062,
+     204.195,
+     "The curly d is read partial."
+    ],
+    [
+     204.475,
+     208.571,
+     "Partial f, partial x, is the slope in the x direction alone."
+    ]
+   ],
+   "end": 208.571
+  },
+  {
+   "start": 209.321,
+   "sents": [
+    [
+     209.321,
+     216.361,
+     "Nudge x by a tiny amount, called h, keep y exactly where it is, and see how much f changes per unit of nudge."
+    ],
+    [
+     216.641,
+     222.316,
+     "Then shrink the nudge towards zero, the same limit idea as in the calculus for finance class."
+    ]
+   ],
+   "end": 222.316
+  },
+  {
+   "start": 223.066,
+   "sents": [
+    [
+     223.066,
+     230.17,
+     "In practice, you differentiate x with the ordinary rules, and treat every other letter as if it were a plain number, like 5."
+    ]
+   ],
+   "end": 230.17
+  },
+  {
+   "start": 230.92,
+   "sents": [
+    [
+     230.92,
+     233.096,
+     "Here's a question from the lesson."
+    ],
+    [
+     233.376,
+     238.112,
+     "In plain words, what is the difference between an ordinary derivative and a partial one?"
+    ],
+    [
+     238.392,
+     240.013,
+     "Pause and decide."
+    ]
+   ],
+   "end": 240.013,
+   "ask": {
+    "q": "In plain words: what is the difference between an ordinary derivative and a partial derivative?",
+    "at": 240.013,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 248.763,
+   "sents": [
+    [
+     248.763,
+     253.521,
+     "An ordinary derivative has only one input, so there's nothing else to hold fixed."
+    ],
+    [
+     253.801,
+     257.811,
+     "A partial derivative has several inputs, and freezes all but one."
+    ],
+    [
+     258.091,
+     263.339,
+     "The differentiating itself uses the same rules: the only new idea is the freezing."
+    ]
+   ],
+   "end": 263.339
+  },
+  {
+   "start": 264.639,
+   "sents": [
+    [
+     264.639,
+     266.666,
+     "Here's the landscape picture."
+    ],
+    [
+     266.946,
+     271.575,
+     "The height is the value of f, and the grid shows the surface over x and y."
+    ]
+   ],
+   "end": 271.575
+  },
+  {
+   "start": 272.325,
+   "sents": [
+    [
+     272.325,
+     275.44,
+     "Freeze y at one value and walk only along x."
+    ],
+    [
+     275.72,
+     277.768,
+     "You trace this amber slice."
+    ],
+    [
+     278.048,
+     281.909,
+     "Its ordinary slope at the marked point is partial f, partial x."
+    ]
+   ],
+   "end": 281.909
+  },
+  {
+   "start": 282.659,
+   "sents": [
+    [
+     282.659,
+     285.561,
+     "Now freeze x instead and walk along y."
+    ],
+    [
+     285.841,
+     289.873,
+     "You trace the green slice, and its slope is partial f, partial y."
+    ]
+   ],
+   "end": 289.873
+  },
+  {
+   "start": 290.623,
+   "sents": [
+    [
+     290.623,
+     293.076,
+     "Same point, two slices, two slopes."
+    ],
+    [
+     293.356,
+     298.519,
+     "Each one is nothing more exotic than an ordinary slope, read off one slice of the surface."
+    ]
+   ],
+   "end": 298.519
+  },
+  {
+   "start": 299.819,
+   "sents": [
+    [
+     299.819,
+     301.888,
+     "Let's start deliberately simple."
+    ],
+    [
+     302.168,
+     308.205,
+     "A portfolio of two assets is worth w one times S one, plus w two times S two."
+    ],
+    [
+     308.485,
+     312.176,
+     "The S's are the two prices, and the w's are fixed weights."
+    ]
+   ],
+   "end": 312.176
+  },
+  {
+   "start": 312.926,
+   "sents": [
+    [
+     312.926,
+     315.977,
+     "To get partial V, partial S one, freeze S two."
+    ],
+    [
+     316.257,
+     320.929,
+     "The second term doesn't involve S one at all, so it contributes exactly zero."
+    ]
+   ],
+   "end": 320.929
+  },
+  {
+   "start": 321.679,
+   "sents": [
+    [
+     321.679,
+     324.58,
+     "The first term is just a number times S one."
+    ],
+    [
+     324.86,
+     329.66,
+     "The slope of a number times S one is that number, so the answer is w one."
+    ],
+    [
+     329.94,
+     333.204,
+     "The same logic, the other way round, gives w two."
+    ]
+   ],
+   "end": 333.204
+  },
+  {
+   "start": 333.954,
+   "sents": [
+    [
+     333.954,
+     340.162,
+     "With weights of 0.6 and 0.4, the two partials are just 0.6 and 0.4."
+    ],
+    [
+     340.442,
+     347.034,
+     "A one dollar move in S one alone moves the portfolio by exactly 60 cents, whatever S two is doing."
+    ]
+   ],
+   "end": 347.034
+  },
+  {
+   "start": 347.784,
+   "sents": [
+    [
+     347.784,
+     351.773,
+     "Because the function is a straight sum, the two terms never interact."
+    ],
+    [
+     352.053,
+     354.059,
+     "Next, a case where they do."
+    ]
+   ],
+   "end": 354.059
+  },
+  {
+   "start": 355.359,
+   "sents": [
+    [
+     355.359,
+     357.236,
+     "Now a richer example."
+    ],
+    [
+     357.516,
+     363.297,
+     "An asset is worth S today and pays a steady dividend yield, written with a small Greek delta."
+    ],
+    [
+     363.577,
+     367.375,
+     "Careful: here that delta is a dividend rate, not the option Greek."
+    ]
+   ],
+   "end": 367.375
+  },
+  {
+   "start": 368.125,
+   "sents": [
+    [
+     368.125,
+     371.325,
+     "What would you pay today to receive the asset in t years?"
+    ],
+    [
+     371.605,
+     376.511,
+     "You miss every dividend paid before delivery, so the longer the wait, the less it's worth."
+    ],
+    [
+     376.791,
+     379.906,
+     "The value is S times e to the minus delta t."
+    ]
+   ],
+   "end": 379.906
+  },
+  {
+   "start": 380.656,
+   "sents": [
+    [
+     380.656,
+     385.947,
+     "Put in the lesson's numbers: S of 100, a 3% dividend yield, and 2 years."
+    ],
+    [
+     386.227,
+     391.752,
+     "That's 100 times e to the minus 0.06, about 94.18."
+    ]
+   ],
+   "end": 391.752
+  },
+  {
+   "start": 392.502,
+   "sents": [
+    [
+     392.502,
+     394.507,
+     "Two dials, spot and time."
+    ],
+    [
+     394.787,
+     396.75,
+     "Let's turn them one at a time."
+    ]
+   ],
+   "end": 396.75
+  },
+  {
+   "start": 398.05,
+   "sents": [
+    [
+     398.05,
+     400.247,
+     "First, freeze time at 2 years."
+    ],
+    [
+     400.527,
+     404.09,
+     "Then e to the minus delta t is just a fixed number."
+    ]
+   ],
+   "end": 404.09
+  },
+  {
+   "start": 404.84,
+   "sents": [
+    [
+     404.84,
+     407.507,
+     "So V is just that number times S."
+    ],
+    [
+     407.787,
+     410.773,
+     "The slope of a number times S is that number."
+    ],
+    [
+     411.053,
+     414.637,
+     "Partial V, partial S, is 0.9418."
+    ]
+   ],
+   "end": 414.637
+  },
+  {
+   "start": 415.387,
+   "sents": [
+    [
+     415.387,
+     419.355,
+     "On a chart, with time frozen, the value is a straight line in spot."
+    ],
+    [
+     419.635,
+     423.07,
+     "A one dollar rise in spot adds about 94 cents."
+    ]
+   ],
+   "end": 423.07
+  },
+  {
+   "start": 423.82,
+   "sents": [
+    [
+     423.82,
+     429.111,
+     "That's slightly less than dollar-for-dollar, because two more years of dividends are still being given up."
+    ]
+   ],
+   "end": 429.111
+  },
+  {
+   "start": 430.411,
+   "sents": [
+    [
+     430.411,
+     434.357,
+     "Now freeze the spot at 100 and turn the time dial instead."
+    ],
+    [
+     434.637,
+     438.264,
+     "Before we work it out: will this slope be positive or negative?"
+    ],
+    [
+     438.544,
+     440.165,
+     "Pause and decide."
+    ]
+   ],
+   "end": 440.165,
+   "ask": {
+    "q": "Spot frozen at 100: as the horizon t grows, does the value V rise or fall?",
+    "at": 440.165,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 447.915,
+   "sents": [
+    [
+     447.915,
+     449.025,
+     "Negative."
+    ],
+    [
+     449.305,
+     454.553,
+     "A longer wait means more dividends given up, so the value falls as the horizon grows."
+    ]
+   ],
+   "end": 454.553
+  },
+  {
+   "start": 455.303,
+   "sents": [
+    [
+     455.303,
+     457.393,
+     "Here S is the fixed number."
+    ],
+    [
+     457.673,
+     462.58,
+     "The ordinary rule for e to the minus delta t brings down a minus delta."
+    ]
+   ],
+   "end": 462.58
+  },
+  {
+   "start": 463.33,
+   "sents": [
+    [
+     463.33,
+     469.047,
+     "Put in numbers: minus 0.03, times 100, times 0.9418."
+    ],
+    [
+     469.327,
+     471.973,
+     "That's about minus 2.825."
+    ],
+    [
+     472.253,
+     477.01,
+     "Each extra year of horizon lowers the value by about 2.83 dollars."
+    ]
+   ],
+   "end": 477.01
+  },
+  {
+   "start": 477.76,
+   "sents": [
+    [
+     477.76,
+     480.661,
+     "Two different numbers from the exact same function."
+    ],
+    [
+     480.941,
+     483.715,
+     "The only difference is which dial we froze."
+    ]
+   ],
+   "end": 483.715
+  },
+  {
+   "start": 485.015,
+   "sents": [
+    [
+     485.015,
+     486.913,
+     "Your turn, with new numbers."
+    ],
+    [
+     487.193,
+     491.417,
+     "S is 80, the dividend yield is 5%, and t is 2 years."
+    ],
+    [
+     491.697,
+     497.799,
+     "Partial V, partial S is e to the minus 0.10, which is 0.9048."
+    ]
+   ],
+   "end": 497.799
+  },
+  {
+   "start": 498.549,
+   "sents": [
+    [
+     498.549,
+     501.215,
+     "Now you work out partial V, partial t."
+    ],
+    [
+     501.495,
+     506.402,
+     "It's minus 0.05, times 80, times 0.9048."
+    ],
+    [
+     506.682,
+     508.367,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 508.367,
+   "ask": {
+    "q": "∂V/∂t = −0.05 × 80 × 0.9048 = ?",
+    "at": 508.367,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 518.117,
+   "sents": [
+    [
+     518.117,
+     520.848,
+     "It's about minus 3.62 a year."
+    ],
+    [
+     521.128,
+     525.331,
+     "Each extra year of waiting costs about 3.62 in value."
+    ]
+   ],
+   "end": 525.331
+  },
+  {
+   "start": 526.081,
+   "sents": [
+    [
+     526.081,
+     527.211,
+     "One more."
+    ],
+    [
+     527.491,
+     533.059,
+     "Back to the lesson's numbers, and shrink the horizon to nothing: t equals zero, delivery today."
+    ],
+    [
+     533.339,
+     535.707,
+     "What is partial V, partial S now?"
+    ],
+    [
+     535.987,
+     537.609,
+     "Pause and decide."
+    ]
+   ],
+   "end": 537.609,
+   "ask": {
+    "q": "With t = 0 (delivery today), what is ∂V/∂S?",
+    "at": 537.609,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 545.359,
+   "sents": [
+    [
+     545.359,
+     546.788,
+     "Exactly 1."
+    ],
+    [
+     547.068,
+     553.127,
+     "E to the zero is 1, so V is just S, and a one dollar rise in spot adds exactly one dollar."
+    ],
+    [
+     553.407,
+     555.391,
+     "No dividends are given up."
+    ],
+    [
+     555.671,
+     561.601,
+     "Partial V, partial t becomes minus 0.03 times 100, which is minus 3."
+    ]
+   ],
+   "end": 561.601
+  },
+  {
+   "start": 562.901,
+   "sents": [
+    [
+     562.901,
+     566.144,
+     "Now stop asking about one direction at a time."
+    ],
+    [
+     566.424,
+     569.411,
+     "Stack every partial derivative into one list."
+    ],
+    [
+     569.691,
+     574.256,
+     "That list is the gradient, written with an upside-down triangle called nabla."
+    ]
+   ],
+   "end": 574.256
+  },
+  {
+   "start": 575.006,
+   "sents": [
+    [
+     575.006,
+     581.918,
+     "For our forward value, it has two entries, one per dial: 0.9418 and minus 2.825."
+    ]
+   ],
+   "end": 581.918
+  },
+  {
+   "start": 582.668,
+   "sents": [
+    [
+     582.668,
+     584.417,
+     "It's more than bookkeeping."
+    ],
+    [
+     584.697,
+     587.087,
+     "Picture standing on a hill in the dark."
+    ],
+    [
+     587.367,
+     591.079,
+     "These rings are lines of equal height, with the top in the middle."
+    ],
+    [
+     591.359,
+     595.881,
+     "The gradient is a magic compass that always points straight up the steepest slope."
+    ]
+   ],
+   "end": 595.881
+  },
+  {
+   "start": 596.631,
+   "sents": [
+    [
+     596.631,
+     601.474,
+     "Walk the opposite way, minus the gradient, and you head downhill as fast as possible."
+    ],
+    [
+     601.754,
+     607.301,
+     "That is exactly what gradient descent does to fit a model: it keeps stepping downhill on the error."
+    ]
+   ],
+   "end": 607.301
+  },
+  {
+   "start": 608.051,
+   "sents": [
+    [
+     608.051,
+     610.803,
+     "Why not just follow the biggest single partial?"
+    ],
+    [
+     611.083,
+     613.728,
+     "Each partial only looks along one axis."
+    ],
+    [
+     614.008,
+     621.432,
+     "The rate along any direction is the gradient's length, times the cosine of the angle to it, and that's largest at an angle of zero."
+    ]
+   ],
+   "end": 621.432
+  },
+  {
+   "start": 622.732,
+   "sents": [
+    [
+     622.732,
+     625.911,
+     "Remember the second derivative from the calculus class?"
+    ],
+    [
+     626.191,
+     628.772,
+     "It measured curvature: how a curve bends."
+    ],
+    [
+     629.052,
+     634.129,
+     "A function of several variables has a whole grid of them, one for every pair of inputs."
+    ]
+   ],
+   "end": 634.129
+  },
+  {
+   "start": 634.879,
+   "sents": [
+    [
+     634.879,
+     639.146,
+     "Stack them into a square table, a matrix, and you get the Hessian, written H."
+    ]
+   ],
+   "end": 639.146
+  },
+  {
+   "start": 639.896,
+   "sents": [
+    [
+     639.896,
+     642.627,
+     "The two on this diagonal are pure curvature."
+    ],
+    [
+     642.907,
+     646.832,
+     "Bend in x with y frozen, and bend in y with x frozen."
+    ]
+   ],
+   "end": 646.832
+  },
+  {
+   "start": 647.582,
+   "sents": [
+    [
+     647.582,
+     649.395,
+     "The other two are mixed."
+    ],
+    [
+     649.675,
+     653.174,
+     "They say how the x slope itself changes as y moves."
+    ],
+    [
+     653.454,
+     658.211,
+     "For smooth functions the two mixed ones are always equal, so the table is symmetric."
+    ]
+   ],
+   "end": 658.211
+  },
+  {
+   "start": 658.961,
+   "sents": [
+    [
+     658.961,
+     664.999,
+     "That symmetry is the same property the linear algebra lesson showed guarantees real eigenvalues."
+    ],
+    [
+     665.279,
+     668.948,
+     "And those eigenvalues are what tell you the shape of the surface."
+    ]
+   ],
+   "end": 668.948
+  },
+  {
+   "start": 670.248,
+   "sents": [
+    [
+     670.248,
+     672.573,
+     "Here's another question from the lesson."
+    ],
+    [
+     672.853,
+     677.739,
+     "An optimiser reports a point where the gradient is zero: flat in every direction."
+    ],
+    [
+     678.019,
+     680.173,
+     "Is that enough to say it's a minimum?"
+    ],
+    [
+     680.453,
+     682.075,
+     "Pause and decide."
+    ]
+   ],
+   "end": 682.075,
+   "ask": {
+    "q": "An optimiser finds a point where the gradient is zero. Is that enough to say it is a minimum?",
+    "at": 682.075,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 690.825,
+   "sents": [
+    [
+     690.825,
+     691.678,
+     "No."
+    ],
+    [
+     691.958,
+     695.521,
+     "A zero gradient only says the ground is flat right there."
+    ],
+    [
+     695.801,
+     701.219,
+     "It could be the bottom of a bowl, the top of a dome, or a saddle that dips one way and curves up the other."
+    ]
+   ],
+   "end": 701.219
+  },
+  {
+   "start": 701.969,
+   "sents": [
+    [
+     701.969,
+     706.769,
+     "It's like checking a bowl from every angle, to make sure it isn't secretly a horse saddle."
+    ],
+    [
+     707.049,
+     710.74,
+     "The Hessian does that check, through the signs of its eigenvalues."
+    ]
+   ],
+   "end": 710.74
+  },
+  {
+   "start": 711.49,
+   "sents": [
+    [
+     711.49,
+     715.65,
+     "All eigenvalues positive: every direction curves up, a minimum."
+    ],
+    [
+     715.93,
+     719.343,
+     "All negative: every direction curves down, a maximum."
+    ],
+    [
+     719.623,
+     721.33,
+     "Mixed signs: a saddle."
+    ]
+   ],
+   "end": 721.33
+  },
+  {
+   "start": 722.08,
+   "sents": [
+    [
+     722.08,
+     727.733,
+     "And if an eigenvalue is exactly zero, with none of the opposite sign, this test can't decide."
+    ],
+    [
+     728.013,
+     729.912,
+     "Higher-order terms settle it."
+    ]
+   ],
+   "end": 729.912
+  },
+  {
+   "start": 731.212,
+   "sents": [
+    [
+     731.212,
+     734.945,
+     "Imagine turning one dial that's wired to two machines at once."
+    ],
+    [
+     735.225,
+     737.764,
+     "Each machine nudges your final score."
+    ],
+    [
+     738.044,
+     741.201,
+     "Turn the dial, and the score changes through both of them."
+    ]
+   ],
+   "end": 741.201
+  },
+  {
+   "start": 741.951,
+   "sents": [
+    [
+     741.951,
+     743.359,
+     "Here's the rule."
+    ],
+    [
+     743.639,
+     750.061,
+     "The first piece is the change that travels through x: how much x moves, times how much f cares about x."
+    ]
+   ],
+   "end": 750.061
+  },
+  {
+   "start": 750.811,
+   "sents": [
+    [
+     750.811,
+     755.205,
+     "The second piece is the change that travels through y, worked out the same way."
+    ]
+   ],
+   "end": 755.205
+  },
+  {
+   "start": 755.955,
+   "sents": [
+    [
+     755.955,
+     757.534,
+     "You don't pick one path."
+    ],
+    [
+     757.814,
+     760.289,
+     "You add up every path's contribution."
+    ],
+    [
+     760.569,
+     765.646,
+     "Extended to a randomly moving x, this is the machinery Itô's lemma builds on."
+    ]
+   ],
+   "end": 765.646
+  },
+  {
+   "start": 766.946,
+   "sents": [
+    [
+     766.946,
+     769.271,
+     "Let's use it on the forward value."
+    ],
+    [
+     769.551,
+     773.861,
+     "S is 60, the dividend yield is 1%, and t is 5 years."
+    ],
+    [
+     774.141,
+     778.109,
+     "Partial V, partial S is about 0.9512."
+    ],
+    [
+     778.389,
+     782.527,
+     "Partial V, partial t is about minus 0.571."
+    ]
+   ],
+   "end": 782.527
+  },
+  {
+   "start": 783.277,
+   "sents": [
+    [
+     783.277,
+     785.069,
+     "Now move both at once."
+    ],
+    [
+     785.349,
+     788.336,
+     "Spot goes up 2 dollars, and half a year passes."
+    ],
+    [
+     788.616,
+     790.963,
+     "Add the contribution through each path."
+    ]
+   ],
+   "end": 790.963
+  },
+  {
+   "start": 791.713,
+   "sents": [
+    [
+     791.713,
+     796.705,
+     "Through spot: 0.9512 times 2, about 1.902."
+    ],
+    [
+     796.985,
+     802.787,
+     "Through time: minus 0.571 times a half, about minus 0.285."
+    ],
+    [
+     803.067,
+     805.691,
+     "Together, about 1.617."
+    ]
+   ],
+   "end": 805.691
+  },
+  {
+   "start": 806.441,
+   "sents": [
+    [
+     806.441,
+     809.705,
+     "Repricing exactly gives 1.608."
+    ],
+    [
+     809.985,
+     817.025,
+     "The small gap is mostly the cross term: the spot slope itself shifts as time moves, which is what the mixed partial measures."
+    ]
+   ],
+   "end": 817.025
+  },
+  {
+   "start": 818.325,
+   "sents": [
+    [
+     818.325,
+     819.669,
+     "Back to options."
+    ],
+    [
+     819.949,
+     823.896,
+     "An option's value depends on spot, time, volatility and rates."
+    ],
+    [
+     824.176,
+     830.427,
+     "Every Greek on a risk screen is one partial derivative of that single function, with everything else held fixed."
+    ]
+   ],
+   "end": 830.427
+  },
+  {
+   "start": 831.177,
+   "sents": [
+    [
+     831.177,
+     837.641,
+     "Delta is partial V, partial S: sensitivity to the price alone, with time, volatility and rates frozen."
+    ],
+    [
+     837.921,
+     840.033,
+     "It's exactly our spot dial."
+    ]
+   ],
+   "end": 840.033
+  },
+  {
+   "start": 840.783,
+   "sents": [
+    [
+     840.783,
+     845.881,
+     "Theta is partial V, partial t: sensitivity to time alone, like our time dial."
+    ],
+    [
+     846.161,
+     850.513,
+     "If t counts the time remaining instead of calendar time, theta flips sign."
+    ]
+   ],
+   "end": 850.513
+  },
+  {
+   "start": 851.263,
+   "sents": [
+    [
+     851.263,
+     855.914,
+     "Vega is partial V, partial sigma: sensitivity to volatility alone."
+    ],
+    [
+     856.194,
+     860.333,
+     "Vega isn't even a real Greek letter, but it's the same kind of object."
+    ]
+   ],
+   "end": 860.333
+  },
+  {
+   "start": 861.083,
+   "sents": [
+    [
+     861.083,
+     864.027,
+     "Gamma is the curvature in the price direction."
+    ],
+    [
+     864.307,
+     870.195,
+     "Here's a question from the lesson: why call it a second partial derivative, and not just a second derivative?"
+    ],
+    [
+     870.475,
+     872.096,
+     "Pause and decide."
+    ]
+   ],
+   "end": 872.096,
+   "ask": {
+    "q": "Why is Gamma called a second PARTIAL derivative, not just a second derivative?",
+    "at": 872.096,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 880.846,
+   "sents": [
+    [
+     880.846,
+     887.673,
+     "Because the option depends on several inputs, and gamma bends in only one of them, the price, with everything else frozen."
+    ],
+    [
+     887.953,
+     890.022,
+     "The word partial carries that."
+    ],
+    [
+     890.302,
+     895.913,
+     "It's one diagonal entry of the option's Hessian, and the second-order Greeks class picks up the rest."
+    ]
+   ],
+   "end": 895.913
+  },
+  {
+   "start": 897.213,
+   "sents": [
+    [
+     897.213,
+     900.541,
+     "Here's an illustrative risk screen, not a real position."
+    ],
+    [
+     900.821,
+     909.525,
+     "Delta 0.60, gamma 0.04, vega 0.12 per volatility point, and theta minus 0.03 per day."
+    ]
+   ],
+   "end": 909.525
+  },
+  {
+   "start": 910.275,
+   "sents": [
+    [
+     910.275,
+     915.331,
+     "Overnight, spot rises by 2 and implied volatility rises by 5 points."
+    ],
+    [
+     915.611,
+     918.576,
+     "Your manager asks how much you made, and why."
+    ],
+    [
+     918.856,
+     923.421,
+     "Delta alone says 0.60 times 2: plus 1.20."
+    ],
+    [
+     923.701,
+     925.493,
+     "Is that the whole story?"
+    ],
+    [
+     925.773,
+     927.395,
+     "Pause and decide."
+    ]
+   ],
+   "end": 927.395,
+   "ask": {
+    "q": "Spot +2 and volatility +5 points. Is Delta × 2 = +1.20 the whole story?",
+    "at": 927.395,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 936.145,
+   "sents": [
+    [
+     936.145,
+     936.998,
+     "No."
+    ],
+    [
+     937.278,
+     941.417,
+     "Volatility didn't stand still, so add each input's own contribution."
+    ],
+    [
+     941.697,
+     946.753,
+     "Gamma: a half, times 0.04, times 2 squared, plus 0.08."
+    ]
+   ],
+   "end": 946.753
+  },
+  {
+   "start": 947.503,
+   "sents": [
+    [
+     947.503,
+     951.364,
+     "Vega: 0.12 times 5, plus 0.60."
+    ],
+    [
+     951.644,
+     954.737,
+     "Theta, for one day: minus 0.03."
+    ],
+    [
+     955.017,
+     960.415,
+     "That's about plus 1.85 in total, and about a third of it came from volatility."
+    ]
+   ],
+   "end": 960.415
+  },
+  {
+   "start": 961.165,
+   "sents": [
+    [
+     961.165,
+     967.117,
+     "Repricing from scratch gives an accurate total, and it's the better number for big moves, but it can't say why."
+    ],
+    [
+     967.397,
+     969.103,
+     "Use it to check the sum."
+    ],
+    [
+     969.383,
+     973.437,
+     "And never average the Greeks: they measure different dials, in different units."
+    ]
+   ],
+   "end": 973.437
+  },
+  {
+   "start": 974.737,
+   "sents": [
+    [
+     974.737,
+     980.027,
+     "The same three tools, partials, the gradient and the Hessian, run four everyday desk jobs."
+    ],
+    [
+     980.307,
+     990.142,
+     "First, risk decomposition: a book's risk is reported as a set of Greeks, so the desk can see which single input is driving profit and loss without repricing everything."
+    ]
+   ],
+   "end": 990.142
+  },
+  {
+   "start": 990.892,
+   "sents": [
+    [
+     990.892,
+     992.727,
+     "Second, model fitting."
+    ],
+    [
+     993.007,
+     1002.692,
+     "Fitting almost any model means minimising an error that depends on many parameters, and gradient descent steps along minus the gradient until it is close to zero."
+    ]
+   ],
+   "end": 1002.692
+  },
+  {
+   "start": 1003.442,
+   "sents": [
+    [
+     1003.442,
+     1005.554,
+     "Third, certifying the answer."
+    ],
+    [
+     1005.834,
+     1012.789,
+     "Once an optimiser stops at a flat point, checking the Hessian's eigenvalues confirms it's a real minimum, not a saddle."
+    ]
+   ],
+   "end": 1012.789
+  },
+  {
+   "start": 1013.539,
+   "sents": [
+    [
+     1013.539,
+     1015.139,
+     "Fourth, stress tests."
+    ],
+    [
+     1015.419,
+     1019.429,
+     "What if spot moves 2% and volatility jumps 5 points?"
+    ],
+    [
+     1019.709,
+     1024.659,
+     "That's a multivariable question, answered by adding up each input's own contribution."
+    ]
+   ],
+   "end": 1024.659
+  },
+  {
+   "start": 1025.409,
+   "sents": [
+    [
+     1025.409,
+     1032.043,
+     "The habit worth keeping: whenever there's more than one input, ask sensitivity to which variable, holding what else fixed?"
+    ]
+   ],
+   "end": 1032.043
+  },
+  {
+   "start": 1033.343,
+   "sents": [
+    [
+     1033.343,
+     1035.263,
+     "Four ways this goes wrong."
+    ],
+    [
+     1035.543,
+     1038.338,
+     "One: reading a single Greek in isolation."
+    ],
+    [
+     1038.618,
+     1045.85,
+     "Delta assumes time and volatility stood perfectly still, but a big spot move often comes with a volatility move too."
+    ]
+   ],
+   "end": 1045.85
+  },
+  {
+   "start": 1046.6,
+   "sents": [
+    [
+     1046.6,
+     1049.309,
+     "Two: treating a zero gradient as a minimum."
+    ],
+    [
+     1049.589,
+     1051.893,
+     "It could be a maximum or a saddle."
+    ],
+    [
+     1052.173,
+     1057.336,
+     "Stop an optimiser without checking the Hessian, and it can quietly report a saddle as solved."
+    ]
+   ],
+   "end": 1057.336
+  },
+  {
+   "start": 1058.086,
+   "sents": [
+    [
+     1058.086,
+     1060.347,
+     "Three: mixing up what's held fixed."
+    ],
+    [
+     1060.627,
+     1070.547,
+     "A spot sensitivity with volatility frozen is a different number from one that lets the volatility surface shift with spot, a common adjustment called a sticky convention."
+    ],
+    [
+     1070.827,
+     1072.747,
+     "Always say what you froze."
+    ]
+   ],
+   "end": 1072.747
+  },
+  {
+   "start": 1073.497,
+   "sents": [
+    [
+     1073.497,
+     1077.145,
+     "Four: reading the equal mixed partials as a claim about cause."
+    ],
+    [
+     1077.425,
+     1083.121,
+     "That symmetry is a fact about smooth functions, not about how real-world quantities push each other."
+    ]
+   ],
+   "end": 1083.121
+  },
+  {
+   "start": 1083.871,
+   "sents": [
+    [
+     1083.871,
+     1088.479,
+     "The cure for all four is the same: name the dial you turned, and what you held still."
+    ]
+   ],
+   "end": 1088.479
+  },
+  {
+   "start": 1089.779,
+   "sents": [
+    [
+     1089.779,
+     1092.531,
+     "This lesson is maths, not a market claim."
+    ],
+    [
+     1092.811,
+     1097.91,
+     "It hasn't been built or tested as a strategy here, so there's no desk result to report."
+    ]
+   ],
+   "end": 1097.91
+  },
+  {
+   "start": 1098.66,
+   "sents": [
+    [
+     1098.66,
+     1102.265,
+     "But every Greek on an options screen is a partial derivative."
+    ],
+    [
+     1102.545,
+     1106.961,
+     "Reading one without knowing what was held fixed is how risk gets misread."
+    ]
+   ],
+   "end": 1106.961
+  },
+  {
+   "start": 1107.711,
+   "sents": [
+    [
+     1107.711,
+     1113.087,
+     "And the same gradient and Hessian sit underneath almost every model that gets fitted to data."
+    ],
+    [
+     1113.367,
+     1115.245,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1115.245
+  },
+  {
+   "start": 1116.545,
+   "sents": [
+    [
+     1116.545,
+     1117.761,
+     "Let's recap."
+    ],
+    [
+     1118.041,
+     1122.414,
+     "A partial derivative is an ordinary slope with everything else frozen."
+    ],
+    [
+     1122.694,
+     1125.041,
+     "Same rules, one dial at a time."
+    ]
+   ],
+   "end": 1125.041
+  },
+  {
+   "start": 1125.791,
+   "sents": [
+    [
+     1125.791,
+     1129.609,
+     "Stack the slopes and you get the gradient, which points steepest uphill."
+    ],
+    [
+     1129.889,
+     1134.881,
+     "Stack the second partials and you get the Hessian, which tells a bowl from a dome or a saddle."
+    ]
+   ],
+   "end": 1134.881
+  },
+  {
+   "start": 1135.631,
+   "sents": [
+    [
+     1135.631,
+     1139.045,
+     "The Greeks are partial derivatives of one option value."
+    ],
+    [
+     1139.325,
+     1143.186,
+     "When several inputs move, add the contribution through every path."
+    ]
+   ],
+   "end": 1143.186
+  },
+  {
+   "start": 1143.936,
+   "sents": [
+    [
+     1143.936,
+     1148.288,
+     "The full lesson has a live calculator and three practice rounds to try."
+    ],
+    [
+     1148.568,
+     1149.997,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1149.997
+  }
+ ]
+}
