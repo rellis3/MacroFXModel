@@ -29,82 +29,442 @@
   "slip_out": 0.1,
   "commission": 0.12
  },
- "variants": {
-  "tick_base": "Tick fills \u00b7 rolling-MAE stop, instrument window (line-system-tick-3mkt base)",
-  "tick_B": "Tick fills \u00b7 + daily bias layer (macro score incl. COT; longs on bull days, shorts on bear days)",
-  "tick_P": "Tick fills \u00b7 + previous-day POC target layer",
-  "tick_BP": "Tick fills \u00b7 + daily bias + previous-day POC target",
-  "tick_base_3m": "Tick fills \u00b7 3-month stop (honest version of the system tested on M1; gold-line-tick-check)",
-  "fill_any": "M1 bars \u00b7 same-minute retouch fills on the close (LOOKAHEAD, best case only)",
-  "ignore_any": "M1 bars \u00b7 same-minute retouch ignored (pessimistic-ish)",
-  "fill_same": "M1 bars \u00b7 same-minute fills, chase same line only (LOOKAHEAD)",
-  "ignore_same": "M1 bars \u00b7 same-minute ignored, chase same line only"
+ "grid": {
+  "fill": [
+   [
+    "tick",
+    "Tick fills (honest: the retouch must happen on the tick path)"
+   ],
+   [
+    "m1c",
+    "M1 bars: same-minute retouch fills on the minute close (LOOKAHEAD, best case)"
+   ],
+   [
+    "m1i",
+    "M1 bars: same-minute retouch ignored"
+   ]
+  ],
+  "stop": [
+   [
+    "2m",
+    "Rolling-MAE stop, 2-month window"
+   ],
+   [
+    "3m",
+    "Rolling-MAE stop, 3-month window"
+   ]
+  ],
+  "target": [
+   [
+    "vwap",
+    "VWAP \u00b1 0.5\u03c3, frozen at the fill"
+   ],
+   [
+    "poc",
+    "Previous-day POC (else VWAP \u00b1 0.5\u03c3)"
+   ]
+  ],
+  "bias": [
+   [
+    "b0",
+    "off"
+   ],
+   [
+    "b1",
+    "on: longs on bull days, shorts on bear days, none on neutral"
+   ]
+  ],
+  "filter": [
+   [
+    "f0",
+    "off"
+   ],
+   [
+    "f1",
+    "on: only fade fills 2\u03c3+ from VWAP"
+   ]
+  ]
  },
- "primary": "tick_base",
- "layers": {
-  "vwap2": "Only fade when the fill is 2\u03c3+ from VWAP (gold-line-vwap-stretch-filter, under test)"
- },
- "counts": {
-  "fill_any": {
-   "armed": 1593,
-   "chased": 41,
-   "cancelled": 297,
-   "filled": 1248,
-   "skipped": 0
+ "default": "g_tick_2m_vwap_b0_f0",
+ "verdicts": {
+  "g_tick_2m_vwap_b0_f0": {
+   "study": "line-system-tick-3mkt",
+   "verdict": "NULL",
+   "note": "base"
   },
-  "fill_any__vwap2": {
-   "armed": 1593,
-   "chased": 41,
-   "cancelled": 296,
-   "filled": 1069,
-   "skipped": 180
+  "g_tick_2m_vwap_b1_f0": {
+   "study": "line-system-tick-3mkt",
+   "verdict": "NULL",
+   "note": "bias layer"
   },
-  "ignore_any": {
-   "armed": 1526,
-   "chased": 56,
-   "cancelled": 452,
-   "filled": 1012,
-   "skipped": 0
+  "g_tick_2m_poc_b0_f0": {
+   "study": "line-system-tick-3mkt",
+   "verdict": "NULL",
+   "note": "POC layer"
   },
-  "ignore_any__vwap2": {
-   "armed": 1526,
-   "chased": 56,
-   "cancelled": 450,
-   "filled": 838,
-   "skipped": 176
+  "g_tick_2m_poc_b1_f0": {
+   "study": "line-system-tick-3mkt",
+   "verdict": "NULL",
+   "note": "bias + POC"
   },
-  "fill_same": {
-   "armed": 1552,
-   "chased": 0,
-   "cancelled": 310,
-   "filled": 1235,
-   "skipped": 0
+  "g_tick_3m_vwap_b0_f0": {
+   "study": "gold-line-poke-size",
+   "verdict": "NULL",
+   "note": "base arm (10% poke) of the poke-size study"
   },
-  "fill_same__vwap2": {
-   "armed": 1552,
-   "chased": 0,
-   "cancelled": 309,
-   "filled": 1055,
-   "skipped": 181
+  "g_m1c_3m_vwap_b0_f0": {
+   "study": "gold-line-system-jordan",
+   "verdict": "UNDERPOWERED",
+   "note": "same-minute lookahead; honest fills NULL"
   },
-  "ignore_same": {
-   "armed": 1470,
-   "chased": 0,
-   "cancelled": 469,
-   "filled": 994,
-   "skipped": 0
-  },
-  "ignore_same__vwap2": {
-   "armed": 1470,
-   "chased": 0,
-   "cancelled": 467,
-   "filled": 819,
-   "skipped": 177
+  "g_m1c_3m_vwap_b0_f1": {
+   "study": "gold-line-vwap-stretch-filter",
+   "verdict": "UNDERPOWERED",
+   "note": "same-minute lookahead"
   }
  },
- "system": "Jordan's 8 shadow lines (HL projection up/down, Close+, Close-, at P75/P90; N7_ALL walk-forward widths) + Jordan's gold entry (arm 0.10 x stop through, fill on the retest, cancel 1.2 x stop, chase outward) + target VWAP +/- 0.5 sigma_v fixed at the fill + rolling-MAE stop (3-month median line-to-line MAE per line, 5-tick floor), BE off, one trade at a time, flat 22:00 London",
- "prereg": "forge/GOLD_LINE_SYSTEM_JORDAN_PREREG.md",
- "results": "analysis/output/gold-line-system-jordan/RESULTS.md",
+ "summary": {
+  "g_tick_2m_vwap_b0_f0": {
+   "IS_n": 344,
+   "IS_R": 0.008153488372092982,
+   "OOS_n": 819,
+   "OOS_R": 0.14049352869352869,
+   "tick_cov": 99.91401547721411
+  },
+  "g_tick_2m_vwap_b0_f1": {
+   "IS_n": 306,
+   "IS_R": 0.0971578431372549,
+   "OOS_n": 692,
+   "OOS_R": 0.19966170520231213,
+   "tick_cov": 99.8997995991984
+  },
+  "g_tick_2m_vwap_b1_f0": {
+   "IS_n": 71,
+   "IS_R": 0.5094971830985916,
+   "OOS_n": 199,
+   "OOS_R": 0.005184924623115599,
+   "tick_cov": 99.62962962962963
+  },
+  "g_tick_2m_vwap_b1_f1": {
+   "IS_n": 62,
+   "IS_R": 0.6379500000000001,
+   "OOS_n": 171,
+   "OOS_R": 0.027153216374269047,
+   "tick_cov": 99.57081545064378
+  },
+  "g_tick_2m_poc_b0_f0": {
+   "IS_n": 344,
+   "IS_R": 0.017975290697674406,
+   "OOS_n": 817,
+   "OOS_R": 0.11912276621787024,
+   "tick_cov": 99.74160206718346
+  },
+  "g_tick_2m_poc_b0_f1": {
+   "IS_n": 306,
+   "IS_R": 0.13607647058823524,
+   "OOS_n": 690,
+   "OOS_R": 0.2210957971014493,
+   "tick_cov": 99.79919678714859
+  },
+  "g_tick_2m_poc_b1_f0": {
+   "IS_n": 71,
+   "IS_R": 0.5946478873239437,
+   "OOS_n": 199,
+   "OOS_R": 0.009966331658291422,
+   "tick_cov": 99.25925925925925
+  },
+  "g_tick_2m_poc_b1_f1": {
+   "IS_n": 62,
+   "IS_R": 0.8635483870967742,
+   "OOS_n": 171,
+   "OOS_R": 0.11981461988304101,
+   "tick_cov": 99.57081545064378
+  },
+  "g_tick_3m_vwap_b0_f0": {
+   "IS_n": 354,
+   "IS_R": -0.1500002824858757,
+   "OOS_n": 815,
+   "OOS_R": 0.08163533742331287,
+   "tick_cov": 100.0
+  },
+  "g_tick_3m_vwap_b0_f1": {
+   "IS_n": 316,
+   "IS_R": -0.08891234177215188,
+   "OOS_n": 690,
+   "OOS_R": 0.13367376811594203,
+   "tick_cov": 100.0
+  },
+  "g_tick_3m_vwap_b1_f0": {
+   "IS_n": 70,
+   "IS_R": 0.5434542857142858,
+   "OOS_n": 198,
+   "OOS_R": -0.02258838383838391,
+   "tick_cov": 100.0
+  },
+  "g_tick_3m_vwap_b1_f1": {
+   "IS_n": 61,
+   "IS_R": 0.6550754098360655,
+   "OOS_n": 171,
+   "OOS_R": 0.006715789473684183,
+   "tick_cov": 100.0
+  },
+  "g_tick_3m_poc_b0_f0": {
+   "IS_n": 354,
+   "IS_R": -0.1823220338983051,
+   "OOS_n": 813,
+   "OOS_R": 0.06208450184501845,
+   "tick_cov": 99.8286203941731
+  },
+  "g_tick_3m_poc_b0_f1": {
+   "IS_n": 316,
+   "IS_R": -0.07636582278481015,
+   "OOS_n": 688,
+   "OOS_R": 0.14427805232558139,
+   "tick_cov": 99.9003984063745
+  },
+  "g_tick_3m_poc_b1_f0": {
+   "IS_n": 70,
+   "IS_R": 0.61217,
+   "OOS_n": 198,
+   "OOS_R": -0.01990151515151517,
+   "tick_cov": 99.6268656716418
+  },
+  "g_tick_3m_poc_b1_f1": {
+   "IS_n": 61,
+   "IS_R": 0.8734918032786886,
+   "OOS_n": 171,
+   "OOS_R": 0.08548011695906434,
+   "tick_cov": 100.0
+  },
+  "g_m1c_2m_vwap_b0_f0": {
+   "IS_n": 333,
+   "IS_R": 0.1775861861861862,
+   "OOS_n": 751,
+   "OOS_R": 0.3473922769640479,
+   "tick_cov": null
+  },
+  "g_m1c_2m_vwap_b0_f1": {
+   "IS_n": 297,
+   "IS_R": 0.27541414141414144,
+   "OOS_n": 628,
+   "OOS_R": 0.4456821656050956,
+   "tick_cov": null
+  },
+  "g_m1c_2m_vwap_b1_f0": {
+   "IS_n": 66,
+   "IS_R": 0.5120166666666667,
+   "OOS_n": 186,
+   "OOS_R": 0.15603548387096772,
+   "tick_cov": null
+  },
+  "g_m1c_2m_vwap_b1_f1": {
+   "IS_n": 59,
+   "IS_R": 0.6682,
+   "OOS_n": 160,
+   "OOS_R": 0.17789687500000004,
+   "tick_cov": null
+  },
+  "g_m1c_2m_poc_b0_f0": {
+   "IS_n": 333,
+   "IS_R": 0.24988888888888888,
+   "OOS_n": 749,
+   "OOS_R": 0.3186355140186916,
+   "tick_cov": null
+  },
+  "g_m1c_2m_poc_b0_f1": {
+   "IS_n": 297,
+   "IS_R": 0.3514542087542087,
+   "OOS_n": 625,
+   "OOS_R": 0.4531592,
+   "tick_cov": null
+  },
+  "g_m1c_2m_poc_b1_f0": {
+   "IS_n": 66,
+   "IS_R": 0.6334772727272726,
+   "OOS_n": 186,
+   "OOS_R": 0.17256774193548388,
+   "tick_cov": null
+  },
+  "g_m1c_2m_poc_b1_f1": {
+   "IS_n": 59,
+   "IS_R": 0.7726067796610169,
+   "OOS_n": 159,
+   "OOS_R": 0.284696855345912,
+   "tick_cov": null
+  },
+  "g_m1c_3m_vwap_b0_f0": {
+   "IS_n": 333,
+   "IS_R": -0.08512942942942944,
+   "OOS_n": 749,
+   "OOS_R": 0.3019078771695594,
+   "tick_cov": null
+  },
+  "g_m1c_3m_vwap_b0_f1": {
+   "IS_n": 297,
+   "IS_R": -0.0006811447811448265,
+   "OOS_n": 629,
+   "OOS_R": 0.37696216216216216,
+   "tick_cov": null
+  },
+  "g_m1c_3m_vwap_b1_f0": {
+   "IS_n": 67,
+   "IS_R": 0.48473134328358214,
+   "OOS_n": 186,
+   "OOS_R": 0.14268387096774193,
+   "tick_cov": null
+  },
+  "g_m1c_3m_vwap_b1_f1": {
+   "IS_n": 60,
+   "IS_R": 0.61803,
+   "OOS_n": 160,
+   "OOS_R": 0.17129437499999994,
+   "tick_cov": null
+  },
+  "g_m1c_3m_poc_b0_f0": {
+   "IS_n": 333,
+   "IS_R": -0.07509159159159165,
+   "OOS_n": 746,
+   "OOS_R": 0.28034182305630023,
+   "tick_cov": null
+  },
+  "g_m1c_3m_poc_b0_f1": {
+   "IS_n": 297,
+   "IS_R": 0.004817171717171747,
+   "OOS_n": 625,
+   "OOS_R": 0.39185968000000004,
+   "tick_cov": null
+  },
+  "g_m1c_3m_poc_b1_f0": {
+   "IS_n": 67,
+   "IS_R": 0.5859701492537313,
+   "OOS_n": 185,
+   "OOS_R": 0.15348,
+   "tick_cov": null
+  },
+  "g_m1c_3m_poc_b1_f1": {
+   "IS_n": 60,
+   "IS_R": 0.6954099999999998,
+   "OOS_n": 158,
+   "OOS_R": 0.26330569620253164,
+   "tick_cov": null
+  },
+  "g_m1i_2m_vwap_b0_f0": {
+   "IS_n": 259,
+   "IS_R": -0.07383204633204632,
+   "OOS_n": 626,
+   "OOS_R": 0.013417731629392965,
+   "tick_cov": null
+  },
+  "g_m1i_2m_vwap_b0_f1": {
+   "IS_n": 221,
+   "IS_R": 0.021753846153846172,
+   "OOS_n": 512,
+   "OOS_R": 0.06118046875000001,
+   "tick_cov": null
+  },
+  "g_m1i_2m_vwap_b1_f0": {
+   "IS_n": 52,
+   "IS_R": 0.07959807692307705,
+   "OOS_n": 147,
+   "OOS_R": -0.3832510204081632,
+   "tick_cov": null
+  },
+  "g_m1i_2m_vwap_b1_f1": {
+   "IS_n": 43,
+   "IS_R": 0.28425581395348837,
+   "OOS_n": 122,
+   "OOS_R": -0.4224672131147541,
+   "tick_cov": null
+  },
+  "g_m1i_2m_poc_b0_f0": {
+   "IS_n": 258,
+   "IS_R": 0.13907403100775195,
+   "OOS_n": 625,
+   "OOS_R": -0.053789439999999994,
+   "tick_cov": null
+  },
+  "g_m1i_2m_poc_b0_f1": {
+   "IS_n": 220,
+   "IS_R": 0.2640445454545454,
+   "OOS_n": 511,
+   "OOS_R": 0.02939765166340512,
+   "tick_cov": null
+  },
+  "g_m1i_2m_poc_b1_f0": {
+   "IS_n": 52,
+   "IS_R": 0.181101923076923,
+   "OOS_n": 147,
+   "OOS_R": -0.4327721088435374,
+   "tick_cov": null
+  },
+  "g_m1i_2m_poc_b1_f1": {
+   "IS_n": 43,
+   "IS_R": 0.3638325581395349,
+   "OOS_n": 122,
+   "OOS_R": -0.37890737704918026,
+   "tick_cov": null
+  },
+  "g_m1i_3m_vwap_b0_f0": {
+   "IS_n": 260,
+   "IS_R": -0.18786115384615387,
+   "OOS_n": 620,
+   "OOS_R": 0.03221225806451613,
+   "tick_cov": null
+  },
+  "g_m1i_3m_vwap_b0_f1": {
+   "IS_n": 221,
+   "IS_R": -0.09730000000000001,
+   "OOS_n": 508,
+   "OOS_R": 0.06139370078740158,
+   "tick_cov": null
+  },
+  "g_m1i_3m_vwap_b1_f0": {
+   "IS_n": 52,
+   "IS_R": 0.06658076923076926,
+   "OOS_n": 145,
+   "OOS_R": -0.37961724137931036,
+   "tick_cov": null
+  },
+  "g_m1i_3m_vwap_b1_f1": {
+   "IS_n": 43,
+   "IS_R": 0.2451139534883721,
+   "OOS_n": 121,
+   "OOS_R": -0.41951404958677696,
+   "tick_cov": null
+  },
+  "g_m1i_3m_poc_b0_f0": {
+   "IS_n": 259,
+   "IS_R": -0.08034671814671818,
+   "OOS_n": 618,
+   "OOS_R": -0.035841909385113314,
+   "tick_cov": null
+  },
+  "g_m1i_3m_poc_b0_f1": {
+   "IS_n": 220,
+   "IS_R": 0.019917272727272735,
+   "OOS_n": 506,
+   "OOS_R": 0.030086956521739122,
+   "tick_cov": null
+  },
+  "g_m1i_3m_poc_b1_f0": {
+   "IS_n": 52,
+   "IS_R": 0.15561538461538463,
+   "OOS_n": 144,
+   "OOS_R": -0.4180499999999999,
+   "tick_cov": null
+  },
+  "g_m1i_3m_poc_b1_f1": {
+   "IS_n": 43,
+   "IS_R": 0.30301162790697683,
+   "OOS_n": 120,
+   "OOS_R": -0.3714700000000001,
+   "tick_cov": null
+  }
+ },
+ "tick_results": "analysis/output/line-system-tick-3mkt/results_GOLD.json",
+ "system": "Jordan's 8 shadow lines (HL projection up/down, Close+, Close-, at P75/P90) + Jordan's entry (arm 0.10 x stop through, fill on the retest, cancel 1.2 x stop, chase outward) + target + rolling-MAE stop per line (5-tick floor), BE off, one trade at a time, flat 22:00 London",
+ "prereg": "forge/LINE_SYSTEM_TICK_3MKT_PREREG.md",
+ "results": "analysis/output/line-system-tick-3mkt/RESULTS.md",
  "is_end": 2022,
  "years": [
   2021,
@@ -114,13 +474,5 @@
   2025,
   2026
  ],
- "vwap2": [
-  "fill_any",
-  "ignore_any",
-  "fill_same",
-  "ignore_same"
- ],
- "tick_results": "analysis/output/line-system-tick-3mkt/results_GOLD.json",
- "stop_window": "2m",
- "prereg_tick": "forge/LINE_SYSTEM_TICK_3MKT_PREREG.md"
+ "end": "2026-08-21"
 }
