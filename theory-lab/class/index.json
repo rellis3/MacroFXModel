@@ -416,7 +416,7 @@
   {
    "slug": "fx-fixings-wm-reuters",
    "title": "The 4pm FX fix, from scratch",
-   "minutes": 20,
+   "minutes": 21,
    "blurb": "The one exchange rate the world's funds are valued at: how the five-minute median is made, why it is hard to push, how banks fill fixing orders, month-end hedge flow, and the 2014 rigging scandal. No background needed.",
    "lesson": "lessons/fx-fixings-wm-reuters.html"
   },
