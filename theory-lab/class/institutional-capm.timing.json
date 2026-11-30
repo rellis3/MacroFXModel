@@ -1,0 +1,1904 @@
+{
+ "slug": "institutional-capm",
+ "hash": "f2ae3119",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1186.829,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.587,
+     "Picture the whole stock market as one big crowd."
+    ],
+    [
+     5.867,
+     9.088,
+     "Some days it has a good day, and everything rises."
+    ],
+    [
+     9.368,
+     12.547,
+     "Some days it has a bad day, and everything falls."
+    ]
+   ],
+   "end": 12.547
+  },
+  {
+   "start": 13.297,
+   "sents": [
+    [
+     13.297,
+     15.025,
+     "Now look at one asset."
+    ],
+    [
+     15.305,
+     20.809,
+     "Some assets are twice as jumpy as the market: up more on good days, down more on bad ones."
+    ],
+    [
+     21.089,
+     22.753,
+     "Some move just like it."
+    ],
+    [
+     23.033,
+     25.763,
+     "And some don't care what the market does at all."
+    ]
+   ],
+   "end": 25.763
+  },
+  {
+   "start": 26.513,
+   "sents": [
+    [
+     26.513,
+     28.903,
+     "That jumpiness has a name: beta."
+    ],
+    [
+     29.183,
+     31.124,
+     "And here's the big idea."
+    ],
+    [
+     31.404,
+     36.673,
+     "You should only get paid extra, above the safe return, for jumpiness tied to the whole market."
+    ],
+    [
+     36.953,
+     41.113,
+     "That's the one risk nobody can get rid of by simply holding more things."
+    ]
+   ],
+   "end": 41.113
+  },
+  {
+   "start": 41.863,
+   "sents": [
+    [
+     41.863,
+     46.77,
+     "The model built on that idea is the Capital Asset Pricing Model, CAPM for short."
+    ]
+   ],
+   "end": 46.77
+  },
+  {
+   "start": 48.07,
+   "sents": [
+    [
+     48.07,
+     55.473,
+     "In our Markowitz class, we built the single best portfolio, given every asset's expected return and how they all move together."
+    ],
+    [
+     55.753,
+     59.379,
+     "But that method never says where the expected returns come from."
+    ]
+   ],
+   "end": 59.379
+  },
+  {
+   "start": 60.129,
+   "sents": [
+    [
+     60.129,
+     64.524,
+     "Black-Litterman's answer was: start from what the market's own weights imply."
+    ],
+    [
+     64.804,
+     68.153,
+     "CAPM asks the same question one step further back."
+    ]
+   ],
+   "end": 68.153
+  },
+  {
+   "start": 68.903,
+   "sents": [
+    [
+     68.903,
+     74.77,
+     "Suppose markets are in balance, and every investor is a rational optimiser with the same beliefs."
+    ],
+    [
+     75.05,
+     79.914,
+     "What return must each asset offer, just to keep supply and demand for it in balance?"
+    ]
+   ],
+   "end": 79.914
+  },
+  {
+   "start": 80.664,
+   "sents": [
+    [
+     80.664,
+     88.024,
+     "William Sharpe in 1964, and John Lintner in 1965, answered it independently."
+    ],
+    [
+     88.304,
+     92.976,
+     "Every later factor model either extends their answer or was written to fix it."
+    ]
+   ],
+   "end": 92.976
+  },
+  {
+   "start": 94.276,
+   "sents": [
+    [
+     94.276,
+     96.9,
+     "A quick reminder from the Markowitz class."
+    ],
+    [
+     97.18,
+     101.169,
+     "Every mix of risky assets has a risk and an expected return."
+    ],
+    [
+     101.449,
+     104.969,
+     "The best mixes trace a curve, called the efficient frontier."
+    ]
+   ],
+   "end": 104.969
+  },
+  {
+   "start": 105.719,
+   "sents": [
+    [
+     105.719,
+     110.306,
+     "Now add a risk-free asset, one that pays a fixed return with no risk at all."
+    ],
+    [
+     110.586,
+     113.679,
+     "Draw a straight line from it that just touches the curve."
+    ],
+    [
+     113.959,
+     119.741,
+     "The point it touches is called the tangency portfolio, and that line is the best trade-off on offer."
+    ]
+   ],
+   "end": 119.741
+  },
+  {
+   "start": 120.491,
+   "sents": [
+    [
+     120.491,
+     122.581,
+     "CAPM adds one assumption."
+    ],
+    [
+     122.861,
+     128.728,
+     "Every investor shares exactly the same beliefs about returns, and about how assets move together."
+    ]
+   ],
+   "end": 128.728
+  },
+  {
+   "start": 129.478,
+   "sents": [
+    [
+     129.478,
+     134.321,
+     "So every investor's optimiser spits out the very same tangency portfolio."
+    ]
+   ],
+   "end": 134.321
+  },
+  {
+   "start": 135.621,
+   "sents": [
+    [
+     135.621,
+     141.231,
+     "A cautious investor holds mostly the risk-free asset, and a little of the tangency portfolio."
+    ],
+    [
+     141.511,
+     146.589,
+     "A bold investor borrows at the risk-free rate, to hold more than 100 percent of it."
+    ]
+   ],
+   "end": 146.589
+  },
+  {
+   "start": 147.339,
+   "sents": [
+    [
+     147.339,
+     148.768,
+     "Here's a question."
+    ],
+    [
+     149.048,
+     153.933,
+     "The cautious investor and the bold one: do they hold different mixes of risky assets?"
+    ],
+    [
+     154.213,
+     155.835,
+     "Pause and decide."
+    ]
+   ],
+   "end": 155.835,
+   "ask": {
+    "q": "Cautious and bold investors: do they hold different mixes of RISKY assets?",
+    "at": 155.835,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 162.585,
+   "sents": [
+    [
+     162.585,
+     163.438,
+     "No."
+    ],
+    [
+     163.718,
+     167.857,
+     "The risky part is the exact same portfolio, just scaled up or down."
+    ],
+    [
+     168.137,
+     171.187,
+     "Only the amount of lending or borrowing differs."
+    ],
+    [
+     171.467,
+     178.23,
+     "That's the two-fund separation theorem: everyone holds just two funds, the risk-free asset and one risky portfolio."
+    ]
+   ],
+   "end": 178.23
+  },
+  {
+   "start": 179.53,
+   "sents": [
+    [
+     179.53,
+     181.407,
+     "Now put the steps together."
+    ],
+    [
+     181.687,
+     186.935,
+     "Every investor holds a scaled copy of the same one risky portfolio, and nothing else."
+    ],
+    [
+     187.215,
+     189.498,
+     "So what must that portfolio be?"
+    ]
+   ],
+   "end": 189.498
+  },
+  {
+   "start": 190.248,
+   "sents": [
+    [
+     190.248,
+     193.576,
+     "Every share of every company has to be owned by someone."
+    ],
+    [
+     193.856,
+     199.616,
+     "If a stock were left out, or held at the wrong weight, nobody would be holding the shares that actually exist."
+    ],
+    [
+     199.896,
+     201.816,
+     "In balance, that can't happen."
+    ]
+   ],
+   "end": 201.816
+  },
+  {
+   "start": 202.566,
+   "sents": [
+    [
+     202.566,
+     208.091,
+     "So the common portfolio must hold every risky asset, in proportion to its market value."
+    ],
+    [
+     208.371,
+     210.59,
+     "That's called the market portfolio."
+    ],
+    [
+     210.87,
+     214.795,
+     "The tangency portfolio and the market have become the same thing."
+    ]
+   ],
+   "end": 214.795
+  },
+  {
+   "start": 216.095,
+   "sents": [
+    [
+     216.095,
+     221.151,
+     "The last step is a short piece of algebra, which the lesson names but doesn't fully derive."
+    ],
+    [
+     221.431,
+     230.327,
+     "If no nudge to any one asset's weight can improve the market portfolio, then each asset's reward must be in proportion to how much it adds to the market's risk."
+    ],
+    [
+     230.607,
+     232.442,
+     "Out comes one equation."
+    ]
+   ],
+   "end": 232.442
+  },
+  {
+   "start": 233.192,
+   "sents": [
+    [
+     233.192,
+     234.707,
+     "Start with the floor."
+    ],
+    [
+     234.987,
+     239.36,
+     "An asset with no exposure to the market should earn only the risk-free rate."
+    ],
+    [
+     239.64,
+     241.837,
+     "In our example, that's 2 percent."
+    ]
+   ],
+   "end": 241.837
+  },
+  {
+   "start": 242.587,
+   "sents": [
+    [
+     242.587,
+     248.305,
+     "Add the market risk premium: the extra return investors demand for holding risky assets at all."
+    ],
+    [
+     248.585,
+     254.003,
+     "Our toy market averages 7 percent, so the premium is 7 minus 2: 5 points."
+    ]
+   ],
+   "end": 254.003
+  },
+  {
+   "start": 254.753,
+   "sents": [
+    [
+     254.753,
+     258.977,
+     "Then scale that premium by beta, the market risk this asset carries."
+    ],
+    [
+     259.257,
+     264.377,
+     "Risk that belongs to one asset alone, the kind you can diversify away, earns nothing."
+    ]
+   ],
+   "end": 264.377
+  },
+  {
+   "start": 265.127,
+   "sents": [
+    [
+     265.127,
+     270.461,
+     "And on the left, E of R i: the expected return asset i must offer, to be worth holding."
+    ],
+    [
+     270.741,
+     273.962,
+     "The whole prediction lives in that one number, beta."
+    ]
+   ],
+   "end": 273.962
+  },
+  {
+   "start": 275.262,
+   "sents": [
+    [
+     275.262,
+     277.161,
+     "Read it in plain words."
+    ],
+    [
+     277.441,
+     283.777,
+     "A beta of zero means no exposure to market moves, so the asset earns just the risk-free rate: 2 percent."
+    ]
+   ],
+   "end": 283.777
+  },
+  {
+   "start": 284.527,
+   "sents": [
+    [
+     284.527,
+     291.652,
+     "A beta of one moves exactly with the market, so it earns the market's own return: 2 plus 5, which is 7 percent."
+    ]
+   ],
+   "end": 291.652
+  },
+  {
+   "start": 292.402,
+   "sents": [
+    [
+     292.402,
+     293.511,
+     "Your turn."
+    ],
+    [
+     293.791,
+     299.338,
+     "An asset with a beta of 2 is twice as exposed to market swings as the market itself."
+    ],
+    [
+     299.618,
+     301.965,
+     "What return does CAPM say it needs?"
+    ],
+    [
+     302.245,
+     303.93,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 303.93,
+   "ask": {
+    "q": "Risk-free 2%, market premium 5 points. What return must a beta-2 asset offer?",
+    "at": 303.93,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 310.68,
+   "sents": [
+    [
+     310.68,
+     313.411,
+     "12 percent: 2, plus 2 times 5."
+    ],
+    [
+     313.691,
+     316.955,
+     "Twice the market premium, on top of the risk-free rate."
+    ],
+    [
+     317.235,
+     320.243,
+     "And notice the three bars sit on one straight line."
+    ]
+   ],
+   "end": 320.243
+  },
+  {
+   "start": 321.543,
+   "sents": [
+    [
+     321.543,
+     323.463,
+     "So where does beta come from?"
+    ],
+    [
+     323.743,
+     329.716,
+     "It's how much the asset moves together with the market, divided by how much the market moves on its own."
+    ]
+   ],
+   "end": 329.716
+  },
+  {
+   "start": 330.466,
+   "sents": [
+    [
+     330.466,
+     334.669,
+     "Here's Asset A from the coming worked example, plotted against the market."
+    ],
+    [
+     334.949,
+     338.49,
+     "The best-fit line through the points has a slope of one half."
+    ],
+    [
+     338.77,
+     340.797,
+     "That slope is A's beta."
+    ]
+   ],
+   "end": 340.797
+  },
+  {
+   "start": 341.547,
+   "sents": [
+    [
+     341.547,
+     343.488,
+     "That's not a new formula."
+    ],
+    [
+     343.768,
+     351.576,
+     "It's exactly the slope from our correlation and regression class: covariance over variance, with the market's return playing the part of X."
+    ]
+   ],
+   "end": 351.576
+  },
+  {
+   "start": 352.326,
+   "sents": [
+    [
+     352.326,
+     361.051,
+     "Written as a regression, the asset's excess return, its return above the risk-free rate, is alpha, plus beta times the market's excess return, plus noise."
+    ],
+    [
+     361.331,
+     366.409,
+     "Alpha is the part beta doesn't explain, and epsilon is each year's leftover wobble."
+    ]
+   ],
+   "end": 366.409
+  },
+  {
+   "start": 367.159,
+   "sents": [
+    [
+     367.159,
+     374.455,
+     "CAPM adds only one thing on top of the arithmetic: an economic claim that this slope sets the return the asset deserves."
+    ]
+   ],
+   "end": 374.455
+  },
+  {
+   "start": 375.755,
+   "sents": [
+    [
+     375.755,
+     378.805,
+     "Two lines in CAPM get mixed up all the time."
+    ],
+    [
+     379.085,
+     381.752,
+     "Both put expected return up the side."
+    ],
+    [
+     382.032,
+     384.229,
+     "The difference is along the bottom."
+    ]
+   ],
+   "end": 384.229
+  },
+  {
+   "start": 384.979,
+   "sents": [
+    [
+     384.979,
+     390.419,
+     "The Capital Market Line plots return against total risk, sigma, the standard deviation."
+    ],
+    [
+     390.699,
+     395.563,
+     "Only efficient portfolios sit on it: blends of the risk-free asset and the market."
+    ],
+    [
+     395.843,
+     400.003,
+     "Its slope is the market's Sharpe ratio, its return per unit of risk."
+    ]
+   ],
+   "end": 400.003
+  },
+  {
+   "start": 400.753,
+   "sents": [
+    [
+     400.753,
+     404.487,
+     "The Security Market Line plots return against beta alone."
+    ],
+    [
+     404.767,
+     409.737,
+     "Every correctly priced asset sits on it, even one badly diversified stock."
+    ],
+    [
+     410.017,
+     416.417,
+     "It's the CAPM equation drawn as a line: it starts at the risk-free rate, and its slope is the market premium."
+    ]
+   ],
+   "end": 416.417
+  },
+  {
+   "start": 417.167,
+   "sents": [
+    [
+     417.167,
+     418.618,
+     "A test for you."
+    ],
+    [
+     418.898,
+     425.682,
+     "A colleague plots one poorly diversified stock against total risk, and says it should sit on the Capital Market Line."
+    ],
+    [
+     425.962,
+     427.605,
+     "What's wrong with that?"
+    ],
+    [
+     427.885,
+     429.506,
+     "Pause and decide."
+    ]
+   ],
+   "end": 429.506,
+   "ask": {
+    "q": "One poorly diversified stock, plotted against total risk σ. Should it sit on the Capital Market Line?",
+    "at": 429.506,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 436.256,
+   "sents": [
+    [
+     436.256,
+     439.349,
+     "That line only describes efficient portfolios."
+    ],
+    [
+     439.629,
+     444.707,
+     "A single stock carries its own risk, which isn't paid for, so it sits to the right of the line."
+    ],
+    [
+     444.987,
+     450.555,
+     "The line that makes a pricing claim about that stock is the Security Market Line, against beta."
+    ]
+   ],
+   "end": 450.555
+  },
+  {
+   "start": 451.855,
+   "sents": [
+    [
+     451.855,
+     454.713,
+     "CAPM leans on a short list of assumptions."
+    ],
+    [
+     454.993,
+     460.369,
+     "First, a single period: investors choose a portfolio once, for one horizon, and hold it."
+    ],
+    [
+     460.649,
+     466.921,
+     "Second, identical expectations: everyone agrees on every expected return, variance and covariance."
+    ]
+   ],
+   "end": 466.921
+  },
+  {
+   "start": 467.671,
+   "sents": [
+    [
+     467.671,
+     471.725,
+     "Third, no taxes or trading costs: trading is free and instant."
+    ],
+    [
+     472.005,
+     476.271,
+     "Fourth, anyone can borrow or lend as much as they like at the risk-free rate."
+    ],
+    [
+     476.551,
+     478.941,
+     "That's what makes the straight line possible."
+    ]
+   ],
+   "end": 478.941
+  },
+  {
+   "start": 479.691,
+   "sents": [
+    [
+     479.691,
+     482.059,
+     "Every one of these is known to be false."
+    ],
+    [
+     482.339,
+     484.813,
+     "Investors disagree all the time."
+    ],
+    [
+     485.093,
+     486.779,
+     "Trading costs money."
+    ],
+    [
+     487.059,
+     491.816,
+     "And almost nobody can borrow at the risk-free rate, let alone in unlimited size."
+    ]
+   ],
+   "end": 491.816
+  },
+  {
+   "start": 492.566,
+   "sents": [
+    [
+     492.566,
+     494.017,
+     "And that's the point."
+    ],
+    [
+     494.297,
+     502.019,
+     "CAPM is a deliberately stripped-down baseline: the simplest model that still makes a specific, testable prediction for every asset."
+    ]
+   ],
+   "end": 502.019
+  },
+  {
+   "start": 503.319,
+   "sents": [
+    [
+     503.319,
+     504.77,
+     "Time for numbers."
+    ],
+    [
+     505.05,
+     512.901,
+     "Here's a toy universe, made up for illustration: a market index, three assets, five years of returns, and a risk-free rate of 2 percent."
+    ]
+   ],
+   "end": 512.901
+  },
+  {
+   "start": 513.651,
+   "sents": [
+    [
+     513.651,
+     515.635,
+     "First, the market's average."
+    ],
+    [
+     515.915,
+     519.797,
+     "8, minus 3, 15, 6 and 9 add up to 35."
+    ],
+    [
+     520.077,
+     523.021,
+     "Divided by 5 years, that's 7 percent."
+    ]
+   ],
+   "end": 523.021
+  },
+  {
+   "start": 523.771,
+   "sents": [
+    [
+     523.771,
+     529.126,
+     "Next, how far each year sits from that average: 1, minus 10, 8, minus 1, and 2."
+    ]
+   ],
+   "end": 529.126
+  },
+  {
+   "start": 529.876,
+   "sents": [
+    [
+     529.876,
+     533.14,
+     "Square them: 1, 100, 64, 1 and 4."
+    ],
+    [
+     533.42,
+     535.809,
+     "They add to 170."
+    ],
+    [
+     536.089,
+     539.46,
+     "Divided by 5, the market's variance is 34."
+    ],
+    [
+     539.74,
+     542.129,
+     "That's the bottom of the beta fraction."
+    ]
+   ],
+   "end": 542.129
+  },
+  {
+   "start": 543.429,
+   "sents": [
+    [
+     543.429,
+     545.008,
+     "Now Asset A."
+    ],
+    [
+     545.288,
+     547.869,
+     "Its average is 4.5 percent."
+    ],
+    [
+     548.149,
+     554.016,
+     "So its distances from average are: 0.5, minus 5, 4, minus 0.5, and 1."
+    ]
+   ],
+   "end": 554.016
+  },
+  {
+   "start": 554.766,
+   "sents": [
+    [
+     554.766,
+     559.993,
+     "Multiply each pair, year by year: 0.5, 50, 32, 0.5 and 2."
+    ],
+    [
+     560.273,
+     562.107,
+     "They add to 85."
+    ],
+    [
+     562.387,
+     566.547,
+     "Divided by 5, the covariance of A with the market is 17."
+    ]
+   ],
+   "end": 566.547
+  },
+  {
+   "start": 567.297,
+   "sents": [
+    [
+     567.297,
+     571.351,
+     "So A's beta is 17 over 34: 0.5."
+    ],
+    [
+     571.631,
+     573.871,
+     "Half as jumpy as the market."
+    ]
+   ],
+   "end": 573.871
+  },
+  {
+   "start": 574.621,
+   "sents": [
+    [
+     574.621,
+     575.73,
+     "Your turn."
+    ],
+    [
+     576.01,
+     578.25,
+     "B and C follow the same steps."
+    ],
+    [
+     578.53,
+     581.794,
+     "B's covariance with the market comes out at 51."
+    ],
+    [
+     582.074,
+     583.631,
+     "What's B's beta?"
+    ],
+    [
+     583.911,
+     585.597,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 585.597,
+   "ask": {
+    "q": "Var(market) = 34. B's covariance with the market is 51. What is B's beta?",
+    "at": 585.597,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 592.347,
+   "sents": [
+    [
+     592.347,
+     595.568,
+     "51 over 34 is 1.5."
+    ],
+    [
+     595.848,
+     600.669,
+     "And C's covariance is 27.2, so its beta is 0.8."
+    ]
+   ],
+   "end": 600.669
+  },
+  {
+   "start": 601.969,
+   "sents": [
+    [
+     601.969,
+     606.407,
+     "Now CAPM's prediction for each asset: 2, plus beta times 5."
+    ],
+    [
+     606.687,
+     608.927,
+     "A should earn 4.5 percent."
+    ],
+    [
+     609.207,
+     611.404,
+     "B should earn 9.5."
+    ],
+    [
+     611.684,
+     613.369,
+     "And C should earn 6."
+    ]
+   ],
+   "end": 613.369
+  },
+  {
+   "start": 614.119,
+   "sents": [
+    [
+     614.119,
+     617.938,
+     "Then what each actually earned, on average over the five years."
+    ],
+    [
+     618.218,
+     620.117,
+     "A: 4.5 percent."
+    ],
+    [
+     620.397,
+     622.274,
+     "B: 13.5."
+    ],
+    [
+     622.554,
+     624.197,
+     "C: 3.6."
+    ]
+   ],
+   "end": 624.197
+  },
+  {
+   "start": 624.947,
+   "sents": [
+    [
+     624.947,
+     626.099,
+     "A question."
+    ],
+    [
+     626.379,
+     630.944,
+     "B was predicted 9.5 percent, and earned 13.5."
+    ],
+    [
+     631.224,
+     635.341,
+     "What do we call that gap, and what does CAPM's own theory say it should be?"
+    ],
+    [
+     635.621,
+     637.243,
+     "Pause and decide."
+    ]
+   ],
+   "end": 637.243,
+   "ask": {
+    "q": "B: predicted 9.5%, earned 13.5%. What is the 4-point gap called, and what should it be under CAPM?",
+    "at": 637.243,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 643.993,
+   "sents": [
+    [
+     643.993,
+     648.537,
+     "That 4 point gap is alpha: the part of the return that beta doesn't explain."
+    ],
+    [
+     648.817,
+     654.598,
+     "CAPM says beta is a complete summary of the risk that's paid, so every alpha should be zero."
+    ],
+    [
+     654.878,
+     656.243,
+     "A has zero."
+    ],
+    [
+     656.523,
+     658.059,
+     "B has plus 4."
+    ],
+    [
+     658.339,
+     660.451,
+     "C has minus 2.4."
+    ]
+   ],
+   "end": 660.451
+  },
+  {
+   "start": 661.201,
+   "sents": [
+    [
+     661.201,
+     667.815,
+     "In this toy, A's returns were built as a pure, scaled copy of the market, so beta captures everything about it."
+    ],
+    [
+     668.095,
+     669.737,
+     "B and C were not."
+    ],
+    [
+     670.017,
+     675.116,
+     "That leftover is exactly what a skilled manager, or a bigger model, is trying to explain."
+    ]
+   ],
+   "end": 675.116
+  },
+  {
+   "start": 676.416,
+   "sents": [
+    [
+     676.416,
+     679.125,
+     "Let's draw it on the Security Market Line."
+    ],
+    [
+     679.405,
+     682.883,
+     "Beta along the bottom, expected return up the side."
+    ],
+    [
+     683.163,
+     687.664,
+     "The line starts at 2 percent and climbs 5 points for each unit of beta."
+    ]
+   ],
+   "end": 687.664
+  },
+  {
+   "start": 688.414,
+   "sents": [
+    [
+     688.414,
+     692.361,
+     "Asset A, beta 0.5, earned 4.5 percent."
+    ],
+    [
+     692.641,
+     694.497,
+     "It sits right on the line."
+    ]
+   ],
+   "end": 694.497
+  },
+  {
+   "start": 695.247,
+   "sents": [
+    [
+     695.247,
+     700.431,
+     "Asset B, beta 1.5, should earn 9.5 but earned 13.5."
+    ],
+    [
+     700.711,
+     702.993,
+     "It sits 4 points above the line."
+    ]
+   ],
+   "end": 702.993
+  },
+  {
+   "start": 703.743,
+   "sents": [
+    [
+     703.743,
+     707.903,
+     "Asset C, beta 0.8, should earn 6 but earned 3.6."
+    ],
+    [
+     708.183,
+     710.466,
+     "It sits 2.4 points below."
+    ]
+   ],
+   "end": 710.466
+  },
+  {
+   "start": 711.216,
+   "sents": [
+    [
+     711.216,
+     714.459,
+     "So alpha is just the vertical distance to the line."
+    ],
+    [
+     714.739,
+     717.384,
+     "CAPM says every asset should sit on it."
+    ],
+    [
+     717.664,
+     722.187,
+     "Being off it, either way, is what the rest of the factor models try to explain."
+    ]
+   ],
+   "end": 722.187
+  },
+  {
+   "start": 723.487,
+   "sents": [
+    [
+     723.487,
+     726.345,
+     "The full lesson has a calculator to play with."
+    ],
+    [
+     726.625,
+     729.932,
+     "Start with Asset A, with a risk-free rate of 2 percent."
+    ],
+    [
+     730.212,
+     736.185,
+     "Beta is 0.5, predicted and earned are both 4.5, and alpha is exactly zero."
+    ]
+   ],
+   "end": 736.185
+  },
+  {
+   "start": 736.935,
+   "sents": [
+    [
+     736.935,
+     740.519,
+     "Now change only the risk-free rate, from 2 to 4 percent."
+    ],
+    [
+     740.799,
+     742.762,
+     "What alpha does A show now?"
+    ],
+    [
+     743.042,
+     744.727,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 744.727,
+   "ask": {
+    "q": "Same Asset A, but the risk-free rate is now 4%. What is A's alpha?",
+    "at": 744.727,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 751.477,
+   "sents": [
+    [
+     751.477,
+     753.12,
+     "Minus 1 percent."
+    ],
+    [
+     753.4,
+     758.648,
+     "Beta stays at 0.5, because it only depends on how the returns move together."
+    ],
+    [
+     758.928,
+     763.451,
+     "But the prediction becomes 4, plus 0.5 times 7 minus 4."
+    ],
+    [
+     763.731,
+     765.821,
+     "That's 5.5 percent."
+    ]
+   ],
+   "end": 765.821
+  },
+  {
+   "start": 766.571,
+   "sents": [
+    [
+     766.571,
+     772.694,
+     "A still averaged 4.5, so its alpha is 4.5 minus 5.5: minus 1."
+    ],
+    [
+     772.974,
+     776.878,
+     "And set the risk-free rate to zero, and alpha flips to plus 1."
+    ]
+   ],
+   "end": 776.878
+  },
+  {
+   "start": 777.628,
+   "sents": [
+    [
+     777.628,
+     782.513,
+     "The lesson: alpha is always measured against a chosen benchmark and risk-free rate."
+    ],
+    [
+     782.793,
+     785.289,
+     "Change them, and the skill changes too."
+    ]
+   ],
+   "end": 785.289
+  },
+  {
+   "start": 786.589,
+   "sents": [
+    [
+     786.589,
+     793.053,
+     "CAPM makes a promise: tell me one number, beta, and I'll tell you exactly how much extra return you deserve."
+    ],
+    [
+     793.333,
+     797.131,
+     "People checked that promise against decades of real stock returns."
+    ]
+   ],
+   "end": 797.131
+  },
+  {
+   "start": 797.881,
+   "sents": [
+    [
+     797.881,
+     804.857,
+     "The classic study is Fama and French, in 1992: The Cross-Section of Expected Stock Returns."
+    ],
+    [
+     805.137,
+     810.001,
+     "They sorted real stocks by beta, and compared average returns across the groups."
+    ],
+    [
+     810.281,
+     814.377,
+     "The link was strikingly weak: nowhere near the straight line CAPM predicts."
+    ]
+   ],
+   "end": 814.377
+  },
+  {
+   "start": 815.127,
+   "sents": [
+    [
+     815.127,
+     817.58,
+     "Two other things lined up much better."
+    ],
+    [
+     817.86,
+     821.871,
+     "Size: small companies earned more than large ones with a similar beta."
+    ],
+    [
+     822.151,
+     828.657,
+     "And value: stocks with a high book value, compared with their market price, earned more than growth stocks with a similar beta."
+    ]
+   ],
+   "end": 828.657
+  },
+  {
+   "start": 829.407,
+   "sents": [
+    [
+     829.407,
+     832.97,
+     "It's one of the most replicated results in asset pricing."
+    ],
+    [
+     833.25,
+     836.727,
+     "Beta is a useful clue, but nowhere near the whole story."
+    ],
+    [
+     837.007,
+     843.578,
+     "That gap is why people built bigger models with more factors, starting with the next lesson, Fama-French and Carhart."
+    ]
+   ],
+   "end": 843.578
+  },
+  {
+   "start": 844.878,
+   "sents": [
+    [
+     844.878,
+     848.803,
+     "CAPM's most common real-world use isn't picking stocks at all."
+    ],
+    [
+     849.083,
+     853.051,
+     "It's corporate finance: estimating a company's cost of equity."
+    ]
+   ],
+   "end": 853.051
+  },
+  {
+   "start": 853.801,
+   "sents": [
+    [
+     853.801,
+     858.132,
+     "A finance team regresses the stock on a broad index to get its beta."
+    ],
+    [
+     858.412,
+     864.023,
+     "They plug it into the line, with a chosen risk-free rate and premium, and read off a required return."
+    ],
+    [
+     864.303,
+     871.855,
+     "That feeds the weighted average cost of capital: the discount rate for valuing future cash flows, or the hurdle a project must clear."
+    ]
+   ],
+   "end": 871.855
+  },
+  {
+   "start": 872.605,
+   "sents": [
+    [
+     872.605,
+     877.213,
+     "It's the return investors need for that risk, not a forecast of next quarter."
+    ]
+   ],
+   "end": 877.213
+  },
+  {
+   "start": 877.963,
+   "sents": [
+    [
+     877.963,
+     880.693,
+     "For currencies, it doesn't translate cleanly."
+    ],
+    [
+     880.973,
+     887.523,
+     "There's no single market portfolio of every currency at its market weight, nothing like a global stock index."
+    ],
+    [
+     887.803,
+     892.496,
+     "So CAPM stays a concept here, not a part of the desk's own FX logic."
+    ]
+   ],
+   "end": 892.496
+  },
+  {
+   "start": 893.796,
+   "sents": [
+    [
+     893.796,
+     896.1,
+     "The model moved into practice fast."
+    ],
+    [
+     896.38,
+     904.209,
+     "In 1968, Michael Jensen used it to judge mutual funds, and Jensen's alpha became the standard measure of skill."
+    ]
+   ],
+   "end": 904.209
+  },
+  {
+   "start": 904.959,
+   "sents": [
+    [
+     904.959,
+     914.047,
+     "By the 1970s, brokers published beta estimates for listed stocks, and the market portfolio logic sat under the first index funds."
+    ],
+    [
+     914.327,
+     918.167,
+     "Sharpe shared the 1990 Nobel prize for the model."
+    ]
+   ],
+   "end": 918.167
+  },
+  {
+   "start": 918.917,
+   "sents": [
+    [
+     918.917,
+     921.797,
+     "Today, beta is the first number a desk checks."
+    ],
+    [
+     922.077,
+     927.709,
+     "It sizes the hedge on a stock book: short an index instrument, sized by the book's overall beta."
+    ]
+   ],
+   "end": 927.709
+  },
+  {
+   "start": 928.459,
+   "sents": [
+    [
+     928.459,
+     935.499,
+     "It splits a fund's return into a market part, beta times the market's actual return, and everything else, which is alpha."
+    ],
+    [
+     935.779,
+     939.897,
+     "And it's a quick first screen for how defensive or aggressive a stock would be."
+    ]
+   ],
+   "end": 939.897
+  },
+  {
+   "start": 940.647,
+   "sents": [
+    [
+     940.647,
+     943.932,
+     "None of these needs CAPM's pricing claim to be true."
+    ],
+    [
+     944.212,
+     948.201,
+     "Beta, as a measured sensitivity, is useful on its own terms."
+    ]
+   ],
+   "end": 948.201
+  },
+  {
+   "start": 949.501,
+   "sents": [
+    [
+     949.501,
+     952.104,
+     "Here's a drill, made up for illustration."
+    ],
+    [
+     952.384,
+     955.221,
+     "A manager's fund looks just like Asset B."
+    ],
+    [
+     955.501,
+     964.333,
+     "Over five years, its beta was 1.5 and it averaged 13.5 percent, against a market average of 7 and a risk-free rate of 2."
+    ]
+   ],
+   "end": 964.333
+  },
+  {
+   "start": 965.083,
+   "sents": [
+    [
+     965.083,
+     969.585,
+     "CAPM predicts 9.5, so the pitch is four points of alpha a year."
+    ],
+    [
+     969.865,
+     973.107,
+     "And the fund holds mostly small, cheap-looking companies."
+    ],
+    [
+     973.387,
+     975.158,
+     "Do you pay for that alpha?"
+    ],
+    [
+     975.438,
+     977.059,
+     "Pause and decide."
+    ]
+   ],
+   "end": 977.059,
+   "ask": {
+    "q": "A beta-1.5 fund of small, cheap stocks shows 4 points of CAPM alpha. Do you pay for it?",
+    "at": 977.059,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 983.809,
+   "sents": [
+    [
+     983.809,
+     989.825,
+     "The lesson's answer: re-measure the alpha after adding size and value, and ask for a much longer record."
+    ],
+    [
+     990.105,
+     996.249,
+     "One factor can't separate skill from pay for a risk CAPM leaves out, or from luck in five yearly numbers."
+    ]
+   ],
+   "end": 996.249
+  },
+  {
+   "start": 996.999,
+   "sents": [
+    [
+     996.999,
+     1002.162,
+     "Hedging out the beta is sensible engineering, but it doesn't say whether what's left is skill."
+    ],
+    [
+     1002.442,
+     1007.455,
+     "And rejecting the alpha because the assumptions are false throws away a real measurement."
+    ],
+    [
+     1007.735,
+     1012.407,
+     "Small and value tilts are exactly what showed up as CAPM alpha in the data."
+    ]
+   ],
+   "end": 1012.407
+  },
+  {
+   "start": 1013.707,
+   "sents": [
+    [
+     1013.707,
+     1015.35,
+     "Four common mistakes."
+    ],
+    [
+     1015.63,
+     1017.742,
+     "One: confusing the two lines."
+    ],
+    [
+     1018.022,
+     1024.529,
+     "Plotting a single stock against total risk and expecting it on the Capital Market Line is simply the wrong chart."
+    ]
+   ],
+   "end": 1024.529
+  },
+  {
+   "start": 1025.279,
+   "sents": [
+    [
+     1025.279,
+     1028.201,
+     "Two: treating a positive alpha as proof of skill."
+    ],
+    [
+     1028.481,
+     1034.007,
+     "It could be real mispricing, pay for a risk the model leaves out, or just noise in a short sample."
+    ],
+    [
+     1034.287,
+     1036.804,
+     "One alpha number settles none of that."
+    ]
+   ],
+   "end": 1036.804
+  },
+  {
+   "start": 1037.554,
+   "sents": [
+    [
+     1037.554,
+     1040.199,
+     "Three: treating beta as a fixed constant."
+    ],
+    [
+     1040.479,
+     1047.263,
+     "A beta measured over past years drifts, as a company's business or debt changes, or the market itself changes."
+    ],
+    [
+     1047.543,
+     1051.298,
+     "The Kalman filter lesson builds a beta that is allowed to move."
+    ]
+   ],
+   "end": 1051.298
+  },
+  {
+   "start": 1052.048,
+   "sents": [
+    [
+     1052.048,
+     1054.032,
+     "Four: forgetting the assumptions."
+    ],
+    [
+     1054.312,
+     1062.205,
+     "Using the line where investors clearly disagree, or can't borrow at the risk-free rate, is using it outside the conditions it was built on."
+    ],
+    [
+     1062.485,
+     1067.947,
+     "Many complaints that CAPM doesn't work are really complaints that its assumptions don't hold there."
+    ]
+   ],
+   "end": 1067.947
+  },
+  {
+   "start": 1069.247,
+   "sents": [
+    [
+     1069.247,
+     1071.145,
+     "What has this desk found?"
+    ],
+    [
+     1071.425,
+     1075.223,
+     "CAPM's pricing model itself isn't built or tested here."
+    ],
+    [
+     1075.503,
+     1080.068,
+     "The lesson is marked as a concept, and the evidence ledger has no entry for it."
+    ]
+   ],
+   "end": 1080.068
+  },
+  {
+   "start": 1080.818,
+   "sents": [
+    [
+     1080.818,
+     1083.335,
+     "But the desk does run the same regression."
+    ],
+    [
+     1083.615,
+     1088.245,
+     "Its beta estimator fits rolling least-squares betas for each currency pair."
+    ],
+    [
+     1088.525,
+     1095.693,
+     "Not against one market, but against three macro stand-ins, for the dollar, for rates, and for the VIX, each read from a currency pair."
+    ]
+   ],
+   "end": 1095.693
+  },
+  {
+   "start": 1096.443,
+   "sents": [
+    [
+     1096.443,
+     1099.984,
+     "Those betas feed a rebalancer that manages exposure."
+    ],
+    [
+     1100.264,
+     1101.992,
+     "Hedging, not pricing."
+    ],
+    [
+     1102.272,
+     1106.027,
+     "You can see them on the Factor Betas tab of the Correlation Lab."
+    ]
+   ],
+   "end": 1106.027
+  },
+  {
+   "start": 1106.777,
+   "sents": [
+    [
+     1106.777,
+     1114.755,
+     "One related desk test looked at beta as a hedge ratio, on 12 hedge pairs, over about 2,450 days out of sample."
+    ],
+    [
+     1115.035,
+     1122.886,
+     "A beta that weights recent days more removed about 1.1 points more variance than the plain 60-day beta, on all 12 sets."
+    ],
+    [
+     1123.166,
+     1125.854,
+     "That held up, but only by a small margin."
+    ]
+   ],
+   "end": 1125.854
+  },
+  {
+   "start": 1126.604,
+   "sents": [
+    [
+     1126.604,
+     1132.385,
+     "A Kalman filter beta, the drifting beta from the pitfalls, did no better than the plain 60-day one."
+    ],
+    [
+     1132.665,
+     1136.079,
+     "And which partner you hedged with mattered far more than the method."
+    ],
+    [
+     1136.359,
+     1139.836,
+     "That's variance on daily bars, not profit, and no costs."
+    ],
+    [
+     1140.116,
+     1141.993,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1141.993
+  },
+  {
+   "start": 1143.293,
+   "sents": [
+    [
+     1143.293,
+     1144.509,
+     "Let's recap."
+    ],
+    [
+     1144.789,
+     1148.971,
+     "If everyone holds the same best portfolio, it has to be the market."
+    ],
+    [
+     1149.251,
+     1154.243,
+     "Then each asset's return is the risk-free rate, plus beta times the market premium."
+    ]
+   ],
+   "end": 1154.243
+  },
+  {
+   "start": 1154.993,
+   "sents": [
+    [
+     1154.993,
+     1158.875,
+     "Beta is just a regression slope: covariance over variance."
+    ],
+    [
+     1159.155,
+     1163.443,
+     "What beta doesn't explain is alpha, and CAPM says it should be zero."
+    ]
+   ],
+   "end": 1163.443
+  },
+  {
+   "start": 1164.193,
+   "sents": [
+    [
+     1164.193,
+     1169.783,
+     "In real data, beta alone misses a lot: small and value stocks earned more than their betas said."
+    ],
+    [
+     1170.063,
+     1172.793,
+     "So CAPM is a baseline, not the answer."
+    ],
+    [
+     1173.073,
+     1177.617,
+     "But beta is still the first hedge ratio, and the first risk number, on any desk."
+    ]
+   ],
+   "end": 1177.617
+  },
+  {
+   "start": 1178.367,
+   "sents": [
+    [
+     1178.367,
+     1182.719,
+     "The full lesson has the calculator, three practice rounds, and the self-test."
+    ],
+    [
+     1182.999,
+     1184.429,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1184.429
+  }
+ ]
+}
