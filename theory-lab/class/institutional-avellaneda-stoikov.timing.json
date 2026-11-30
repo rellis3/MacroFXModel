@@ -1,0 +1,2090 @@
+{
+ "slug": "institutional-avellaneda-stoikov",
+ "hash": "b67be290",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1168.496,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.312,
+     "Picture a secondhand bookshop that buys and sells the same book."
+    ],
+    [
+     6.592,
+     11.733,
+     "It offers a lower price to anyone selling a copy, and a higher price to anyone buying one."
+    ],
+    [
+     12.013,
+     13.72,
+     "The shop keeps the gap."
+    ]
+   ],
+   "end": 13.72
+  },
+  {
+   "start": 14.47,
+   "sents": [
+    [
+     14.47,
+     18.502,
+     "Now suppose forty unsold copies are already sitting on the shelf."
+    ],
+    [
+     18.782,
+     21.534,
+     "Someone walks in wanting to sell a forty-first."
+    ],
+    [
+     21.814,
+     25.291,
+     "Would a sensible owner offer the same price as usual?"
+    ],
+    [
+     25.571,
+     27.193,
+     "Pause and decide."
+    ]
+   ],
+   "end": 27.193,
+   "ask": {
+    "q": "The shop already holds forty unsold copies. Does it keep the same buy and sell prices?",
+    "at": 27.193,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 34.943,
+   "sents": [
+    [
+     34.943,
+     35.796,
+     "No."
+    ],
+    [
+     36.076,
+     39.212,
+     "They'd cut the buy price, because they don't want even more."
+    ],
+    [
+     39.492,
+     43.524,
+     "And they'd sweeten the sell price a little, to finally shift some of the pile."
+    ]
+   ],
+   "end": 43.524
+  },
+  {
+   "start": 44.274,
+   "sents": [
+    [
+     44.274,
+     47.41,
+     "Notice that the book's real value didn't change at all."
+    ],
+    [
+     47.69,
+     49.973,
+     "Only the shop's own position did."
+    ],
+    [
+     50.253,
+     53.431,
+     "And that alone is reason enough to shade both prices."
+    ]
+   ],
+   "end": 53.431
+  },
+  {
+   "start": 54.731,
+   "sents": [
+    [
+     54.731,
+     58.955,
+     "A market maker does the same job with a security instead of books."
+    ],
+    [
+     59.235,
+     63.395,
+     "They post a bid, the price they'll pay you, and an ask, the price they'll sell at."
+    ],
+    [
+     63.675,
+     67.238,
+     "The gap is the spread, and halfway between sits the mid-price."
+    ],
+    [
+     67.518,
+     70.782,
+     "We met all this in the market microstructure class."
+    ]
+   ],
+   "end": 70.782
+  },
+  {
+   "start": 71.532,
+   "sents": [
+    [
+     71.532,
+     72.94,
+     "Here's the catch."
+    ],
+    [
+     73.22,
+     75.609,
+     "Fills rarely arrive in neat pairs."
+    ],
+    [
+     75.889,
+     78.94,
+     "If someone sells into your bid, you are suddenly long."
+    ],
+    [
+     79.22,
+     85.279,
+     "That holding is called inventory, and it's a bet on direction you're now carrying, whether you wanted one or not."
+    ]
+   ],
+   "end": 85.279
+  },
+  {
+   "start": 86.029,
+   "sents": [
+    [
+     86.029,
+     91.063,
+     "Now suppose the market maker always quotes the same distance either side of the mid."
+    ],
+    [
+     91.343,
+     94.095,
+     "Same gap, both sides, whatever they hold."
+    ]
+   ],
+   "end": 94.095
+  },
+  {
+   "start": 94.845,
+   "sents": [
+    [
+     94.845,
+     97.277,
+     "A wave of real sellers comes through."
+    ],
+    [
+     97.557,
+     98.965,
+     "Sell, sell, sell."
+    ],
+    [
+     99.245,
+     103.107,
+     "Every fill lands on the bid, and every fill adds one more unit."
+    ]
+   ],
+   "end": 103.107
+  },
+  {
+   "start": 103.857,
+   "sents": [
+    [
+     103.857,
+     107.27,
+     "Nothing in a symmetric quote discourages the next seller."
+    ],
+    [
+     107.55,
+     109.79,
+     "So the position just keeps growing."
+    ],
+    [
+     110.07,
+     112.993,
+     "A runaway position, with no internal brake."
+    ]
+   ],
+   "end": 112.993
+  },
+  {
+   "start": 113.743,
+   "sents": [
+    [
+     113.743,
+     118.649,
+     "Avellaneda and Stoikov's 2008 paper asks the obvious next question."
+    ],
+    [
+     118.929,
+     122.556,
+     "If you're holding some inventory, how should that change where you quote?"
+    ],
+    [
+     122.836,
+     124.991,
+     "Not just how eagerly, but where."
+    ]
+   ],
+   "end": 124.991
+  },
+  {
+   "start": 126.291,
+   "sents": [
+    [
+     126.291,
+     129.896,
+     "Dealers had always shaded their quotes when they were long or short."
+    ],
+    [
+     130.176,
+     134.955,
+     "And Ho and Stoll's 1981 dealer model explained why."
+    ]
+   ],
+   "end": 134.955
+  },
+  {
+   "start": 135.705,
+   "sents": [
+    [
+     135.705,
+     141.145,
+     "What an electronic market maker lacked was a rule a machine could run every few milliseconds."
+    ],
+    [
+     141.425,
+     148.187,
+     "Given my inventory, the volatility, and how fast fills dry up away from the mid, exactly where should my quotes sit?"
+    ]
+   ],
+   "end": 148.187
+  },
+  {
+   "start": 148.937,
+   "sents": [
+    [
+     148.937,
+     158.175,
+     "Marco Avellaneda and Sasha Stoikov gave that answer in closed form, in 2008, just as trading was moving onto fully electronic order books."
+    ]
+   ],
+   "end": 158.175
+  },
+  {
+   "start": 158.925,
+   "sents": [
+    [
+     158.925,
+     165.175,
+     "Later, Guéant, Lehalle and Fernandez-Tapia added hard inventory limits, in 2013."
+    ],
+    [
+     165.455,
+     171.813,
+     "And a 2015 textbook by Cartea, Jaimungal and Penalva made it the standard teaching model."
+    ]
+   ],
+   "end": 171.813
+  },
+  {
+   "start": 173.113,
+   "sents": [
+    [
+     173.113,
+     175.438,
+     "Every model needs a starting picture."
+    ],
+    [
+     175.718,
+     178.385,
+     "Here, the mid-price just wanders at random."
+    ],
+    [
+     178.665,
+     181.054,
+     "No drift, no pull back to anywhere."
+    ],
+    [
+     181.334,
+     182.635,
+     "Just jostling."
+    ]
+   ],
+   "end": 182.635
+  },
+  {
+   "start": 183.385,
+   "sents": [
+    [
+     183.385,
+     188.527,
+     "D W is a tiny random shock, the Brownian motion from the Ito's lemma class."
+    ],
+    [
+     188.807,
+     191.175,
+     "Sigma scales how big the shocks are."
+    ],
+    [
+     191.455,
+     193.055,
+     "It's the volatility."
+    ]
+   ],
+   "end": 193.055
+  },
+  {
+   "start": 193.805,
+   "sents": [
+    [
+     193.805,
+     198.775,
+     "If you know the Ornstein-Uhlenbeck model, this is that model with the rubber band removed."
+    ],
+    [
+     199.055,
+     201.487,
+     "Same sigma, no pull back to a mean."
+    ]
+   ],
+   "end": 201.487
+  },
+  {
+   "start": 202.237,
+   "sents": [
+    [
+     202.237,
+     205.736,
+     "Second piece: how much does the market maker dislike risk?"
+    ],
+    [
+     206.016,
+     208.832,
+     "That's a number called gamma, the risk aversion."
+    ],
+    [
+     209.112,
+     215.64,
+     "A bigger gamma means a market maker who hates swings in their final wealth, and wants more pay for carrying any position."
+    ]
+   ],
+   "end": 215.64
+  },
+  {
+   "start": 216.39,
+   "sents": [
+    [
+     216.39,
+     220.742,
+     "The paper solves for the best quotes with heavy machinery, which the lesson skips."
+    ],
+    [
+     221.022,
+     223.795,
+     "What matters is the result: two formulas."
+    ],
+    [
+     224.075,
+     227.062,
+     "Where to centre the quotes, and how wide to make them."
+    ]
+   ],
+   "end": 227.062
+  },
+  {
+   "start": 228.362,
+   "sents": [
+    [
+     228.362,
+     231.882,
+     "The central idea is the reservation price, called r."
+    ],
+    [
+     232.162,
+     235.341,
+     "It's where the market maker actually centres their quotes."
+    ],
+    [
+     235.621,
+     239.034,
+     "Start where a symmetric quoter does: right on the mid, s."
+    ]
+   ],
+   "end": 239.034
+  },
+  {
+   "start": 239.784,
+   "sents": [
+    [
+     239.784,
+     241.064,
+     "Now shift it."
+    ],
+    [
+     241.344,
+     243.797,
+     "Subtract q, your current inventory."
+    ],
+    [
+     244.077,
+     245.464,
+     "Q is signed."
+    ],
+    [
+     245.744,
+     249.541,
+     "Positive if you're long, negative if you're short, zero if you're flat."
+    ]
+   ],
+   "end": 249.541
+  },
+  {
+   "start": 250.291,
+   "sents": [
+    [
+     250.291,
+     252.979,
+     "Multiply by gamma, your risk aversion."
+    ],
+    [
+     253.259,
+     256.907,
+     "And by sigma squared, the variance: how jumpy the price is."
+    ]
+   ],
+   "end": 256.907
+  },
+  {
+   "start": 257.657,
+   "sents": [
+    [
+     257.657,
+     261.327,
+     "And by T minus t, the time left until the session ends."
+    ],
+    [
+     261.607,
+     265.468,
+     "More time left is more time for your inventory to move against you."
+    ]
+   ],
+   "end": 265.468
+  },
+  {
+   "start": 266.218,
+   "sents": [
+    [
+     266.218,
+     271.509,
+     "Hold more, fear risk more, face a jumpier market, or have longer to go, and the shift gets bigger."
+    ],
+    [
+     271.789,
+     275.991,
+     "And r equals the mid only when you're flat, or the clock has run out."
+    ]
+   ],
+   "end": 275.991
+  },
+  {
+   "start": 277.291,
+   "sents": [
+    [
+     277.291,
+     279.019,
+     "Here's the first test."
+    ],
+    [
+     279.299,
+     282.179,
+     "A market maker is long: q is positive."
+    ],
+    [
+     282.459,
+     285.958,
+     "Does the reservation price sit above the mid, or below it?"
+    ],
+    [
+     286.238,
+     289.246,
+     "And why would that push the inventory back toward flat?"
+    ],
+    [
+     289.526,
+     291.147,
+     "Pause and decide."
+    ]
+   ],
+   "end": 291.147,
+   "ask": {
+    "q": "A market maker is long (q > 0). Is r above or below the mid, and why does that push inventory back toward flat?",
+    "at": 291.147,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 298.897,
+   "sents": [
+    [
+     298.897,
+     299.9,
+     "Below."
+    ],
+    [
+     300.18,
+     304.511,
+     "With q positive, you subtract a positive amount, so r is less than s."
+    ]
+   ],
+   "end": 304.511
+  },
+  {
+   "start": 305.261,
+   "sents": [
+    [
+     305.261,
+     307.842,
+     "Now centre both quotes on that lower r."
+    ],
+    [
+     308.122,
+     311.642,
+     "The ask, above r, ends up closer to the mid than usual."
+    ],
+    [
+     311.922,
+     313.799,
+     "More attractive to a buyer."
+    ],
+    [
+     314.079,
+     316.746,
+     "Every buyer takes some of your position off you."
+    ]
+   ],
+   "end": 316.746
+  },
+  {
+   "start": 317.496,
+   "sents": [
+    [
+     317.496,
+     320.995,
+     "The bid, below r, ends up further from the mid than usual."
+    ],
+    [
+     321.275,
+     323.216,
+     "Less attractive to a seller."
+    ],
+    [
+     323.496,
+     325.885,
+     "So you're less likely to get even longer."
+    ]
+   ],
+   "end": 325.885
+  },
+  {
+   "start": 326.635,
+   "sents": [
+    [
+     326.635,
+     329.473,
+     "Short inventory is the exact mirror image."
+    ],
+    [
+     329.753,
+     334.894,
+     "R sits above the mid, the bid becomes the attractive side, and you buy back toward flat."
+    ],
+    [
+     335.174,
+     337.99,
+     "Either way, the shift always points toward flat."
+    ]
+   ],
+   "end": 337.99
+  },
+  {
+   "start": 339.29,
+   "sents": [
+    [
+     339.29,
+     341.551,
+     "This sign is easy to get backward."
+    ],
+    [
+     341.831,
+     347.25,
+     "It's tempting to think: I'm long, so I must expect the price to rise, so my price should be higher."
+    ]
+   ],
+   "end": 347.25
+  },
+  {
+   "start": 348.0,
+   "sents": [
+    [
+     348.0,
+     352.16,
+     "But the reservation price isn't a forecast of where the market is going."
+    ],
+    [
+     352.44,
+     357.219,
+     "It's the price at which you'd be indifferent between your current position and one more unit."
+    ],
+    [
+     357.499,
+     360.336,
+     "That's why it's also called the indifference price."
+    ]
+   ],
+   "end": 360.336
+  },
+  {
+   "start": 361.086,
+   "sents": [
+    [
+     361.086,
+     362.537,
+     "Back to stickers."
+    ],
+    [
+     362.817,
+     368.854,
+     "If you already hold far too many dinosaur stickers, would you pay the same for one more as a friend who has none?"
+    ],
+    [
+     369.134,
+     369.987,
+     "No."
+    ],
+    [
+     370.267,
+     373.169,
+     "You'd only take one more if it were cheaper than usual."
+    ]
+   ],
+   "end": 373.169
+  },
+  {
+   "start": 373.919,
+   "sents": [
+    [
+     373.919,
+     376.031,
+     "Nothing about stickers changed."
+    ],
+    [
+     376.311,
+     378.337,
+     "You just already have plenty."
+    ],
+    [
+     378.617,
+     381.796,
+     "That honest lower price is the reservation price."
+    ]
+   ],
+   "end": 381.796
+  },
+  {
+   "start": 383.096,
+   "sents": [
+    [
+     383.096,
+     384.717,
+     "That's where to centre."
+    ],
+    [
+     384.997,
+     386.469,
+     "Now, how wide?"
+    ],
+    [
+     386.749,
+     389.821,
+     "Delta b is how far the bid sits below r."
+    ],
+    [
+     390.101,
+     392.981,
+     "Delta a is how far the ask sits above r."
+    ],
+    [
+     393.261,
+     395.416,
+     "Their sum is the total spread."
+    ]
+   ],
+   "end": 395.416
+  },
+  {
+   "start": 396.166,
+   "sents": [
+    [
+     396.166,
+     399.174,
+     "The spread has two parts that answer different questions."
+    ],
+    [
+     399.454,
+     403.145,
+     "The first is gamma, times sigma squared, times the time left."
+    ]
+   ],
+   "end": 403.145
+  },
+  {
+   "start": 403.895,
+   "sents": [
+    [
+     403.895,
+     406.092,
+     "This is the inventory-risk part."
+    ],
+    [
+     406.372,
+     412.537,
+     "It asks: how much extra margin do I need, just for the risk of holding any position, for the time I have left?"
+    ]
+   ],
+   "end": 412.537
+  },
+  {
+   "start": 413.287,
+   "sents": [
+    [
+     413.287,
+     417.127,
+     "It grows with risk aversion, with variance, and with time remaining."
+    ],
+    [
+     417.407,
+     419.925,
+     "And it has nothing to do with getting filled."
+    ],
+    [
+     420.205,
+     421.911,
+     "It's pure pay for risk."
+    ]
+   ],
+   "end": 421.911
+  },
+  {
+   "start": 423.211,
+   "sents": [
+    [
+     423.211,
+     426.411,
+     "The second part needs a picture of how quotes get filled."
+    ],
+    [
+     426.691,
+     430.958,
+     "The further your quote sits from the mid, the less often anyone trades with it."
+    ]
+   ],
+   "end": 430.958
+  },
+  {
+   "start": 431.708,
+   "sents": [
+    [
+     431.708,
+     436.401,
+     "The lesson models that as lambda equals A, times e to the minus k delta."
+    ],
+    [
+     436.681,
+     438.964,
+     "A is the fill rate right at the touch."
+    ],
+    [
+     439.244,
+     441.527,
+     "K is how fast it falls away."
+    ]
+   ],
+   "end": 441.527
+  },
+  {
+   "start": 442.277,
+   "sents": [
+    [
+     442.277,
+     446.138,
+     "Quote further out and you earn more per fill, but get filled less often."
+    ],
+    [
+     446.418,
+     449.725,
+     "The second part of the spread balances those two forces."
+    ]
+   ],
+   "end": 449.725
+  },
+  {
+   "start": 450.475,
+   "sents": [
+    [
+     450.475,
+     454.293,
+     "That's two over gamma, times the log of one plus gamma over k."
+    ],
+    [
+     454.573,
+     456.643,
+     "The market-making profit part."
+    ],
+    [
+     456.923,
+     461.744,
+     "For a market maker who doesn't mind risk at all, it becomes simply two over k."
+    ]
+   ],
+   "end": 461.744
+  },
+  {
+   "start": 463.044,
+   "sents": [
+    [
+     463.044,
+     464.815,
+     "Put the two parts together."
+    ],
+    [
+     465.095,
+     467.847,
+     "And here's a question people often get wrong."
+    ],
+    [
+     468.127,
+     470.452,
+     "When you're long, does the spread get wider?"
+    ],
+    [
+     470.732,
+     472.652,
+     "Pause and check the formula."
+    ]
+   ],
+   "end": 472.652,
+   "ask": {
+    "q": "Look at the spread formula. When you're long, does the spread get wider?",
+    "at": 472.652,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 480.402,
+   "sents": [
+    [
+     480.402,
+     481.255,
+     "No."
+    ],
+    [
+     481.535,
+     482.794,
+     "Look for q."
+    ],
+    [
+     483.074,
+     484.439,
+     "It isn't there."
+    ],
+    [
+     484.719,
+     487.002,
+     "Neither part contains inventory."
+    ],
+    [
+     487.282,
+     491.079,
+     "However much you hold, the window stays exactly the same width."
+    ]
+   ],
+   "end": 491.079
+  },
+  {
+   "start": 491.829,
+   "sents": [
+    [
+     491.829,
+     495.648,
+     "What inventory changes is only where that fixed window sits."
+    ],
+    [
+     495.928,
+     499.213,
+     "Skew is a re-centring, not a widening of one side."
+    ]
+   ],
+   "end": 499.213
+  },
+  {
+   "start": 499.963,
+   "sents": [
+    [
+     499.963,
+     503.718,
+     "And notice: gamma sigma squared T minus t appears twice."
+    ],
+    [
+     503.998,
+     509.289,
+     "Once as the shift per unit of inventory, and once as the inventory-risk part of the spread."
+    ],
+    [
+     509.569,
+     512.15,
+     "Both come from the same step in the paper."
+    ],
+    [
+     512.43,
+     516.654,
+     "The cost of holding one more unit is priced the same wherever it shows up."
+    ]
+   ],
+   "end": 516.654
+  },
+  {
+   "start": 517.954,
+   "sents": [
+    [
+     517.954,
+     520.151,
+     "Let's run the lesson's example."
+    ],
+    [
+     520.431,
+     522.138,
+     "The mid is 100.00."
+    ],
+    [
+     522.418,
+     525.021,
+     "The market maker is long 5 units."
+    ],
+    [
+     525.301,
+     527.583,
+     "Risk aversion is 0.1."
+    ],
+    [
+     527.863,
+     530.829,
+     "Volatility is 2, so the variance is 4."
+    ],
+    [
+     531.109,
+     533.007,
+     "Half the session is left."
+    ],
+    [
+     533.287,
+     535.442,
+     "And k is 1.5."
+    ]
+   ],
+   "end": 535.442
+  },
+  {
+   "start": 536.192,
+   "sents": [
+    [
+     536.192,
+     540.011,
+     "These are round, illustrative numbers in generic price units."
+    ],
+    [
+     540.291,
+     542.104,
+     "Not any real instrument."
+    ]
+   ],
+   "end": 542.104
+  },
+  {
+   "start": 542.854,
+   "sents": [
+    [
+     542.854,
+     544.475,
+     "Step one, the shift."
+    ],
+    [
+     544.755,
+     548.595,
+     "5, times 0.1, times 4, times 0.5."
+    ],
+    [
+     548.875,
+     550.475,
+     "That's exactly 1.00."
+    ]
+   ],
+   "end": 550.475
+  },
+  {
+   "start": 551.225,
+   "sents": [
+    [
+     551.225,
+     553.444,
+     "Step two, the reservation price."
+    ],
+    [
+     553.724,
+     556.412,
+     "100.00 minus 1.00 is 99.00."
+    ],
+    [
+     556.692,
+     559.871,
+     "Being long pulled the centre a full point below the mid."
+    ]
+   ],
+   "end": 559.871
+  },
+  {
+   "start": 561.171,
+   "sents": [
+    [
+     561.171,
+     563.389,
+     "Step three, the two spread parts."
+    ],
+    [
+     563.669,
+     568.917,
+     "Inventory risk: 0.1 times 4 times 0.5, which is 0.20."
+    ],
+    [
+     569.197,
+     575.448,
+     "The profit part: 20 times the log of 1.0667, about 1.2908."
+    ]
+   ],
+   "end": 575.448
+  },
+  {
+   "start": 576.198,
+   "sents": [
+    [
+     576.198,
+     577.862,
+     "Step four, add them."
+    ],
+    [
+     578.142,
+     581.47,
+     "The total spread is about 1.4908."
+    ],
+    [
+     581.75,
+     585.803,
+     "Half of it, 0.7454, goes on each side of r."
+    ]
+   ],
+   "end": 585.803
+  },
+  {
+   "start": 586.553,
+   "sents": [
+    [
+     586.553,
+     588.217,
+     "Step five, the quotes."
+    ],
+    [
+     588.497,
+     594.748,
+     "Bid is 99.00 minus 0.7454, about 98.2546."
+    ],
+    [
+     595.028,
+     601.257,
+     "Ask is 99.00 plus 0.7454, about 99.7454."
+    ]
+   ],
+   "end": 601.257
+  },
+  {
+   "start": 602.007,
+   "sents": [
+    [
+     602.007,
+     610.263,
+     "A symmetric quoter, ignoring inventory, would sit at about 99.2546 and 100.7454."
+    ],
+    [
+     610.543,
+     614.298,
+     "The inventory-aware quotes are a full point cheaper on both sides."
+    ],
+    [
+     614.578,
+     617.095,
+     "Selling is easier, buying more is harder."
+    ]
+   ],
+   "end": 617.095
+  },
+  {
+   "start": 618.395,
+   "sents": [
+    [
+     618.395,
+     621.126,
+     "Here is the whole idea in one picture."
+    ],
+    [
+     621.406,
+     625.054,
+     "On the left, the symmetric quotes, around the mid of 100.00."
+    ],
+    [
+     625.334,
+     630.027,
+     "Bid near 99.25, ask near 100.75."
+    ]
+   ],
+   "end": 630.027
+  },
+  {
+   "start": 630.777,
+   "sents": [
+    [
+     630.777,
+     632.932,
+     "On the right, long 5 units."
+    ],
+    [
+     633.212,
+     639.655,
+     "The same window, the same width of 1.4908, slid down a full point onto r at 99.00."
+    ],
+    [
+     639.935,
+     644.585,
+     "Bid near 98.25, ask near 99.75."
+    ]
+   ],
+   "end": 644.585
+  },
+  {
+   "start": 645.335,
+   "sents": [
+    [
+     645.335,
+     648.493,
+     "Holding inventory moves where you quote, not how wide."
+    ],
+    [
+     648.773,
+     652.399,
+     "The ask comes closer to the mid so the position sells down."
+    ],
+    [
+     652.679,
+     655.111,
+     "The bid moves away so it stops growing."
+    ]
+   ],
+   "end": 655.111
+  },
+  {
+   "start": 656.411,
+   "sents": [
+    [
+     656.411,
+     657.67,
+     "Now flip it."
+    ],
+    [
+     657.95,
+     661.918,
+     "Same numbers, but the flow went the other way, and you're short 5 units."
+    ],
+    [
+     662.198,
+     664.011,
+     "Q is minus 5."
+    ],
+    [
+     664.291,
+     666.403,
+     "Where is the reservation price?"
+    ],
+    [
+     666.683,
+     668.369,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 668.369,
+   "ask": {
+    "q": "Same numbers, but short 5 units (q = −5). Where is r, and which quote becomes more attractive?",
+    "at": 668.369,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 676.119,
+   "sents": [
+    [
+     676.119,
+     677.953,
+     "101.00."
+    ],
+    [
+     678.233,
+     684.143,
+     "The shift is minus 5 times 0.1 times 4 times 0.5, which is minus 1.00."
+    ],
+    [
+     684.423,
+     687.964,
+     "And 100 minus minus 1.00 is 101.00."
+    ]
+   ],
+   "end": 687.964
+  },
+  {
+   "start": 688.714,
+   "sents": [
+    [
+     688.714,
+     695.925,
+     "The quotes become about 100.2546 bid and 101.7454 ask."
+    ],
+    [
+     696.205,
+     698.978,
+     "Both a point above the mid-centred quotes."
+    ],
+    [
+     699.258,
+     702.202,
+     "And the width is still 1.4908."
+    ]
+   ],
+   "end": 702.202
+  },
+  {
+   "start": 702.952,
+   "sents": [
+    [
+     702.952,
+     707.133,
+     "Now the bid sits closer to the mid, so it's the attractive side for a seller."
+    ],
+    [
+     707.413,
+     710.549,
+     "Each fill on the bid buys back some of the short position."
+    ],
+    [
+     710.829,
+     712.643,
+     "Back toward flat again."
+    ]
+   ],
+   "end": 712.643
+  },
+  {
+   "start": 713.943,
+   "sents": [
+    [
+     713.943,
+     720.492,
+     "Let's sweep inventory from short 10 on the left to long 10 on the right, with the example's other numbers held fixed."
+    ]
+   ],
+   "end": 720.492
+  },
+  {
+   "start": 721.242,
+   "sents": [
+    [
+     721.242,
+     724.677,
+     "The reservation price is a straight line, sloping down."
+    ],
+    [
+     724.957,
+     728.477,
+     "Every extra unit long pulls it down by 0.20."
+    ]
+   ],
+   "end": 728.477
+  },
+  {
+   "start": 729.227,
+   "sents": [
+    [
+     729.227,
+     733.749,
+     "The ask and the bid ride either side of it, always the same distance apart."
+    ]
+   ],
+   "end": 733.749
+  },
+  {
+   "start": 734.499,
+   "sents": [
+    [
+     734.499,
+     736.206,
+     "Three parallel lines."
+    ],
+    [
+     736.486,
+     739.686,
+     "Moving right, more long, drags all three down together."
+    ],
+    [
+     739.966,
+     741.95,
+     "Moving left drags them up."
+    ],
+    [
+     742.23,
+     746.241,
+     "The worked example is just one point on these lines, at long 5."
+    ]
+   ],
+   "end": 746.241
+  },
+  {
+   "start": 747.541,
+   "sents": [
+    [
+     747.541,
+     751.125,
+     "Every formula here carries T minus t, the time left."
+    ],
+    [
+     751.405,
+     753.069,
+     "So here's a question."
+    ],
+    [
+     753.349,
+     757.573,
+     "As the session's end gets close, what happens to the reservation price?"
+    ],
+    [
+     757.853,
+     759.773,
+     "And what happens to the spread?"
+    ],
+    [
+     760.053,
+     761.951,
+     "Do they behave the same way?"
+    ],
+    [
+     762.231,
+     763.853,
+     "Pause and decide."
+    ]
+   ],
+   "end": 763.853,
+   "ask": {
+    "q": "As the time left shrinks to zero, what happens to r, and to the total spread? The same thing?",
+    "at": 763.853,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 771.603,
+   "sents": [
+    [
+     771.603,
+     775.613,
+     "Here's our long-5 market maker through the second half of the session."
+    ],
+    [
+     775.893,
+     777.515,
+     "In amber, the shift."
+    ],
+    [
+     777.795,
+     780.696,
+     "It starts at 1.00 and falls to zero at the close."
+    ],
+    [
+     780.976,
+     783.109,
+     "So r slides back to the mid."
+    ]
+   ],
+   "end": 783.109
+  },
+  {
+   "start": 783.859,
+   "sents": [
+    [
+     783.859,
+     785.438,
+     "In blue, the spread."
+    ],
+    [
+     785.718,
+     788.406,
+     "Only its inventory-risk part fades away."
+    ],
+    [
+     788.686,
+     790.926,
+     "The profit part has no time in it."
+    ],
+    [
+     791.206,
+     795.451,
+     "So the spread settles at about 1.2908, not at zero."
+    ]
+   ],
+   "end": 795.451
+  },
+  {
+   "start": 796.201,
+   "sents": [
+    [
+     796.201,
+     798.079,
+     "So, no, they're not the same."
+    ],
+    [
+     798.359,
+     800.535,
+     "The skew disappears at the close."
+    ],
+    [
+     800.815,
+     804.079,
+     "The quoting margin survives right to the last instant."
+    ]
+   ],
+   "end": 804.079
+  },
+  {
+   "start": 804.829,
+   "sents": [
+    [
+     804.829,
+     806.514,
+     "Why build it that way?"
+    ],
+    [
+     806.794,
+     809.909,
+     "Think of a toy store closing forever at five today."
+    ],
+    [
+     810.189,
+     813.602,
+     "As five gets close, the owner stops caring about stock."
+    ],
+    [
+     813.882,
+     821.455,
+     "The model's market maker is like that: they want to end the session flat, and the reservation price enforces it as the clock runs out."
+    ]
+   ],
+   "end": 821.455
+  },
+  {
+   "start": 822.205,
+   "sents": [
+    [
+     822.205,
+     824.488,
+     "But a real store reopens tomorrow."
+    ],
+    [
+     824.768,
+     828.885,
+     "Most real desks run session after session and never close the book."
+    ],
+    [
+     829.165,
+     832.28,
+     "Later work built versions without forced flattening."
+    ],
+    [
+     832.56,
+     838.064,
+     "Flat by the close is a simplification that keeps the maths clean, not a claim about every desk."
+    ]
+   ],
+   "end": 838.064
+  },
+  {
+   "start": 839.364,
+   "sents": [
+    [
+     839.364,
+     842.991,
+     "Now a question about the people on the other side of your trades."
+    ],
+    [
+     843.271,
+     849.735,
+     "Does this model account for the risk that whoever fills your quote is an informed trader, someone who knows more than you?"
+    ],
+    [
+     850.015,
+     851.636,
+     "Pause and decide."
+    ]
+   ],
+   "end": 851.636,
+   "ask": {
+    "q": "Does this model account for the risk that the trader filling your quote knows more than you?",
+    "at": 851.636,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 859.386,
+   "sents": [
+    [
+     859.386,
+     860.239,
+     "No."
+    ],
+    [
+     860.519,
+     864.189,
+     "Every arriving order is treated the same, informed or not."
+    ],
+    [
+     864.469,
+     868.714,
+     "Nothing in r or the spread asks what the trader on the other side knows."
+    ]
+   ],
+   "end": 868.714
+  },
+  {
+   "start": 869.464,
+   "sents": [
+    [
+     869.464,
+     872.813,
+     "That's adverse selection, and it's the Glosten-Milgrom class."
+    ],
+    [
+     873.093,
+     878.853,
+     "There, a spread exists even with no inventory worry at all, just because some traders are informed."
+    ],
+    [
+     879.133,
+     881.928,
+     "A real desk faces both risks at once."
+    ],
+    [
+     882.208,
+     884.917,
+     "This lesson honestly covers only one."
+    ]
+   ],
+   "end": 884.917
+  },
+  {
+   "start": 885.667,
+   "sents": [
+    [
+     885.667,
+     887.054,
+     "Two more neighbours."
+    ],
+    [
+     887.334,
+     889.873,
+     "This model just takes the mid as given."
+    ],
+    [
+     890.153,
+     897.555,
+     "The order flow imbalance class built the microprice, and a live desk would plausibly feed that in as a better centre than the plain mid."
+    ]
+   ],
+   "end": 897.555
+  },
+  {
+   "start": 898.305,
+   "sents": [
+    [
+     898.305,
+     903.127,
+     "And none of this matters unless the quotes are real resting orders, waiting in a queue."
+    ],
+    [
+     903.407,
+     906.735,
+     "That mechanical layer is the limit order books class."
+    ],
+    [
+     907.015,
+     909.169,
+     "This model takes it for granted."
+    ]
+   ],
+   "end": 909.169
+  },
+  {
+   "start": 910.469,
+   "sents": [
+    [
+     910.469,
+     912.731,
+     "So how is it used in practice?"
+    ],
+    [
+     913.011,
+     915.549,
+     "First, A and k aren't known constants."
+    ],
+    [
+     915.829,
+     918.944,
+     "They're estimated from a venue's own fill history."
+    ],
+    [
+     919.224,
+     923.363,
+     "A poor fit means the optimal spread is optimal for the wrong market."
+    ]
+   ],
+   "end": 923.363
+  },
+  {
+   "start": 924.113,
+   "sents": [
+    [
+     924.113,
+     926.097,
+     "Second, it's a building block."
+    ],
+    [
+     926.377,
+     932.606,
+     "It sits inside bigger engines, next to toxicity filters, position limits and fast requoting logic."
+    ]
+   ],
+   "end": 932.606
+  },
+  {
+   "start": 933.356,
+   "sents": [
+    [
+     933.356,
+     940.225,
+     "Third, even where the exact formula isn't used, the intuition is close to universal among human market makers."
+    ],
+    [
+     940.505,
+     943.94,
+     "Centre on an inventory-shifted price, not the raw mid."
+    ]
+   ],
+   "end": 943.94
+  },
+  {
+   "start": 944.69,
+   "sents": [
+    [
+     944.69,
+     947.143,
+     "And fourth, it's re-solved constantly."
+    ],
+    [
+     947.423,
+     951.285,
+     "The mid, the inventory and the fitted inputs change tick by tick."
+    ],
+    [
+     951.565,
+     956.535,
+     "Our worked example is one frozen instant of a process meant to run nonstop."
+    ]
+   ],
+   "end": 956.535
+  },
+  {
+   "start": 957.285,
+   "sents": [
+    [
+     957.285,
+     960.976,
+     "Today it's the template electronic market making starts from."
+    ],
+    [
+     961.256,
+     968.189,
+     "Open-source crypto market-making bots ship a version of it, and professional desks add an adverse-selection charge on top."
+    ]
+   ],
+   "end": 968.189
+  },
+  {
+   "start": 969.489,
+   "sents": [
+    [
+     969.489,
+     970.791,
+     "Now a drill."
+    ],
+    [
+     971.071,
+     973.929,
+     "It's an illustrative scenario, not a real day."
+    ],
+    [
+     974.209,
+     977.025,
+     "You've been quoting a currency pair symmetrically."
+    ],
+    [
+     977.305,
+     982.788,
+     "For the last hour, sellers kept hitting your bid, and now you're long 5 units, our worked example."
+    ],
+    [
+     983.068,
+     988.423,
+     "Your quotes are still 99.25 bid and 100.75 offer."
+    ]
+   ],
+   "end": 988.423
+  },
+  {
+   "start": 989.173,
+   "sents": [
+    [
+     989.173,
+     990.517,
+     "What do you change?"
+    ],
+    [
+     990.797,
+     992.311,
+     "Pause and choose."
+    ]
+   ],
+   "end": 992.311,
+   "ask": {
+    "q": "Change nothing, re-centre on r, widen both sides, or pull the bid?",
+    "at": 992.311,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 1000.061,
+   "sents": [
+    [
+     1000.061,
+     1001.021,
+     "B."
+    ],
+    [
+     1001.301,
+     1004.352,
+     "Re-centre both quotes on the reservation price."
+    ],
+    [
+     1004.632,
+     1008.536,
+     "The offer moves closer to the mid so buyers take inventory off you."
+    ],
+    [
+     1008.816,
+     1011.205,
+     "The bid moves away so you stop adding."
+    ],
+    [
+     1011.485,
+     1014.152,
+     "And the skew fades as you get back to flat."
+    ]
+   ],
+   "end": 1014.152
+  },
+  {
+   "start": 1014.902,
+   "sents": [
+    [
+     1014.902,
+     1016.374,
+     "A has no brake."
+    ],
+    [
+     1016.654,
+     1020.921,
+     "C makes it harder to sell as well as to buy, so the position just sits there."
+    ],
+    [
+     1021.201,
+     1024.806,
+     "D stops the growth, like a hard position cap, but it's blunt."
+    ],
+    [
+     1025.086,
+     1028.521,
+     "You stop earning on one side and do nothing to help the offer."
+    ]
+   ],
+   "end": 1028.521
+  },
+  {
+   "start": 1029.271,
+   "sents": [
+    [
+     1029.271,
+     1031.66,
+     "One caveat the model doesn't cover."
+    ],
+    [
+     1031.94,
+     1036.655,
+     "If that one-sided selling was informed, being long is worse than just risky."
+    ],
+    [
+     1036.935,
+     1040.199,
+     "Then the spread needs an adverse-selection charge on top."
+    ]
+   ],
+   "end": 1040.199
+  },
+  {
+   "start": 1041.499,
+   "sents": [
+    [
+     1041.499,
+     1045.253,
+     "Four places where this model quietly stops matching reality."
+    ],
+    [
+     1045.533,
+     1048.733,
+     "One: it assumes moving a quote is instant and free."
+    ],
+    [
+     1049.013,
+     1053.749,
+     "On a real venue, cancelling and replacing an order loses its place in the queue."
+    ]
+   ],
+   "end": 1053.749
+  },
+  {
+   "start": 1054.499,
+   "sents": [
+    [
+     1054.499,
+     1060.857,
+     "Two: it assumes volatility is known and constant, and that fills really decay exponentially with distance."
+    ],
+    [
+     1061.137,
+     1063.675,
+     "Real volatility clusters and shifts."
+    ],
+    [
+     1063.955,
+     1066.643,
+     "And fills may decay in some other shape."
+    ],
+    [
+     1066.923,
+     1070.55,
+     "A poor fit gives numbers that are precise, but not accurate."
+    ]
+   ],
+   "end": 1070.55
+  },
+  {
+   "start": 1071.3,
+   "sents": [
+    [
+     1071.3,
+     1074.159,
+     "Three: adverse selection isn't in here at all."
+    ],
+    [
+     1074.439,
+     1080.284,
+     "Relying on this model alone in toxic flow prices one real risk correctly, and another not at all."
+    ]
+   ],
+   "end": 1080.284
+  },
+  {
+   "start": 1081.034,
+   "sents": [
+    [
+     1081.034,
+     1084.703,
+     "Four: the flatten-by-the-close behaviour is a simplification."
+    ],
+    [
+     1084.983,
+     1088.205,
+     "It fits a desk that truly wants to end the session flat."
+    ],
+    [
+     1088.485,
+     1091.898,
+     "It's not automatically right for a desk that runs nonstop."
+    ]
+   ],
+   "end": 1091.898
+  },
+  {
+   "start": 1093.198,
+   "sents": [
+    [
+     1093.198,
+     1094.691,
+     "Now our own desk."
+    ],
+    [
+     1094.971,
+     1098.555,
+     "This model hasn't been built here, and it hasn't been tested here."
+    ],
+    [
+     1098.835,
+     1101.246,
+     "The lesson marks it as a concept."
+    ]
+   ],
+   "end": 1101.246
+  },
+  {
+   "start": 1101.996,
+   "sents": [
+    [
+     1101.996,
+     1108.353,
+     "Nothing in our code quotes both a bid and an ask, tracks a running inventory, or computes a reservation price."
+    ],
+    [
+     1108.633,
+     1111.641,
+     "And there's no desk test of it in our evidence ledger."
+    ]
+   ],
+   "end": 1111.641
+  },
+  {
+   "start": 1112.391,
+   "sents": [
+    [
+     1112.391,
+     1114.61,
+     "So, why do traders care anyway?"
+    ],
+    [
+     1114.89,
+     1119.349,
+     "Anyone who quotes both sides needs a rule for when the fills stop being balanced."
+    ],
+    [
+     1119.629,
+     1121.698,
+     "And this is the standard one."
+    ]
+   ],
+   "end": 1121.698
+  },
+  {
+   "start": 1122.998,
+   "sents": [
+    [
+     1122.998,
+     1124.214,
+     "Let's recap."
+    ],
+    [
+     1124.494,
+     1127.374,
+     "Quote around the reservation price, not the mid."
+    ],
+    [
+     1127.654,
+     1134.011,
+     "It's the mid shifted against what you hold, by inventory times risk aversion times variance times time left."
+    ]
+   ],
+   "end": 1134.011
+  },
+  {
+   "start": 1134.761,
+   "sents": [
+    [
+     1134.761,
+     1141.652,
+     "The spread has two parts: pay for holding risk over the time left, and a profit margin set by how fast fills dry up."
+    ],
+    [
+     1141.932,
+     1146.604,
+     "Neither part contains inventory, so inventory moves the window, never its width."
+    ]
+   ],
+   "end": 1146.604
+  },
+  {
+   "start": 1147.354,
+   "sents": [
+    [
+     1147.354,
+     1151.365,
+     "At the close, the skew fades to zero but the profit margin stays."
+    ],
+    [
+     1151.645,
+     1154.397,
+     "And the model covers inventory risk only."
+    ],
+    [
+     1154.677,
+     1157.727,
+     "Adverse selection needs its own charge on top."
+    ]
+   ],
+   "end": 1157.727
+  },
+  {
+   "start": 1158.477,
+   "sents": [
+    [
+     1158.477,
+     1164.387,
+     "The full lesson has a live calculator that sweeps inventory from short to long, and three practice rounds."
+    ],
+    [
+     1164.667,
+     1166.096,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1166.096
+  }
+ ]
+}
