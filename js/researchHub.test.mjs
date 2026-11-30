@@ -61,6 +61,9 @@ test('the register and the intake ledger parse from the repo files', () => {
   const rows = H.parseIntakeIndex(md);
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].lane, rows[0].title, rows[0].note, rows[0].ideas], ['technical', 'Volatility is rough', 'technical/quant-guild/a.md', 'rough-volatility Q1-Q3']);
+  assert.deepEqual(rows[0].routes, []);
+  const r2 = H.parseIntakeIndex('| 2026-11-30 | technical | qg | T | u | [note](a.md) | — | — | Test, Knowledge(vol) |');
+  assert.deepEqual(r2[0].routes, ['Test', 'Knowledge(vol)']);
   assert.ok(Array.isArray(H.parseIntakeIndex(fs.readFileSync(path.join(root, H.INTAKE_INDEX), 'utf8'))));
   const les = H.methodLessonCounts('| 1 | a | DO WORSE | x | y | **PROPOSED**: z |\n| 2 | b | DON\'T DO | x | y | WATCH |\n');
   assert.deepEqual(les, { total: 2, proposed: 1 });

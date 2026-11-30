@@ -38,6 +38,10 @@ file or skill it touches. The point is moved to `education/RESEARCH_METHOD_LESSO
 Question cards, written as in research-director's `question-card.md`, compactly: variable · condition · horizons ·
 noise threshold · benchmark · what the answer would change. Name the agenda each was added to, or write "not carded: <why>".
 
+## Routes
+What this item is good for (`routing.md`): one line per route, e.g. "Knowledge -> `education/knowledge/vol.md`:
+explains why dealer gamma pins expiries" or "Test -> vol-forecast Q4". "Nothing new: duplicates <note>" is allowed.
+
 ## Quotes
 Up to ~5 short verbatim lines worth keeping, with timestamps if the transcript has them. The full text stays in raw/.
 ```

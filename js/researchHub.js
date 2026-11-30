@@ -80,7 +80,8 @@ export function parseRegister(md) {
 
 // ── the intake ledger (education/intake/INDEX.md) ───────────────────────────────────────────────────────────────
 
-/** Ledger rows -> [{ processed, lane, source, title, url, note, ideas, lessons }]. */
+/** Ledger rows -> [{ processed, lane, source, title, url, note, ideas, lessons, routes }]. routes: the Routes column split on commas
+ * (owner 2026-11-30, learn-intake routing.md), [] for older rows. */
 export function parseIntakeIndex(md) {
   const out = [];
   for (const line of String(md ?? '').split(/\r?\n/)) {
@@ -88,7 +89,8 @@ export function parseIntakeIndex(md) {
     const c = cells(line); if (c.length < 6 || !/\d{4}-\d{2}-\d{2}/.test(c[0])) continue;
     const link = s => (/\(([^)]+)\)/.exec(s)?.[1] ?? s.replace(/`/g, '')).trim();
     out.push({ processed: c[0].slice(0, 10), lane: clean(c[1], 20).toLowerCase(), source: clean(c[2], 80), title: clean(c[3].replace(/\[|\]\([^)]*\)/g, ''), 200),
-      url: link(c[4] ?? ''), note: link(c[5] ?? ''), ideas: clean(c[6] ?? '', 200), lessons: clean(c[7] ?? '', 200) });
+      url: link(c[4] ?? ''), note: link(c[5] ?? ''), ideas: clean(c[6] ?? '', 200), lessons: clean(c[7] ?? '', 200),
+      routes: clean(c[8] ?? '', 200).split(',').map(x => x.trim()).filter(x => x && !/^[—–-]+$/.test(x)).slice(0, 8) });
   }
   return out;
 }

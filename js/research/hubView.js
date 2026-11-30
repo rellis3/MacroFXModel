@@ -56,6 +56,6 @@ export function queueHtml(items, lanes = {}) {
 /** The intake ledger: what has been learned, newest first. */
 export function intakeHtml(rows) {
   if (rows == null) return '<p class="bad">Could not read the intake ledger.</p>';
-  if (!rows.length) return '<p class="muted">Nothing processed yet. Drop something in, then ask a Claude session to "process the research inbox".</p>';
-  return `<ul class="queue">${rows.map(r => `<li><span class="chip pur">${esc(r.lane)}</span> <b>${esc(r.title)}</b> <span class="muted">${esc(r.source)} · ${esc(r.processed)}</span>${r.ideas ? `<br><small>Ideas carded: ${esc(r.ideas)}</small>` : ''}${r.lessons ? `<br><small class="muted">Method lessons: ${esc(r.lessons)}</small>` : ''}</li>`).join('')}</ul>`;
+  if (!rows.length) return '<p class="muted">Nothing processed yet. Drop something in, then type /read-queue in any Claude session.</p>';
+  return `<ul class="queue">${rows.map(r => `<li><span class="chip pur">${esc(r.lane)}</span> <b>${esc(r.title)}</b> <span class="muted">${esc(r.source)} · ${esc(r.processed)}</span>${r.routes?.length ? `<br>${r.routes.map(x => `<span class="chip">${esc(x)}</span>`).join(' ')}` : ''}${r.ideas ? `<br><small>Ideas carded: ${esc(r.ideas)}</small>` : ''}${r.lessons ? `<br><small class="muted">Method lessons: ${esc(r.lessons)}</small>` : ''}</li>`).join('')}</ul>`;
 }
