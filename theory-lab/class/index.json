@@ -143,7 +143,7 @@
   {
    "slug": "change-point-detection",
    "title": "Change-point detection, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "A jar of coins that rings when something has really changed, the Bayesian version that keeps a list of hunches, and why every alarm is late by design. No maths background needed.",
    "lesson": "lessons/change-point-detection.html"
   },

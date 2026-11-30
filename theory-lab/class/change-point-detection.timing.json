@@ -1,0 +1,2010 @@
+{
+ "slug": "change-point-detection",
+ "hash": "bf99e939",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1128.004,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.397,
+     "Every strategy, and every market, changes sooner or later."
+    ],
+    [
+     6.677,
+     11.179,
+     "This class is about one narrow question: has something changed, and roughly when?"
+    ]
+   ],
+   "end": 11.179
+  },
+  {
+   "start": 11.929,
+   "sents": [
+    [
+     11.929,
+     15.47,
+     "In the class on hidden Markov models, we built a weather model."
+    ],
+    [
+     15.75,
+     20.337,
+     "It names every regime, every switch between them, at every point in history."
+    ],
+    [
+     20.617,
+     22.217,
+     "That's rich, but heavy."
+    ]
+   ],
+   "end": 22.217
+  },
+  {
+   "start": 22.967,
+   "sents": [
+    [
+     22.967,
+     25.953,
+     "A lot of real monitoring never needs that much."
+    ],
+    [
+     26.233,
+     30.372,
+     "A desk watching a strategy's profit and loss just needs a tripwire."
+    ]
+   ],
+   "end": 30.372
+  },
+  {
+   "start": 31.122,
+   "sents": [
+    [
+     31.122,
+     35.581,
+     "Change-point detection is that tripwire, run live as new data arrives."
+    ],
+    [
+     35.861,
+     39.253,
+     "Because the question is narrower, the tools are far lighter."
+    ],
+    [
+     39.533,
+     44.034,
+     "We'll meet two: CUSUM, and a Bayesian version called BOCPD."
+    ]
+   ],
+   "end": 44.034
+  },
+  {
+   "start": 45.334,
+   "sents": [
+    [
+     45.334,
+     47.659,
+     "Here's the picture to keep in your head."
+    ],
+    [
+     47.939,
+     49.646,
+     "A jar of coins."
+    ]
+   ],
+   "end": 49.646
+  },
+  {
+   "start": 50.396,
+   "sents": [
+    [
+     50.396,
+     53.681,
+     "Each day, you look at how far the data sit above normal."
+    ],
+    [
+     53.961,
+     56.671,
+     "You forgive a small amount, called the allowance."
+    ],
+    [
+     56.951,
+     59.873,
+     "Whatever is left over goes into the jar."
+    ]
+   ],
+   "end": 59.873
+  },
+  {
+   "start": 60.623,
+   "sents": [
+    [
+     60.623,
+     63.994,
+     "If the jar would go below empty, you reset it to empty."
+    ],
+    [
+     64.274,
+     67.773,
+     "And when the jar gets heavier than a set line, the alarm rings."
+    ]
+   ],
+   "end": 67.773
+  },
+  {
+   "start": 68.523,
+   "sents": [
+    [
+     68.523,
+     69.952,
+     "Why the reset?"
+    ],
+    [
+     70.232,
+     72.707,
+     "So calm days can't build up a credit."
+    ],
+    [
+     72.987,
+     75.803,
+     "One wild day gets emptied straight back out."
+    ],
+    [
+     76.083,
+     78.877,
+     "Only a run of off days keeps filling the jar."
+    ]
+   ],
+   "end": 78.877
+  },
+  {
+   "start": 80.177,
+   "sents": [
+    [
+     80.177,
+     82.417,
+     "Now the same jar, in symbols."
+    ],
+    [
+     82.697,
+     85.193,
+     "CUSUM is short for cumulative sum."
+    ],
+    [
+     85.473,
+     92.151,
+     "Page invented it in 1954, for factory lines: is the machine still making parts at the target size?"
+    ]
+   ],
+   "end": 92.151
+  },
+  {
+   "start": 92.901,
+   "sents": [
+    [
+     92.901,
+     94.927,
+     "Start with today's surprise."
+    ],
+    [
+     95.207,
+     96.978,
+     "x is today's reading."
+    ],
+    [
+     97.258,
+     100.799,
+     "Mu nought is the normal level, the mean before any change."
+    ],
+    [
+     101.079,
+     104.023,
+     "Their difference is how far today sits from normal."
+    ]
+   ],
+   "end": 104.023
+  },
+  {
+   "start": 104.773,
+   "sents": [
+    [
+     104.773,
+     106.373,
+     "Next, forgive a little."
+    ],
+    [
+     106.653,
+     109.469,
+     "The allowance, k, is taken off every step."
+    ],
+    [
+     109.749,
+     112.459,
+     "So ordinary noise comes out negative."
+    ]
+   ],
+   "end": 112.459
+  },
+  {
+   "start": 113.209,
+   "sents": [
+    [
+     113.209,
+     114.617,
+     "Then accumulate."
+    ],
+    [
+     114.897,
+     118.353,
+     "Add today's evidence to yesterday's running total, S."
+    ],
+    [
+     118.633,
+     121.406,
+     "A run of moderate surprises can build up."
+    ]
+   ],
+   "end": 121.406
+  },
+  {
+   "start": 122.156,
+   "sents": [
+    [
+     122.156,
+     123.991,
+     "Then floor it at zero."
+    ],
+    [
+     124.271,
+     125.636,
+     "That's the reset."
+    ],
+    [
+     125.916,
+     129.585,
+     "Calm days can never bank a credit against a future alarm."
+    ]
+   ],
+   "end": 129.585
+  },
+  {
+   "start": 130.335,
+   "sents": [
+    [
+     130.335,
+     132.746,
+     "Last, compare with a threshold, h."
+    ],
+    [
+     133.026,
+     136.119,
+     "The alarm rings the first time S goes above h."
+    ],
+    [
+     136.399,
+     139.749,
+     "Two knobs to set: the allowance k, and the threshold h."
+    ]
+   ],
+   "end": 139.749
+  },
+  {
+   "start": 141.049,
+   "sents": [
+    [
+     141.049,
+     143.459,
+     "Let's run it on the lesson's example."
+    ],
+    [
+     143.739,
+     145.339,
+     "Normal is zero."
+    ],
+    [
+     145.619,
+     147.305,
+     "The allowance is 1."
+    ],
+    [
+     147.585,
+     150.038,
+     "The alarm line is 3.5."
+    ]
+   ],
+   "end": 150.038
+  },
+  {
+   "start": 150.788,
+   "sents": [
+    [
+     150.788,
+     153.753,
+     "For seven steps, the readings hover near zero."
+    ],
+    [
+     154.033,
+     156.167,
+     "A little above, a little below."
+    ],
+    [
+     156.447,
+     157.727,
+     "Just noise."
+    ]
+   ],
+   "end": 157.727
+  },
+  {
+   "start": 158.477,
+   "sents": [
+    [
+     158.477,
+     162.231,
+     "Then at step 8, the level jumps to about 3, and stays there."
+    ],
+    [
+     162.511,
+     164.09,
+     "That's the real change."
+    ],
+    [
+     164.37,
+     166.994,
+     "The question is: when does CUSUM notice?"
+    ]
+   ],
+   "end": 166.994
+  },
+  {
+   "start": 168.294,
+   "sents": [
+    [
+     168.294,
+     170.449,
+     "Here's the jar, step by step."
+    ],
+    [
+     170.729,
+     175.593,
+     "The top row is each step's evidence: the reading, minus normal, minus the allowance."
+    ]
+   ],
+   "end": 175.593
+  },
+  {
+   "start": 176.343,
+   "sents": [
+    [
+     176.343,
+     179.927,
+     "For the first seven steps, the evidence is always negative."
+    ],
+    [
+     180.207,
+     182.383,
+     "And now a question from the lesson."
+    ],
+    [
+     182.663,
+     185.905,
+     "Why does the jar stay at exactly zero for all seven?"
+    ],
+    [
+     186.185,
+     187.807,
+     "Pause and decide."
+    ]
+   ],
+   "end": 187.807,
+   "ask": {
+    "q": "Why does S stay at exactly zero from step 1 to step 7?",
+    "at": 187.807,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 195.557,
+   "sents": [
+    [
+     195.557,
+     198.202,
+     "Because each step's evidence is negative."
+    ],
+    [
+     198.482,
+     202.45,
+     "Adding a negative number to an empty jar would take it below zero."
+    ],
+    [
+     202.73,
+     205.674,
+     "So the floor resets it to zero, every time."
+    ],
+    [
+     205.954,
+     209.175,
+     "That's CUSUM correctly ignoring ordinary noise."
+    ]
+   ],
+   "end": 209.175
+  },
+  {
+   "start": 209.925,
+   "sents": [
+    [
+     209.925,
+     211.035,
+     "Step 8."
+    ],
+    [
+     211.315,
+     213.384,
+     "The reading is 3.2."
+    ],
+    [
+     213.664,
+     216.928,
+     "Take off the allowance, and 2.2 goes in the jar."
+    ],
+    [
+     217.208,
+     220.173,
+     "Is that over the alarm line of 3.5?"
+    ],
+    [
+     220.453,
+     221.52,
+     "Not yet."
+    ]
+   ],
+   "end": 221.52
+  },
+  {
+   "start": 222.27,
+   "sents": [
+    [
+     222.27,
+     226.174,
+     "So the change began at step 8, but there's no alarm at step 8."
+    ],
+    [
+     226.454,
+     228.609,
+     "Here's the lesson's next question."
+    ],
+    [
+     228.889,
+     232.025,
+     "Why does the alarm come at step 9, not at step 8?"
+    ],
+    [
+     232.305,
+     233.926,
+     "Pause and decide."
+    ]
+   ],
+   "end": 233.926,
+   "ask": {
+    "q": "The change is at step 8. Why does the alarm come at step 9, not step 8?",
+    "at": 233.926,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 241.676,
+   "sents": [
+    [
+     241.676,
+     246.625,
+     "One step's evidence, 2.2, isn't enough on its own to cross 3.5."
+    ],
+    [
+     246.905,
+     250.34,
+     "Step 9 reads 2.8 and adds 1.8."
+    ],
+    [
+     250.62,
+     252.647,
+     "The jar holds 4.0."
+    ],
+    [
+     252.927,
+     254.591,
+     "That crosses the line."
+    ],
+    [
+     254.871,
+     257.409,
+     "Alarm, one step after the real change."
+    ]
+   ],
+   "end": 257.409
+  },
+  {
+   "start": 258.159,
+   "sents": [
+    [
+     258.159,
+     262.895,
+     "After that it just keeps climbing: 6.5, 8.6, 10.5."
+    ],
+    [
+     263.175,
+     266.141,
+     "The jar never empties while the new level lasts."
+    ]
+   ],
+   "end": 266.141
+  },
+  {
+   "start": 267.441,
+   "sents": [
+    [
+     267.441,
+     269.873,
+     "Here is the jar's weight on a chart."
+    ],
+    [
+     270.153,
+     273.011,
+     "Flat at zero while the data are just noise."
+    ]
+   ],
+   "end": 273.011
+  },
+  {
+   "start": 273.761,
+   "sents": [
+    [
+     273.761,
+     276.471,
+     "The alarm line sits at 3.5."
+    ]
+   ],
+   "end": 276.471
+  },
+  {
+   "start": 277.221,
+   "sents": [
+    [
+     277.221,
+     280.933,
+     "From step 8 it climbs, and it crosses the line at step 9."
+    ],
+    [
+     281.213,
+     285.671,
+     "The shaded gap between the true change and the alarm is the detection delay."
+    ]
+   ],
+   "end": 285.671
+  },
+  {
+   "start": 286.421,
+   "sents": [
+    [
+     286.421,
+     289.195,
+     "That delay is not a bug in the arithmetic."
+    ],
+    [
+     289.475,
+     293.101,
+     "It's the honest cost of not tripping on the noise before the change."
+    ]
+   ],
+   "end": 293.101
+  },
+  {
+   "start": 294.401,
+   "sents": [
+    [
+     294.401,
+     296.492,
+     "So how do you set the two knobs?"
+    ],
+    [
+     296.772,
+     299.481,
+     "There's a trade-off, and no free way out of it."
+    ]
+   ],
+   "end": 299.481
+  },
+  {
+   "start": 300.231,
+   "sents": [
+    [
+     300.231,
+     302.215,
+     "Small k and small h."
+    ],
+    [
+     302.495,
+     305.589,
+     "Less is forgiven, and less evidence trips the alarm."
+    ],
+    [
+     305.869,
+     309.069,
+     "Real changes, even small ones, are caught faster."
+    ],
+    [
+     309.349,
+     313.658,
+     "But noise builds up more easily too, so false alarms happen more often."
+    ],
+    [
+     313.938,
+     314.855,
+     "Twitchy."
+    ]
+   ],
+   "end": 314.855
+  },
+  {
+   "start": 315.605,
+   "sents": [
+    [
+     315.605,
+     317.611,
+     "Large k and large h."
+    ],
+    [
+     317.891,
+     320.835,
+     "More is forgiven, and more evidence is needed."
+    ],
+    [
+     321.115,
+     323.632,
+     "False alarms on noise are rare."
+    ],
+    [
+     323.912,
+     326.899,
+     "But a real change takes longer to cross the line."
+    ],
+    [
+     327.179,
+     328.523,
+     "Conservative."
+    ]
+   ],
+   "end": 328.523
+  },
+  {
+   "start": 329.273,
+   "sents": [
+    [
+     329.273,
+     333.753,
+     "Every choice sits somewhere on the same curve: false alarms against delay."
+    ],
+    [
+     334.033,
+     338.129,
+     "Picking a point is a real decision, not a bug to engineer away."
+    ]
+   ],
+   "end": 338.129
+  },
+  {
+   "start": 339.429,
+   "sents": [
+    [
+     339.429,
+     341.882,
+     "Let's feel that trade-off with one number."
+    ],
+    [
+     342.162,
+     343.869,
+     "Go back to step 9."
+    ],
+    [
+     344.149,
+     350.591,
+     "The jar held 2.2, the reading was 2.8, and with k equal to 1, the jar reached 4.0."
+    ],
+    [
+     350.871,
+     351.917,
+     "Alarm."
+    ]
+   ],
+   "end": 351.917
+  },
+  {
+   "start": 352.667,
+   "sents": [
+    [
+     352.667,
+     357.061,
+     "Now keep everything else the same, but raise the allowance to 1.5."
+    ],
+    [
+     357.341,
+     360.264,
+     "What's the new value in the jar, and does it still ring?"
+    ],
+    [
+     360.544,
+     362.229,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 362.229,
+   "ask": {
+    "q": "Same step 9, but k = 1.5. What is the new S, and does the alarm still ring?",
+    "at": 362.229,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 370.979,
+   "sents": [
+    [
+     370.979,
+     374.393,
+     "2.8 minus 1.5 is 1.3."
+    ],
+    [
+     374.673,
+     378.257,
+     "Add the 2.2 in the jar, and you get 3.5."
+    ],
+    [
+     378.537,
+     380.819,
+     "That lands exactly on the line."
+    ],
+    [
+     381.099,
+     384.875,
+     "The rule needs S to go above h, so the alarm stays quiet."
+    ]
+   ],
+   "end": 384.875
+  },
+  {
+   "start": 385.625,
+   "sents": [
+    [
+     385.625,
+     388.996,
+     "Half a unit more allowance bought you one more step of delay."
+    ],
+    [
+     389.276,
+     391.473,
+     "That's the trade-off, in one number."
+    ],
+    [
+     391.753,
+     394.975,
+     "The full lesson lets you change every input and watch it."
+    ]
+   ],
+   "end": 394.975
+  },
+  {
+   "start": 396.275,
+   "sents": [
+    [
+     396.275,
+     397.981,
+     "Now the second tool."
+    ],
+    [
+     398.261,
+     403.104,
+     "It's called Bayesian Online Changepoint Detection, BOCPD for short."
+    ],
+    [
+     403.384,
+     406.819,
+     "Adams & MacKay published it in 2007."
+    ]
+   ],
+   "end": 406.819
+  },
+  {
+   "start": 407.569,
+   "sents": [
+    [
+     407.569,
+     410.491,
+     "Instead of one jar, it keeps a list of hunches."
+    ],
+    [
+     410.771,
+     413.395,
+     "Maybe the change happened one step ago."
+    ],
+    [
+     413.675,
+     415.595,
+     "Maybe five steps ago."
+    ],
+    [
+     415.875,
+     417.283,
+     "Maybe twenty."
+    ],
+    [
+     417.563,
+     419.889,
+     "Each hunch has its own probability."
+    ]
+   ],
+   "end": 419.889
+  },
+  {
+   "start": 420.639,
+   "sents": [
+    [
+     420.639,
+     423.327,
+     "The thing it tracks is called the run length, r."
+    ],
+    [
+     423.607,
+     426.487,
+     "It's how many steps it has been since the last change."
+    ],
+    [
+     426.767,
+     430.436,
+     "Every time a new point arrives, every hunch gets updated."
+    ]
+   ],
+   "end": 430.436
+  },
+  {
+   "start": 431.186,
+   "sents": [
+    [
+     431.186,
+     434.279,
+     "That whole live list is the run-length posterior."
+    ],
+    [
+     434.559,
+     436.885,
+     "It never commits to one hard answer."
+    ],
+    [
+     437.165,
+     442.306,
+     "If you saw the class on Bayesian inference, this is the same updating, done every step."
+    ]
+   ],
+   "end": 442.306
+  },
+  {
+   "start": 443.606,
+   "sents": [
+    [
+     443.606,
+     447.425,
+     "Here's a real BOCPD run on the same twelve readings."
+    ],
+    [
+     447.705,
+     452.505,
+     "The noise level and the hazard, which we'll meet in a moment, are chosen just for the picture."
+    ],
+    [
+     452.785,
+     456.326,
+     "The bars show the chance that the current run began at each step."
+    ]
+   ],
+   "end": 456.326
+  },
+  {
+   "start": 457.076,
+   "sents": [
+    [
+     457.076,
+     462.089,
+     "After step 7, most of the belief says one long run, which began back at step 1."
+    ],
+    [
+     462.369,
+     463.991,
+     "Nothing has changed."
+    ]
+   ],
+   "end": 463.991
+  },
+  {
+   "start": 464.741,
+   "sents": [
+    [
+     464.741,
+     467.215,
+     "After step 9, the belief has moved."
+    ],
+    [
+     467.495,
+     471.037,
+     "Almost all of it now says the current run began at step 8."
+    ],
+    [
+     471.317,
+     476.117,
+     "It tells you not just that something changed, but roughly when, with its own uncertainty."
+    ]
+   ],
+   "end": 476.117
+  },
+  {
+   "start": 476.867,
+   "sents": [
+    [
+     476.867,
+     481.261,
+     "In this toy, the jump is huge next to the noise, so the belief moves fast."
+    ],
+    [
+     481.541,
+     486.427,
+     "With noisy days and a small hazard, it moves only as the evidence piles up."
+    ]
+   ],
+   "end": 486.427
+  },
+  {
+   "start": 487.727,
+   "sents": [
+    [
+     487.727,
+     489.732,
+     "How is each hunch updated?"
+    ],
+    [
+     490.012,
+     496.519,
+     "The lesson's update has three ingredients, multiplied, and then added up over every possible previous run length."
+    ]
+   ],
+   "end": 496.519
+  },
+  {
+   "start": 497.269,
+   "sents": [
+    [
+     497.269,
+     501.322,
+     "First, the old belief: how likely each run length was one step ago."
+    ]
+   ],
+   "end": 501.322
+  },
+  {
+   "start": 502.072,
+   "sents": [
+    [
+     502.072,
+     506.744,
+     "Second, the fit: how well the new point matches what's been seen since that run began."
+    ],
+    [
+     507.024,
+     510.885,
+     "This needs a model of what normal data looks like inside a run."
+    ],
+    [
+     511.165,
+     514.003,
+     "CUSUM only needed a mean and an allowance."
+    ]
+   ],
+   "end": 514.003
+  },
+  {
+   "start": 514.753,
+   "sents": [
+    [
+     514.753,
+     520.321,
+     "Third, the switch: does the run carry on and grow by one, or does a change reset it to zero?"
+    ],
+    [
+     520.601,
+     522.883,
+     "That's set by the hazard rate, H."
+    ]
+   ],
+   "end": 522.883
+  },
+  {
+   "start": 523.633,
+   "sents": [
+    [
+     523.633,
+     529.095,
+     "Divide by the total, and you get the posterior: the full list of hunches, fresh after every point."
+    ]
+   ],
+   "end": 529.095
+  },
+  {
+   "start": 530.395,
+   "sents": [
+    [
+     530.395,
+     535.216,
+     "The hazard rate, H, is the prior chance that a change happens at any single step."
+    ],
+    [
+     535.496,
+     538.269,
+     "With chance H, the run resets to zero."
+    ]
+   ],
+   "end": 538.269
+  },
+  {
+   "start": 539.019,
+   "sents": [
+    [
+     539.019,
+     542.966,
+     "With chance one minus H, the run carries on, one step longer."
+    ],
+    [
+     543.246,
+     545.209,
+     "And H is held constant."
+    ],
+    [
+     545.489,
+     549.734,
+     "The odds of a change right now don't depend on how long it's been quiet."
+    ]
+   ],
+   "end": 549.734
+  },
+  {
+   "start": 550.484,
+   "sents": [
+    [
+     550.484,
+     552.404,
+     "A question from the lesson."
+    ],
+    [
+     552.684,
+     557.121,
+     "If H is constant, what does that imply about the gap between changes?"
+    ],
+    [
+     557.401,
+     560.196,
+     "Pause and think about what memoryless means."
+    ]
+   ],
+   "end": 560.196,
+   "ask": {
+    "q": "If the chance of a change is the same at every step, what shape is the wait between changes?",
+    "at": 560.196,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 567.946,
+   "sents": [
+    [
+     567.946,
+     574.41,
+     "It implies an exponential prior on the gap, or in steps, its discrete cousin, the geometric distribution."
+    ],
+    [
+     574.69,
+     580.685,
+     "The chance the gap is exactly g steps is H times one minus H, to the power g minus one."
+    ]
+   ],
+   "end": 580.685
+  },
+  {
+   "start": 581.435,
+   "sents": [
+    [
+     581.435,
+     583.611,
+     "Think of a coin with no memory."
+    ],
+    [
+     583.891,
+     588.349,
+     "Ten heads in a row, and the next flip is still fifty-fifty, not due for tails."
+    ],
+    [
+     588.629,
+     595.605,
+     "BOCPD assumes a change is just as likely tomorrow after three calm days as after three hundred."
+    ],
+    [
+     595.885,
+     598.616,
+     "That's an assumption, not a fact about the world."
+    ]
+   ],
+   "end": 598.616
+  },
+  {
+   "start": 599.916,
+   "sents": [
+    [
+     599.916,
+     603.223,
+     "So here's the central contrast between the two tools."
+    ]
+   ],
+   "end": 603.223
+  },
+  {
+   "start": 603.973,
+   "sents": [
+    [
+     603.973,
+     607.023,
+     "CUSUM is one number, compared with one line."
+    ],
+    [
+     607.303,
+     609.33,
+     "It has crossed h, or it hasn't."
+    ],
+    [
+     609.61,
+     611.146,
+     "A yes or no."
+    ]
+   ],
+   "end": 611.146
+  },
+  {
+   "start": 611.896,
+   "sents": [
+    [
+     611.896,
+     618.723,
+     "BOCPD is a whole posterior over when the last change most likely happened, with its own uncertainty."
+    ],
+    [
+     619.003,
+     622.437,
+     "Richer, but it needs a model of what normal data looks like."
+    ]
+   ],
+   "end": 622.437
+  },
+  {
+   "start": 623.187,
+   "sents": [
+    [
+     623.187,
+     625.577,
+     "Both answer the same narrow question."
+    ],
+    [
+     625.857,
+     630.507,
+     "Neither tries to describe every regime, like the hidden Markov model does."
+    ]
+   ],
+   "end": 630.507
+  },
+  {
+   "start": 631.807,
+   "sents": [
+    [
+     631.807,
+     633.941,
+     "Here's the lesson's scenario."
+    ],
+    [
+     634.221,
+     639.597,
+     "Picture a monitor on a strategy's daily profit and loss, watching for a shift in its average."
+    ]
+   ],
+   "end": 639.597
+  },
+  {
+   "start": 640.347,
+   "sents": [
+    [
+     640.347,
+     650.587,
+     "A CUSUM on daily profit and loss, or on profit and loss divided by its recent volatility, would build up evidence of a lasting shift, and flag it once it crosses h."
+    ]
+   ],
+   "end": 650.587
+  },
+  {
+   "start": 651.337,
+   "sents": [
+    [
+     651.337,
+     657.843,
+     "It's cheap to compute, easy to explain to a risk committee, and immune to single bad or good days by design."
+    ]
+   ],
+   "end": 657.843
+  },
+  {
+   "start": 658.593,
+   "sents": [
+    [
+     658.593,
+     660.428,
+     "What it won't tell you is why."
+    ],
+    [
+     660.708,
+     663.759,
+     "Did the market really change underneath the strategy?"
+    ],
+    [
+     664.039,
+     667.047,
+     "Or was it just an unlucky run of linked days?"
+    ]
+   ],
+   "end": 667.047
+  },
+  {
+   "start": 667.797,
+   "sents": [
+    [
+     667.797,
+     670.506,
+     "This is only a picture of what the tool is for."
+    ],
+    [
+     670.786,
+     673.154,
+     "It has not been built or tested here."
+    ]
+   ],
+   "end": 673.154
+  },
+  {
+   "start": 674.454,
+   "sents": [
+    [
+     674.454,
+     678.038,
+     "Now a real one, the clearest change point in modern markets."
+    ],
+    [
+     678.318,
+     685.742,
+     "On the 19th of February 2020, the S&P 500 closed at a record high, and the VIX sat in the low teens."
+    ]
+   ],
+   "end": 685.742
+  },
+  {
+   "start": 686.492,
+   "sents": [
+    [
+     686.492,
+     692.06,
+     "Over that weekend, the outbreak in northern Italy showed the virus had spread well beyond China."
+    ],
+    [
+     692.34,
+     695.22,
+     "Markets fell hard from Monday, the 24th."
+    ]
+   ],
+   "end": 695.22
+  },
+  {
+   "start": 695.97,
+   "sents": [
+    [
+     695.97,
+     700.322,
+     "By the 27th, the index was more than 10% below its record."
+    ],
+    [
+     700.602,
+     705.338,
+     "The fastest correction from an all-time high on record, in six trading days."
+    ]
+   ],
+   "end": 705.338
+  },
+  {
+   "start": 706.088,
+   "sents": [
+    [
+     706.088,
+     712.616,
+     "On the 16th of March it fell about 12% in a single day, and the VIX closed above 82, a record."
+    ],
+    [
+     712.896,
+     717.12,
+     "By the 23rd, the index was about a third below its February high."
+    ]
+   ],
+   "end": 717.12
+  },
+  {
+   "start": 718.42,
+   "sents": [
+    [
+     718.42,
+     722.516,
+     "Look back with an offline method, one that sees the whole year at once."
+    ],
+    [
+     722.796,
+     726.38,
+     "It puts the break around the 20th to the 24th of February."
+    ],
+    [
+     726.66,
+     728.815,
+     "On a chart, it looks like a cliff."
+    ]
+   ],
+   "end": 728.815
+  },
+  {
+   "start": 729.565,
+   "sents": [
+    [
+     729.565,
+     730.845,
+     "That's the trap."
+    ],
+    [
+     731.125,
+     735.69,
+     "An offline fit uses data from after the break to decide where the break was."
+    ]
+   ],
+   "end": 735.69
+  },
+  {
+   "start": 736.44,
+   "sents": [
+    [
+     736.44,
+     741.603,
+     "An online detector has to decide each day, using only what has arrived so far."
+    ],
+    [
+     741.883,
+     750.075,
+     "One tuned to stay quiet through calm 2019, with its many single bad days that led nowhere, can't cross h on the first big down day."
+    ]
+   ],
+   "end": 750.075
+  },
+  {
+   "start": 750.825,
+   "sents": [
+    [
+     750.825,
+     753.641,
+     "It needs several large days to fill the jar."
+    ],
+    [
+     753.921,
+     756.651,
+     "By then, the index was already in a correction."
+    ],
+    [
+     756.931,
+     762.947,
+     "A BOCPD with a small hazard, the natural choice after a calm year, has the same problem."
+    ]
+   ],
+   "end": 762.947
+  },
+  {
+   "start": 763.697,
+   "sents": [
+    [
+     763.697,
+     770.332,
+     "Our one-step delay at step 9 becomes several sessions and a double-digit drawdown when each step is a trading day."
+    ]
+   ],
+   "end": 770.332
+  },
+  {
+   "start": 771.082,
+   "sents": [
+    [
+     771.082,
+     773.407,
+     "Then it happens again in reverse."
+    ],
+    [
+     773.687,
+     781.367,
+     "The Fed cut rates to near zero on the 15th of March, and announced open-ended bond buying on the 23rd, the day of the low."
+    ],
+    [
+     781.647,
+     785.018,
+     "The index was back at a record by the 18th of August."
+    ],
+    [
+     785.298,
+     790.973,
+     "A detector that had finally flagged the crash then needed weeks of calmer data to flag the recovery."
+    ]
+   ],
+   "end": 790.973
+  },
+  {
+   "start": 792.273,
+   "sents": [
+    [
+     792.273,
+     794.534,
+     "Here's the chain the lesson draws."
+    ],
+    [
+     794.814,
+     797.075,
+     "The virus spreads outside China."
+    ]
+   ],
+   "end": 797.075
+  },
+  {
+   "start": 797.825,
+   "sents": [
+    [
+     797.825,
+     802.903,
+     "Funds sized by volatility, and risk limits, force selling as volatility jumps."
+    ]
+   ],
+   "end": 802.903
+  },
+  {
+   "start": 803.653,
+   "sents": [
+    [
+     803.653,
+     806.725,
+     "The tape: down more than 10% in six sessions."
+    ]
+   ],
+   "end": 806.725
+  },
+  {
+   "start": 807.475,
+   "sents": [
+    [
+     807.475,
+     812.403,
+     "And this lesson's link: online detection flags it only after several big days."
+    ]
+   ],
+   "end": 812.403
+  },
+  {
+   "start": 813.153,
+   "sents": [
+    [
+     813.153,
+     814.966,
+     "Think of a smoke alarm."
+    ],
+    [
+     815.246,
+     819.534,
+     "One that goes off for toast is useless, so you set it to wait for real smoke."
+    ],
+    [
+     819.814,
+     822.267,
+     "Then, in a real fire, it waits too."
+    ],
+    [
+     822.547,
+     825.598,
+     "Afterwards, anyone can point to when the fire started."
+    ],
+    [
+     825.878,
+     827.371,
+     "The alarm couldn't."
+    ]
+   ],
+   "end": 827.371
+  },
+  {
+   "start": 828.671,
+   "sents": [
+    [
+     828.671,
+     830.954,
+     "Where does the textbook version break?"
+    ],
+    [
+     831.234,
+     836.61,
+     "It assumes a clean shift in one thing, here the mean, with independent noise before and after."
+    ]
+   ],
+   "end": 836.61
+  },
+  {
+   "start": 837.36,
+   "sents": [
+    [
+     837.36,
+     842.416,
+     "March 2020 shifted the mean and the variance at once, with clustered, linked days."
+    ],
+    [
+     842.696,
+     848.179,
+     "So a mean-shift CUSUM tuned on a calm year was watching the wrong thing, with the wrong noise level."
+    ]
+   ],
+   "end": 848.179
+  },
+  {
+   "start": 848.929,
+   "sents": [
+    [
+     848.929,
+     855.073,
+     "And BOCPD's constant hazard says nothing about how violent the change was, once it came."
+    ],
+    [
+     855.353,
+     859.278,
+     "The costliest part of the move happened inside the detection delay."
+    ]
+   ],
+   "end": 859.278
+  },
+  {
+   "start": 860.578,
+   "sents": [
+    [
+     860.578,
+     862.114,
+     "The lesson's drill."
+    ],
+    [
+     862.394,
+     865.487,
+     "It's Monday the 24th of February 2020."
+    ],
+    [
+     865.767,
+     872.082,
+     "You watch S&P 500 daily returns with a CUSUM, tuned to stay quiet through 2019."
+    ],
+    [
+     872.362,
+     876.117,
+     "Markets are falling hard, and your CUSUM hasn't crossed its line."
+    ]
+   ],
+   "end": 876.117
+  },
+  {
+   "start": 876.867,
+   "sents": [
+    [
+     876.867,
+     878.232,
+     "Four choices."
+    ],
+    [
+     878.512,
+     880.219,
+     "A: wait for the alarm."
+    ],
+    [
+     880.499,
+     887.432,
+     "B: treat the quiet alarm as late by design, check volatility directly, and read any later alarm as confirmation."
+    ],
+    [
+     887.712,
+     890.635,
+     "C: lower the threshold now so it fires today."
+    ],
+    [
+     890.915,
+     893.709,
+     "D: fit an offline model to the year so far."
+    ],
+    [
+     893.989,
+     895.611,
+     "Pause and decide."
+    ]
+   ],
+   "end": 895.611,
+   "ask": {
+    "q": "24 Feb 2020, CUSUM quiet: wait, treat it as late and check volatility, lower the threshold, or fit an offline model?",
+    "at": 895.611,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 904.361,
+   "sents": [
+    [
+     904.361,
+     905.321,
+     "B."
+    ],
+    [
+     905.601,
+     907.798,
+     "It uses the tool for what it is."
+    ],
+    [
+     908.078,
+     914.67,
+     "The detector was built to ignore single bad days, so silence on the first big day is the delay, not an all-clear."
+    ],
+    [
+     914.95,
+     918.641,
+     "And it's watching only the mean, while the variance is shifting too."
+    ]
+   ],
+   "end": 918.641
+  },
+  {
+   "start": 919.391,
+   "sents": [
+    [
+     919.391,
+     922.761,
+     "C is your own judgement wearing the detector's clothes."
+    ],
+    [
+     923.041,
+     927.863,
+     "A threshold picked after seeing today will fire on every ordinary bad day later."
+    ],
+    [
+     928.143,
+     930.148,
+     "And D can't see the break yet."
+    ],
+    [
+     930.428,
+     933.479,
+     "Weeks later it will place it neatly, in hindsight."
+    ]
+   ],
+   "end": 933.479
+  },
+  {
+   "start": 934.779,
+   "sents": [
+    [
+     934.779,
+     936.976,
+     "So how is this used in practice?"
+    ],
+    [
+     937.256,
+     942.013,
+     "CUSUM's roots are in factory quality control: is the line still on target?"
+    ],
+    [
+     942.293,
+     945.643,
+     "The same idea carries over to a live trading system."
+    ]
+   ],
+   "end": 945.643
+  },
+  {
+   "start": 946.393,
+   "sents": [
+    [
+     946.393,
+     952.942,
+     "A strategy's realised Sharpe ratio, a hedge's leftover errors, a spread's volatility, an algorithm's fills."
+    ],
+    [
+     953.222,
+     957.617,
+     "All can be watched cheaply, and it's easy to explain: the evidence crossed the line."
+    ]
+   ],
+   "end": 957.617
+  },
+  {
+   "start": 958.367,
+   "sents": [
+    [
+     958.367,
+     962.164,
+     "BOCPD comes in when a yes or no isn't enough."
+    ],
+    [
+     962.444,
+     970.039,
+     "For example, how much to discount older data when re-fitting a model: the more likely a recent change, the more weight on recent data."
+    ]
+   ],
+   "end": 970.039
+  },
+  {
+   "start": 970.789,
+   "sents": [
+    [
+     970.789,
+     978.661,
+     "And when the evidence is honestly unclear, its posterior just stays spread across several run lengths, instead of being forced into a hard call."
+    ]
+   ],
+   "end": 978.661
+  },
+  {
+   "start": 979.961,
+   "sents": [
+    [
+     979.961,
+     982.905,
+     "Four ways change detection gets over-trusted."
+    ],
+    [
+     983.185,
+     985.169,
+     "One: ignoring the trade-off."
+    ],
+    [
+     985.449,
+     989.161,
+     "There's no setting of k, h, or the hazard H that's free."
+    ],
+    [
+     989.441,
+     992.427,
+     "The one-step lag is the trade-off, not a flaw."
+    ]
+   ],
+   "end": 992.427
+  },
+  {
+   "start": 993.177,
+   "sents": [
+    [
+     993.177,
+     995.332,
+     "Two: treating a change as certain."
+    ],
+    [
+     995.612,
+     999.559,
+     "A CUSUM crossing is a line being crossed, not a probability."
+    ],
+    [
+     999.839,
+     1005.876,
+     "BOCPD's posterior is still a model output, resting on its hazard and its model of normal."
+    ]
+   ],
+   "end": 1005.876
+  },
+  {
+   "start": 1006.626,
+   "sents": [
+    [
+     1006.626,
+     1009.805,
+     "Three: a constant hazard is an assumption, not a law."
+    ],
+    [
+     1010.085,
+     1016.314,
+     "If real changes cluster, or grow more likely the longer it's been calm, the posterior is quietly biased."
+    ]
+   ],
+   "end": 1016.314
+  },
+  {
+   "start": 1017.064,
+   "sents": [
+    [
+     1017.064,
+     1020.328,
+     "Four: confusing detecting a change with explaining it."
+    ],
+    [
+     1020.608,
+     1024.064,
+     "Neither tool says why, or what the new regime looks like."
+    ],
+    [
+     1024.344,
+     1027.075,
+     "That's the job for the fuller regime models."
+    ]
+   ],
+   "end": 1027.075
+  },
+  {
+   "start": 1028.375,
+   "sents": [
+    [
+     1028.375,
+     1030.359,
+     "What has this desk tested?"
+    ],
+    [
+     1030.639,
+     1033.071,
+     "The lesson's verdict: not tested here."
+    ],
+    [
+     1033.351,
+     1037.916,
+     "The claim would be that a change-point alarm gives you time to act on a new regime."
+    ]
+   ],
+   "end": 1037.916
+  },
+  {
+   "start": 1038.666,
+   "sents": [
+    [
+     1038.666,
+     1040.842,
+     "There is no CUSUM on this desk."
+    ],
+    [
+     1041.122,
+     1046.946,
+     "One system, the regime bot, does use a BOCPD change probability as an exit rule."
+    ],
+    [
+     1047.226,
+     1053.093,
+     "But the desk's evidence book holds no test of what followed those alarms, so there's no result to cite."
+    ],
+    [
+     1053.373,
+     1055.954,
+     "The current evidence book still holds none."
+    ]
+   ],
+   "end": 1055.954
+  },
+  {
+   "start": 1056.704,
+   "sents": [
+    [
+     1056.704,
+     1059.435,
+     "The lesson sets out how a fair test would work."
+    ],
+    [
+     1059.715,
+     1072.365,
+     "Run CUSUM strictly online on daily returns and on 20-day volatility, for the G10 currencies, gold and the S&P 500, from 2005, with the knobs fixed from a trailing five-year window."
+    ]
+   ],
+   "end": 1072.365
+  },
+  {
+   "start": 1073.115,
+   "sents": [
+    [
+     1073.115,
+     1077.019,
+     "Compare the 20 sessions after each alarm with matched quiet days."
+    ],
+    [
+     1077.299,
+     1081.673,
+     "Grading it on where an offline fit puts the break would only measure hindsight."
+    ],
+    [
+     1081.953,
+     1086.753,
+     "Meanwhile, the Regime viewer shows how early or late the bot's change probability moves."
+    ]
+   ],
+   "end": 1086.753
+  },
+  {
+   "start": 1088.053,
+   "sents": [
+    [
+     1088.053,
+     1089.269,
+     "Let's recap."
+    ],
+    [
+     1089.549,
+     1095.095,
+     "CUSUM is a jar: add what's left after the allowance, reset at zero, and ring when it passes h."
+    ],
+    [
+     1095.375,
+     1098.682,
+     "In the example, the change at step 8 rang at step 9."
+    ]
+   ],
+   "end": 1098.682
+  },
+  {
+   "start": 1099.432,
+   "sents": [
+    [
+     1099.432,
+     1102.269,
+     "The knobs trade false alarms against delay."
+    ],
+    [
+     1102.549,
+     1109.419,
+     "BOCPD keeps a full list of hunches about the run length, and its constant hazard is an assumption, not a fact."
+    ]
+   ],
+   "end": 1109.419
+  },
+  {
+   "start": 1110.169,
+   "sents": [
+    [
+     1110.169,
+     1114.073,
+     "And change points are easy in hindsight and late in real time."
+    ],
+    [
+     1114.353,
+     1117.745,
+     "A detector tells you that something changed, and roughly when."
+    ],
+    [
+     1118.025,
+     1119.262,
+     "Never why."
+    ]
+   ],
+   "end": 1119.262
+  },
+  {
+   "start": 1120.012,
+   "sents": [
+    [
+     1120.012,
+     1123.895,
+     "The full lesson has the live calculator and three practice rounds."
+    ],
+    [
+     1124.175,
+     1125.604,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1125.604
+  }
+ ]
+}
