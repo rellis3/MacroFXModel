@@ -10,7 +10,7 @@
   {
    "slug": "action-calibration-scoring",
    "title": "Scoring your own calls, from scratch",
-   "minutes": 18,
+   "minutes": 21,
    "blurb": "Does your 70% really mean 70%? Calibration, the reliability diagram, the Brier score and its three parts, and how a quarter of 40 scored calls changes your position size. No maths background needed.",
    "lesson": "lessons/action-calibration-scoring.html"
   },
