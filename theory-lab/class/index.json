@@ -115,7 +115,7 @@
   {
    "slug": "bond-pricing-ytm",
    "title": "Bond pricing and yield to maturity, from scratch",
-   "minutes": 19,
+   "minutes": 20,
    "blurb": "What a bond is worth, what its yield really means, and why price and yield always move in opposite directions. No background needed.",
    "lesson": "lessons/bond-pricing-ytm.html"
   },
