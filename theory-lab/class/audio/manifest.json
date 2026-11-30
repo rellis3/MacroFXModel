@@ -511,6 +511,12 @@
    "md5": "eb7cbf65a6719e0177db4fae91fd61dc",
    "timing": "fc21fcc0"
   },
+  "institutional-granger-causality": {
+   "bytes": 6618498,
+   "sha256": "2d5493f74810b73a7daaa2abf5ed0228ac0cea11e93b6248f8bae95dc7011a27",
+   "md5": "9b4ced12fbb1daa9256178ca1975ccb9",
+   "timing": "890f9a93"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
