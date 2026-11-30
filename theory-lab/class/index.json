@@ -360,7 +360,7 @@
   {
    "slug": "foundation-algebra-functions",
    "title": "Algebra and functions, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Balance scales, input-output machines, lines and curves, and running a formula backwards to find a rate. No maths background needed.",
    "lesson": "lessons/foundation-algebra-functions.html"
   },

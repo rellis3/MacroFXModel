@@ -1,0 +1,2163 @@
+{
+ "slug": "foundation-algebra-functions",
+ "hash": "d7a09b59",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1168.886,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.715,
+     "Let's start with a balance scale, sitting perfectly level."
+    ],
+    [
+     5.995,
+     10.517,
+     "On the left pan there are two bags of the same unknown weight, plus three kilos."
+    ],
+    [
+     10.797,
+     13.08,
+     "On the right pan, eleven kilos."
+    ]
+   ],
+   "end": 13.08
+  },
+  {
+   "start": 13.83,
+   "sents": [
+    [
+     13.83,
+     16.006,
+     "We want to know what one bag weighs."
+    ],
+    [
+     16.286,
+     17.993,
+     "There's only one rule."
+    ],
+    [
+     18.273,
+     22.198,
+     "Whatever you do to one pan, you do to the other, and the scale stays level."
+    ]
+   ],
+   "end": 22.198
+  },
+  {
+   "start": 22.948,
+   "sents": [
+    [
+     22.948,
+     25.487,
+     "So take three kilos off both sides."
+    ],
+    [
+     25.767,
+     28.284,
+     "Now two bags balance eight kilos."
+    ]
+   ],
+   "end": 28.284
+  },
+  {
+   "start": 29.034,
+   "sents": [
+    [
+     29.034,
+     30.826,
+     "Then halve both sides."
+    ],
+    [
+     31.106,
+     33.495,
+     "One bag balances four kilos."
+    ],
+    [
+     33.775,
+     36.421,
+     "That's all that solving for x ever means."
+    ],
+    [
+     36.701,
+     40.541,
+     "Keep the scale level, and peel away everything that isn't the unknown."
+    ]
+   ],
+   "end": 40.541
+  },
+  {
+   "start": 41.841,
+   "sents": [
+    [
+     41.841,
+     43.931,
+     "Now write the scale in symbols."
+    ],
+    [
+     44.211,
+     46.387,
+     "Call the weight of one bag x."
+    ],
+    [
+     46.667,
+     51.467,
+     "Two bags is two x, plus three, and the equals sign says the two sides balance."
+    ]
+   ],
+   "end": 51.467
+  },
+  {
+   "start": 52.217,
+   "sents": [
+    [
+     52.217,
+     54.777,
+     "First, take three away from both sides."
+    ],
+    [
+     55.057,
+     56.743,
+     "Two x equals eight."
+    ]
+   ],
+   "end": 56.743
+  },
+  {
+   "start": 57.493,
+   "sents": [
+    [
+     57.493,
+     59.775,
+     "Then divide both sides by two."
+    ],
+    [
+     60.055,
+     61.57,
+     "x equals four."
+    ]
+   ],
+   "end": 61.57
+  },
+  {
+   "start": 62.32,
+   "sents": [
+    [
+     62.32,
+     65.328,
+     "Why take the three away first, and not halve first?"
+    ],
+    [
+     65.608,
+     68.253,
+     "Because you undo things in reverse order."
+    ],
+    [
+     68.533,
+     72.16,
+     "To build the left side, someone doubled x, and then added three."
+    ],
+    [
+     72.44,
+     74.403,
+     "So the three comes off first."
+    ],
+    [
+     74.683,
+     77.371,
+     "It's like taking off your shoes before your socks."
+    ]
+   ],
+   "end": 77.371
+  },
+  {
+   "start": 78.671,
+   "sents": [
+    [
+     78.671,
+     81.209,
+     "Here's the whole idea in one picture."
+    ],
+    [
+     81.489,
+     84.092,
+     "Think of two x plus three as a machine."
+    ],
+    [
+     84.372,
+     85.652,
+     "Put in four."
+    ],
+    [
+     85.932,
+     87.596,
+     "It doubles it, to eight."
+    ],
+    [
+     87.876,
+     89.924,
+     "Then it adds three, to eleven."
+    ]
+   ],
+   "end": 89.924
+  },
+  {
+   "start": 90.674,
+   "sents": [
+    [
+     90.674,
+     92.402,
+     "Now run it backwards."
+    ],
+    [
+     92.682,
+     94.154,
+     "Start from eleven."
+    ],
+    [
+     94.434,
+     97.719,
+     "Undo the last step first: take away three, to get eight."
+    ],
+    [
+     97.999,
+     100.218,
+     "Then halve it, and you're back at four."
+    ]
+   ],
+   "end": 100.218
+  },
+  {
+   "start": 100.968,
+   "sents": [
+    [
+     100.968,
+     104.403,
+     "That bottom row is exactly how we solved the equation."
+    ],
+    [
+     104.683,
+     108.928,
+     "And written as a machine of its own, take away three then halve, it has a name."
+    ],
+    [
+     109.208,
+     110.851,
+     "It's called the inverse."
+    ],
+    [
+     111.131,
+     112.56,
+     "We'll come back to it."
+    ]
+   ],
+   "end": 112.56
+  },
+  {
+   "start": 113.86,
+   "sents": [
+    [
+     113.86,
+     115.567,
+     "Why does this matter?"
+    ],
+    [
+     115.847,
+     122.417,
+     "Every later lesson hands you a formula, and expects you to read it as a machine, and to rearrange it for the piece you need."
+    ]
+   ],
+   "end": 122.417
+  },
+  {
+   "start": 123.167,
+   "sents": [
+    [
+     123.167,
+     127.882,
+     "A volatility formula gives you sigma, the size of price swings, from prices."
+    ],
+    [
+     128.162,
+     132.877,
+     "A sizing question asks the reverse: for a target sigma, what position size?"
+    ],
+    [
+     133.157,
+     135.546,
+     "Same move: isolate the thing you want."
+    ]
+   ],
+   "end": 135.546
+  },
+  {
+   "start": 136.296,
+   "sents": [
+    [
+     136.296,
+     142.461,
+     "Curving up or curving down, on a simple graph, is the same idea as convexity in options later on."
+    ],
+    [
+     142.741,
+     146.133,
+     "Chaining machines together is how nested formulas work."
+    ],
+    [
+     146.413,
+     151.405,
+     "And running a pricing formula backwards is what implied volatility literally is."
+    ]
+   ],
+   "end": 151.405
+  },
+  {
+   "start": 152.705,
+   "sents": [
+    [
+     152.705,
+     155.457,
+     "Three moves cover almost everything you'll need."
+    ],
+    [
+     155.737,
+     157.593,
+     "The first is expanding."
+    ],
+    [
+     157.873,
+     162.951,
+     "A times the bracket b plus c means a times each thing inside: a b plus a c."
+    ]
+   ],
+   "end": 162.951
+  },
+  {
+   "start": 163.701,
+   "sents": [
+    [
+     163.701,
+     167.157,
+     "Multiplying out the bracket like that is called expanding."
+    ]
+   ],
+   "end": 167.157
+  },
+  {
+   "start": 167.907,
+   "sents": [
+    [
+     167.907,
+     171.555,
+     "The second move is factoring, the same thing read the other way."
+    ],
+    [
+     171.835,
+     175.717,
+     "You spot the common piece, a, and pull it back out in front of a bracket."
+    ]
+   ],
+   "end": 175.717
+  },
+  {
+   "start": 176.467,
+   "sents": [
+    [
+     176.467,
+     179.859,
+     "The third is rearranging, which you've just done on the scale."
+    ],
+    [
+     180.139,
+     183.702,
+     "A linear equation, with plain x, takes one or two moves."
+    ],
+    [
+     183.982,
+     189.87,
+     "A quadratic has x squared as well as x, so x appears twice, and a single division won't free it."
+    ]
+   ],
+   "end": 189.87
+  },
+  {
+   "start": 191.17,
+   "sents": [
+    [
+     191.17,
+     192.279,
+     "Your turn."
+    ],
+    [
+     192.559,
+     195.226,
+     "Here's y equals three x minus seven."
+    ],
+    [
+     195.506,
+     198.045,
+     "Rearrange it, so x is on its own."
+    ],
+    [
+     198.325,
+     200.607,
+     "Remember: undo the last step first."
+    ],
+    [
+     200.887,
+     202.573,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 202.573,
+   "ask": {
+    "q": "Rearrange y = 3x − 7 to get x on its own.",
+    "at": 202.573,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 213.323,
+   "sents": [
+    [
+     213.323,
+     216.267,
+     "The last thing done to x was take away seven."
+    ],
+    [
+     216.547,
+     218.68,
+     "So add seven to both sides."
+    ],
+    [
+     218.96,
+     221.371,
+     "y plus seven equals three x."
+    ]
+   ],
+   "end": 221.371
+  },
+  {
+   "start": 222.121,
+   "sents": [
+    [
+     222.121,
+     224.467,
+     "Then divide both sides by three."
+    ],
+    [
+     224.747,
+     227.585,
+     "x equals y plus seven, all over three."
+    ]
+   ],
+   "end": 227.585
+  },
+  {
+   "start": 228.335,
+   "sents": [
+    [
+     228.335,
+     230.063,
+     "And a good habit: check it."
+    ],
+    [
+     230.343,
+     232.903,
+     "Put that back into three x minus seven."
+    ],
+    [
+     233.183,
+     238.751,
+     "Three times the bracket over three is just y plus seven, and taking away seven leaves y."
+    ],
+    [
+     239.031,
+     240.097,
+     "It works."
+    ]
+   ],
+   "end": 240.097
+  },
+  {
+   "start": 241.397,
+   "sents": [
+    [
+     241.397,
+     243.872,
+     "Now a completely different kind of object."
+    ],
+    [
+     244.152,
+     246.605,
+     "A function is like a vending machine."
+    ],
+    [
+     246.885,
+     250.597,
+     "You press a button, and it always gives you back exactly one thing."
+    ]
+   ],
+   "end": 250.597
+  },
+  {
+   "start": 251.347,
+   "sents": [
+    [
+     251.347,
+     254.931,
+     "We write it like this: f of x equals x squared plus one."
+    ]
+   ],
+   "end": 254.931
+  },
+  {
+   "start": 255.681,
+   "sents": [
+    [
+     255.681,
+     257.943,
+     "The f is the name of the machine."
+    ],
+    [
+     258.223,
+     262.34,
+     "The x in brackets is a placeholder, whatever you're about to feed in."
+    ],
+    [
+     262.62,
+     264.924,
+     "And the right-hand side is the rule."
+    ]
+   ],
+   "end": 264.924
+  },
+  {
+   "start": 265.674,
+   "sents": [
+    [
+     265.674,
+     267.103,
+     "Feed in three."
+    ],
+    [
+     267.383,
+     269.858,
+     "Three squared is nine, plus one is ten."
+    ],
+    [
+     270.138,
+     271.951,
+     "Feed in minus one."
+    ],
+    [
+     272.231,
+     274.962,
+     "Minus one squared is one, plus one is two."
+    ]
+   ],
+   "end": 274.962
+  },
+  {
+   "start": 275.712,
+   "sents": [
+    [
+     275.712,
+     277.355,
+     "Notice the difference."
+    ],
+    [
+     277.635,
+     281.133,
+     "In an equation, x is one unknown number to find."
+    ],
+    [
+     281.413,
+     283.611,
+     "In a function, x is a slot."
+    ],
+    [
+     283.891,
+     286.387,
+     "You only get a number once you plug one in."
+    ]
+   ],
+   "end": 286.387
+  },
+  {
+   "start": 287.687,
+   "sents": [
+    [
+     287.687,
+     292.188,
+     "The rule that makes something a function is: one input, exactly one output."
+    ],
+    [
+     292.468,
+     297.204,
+     "A vending machine that sometimes gives two different snacks for the same button is broken."
+    ]
+   ],
+   "end": 297.204
+  },
+  {
+   "start": 297.954,
+   "sents": [
+    [
+     297.954,
+     299.533,
+     "So here's a test."
+    ],
+    [
+     299.813,
+     302.714,
+     "Is y squared equals x a function of x?"
+    ],
+    [
+     302.994,
+     305.341,
+     "Try feeding in x equals nine."
+    ],
+    [
+     305.621,
+     307.242,
+     "Pause and decide."
+    ]
+   ],
+   "end": 307.242,
+   "ask": {
+    "q": "Is y² = x a function of x? Try x = 9.",
+    "at": 307.242,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 315.992,
+   "sents": [
+    [
+     315.992,
+     316.845,
+     "No."
+    ],
+    [
+     317.125,
+     321.179,
+     "With x equals nine, y could be three, because three squared is nine."
+    ],
+    [
+     321.459,
+     325.747,
+     "But y could also be minus three, because minus three squared is nine too."
+    ],
+    [
+     326.027,
+     327.925,
+     "One input, two outputs."
+    ],
+    [
+     328.205,
+     329.656,
+     "That breaks the rule."
+    ]
+   ],
+   "end": 329.656
+  },
+  {
+   "start": 330.406,
+   "sents": [
+    [
+     330.406,
+     333.734,
+     "The fix is to promise to take only the positive root."
+    ],
+    [
+     334.014,
+     338.11,
+     "y equals the square root of x gives one answer for each input."
+    ],
+    [
+     338.39,
+     340.225,
+     "That's a genuine function."
+    ]
+   ],
+   "end": 340.225
+  },
+  {
+   "start": 341.525,
+   "sents": [
+    [
+     341.525,
+     342.89,
+     "Two more words."
+    ],
+    [
+     343.17,
+     346.029,
+     "The domain is what the machine is allowed to eat."
+    ],
+    [
+     346.309,
+     348.89,
+     "The range is what it can actually spit out."
+    ]
+   ],
+   "end": 348.89
+  },
+  {
+   "start": 349.64,
+   "sents": [
+    [
+     349.64,
+     351.304,
+     "Take one over x."
+    ],
+    [
+     351.584,
+     354.976,
+     "You can't divide by zero, so zero isn't allowed in."
+    ],
+    [
+     355.256,
+     357.155,
+     "Every other number is fine."
+    ],
+    [
+     357.435,
+     360.251,
+     "And the output can never be exactly zero."
+    ]
+   ],
+   "end": 360.251
+  },
+  {
+   "start": 361.001,
+   "sents": [
+    [
+     361.001,
+     362.793,
+     "The square root of x."
+    ],
+    [
+     363.073,
+     366.614,
+     "With ordinary numbers, there's no square root of a negative."
+    ],
+    [
+     366.894,
+     371.331,
+     "So the domain is zero and above, and the output is never negative either."
+    ]
+   ],
+   "end": 371.331
+  },
+  {
+   "start": 372.081,
+   "sents": [
+    [
+     372.081,
+     373.447,
+     "And x squared."
+    ],
+    [
+     373.727,
+     376.415,
+     "Squaring never breaks, so it eats every number."
+    ],
+    [
+     376.695,
+     381.111,
+     "But a square is never negative, so negative outputs are simply impossible."
+    ],
+    [
+     381.391,
+     384.804,
+     "Both limits matter before you trust a formula's output."
+    ]
+   ],
+   "end": 384.804
+  },
+  {
+   "start": 386.104,
+   "sents": [
+    [
+     386.104,
+     388.109,
+     "Now let's draw some machines."
+    ],
+    [
+     388.389,
+     392.549,
+     "The simplest kind is a straight line, y equals m x plus c."
+    ],
+    [
+     392.829,
+     397.224,
+     "Picture it as: start somewhere, then step up by the same amount every time."
+    ]
+   ],
+   "end": 397.224
+  },
+  {
+   "start": 397.974,
+   "sents": [
+    [
+     397.974,
+     400.342,
+     "c is the intercept, where you start."
+    ],
+    [
+     400.622,
+     405.635,
+     "It's the value of y when x is zero, where the line crosses the vertical axis."
+    ],
+    [
+     405.915,
+     408.667,
+     "For our machine, two x plus three, that's three."
+    ],
+    [
+     408.947,
+     411.145,
+     "You read it straight off the formula."
+    ]
+   ],
+   "end": 411.145
+  },
+  {
+   "start": 411.895,
+   "sents": [
+    [
+     411.895,
+     414.156,
+     "m is the slope, the step size."
+    ],
+    [
+     414.436,
+     417.999,
+     "It's how much y changes each time x goes up by one."
+    ],
+    [
+     418.279,
+     419.9,
+     "Rise over run."
+    ],
+    [
+     420.18,
+     422.249,
+     "Take two points on the line."
+    ],
+    [
+     422.529,
+     426.369,
+     "From x of zero to x of four, y goes from three to eleven."
+    ]
+   ],
+   "end": 426.369
+  },
+  {
+   "start": 427.119,
+   "sents": [
+    [
+     427.119,
+     429.658,
+     "That's a rise of eight over a run of four."
+    ],
+    [
+     429.938,
+     432.242,
+     "Eight divided by four is two."
+    ],
+    [
+     432.522,
+     436.021,
+     "The slope is two, and on a straight line it never changes."
+    ]
+   ],
+   "end": 436.021
+  },
+  {
+   "start": 437.321,
+   "sents": [
+    [
+     437.321,
+     440.307,
+     "What happens if the step size stops being constant?"
+    ],
+    [
+     440.587,
+     442.294,
+     "Then the graph bends."
+    ],
+    [
+     442.574,
+     449.849,
+     "A quadratic, y equals a x squared plus b x plus c, has a squared term, and its graph is a curve called a parabola."
+    ]
+   ],
+   "end": 449.849
+  },
+  {
+   "start": 450.599,
+   "sents": [
+    [
+     450.599,
+     452.647,
+     "Here's x squared over five."
+    ],
+    [
+     452.927,
+     455.188,
+     "Near the bottom it's almost flat."
+    ],
+    [
+     455.468,
+     457.324,
+     "Further out it gets steep."
+    ],
+    [
+     457.604,
+     460.015,
+     "Its slope is different at every point."
+    ],
+    [
+     460.295,
+     464.86,
+     "That's exactly what curving means, and exactly what a straight line never does."
+    ]
+   ],
+   "end": 464.86
+  },
+  {
+   "start": 465.61,
+   "sents": [
+    [
+     465.61,
+     471.903,
+     "Polynomial is the family name for formulas built from x, x squared, x cubed and so on, added together."
+    ],
+    [
+     472.183,
+     474.914,
+     "The degree is the highest power in the mix."
+    ],
+    [
+     475.194,
+     477.349,
+     "A straight line is degree one."
+    ],
+    [
+     477.629,
+     479.762,
+     "A quadratic is degree two."
+    ]
+   ],
+   "end": 479.762
+  },
+  {
+   "start": 481.062,
+   "sents": [
+    [
+     481.062,
+     483.238,
+     "Three things to read off any graph."
+    ],
+    [
+     483.518,
+     487.849,
+     "Slope: uphill is positive, downhill is negative, flat ground is zero."
+    ],
+    [
+     488.129,
+     490.539,
+     "Intercept: where it crosses the axis."
+    ],
+    [
+     490.819,
+     493.998,
+     "And the third, concavity: which way the curve bends."
+    ]
+   ],
+   "end": 493.998
+  },
+  {
+   "start": 494.748,
+   "sents": [
+    [
+     494.748,
+     498.46,
+     "If a is positive, the curve bends up like the inside of a bowl."
+    ],
+    [
+     498.74,
+     500.639,
+     "Its slope keeps increasing."
+    ],
+    [
+     500.919,
+     503.073,
+     "It would hold water if it rained."
+    ],
+    [
+     503.353,
+     505.039,
+     "That's called convex."
+    ]
+   ],
+   "end": 505.039
+  },
+  {
+   "start": 505.789,
+   "sents": [
+    [
+     505.789,
+     509.885,
+     "If a is negative, it bends down like an upside-down bowl, a dome."
+    ],
+    [
+     510.165,
+     513.322,
+     "Its slope keeps decreasing, and water rolls straight off."
+    ],
+    [
+     513.602,
+     515.33,
+     "That's called concave."
+    ]
+   ],
+   "end": 515.33
+  },
+  {
+   "start": 516.08,
+   "sents": [
+    [
+     516.08,
+     518.384,
+     "Try one without drawing anything."
+    ],
+    [
+     518.664,
+     522.675,
+     "Does y equals minus two x squared plus three curve up, or down?"
+    ],
+    [
+     522.955,
+     524.576,
+     "Pause and decide."
+    ]
+   ],
+   "end": 524.576,
+   "ask": {
+    "q": "Does y = −2x² + 3 curve up or down? How do you know without plotting?",
+    "at": 524.576,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 532.326,
+   "sents": [
+    [
+     532.326,
+     533.265,
+     "Down."
+    ],
+    [
+     533.545,
+     536.51,
+     "The number in front of x squared is minus two."
+    ],
+    [
+     536.79,
+     538.817,
+     "It's negative, so it's a dome."
+    ],
+    [
+     539.097,
+     540.761,
+     "No plotting needed."
+    ],
+    [
+     541.041,
+     543.622,
+     "The sign of a alone decides the bend."
+    ],
+    [
+     543.902,
+     549.833,
+     "Later in the course, convexity is this exact same bowl versus dome picture, in fancier clothes."
+    ]
+   ],
+   "end": 549.833
+  },
+  {
+   "start": 551.133,
+   "sents": [
+    [
+     551.133,
+     553.458,
+     "Now we can join machines together."
+    ],
+    [
+     553.738,
+     556.661,
+     "It's called composition, and it's an assembly line."
+    ],
+    [
+     556.941,
+     561.698,
+     "The input goes through one machine, and whatever comes out goes straight into the next."
+    ]
+   ],
+   "end": 561.698
+  },
+  {
+   "start": 562.448,
+   "sents": [
+    [
+     562.448,
+     565.349,
+     "Take f, which squares, and g, which adds one."
+    ],
+    [
+     565.629,
+     569.789,
+     "f of g of x means: run g first, because it's closest to x."
+    ],
+    [
+     570.069,
+     572.8,
+     "Then run f on whatever g gave back."
+    ],
+    [
+     573.08,
+     574.467,
+     "Feed in two."
+    ],
+    [
+     574.747,
+     577.627,
+     "g makes it three, and f squares that to nine."
+    ]
+   ],
+   "end": 577.627
+  },
+  {
+   "start": 578.377,
+   "sents": [
+    [
+     578.377,
+     579.998,
+     "Now swap the order."
+    ],
+    [
+     580.278,
+     582.07,
+     "g of f of two."
+    ],
+    [
+     582.35,
+     585.955,
+     "f squares two to four, and then g adds one to make five."
+    ],
+    [
+     586.235,
+     587.75,
+     "Nine and five."
+    ],
+    [
+     588.03,
+     589.587,
+     "The order matters."
+    ]
+   ],
+   "end": 589.587
+  },
+  {
+   "start": 590.337,
+   "sents": [
+    [
+     590.337,
+     591.447,
+     "Your turn."
+    ],
+    [
+     591.727,
+     594.607,
+     "Now let f square, and let g take away two."
+    ],
+    [
+     594.887,
+     598.279,
+     "Work out f of g of five, and g of f of five."
+    ],
+    [
+     598.559,
+     599.903,
+     "Are they equal?"
+    ],
+    [
+     600.183,
+     601.868,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 601.868,
+   "ask": {
+    "q": "f(x) = x², g(x) = x − 2. Compute f(g(5)) and g(f(5)). Equal?",
+    "at": 601.868,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 612.618,
+   "sents": [
+    [
+     612.618,
+     617.802,
+     "f of g of five: g takes two away from five, giving three, and f squares it to nine."
+    ],
+    [
+     618.082,
+     623.501,
+     "g of f of five: f squares five to twenty-five, and g takes two away, giving twenty-three."
+    ],
+    [
+     623.781,
+     625.573,
+     "Nine and twenty-three."
+    ],
+    [
+     625.853,
+     627.069,
+     "Not equal."
+    ],
+    [
+     627.349,
+     630.101,
+     "Always work from the innermost machine outward."
+    ]
+   ],
+   "end": 630.101
+  },
+  {
+   "start": 631.401,
+   "sents": [
+    [
+     631.401,
+     633.79,
+     "Remember the bottom row of our picture?"
+    ],
+    [
+     634.07,
+     635.542,
+     "That's the inverse."
+    ],
+    [
+     635.822,
+     641.326,
+     "The inverse of f, written f with a little minus one, is the machine that exactly undoes f."
+    ],
+    [
+     641.606,
+     646.129,
+     "If f turns four into eleven, its inverse turns eleven back into four."
+    ]
+   ],
+   "end": 646.129
+  },
+  {
+   "start": 646.879,
+   "sents": [
+    [
+     646.879,
+     649.908,
+     "Careful: that little minus one is just a label."
+    ],
+    [
+     650.188,
+     652.535,
+     "It doesn't mean one divided by f."
+    ]
+   ],
+   "end": 652.535
+  },
+  {
+   "start": 653.285,
+   "sents": [
+    [
+     653.285,
+     655.439,
+     "Here's the recipe to find one."
+    ],
+    [
+     655.719,
+     657.874,
+     "Write y equals f of x."
+    ],
+    [
+     658.154,
+     659.754,
+     "Swap x and y."
+    ],
+    [
+     660.034,
+     662.167,
+     "Then rearrange for y again."
+    ],
+    [
+     662.447,
+     665.925,
+     "For two x plus three: y equals two x plus three."
+    ],
+    [
+     666.205,
+     668.978,
+     "Swap, to get x equals two y plus three."
+    ]
+   ],
+   "end": 668.978
+  },
+  {
+   "start": 669.728,
+   "sents": [
+    [
+     669.728,
+     672.544,
+     "Now rearrange: take three away, then halve."
+    ],
+    [
+     672.824,
+     675.661,
+     "y equals x minus three, all over two."
+    ],
+    [
+     675.941,
+     678.395,
+     "Subtract three and divide by two."
+    ],
+    [
+     678.675,
+     682.536,
+     "That's exactly how you undo multiply by two, then add three."
+    ]
+   ],
+   "end": 682.536
+  },
+  {
+   "start": 683.286,
+   "sents": [
+    [
+     683.286,
+     685.547,
+     "Not every machine has an inverse."
+    ],
+    [
+     685.827,
+     688.067,
+     "Take x squared, over all numbers."
+    ],
+    [
+     688.347,
+     690.694,
+     "Two and minus two both give four."
+    ],
+    [
+     690.974,
+     695.561,
+     "So given only the output four, there's no way to know which input it came from."
+    ],
+    [
+     695.841,
+     699.425,
+     "Allow only x of zero or more, and the problem goes away."
+    ]
+   ],
+   "end": 699.425
+  },
+  {
+   "start": 700.725,
+   "sents": [
+    [
+     700.725,
+     702.474,
+     "Now a real formula."
+    ],
+    [
+     702.754,
+     708.237,
+     "If you watched the classes on time value of money, or returns and compounding, you've met this one."
+    ],
+    [
+     708.517,
+     710.885,
+     "It's the compound interest formula."
+    ]
+   ],
+   "end": 710.885
+  },
+  {
+   "start": 711.635,
+   "sents": [
+    [
+     711.635,
+     713.747,
+     "P is the money you start with."
+    ],
+    [
+     714.027,
+     716.075,
+     "r is the rate per period."
+    ],
+    [
+     716.355,
+     718.317,
+     "n is the number of periods."
+    ],
+    [
+     718.597,
+     721.947,
+     "And FV is the future value, what it grows into."
+    ]
+   ],
+   "end": 721.947
+  },
+  {
+   "start": 722.697,
+   "sents": [
+    [
+     722.697,
+     724.297,
+     "Here are the numbers."
+    ],
+    [
+     724.577,
+     731.062,
+     "$1,000 grows to $1,276.28 in five years."
+    ],
+    [
+     731.342,
+     733.625,
+     "What yearly rate does that imply?"
+    ],
+    [
+     733.905,
+     738.321,
+     "The rate is buried inside a bracket, and the bracket is raised to a power."
+    ],
+    [
+     738.601,
+     740.393,
+     "We want r on its own."
+    ]
+   ],
+   "end": 740.393
+  },
+  {
+   "start": 741.143,
+   "sents": [
+    [
+     741.143,
+     743.255,
+     "Same discipline as the scale."
+    ],
+    [
+     743.535,
+     747.14,
+     "The last thing done to the bracket was multiply by P."
+    ],
+    [
+     747.42,
+     749.319,
+     "So undo that first."
+    ],
+    [
+     749.599,
+     751.796,
+     "Divide both sides by P."
+    ],
+    [
+     752.076,
+     759.905,
+     "1,276.28 divided by 1,000 is 1.27628."
+    ],
+    [
+     760.185,
+     761.935,
+     "That's the growth factor."
+    ]
+   ],
+   "end": 761.935
+  },
+  {
+   "start": 763.235,
+   "sents": [
+    [
+     763.235,
+     765.069,
+     "Next, undo the power."
+    ],
+    [
+     765.349,
+     770.149,
+     "Raising to the power one over n is the undo button for raising to the power n."
+    ],
+    [
+     770.429,
+     772.755,
+     "It means: take the n-th root."
+    ],
+    [
+     773.035,
+     774.955,
+     "You already know one case."
+    ],
+    [
+     775.235,
+     777.432,
+     "A square root undoes squaring."
+    ]
+   ],
+   "end": 777.432
+  },
+  {
+   "start": 778.182,
+   "sents": [
+    [
+     778.182,
+     784.241,
+     "Over five years, that's the fifth root of 1.27628, which is 1.05."
+    ]
+   ],
+   "end": 784.241
+  },
+  {
+   "start": 784.991,
+   "sents": [
+    [
+     784.991,
+     787.359,
+     "Finally, take one from both sides."
+    ],
+    [
+     787.639,
+     792.14,
+     "r equals 1.05 minus one, which is 0.05."
+    ],
+    [
+     792.42,
+     794.105,
+     "Five percent a year."
+    ],
+    [
+     794.385,
+     798.353,
+     "Every move was the same thing to both sides, from the outside in."
+    ]
+   ],
+   "end": 798.353
+  },
+  {
+   "start": 799.103,
+   "sents": [
+    [
+     799.103,
+     801.087,
+     "And check it, running forwards."
+    ],
+    [
+     801.367,
+     809.069,
+     "$1,000 times 1.05 to the fifth gives $1,276.28."
+    ],
+    [
+     809.349,
+     811.098,
+     "It matches exactly."
+    ]
+   ],
+   "end": 811.098
+  },
+  {
+   "start": 811.848,
+   "sents": [
+    [
+     811.848,
+     813.192,
+     "Now try one."
+    ],
+    [
+     813.472,
+     816.139,
+     "Keep $1,000 and five years."
+    ],
+    [
+     816.419,
+     821.219,
+     "But say the money grows to $1,610.51."
+    ],
+    [
+     821.499,
+     823.376,
+     "What yearly rate is that?"
+    ],
+    [
+     823.656,
+     829.501,
+     "A hint: 1.1 multiplied by itself five times is 1.61051."
+    ],
+    [
+     829.781,
+     831.403,
+     "Pause and decide."
+    ]
+   ],
+   "end": 831.403,
+   "ask": {
+    "q": "$1,000 grows to $1,610.51 in 5 years. What yearly rate?",
+    "at": 831.403,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 841.153,
+   "sents": [
+    [
+     841.153,
+     842.454,
+     "Ten percent."
+    ],
+    [
+     842.734,
+     851.033,
+     "The growth factor is 1,610.51 over 1,000, which is 1.61051."
+    ],
+    [
+     851.313,
+     853.595,
+     "Its fifth root is 1.1."
+    ],
+    [
+     853.875,
+     857.545,
+     "Take away one, and you get 0.10, or ten percent."
+    ],
+    [
+     857.825,
+     862.817,
+     "And if the money shrank below $1,000, the same steps would give a negative rate."
+    ]
+   ],
+   "end": 862.817
+  },
+  {
+   "start": 864.117,
+   "sents": [
+    [
+     864.117,
+     865.951,
+     "Now a trading formula."
+    ],
+    [
+     866.231,
+     870.029,
+     "Leverage means a broker lets you control more than you put up."
+    ],
+    [
+     870.309,
+     875.407,
+     "Twenty to one means each dollar of your own money controls twenty dollars of position."
+    ]
+   ],
+   "end": 875.407
+  },
+  {
+   "start": 876.157,
+   "sents": [
+    [
+     876.157,
+     881.341,
+     "Position size, in units, is your equity times the leverage, divided by the price."
+    ],
+    [
+     881.621,
+     884.288,
+     "Equity is your account money, the thing we want."
+    ],
+    [
+     884.568,
+     891.459,
+     "Say you want 10,000 units of something priced at $1.20, with 20:1 leverage."
+    ],
+    [
+     891.739,
+     893.829,
+     "How much equity do you need?"
+    ],
+    [
+     894.109,
+     895.731,
+     "Pause and decide."
+    ]
+   ],
+   "end": 895.731,
+   "ask": {
+    "q": "10,000 units at $1.20 with 20:1 leverage. How much equity do you need?",
+    "at": 895.731,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 905.481,
+   "sents": [
+    [
+     905.481,
+     906.782,
+     "Rearrange."
+    ],
+    [
+     907.062,
+     911.841,
+     "Multiply both sides by the price, then divide both sides by the leverage."
+    ],
+    [
+     912.121,
+     915.129,
+     "Equity is size times price, over leverage."
+    ],
+    [
+     915.409,
+     920.486,
+     "10,000 times $1.20 is $12,000."
+    ],
+    [
+     920.766,
+     923.731,
+     "Divided by twenty, that's $600."
+    ]
+   ],
+   "end": 923.731
+  },
+  {
+   "start": 924.481,
+   "sents": [
+    [
+     924.481,
+     926.999,
+     "The other answers are the usual slips."
+    ],
+    [
+     927.279,
+     931.353,
+     "$12,000 is the full position, with no leverage at all."
+    ],
+    [
+     931.633,
+     936.753,
+     "$240,000 multiplies by the leverage instead of dividing."
+    ],
+    [
+     937.033,
+     939.572,
+     "And $500 forgets the price."
+    ]
+   ],
+   "end": 939.572
+  },
+  {
+   "start": 940.322,
+   "sents": [
+    [
+     940.322,
+     941.986,
+     "Then check it forwards."
+    ],
+    [
+     942.266,
+     949.349,
+     "$600 times twenty, divided by $1.20, gives back 10,000 units."
+    ],
+    [
+     949.629,
+     952.551,
+     "Put your answer back into the original formula."
+    ],
+    [
+     952.831,
+     954.41,
+     "That's the safe habit."
+    ]
+   ],
+   "end": 954.41
+  },
+  {
+   "start": 955.71,
+   "sents": [
+    [
+     955.71,
+     957.609,
+     "How did this reach trading?"
+    ],
+    [
+     957.889,
+     961.003,
+     "Markets quote one thing, and traders think in another."
+    ],
+    [
+     961.283,
+     963.246,
+     "A bond trades at a price."
+    ],
+    [
+     963.526,
+     967.622,
+     "But two bonds can only be compared through the yield each price implies."
+    ],
+    [
+     967.902,
+     970.739,
+     "To get it, you run the pricing formula backwards."
+    ]
+   ],
+   "end": 970.739
+  },
+  {
+   "start": 971.489,
+   "sents": [
+    [
+     971.489,
+     977.185,
+     "For options, the pricing formula arrived with Black and Scholes in 1973."
+    ],
+    [
+     977.465,
+     984.292,
+     "In 1976, Henry Latané and Richard Rendleman solved it for the volatility instead of the price."
+    ],
+    [
+     984.572,
+     988.604,
+     "That's implied volatility, and it became the way options are quoted."
+    ],
+    [
+     988.884,
+     993.684,
+     "Interbank FX options trade in vol, and the premium is worked out afterwards."
+    ]
+   ],
+   "end": 993.684
+  },
+  {
+   "start": 994.434,
+   "sents": [
+    [
+     994.434,
+     996.674,
+     "And the moves themselves are old."
+    ],
+    [
+     996.954,
+     1004.378,
+     "The word algebra comes from a handbook written in Baghdad around 820, by al-Khwarizmi, partly for trade."
+    ],
+    [
+     1004.658,
+     1007.581,
+     "Its title talks about restoring and balancing."
+    ],
+    [
+     1007.861,
+     1009.162,
+     "That's our scale."
+    ]
+   ],
+   "end": 1009.162
+  },
+  {
+   "start": 1010.462,
+   "sents": [
+    [
+     1010.462,
+     1014.409,
+     "Every pricing model, risk formula and sizing rule is a function."
+    ],
+    [
+     1014.689,
+     1017.633,
+     "A model is built to turn inputs into a price."
+    ]
+   ],
+   "end": 1017.633
+  },
+  {
+   "start": 1018.383,
+   "sents": [
+    [
+     1018.383,
+     1025.295,
+     "A trader has the price, and wants the input that would have produced it: a rate, an implied volatility, a required return."
+    ],
+    [
+     1025.575,
+     1027.431,
+     "That's an inverse problem."
+    ],
+    [
+     1027.711,
+     1033.748,
+     "Interviews test exactly this skill, because it sits underneath calibration and volatility surface building."
+    ]
+   ],
+   "end": 1033.748
+  },
+  {
+   "start": 1034.498,
+   "sents": [
+    [
+     1034.498,
+     1037.698,
+     "The other habit is reading slope and bend at a glance."
+    ],
+    [
+     1037.978,
+     1043.333,
+     "A steepening yield curve, an accelerating drawdown, a payoff that bends near a strike price."
+    ],
+    [
+     1043.613,
+     1047.303,
+     "Underneath, each one asks: is the slope rising or falling?"
+    ]
+   ],
+   "end": 1047.303
+  },
+  {
+   "start": 1048.053,
+   "sents": [
+    [
+     1048.053,
+     1053.109,
+     "Convexity, duration and gamma are this same idea, renamed for a particular job."
+    ]
+   ],
+   "end": 1053.109
+  },
+  {
+   "start": 1054.409,
+   "sents": [
+    [
+     1054.409,
+     1055.945,
+     "Four common slips."
+    ],
+    [
+     1056.225,
+     1058.956,
+     "First, doing something to only one side."
+    ],
+    [
+     1059.236,
+     1064.121,
+     "Take a term off the left and forget the right, and the equation stops being true at once."
+    ]
+   ],
+   "end": 1064.121
+  },
+  {
+   "start": 1064.871,
+   "sents": [
+    [
+     1064.871,
+     1067.858,
+     "Second, mixing up a function's name with its output."
+    ],
+    [
+     1068.138,
+     1069.738,
+     "f is the machine."
+    ],
+    [
+     1070.018,
+     1072.834,
+     "f of x is one output, for one input."
+    ]
+   ],
+   "end": 1072.834
+  },
+  {
+   "start": 1073.584,
+   "sents": [
+    [
+     1073.584,
+     1076.421,
+     "Third, assuming every function has an inverse."
+    ],
+    [
+     1076.701,
+     1080.435,
+     "x squared doesn't, unless you allow only x of zero or more."
+    ],
+    [
+     1080.715,
+     1085.109,
+     "That detail comes back whenever a later formula has a square or a square root."
+    ]
+   ],
+   "end": 1085.109
+  },
+  {
+   "start": 1085.859,
+   "sents": [
+    [
+     1085.859,
+     1088.611,
+     "And fourth, mixing up the order of composition."
+    ],
+    [
+     1088.891,
+     1092.646,
+     "f of g of x and g of f of x are usually different."
+    ],
+    [
+     1092.926,
+     1094.91,
+     "Work from the inside out."
+    ]
+   ],
+   "end": 1094.91
+  },
+  {
+   "start": 1096.21,
+   "sents": [
+    [
+     1096.21,
+     1097.959,
+     "What did our tests find?"
+    ],
+    [
+     1098.239,
+     1100.287,
+     "Nothing to test, honestly."
+    ],
+    [
+     1100.567,
+     1102.594,
+     "This lesson is a concept."
+    ],
+    [
+     1102.874,
+     1107.482,
+     "It hasn't been built or tested here as a trading idea, and it isn't a market claim."
+    ]
+   ],
+   "end": 1107.482
+  },
+  {
+   "start": 1108.232,
+   "sents": [
+    [
+     1108.232,
+     1109.619,
+     "It's the toolkit."
+    ],
+    [
+     1109.899,
+     1115.68,
+     "Every yield, implied volatility and position size you'll read is a formula run backwards."
+    ],
+    [
+     1115.96,
+     1122.232,
+     "Cases with roots and powers, like the compound interest one, are worth practising now, before formulas get longer."
+    ]
+   ],
+   "end": 1122.232
+  },
+  {
+   "start": 1123.532,
+   "sents": [
+    [
+     1123.532,
+     1124.748,
+     "Let's recap."
+    ],
+    [
+     1125.028,
+     1127.289,
+     "An equation is a level scale."
+    ],
+    [
+     1127.569,
+     1131.324,
+     "Do the same thing to both sides, and undo the last step first."
+    ]
+   ],
+   "end": 1131.324
+  },
+  {
+   "start": 1132.074,
+   "sents": [
+    [
+     1132.074,
+     1135.935,
+     "A function is a machine: one input, exactly one output."
+    ],
+    [
+     1136.215,
+     1139.479,
+     "It has a domain it can eat and a range it can give."
+    ],
+    [
+     1139.759,
+     1143.727,
+     "A straight line has a constant slope, and a curve's slope changes."
+    ],
+    [
+     1144.007,
+     1146.845,
+     "Bowl or dome is the seed of convexity."
+    ]
+   ],
+   "end": 1146.845
+  },
+  {
+   "start": 1147.595,
+   "sents": [
+    [
+     1147.595,
+     1150.368,
+     "Machines chain together, and the order matters."
+    ],
+    [
+     1150.648,
+     1154.467,
+     "An inverse runs a machine backwards, which is just rearranging."
+    ],
+    [
+     1154.747,
+     1159.099,
+     "That's how a price becomes a rate, a yield or an implied volatility."
+    ]
+   ],
+   "end": 1159.099
+  },
+  {
+   "start": 1159.849,
+   "sents": [
+    [
+     1159.849,
+     1164.777,
+     "The full lesson has the live slope chart, a rate calculator and more practice rounds."
+    ],
+    [
+     1165.057,
+     1166.486,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1166.486
+  }
+ ]
+}
