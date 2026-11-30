@@ -475,6 +475,12 @@
    "md5": "4d1c8d74ca89dc513bb165223bb2a496",
    "timing": "bae41dad"
   },
+  "institutional-dupire-local-vol": {
+   "bytes": 6236237,
+   "sha256": "6a25f33263503534adc933acc5279991cffc6e4de1b64ade466af91249e41706",
+   "md5": "9e97f1f9e98d83577cb8a1b5476db3ec",
+   "timing": "53ba2a4a"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",

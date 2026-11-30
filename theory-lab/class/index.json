@@ -584,7 +584,7 @@
   {
    "slug": "institutional-dupire-local-vol",
    "title": "Dupire's local volatility, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "Volatility as a lookup table instead of a second random shock: read it straight off today's call prices with Dupire's formula, check it recovers a known 20%, and see why it fits today exactly but is too flat about tomorrow. No maths background needed.",
    "lesson": "lessons/institutional-dupire-local-vol.html"
   },
