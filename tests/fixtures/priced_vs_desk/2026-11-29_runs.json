@@ -1,0 +1,225 @@
+{
+ "note": "Production desk runs captured 2026-11-29 (GET /api/desk-run, and ?date=2026-11-20 for the week-earlier bias), trimmed to the fields js/terminal/pricedVsDeskCore.js reads. Pricing comes from tests/fixtures/cb_pricing/2026-11-29_inputs.json. Fixture for js/terminal/pricedVsDesk.test.mjs.",
+ "run": {
+  "date": "2026-11-27",
+  "head": {
+   "ok": true,
+   "book": {
+    "currencies": {
+     "USD": {
+      "bias": 2,
+      "why": "Fed priced to hike (72.5% by 2027-12), 275bp rate lead and +1.05% real yield, and global-read 0.82 with 2/2 agreement (currency ruling, fed-path, policy-rates)."
+     },
+     "EUR": {
+      "bias": -1,
+      "why": "275bp spread against, real yield -0.59 (z -2.56), confidence -14.5; the 1st-percentile crowded short is a TESTED NULL, not an edge (currency ruling)."
+     },
+     "GBP": {
+      "bias": -1,
+      "why": "Confidence -17.75, -33bn external deficit, BoE hike not translating (gap-FX corr 0.10), but cheap rate-diff z -0.35 keeps it low conviction (currency ruling)."
+     },
+     "JPY": {
+      "bias": -1,
+      "why": "277bp spread to a hiking Fed, worst econ-surprise -0.25, havens failing and JPY not catching a bid; 2y gap narrowing is the counter (currency ruling)."
+     },
+     "AUD": {
+      "bias": -1,
+      "why": "Macro rank bottom -0.14, China CLI 97.41 contracting, 2y -36.5bp/20d and gap-FX corr only 0.28 (currency ruling, yields_curve)."
+     },
+     "NZD": {
+      "bias": -1,
+      "why": "No RBNZ read, 125bp gap to a hiking Fed, China headwind, 57.4% retail long (currency ruling, oanda-book); a carry proxy, not an NZD edge."
+     },
+     "CAD": {
+      "bias": -1,
+      "why": "Only G10 with both negative macro flags (econ-surprise -0.23, econ-trend -1) and a 227bp cheap differential caps it (currency ruling)."
+     },
+     "CHF": {
+      "bias": 0,
+      "why": "91st-percentile crowded haven long (a weaken tell) offsets the worst carry in the set (real yield -1.08, z -3.6) — genuinely balanced (currency ruling)."
+     }
+    }
+   }
+  },
+  "debate": {
+   "currency": {
+    "view": {
+     "currencies": {
+      "USD": {
+       "bias": 2,
+       "conviction": "high",
+       "why": "Strengthen wins: the Fed is priced to hike not cut with 72.5% hike probability by 2027-12 (fed-path 2026-11-24) and speech-drift +0.16, while the 4.00% policy rate gives a 275bp spread to EUR and 277bp to JPY and a real-yield lead of +1.05% over EUR -0.59 and CHF -1.08 (policy-rates, real-yield). The ruling's global-read score 0.82 with 2/2 agreement confirms the dollar is the vehicle for the risk-off, and the Weaken side itself concedes it cannot call the dollar down.",
+       "flip": "Rate-diff z 2.70 already prices the lead; a softening US CPI that deflates the inflation block (CPI 0.64, PPI 0.94) or a hawkish repricing of EUR/JPY narrowing the differential would take this to 0."
+      },
+      "EUR": {
+       "bias": -1,
+       "conviction": "medium",
+       "why": "Weaken wins: the 275bp spread against the euro with the ECB holding after a cut while the Fed is priced to hike, real yield -0.59 (z -2.56), consumer confidence -14.5 (z -1.33) and econ-surprise -0.08 all run against. The Strengthen side's only real support is the 1st-percentile crowded short (cot-state EURUSD), which is a TESTED NULL cot-crowding-p6 direction and a hypothesis rather than a trade, and yields are flagged decoupled (yield-coupling regime corr 0.11).",
+       "flip": "A positioning squeeze as specs cover the 1st-percentile short would take it to 0; a clear ECB hawkish turn or a sharp narrowing of the real-yield gap would flip it to +1."
+      },
+      "GBP": {
+       "bias": -1,
+       "conviction": "low",
+       "why": "Weaken edges it: consumer confidence -17.75 (z -1.62), external balance -0.83 with a -33bn deficit and a 2.03% 20-day decline with only 0.10 gap-FX correlation, so the BoE's 4.00% hike (hawkishScore 0.55) gives no carry edge and has not worked. The rate-diff z -0.35 is cheap and the +21.9bp 5y gap is a real counter, so low conviction.",
+       "flip": "A sustained gilt-front-end advantage translating into GBP strength (gap-FX correlation rising) or a sharp risk-on improvement would take it to 0."
+      },
+      "JPY": {
+       "bias": -1,
+       "conviction": "medium",
+       "why": "Weaken wins narrowly: a 277bp policy spread to the Fed with the Fed priced to hike (policy-rates, fed-path), econ-surprise -0.25 the worst in the panel, and the ruling's explicit 'havens failing, JPY not catching a bid'. The Strengthen side's case (rate-diff z 2.84 rich, 2y gap narrowing 7.1bp with 0.48 gap-FX coupling, macro rank +0.22) is real but too slow to offset the carry drag.",
+       "flip": "A faster JPY 2y gap narrowing or BoJ hawkish read would flip it to 0; a clean risk-off haven bid would flip it to +1."
+      },
+      "AUD": {
+       "bias": -1,
+       "conviction": "medium",
+       "why": "Weaken wins: macro rank is bottom at -0.14 with domestic demand -0.82 the weakest block in the panel, consumer confidence -20 (z -2.05), China's CLI 97.41 contracting, and the 2y has fallen 36.5bp in 20 days to 4.586% so the carry cushion is shrinking. The Strengthen side's 4.85% carry and hawkish RBA (score 0.65) are real but gap-FX correlation of only 0.28 means the rate story has not translated into price.",
+       "flip": "China CLI turning up or a clear stabilization in AUD 2y yields would take it to 0; a sharp risk-on reversal would make it +1."
+      },
+      "NZD": {
+       "bias": -1,
+       "conviction": "medium",
+       "why": "Weaken wins: no RBNZ tone read exists (rbnz/latest empty), so NZD cannot earn a hawkish repricing, the 125bp gap to the Fed is against it with the Fed priced to hike, China's CLI 97.41 is a direct headwind, and the retail book is 57.4% long NZD (oanda-book), a seller base into risk-off. The Strengthen side's econ-surprise +0.19 and external surplus are mild and do not offset.",
+       "flip": "A fresh RBNZ hawkish statement or a China CLI recovery would take it to 0; an AUD/NZD cross squeeze or a risk-on reversal would make it +1."
+      },
+      "CAD": {
+       "bias": -1,
+       "conviction": "medium",
+       "why": "Weaken wins: the 227bp cheap differential to the Fed caps the level even as the BoC hiked to 2.50% (boc/latest), and CAD carries both negative macro flags (econ-surprise -0.23, econ-trend -1), the only G10 with both. The Strengthen side's best-in-class external balance (+0.40) and hawkish BoC are real but the yield-spread plan shows USDCAD z 0.465, no live signal for the gap to close.",
+       "flip": "A clear oil terms-of-trade support or a sustained narrowing of the CAD-US spread would take it to 0; a further hawkish BoC surprise or USDCAD breaking down would make it +1."
+      },
+      "CHF": {
+       "bias": 0,
+       "conviction": "low",
+       "why": "Genuinely balanced: CHF carries the only persistent haven bid (91st-percentile crowded long, share +15.6%, still adding, cot-state USDCHF) but that is a weaken tell into a firm-dollar risk-off tape, and the carry case is the worst in the set (real yield -1.08, z -3.6; external balance -1.0; SNB 0.00%) with the hawkish read 750.7h stale. The crowding and the negative carry offset each other, so no bias.",
+       "flip": "A clean broadening of the crowded long (specs covering from the 91st percentile) or a fresh SNB signal would push it to -1; a haven bid returning with the dollar rolling over would push it to +1."
+      }
+     }
+    }
+   }
+  },
+  "analysts": {
+   "rates_cb": {
+    "report": {
+     "headline": "The Fed path prices roughly 50 bp of hikes by mid-2027 and Fed speakers lean hawkish (drift +0.16), while the ECB and BoE are on hold/hiking into energy shocks — a hawkish Fed repricing that supports USD but has not narrowed the wide US rate lead in any hurry.",
+     "points": [
+      {
+       "claim": "The Fed is priced to hike, not cut: the 3-month-rate window for 2026-12-16 puts 97.9% weight on moves above 400bp (mean 428bp), and by 2027-12-15 the mean is 452bp with 72.5% hike probability versus 21.6% cut. That is a high-for-longer Fed, USD-positive versus all eight.",
+       "evidence": "fed-path (as of 2026-11-24, 3 days old)",
+       "impact": {
+        "USD": 1,
+        "RISK": -1
+       }
+      },
+      {
+       "claim": "US policy rate sits at 4.00% (upper bound) against EUR 2.50%, CAD 2.50%, NZD 2.75%, CHF 0.00% and JPY 1.227% — a 275bp spread to the euro and 277bp to the yen. The differential is wide and, with the Fed priced to hike while the ECB just held after a cut, not closing; that is rate support for USD versus EUR, JPY, CHF, NZD and CAD.",
+       "evidence": "policy-rates, carry-vol, rate-diff",
+       "impact": {
+        "USD": 1,
+        "EUR": -1,
+        "JPY": -1,
+        "CHF": -1,
+        "NZD": -1,
+        "CAD": -1
+       }
+      },
+      {
+       "claim": "Fed speakers sound more hawkish than the October statement: weighted drift +0.16 across six speeches, with Cook (2026-11-20, voter, score 0.75, delta +0.4) flagging persistent 3%-plus inflation and warning against waiting, and Barr (2026-11-18, voter, score 0.6) expecting further rate hikes. Statement itself carried two dissents for an immediate 25bp hike.",
+       "evidence": "speech-drift (Fed), fomc/latest (2026-10-28, 242.5h old)",
+       "impact": {
+        "USD": 1,
+        "RISK": -1
+       }
+      },
+      {
+       "claim": "The rate-diff z-scores show USD (z 2.70, score 1) and JPY (z 2.84, score 1) at the rich end of their own five-year distributions, with GBP (z -0.35) and CAD (z -0.79) at the cheap end. Positioning in the wide differentials is stretched even where the level is not narrowing; USD and JPY carry the crowding risk, GBP and CAD the most room to catch up.",
+       "evidence": "rate-diff (0.2h old)",
+       "impact": {
+        "USD": 0,
+        "JPY": 0,
+        "GBP": 1,
+        "CAD": 1
+       }
+      },
+      {
+       "claim": "Canada is hiking: the BoC raised to 2.50% from 2.25% (2026-10-28) on an oil shock ~US$35/bbl above its July assumption, hawkishScore 0.75, with world-rates showing CAD change3m +0.25 and change12m +0.25. A fresh hawkish turn against a Fed priced to hike too, but Canada is tightening now — CAD rate support is positive but capped by its still-cheap differential to USD (227bp).",
+       "evidence": "boc/latest (395.8h old), world-rates",
+       "impact": {
+        "CAD": 1
+       }
+      },
+      {
+       "claim": "BoE hiked to 4.00% on an 8-1 vote (2026-11-05), hawkishScore 0.55, with CPI heading to around 5% by mid-2027 — a hawkish tilt with a deliberately capped path ('not on a pre-set path'). GBP 4.00% against USD 4.00% is a flat differential that is neither narrowing nor widening; rate support is neutral to mildly positive from the direction of travel.",
+       "evidence": "boe/latest (125.4h old), policy-rates",
+       "impact": {
+        "GBP": 1
+       }
+      },
+      {
+       "claim": "The rate-diff screen shows AUD (z 2.01, score 0.8) as the highest-yielding liquid rate in the set at 4.85%, with RBA minutes (2026-11-03) hawkish at 0.65 and inflation above 3% until late 2027. AUD carry is the strongest in carry-vol (AUDUSD +0.85, ratio 0.11) — a wide and not-closing differential that supports AUD, though the crowding read tempers it.",
+       "evidence": "rba/latest (244.8h old), rate-diff, carry-vol",
+       "impact": {
+        "AUD": 1
+       }
+      },
+      {
+       "claim": "The rates regime is 'strong-together' — 20-day corr between US 2y and Nasdaq 0.48, beta 0.175%/bp — so rates moves and risk appetite are moving in the same direction, not opposed. Context: this is a same-bar co-movement, not a lead (rate-diff-nq-leadlag, rates-spread-asset-lead both null), so it does not justify a follow-through trade on USD or NQ.",
+       "evidence": "rates-regime (0.2h old)",
+       "impact": {
+        "RISK": 1
+       }
+      }
+     ],
+     "gaps": [
+      "rbnz/latest: empty — no RBNZ statement analysis exists, so NZD has no hawkish/dovish read beyond the headline-only decision feed (OCR held 2.75%, 2026-10-28); the rate is in policy-rates but the tone is missing.",
+      "snb/latest: 750.7h old (meeting 2026-09-24) — the read is dated; the 'hawkish tilt, CHF-supportive' inference is over a month stale and cannot be treated as a current signal.",
+      "fed-speakers: only the calendar, not text — the speaker tone comes from speech-drift, and the calendar itself is undated in the feed; the next FOMC (2026-12-09) is the only dated Fed event.",
+      "rate-diff: two of the eight currencies carry October-dated inputs (USD, EUR, JPY, AUD, CHF, CAD, NZD latestDate 2026-10-01; GBP 2026-11-01), so the z-scores lag the current policy stance.",
+      "world-rates NO/SE: the feed was cut before the Norway and Sweden rows, so the Norges Bank and Riksbank cycle points (prereg A13) could not be read today — no EURNOK/USDNOK/EURSEK/USDSEK impact is given."
+     ]
+    }
+   }
+  }
+ },
+ "prev": {
+  "date": "2026-11-20",
+  "head": {
+   "ok": true,
+   "book": {
+    "currencies": {
+     "USD": {
+      "bias": 2,
+      "why": "Widest rate edge (rate-diff z +2.7, real 10y +1.05% vs EUR -0.59%), 3.7 hikes priced and a 19-month high (events_news/event-day frontEnds, rates_cb/rate-diff), inside a risk_off ruling."
+     },
+     "EUR": {
+      "bias": -1,
+      "why": "Policy 2.50% vs USD 4.00%, DE-US 2y gap -166bp and narrowing, real 10y -0.59% z -2.56 (yields_curve/global-yields, real-yield); the spread catch-up is a tested null (spread-episodes-eurusd)."
+     },
+     "GBP": {
+      "bias": 0,
+      "why": "BoE hiked to 4.00% and gilt 5.37% against the worst external balance and rate-diff z -0.40 — genuinely offsetting forces (rates_cb/boe/latest, macro_economy)."
+     },
+     "JPY": {
+      "bias": 1,
+      "why": "Haven bid plus BoJ hike dissent and REER 66.81 z -1.65 cheap (rates_cb/boj/latest, macro_economy/fair-value), tempered by the ~277bp carry gap that still pays against the yen."
+     },
+     "AUD": {
+      "bias": -1,
+      "why": "RBA hawkishness already priced (AU-US 2y gap +1bp, narrowing -9.4bp/20d) and Australia the macro weak link (consumer confidence z -2.05, CLI in contraction) inside a risk_off tape (macro_economy, yields_curve)."
+     },
+     "NZD": {
+      "bias": -1,
+      "why": "Weaker of two weak legs on thin evidence — no RBNZ analysis (rates_cb/rbnz empty) — and in the trend-basket-down list (global_market/macro-regime-fx)."
+     },
+     "CAD": {
+      "bias": 0,
+      "why": "Hawkish BoC hike to 2.50% citing oil against the weakest rate-diff z -0.79 and -150bp CA-US 2y gap — balanced (rates_cb/boc/latest, yields_curve)."
+     },
+     "CHF": {
+      "bias": -1,
+      "why": "~480bp zero-policy gap and real 10y -1.08% are a strong pure-weaken case, but the risk_off haven bid is live, so only -1 medium (rates_cb/snb/latest, yields_curve/real-yield)."
+     }
+    }
+   }
+  }
+ }
+}

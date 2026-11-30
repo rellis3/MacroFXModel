@@ -54,7 +54,7 @@ export function universe() {
     const b = n.slice(0, 3), q = n.slice(3);
     out.push({ id: n, label: label6(n), group: 'fx', unit: 'pct', ccys: [b, q], news: [TITLE_RX[b], TITLE_RX[q]].filter(Boolean), rates: [YIELD_OF[b] ? [b, 'y2', 1] : null, YIELD_OF[q] ? [q, 'y2', -1] : null].filter(Boolean) });
   }
-  for (const n of ['GOLD', 'SILVER']) out.push({ id: n, label: COMMOD[n], group: 'metal', unit: 'pct', ccys: ['USD'], news: [TITLE_RX.GOLD, TITLE_RX.USD], rates: [['USD', 'y10', -1]] });
+  for (const n of ['GOLD', 'SILVER']) out.push({ id: n, label: COMMOD[n], group: 'metal', unit: 'pct', ccys: ['USD'], news: [n === 'SILVER' ? /\b(silver|XAG|precious)\b/i : TITLE_RX.GOLD, TITLE_RX.USD], rates: [['USD', 'y10', -1]] });
   for (const n of ['WTI', 'BRENT']) out.push({ id: n, label: COMMOD[n], group: 'energy', unit: 'pct', ccys: ['USD'], ecoRx: OIL_RX, news: [TITLE_RX.OIL], rates: [] });
   for (const [n, label] of EQUITY) { const h = IDX_HOME[n]; out.push({ id: n, label, group: 'index', unit: 'pct', ccys: [h], news: [IDX_RX[h], TITLE_RX[h]].filter(Boolean), rates: YIELD_OF[h] ? [[h, 'y10', 0]] : [] }); }
   for (const [ccy, country, , t2, t10] of YIELDS) for (const [k, t, other] of [['y2', t2, 'y10'], ['y10', t10, 'y2']]) out.push({ id: `${ccy}${t}`, label: `${country} ${t}`, group: 'yield', unit: 'bp', yield: [ccy, k], ccys: [ccy], news: [TITLE_RX[ccy]].filter(Boolean), rates: [[ccy, other, 1]] });
@@ -197,9 +197,24 @@ export function candidateCauses({ eco = [], news = [], speeches = [] } = {}, ses
   }
   return { causes: out, held };
 }
+/** The G10 currency a headline names first (its subject), or null. */
+export function leadCcy(title) {
+  let best = null, at = Infinity;
+  for (const k of ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF']) { const m = TITLE_RX[k]?.exec(String(title ?? '')); if (m && m.index < at) { at = m.index; best = k; } }
+  return best;
+}
 /** Does a cause bear on this market? (currency / country, and for news the title) */
 export function causeFits(c, m) {
-  if (c.kind === 'news') return (m.news ?? []).some(rx => rx.test(c.title));
+  if (c.kind === 'news') {
+    if (!(m.news ?? []).some(rx => rx.test(c.title))) return false;
+    // a story led by another currency is about that currency: "Australian Dollar edges higher ... hawkish Fed backdrop" is an AUD story, not a
+    // gold or EUR/USD cause, though it names the Fed. The subject is the G10 currency named first in the title.
+    if (m.group === 'fx' || m.group === 'metal') {
+      const metal = m.group === 'metal' && (m.news?.[0]?.test(c.title) ?? false);
+      if (!metal) { const lead = leadCcy(c.title); if (lead && !m.ccys.includes(lead)) return false; }
+    }
+    return true;
+  }
   if (!m.ccys.includes(c.ccy)) return false;
   if (m.ecoRx && c.kind === 'release') return m.ecoRx.test(c.event ?? '');
   if (c.kind === 'release' && OIL_RX.test(c.event ?? '')) return false;   // an oil inventory print is an oil cause, not a dollar one

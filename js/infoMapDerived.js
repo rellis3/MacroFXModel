@@ -1213,6 +1213,7 @@ export const DERIVED = {
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/humanDrivers.js",
      "js/terminal/jarvisViewRatePaths.js",
+     "js/terminal/pricedVsDeskCore.js",
      "js/terminal/ratePathsCore.js",
      "js/terminal/ratesBoardView.js",
      "js/terminal/terminalTabs.js"
@@ -1257,6 +1258,11 @@ export const DERIVED = {
      "route": "/api/cb-pricing",
      "exists": true,
      "pack": null
+    },
+    {
+     "route": "/api/priced-vs-desk",
+     "exists": true,
+     "pack": null
     }
    ],
    "modules": [
@@ -1266,6 +1272,14 @@ export const DERIVED = {
     },
     {
      "file": "js/terminal/cbPricingCore.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/pricedVsDeskCore.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/pricedVsDeskView.js",
      "exists": true
     }
    ],
@@ -1283,7 +1297,10 @@ export const DERIVED = {
      "js/terminal/jarvisViewRatePaths.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/pricedVsDeskCore.js",
+     "js/terminal/pricedVsDeskView.js",
      "js/terminal/ratePathsCore.js",
+     "js/terminal/tabRegistry.js",
      "js/terminal/terminalTabs.js"
     ],
     "today": [],
@@ -3290,6 +3307,11 @@ export const DERIVED = {
      "route": "/api/eco-grid",
      "exists": true,
      "pack": null
+    },
+    {
+     "route": "/api/event-moves",
+     "exists": true,
+     "pack": null
     }
    ],
    "modules": [
@@ -3299,6 +3321,14 @@ export const DERIVED = {
     },
     {
      "file": "js/terminal/ecoGridView.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/eventMovesCore.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/eventMovesView.js",
      "exists": true
     }
    ],
@@ -3311,6 +3341,8 @@ export const DERIVED = {
      "js/terminal/dayAheadCore.js",
      "js/terminal/ecoGridCore.js",
      "js/terminal/ecoGridView.js",
+     "js/terminal/eventMovesCore.js",
+     "js/terminal/eventMovesView.js",
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewDayAhead.js",
      "js/terminal/monitorView.js",
@@ -3403,6 +3435,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/eveningCore.js",
+     "js/terminal/eventMovesCore.js",
      "js/terminal/eventReplay.js",
      "js/terminal/jarvisViewDayAhead.js",
      "js/terminal/jarvisViewShockwave.js",
@@ -4085,6 +4118,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/broadcastPanels.js",
      "js/terminal/dataAge.js",
+     "js/terminal/eventMovesCore.js",
      "js/terminal/jarvisSkewCore.js",
      "js/terminal/jarvisViewSkew.js",
      "js/terminal/macroSubtabs.js",
@@ -4647,6 +4681,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ecoGridView.js",
+     "js/terminal/eventMovesView.js",
      "js/terminal/fxPerfCore.js",
      "js/terminal/fxPerfView.js",
      "js/terminal/movedWhyCore.js",
