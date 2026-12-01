@@ -1305,7 +1305,7 @@
   {
    "slug": "wavelets-time-frequency",
    "title": "Wavelets and time-frequency analysis, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Why a periodogram can't say when, how a short sliding, stretching ripple adds the timing back, and a hand-worked Haar example that pins a shock to its exact day. No maths background needed.",
    "lesson": "lessons/wavelets-time-frequency.html"
   },

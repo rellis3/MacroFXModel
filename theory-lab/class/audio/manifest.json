@@ -1051,6 +1051,24 @@
    "md5": "b2bfbb962b819f4f0906669778869431",
    "timing": "ad9ce7af"
   },
+  "transfer-entropy-causality": {
+   "bytes": 5938105,
+   "sha256": "98b093fee2c75594a6a810eadb4addb43d48ec2f67d4c1dc9be9963247d85b82",
+   "md5": "a80cc9db4e2d6a03acafc0de7c1cca80",
+   "timing": "46000d9e"
+  },
+  "trend-cycle-filters": {
+   "bytes": 7061874,
+   "sha256": "7f50ec8cd1e8dee133d88100cc68b196748421c46797d465015593dc76e5bee3",
+   "md5": "8e88fc7ffa0ec61e0ba04eaddc56bc05",
+   "timing": "4c53a2fe"
+  },
+  "variance-risk-premium": {
+   "bytes": 7398144,
+   "sha256": "d2298158b9f98d4131668669742398492e9ccedfe2015d70aed359ad38d0cccf",
+   "md5": "7fb2db037676f7e5e8820a35cd93c705",
+   "timing": "9a642ab0"
+  },
   "vega-volatility-surface": {
    "bytes": 1924243,
    "sha256": "7fed86b25ec23d2a220ae50a4b48910f36b729f3c0623a34f5ddb106dcb30c72",
@@ -1063,11 +1081,23 @@
    "md5": "6a3c6f3abe616cf7c27b364a994b0297",
    "timing": "bb436b55"
   },
+  "vpin-order-flow-toxicity": {
+   "bytes": 7146421,
+   "sha256": "8d379afc4fcdad31f86234798a34321ce09bee944b32c27ab67b68c94626d369",
+   "md5": "68f861cbdcfd1a37391f9410a1eaf649",
+   "timing": "c5e48162"
+  },
   "walk-forward-purged-cv": {
    "bytes": 7003502,
    "sha256": "83bc4278bb9ff22d956821c1b6eef19344cfd10eb0bcd158cd7ff5569db38178",
    "md5": "227dcfddfaf772858ef3d924e6c5985a",
    "timing": "6d902a1e"
+  },
+  "wavelets-time-frequency": {
+   "bytes": 6579825,
+   "sha256": "fcffc6ad506d26d15a1fed7bef31901b1059ac706aa2f562be07b22a166534b0",
+   "md5": "42c1949ba8995d119559bd6a68bdb7f9",
+   "timing": "0a374bf5"
   },
   "yield-curve-growth-expectations": {
    "bytes": 6972131,

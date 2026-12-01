@@ -1,0 +1,2028 @@
+{
+ "slug": "wavelets-time-frequency",
+ "hash": "0a374bf5",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1121.585,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.285,
+     "Let's start with a song."
+    ],
+    [
+     4.565,
+     7.275,
+     "Imagine two descriptions of the same song."
+    ],
+    [
+     7.555,
+     13.315,
+     "The first is a list of every note that appears anywhere in it, and how loud each one is on average."
+    ]
+   ],
+   "end": 13.315
+  },
+  {
+   "start": 14.065,
+   "sents": [
+    [
+     14.065,
+     15.345,
+     "That's useful."
+    ],
+    [
+     15.625,
+     19.742,
+     "But you can't tell the verse from the chorus, or which note opens the bridge."
+    ]
+   ],
+   "end": 19.742
+  },
+  {
+   "start": 20.492,
+   "sents": [
+    [
+     20.492,
+     22.433,
+     "The second is sheet music."
+    ],
+    [
+     22.713,
+     24.996,
+     "The same notes, but placed in time."
+    ],
+    [
+     25.276,
+     27.452,
+     "When each one plays, and for how long."
+    ]
+   ],
+   "end": 27.452
+  },
+  {
+   "start": 28.202,
+   "sents": [
+    [
+     28.202,
+     31.466,
+     "The Fourier transform from the last class is the list."
+    ],
+    [
+     31.746,
+     34.327,
+     "Wavelets are much closer to the sheet music."
+    ],
+    [
+     34.607,
+     37.423,
+     "They answer which frequencies, and roughly when."
+    ]
+   ],
+   "end": 37.423
+  },
+  {
+   "start": 38.723,
+   "sents": [
+    [
+     38.723,
+     40.771,
+     "Here's the problem in pictures."
+    ],
+    [
+     41.051,
+     43.675,
+     "Series A wiggles fast for its first half."
+    ],
+    [
+     43.955,
+     46.409,
+     "Then it wiggles slowly for its second half."
+    ]
+   ],
+   "end": 46.409
+  },
+  {
+   "start": 47.159,
+   "sents": [
+    [
+     47.159,
+     53.196,
+     "Series B carries both rhythms the whole way through, mixed together, with the same total amount of swing."
+    ]
+   ],
+   "end": 53.196
+  },
+  {
+   "start": 53.946,
+   "sents": [
+    [
+     53.946,
+     58.959,
+     "Recall the periodogram, the bar chart of how much of each cycle a series contains."
+    ],
+    [
+     59.239,
+     61.863,
+     "It's computed once, over the whole sample."
+    ],
+    [
+     62.143,
+     65.066,
+     "Will these two series give different periodograms?"
+    ],
+    [
+     65.346,
+     66.967,
+     "Pause and decide."
+    ]
+   ],
+   "end": 66.967,
+   "ask": {
+    "q": "Will series A and series B have different periodograms?",
+    "at": 66.967,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 75.717,
+   "sents": [
+    [
+     75.717,
+     76.571,
+     "No."
+    ],
+    [
+     76.851,
+     78.771,
+     "Almost exactly the same."
+    ],
+    [
+     79.051,
+     82.976,
+     "Each puts half its energy in the fast cycle and half in the slow one."
+    ]
+   ],
+   "end": 82.976
+  },
+  {
+   "start": 83.726,
+   "sents": [
+    [
+     83.726,
+     88.227,
+     "The periodogram mixes every time point together before it looks at frequency."
+    ],
+    [
+     88.507,
+     91.473,
+     "So it can't tell always present from present somewhere."
+    ]
+   ],
+   "end": 91.473
+  },
+  {
+   "start": 92.773,
+   "sents": [
+    [
+     92.773,
+     95.333,
+     "That's a serious blind spot for markets."
+    ],
+    [
+     95.613,
+     101.266,
+     "Financial series are rarely stationary, meaning they don't keep behaving the same way over time."
+    ]
+   ],
+   "end": 101.266
+  },
+  {
+   "start": 102.016,
+   "sents": [
+    [
+     102.016,
+     104.149,
+     "Volatility regimes shift."
+    ],
+    [
+     104.429,
+     107.181,
+     "A dominant cycle can lengthen or shorten."
+    ]
+   ],
+   "end": 107.181
+  },
+  {
+   "start": 107.931,
+   "sents": [
+    [
+     107.931,
+     111.942,
+     "And a change in market structure can alter a series partway through."
+    ],
+    [
+     112.222,
+     116.105,
+     "A new venue, a new tick size, a central bank regime shift."
+    ]
+   ],
+   "end": 116.105
+  },
+  {
+   "start": 116.855,
+   "sents": [
+    [
+     116.855,
+     120.396,
+     "Wavelets exist to answer which frequencies, and roughly when."
+    ],
+    [
+     120.676,
+     123.705,
+     "That's the one sentence this whole class unpacks."
+    ]
+   ],
+   "end": 123.705
+  },
+  {
+   "start": 125.005,
+   "sents": [
+    [
+     125.005,
+     130.339,
+     "A day trader and a pension fund can see different relationships between the same two markets."
+    ],
+    [
+     130.619,
+     135.227,
+     "Yet one correlation or beta number averages every horizon together."
+    ]
+   ],
+   "end": 135.227
+  },
+  {
+   "start": 135.977,
+   "sents": [
+    [
+     135.977,
+     143.038,
+     "Wavelets came from 1980s signal processing, and reached economics in the 1990s."
+    ]
+   ],
+   "end": 143.038
+  },
+  {
+   "start": 143.788,
+   "sents": [
+    [
+     143.788,
+     151.553,
+     "In 1998 James Ramsey and Camille Lampart split money and income, and consumption and income, by timescale."
+    ],
+    [
+     151.833,
+     155.097,
+     "The relationships differed markedly across horizons."
+    ]
+   ],
+   "end": 155.097
+  },
+  {
+   "start": 155.847,
+   "sents": [
+    [
+     155.847,
+     160.882,
+     "In 2002 Gençay, Selçuk and Whitcher brought the toolkit to finance."
+    ],
+    [
+     161.162,
+     166.815,
+     "Their later work estimated betas scale by scale, and found risk that depends on the horizon."
+    ]
+   ],
+   "end": 166.815
+  },
+  {
+   "start": 167.565,
+   "sents": [
+    [
+     167.565,
+     175.544,
+     "On a desk, that means correlation and beta by horizon, denoising a series before estimation, and long memory one scale at a time."
+    ]
+   ],
+   "end": 175.544
+  },
+  {
+   "start": 176.844,
+   "sents": [
+    [
+     176.844,
+     178.572,
+     "Now the core idea."
+    ],
+    [
+     178.852,
+     181.391,
+     "Fourier's test wave is a sine wave."
+    ],
+    [
+     181.671,
+     185.233,
+     "It's defined for all time, so it never switches on or off."
+    ],
+    [
+     185.513,
+     187.689,
+     "It hums the same note forever."
+    ]
+   ],
+   "end": 187.689
+  },
+  {
+   "start": 188.439,
+   "sents": [
+    [
+     188.439,
+     190.914,
+     "A wavelet is built the opposite way."
+    ],
+    [
+     191.194,
+     196.954,
+     "It's a small ripple, concentrated in a short span, that dies away to nearly zero on both sides."
+    ],
+    [
+     197.234,
+     199.367,
+     "Think of a single short boing."
+    ]
+   ],
+   "end": 199.367
+  },
+  {
+   "start": 200.117,
+   "sents": [
+    [
+     200.117,
+     201.461,
+     "Hence the name."
+    ],
+    [
+     201.741,
+     203.661,
+     "Wave, because it oscillates."
+    ],
+    [
+     203.941,
+     206.373,
+     "Let, because it's a small local piece."
+    ]
+   ],
+   "end": 206.373
+  },
+  {
+   "start": 207.123,
+   "sents": [
+    [
+     207.123,
+     209.875,
+     "This basic shape is called the mother wavelet."
+    ],
+    [
+     210.155,
+     212.417,
+     "We write it with the Greek letter psi."
+    ]
+   ],
+   "end": 212.417
+  },
+  {
+   "start": 213.717,
+   "sents": [
+    [
+     213.717,
+     216.746,
+     "Here's the trick that makes it a time-frequency tool."
+    ],
+    [
+     217.026,
+     219.117,
+     "The mother wavelet gets copied."
+    ],
+    [
+     219.397,
+     222.938,
+     "Each copy is shifted along in time, and stretched or squeezed."
+    ]
+   ],
+   "end": 222.938
+  },
+  {
+   "start": 223.688,
+   "sents": [
+    [
+     223.688,
+     226.099,
+     "A squeezed copy oscillates quickly."
+    ],
+    [
+     226.379,
+     228.619,
+     "It matches short, fast patterns."
+    ]
+   ],
+   "end": 228.619
+  },
+  {
+   "start": 229.369,
+   "sents": [
+    [
+     229.369,
+     231.651,
+     "A stretched copy oscillates slowly."
+    ],
+    [
+     231.931,
+     234.171,
+     "It matches long, slow patterns."
+    ]
+   ],
+   "end": 234.171
+  },
+  {
+   "start": 234.921,
+   "sents": [
+    [
+     234.921,
+     242.303,
+     "Now slide a copy of a chosen size along the series, and at each place ask: does a ripple like this, at this size, show up right here?"
+    ],
+    [
+     242.583,
+     245.207,
+     "A never-ending sine wave can't ask that."
+    ]
+   ],
+   "end": 245.207
+  },
+  {
+   "start": 246.507,
+   "sents": [
+    [
+     246.507,
+     249.557,
+     "Let's build the wavelet transform one piece at a time."
+    ],
+    [
+     249.837,
+     251.309,
+     "Start like Fourier."
+    ],
+    [
+     251.589,
+     254.811,
+     "Take the series, x of t, its value at time t."
+    ]
+   ],
+   "end": 254.811
+  },
+  {
+   "start": 255.561,
+   "sents": [
+    [
+     255.561,
+     257.651,
+     "Multiply it by a test shape."
+    ],
+    [
+     257.931,
+     261.771,
+     "But instead of an endless sine wave, use the mother wavelet, psi."
+    ],
+    [
+     262.051,
+     267.833,
+     "The little star means its complex conjugate, which only matters for complex wavelets like the Morlet."
+    ]
+   ],
+   "end": 267.833
+  },
+  {
+   "start": 268.583,
+   "sents": [
+    [
+     268.583,
+     269.863,
+     "Now shift it."
+    ],
+    [
+     270.143,
+     273.023,
+     "The letter b slides the ripple along the series."
+    ],
+    [
+     273.303,
+     275.905,
+     "So the answer now depends on where you look."
+    ]
+   ],
+   "end": 275.905
+  },
+  {
+   "start": 276.655,
+   "sents": [
+    [
+     276.655,
+     279.535,
+     "Then stretch it, by dividing by the scale, a."
+    ],
+    [
+     279.815,
+     281.927,
+     "A big a stretches the ripple out."
+    ],
+    [
+     282.207,
+     283.893,
+     "A small a squeezes it."
+    ]
+   ],
+   "end": 283.893
+  },
+  {
+   "start": 284.643,
+   "sents": [
+    [
+     284.643,
+     287.373,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     287.653,
+     291.024,
+     "Does a large scale a match slow cycles, or fast ones?"
+    ],
+    [
+     291.304,
+     292.925,
+     "Pause and decide."
+    ]
+   ],
+   "end": 292.925,
+   "ask": {
+    "q": "Does a large scale a match slow cycles or fast ones?",
+    "at": 292.925,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 300.675,
+   "sents": [
+    [
+     300.675,
+     301.891,
+     "Slow ones."
+    ],
+    [
+     302.171,
+     306.779,
+     "A stretched ripple oscillates slowly, so it matches long, low-frequency patterns."
+    ],
+    [
+     307.059,
+     310.281,
+     "Scale stands in for frequency, turned upside down."
+    ]
+   ],
+   "end": 310.281
+  },
+  {
+   "start": 311.581,
+   "sents": [
+    [
+     311.581,
+     316.231,
+     "Next, add up all the products, over all time, just as the Fourier transform does."
+    ],
+    [
+     316.511,
+     321.119,
+     "A big total means the series looks like that ripple, at that size, at that place."
+    ]
+   ],
+   "end": 321.119
+  },
+  {
+   "start": 321.869,
+   "sents": [
+    [
+     321.869,
+     324.173,
+     "Last, divide by the square root of a."
+    ],
+    [
+     324.453,
+     328.912,
+     "That puts every size of ripple on a fair footing, so the scales can be compared."
+    ]
+   ],
+   "end": 328.912
+  },
+  {
+   "start": 329.662,
+   "sents": [
+    [
+     329.662,
+     332.265,
+     "And that's the continuous wavelet transform."
+    ],
+    [
+     332.545,
+     338.305,
+     "W of a and b says how strongly the series matches the wavelet at scale a, centred at time b."
+    ]
+   ],
+   "end": 338.305
+  },
+  {
+   "start": 339.055,
+   "sents": [
+    [
+     339.055,
+     341.636,
+     "Fourier had one knob, the frequency f."
+    ],
+    [
+     341.916,
+     343.196,
+     "This has two."
+    ],
+    [
+     343.476,
+     346.548,
+     "Scale a plays the role of frequency, inversely."
+    ],
+    [
+     346.828,
+     349.175,
+     "Time-shift b is genuinely new."
+    ],
+    [
+     349.455,
+     351.865,
+     "It has no Fourier counterpart at all."
+    ]
+   ],
+   "end": 351.865
+  },
+  {
+   "start": 353.165,
+   "sents": [
+    [
+     353.165,
+     356.579,
+     "Now compute W for every scale and every time."
+    ],
+    [
+     356.859,
+     361.936,
+     "Square its size and draw it as a picture, with time along the bottom and scale up the side."
+    ],
+    [
+     362.216,
+     364.563,
+     "That picture is called the scalogram."
+    ]
+   ],
+   "end": 364.563
+  },
+  {
+   "start": 365.313,
+   "sents": [
+    [
+     365.313,
+     367.233,
+     "Bright means a strong match."
+    ],
+    [
+     367.513,
+     371.801,
+     "For series A, the short cycle lights up the small scales in the first half."
+    ],
+    [
+     372.081,
+     375.643,
+     "The long cycle lights up the large scales in the second half."
+    ]
+   ],
+   "end": 375.643
+  },
+  {
+   "start": 376.393,
+   "sents": [
+    [
+     376.393,
+     383.241,
+     "It's the periodogram's cousin, but it shows the frequency content changing over the sample instead of one static plot."
+    ]
+   ],
+   "end": 383.241
+  },
+  {
+   "start": 383.991,
+   "sents": [
+    [
+     383.991,
+     387.383,
+     "Series B would light up both bands all the way across."
+    ],
+    [
+     387.663,
+     391.887,
+     "So the scalogram tells A and B apart, which the periodogram could not."
+    ]
+   ],
+   "end": 391.887
+  },
+  {
+   "start": 393.187,
+   "sents": [
+    [
+     393.187,
+     398.073,
+     "Here's the same idea actually computed, with a Morlet wavelet, on series A."
+    ],
+    [
+     398.353,
+     400.657,
+     "These are two rows of its scalogram."
+    ],
+    [
+     400.937,
+     404.137,
+     "One row at a small scale, one at a large scale."
+    ]
+   ],
+   "end": 404.137
+  },
+  {
+   "start": 404.887,
+   "sents": [
+    [
+     404.887,
+     409.431,
+     "The small-scale row is strong in the first half, then fades out at the midpoint."
+    ],
+    [
+     409.711,
+     411.951,
+     "That's the fast cycle switching off."
+    ]
+   ],
+   "end": 411.951
+  },
+  {
+   "start": 412.701,
+   "sents": [
+    [
+     412.701,
+     416.626,
+     "The large-scale row is quiet in the first half, then switches on."
+    ],
+    [
+     416.906,
+     421.301,
+     "That's the slow cycle taking over, a switch no periodogram can show."
+    ]
+   ],
+   "end": 421.301
+  },
+  {
+   "start": 422.051,
+   "sents": [
+    [
+     422.051,
+     424.141,
+     "Notice the line ends too."
+    ],
+    [
+     424.421,
+     428.816,
+     "Near the start and end the wavelet hangs off the data, so those readings sag."
+    ],
+    [
+     429.096,
+     430.547,
+     "Hold that thought."
+    ]
+   ],
+   "end": 430.547
+  },
+  {
+   "start": 431.847,
+   "sents": [
+    [
+     431.847,
+     434.151,
+     "Now the catch, and it can't be escaped."
+    ],
+    [
+     434.431,
+     438.249,
+     "A wavelet that's narrow in time is good at saying exactly when."
+    ],
+    [
+     438.529,
+     442.775,
+     "But it's spread across many frequencies, so it's poor at saying exactly which."
+    ]
+   ],
+   "end": 442.775
+  },
+  {
+   "start": 443.525,
+   "sents": [
+    [
+     443.525,
+     444.89,
+     "And the reverse."
+    ],
+    [
+     445.17,
+     450.631,
+     "A wavelet stretched out to pin down a precise frequency is spread over a long stretch of time."
+    ],
+    [
+     450.911,
+     455.221,
+     "It's closely related to the Heisenberg uncertainty principle in physics."
+    ]
+   ],
+   "end": 455.221
+  },
+  {
+   "start": 455.971,
+   "sents": [
+    [
+     455.971,
+     459.384,
+     "Picture a line from perfect timing to perfect frequency."
+    ],
+    [
+     459.664,
+     465.211,
+     "A pure sine wave, the Fourier basis, sits at the frequency end, with zero time resolution."
+    ]
+   ],
+   "end": 465.211
+  },
+  {
+   "start": 465.961,
+   "sents": [
+    [
+     465.961,
+     468.137,
+     "Wavelets sit somewhere in between."
+    ],
+    [
+     468.417,
+     471.809,
+     "Different mother wavelets sit at different points along the line."
+    ],
+    [
+     472.089,
+     474.734,
+     "There's no version that gives you both for free."
+    ]
+   ],
+   "end": 474.734
+  },
+  {
+   "start": 476.034,
+   "sents": [
+    [
+     476.034,
+     481.41,
+     "The Haar wavelet is the simplest and the first, from Alfréd Haar in 1909."
+    ],
+    [
+     481.69,
+     486.831,
+     "It's plus one for the first half of its span, minus one for the second half, zero elsewhere."
+    ]
+   ],
+   "end": 486.831
+  },
+  {
+   "start": 487.581,
+   "sents": [
+    [
+     487.581,
+     493.043,
+     "Its abrupt step matches an abrupt jump in the data, so it pins jumps down precisely in time."
+    ],
+    [
+     493.323,
+     496.651,
+     "The cost: it doesn't tell nearby frequencies apart well."
+    ]
+   ],
+   "end": 496.651
+  },
+  {
+   "start": 497.401,
+   "sents": [
+    [
+     497.401,
+     502.222,
+     "The Morlet wavelet is a wave inside a smooth bell-shaped envelope, a Gaussian."
+    ],
+    [
+     502.502,
+     505.083,
+     "It tapers smoothly to zero at both ends."
+    ]
+   ],
+   "end": 505.083
+  },
+  {
+   "start": 505.833,
+   "sents": [
+    [
+     505.833,
+     510.271,
+     "It separates nearby frequencies much more cleanly, at some cost to timing."
+    ],
+    [
+     510.551,
+     517.676,
+     "It's the usual choice in economics and finance, because business cycles and volatility regimes are smooth, not sudden."
+    ]
+   ],
+   "end": 517.676
+  },
+  {
+   "start": 518.426,
+   "sents": [
+    [
+     518.426,
+     520.111,
+     "A self-test question."
+    ],
+    [
+     520.391,
+     523.079,
+     "You're hunting for one sudden jump on one day."
+    ],
+    [
+     523.359,
+     525.237,
+     "Which wavelet would you pick?"
+    ],
+    [
+     525.517,
+     527.138,
+     "Pause and decide."
+    ]
+   ],
+   "end": 527.138,
+   "ask": {
+    "q": "Hunting one sudden jump: Haar or Morlet?",
+    "at": 527.138,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 534.888,
+   "sents": [
+    [
+     534.888,
+     535.699,
+     "Haar."
+    ],
+    [
+     535.979,
+     539.733,
+     "Its step matches a step, and Morlet would smear the jump's timing."
+    ],
+    [
+     540.013,
+     542.168,
+     "Neither is correct in general."
+    ],
+    [
+     542.448,
+     546.715,
+     "Choosing one is a modelling decision about which blurriness you'll accept."
+    ]
+   ],
+   "end": 546.715
+  },
+  {
+   "start": 548.015,
+   "sents": [
+    [
+     548.015,
+     550.724,
+     "Now a worked example you can do by hand."
+    ],
+    [
+     551.004,
+     553.479,
+     "Eight toy daily returns, in percent."
+    ],
+    [
+     553.759,
+     557.812,
+     "Mostly tiny, with one big shock in the middle, a surprise news event."
+    ]
+   ],
+   "end": 557.812
+  },
+  {
+   "start": 558.562,
+   "sents": [
+    [
+     558.562,
+     564.365,
+     "They are nought point one, minus nought point one, nought point nought five, and minus nought point nought five."
+    ],
+    [
+     564.645,
+     565.839,
+     "Then three."
+    ],
+    [
+     566.119,
+     570.983,
+     "Then minus nought point nought five, nought point nought five, and minus nought point one."
+    ]
+   ],
+   "end": 570.983
+  },
+  {
+   "start": 571.733,
+   "sents": [
+    [
+     571.733,
+     574.357,
+     "Count the steps from nought, along the bottom."
+    ],
+    [
+     574.637,
+     576.536,
+     "The shock sits at step four."
+    ],
+    [
+     576.816,
+     579.077,
+     "Can a wavelet find it, and say where?"
+    ]
+   ],
+   "end": 579.077
+  },
+  {
+   "start": 580.377,
+   "sents": [
+    [
+     580.377,
+     582.767,
+     "We'll use a one-level Haar transform."
+    ],
+    [
+     583.047,
+     585.159,
+     "First, pair up neighbouring points."
+    ],
+    [
+     585.439,
+     588.809,
+     "Steps nought and one, two and three, four and five, six and seven."
+    ]
+   ],
+   "end": 588.809
+  },
+  {
+   "start": 589.559,
+   "sents": [
+    [
+     589.559,
+     593.89,
+     "For each pair, the average is the first value plus the second, over two."
+    ],
+    [
+     594.17,
+     597.007,
+     "That's the smooth part, called the approximation."
+    ]
+   ],
+   "end": 597.007
+  },
+  {
+   "start": 597.757,
+   "sents": [
+    [
+     597.757,
+     601.384,
+     "The detail is the first value minus the second, over two."
+    ],
+    [
+     601.664,
+     604.821,
+     "It's how much the pair disagrees with its own average."
+    ]
+   ],
+   "end": 604.821
+  },
+  {
+   "start": 605.571,
+   "sents": [
+    [
+     605.571,
+     607.235,
+     "A note on scaling."
+    ],
+    [
+     607.515,
+     611.931,
+     "A fully orthonormal Haar transform divides by root two instead of two."
+    ],
+    [
+     612.211,
+     616.307,
+     "The pattern of where the big number lands is identical either way."
+    ]
+   ],
+   "end": 616.307
+  },
+  {
+   "start": 617.607,
+   "sents": [
+    [
+     617.607,
+     620.893,
+     "Pair one is nought point one and minus nought point one."
+    ],
+    [
+     621.173,
+     622.901,
+     "The average is nought."
+    ],
+    [
+     623.181,
+     626.893,
+     "The detail is nought point two over two, which is nought point one."
+    ]
+   ],
+   "end": 626.893
+  },
+  {
+   "start": 627.643,
+   "sents": [
+    [
+     627.643,
+     631.675,
+     "Pair two is nought point nought five and minus nought point nought five."
+    ],
+    [
+     631.955,
+     634.685,
+     "Average nought, detail nought point nought five."
+    ]
+   ],
+   "end": 634.685
+  },
+  {
+   "start": 635.435,
+   "sents": [
+    [
+     635.435,
+     639.297,
+     "Pair three holds the shock, three and minus nought point nought five."
+    ],
+    [
+     639.577,
+     641.134,
+     "What is its detail?"
+    ],
+    [
+     641.414,
+     643.099,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 643.099,
+   "ask": {
+    "q": "Pair 3 is (3.00, −0.05). What is its detail d = (first − second) / 2?",
+    "at": 643.099,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 652.849,
+   "sents": [
+    [
+     652.849,
+     656.796,
+     "Three minus minus nought point nought five is three point nought five."
+    ],
+    [
+     657.076,
+     659.892,
+     "Half of that is one point five two five."
+    ],
+    [
+     660.172,
+     663.116,
+     "And the average is one point four seven five."
+    ]
+   ],
+   "end": 663.116
+  },
+  {
+   "start": 663.866,
+   "sents": [
+    [
+     663.866,
+     667.535,
+     "Pair four is nought point nought five and minus nought point one."
+    ],
+    [
+     667.815,
+     673.469,
+     "Its average is minus nought point nought two five, and its detail is nought point nought seven five."
+    ]
+   ],
+   "end": 673.469
+  },
+  {
+   "start": 674.769,
+   "sents": [
+    [
+     674.769,
+     676.902,
+     "Now line up the four details."
+    ],
+    [
+     677.182,
+     679.379,
+     "One of them towers over the rest."
+    ]
+   ],
+   "end": 679.379
+  },
+  {
+   "start": 680.129,
+   "sents": [
+    [
+     680.129,
+     685.249,
+     "d three is fifteen point two five times d one, and more than thirty times d two."
+    ],
+    [
+     685.529,
+     689.583,
+     "And it sits at pair three, steps four and five, exactly where the shock is."
+    ]
+   ],
+   "end": 689.583
+  },
+  {
+   "start": 690.333,
+   "sents": [
+    [
+     690.333,
+     691.741,
+     "That's the payoff."
+    ],
+    [
+     692.021,
+     696.458,
+     "Not just unusual energy somewhere, but where, down to the pair of time steps."
+    ]
+   ],
+   "end": 696.458
+  },
+  {
+   "start": 697.208,
+   "sents": [
+    [
+     697.208,
+     700.515,
+     "Now give the same eight numbers to the Fourier transform."
+    ],
+    [
+     700.795,
+     703.525,
+     "Here's the periodogram, computed from them."
+    ]
+   ],
+   "end": 703.525
+  },
+  {
+   "start": 704.275,
+   "sents": [
+    [
+     704.275,
+     708.393,
+     "Every bin gets a similar amount, between about one and one and a half."
+    ],
+    [
+     708.673,
+     710.763,
+     "A sudden jump is broadband."
+    ],
+    [
+     711.043,
+     714.051,
+     "It contains a little of every frequency at once."
+    ]
+   ],
+   "end": 714.051
+  },
+  {
+   "start": 714.801,
+   "sents": [
+    [
+     714.801,
+     717.596,
+     "So the periodogram can tell you something happened."
+    ],
+    [
+     717.876,
+     719.455,
+     "It can't tell you when."
+    ],
+    [
+     719.735,
+     722.359,
+     "Nothing in those bars points to step four."
+    ]
+   ],
+   "end": 722.359
+  },
+  {
+   "start": 723.659,
+   "sents": [
+    [
+     723.659,
+     725.067,
+     "Let's play with it."
+    ],
+    [
+     725.347,
+     730.616,
+     "Halve the shock to one point five, and keep the second value at minus nought point nought five."
+    ],
+    [
+     730.896,
+     733.733,
+     "How many times d one will the new detail be?"
+    ],
+    [
+     734.013,
+     735.699,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 735.699,
+   "ask": {
+    "q": "Halve the shock to 1.50 (second value −0.05). How many times d1 = 0.100 is the new d3?",
+    "at": 735.699,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 745.449,
+   "sents": [
+    [
+     745.449,
+     750.163,
+     "The detail is one point five five over two, nought point seven seven five."
+    ],
+    [
+     750.443,
+     753.259,
+     "That's seven point seven five times d one."
+    ],
+    [
+     753.539,
+     759.129,
+     "Halving the shock roughly halves the detail, because the detail grows in a straight line with the jump."
+    ]
+   ],
+   "end": 759.129
+  },
+  {
+   "start": 759.879,
+   "sents": [
+    [
+     759.879,
+     763.719,
+     "Now make both values equal, minus nought point nought five each."
+    ],
+    [
+     763.999,
+     766.836,
+     "The difference is nought, so the detail vanishes."
+    ],
+    [
+     767.116,
+     769.207,
+     "No disagreement, no flag."
+    ]
+   ],
+   "end": 769.207
+  },
+  {
+   "start": 769.957,
+   "sents": [
+    [
+     769.957,
+     772.239,
+     "The sign carries direction too."
+    ],
+    [
+     772.519,
+     778.258,
+     "In a practice round, the pair minus one point eight and nought point two gives a detail of minus one."
+    ],
+    [
+     778.538,
+     782.293,
+     "That's ten times d one, negative because the move was down."
+    ]
+   ],
+   "end": 782.293
+  },
+  {
+   "start": 783.593,
+   "sents": [
+    [
+     783.593,
+     785.491,
+     "Now a realistic use."
+    ],
+    [
+     785.771,
+     791.041,
+     "A researcher studies EURUSD five-minute returns around an ECB press conference."
+    ],
+    [
+     791.321,
+     796.398,
+     "Does the dominant cycle get shorter and choppier right after the announcement, and for how long?"
+    ]
+   ],
+   "end": 796.398
+  },
+  {
+   "start": 797.148,
+   "sents": [
+    [
+     797.148,
+     802.161,
+     "One periodogram over the whole session would list whichever cycles were present that day."
+    ],
+    [
+     802.441,
+     807.881,
+     "It couldn't say if the short cycle ran all day, or sat in a twenty-minute window after the release."
+    ]
+   ],
+   "end": 807.881
+  },
+  {
+   "start": 808.631,
+   "sents": [
+    [
+     808.631,
+     816.546,
+     "A scalogram of the same returns would show a shortening, if it exists, as a narrow band right at the announcement time, fading back afterwards."
+    ]
+   ],
+   "end": 816.546
+  },
+  {
+   "start": 817.296,
+   "sents": [
+    [
+     817.296,
+     819.195,
+     "That's a useful description."
+    ],
+    [
+     819.475,
+     825.875,
+     "On this site, the Event Response page shows how big and how soon the market typically spikes after each release."
+    ],
+    [
+     826.155,
+     828.757,
+     "But a description doesn't license a trade."
+    ],
+    [
+     829.037,
+     832.28,
+     "A rule would still need an honest out-of-sample test."
+    ]
+   ],
+   "end": 832.28
+  },
+  {
+   "start": 833.58,
+   "sents": [
+    [
+     833.58,
+     836.503,
+     "Wavelets have a long history outside finance."
+    ],
+    [
+     836.783,
+     844.271,
+     "Jean Morlet developed his wavelet in the early 1980s, working on seismic signals from oil exploration."
+    ]
+   ],
+   "end": 844.271
+  },
+  {
+   "start": 845.021,
+   "sents": [
+    [
+     845.021,
+     849.885,
+     "Medicine uses them on heart and brain signals, the ECG and the EEG."
+    ],
+    [
+     850.165,
+     854.879,
+     "And Haar-type wavelets underpin parts of the JPEG2000 image standard."
+    ]
+   ],
+   "end": 854.879
+  },
+  {
+   "start": 855.629,
+   "sents": [
+    [
+     855.629,
+     862.179,
+     "In economics, they split a macro series into short-run and long-run cycles, without assuming a fixed cycle length."
+    ],
+    [
+     862.459,
+     865.915,
+     "They track how two markets move together at different horizons."
+    ],
+    [
+     866.195,
+     869.459,
+     "And they look for volatility rhythms that change over time."
+    ]
+   ],
+   "end": 869.459
+  },
+  {
+   "start": 870.209,
+   "sents": [
+    [
+     870.209,
+     873.025,
+     "None of that is a trading signal by itself."
+    ],
+    [
+     873.305,
+     878.489,
+     "It's a lens on how a series' cycles evolve, a different question from whether there's an edge."
+    ]
+   ],
+   "end": 878.489
+  },
+  {
+   "start": 879.789,
+   "sents": [
+    [
+     879.789,
+     882.221,
+     "Now the ways a scalogram misleads."
+    ],
+    [
+     882.501,
+     884.186,
+     "First, edge effects."
+    ],
+    [
+     884.466,
+     889.437,
+     "Near the start and end of the sample, a wavelet centred there hangs off the edge of the data."
+    ]
+   ],
+   "end": 889.437
+  },
+  {
+   "start": 890.187,
+   "sents": [
+    [
+     890.187,
+     892.448,
+     "There's no real data out there."
+    ],
+    [
+     892.728,
+     897.208,
+     "So the software has to pad with zeros, reflect the series, or wrap it round."
+    ],
+    [
+     897.488,
+     901.136,
+     "The readings near the edges reflect that choice, not the market."
+    ]
+   ],
+   "end": 901.136
+  },
+  {
+   "start": 901.886,
+   "sents": [
+    [
+     901.886,
+     904.553,
+     "That region is called the cone of influence."
+    ],
+    [
+     904.833,
+     909.185,
+     "It widens for larger scales, because a stretched wavelet is physically wider."
+    ]
+   ],
+   "end": 909.185
+  },
+  {
+   "start": 909.935,
+   "sents": [
+    [
+     909.935,
+     914.415,
+     "Trust readings inside the cone far less than readings in the middle of the sample."
+    ],
+    [
+     914.695,
+     918.236,
+     "Remember the sagging line ends in the computed example."
+    ],
+    [
+     918.516,
+     920.137,
+     "That was this effect."
+    ]
+   ],
+   "end": 920.137
+  },
+  {
+   "start": 921.437,
+   "sents": [
+    [
+     921.437,
+     925.725,
+     "Second, the wavelet choice is a real decision, not a neutral default."
+    ],
+    [
+     926.005,
+     930.251,
+     "Haar and Morlet can draw visibly different pictures from identical data."
+    ]
+   ],
+   "end": 930.251
+  },
+  {
+   "start": 931.001,
+   "sents": [
+    [
+     931.001,
+     932.579,
+     "Third, hot spots."
+    ],
+    [
+     932.859,
+     938.022,
+     "A scalogram has many cells, so scan them for a bright patch and some light up by chance."
+    ],
+    [
+     938.302,
+     943.401,
+     "That's the multiple testing problem, and it needs a real significance test, not eyeballing."
+    ]
+   ],
+   "end": 943.401
+  },
+  {
+   "start": 944.151,
+   "sents": [
+    [
+     944.151,
+     947.585,
+     "Fourth, the timing and frequency trade-off is fundamental."
+    ],
+    [
+     947.865,
+     950.511,
+     "No wavelet or software escapes it."
+    ]
+   ],
+   "end": 950.511
+  },
+  {
+   "start": 951.261,
+   "sents": [
+    [
+     951.261,
+     953.458,
+     "Fifth, a picture is not a signal."
+    ],
+    [
+     953.738,
+     958.047,
+     "An interesting pattern around one historical event is an observation."
+    ],
+    [
+     958.327,
+     962.765,
+     "It isn't a repeatable edge until it clears an honest out-of-sample test."
+    ]
+   ],
+   "end": 962.765
+  },
+  {
+   "start": 964.065,
+   "sents": [
+    [
+     964.065,
+     966.945,
+     "An illustrative drill, not a reported result."
+    ],
+    [
+     967.225,
+     973.539,
+     "You run a Morlet scalogram of EUR/USD five-minute returns over a session with an ECB press conference."
+    ]
+   ],
+   "end": 973.539
+  },
+  {
+   "start": 974.289,
+   "sents": [
+    [
+     974.289,
+     979.175,
+     "It shows a bright band at short scales in the twenty minutes after the press conference starts."
+    ],
+    [
+     979.455,
+     984.596,
+     "It also shows bright patches at long scales at the very start and very end of the session."
+    ]
+   ],
+   "end": 984.596
+  },
+  {
+   "start": 985.346,
+   "sents": [
+    [
+     985.346,
+     986.626,
+     "Four options."
+    ],
+    [
+     986.906,
+     989.167,
+     "A, both are real, so trade them."
+    ],
+    [
+     989.447,
+     995.058,
+     "B, distrust the edge patches, and test whether the band recurs across many ECB days."
+    ],
+    [
+     995.338,
+     998.453,
+     "C, write up the day as a description, with no rule."
+    ],
+    [
+     998.733,
+     1001.527,
+     "D, swap to one periodogram of the session."
+    ],
+    [
+     1001.807,
+     1003.429,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1003.429,
+   "ask": {
+    "q": "Which do you conclude: A, B, C or D?",
+    "at": 1003.429,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 1014.179,
+   "sents": [
+    [
+     1014.179,
+     1015.139,
+     "B."
+    ],
+    [
+     1015.419,
+     1020.475,
+     "The edge patches sit inside the cone of influence, so they mostly reflect edge handling."
+    ],
+    [
+     1020.755,
+     1025.981,
+     "A band that recurs across many events and survives a real test is worth taking further."
+    ]
+   ],
+   "end": 1025.981
+  },
+  {
+   "start": 1026.731,
+   "sents": [
+    [
+     1026.731,
+     1029.953,
+     "A trusts the edges and turns one day into a rule."
+    ],
+    [
+     1030.233,
+     1034.307,
+     "C is honest, but one day says little, and the edges still need flagging."
+    ],
+    [
+     1034.587,
+     1036.443,
+     "D throws away the when."
+    ]
+   ],
+   "end": 1036.443
+  },
+  {
+   "start": 1037.743,
+   "sents": [
+    [
+     1037.743,
+     1039.663,
+     "So what did our tests find?"
+    ],
+    [
+     1039.943,
+     1042.034,
+     "Nothing to report, honestly."
+    ],
+    [
+     1042.314,
+     1044.341,
+     "This lesson is a concept."
+    ],
+    [
+     1044.621,
+     1051.042,
+     "Wavelets haven't been built or tested anywhere in this repo, and there's no entry for them in the desk evidence book."
+    ]
+   ],
+   "end": 1051.042
+  },
+  {
+   "start": 1051.792,
+   "sents": [
+    [
+     1051.792,
+     1054.245,
+     "That isn't a verdict against wavelets."
+    ],
+    [
+     1054.525,
+     1056.979,
+     "There's simply no result either way."
+    ],
+    [
+     1057.259,
+     1062.933,
+     "This is background, for reading a time-frequency plot correctly and knowing when it beats a periodogram."
+    ]
+   ],
+   "end": 1062.933
+  },
+  {
+   "start": 1063.683,
+   "sents": [
+    [
+     1063.683,
+     1068.995,
+     "And if a scalogram ever suggests a pattern, it faces the same bar as everything else."
+    ],
+    [
+     1069.275,
+     1073.115,
+     "A real significance test, then an honest out-of-sample test."
+    ]
+   ],
+   "end": 1073.115
+  },
+  {
+   "start": 1074.415,
+   "sents": [
+    [
+     1074.415,
+     1075.631,
+     "Let's recap."
+    ],
+    [
+     1075.911,
+     1078.087,
+     "Fourier shows which frequencies."
+    ],
+    [
+     1078.367,
+     1083.402,
+     "Wavelets show which frequencies, and roughly when, by sliding and stretching a short ripple."
+    ]
+   ],
+   "end": 1083.402
+  },
+  {
+   "start": 1084.152,
+   "sents": [
+    [
+     1084.152,
+     1087.587,
+     "The transform has two knobs, scale a and time-shift b."
+    ],
+    [
+     1087.867,
+     1090.299,
+     "Squared and plotted, it's the scalogram."
+    ],
+    [
+     1090.579,
+     1096.552,
+     "In the worked example, one Haar detail, one point five two five, pinned the shock to steps four and five."
+    ]
+   ],
+   "end": 1096.552
+  },
+  {
+   "start": 1097.302,
+   "sents": [
+    [
+     1097.302,
+     1100.289,
+     "Timing and frequency precision always trade off."
+    ],
+    [
+     1100.569,
+     1103.683,
+     "Haar favours sharp timing, Morlet clean frequency."
+    ],
+    [
+     1103.963,
+     1107.014,
+     "Distrust the edges and isolated hot spots."
+    ],
+    [
+     1107.294,
+     1109.299,
+     "And a picture is not a signal."
+    ]
+   ],
+   "end": 1109.299
+  },
+  {
+   "start": 1110.049,
+   "sents": [
+    [
+     1110.049,
+     1114.551,
+     "The full lesson has a live Haar calculator, practice rounds and the self-test."
+    ],
+    [
+     1114.831,
+     1117.476,
+     "Next up is trend and cycle filters."
+    ],
+    [
+     1117.756,
+     1119.185,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1119.185
+  }
+ ]
+}

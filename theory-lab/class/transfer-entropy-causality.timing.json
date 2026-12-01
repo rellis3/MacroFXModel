@@ -1,0 +1,1665 @@
+{
+ "slug": "transfer-entropy-causality",
+ "hash": "46000d9e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1013.138,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.925,
+     "Two markets wiggle side by side."
+    ],
+    [
+     5.205,
+     9.024,
+     "Traders keep asking the same question: does one of them move first?"
+    ]
+   ],
+   "end": 9.024
+  },
+  {
+   "start": 9.774,
+   "sents": [
+    [
+     9.774,
+     13.251,
+     "In the Granger causality class we met one way to ask it."
+    ],
+    [
+     13.531,
+     17.115,
+     "Does X's past improve a straight-line forecast of Y?"
+    ]
+   ],
+   "end": 17.115
+  },
+  {
+   "start": 17.865,
+   "sents": [
+    [
+     17.865,
+     21.705,
+     "Transfer entropy asks the same question without the straight line."
+    ],
+    [
+     21.985,
+     24.268,
+     "It measures information, in bits."
+    ],
+    [
+     24.548,
+     29.092,
+     "And it carries the same hard warning: it shows prediction, never proof of cause."
+    ]
+   ],
+   "end": 29.092
+  },
+  {
+   "start": 30.392,
+   "sents": [
+    [
+     30.392,
+     32.419,
+     "First, one word: entropy."
+    ],
+    [
+     32.699,
+     36.091,
+     "It's how uncertain you are about something, measured in bits."
+    ],
+    [
+     36.371,
+     39.08,
+     "A fair coin flip is exactly one bit."
+    ]
+   ],
+   "end": 39.08
+  },
+  {
+   "start": 39.83,
+   "sents": [
+    [
+     39.83,
+     45.739,
+     "A coin that comes up one way nine times in ten is less of a surprise, so it carries less than a bit."
+    ],
+    [
+     46.019,
+     49.155,
+     "For a coin with chance epsilon, the formula is this."
+    ]
+   ],
+   "end": 49.155
+  },
+  {
+   "start": 49.905,
+   "sents": [
+    [
+     49.905,
+     53.511,
+     "Each piece is a chance times how surprising that outcome is."
+    ],
+    [
+     53.791,
+     60.447,
+     "For a one-in-ten coin, the first piece is 0.3322 and the second is 0.1368."
+    ]
+   ],
+   "end": 60.447
+  },
+  {
+   "start": 61.197,
+   "sents": [
+    [
+     61.197,
+     63.927,
+     "Together that's 0.469 bits."
+    ],
+    [
+     64.207,
+     65.509,
+     "Keep that number."
+    ],
+    [
+     65.789,
+     68.071,
+     "It comes back in the worked example."
+    ]
+   ],
+   "end": 68.071
+  },
+  {
+   "start": 69.371,
+   "sents": [
+    [
+     69.371,
+     74.385,
+     "Mutual information is how much knowing one thing cuts your uncertainty about another."
+    ]
+   ],
+   "end": 74.385
+  },
+  {
+   "start": 75.135,
+   "sents": [
+    [
+     75.135,
+     78.42,
+     "H of Y is your uncertainty before you look at X."
+    ],
+    [
+     78.7,
+     82.007,
+     "H of Y given X is what's left after you look."
+    ],
+    [
+     82.287,
+     84.399,
+     "The difference is what X told you."
+    ]
+   ],
+   "end": 84.399
+  },
+  {
+   "start": 85.149,
+   "sents": [
+    [
+     85.149,
+     88.711,
+     "Its strength: it catches any kind of link, not just a straight line."
+    ],
+    [
+     88.991,
+     94.367,
+     "Its weakness: it's the same in both directions, so it can't say which way the influence runs."
+    ]
+   ],
+   "end": 94.367
+  },
+  {
+   "start": 95.667,
+   "sents": [
+    [
+     95.667,
+     102.11,
+     "Granger's test fits two regressions, one with X's past and one without, and runs an F-test on the difference."
+    ],
+    [
+     102.39,
+     106.614,
+     "It's only as good as the model underneath, and that model is a straight line."
+    ]
+   ],
+   "end": 106.614
+  },
+  {
+   "start": 107.364,
+   "sents": [
+    [
+     107.364,
+     108.751,
+     "Here's the trap."
+    ],
+    [
+     109.031,
+     110.823,
+     "Let Y be X squared."
+    ],
+    [
+     111.103,
+     113.407,
+     "Y depends completely on X."
+    ],
+    [
+     113.687,
+     118.337,
+     "But the best straight line through it is flat, and the correlation is exactly zero."
+    ]
+   ],
+   "end": 118.337
+  },
+  {
+   "start": 119.087,
+   "sents": [
+    [
+     119.087,
+     121.135,
+     "Market links can look like that."
+    ],
+    [
+     121.415,
+     126.727,
+     "A link that only shows above a threshold, only in big moves, or only in volatility."
+    ],
+    [
+     127.007,
+     131.658,
+     "A straight-line test can come back empty while real information sits right there."
+    ]
+   ],
+   "end": 131.658
+  },
+  {
+   "start": 132.958,
+   "sents": [
+    [
+     132.958,
+     134.857,
+     "Here's the lesson's picture."
+    ],
+    [
+     135.137,
+     137.313,
+     "Does the weather affect someone's mood?"
+    ],
+    [
+     137.593,
+     141.006,
+     "Checking whether they're related in general isn't enough."
+    ]
+   ],
+   "end": 141.006
+  },
+  {
+   "start": 141.756,
+   "sents": [
+    [
+     141.756,
+     143.484,
+     "Moods have momentum."
+    ],
+    [
+     143.764,
+     148.073,
+     "A good mood today makes a good mood tomorrow more likely, whatever the weather."
+    ]
+   ],
+   "end": 148.073
+  },
+  {
+   "start": 148.823,
+   "sents": [
+    [
+     148.823,
+     151.149,
+     "So the honest question is narrower."
+    ],
+    [
+     151.429,
+     156.442,
+     "Once you already know today's mood, does the weather help you predict tomorrow's mood any better?"
+    ],
+    [
+     156.722,
+     159.645,
+     "You only credit the weather with what it adds on top."
+    ]
+   ],
+   "end": 159.645
+  },
+  {
+   "start": 160.395,
+   "sents": [
+    [
+     160.395,
+     162.165,
+     "And direction matters."
+    ],
+    [
+     162.445,
+     167.459,
+     "Weather plausibly affects mood, but nobody's grumpiness changes tomorrow's forecast."
+    ],
+    [
+     167.739,
+     171.408,
+     "Transfer entropy measures each direction as its own number."
+    ]
+   ],
+   "end": 171.408
+  },
+  {
+   "start": 172.708,
+   "sents": [
+    [
+     172.708,
+     178.767,
+     "Lead-lag between markets used to be measured with Granger's test from 1969."
+    ]
+   ],
+   "end": 178.767
+  },
+  {
+   "start": 179.517,
+   "sents": [
+    [
+     179.517,
+     186.215,
+     "In 2000 the physicist Thomas Schreiber introduced transfer entropy, a model-free version for nonlinear systems."
+    ]
+   ],
+   "end": 186.215
+  },
+  {
+   "start": 186.965,
+   "sents": [
+    [
+     186.965,
+     194.667,
+     "Within two years, Marschinski & Kantz built an improved estimator and measured information flow between the Dow Jones and the DAX."
+    ]
+   ],
+   "end": 194.667
+  },
+  {
+   "start": 195.417,
+   "sents": [
+    [
+     195.417,
+     203.011,
+     "Through the 2010s it became a standard tool for mapping flows between stock indices, credit and bond markets, and later crypto."
+    ],
+    [
+     203.291,
+     209.457,
+     "On a desk, it's a nonlinear cross-check on a Granger result, and a way to draw arrows in spillover networks."
+    ],
+    [
+     209.737,
+     211.635,
+     "It needs a lot of data."
+    ]
+   ],
+   "end": 211.635
+  },
+  {
+   "start": 212.935,
+   "sents": [
+    [
+     212.935,
+     215.367,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     215.647,
+     221.258,
+     "We write Y of t for Y's value today, and X of t minus 1 for X's value yesterday."
+    ]
+   ],
+   "end": 221.258
+  },
+  {
+   "start": 222.008,
+   "sents": [
+    [
+     222.008,
+     226.509,
+     "Start with plain mutual information between Y's future and X's past."
+    ],
+    [
+     226.789,
+     230.032,
+     "How much does X yesterday tell you about Y today?"
+    ]
+   ],
+   "end": 230.032
+  },
+  {
+   "start": 230.782,
+   "sents": [
+    [
+     230.782,
+     232.723,
+     "On its own this overcounts."
+    ],
+    [
+     233.003,
+     239.574,
+     "If Y has a memory and X happens to track Y's past, X gets credit for things Y already knew about itself."
+    ],
+    [
+     239.854,
+     242.115,
+     "That's the mood's momentum again."
+    ]
+   ],
+   "end": 242.115
+  },
+  {
+   "start": 243.415,
+   "sents": [
+    [
+     243.415,
+     245.613,
+     "The fix is one extra piece."
+    ],
+    [
+     245.893,
+     248.069,
+     "Hold Y's own past fixed."
+    ]
+   ],
+   "end": 248.069
+  },
+  {
+   "start": 248.819,
+   "sents": [
+    [
+     248.819,
+     250.867,
+     "The upright bar means given."
+    ],
+    [
+     251.147,
+     254.965,
+     "We count only what X's past adds beyond Y's own memory."
+    ],
+    [
+     255.245,
+     259.619,
+     "That's called a conditional mutual information, and it is transfer entropy."
+    ]
+   ],
+   "end": 259.619
+  },
+  {
+   "start": 260.369,
+   "sents": [
+    [
+     260.369,
+     264.187,
+     "As a picture: Y yesterday sits in its own box, held fixed."
+    ],
+    [
+     264.467,
+     267.475,
+     "Its arrow to Y today is already accounted for."
+    ],
+    [
+     267.755,
+     271.723,
+     "Transfer entropy measures only the blue arrow, from X yesterday."
+    ]
+   ],
+   "end": 271.723
+  },
+  {
+   "start": 273.023,
+   "sents": [
+    [
+     273.023,
+     274.986,
+     "How do you hold something fixed?"
+    ],
+    [
+     275.266,
+     279.874,
+     "Split the data into slices, one for each value Y yesterday can take."
+    ],
+    [
+     280.154,
+     283.29,
+     "Here, just two slices: it was zero, or it was one."
+    ]
+   ],
+   "end": 283.29
+  },
+  {
+   "start": 284.04,
+   "sents": [
+    [
+     284.04,
+     289.864,
+     "Inside each slice, work out the ordinary mutual information between Y today and X yesterday."
+    ],
+    [
+     290.144,
+     294.048,
+     "Then average the slices, weighted by how often each one happens."
+    ]
+   ],
+   "end": 294.048
+  },
+  {
+   "start": 294.798,
+   "sents": [
+    [
+     294.798,
+     299.15,
+     "The lesson writes the full version with logs and conditional probabilities."
+    ],
+    [
+     299.43,
+     303.59,
+     "It's the same thing: an average, over slices, of mutual information."
+    ]
+   ],
+   "end": 303.59
+  },
+  {
+   "start": 304.34,
+   "sents": [
+    [
+     304.34,
+     305.791,
+     "Two facts follow."
+    ],
+    [
+     306.071,
+     311.489,
+     "It can never be negative, because it's an average of K L divergences, each zero or more."
+    ],
+    [
+     311.769,
+     316.548,
+     "And it's exactly zero when X's past adds nothing beyond Y's own past."
+    ]
+   ],
+   "end": 316.548
+  },
+  {
+   "start": 317.848,
+   "sents": [
+    [
+     317.848,
+     320.408,
+     "For the reverse direction, swap the roles."
+    ],
+    [
+     320.688,
+     326.533,
+     "X today is the target, Y yesterday is the candidate, and X's own past is held fixed."
+    ]
+   ],
+   "end": 326.533
+  },
+  {
+   "start": 327.283,
+   "sents": [
+    [
+     327.283,
+     330.91,
+     "Mutual information gives the same number both ways round."
+    ],
+    [
+     331.19,
+     333.174,
+     "So why can these two differ?"
+    ],
+    [
+     333.454,
+     336.313,
+     "Pause and think about what each one holds fixed."
+    ]
+   ],
+   "end": 336.313,
+   "ask": {
+    "q": "Mutual information is symmetric. Why can TE(X→Y) and TE(Y→X) differ?",
+    "at": 336.313,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 345.063,
+   "sents": [
+    [
+     345.063,
+     347.857,
+     "Each one holds a different series' past fixed."
+    ],
+    [
+     348.137,
+     351.892,
+     "The first holds Y's past, the second holds X's past."
+    ],
+    [
+     352.172,
+     356.46,
+     "So they're two different calculations, not one number seen from two sides."
+    ]
+   ],
+   "end": 356.46
+  },
+  {
+   "start": 357.21,
+   "sents": [
+    [
+     357.21,
+     359.813,
+     "That's what gives it a causality-like look."
+    ],
+    [
+     360.093,
+     368.477,
+     "A one-way driver from X to Y should show a positive number one way and about zero the other, a signature a symmetric measure could never produce."
+    ]
+   ],
+   "end": 368.477
+  },
+  {
+   "start": 369.777,
+   "sents": [
+    [
+     369.777,
+     372.401,
+     "Now a case where we know the answer exactly."
+    ],
+    [
+     372.681,
+     375.518,
+     "X is a fair coin, flipped fresh every day."
+    ],
+    [
+     375.798,
+     377.697,
+     "It has no memory at all."
+    ]
+   ],
+   "end": 377.697
+  },
+  {
+   "start": 378.447,
+   "sents": [
+    [
+     378.447,
+     380.751,
+     "Y today copies X yesterday."
+    ],
+    [
+     381.031,
+     383.868,
+     "But ten percent of the time, noise flips the bit."
+    ],
+    [
+     384.148,
+     387.092,
+     "People call that an XOR with a noise flip."
+    ]
+   ],
+   "end": 387.092
+  },
+  {
+   "start": 387.842,
+   "sents": [
+    [
+     387.842,
+     389.335,
+     "Follow the lines."
+    ],
+    [
+     389.615,
+     392.026,
+     "Each Y is the X one day earlier."
+    ],
+    [
+     392.306,
+     396.487,
+     "On day 4, the noise flipped it, so Y shows 0 where X was 1."
+    ]
+   ],
+   "end": 396.487
+  },
+  {
+   "start": 397.237,
+   "sents": [
+    [
+     397.237,
+     402.485,
+     "So by construction, information flows from X into Y, one day late, and never back."
+    ]
+   ],
+   "end": 402.485
+  },
+  {
+   "start": 403.785,
+   "sents": [
+    [
+     403.785,
+     405.471,
+     "Start with X to Y."
+    ],
+    [
+     405.751,
+     409.569,
+     "Before you look at X at all, how uncertain is Y today, in bits?"
+    ],
+    [
+     409.849,
+     411.471,
+     "Pause and decide."
+    ]
+   ],
+   "end": 411.471,
+   "ask": {
+    "q": "Before you look at X, how many bits of uncertainty is Y today?",
+    "at": 411.471,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 420.221,
+   "sents": [
+    [
+     420.221,
+     421.586,
+     "One full bit."
+    ],
+    [
+     421.866,
+     424.661,
+     "Y copies a fair coin, so it's fifty-fifty."
+    ],
+    [
+     424.941,
+     431.639,
+     "And Y yesterday doesn't help: it came from X two days ago and old noise, which tell you nothing about X yesterday."
+    ],
+    [
+     431.919,
+     434.33,
+     "So holding it fixed changes nothing."
+    ]
+   ],
+   "end": 434.33
+  },
+  {
+   "start": 435.08,
+   "sents": [
+    [
+     435.08,
+     438.451,
+     "So transfer entropy is just the mutual information."
+    ],
+    [
+     438.731,
+     441.845,
+     "Uncertainty before, minus uncertainty after."
+    ]
+   ],
+   "end": 441.845
+  },
+  {
+   "start": 442.595,
+   "sents": [
+    [
+     442.595,
+     449.593,
+     "Once you know X yesterday, only the noise is left, and the noise is a one-in-ten coin: 0.469 bits."
+    ]
+   ],
+   "end": 449.593
+  },
+  {
+   "start": 450.343,
+   "sents": [
+    [
+     450.343,
+     454.332,
+     "One minus 0.469 is 0.531."
+    ],
+    [
+     454.612,
+     460.457,
+     "So X's past gives you about 0.531 bits of information about Y's future."
+    ]
+   ],
+   "end": 460.457
+  },
+  {
+   "start": 461.757,
+   "sents": [
+    [
+     461.757,
+     463.272,
+     "Now the other way."
+    ],
+    [
+     463.552,
+     466.731,
+     "Does Y's past tell you anything new about X today?"
+    ],
+    [
+     467.011,
+     469.635,
+     "Is the answer small, or exactly zero?"
+    ],
+    [
+     469.915,
+     471.536,
+     "Pause and decide."
+    ]
+   ],
+   "end": 471.536,
+   "ask": {
+    "q": "Does Y's past help predict X today: a little, or exactly zero?",
+    "at": 471.536,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 480.286,
+   "sents": [
+    [
+     480.286,
+     481.843,
+     "Exactly zero."
+    ],
+    [
+     482.123,
+     484.769,
+     "X is a brand-new coin flip each day."
+    ],
+    [
+     485.049,
+     489.273,
+     "Nothing in anyone's past, X's or Y's, predicts it even slightly."
+    ],
+    [
+     489.553,
+     494.971,
+     "The independence is exact by construction, so the number is exactly zero, not just small."
+    ]
+   ],
+   "end": 494.971
+  },
+  {
+   "start": 495.721,
+   "sents": [
+    [
+     495.721,
+     497.94,
+     "Side by side, drawn to scale."
+    ],
+    [
+     498.22,
+     501.889,
+     "All 0.531 bits flow one way, none the other."
+    ],
+    [
+     502.169,
+     504.687,
+     "That lopsidedness is the whole point."
+    ]
+   ],
+   "end": 504.687
+  },
+  {
+   "start": 505.987,
+   "sents": [
+    [
+     505.987,
+     508.355,
+     "The lesson has a dial for the noise."
+    ],
+    [
+     508.635,
+     512.645,
+     "Here's the transfer entropy for every flip chance from zero to one."
+    ]
+   ],
+   "end": 512.645
+  },
+  {
+   "start": 513.395,
+   "sents": [
+    [
+     513.395,
+     516.915,
+     "At ten percent flips, it's 0.531 bits."
+    ],
+    [
+     517.195,
+     520.139,
+     "Now make the channel flip ninety percent of the bits."
+    ],
+    [
+     520.419,
+     523.15,
+     "How many bits does X's past tell you now?"
+    ],
+    [
+     523.43,
+     524.838,
+     "Pause and guess."
+    ]
+   ],
+   "end": 524.838,
+   "ask": {
+    "q": "The channel now flips 90% of the bits. How many bits does X tell you about Y?",
+    "at": 524.838,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 533.588,
+   "sents": [
+    [
+     533.588,
+     535.849,
+     "The same, 0.531."
+    ],
+    [
+     536.129,
+     541.121,
+     "A channel that flips nine bits in ten is as useful as one that flips one in ten."
+    ],
+    [
+     541.401,
+     543.876,
+     "You just read the opposite of what it says."
+    ],
+    [
+     544.156,
+     549.105,
+     "Information measures how predictable Y becomes, not whether the link is positive."
+    ]
+   ],
+   "end": 549.105
+  },
+  {
+   "start": 549.855,
+   "sents": [
+    [
+     549.855,
+     554.89,
+     "And at a half, where the bit flips at random, the channel carries nothing at all: zero bits."
+    ],
+    [
+     555.17,
+     558.818,
+     "Whatever the dial says, Y to X stays exactly zero."
+    ]
+   ],
+   "end": 558.818
+  },
+  {
+   "start": 560.118,
+   "sents": [
+    [
+     560.118,
+     563.041,
+     "The lesson's practice rounds use the same sum."
+    ],
+    [
+     563.321,
+     565.689,
+     "Take a flip chance of 0.2."
+    ],
+    [
+     565.969,
+     573.883,
+     "The two pieces are 0.4644 and 0.2575, so H is 0.7219 bits."
+    ]
+   ],
+   "end": 573.883
+  },
+  {
+   "start": 574.633,
+   "sents": [
+    [
+     574.633,
+     581.311,
+     "So transfer entropy is one minus 0.7219, which is 0.2781 bits."
+    ],
+    [
+     581.591,
+     583.681,
+     "More noise, less information."
+    ]
+   ],
+   "end": 583.681
+  },
+  {
+   "start": 584.431,
+   "sents": [
+    [
+     584.431,
+     590.426,
+     "At 0.05, the pieces are 0.2161 and 0.0703."
+    ],
+    [
+     590.706,
+     596.53,
+     "H is 0.2864, so transfer entropy is 0.7136 bits."
+    ],
+    [
+     596.81,
+     598.794,
+     "Less noise, more information."
+    ]
+   ],
+   "end": 598.794
+  },
+  {
+   "start": 599.544,
+   "sents": [
+    [
+     599.544,
+     606.307,
+     "At 0.3, H is 0.8813, so transfer entropy is 0.1187 bits."
+    ],
+    [
+     606.587,
+     608.464,
+     "And the reverse direction?"
+    ],
+    [
+     608.744,
+     610.472,
+     "Zero, every time."
+    ]
+   ],
+   "end": 610.472
+  },
+  {
+   "start": 611.772,
+   "sents": [
+    [
+     611.772,
+     614.46,
+     "Now the warning the lesson calls mandatory."
+    ],
+    [
+     614.74,
+     618.345,
+     "Transfer entropy is not causation in the formal sense."
+    ]
+   ],
+   "end": 618.345
+  },
+  {
+   "start": 619.095,
+   "sents": [
+    [
+     619.095,
+     623.981,
+     "Real causation asks: if I reached in and forced X to change, would Y change?"
+    ],
+    [
+     624.261,
+     626.693,
+     "Transfer entropy never does that."
+    ],
+    [
+     626.973,
+     628.445,
+     "It only watches."
+    ]
+   ],
+   "end": 628.445
+  },
+  {
+   "start": 629.195,
+   "sents": [
+    [
+     629.195,
+     633.483,
+     "The lesson's picture: two friends who always sneeze within seconds of each other."
+    ],
+    [
+     633.763,
+     636.088,
+     "Maybe one sneeze sets off the other."
+    ],
+    [
+     636.368,
+     641.915,
+     "Or maybe they're both standing next to the same pile of pollen, reacting at slightly different speeds."
+    ]
+   ],
+   "end": 641.915
+  },
+  {
+   "start": 642.665,
+   "sents": [
+    [
+     642.665,
+     645.545,
+     "Transfer entropy spots the timing perfectly."
+    ],
+    [
+     645.825,
+     649.985,
+     "It can't tell one triggered the other apart from something else set them both off."
+    ]
+   ],
+   "end": 649.985
+  },
+  {
+   "start": 651.285,
+   "sents": [
+    [
+     651.285,
+     653.823,
+     "In markets the pollen is a shared shock."
+    ],
+    [
+     654.103,
+     659.543,
+     "Picture a risk-off shock that reaches market A one day later, and market B three days later."
+    ],
+    [
+     659.823,
+     661.935,
+     "A and B never touch each other."
+    ]
+   ],
+   "end": 661.935
+  },
+  {
+   "start": 662.685,
+   "sents": [
+    [
+     662.685,
+     666.013,
+     "A's past now predicts B's future, one way only."
+    ],
+    [
+     666.293,
+     671.307,
+     "Transfer entropy from A to B would be clearly positive, with no direct link at all."
+    ],
+    [
+     671.587,
+     674.424,
+     "It's the same trap Granger causality has."
+    ]
+   ],
+   "end": 674.424
+  },
+  {
+   "start": 675.174,
+   "sents": [
+    [
+     675.174,
+     676.859,
+     "A self-test question."
+    ],
+    [
+     677.139,
+     685.523,
+     "A colleague says: transfer entropy from the VIX to our currency pair is 0.3 bits, very lopsided, so the VIX causes moves in our pair."
+    ],
+    [
+     685.803,
+     686.955,
+     "What's wrong?"
+    ],
+    [
+     687.235,
+     688.857,
+     "Pause and decide."
+    ]
+   ],
+   "end": 688.857,
+   "ask": {
+    "q": "\"TE from the VIX to our pair is 0.3 bits and lopsided, so the VIX causes it.\" What is wrong?",
+    "at": 688.857,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 697.607,
+   "sents": [
+    [
+     697.607,
+     701.447,
+     "It's real evidence of a one-way predictive flow, not of cause."
+    ],
+    [
+     701.727,
+     707.871,
+     "A broad risk-off event could hit the VIX a little sooner than the pair, through trading hours or market plumbing."
+    ],
+    [
+     708.151,
+     713.889,
+     "The honest claim: the VIX's history carries information about the pair that the pair's own history doesn't."
+    ]
+   ],
+   "end": 713.889
+  },
+  {
+   "start": 715.189,
+   "sents": [
+    [
+     715.189,
+     719.307,
+     "In 2009, Barnett, Barrett & Seth proved a key result."
+    ],
+    [
+     719.587,
+     727.821,
+     "When the data are normally distributed and the link is linear, transfer entropy and Granger causality give the same answer, up to a constant."
+    ]
+   ],
+   "end": 727.821
+  },
+  {
+   "start": 728.571,
+   "sents": [
+    [
+     728.571,
+     731.899,
+     "So transfer entropy is a strict generalisation."
+    ],
+    [
+     732.179,
+     734.803,
+     "When a straight line is enough, it adds nothing."
+    ],
+    [
+     735.083,
+     738.987,
+     "It only earns its extra data cost when the link is nonlinear."
+    ]
+   ],
+   "end": 738.987
+  },
+  {
+   "start": 739.737,
+   "sents": [
+    [
+     739.737,
+     749.06,
+     "In neuroscience and physiology it's a standard tool between brain-wave channels, called EEG, and between heart rate and breathing, where nonlinear links are the norm."
+    ]
+   ],
+   "end": 749.06
+  },
+  {
+   "start": 749.81,
+   "sents": [
+    [
+     749.81,
+     758.45,
+     "In finance it's a complement to Granger lead-lag studies, used where a linear model is suspected to be too tight a fit for the real relationship."
+    ]
+   ],
+   "end": 758.45
+  },
+  {
+   "start": 759.75,
+   "sents": [
+    [
+     759.75,
+     761.286,
+     "The lesson's drill."
+    ],
+    [
+     761.566,
+     765.811,
+     "You tested whether the DE–US yield spread leads EUR/USD."
+    ],
+    [
+     766.091,
+     769.803,
+     "The linear Granger test came back null in both directions."
+    ]
+   ],
+   "end": 769.803
+  },
+  {
+   "start": 770.553,
+   "sents": [
+    [
+     770.553,
+     774.905,
+     "A colleague then estimated transfer entropy on the same daily data."
+    ],
+    [
+     775.185,
+     779.025,
+     "A clear flow from the spread to EUR/USD, almost nothing back."
+    ],
+    [
+     779.305,
+     781.247,
+     "Which of these four do you do?"
+    ],
+    [
+     781.527,
+     783.02,
+     "Pause and pick one."
+    ]
+   ],
+   "end": 783.02,
+   "ask": {
+    "q": "Granger null, transfer entropy positive. Which do you do: A, B, C or D?",
+    "at": 783.02,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 791.77,
+   "sents": [
+    [
+     791.77,
+     792.559,
+     "C."
+    ],
+    [
+     792.839,
+     798.173,
+     "A says cause, and a shared driver like a risk-sentiment change could produce the same pattern."
+    ],
+    [
+     798.453,
+     804.319,
+     "B throws away exactly the case the tool exists for, a threshold link a straight line can't see."
+    ]
+   ],
+   "end": 804.319
+  },
+  {
+   "start": 805.069,
+   "sents": [
+    [
+     805.069,
+     810.808,
+     "D has honest wording, but skips the significance test, and real-data estimates are biased upwards."
+    ],
+    [
+     811.088,
+     817.957,
+     "C treats it as what it is: a candidate finding that still has to survive shuffles, fresh data and the confound check."
+    ]
+   ],
+   "end": 817.957
+  },
+  {
+   "start": 819.257,
+   "sents": [
+    [
+     819.257,
+     823.204,
+     "The worked example was exact, because we built the process ourselves."
+    ],
+    [
+     823.484,
+     826.577,
+     "Real data never comes with known probabilities."
+    ],
+    [
+     826.857,
+     831.572,
+     "You have to estimate them, usually by cutting the data into bins and counting."
+    ]
+   ],
+   "end": 831.572
+  },
+  {
+   "start": 832.322,
+   "sents": [
+    [
+     832.322,
+     835.053,
+     "Here's a simulation we ran for this class."
+    ],
+    [
+     835.333,
+     840.687,
+     "Two series of pure noise, completely unrelated, so the true transfer entropy is zero."
+    ],
+    [
+     840.967,
+     847.175,
+     "With one year of daily data cut into eight bins, the naive estimate averages 1.14 bits."
+    ]
+   ],
+   "end": 847.175
+  },
+  {
+   "start": 847.925,
+   "sents": [
+    [
+     847.925,
+     852.981,
+     "That's more than double the worked example's real 0.531, from nothing at all."
+    ],
+    [
+     853.261,
+     857.016,
+     "Fewer bins, or far more data, shrinks it, but never to zero."
+    ]
+   ],
+   "end": 857.016
+  },
+  {
+   "start": 857.766,
+   "sents": [
+    [
+     857.766,
+     861.563,
+     "That's why the lesson insists on a test against shuffled series."
+    ],
+    [
+     861.843,
+     868.99,
+     "Shuffle X so any real link is destroyed, re-estimate many times, and only believe a number that clearly beats the shuffles."
+    ]
+   ],
+   "end": 868.99
+  },
+  {
+   "start": 870.29,
+   "sents": [
+    [
+     870.29,
+     873.767,
+     "Pitfall one: reading transfer entropy as proof of cause."
+    ],
+    [
+     874.047,
+     876.799,
+     "It's the most common overclaim with this tool."
+    ]
+   ],
+   "end": 876.799
+  },
+  {
+   "start": 877.549,
+   "sents": [
+    [
+     877.549,
+     879.981,
+     "Pitfall two: a hidden common driver."
+    ],
+    [
+     880.261,
+     887.237,
+     "A macro surprise that both series react to, at different speeds, can give a clean one-way result with no link between them."
+    ],
+    [
+     887.517,
+     891.123,
+     "Transfer entropy restates Granger's confounding problem."
+    ],
+    [
+     891.403,
+     892.853,
+     "It doesn't solve it."
+    ]
+   ],
+   "end": 892.853
+  },
+  {
+   "start": 893.603,
+   "sents": [
+    [
+     893.603,
+     895.63,
+     "Pitfall three: the wrong lag."
+    ],
+    [
+     895.91,
+     898.342,
+     "We used one day back for simplicity."
+    ],
+    [
+     898.622,
+     906.515,
+     "A real link may work at a different lag, or several, and the wrong choice can hide a genuine flow, just as the wrong lag order hides a linear one."
+    ]
+   ],
+   "end": 906.515
+  },
+  {
+   "start": 907.815,
+   "sents": [
+    [
+     907.815,
+     910.482,
+     "Now our own desk, from the research ledger."
+    ],
+    [
+     910.762,
+     913.962,
+     "Transfer entropy itself has never been run here."
+    ],
+    [
+     914.242,
+     920.493,
+     "The ledger has no transfer entropy test, so the lesson's line, not built or tested in this repo, still holds."
+    ]
+   ],
+   "end": 920.493
+  },
+  {
+   "start": 921.243,
+   "sents": [
+    [
+     921.243,
+     923.333,
+     "The linear versions have been run."
+    ],
+    [
+     923.613,
+     932.552,
+     "The lesson's own scenario is real: the German minus US ten-year spread against euro dollar, hourly, 2012 to 2026."
+    ],
+    [
+     932.832,
+     936.309,
+     "A strong same-hour link, about −0.3."
+    ],
+    [
+     936.589,
+     939.128,
+     "One hour or more ahead, nothing found."
+    ]
+   ],
+   "end": 939.128
+  },
+  {
+   "start": 939.878,
+   "sents": [
+    [
+     939.878,
+     949.158,
+     "Credit against equities: on 22 years of credit spreads, credit did not lead stock indices at one to twenty sessions, in direction or in volatility."
+    ],
+    [
+     949.438,
+     957.481,
+     "And twenty widely believed cross-market pairs: no linear five-day lead in any of them, though that test was too small to rule out modest effects."
+    ]
+   ],
+   "end": 957.481
+  },
+  {
+   "start": 958.231,
+   "sents": [
+    [
+     958.231,
+     962.583,
+     "So here, markets that move together explain each other in the same window."
+    ],
+    [
+     962.863,
+     965.273,
+     "None has been shown to announce the other."
+    ],
+    [
+     965.553,
+     969.777,
+     "The nonlinear check that this lesson describes is still an open question."
+    ],
+    [
+     970.057,
+     972.191,
+     "That's description, not advice."
+    ]
+   ],
+   "end": 972.191
+  },
+  {
+   "start": 973.491,
+   "sents": [
+    [
+     973.491,
+     974.707,
+     "Let's recap."
+    ],
+    [
+     974.987,
+     985.483,
+     "Transfer entropy asks Granger's question with information instead of a straight line: does X's past tell you anything new about Y's future, once Y's own past is held fixed?"
+    ]
+   ],
+   "end": 985.483
+  },
+  {
+   "start": 986.233,
+   "sents": [
+    [
+     986.233,
+     988.515,
+     "Each direction is its own number."
+    ],
+    [
+     988.795,
+     994.278,
+     "In the noisy coin example, 0.531 bits one way and exactly zero the other."
+    ]
+   ],
+   "end": 994.278
+  },
+  {
+   "start": 995.028,
+   "sents": [
+    [
+     995.028,
+     997.375,
+     "And it shows prediction, never cause."
+    ],
+    [
+     997.655,
+     1003.756,
+     "Real estimates are biased upwards, so test against shuffles and fresh data, and look for a hidden driver."
+    ]
+   ],
+   "end": 1003.756
+  },
+  {
+   "start": 1004.506,
+   "sents": [
+    [
+     1004.506,
+     1009.029,
+     "The full lesson has the noise dial, the practice rounds and the complete formula."
+    ],
+    [
+     1009.309,
+     1010.738,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1010.738
+  }
+ ]
+}
