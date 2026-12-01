@@ -1,0 +1,1778 @@
+{
+ "slug": "rehypothecation-collateral-chains",
+ "hash": "9ef37cd8",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1167.399,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.552,
+     "When you borrow from a broker to trade, you hand over collateral: securities or cash that back the loan."
+    ],
+    [
+     8.832,
+     13.013,
+     "The collateral and repo class covered how it gets posted and lent out."
+    ]
+   ],
+   "end": 13.013
+  },
+  {
+   "start": 13.763,
+   "sents": [
+    [
+     13.763,
+     16.217,
+     "This class asks the very next question."
+    ],
+    [
+     16.497,
+     21.083,
+     "Once the broker is holding your collateral, what is it actually allowed to do with it?"
+    ]
+   ],
+   "end": 21.083
+  },
+  {
+   "start": 21.833,
+   "sents": [
+    [
+     21.833,
+     24.265,
+     "The honest answer is: it depends."
+    ],
+    [
+     24.545,
+     32.524,
+     "On the country whose law applies, on your own agreement with the broker, and on one rule that turned out to matter enormously in 2008."
+    ]
+   ],
+   "end": 32.524
+  },
+  {
+   "start": 33.274,
+   "sents": [
+    [
+     33.274,
+     37.903,
+     "It matters because the same collateral can end up backing more than one loan at once."
+    ],
+    [
+     38.183,
+     41.341,
+     "That's hidden leverage, and hidden links between firms."
+    ]
+   ],
+   "end": 41.341
+  },
+  {
+   "start": 42.641,
+   "sents": [
+    [
+     42.641,
+     44.667,
+     "Start with an everyday picture."
+    ],
+    [
+     44.947,
+     46.825,
+     "You lend a book to a friend."
+    ],
+    [
+     47.105,
+     50.305,
+     "In the simple version, your friend just keeps it safe for you."
+    ],
+    [
+     50.585,
+     52.035,
+     "It's still yours."
+    ]
+   ],
+   "end": 52.035
+  },
+  {
+   "start": 52.785,
+   "sents": [
+    [
+     52.785,
+     56.284,
+     "Now suppose your agreement lets your friend lend your book onward."
+    ],
+    [
+     56.564,
+     61.385,
+     "And that person, if their deal allows, lends the same book on again, to a third person."
+    ]
+   ],
+   "end": 61.385
+  },
+  {
+   "start": 62.135,
+   "sents": [
+    [
+     62.135,
+     64.119,
+     "There is still only one book."
+    ],
+    [
+     64.399,
+     67.215,
+     "But now three promises are stacked on top of it."
+    ],
+    [
+     67.495,
+     69.586,
+     "You're owed the book by your friend."
+    ],
+    [
+     69.866,
+     72.49,
+     "Your friend is owed it by the second person."
+    ],
+    [
+     72.77,
+     75.394,
+     "And the second person is owed it by the third."
+    ]
+   ],
+   "end": 75.394
+  },
+  {
+   "start": 76.144,
+   "sents": [
+    [
+     76.144,
+     80.624,
+     "If the third person can't produce the book, the trouble doesn't stay in one place."
+    ],
+    [
+     80.904,
+     86.365,
+     "It ripples back along every link, because every promise depended on that one book still being there."
+    ]
+   ],
+   "end": 86.365
+  },
+  {
+   "start": 87.115,
+   "sents": [
+    [
+     87.115,
+     89.91,
+     "That is exactly what a collateral chain is."
+    ],
+    [
+     90.19,
+     93.902,
+     "Swap the book for securities, and put real money on every link."
+    ]
+   ],
+   "end": 93.902
+  },
+  {
+   "start": 95.202,
+   "sents": [
+    [
+     95.202,
+     96.823,
+     "Now the real thing."
+    ],
+    [
+     97.103,
+     104.314,
+     "Rehypothecation is when a broker holding a client's collateral is allowed to re-use that same collateral for its own purposes."
+    ]
+   ],
+   "end": 104.314
+  },
+  {
+   "start": 105.064,
+   "sents": [
+    [
+     105.064,
+     107.603,
+     "The opposite is segregated custody."
+    ],
+    [
+     107.883,
+     113.003,
+     "Your collateral sits in an account held only for you, untouched by the broker's own business."
+    ],
+    [
+     113.283,
+     118.232,
+     "If the broker fails, your assets can, in principle, be identified and handed back."
+    ]
+   ],
+   "end": 118.232
+  },
+  {
+   "start": 118.982,
+   "sents": [
+    [
+     118.982,
+     123.547,
+     "With rehypothecated collateral, the broker has pledged it onward or lent it out."
+    ],
+    [
+     123.827,
+     128.969,
+     "If the broker fails while it's out, getting it back depends on who has it, and under what claim."
+    ]
+   ],
+   "end": 128.969
+  },
+  {
+   "start": 129.719,
+   "sents": [
+    [
+     129.719,
+     131.319,
+     "Picture a coat check."
+    ],
+    [
+     131.599,
+     135.972,
+     "Segregation hangs your coat on a labelled hook and gives it back untouched."
+    ],
+    [
+     136.252,
+     143.655,
+     "Rehypothecation lets the coat check lend your coat to another customer for a few hours, as long as it's back on the hook before you ask."
+    ]
+   ],
+   "end": 143.655
+  },
+  {
+   "start": 144.405,
+   "sents": [
+    [
+     144.405,
+     147.178,
+     "Most nights nobody notices the difference."
+    ],
+    [
+     147.458,
+     150.167,
+     "Until the coat check itself runs into trouble."
+    ],
+    [
+     150.447,
+     154.906,
+     "Then it matters a great deal whether your coat was ever really just sitting on the hook."
+    ]
+   ],
+   "end": 154.906
+  },
+  {
+   "start": 156.206,
+   "sents": [
+    [
+     156.206,
+     159.107,
+     "Here's the first self-test question from the lesson."
+    ],
+    [
+     159.387,
+     164.294,
+     "What exactly separates rehypothecation from a broker simply holding your collateral?"
+    ],
+    [
+     164.574,
+     166.195,
+     "Pause and decide."
+    ]
+   ],
+   "end": 166.195,
+   "ask": {
+    "q": "What precisely separates rehypothecation from segregated custody?",
+    "at": 166.195,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 174.945,
+   "sents": [
+    [
+     174.945,
+     176.012,
+     "It's use."
+    ],
+    [
+     176.292,
+     180.537,
+     "In segregated custody the broker only holds the collateral for you."
+    ],
+    [
+     180.817,
+     185.916,
+     "Under rehypothecation it may re-use it: re-pledge it to its own lenders, or lend it out."
+    ],
+    [
+     186.196,
+     189.652,
+     "The collateral stops being merely held, and starts being used."
+    ]
+   ],
+   "end": 189.652
+  },
+  {
+   "start": 190.402,
+   "sents": [
+    [
+     190.402,
+     192.493,
+     "So why would a broker want to?"
+    ],
+    [
+     192.773,
+     194.309,
+     "Because it's funding."
+    ],
+    [
+     194.589,
+     201.181,
+     "Your bonds can raise cash for the broker in the repo market, usually more cheaply than finding that funding on its own."
+    ]
+   ],
+   "end": 201.181
+  },
+  {
+   "start": 201.931,
+   "sents": [
+    [
+     201.931,
+     205.365,
+     "That's an ordinary commercial motive, not an exotic one."
+    ],
+    [
+     205.645,
+     209.272,
+     "Which is why the practice is widespread, and legal, within limits."
+    ],
+    [
+     209.552,
+     211.707,
+     "The risk isn't that it exists."
+    ],
+    [
+     211.987,
+     216.339,
+     "It's the scale, the gaps between countries' rules, and the hidden links it creates."
+    ]
+   ],
+   "end": 216.339
+  },
+  {
+   "start": 217.639,
+   "sents": [
+    [
+     217.639,
+     220.199,
+     "Now the case that made this risk famous."
+    ],
+    [
+     220.479,
+     226.559,
+     "Lehman Brothers had a London arm called Lehman Brothers International (Europe), or LBIE for short."
+    ]
+   ],
+   "end": 226.559
+  },
+  {
+   "start": 227.309,
+   "sents": [
+    [
+     227.309,
+     229.89,
+     "LBIE ran under UK law."
+    ],
+    [
+     230.17,
+     237.21,
+     "And at the time, UK rules on re-using client assets were more permissive than the comparable rules in the United States."
+    ]
+   ],
+   "end": 237.21
+  },
+  {
+   "start": 237.96,
+   "sents": [
+    [
+     237.96,
+     242.525,
+     "A prime broker is the firm that lends to a hedge fund and holds its assets."
+    ],
+    [
+     242.805,
+     251.061,
+     "Standard prime brokerage agreements there often let the broker re-use a broad range of client collateral, and clients agreed to that in the contract."
+    ]
+   ],
+   "end": 251.061
+  },
+  {
+   "start": 251.811,
+   "sents": [
+    [
+     251.811,
+     259.769,
+     "In September 2008, Lehman Brothers Holdings filed for bankruptcy protection in the United States, under Chapter 11."
+    ],
+    [
+     260.049,
+     265.681,
+     "LBIE separately entered administration, the UK process for handling a failed firm."
+    ]
+   ],
+   "end": 265.681
+  },
+  {
+   "start": 266.981,
+   "sents": [
+    [
+     266.981,
+     272.933,
+     "Some client assets that had been re-used under those UK rules got tied up in the administration."
+    ],
+    [
+     273.213,
+     282.194,
+     "Clients who thought their broker was simply holding their collateral found themselves as general creditors instead: waiting in line with everyone else the firm owes."
+    ]
+   ],
+   "end": 282.194
+  },
+  {
+   "start": 282.944,
+   "sents": [
+    [
+     282.944,
+     288.085,
+     "Imagine leaving your bike at a shop for storage, under rules that let the shop lend it out."
+    ],
+    [
+     288.365,
+     290.499,
+     "Then the shop goes out of business."
+    ],
+    [
+     290.779,
+     292.357,
+     "You did nothing wrong."
+    ],
+    [
+     292.637,
+     297.629,
+     "But now you're in the queue with everyone else, waiting to learn if, or when, you get your bike back."
+    ]
+   ],
+   "end": 297.629
+  },
+  {
+   "start": 298.379,
+   "sents": [
+    [
+     298.379,
+     303.478,
+     "This was a real, significant, widely documented failure of client-asset protection."
+    ],
+    [
+     303.758,
+     310.115,
+     "It brought years of regulatory scrutiny of re-use, custody, and prime brokerage, across several countries."
+    ]
+   ],
+   "end": 310.115
+  },
+  {
+   "start": 310.865,
+   "sents": [
+    [
+     310.865,
+     312.359,
+     "One careful note."
+    ],
+    [
+     312.639,
+     319.487,
+     "The lesson deliberately gives no dollar figures for the Lehman case, because the details are complex and were settled over years."
+    ],
+    [
+     319.767,
+     324.695,
+     "What matters is the structure: this is the case that made an abstract risk concrete."
+    ]
+   ],
+   "end": 324.695
+  },
+  {
+   "start": 325.995,
+   "sents": [
+    [
+     325.995,
+     329.003,
+     "The United States has a specific, numbered limit."
+    ],
+    [
+     329.283,
+     333.955,
+     "It's SEC Rule 15c3-3, called the Customer Protection Rule."
+    ]
+   ],
+   "end": 333.955
+  },
+  {
+   "start": 334.705,
+   "sents": [
+    [
+     334.705,
+     343.985,
+     "It caps how much of a customer's margin securities a US broker-dealer may re-use, at roughly 140% of the customer's debit balance."
+    ]
+   ],
+   "end": 343.985
+  },
+  {
+   "start": 344.735,
+   "sents": [
+    [
+     344.735,
+     351.092,
+     "The debit balance is the amount the customer actually owes the broker, for example an outstanding margin loan."
+    ],
+    [
+     351.372,
+     355.084,
+     "So the cap is tied to what you owe, not to everything you've posted."
+    ]
+   ],
+   "end": 355.084
+  },
+  {
+   "start": 355.834,
+   "sents": [
+    [
+     355.834,
+     359.034,
+     "Here's a question from the self-test, in plain form."
+    ],
+    [
+     359.314,
+     363.559,
+     "A customer has posted plenty of securities, but owes the broker nothing."
+    ],
+    [
+     363.839,
+     366.719,
+     "Roughly how much may a US broker re-use?"
+    ],
+    [
+     366.999,
+     368.621,
+     "Pause and decide."
+    ]
+   ],
+   "end": 368.621,
+   "ask": {
+    "q": "A customer owes the broker nothing. Under the 140% cap, roughly how much may be re-used?",
+    "at": 368.621,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 377.371,
+   "sents": [
+    [
+     377.371,
+     378.608,
+     "Roughly none."
+    ],
+    [
+     378.888,
+     381.96,
+     "140% of nothing is nothing."
+    ],
+    [
+     382.24,
+     391.221,
+     "Securities beyond the limit, called excess margin securities, must stay in the broker's possession or control, segregated for the customer, not used."
+    ]
+   ],
+   "end": 391.221
+  },
+  {
+   "start": 392.521,
+   "sents": [
+    [
+     392.521,
+     396.873,
+     "UK practice at the time, as applied to LBIE, worked differently."
+    ],
+    [
+     397.153,
+     404.044,
+     "Clients could agree in the contract to broader use of their collateral, with no equivalent percentage cap tied to what they owed."
+    ]
+   ],
+   "end": 404.044
+  },
+  {
+   "start": 404.794,
+   "sents": [
+    [
+     404.794,
+     408.25,
+     "That's a real difference in what the rules themselves allowed."
+    ],
+    [
+     408.53,
+     412.498,
+     "It wasn't one country simply enforcing its own rules less strictly."
+    ]
+   ],
+   "end": 412.498
+  },
+  {
+   "start": 413.248,
+   "sents": [
+    [
+     413.248,
+     417.088,
+     "Think of two neighbourhoods with different rules about subletting a room."
+    ],
+    [
+     417.368,
+     421.549,
+     "One allows only a small, set amount, tied to what your tenant owes you."
+    ],
+    [
+     421.829,
+     425.051,
+     "The other, at the time, had no such limit written down."
+    ]
+   ],
+   "end": 425.051
+  },
+  {
+   "start": 425.801,
+   "sents": [
+    [
+     425.801,
+     428.062,
+     "That's regulatory arbitrage."
+    ],
+    [
+     428.342,
+     436.278,
+     "A global prime brokerage relationship could face very different limits, depending on which legal entity, in which country, it was booked through."
+    ],
+    [
+     436.558,
+     443.129,
+     "A US-based fund's assets held through a UK entity followed UK rules, not Rule 15c3-3."
+    ]
+   ],
+   "end": 443.129
+  },
+  {
+   "start": 444.429,
+   "sents": [
+    [
+     444.429,
+     447.778,
+     "Now the chain itself, with the lesson's worked example."
+    ],
+    [
+     448.058,
+     453.839,
+     "A hedge fund, A, posts 10 million dollars of securities as margin to its prime broker, B."
+    ]
+   ],
+   "end": 453.839
+  },
+  {
+   "start": 454.589,
+   "sents": [
+    [
+     454.589,
+     460.819,
+     "B is allowed to re-use it, so it re-pledges the same securities to a funder, C, to raise its own cash."
+    ],
+    [
+     461.099,
+     465.749,
+     "And C, if its own agreement allows, re-pledges them again, to a fourth party, D."
+    ]
+   ],
+   "end": 465.749
+  },
+  {
+   "start": 466.499,
+   "sents": [
+    [
+     466.499,
+     467.651,
+     "Let's count."
+    ],
+    [
+     467.931,
+     470.449,
+     "Call the number of parties in the chain n."
+    ],
+    [
+     470.729,
+     474.163,
+     "Every hand-off between neighbours is one pledge, one link."
+    ]
+   ],
+   "end": 474.163
+  },
+  {
+   "start": 474.913,
+   "sents": [
+    [
+     474.913,
+     477.729,
+     "Here there are four parties, A, B, C and D."
+    ],
+    [
+     478.009,
+     480.484,
+     "So n is 4, and there are 3 links."
+    ]
+   ],
+   "end": 480.484
+  },
+  {
+   "start": 481.784,
+   "sents": [
+    [
+     481.784,
+     484.856,
+     "Each link is a claim on the same pool of value."
+    ],
+    [
+     485.136,
+     486.757,
+     "Call that pool V."
+    ],
+    [
+     487.037,
+     491.603,
+     "It isn't a new asset, it's the same 10 million dollars of securities each time."
+    ]
+   ],
+   "end": 491.603
+  },
+  {
+   "start": 492.353,
+   "sents": [
+    [
+     492.353,
+     497.174,
+     "So the stacked exposure, the total of all the claims, is V times the number of links."
+    ],
+    [
+     497.454,
+     501.55,
+     "That's 10 million times 3, which is 30 million dollars of claims."
+    ]
+   ],
+   "end": 501.55
+  },
+  {
+   "start": 502.3,
+   "sents": [
+    [
+     502.3,
+     507.953,
+     "Divide by the starting pool, and you get the re-use multiplier: 30 over 10 is 3 times."
+    ],
+    [
+     508.233,
+     513.801,
+     "The literature calls this collateral velocity: how many times the same asset is counted on."
+    ]
+   ],
+   "end": 513.801
+  },
+  {
+   "start": 514.551,
+   "sents": [
+    [
+     514.551,
+     516.13,
+     "Self-test question."
+    ],
+    [
+     516.41,
+     521.893,
+     "Why does the same 10 million dollars create three separate claims, rather than three separate assets?"
+    ],
+    [
+     522.173,
+     523.794,
+     "Pause and decide."
+    ]
+   ],
+   "end": 523.794,
+   "ask": {
+    "q": "Why does the same $10m make three claims, not three assets?",
+    "at": 523.794,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 532.544,
+   "sents": [
+    [
+     532.544,
+     535.296,
+     "Because re-use doesn't copy the securities."
+    ],
+    [
+     535.576,
+     538.051,
+     "There is still one 10 million dollar pool."
+    ],
+    [
+     538.331,
+     545.285,
+     "What multiplies is the number of promises pointing at it: A's claim on B, B's claim on C, and C's claim on D."
+    ]
+   ],
+   "end": 545.285
+  },
+  {
+   "start": 546.585,
+   "sents": [
+    [
+     546.585,
+     548.292,
+     "Try one from the lesson."
+    ],
+    [
+     548.572,
+     553.671,
+     "The same 10 million dollars is re-pledged twice more, so the chain now has six parties."
+    ],
+    [
+     553.951,
+     556.191,
+     "What's the total stacked exposure?"
+    ],
+    [
+     556.471,
+     558.092,
+     "Pause and decide."
+    ]
+   ],
+   "end": 558.092,
+   "ask": {
+    "q": "Six parties, one $10m pool. Total stacked exposure?",
+    "at": 558.092,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 566.842,
+   "sents": [
+    [
+     566.842,
+     568.591,
+     "50 million dollars."
+    ],
+    [
+     568.871,
+     570.983,
+     "Six parties make five links."
+    ],
+    [
+     571.263,
+     578.73,
+     "Each link is a 10 million dollar claim on the same pool, so 10 times 5 is 50 million, a multiplier of about 5."
+    ],
+    [
+     579.01,
+     580.717,
+     "Nothing new was bought."
+    ],
+    [
+     580.997,
+     583.002,
+     "Only promises were added."
+    ]
+   ],
+   "end": 583.002
+  },
+  {
+   "start": 583.752,
+   "sents": [
+    [
+     583.752,
+     585.523,
+     "Now try two parties."
+    ],
+    [
+     585.803,
+     593.12,
+     "That's plain, one-step collateral: one link, 10 million dollars of claims on 10 million of securities, a multiplier of 1."
+    ]
+   ],
+   "end": 593.12
+  },
+  {
+   "start": 593.87,
+   "sents": [
+    [
+     593.87,
+     601.507,
+     "A longer chain, or one running through many assets, can push the multiplier across a market far above what the original pool suggests."
+    ],
+    [
+     601.787,
+     605.414,
+     "The idea comes from Manmohan Singh's work at the IMF."
+    ]
+   ],
+   "end": 605.414
+  },
+  {
+   "start": 606.714,
+   "sents": [
+    [
+     606.714,
+     608.57,
+     "Now the dangerous part."
+    ],
+    [
+     608.85,
+     614.567,
+     "Suppose C, in the middle of the chain, defaults, or simply can't return the collateral it re-pledged."
+    ]
+   ],
+   "end": 614.567
+  },
+  {
+   "start": 615.317,
+   "sents": [
+    [
+     615.317,
+     617.899,
+     "The shock hits both directions at once."
+    ],
+    [
+     618.179,
+     621.72,
+     "Up the chain, B is owed collateral by C, and won't get it."
+    ],
+    [
+     622.0,
+     624.859,
+     "Down the chain, D was relying on C's pledge."
+    ],
+    [
+     625.139,
+     627.315,
+     "That's two parties hit, not one."
+    ]
+   ],
+   "end": 627.315
+  },
+  {
+   "start": 628.065,
+   "sents": [
+    [
+     628.065,
+     632.203,
+     "Picture one 20 dollar bill passed between four friends as a promise chip."
+    ],
+    [
+     632.483,
+     636.942,
+     "There's still only one $20 bill, but four people are quietly counting on it."
+    ],
+    [
+     637.222,
+     641.958,
+     "Lose it partway down, and everyone past that point holds a promise nobody can keep."
+    ]
+   ],
+   "end": 641.958
+  },
+  {
+   "start": 642.708,
+   "sents": [
+    [
+     642.708,
+     649.833,
+     "This chain is a literal example of the exposure network in the Systemic Risk and Financial Contagion Networks lesson."
+    ],
+    [
+     650.113,
+     655.788,
+     "Its DebtRank method traces how distress spreads along directed claims, exactly like these."
+    ]
+   ],
+   "end": 655.788
+  },
+  {
+   "start": 657.088,
+   "sents": [
+    [
+     657.088,
+     660.032,
+     "It actually happened again, three years after Lehman."
+    ],
+    [
+     660.312,
+     668.056,
+     "MF Global showed the other half of the risk: client property that wasn't supposed to be usable at all, gone when the firm ran short of cash."
+    ]
+   ],
+   "end": 668.056
+  },
+  {
+   "start": 668.806,
+   "sents": [
+    [
+     668.806,
+     678.897,
+     "MF Global was one of the largest US futures brokers, run from 2010 by Jon Corzine, a former Goldman Sachs chief executive and New Jersey governor."
+    ]
+   ],
+   "end": 678.897
+  },
+  {
+   "start": 679.647,
+   "sents": [
+    [
+     679.647,
+     689.14,
+     "Under him, the firm built a large position, reported at about $6.3 billion, in short-dated bonds of Italy, Spain, Belgium, Portugal and Ireland."
+    ]
+   ],
+   "end": 689.14
+  },
+  {
+   "start": 689.89,
+   "sents": [
+    [
+     689.89,
+     698.829,
+     "The bonds were financed with repo-to-maturity: repos that ran until the bonds paid off, which the accounting of the time let the firm keep off its balance sheet."
+    ],
+    [
+     699.109,
+     702.309,
+     "The bet: none of those governments would default before then."
+    ]
+   ],
+   "end": 702.309
+  },
+  {
+   "start": 703.609,
+   "sents": [
+    [
+     703.609,
+     705.934,
+     "None of those governments defaulted."
+    ],
+    [
+     706.214,
+     714.833,
+     "But in autumn 2011 the euro-area debt crisis deepened, and regulators had already pushed the firm to hold more capital against the position."
+    ]
+   ],
+   "end": 714.833
+  },
+  {
+   "start": 715.583,
+   "sents": [
+    [
+     715.583,
+     720.895,
+     "In late October it reported a quarterly loss and was downgraded by the rating agencies."
+    ],
+    [
+     721.175,
+     725.441,
+     "The firms financing its bonds wanted more margin to protect themselves."
+    ]
+   ],
+   "end": 725.441
+  },
+  {
+   "start": 726.191,
+   "sents": [
+    [
+     726.191,
+     729.925,
+     "At the same time, customers started moving their accounts elsewhere."
+    ],
+    [
+     730.205,
+     732.701,
+     "Cash was leaving from both ends at once."
+    ]
+   ],
+   "end": 732.701
+  },
+  {
+   "start": 733.451,
+   "sents": [
+    [
+     733.451,
+     737.184,
+     "Short of cash, the firm reached into money that should have been segregated."
+    ],
+    [
+     737.464,
+     740.685,
+     "That's the link marked with a star: this lesson's idea."
+    ]
+   ],
+   "end": 740.685
+  },
+  {
+   "start": 741.435,
+   "sents": [
+    [
+     741.435,
+     746.449,
+     "On October 31, 2011, MF Global filed for bankruptcy."
+    ]
+   ],
+   "end": 746.449
+  },
+  {
+   "start": 747.749,
+   "sents": [
+    [
+     747.749,
+     749.882,
+     "Then came the shock for customers."
+    ],
+    [
+     750.162,
+     757.095,
+     "US futures rules require a broker to keep customer funds segregated, off limits for the firm's own business."
+    ],
+    [
+     757.375,
+     764.522,
+     "Yet the trustee, the official appointed to sort out the bust firm, found those accounts short by roughly $1.6 billion."
+    ]
+   ],
+   "end": 764.522
+  },
+  {
+   "start": 765.272,
+   "sents": [
+    [
+     765.272,
+     771.949,
+     "The regulator's later case was that customer money had been used to meet the firm's own cash needs in its final days."
+    ]
+   ],
+   "end": 771.949
+  },
+  {
+   "start": 772.699,
+   "sents": [
+    [
+     772.699,
+     780.699,
+     "Customers who traded through the London affiliate had a second problem: a separate UK administration, under UK client-money rules."
+    ],
+    [
+     780.979,
+     784.969,
+     "Commentators pointed straight at the UK's looser re-use regime."
+    ]
+   ],
+   "end": 784.969
+  },
+  {
+   "start": 785.719,
+   "sents": [
+    [
+     785.719,
+     789.495,
+     "US customers were eventually repaid essentially in full."
+    ],
+    [
+     789.775,
+     795.193,
+     "But only after years, while farmers, small traders and funds had their working capital frozen."
+    ],
+    [
+     795.473,
+     799.42,
+     "You get your lunch money back in the end, but you went hungry in between."
+    ]
+   ],
+   "end": 799.42
+  },
+  {
+   "start": 800.72,
+   "sents": [
+    [
+     800.72,
+     803.856,
+     "Let's put you in the seat, as the lesson's drill does."
+    ],
+    [
+     804.136,
+     806.696,
+     "It's October 2011."
+    ],
+    [
+     806.976,
+     813.077,
+     "You keep a futures account at MF Global, with spare cash well beyond what your open positions need."
+    ]
+   ],
+   "end": 813.077
+  },
+  {
+   "start": 813.827,
+   "sents": [
+    [
+     813.827,
+     815.619,
+     "Here are four choices."
+    ],
+    [
+     815.899,
+     819.291,
+     "Stay put, because the rules say your money is segregated."
+    ],
+    [
+     819.571,
+     824.606,
+     "Move the spare cash to another broker now, keeping only what open positions need."
+    ],
+    [
+     824.886,
+     827.147,
+     "Stay, but get written confirmation."
+    ],
+    [
+     827.427,
+     830.307,
+     "Or move the account to the firm's London affiliate."
+    ],
+    [
+     830.587,
+     832.059,
+     "Which would you pick?"
+    ],
+    [
+     832.339,
+     833.961,
+     "Pause and decide."
+    ]
+   ],
+   "end": 833.961,
+   "ask": {
+    "q": "Your futures broker is in trouble. Stay, move spare cash, ask in writing, or move to its London arm?",
+    "at": 833.961,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 844.711,
+   "sents": [
+    [
+     844.711,
+     849.852,
+     "The lesson favours B: it cuts your exposure to one firm down to what you need to trade."
+    ],
+    [
+     850.132,
+     853.396,
+     "A trusts a rule that says what should happen, not what will."
+    ],
+    [
+     853.676,
+     857.239,
+     "C is sensible, but a letter is just another claim on paper."
+    ],
+    [
+     857.519,
+     861.977,
+     "And D swaps US protections for UK rules, inside the same group."
+    ]
+   ],
+   "end": 861.977
+  },
+  {
+   "start": 863.277,
+   "sents": [
+    [
+     863.277,
+     869.165,
+     "The textbook picture of segregation and re-use assumes the rules are followed, and the records are right."
+    ],
+    [
+     869.445,
+     874.843,
+     "Then a client's claim can always be traced to a specific asset, or a specific counterparty."
+    ]
+   ],
+   "end": 874.843
+  },
+  {
+   "start": 875.593,
+   "sents": [
+    [
+     875.593,
+     878.963,
+     "MF Global broke both, at the moment they mattered."
+    ],
+    [
+     879.243,
+     885.643,
+     "A firm in a run is tempted to treat the nearest cash as its own, and its books were being reconciled after the fact."
+    ]
+   ],
+   "end": 885.643
+  },
+  {
+   "start": 886.393,
+   "sents": [
+    [
+     886.393,
+     890.041,
+     "And the multiplier we built is measured in calm conditions."
+    ],
+    [
+     890.321,
+     894.673,
+     "In a run, every link in the chain asks for its collateral back on the same day."
+    ]
+   ],
+   "end": 894.673
+  },
+  {
+   "start": 895.423,
+   "sents": [
+    [
+     895.423,
+     897.578,
+     "So here's the line to remember."
+    ],
+    [
+     897.858,
+     901.143,
+     "My collateral is a legal claim, not a thing in a drawer."
+    ],
+    [
+     901.423,
+     908.655,
+     "The line between client property and the firm's own funding is drawn in contracts and ledgers, not in the assets themselves."
+    ]
+   ],
+   "end": 908.655
+  },
+  {
+   "start": 909.955,
+   "sents": [
+    [
+     909.955,
+     912.131,
+     "How do professionals deal with this?"
+    ],
+    [
+     912.411,
+     914.203,
+     "First, they negotiate."
+    ],
+    [
+     914.483,
+     923.657,
+     "Since 2008, sophisticated clients routinely push for explicit caps on re-use, instead of accepting the broker's most permissive standard terms."
+    ]
+   ],
+   "end": 923.657
+  },
+  {
+   "start": 924.407,
+   "sents": [
+    [
+     924.407,
+     926.071,
+     "Second, they spread out."
+    ],
+    [
+     926.351,
+     933.177,
+     "Many hedge funds now split their prime brokerage across several brokers, so no single failure can do too much damage."
+    ]
+   ],
+   "end": 933.177
+  },
+  {
+   "start": 933.927,
+   "sents": [
+    [
+     933.927,
+     936.765,
+     "Third, tri-party or third-party custody."
+    ],
+    [
+     937.045,
+     942.911,
+     "Collateral can be held by an independent custodian, a separate firm that only looks after assets."
+    ],
+    [
+     943.191,
+     946.754,
+     "That structurally limits the broker's ability to re-use it at all."
+    ]
+   ],
+   "end": 946.754
+  },
+  {
+   "start": 947.504,
+   "sents": [
+    [
+     947.504,
+     949.381,
+     "And fourth, regulators."
+    ],
+    [
+     949.661,
+     958.493,
+     "After the crisis, bodies including the Financial Stability Board studied collateral re-use as a system-wide risk, not just a client's private problem."
+    ]
+   ],
+   "end": 958.493
+  },
+  {
+   "start": 959.793,
+   "sents": [
+    [
+     959.793,
+     962.119,
+     "Here's the lesson's named scenario."
+    ],
+    [
+     962.399,
+     969.524,
+     "A mid-sized hedge fund is setting up a new prime brokerage relationship, with the Lehman case and the US cap in mind."
+    ]
+   ],
+   "end": 969.524
+  },
+  {
+   "start": 970.274,
+   "sents": [
+    [
+     970.274,
+     973.773,
+     "Its operations and legal teams push for two protections."
+    ],
+    [
+     974.053,
+     982.202,
+     "One: an explicit cap on how much of its collateral the broker may re-use, tighter than the broker's standard agreement, or the local legal maximum."
+    ]
+   ],
+   "end": 982.202
+  },
+  {
+   "start": 982.952,
+   "sents": [
+    [
+     982.952,
+     991.016,
+     "Two: split its financing and custody across two or three prime brokers, in different legal entities, rather than putting everything with one firm."
+    ]
+   ],
+   "end": 991.016
+  },
+  {
+   "start": 991.766,
+   "sents": [
+    [
+     991.766,
+     1000.939,
+     "Both trade some simplicity, and possibly some financing cost, for much less exposure if any one broker went into administration with its collateral tied up."
+    ]
+   ],
+   "end": 1000.939
+  },
+  {
+   "start": 1002.239,
+   "sents": [
+    [
+     1002.239,
+     1003.989,
+     "Five common mistakes."
+    ],
+    [
+     1004.269,
+     1008.791,
+     "One: thinking that because your statement shows the position, it hasn't been re-used."
+    ],
+    [
+     1009.071,
+     1012.399,
+     "Re-use is about legal rights, not what's on the statement."
+    ]
+   ],
+   "end": 1012.399
+  },
+  {
+   "start": 1013.149,
+   "sents": [
+    [
+     1013.149,
+     1017.587,
+     "Two: thinking your home country's cap protects assets held at a foreign affiliate."
+    ],
+    [
+     1017.867,
+     1020.469,
+     "That was exactly the LBIE gap."
+    ]
+   ],
+   "end": 1020.469
+  },
+  {
+   "start": 1021.219,
+   "sents": [
+    [
+     1021.219,
+     1024.611,
+     "Three: treating each link as if it pointed at a different asset."
+    ],
+    [
+     1024.891,
+     1028.945,
+     "Four: forgetting that a failure in the middle hits both directions at once."
+    ]
+   ],
+   "end": 1028.945
+  },
+  {
+   "start": 1029.695,
+   "sents": [
+    [
+     1029.695,
+     1033.641,
+     "And five: thinking re-use itself is illegitimate or unusual."
+    ],
+    [
+     1033.921,
+     1036.353,
+     "It's widespread, legal and ordinary."
+    ],
+    [
+     1036.633,
+     1040.452,
+     "The risk is in the scale, the gaps between rulebooks, and the hidden links."
+    ]
+   ],
+   "end": 1040.452
+  },
+  {
+   "start": 1041.752,
+   "sents": [
+    [
+     1041.752,
+     1043.288,
+     "What our tests found."
+    ],
+    [
+     1043.568,
+     1048.347,
+     "This lesson is background, not a trading idea, and its box says not tested here."
+    ],
+    [
+     1048.627,
+     1050.611,
+     "The desk's ledger agrees."
+    ]
+   ],
+   "end": 1050.611
+  },
+  {
+   "start": 1051.361,
+   "sents": [
+    [
+     1051.361,
+     1057.953,
+     "The tempting claim is that a broker in trouble shows up in market prices before it fails, so you could trade around it."
+    ],
+    [
+     1058.233,
+     1060.131,
+     "That hasn't been tested here."
+    ]
+   ],
+   "end": 1060.131
+  },
+  {
+   "start": 1060.881,
+   "sents": [
+    [
+     1060.881,
+     1067.089,
+     "The desk's funding tests, from the Fed corridor class, look at the whole system's overnight rates, not at one firm."
+    ],
+    [
+     1067.369,
+     1071.636,
+     "Big repo spikes turned out to be month-end plumbing: context only."
+    ],
+    [
+     1071.916,
+     1078.359,
+     "And SOFR above the Fed's floor, or its standing repo facility being used, found nothing for wider markets."
+    ]
+   ],
+   "end": 1078.359
+  },
+  {
+   "start": 1079.109,
+   "sents": [
+    [
+     1079.109,
+     1083.866,
+     "And the ledger's own note says the funding links in a chain are described, not tested."
+    ],
+    [
+     1084.146,
+     1087.239,
+     "None of the desk's data samples a broker failure."
+    ]
+   ],
+   "end": 1087.239
+  },
+  {
+   "start": 1087.989,
+   "sents": [
+    [
+     1087.989,
+     1094.027,
+     "A fair test would fix the failures in advance: Bear Stearns, Lehman, MF Global and Credit Suisse."
+    ],
+    [
+     1094.307,
+     1103.373,
+     "It would compare the 20 sessions before each with random windows from the same years, and pass only above the 95th percentile on at least three of the four."
+    ]
+   ],
+   "end": 1103.373
+  },
+  {
+   "start": 1104.123,
+   "sents": [
+    [
+     1104.123,
+     1109.457,
+     "With only four failures, that test is underpowered from the start: too few cases to tell."
+    ],
+    [
+     1109.737,
+     1111.977,
+     "Which is itself the honest answer."
+    ],
+    [
+     1112.257,
+     1114.134,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1114.134
+  },
+  {
+   "start": 1115.434,
+   "sents": [
+    [
+     1115.434,
+     1116.65,
+     "Let's recap."
+    ],
+    [
+     1116.93,
+     1124.887,
+     "Rehypothecation is a broker re-using a client's collateral, re-pledging it or lending it out, instead of just holding it segregated."
+    ],
+    [
+     1125.167,
+     1127.706,
+     "It's ordinary and legal, within limits."
+    ]
+   ],
+   "end": 1127.706
+  },
+  {
+   "start": 1128.456,
+   "sents": [
+    [
+     1128.456,
+     1130.717,
+     "The limits depend on the rulebook."
+    ],
+    [
+     1130.997,
+     1138.763,
+     "The US caps re-use at roughly 140% of what the customer owes; Lehman's London arm had no equivalent cap."
+    ],
+    [
+     1139.043,
+     1144.76,
+     "And MF Global showed that even segregated money is only as safe as the books in a run."
+    ]
+   ],
+   "end": 1144.76
+  },
+  {
+   "start": 1145.51,
+   "sents": [
+    [
+     1145.51,
+     1147.899,
+     "And chains stack claims, not assets."
+    ],
+    [
+     1148.179,
+     1151.315,
+     "Stacked exposure is V times n minus 1."
+    ],
+    [
+     1151.595,
+     1157.803,
+     "Ten million dollars through four parties backs 30 million of claims, and a break in the middle runs both ways."
+    ]
+   ],
+   "end": 1157.803
+  },
+  {
+   "start": 1158.553,
+   "sents": [
+    [
+     1158.553,
+     1163.289,
+     "The full lesson has the chain calculator, the practice rounds, and the further reading."
+    ],
+    [
+     1163.569,
+     1164.999,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1164.999
+  }
+ ]
+}

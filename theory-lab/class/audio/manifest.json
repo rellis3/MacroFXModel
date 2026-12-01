@@ -895,6 +895,48 @@
    "md5": "ccebee8d1bad7ed0101c3fd20a33fb9e",
    "timing": "bc50b3b0"
   },
+  "quantile-regression": {
+   "bytes": 6987897,
+   "sha256": "8051aab1c77531ff6b9d57ed855d05d504da58c3f9aefa2cd49392529e0a6dd5",
+   "md5": "26ea49d2be9336f5fe0d84956eced597",
+   "timing": "c337376b"
+  },
+  "random-matrix-theory": {
+   "bytes": 6822365,
+   "sha256": "9f9c3cd7306435469a503303d63fefd0ef29baed916bfc13e2dc08002a3782c8",
+   "md5": "8eceb95b8eefc36df58fcee8af04808d",
+   "timing": "689d72f9"
+  },
+  "recurrent-networks-lstm-gru": {
+   "bytes": 7040002,
+   "sha256": "88697ce6f722cf129d5f9f50cfed19ec5f75cdb24bf2cd996e25eb43a74a5f26",
+   "md5": "a131425bd44deddb3b53b45f2ae6c8dd",
+   "timing": "2214c017"
+  },
+  "regime-switching-state-space": {
+   "bytes": 7176345,
+   "sha256": "4e1f0f6e3f763eb001816ccb21acf50d16e8d0dc16222bbf421c8bf8ec2da089",
+   "md5": "710a140efb5de421a74b68b6df579af8",
+   "timing": "f3be7ca4"
+  },
+  "regression-diagnostics": {
+   "bytes": 6956741,
+   "sha256": "d53f199f03efb9df0783299bee4332bd5af2fc9bcd6a72bb77183903419598bc",
+   "md5": "b18d3c76e50dc0792e68bb1007e77689",
+   "timing": "9372fda8"
+  },
+  "regularized-regression-lasso-ridge": {
+   "bytes": 7196206,
+   "sha256": "3d06ef1b889791c3263ef4f711e3d2258b93c456572328a881a6bde8388d67f9",
+   "md5": "ee5926f00d45d5b2167cf7327190f360",
+   "timing": "50dac127"
+  },
+  "rehypothecation-collateral-chains": {
+   "bytes": 6948927,
+   "sha256": "46982f81ebd76880a9f856b31da0493c4461c651b158f24d7fa82a07d86f251b",
+   "md5": "b9b3207d93a7de071a73987bd61c690f",
+   "timing": "9ef37cd8"
+  },
   "research-pipeline-hypothesis-to-backtest": {
    "bytes": 6833869,
    "sha256": "999a967db87a4be6514ff3f60e8c4f4b82196149bd3c118d8919edb643a8f17b",

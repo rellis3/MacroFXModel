@@ -1081,7 +1081,7 @@
   {
    "slug": "random-matrix-theory",
    "title": "Random Matrix Theory, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why pure noise makes fake factors in a correlation matrix, and the Marchenko-Pastur band that tells you which factors are real.",
    "lesson": "lessons/random-matrix-theory.html"
   },
@@ -1095,14 +1095,14 @@
   {
    "slug": "regime-switching-state-space",
    "title": "Regime-switching state space models, from scratch",
-   "minutes": 21,
+   "minutes": 20,
    "blurb": "A hidden calm-or-storm regime that sets how a hidden number drifts, why tracking it exactly explodes, and the merge that makes it work. No maths background needed.",
    "lesson": "lessons/regime-switching-state-space.html"
   },
   {
    "slug": "regression-diagnostics",
    "title": "Regression diagnostics, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "Why a p-value of 0.01 can be manufactured: Durbin-Watson, Breusch-Pagan and Jarque-Bera check the leftovers, and sticky days mean 500 rows can carry the evidence of 88. No maths background needed.",
    "lesson": "lessons/regression-diagnostics.html"
   },
@@ -1116,7 +1116,7 @@
   {
    "slug": "rehypothecation-collateral-chains",
    "title": "Rehypothecation and collateral chains, from scratch",
-   "minutes": 21,
+   "minutes": 19,
    "blurb": "What a broker may do with your collateral, why one asset can back three loans, and what Lehman and MF Global showed about 'my collateral'.",
    "lesson": "lessons/rehypothecation-collateral-chains.html"
   },
