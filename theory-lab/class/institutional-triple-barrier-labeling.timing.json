@@ -1,0 +1,1818 @@
+{
+ "slug": "institutional-triple-barrier-labeling",
+ "hash": "b7e9428b",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1040.974,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.693,
+     "Imagine you want to grade a trader's decision to buy."
+    ],
+    [
+     5.973,
+     9.685,
+     "Your rule is simple: check the price exactly ten days later."
+    ]
+   ],
+   "end": 9.685
+  },
+  {
+   "start": 10.435,
+   "sents": [
+    [
+     10.435,
+     15.299,
+     "But the trader had a stop-loss, an order that closes the trade if price falls too far."
+    ],
+    [
+     15.579,
+     19.953,
+     "Maybe it was hit on day 3, and they were safely out for the other seven days."
+    ]
+   ],
+   "end": 19.953
+  },
+  {
+   "start": 20.703,
+   "sents": [
+    [
+     20.703,
+     25.567,
+     "Or their take-profit, an order that banks a gain at a set price, filled on day 2."
+    ],
+    [
+     25.847,
+     29.601,
+     "The day-10 price might have given that gain back, by coincidence."
+    ]
+   ],
+   "end": 29.601
+  },
+  {
+   "start": 30.351,
+   "sents": [
+    [
+     30.351,
+     34.725,
+     "Either way, the price ten days later is not what this trade actually earned."
+    ],
+    [
+     35.005,
+     37.607,
+     "That gap is what this whole class is about."
+    ]
+   ],
+   "end": 37.607
+  },
+  {
+   "start": 38.907,
+   "sents": [
+    [
+     38.907,
+     41.766,
+     "Now the same problem inside a trading model."
+    ],
+    [
+     42.046,
+     46.505,
+     "To train a model, you show it many past examples, each with an answer attached."
+    ],
+    [
+     46.785,
+     48.875,
+     "That answer is called the label."
+    ]
+   ],
+   "end": 48.875
+  },
+  {
+   "start": 49.625,
+   "sents": [
+    [
+     49.625,
+     52.783,
+     "The most common label is the fixed-horizon label."
+    ],
+    [
+     53.063,
+     55.281,
+     "Pick a number of bars, N, ahead."
+    ],
+    [
+     55.561,
+     59.316,
+     "If the price is higher N bars later, the label is +1."
+    ],
+    [
+     59.596,
+     61.516,
+     "Otherwise it's −1."
+    ]
+   ],
+   "end": 61.516
+  },
+  {
+   "start": 62.266,
+   "sents": [
+    [
+     62.266,
+     63.418,
+     "It's simple."
+    ],
+    [
+     63.698,
+     67.986,
+     "And it describes a trade nobody with any risk control actually places."
+    ],
+    [
+     68.266,
+     71.743,
+     "A real trade isn't held blindly for exactly N bars."
+    ]
+   ],
+   "end": 71.743
+  },
+  {
+   "start": 73.043,
+   "sents": [
+    [
+     73.043,
+     74.942,
+     "Here's the lesson's picture."
+    ],
+    [
+     75.222,
+     78.465,
+     "You buy euro dollar at 1.0850."
+    ],
+    [
+     78.745,
+     83.907,
+     "The target is 20 pips above, the stop 10 pips below, and the time limit is 10 bars."
+    ],
+    [
+     84.187,
+     88.39,
+     "A pip is the smallest usual price step, 0.0001."
+    ]
+   ],
+   "end": 88.39
+  },
+  {
+   "start": 89.14,
+   "sents": [
+    [
+     89.14,
+     90.527,
+     "The price drops."
+    ],
+    [
+     90.807,
+     94.092,
+     "By bar 5 it is 14 pips down, through the stop."
+    ]
+   ],
+   "end": 94.092
+  },
+  {
+   "start": 94.842,
+   "sents": [
+    [
+     94.842,
+     97.701,
+     "Then it recovers, to 9 pips up at bar 10."
+    ],
+    [
+     97.981,
+     100.349,
+     "So, what does the 10-bar label say?"
+    ],
+    [
+     100.629,
+     102.847,
+     "And what happened to your real trade?"
+    ],
+    [
+     103.127,
+     104.749,
+     "Pause and decide."
+    ]
+   ],
+   "end": 104.749,
+   "ask": {
+    "q": "The 10-bar label checks bar 10, where price is +9 pips. What does it say, and what did the real trade with a 10-pip stop do?",
+    "at": 104.749,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 112.499,
+   "sents": [
+    [
+     112.499,
+     117.832,
+     "The 10-bar label only checks bar 10, sees 9 pips up, and calls it a win, +1."
+    ],
+    [
+     118.112,
+     120.949,
+     "But your real trade was stopped out at bar 5."
+    ],
+    [
+     121.229,
+     123.021,
+     "A loss, −1."
+    ]
+   ],
+   "end": 123.021
+  },
+  {
+   "start": 123.771,
+   "sents": [
+    [
+     123.771,
+     128.209,
+     "Train on labels like this, and the model learns from wins that were really losses."
+    ],
+    [
+     128.489,
+     130.43,
+     "Worse, the errors aren't random."
+    ],
+    [
+     130.71,
+     134.379,
+     "Every path that hits the stop and then recovers is called a win."
+    ]
+   ],
+   "end": 134.379
+  },
+  {
+   "start": 135.679,
+   "sents": [
+    [
+     135.679,
+     142.89,
+     "When machine learning reached trading research, most models were trained this way: predict the sign of the return over a fixed horizon."
+    ]
+   ],
+   "end": 142.89
+  },
+  {
+   "start": 143.64,
+   "sents": [
+    [
+     143.64,
+     150.147,
+     "Marcos López de Prado set out the fix in his 2018 book, Advances in Financial Machine Learning."
+    ],
+    [
+     150.427,
+     154.395,
+     "Label each event by which of three barriers the price touches first."
+    ]
+   ],
+   "end": 154.395
+  },
+  {
+   "start": 155.145,
+   "sents": [
+    [
+     155.145,
+     157.747,
+     "Stops and targets are old desk practice."
+    ],
+    [
+     158.027,
+     161.078,
+     "The book's move was to turn them into the training target."
+    ],
+    [
+     161.358,
+     165.582,
+     "It's now a standard step in machine-learning research pipelines for trading."
+    ]
+   ],
+   "end": 165.582
+  },
+  {
+   "start": 166.332,
+   "sents": [
+    [
+     166.332,
+     173.287,
+     "If you watched the trade plan class, this is the same plan: a stop, a target and a time limit, written down before you enter."
+    ]
+   ],
+   "end": 173.287
+  },
+  {
+   "start": 174.587,
+   "sents": [
+    [
+     174.587,
+     177.509,
+     "Here's the picture the lesson uses for a child."
+    ],
+    [
+     177.789,
+     179.837,
+     "A ball rolls down a hallway."
+    ],
+    [
+     180.117,
+     185.685,
+     "A tape is stretched high on one wall, another low on the other wall, and there's a clock on the far wall."
+    ]
+   ],
+   "end": 185.685
+  },
+  {
+   "start": 186.435,
+   "sents": [
+    [
+     186.435,
+     190.83,
+     "You don't care which tape the ball is closest to after some fixed number of seconds."
+    ],
+    [
+     191.11,
+     192.411,
+     "You just watch."
+    ]
+   ],
+   "end": 192.411
+  },
+  {
+   "start": 193.161,
+   "sents": [
+    [
+     193.161,
+     198.644,
+     "The very first tape the ball actually touches, or the clock running out first, decides the story."
+    ],
+    [
+     198.924,
+     200.46,
+     "That's the whole rule."
+    ]
+   ],
+   "end": 200.46
+  },
+  {
+   "start": 201.76,
+   "sents": [
+    [
+     201.76,
+     204.384,
+     "Now the real thing, one piece at a time."
+    ],
+    [
+     204.664,
+     208.269,
+     "Start with an entry price, P nought, at an entry time, t nought."
+    ]
+   ],
+   "end": 208.269
+  },
+  {
+   "start": 209.019,
+   "sents": [
+    [
+     209.019,
+     214.075,
+     "We also need a volatility estimate, sigma: how much the price typically moves per bar."
+    ],
+    [
+     214.355,
+     217.193,
+     "It must use only data from before the entry."
+    ]
+   ],
+   "end": 217.193
+  },
+  {
+   "start": 217.943,
+   "sents": [
+    [
+     217.943,
+     220.503,
+     "The upper barrier U is the take-profit."
+    ],
+    [
+     220.783,
+     224.815,
+     "It sits a multiple, k-up, of that volatility above the entry."
+    ]
+   ],
+   "end": 224.815
+  },
+  {
+   "start": 225.565,
+   "sents": [
+    [
+     225.565,
+     227.207,
+     "The lesson's numbers."
+    ],
+    [
+     227.487,
+     230.005,
+     "Entry 1.0850."
+    ],
+    [
+     230.285,
+     233.783,
+     "Sigma is 5 pips a bar, 0.0005."
+    ],
+    [
+     234.063,
+     235.663,
+     "And k-up is 4."
+    ],
+    [
+     235.943,
+     240.786,
+     "Four times 5 pips is 20 pips, so U is 1.0870."
+    ]
+   ],
+   "end": 240.786
+  },
+  {
+   "start": 242.086,
+   "sents": [
+    [
+     242.086,
+     244.625,
+     "The lower barrier L is the stop-loss."
+    ],
+    [
+     244.905,
+     248.147,
+     "It sits its own multiple, k-down, below the entry."
+    ]
+   ],
+   "end": 248.147
+  },
+  {
+   "start": 248.897,
+   "sents": [
+    [
+     248.897,
+     253.399,
+     "With k-down of 3, that's 15 pips down: 1.0835."
+    ],
+    [
+     253.679,
+     255.727,
+     "The two widths don't have to match."
+    ],
+    [
+     256.007,
+     259.612,
+     "A wider target than stop is a common choice, not a rule."
+    ]
+   ],
+   "end": 259.612
+  },
+  {
+   "start": 260.362,
+   "sents": [
+    [
+     260.362,
+     263.157,
+     "The third barrier is vertical: a time limit."
+    ],
+    [
+     263.437,
+     266.039,
+     "V is the entry time plus h bars."
+    ],
+    [
+     266.319,
+     268.133,
+     "In the example, 10."
+    ]
+   ],
+   "end": 268.133
+  },
+  {
+   "start": 268.883,
+   "sents": [
+    [
+     268.883,
+     270.781,
+     "And here's the key discipline."
+    ],
+    [
+     271.061,
+     274.731,
+     "All three barriers are fixed before you look at how the path unfolds."
+    ]
+   ],
+   "end": 274.731
+  },
+  {
+   "start": 276.031,
+   "sents": [
+    [
+     276.031,
+     281.321,
+     "Why tie the barriers to volatility, instead of just using a fixed 20 pips every time?"
+    ],
+    [
+     281.601,
+     284.161,
+     "Think about a quiet day and a wild one."
+    ],
+    [
+     284.441,
+     286.063,
+     "Pause and decide."
+    ]
+   ],
+   "end": 286.063,
+   "ask": {
+    "q": "Why scale the barrier widths to a volatility estimate rather than a fixed pip distance?",
+    "at": 286.063,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 293.813,
+   "sents": [
+    [
+     293.813,
+     297.887,
+     "Because 20 pips is huge on a quiet day and nothing on a wild one."
+    ],
+    [
+     298.167,
+     303.479,
+     "A fixed stop that is comfortably wide when it's calm gets touched by ordinary noise when it's busy."
+    ]
+   ],
+   "end": 303.479
+  },
+  {
+   "start": 304.229,
+   "sents": [
+    [
+     304.229,
+     309.115,
+     "Scaling by volatility keeps each barrier about equally hard to reach in both."
+    ],
+    [
+     309.395,
+     313.448,
+     "So labels from calm and violent periods stay comparable over time."
+    ]
+   ],
+   "end": 313.448
+  },
+  {
+   "start": 314.748,
+   "sents": [
+    [
+     314.748,
+     317.585,
+     "Now walk forward from the entry, bar by bar."
+    ],
+    [
+     317.865,
+     320.681,
+     "Tau is the first bar where any barrier is reached."
+    ]
+   ],
+   "end": 320.681
+  },
+  {
+   "start": 321.431,
+   "sents": [
+    [
+     321.431,
+     324.759,
+     "Then the label y is simply which barrier fired first."
+    ],
+    [
+     325.039,
+     326.725,
+     "Upper first: +1."
+    ],
+    [
+     327.005,
+     328.989,
+     "Lower first: −1."
+    ]
+   ],
+   "end": 328.989
+  },
+  {
+   "start": 329.739,
+   "sents": [
+    [
+     329.739,
+     332.96,
+     "And if the clock runs out first, the label is 0."
+    ],
+    [
+     333.24,
+     338.253,
+     "Or, as an alternative, the small return actually banked at the time limit, called r."
+    ]
+   ],
+   "end": 338.253
+  },
+  {
+   "start": 339.003,
+   "sents": [
+    [
+     339.003,
+     343.462,
+     "Notice it's a race, not a comparison of all three at some later moment."
+    ],
+    [
+     343.742,
+     349.182,
+     "Whatever happens after the first touch doesn't count, exactly as a closed trade never sees it."
+    ]
+   ],
+   "end": 349.182
+  },
+  {
+   "start": 350.482,
+   "sents": [
+    [
+     350.482,
+     352.658,
+     "Here's the method as five steps."
+    ],
+    [
+     352.938,
+     356.778,
+     "One: pick an entry and a volatility estimate known at that moment."
+    ]
+   ],
+   "end": 356.778
+  },
+  {
+   "start": 357.528,
+   "sents": [
+    [
+     357.528,
+     359.341,
+     "Two: set the three barriers."
+    ],
+    [
+     359.621,
+     363.184,
+     "Three: walk forward bar by bar, in the order the bars happened."
+    ]
+   ],
+   "end": 363.184
+  },
+  {
+   "start": 363.934,
+   "sents": [
+    [
+     363.934,
+     365.833,
+     "Four: stop at the first touch."
+    ],
+    [
+     366.113,
+     369.782,
+     "Five: assign +1, −1, or the time-out label."
+    ]
+   ],
+   "end": 369.782
+  },
+  {
+   "start": 370.532,
+   "sents": [
+    [
+     370.532,
+     374.969,
+     "The walk itself is just the path a real open position would experience."
+    ],
+    [
+     375.249,
+     376.508,
+     "Nothing more."
+    ]
+   ],
+   "end": 376.508
+  },
+  {
+   "start": 377.808,
+   "sents": [
+    [
+     377.808,
+     379.877,
+     "Let's walk the lesson's example."
+    ],
+    [
+     380.157,
+     387.944,
+     "Entry 1.0850, target 1.0870, stop 1.0835, time limit 10 bars."
+    ],
+    [
+     388.224,
+     390.464,
+     "The chart is in pips from entry."
+    ]
+   ],
+   "end": 390.464
+  },
+  {
+   "start": 391.214,
+   "sents": [
+    [
+     391.214,
+     393.795,
+     "First check the stop across every bar."
+    ],
+    [
+     394.075,
+     399.579,
+     "The lowest price is 1.0848 at bar 2, still 13 pips clear of the stop."
+    ],
+    [
+     399.859,
+     401.331,
+     "It's never touched."
+    ]
+   ],
+   "end": 401.331
+  },
+  {
+   "start": 402.081,
+   "sents": [
+    [
+     402.081,
+     404.257,
+     "Now the target, bar by bar."
+    ],
+    [
+     404.537,
+     407.012,
+     "Through bar 6, the price stays below it."
+    ],
+    [
+     407.292,
+     410.62,
+     "The highest so far is 1.0865."
+    ]
+   ],
+   "end": 410.62
+  },
+  {
+   "start": 411.37,
+   "sents": [
+    [
+     411.37,
+     417.429,
+     "At bar 7 the price reaches 1.0872, at or above the target for the first time."
+    ],
+    [
+     417.709,
+     422.317,
+     "Bar 7 comes well before bar 10, so the time limit never comes into play."
+    ]
+   ],
+   "end": 422.317
+  },
+  {
+   "start": 423.067,
+   "sents": [
+    [
+     423.067,
+     427.504,
+     "So tau is 7, the barrier touched is the upper one, and the label is +1."
+    ]
+   ],
+   "end": 427.504
+  },
+  {
+   "start": 428.804,
+   "sents": [
+    [
+     428.804,
+     431.471,
+     "Notice what the label doesn't depend on."
+    ],
+    [
+     431.751,
+     435.228,
+     "It doesn't care what price does at bars 8, 9 or 10."
+    ]
+   ],
+   "end": 435.228
+  },
+  {
+   "start": 435.978,
+   "sents": [
+    [
+     435.978,
+     442.442,
+     "Those bars are irrelevant, exactly as they would be to a real position already closed by its take-profit order."
+    ]
+   ],
+   "end": 442.442
+  },
+  {
+   "start": 443.192,
+   "sents": [
+    [
+     443.192,
+     450.104,
+     "And the other way round: had the path first dipped to 1.0834 before bar 7, the stop would have fired first."
+    ],
+    [
+     450.384,
+     454.053,
+     "The label would be −1, whatever the price did afterwards."
+    ]
+   ],
+   "end": 454.053
+  },
+  {
+   "start": 455.353,
+   "sents": [
+    [
+     455.353,
+     458.212,
+     "Your turn, with the lesson's first practice round."
+    ],
+    [
+     458.492,
+     464.444,
+     "Entry 1.2700, sigma 0.0006, k-up 3, k-down 2."
+    ],
+    [
+     464.724,
+     469.993,
+     "So the target is 1.2718 and the stop is 1.2688."
+    ]
+   ],
+   "end": 469.993
+  },
+  {
+   "start": 470.743,
+   "sents": [
+    [
+     470.743,
+     480.663,
+     "The path from bar 1 is: 1.2705, 1.2696, 1.2690, 1.2686, 1.2720."
+    ],
+    [
+     480.943,
+     483.119,
+     "Bar 5 is above the target."
+    ],
+    [
+     483.399,
+     484.679,
+     "What's the label?"
+    ],
+    [
+     484.959,
+     486.645,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 486.645,
+   "ask": {
+    "q": "Target 1.2718, stop 1.2688. Path 1.2705, 1.2696, 1.2690, 1.2686, 1.2720. What is the label?",
+    "at": 486.645,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 495.395,
+   "sents": [
+    [
+     495.395,
+     496.611,
+     "Minus one."
+    ],
+    [
+     496.891,
+     502.608,
+     "Bar 4, at 1.2686, is the first price at or beyond a barrier, and it's the stop."
+    ],
+    [
+     502.888,
+     508.157,
+     "Bar 5's 1.2720 never counts, because the trade was already closed."
+    ]
+   ],
+   "end": 508.157
+  },
+  {
+   "start": 509.457,
+   "sents": [
+    [
+     509.457,
+     512.977,
+     "The lesson has a slider chart on a longer, 20-bar path."
+    ],
+    [
+     513.257,
+     518.313,
+     "With the default barriers, 4 sigma up, 3 sigma down and 10 bars, nothing is touched."
+    ],
+    [
+     518.593,
+     523.137,
+     "The clock runs out at bar 10 with the price 9 pips up: a time-out label."
+    ]
+   ],
+   "end": 523.137
+  },
+  {
+   "start": 523.887,
+   "sents": [
+    [
+     523.887,
+     526.554,
+     "Tighten the stop to 2 sigma, 10 pips."
+    ],
+    [
+     526.834,
+     530.397,
+     "The dip to 14 pips down at bar 5 now hits it first."
+    ],
+    [
+     530.677,
+     532.298,
+     "Label −1."
+    ]
+   ],
+   "end": 532.298
+  },
+  {
+   "start": 533.048,
+   "sents": [
+    [
+     533.048,
+     536.291,
+     "Put the stop back, and give the trade 20 bars instead."
+    ],
+    [
+     536.571,
+     539.685,
+     "Now the price reaches the target at bar 14."
+    ],
+    [
+     539.965,
+     541.459,
+     "Label +1."
+    ]
+   ],
+   "end": 541.459
+  },
+  {
+   "start": 542.209,
+   "sents": [
+    [
+     542.209,
+     544.342,
+     "Same path, three different labels."
+    ],
+    [
+     544.622,
+     548.078,
+     "That's why the barriers must match the trade you will actually run."
+    ]
+   ],
+   "end": 548.078
+  },
+  {
+   "start": 549.378,
+   "sents": [
+    [
+     549.378,
+     552.279,
+     "Now a second, separate idea: meta-labelling."
+    ],
+    [
+     552.559,
+     555.567,
+     "Triple barriers answer how to label one entry."
+    ],
+    [
+     555.847,
+     561.138,
+     "Meta-labelling asks: given a signal that already fired, should we take this trade, and how big?"
+    ]
+   ],
+   "end": 561.138
+  },
+  {
+   "start": 561.888,
+   "sents": [
+    [
+     561.888,
+     565.109,
+     "The primary model is some rule that picks direction."
+    ],
+    [
+     565.389,
+     568.12,
+     "It can be simple, and even weak and noisy."
+    ],
+    [
+     568.4,
+     571.259,
+     "Its only job is to fire on candidates."
+    ]
+   ],
+   "end": 571.259
+  },
+  {
+   "start": 572.009,
+   "sents": [
+    [
+     572.009,
+     575.849,
+     "The meta model is trained only on the times the primary fired."
+    ],
+    [
+     576.129,
+     582.038,
+     "Using the same triple-barrier labels, it predicts the chance that this trade hits its target before its stop."
+    ],
+    [
+     582.318,
+     584.089,
+     "It never picks direction."
+    ]
+   ],
+   "end": 584.089
+  },
+  {
+   "start": 584.839,
+   "sents": [
+    [
+     584.839,
+     589.745,
+     "The lesson's picture: a friend who picks stocks and is right 52% of the time."
+    ],
+    [
+     590.025,
+     592.116,
+     "Not good enough to trust blindly."
+    ],
+    [
+     592.396,
+     595.639,
+     "But when they sound confident, they're right much more often."
+    ],
+    [
+     595.919,
+     598.543,
+     "So you only listen when they sound confident."
+    ]
+   ],
+   "end": 598.543
+  },
+  {
+   "start": 599.843,
+   "sents": [
+    [
+     599.843,
+     601.891,
+     "Why split the problem in two?"
+    ],
+    [
+     602.171,
+     607.077,
+     "Because finding real edge from raw market data is hard, and mostly unsolved."
+    ]
+   ],
+   "end": 607.077
+  },
+  {
+   "start": 607.827,
+   "sents": [
+    [
+     607.827,
+     609.897,
+     "But this question is narrower."
+    ],
+    [
+     610.177,
+     616.171,
+     "Given that a signal already flagged this case, is it more or less likely than an average flagged case to win?"
+    ]
+   ],
+   "end": 616.171
+  },
+  {
+   "start": 616.921,
+   "sents": [
+    [
+     616.921,
+     620.463,
+     "The meta model never has to find opportunities from scratch."
+    ],
+    [
+     620.743,
+     624.049,
+     "It only ranks the ones the primary has already surfaced."
+    ]
+   ],
+   "end": 624.049
+  },
+  {
+   "start": 625.349,
+   "sents": [
+    [
+     625.349,
+     627.632,
+     "Here's the lesson's worked example."
+    ],
+    [
+     627.912,
+     630.451,
+     "A primary signal fired 10 times."
+    ],
+    [
+     630.731,
+     633.803,
+     "Each bar is the meta model's win probability."
+    ],
+    [
+     634.083,
+     636.515,
+     "Green bars won, red bars lost."
+    ]
+   ],
+   "end": 636.515
+  },
+  {
+   "start": 637.265,
+   "sents": [
+    [
+     637.265,
+     639.825,
+     "Take every signal, and 5 of 10 win."
+    ],
+    [
+     640.105,
+     642.259,
+     "Fifty percent: a coin flip."
+    ]
+   ],
+   "end": 642.259
+  },
+  {
+   "start": 643.009,
+   "sents": [
+    [
+     643.009,
+     646.316,
+     "Now only take signals above 0.60."
+    ],
+    [
+     646.596,
+     648.943,
+     "Four clear it, and three of those win."
+    ],
+    [
+     649.223,
+     652.785,
+     "Seventy five percent, but on 4 trades instead of 10."
+    ]
+   ],
+   "end": 652.785
+  },
+  {
+   "start": 653.535,
+   "sents": [
+    [
+     653.535,
+     656.479,
+     "Now lower the threshold to 0.50."
+    ],
+    [
+     656.759,
+     658.999,
+     "What will the filtered win rate be?"
+    ],
+    [
+     659.279,
+     660.965,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 660.965,
+   "ask": {
+    "q": "At a 0.50 threshold, which signals clear it, and what is the filtered win rate?",
+    "at": 660.965,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 669.715,
+   "sents": [
+    [
+     669.715,
+     676.093,
+     "Two more clear it: signal 5 at 0.58, a win, and signal 6 at 0.54, a loss."
+    ],
+    [
+     676.373,
+     680.085,
+     "Six taken, four wins: 66.7%."
+    ],
+    [
+     680.365,
+     683.565,
+     "A looser filter takes more trades at lower precision."
+    ]
+   ],
+   "end": 683.565
+  },
+  {
+   "start": 684.865,
+   "sents": [
+    [
+     684.865,
+     689.303,
+     "So what did the filter at 0.60 really show, and what did it cost?"
+    ],
+    [
+     689.583,
+     691.204,
+     "Pause and decide."
+    ]
+   ],
+   "end": 691.204,
+   "ask": {
+    "q": "Filtering raised the win rate from 50% to 75% while taking 4 of 10 signals. What does this show, and what is the tradeoff?",
+    "at": 691.204,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 698.954,
+   "sents": [
+    [
+     698.954,
+     703.925,
+     "It shows the meta probability carried real information about which signals were better."
+    ],
+    [
+     704.205,
+     706.743,
+     "Precision on the trades taken went up."
+    ]
+   ],
+   "end": 706.743
+  },
+  {
+   "start": 707.493,
+   "sents": [
+    [
+     707.493,
+     711.803,
+     "The cost is trade count: six of the ten were dropped, a 60% cut."
+    ],
+    [
+     712.083,
+     714.536,
+     "The filter didn't create six new winners."
+    ],
+    [
+     714.816,
+     717.909,
+     "It picked the better four and left the rest on the table."
+    ]
+   ],
+   "end": 717.909
+  },
+  {
+   "start": 719.209,
+   "sents": [
+    [
+     719.209,
+     721.215,
+     "Two things quietly go wrong."
+    ],
+    [
+     721.495,
+     723.777,
+     "The first is in the label itself."
+    ],
+    [
+     724.057,
+     728.687,
+     "The volatility that sets the barrier widths must be point-in-time: known at the entry."
+    ]
+   ],
+   "end": 728.687
+  },
+  {
+   "start": 729.437,
+   "sents": [
+    [
+     729.437,
+     734.941,
+     "If you use a full-sample volatility, it knows how volatile the future turned out to be."
+    ],
+    [
+     735.221,
+     738.25,
+     "That leaks the future into where today's barriers sit."
+    ]
+   ],
+   "end": 738.25
+  },
+  {
+   "start": 739.0,
+   "sents": [
+    [
+     739.0,
+     740.899,
+     "The walk itself is safe."
+    ],
+    [
+     741.179,
+     745.488,
+     "It uses future prices exactly in order, as a live position would."
+    ],
+    [
+     745.768,
+     750.248,
+     "The risk sits entirely in how sigma is computed before the walk begins."
+    ],
+    [
+     750.528,
+     754.197,
+     "The feature engineering class covers this discipline in full."
+    ]
+   ],
+   "end": 754.197
+  },
+  {
+   "start": 755.497,
+   "sents": [
+    [
+     755.497,
+     757.609,
+     "The lesson's scenario drill."
+    ],
+    [
+     757.889,
+     764.332,
+     "Your model will trade euro dollar with a stop 3 sigma below, a target 4 sigma above and a 10-bar limit."
+    ],
+    [
+     764.612,
+     766.66,
+     "Which labels should you train on?"
+    ]
+   ],
+   "end": 766.66,
+   "ask": {
+    "q": "Sign of the 10-bar return, barriers with full-sample sigma, the trade's real multiples with a point-in-time sigma, or fixed pips?",
+    "at": 766.66,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 775.41,
+   "sents": [
+    [
+     775.41,
+     776.199,
+     "C."
+    ],
+    [
+     776.479,
+     781.663,
+     "The label then describes the trade you'll actually run, and nothing in it peeks past the entry."
+    ],
+    [
+     781.943,
+     783.927,
+     "That's the lesson's recipe."
+    ]
+   ],
+   "end": 783.927
+  },
+  {
+   "start": 784.677,
+   "sents": [
+    [
+     784.677,
+     788.688,
+     "A teaches the model to like the entries your stop turns into losses."
+    ],
+    [
+     788.968,
+     791.208,
+     "B leaks the future through sigma."
+    ],
+    [
+     791.488,
+     797.248,
+     "D keeps the first-touch race, but fixed widths make labels from calm and wild days incomparable."
+    ]
+   ],
+   "end": 797.248
+  },
+  {
+   "start": 798.548,
+   "sents": [
+    [
+     798.548,
+     801.193,
+     "The second pitfall is about meta-labelling."
+    ],
+    [
+     801.473,
+     805.057,
+     "Suppose the primary signal has truly zero information."
+    ],
+    [
+     805.337,
+     808.623,
+     "Its fired cases are no better than random entries."
+    ],
+    [
+     808.903,
+     813.212,
+     "Can a meta model still find a profitable filtered subset, out of sample?"
+    ],
+    [
+     813.492,
+     815.113,
+     "Pause and decide."
+    ]
+   ],
+   "end": 815.113,
+   "ask": {
+    "q": "If a primary signal's fired cases are no better than random, can a meta model find a filtered subset that holds up out of sample?",
+    "at": 815.113,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 822.863,
+   "sents": [
+    [
+     822.863,
+     823.717,
+     "No."
+    ],
+    [
+     823.997,
+     828.199,
+     "Meta-labelling can only filter and rank structure that already exists."
+    ],
+    [
+     828.479,
+     831.53,
+     "It cannot manufacture information that isn't there."
+    ]
+   ],
+   "end": 831.53
+  },
+  {
+   "start": 832.28,
+   "sents": [
+    [
+     832.28,
+     835.139,
+     "The trap is that it will still look good in-sample."
+    ],
+    [
+     835.419,
+     841.989,
+     "With ten, or even a few hundred cases, a model can always find some split that seems to separate winners from losers."
+    ],
+    [
+     842.269,
+     845.64,
+     "That split fits the noise, and collapses on new data."
+    ]
+   ],
+   "end": 845.64
+  },
+  {
+   "start": 846.39,
+   "sents": [
+    [
+     846.39,
+     851.894,
+     "So a filtered improvement needs the same honest out-of-sample testing as any other backtest."
+    ],
+    [
+     852.174,
+     855.118,
+     "It's the Reality Check idea, one layer deeper."
+    ]
+   ],
+   "end": 855.118
+  },
+  {
+   "start": 856.418,
+   "sents": [
+    [
+     856.418,
+     858.295,
+     "How does the desk use this?"
+    ],
+    [
+     858.575,
+     860.431,
+     "The lesson checked the code."
+    ],
+    [
+     860.711,
+     867.517,
+     "The desk's barrier walker runs exactly this first-touch race: a target, a stop and a timeout, whichever comes first."
+    ]
+   ],
+   "end": 867.517
+  },
+  {
+   "start": 868.267,
+   "sents": [
+    [
+     868.267,
+     871.851,
+     "And the bot's confidence layer is a real two-stage design."
+    ],
+    [
+     872.131,
+     875.075,
+     "Direction comes from upstream signal modules."
+    ],
+    [
+     875.355,
+     880.005,
+     "A separate XGBoost and LightGBM pair predicts a win probability."
+    ]
+   ],
+   "end": 880.005
+  },
+  {
+   "start": 880.755,
+   "sents": [
+    [
+     880.755,
+     883.123,
+     "One honest difference from the textbook."
+    ],
+    [
+     883.403,
+     885.259,
+     "It never blocks a trade."
+    ],
+    [
+     885.539,
+     892.174,
+     "It only scales size down when the win probability is below 0.5, to a floor of 0.4×."
+    ]
+   ],
+   "end": 892.174
+  },
+  {
+   "start": 892.924,
+   "sents": [
+    [
+     892.924,
+     894.481,
+     "Two more desk links."
+    ],
+    [
+     894.761,
+     902.868,
+     "The Fixed SL/TP Distribution page runs this race on real minute paths: the baseline any barrier-labelled strategy must beat."
+    ],
+    [
+     903.148,
+     909.015,
+     "And overlapping barrier labels leak between folds, which the purged cross-validation class deals with."
+    ]
+   ],
+   "end": 909.015
+  },
+  {
+   "start": 910.315,
+   "sents": [
+    [
+     910.315,
+     912.469,
+     "So, what have our own tests found?"
+    ],
+    [
+     912.749,
+     917.165,
+     "The lesson page doesn't list these yet, so here is the current evidence book."
+    ],
+    [
+     917.445,
+     921.733,
+     "Meta-labelling has been tested on this desk four times, and none held up."
+    ]
+   ],
+   "end": 921.733
+  },
+  {
+   "start": 922.483,
+   "sents": [
+    [
+     922.483,
+     932.958,
+     "Built by the book on the yield-spread trades, with triple-barrier labels and purged walk-forward, it was no better than the primary: 52.6% against 51.6%."
+    ],
+    [
+     933.238,
+     936.779,
+     "That test failed its own sanity check, so it couldn't tell much."
+    ]
+   ],
+   "end": 936.779
+  },
+  {
+   "start": 937.529,
+   "sents": [
+    [
+     937.529,
+     941.156,
+     "Re-run with about twice the data, and the sanity check passed."
+    ],
+    [
+     941.436,
+     944.444,
+     "Precision was 51.0% for both."
+    ],
+    [
+     944.724,
+     947.156,
+     "Meta-labelling was closed on that book."
+    ]
+   ],
+   "end": 947.156
+  },
+  {
+   "start": 947.906,
+   "sents": [
+    [
+     947.906,
+     953.666,
+     "On the daily bias call, nearly 25,000 calls, the filter picked days no better than chance."
+    ],
+    [
+     953.946,
+     956.357,
+     "It mostly learned to trade the indices."
+    ],
+    [
+     956.637,
+     961.309,
+     "And on volatility-line touches, it avoided some losers but picked no winners."
+    ]
+   ],
+   "end": 961.309
+  },
+  {
+   "start": 962.059,
+   "sents": [
+    [
+     962.059,
+     964.853,
+     "The common thread is the lesson's own warning."
+    ],
+    [
+     965.133,
+     968.419,
+     "A filter can only rank a primary that already has skill."
+    ],
+    [
+     968.699,
+     973.563,
+     "The desk's rule: reopen meta-labelling only on a primary with demonstrated skill."
+    ],
+    [
+     973.843,
+     977.597,
+     "That's a finding about our signals, not a verdict on the method."
+    ]
+   ],
+   "end": 977.597
+  },
+  {
+   "start": 978.897,
+   "sents": [
+    [
+     978.897,
+     981.137,
+     "One last idea from the lesson."
+    ],
+    [
+     981.417,
+     987.369,
+     "The previous lesson, the Reality Check, asks if a backtested edge survives having tried many strategies."
+    ]
+   ],
+   "end": 987.369
+  },
+  {
+   "start": 988.119,
+   "sents": [
+    [
+     988.119,
+     993.517,
+     "This lesson asks something earlier: did the label ever describe a real, tradable payoff at all?"
+    ]
+   ],
+   "end": 993.517
+  },
+  {
+   "start": 994.267,
+   "sents": [
+    [
+     994.267,
+     1001.477,
+     "Both exist because a backtest can look convincing for reasons that have nothing to do with a real, lasting market relationship."
+    ]
+   ],
+   "end": 1001.477
+  },
+  {
+   "start": 1002.777,
+   "sents": [
+    [
+     1002.777,
+     1003.993,
+     "Let's recap."
+    ],
+    [
+     1004.273,
+     1007.964,
+     "A fixed-horizon label describes a trade nobody places."
+    ],
+    [
+     1008.244,
+     1013.471,
+     "Label by the first barrier touched: target +1, stop −1, time-out 0."
+    ]
+   ],
+   "end": 1013.471
+  },
+  {
+   "start": 1014.221,
+   "sents": [
+    [
+     1014.221,
+     1021.218,
+     "Set the barrier widths by a volatility estimate known at the entry, so labels stay comparable and nothing peeks at the future."
+    ]
+   ],
+   "end": 1021.218
+  },
+  {
+   "start": 1021.968,
+   "sents": [
+    [
+     1021.968,
+     1024.869,
+     "Meta-labelling splits direction from confidence."
+    ],
+    [
+     1025.149,
+     1030.568,
+     "It raises precision by taking fewer trades, and it can only rank an edge that's already there."
+    ]
+   ],
+   "end": 1030.568
+  },
+  {
+   "start": 1031.318,
+   "sents": [
+    [
+     1031.318,
+     1036.865,
+     "The full lesson has the slider chart, the threshold tool, three practice rounds and the further reading."
+    ],
+    [
+     1037.145,
+     1038.574,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1038.574
+  }
+ ]
+}

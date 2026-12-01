@@ -13,6 +13,25 @@
  * Guesses and drill choices are kept in this browser only (localStorage theoryLabVark).
  * Markup for each block: education/LESSON_STYLE_GUIDE.md §5.19.
  */
+// The Theory Lab top bar (assets/topbar.js): every page that loads this file gets it, so no page has to list it.
+(function () {
+  try {
+    if (window.TLTopbar || document.querySelector('script[src*="assets/topbar.js"]')) return;
+    var me = document.currentScript; if (!me || !me.src) return;
+    var s = document.createElement('script'); s.src = me.src.replace(/[^\/?#]+(\?.*)?$/, 'topbar.js?v=5');
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
+// The lesson format switch and tools sidebar (assets/lessonfmt.js): full Theory Lab lessons only, not the -micro decks.
+(function () {
+  try {
+    var p = location.pathname;
+    if (window.TLFormat || !/\/theory-lab\/lessons\/[^\/]+$/.test(p) || /-micro(\.html?)?$/i.test(p)) return;
+    var me = document.currentScript; if (!me || !me.src) return;
+    var s = document.createElement('script'); s.src = me.src.replace(/[^\/?#]+(\?.*)?$/, 'lessonfmt.js?v=3');
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
 (function () {
   'use strict';
   var page = document.getElementById('page') || document.body;
@@ -333,19 +352,8 @@
     $$('.tl-eqbuild.print-all').forEach(function (b) { b.classList.remove('all', 'print-all'); });
   });
 
-  // ── Light or dark ─────────────────────────────────────────────────────────────
-  (function () {
-    var root = document.documentElement, TK = 'theoryLabTheme';
-    var b = el('button', 'tl-theme-toggle'); b.type = 'button';
-    function paint() { var light = root.getAttribute('data-theme') === 'light'; b.textContent = light ? '☾ Dark' : '☀ Light'; b.setAttribute('aria-label', light ? 'Switch to the dark theme' : 'Switch to the light theme'); }
-    b.addEventListener('click', function () {
-      var light = root.getAttribute('data-theme') !== 'light';
-      if (light) root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
-      try { localStorage.setItem(TK, light ? 'light' : 'dark'); } catch (e) {}
-      paint();
-    });
-    paint(); document.body.appendChild(b);
-  })();
+  // ── Light or dark: the switch now lives in the top bar (assets/topbar.js, loaded at the top of this file), which follows the
+  //    desk terminal's theme picker (localStorage deskTheme) and keeps theoryLabTheme in step. ──
 
   window.TLVark = { initDrill: initDrill, initPredict: initPredict, cardsFromDoc: cardsFromDoc, downloadTSV: downloadTSV, quizAll: quizAll, store: load };
 

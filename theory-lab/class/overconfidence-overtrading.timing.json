@@ -1,0 +1,2082 @@
+{
+ "slug": "overconfidence-overtrading",
+ "hash": "7ea5d136",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1166.246,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.029,
+     "Here's a question."
+    ],
+    [
+     4.309,
+     6.571,
+     "Are you a better driver than average?"
+    ],
+    [
+     6.851,
+     8.6,
+     "Most people say yes."
+    ],
+    [
+     8.88,
+     10.693,
+     "They can't all be right."
+    ]
+   ],
+   "end": 10.693
+  },
+  {
+   "start": 11.443,
+   "sents": [
+    [
+     11.443,
+     13.705,
+     "Traders do the same thing with trades."
+    ],
+    [
+     13.985,
+     17.334,
+     "Most believe their next trade is better than average too."
+    ]
+   ],
+   "end": 17.334
+  },
+  {
+   "start": 18.084,
+   "sents": [
+    [
+     18.084,
+     20.879,
+     "This lesson is about what that belief costs."
+    ],
+    [
+     21.159,
+     23.676,
+     "And the surprise is how the bill arrives."
+    ],
+    [
+     23.956,
+     28.82,
+     "Not as one big mistake, but as turnover: lots of small fees, on lots of trades."
+    ]
+   ],
+   "end": 28.82
+  },
+  {
+   "start": 30.12,
+   "sents": [
+    [
+     30.12,
+     33.171,
+     "Picture two traders with exactly the same skill."
+    ],
+    [
+     33.451,
+     35.627,
+     "She knows how much she doesn't know."
+    ],
+    [
+     35.907,
+     40.515,
+     "She trades when she has a real reason, and otherwise leaves the position alone."
+    ]
+   ],
+   "end": 40.515
+  },
+  {
+   "start": 41.265,
+   "sents": [
+    [
+     41.265,
+     44.081,
+     "He feels a bit more certain about every idea."
+    ],
+    [
+     44.361,
+     48.414,
+     "So he trades more often, sizes bigger, and switches ideas faster."
+    ]
+   ],
+   "end": 48.414
+  },
+  {
+   "start": 49.164,
+   "sents": [
+    [
+     49.164,
+     51.319,
+     "Neither has more edge than the other."
+    ],
+    [
+     51.599,
+     55.268,
+     "But he pays the spread and commission three or four times as often."
+    ]
+   ],
+   "end": 55.268
+  },
+  {
+   "start": 56.018,
+   "sents": [
+    [
+     56.018,
+     57.959,
+     "No single trade shows it."
+    ],
+    [
+     58.239,
+     60.479,
+     "It's a steady leak in the account."
+    ]
+   ],
+   "end": 60.479
+  },
+  {
+   "start": 61.779,
+   "sents": [
+    [
+     61.779,
+     65.875,
+     "At a toy swap, the stall keeps one sweet every time you swap a toy."
+    ]
+   ],
+   "end": 65.875
+  },
+  {
+   "start": 66.625,
+   "sents": [
+    [
+     66.625,
+     71.319,
+     "If you're sure every new toy will be better, you swap all day, and pay lots of sweets."
+    ]
+   ],
+   "end": 71.319
+  },
+  {
+   "start": 72.069,
+   "sents": [
+    [
+     72.069,
+     74.415,
+     "Your toys aren't any better at the end."
+    ],
+    [
+     74.695,
+     76.573,
+     "You just have fewer sweets."
+    ],
+    [
+     76.853,
+     78.474,
+     "That's the whole lesson."
+    ],
+    [
+     78.754,
+     80.61,
+     "The rest is measuring it."
+    ]
+   ],
+   "end": 80.61
+  },
+  {
+   "start": 81.91,
+   "sents": [
+    [
+     81.91,
+     84.918,
+     "The previous lesson was about holding on too long."
+    ],
+    [
+     85.198,
+     88.931,
+     "This one is about the opposite muscle: the urge to do something."
+    ]
+   ],
+   "end": 88.931
+  },
+  {
+   "start": 89.681,
+   "sents": [
+    [
+     89.681,
+     93.479,
+     "It's the one bias whose cost you can work out to the decimal point."
+    ],
+    [
+     93.759,
+     96.937,
+     "You don't need to agree with any psychology to see the bill."
+    ]
+   ],
+   "end": 96.937
+  },
+  {
+   "start": 97.687,
+   "sents": [
+    [
+     97.687,
+     101.57,
+     "Every round trip, buying and then selling, pays a spread and a commission."
+    ],
+    [
+     101.85,
+     105.05,
+     "The spread is the gap between the buying and selling price."
+    ],
+    [
+     105.33,
+     109.639,
+     "Extra trading only pays if the extra trades are good enough to cover that."
+    ]
+   ],
+   "end": 109.639
+  },
+  {
+   "start": 110.389,
+   "sents": [
+    [
+     110.389,
+     112.864,
+     "It ties into the rest of the course, too."
+    ],
+    [
+     113.144,
+     119.544,
+     "The Kelly lesson shows that betting as if your edge were bigger than it is can turn a winning edge into a losing one."
+    ]
+   ],
+   "end": 119.544
+  },
+  {
+   "start": 120.844,
+   "sents": [
+    [
+     120.844,
+     123.681,
+     "First, how do you measure overconfidence at all?"
+    ],
+    [
+     123.961,
+     125.391,
+     "With calibration."
+    ],
+    [
+     125.671,
+     132.391,
+     "A forecaster is calibrated if the things they call 90% likely happen about 90% of the time."
+    ]
+   ],
+   "end": 132.391
+  },
+  {
+   "start": 133.141,
+   "sents": [
+    [
+     133.141,
+     135.509,
+     "The cleanest test asks for ranges."
+    ],
+    [
+     135.789,
+     137.623,
+     "Take a number you don't know."
+    ],
+    [
+     137.903,
+     142.639,
+     "You give a low and a high value that you are 90% sure contains the answer."
+    ]
+   ],
+   "end": 142.639
+  },
+  {
+   "start": 143.389,
+   "sents": [
+    [
+     143.389,
+     145.523,
+     "Now do that for lots of questions."
+    ],
+    [
+     145.803,
+     150.624,
+     "If you're calibrated, each range is like a coin that lands hit nine times in ten."
+    ]
+   ],
+   "end": 150.624
+  },
+  {
+   "start": 151.374,
+   "sents": [
+    [
+     151.374,
+     155.897,
+     "If far fewer than nine in ten catch the truth, your fences were too tight."
+    ],
+    [
+     156.177,
+     158.929,
+     "That's overconfidence, and now it's a number."
+    ]
+   ],
+   "end": 158.929
+  },
+  {
+   "start": 160.229,
+   "sents": [
+    [
+     160.229,
+     161.743,
+     "Let's write it down."
+    ],
+    [
+     162.023,
+     164.37,
+     "N is how many questions you answered."
+    ],
+    [
+     164.65,
+     168.191,
+     "H is how many of your ranges contained the true answer."
+    ]
+   ],
+   "end": 168.191
+  },
+  {
+   "start": 168.941,
+   "sents": [
+    [
+     168.941,
+     173.592,
+     "And c is the confidence you claimed: 0.9 for a 90% range."
+    ]
+   ],
+   "end": 173.592
+  },
+  {
+   "start": 174.342,
+   "sents": [
+    [
+     174.342,
+     179.441,
+     "Binomial just means: count the hits from N coin flips that each land hit with chance c."
+    ],
+    [
+     179.721,
+     184.734,
+     "The same formula tells you how likely an honest person is to do this badly or worse."
+    ]
+   ],
+   "end": 184.734
+  },
+  {
+   "start": 185.484,
+   "sents": [
+    [
+     185.484,
+     190.732,
+     "Then the calibration gap is the claimed confidence, minus the hit rate you actually got."
+    ],
+    [
+     191.012,
+     193.316,
+     "Above zero means overconfident."
+    ],
+    [
+     193.596,
+     195.559,
+     "Near zero means honest."
+    ]
+   ],
+   "end": 195.559
+  },
+  {
+   "start": 196.859,
+   "sents": [
+    [
+     196.859,
+     198.843,
+     "How much does one miss tell you?"
+    ],
+    [
+     199.123,
+     202.813,
+     "Say you answer six questions, and you really are calibrated."
+    ],
+    [
+     203.093,
+     205.056,
+     "How often do you get all six?"
+    ]
+   ],
+   "end": 205.056
+  },
+  {
+   "start": 205.806,
+   "sents": [
+    [
+     205.806,
+     208.515,
+     "Only about 53% of the time."
+    ],
+    [
+     208.795,
+     213.659,
+     "So a calibrated person misses at least one about 47% of the time."
+    ],
+    [
+     213.939,
+     215.646,
+     "One miss proves nothing."
+    ]
+   ],
+   "end": 215.646
+  },
+  {
+   "start": 216.396,
+   "sents": [
+    [
+     216.396,
+     218.572,
+     "Missing three or more is different."
+    ],
+    [
+     218.852,
+     223.204,
+     "An honest person does that only about 1.6% of the time."
+    ],
+    [
+     223.484,
+     225.105,
+     "That's a real signal."
+    ]
+   ],
+   "end": 225.105
+  },
+  {
+   "start": 225.855,
+   "sents": [
+    [
+     225.855,
+     228.949,
+     "The full lesson has this as a quiz you can take."
+    ]
+   ],
+   "end": 228.949
+  },
+  {
+   "start": 230.249,
+   "sents": [
+    [
+     230.249,
+     231.358,
+     "Your turn."
+    ],
+    [
+     231.638,
+     236.118,
+     "Someone answers ten 90%-range questions, and gets nine right."
+    ],
+    [
+     236.398,
+     238.041,
+     "Are they calibrated?"
+    ],
+    [
+     238.321,
+     239.942,
+     "Pause and decide."
+    ]
+   ],
+   "end": 239.942,
+   "ask": {
+    "q": "Someone answers ten 90%-range questions and gets 9 right. Are they calibrated?",
+    "at": 239.942,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 247.692,
+   "sents": [
+    [
+     247.692,
+     249.505,
+     "On this evidence, yes."
+    ],
+    [
+     249.785,
+     253.007,
+     "Nine in ten is exactly the expected hit rate."
+    ],
+    [
+     253.287,
+     254.865,
+     "The gap is zero."
+    ]
+   ],
+   "end": 254.865
+  },
+  {
+   "start": 255.615,
+   "sents": [
+    [
+     255.615,
+     258.346,
+     "But ten questions is still a small sample."
+    ],
+    [
+     258.626,
+     263.895,
+     "A calibrated person could easily have scored eight, and an overconfident one could have got lucky."
+    ],
+    [
+     264.175,
+     267.29,
+     "Calibration is judged over many forecasts."
+    ]
+   ],
+   "end": 267.29
+  },
+  {
+   "start": 268.59,
+   "sents": [
+    [
+     268.59,
+     274.414,
+     "In large studies, people's 90% ranges catch the truth well under 90% of the time."
+    ],
+    [
+     274.694,
+     276.507,
+     "Often closer to half."
+    ]
+   ],
+   "end": 276.507
+  },
+  {
+   "start": 277.257,
+   "sents": [
+    [
+     277.257,
+     279.007,
+     "The guesses aren't silly."
+    ],
+    [
+     279.287,
+     281.484,
+     "The fences are just too tight."
+    ]
+   ],
+   "end": 281.484
+  },
+  {
+   "start": 282.234,
+   "sents": [
+    [
+     282.234,
+     287.866,
+     "The most striking finance example comes from Ben-David, Graham and Harvey, in 2013."
+    ],
+    [
+     288.146,
+     297.725,
+     "Over many years they asked US chief financial officers, the people who run company finances, for 80% ranges on the next year's stock-market return."
+    ]
+   ],
+   "end": 297.725
+  },
+  {
+   "start": 298.475,
+   "sents": [
+    [
+     298.475,
+     301.099,
+     "They should have caught it 80% of the time."
+    ],
+    [
+     301.379,
+     306.285,
+     "The actual return fell inside their ranges only 36% of the time."
+    ]
+   ],
+   "end": 306.285
+  },
+  {
+   "start": 307.585,
+   "sents": [
+    [
+     307.585,
+     310.892,
+     "Second piece: what does acting on all that confidence cost?"
+    ],
+    [
+     311.172,
+     313.028,
+     "Start with turnover, T."
+    ],
+    [
+     313.308,
+     316.977,
+     "It's the share of your portfolio sold and replaced in a year."
+    ]
+   ],
+   "end": 316.977
+  },
+  {
+   "start": 317.727,
+   "sents": [
+    [
+     317.727,
+     321.162,
+     "100% means the whole book was swapped once."
+    ],
+    [
+     321.442,
+     324.791,
+     "250% means two and a half times."
+    ]
+   ],
+   "end": 324.791
+  },
+  {
+   "start": 325.541,
+   "sents": [
+    [
+     325.541,
+     327.525,
+     "Each swap is a round trip."
+    ],
+    [
+     327.805,
+     333.501,
+     "You sell one thing and buy another, and pay the spread, the commission and the price impact on both legs."
+    ],
+    [
+     333.781,
+     337.045,
+     "Call that cost k, as a fraction of the amount traded."
+    ]
+   ],
+   "end": 337.045
+  },
+  {
+   "start": 337.795,
+   "sents": [
+    [
+     337.795,
+     340.398,
+     "Multiply them, and you get D, the drag."
+    ],
+    [
+     340.678,
+     344.561,
+     "It's the return you lose each year, before any skill is counted at all."
+    ]
+   ],
+   "end": 344.561
+  },
+  {
+   "start": 345.311,
+   "sents": [
+    [
+     345.311,
+     346.633,
+     "Worked example."
+    ],
+    [
+     346.913,
+     351.159,
+     "Replace your book two and a half times a year, at 1% a round trip."
+    ],
+    [
+     351.439,
+     357.583,
+     "2.5 times 1% is 2.5% a year, gone before skill even enters."
+    ]
+   ],
+   "end": 357.583
+  },
+  {
+   "start": 358.883,
+   "sents": [
+    [
+     358.883,
+     365.475,
+     "So the only way extra trading pays is if the trades you add earn more than k each, on average, after the fact."
+    ],
+    [
+     365.755,
+     367.675,
+     "That's the break-even test."
+    ]
+   ],
+   "end": 367.675
+  },
+  {
+   "start": 368.425,
+   "sents": [
+    [
+     368.425,
+     369.875,
+     "It's a high bar."
+    ],
+    [
+     370.155,
+     374.507,
+     "The person who sells to you is also trading, and often knows more than you."
+    ]
+   ],
+   "end": 374.507
+  },
+  {
+   "start": 375.257,
+   "sents": [
+    [
+     375.257,
+     379.631,
+     "Odean, in 1999, took this test to real brokerage data."
+    ],
+    [
+     379.911,
+     385.18,
+     "The stocks investors bought went on to do worse than the stocks they sold, even before costs."
+    ]
+   ],
+   "end": 385.18
+  },
+  {
+   "start": 385.93,
+   "sents": [
+    [
+     385.93,
+     390.09,
+     "So on average, the trades lost money before the fee was even charged."
+    ]
+   ],
+   "end": 390.09
+  },
+  {
+   "start": 391.39,
+   "sents": [
+    [
+     391.39,
+     392.478,
+     "Try one."
+    ],
+    [
+     392.758,
+     397.921,
+     "Turnover is 400% a year, and a round trip costs 0.5%."
+    ],
+    [
+     398.201,
+     402.339,
+     "What's the annual drag, and what must the extra trades earn to justify it?"
+    ],
+    [
+     402.619,
+     404.305,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 404.305,
+   "ask": {
+    "q": "Turnover is 400% a year and a round trip costs 0.5%. What is the drag, and what must the extra trades earn?",
+    "at": 404.305,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 414.055,
+   "sents": [
+    [
+     414.055,
+     417.639,
+     "Four times 0.5% is 2% a year."
+    ]
+   ],
+   "end": 417.639
+  },
+  {
+   "start": 418.389,
+   "sents": [
+    [
+     418.389,
+     424.682,
+     "To break even, the trading has to add at least two points a year above what the portfolio would earn if you just held it."
+    ]
+   ],
+   "end": 424.682
+  },
+  {
+   "start": 425.432,
+   "sents": [
+    [
+     425.432,
+     433.197,
+     "That means each of the four round trips has to earn more than 0.5% above the alternative, on average, after the fact."
+    ]
+   ],
+   "end": 433.197
+  },
+  {
+   "start": 434.497,
+   "sents": [
+    [
+     434.497,
+     436.673,
+     "Third piece: the drag compounds."
+    ],
+    [
+     436.953,
+     441.988,
+     "It comes off every single year, so it grows with the return instead of sitting beside it."
+    ]
+   ],
+   "end": 441.988
+  },
+  {
+   "start": 442.738,
+   "sents": [
+    [
+     442.738,
+     447.495,
+     "Start with 100, earning 10% a year before costs, for 20 years."
+    ],
+    [
+     447.775,
+     450.677,
+     "It grows to about 673."
+    ]
+   ],
+   "end": 450.677
+  },
+  {
+   "start": 451.427,
+   "sents": [
+    [
+     451.427,
+     454.669,
+     "Now take the 2.5% drag off each year."
+    ],
+    [
+     454.949,
+     460.624,
+     "It compounds at 7.5% instead, and grows to about 425."
+    ]
+   ],
+   "end": 460.624
+  },
+  {
+   "start": 461.374,
+   "sents": [
+    [
+     461.374,
+     463.891,
+     "The shaded gap is what the trading cost."
+    ],
+    [
+     464.171,
+     468.182,
+     "And it keeps widening, because money paid in costs never gets to grow."
+    ]
+   ],
+   "end": 468.182
+  },
+  {
+   "start": 469.482,
+   "sents": [
+    [
+     469.482,
+     471.658,
+     "How much of the profit was lost?"
+    ],
+    [
+     471.938,
+     475.522,
+     "The gain is the ending wealth minus the 1 you started with."
+    ],
+    [
+     475.802,
+     477.829,
+     "So compare the two gains."
+    ]
+   ],
+   "end": 477.829
+  },
+  {
+   "start": 478.579,
+   "sents": [
+    [
+     478.579,
+     484.723,
+     "Per 1 invested, gross wealth is 1.10 to the twentieth, which is 6.727."
+    ],
+    [
+     485.003,
+     488.139,
+     "So the gross gain is 5.727."
+    ]
+   ],
+   "end": 488.139
+  },
+  {
+   "start": 488.889,
+   "sents": [
+    [
+     488.889,
+     494.201,
+     "Net wealth is 1.075 to the twentieth, which is 4.248."
+    ],
+    [
+     494.481,
+     497.169,
+     "So the net gain is 3.248."
+    ]
+   ],
+   "end": 497.169
+  },
+  {
+   "start": 497.919,
+   "sents": [
+    [
+     497.919,
+     503.828,
+     "One minus 3.248 over 5.727 is about 43%."
+    ],
+    [
+     504.108,
+     509.313,
+     "A drag a quarter the size of the return took 43% of the twenty-year profit."
+    ]
+   ],
+   "end": 509.313
+  },
+  {
+   "start": 510.063,
+   "sents": [
+    [
+     510.063,
+     511.791,
+     "And it gets worse fast."
+    ],
+    [
+     512.071,
+     516.893,
+     "Double the turnover to 500%, and the drag is 5% a year."
+    ],
+    [
+     517.173,
+     525.471,
+     "100 grows to about 265 instead of 673, and about 71% of the gain is gone."
+    ],
+    [
+     525.751,
+     528.333,
+     "Doubling the turnover didn't double the loss."
+    ],
+    [
+     528.613,
+     530.618,
+     "It took most of what was left."
+    ]
+   ],
+   "end": 530.618
+  },
+  {
+   "start": 531.918,
+   "sents": [
+    [
+     531.918,
+     535.865,
+     "For a short-term trader, the useful yardstick isn't cost per year."
+    ],
+    [
+     536.145,
+     539.665,
+     "It's cost compared with the size of the move you're trying to catch."
+    ]
+   ],
+   "end": 539.665
+  },
+  {
+   "start": 540.415,
+   "sents": [
+    [
+     540.415,
+     544.148,
+     "Say a currency pair moves about 80 pips on a typical day."
+    ],
+    [
+     544.428,
+     551.041,
+     "A pip is the smallest standard price step, and that typical daily move is called the ATR, the average true range."
+    ],
+    [
+     551.321,
+     554.329,
+     "Trading it costs 1.2 pips, round trip."
+    ]
+   ],
+   "end": 554.329
+  },
+  {
+   "start": 555.079,
+   "sents": [
+    [
+     555.079,
+     559.175,
+     "1.2 out of 80 is 1.5% of the move."
+    ],
+    [
+     559.455,
+     560.415,
+     "Small."
+    ]
+   ],
+   "end": 560.415
+  },
+  {
+   "start": 561.165,
+   "sents": [
+    [
+     561.165,
+     564.899,
+     "Now trade it on a 5-minute chart, aiming for 8-pip moves."
+    ],
+    [
+     565.179,
+     569.061,
+     "The same 1.2 pips is now 15% of the move."
+    ]
+   ],
+   "end": 569.061
+  },
+  {
+   "start": 569.811,
+   "sents": [
+    [
+     569.811,
+     572.862,
+     "This is how overconfidence and cost feed each other."
+    ],
+    [
+     573.142,
+     578.795,
+     "The confident trader drops to faster charts for more opportunities, and the cost of each one jumps."
+    ]
+   ],
+   "end": 578.795
+  },
+  {
+   "start": 580.095,
+   "sents": [
+    [
+     580.095,
+     582.463,
+     "Two quieter biases feed all this."
+    ],
+    [
+     582.743,
+     585.261,
+     "The first is the illusion of control."
+    ],
+    [
+     585.541,
+     589.061,
+     "In 1975 Ellen Langer ran a lottery."
+    ]
+   ],
+   "end": 589.061
+  },
+  {
+   "start": 589.811,
+   "sents": [
+    [
+     589.811,
+     592.093,
+     "Some people chose their own ticket."
+    ],
+    [
+     592.373,
+     594.485,
+     "Others were simply handed one."
+    ]
+   ],
+   "end": 594.485
+  },
+  {
+   "start": 595.235,
+   "sents": [
+    [
+     595.235,
+     599.929,
+     "Later, asked to sell their tickets, the choosers asked for substantially more money."
+    ],
+    [
+     600.209,
+     602.79,
+     "Yet every ticket had identical odds."
+    ]
+   ],
+   "end": 602.79
+  },
+  {
+   "start": 603.54,
+   "sents": [
+    [
+     603.54,
+     606.164,
+     "Choosing made the outcome feel controllable."
+    ],
+    [
+     606.444,
+     610.732,
+     "In trading, clicking, adjusting the stop or watching the screen does the same."
+    ],
+    [
+     611.012,
+     613.785,
+     "Activity is easily mistaken for skill."
+    ]
+   ],
+   "end": 613.785
+  },
+  {
+   "start": 615.085,
+   "sents": [
+    [
+     615.085,
+     617.517,
+     "The second quiet bias is hindsight."
+    ],
+    [
+     617.797,
+     626.907,
+     "Baruch Fischhoff showed, in 1975, that once people learn how something turned out, they rate that outcome as more predictable than they did beforehand."
+    ]
+   ],
+   "end": 626.907
+  },
+  {
+   "start": 627.657,
+   "sents": [
+    [
+     627.657,
+     630.643,
+     "Every chart looks obvious from its right-hand edge."
+    ],
+    [
+     630.923,
+     635.254,
+     "So the future feels predictable too, your ranges narrow, and you trade more."
+    ]
+   ],
+   "end": 635.254
+  },
+  {
+   "start": 636.004,
+   "sents": [
+    [
+     636.004,
+     639.609,
+     "A third mechanism keeps the loop going: self-attribution."
+    ],
+    [
+     639.889,
+     641.852,
+     "Wins are credited to skill."
+    ],
+    [
+     642.132,
+     644.372,
+     "Losses are blamed on bad luck."
+    ]
+   ],
+   "end": 644.372
+  },
+  {
+   "start": 645.122,
+   "sents": [
+    [
+     645.122,
+     650.199,
+     "So a run of good results raises confidence more than a run of bad results lowers it."
+    ],
+    [
+     650.479,
+     654.618,
+     "That predicts something specific: people should trade more after doing well."
+    ],
+    [
+     654.898,
+     656.349,
+     "Hold that thought."
+    ]
+   ],
+   "end": 656.349
+  },
+  {
+   "start": 657.649,
+   "sents": [
+    [
+     657.649,
+     659.142,
+     "Now the evidence."
+    ],
+    [
+     659.422,
+     670.345,
+     "Brad Barber and Terrance Odean got the account records of 66,465 households at a large US discount broker, for 1991–96."
+    ],
+    [
+     670.625,
+     673.419,
+     "Every trade, every holding, every commission."
+    ]
+   ],
+   "end": 673.419
+  },
+  {
+   "start": 674.169,
+   "sents": [
+    [
+     674.169,
+     677.156,
+     "They sorted the households by how much they traded."
+    ],
+    [
+     677.436,
+     680.636,
+     "The market returned 17.9% a year."
+    ]
+   ],
+   "end": 680.636
+  },
+  {
+   "start": 681.386,
+   "sents": [
+    [
+     681.386,
+     690.623,
+     "The average household turned over about 75% of its portfolio a year, and earned 16.4% after costs, a little below the market."
+    ]
+   ],
+   "end": 690.623
+  },
+  {
+   "start": 691.373,
+   "sents": [
+    [
+     691.373,
+     695.405,
+     "The fifth that traded most earned just 11.4% a year."
+    ],
+    [
+     695.685,
+     699.269,
+     "They trailed the market by 6.5 points, every year."
+    ]
+   ],
+   "end": 699.269
+  },
+  {
+   "start": 700.019,
+   "sents": [
+    [
+     700.019,
+     702.43,
+     "Their paper's title said it bluntly."
+    ],
+    [
+     702.71,
+     704.993,
+     "Trading Is Hazardous to Your Wealth."
+    ]
+   ],
+   "end": 704.993
+  },
+  {
+   "start": 706.293,
+   "sents": [
+    [
+     706.293,
+     711.455,
+     "Was the most active traders' underperformance mainly about bad stock picks, or about costs?"
+    ],
+    [
+     711.735,
+     713.357,
+     "Pause and decide."
+    ]
+   ],
+   "end": 713.357,
+   "ask": {
+    "q": "Was the most active traders' underperformance mainly bad stock picks, or costs?",
+    "at": 713.357,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 721.107,
+   "sents": [
+    [
+     721.107,
+     722.515,
+     "Mainly costs."
+    ],
+    [
+     722.795,
+     727.595,
+     "Before costs, the active households' returns were roughly as good as everyone else's."
+    ]
+   ],
+   "end": 727.595
+  },
+  {
+   "start": 728.345,
+   "sents": [
+    [
+     728.345,
+     732.057,
+     "The gap opened after spread and commission, paid over and over."
+    ],
+    [
+     732.337,
+     737.798,
+     "And remember Odean's 1999 twist: what they bought did worse than what they sold."
+    ]
+   ],
+   "end": 737.798
+  },
+  {
+   "start": 739.098,
+   "sents": [
+    [
+     739.098,
+     744.282,
+     "The follow-up, in 2001, used the same broker's data, split by gender."
+    ],
+    [
+     744.562,
+     746.653,
+     "It's called Boys Will Be Boys."
+    ]
+   ],
+   "end": 746.653
+  },
+  {
+   "start": 747.403,
+   "sents": [
+    [
+     747.403,
+     753.269,
+     "Psychology research had found men tend to be more overconfident than women in areas like finance."
+    ],
+    [
+     753.549,
+     757.645,
+     "So overconfidence predicts that men trade more, and lose more to it."
+    ]
+   ],
+   "end": 757.645
+  },
+  {
+   "start": 758.395,
+   "sents": [
+    [
+     758.395,
+     759.377,
+     "They did."
+    ],
+    [
+     759.657,
+     762.622,
+     "Men traded 45% more than women."
+    ]
+   ],
+   "end": 762.622
+  },
+  {
+   "start": 763.372,
+   "sents": [
+    [
+     763.372,
+     769.857,
+     "And trading cut men's net returns by 2.65 points a year, against 1.72 for women."
+    ],
+    [
+     770.137,
+     773.828,
+     "The gap between single men and single women was wider still."
+    ]
+   ],
+   "end": 773.828
+  },
+  {
+   "start": 774.578,
+   "sents": [
+    [
+     774.578,
+     779.25,
+     "Why does this point at overconfidence, and not just at some people liking trading?"
+    ],
+    [
+     779.53,
+     781.642,
+     "Because the prediction came first."
+    ],
+    [
+     781.922,
+     785.933,
+     "Overconfidence said who would trade more and lose more, and both happened."
+    ],
+    [
+     786.213,
+     789.263,
+     "That makes the split a test, not just a description."
+    ]
+   ],
+   "end": 789.263
+  },
+  {
+   "start": 790.563,
+   "sents": [
+    [
+     790.563,
+     793.977,
+     "Remember the prediction: people trade more after doing well."
+    ],
+    [
+     794.257,
+     799.185,
+     "In the mid-1990s, online brokers made trading faster and cheaper per click."
+    ],
+    [
+     799.465,
+     805.353,
+     "Barber and Odean, in 2002, followed investors who switched from phone trading to online."
+    ]
+   ],
+   "end": 805.353
+  },
+  {
+   "start": 806.103,
+   "sents": [
+    [
+     806.103,
+     807.553,
+     "Here's the chain."
+    ],
+    [
+     807.833,
+     810.543,
+     "Before switching, they had been beating the market."
+    ],
+    [
+     810.823,
+     814.449,
+     "A run of wins, which self-attribution turns into confidence."
+    ]
+   ],
+   "end": 814.449
+  },
+  {
+   "start": 815.199,
+   "sents": [
+    [
+     815.199,
+     818.933,
+     "Their ranges narrow and every idea feels above average."
+    ],
+    [
+     819.213,
+     821.517,
+     "So they act more: turnover rises."
+    ],
+    [
+     821.797,
+     827.621,
+     "And on every round trip the market maker, the dealer on the other side, charges the spread, win or lose."
+    ]
+   ],
+   "end": 827.621
+  },
+  {
+   "start": 828.371,
+   "sents": [
+    [
+     828.371,
+     833.619,
+     "After switching, they traded more actively and more speculatively, and fell behind the market."
+    ]
+   ],
+   "end": 833.619
+  },
+  {
+   "start": 834.369,
+   "sents": [
+    [
+     834.369,
+     836.822,
+     "Day trading is the extreme version."
+    ],
+    [
+     837.102,
+     848.11,
+     "In Taiwan, where every trade is recorded, Barber, Lee, Liu and Odean, in 2014, found fewer than 1% of day traders could be shown to profit reliably, year after year, net of fees."
+    ]
+   ],
+   "end": 848.11
+  },
+  {
+   "start": 848.86,
+   "sents": [
+    [
+     848.86,
+     851.719,
+     "Overconfidence doesn't need a bubble to cost you."
+    ],
+    [
+     851.999,
+     854.985,
+     "A boom just lets more people act on it at once."
+    ]
+   ],
+   "end": 854.985
+  },
+  {
+   "start": 856.285,
+   "sents": [
+    [
+     856.285,
+     858.397,
+     "So what has this desk measured?"
+    ],
+    [
+     858.677,
+     860.917,
+     "It hasn't studied retail accounts."
+    ],
+    [
+     861.197,
+     864.504,
+     "It has tested two pieces of the claim on its own systems."
+    ]
+   ],
+   "end": 864.504
+  },
+  {
+   "start": 865.254,
+   "sents": [
+    [
+     865.254,
+     866.726,
+     "First, a question."
+    ],
+    [
+     867.006,
+     871.827,
+     "A trader moves from the daily chart to the 5-minute chart, to get more opportunities."
+    ],
+    [
+     872.107,
+     873.921,
+     "What happens to their costs?"
+    ],
+    [
+     874.201,
+     875.822,
+     "Pause and decide."
+    ]
+   ],
+   "end": 875.822,
+   "ask": {
+    "q": "A trader moves from the daily chart to the 5-minute chart 'to get more opportunities'. What happens to their costs?",
+    "at": 875.822,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 884.572,
+   "sents": [
+    [
+     884.572,
+     890.289,
+     "The cost in pips stays the same, but the move shrinks, so cost as a share of the move rises sharply."
+    ],
+    [
+     890.569,
+     893.471,
+     "The desk tested exactly this, and it held up."
+    ]
+   ],
+   "end": 893.471
+  },
+  {
+   "start": 894.221,
+   "sents": [
+    [
+     894.221,
+     901.858,
+     "When the spread was more than 0.15 of the day's range, zero of 30 strategy and timeframe combinations were profitable."
+    ],
+    [
+     902.138,
+     905.423,
+     "The crossover sits in the same place across strategies."
+    ]
+   ],
+   "end": 905.423
+  },
+  {
+   "start": 906.173,
+   "sents": [
+    [
+     906.173,
+     908.84,
+     "Second: does a confidence score pick the winners?"
+    ],
+    [
+     909.12,
+     913.792,
+     "One of the desk's own automated systems gave every entry a conviction vote."
+    ],
+    [
+     914.072,
+     916.248,
+     "When it was scored, nothing was found."
+    ],
+    [
+     916.528,
+     920.539,
+     "Worse, the vote was anti-predictive: higher conviction, worse trades."
+    ]
+   ],
+   "end": 920.539
+  },
+  {
+   "start": 921.289,
+   "sents": [
+    [
+     921.289,
+     926.43,
+     "The system was a net loser, down £38k, on a 30% win rate."
+    ],
+    [
+     926.71,
+     930.507,
+     "Not tested here: retail turnover on this desk's own markets."
+    ]
+   ],
+   "end": 930.507
+  },
+  {
+   "start": 931.807,
+   "sents": [
+    [
+     931.807,
+     935.541,
+     "Nobody fixes overconfidence by deciding to be humble."
+    ],
+    [
+     935.821,
+     939.938,
+     "What works is a rule the feeling must pass before it reaches the order ticket."
+    ]
+   ],
+   "end": 939.938
+  },
+  {
+   "start": 940.688,
+   "sents": [
+    [
+     940.688,
+     942.821,
+     "One: write the range, not the point."
+    ],
+    [
+     943.101,
+     948.093,
+     "Before each trade, write the 80% range for where price will be at your exit time."
+    ],
+    [
+     948.373,
+     950.72,
+     "Score those ranges every month."
+    ],
+    [
+     951.0,
+     955.096,
+     "If fewer than 80% hit, widen your stops or cut your size."
+    ]
+   ],
+   "end": 955.096
+  },
+  {
+   "start": 955.846,
+   "sents": [
+    [
+     955.846,
+     959.835,
+     "Two: compute cost divided by move before the idea, not after."
+    ],
+    [
+     960.115,
+     964.937,
+     "If it's a big share, the idea is dead before it starts, however good the chart looks."
+    ]
+   ],
+   "end": 964.937
+  },
+  {
+   "start": 965.687,
+   "sents": [
+    [
+     965.687,
+     967.671,
+     "Three: budget your turnover."
+    ],
+    [
+     967.951,
+     971.919,
+     "Set a maximum number of round trips a week or a month, in advance."
+    ],
+    [
+     972.199,
+     975.121,
+     "Then each trade has to beat the others for a slot."
+    ],
+    [
+     975.401,
+     977.94,
+     "Is this better than my average idea?"
+    ],
+    [
+     978.22,
+     980.759,
+     "That's the question overconfidence skips."
+    ]
+   ],
+   "end": 980.759
+  },
+  {
+   "start": 981.509,
+   "sents": [
+    [
+     981.509,
+     983.386,
+     "Four: score your confidence."
+    ],
+    [
+     983.666,
+     989.277,
+     "If you tag trades A, B and C, check after fifty trades whether the A trades actually did better."
+    ],
+    [
+     989.557,
+     994.314,
+     "If they didn't, the tag is noise, and sizing up on it adds risk without adding edge."
+    ]
+   ],
+   "end": 994.314
+  },
+  {
+   "start": 995.064,
+   "sents": [
+    [
+     995.064,
+     1000.952,
+     "That last one is the decision journal from Judge the decision, not the result, which has its own class."
+    ],
+    [
+     1001.232,
+     1008.144,
+     "This desk does the same: rule two is a hard gate at 0.15, and its conviction vote was scored, and failed."
+    ]
+   ],
+   "end": 1008.144
+  },
+  {
+   "start": 1009.444,
+   "sents": [
+    [
+     1009.444,
+     1011.065,
+     "Now a scenario."
+    ],
+    [
+     1011.345,
+     1013.799,
+     "It's illustrative, not a real trader."
+    ],
+    [
+     1014.079,
+     1019.476,
+     "You trade a currency pair off the daily chart: 80-pip moves, 1.2 pips to trade."
+    ],
+    [
+     1019.756,
+     1021.676,
+     "Your last three trades won."
+    ],
+    [
+     1021.956,
+     1025.689,
+     "A friend says, move to the 5-minute chart for more opportunities."
+    ],
+    [
+     1025.969,
+     1027.207,
+     "What do you do?"
+    ]
+   ],
+   "end": 1027.207
+  },
+  {
+   "start": 1027.957,
+   "sents": [
+    [
+     1027.957,
+     1033.375,
+     "The 5-minute chart makes cost 15% of each move, and three wins is a tiny sample."
+    ]
+   ],
+   "end": 1033.375
+  },
+  {
+   "start": 1034.125,
+   "sents": [
+    [
+     1034.125,
+     1037.304,
+     "Every signal on both charts is the worst of both."
+    ]
+   ],
+   "end": 1037.304
+  },
+  {
+   "start": 1038.054,
+   "sents": [
+    [
+     1038.054,
+     1043.835,
+     "Doubling size avoids the cost trap, but sizing up on unscored confidence adds risk, not edge."
+    ]
+   ],
+   "end": 1043.835
+  },
+  {
+   "start": 1044.585,
+   "sents": [
+    [
+     1044.585,
+     1051.369,
+     "The sound answer: stay on the timeframe your plan was written for, keep your round-trip budget, and log a range for each trade."
+    ],
+    [
+     1051.649,
+     1056.364,
+     "After enough trades, you'll know whether your confidence is calibrated, or just recent."
+    ]
+   ],
+   "end": 1056.364
+  },
+  {
+   "start": 1057.664,
+   "sents": [
+    [
+     1057.664,
+     1059.904,
+     "Five ways people get this wrong."
+    ],
+    [
+     1060.184,
+     1063.363,
+     "One: commissions are zero now, so turnover is free."
+    ],
+    [
+     1063.643,
+     1066.736,
+     "The spread is still there, and so is price impact."
+    ]
+   ],
+   "end": 1066.736
+  },
+  {
+   "start": 1067.486,
+   "sents": [
+    [
+     1067.486,
+     1070.003,
+     "Two: judging calibration from one miss."
+    ],
+    [
+     1070.283,
+     1075.851,
+     "With six questions, an honest person misses at least one about 47% of the time."
+    ]
+   ],
+   "end": 1075.851
+  },
+  {
+   "start": 1076.601,
+   "sents": [
+    [
+     1076.601,
+     1079.14,
+     "Three: mistaking a bull market for skill."
+    ],
+    [
+     1079.42,
+     1083.345,
+     "In 1991–96 almost everyone made money."
+    ],
+    [
+     1083.625,
+     1086.1,
+     "Did you beat doing nothing, after costs?"
+    ]
+   ],
+   "end": 1086.1
+  },
+  {
+   "start": 1086.85,
+   "sents": [
+    [
+     1086.85,
+     1089.325,
+     "Four: over-correcting into paralysis."
+    ],
+    [
+     1089.605,
+     1091.759,
+     "The lesson isn't never trade."
+    ],
+    [
+     1092.039,
+     1095.133,
+     "It's trade when your expected edge clearly beats k."
+    ],
+    [
+     1095.413,
+     1097.674,
+     "Doing nothing is also a position."
+    ]
+   ],
+   "end": 1097.674
+  },
+  {
+   "start": 1098.424,
+   "sents": [
+    [
+     1098.424,
+     1101.368,
+     "And five: counting the wins and forgetting the costs."
+    ],
+    [
+     1101.648,
+     1104.912,
+     "Add the spread and fees back in before you judge any streak."
+    ]
+   ],
+   "end": 1104.912
+  },
+  {
+   "start": 1106.212,
+   "sents": [
+    [
+     1106.212,
+     1107.428,
+     "Let's recap."
+    ],
+    [
+     1107.708,
+     1109.884,
+     "Overconfidence is measurable."
+    ],
+    [
+     1110.164,
+     1115.113,
+     "People's 90% ranges catch the truth far less than 90% of the time."
+    ],
+    [
+     1115.393,
+     1120.62,
+     "Finance chiefs' 80% ranges caught the market just 36% of the time."
+    ]
+   ],
+   "end": 1120.62
+  },
+  {
+   "start": 1121.37,
+   "sents": [
+    [
+     1121.37,
+     1123.525,
+     "It costs money through turnover."
+    ],
+    [
+     1123.805,
+     1127.623,
+     "Drag is turnover times the round-trip cost, and it compounds."
+    ],
+    [
+     1127.903,
+     1139.829,
+     "250% at 1% took about 43% of a twenty-year gain, and the most active households earned 11.4% against the market's 17.9%."
+    ]
+   ],
+   "end": 1139.829
+  },
+  {
+   "start": 1140.579,
+   "sents": [
+    [
+     1140.579,
+     1142.648,
+     "And confidence is not edge."
+    ],
+    [
+     1142.928,
+     1149.755,
+     "Cost against the move is a hard wall on this desk, and a conviction score that was never checked turned out anti-predictive."
+    ],
+    [
+     1150.035,
+     1152.637,
+     "Score your confidence before you size on it."
+    ]
+   ],
+   "end": 1152.637
+  },
+  {
+   "start": 1153.387,
+   "sents": [
+    [
+     1153.387,
+     1158.785,
+     "The full lesson has the calibration quiz, a live cost-drag calculator, and practice rounds."
+    ],
+    [
+     1159.065,
+     1162.137,
+     "Feeling sure is free, but every trade has a fee."
+    ],
+    [
+     1162.417,
+     1163.846,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1163.846
+  }
+ ]
+}

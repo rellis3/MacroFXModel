@@ -1,0 +1,1921 @@
+{
+ "slug": "institutional-fama-french-carhart",
+ "hash": "2668ac20",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1249.939,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.701,
+     "Imagine a fund manager shows you a record of beating the S&P 500 by three points a year."
+    ],
+    [
+     8.981,
+     11.008,
+     "They call it stock-picking skill."
+    ],
+    [
+     11.288,
+     12.717,
+     "How would you check?"
+    ]
+   ],
+   "end": 12.717
+  },
+  {
+   "start": 13.467,
+   "sents": [
+    [
+     13.467,
+     16.177,
+     "This lesson gives you the standard way to check."
+    ],
+    [
+     16.457,
+     21.299,
+     "Take out the returns that come from well-known patterns, which anyone can buy cheaply."
+    ],
+    [
+     21.579,
+     23.371,
+     "Then see what's left over."
+    ],
+    [
+     23.651,
+     26.382,
+     "What's left over is what people call alpha."
+    ]
+   ],
+   "end": 26.382
+  },
+  {
+   "start": 27.132,
+   "sents": [
+    [
+     27.132,
+     29.649,
+     "Those known patterns are called factors."
+    ],
+    [
+     29.929,
+     33.385,
+     "Four are famous: the market, size, value and momentum."
+    ],
+    [
+     33.665,
+     39.724,
+     "By the end, you'll know how each one is built, and why currency traders have the very same thing under another name."
+    ]
+   ],
+   "end": 39.724
+  },
+  {
+   "start": 41.024,
+   "sents": [
+    [
+     41.024,
+     43.563,
+     "Start where the CAPM lesson left off."
+    ],
+    [
+     43.843,
+     49.752,
+     "CAPM says one thing drives a stock's expected return: how much it's exposed to the whole market."
+    ]
+   ],
+   "end": 49.752
+  },
+  {
+   "start": 50.502,
+   "sents": [
+    [
+     50.502,
+     53.339,
+     "On the left is the stock's excess return."
+    ],
+    [
+     53.619,
+     57.758,
+     "That's its return minus the risk-free rate, the return you'd get on cash."
+    ]
+   ],
+   "end": 57.758
+  },
+  {
+   "start": 58.508,
+   "sents": [
+    [
+     58.508,
+     60.407,
+     "Next is the market term."
+    ],
+    [
+     60.687,
+     66.959,
+     "Beta, the loading, says how much market exposure the stock carries, times the market's own excess return."
+    ]
+   ],
+   "end": 66.959
+  },
+  {
+   "start": 67.709,
+   "sents": [
+    [
+     67.709,
+     70.375,
+     "And here's the key idea for this whole lesson."
+    ],
+    [
+     70.655,
+     73.301,
+     "The market term is itself a strategy."
+    ],
+    [
+     73.581,
+     78.893,
+     "Buy the whole market, fund it at the cash rate, and measure what that round trip returns each period."
+    ]
+   ],
+   "end": 78.893
+  },
+  {
+   "start": 79.643,
+   "sents": [
+    [
+     79.643,
+     82.757,
+     "Then alpha is whatever the market can't explain."
+    ],
+    [
+     83.037,
+     86.003,
+     "That's the number the manager's whole pitch rests on."
+    ],
+    [
+     86.283,
+     89.184,
+     "And epsilon is just the noise of each period."
+    ]
+   ],
+   "end": 89.184
+  },
+  {
+   "start": 90.484,
+   "sents": [
+    [
+     90.484,
+     92.297,
+     "CAPM is elegant."
+    ],
+    [
+     92.577,
+     95.863,
+     "But it's incomplete in a specific, well-documented way."
+    ]
+   ],
+   "end": 95.863
+  },
+  {
+   "start": 96.613,
+   "sents": [
+    [
+     96.613,
+     100.005,
+     "Sort stocks by size, meaning their total market value."
+    ],
+    [
+     100.285,
+     107.047,
+     "Decade after decade, in market after market, the smallest stocks earned more than CAPM's own beta said they should."
+    ],
+    [
+     107.327,
+     109.162,
+     "That's the size effect."
+    ]
+   ],
+   "end": 109.162
+  },
+  {
+   "start": 109.912,
+   "sents": [
+    [
+     109.912,
+     112.28,
+     "Now sort by book-to-market instead."
+    ],
+    [
+     112.56,
+     117.488,
+     "That's the company's accounting book value, divided by what the market says it's worth."
+    ],
+    [
+     117.768,
+     121.608,
+     "A high ratio means the market is pricing the company cheaply."
+    ]
+   ],
+   "end": 121.608
+  },
+  {
+   "start": 122.358,
+   "sents": [
+    [
+     122.358,
+     126.774,
+     "Those cheap stocks, called value stocks, also beat their CAPM prediction."
+    ],
+    [
+     127.054,
+     130.745,
+     "And the richly priced ones, called growth stocks, fell short of theirs."
+    ],
+    [
+     131.025,
+     132.774,
+     "That's the value effect."
+    ]
+   ],
+   "end": 132.774
+  },
+  {
+   "start": 133.524,
+   "sents": [
+    [
+     133.524,
+     136.276,
+     "Both patterns survive controlling for beta."
+    ],
+    [
+     136.556,
+     140.097,
+     "Both are too large and too lasting to wave away as noise."
+    ],
+    [
+     140.377,
+     148.591,
+     "And remember the joint-hypothesis problem from the EMH class: an anomaly can mean your model of normal returns was missing something."
+    ],
+    [
+     148.871,
+     150.535,
+     "This is that story."
+    ]
+   ],
+   "end": 150.535
+  },
+  {
+   "start": 151.835,
+   "sents": [
+    [
+     151.835,
+     157.936,
+     "Fama and French's answer, in 1993, is worth sitting with because of what it isn't."
+    ],
+    [
+     158.216,
+     161.075,
+     "It isn't a claim that CAPM's logic is wrong."
+    ],
+    [
+     161.355,
+     164.0,
+     "And it isn't a better estimate of beta."
+    ]
+   ],
+   "end": 164.0
+  },
+  {
+   "start": 164.75,
+   "sents": [
+    [
+     164.75,
+     168.163,
+     "Picture two extra thermometers next to CAPM's one."
+    ],
+    [
+     168.443,
+     173.201,
+     "The first reads how much better small companies are doing than big ones, right now."
+    ],
+    [
+     173.481,
+     177.961,
+     "The second reads how much better cheap companies are doing than expensive ones."
+    ]
+   ],
+   "end": 177.961
+  },
+  {
+   "start": 178.711,
+   "sents": [
+    [
+     178.711,
+     181.527,
+     "SMB, small minus big, is the first."
+    ],
+    [
+     181.807,
+     187.503,
+     "Each period, own a diversified basket of small stocks, and sell short a basket of big ones."
+    ],
+    [
+     187.783,
+     190.727,
+     "Selling short means you gain when that basket falls."
+    ]
+   ],
+   "end": 190.727
+  },
+  {
+   "start": 191.477,
+   "sents": [
+    [
+     191.477,
+     194.421,
+     "HML, high minus low, is the second."
+    ],
+    [
+     194.701,
+     199.415,
+     "Own the high book-to-market value stocks, and short the low book-to-market growth stocks."
+    ]
+   ],
+   "end": 199.415
+  },
+  {
+   "start": 200.165,
+   "sents": [
+    [
+     200.165,
+     207.397,
+     "Each is zero-cost, or self-financing: the short pays for the long, so the return is just the spread between the two baskets."
+    ],
+    [
+     207.677,
+     213.885,
+     "Each is a real, tradeable portfolio, with monthly returns published since 1993."
+    ],
+    [
+     214.165,
+     217.365,
+     "In the PCA class, factors came out of statistics."
+    ],
+    [
+     217.645,
+     220.248,
+     "Here they're built by hand, from a recipe."
+    ]
+   ],
+   "end": 220.248
+  },
+  {
+   "start": 221.548,
+   "sents": [
+    [
+     221.548,
+     224.001,
+     "Now we can write the three-factor model."
+    ],
+    [
+     224.281,
+     227.759,
+     "Start with CAPM's regression, carried over unchanged."
+    ]
+   ],
+   "end": 227.759
+  },
+  {
+   "start": 228.509,
+   "sents": [
+    [
+     228.509,
+     232.733,
+     "Add the size factor's own return, scaled by this stock's size loading."
+    ],
+    [
+     233.013,
+     235.573,
+     "Then add the value factor the same way."
+    ]
+   ],
+   "end": 235.573
+  },
+  {
+   "start": 236.323,
+   "sents": [
+    [
+     236.323,
+     238.669,
+     "Each loading answers one question."
+    ],
+    [
+     238.949,
+     241.979,
+     "How much does this stock's return move with that spread?"
+    ],
+    [
+     242.259,
+     249.192,
+     "A big positive size loading means the stock behaves, in part, like a small company, whether or not it technically is one."
+    ]
+   ],
+   "end": 249.192
+  },
+  {
+   "start": 249.942,
+   "sents": [
+    [
+     249.942,
+     251.926,
+     "And alpha changes meaning."
+    ],
+    [
+     252.206,
+     255.598,
+     "It's now the return that none of the three factors explain."
+    ]
+   ],
+   "end": 255.598
+  },
+  {
+   "start": 256.348,
+   "sents": [
+    [
+     256.348,
+     265.521,
+     "The whole idea in one sentence: build a portfolio that isolates one pattern, then ask every other asset how much of that pattern it secretly contains."
+    ]
+   ],
+   "end": 265.521
+  },
+  {
+   "start": 266.821,
+   "sents": [
+    [
+     266.821,
+     269.787,
+     "SMB and HML aren't abstractions."
+    ],
+    [
+     270.067,
+     273.053,
+     "They come out of a specific, mechanical recipe."
+    ],
+    [
+     273.333,
+     277.024,
+     "Step one: every stock is sorted twice, and independently."
+    ]
+   ],
+   "end": 277.024
+  },
+  {
+   "start": 277.774,
+   "sents": [
+    [
+     277.774,
+     280.611,
+     "First by size, with a simple median split."
+    ],
+    [
+     280.891,
+     283.878,
+     "The bigger half is Big, the smaller half is Small."
+    ]
+   ],
+   "end": 283.878
+  },
+  {
+   "start": 284.628,
+   "sents": [
+    [
+     284.628,
+     286.591,
+     "Separately, by book-to-market."
+    ],
+    [
+     286.871,
+     289.879,
+     "The lowest 30% are Low, the growth stocks."
+    ],
+    [
+     290.159,
+     292.463,
+     "The middle 40% are Neutral."
+    ],
+    [
+     292.743,
+     295.623,
+     "The top 30% are High, the value stocks."
+    ]
+   ],
+   "end": 295.623
+  },
+  {
+   "start": 296.373,
+   "sents": [
+    [
+     296.373,
+     301.706,
+     "Independently means a stock's size bucket has no say in which book-to-market bucket it lands in."
+    ],
+    [
+     301.986,
+     304.973,
+     "So the two sorts cross into six portfolios."
+    ]
+   ],
+   "end": 304.973
+  },
+  {
+   "start": 305.723,
+   "sents": [
+    [
+     305.723,
+     311.995,
+     "Inside each one, stocks are value-weighted: bigger holdings count for more, just like an ordinary market index."
+    ]
+   ],
+   "end": 311.995
+  },
+  {
+   "start": 313.295,
+   "sents": [
+    [
+     313.295,
+     314.98,
+     "Here's the same grid."
+    ],
+    [
+     315.26,
+     321.084,
+     "SMB is the average of the three small portfolios, minus the average of the three big ones."
+    ]
+   ],
+   "end": 321.084
+  },
+  {
+   "start": 321.834,
+   "sents": [
+    [
+     321.834,
+     324.565,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     324.845,
+     331.351,
+     "Why average across all three book-to-market columns, instead of just comparing, say, small value against big growth?"
+    ],
+    [
+     331.631,
+     333.253,
+     "Pause and decide."
+    ]
+   ],
+   "end": 333.253,
+   "ask": {
+    "q": "SMB averages the small row across all three book-to-market columns. Why bother?",
+    "at": 333.253,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 342.003,
+   "sents": [
+    [
+     342.003,
+     345.651,
+     "Because each side then holds the same mix of value and growth."
+    ],
+    [
+     345.931,
+     349.877,
+     "The value tilt cancels out, so what's left is a clean size spread."
+    ]
+   ],
+   "end": 349.877
+  },
+  {
+   "start": 350.627,
+   "sents": [
+    [
+     350.627,
+     353.23,
+     "HML works the other way round."
+    ],
+    [
+     353.51,
+     358.395,
+     "Take the average of the two high portfolios, minus the average of the two low ones."
+    ],
+    [
+     358.675,
+     362.025,
+     "Averaging across small and big purges the size tilt."
+    ],
+    [
+     362.305,
+     365.91,
+     "And the Neutral column is left out of HML entirely."
+    ]
+   ],
+   "end": 365.91
+  },
+  {
+   "start": 366.66,
+   "sents": [
+    [
+     366.66,
+     371.353,
+     "So each factor is cleaned of the other's tilt by construction, not by regression."
+    ]
+   ],
+   "end": 371.353
+  },
+  {
+   "start": 372.653,
+   "sents": [
+    [
+     372.653,
+     375.448,
+     "The last step of the recipe is about time."
+    ],
+    [
+     375.728,
+     380.549,
+     "The portfolios are rebuilt once a year, each June in the original construction."
+    ]
+   ],
+   "end": 380.549
+  },
+  {
+   "start": 381.299,
+   "sents": [
+    [
+     381.299,
+     385.779,
+     "And the book value used is from the previous fiscal year-end, not the latest one."
+    ],
+    [
+     386.059,
+     388.15,
+     "That lag is there on purpose."
+    ],
+    [
+     388.43,
+     392.931,
+     "No portfolio is ever formed with accounting data that wasn't public yet."
+    ]
+   ],
+   "end": 392.931
+  },
+  {
+   "start": 393.681,
+   "sents": [
+    [
+     393.681,
+     397.927,
+     "That's the point-in-time rule from the Feature Engineering and Leakage lesson."
+    ],
+    [
+     398.207,
+     402.708,
+     "A feature must be built only from information already published when you use it."
+    ]
+   ],
+   "end": 402.708
+  },
+  {
+   "start": 403.458,
+   "sents": [
+    [
+     403.458,
+     411.074,
+     "A sort built on book values the market couldn't have known yet is look-ahead bias: a signal quietly reaching into its own future."
+    ],
+    [
+     411.354,
+     413.957,
+     "It isn't measuring a tradeable strategy."
+    ],
+    [
+     414.237,
+     416.477,
+     "It's measuring an impossible one."
+    ]
+   ],
+   "end": 416.477
+  },
+  {
+   "start": 417.777,
+   "sents": [
+    [
+     417.777,
+     422.278,
+     "Back to our manager, beating the S&P 500 by three points a year."
+    ],
+    [
+     422.558,
+     427.678,
+     "Run their returns through CAPM alone, and you might well see a large, significant alpha."
+    ]
+   ],
+   "end": 427.678
+  },
+  {
+   "start": 428.428,
+   "sents": [
+    [
+     428.428,
+     434.06,
+     "CAPM has nowhere else to put the fact that the fund holds small, cheap stocks, as a stated style."
+    ]
+   ],
+   "end": 434.06
+  },
+  {
+   "start": 434.81,
+   "sents": [
+    [
+     434.81,
+     439.503,
+     "Run the same returns through the three-factor model, and the story often changes."
+    ],
+    [
+     439.783,
+     442.663,
+     "Big loadings on SMB and HML."
+    ],
+    [
+     442.943,
+     446.719,
+     "And an alpha that shrinks toward zero, or even turns negative."
+    ]
+   ],
+   "end": 446.719
+  },
+  {
+   "start": 447.469,
+   "sents": [
+    [
+     447.469,
+     450.499,
+     "The manager wasn't necessarily picking better stocks."
+    ],
+    [
+     450.779,
+     455.515,
+     "The fund was just long the same tilts SMB and HML already measure."
+    ],
+    [
+     455.795,
+     462.344,
+     "And any diversified investor could buy that tilt directly, far more cheaply than paying an active manager's fee."
+    ]
+   ],
+   "end": 462.344
+  },
+  {
+   "start": 463.644,
+   "sents": [
+    [
+     463.644,
+     469.255,
+     "In 1997 Mark Carhart was studying whether good mutual funds stay good."
+    ],
+    [
+     469.535,
+     473.908,
+     "He found a fourth pattern that survived even after market, size and value."
+    ]
+   ],
+   "end": 473.908
+  },
+  {
+   "start": 474.658,
+   "sents": [
+    [
+     474.658,
+     478.797,
+     "Stocks that did well over the last twelve months kept doing well for a while."
+    ],
+    [
+     479.077,
+     481.637,
+     "Stocks that did badly kept doing badly."
+    ],
+    [
+     481.917,
+     484.455,
+     "That's continuation, called momentum."
+    ]
+   ],
+   "end": 484.455
+  },
+  {
+   "start": 485.205,
+   "sents": [
+    [
+     485.205,
+     491.349,
+     "The ranking uses months t−12 through t−2, and skips the most recent month on purpose."
+    ]
+   ],
+   "end": 491.349
+  },
+  {
+   "start": 492.099,
+   "sents": [
+    [
+     492.099,
+     493.358,
+     "Why skip it?"
+    ],
+    [
+     493.638,
+     495.729,
+     "Because of short-term reversal."
+    ],
+    [
+     496.009,
+     501.726,
+     "Last month's move tends to partly reverse the next month, for reasons unrelated to momentum."
+    ]
+   ],
+   "end": 501.726
+  },
+  {
+   "start": 502.476,
+   "sents": [
+    [
+     502.476,
+     507.041,
+     "Then go long the winners, typically the top tenth, and short the losers, the bottom tenth."
+    ],
+    [
+     507.321,
+     511.396,
+     "That spread is UMD, up minus down, also written MOM."
+    ],
+    [
+     511.676,
+     514.876,
+     "It becomes a fourth regressor, exactly like the others."
+    ]
+   ],
+   "end": 514.876
+  },
+  {
+   "start": 516.176,
+   "sents": [
+    [
+     516.176,
+     520.741,
+     "Value investing says: buy things that got cheap, and wait for them to bounce back."
+    ],
+    [
+     521.021,
+     527.187,
+     "Momentum says almost the opposite: buy things already going up, because they tend to keep going up for a while."
+    ]
+   ],
+   "end": 527.187
+  },
+  {
+   "start": 527.937,
+   "sents": [
+    [
+     527.937,
+     529.921,
+     "Here's a self-test question."
+    ],
+    [
+     530.201,
+     533.998,
+     "Could Carhart simply have folded momentum into the value factor?"
+    ],
+    [
+     534.278,
+     535.899,
+     "Pause and decide."
+    ]
+   ],
+   "end": 535.899,
+   "ask": {
+    "q": "Could momentum just be folded into the value factor, HML?",
+    "at": 535.899,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 544.649,
+   "sents": [
+    [
+     544.649,
+     545.503,
+     "No."
+    ],
+    [
+     545.783,
+     549.303,
+     "They're genuinely different bets, and sometimes they disagree."
+    ],
+    [
+     549.583,
+     553.871,
+     "A stock can look cheap, a value buy, while it's still falling, a momentum sell."
+    ],
+    [
+     554.151,
+     558.695,
+     "In some periods value and momentum have even been negatively correlated."
+    ]
+   ],
+   "end": 558.695
+  },
+  {
+   "start": 559.445,
+   "sents": [
+    [
+     559.445,
+     560.959,
+     "That's not a flaw."
+    ],
+    [
+     561.239,
+     563.415,
+     "It's what makes holding both useful."
+    ],
+    [
+     563.695,
+     572.506,
+     "Two factors that don't move in lockstep combine into a smoother whole, the same reason a two-asset portfolio benefits from low or negative covariance."
+    ]
+   ],
+   "end": 572.506
+  },
+  {
+   "start": 573.806,
+   "sents": [
+    [
+     573.806,
+     579.417,
+     "In 2015 Fama and French extended their model again, with two more factors."
+    ],
+    [
+     579.697,
+     583.537,
+     "This time the motive was an argument, not just an anomaly hunt."
+    ]
+   ],
+   "end": 583.537
+  },
+  {
+   "start": 584.287,
+   "sents": [
+    [
+     584.287,
+     588.297,
+     "A stock's price is the present value of its expected future cash."
+    ],
+    [
+     588.577,
+     595.02,
+     "So, holding everything else fixed, a firm expected to be more profitable should have a higher expected return."
+    ]
+   ],
+   "end": 595.02
+  },
+  {
+   "start": 595.77,
+   "sents": [
+    [
+     595.77,
+     602.959,
+     "And a firm investing more aggressively should have a lower one, because that investment competes with cash that would otherwise be paid out."
+    ]
+   ],
+   "end": 602.959
+  },
+  {
+   "start": 603.709,
+   "sents": [
+    [
+     603.709,
+     608.36,
+     "Both are built with the same double-sort recipe as SMB and HML."
+    ]
+   ],
+   "end": 608.36
+  },
+  {
+   "start": 609.11,
+   "sents": [
+    [
+     609.11,
+     612.417,
+     "The five-factor model is the modern academic standard."
+    ],
+    [
+     612.697,
+     615.726,
+     "Notice that momentum is not one of its five."
+    ],
+    [
+     616.006,
+     621.638,
+     "In practice, the three, four and five factor versions are all still in use, chosen by context."
+    ]
+   ],
+   "end": 621.638
+  },
+  {
+   "start": 622.938,
+   "sents": [
+    [
+     622.938,
+     624.901,
+     "Time for the worked example."
+    ],
+    [
+     625.181,
+     627.506,
+     "Stock Q is a small value stock."
+    ],
+    [
+     627.786,
+     639.519,
+     "In one made-up period, the market's excess return was 2.0%, SMB was 1.5%, HML was 1.0%, and UMD was 0.5%."
+    ]
+   ],
+   "end": 639.519
+  },
+  {
+   "start": 640.269,
+   "sents": [
+    [
+     640.269,
+     643.576,
+     "Q actually returned 4.10% over cash."
+    ]
+   ],
+   "end": 643.576
+  },
+  {
+   "start": 644.326,
+   "sents": [
+    [
+     644.326,
+     647.889,
+     "A CAPM regression gives Q a beta of 1.30."
+    ],
+    [
+     648.169,
+     653.459,
+     "So CAPM predicts 1.30 times 2.0, which is 2.60%."
+    ]
+   ],
+   "end": 653.459
+  },
+  {
+   "start": 654.209,
+   "sents": [
+    [
+     654.209,
+     656.791,
+     "That misses by 1.50 points."
+    ],
+    [
+     657.071,
+     659.503,
+     "And that beta is probably too high."
+    ],
+    [
+     659.783,
+     667.868,
+     "A one-factor regression has nowhere else to put the part of Q's return that comes from size and value, so it loads onto the only beta it has."
+    ]
+   ],
+   "end": 667.868
+  },
+  {
+   "start": 669.168,
+   "sents": [
+    [
+     669.168,
+     671.024,
+     "Now the four-factor model."
+    ],
+    [
+     671.304,
+     676.147,
+     "With somewhere for size and value to go, the market loading drops to 1.10."
+    ],
+    [
+     676.427,
+     682.379,
+     "Alpha is 0.30, and the market term is 1.10 times 2.0, or 2.20."
+    ]
+   ],
+   "end": 682.379
+  },
+  {
+   "start": 683.129,
+   "sents": [
+    [
+     683.129,
+     689.23,
+     "Q loads 0.80 on size, so with SMB at 1.5% that's 1.20 points."
+    ],
+    [
+     689.51,
+     695.675,
+     "It loads 0.60 on value, so with HML at 1.0% that's 0.60 points."
+    ]
+   ],
+   "end": 695.675
+  },
+  {
+   "start": 696.425,
+   "sents": [
+    [
+     696.425,
+     702.911,
+     "Its momentum loading is a small negative, minus 0.10, which fits value and momentum pulling apart."
+    ],
+    [
+     703.191,
+     705.879,
+     "That's minus 0.05 points."
+    ]
+   ],
+   "end": 705.879
+  },
+  {
+   "start": 706.629,
+   "sents": [
+    [
+     706.629,
+     709.039,
+     "Add it up: 4.25%."
+    ],
+    [
+     709.319,
+     716.85,
+     "Against an actual 4.10%, that's a miss of just 0.15 points, compared with CAPM's 1.50."
+    ]
+   ],
+   "end": 716.85
+  },
+  {
+   "start": 717.6,
+   "sents": [
+    [
+     717.6,
+     719.989,
+     "Try the lesson's predict-first question."
+    ],
+    [
+     720.269,
+     726.84,
+     "Suppose Q had no value tilt at all, so its HML loading is zero, and everything else stays the same."
+    ],
+    [
+     727.12,
+     728.805,
+     "What's the prediction now?"
+    ],
+    [
+     729.085,
+     730.771,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 730.771,
+   "ask": {
+    "q": "Set Q's HML loading to 0 and keep everything else. What is the predicted return?",
+    "at": 730.771,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 739.521,
+   "sents": [
+    [
+     739.521,
+     741.633,
+     "3.65%."
+    ],
+    [
+     741.913,
+     748.654,
+     "The value term was 0.60 points, and 4.25 minus 0.60 is 3.65."
+    ],
+    [
+     748.934,
+     754.459,
+     "Every term is just loading times factor return, so each one switches on and off by itself."
+    ],
+    [
+     754.739,
+     757.449,
+     "The extra factors don't change what happened."
+    ],
+    [
+     757.729,
+     760.694,
+     "They explain more of it, and leave less to call alpha."
+    ]
+   ],
+   "end": 760.694
+  },
+  {
+   "start": 761.994,
+   "sents": [
+    [
+     761.994,
+     764.213,
+     "One round from the lesson's practice."
+    ],
+    [
+     764.493,
+     766.455,
+     "Alpha is 0.10."
+    ],
+    [
+     766.735,
+     776.058,
+     "The four terms are already worked out: market 1.35, size minus 0.40, value minus 0.40, and momentum 0.75."
+    ]
+   ],
+   "end": 776.058
+  },
+  {
+   "start": 776.808,
+   "sents": [
+    [
+     776.808,
+     779.24,
+     "What's the predicted excess return?"
+    ],
+    [
+     779.52,
+     781.248,
+     "Pause and add them up."
+    ]
+   ],
+   "end": 781.248,
+   "ask": {
+    "q": "0.10 + 1.35 − 0.40 − 0.40 + 0.75 = ?",
+    "at": 781.248,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 789.998,
+   "sents": [
+    [
+     789.998,
+     791.769,
+     "1.40%."
+    ],
+    [
+     792.049,
+     795.099,
+     "Notice the size and value terms are negative."
+    ],
+    [
+     795.379,
+     799.625,
+     "A negative loading, or a bad month for a factor, pulls the prediction down."
+    ]
+   ],
+   "end": 799.625
+  },
+  {
+   "start": 800.925,
+   "sents": [
+    [
+     800.925,
+     804.722,
+     "The Interest Rate Parity lesson met the forward premium puzzle."
+    ],
+    [
+     805.002,
+     812.021,
+     "Uncovered parity, or UIP, predicts a higher-yielding currency should fall, on average, by about its rate advantage."
+    ]
+   ],
+   "end": 812.021
+  },
+  {
+   "start": 812.771,
+   "sents": [
+    [
+     812.771,
+     817.549,
+     "Fama, in 1984, found the opposite sign, again and again."
+    ],
+    [
+     817.829,
+     825.104,
+     "The carry trade, long high-yielding currencies and short low-yielding funding currencies, exists because that prediction fails."
+    ]
+   ],
+   "end": 825.104
+  },
+  {
+   "start": 825.854,
+   "sents": [
+    [
+     825.854,
+     827.539,
+     "A self-test question."
+    ],
+    [
+     827.819,
+     834.049,
+     "In what precise sense is the carry trade the same story as a Fama-French factor, not just a loose analogy?"
+    ],
+    [
+     834.329,
+     835.95,
+     "Pause and decide."
+    ]
+   ],
+   "end": 835.95,
+   "ask": {
+    "q": "In what precise sense is the FX carry trade 'the same story' as a Fama-French factor?",
+    "at": 835.95,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 844.7,
+   "sents": [
+    [
+     844.7,
+     847.793,
+     "A simple baseline model makes a clean prediction."
+    ],
+    [
+     848.073,
+     852.98,
+     "A systematic long-short portfolio earns a return that prediction can't explain."
+    ],
+    [
+     853.26,
+     857.377,
+     "And the honest response is to formalize that spread as its own factor."
+    ],
+    [
+     857.657,
+     859.812,
+     "Same structure, different market."
+    ]
+   ],
+   "end": 859.812
+  },
+  {
+   "start": 860.562,
+   "sents": [
+    [
+     860.562,
+     867.794,
+     "Currency momentum is built exactly like Carhart's: rank currencies by trailing return, long the winners, short the losers."
+    ],
+    [
+     868.074,
+     872.17,
+     "And the dollar factor is the broad exposure every pair carries some of."
+    ]
+   ],
+   "end": 872.17
+  },
+  {
+   "start": 873.47,
+   "sents": [
+    [
+     873.47,
+     879.913,
+     "The recipe is identical in both markets: rank a universe, go long one end, short the other, and track the spread."
+    ],
+    [
+     880.193,
+     883.841,
+     "What differs is the story of why each spread earns a premium."
+    ]
+   ],
+   "end": 883.841
+  },
+  {
+   "start": 884.591,
+   "sents": [
+    [
+     884.591,
+     892.697,
+     "For carry, the debate is crash risk or global consumption risk, with Lustig and Verdelhan, in 2007, on the consumption side."
+    ],
+    [
+     892.977,
+     895.367,
+     "Either way it's pay for bearing a risk."
+    ],
+    [
+     895.647,
+     898.911,
+     "It isn't a mispricing waiting to be arbitraged away."
+    ]
+   ],
+   "end": 898.911
+  },
+  {
+   "start": 899.661,
+   "sents": [
+    [
+     899.661,
+     901.431,
+     "And the risk does bite."
+    ],
+    [
+     901.711,
+     903.866,
+     "Carry is short a fat left tail."
+    ],
+    [
+     904.146,
+     912.466,
+     "In 2024, as yen-funded positions unwound, Aussie-yen fell about 17% from 11 July to 5 August."
+    ]
+   ],
+   "end": 912.466
+  },
+  {
+   "start": 913.216,
+   "sents": [
+    [
+     913.216,
+     917.76,
+     "Value has its own version: it lagged through much of the 2010s."
+    ],
+    [
+     918.04,
+     920.6,
+     "A persistent premium is pay for something."
+    ],
+    [
+     920.88,
+     924.699,
+     "The model not explaining it yet is not the same as it being free."
+    ]
+   ],
+   "end": 924.699
+  },
+  {
+   "start": 925.999,
+   "sents": [
+    [
+     925.999,
+     929.135,
+     "A drill from the lesson, an illustrative fund pitch."
+    ],
+    [
+     929.415,
+     933.084,
+     "An FX manager shows several years of steady returns."
+    ],
+    [
+     933.364,
+     938.143,
+     "A regression on the broad dollar alone can't explain them, so they call the rest alpha."
+    ]
+   ],
+   "end": 938.143
+  },
+  {
+   "start": 938.893,
+   "sents": [
+    [
+     938.893,
+     940.685,
+     "Here are four choices."
+    ],
+    [
+     940.965,
+     943.482,
+     "Allocate, since the dollar doesn't explain it."
+    ],
+    [
+     943.762,
+     948.413,
+     "Regress on the dollar, carry and FX momentum, and see what alpha survives."
+    ],
+    [
+     948.693,
+     951.317,
+     "Allocate only to the part that isn't carry."
+    ],
+    [
+     951.597,
+     954.114,
+     "Or treat carry as free and lever it up."
+    ],
+    [
+     954.394,
+     956.015,
+     "Pause and decide."
+    ]
+   ],
+   "end": 956.015,
+   "ask": {
+    "q": "Before allocating to this FX manager: A, B, C or D?",
+    "at": 956.015,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 966.765,
+   "sents": [
+    [
+     966.765,
+     967.725,
+     "B."
+    ],
+    [
+     968.005,
+     973.979,
+     "With only one factor in the regression, any carry or momentum tilt has nowhere to go except alpha."
+    ],
+    [
+     974.259,
+     977.16,
+     "That's the CAPM mistake in currency form."
+    ],
+    [
+     977.44,
+     982.539,
+     "C has the right instinct, but you can't find the non-carry part without the factor regression."
+    ],
+    [
+     982.819,
+     985.421,
+     "And D forgets that carry is short a crash."
+    ]
+   ],
+   "end": 985.421
+  },
+  {
+   "start": 986.721,
+   "sents": [
+    [
+     986.721,
+     989.409,
+     "The main use is performance attribution."
+    ],
+    [
+     989.689,
+     996.687,
+     "Take a manager's or a strategy's monthly returns, and regress them on the market, size, value, and often momentum."
+    ]
+   ],
+   "end": 996.687
+  },
+  {
+   "start": 997.437,
+   "sents": [
+    [
+     997.437,
+     1003.282,
+     "The loadings read as a style profile: how much size, value and momentum tilt the strategy carries."
+    ],
+    [
+     1003.562,
+     1008.831,
+     "Only the alpha that survives is attributable to something the factors don't already explain."
+    ],
+    [
+     1009.111,
+     1011.799,
+     "It's routine due diligence at allocators."
+    ]
+   ],
+   "end": 1011.799
+  },
+  {
+   "start": 1012.549,
+   "sents": [
+    [
+     1012.549,
+     1014.576,
+     "It's also a product category."
+    ],
+    [
+     1014.856,
+     1022.301,
+     "If these premia are real and lasting, a fund can harvest them without claiming any skill at all, for a fraction of an active fee."
+    ],
+    [
+     1022.581,
+     1025.483,
+     "That's smart beta and factor ETFs."
+    ],
+    [
+     1025.763,
+     1034.701,
+     "Dimensional Fund Advisors, which worked with Fama and French, built its funds around these premia, and Kenneth French publishes the factor returns free online."
+    ]
+   ],
+   "end": 1034.701
+  },
+  {
+   "start": 1035.451,
+   "sents": [
+    [
+     1035.451,
+     1045.649,
+     "In currencies, the same thing is a systematic carry and momentum overlay: long-short baskets across many pairs, built to harvest a factor, not to bet on any single pair."
+    ]
+   ],
+   "end": 1045.649
+  },
+  {
+   "start": 1046.949,
+   "sents": [
+    [
+     1046.949,
+     1049.466,
+     "Four ways these models get misread."
+    ],
+    [
+     1049.746,
+     1052.583,
+     "One: treating a factor premium as a free lunch."
+    ],
+    [
+     1052.863,
+     1057.45,
+     "A long-run average premium and one period's return are not the same promise."
+    ]
+   ],
+   "end": 1057.45
+  },
+  {
+   "start": 1058.2,
+   "sents": [
+    [
+     1058.2,
+     1062.104,
+     "Two: confusing explained by known factors with no real skill."
+    ],
+    [
+     1062.384,
+     1067.76,
+     "A manager who deliberately tilted to small value stocks for decades made a real bet."
+    ],
+    [
+     1068.04,
+     1072.691,
+     "It's just cheap to copy now, which changes the fee, not whether the return was real."
+    ]
+   ],
+   "end": 1072.691
+  },
+  {
+   "start": 1073.441,
+   "sents": [
+    [
+     1073.441,
+     1077.43,
+     "Three: forgetting the look-ahead discipline inside the construction itself."
+    ],
+    [
+     1077.71,
+     1082.745,
+     "A factor built from book values nobody could have known isn't a tradeable strategy at all."
+    ]
+   ],
+   "end": 1082.745
+  },
+  {
+   "start": 1083.495,
+   "sents": [
+    [
+     1083.495,
+     1088.103,
+     "Four: treating a published academic factor as validated on your own data."
+    ],
+    [
+     1088.383,
+     1091.839,
+     "Published carry and momentum factors are real findings."
+    ],
+    [
+     1092.119,
+     1098.711,
+     "That's a different claim from a specific signal, with your own costs and your own walk-forward test, clearing an honest bar."
+    ]
+   ],
+   "end": 1098.711
+  },
+  {
+   "start": 1100.011,
+   "sents": [
+    [
+     1100.011,
+     1101.909,
+     "Now what our desk has found."
+    ],
+    [
+     1102.189,
+     1108.717,
+     "This desk trades currencies and gold, not stocks, so there's no literal SMB, HML or UMD here."
+    ],
+    [
+     1108.997,
+     1111.003,
+     "That's expected, not a gap."
+    ]
+   ],
+   "end": 1111.003
+  },
+  {
+   "start": 1111.753,
+   "sents": [
+    [
+     1111.753,
+     1118.366,
+     "The closest analog, the lesson reports, is a cross-sectional basket across 26 currency and gold instruments."
+    ],
+    [
+     1118.646,
+     1125.259,
+     "It ranks each one by its distance from the week's opening price, with a follow-the-leaders sign and a fade-the-extremes sign."
+    ],
+    [
+     1125.539,
+     1135.566,
+     "Walk-forward over 10 years, its out-of-sample t was 0.44, inside its own shuffled noise range of minus 2.05 to plus 1.68."
+    ],
+    [
+     1135.846,
+     1137.574,
+     "An edge wasn't shown."
+    ]
+   ],
+   "end": 1137.574
+  },
+  {
+   "start": 1138.324,
+   "sents": [
+    [
+     1138.324,
+     1142.463,
+     "The lesson says a rate-differential basket was still waiting on data."
+    ],
+    [
+     1142.743,
+     1146.86,
+     "That line is out of date: the ledger has since banked a related test."
+    ],
+    [
+     1147.14,
+     1161.519,
+     "Ranking nine currencies by the change in their rate gap with the dollar earned 0.95% a year, Sharpe 0.13, from 1976 to 2026, and added nothing beyond carry and FX momentum."
+    ],
+    [
+     1161.799,
+     1163.057,
+     "That's a null."
+    ]
+   ],
+   "end": 1163.057
+  },
+  {
+   "start": 1163.807,
+   "sents": [
+    [
+     1163.807,
+     1174.815,
+     "The same code ranking by the rate level itself, which is carry, earned 5.0% a year, Sharpe 0.54, from 1976 to 2014."
+    ],
+    [
+     1175.095,
+     1178.509,
+     "So the construction works, and carry is the part that pays."
+    ],
+    [
+     1178.789,
+     1180.773,
+     "That was on monthly rates."
+    ],
+    [
+     1181.053,
+     1184.061,
+     "Daily market-priced rates haven't been tested here."
+    ]
+   ],
+   "end": 1184.061
+  },
+  {
+   "start": 1184.811,
+   "sents": [
+    [
+     1184.811,
+     1191.211,
+     "And upgrades like residual cross-sectional momentum, or carry filtered by momentum, were too small to tell."
+    ],
+    [
+     1191.491,
+     1197.251,
+     "5.7 years on seven pairs can only detect a Sharpe gain of about 1.4."
+    ],
+    [
+     1197.531,
+     1201.776,
+     "So don't quote the carry basket's recent out-of-sample result as an edge."
+    ]
+   ],
+   "end": 1201.776
+  },
+  {
+   "start": 1203.076,
+   "sents": [
+    [
+     1203.076,
+     1204.292,
+     "Let's recap."
+    ],
+    [
+     1204.572,
+     1207.921,
+     "CAPM's one beta misses the size and value effects."
+    ],
+    [
+     1208.201,
+     1216.329,
+     "Fama and French added SMB and HML, real long-short portfolios built from a six-way double sort, with a deliberate lag."
+    ]
+   ],
+   "end": 1216.329
+  },
+  {
+   "start": 1217.079,
+   "sents": [
+    [
+     1217.079,
+     1222.797,
+     "Carhart added momentum, UMD: last year's winners minus losers, skipping the latest month."
+    ],
+    [
+     1223.077,
+     1226.341,
+     "It often moves against value, so it earns its own line."
+    ]
+   ],
+   "end": 1226.341
+  },
+  {
+   "start": 1227.091,
+   "sents": [
+    [
+     1227.091,
+     1233.149,
+     "Before you call a return alpha, take out the market, size, value and momentum, and see what's actually left."
+    ],
+    [
+     1233.429,
+     1237.077,
+     "In currencies, take out the dollar, carry and FX momentum."
+    ],
+    [
+     1237.357,
+     1240.344,
+     "And a premium is pay for a risk, not a free lunch."
+    ]
+   ],
+   "end": 1240.344
+  },
+  {
+   "start": 1241.094,
+   "sents": [
+    [
+     1241.094,
+     1245.83,
+     "The full lesson has the factor calculator, three practice rounds and the reading list."
+    ],
+    [
+     1246.11,
+     1247.539,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1247.539
+  }
+ ]
+}

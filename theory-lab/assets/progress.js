@@ -5,7 +5,7 @@
 // Everything here is local to this browser — there is no account and no
 // server; hub.html reads the same key to paint per-card progress rings.
 // Cross-device sync (assets/sync.js) loads only once this browser has linked a sync
-// code on paths.html; it then pushes reading progress when the tab is hidden.
+// code on tree.html (the skill tree); it then pushes reading progress when the tab is hidden.
 (function(){ try {
   var me = document.currentScript;
   if (me && localStorage.getItem('theoryLabSyncCode') && !window.TLSync) {

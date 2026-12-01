@@ -1,0 +1,2119 @@
+{
+ "slug": "hierarchical-bayesian-models",
+ "hash": "c206712a",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1234.84,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.352,
+     "Imagine you run five trading strategies."
+    ],
+    [
+     5.632,
+     9.067,
+     "Each has a Sharpe ratio: return earned per unit of risk."
+    ],
+    [
+     9.347,
+     10.84,
+     "Higher is better."
+    ]
+   ],
+   "end": 10.84
+  },
+  {
+   "start": 11.59,
+   "sents": [
+    [
+     11.59,
+     13.318,
+     "Now look at the trade counts."
+    ],
+    [
+     13.598,
+     17.865,
+     "A shows 2.10, the best of the five, but on just 5 trades."
+    ],
+    [
+     18.145,
+     21.174,
+     "B shows 0.85, from 50 trades."
+    ]
+   ],
+   "end": 21.174
+  },
+  {
+   "start": 21.924,
+   "sents": [
+    [
+     21.924,
+     23.951,
+     "So which number should you trust?"
+    ],
+    [
+     24.231,
+     29.351,
+     "Should a strategy with 6 lucky-looking trades be trusted as much as one with 400?"
+    ]
+   ],
+   "end": 29.351
+  },
+  {
+   "start": 30.101,
+   "sents": [
+    [
+     30.101,
+     32.042,
+     "There are two easy answers."
+    ],
+    [
+     32.322,
+     34.221,
+     "Trust every number fully."
+    ],
+    [
+     34.501,
+     37.637,
+     "Or ignore the differences and use one average for all."
+    ],
+    [
+     37.917,
+     39.282,
+     "Both go wrong."
+    ]
+   ],
+   "end": 39.282
+  },
+  {
+   "start": 40.032,
+   "sents": [
+    [
+     40.032,
+     43.211,
+     "This lesson is about the principled answer in between."
+    ],
+    [
+     43.491,
+     48.653,
+     "It's called partial pooling, and the model behind it is a hierarchical Bayesian model."
+    ]
+   ],
+   "end": 48.653
+  },
+  {
+   "start": 49.953,
+   "sents": [
+    [
+     49.953,
+     51.489,
+     "Start with baseball."
+    ],
+    [
+     51.769,
+     55.716,
+     "A batting average is the share of turns at bat where the player gets a hit."
+    ]
+   ],
+   "end": 55.716
+  },
+  {
+   "start": 56.466,
+   "sents": [
+    [
+     56.466,
+     59.346,
+     "A rookie gets 3 hits in his first 4 at-bats."
+    ],
+    [
+     59.626,
+     61.845,
+     "That's an average of .750."
+    ],
+    [
+     62.125,
+     65.346,
+     "Nobody believes he is really a .750 hitter."
+    ],
+    [
+     65.626,
+     67.909,
+     "Four at-bats is nearly all noise."
+    ]
+   ],
+   "end": 67.909
+  },
+  {
+   "start": 68.659,
+   "sents": [
+    [
+     68.659,
+     73.971,
+     "A veteran has 120 hits in 400 at-bats, an average of .300."
+    ],
+    [
+     74.251,
+     76.555,
+     "That number has earned far more trust."
+    ]
+   ],
+   "end": 76.555
+  },
+  {
+   "start": 77.305,
+   "sents": [
+    [
+     77.305,
+     83.129,
+     "To guess their true ability, don't take either number at face value, and don't just guess the league average for both."
+    ],
+    [
+     83.409,
+     88.102,
+     "Pull the rookie most of the way back toward the league average, and barely move the veteran."
+    ]
+   ],
+   "end": 88.102
+  },
+  {
+   "start": 88.852,
+   "sents": [
+    [
+     88.852,
+     93.204,
+     "Pull toward the average, by an amount that depends on how little data you have."
+    ],
+    [
+     93.484,
+     95.105,
+     "That's partial pooling."
+    ],
+    [
+     95.385,
+     98.991,
+     "Not a gut feeling, but an exact, computable weighted average."
+    ]
+   ],
+   "end": 98.991
+  },
+  {
+   "start": 100.291,
+   "sents": [
+    [
+     100.291,
+     101.976,
+     "A few words first."
+    ],
+    [
+     102.256,
+     107.739,
+     "A group is one of the related things you're estimating: a strategy, a currency pair, an analyst."
+    ],
+    [
+     108.019,
+     109.811,
+     "Say there are J groups."
+    ]
+   ],
+   "end": 109.811
+  },
+  {
+   "start": 110.561,
+   "sents": [
+    [
+     110.561,
+     114.123,
+     "Group j has n j observations, its sample size."
+    ],
+    [
+     114.403,
+     119.417,
+     "For a strategy, those are its trade returns: y i j is trade i of group j."
+    ]
+   ],
+   "end": 119.417
+  },
+  {
+   "start": 120.167,
+   "sents": [
+    [
+     120.167,
+     125.031,
+     "Average a group's own observations and you get ȳ j, its raw sample mean."
+    ],
+    [
+     125.311,
+     127.209,
+     "That's the number you can see."
+    ]
+   ],
+   "end": 127.209
+  },
+  {
+   "start": 127.959,
+   "sents": [
+    [
+     127.959,
+     132.29,
+     "Behind it sits θ j, the group's true, unknown value: its real edge."
+    ],
+    [
+     132.57,
+     135.557,
+     "The whole job is the best guess of each θ."
+    ]
+   ],
+   "end": 135.557
+  },
+  {
+   "start": 136.857,
+   "sents": [
+    [
+     136.857,
+     139.31,
+     "There are two simple ways to do that job."
+    ],
+    [
+     139.59,
+     141.681,
+     "The first is complete pooling."
+    ],
+    [
+     141.961,
+     147.401,
+     "Assume every group shares exactly the same true value, one number called μ, the grand mean."
+    ]
+   ],
+   "end": 147.401
+  },
+  {
+   "start": 148.151,
+   "sents": [
+    [
+     148.151,
+     152.14,
+     "Pour every trade into one giant sample and take one average."
+    ],
+    [
+     152.42,
+     158.223,
+     "Group differences are thrown away as noise, so 400 trades and 6 trades get the same estimate."
+    ]
+   ],
+   "end": 158.223
+  },
+  {
+   "start": 158.973,
+   "sents": [
+    [
+     158.973,
+     160.893,
+     "The second is no pooling."
+    ],
+    [
+     161.173,
+     164.202,
+     "Assume every group is unrelated to the others."
+    ],
+    [
+     164.482,
+     168.898,
+     "Estimate each one from its own data only, as if the others didn't exist."
+    ]
+   ],
+   "end": 168.898
+  },
+  {
+   "start": 169.648,
+   "sents": [
+    [
+     169.648,
+     175.835,
+     "Now the group with 6 trades gets exactly as much trust in its raw average as the one with 400."
+    ],
+    [
+     176.115,
+     178.888,
+     "The small-sample noise is never corrected."
+    ]
+   ],
+   "end": 178.888
+  },
+  {
+   "start": 179.638,
+   "sents": [
+    [
+     179.638,
+     182.411,
+     "Both are extreme assumptions about the world."
+    ],
+    [
+     182.691,
+     185.913,
+     "Identical groups, or totally unrelated groups."
+    ],
+    [
+     186.193,
+     188.369,
+     "Partial pooling sits between them."
+    ]
+   ],
+   "end": 188.369
+  },
+  {
+   "start": 189.669,
+   "sents": [
+    [
+     189.669,
+     192.869,
+     "Partial pooling is stated as a model with two levels."
+    ],
+    [
+     193.149,
+     197.65,
+     "The bottom level says each trade return scatters around its own group's true value."
+    ]
+   ],
+   "end": 197.65
+  },
+  {
+   "start": 198.4,
+   "sents": [
+    [
+     198.4,
+     203.2,
+     "N means the normal distribution, the bell curve, written with its centre, then its spread."
+    ],
+    [
+     203.48,
+     207.939,
+     "So σ² is how noisy single trades are around their group's mean."
+    ]
+   ],
+   "end": 207.939
+  },
+  {
+   "start": 208.689,
+   "sents": [
+    [
+     208.689,
+     210.886,
+     "The top level is the new idea."
+    ],
+    [
+     211.166,
+     217.95,
+     "The groups' true values are themselves drawn from a shared bell curve, centred on the grand mean μ, with spread τ²."
+    ],
+    [
+     218.23,
+     221.131,
+     "τ² is how much the groups truly differ."
+    ]
+   ],
+   "end": 221.131
+  },
+  {
+   "start": 221.881,
+   "sents": [
+    [
+     221.881,
+     223.993,
+     "Think of a company's org chart."
+    ],
+    [
+     224.273,
+     227.964,
+     "Each employee's daily output wobbles around their own average."
+    ],
+    [
+     228.244,
+     234.303,
+     "And those averages cluster around a company-wide average, because everyone works under similar conditions."
+    ]
+   ],
+   "end": 234.303
+  },
+  {
+   "start": 235.053,
+   "sents": [
+    [
+     235.053,
+     240.813,
+     "That's all hierarchical means: two layers, and the shared top one lets a group borrow strength from the rest."
+    ]
+   ],
+   "end": 240.813
+  },
+  {
+   "start": 242.113,
+   "sents": [
+    [
+     242.113,
+     244.523,
+     "So where do μ and τ² come from?"
+    ],
+    [
+     244.803,
+     247.747,
+     "They are estimated from the whole collection of groups."
+    ]
+   ],
+   "end": 247.747
+  },
+  {
+   "start": 248.497,
+   "sents": [
+    [
+     248.497,
+     254.385,
+     "τ² is how much the true group values differ, once you allow for the noise in each raw average."
+    ]
+   ],
+   "end": 254.385
+  },
+  {
+   "start": 255.135,
+   "sents": [
+    [
+     255.135,
+     260.703,
+     "A common way is a method-of-moments or maximum likelihood fit on the observed group means."
+    ],
+    [
+     260.983,
+     263.842,
+     "The lesson names that step but doesn't derive it."
+    ]
+   ],
+   "end": 263.842
+  },
+  {
+   "start": 264.592,
+   "sents": [
+    [
+     264.592,
+     269.648,
+     "So in the worked example, μ and τ² are simply given, as illustrative values."
+    ],
+    [
+     269.928,
+     271.443,
+     "Keep that in mind."
+    ],
+    [
+     271.723,
+     274.027,
+     "It comes back as a pitfall later."
+    ]
+   ],
+   "end": 274.027
+  },
+  {
+   "start": 275.327,
+   "sents": [
+    [
+     275.327,
+     278.548,
+     "Now the estimate itself, built one piece at a time."
+    ],
+    [
+     278.828,
+     280.471,
+     "Start with no pooling."
+    ],
+    [
+     280.751,
+     285.956,
+     "Each group's estimate is just its own raw average, however few trades sit behind it."
+    ]
+   ],
+   "end": 285.956
+  },
+  {
+   "start": 286.706,
+   "sents": [
+    [
+     286.706,
+     288.903,
+     "Now blend it with the grand mean."
+    ],
+    [
+     289.183,
+     294.773,
+     "Put a weight B j on the group's own average, and the rest of the weight, one minus B j, on μ."
+    ]
+   ],
+   "end": 294.773
+  },
+  {
+   "start": 295.523,
+   "sents": [
+    [
+     295.523,
+     299.384,
+     "B j is a trust dial, one per group, between 0 and 1."
+    ]
+   ],
+   "end": 299.384
+  },
+  {
+   "start": 300.134,
+   "sents": [
+    [
+     300.134,
+     302.651,
+     "At 0, you ignore the group's own data."
+    ],
+    [
+     302.931,
+     304.574,
+     "That's complete pooling."
+    ],
+    [
+     304.854,
+     307.755,
+     "At 1, you trust the group's own number completely."
+    ],
+    [
+     308.035,
+     309.55,
+     "That's no pooling."
+    ]
+   ],
+   "end": 309.55
+  },
+  {
+   "start": 310.3,
+   "sents": [
+    [
+     310.3,
+     313.031,
+     "Partial pooling lives anywhere in between."
+    ],
+    [
+     313.311,
+     315.593,
+     "The question is: who sets the dial?"
+    ]
+   ],
+   "end": 315.593
+  },
+  {
+   "start": 316.893,
+   "sents": [
+    [
+     316.893,
+     319.347,
+     "The formula sets it automatically."
+    ],
+    [
+     319.627,
+     324.704,
+     "B j is τ², divided by τ² plus σ² over n j."
+    ]
+   ],
+   "end": 324.704
+  },
+  {
+   "start": 325.454,
+   "sents": [
+    [
+     325.454,
+     331.129,
+     "σ² over n j is the group's own sampling noise: how wobbly its raw average is."
+    ],
+    [
+     331.409,
+     333.307,
+     "More trades, smaller wobble."
+    ]
+   ],
+   "end": 333.307
+  },
+  {
+   "start": 334.057,
+   "sents": [
+    [
+     334.057,
+     338.217,
+     "And τ², on top and bottom, is how much the groups truly differ."
+    ]
+   ],
+   "end": 338.217
+  },
+  {
+   "start": 338.967,
+   "sents": [
+    [
+     338.967,
+     341.335,
+     "A self-test question from the lesson."
+    ],
+    [
+     341.615,
+     347.055,
+     "Why does a group with a small sample get pulled harder toward the grand mean than a group with a big one?"
+    ],
+    [
+     347.335,
+     349.405,
+     "Look at the bottom of the fraction."
+    ],
+    [
+     349.685,
+     351.306,
+     "Pause and decide."
+    ]
+   ],
+   "end": 351.306,
+   "ask": {
+    "q": "Why does a small-sample group get shrunk harder toward the grand mean?",
+    "at": 351.306,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 360.056,
+   "sents": [
+    [
+     360.056,
+     363.875,
+     "Because a small n j makes σ² over n j big."
+    ],
+    [
+     364.155,
+     369.189,
+     "It dominates the bottom of the fraction and pushes B toward 0, so the weight goes to μ."
+    ],
+    [
+     369.469,
+     375.592,
+     "A big n j makes the noise small and pushes B toward 1, so the weight stays on the group's own average."
+    ]
+   ],
+   "end": 375.592
+  },
+  {
+   "start": 376.892,
+   "sents": [
+    [
+     376.892,
+     379.601,
+     "Here's the unifying idea of the lesson."
+    ],
+    [
+     379.881,
+     382.335,
+     "The two extremes are not separate methods."
+    ],
+    [
+     382.615,
+     385.153,
+     "They are both inside this one formula."
+    ]
+   ],
+   "end": 385.153
+  },
+  {
+   "start": 385.903,
+   "sents": [
+    [
+     385.903,
+     390.703,
+     "Suppose you assume the groups don't really differ at all, so τ² goes to zero."
+    ],
+    [
+     390.983,
+     393.245,
+     "What happens to every group's dial?"
+    ],
+    [
+     393.525,
+     395.146,
+     "Pause and decide."
+    ]
+   ],
+   "end": 395.146,
+   "ask": {
+    "q": "If τ² goes to 0 (groups don't differ), what happens to every Bⱼ?",
+    "at": 395.146,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 403.896,
+   "sents": [
+    [
+     403.896,
+     407.864,
+     "Every dial goes to 0, because the top of the fraction vanishes."
+    ],
+    [
+     408.144,
+     410.235,
+     "Every estimate becomes μ."
+    ],
+    [
+     410.515,
+     412.157,
+     "That's complete pooling."
+    ]
+   ],
+   "end": 412.157
+  },
+  {
+   "start": 412.907,
+   "sents": [
+    [
+     412.907,
+     414.422,
+     "Now the other way."
+    ],
+    [
+     414.702,
+     418.862,
+     "If τ² grows without limit, the noise term is tiny next to it."
+    ],
+    [
+     419.142,
+     423.259,
+     "Every dial goes to 1, and every estimate is its own raw average."
+    ],
+    [
+     423.539,
+     425.054,
+     "That's no pooling."
+    ]
+   ],
+   "end": 425.054
+  },
+  {
+   "start": 425.804,
+   "sents": [
+    [
+     425.804,
+     430.476,
+     "Any finite, positive τ², estimated honestly, gives partial pooling."
+    ],
+    [
+     430.756,
+     437.433,
+     "The two pure strategies are just its endpoints, and picking either end is a strong assumption, not a neutral default."
+    ]
+   ],
+   "end": 437.433
+  },
+  {
+   "start": 438.733,
+   "sents": [
+    [
+     438.733,
+     443.043,
+     "If you've seen the conjugate priors lesson, this formula should look familiar."
+    ],
+    [
+     443.323,
+     446.971,
+     "It's the same precision-weighted average, applied to each group."
+    ]
+   ],
+   "end": 446.971
+  },
+  {
+   "start": 447.721,
+   "sents": [
+    [
+     447.721,
+     452.158,
+     "Precision means one over the variance: how sharp a piece of information is."
+    ],
+    [
+     452.438,
+     456.107,
+     "The group's average has precision n j over σ²."
+    ],
+    [
+     456.387,
+     459.843,
+     "The shared bell curve has precision one over τ²."
+    ]
+   ],
+   "end": 459.843
+  },
+  {
+   "start": 460.593,
+   "sents": [
+    [
+     460.593,
+     464.54,
+     "Rewrite B j, and it's the data's share of the total precision."
+    ],
+    [
+     464.82,
+     466.761,
+     "Sharper data, more weight."
+    ]
+   ],
+   "end": 466.761
+  },
+  {
+   "start": 467.511,
+   "sents": [
+    [
+     467.511,
+     470.327,
+     "The only change is where the prior comes from."
+    ],
+    [
+     470.607,
+     472.89,
+     "Before, it was a hand-picked belief."
+    ],
+    [
+     473.17,
+     476.477,
+     "Here, it's the shared bell curve, learned from all the groups."
+    ]
+   ],
+   "end": 476.477
+  },
+  {
+   "start": 477.777,
+   "sents": [
+    [
+     477.777,
+     480.785,
+     "Watch one strategy as its trade count grows."
+    ],
+    [
+     481.065,
+     484.393,
+     "Its raw Sharpe is 2.00, a flashy number."
+    ],
+    [
+     484.673,
+     488.107,
+     "The grand mean of the wider pool is 0.70."
+    ]
+   ],
+   "end": 488.107
+  },
+  {
+   "start": 488.857,
+   "sents": [
+    [
+     488.857,
+     496.793,
+     "The amber curve is the partially pooled estimate, using the worked example's τ² of 0.25 and σ² of 1."
+    ]
+   ],
+   "end": 496.793
+  },
+  {
+   "start": 497.543,
+   "sents": [
+    [
+     497.543,
+     501.106,
+     "At only 2 trades, it sits at about 1.13."
+    ],
+    [
+     501.386,
+     507.658,
+     "Almost all the way down toward the grand mean, because there's barely any evidence behind the 2.00 yet."
+    ]
+   ],
+   "end": 507.658
+  },
+  {
+   "start": 508.408,
+   "sents": [
+    [
+     508.408,
+     511.117,
+     "At 5 trades, about 1.42."
+    ],
+    [
+     511.397,
+     514.277,
+     "At 50 trades, about 1.90."
+    ],
+    [
+     514.557,
+     519.528,
+     "As evidence piles up, it climbs back toward the raw number, though it never quite reaches it."
+    ]
+   ],
+   "end": 519.528
+  },
+  {
+   "start": 520.828,
+   "sents": [
+    [
+     520.828,
+     523.452,
+     "Now the lesson's worked example, in full."
+    ],
+    [
+     523.732,
+     531.305,
+     "Assume, for illustration, a grand mean μ of 0.70 and a between-group spread τ² of 0.25."
+    ]
+   ],
+   "end": 531.305
+  },
+  {
+   "start": 532.055,
+   "sents": [
+    [
+     532.055,
+     536.727,
+     "And take σ² as 1, so each group's noise is simply 1 over n j."
+    ],
+    [
+     537.007,
+     542.255,
+     "That's a simplifying stand-in: the true standard error of a Sharpe ratio is more involved."
+    ]
+   ],
+   "end": 542.255
+  },
+  {
+   "start": 543.005,
+   "sents": [
+    [
+     543.005,
+     547.443,
+     "Here are the five strategies, with their trade counts and raw Sharpe ratios."
+    ]
+   ],
+   "end": 547.443
+  },
+  {
+   "start": 548.193,
+   "sents": [
+    [
+     548.193,
+     550.155,
+     "Same rule for all five."
+    ],
+    [
+     550.435,
+     553.337,
+     "Find the noise, set the dial, then blend with μ."
+    ],
+    [
+     553.617,
+     555.174,
+     "Let's do A slowly."
+    ]
+   ],
+   "end": 555.174
+  },
+  {
+   "start": 556.474,
+   "sents": [
+    [
+     556.474,
+     557.967,
+     "Strategy A."
+    ],
+    [
+     558.247,
+     563.175,
+     "5 trades, so its sampling noise is 1 over 5, which is 0.20."
+    ]
+   ],
+   "end": 563.175
+  },
+  {
+   "start": 563.925,
+   "sents": [
+    [
+     563.925,
+     568.853,
+     "The dial is 0.25 over 0.25 plus 0.20."
+    ],
+    [
+     569.133,
+     574.317,
+     "That's 0.25 over 0.45, which is 0.556."
+    ],
+    [
+     574.597,
+     578.437,
+     "So A's own data gets about 56% of the weight."
+    ]
+   ],
+   "end": 578.437
+  },
+  {
+   "start": 579.187,
+   "sents": [
+    [
+     579.187,
+     580.403,
+     "Now blend."
+    ],
+    [
+     580.683,
+     585.611,
+     "0.556 times 2.10 is 1.167."
+    ],
+    [
+     585.891,
+     592.761,
+     "And the leftover weight, 0.444, times the grand mean 0.70, is 0.311."
+    ]
+   ],
+   "end": 592.761
+  },
+  {
+   "start": 593.511,
+   "sents": [
+    [
+     593.511,
+     594.62,
+     "Add them."
+    ],
+    [
+     594.9,
+     596.948,
+     "1.478."
+    ],
+    [
+     597.228,
+     601.601,
+     "A's flashy 2.10 is pulled down to about 1.48."
+    ]
+   ],
+   "end": 601.601
+  },
+  {
+   "start": 602.351,
+   "sents": [
+    [
+     602.351,
+     604.741,
+     "Still high, just far less extreme."
+    ]
+   ],
+   "end": 604.741
+  },
+  {
+   "start": 606.041,
+   "sents": [
+    [
+     606.041,
+     607.641,
+     "Same steps for B."
+    ],
+    [
+     607.921,
+     616.433,
+     "50 trades, so the noise is 0.02, and the dial is 0.25 over 0.27, which is 0.926."
+    ],
+    [
+     616.713,
+     619.934,
+     "0.85 becomes 0.839."
+    ],
+    [
+     620.214,
+     621.686,
+     "It barely moves."
+    ]
+   ],
+   "end": 621.686
+  },
+  {
+   "start": 622.436,
+   "sents": [
+    [
+     622.436,
+     623.588,
+     "Now C."
+    ],
+    [
+     623.868,
+     627.964,
+     "Its raw Sharpe is −0.60, on just 8 trades."
+    ],
+    [
+     628.244,
+     629.801,
+     "It looks like a loser."
+    ],
+    [
+     630.081,
+     633.452,
+     "Does the pooled estimate go up, go down, or stay put?"
+    ],
+    [
+     633.732,
+     635.353,
+     "Pause and decide."
+    ]
+   ],
+   "end": 635.353,
+   "ask": {
+    "q": "C shows −0.60 on only 8 trades. Does partial pooling move it up, down, or leave it?",
+    "at": 635.353,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 644.103,
+   "sents": [
+    [
+     644.103,
+     644.829,
+     "Up."
+    ],
+    [
+     645.109,
+     651.082,
+     "Its dial is 0.25 over 0.375, which is 0.667."
+    ],
+    [
+     651.362,
+     658.295,
+     "So −0.60 is pulled up toward 0.70, landing at −0.167."
+    ],
+    [
+     658.575,
+     662.885,
+     "A small, unlucky-looking sample is untrustworthy in either direction."
+    ]
+   ],
+   "end": 662.885
+  },
+  {
+   "start": 663.635,
+   "sents": [
+    [
+     663.635,
+     665.469,
+     "D has 40 trades."
+    ],
+    [
+     665.749,
+     671.872,
+     "Its dial is 0.909, and 0.75 becomes 0.745."
+    ],
+    [
+     672.152,
+     673.688,
+     "Barely moved again."
+    ]
+   ],
+   "end": 673.688
+  },
+  {
+   "start": 674.438,
+   "sents": [
+    [
+     674.438,
+     677.169,
+     "And E, 6 trades at 1.90."
+    ],
+    [
+     677.449,
+     679.945,
+     "Its dial is 0.600."
+    ],
+    [
+     680.225,
+     685.302,
+     "So 1.140 plus 0.280 gives 1.420."
+    ]
+   ],
+   "end": 685.302
+  },
+  {
+   "start": 686.052,
+   "sents": [
+    [
+     686.052,
+     688.889,
+     "The pattern is exactly what the dial predicts."
+    ],
+    [
+     689.169,
+     692.391,
+     "The three small samples move a lot, both up and down."
+    ],
+    [
+     692.671,
+     694.911,
+     "The two big ones hardly move."
+    ]
+   ],
+   "end": 694.911
+  },
+  {
+   "start": 696.211,
+   "sents": [
+    [
+     696.211,
+     699.987,
+     "Here's the whole idea in one picture, fewest trades on the left."
+    ],
+    [
+     700.267,
+     702.379,
+     "Purple dots are the raw Sharpes."
+    ],
+    [
+     702.659,
+     706.029,
+     "The dashed line is the grand mean, 0.70."
+    ]
+   ],
+   "end": 706.029
+  },
+  {
+   "start": 706.779,
+   "sents": [
+    [
+     706.779,
+     710.15,
+     "Now pull each one toward the grand mean, by its own dial."
+    ]
+   ],
+   "end": 710.15
+  },
+  {
+   "start": 710.9,
+   "sents": [
+    [
+     710.9,
+     714.356,
+     "A, E and C, the three small samples, travel a long way."
+    ],
+    [
+     714.636,
+     716.172,
+     "Two down, one up."
+    ],
+    [
+     716.452,
+     719.78,
+     "D and B, with 40 and 50 trades, barely move."
+    ],
+    [
+     720.06,
+     721.639,
+     "They have earned the trust."
+    ]
+   ],
+   "end": 721.639
+  },
+  {
+   "start": 722.389,
+   "sents": [
+    [
+     722.389,
+     727.807,
+     "No pooling would have taken A's 2.10 and E's 1.90 at face value."
+    ],
+    [
+     728.087,
+     732.269,
+     "Complete pooling would have thrown away the real differences B and D earned."
+    ],
+    [
+     732.549,
+     734.447,
+     "Partial pooling did neither."
+    ]
+   ],
+   "end": 734.447
+  },
+  {
+   "start": 735.747,
+   "sents": [
+    [
+     735.747,
+     738.435,
+     "A prediction from the lesson's calculator."
+    ],
+    [
+     738.715,
+     743.835,
+     "A's 2.10 came from 5 trades and shrank to 1.478."
+    ],
+    [
+     744.115,
+     747.913,
+     "Suppose the same 2.10 had come from 50 trades."
+    ],
+    [
+     748.193,
+     750.369,
+     "What would the pooled estimate be?"
+    ],
+    [
+     750.649,
+     752.057,
+     "Pause and guess."
+    ]
+   ],
+   "end": 752.057,
+   "ask": {
+    "q": "Same raw Sharpe 2.10, but from 50 trades instead of 5. What is the pooled estimate?",
+    "at": 752.057,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 760.807,
+   "sents": [
+    [
+     760.807,
+     762.897,
+     "About 1.996."
+    ],
+    [
+     763.177,
+     766.591,
+     "With 50 trades the dial is 0.926."
+    ],
+    [
+     766.871,
+     775.489,
+     "So 0.926 times 2.10, plus 0.074 times 0.70, gives 1.996."
+    ]
+   ],
+   "end": 775.489
+  },
+  {
+   "start": 776.239,
+   "sents": [
+    [
+     776.239,
+     780.186,
+     "Same raw number, ten times the evidence, and almost no shrinkage."
+    ],
+    [
+     780.466,
+     782.407,
+     "The data has earned the trust."
+    ]
+   ],
+   "end": 782.407
+  },
+  {
+   "start": 783.157,
+   "sents": [
+    [
+     783.157,
+     789.963,
+     "Down at 2 trades, the dial is only 0.333, and the estimate falls to about 1.17."
+    ],
+    [
+     790.243,
+     792.419,
+     "The raw number never changed."
+    ],
+    [
+     792.699,
+     795.045,
+     "Only the evidence behind it did."
+    ]
+   ],
+   "end": 795.045
+  },
+  {
+   "start": 796.345,
+   "sents": [
+    [
+     796.345,
+     797.881,
+     "Two practice rounds."
+    ],
+    [
+     798.161,
+     805.585,
+     "Round one: grand mean 0.5, τ² of 0.20, σ² of 1, and 10 trades showing 1.5."
+    ]
+   ],
+   "end": 805.585
+  },
+  {
+   "start": 806.335,
+   "sents": [
+    [
+     806.335,
+     809.045,
+     "The noise is 1 over 10, 0.1."
+    ],
+    [
+     809.325,
+     814.743,
+     "The dial is 0.20 over 0.30, which is 0.667."
+    ],
+    [
+     815.023,
+     821.295,
+     "So 0.667 times 1.5, plus 0.333 times 0.5."
+    ],
+    [
+     821.575,
+     823.751,
+     "That's about 1.17."
+    ]
+   ],
+   "end": 823.751
+  },
+  {
+   "start": 824.501,
+   "sents": [
+    [
+     824.501,
+     832.693,
+     "Round three: grand mean 0.6, τ² of 0.30, σ² of 1.5, and 20 trades showing 1.2."
+    ]
+   ],
+   "end": 832.693
+  },
+  {
+   "start": 833.443,
+   "sents": [
+    [
+     833.443,
+     838.158,
+     "The noise is 1.5 over 20, which is 0.075."
+    ],
+    [
+     838.438,
+     843.707,
+     "The dial is 0.30 over 0.375, which is 0.8."
+    ],
+    [
+     843.987,
+     848.83,
+     "So 0.8 times 1.2, plus 0.2 times 0.6."
+    ],
+    [
+     849.11,
+     853.035,
+     "That's 1.08, so it moved down by 0.12."
+    ]
+   ],
+   "end": 853.035
+  },
+  {
+   "start": 854.335,
+   "sents": [
+    [
+     854.335,
+     856.767,
+     "Now something genuinely surprising."
+    ],
+    [
+     857.047,
+     863.127,
+     "In 1961, James and Stein proved a result about estimating three or more averages at once."
+    ]
+   ],
+   "end": 863.127
+  },
+  {
+   "start": 863.877,
+   "sents": [
+    [
+     863.877,
+     867.355,
+     "Picture three guesses about totally unrelated things."
+    ],
+    [
+     867.635,
+     869.021,
+     "A friend's height."
+    ],
+    [
+     869.301,
+     871.328,
+     "A stranger's favourite number."
+    ],
+    [
+     871.608,
+     874.488,
+     "The temperature in a city you've never visited."
+    ]
+   ],
+   "end": 874.488
+  },
+  {
+   "start": 875.238,
+   "sents": [
+    [
+     875.238,
+     878.139,
+     "You're scored on your total error across all three."
+    ],
+    [
+     878.419,
+     886.483,
+     "Can nudging all three noisy guesses slightly toward their common average lower that total, even though the things have nothing to do with each other?"
+    ],
+    [
+     886.763,
+     888.385,
+     "Pause and decide."
+    ]
+   ],
+   "end": 888.385,
+   "ask": {
+    "q": "Three unrelated noisy guesses, scored on total squared error. Can shrinking them toward each other help?",
+    "at": 888.385,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 897.135,
+   "sents": [
+    [
+     897.135,
+     898.713,
+     "Yes, on average."
+    ],
+    [
+     898.993,
+     905.031,
+     "Shrinking toward a common target gives lower total expected squared error than using each guess alone."
+    ],
+    [
+     905.311,
+     908.404,
+     "It isn't a claim that the things are secretly related."
+    ],
+    [
+     908.684,
+     914.209,
+     "It's a mathematical fact about total error once three or more things are estimated together."
+    ]
+   ],
+   "end": 914.209
+  },
+  {
+   "start": 914.959,
+   "sents": [
+    [
+     914.959,
+     921.274,
+     "Efron and Morris made it famous in 1977 as Stein's paradox, using batting averages."
+    ]
+   ],
+   "end": 921.274
+  },
+  {
+   "start": 922.574,
+   "sents": [
+    [
+     922.574,
+     924.558,
+     "How did this reach finance?"
+    ],
+    [
+     924.838,
+     930.022,
+     "A desk covering many stocks, pairs or strategies has short, noisy histories in every one."
+    ]
+   ],
+   "end": 930.022
+  },
+  {
+   "start": 930.772,
+   "sents": [
+    [
+     930.772,
+     938.196,
+     "Estimated one at a time, betas and Sharpe ratios come out too extreme: the best are partly lucky, the worst partly unlucky."
+    ]
+   ],
+   "end": 938.196
+  },
+  {
+   "start": 938.946,
+   "sents": [
+    [
+     938.946,
+     947.394,
+     "In 1973, Oldrich Vasicek shrank each stock's estimated beta toward the cross-sectional average, a Bayesian pooling idea."
+    ],
+    [
+     947.674,
+     952.133,
+     "Adjusted betas, pulled toward 1, became a standard data-vendor output."
+    ]
+   ],
+   "end": 952.133
+  },
+  {
+   "start": 952.883,
+   "sents": [
+    [
+     952.883,
+     960.221,
+     "In 1986, Philippe Jorion applied Bayes-Stein shrinkage to expected returns for international portfolios."
+    ],
+    [
+     960.501,
+     969.355,
+     "And by the 2000s, hierarchical models were judging mutual-fund alphas by learning across funds, as in Jones and Shanken, 2005."
+    ]
+   ],
+   "end": 969.355
+  },
+  {
+   "start": 970.105,
+   "sents": [
+    [
+     970.105,
+     979.705,
+     "Today it rates many short track records at once, estimates volatility or carry for a thin pair from its peers, and stops a portfolio loading up on the luckiest sample."
+    ]
+   ],
+   "end": 979.705
+  },
+  {
+   "start": 981.005,
+   "sents": [
+    [
+     981.005,
+     984.354,
+     "Outside finance, sports was the original showcase."
+    ],
+    [
+     984.634,
+     990.757,
+     "Shrinking early-season batting averages toward the league mean predicts end-of-season performance far better."
+    ]
+   ],
+   "end": 990.757
+  },
+  {
+   "start": 991.507,
+   "sents": [
+    [
+     991.507,
+     993.405,
+     "Small-area estimation."
+    ],
+    [
+     993.685,
+     999.424,
+     "Health and survey statisticians need a rate for every small region, even barely sampled ones."
+    ],
+    [
+     999.704,
+     1002.541,
+     "Pooling across regions is the standard fix."
+    ]
+   ],
+   "end": 1002.541
+  },
+  {
+   "start": 1003.291,
+   "sents": [
+    [
+     1003.291,
+     1005.51,
+     "And many-variant A/B testing."
+    ],
+    [
+     1005.79,
+     1009.267,
+     "With dozens of website versions, most get modest traffic."
+    ],
+    [
+     1009.547,
+     1014.262,
+     "Shrinkage keeps a lucky low-traffic version from being declared the winner too early."
+    ]
+   ],
+   "end": 1014.262
+  },
+  {
+   "start": 1015.012,
+   "sents": [
+    [
+     1015.012,
+     1016.335,
+     "It has costs."
+    ],
+    [
+     1016.615,
+     1024.145,
+     "μ and τ² must be estimated, which adds uncertainty, and bigger models need simulation tools like MCMC."
+    ],
+    [
+     1024.425,
+     1026.857,
+     "And the groups must really belong together."
+    ]
+   ],
+   "end": 1026.857
+  },
+  {
+   "start": 1028.157,
+   "sents": [
+    [
+     1028.157,
+     1030.845,
+     "The lesson's drill, an illustrative meeting."
+    ],
+    [
+     1031.125,
+     1034.155,
+     "You size five strategies by expected Sharpe."
+    ],
+    [
+     1034.435,
+     1037.763,
+     "A colleague wants A to get the most and C cut to zero."
+    ],
+    [
+     1038.043,
+     1039.323,
+     "Four options."
+    ]
+   ],
+   "end": 1039.323
+  },
+  {
+   "start": 1040.073,
+   "sents": [
+    [
+     1040.073,
+     1041.929,
+     "Agreeing is no pooling."
+    ],
+    [
+     1042.209,
+     1044.641,
+     "Five trades taken at face value."
+    ],
+    [
+     1044.921,
+     1050.147,
+     "Both A's 2.10 and C's −0.60 are mostly noise."
+    ]
+   ],
+   "end": 1050.147
+  },
+  {
+   "start": 1050.897,
+   "sents": [
+    [
+     1050.897,
+     1053.607,
+     "The same size for all is complete pooling."
+    ],
+    [
+     1053.887,
+     1057.577,
+     "It throws away what D and B showed on 40 and 50 trades."
+    ]
+   ],
+   "end": 1057.577
+  },
+  {
+   "start": 1058.327,
+   "sents": [
+    [
+     1058.327,
+     1061.954,
+     "Waiting for 50 trades each is safe, but wastes what you know."
+    ],
+    [
+     1062.234,
+     1064.837,
+     "The dial already discounts small samples."
+    ]
+   ],
+   "end": 1064.837
+  },
+  {
+   "start": 1065.587,
+   "sents": [
+    [
+     1065.587,
+     1068.104,
+     "The sound reading is the pooled estimates."
+    ],
+    [
+     1068.384,
+     1072.715,
+     "A still ranks first, but not by a mile, and can earn more as trades accumulate."
+    ],
+    [
+     1072.995,
+     1074.872,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1074.872
+  },
+  {
+   "start": 1076.172,
+   "sents": [
+    [
+     1076.172,
+     1077.729,
+     "Now the pitfalls."
+    ],
+    [
+     1078.009,
+     1080.207,
+     "One: pooling groups that don't belong."
+    ],
+    [
+     1080.487,
+     1087.74,
+     "Shrinking a carry strategy toward four unrelated momentum strategies can make estimates worse than no pooling at all."
+    ]
+   ],
+   "end": 1087.74
+  },
+  {
+   "start": 1088.49,
+   "sents": [
+    [
+     1088.49,
+     1090.986,
+     "Two: treating μ and τ² as certain."
+    ],
+    [
+     1091.266,
+     1094.85,
+     "Five or ten strategies is a small sample for a spread."
+    ],
+    [
+     1095.13,
+     1099.781,
+     "Plugging in single values, as our example does, understates the uncertainty."
+    ]
+   ],
+   "end": 1099.781
+  },
+  {
+   "start": 1100.531,
+   "sents": [
+    [
+     1100.531,
+     1102.984,
+     "A self-test question for number three."
+    ],
+    [
+     1103.264,
+     1105.952,
+     "A's pooled Sharpe is 1.48."
+    ],
+    [
+     1106.232,
+     1109.24,
+     "Is that evidence that A will keep performing that way?"
+    ],
+    [
+     1109.52,
+     1111.141,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1111.141,
+   "ask": {
+    "q": "Is a partially pooled Sharpe of 1.48 evidence that strategy A will keep performing that way?",
+    "at": 1111.141,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1119.891,
+   "sents": [
+    [
+     1119.891,
+     1120.745,
+     "No."
+    ],
+    [
+     1121.025,
+     1124.737,
+     "Shrinkage makes the estimate more honest about the data you have."
+    ],
+    [
+     1125.017,
+     1128.409,
+     "It adds nothing about whether the future will look like the past."
+    ],
+    [
+     1128.689,
+     1132.337,
+     "An edge still has to be proven on new, out-of-sample data."
+    ]
+   ],
+   "end": 1132.337
+  },
+  {
+   "start": 1133.087,
+   "sents": [
+    [
+     1133.087,
+     1137.993,
+     "Four: forgetting that τ² of zero and τ² of infinity are choices too."
+    ],
+    [
+     1138.273,
+     1140.812,
+     "Both quietly assume something extreme."
+    ]
+   ],
+   "end": 1140.812
+  },
+  {
+   "start": 1142.112,
+   "sents": [
+    [
+     1142.112,
+     1144.011,
+     "What has the desk tested?"
+    ],
+    [
+     1144.291,
+     1147.96,
+     "The lesson is marked as a concept, not something the repo built."
+    ],
+    [
+     1148.24,
+     1151.867,
+     "The evidence ledger has no test of partial pooling itself."
+    ]
+   ],
+   "end": 1151.867
+  },
+  {
+   "start": 1152.617,
+   "sents": [
+    [
+     1152.617,
+     1156.627,
+     "One update the lesson misses: the repo now uses the idea."
+    ],
+    [
+     1156.907,
+     1165.419,
+     "The desk's analyst scorecard shrinks each analyst's daily edge toward zero by empirical Bayes, with τ² learned from the spread of their records."
+    ]
+   ],
+   "end": 1165.419
+  },
+  {
+   "start": 1166.169,
+   "sents": [
+    [
+     1166.169,
+     1168.025,
+     "But it's measurement only."
+    ],
+    [
+     1168.305,
+     1172.764,
+     "The switch letting the desk read those weights is off, and no test says they help."
+    ]
+   ],
+   "end": 1172.764
+  },
+  {
+   "start": 1173.514,
+   "sents": [
+    [
+     1173.514,
+     1179.231,
+     "A cousin, a count table shrunk toward coarser cells, sits inside the extreme-in-probability read."
+    ],
+    [
+     1179.511,
+     1185.421,
+     "That held up as a calibrated probability, but the test judged the whole table, not the shrinkage alone."
+    ]
+   ],
+   "end": 1185.421
+  },
+  {
+   "start": 1186.721,
+   "sents": [
+    [
+     1186.721,
+     1187.937,
+     "Let's recap."
+    ],
+    [
+     1188.217,
+     1196.195,
+     "Complete, partial and no pooling are one spectrum: τ² of zero, finite τ², and τ² of infinity in the same model."
+    ]
+   ],
+   "end": 1196.195
+  },
+  {
+   "start": 1196.945,
+   "sents": [
+    [
+     1196.945,
+     1203.751,
+     "The estimate is a trust-weighted blend of the group's own average and the grand mean, with the dial set by sample size."
+    ],
+    [
+     1204.031,
+     1206.356,
+     "It's the Normal-Normal update again."
+    ]
+   ],
+   "end": 1206.356
+  },
+  {
+   "start": 1207.106,
+   "sents": [
+    [
+     1207.106,
+     1210.498,
+     "Small samples get pulled hardest, in either direction."
+    ],
+    [
+     1210.778,
+     1219.183,
+     "A's 2.10 on 5 trades became 1.48, and C's −0.60 became −0.17."
+    ],
+    [
+     1219.463,
+     1225.117,
+     "But the groups must belong together, and a shrunk number is a better estimate, not a validated forecast."
+    ]
+   ],
+   "end": 1225.117
+  },
+  {
+   "start": 1225.867,
+   "sents": [
+    [
+     1225.867,
+     1230.731,
+     "Pull every noisy estimate toward the group, by exactly as much as it lacks data."
+    ],
+    [
+     1231.011,
+     1232.44,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1232.44
+  }
+ ]
+}

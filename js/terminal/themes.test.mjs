@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { THEMES, TOKENS, THEME_IDS, THEME_KEY, themesCssText, contrast, luminance, themeById, loginThemeCss, LOGIN_DEFAULT } from './themes.js';
+import { THEMES, TOKENS, THEME_IDS, THEME_KEY, themesCssText, labThemesCssText, LAB_THEMES_CSS_PATH, labThemesJsText, LAB_THEMES_JS_PATH, libThemesCssText, LIB_THEMES_CSS_PATH, libThemesJsText, LIB_THEMES_JS_PATH, contrast, luminance, themeById, loginThemeCss, LOGIN_DEFAULT } from './themes.js';
 import { deskLoginPage } from '../deskLoginPage.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -89,6 +89,34 @@ test('a theme\'s rgb triples match its hex colours', () => {
 
 test('themes.css is exactly what themes.js generates', () => {
   assert.equal(read('js/terminal/themes.css').replace(/\r\n/g, '\n'), themesCssText(), 'run: node scripts/build_theme_css.mjs');
+});
+
+test('the Theory Lab copy (theory-lab/assets/terminal-themes.css) is exactly what themes.js generates', () => {
+  assert.equal(read(LAB_THEMES_CSS_PATH).replace(/\r\n/g, '\n'), labThemesCssText(), 'run: node scripts/build_theme_css.mjs');
+});
+
+test('the Theory Lab theme list (theory-lab/assets/terminal-themes.js) is exactly what themes.js generates, and the Lab picker uses the same key', () => {
+  assert.equal(read(LAB_THEMES_JS_PATH).replace(/\r\n/g, '\n'), labThemesJsText(), 'run: node scripts/build_theme_css.mjs');
+  const win = {}; new Function('window', read(LAB_THEMES_JS_PATH))(win);
+  assert.deepEqual(win.TL_THEMES.map(t => t.id), THEME_IDS);
+  assert.equal(win.TL_THEME_KEY, THEME_KEY);
+  const tb = read('theory-lab/assets/topbar.js');
+  assert.ok(tb.includes('terminal-themes.js'), 'topbar.js loads the generated list');
+  assert.ok(tb.includes("'" + THEME_KEY + "'"), 'topbar.js saves the pick under the terminal key');
+});
+
+test('the Research Library copies (js/library/terminal-themes.*) are what themes.js generates, and library.html wires them without linking /js/terminal/ or /theory-lab/', () => {
+  assert.equal(read(LIB_THEMES_CSS_PATH).replace(/\r\n/g, '\n'), libThemesCssText(), 'run: node scripts/build_theme_css.mjs');
+  assert.equal(read(LIB_THEMES_JS_PATH).replace(/\r\n/g, '\n'), libThemesJsText(), 'run: node scripts/build_theme_css.mjs');
+  const lib = read('library.html');
+  assert.ok(lib.includes("localStorage.getItem('" + THEME_KEY + "')"), 'the head script reads the saved theme before paint');
+  assert.ok(lib.includes('href="js/library/terminal-themes.css'), 'the library loads its own copy');
+  assert.ok(lib.indexOf('js/library/terminal-themes.css') < lib.indexOf('css/library.css'), 'theme tokens load before the page stylesheet');
+  assert.ok(!/js\/terminal\/|theory-lab\//.test(lib), 'the Theory Lab login cannot reach /js/terminal/ or /theory-lab/ from here');
+  const tb = read('theory-lab/assets/topbar.js');
+  assert.ok(tb.includes("'theoryLabTextSize'") && tb.includes('tl-fs-up') && tb.includes('tl-fs-dn'), 'the Lab bar carries the A−/A+ text size control');
+  assert.ok(tb.includes('zoom:calc(1 / var(--tl-zoom,1))'), 'the fixed tools sidebar keeps its own size and place when the text is zoomed');
+  for (const f of ['topbar.js', 'home.js', 'library.js']) assert.ok(!/library\.html|['"`]\/library['"`?#]/.test(read('theory-lab/assets/' + f)), f + ' does not link the library (owner: no shortcut from the Lab)');
 });
 
 test('desk-terminal.html wires it: the head script, the stylesheets, the chip and the module, and the console font link matches', () => {

@@ -9,21 +9,35 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 let failures = 0;
 const ok = (name, cond, extra = '') => { if (!cond) { console.log(`  ✗ FAIL ${name}${extra ? '  ' + extra : ''}`); failures++; } };
 
-const index = read('index.html'), hub = read('hub.html');
+const index = read('index.html'), hub = read('hub.html'), practice = read('practice.html'), paths = read('paths.html'), tree = read('tree.html');
 
 // Every link on the start page goes somewhere real.
 const targets = [...index.matchAll(/<a [^>]*href="([^"#]+)(?:#[^"]*)?"/g)].map(m => m[1]).filter(h => !/^(?:https?:|\/|mailto:)/.test(h));
 for (const t of new Set(targets)) ok(`index.html links to an existing page: ${t}`, fs.existsSync(path.join(root, t)));
-ok('index.html has the three ways in (start, paths, all lessons)', ['start.html', 'paths.html', 'hub.html'].every(h => targets.includes(h)));
+ok('index.html has the three ways in (the route picker = skill tree, all lessons, start here)', ['tree.html', 'hub.html', 'start.html'].every(h => targets.includes(h)));
+ok('index.html points at the Practice Lab', targets.includes('practice.html'));
+ok('index.html no longer links the old paths page', !targets.includes('paths.html'));
 ok('index.html crumb is exactly "Theory Lab" (the server puts the sign-out link there)', /<div class="tl-crumb">Theory Lab<\/div>/.test(index));
 
-// Desk-only material on the start page sits inside DESK markers, and the drill pair inside DRILL markers too.
+// Desk-only material on the start page sits inside DESK markers; the class library inside CLASS markers.
 const shared = stripDesk(index);
 for (const needle of ['market-reading.html', 'replay.html', 'tl-today', 'today.js', 'MacroFXModel'])
   ok(`index.html: "${needle}" is desk-only and stripped for shared readers`, !shared.includes(needle));
-ok('index.html: desk practice cards sit inside DRILL sentinels',
-  /<!-- DRILL:START -->[\s\S]*market-reading\.html[\s\S]*replay\.html[\s\S]*<!-- DRILL:END -->/.test(index));
-ok('index.html: the shared version still has the practice tools', ['practice.html', 'errors.html', 'checklist.html', 'journal.html'].every(h => shared.includes(h)));
+ok('index.html: the class library link sits inside CLASS markers',
+  !index.replace(/<!-- CLASS:START -->[\s\S]*?<!-- CLASS:END -->/g, '').includes('class.html'));
+// The practice tools live in the Practice Lab (practice.html). The two desk drills, built from the desk's board and
+// candles, sit inside DESK markers and inside DRILL sentinels (server.js strips those on its entry pages).
+const sharedPractice = stripDesk(practice);
+for (const needle of ['market-reading.html', 'replay.html'])
+  ok(`practice.html: "${needle}" is desk-only and stripped for shared readers`, practice.includes(needle) && !sharedPractice.includes(needle));
+ok('practice.html: desk drill cards sit inside DRILL sentinels',
+  /<!-- DRILL:START -->[\s\S]*market-reading\.html[\s\S]*replay\.html[\s\S]*<!-- DRILL:END -->/.test(practice));
+ok('practice.html: the shared version still has the practice tools', ['errors.html', 'checklist.html', 'journal.html', 'pr-drill'].every(h => sharedPractice.includes(h)));
+
+// paths.html moved into the skill tree: it only forwards to tree.html, keeping its hash; the tree has the sync panel.
+ok('paths.html forwards to tree.html keeping the hash', /location\.replace\('tree\.html'/.test(paths) && /location\.hash/.test(paths));
+ok('tree.html carries the sync panel and loads sync.js', /id="sync"/.test(tree) && /id="tl-sync"/.test(tree) && /assets\/sync\.js/.test(tree));
+ok('tree.html: the admin-only workbench flag sits inside DESK markers', !stripDesk(tree).includes('TL_DESK'));
 
 // The all-lessons list is only lessons: none of what moved to the start page is still here.
 for (const needle of ['id="tl-today"', 'id="tl-review"', 'market-reading.html', 'replay.html', 'href="practice.html"', 'href="journal.html"', 'href="paths.html" data-slug'])

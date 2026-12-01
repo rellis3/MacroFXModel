@@ -1,0 +1,2091 @@
+{
+ "slug": "linear-quadratic-programming",
+ "hash": "8ed4b649",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1149.655,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.568,
+     "The last lesson showed that convex problems are the solvable kind."
+    ],
+    [
+     6.848,
+     9.877,
+     "Any bottom a solver finds is the true bottom."
+    ]
+   ],
+   "end": 9.877
+  },
+  {
+   "start": 10.627,
+   "sents": [
+    [
+     10.627,
+     14.318,
+     "But which convex problems do you actually meet on a trading desk?"
+    ],
+    [
+     14.598,
+     16.326,
+     "Mostly two families."
+    ]
+   ],
+   "end": 16.326
+  },
+  {
+   "start": 17.076,
+   "sents": [
+    [
+     17.076,
+     19.828,
+     "Linear programs, called LPs for short."
+    ],
+    [
+     20.108,
+     22.924,
+     "And quadratic programs, called QPs."
+    ]
+   ],
+   "end": 22.924
+  },
+  {
+   "start": 23.674,
+   "sents": [
+    [
+     23.674,
+     27.514,
+     "In both, every rule is a straight line, like a cap or a budget."
+    ],
+    [
+     27.794,
+     31.826,
+     "The difference is the thing you're trying to make as big or as small as possible."
+    ]
+   ],
+   "end": 31.826
+  },
+  {
+   "start": 33.126,
+   "sents": [
+    [
+     33.126,
+     35.707,
+     "Picture a room whose walls are all flat."
+    ],
+    [
+     35.987,
+     38.121,
+     "Each wall is one of your rules."
+    ]
+   ],
+   "end": 38.121
+  },
+  {
+   "start": 38.871,
+   "sents": [
+    [
+     38.871,
+     43.756,
+     "Say the thing you want, profit perhaps, rises at a steady rate as you walk one way."
+    ]
+   ],
+   "end": 43.756
+  },
+  {
+   "start": 44.506,
+   "sents": [
+    [
+     44.506,
+     45.935,
+     "Where should you stop?"
+    ],
+    [
+     46.215,
+     47.943,
+     "Not in the open middle."
+    ],
+    [
+     48.223,
+     52.106,
+     "You can always do better by walking on, so only a wall can stop you."
+    ]
+   ],
+   "end": 52.106
+  },
+  {
+   "start": 52.856,
+   "sents": [
+    [
+     52.856,
+     58.339,
+     "Then you slide along that wall, still improving, until you jam into a corner where two walls meet."
+    ]
+   ],
+   "end": 58.339
+  },
+  {
+   "start": 59.089,
+   "sents": [
+    [
+     59.089,
+     60.923,
+     "That's the whole intuition."
+    ],
+    [
+     61.203,
+     67.113,
+     "The best answer of a linear program is always at a corner, so you never need to search the open floor."
+    ]
+   ],
+   "end": 67.113
+  },
+  {
+   "start": 68.413,
+   "sents": [
+    [
+     68.413,
+     71.719,
+     "A quadratic program is the same flat-walled room."
+    ],
+    [
+     71.999,
+     74.943,
+     "But now you're looking for the lowest point of a bowl."
+    ]
+   ],
+   "end": 74.943
+  },
+  {
+   "start": 75.693,
+   "sents": [
+    [
+     75.693,
+     80.365,
+     "Portfolio variance, the usual measure of risk, is exactly that kind of bowl."
+    ],
+    [
+     80.645,
+     82.843,
+     "The rings are its contour lines."
+    ]
+   ],
+   "end": 82.843
+  },
+  {
+   "start": 83.593,
+   "sents": [
+    [
+     83.593,
+     86.793,
+     "Its true bottom can sit in the open middle of the room."
+    ],
+    [
+     87.073,
+     91.297,
+     "It only gets pushed against a wall if its natural bottom lies outside."
+    ]
+   ],
+   "end": 91.297
+  },
+  {
+   "start": 92.047,
+   "sents": [
+    [
+     92.047,
+     94.863,
+     "So checking the corners is no longer enough."
+    ],
+    [
+     95.143,
+     98.215,
+     "A QP needs a genuinely different kind of search."
+    ]
+   ],
+   "end": 98.215
+  },
+  {
+   "start": 99.515,
+   "sents": [
+    [
+     99.515,
+     101.627,
+     "Linear programming came first."
+    ],
+    [
+     101.907,
+     109.736,
+     "Kantorovich and Dantzig developed it for planning problems, between 1939 and 1947."
+    ]
+   ],
+   "end": 109.736
+  },
+  {
+   "start": 110.486,
+   "sents": [
+    [
+     110.486,
+     114.198,
+     "Markowitz's portfolio problem is a quadratic program."
+    ],
+    [
+     114.478,
+     122.713,
+     "In the late 1950s, solving it for hundreds of securities with a full covariance matrix strained the computers of the day."
+    ]
+   ],
+   "end": 122.713
+  },
+  {
+   "start": 123.463,
+   "sents": [
+    [
+     123.463,
+     130.247,
+     "Philip Wolfe's 1959 simplex method for quadratic programming gave a general algorithm."
+    ],
+    [
+     130.527,
+     137.439,
+     "And Sharpe's 1963 single-index model was explicitly a way to cut the computation down."
+    ]
+   ],
+   "end": 137.439
+  },
+  {
+   "start": 138.189,
+   "sents": [
+    [
+     138.189,
+     156.877,
+     "Linear programs found their own finance jobs: matching a pension fund's payments with the cheapest bonds, Konno and Yamazaki's 1991 portfolio model, and Rockafellar and Uryasev's result, in 2000, that minimising expected shortfall, the average of the worst losses, over scenarios is a linear program."
+    ]
+   ],
+   "end": 156.877
+  },
+  {
+   "start": 157.627,
+   "sents": [
+    [
+     157.627,
+     163.387,
+     "Today, QPs build portfolios, and LPs handle cash-flow matching and tail-risk limits."
+    ]
+   ],
+   "end": 163.387
+  },
+  {
+   "start": 164.687,
+   "sents": [
+    [
+     164.687,
+     167.119,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     167.399,
+     173.308,
+     "x is the list of decision variables: the things you're choosing, like how much to put in each strategy."
+    ]
+   ],
+   "end": 173.308
+  },
+  {
+   "start": 174.058,
+   "sents": [
+    [
+     174.058,
+     176.874,
+     "c holds the fixed rate per unit of each one."
+    ],
+    [
+     177.154,
+     182.274,
+     "So c transpose x just means: multiply each amount by its rate, and add them up."
+    ],
+    [
+     182.554,
+     184.73,
+     "That's a straight-line objective."
+    ]
+   ],
+   "end": 184.73
+  },
+  {
+   "start": 185.48,
+   "sents": [
+    [
+     185.48,
+     187.613,
+     "On its own this has no answer."
+    ],
+    [
+     187.893,
+     189.707,
+     "You could push x forever."
+    ],
+    [
+     189.987,
+     191.715,
+     "So we add the walls."
+    ]
+   ],
+   "end": 191.715
+  },
+  {
+   "start": 192.465,
+   "sents": [
+    [
+     192.465,
+     196.454,
+     "Every cap, budget and limit is one row of A x at most b."
+    ],
+    [
+     196.734,
+     200.382,
+     "A holds each rule's coefficients, and b holds the limits."
+    ]
+   ],
+   "end": 200.382
+  },
+  {
+   "start": 201.132,
+   "sents": [
+    [
+     201.132,
+     205.911,
+     "And usually x is at least nought: you can't hold a negative amount of a strategy."
+    ]
+   ],
+   "end": 205.911
+  },
+  {
+   "start": 206.661,
+   "sents": [
+    [
+     206.661,
+     210.671,
+     "The set of points obeying every rule at once is called a polytope."
+    ],
+    [
+     210.951,
+     214.749,
+     "It's a shape with flat faces and sharp corners, like a cut gem."
+    ]
+   ],
+   "end": 214.749
+  },
+  {
+   "start": 216.049,
+   "sents": [
+    [
+     216.049,
+     219.355,
+     "A quadratic program keeps exactly the same walls."
+    ],
+    [
+     219.635,
+     222.387,
+     "It just adds one more term to the objective."
+    ]
+   ],
+   "end": 222.387
+  },
+  {
+   "start": 223.137,
+   "sents": [
+    [
+     223.137,
+     225.612,
+     "This new piece is the quadratic term."
+    ],
+    [
+     225.892,
+     229.305,
+     "H is a grid of numbers, the Hessian from the last lesson."
+    ],
+    [
+     229.585,
+     232.7,
+     "It says how the objective curves in each direction."
+    ]
+   ],
+   "end": 232.7
+  },
+  {
+   "start": 233.45,
+   "sents": [
+    [
+     233.45,
+     239.189,
+     "As long as H is positive semi-definite, PSD for short, no direction curves downward."
+    ],
+    [
+     239.469,
+     243.074,
+     "Then the objective is a bowl, and the problem stays convex."
+    ]
+   ],
+   "end": 243.074
+  },
+  {
+   "start": 243.824,
+   "sents": [
+    [
+     243.824,
+     249.264,
+     "So a QP is: the same flat room, with the bottom of a bowl that can sit anywhere inside it."
+    ]
+   ],
+   "end": 249.264
+  },
+  {
+   "start": 250.564,
+   "sents": [
+    [
+     250.564,
+     252.719,
+     "Now Markowitz mean-variance."
+    ],
+    [
+     252.999,
+     262.001,
+     "w is the list of portfolio weights, sigma is the covariance matrix, and w transpose sigma w is the portfolio's variance: its risk."
+    ]
+   ],
+   "end": 262.001
+  },
+  {
+   "start": 262.751,
+   "sents": [
+    [
+     262.751,
+     267.295,
+     "That's our QP template, with H equal to two sigma and no linear term."
+    ]
+   ],
+   "end": 267.295
+  },
+  {
+   "start": 268.045,
+   "sents": [
+    [
+     268.045,
+     269.24,
+     "The rules."
+    ],
+    [
+     269.52,
+     271.739,
+     "The weights add up to one, the budget."
+    ],
+    [
+     272.019,
+     279.443,
+     "And w transpose mu equals R star: the expected return hits a target, where mu is the list of expected returns."
+    ]
+   ],
+   "end": 279.443
+  },
+  {
+   "start": 280.193,
+   "sents": [
+    [
+     280.193,
+     284.075,
+     "With only these two equality rules, there's a closed-form answer."
+    ],
+    [
+     284.355,
+     290.307,
+     "Write the Lagrange conditions as one system of linear equations, invert one matrix, and you're done."
+    ]
+   ],
+   "end": 290.307
+  },
+  {
+   "start": 291.057,
+   "sents": [
+    [
+     291.057,
+     294.151,
+     "Now add the box rules every real mandate has."
+    ],
+    [
+     294.431,
+     298.527,
+     "No shorting, so each weight at least nought, and a cap of 40 percent."
+    ]
+   ],
+   "end": 298.527
+  },
+  {
+   "start": 299.277,
+   "sents": [
+    [
+     299.277,
+     302.946,
+     "Nobody knows in advance which of those rules will bind."
+    ],
+    [
+     303.226,
+     307.877,
+     "The closed form is gone, and this is the input you hand to a QP solver."
+    ]
+   ],
+   "end": 307.877
+  },
+  {
+   "start": 309.177,
+   "sents": [
+    [
+     309.177,
+     311.353,
+     "Here's a question from the lesson."
+    ],
+    [
+     311.633,
+     316.539,
+     "Why is an LP's best answer always at a corner, and never at some point in the middle?"
+    ],
+    [
+     316.819,
+     318.441,
+     "Pause and decide."
+    ]
+   ],
+   "end": 318.441,
+   "ask": {
+    "q": "Why is an LP's optimum always at a vertex, never at an interior point?",
+    "at": 318.441,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 325.191,
+   "sents": [
+    [
+     325.191,
+     327.281,
+     "Take any point that isn't a corner."
+    ],
+    [
+     327.561,
+     331.977,
+     "Draw a straight line through it, inside the room, until it hits a wall at both ends."
+    ]
+   ],
+   "end": 331.977
+  },
+  {
+   "start": 332.727,
+   "sents": [
+    [
+     332.727,
+     337.143,
+     "The objective is linear, so along that line it changes at a constant rate."
+    ],
+    [
+     337.423,
+     340.581,
+     "So one of the two ends is at least as good as the middle."
+    ]
+   ],
+   "end": 340.581
+  },
+  {
+   "start": 341.331,
+   "sents": [
+    [
+     341.331,
+     344.403,
+     "Now repeat from that end, sliding along the wall."
+    ],
+    [
+     344.683,
+     348.203,
+     "You get pushed outward until there's no direction left to walk."
+    ],
+    [
+     348.483,
+     350.68,
+     "That's a corner, where walls meet."
+    ]
+   ],
+   "end": 350.68
+  },
+  {
+   "start": 351.43,
+   "sents": [
+    [
+     351.43,
+     355.825,
+     "A curved objective breaks this argument, because its rate isn't constant."
+    ],
+    [
+     356.105,
+     359.582,
+     "That's why a QP's best point can genuinely sit in the middle."
+    ]
+   ],
+   "end": 359.582
+  },
+  {
+   "start": 360.882,
+   "sents": [
+    [
+     360.882,
+     365.874,
+     "George Dantzig turned this fact into an algorithm in 1947."
+    ],
+    [
+     366.154,
+     368.095,
+     "It's called the simplex method."
+    ]
+   ],
+   "end": 368.095
+  },
+  {
+   "start": 368.845,
+   "sents": [
+    [
+     368.845,
+     370.403,
+     "Start at any corner."
+    ],
+    [
+     370.683,
+     374.608,
+     "Look at the neighbouring corners: the ones you can reach along a single edge."
+    ]
+   ],
+   "end": 374.608
+  },
+  {
+   "start": 375.358,
+   "sents": [
+    [
+     375.358,
+     379.411,
+     "Move to whichever neighbour improves the objective most, and repeat."
+    ]
+   ],
+   "end": 379.411
+  },
+  {
+   "start": 380.161,
+   "sents": [
+    [
+     380.161,
+     382.401,
+     "Stop when no neighbour is better."
+    ],
+    [
+     382.681,
+     389.743,
+     "There are only finitely many corners, and each move strictly improves the objective, so the walk must end at the best corner."
+    ]
+   ],
+   "end": 389.743
+  },
+  {
+   "start": 390.493,
+   "sents": [
+    [
+     390.493,
+     395.549,
+     "There's one technical exception, called degeneracy, where a step doesn't strictly improve."
+    ],
+    [
+     395.829,
+     398.645,
+     "And it never inspects a point that isn't a corner."
+    ]
+   ],
+   "end": 398.645
+  },
+  {
+   "start": 399.945,
+   "sents": [
+    [
+     399.945,
+     402.185,
+     "Now the lesson's worked example."
+    ],
+    [
+     402.465,
+     409.291,
+     "A desk splits risk capital between two strategies: x units to strategy A, and y units to strategy B."
+    ]
+   ],
+   "end": 409.291
+  },
+  {
+   "start": 410.041,
+   "sents": [
+    [
+     410.041,
+     416.079,
+     "Each unit of A is expected to earn 3, and each unit of B earns 5, in the lesson's profit units."
+    ],
+    [
+     416.359,
+     420.54,
+     "So the score to maximise is Z equals 3x plus 5y."
+    ]
+   ],
+   "end": 420.54
+  },
+  {
+   "start": 421.29,
+   "sents": [
+    [
+     421.29,
+     422.698,
+     "Now the walls."
+    ],
+    [
+     422.978,
+     425.581,
+     "Strategy A can run at most 4 units."
+    ],
+    [
+     425.861,
+     427.866,
+     "Strategy B at most 6."
+    ]
+   ],
+   "end": 427.866
+  },
+  {
+   "start": 428.616,
+   "sents": [
+    [
+     428.616,
+     433.032,
+     "And they share one margin budget: 3x plus 2y at most 18."
+    ],
+    [
+     433.312,
+     435.211,
+     "Plus, no negative amounts."
+    ]
+   ],
+   "end": 435.211
+  },
+  {
+   "start": 435.961,
+   "sents": [
+    [
+     435.961,
+     440.014,
+     "The plans that obey every rule at once make this five-sided shape."
+    ],
+    [
+     440.294,
+     442.065,
+     "That's the allowed region."
+    ]
+   ],
+   "end": 442.065
+  },
+  {
+   "start": 443.365,
+   "sents": [
+    [
+     443.365,
+     446.949,
+     "The best plan must be at a corner, so first we find the corners."
+    ]
+   ],
+   "end": 446.949
+  },
+  {
+   "start": 447.699,
+   "sents": [
+    [
+     447.699,
+     449.085,
+     "Three are easy."
+    ],
+    [
+     449.365,
+     451.669,
+     "Nought nought, 4 nought, and nought 6."
+    ]
+   ],
+   "end": 451.669
+  },
+  {
+   "start": 452.419,
+   "sents": [
+    [
+     452.419,
+     455.619,
+     "Where does the cap x equals 4 meet the margin line?"
+    ],
+    [
+     455.899,
+     459.697,
+     "Put x equals 4 into 3x plus 2y equals 18."
+    ],
+    [
+     459.977,
+     463.497,
+     "That's 12 plus 2y equals 18, so y is 3."
+    ],
+    [
+     463.777,
+     465.633,
+     "The corner is 4, 3."
+    ]
+   ],
+   "end": 465.633
+  },
+  {
+   "start": 466.383,
+   "sents": [
+    [
+     466.383,
+     469.263,
+     "Where does y equals 6 meet the margin line?"
+    ],
+    [
+     469.543,
+     472.7,
+     "3x plus 12 equals 18, so x is 2."
+    ],
+    [
+     472.98,
+     474.729,
+     "The corner is 2, 6."
+    ]
+   ],
+   "end": 474.729
+  },
+  {
+   "start": 476.029,
+   "sents": [
+    [
+     476.029,
+     480.381,
+     "Now evaluate Z, 3x plus 5y, at each of the five corners."
+    ]
+   ],
+   "end": 480.381
+  },
+  {
+   "start": 481.131,
+   "sents": [
+    [
+     481.131,
+     482.817,
+     "Nought nought gives nought."
+    ],
+    [
+     483.097,
+     484.889,
+     "4 nought gives 12."
+    ],
+    [
+     485.169,
+     488.774,
+     "And 4, 3 gives 12 plus 15, which is 27."
+    ]
+   ],
+   "end": 488.774
+  },
+  {
+   "start": 489.524,
+   "sents": [
+    [
+     489.524,
+     491.337,
+     "Nought 6 gives 30."
+    ],
+    [
+     491.617,
+     495.073,
+     "And 2, 6 gives 6 plus 30, which is 36."
+    ],
+    [
+     495.353,
+     496.42,
+     "The biggest."
+    ]
+   ],
+   "end": 496.42
+  },
+  {
+   "start": 497.17,
+   "sents": [
+    [
+     497.17,
+     499.047,
+     "You can see it another way."
+    ],
+    [
+     499.327,
+     503.423,
+     "Every line 3x plus 5y equals Z is a level line."
+    ],
+    [
+     503.703,
+     508.781,
+     "At Z equals 20, it cuts right through the middle of the region, so you can still do better."
+    ]
+   ],
+   "end": 508.781
+  },
+  {
+   "start": 509.531,
+   "sents": [
+    [
+     509.531,
+     511.579,
+     "Slide it up and to the right."
+    ],
+    [
+     511.859,
+     517.619,
+     "The last point it touches before leaving the region is the corner 2, 6, at Z equals 36."
+    ]
+   ],
+   "end": 517.619
+  },
+  {
+   "start": 518.919,
+   "sents": [
+    [
+     518.919,
+     520.945,
+     "Another question from the lesson."
+    ],
+    [
+     521.225,
+     526.857,
+     "At the best corner, 2, 6, which rules are binding, meaning met exactly, and which have room to spare?"
+    ],
+    [
+     527.137,
+     528.759,
+     "Pause and decide."
+    ]
+   ],
+   "end": 528.759,
+   "ask": {
+    "q": "At the best corner (2,6), which of x ≤ 4, y ≤ 6 and 3x + 2y ≤ 18 are binding?",
+    "at": 528.759,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 535.509,
+   "sents": [
+    [
+     535.509,
+     538.773,
+     "y equals 6 exactly, so B's cap is binding."
+    ],
+    [
+     539.053,
+     545.005,
+     "And 3 times 2, plus 2 times 6, is exactly 18, so the margin budget is binding too."
+    ]
+   ],
+   "end": 545.005
+  },
+  {
+   "start": 545.755,
+   "sents": [
+    [
+     545.755,
+     549.04,
+     "The best corner is exactly where those two walls cross."
+    ]
+   ],
+   "end": 549.04
+  },
+  {
+   "start": 549.79,
+   "sents": [
+    [
+     549.79,
+     552.286,
+     "But x is 2, well under its cap of 4."
+    ],
+    [
+     552.566,
+     554.934,
+     "That rule has slack: room to spare."
+    ],
+    [
+     555.214,
+     558.265,
+     "Strategy A's capacity was never the limit."
+    ]
+   ],
+   "end": 558.265
+  },
+  {
+   "start": 559.015,
+   "sents": [
+    [
+     559.015,
+     563.623,
+     "Recall from the last lesson: a rule with slack has a multiplier of zero."
+    ],
+    [
+     563.903,
+     567.017,
+     "Loosening it a little wouldn't change the answer at all."
+    ]
+   ],
+   "end": 567.017
+  },
+  {
+   "start": 568.317,
+   "sents": [
+    [
+     568.317,
+     569.725,
+     "Predict this one."
+    ],
+    [
+     570.005,
+     574.784,
+     "Suppose A's payoff jumps from 3 to 8 per unit, and B stays at 5."
+    ],
+    [
+     575.064,
+     576.856,
+     "The walls don't move."
+    ],
+    [
+     577.136,
+     579.696,
+     "What's the new best Z, and at which corner?"
+    ],
+    [
+     579.976,
+     581.597,
+     "Pause and decide."
+    ]
+   ],
+   "end": 581.597,
+   "ask": {
+    "q": "Same walls, but Z = 8x + 5y. What is the new best Z, and at which corner?",
+    "at": 581.597,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 588.347,
+   "sents": [
+    [
+     588.347,
+     589.734,
+     "Check the corners."
+    ],
+    [
+     590.014,
+     592.019,
+     "4 nought gives 32."
+    ],
+    [
+     592.299,
+     595.926,
+     "4, 3 gives 32 plus 15, which is 47."
+    ],
+    [
+     596.206,
+     599.619,
+     "2, 6 gives 16 plus 30, which is 46."
+    ],
+    [
+     599.899,
+     602.054,
+     "And nought 6 still gives 30."
+    ]
+   ],
+   "end": 602.054
+  },
+  {
+   "start": 602.804,
+   "sents": [
+    [
+     602.804,
+     605.812,
+     "So the best is 47, at the corner 4, 3."
+    ],
+    [
+     606.092,
+     609.292,
+     "A steeper objective tipped the winner to a different corner."
+    ],
+    [
+     609.572,
+     611.193,
+     "But it's still a corner."
+    ]
+   ],
+   "end": 611.193
+  },
+  {
+   "start": 611.943,
+   "sents": [
+    [
+     611.943,
+     617.383,
+     "Try 7.5 instead of 8, and the corners 4, 3 and 2, 6 tie at 45."
+    ],
+    [
+     617.663,
+     623.765,
+     "The level line then lies flat along the whole margin wall, and every point on that edge is equally good."
+    ]
+   ],
+   "end": 623.765
+  },
+  {
+   "start": 625.065,
+   "sents": [
+    [
+     625.065,
+     627.134,
+     "Now back to the quadratic case."
+    ],
+    [
+     627.414,
+     629.675,
+     "Here's the lesson's second question."
+    ],
+    [
+     629.955,
+     635.481,
+     "Why does adding no shorting, each weight at least nought, take away Markowitz's closed-form answer?"
+    ],
+    [
+     635.761,
+     637.382,
+     "Pause and decide."
+    ]
+   ],
+   "end": 637.382,
+   "ask": {
+    "q": "Why does adding no-shorting (each wᵢ ≥ 0) remove the closed-form Markowitz solution?",
+    "at": 637.382,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 644.132,
+   "sents": [
+    [
+     644.132,
+     648.655,
+     "The formula works because you know in advance exactly which equations must hold."
+    ],
+    [
+     648.935,
+     652.327,
+     "With only equality rules, they all hold, all the time."
+    ]
+   ],
+   "end": 652.327
+  },
+  {
+   "start": 653.077,
+   "sents": [
+    [
+     653.077,
+     656.341,
+     "No shorting adds rules that might or might not bind."
+    ],
+    [
+     656.621,
+     660.631,
+     "Does asset 7 want a negative weight badly enough to hit its floor?"
+    ],
+    [
+     660.911,
+     663.066,
+     "You only find out after solving."
+    ]
+   ],
+   "end": 663.066
+  },
+  {
+   "start": 663.816,
+   "sents": [
+    [
+     663.816,
+     667.571,
+     "And which rules bind decides which equations you'd need to solve."
+    ],
+    [
+     667.851,
+     670.688,
+     "So there's no single fixed matrix to invert."
+    ],
+    [
+     670.968,
+     673.955,
+     "The right matrix depends on the answer itself."
+    ]
+   ],
+   "end": 673.955
+  },
+  {
+   "start": 674.705,
+   "sents": [
+    [
+     674.705,
+     679.377,
+     "A rule that's met exactly, sitting right on its wall, is called active, or binding."
+    ],
+    [
+     679.657,
+     682.387,
+     "Finding the active set is the real job."
+    ]
+   ],
+   "end": 682.387
+  },
+  {
+   "start": 683.687,
+   "sents": [
+    [
+     683.687,
+     685.885,
+     "So a QP solver iterates."
+    ],
+    [
+     686.165,
+     689.109,
+     "One classic approach is the active-set method."
+    ]
+   ],
+   "end": 689.109
+  },
+  {
+   "start": 689.859,
+   "sents": [
+    [
+     689.859,
+     692.269,
+     "Step one: guess which rules are binding."
+    ]
+   ],
+   "end": 692.269
+  },
+  {
+   "start": 693.019,
+   "sents": [
+    [
+     693.019,
+     695.899,
+     "Step two: treat those as equalities, and solve."
+    ],
+    [
+     696.179,
+     698.846,
+     "That's the easy kind of problem, with a formula."
+    ]
+   ],
+   "end": 698.846
+  },
+  {
+   "start": 699.596,
+   "sents": [
+    [
+     699.596,
+     701.431,
+     "Step three: check the guess."
+    ],
+    [
+     701.711,
+     705.295,
+     "No negative multiplier on a rule you said was binding."
+    ],
+    [
+     705.575,
+     708.369,
+     "No broken rule among the ones you left out."
+    ]
+   ],
+   "end": 708.369
+  },
+  {
+   "start": 709.119,
+   "sents": [
+    [
+     709.119,
+     712.853,
+     "Step four: if the check fails, update the guess, and go round again."
+    ],
+    [
+     713.133,
+     716.29,
+     "When the guess is self-consistent, you've found the answer."
+    ]
+   ],
+   "end": 716.29
+  },
+  {
+   "start": 717.04,
+   "sents": [
+    [
+     717.04,
+     721.648,
+     "That's why every real optimiser with box rules runs on a QP solver."
+    ]
+   ],
+   "end": 721.648
+  },
+  {
+   "start": 722.948,
+   "sents": [
+    [
+     722.948,
+     724.676,
+     "A tempting shortcut."
+    ],
+    [
+     724.956,
+     732.764,
+     "The unconstrained answer says 65 percent in asset one and 35 percent in asset two, but the cap is 50 percent."
+    ],
+    [
+     733.044,
+     738.399,
+     "Clip asset one to 50, leave asset two at 35, then rescale so they add up to one."
+    ],
+    [
+     738.679,
+     740.748,
+     "Where does asset one land?"
+    ],
+    [
+     741.028,
+     742.649,
+     "Pause and decide."
+    ]
+   ],
+   "end": 742.649,
+   "ask": {
+    "q": "Clip 65% to the 50% cap, keep 35%, then rescale to 100%. Where does asset one land?",
+    "at": 742.649,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 749.399,
+   "sents": [
+    [
+     749.399,
+     752.109,
+     "50 plus 35 is 85."
+    ],
+    [
+     752.389,
+     757.295,
+     "Divide each by 85, and asset one comes back at about 59 percent."
+    ],
+    [
+     757.575,
+     759.389,
+     "That's over the cap again."
+    ]
+   ],
+   "end": 759.389
+  },
+  {
+   "start": 760.139,
+   "sents": [
+    [
+     760.139,
+     762.848,
+     "Clip-and-rescale isn't a QP solve."
+    ],
+    [
+     763.128,
+     767.949,
+     "It can break caps again, and it isn't the minimum-risk portfolio under the real rules."
+    ]
+   ],
+   "end": 767.949
+  },
+  {
+   "start": 768.699,
+   "sents": [
+    [
+     768.699,
+     771.046,
+     "Here a proper solve is easy to see."
+    ],
+    [
+     771.326,
+     774.27,
+     "With two assets the weights move along one line."
+    ],
+    [
+     774.55,
+     781.611,
+     "The bowl's bottom is at 65 percent, beyond the wall, so the best allowed point sits right on the wall: 50 and 50."
+    ]
+   ],
+   "end": 781.611
+  },
+  {
+   "start": 782.911,
+   "sents": [
+    [
+     782.911,
+     785.749,
+     "Now the lesson's fully specified QP."
+    ],
+    [
+     786.029,
+     790.018,
+     "Three assets, with expected returns of 5, 7 and 3 percent."
+    ]
+   ],
+   "end": 790.018
+  },
+  {
+   "start": 790.768,
+   "sents": [
+    [
+     790.768,
+     792.773,
+     "The covariance matrix sigma."
+    ],
+    [
+     793.053,
+     800.008,
+     "On the diagonal are the variances, 0.04, 0.0625 and 0.0225."
+    ],
+    [
+     800.288,
+     803.765,
+     "Those are vols of 20, 25 and 15 percent."
+    ]
+   ],
+   "end": 803.765
+  },
+  {
+   "start": 804.515,
+   "sents": [
+    [
+     804.515,
+     808.654,
+     "Off the diagonal are the covariances, how each pair moves together."
+    ],
+    [
+     808.934,
+     811.878,
+     "Asset three moves slightly against the other two."
+    ]
+   ],
+   "end": 811.878
+  },
+  {
+   "start": 812.628,
+   "sents": [
+    [
+     812.628,
+     816.041,
+     "The problem: minimise w transpose sigma w."
+    ],
+    [
+     816.321,
+     818.028,
+     "The weights add to one."
+    ],
+    [
+     818.308,
+     821.444,
+     "The expected return is exactly 5 percent."
+    ],
+    [
+     821.724,
+     824.881,
+     "And every weight sits between nought and 40 percent."
+    ]
+   ],
+   "end": 824.881
+  },
+  {
+   "start": 825.631,
+   "sents": [
+    [
+     825.631,
+     831.285,
+     "The solver sees two equality rules and six inequality rules: a floor and a cap for each weight."
+    ],
+    [
+     831.565,
+     834.253,
+     "Drop those six, and the closed form works."
+    ]
+   ],
+   "end": 834.253
+  },
+  {
+   "start": 835.553,
+   "sents": [
+    [
+     835.553,
+     838.774,
+     "The lesson says this isn't meant to be solved by hand."
+    ],
+    [
+     839.054,
+     841.614,
+     "But it's small enough for us to peek at the answer."
+    ]
+   ],
+   "end": 841.614
+  },
+  {
+   "start": 842.364,
+   "sents": [
+    [
+     842.364,
+     846.247,
+     "Take the return rule, and subtract 5 percent of the budget rule."
+    ],
+    [
+     846.527,
+     851.881,
+     "What's left is 2 percent of w two, minus 2 percent of w three, equals nought."
+    ],
+    [
+     852.161,
+     854.871,
+     "So w two equals w three."
+    ]
+   ],
+   "end": 854.871
+  },
+  {
+   "start": 855.621,
+   "sents": [
+    [
+     855.621,
+     857.477,
+     "Call that shared weight t."
+    ],
+    [
+     857.757,
+     860.445,
+     "Then w one is 1 minus 2t."
+    ],
+    [
+     860.725,
+     865.141,
+     "The 40 percent cap on w one means t is at least 0.3."
+    ],
+    [
+     865.421,
+     869.154,
+     "The caps on the other two mean t is at most 0.4."
+    ]
+   ],
+   "end": 869.154
+  },
+  {
+   "start": 869.904,
+   "sents": [
+    [
+     869.904,
+     872.549,
+     "Along that line the variance is a bowl."
+    ],
+    [
+     872.829,
+     877.395,
+     "Its bottom is at t of about 0.38, inside the allowed window."
+    ]
+   ],
+   "end": 877.395
+  },
+  {
+   "start": 878.145,
+   "sents": [
+    [
+     878.145,
+     884.993,
+     "So the solver would land on about 24, 38 and 38 percent, with a vol near 11.9 percent."
+    ],
+    [
+     885.273,
+     887.171,
+     "No box rule binds."
+    ]
+   ],
+   "end": 887.171
+  },
+  {
+   "start": 887.921,
+   "sents": [
+    [
+     887.921,
+     891.975,
+     "This is the lesson's calm night: the answer equals the closed form."
+    ],
+    [
+     892.255,
+     894.708,
+     "But you could only know that after solving."
+    ]
+   ],
+   "end": 894.708
+  },
+  {
+   "start": 896.008,
+   "sents": [
+    [
+     896.008,
+     898.312,
+     "The lesson's real-world scenario."
+    ],
+    [
+     898.592,
+     905.184,
+     "A systematic multi-asset fund rebalances every evening, with new forecasts and a fresh covariance matrix."
+    ]
+   ],
+   "end": 905.184
+  },
+  {
+   "start": 905.934,
+   "sents": [
+    [
+     905.934,
+     907.129,
+     "The rules."
+    ],
+    [
+     907.409,
+     909.926,
+     "No instrument above 15 percent."
+    ],
+    [
+     910.206,
+     912.297,
+     "No asset class net short."
+    ],
+    [
+     912.577,
+     916.161,
+     "And the prime broker's own caps, which move with volatility."
+    ]
+   ],
+   "end": 916.161
+  },
+  {
+   "start": 916.911,
+   "sents": [
+    [
+     916.911,
+     920.665,
+     "Every rule is a straight line, and the covariance makes it a bowl."
+    ],
+    [
+     920.945,
+     926.087,
+     "So every night is a fresh QP, and which rules bind changes from night to night."
+    ]
+   ],
+   "end": 926.087
+  },
+  {
+   "start": 926.837,
+   "sents": [
+    [
+     926.837,
+     931.637,
+     "Tonight, after a volatile day, the broker cut one instrument's cap to 10 percent."
+    ],
+    [
+     931.917,
+     937.015,
+     "The solver ran with the old 15 percent, reports optimal, and puts 15 percent in it."
+    ],
+    [
+     937.295,
+     939.599,
+     "What do you do before the orders go out?"
+    ],
+    [
+     939.879,
+     941.501,
+     "Pause and decide."
+    ]
+   ],
+   "end": 941.501,
+   "ask": {
+    "q": "The solver used yesterday's 15% cap; tonight's is 10%. What do you do before the orders go out?",
+    "at": 941.501,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 948.251,
+   "sents": [
+    [
+     948.251,
+     951.493,
+     "Update the cap to 10 percent and re-run the QP."
+    ],
+    [
+     951.773,
+     956.723,
+     "Then add a nightly check of every rule against the mandate and the broker's current limits."
+    ]
+   ],
+   "end": 956.723
+  },
+  {
+   "start": 957.473,
+   "sents": [
+    [
+     957.473,
+     959.841,
+     "Sending the orders would breach the limit."
+    ],
+    [
+     960.121,
+     962.915,
+     "Clipping and rescaling isn't a real solve."
+    ],
+    [
+     963.195,
+     966.374,
+     "Keeping yesterday's weights is a stop-gap at best."
+    ]
+   ],
+   "end": 966.374
+  },
+  {
+   "start": 967.124,
+   "sents": [
+    [
+     967.124,
+     969.535,
+     "A stale cap gives no error message."
+    ],
+    [
+     969.815,
+     973.121,
+     "It gives a perfectly optimal answer to the wrong problem."
+    ]
+   ],
+   "end": 973.121
+  },
+  {
+   "start": 974.421,
+   "sents": [
+    [
+     974.421,
+     977.109,
+     "Almost nobody writes a solver from scratch."
+    ],
+    [
+     977.389,
+     985.603,
+     "Free libraries like OSQP, CVXOPT, GLPK and CLP do it, or commercial ones like Gurobi and CPLEX."
+    ]
+   ],
+   "end": 985.603
+  },
+  {
+   "start": 986.353,
+   "sents": [
+    [
+     986.353,
+     992.369,
+     "The quant's real job is writing the problem down correctly: the objective, the rule matrix and the bounds."
+    ]
+   ],
+   "end": 992.369
+  },
+  {
+   "start": 993.119,
+   "sents": [
+    [
+     993.119,
+     998.473,
+     "For big problems, with thousands of variables and rules, interior-point methods dominate."
+    ],
+    [
+     998.753,
+     1003.02,
+     "Instead of hopping corner to corner, they cut through the inside of the region."
+    ]
+   ],
+   "end": 1003.02
+  },
+  {
+   "start": 1003.77,
+   "sents": [
+    [
+     1003.77,
+     1009.061,
+     "They use a barrier, a penalty that grows near any wall, and follow a smooth path to the answer."
+    ],
+    [
+     1009.341,
+     1012.903,
+     "On the largest, sparsest problems they generally scale better."
+    ]
+   ],
+   "end": 1012.903
+  },
+  {
+   "start": 1013.653,
+   "sents": [
+    [
+     1013.653,
+     1020.672,
+     "But simplex is still widely used, especially with a warm start: beginning from yesterday's answer, as in a daily rebalance."
+    ]
+   ],
+   "end": 1020.672
+  },
+  {
+   "start": 1021.972,
+   "sents": [
+    [
+     1021.972,
+     1023.892,
+     "Four ways this goes wrong."
+    ],
+    [
+     1024.172,
+     1027.671,
+     "One: rules that contradict each other, so the room is empty."
+    ],
+    [
+     1027.951,
+     1035.844,
+     "In our three-asset example, the boxes allow at most 5.4 percent of return, so a 6 percent target has no allowed portfolio."
+    ],
+    [
+     1036.124,
+     1039.281,
+     "Infeasible means relax a rule, not tune the solver."
+    ]
+   ],
+   "end": 1039.281
+  },
+  {
+   "start": 1040.031,
+   "sents": [
+    [
+     1040.031,
+     1041.482,
+     "Two: unbounded."
+    ],
+    [
+     1041.762,
+     1046.797,
+     "If a cap was left out or got the wrong sign, the best value is infinite: a modelling bug."
+    ]
+   ],
+   "end": 1046.797
+  },
+  {
+   "start": 1047.547,
+   "sents": [
+    [
+     1047.547,
+     1049.509,
+     "Three: degenerate corners."
+    ],
+    [
+     1049.789,
+     1055.443,
+     "When extra rules bind at the same corner, the multipliers aren't unique, so be careful reading them."
+    ]
+   ],
+   "end": 1055.443
+  },
+  {
+   "start": 1056.193,
+   "sents": [
+    [
+     1056.193,
+     1062.507,
+     "Four: a nearly singular covariance, from highly correlated assets, gives converged but unstable output."
+    ],
+    [
+     1062.787,
+     1066.307,
+     "The fix is shrinkage, or a small ridge on the diagonal."
+    ]
+   ],
+   "end": 1066.307
+  },
+  {
+   "start": 1067.607,
+   "sents": [
+    [
+     1067.607,
+     1069.591,
+     "What has this desk tested?"
+    ],
+    [
+     1069.871,
+     1071.642,
+     "Nothing, for this lesson."
+    ],
+    [
+     1071.922,
+     1075.058,
+     "It's marked as a concept: not built or tested here."
+    ],
+    [
+     1075.338,
+     1077.877,
+     "There's no entry in the evidence ledger."
+    ]
+   ],
+   "end": 1077.877
+  },
+  {
+   "start": 1078.627,
+   "sents": [
+    [
+     1078.627,
+     1081.784,
+     "I checked the code too, and that label is still accurate."
+    ],
+    [
+     1082.064,
+     1085.797,
+     "There's no LP or QP solver anywhere in the desk code."
+    ]
+   ],
+   "end": 1085.797
+  },
+  {
+   "start": 1086.547,
+   "sents": [
+    [
+     1086.547,
+     1091.39,
+     "The closest thing is the market valuation engine's blend of fair-value estimates."
+    ],
+    [
+     1091.67,
+     1096.214,
+     "It takes min-variance weights, sets any negative ones to zero, and rescales."
+    ],
+    [
+     1096.494,
+     1102.574,
+     "That's the clip-and-rescale shortcut from earlier, not a QP solve, and it hasn't been tested against one."
+    ]
+   ],
+   "end": 1102.574
+  },
+  {
+   "start": 1103.324,
+   "sents": [
+    [
+     1103.324,
+     1107.399,
+     "So treat this lesson as the maths underneath portfolio tools."
+    ],
+    [
+     1107.679,
+     1110.132,
+     "It's a description, not a trading signal."
+    ]
+   ],
+   "end": 1110.132
+  },
+  {
+   "start": 1111.432,
+   "sents": [
+    [
+     1111.432,
+     1112.648,
+     "Let's recap."
+    ],
+    [
+     1112.928,
+     1118.581,
+     "A linear program is a steady ramp in a flat-walled room, so its best answer is always a corner."
+    ],
+    [
+     1118.861,
+     1120.824,
+     "Simplex walks the corners."
+    ]
+   ],
+   "end": 1120.824
+  },
+  {
+   "start": 1121.574,
+   "sents": [
+    [
+     1121.574,
+     1124.71,
+     "A quadratic program is a bowl in the same room."
+    ],
+    [
+     1124.99,
+     1126.569,
+     "Markowitz is one."
+    ],
+    [
+     1126.849,
+     1130.155,
+     "Its bottom can sit anywhere, so it needs a different search."
+    ]
+   ],
+   "end": 1130.155
+  },
+  {
+   "start": 1130.905,
+   "sents": [
+    [
+     1130.905,
+     1134.34,
+     "Box rules mean you can't know in advance which rules bind."
+    ],
+    [
+     1134.62,
+     1139.292,
+     "So you hand it to a solver, and you check that the rules you gave it are tonight's rules."
+    ]
+   ],
+   "end": 1139.292
+  },
+  {
+   "start": 1140.042,
+   "sents": [
+    [
+     1140.042,
+     1145.546,
+     "The full lesson has a level-line slider, a live corner calculator and three practice rounds."
+    ],
+    [
+     1145.826,
+     1147.255,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1147.255
+  }
+ ]
+}

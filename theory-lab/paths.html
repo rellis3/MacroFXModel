@@ -4,29 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Learning Paths — Theory Lab — MacroFX</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<!-- The learning paths moved into the skill tree (2026-11-30): routes, stages, capstones and device sync all live on
+     tree.html now. This page only forwards, keeping the hash: #sync stays #sync, a path id (#macro) selects that
+     route, and the old #deliverable anchor opens the selected route's capstone. -->
+<script>
+(function () {
+  var h = location.hash.replace(/^#/, '');
+  if (!/^[a-z0-9-]+(\/capstone)?$/.test(h)) h = '';
+  location.replace('tree.html' + (h ? '#' + h : ''));
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=tree.html"></noscript>
 <link rel="stylesheet" href="assets/theory.css">
 <script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
 <div id="page">
   <div class="tl-crumb"><a href="index.html">Theory Lab</a> · Learning paths</div>
-  <div class="tl-hub-hero">
-    <div class="tl-kicker">Pick a direction, finish something</div>
-    <h1>Learning Paths</h1>
-    <p>The lab has more than 160 lessons. You don't need all of them. Each path below is a route through the ones that matter for one goal: reading volatility, reading the macro board, building a trading system, or running a portfolio's risk. Every path shares the same core, because the basics of probability, honest testing and your own psychology apply to all of them. Each path ends with a capstone: something concrete you build, not a quiz.</p>
-    <div class="tl-callout"><strong>How progress works.</strong> A lesson counts as done once you've read 90% of it, either the full lesson or its visual guide. Your chosen path and your capstone ticks are saved in this browser; to carry them to another device, use <a href="#sync">Sync across devices</a> below. Once you pick a path, every lesson on it shows where you are and what comes next.</div>
-  </div>
-  <div id="tl-paths-app"><p class="tp-hint">Loading paths…</p></div>
-  <section id="sync" class="tl-sync"><div id="tl-sync"></div></section>
-  <div class="tl-footer-nav"><a href="hub.html">← Theory Lab hub</a><a href="stories.html">Stories: the episodes behind the theory →</a></div>
+  <p>The learning paths are now the <a href="tree.html">skill tree</a>: every route, its stages and its capstone, plus <a href="tree.html#sync">sync across devices</a>.</p>
 </div>
-<!-- DESK:START --><script>window.TL_DESK = 1;</script><!-- DESK:END -->
-<script src="assets/paths-data.js"></script>
-<!-- DESK:START --><script src="assets/paths-admin.js"></script><!-- DESK:END -->
-<script src="assets/lesson-index.js"></script>
-<script src="assets/paths.js"></script>
-<script src="assets/sync.js"></script>
-<script src="assets/vark.js?v=2" defer></script>
 </body>
 </html>

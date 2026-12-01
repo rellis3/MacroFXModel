@@ -1,0 +1,1965 @@
+{
+ "slug": "institutional-obizhaeva-wang-impact",
+ "hash": "5ce689e8",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1150.336,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.053,
+     "Imagine you have to sell a big order."
+    ],
+    [
+     5.333,
+     10.517,
+     "It's too big to sell in one go, so you cut it into slices, and sell them one after another."
+    ]
+   ],
+   "end": 10.517
+  },
+  {
+   "start": 11.267,
+   "sents": [
+    [
+     11.267,
+     13.635,
+     "Traders who do this notice something."
+    ],
+    [
+     13.915,
+     17.35,
+     "The second slice often fills at a worse price than the first."
+    ],
+    [
+     17.63,
+     19.102,
+     "Why would that be?"
+    ]
+   ],
+   "end": 19.102
+  },
+  {
+   "start": 19.852,
+   "sents": [
+    [
+     19.852,
+     24.012,
+     "This class is about one answer, from Anna Obizhaeva and Jiang Wang."
+    ],
+    [
+     24.292,
+     29.156,
+     "It was a working paper in 2005, and was published in 2013."
+    ]
+   ],
+   "end": 29.156
+  },
+  {
+   "start": 29.906,
+   "sents": [
+    [
+     29.906,
+     33.938,
+     "Their answer is that the market hasn't healed yet from your first slice."
+    ],
+    [
+     34.218,
+     37.354,
+     "Your second slice is pushing into your own footprint."
+    ]
+   ],
+   "end": 37.354
+  },
+  {
+   "start": 38.654,
+   "sents": [
+    [
+     38.654,
+     41.555,
+     "You've met two impact models in earlier classes."
+    ],
+    [
+     41.835,
+     45.185,
+     "Impact means how far your own trading pushes the price."
+    ],
+    [
+     45.465,
+     48.558,
+     "Does that push have a memory, and how long does it last?"
+    ]
+   ],
+   "end": 48.558
+  },
+  {
+   "start": 49.308,
+   "sents": [
+    [
+     49.308,
+     52.572,
+     "Kyle's impact, from 1985, is permanent."
+    ],
+    [
+     52.852,
+     58.847,
+     "Your trade reveals something, the market updates its view of what the asset is worth, and it never goes back."
+    ]
+   ],
+   "end": 58.847
+  },
+  {
+   "start": 59.597,
+   "sents": [
+    [
+     59.597,
+     62.562,
+     "Almgren-Chriss temporary impact is the opposite."
+    ],
+    [
+     62.842,
+     65.978,
+     "It depends only on how fast you're trading right now."
+    ],
+    [
+     66.258,
+     68.391,
+     "Slow down, and it's gone at once."
+    ]
+   ],
+   "end": 68.391
+  },
+  {
+   "start": 69.141,
+   "sents": [
+    [
+     69.141,
+     71.445,
+     "Obizhaeva-Wang sits in between."
+    ],
+    [
+     71.725,
+     74.221,
+     "Its impact fades, but not instantly."
+    ],
+    [
+     74.501,
+     76.357,
+     "It has a real half-life."
+    ]
+   ],
+   "end": 76.357
+  },
+  {
+   "start": 77.107,
+   "sents": [
+    [
+     77.107,
+     78.153,
+     "But wait."
+    ],
+    [
+     78.433,
+     82.187,
+     "Almgren-Chriss temporary impact and this new one both revert."
+    ],
+    [
+     82.467,
+     84.75,
+     "So what's actually different between them?"
+    ],
+    [
+     85.03,
+     86.651,
+     "Pause and decide."
+    ]
+   ],
+   "end": 86.651,
+   "ask": {
+    "q": "Almgren-Chriss temporary impact and Obizhaeva-Wang impact both revert. What's different?",
+    "at": 86.651,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 94.401,
+   "sents": [
+    [
+     94.401,
+     96.983,
+     "Almgren-Chriss has nothing to remember."
+    ],
+    [
+     97.263,
+     101.167,
+     "There's no state behind it and no speed of fading to even name."
+    ],
+    [
+     101.447,
+     105.052,
+     "Obizhaeva-Wang keeps a running number with its own half-life."
+    ],
+    [
+     105.332,
+     109.919,
+     "A trade from a few minutes ago can still be pushing the price when the next one arrives."
+    ]
+   ],
+   "end": 109.919
+  },
+  {
+   "start": 111.219,
+   "sents": [
+    [
+     111.219,
+     114.376,
+     "The Almgren-Chriss class used a memory-foam pillow."
+    ],
+    [
+     114.656,
+     118.368,
+     "Press your thumb in, let go, and the dent springs back straight away."
+    ]
+   ],
+   "end": 118.368
+  },
+  {
+   "start": 119.118,
+   "sents": [
+    [
+     119.118,
+     121.337,
+     "This model needs a different picture."
+    ],
+    [
+     121.617,
+     124.561,
+     "Think of a footprint in wet sand at the tide line."
+    ],
+    [
+     124.841,
+     127.401,
+     "The print doesn't vanish when your foot lifts."
+    ],
+    [
+     127.681,
+     131.414,
+     "Water has to seep back in slowly, and that takes real time."
+    ]
+   ],
+   "end": 131.414
+  },
+  {
+   "start": 132.164,
+   "sents": [
+    [
+     132.164,
+     137.668,
+     "Step in the same spot again before it has recovered, and your foot sinks deeper than it would on fresh sand."
+    ]
+   ],
+   "end": 137.668
+  },
+  {
+   "start": 138.418,
+   "sents": [
+    [
+     138.418,
+     139.954,
+     "That's the mechanism."
+    ],
+    [
+     140.234,
+     147.615,
+     "Near the current price, the order book holds a shallow reservoir of resting orders, people waiting to buy or sell at a set price."
+    ],
+    [
+     147.895,
+     151.757,
+     "Selling drains the buyers on your side, and the price is pushed down."
+    ]
+   ],
+   "end": 151.757
+  },
+  {
+   "start": 152.507,
+   "sents": [
+    [
+     152.507,
+     156.176,
+     "Left alone, new orders queue back in, and the price drifts back."
+    ],
+    [
+     156.456,
+     158.739,
+     "That refilling is called resilience."
+    ],
+    [
+     159.019,
+     160.725,
+     "It's purely mechanical."
+    ],
+    [
+     161.005,
+     166.829,
+     "Nobody has learned anything new, and that's exactly why the impact is transient rather than permanent."
+    ]
+   ],
+   "end": 166.829
+  },
+  {
+   "start": 168.129,
+   "sents": [
+    [
+     168.129,
+     169.943,
+     "Let's give the push a name."
+    ],
+    [
+     170.223,
+     175.855,
+     "D is the impact state: how far the price sits right now from where it would be with no trading from you."
+    ],
+    [
+     176.135,
+     179.505,
+     "The price you see is the undisturbed price, plus D."
+    ]
+   ],
+   "end": 179.505
+  },
+  {
+   "start": 180.255,
+   "sents": [
+    [
+     180.255,
+     183.007,
+     "Rule one says what happens between trades."
+    ],
+    [
+     183.287,
+     185.506,
+     "Here it is, one piece at a time."
+    ]
+   ],
+   "end": 185.506
+  },
+  {
+   "start": 186.256,
+   "sents": [
+    [
+     186.256,
+     190.885,
+     "dD is the tiny change in the push over a tiny slice of time, dt."
+    ],
+    [
+     191.165,
+     193.405,
+     "The minus sign says the push shrinks."
+    ]
+   ],
+   "end": 193.405
+  },
+  {
+   "start": 194.155,
+   "sents": [
+    [
+     194.155,
+     199.446,
+     "It shrinks in proportion to D itself, so a bigger push heals faster in absolute terms."
+    ],
+    [
+     199.726,
+     204.142,
+     "And rho, the Greek letter ρ, is the resilience rate: how fast the book heals."
+    ],
+    [
+     204.422,
+     207.11,
+     "A bigger ρ means a faster-healing book."
+    ]
+   ],
+   "end": 207.11
+  },
+  {
+   "start": 207.86,
+   "sents": [
+    [
+     207.86,
+     212.511,
+     "It's the same smooth decay as mean reversion in the Ornstein-Uhlenbeck class."
+    ],
+    [
+     212.791,
+     217.249,
+     "The push loses half of itself every ln 2 over ρ units of time."
+    ],
+    [
+     217.529,
+     219.087,
+     "That's its half-life."
+    ],
+    [
+     219.367,
+     223.356,
+     "At ρ equal to 2, the half-life is about 0.35."
+    ]
+   ],
+   "end": 223.356
+  },
+  {
+   "start": 224.656,
+   "sents": [
+    [
+     224.656,
+     227.259,
+     "Rule two says what happens at a trade."
+    ],
+    [
+     227.539,
+     231.293,
+     "The push jumps up at once, before any healing has a chance to act."
+    ]
+   ],
+   "end": 231.293
+  },
+  {
+   "start": 232.043,
+   "sents": [
+    [
+     232.043,
+     237.569,
+     "D before is whatever your earlier trades' push has healed down to, by the time this trade arrives."
+    ],
+    [
+     237.849,
+     239.705,
+     "It's your leftover footprint."
+    ]
+   ],
+   "end": 239.705
+  },
+  {
+   "start": 240.455,
+   "sents": [
+    [
+     240.455,
+     244.572,
+     "Then the trade adds kappa, the Greek letter κ, for every unit traded."
+    ],
+    [
+     244.852,
+     248.415,
+     "κ is the jump per unit, the instant a trade lands."
+    ]
+   ],
+   "end": 248.415
+  },
+  {
+   "start": 249.165,
+   "sents": [
+    [
+     249.165,
+     255.266,
+     "With the lesson's κ of 0.01, a trade of 20 units makes the push jump by 0.2."
+    ]
+   ],
+   "end": 255.266
+  },
+  {
+   "start": 256.016,
+   "sents": [
+    [
+     256.016,
+     257.637,
+     "That's the whole engine."
+    ],
+    [
+     257.917,
+     262.675,
+     "Rule one: with nobody trading, the push shrinks smoothly, like a ripple flattening out."
+    ],
+    [
+     262.955,
+     268.352,
+     "Rule two: a new trade makes it jump again, right on top of whatever ripple hadn't flattened yet."
+    ]
+   ],
+   "end": 268.352
+  },
+  {
+   "start": 269.652,
+   "sents": [
+    [
+     269.652,
+     271.657,
+     "Now the price of a trade."
+    ],
+    [
+     271.937,
+     274.007,
+     "Each trade pays two things."
+    ]
+   ],
+   "end": 274.007
+  },
+  {
+   "start": 274.757,
+   "sents": [
+    [
+     274.757,
+     276.357,
+     "First, the leftover."
+    ],
+    [
+     276.637,
+     280.989,
+     "Every unit of this trade fills at a price already pushed away by D before."
+    ],
+    [
+     281.269,
+     283.743,
+     "So it pays size times D before."
+    ]
+   ],
+   "end": 283.743
+  },
+  {
+   "start": 284.493,
+   "sents": [
+    [
+     284.493,
+     286.221,
+     "Second, its own push."
+    ],
+    [
+     286.501,
+     289.979,
+     "The first unit you sell meets the book almost undisturbed."
+    ],
+    [
+     290.259,
+     293.8,
+     "The last unit meets it pushed by the full κ times size."
+    ],
+    [
+     294.08,
+     296.747,
+     "On average, each unit pays half of that."
+    ]
+   ],
+   "end": 296.747
+  },
+  {
+   "start": 297.497,
+   "sents": [
+    [
+     297.497,
+     300.569,
+     "That's walking the book, the triangle you've seen before."
+    ],
+    [
+     300.849,
+     305.243,
+     "For 20 units, half times 0.01 times 20 squared is 2."
+    ]
+   ],
+   "end": 305.243
+  },
+  {
+   "start": 305.993,
+   "sents": [
+    [
+     305.993,
+     309.791,
+     "Add this up over every trade in the plan, and you get the total cost."
+    ],
+    [
+     310.071,
+     312.759,
+     "Bigger trades raise the self-impact part."
+    ],
+    [
+     313.039,
+     316.729,
+     "Trades placed while the book is still pushed raise the leftover part."
+    ]
+   ],
+   "end": 316.729
+  },
+  {
+   "start": 318.029,
+   "sents": [
+    [
+     318.029,
+     319.928,
+     "Here's the lesson's picture."
+    ],
+    [
+     320.208,
+     324.688,
+     "Five trades of 20 units each, evenly spaced, with ρ equal to 2."
+    ],
+    [
+     324.968,
+     327.741,
+     "Each trade jumps the push by 0.2."
+    ],
+    [
+     328.021,
+     330.24,
+     "Then it heals, but not all the way."
+    ]
+   ],
+   "end": 330.24
+  },
+  {
+   "start": 330.99,
+   "sents": [
+    [
+     330.99,
+     338.393,
+     "Just before each trade, the leftover is 0, then 0.12, 0.19, 0.24 and 0.27."
+    ],
+    [
+     338.673,
+     341.467,
+     "The next trade pays whatever hasn't healed yet."
+    ]
+   ],
+   "end": 341.467
+  },
+  {
+   "start": 342.217,
+   "sents": [
+    [
+     342.217,
+     345.929,
+     "Now suppose the book never heals at all, ρ equal to zero."
+    ],
+    [
+     346.209,
+     348.129,
+     "What shape would the line make?"
+    ],
+    [
+     348.409,
+     349.988,
+     "Pause and predict."
+    ]
+   ],
+   "end": 349.988,
+   "ask": {
+    "q": "If the book never heals, rho = 0, what shape does the impact line make?",
+    "at": 349.988,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 356.738,
+   "sents": [
+    [
+     356.738,
+     358.103,
+     "A staircase."
+    ],
+    [
+     358.383,
+     362.309,
+     "Every push stacks on the last, all the way up to 1.0, and stays there."
+    ],
+    [
+     362.589,
+     365.234,
+     "It starts to look like permanent impact."
+    ]
+   ],
+   "end": 365.234
+  },
+  {
+   "start": 365.984,
+   "sents": [
+    [
+     365.984,
+     371.936,
+     "And with a fast-healing book, ρ equal to 20, each push has almost vanished before the next one lands."
+    ]
+   ],
+   "end": 371.936
+  },
+  {
+   "start": 373.236,
+   "sents": [
+    [
+     373.236,
+     375.177,
+     "Now the headline result."
+    ],
+    [
+     375.457,
+     377.676,
+     "Remember the Almgren-Chriss schedule."
+    ],
+    [
+     377.956,
+     382.671,
+     "It's a straight line if you don't mind risk, or a smooth front-loaded curve if you do."
+    ],
+    [
+     382.951,
+     384.679,
+     "Either way, it's smooth."
+    ],
+    [
+     384.959,
+     386.985,
+     "No sudden lumps in the middle."
+    ]
+   ],
+   "end": 386.985
+  },
+  {
+   "start": 387.735,
+   "sents": [
+    [
+     387.735,
+     388.589,
+     "Why?"
+    ],
+    [
+     388.869,
+     394.394,
+     "Its cost depends only on your trading speed right now, and it grows with the square of that speed."
+    ],
+    [
+     394.674,
+     398.599,
+     "So a lump always costs more than spreading the same amount out a little."
+    ],
+    [
+     398.879,
+     400.543,
+     "Nothing offsets it."
+    ]
+   ],
+   "end": 400.543
+  },
+  {
+   "start": 401.293,
+   "sents": [
+    [
+     401.293,
+     404.216,
+     "Once impact has a memory, that logic breaks."
+    ],
+    [
+     404.496,
+     408.571,
+     "And it breaks at two particular places: the very start, and the very end."
+    ]
+   ],
+   "end": 408.571
+  },
+  {
+   "start": 409.871,
+   "sents": [
+    [
+     409.871,
+     412.047,
+     "Here's a question from the lesson."
+    ],
+    [
+     412.327,
+     417.511,
+     "Why are the start and the end of the trading window cheaper places to trade a big block than the middle?"
+    ],
+    [
+     417.791,
+     419.412,
+     "Pause and decide."
+    ]
+   ],
+   "end": 419.412,
+   "ask": {
+    "q": "Why are the start and the end cheaper places to trade a big block than the middle?",
+    "at": 419.412,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 428.162,
+   "sents": [
+    [
+     428.162,
+     430.253,
+     "At the start, the push is zero."
+    ],
+    [
+     430.533,
+     435.162,
+     "Nothing has been disturbed yet, so a big trade pushes into a fully rested book."
+    ]
+   ],
+   "end": 435.162
+  },
+  {
+   "start": 435.912,
+   "sents": [
+    [
+     435.912,
+     438.387,
+     "At the end, the reason is the opposite."
+    ],
+    [
+     438.667,
+     445.536,
+     "Whatever push the last trade leaves behind never has to be paid for, because no later trade from this order will run into it."
+    ]
+   ],
+   "end": 445.536
+  },
+  {
+   "start": 446.286,
+   "sents": [
+    [
+     446.286,
+     449.913,
+     "In sand terms: the first step of your walk is on fresh sand."
+    ],
+    [
+     450.193,
+     454.95,
+     "And the last step lands where you'll never walk again, so it doesn't matter how soft it stays."
+    ]
+   ],
+   "end": 454.95
+  },
+  {
+   "start": 456.25,
+   "sents": [
+    [
+     456.25,
+     458.981,
+     "A trade in the middle gets neither advantage."
+    ],
+    [
+     459.261,
+     463.591,
+     "It has to push through whatever leftover your earlier trades have left in the book."
+    ]
+   ],
+   "end": 463.591
+  },
+  {
+   "start": 464.341,
+   "sents": [
+    [
+     464.341,
+     468.352,
+     "Worse, the push it adds will partly heal away before the order finishes."
+    ],
+    [
+     468.632,
+     472.301,
+     "Part of what you paid to move the price just evaporates, unused."
+    ],
+    [
+     472.581,
+     475.653,
+     "It doesn't help the rest of the order trade any more cheaply."
+    ]
+   ],
+   "end": 475.653
+  },
+  {
+   "start": 476.403,
+   "sents": [
+    [
+     476.403,
+     482.27,
+     "So the cheapest schedule puts block trades at the start and the end, with lighter, smoother trading in between."
+    ],
+    [
+     482.55,
+     485.174,
+     "Here's the lesson's front-and-back schedule."
+    ]
+   ],
+   "end": 485.174
+  },
+  {
+   "start": 485.924,
+   "sents": [
+    [
+     485.924,
+     489.807,
+     "But it isn't an argument for making those end blocks as big as possible."
+    ],
+    [
+     490.087,
+     492.348,
+     "The worked example shows why not."
+    ]
+   ],
+   "end": 492.348
+  },
+  {
+   "start": 493.648,
+   "sents": [
+    [
+     493.648,
+     495.888,
+     "Now the lesson's worked example."
+    ],
+    [
+     496.168,
+     505.853,
+     "Sell 100 units over a window of one unit of time, in five evenly spaced trades: at 0, 0.25, 0.5, 0.75 and 1."
+    ],
+    [
+     506.133,
+     508.971,
+     "ρ is 2 and κ is 0.01."
+    ]
+   ],
+   "end": 508.971
+  },
+  {
+   "start": 509.721,
+   "sents": [
+    [
+     509.721,
+     513.731,
+     "Between trades, the push shrinks by e to the minus ρ times the gap."
+    ],
+    [
+     514.011,
+     518.171,
+     "Here that's e to the minus 0.5, about 0.61."
+    ],
+    [
+     518.451,
+     522.249,
+     "So about 61% of a push is left by the next trade."
+    ]
+   ],
+   "end": 522.249
+  },
+  {
+   "start": 522.999,
+   "sents": [
+    [
+     522.999,
+     525.921,
+     "This is a simple illustration of the mechanism."
+    ],
+    [
+     526.201,
+     529.017,
+     "It's not the paper's own optimized solution."
+    ]
+   ],
+   "end": 529.017
+  },
+  {
+   "start": 529.767,
+   "sents": [
+    [
+     529.767,
+     533.266,
+     "Schedule A sells all 100 units in the first trade."
+    ],
+    [
+     533.546,
+     535.445,
+     "There's no leftover to pay."
+    ],
+    [
+     535.725,
+     540.375,
+     "But the self-impact is half times 0.01 times 100 squared."
+    ],
+    [
+     540.655,
+     541.871,
+     "That's 50."
+    ]
+   ],
+   "end": 541.871
+  },
+  {
+   "start": 543.171,
+   "sents": [
+    [
+     543.171,
+     547.353,
+     "Schedule B splits it evenly: 20 units at each of the five times."
+    ],
+    [
+     547.633,
+     550.683,
+     "Each trade's self-impact is 2, so 10 in all."
+    ]
+   ],
+   "end": 550.683
+  },
+  {
+   "start": 551.433,
+   "sents": [
+    [
+     551.433,
+     552.948,
+     "Now the leftover."
+    ],
+    [
+     553.228,
+     555.105,
+     "The first trade pays none."
+    ],
+    [
+     555.385,
+     560.825,
+     "The second meets 0.2 healed to about 0.12, and pays 20 times that."
+    ]
+   ],
+   "end": 560.825
+  },
+  {
+   "start": 561.575,
+   "sents": [
+    [
+     561.575,
+     570.471,
+     "The leftover keeps climbing, to 0.19, 0.24 and 0.27, because each trade adds a new push before the old ones have healed."
+    ],
+    [
+     570.751,
+     575.061,
+     "Add up all the leftover payments, and you get about 16.45."
+    ]
+   ],
+   "end": 575.061
+  },
+  {
+   "start": 575.811,
+   "sents": [
+    [
+     575.811,
+     581.549,
+     "So the even split costs 10 plus 16.45, which is 26.45."
+    ],
+    [
+     581.829,
+     584.176,
+     "That's nearly half the one-block cost."
+    ],
+    [
+     584.456,
+     587.144,
+     "The book gets time to heal between slices."
+    ]
+   ],
+   "end": 587.144
+  },
+  {
+   "start": 588.444,
+   "sents": [
+    [
+     588.444,
+     590.556,
+     "Schedule C loads the ends."
+    ],
+    [
+     590.836,
+     596.425,
+     "40 units at the start, 40 at the end, and 6.67 at each of the three middle times."
+    ]
+   ],
+   "end": 596.425
+  },
+  {
+   "start": 597.175,
+   "sents": [
+    [
+     597.175,
+     602.786,
+     "Its self-impact is higher, 16.67 against B's 10, because the end trades are bigger."
+    ],
+    [
+     603.066,
+     610.042,
+     "But its leftover is much lower, 9.25 against 16.45, because the middle trades are small."
+    ]
+   ],
+   "end": 610.042
+  },
+  {
+   "start": 610.792,
+   "sents": [
+    [
+     610.792,
+     613.139,
+     "Total: 25.92."
+    ],
+    [
+     613.419,
+     615.573,
+     "That's the cheapest of the three."
+    ],
+    [
+     615.853,
+     618.968,
+     "But only by about 2% over the even split."
+    ]
+   ],
+   "end": 618.968
+  },
+  {
+   "start": 619.718,
+   "sents": [
+    [
+     619.718,
+     621.83,
+     "The two effects mostly cancel."
+    ],
+    [
+     622.11,
+     624.073,
+     "A small net win survives."
+    ],
+    [
+     624.353,
+     628.705,
+     "That modest saving, not a free lunch, is the real content of the result."
+    ]
+   ],
+   "end": 628.705
+  },
+  {
+   "start": 630.005,
+   "sents": [
+    [
+     630.005,
+     633.098,
+     "So if loading the ends helps, why not go all the way?"
+    ],
+    [
+     633.378,
+     637.623,
+     "Two blocks of 50, one at the start and one at the end, and nothing in between."
+    ],
+    [
+     637.903,
+     640.357,
+     "Will that beat 25.92?"
+    ],
+    [
+     640.637,
+     642.258,
+     "Pause and decide."
+    ]
+   ],
+   "end": 642.258,
+   "ask": {
+    "q": "Two blocks of 50 at the start and end, nothing in between. Cheaper or dearer than 25.92?",
+    "at": 642.258,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 651.008,
+   "sents": [
+    [
+     651.008,
+     651.968,
+     "Dearer."
+    ],
+    [
+     652.248,
+     654.829,
+     "It costs about 28.38."
+    ],
+    [
+     655.109,
+     658.608,
+     "That's worse than the even split, and worse than schedule C."
+    ]
+   ],
+   "end": 658.608
+  },
+  {
+   "start": 659.358,
+   "sents": [
+    [
+     659.358,
+     661.534,
+     "The reason is the self-impact."
+    ],
+    [
+     661.814,
+     664.417,
+     "It grows with the square of a trade's size."
+    ],
+    [
+     664.697,
+     667.982,
+     "Two blocks of 50 pay 25 in self-impact."
+    ],
+    [
+     668.262,
+     670.822,
+     "The healing they save doesn't make up for it."
+    ]
+   ],
+   "end": 670.822
+  },
+  {
+   "start": 671.572,
+   "sents": [
+    [
+     671.572,
+     675.135,
+     "So front and back loading doesn't mean as extreme as possible."
+    ],
+    [
+     675.415,
+     681.281,
+     "Finding the best block size, and the best rate in between, is exactly what the original paper solves."
+    ],
+    [
+     681.561,
+     684.185,
+     "This toy only samples a few candidates."
+    ]
+   ],
+   "end": 684.185
+  },
+  {
+   "start": 685.485,
+   "sents": [
+    [
+     685.485,
+     687.875,
+     "Try the lesson's first practice round."
+    ],
+    [
+     688.155,
+     693.253,
+     "Sell 60 units as two trades of 30, at time 0 and time 0.5."
+    ],
+    [
+     693.533,
+     696.456,
+     "ρ is 1 and κ is 0.02."
+    ]
+   ],
+   "end": 696.456
+  },
+  {
+   "start": 697.206,
+   "sents": [
+    [
+     697.206,
+     702.646,
+     "Each trade's self-impact is half times 0.02 times 30 squared, which is 9."
+    ],
+    [
+     702.926,
+     704.718,
+     "So 18 in all."
+    ],
+    [
+     704.998,
+     711.462,
+     "The first trade's push is 0.6, and by the second trade it has healed to about 0.364."
+    ],
+    [
+     711.742,
+     715.049,
+     "So the leftover cost is about 10.92."
+    ],
+    [
+     715.329,
+     716.673,
+     "What's the total?"
+    ],
+    [
+     716.953,
+     718.638,
+     "Pause and add it up."
+    ]
+   ],
+   "end": 718.638,
+   "ask": {
+    "q": "Self-impact 18, leftover 10.92. What's the total cost?",
+    "at": 718.638,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 725.388,
+   "sents": [
+    [
+     725.388,
+     727.521,
+     "About 28.92."
+    ],
+    [
+     727.801,
+     729.295,
+     "Now a harder one."
+    ],
+    [
+     729.575,
+     734.161,
+     "Back to the worked example, where the even split cost 26.45."
+    ],
+    [
+     734.441,
+     738.729,
+     "If the book never heals, with ρ set to zero, what would the even split cost?"
+    ],
+    [
+     739.009,
+     740.588,
+     "Pause and predict."
+    ]
+   ],
+   "end": 740.588,
+   "ask": {
+    "q": "Worked example again. If rho = 0, the book never heals, what does the even split cost?",
+    "at": 740.588,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 748.338,
+   "sents": [
+    [
+     748.338,
+     750.45,
+     "50, the same as one block."
+    ],
+    [
+     750.73,
+     753.098,
+     "And so does the front-and-back split."
+    ],
+    [
+     753.378,
+     761.655,
+     "With no healing, every unit pays for every unit traded before it, so the total is half κ times 100 squared, whatever the schedule."
+    ],
+    [
+     761.935,
+     764.559,
+     "Slicing only helps because the book heals."
+    ]
+   ],
+   "end": 764.559
+  },
+  {
+   "start": 765.309,
+   "sents": [
+    [
+     765.309,
+     773.203,
+     "Push the other way, to a book that heals almost at once, ρ equal to 20, and the front-and-back split becomes the more expensive one."
+    ],
+    [
+     773.483,
+     778.603,
+     "The lesson's calculator uses a fixed 40/40/20 split, so it can even lose."
+    ],
+    [
+     778.883,
+     783.085,
+     "Finding the real best schedule needs the paper's full optimization."
+    ]
+   ],
+   "end": 783.085
+  },
+  {
+   "start": 784.385,
+   "sents": [
+    [
+     784.385,
+     785.431,
+     "Step back."
+    ],
+    [
+     785.711,
+     788.996,
+     "Underneath, this is the same trade-off as Almgren-Chriss."
+    ]
+   ],
+   "end": 788.996
+  },
+  {
+   "start": 789.746,
+   "sents": [
+    [
+     789.746,
+     792.157,
+     "Trade fast, and you pay more impact."
+    ],
+    [
+     792.437,
+     795.658,
+     "Here, mostly by adding to the push before it can heal."
+    ]
+   ],
+   "end": 795.658
+  },
+  {
+   "start": 796.408,
+   "sents": [
+    [
+     796.408,
+     800.163,
+     "Trade slowly, and you're exposed to ordinary price swings for longer."
+    ],
+    [
+     800.443,
+     803.173,
+     "That's timing risk, exactly as before."
+    ]
+   ],
+   "end": 803.173
+  },
+  {
+   "start": 803.923,
+   "sents": [
+    [
+     803.923,
+     806.398,
+     "Resilience doesn't remove that trade-off."
+    ],
+    [
+     806.678,
+     811.521,
+     "A full version still needs a risk term on top, to decide how much to load the ends."
+    ],
+    [
+     811.801,
+     818.862,
+     "What resilience changes is the shape of the answer: smooth under Almgren-Chriss, lumpy at both ends under Obizhaeva-Wang."
+    ]
+   ],
+   "end": 818.862
+  },
+  {
+   "start": 820.162,
+   "sents": [
+    [
+     820.162,
+     825.069,
+     "Almgren and Chriss, in 2000, gave execution desks their first standard schedule."
+    ],
+    [
+     825.349,
+     827.951,
+     "But its temporary impact has no memory."
+    ],
+    [
+     828.231,
+     832.05,
+     "Traders slicing big orders knew the book doesn't refill that fast."
+    ]
+   ],
+   "end": 832.05
+  },
+  {
+   "start": 832.8,
+   "sents": [
+    [
+     832.8,
+     837.579,
+     "Obizhaeva and Wang modelled the book as a reservoir that refills at a finite rate."
+    ],
+    [
+     837.859,
+     845.347,
+     "First as an NBER working paper in 2005, then in the Journal of Financial Markets in 2013."
+    ],
+    [
+     845.627,
+     850.469,
+     "Its blocks-at-the-ends result changed how researchers thought about the shape of a schedule."
+    ]
+   ],
+   "end": 850.469
+  },
+  {
+   "start": 851.219,
+   "sents": [
+    [
+     851.219,
+     856.105,
+     "In 2010, Alfonsi, Fruth and Schied extended it to more general book shapes."
+    ],
+    [
+     856.385,
+     859.947,
+     "Gatheral linked decaying impact to no-arbitrage conditions."
+    ],
+    [
+     860.227,
+     866.926,
+     "And Bouchaud and co-authors built propagator models, a related family where past trades' impact also decays."
+    ]
+   ],
+   "end": 866.926
+  },
+  {
+   "start": 867.676,
+   "sents": [
+    [
+     867.676,
+     872.049,
+     "Today, decaying-impact models are a standard part of execution research."
+    ],
+    [
+     872.329,
+     876.809,
+     "They shape how algorithm designers set the spacing between child orders."
+    ]
+   ],
+   "end": 876.809
+  },
+  {
+   "start": 878.109,
+   "sents": [
+    [
+     878.109,
+     881.971,
+     "Very few desks solve the full model by hand for a live order."
+    ],
+    [
+     882.251,
+     885.259,
+     "But it explains two habits of execution algorithms."
+    ],
+    [
+     885.539,
+     890.211,
+     "Some wait out a spell of unusually thin depth, rather than trading straight through it."
+    ],
+    [
+     890.491,
+     896.08,
+     "And some avoid sending big child orders too close together, even when the target pace would allow it."
+    ]
+   ],
+   "end": 896.08
+  },
+  {
+   "start": 896.83,
+   "sents": [
+    [
+     896.83,
+     901.331,
+     "Both are echoes of one rule: don't trade into your own still-healing impact."
+    ],
+    [
+     901.611,
+     903.745,
+     "Here's the lesson's scenario."
+    ],
+    [
+     904.025,
+     908.206,
+     "Two desks must each work a large EUR/USD order over the next hour."
+    ]
+   ],
+   "end": 908.206
+  },
+  {
+   "start": 908.956,
+   "sents": [
+    [
+     908.956,
+     911.473,
+     "Desk A uses the Almgren-Chriss view."
+    ],
+    [
+     911.753,
+     916.404,
+     "Its schedule is smooth all hour, with no reason for a sudden big order mid-window."
+    ]
+   ],
+   "end": 916.404
+  },
+  {
+   "start": 917.154,
+   "sents": [
+    [
+     917.154,
+     920.269,
+     "Desk B assumes the book heals at a finite rate."
+    ],
+    [
+     920.549,
+     928.25,
+     "It sends a bigger opening order into the rested book, trades lighter through the middle, and sends a bigger closing order just before the deadline."
+    ]
+   ],
+   "end": 928.25
+  },
+  {
+   "start": 929.0,
+   "sents": [
+    [
+     929.0,
+     931.539,
+     "Both are consistent with their own model."
+    ],
+    [
+     931.819,
+     937.152,
+     "The real disagreement is about how fast this pair's book actually heals, at this time of day."
+    ],
+    [
+     937.432,
+     941.123,
+     "That's a question about data, not one either model can settle."
+    ]
+   ],
+   "end": 941.123
+  },
+  {
+   "start": 942.423,
+   "sents": [
+    [
+     942.423,
+     944.577,
+     "Your turn on a drill from the lesson."
+    ],
+    [
+     944.857,
+     950.873,
+     "You must sell a large EUR/USD order within the hour, in five child orders at evenly spaced times."
+    ],
+    [
+     951.153,
+     957.063,
+     "You estimate that about 40% of each push has healed by the next order, as in the toy example."
+    ]
+   ],
+   "end": 957.063
+  },
+  {
+   "start": 957.813,
+   "sents": [
+    [
+     957.813,
+     959.391,
+     "How do you lay them out?"
+    ],
+    [
+     959.671,
+     961.357,
+     "All in the first order?"
+    ],
+    [
+     961.637,
+     964.815,
+     "Bigger first and last orders, lighter in between?"
+    ],
+    [
+     965.095,
+     967.335,
+     "Two half-size blocks at the ends?"
+    ],
+    [
+     967.615,
+     969.514,
+     "Or five equal orders?"
+    ],
+    [
+     969.794,
+     971.415,
+     "Pause and decide."
+    ]
+   ],
+   "end": 971.415,
+   "ask": {
+    "q": "Five child orders, a book that heals at a moderate rate. How do you lay them out?",
+    "at": 971.415,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 980.165,
+   "sents": [
+    [
+     980.165,
+     982.277,
+     "Bigger ends and a lighter middle."
+    ],
+    [
+     982.557,
+     987.379,
+     "The start meets a rested book, and the last order's footprint never hurts a later trade."
+    ],
+    [
+     987.659,
+     991.925,
+     "In the toy example that costs 25.92, the cheapest shown."
+    ]
+   ],
+   "end": 991.925
+  },
+  {
+   "start": 992.675,
+   "sents": [
+    [
+     992.675,
+     995.129,
+     "All at once is the worst, at 50."
+    ],
+    [
+     995.409,
+     998.822,
+     "Two half blocks overshoot, at 28.38."
+    ],
+    [
+     999.102,
+     1004.094,
+     "Five equal orders cost 26.45, only about 2% more."
+    ]
+   ],
+   "end": 1004.094
+  },
+  {
+   "start": 1004.844,
+   "sents": [
+    [
+     1004.844,
+     1013.292,
+     "Because the saving is modest, and depends on a healing rate that's hard to estimate and moves through the day, the even split stays a respectable fallback."
+    ],
+    [
+     1013.572,
+     1017.924,
+     "This is an illustration on the lesson's toy numbers, not a real order."
+    ]
+   ],
+   "end": 1017.924
+  },
+  {
+   "start": 1019.224,
+   "sents": [
+    [
+     1019.224,
+     1023.256,
+     "Pitfall one: it's a stylized picture, not a photograph of the book."
+    ],
+    [
+     1023.536,
+     1028.869,
+     "Each unit adds exactly κ, with no square-root bending of the kind real data shows."
+    ],
+    [
+     1029.149,
+     1031.688,
+     "And the book heals along one clean curve."
+    ],
+    [
+     1031.968,
+     1036.213,
+     "Real books likely bounce back fast at first, then drift back slowly."
+    ]
+   ],
+   "end": 1036.213
+  },
+  {
+   "start": 1036.963,
+   "sents": [
+    [
+     1036.963,
+     1039.95,
+     "Pitfall two: ρ is hard to measure, and it moves."
+    ],
+    [
+     1040.23,
+     1045.137,
+     "You have to back it out from how quickly prices bounce back after trades, which is noisy."
+    ],
+    [
+     1045.417,
+     1050.963,
+     "It's likely different around the open, the close and data releases, and slower in stressed markets."
+    ],
+    [
+     1051.243,
+     1053.846,
+     "Get it wrong, and your schedule's shape is wrong."
+    ]
+   ],
+   "end": 1053.846
+  },
+  {
+   "start": 1054.596,
+   "sents": [
+    [
+     1054.596,
+     1057.711,
+     "Pitfall three: this is not the invariance framework."
+    ],
+    [
+     1057.991,
+     1067.356,
+     "It shares a coauthor, Anna Obizhaeva, but it's a different paper with a different question: how bet sizes compare across assets, not how one order's impact fades."
+    ],
+    [
+     1067.636,
+     1074.569,
+     "So a ρ measured for one currency pair says nothing, on its own, about the right ρ for another pair, or another regime."
+    ]
+   ],
+   "end": 1074.569
+  },
+  {
+   "start": 1075.869,
+   "sents": [
+    [
+     1075.869,
+     1077.917,
+     "So what has this desk found?"
+    ],
+    [
+     1078.197,
+     1080.843,
+     "Nothing yet, because it hasn't been tested here."
+    ]
+   ],
+   "end": 1080.843
+  },
+  {
+   "start": 1081.593,
+   "sents": [
+    [
+     1081.593,
+     1084.153,
+     "The lesson labels it a concept only."
+    ],
+    [
+     1084.433,
+     1088.806,
+     "A search of the project's code found no model of decaying impact anywhere."
+    ],
+    [
+     1089.086,
+     1094.867,
+     "The only hits for the word resilient were logging tools, where it just means a program that doesn't crash."
+    ]
+   ],
+   "end": 1094.867
+  },
+  {
+   "start": 1095.617,
+   "sents": [
+    [
+     1095.617,
+     1099.863,
+     "The Evidence Book has no entry for it either, so that label is still current."
+    ]
+   ],
+   "end": 1099.863
+  },
+  {
+   "start": 1100.613,
+   "sents": [
+    [
+     1100.613,
+     1102.661,
+     "That's not a verdict against it."
+    ],
+    [
+     1102.941,
+     1106.354,
+     "It only means none of our own data has been checked against it."
+    ],
+    [
+     1106.634,
+     1112.117,
+     "And if it ever is tested, pitfall two applies first: we'd need an estimate of ρ, and it moves."
+    ]
+   ],
+   "end": 1112.117
+  },
+  {
+   "start": 1113.417,
+   "sents": [
+    [
+     1113.417,
+     1114.633,
+     "Let's recap."
+    ],
+    [
+     1114.913,
+     1117.302,
+     "Impact here has a real half-life."
+    ],
+    [
+     1117.582,
+     1120.227,
+     "Between trades the push heals at rate ρ."
+    ],
+    [
+     1120.507,
+     1123.195,
+     "At each trade it jumps by κ per unit."
+    ]
+   ],
+   "end": 1123.195
+  },
+  {
+   "start": 1123.945,
+   "sents": [
+    [
+     1123.945,
+     1130.068,
+     "Middle trades pay for your own leftover footprint, so the cheap places to trade bigger are the start and the end."
+    ]
+   ],
+   "end": 1130.068
+  },
+  {
+   "start": 1130.818,
+   "sents": [
+    [
+     1130.818,
+     1137.026,
+     "But the saving is modest: 25.92 against 26.45 in the toy example."
+    ],
+    [
+     1137.306,
+     1141.146,
+     "And going to the extreme, at 28.38, costs more."
+    ]
+   ],
+   "end": 1141.146
+  },
+  {
+   "start": 1141.896,
+   "sents": [
+    [
+     1141.896,
+     1146.227,
+     "The full lesson has the live calculator, three practice rounds and the drill."
+    ],
+    [
+     1146.507,
+     1147.936,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1147.936
+  }
+ ]
+}

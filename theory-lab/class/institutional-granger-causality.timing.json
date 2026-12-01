@@ -1,0 +1,1773 @@
+{
+ "slug": "institutional-granger-causality",
+ "hash": "890f9a93",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1110.647,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.968,
+     "Here's a hunch every trader has."
+    ],
+    [
+     5.248,
+     9.899,
+     "You watch two charts, and one line always seems to move a period before the other."
+    ]
+   ],
+   "end": 9.899
+  },
+  {
+   "start": 10.649,
+   "sents": [
+    [
+     10.649,
+     14.851,
+     "Look at X jumping at period nine, and Y jumping one period later."
+    ],
+    [
+     15.131,
+     19.099,
+     "Is that a real lead, or is your eye finding a pattern after the fact?"
+    ]
+   ],
+   "end": 19.099
+  },
+  {
+   "start": 19.849,
+   "sents": [
+    [
+     19.849,
+     23.22,
+     "Granger's test replaces that impression with a number."
+    ],
+    [
+     23.5,
+     28.833,
+     "By the end of this class, you'll know exactly how, and exactly what the number does and doesn't mean."
+    ]
+   ],
+   "end": 28.833
+  },
+  {
+   "start": 30.133,
+   "sents": [
+    [
+     30.133,
+     32.117,
+     "First, an everyday picture."
+    ],
+    [
+     32.397,
+     37.133,
+     "Imagine guessing tomorrow's temperature, using only the last week's temperatures."
+    ]
+   ],
+   "end": 37.133
+  },
+  {
+   "start": 37.883,
+   "sents": [
+    [
+     37.883,
+     42.363,
+     "Then guess again, but this time you may also peek at last week's ice cream sales."
+    ]
+   ],
+   "end": 42.363
+  },
+  {
+   "start": 43.113,
+   "sents": [
+    [
+     43.113,
+     49.833,
+     "If peeking makes your guess genuinely more accurate, not just different, then ice cream sales Granger-cause temperature."
+    ],
+    [
+     50.113,
+     52.78,
+     "That's the test's narrow meaning of the word."
+    ]
+   ],
+   "end": 52.78
+  },
+  {
+   "start": 53.53,
+   "sents": [
+    [
+     53.53,
+     56.09,
+     "Obviously ice cream doesn't make the weather."
+    ],
+    [
+     56.37,
+     59.506,
+     "Both are driven by the sun, which the test never sees."
+    ],
+    [
+     59.786,
+     65.055,
+     "So the test can say this extra information helped predict, but never that it's the true reason."
+    ]
+   ],
+   "end": 65.055
+  },
+  {
+   "start": 66.355,
+   "sents": [
+    [
+     66.355,
+     68.019,
+     "Where did this come from?"
+    ],
+    [
+     68.299,
+     78.817,
+     "In 1969, the economist Clive Granger gave the working definition: X leads Y if X's past improves forecasts of Y, beyond Y's own past."
+    ]
+   ],
+   "end": 78.817
+  },
+  {
+   "start": 79.567,
+   "sents": [
+    [
+     79.567,
+     82.681,
+     "Finance took it up in the 1980s."
+    ],
+    [
+     82.961,
+     91.217,
+     "Kawaller, Koch and Koch, in 1987, found S&P 500 futures leading the cash index by several minutes."
+    ]
+   ],
+   "end": 91.217
+  },
+  {
+   "start": 91.967,
+   "sents": [
+    [
+     91.967,
+     97.557,
+     "Granger shared the 2003 Nobel prize with Robert Engle, for time-series methods."
+    ]
+   ],
+   "end": 97.557
+  },
+  {
+   "start": 98.307,
+   "sents": [
+    [
+     98.307,
+     104.067,
+     "Today it's the first screen a quant runs on a proposed lead-lag signal, before any money goes on it."
+    ],
+    [
+     104.347,
+     107.76,
+     "The ARIMA and VAR class met it in one paragraph."
+    ],
+    [
+     108.04,
+     109.981,
+     "Here we take it all the way."
+    ]
+   ],
+   "end": 109.981
+  },
+  {
+   "start": 111.281,
+   "sents": [
+    [
+     111.281,
+     113.692,
+     "Here is the definition, exactly."
+    ],
+    [
+     113.972,
+     123.807,
+     "X Granger-causes Y if adding X's past values to a regression that already contains Y's own past values significantly improves the forecast of Y."
+    ]
+   ],
+   "end": 123.807
+  },
+  {
+   "start": 124.557,
+   "sents": [
+    [
+     124.557,
+     128.119,
+     "If the word is new, a regression is just a best-fit formula."
+    ],
+    [
+     128.399,
+     133.391,
+     "It predicts one number from others, with weights chosen to make the errors as small as possible."
+    ]
+   ],
+   "end": 133.391
+  },
+  {
+   "start": 134.141,
+   "sents": [
+    [
+     134.141,
+     135.997,
+     "That's the whole definition."
+    ],
+    [
+     136.277,
+     141.355,
+     "It says nothing about mechanism, and nothing about which series really drives the other."
+    ],
+    [
+     141.635,
+     145.133,
+     "It's a claim about extra forecasting power, and nothing more."
+    ]
+   ],
+   "end": 145.133
+  },
+  {
+   "start": 146.433,
+   "sents": [
+    [
+     146.433,
+     148.865,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     149.145,
+     152.559,
+     "The first model forecasts Y from its own past only."
+    ],
+    [
+     152.839,
+     154.865,
+     "We call it the restricted model."
+    ]
+   ],
+   "end": 154.865
+  },
+  {
+   "start": 155.615,
+   "sents": [
+    [
+     155.615,
+     160.117,
+     "The sum adds up the last p values of Y, each with its own weight, called a."
+    ],
+    [
+     160.397,
+     164.066,
+     "The letter p is the lag order: how many periods we look back."
+    ]
+   ],
+   "end": 164.066
+  },
+  {
+   "start": 164.816,
+   "sents": [
+    [
+     164.816,
+     171.749,
+     "The unrestricted model keeps all of that, and adds one new sum: the last p values of X, each with a weight called b."
+    ]
+   ],
+   "end": 171.749
+  },
+  {
+   "start": 172.499,
+   "sents": [
+    [
+     172.499,
+     176.915,
+     "Set every b to zero, and the second model collapses back into the first."
+    ],
+    [
+     177.195,
+     179.051,
+     "That's what nested means."
+    ],
+    [
+     179.331,
+     183.15,
+     "The test's starting assumption, the null, is that every b is zero."
+    ]
+   ],
+   "end": 183.15
+  },
+  {
+   "start": 183.9,
+   "sents": [
+    [
+     183.9,
+     186.055,
+     "Fit both on the same sample."
+    ],
+    [
+     186.335,
+     189.321,
+     "Then add up each model's squared forecast errors."
+    ],
+    [
+     189.601,
+     193.676,
+     "That total is called the residual sum of squares, or RSS."
+    ]
+   ],
+   "end": 193.676
+  },
+  {
+   "start": 194.976,
+   "sents": [
+    [
+     194.976,
+     197.387,
+     "Here's the same idea as a picture."
+    ],
+    [
+     197.667,
+     201.101,
+     "Two students sit the same exam: predict tomorrow's price."
+    ]
+   ],
+   "end": 201.101
+  },
+  {
+   "start": 201.851,
+   "sents": [
+    [
+     201.851,
+     206.225,
+     "Student A, the restricted model, may only study the price's own past."
+    ],
+    [
+     206.505,
+     212.137,
+     "Student B, the unrestricted model, studies the price's own past and another series' past."
+    ]
+   ],
+   "end": 212.137
+  },
+  {
+   "start": 212.887,
+   "sents": [
+    [
+     212.887,
+     215.169,
+     "Student B can never do worse."
+    ],
+    [
+     215.449,
+     221.892,
+     "If the extra material is useless, B can just ignore it, by setting every b to zero, and copy A's answers."
+    ],
+    [
+     222.172,
+     225.052,
+     "So B's error is always the same or smaller."
+    ]
+   ],
+   "end": 225.052
+  },
+  {
+   "start": 225.802,
+   "sents": [
+    [
+     225.802,
+     228.938,
+     "That's why a smaller error isn't enough by itself."
+    ],
+    [
+     229.218,
+     232.973,
+     "Extra, useless scratch paper always helps a little, by chance."
+    ],
+    [
+     233.253,
+     236.538,
+     "The real question is whether B beat A by more than that."
+    ]
+   ],
+   "end": 236.538
+  },
+  {
+   "start": 237.838,
+   "sents": [
+    [
+     237.838,
+     240.889,
+     "The test weighs that gain with one number, called F."
+    ],
+    [
+     241.169,
+     242.427,
+     "Let's build it."
+    ]
+   ],
+   "end": 242.427
+  },
+  {
+   "start": 243.177,
+   "sents": [
+    [
+     243.177,
+     249.492,
+     "On top: how much error the X lags removed, RSS restricted minus RSS unrestricted."
+    ],
+    [
+     249.772,
+     252.887,
+     "We divide by q, the number of X weights we added."
+    ],
+    [
+     253.167,
+     255.449,
+     "So it's the gain per added weight."
+    ]
+   ],
+   "end": 255.449
+  },
+  {
+   "start": 256.199,
+   "sents": [
+    [
+     256.199,
+     261.49,
+     "Underneath: the unrestricted model's own leftover error, divided by n minus k."
+    ],
+    [
+     261.77,
+     267.957,
+     "Here n is the number of observations, and k is the number of weights the unrestricted model estimated."
+    ],
+    [
+     268.237,
+     272.802,
+     "It's the noise per spare data point, the yardstick for an unremarkable gain."
+    ]
+   ],
+   "end": 272.802
+  },
+  {
+   "start": 273.552,
+   "sents": [
+    [
+     273.552,
+     280.421,
+     "If X truly adds nothing, F follows a known shape, the F distribution, with q and n minus k degrees of freedom."
+    ]
+   ],
+   "end": 280.421
+  },
+  {
+   "start": 281.171,
+   "sents": [
+    [
+     281.171,
+     287.081,
+     "A large F means the gain is far beyond what useless regressors buy by chance: reject the null."
+    ],
+    [
+     287.361,
+     290.71,
+     "A small F means no evidence that X adds anything."
+    ]
+   ],
+   "end": 290.71
+  },
+  {
+   "start": 292.01,
+   "sents": [
+    [
+     292.01,
+     293.866,
+     "Quick check before the numbers."
+    ],
+    [
+     294.146,
+     296.45,
+     "Say each model uses p lags."
+    ],
+    [
+     296.73,
+     299.503,
+     "How many weights does the test drop, which is q?"
+    ],
+    [
+     299.783,
+     303.986,
+     "And how many weights does the unrestricted model have in total, which is k?"
+    ],
+    [
+     304.266,
+     305.695,
+     "Pause and count."
+    ]
+   ],
+   "end": 305.695,
+   "ask": {
+    "q": "With p lags, what are q (weights dropped) and k (unrestricted model's weights)?",
+    "at": 305.695,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 315.445,
+   "sents": [
+    [
+     315.445,
+     320.608,
+     "q equals p: the p weights on X's lags, which the restricted model sets to zero."
+    ]
+   ],
+   "end": 320.608
+  },
+  {
+   "start": 321.358,
+   "sents": [
+    [
+     321.358,
+     327.523,
+     "k equals two p plus one: one intercept, p weights on Y's lags, and p weights on X's lags."
+    ]
+   ],
+   "end": 327.523
+  },
+  {
+   "start": 328.273,
+   "sents": [
+    [
+     328.273,
+     334.396,
+     "And n is the number of observations actually used: the sample, minus the p periods lost to lagging."
+    ]
+   ],
+   "end": 334.396
+  },
+  {
+   "start": 335.696,
+   "sents": [
+    [
+     335.696,
+     339.003,
+     "Two checks must happen before any of this means anything."
+    ],
+    [
+     339.283,
+     341.459,
+     "The first is the lag order, p."
+    ]
+   ],
+   "end": 341.459
+  },
+  {
+   "start": 342.209,
+   "sents": [
+    [
+     342.209,
+     344.577,
+     "Both models must share the same p."
+    ],
+    [
+     344.857,
+     352.494,
+     "And p is chosen first, with an information criterion, AIC or BIC, which balances fit against the number of parameters."
+    ],
+    [
+     352.774,
+     355.313,
+     "The model selection class covers both."
+    ]
+   ],
+   "end": 355.313
+  },
+  {
+   "start": 356.063,
+   "sents": [
+    [
+     356.063,
+     362.335,
+     "So why not just try p equals one, two, three and so on, and report whichever gives the most significant result?"
+    ],
+    [
+     362.615,
+     364.236,
+     "Pause and decide."
+    ]
+   ],
+   "end": 364.236,
+   "ask": {
+    "q": "Why not search lag orders and report the most significant one?",
+    "at": 364.236,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 371.986,
+   "sents": [
+    [
+     371.986,
+     373.65,
+     "Because that's a search."
+    ],
+    [
+     373.93,
+     377.493,
+     "Try enough lag orders, and one will look significant by luck."
+    ],
+    [
+     377.773,
+     382.018,
+     "The stated five percent false-alarm rate no longer means five percent."
+    ],
+    [
+     382.298,
+     386.159,
+     "That's the multiple-testing problem, from the multiple-testing class."
+    ]
+   ],
+   "end": 386.159
+  },
+  {
+   "start": 386.909,
+   "sents": [
+    [
+     386.909,
+     396.595,
+     "The standard practice: fit Y's own model at several lag orders, keep the one AIC or BIC prefers, and use that same p in both Granger regressions."
+    ]
+   ],
+   "end": 396.595
+  },
+  {
+   "start": 397.895,
+   "sents": [
+    [
+     397.895,
+     400.199,
+     "The second check is stationarity."
+    ],
+    [
+     400.479,
+     405.065,
+     "A stationary series is one whose average and spread don't drift over time."
+    ],
+    [
+     405.345,
+     408.076,
+     "The stationarity class covers how to check."
+    ]
+   ],
+   "end": 408.076
+  },
+  {
+   "start": 408.826,
+   "sents": [
+    [
+     408.826,
+     410.746,
+     "Prices usually trend."
+    ],
+    [
+     411.026,
+     417.042,
+     "Fit the test on two trending price levels, and you can get impressive significance with no real link at all."
+    ],
+    [
+     417.322,
+     421.29,
+     "Granger and Newbold showed this in 1974."
+    ],
+    [
+     421.57,
+     423.597,
+     "It's called spurious regression."
+    ]
+   ],
+   "end": 423.597
+  },
+  {
+   "start": 424.347,
+   "sents": [
+    [
+     424.347,
+     429.424,
+     "The ordinary fix is to difference: test on returns, the changes, not on price levels."
+    ]
+   ],
+   "end": 429.424
+  },
+  {
+   "start": 430.174,
+   "sents": [
+    [
+     430.174,
+     431.475,
+     "One exception."
+    ],
+    [
+     431.755,
+     438.987,
+     "If the two series are cointegrated, meaning they wander but stay tied together in the long run, differencing throws that tie away."
+    ],
+    [
+     439.267,
+     446.67,
+     "Then the right home is the vector error-correction model, the VECM, which keeps last period's gap, called Z, as its own term."
+    ]
+   ],
+   "end": 446.67
+  },
+  {
+   "start": 447.97,
+   "sents": [
+    [
+     447.97,
+     452.642,
+     "Notice the test only asks one way: does X's past help forecast Y."
+    ],
+    [
+     452.922,
+     459.066,
+     "The mirror question, does Y's past help forecast X, is a separate test on its own pair of regressions."
+    ]
+   ],
+   "end": 459.066
+  },
+  {
+   "start": 459.816,
+   "sents": [
+    [
+     459.816,
+     462.269,
+     "Then there are a few possible outcomes."
+    ],
+    [
+     462.549,
+     468.053,
+     "One way only: X behaves like a leading indicator for Y, with no evidence of the reverse."
+    ]
+   ],
+   "end": 468.053
+  },
+  {
+   "start": 468.803,
+   "sents": [
+    [
+     468.803,
+     471.235,
+     "Both ways at once: a feedback loop."
+    ],
+    [
+     471.515,
+     473.457,
+     "Neither is a pure leader."
+    ],
+    [
+     473.737,
+     475.507,
+     "They feed into each other."
+    ]
+   ],
+   "end": 475.507
+  },
+  {
+   "start": 476.257,
+   "sents": [
+    [
+     476.257,
+     478.881,
+     "A feedback loop isn't a broken test."
+    ],
+    [
+     479.161,
+     484.943,
+     "It's common for close instruments, like a pair and a correlated cross, or spot and a futures contract."
+    ],
+    [
+     485.223,
+     488.572,
+     "And testing one direction tells you nothing about the other."
+    ]
+   ],
+   "end": 488.572
+  },
+  {
+   "start": 489.872,
+   "sents": [
+    [
+     489.872,
+     493.669,
+     "Now a worked example, end to end, with the lesson's toy data."
+    ],
+    [
+     493.949,
+     497.277,
+     "Two return series, X and Y, fourteen periods each."
+    ],
+    [
+     497.557,
+     501.12,
+     "They're one-period returns, so they're already stationary."
+    ],
+    [
+     501.4,
+     505.325,
+     "The values are illustrative, chosen to make the arithmetic clean."
+    ]
+   ],
+   "end": 505.325
+  },
+  {
+   "start": 506.075,
+   "sents": [
+    [
+     506.075,
+     510.598,
+     "We test whether X Granger-causes Y at one lag, so p equals one."
+    ],
+    [
+     510.878,
+     516.361,
+     "Each Y is forecast from the previous Y, and in the second model, also from the previous X."
+    ]
+   ],
+   "end": 516.361
+  },
+  {
+   "start": 517.111,
+   "sents": [
+    [
+     517.111,
+     519.884,
+     "The regression uses periods two to thirteen."
+    ],
+    [
+     520.164,
+     523.364,
+     "That's twelve observations, so n equals twelve."
+    ],
+    [
+     523.644,
+     528.081,
+     "The first periods are held back, so every lagged value is actually observed."
+    ]
+   ],
+   "end": 528.081
+  },
+  {
+   "start": 529.381,
+   "sents": [
+    [
+     529.381,
+     532.155,
+     "Forecaster A sees only Y's own past."
+    ],
+    [
+     532.435,
+     539.048,
+     "The best fit puts a tiny weight on last period's Y, so the forecast hugs a flat line and misses almost every move."
+    ]
+   ],
+   "end": 539.048
+  },
+  {
+   "start": 539.798,
+   "sents": [
+    [
+     539.798,
+     544.854,
+     "Add up A's squared misses: RSS restricted is 0.4283."
+    ]
+   ],
+   "end": 544.854
+  },
+  {
+   "start": 545.604,
+   "sents": [
+    [
+     545.604,
+     548.399,
+     "Forecaster B also sees X's past."
+    ],
+    [
+     548.679,
+     555.377,
+     "Its fit puts a weight of 0.589 on last period's X, and now the forecast tracks most of Y's swings."
+    ]
+   ],
+   "end": 555.377
+  },
+  {
+   "start": 556.127,
+   "sents": [
+    [
+     556.127,
+     559.519,
+     "B's leftover error is 0.0809."
+    ],
+    [
+     559.799,
+     562.658,
+     "About 81% of A's error is gone."
+    ]
+   ],
+   "end": 562.658
+  },
+  {
+   "start": 563.958,
+   "sents": [
+    [
+     563.958,
+     566.049,
+     "Is that drop bigger than chance?"
+    ],
+    [
+     566.329,
+     568.953,
+     "One X weight was dropped, so q is one."
+    ],
+    [
+     569.233,
+     575.249,
+     "The unrestricted model has three parameters, intercept, Y's lag and X's lag, so k is three."
+    ],
+    [
+     575.529,
+     578.686,
+     "With twelve observations, n minus k is nine."
+    ]
+   ],
+   "end": 578.686
+  },
+  {
+   "start": 579.436,
+   "sents": [
+    [
+     579.436,
+     587.521,
+     "On top, the drop: 0.4283 minus 0.0809 is 0.3474, divided by one."
+    ],
+    [
+     587.801,
+     593.348,
+     "Underneath, 0.0809 divided by nine is about 0.009."
+    ]
+   ],
+   "end": 593.348
+  },
+  {
+   "start": 594.098,
+   "sents": [
+    [
+     594.098,
+     597.063,
+     "So F is about 38.65."
+    ]
+   ],
+   "end": 597.063
+  },
+  {
+   "start": 597.813,
+   "sents": [
+    [
+     597.813,
+     607.947,
+     "If X added nothing, F with one and nine degrees of freedom would pass 5.12 only 5% of the time, and 10.56 only 1% of the time."
+    ]
+   ],
+   "end": 607.947
+  },
+  {
+   "start": 608.697,
+   "sents": [
+    [
+     608.697,
+     611.747,
+     "38.65 is far past both."
+    ],
+    [
+     612.027,
+     616.273,
+     "Reject: in this toy sample, X Granger-causes Y at lag one."
+    ],
+    [
+     616.553,
+     619.411,
+     "That means X's past helps forecast Y."
+    ],
+    [
+     619.691,
+     622.017,
+     "It doesn't mean X makes Y move."
+    ]
+   ],
+   "end": 622.017
+  },
+  {
+   "start": 623.317,
+   "sents": [
+    [
+     623.317,
+     626.111,
+     "Now you try, with the lesson's calculator."
+    ],
+    [
+     626.391,
+     635.117,
+     "Suppose adding X's lag had only cut the error to 0.38, instead of 0.0809, with q, n and k unchanged."
+    ],
+    [
+     635.397,
+     637.146,
+     "Would you still reject?"
+    ],
+    [
+     637.426,
+     639.047,
+     "Pause and decide."
+    ]
+   ],
+   "end": 639.047,
+   "ask": {
+    "q": "RSS unrestricted 0.38 instead of 0.0809: still reject?",
+    "at": 639.047,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 647.797,
+   "sents": [
+    [
+     647.797,
+     654.133,
+     "F is 0.0483 divided by 0.0422, about 1.14."
+    ],
+    [
+     654.413,
+     659.491,
+     "That's far below the 5% cut-off of 5.12, so you fail to reject."
+    ]
+   ],
+   "end": 659.491
+  },
+  {
+   "start": 660.241,
+   "sents": [
+    [
+     660.241,
+     667.025,
+     "A drop of about 11% in the error is the kind of gain one useless extra regressor can buy by chance."
+    ]
+   ],
+   "end": 667.025
+  },
+  {
+   "start": 667.775,
+   "sents": [
+    [
+     667.775,
+     669.119,
+     "One more twist."
+    ],
+    [
+     669.399,
+     674.54,
+     "Keep the original errors, but pretend you used three lags, so q is three and k is seven."
+    ],
+    [
+     674.82,
+     680.516,
+     "The same drop is shared across three weights, and there are fewer spare data points, so F gets smaller."
+    ],
+    [
+     680.796,
+     683.612,
+     "Every extra lag costs the test some power."
+    ]
+   ],
+   "end": 683.612
+  },
+  {
+   "start": 684.912,
+   "sents": [
+    [
+     684.912,
+     686.704,
+     "One from the self-test."
+    ],
+    [
+     686.984,
+     695.197,
+     "RSS restricted is 0.60, RSS unrestricted is 0.20, q is two, n is thirty and k is five."
+    ],
+    [
+     695.477,
+     696.779,
+     "Work out F."
+    ],
+    [
+     697.059,
+     698.765,
+     "Pause and calculate."
+    ]
+   ],
+   "end": 698.765,
+   "ask": {
+    "q": "RSSr 0.60, RSSu 0.20, q 2, n 30, k 5: what is F?",
+    "at": 698.765,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 709.515,
+   "sents": [
+    [
+     709.515,
+     716.534,
+     "On top: 0.60 minus 0.20 is 0.40, divided by two gives 0.20."
+    ]
+   ],
+   "end": 716.534
+  },
+  {
+   "start": 717.284,
+   "sents": [
+    [
+     717.284,
+     724.367,
+     "Underneath: n minus k is twenty-five, and 0.20 divided by twenty-five is 0.008."
+    ]
+   ],
+   "end": 724.367
+  },
+  {
+   "start": 725.117,
+   "sents": [
+    [
+     725.117,
+     730.429,
+     "So F is 0.20 divided by 0.008, which is 25."
+    ],
+    [
+     730.709,
+     736.127,
+     "The 5% cut-off for these degrees of freedom is roughly 3.4, so reject."
+    ],
+    [
+     736.407,
+     739.053,
+     "X Granger-causes Y in this sample."
+    ]
+   ],
+   "end": 739.053
+  },
+  {
+   "start": 740.353,
+   "sents": [
+    [
+     740.353,
+     744.001,
+     "There's a simpler tool for the same question: cross-correlation."
+    ],
+    [
+     744.281,
+     748.889,
+     "You correlate X now with Y k periods later, across a range of lags."
+    ]
+   ],
+   "end": 748.889
+  },
+  {
+   "start": 749.639,
+   "sents": [
+    [
+     749.639,
+     754.652,
+     "On a chart like this, a peak at lag plus two looks like X leading Y by two periods."
+    ],
+    [
+     754.932,
+     758.175,
+     "These bar heights are illustrative, not a fitted result."
+    ]
+   ],
+   "end": 758.175
+  },
+  {
+   "start": 758.925,
+   "sents": [
+    [
+     758.925,
+     760.845,
+     "It's cheap and transparent."
+    ],
+    [
+     761.125,
+     765.391,
+     "But it fits no regression, and it doesn't control for Y's own momentum."
+    ],
+    [
+     765.671,
+     774.482,
+     "If Y simply carries on from its own past, and X and Y are correlated in general, you can get a peak like this with no extra information in X at all."
+    ]
+   ],
+   "end": 774.482
+  },
+  {
+   "start": 775.232,
+   "sents": [
+    [
+     775.232,
+     780.075,
+     "The Granger test closes that gap, because Y's own past sits in both models."
+    ],
+    [
+     780.355,
+     783.384,
+     "The leader only gets credit for what it adds on top."
+    ]
+   ],
+   "end": 783.384
+  },
+  {
+   "start": 784.684,
+   "sents": [
+    [
+     784.684,
+     787.009,
+     "On a desk, here's how it fits together."
+    ],
+    [
+     787.289,
+     793.86,
+     "Take two related instruments, say two commodity currencies against the dollar, both moved by the same risk mood."
+    ]
+   ],
+   "end": 793.86
+  },
+  {
+   "start": 794.61,
+   "sents": [
+    [
+     794.61,
+     797.085,
+     "First pass: the cross-correlation peak."
+    ],
+    [
+     797.365,
+     799.733,
+     "Our own desk tools do exactly this."
+    ],
+    [
+     800.013,
+     807.074,
+     "The Nasdaq research, credit lead-lag and yield-coupling tools each correlate one series with another at a range of lags."
+    ]
+   ],
+   "end": 807.074
+  },
+  {
+   "start": 807.824,
+   "sents": [
+    [
+     807.824,
+     815.035,
+     "Second pass, if a peak looks worth chasing: returns, lags chosen first, and the Granger F-test in both directions."
+    ]
+   ],
+   "end": 815.035
+  },
+  {
+   "start": 815.785,
+   "sents": [
+    [
+     815.785,
+     823.017,
+     "A clean one-way result says the leader's recent moves carry real forecasting content, at a specific lag you can test."
+    ],
+    [
+     823.297,
+     829.035,
+     "The same logic applies to spot FX against a rate future that seems to price a move first."
+    ]
+   ],
+   "end": 829.035
+  },
+  {
+   "start": 830.335,
+   "sents": [
+    [
+     830.335,
+     831.701,
+     "Now the traps."
+    ],
+    [
+     831.981,
+     833.581,
+     "One: trending levels."
+    ],
+    [
+     833.861,
+     840.538,
+     "Skip the stationarity check, and two unrelated trending series can produce a textbook-looking significant F."
+    ],
+    [
+     840.818,
+     842.482,
+     "Test on returns."
+    ]
+   ],
+   "end": 842.482
+  },
+  {
+   "start": 843.232,
+   "sents": [
+    [
+     843.232,
+     844.939,
+     "Two: a shared driver."
+    ],
+    [
+     845.219,
+     852.387,
+     "Suppose a broad risk-sentiment measure Granger-causes both currency pair A and pair B, each at a slightly different lag."
+    ],
+    [
+     852.667,
+     855.611,
+     "Someone concludes that A Granger-causes B."
+    ],
+    [
+     855.891,
+     857.235,
+     "What's the flaw?"
+    ],
+    [
+     857.515,
+     859.136,
+     "Pause and decide."
+    ]
+   ],
+   "end": 859.136,
+   "ask": {
+    "q": "A shared risk measure Granger-causes A and B at different lags. 'So A Granger-causes B.' The flaw?",
+    "at": 859.136,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 867.886,
+   "sents": [
+    [
+     867.886,
+     870.297,
+     "The shared shock is doing all the work."
+    ],
+    [
+     870.577,
+     878.043,
+     "If it reaches A's price a little before B's, a test on A and B alone gives a clean result, with no real link between them."
+    ],
+    [
+     878.323,
+     882.249,
+     "The fix is to test, or control for, the common driver itself."
+    ]
+   ],
+   "end": 882.249
+  },
+  {
+   "start": 882.999,
+   "sents": [
+    [
+     882.999,
+     884.279,
+     "Three: clocks."
+    ],
+    [
+     884.559,
+     890.041,
+     "A market that closes hours before another has an older price, so it mechanically looks like it leads."
+    ],
+    [
+     890.321,
+     892.561,
+     "The F-statistic won't show this."
+    ],
+    [
+     892.841,
+     895.657,
+     "Check the timestamps and market hours first."
+    ]
+   ],
+   "end": 895.657
+  },
+  {
+   "start": 896.407,
+   "sents": [
+    [
+     896.407,
+     898.989,
+     "Four: too little data, or too many lags."
+    ],
+    [
+     899.269,
+     904.389,
+     "Each lag costs a parameter, which shrinks n minus k, the spare data the test needs."
+    ],
+    [
+     904.669,
+     906.973,
+     "A real lead can go undetected."
+    ],
+    [
+     907.253,
+     909.983,
+     "That's a false negative, the opposite risk."
+    ]
+   ],
+   "end": 909.983
+  },
+  {
+   "start": 911.283,
+   "sents": [
+    [
+     911.283,
+     913.523,
+     "An illustrative research morning."
+    ],
+    [
+     913.803,
+     919.414,
+     "A colleague shows you a cross-correlation peak at lag plus two, between two commodity currencies."
+    ],
+    [
+     919.694,
+     923.641,
+     "He wants to trade it from tomorrow: buy the follower when the leader rises."
+    ],
+    [
+     923.921,
+     925.393,
+     "What do you do first?"
+    ],
+    [
+     925.673,
+     927.294,
+     "Pause and decide."
+    ]
+   ],
+   "end": 927.294,
+   "ask": {
+    "q": "Trade it, test levels, the full procedure, or a one-way test?",
+    "at": 927.294,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 936.044,
+   "sents": [
+    [
+     936.044,
+     936.961,
+     "Not A."
+    ],
+    [
+     937.241,
+     941.423,
+     "A raw cross-correlation doesn't control for the follower's own momentum."
+    ]
+   ],
+   "end": 941.423
+  },
+  {
+   "start": 942.173,
+   "sents": [
+    [
+     942.173,
+     943.218,
+     "Not B."
+    ],
+    [
+     943.498,
+     948.895,
+     "That's two mistakes at once: trending levels, and searching lag orders for the smallest p-value."
+    ],
+    [
+     949.175,
+     951.949,
+     "Either can manufacture a result from nothing."
+    ]
+   ],
+   "end": 951.949
+  },
+  {
+   "start": 952.699,
+   "sents": [
+    [
+     952.699,
+     954.021,
+     "D is close."
+    ],
+    [
+     954.301,
+     958.696,
+     "The core test is right, but it skips the reverse direction and the timing check."
+    ]
+   ],
+   "end": 958.696
+  },
+  {
+   "start": 959.446,
+   "sents": [
+    [
+     959.446,
+     961.003,
+     "C is the answer."
+    ],
+    [
+     961.283,
+     970.201,
+     "It credits the leader only if its past helps after the follower's own past is in, it allows feedback either way, and the timing check rules out a stale close."
+    ]
+   ],
+   "end": 970.201
+  },
+  {
+   "start": 970.951,
+   "sents": [
+    [
+     970.951,
+     976.22,
+     "The point: a cross-correlation peak is a reason to run the test, not a reason to trade."
+    ],
+    [
+     976.5,
+     980.34,
+     "Even a clean result only says the leader's past helps forecast."
+    ]
+   ],
+   "end": 980.34
+  },
+  {
+   "start": 981.64,
+   "sents": [
+    [
+     981.64,
+     983.133,
+     "Now our own desk."
+    ],
+    [
+     983.413,
+     987.467,
+     "The lesson says no Granger test exists anywhere in this repo."
+    ],
+    [
+     987.747,
+     992.397,
+     "Our research ledger says one has been run, so that part of the lesson is out of date."
+    ],
+    [
+     992.677,
+     996.709,
+     "The everyday desk tools are still the simpler cross-correlation kind."
+    ]
+   ],
+   "end": 996.709
+  },
+  {
+   "start": 997.459,
+   "sents": [
+    [
+     997.459,
+     1003.155,
+     "First, the US minus Europe short-rate gap against the Nasdaq, from one-minute to daily bars."
+    ],
+    [
+     1003.435,
+     1011.414,
+     "A Granger test from one rate pair to the Nasdaq looked significant in the first half of the data, with a p-value of 0.028."
+    ],
+    [
+     1011.694,
+     1014.659,
+     "In the second half it was 0.92, gone."
+    ]
+   ],
+   "end": 1014.659
+  },
+  {
+   "start": 1015.409,
+   "sents": [
+    [
+     1015.409,
+     1020.487,
+     "The other way, Nasdaq to rates, was significant at one to five minutes in both halves."
+    ],
+    [
+     1020.767,
+     1024.479,
+     "But the size was a fraction of a tick, gone within fifteen minutes."
+    ],
+    [
+     1024.759,
+     1027.127,
+     "Leads of seconds haven't been tested."
+    ]
+   ],
+   "end": 1027.127
+  },
+  {
+   "start": 1027.877,
+   "sents": [
+    [
+     1027.877,
+     1035.194,
+     "Second, the German minus US ten-year spread against euro dollar, hourly, 2012 to 2026."
+    ],
+    [
+     1035.474,
+     1039.421,
+     "A strong same-hour link, about −0.3, every year."
+    ],
+    [
+     1039.701,
+     1042.517,
+     "One hour or more ahead, nothing beyond chance."
+    ]
+   ],
+   "end": 1042.517
+  },
+  {
+   "start": 1043.267,
+   "sents": [
+    [
+     1043.267,
+     1050.328,
+     "Third, a wide search: yield spreads and rate futures against thirty-four markets, in five framings, each with a placebo."
+    ],
+    [
+     1050.608,
+     1052.933,
+     "Zero results survived correction."
+    ]
+   ],
+   "end": 1052.933
+  },
+  {
+   "start": 1053.683,
+   "sents": [
+    [
+     1053.683,
+     1057.246,
+     "So here, a rate spread explains a move in the same hour."
+    ],
+    [
+     1057.526,
+     1059.574,
+     "It hasn't been shown to announce one."
+    ],
+    [
+     1059.854,
+     1061.987,
+     "That's description, not advice."
+    ]
+   ],
+   "end": 1061.987
+  },
+  {
+   "start": 1063.287,
+   "sents": [
+    [
+     1063.287,
+     1064.503,
+     "Let's recap."
+    ],
+    [
+     1064.783,
+     1072.357,
+     "Granger causality means one narrow thing: X's past improves the forecast of Y after Y's own past has had its say."
+    ],
+    [
+     1072.637,
+     1075.005,
+     "It's forecasting power, not cause."
+    ]
+   ],
+   "end": 1075.005
+  },
+  {
+   "start": 1075.755,
+   "sents": [
+    [
+     1075.755,
+     1081.6,
+     "The test is a nested F-test: the error drop per added weight, against the noise per spare data point."
+    ],
+    [
+     1081.88,
+     1089.112,
+     "In the toy example, F was about 38.65, far past the 1% cut-off of 10.56."
+    ]
+   ],
+   "end": 1089.112
+  },
+  {
+   "start": 1089.862,
+   "sents": [
+    [
+     1089.862,
+     1092.209,
+     "And the checks: returns, not levels."
+    ],
+    [
+     1092.489,
+     1094.238,
+     "Lags chosen first."
+    ],
+    [
+     1094.518,
+     1096.011,
+     "Both directions."
+    ],
+    [
+     1096.291,
+     1097.614,
+     "Check the clocks."
+    ],
+    [
+     1097.894,
+     1101.499,
+     "On this desk, the rate-spread leads tested so far weren't found."
+    ]
+   ],
+   "end": 1101.499
+  },
+  {
+   "start": 1102.249,
+   "sents": [
+    [
+     1102.249,
+     1106.537,
+     "The full lesson has a live calculator, three practice rounds and the drill."
+    ],
+    [
+     1106.817,
+     1108.247,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1108.247
+  }
+ ]
+}

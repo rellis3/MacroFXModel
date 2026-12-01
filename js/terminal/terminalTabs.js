@@ -67,7 +67,7 @@ import * as CbPricing from './cbPricingCore.js';
 import { flagRetired } from '../riskFlagStripCore.js';
 import { mountFx as mountFxMatrix } from './fxMatrixView.js';
 import { boardById as paperBoardById } from './paperBoardsView.js';
-import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
+import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, fillStrengthSummaries, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
 import * as VCV from './volClockView.js';
 import { fedPathYields, chainLine as fedPathChainLine } from '../fedPathYieldsCore.js';
 import * as ML from './mapLayers.js';
@@ -941,7 +941,14 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
     for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OG.shows(g, id) ? '' : 'none'; }
     const note = el('opt-grp-note'); if (note) note.textContent = g === 'fx' ? 'FX and commodity options: risk reversals, the option lines, the terrain and path of the market you pick, calls against puts and dealer hedging. The S&P, Nasdaq, Dow and Russell boards (gamma terrain, the IV smile, the VIX) are under Equity index options.' : 'Equity index options: gamma and open interest for the S&P 500, Nasdaq 100, Dow and Russell 2000, the IV smile from the Cboe index chains, dealer hedging and the VIX fear gauge.';
     markets = OG.marketsFor(g, allMarkets); T.optMkt = OG.pickMarket(g, allMarkets, T.optMkt); fillSel();
-    drawTables();
+    drawTables(); drawSkew();
+  };
+  // the skew board keeps the open sub-section's rows too: FX and commodities under FX, the Nasdaq and S&P under Equity index (OG.skewFor)
+  const drawSkew = () => {
+    const skb = el('opt-skew'); if (!skb || typeof E === 'undefined' || !E) return;
+    E['options-skew'] ??= sk;
+    const s = OG.skewFor(T.optGroup, E['options-skew'], r => OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair));
+    skb.innerHTML = s?.ok && !s.rows.length ? `<div class="card muted">No options skew for ${T.optGroup === 'index' ? 'the equity indices' : 'FX or commodities'} in the latest pull.</div>` : globalThis.skewHtml?.(s) ?? '';
   };
   if (!root.dataset.grpBound) {
     root.dataset.grpBound = '1';
@@ -950,7 +957,6 @@ ${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note"
   }
   T.optRedraw = () => { showGroup(); drawMarket(); };
   showGroup();
-  const skb = el('opt-skew'); if (skb && typeof E !== 'undefined' && E) { E['options-skew'] ??= sk; skb.innerHTML = globalThis.skewHtml?.() ?? ''; }
   const vx = el('opt-vix'); if (vx) vx.innerHTML = OPV.vixHtml(hist) || '<div class="card muted">No VIX series.</div>';
   const drawPath = async (inst, anchor = T.optAnchor ?? 'gammaCentre') => {
     const box = el('opt-path'); if (!box) return;
@@ -1013,11 +1019,11 @@ async function renderNews() {
   const root = el('news'); if (!root) return;
   if (!root.dataset.built) {
     root.dataset.built = '1';
-    root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">News</span><h2 style="flex-basis:100%">The wire</h2><span class="r"><span class="muted" id="nt-upd"></span><button class="btn" data-newsch style="padding:3px 8px" title="Send these headlines to a Telegram channel">Share channel</button> <button class="btn" data-newsrec style="padding:3px 8px">Track record</button></span></div>
+    root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">News</span><h2 style="flex-basis:100%">The wire</h2><span class="r"><span class="muted" id="nt-upd"></span><button class="btn" data-tgfeeds style="padding:3px 8px" title="Turn each kind of Telegram message from the bot on or off">Telegram feeds</button> <button class="btn" data-newsch style="padding:3px 8px" title="Send these headlines to a Telegram channel">Share channel</button> <button class="btn" data-newsrec style="padding:3px 8px">Track record</button></span></div>
 <div id="nt-top"></div><div id="nt-f"></div><div id="nt-saved" data-surface="panel.news.saved"></div><div id="nt-n" class="muted" style="margin-bottom:4px"></div><div id="nt-list">${loading('the wire')}</div>
 <p class="tt-note">Headlines from the last 72 hours, read by the news analyst. Arrows are the first move a headline implies (two arrows: a strong push); markets show base minus quote and whether that supports or goes against today's card. The reaction is the move 5 and 30 minutes later, once known. Context, never a signal.</p></div>`;
     root.querySelector('[data-newsrec]').onclick = () => globalThis.newsRecord?.();
-    root.querySelector('[data-newsch]').onclick = () => NCV.mount({ open: openModal }).show();   // the shared Telegram channel settings (js/terminal/newsChannelView.js)
+    root.querySelector('[data-newsch]').onclick = () => NCV.mount({ open: openModal }).show(); root.querySelector('[data-tgfeeds]').onclick = () => globalThis.deskTelegram?.open();   // the shared Telegram channel settings (js/terminal/newsChannelView.js)
     globalThis.deskNewsSavedMount?.(el('nt-saved'));   // the saved-searches bar (preview feature; js/terminal/newsSearchView.js)
     const f = el('nt-f');
     f.addEventListener('click', e => {
@@ -1120,6 +1126,8 @@ globalThis.overviewMoreHtml = overviewMoreHtml;                   // the Overvie
 globalThis.liveLayerMount = getAnalyst => { try { mountLive(getJson, getAnalyst); } catch (e) { console.warn('live layer', e); } };   // intraday overlay + the price read (js/terminal/liveLayerView.js)
 globalThis.liveEmCell = liveEmCell; globalThis.liveWiderChip = liveWiderChip;
 globalThis.ccyStrengthMount = () => { try { mountOverview(getJson); } catch (e) { console.warn('ccy strength', e); } };
+globalThis.ccyStrengthSummary = () => { try { fillStrengthSummaries(getJson); } catch (e) { console.warn('ccy strength summary', e); } };   // the Assets tab's one line + link ([data-cs-sum])
+globalThis.ccyStrengthSummary();   // a slot the page drew before this module loaded
 // the Currencies tab's strength board: "who has out-run whom" under the live board (js/terminal/fxMatrixView.js); one mount at a time, the old one is stopped
 let FXM = null;
 globalThis.ccyMatrixMount = host => { try { FXM?.destroy?.(); FXM = null; if (host) FXM = mountFxMatrix(host, { fetchJson: getJson, win: window, doc: document, go: () => false }, { matrixOnly: true }); } catch (e) { console.warn('ccy matrix', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)

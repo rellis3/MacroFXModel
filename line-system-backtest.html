@@ -67,8 +67,14 @@ svg text{font:11px var(--mono);fill:var(--text2)}
     <h2>Settings</h2>
     <div class="ctl" id="instrBox"></div>
     <div class="ctl">
-      <label>Entry rules <select id="entry"></select></label>
-      <label title="Layer under test (gold-line-vwap-stretch-filter): skip a fill when it is less than 2 sigma_v from VWAP"><input type="checkbox" id="vwapF"> VWAP filter: only fade 2σ+ from VWAP</label>
+      <label title="How finely the fills are checked">Fills <select id="gFill"></select></label>
+      <label>Stop <select id="gStop"></select></label>
+      <label>Target <select id="gTarget"></select></label>
+      <label title="Daily bias layer: bias engine (macro score incl. COT), issued 00:00 London"><input type="checkbox" id="gBias"> Daily bias filter</label>
+      <label title="Skip a fill when it is less than 2 sigma_v from VWAP"><input type="checkbox" id="vwapF"> VWAP filter: only fade 2σ+ from VWAP</label>
+    </div>
+    <div class="ctl">
+      <span id="comboNote" class="note"></span>
       <label>Sample <select id="sample"><option value="OOS">Out of sample (2023 → Aug 2026)</option><option value="IS">In sample (2021–22)</option><option value="ALL">All (2021 → Aug 2026)</option></select></label>
       <label>Costs <select id="costx"><option value="1">As tested (×1)</option><option value="0">None (×0)</option><option value="2">Double (×2)</option><option value="3">Triple (×3)</option></select></label>
       <label>Account <input type="number" id="acct" value="100000" step="10000" min="1000"></label>
@@ -179,13 +185,14 @@ svg text{font:11px var(--mono);fill:var(--text2)}
 // Instrument registry: one row per instrument in the book. Add an instrument by exporting it with
 // scripts/gold-line-system-base/export_backtest.py <SYM> and adding a row here (with its own banked verdict).
 const INSTR = [
-  { sym: 'GOLD', label: 'Gold (GC)', dir: 'analysis/output/line-system-backtest/GOLD', results: 'analysis/output/gold-line-system-jordan/results.json', arm: 'S2', rules: 'analysis/output/gold-line-system-jordan/entry_rules.json', layer: 'analysis/output/gold-line-vwap-stretch-filter/results.json', on: true, status: 'UNDERPOWERED' },
+  { sym: 'GOLD', label: 'Gold (GC)', dir: 'analysis/output/line-system-backtest/GOLD', results: 'analysis/output/gold-line-system-jordan/results.json', arm: 'S2', rules: 'analysis/output/gold-line-system-jordan/entry_rules.json', layer: 'analysis/output/gold-line-vwap-stretch-filter/results.json', tick: 'analysis/output/line-system-tick-3mkt/results_GOLD.json', on: true, status: 'NULL on tick fills' },
 ];
-const NOT_IN_BOOK = 'NQ and EURUSD are not in the book (the 18-line version failed on both); they would need their own run on these 8 lines.';
+const NOT_IN_BOOK = 'NQ and EURUSD join when their tick-fill runs finish (line-system-tick-3mkt, running).';
+const comboKey = () => ['g', $('gFill').value, $('gStop').value, $('gTarget').value, $('gBias').checked ? 'b1' : 'b0', $('vwapF').checked ? 'f1' : 'f0'].join('_');
 const TIERS = ['P75', 'P90'], FAMS = ['HL up', 'HL down', 'Close+', 'Close-'];
 const LINE_NAME = { OH: 'OH (forecast high)', OL: 'OL (forecast low)', 'Close+': 'Close+', 'Close-': 'Close−', 'HL up': 'HL projection up', 'HL down': 'HL projection down' };
 const $ = id => document.getElementById(id);
-const D = { meta: {}, trades: [], res: {}, rules: {}, layer: {}, candles: {} };
+const D = { meta: {}, trades: [], res: {}, rules: {}, layer: {}, tick: {}, candles: {} };
 const st = { eq: 'R', tiers: new Set(TIERS), fams: new Set(FAMS), sel: null, page: 0, sort: { k: 'date', d: 1 }, list: [] };
 const f = (v, d = 2) => v == null || !isFinite(v) ? '–' : (+v).toFixed(d);
 const fs = (v, d = 2) => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : '') + (+v).toFixed(d);
@@ -201,17 +208,19 @@ async function init() {
   $('tierBox').innerHTML = TIERS.map(t => `<button class="on" data-tier="${t}">${t}</button>`).join(' ');
   $('famBox').innerHTML = FAMS.map(t => `<button class="on" data-fam="${t}">${t === 'Close-' ? 'Close−' : t}</button>`).join(' ');
   for (const i of INSTR) {
-    const [m, r, ru, la] = await Promise.all([getJSON(i.dir + '/meta.json'), getJSON(i.results).catch(() => null), getJSON(i.rules).catch(() => null), getJSON(i.layer).catch(() => null)]);
-    D.meta[i.sym] = m; D.res[i.sym] = r; D.rules[i.sym] = ru; D.layer[i.sym] = la;
+    const [m, r, ru, la, tk] = await Promise.all([getJSON(i.dir + '/meta.json'), i.results ? getJSON(i.results).catch(() => null) : null, i.rules ? getJSON(i.rules).catch(() => null) : null, i.layer ? getJSON(i.layer).catch(() => null) : null, i.tick ? getJSON(i.tick).catch(() => null) : null]);
+    D.meta[i.sym] = m; D.res[i.sym] = r; D.rules[i.sym] = ru; D.layer[i.sym] = la; D.tick[i.sym] = tk;
   }
-  const m0 = D.meta[INSTR[0].sym];
-  $('entry').innerHTML = Object.entries(m0.variants).map(([k, l]) => `<option value="${k}" ${k === m0.primary ? 'selected' : ''}>${l}</option>`).join('');
+  const m0 = D.meta[INSTR[0].sym], g = m0.grid, def = m0.default.split('_').slice(1);
+  [['gFill', 'fill', 0], ['gStop', 'stop', 1], ['gTarget', 'target', 2]].forEach(([id, dim, n]) => { $(id).innerHTML = g[dim].map(([k, l]) => `<option value="${k}" ${k === def[n] ? 'selected' : ''}>${l}</option>`).join(''); });
+  $('gBias').checked = def[3] === 'b1'; $('vwapF').checked = def[4] === 'f1';
   $('fMonth').innerHTML += Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]}</option>`).join('');
   wire(); renderHow(); await loadTrades();
 }
 async function loadTrades() {
-  const v = $('entry').value + ($('vwapF').checked ? '__vwap2' : ''); D.trades = [];
+  const v = comboKey(); D.trades = [];
   for (const i of INSTR) {
+    if (!D.meta[i.sym].grid) continue;
     const t = await getJSON(`${i.dir}/${v}/trades.json`);
     for (const x of t) { x.sym = i.sym; x.dow = new Date(x.date + 'T12:00:00Z').getUTCDay(); x.hr = +x.fill.slice(0, 2); x.mon = x.date.slice(0, 7); D.trades.push(x); }
   }
@@ -225,8 +234,7 @@ async function loadTrades() {
 
 function wire() {
   ['sample', 'costx', 'acct', 'riskPct', 'sizing', 'side'].forEach(id => $(id).addEventListener('change', render));
-  $('entry').addEventListener('change', loadTrades);
-  $('vwapF').addEventListener('change', loadTrades);
+  ['gFill', 'gStop', 'gTarget', 'gBias', 'vwapF'].forEach(id => $(id).addEventListener('change', loadTrades));
   document.querySelectorAll('[data-sym]').forEach(c => c.addEventListener('change', () => { INSTR.find(i => i.sym === c.dataset.sym).on = c.checked; render(); }));
   document.querySelectorAll('[data-tier]').forEach(b => b.onclick = () => { tog(st.tiers, b.dataset.tier, b); render(); });
   document.querySelectorAll('[data-fam]').forEach(b => b.onclick = () => { tog(st.fams, b.dataset.fam, b); render(); });
@@ -334,15 +342,17 @@ function render() {
 function costText() { return INSTR.filter(i => i.on).map(i => { const c = D.meta[i.sym].costs; return `${i.sym}: ${c.slip_in} in, ${c.slip_out} out on non-target exits, ${c.commission} commission (price units)`; }).join('; '); }
 
 function renderVerdict() {
-  const parts = INSTR.map(i => {
-    const p = D.res[i.sym]?.primary?.[i.arm]; if (!p) return '';
-    return `<p><b>${i.label}: ${p.verdict}.</b> Out of sample (2023 → Aug 2026) <b>${fs(p.OOS_R, 3)}R a trade</b> [90% CI ${fs(p.OOS_lo, 3)}, ${fs(p.OOS_hi, 3)}], ${p.OOS_n.toLocaleString()} trades, ${fs(p.OOS_totR, 0)}R; <b>without the best 1% of trades ${fs(p.OOS_tot_wo_top1, 0)}R</b>. Fake lines (100 shuffles) average ${fs(p.pl1_mean, 3)} (95th percentile ${fs(p.pl1_p95, 3)}); the real lines beat ${f(100 * p.pl1_rank, 0)}% of them; one-sided p ${f(p.p_one_sided, 3)}. <b>In sample (2021–22) ${fs(p.IS_R, 3)}R</b>: negative, which is the gate it fails.</p>`;
-  }).join('');
-  const v = $('entry').value, ru = D.rules[INSTR[0].sym]?.variants?.[v];
-  const vline = ru ? `<p><b>Entry rules shown: ${D.meta[INSTR[0].sym].variants[v]}.</b> ${v === D.meta[INSTR[0].sym].primary ? 'This is the tested system (the verdict above).' : 'A descriptive switch (prereg A1), no verdict of its own:'} out of sample ${fs(ru.OOS_R, 3)}R [${fs(ru.OOS_lo, 3)}, ${fs(ru.OOS_hi, 3)}], ${ru.OOS_n} trades, ${fs(ru.OOS_totR, 0)}R, without the best 1% ${fs(ru.OOS_tot_wo_top1, 0)}R; in sample ${fs(ru.IS_R, 3)}R; fake lines ${fs(ru.pl1_mean, 3)} (real beats ${f(100 * ru.pl1_rank, 0)}%).</p>` : '';
-  const la = $('vwapF').checked ? D.layer[INSTR[0].sym]?.rules?.[v]?.['z2.0'] : null, lb = la ? D.layer[INSTR[0].sym].rules[v].base.stats : null;
-  const lline = la ? `<p><b>VWAP filter ON</b> (layer under test, prereg <a href="forge/GOLD_LINE_VWAP_STRETCH_FILTER_PREREG.md">GOLD_LINE_VWAP_STRETCH_FILTER_PREREG.md</a>): fills less than 2σ from VWAP are skipped (${f(100 * la.oos_skip_share, 0)}% of fills out of sample). Out of sample ${fs(la.stats.OOS.mean, 3)}R a trade (without the filter ${fs(lb.OOS.mean, 3)}), ${fs(la.stats.OOS.tot, 0)}R; in sample ${fs(la.stats.IS.mean, 3)} (without ${fs(lb.IS.mean, 3)}). Against skipping the same share at random: improvement ${fs(la.improve, 3)} vs placebo 95th percentile ${fs(la.placebo_p95, 3)}. ${la.verdict === 'descriptive' ? 'Descriptive for this entry setting.' : 'Verdict on 2021–26: <b>' + la.verdict + '</b> (found on this data, so it is confirmed only on the held-back data or forward).'}</p>` : '';
-  $('verdict').innerHTML = `<p class="warn" style="font-size:14px;border:2px solid var(--amber);padding:10px;border-radius:6px"><b>Lookahead warning (2026-11-28): these numbers are a best case.</b> In the minute price pokes the line, the backtest only fills when that minute closes back inside. That uses the close, which a live trader doesn't have yet, so the losing same-minute retouches are dropped. Honest fills, 2023 → Aug 2026: <b>about −0.03 to +0.10R a trade</b> (with the VWAP filter −0.02 to +0.14R) instead of +0.30R, and 2021–22 is negative in every version. Treat the system as <b>unproven</b> until tick data settles it.</p><h2>What this is</h2><p>The gold line system on <b>Jordan's 8 shadow lines</b> (HL projection up / down, Close+, Close−, at P75 and P90) → <b>Jordan's gold entry</b> (arm then retest) → <b>target VWAP ± 0.5σ</b> fixed at the fill → <b>rolling-MAE stop</b> (3 months per line). Every trade 2021 → 21 Aug 2026, with the standard backtest read-outs. More instruments join the book once each has its own result.</p>${parts}${vline}${lline}<p class="warn">Read it carefully: 2023–26 is strong and well above fake lines, but 2021–22 lost (shorts at Close+ and HL up lost then; longs made money). The 2023–26 period was partly seen when this line set was picked, so the clean test is the held-back data after 21 Aug 2026, used once at the end. <b>Most of the profit comes from same-candle fills</b> (poke and retouch inside one minute: +0.64R a trade, +210R of the +226R out of sample). The sim only takes those when the minute closes back through the line, which it can't know at the moment of the fill, so it favours them. With the same-candle retouch ignored (Entry rules menu), out of sample falls to +0.03R. A tick-data check of the retouch decides whether the edge is real.</p>`;
+  const v = comboKey(), c = v.split('_').slice(1), m0 = D.meta[INSTR[0].sym];
+  const lab = (dim, k) => (m0.grid[dim].find(x => x[0] === k) || [k, k])[1];
+  const vr = INSTR.map(i => [i, D.meta[i.sym].verdicts?.[v], D.meta[i.sym].summary?.[v]]);
+  const comboLine = vr.map(([i, ve, su]) => `<p><b>${i.label}, these settings:</b> ${ve ? `pre-registered in <b>${ve.study}</b> (${ve.note}) → verdict <b>${ve.verdict}</b>.` : '<b>descriptive only</b>: this combination was not pre-registered, so it has no verdict (any edge you find by clicking through settings is a lead at best).'} ${su ? `2021–22 ${fs(su.IS_R, 3)}R a trade (n ${su.IS_n}); 2023 → Aug 2026 ${fs(su.OOS_R, 3)}R (n ${su.OOS_n})${su.tick_cov != null ? `; ${f(su.tick_cov, 1)}% of trades fully on real ticks` : ''}.` : ''}</p>`).join('');
+  const settings = `<p class="note">Fills: ${lab('fill', c[0])} · Stop: ${lab('stop', c[1])} · Target: ${lab('target', c[2])} · Daily bias: ${c[3] === 'b1' ? 'on' : 'off'} · VWAP filter: ${c[4] === 'f1' ? 'on' : 'off'}</p>`;
+  const ARM_NAME = { base: 'no layer', B: '+ daily bias', P: '+ prev-day POC target', BP: '+ bias + POC', base_3m: '3-month stop' };
+  const cellRow = (sym, a, cc) => `<tr><td>${INSTR.find(i => i.sym === sym).label}</td><td>${ARM_NAME[a] || a}</td>${td(cc.IS_R, 3)}<td>${cc.IS_n}</td>${td(cc.OOS_R, 3)}<td>${cc.OOS_ci ? fs(cc.OOS_ci[0], 3) + ', ' + fs(cc.OOS_ci[1], 3) : '–'}</td><td>${cc.OOS_n}</td>${td(cc.OOS_wo_top1, 0)}<td>${cc.fake_p95 != null ? fs(cc.fake_p95, 3) : '–'}</td><td>${cc.verdict ? '<b>' + cc.verdict + '</b>' : 'descriptive'}</td></tr>`;
+  const tk = INSTR.filter(i => D.tick[i.sym]).flatMap(i => Object.entries(D.tick[i.sym].cells).map(([a, cc]) => cellRow(i.sym, a, cc))).join('');
+  const tline = tk ? `<h3>Pre-registered tick-fill test (line-system-tick-3mkt, 2026-11-30)</h3><p>Fills on tick data, 2-month stop (3-month shown as a descriptive row). Pass needs: 2023–26 above 0 with its 90% range above 0, still positive without the best 1% of trades, above the 95th percentile of fake lines, and 2021–22 not negative; a layer must also beat the no-layer version. Prereg <a href="forge/LINE_SYSTEM_TICK_3MKT_PREREG.md">LINE_SYSTEM_TICK_3MKT_PREREG.md</a>.</p><div class="scroll"><table><tr><th>Market</th><th>Version</th><th>2021–22 R/trade</th><th>n</th><th>2023 → Aug 2026 R/trade</th><th>90% range</th><th>n</th><th>w/o best 1%</th><th>fake lines p95</th><th>Verdict</th></tr>${tk}</table></div>` : '';
+  const warn = c[0] === 'm1c' ? `<p class="warn" style="font-size:14px;border:2px solid var(--amber);padding:10px;border-radius:6px"><b>Lookahead: these fills are a best case.</b> In the minute price pokes the line, this setting fills only when that minute closes back inside, which a live trader doesn't know yet, so losing same-minute retouches are dropped. Switch Fills to "Tick" for the honest version.</p>` : c[0] === 'm1i' ? `<p class="warn">M1 with the same-minute retouch ignored: no lookahead, but it also throws away real same-minute fills. The honest version is Tick.</p>` : '';
+  $('verdict').innerHTML = `${warn}<h2>What this is</h2><p>The line system on <b>Jordan's 8 shadow lines</b> (HL projection up / down, Close+, Close−, at P75 and P90) → <b>Jordan's entry</b> (poke 10% of the stop through the line arms a stop order at the line; fill on the retest; cancel at 1.2× stop; chase outward) → target → <b>rolling-MAE stop</b> per line. Every trade 2021 → 21 Aug 2026 (lockbox untouched). Pick how finely fills are checked and the trading rules separately above.</p>${settings}${comboLine}${tline}<p class="note">VWAP check (2026-11-30): the session VWAP used for targets is built from completed minutes only (the value at a minute excludes that minute's own bar), so the target uses no future data. An earlier note here said otherwise; that was wrong.</p>`;
 }
 function renderHow() {
   const m = D.meta.GOLD;
@@ -352,7 +362,8 @@ function renderHow() {
     `<b>Data:</b> NT8 GC futures M1, 00:00–22:00 London; shadow-line widths walk forward (no lookahead). In sample 2021–22, out of sample 2023 → ${m.end}. The lockbox after 21 Aug 2026 is untouched.`,
     `<b>Sizing:</b> R = net result ÷ that trade's own stop distance (the rolling-MAE stop, so the risk unit varies by trade). Account % = R × the risk % set above. "1 contract" uses the point value (GC $100 a point) with no scaling. Fractional contracts are allowed in the % modes.`,
     `<b>Daily Sharpe</b> uses every weekday in the span, with days without a trade counted as 0.`,
-    `<b>Sources:</b> <a href="${m.prereg}">prereg</a> · <a href="${m.results}">results</a> · export script <code>scripts/gold-line-system-base/export_backtest.py</code>.`,
+    `<b>Sources:</b> <a href="${m.prereg}">prereg</a> · <a href="${m.results}">results</a> · export script <code>scripts/line-system-tick-3mkt/export_grid.py</code> (every combination of the settings).`,
+    `<b>Tick fills:</b> inside each futures minute the Dukascopy tick path (spot gold / Nasdaq-100 CFD / EUR/USD mid) is mapped onto that minute's low–high, futures open first and close last. A poke and a retouch count only in the order they happened. Minutes without ticks fall back to O-L-H-C; each trade records whether all its minutes had ticks.`,
   ].map(x => `<li>${x}</li>`).join('');
 }
 

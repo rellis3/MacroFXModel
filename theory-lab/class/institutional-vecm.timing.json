@@ -1,0 +1,1964 @@
+{
+ "slug": "institutional-vecm",
+ "hash": "acd15282",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1129.794,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.995,
+     "In the cointegration class, we met a drunk walking home with her dog on a leash."
+    ],
+    [
+     7.275,
+     9.451,
+     "Each of them wanders at random."
+    ],
+    [
+     9.731,
+     12.291,
+     "But the leash stops them drifting far apart."
+    ]
+   ],
+   "end": 12.291
+  },
+  {
+   "start": 13.041,
+   "sents": [
+    [
+     13.041,
+     15.899,
+     "That leash is the spread between two prices."
+    ],
+    [
+     16.179,
+     20.233,
+     "Cointegration proved the leash exists: the spread always comes home."
+    ]
+   ],
+   "end": 20.233
+  },
+  {
+   "start": 20.983,
+   "sents": [
+    [
+     20.983,
+     23.244,
+     "But it never asked a simple question."
+    ],
+    [
+     23.524,
+     25.892,
+     "When the leash goes tight, who gets pulled?"
+    ],
+    [
+     26.172,
+     28.135,
+     "Does the drunk get yanked back?"
+    ],
+    [
+     28.415,
+     30.271,
+     "Does the dog trot forward?"
+    ],
+    [
+     30.551,
+     32.108,
+     "Or a bit of both?"
+    ]
+   ],
+   "end": 32.108
+  },
+  {
+   "start": 32.858,
+   "sents": [
+    [
+     32.858,
+     37.039,
+     "A vector error correction model, a VECM for short, answers that."
+    ],
+    [
+     37.319,
+     40.562,
+     "It gives each side a number: how hard it gets pulled back."
+    ],
+    [
+     40.842,
+     42.57,
+     "That's this whole class."
+    ]
+   ],
+   "end": 42.57
+  },
+  {
+   "start": 43.87,
+   "sents": [
+    [
+     43.87,
+     46.281,
+     "Cointegration is a static statement."
+    ],
+    [
+     46.561,
+     52.107,
+     "This particular mix of the two prices is stationary: it has a home level it keeps returning to."
+    ]
+   ],
+   "end": 52.107
+  },
+  {
+   "start": 52.857,
+   "sents": [
+    [
+     52.857,
+     55.695,
+     "A VECM is a dynamic statement."
+    ],
+    [
+     55.975,
+     61.671,
+     "It's a regression for how each price's next move depends on how far the pair sits from home right now."
+    ]
+   ],
+   "end": 61.671
+  },
+  {
+   "start": 62.421,
+   "sents": [
+    [
+     62.421,
+     65.215,
+     "A spread that's too wide can close three ways."
+    ],
+    [
+     65.495,
+     67.351,
+     "The first price falls back."
+    ],
+    [
+     67.631,
+     69.978,
+     "The second price rises to meet it."
+    ],
+    [
+     70.258,
+     71.666,
+     "Or some of each."
+    ]
+   ],
+   "end": 71.666
+  },
+  {
+   "start": 72.416,
+   "sents": [
+    [
+     72.416,
+     75.531,
+     "A plain z-score trade on the spread doesn't care which."
+    ],
+    [
+     75.811,
+     79.181,
+     "A VECM tells you, with a number for each price."
+    ],
+    [
+     79.461,
+     83.771,
+     "And that number is a first handle on which price leads and which one follows."
+    ]
+   ],
+   "end": 83.771
+  },
+  {
+   "start": 85.071,
+   "sents": [
+    [
+     85.071,
+     87.631,
+     "Lots of prices are tied together like this."
+    ],
+    [
+     87.911,
+     89.532,
+     "Futures and spot."
+    ],
+    [
+     89.812,
+     92.543,
+     "A fund and the basket of shares inside it."
+    ],
+    [
+     92.823,
+     94.913,
+     "Two points on a yield curve."
+    ]
+   ],
+   "end": 94.913
+  },
+  {
+   "start": 95.663,
+   "sents": [
+    [
+     95.663,
+     97.669,
+     "Each one wanders on its own."
+    ],
+    [
+     97.949,
+     101.298,
+     "So you might look only at changes, to make them stationary."
+    ],
+    [
+     101.578,
+     106.741,
+     "But that throws away exactly the long-run tie a relative-value trader cares about."
+    ]
+   ],
+   "end": 106.741
+  },
+  {
+   "start": 107.491,
+   "sents": [
+    [
+     107.491,
+     115.021,
+     "In 1987, Robert Engle and Clive Granger showed that cointegrated prices always have an error-correction form."
+    ],
+    [
+     115.301,
+     123.088,
+     "Søren Johansen extended it to systems of several prices, in 1988 and 1991."
+    ]
+   ],
+   "end": 123.088
+  },
+  {
+   "start": 123.838,
+   "sents": [
+    [
+     123.838,
+     127.635,
+     "Engle and Granger shared the 2003 Nobel prize."
+    ],
+    [
+     127.915,
+     136.065,
+     "And in 1995, Joel Hasbrouck built his information share on a VECM of one asset trading in several places."
+    ],
+    [
+     136.345,
+     138.051,
+     "That has its own class."
+    ]
+   ],
+   "end": 138.051
+  },
+  {
+   "start": 139.351,
+   "sents": [
+    [
+     139.351,
+     140.951,
+     "Let's name the pieces."
+    ],
+    [
+     141.231,
+     143.599,
+     "Y and X are the two prices."
+    ],
+    [
+     143.879,
+     150.898,
+     "In our example, Y will be AUD/USD, the Australian dollar, and X will be NZD/USD, the New Zealand dollar."
+    ]
+   ],
+   "end": 150.898
+  },
+  {
+   "start": 151.648,
+   "sents": [
+    [
+     151.648,
+     156.256,
+     "Beta is the hedge ratio: how many units of X match one unit of Y."
+    ],
+    [
+     156.536,
+     160.76,
+     "The cointegration test already estimated it, so here it's an input."
+    ]
+   ],
+   "end": 160.76
+  },
+  {
+   "start": 161.51,
+   "sents": [
+    [
+     161.51,
+     163.323,
+     "c is the intercept."
+    ],
+    [
+     163.603,
+     166.142,
+     "The cointegration lesson called it alpha."
+    ],
+    [
+     166.422,
+     171.179,
+     "We rename it c, only to free up the word alpha for the two new numbers in this class."
+    ]
+   ],
+   "end": 171.179
+  },
+  {
+   "start": 171.929,
+   "sents": [
+    [
+     171.929,
+     174.639,
+     "And the triangle, delta, just means change."
+    ],
+    [
+     174.919,
+     178.716,
+     "Delta Y is this period's Y minus last period's Y."
+    ]
+   ],
+   "end": 178.716
+  },
+  {
+   "start": 180.016,
+   "sents": [
+    [
+     180.016,
+     182.128,
+     "Here's the first piece of the model."
+    ],
+    [
+     182.408,
+     186.525,
+     "Take last period's spread: Y, minus beta times X, minus c."
+    ],
+    [
+     186.805,
+     189.472,
+     "We call it Z, at time t minus one."
+    ]
+   ],
+   "end": 189.472
+  },
+  {
+   "start": 190.222,
+   "sents": [
+    [
+     190.222,
+     193.166,
+     "Y at t minus one is last period's price."
+    ],
+    [
+     193.446,
+     197.606,
+     "Beta times X is the amount of Y that X's price implies."
+    ],
+    [
+     197.886,
+     199.763,
+     "And c is the constant."
+    ]
+   ],
+   "end": 199.763
+  },
+  {
+   "start": 200.513,
+   "sents": [
+    [
+     200.513,
+     202.412,
+     "Quick question from the lesson."
+    ],
+    [
+     202.692,
+     205.679,
+     "Is this Z something new, or have you met it before?"
+    ],
+    [
+     205.959,
+     207.58,
+     "Pause and decide."
+    ]
+   ],
+   "end": 207.58,
+   "ask": {
+    "q": "Is Z(t−1) a new quantity, or something the cointegration lesson already built?",
+    "at": 207.58,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 214.33,
+   "sents": [
+    [
+     214.33,
+     215.482,
+     "You've met it."
+    ],
+    [
+     215.762,
+     220.178,
+     "It's exactly the spread the cointegration test already proved is stationary."
+    ],
+    [
+     220.458,
+     222.591,
+     "Nothing new in the arithmetic."
+    ]
+   ],
+   "end": 222.591
+  },
+  {
+   "start": 223.341,
+   "sents": [
+    [
+     223.341,
+     225.091,
+     "What's new is its job."
+    ],
+    [
+     225.371,
+     227.333,
+     "There, it was only tested."
+    ],
+    [
+     227.613,
+     231.603,
+     "Here, last period's value becomes a predictor of what happens next."
+    ],
+    [
+     231.883,
+     233.952,
+     "It's called the error-correction term."
+    ]
+   ],
+   "end": 233.952
+  },
+  {
+   "start": 235.252,
+   "sents": [
+    [
+     235.252,
+     237.321,
+     "Now write Y's next change."
+    ],
+    [
+     237.601,
+     241.399,
+     "Delta Y equals alpha Y, times last period's spread."
+    ]
+   ],
+   "end": 241.399
+  },
+  {
+   "start": 242.149,
+   "sents": [
+    [
+     242.149,
+     244.751,
+     "Alpha Y is Y's adjustment speed."
+    ],
+    [
+     245.031,
+     248.359,
+     "It's the share of the gap that Y closes in one period."
+    ]
+   ],
+   "end": 248.359
+  },
+  {
+   "start": 249.109,
+   "sents": [
+    [
+     249.109,
+     250.645,
+     "Think about the sign."
+    ],
+    [
+     250.925,
+     254.659,
+     "If the spread is positive, Y sits too high compared with X."
+    ],
+    [
+     254.939,
+     257.051,
+     "To correct, Y has to fall."
+    ],
+    [
+     257.331,
+     261.235,
+     "So a correcting Y needs alpha Y to be zero or negative."
+    ]
+   ],
+   "end": 261.235
+  },
+  {
+   "start": 261.985,
+   "sents": [
+    [
+     261.985,
+     266.081,
+     "A positive spread times a negative alpha gives a negative change."
+    ],
+    [
+     266.361,
+     268.622,
+     "Y moves down, and the gap shrinks."
+    ]
+   ],
+   "end": 268.622
+  },
+  {
+   "start": 269.922,
+   "sents": [
+    [
+     269.922,
+     272.077,
+     "A real model adds a bit more."
+    ],
+    [
+     272.357,
+     277.775,
+     "Recent changes in Y, and recent changes in X, can feed into Y's next move."
+    ],
+    [
+     278.055,
+     280.253,
+     "Plus a shock nobody predicted."
+    ]
+   ],
+   "end": 280.253
+  },
+  {
+   "start": 281.003,
+   "sents": [
+    [
+     281.003,
+     283.819,
+     "These middle sums are ordinary lag terms."
+    ],
+    [
+     284.099,
+     289.219,
+     "They're the same thing the ARIMA and VAR class built from scratch, so we won't redo them."
+    ]
+   ],
+   "end": 289.219
+  },
+  {
+   "start": 289.969,
+   "sents": [
+    [
+     289.969,
+     294.769,
+     "The last piece, epsilon, is the shock: whatever is left over after everything else."
+    ]
+   ],
+   "end": 294.769
+  },
+  {
+   "start": 295.519,
+   "sents": [
+    [
+     295.519,
+     298.633,
+     "So each price's next move has two kinds of memory."
+    ],
+    [
+     298.913,
+     301.644,
+     "Was the whole pair out of balance last period?"
+    ],
+    [
+     301.924,
+     303.097,
+     "That's new."
+    ],
+    [
+     303.377,
+     306.129,
+     "Was I, or my partner, moving recently?"
+    ],
+    [
+     306.409,
+     308.159,
+     "That's old momentum."
+    ]
+   ],
+   "end": 308.159
+  },
+  {
+   "start": 308.909,
+   "sents": [
+    [
+     308.909,
+     313.303,
+     "This class, like the lesson, focuses on the new part, the error-correction term."
+    ],
+    [
+     313.583,
+     317.423,
+     "The lag terms matter in a real fit, and we'll come back to that."
+    ]
+   ],
+   "end": 317.423
+  },
+  {
+   "start": 318.723,
+   "sents": [
+    [
+     318.723,
+     321.689,
+     "The second equation has exactly the same shape."
+    ],
+    [
+     321.969,
+     324.251,
+     "Same spread, same kinds of lags."
+    ],
+    [
+     324.531,
+     327.155,
+     "But X gets its own speed, alpha X."
+    ]
+   ],
+   "end": 327.155
+  },
+  {
+   "start": 327.905,
+   "sents": [
+    [
+     327.905,
+     329.548,
+     "Now the sign flips."
+    ],
+    [
+     329.828,
+     333.604,
+     "A positive spread means X sits too low compared with Y."
+    ],
+    [
+     333.884,
+     336.017,
+     "To correct, X has to rise."
+    ],
+    [
+     336.297,
+     340.201,
+     "So a correcting X needs alpha X to be zero or positive."
+    ]
+   ],
+   "end": 340.201
+  },
+  {
+   "start": 340.951,
+   "sents": [
+    [
+     340.951,
+     345.261,
+     "So that's the whole model: two equations, one shared spread, and two speeds."
+    ],
+    [
+     345.541,
+     348.762,
+     "Alpha Y and alpha X are the heart of this class."
+    ]
+   ],
+   "end": 348.762
+  },
+  {
+   "start": 350.062,
+   "sents": [
+    [
+     350.062,
+     352.622,
+     "Here's a picture for what the two speeds mean."
+    ],
+    [
+     352.902,
+     355.931,
+     "Two kids hold the ends of a stretched rubber band."
+    ],
+    [
+     356.211,
+     357.79,
+     "Then it snaps back."
+    ]
+   ],
+   "end": 357.79
+  },
+  {
+   "start": 358.54,
+   "sents": [
+    [
+     358.54,
+     362.679,
+     "Maybe the left kid gets yanked hard, and the right kid barely moves."
+    ],
+    [
+     362.959,
+     364.815,
+     "Maybe the other way round."
+    ],
+    [
+     365.095,
+     367.207,
+     "Or maybe they meet in the middle."
+    ]
+   ],
+   "end": 367.207
+  },
+  {
+   "start": 367.957,
+   "sents": [
+    [
+     367.957,
+     375.21,
+     "Watching who moves, and by how much, is exactly what comparing alpha Y and alpha X tells you about two tied prices."
+    ]
+   ],
+   "end": 375.21
+  },
+  {
+   "start": 376.51,
+   "sents": [
+    [
+     376.51,
+     381.139,
+     "The useful move is to compare the two sizes, not to read either one alone."
+    ]
+   ],
+   "end": 381.139
+  },
+  {
+   "start": 381.889,
+   "sents": [
+    [
+     381.889,
+     387.308,
+     "If alpha Y is big and alpha X is small, almost all the correcting happens through Y."
+    ],
+    [
+     387.588,
+     391.961,
+     "X behaves like the steady anchor, and Y is the follower that does the moving."
+    ]
+   ],
+   "end": 391.961
+  },
+  {
+   "start": 392.711,
+   "sents": [
+    [
+     392.711,
+     395.783,
+     "If the two sizes are closer, both share the work."
+    ],
+    [
+     396.063,
+     398.325,
+     "And there's a textbook special case."
+    ],
+    [
+     398.605,
+     404.706,
+     "If alpha X is exactly zero, X ignores the gap completely, and Y absorbs the whole correction."
+    ],
+    [
+     404.986,
+     407.226,
+     "That's called weak exogeneity."
+    ]
+   ],
+   "end": 407.226
+  },
+  {
+   "start": 407.976,
+   "sents": [
+    [
+     407.976,
+     409.939,
+     "A self-test from the lesson."
+    ],
+    [
+     410.219,
+     418.688,
+     "A fit gives alpha Y of minus 0.60, and alpha X of minus 0.02, which is statistically no different from zero."
+    ],
+    [
+     418.968,
+     421.891,
+     "Which price is the anchor, and which is the follower?"
+    ],
+    [
+     422.171,
+     423.792,
+     "Pause and decide."
+    ]
+   ],
+   "end": 423.792,
+   "ask": {
+    "q": "αY = −0.60 and αX = −0.02 (no different from zero). Which is the anchor, which the follower?",
+    "at": 423.792,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 431.542,
+   "sents": [
+    [
+     431.542,
+     434.699,
+     "Y is the follower, and X is close to the anchor."
+    ],
+    [
+     434.979,
+     438.969,
+     "Y's large negative speed means Y does almost all the correcting."
+    ],
+    [
+     439.249,
+     441.233,
+     "X barely responds at all."
+    ],
+    [
+     441.513,
+     444.051,
+     "It's nearly the weak exogeneity case."
+    ]
+   ],
+   "end": 444.051
+  },
+  {
+   "start": 445.351,
+   "sents": [
+    [
+     445.351,
+     448.21,
+     "Why should a cointegrated pair have this form at all?"
+    ],
+    [
+     448.49,
+     455.893,
+     "Engle and Granger's 1987 paper, the same one that defined cointegration, proved a second result."
+    ]
+   ],
+   "end": 455.893
+  },
+  {
+   "start": 456.643,
+   "sents": [
+    [
+     456.643,
+     460.589,
+     "Any cointegrated pair must have an error-correction form like ours."
+    ],
+    [
+     460.869,
+     465.435,
+     "And the reverse: a valid error-correction form means the pair is cointegrated."
+    ]
+   ],
+   "end": 465.435
+  },
+  {
+   "start": 466.185,
+   "sents": [
+    [
+     466.185,
+     468.19,
+     "So they aren't two separate facts."
+    ],
+    [
+     468.47,
+     470.667,
+     "They're one fact, seen two ways."
+    ],
+    [
+     470.947,
+     476.153,
+     "The lesson takes the theorem as given, and cites its source rather than re-deriving the proof."
+    ]
+   ],
+   "end": 476.153
+  },
+  {
+   "start": 476.903,
+   "sents": [
+    [
+     476.903,
+     478.268,
+     "Here's a puzzle."
+    ],
+    [
+     478.548,
+     483.412,
+     "Could both speeds be zero at the same time, in a pair that really is cointegrated?"
+    ],
+    [
+     483.692,
+     485.313,
+     "Pause and decide."
+    ]
+   ],
+   "end": 485.313,
+   "ask": {
+    "q": "Could αY and αX both be zero in a genuinely cointegrated pair?",
+    "at": 485.313,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 492.063,
+   "sents": [
+    [
+     492.063,
+     492.917,
+     "No."
+    ],
+    [
+     493.197,
+     497.847,
+     "If neither price ever responded to the gap, nothing would pull the spread back home."
+    ],
+    [
+     498.127,
+     501.434,
+     "It wouldn't be stationary, so the pair couldn't be cointegrated."
+    ],
+    [
+     501.714,
+     504.445,
+     "At least one speed has to do real work."
+    ],
+    [
+     504.725,
+     507.967,
+     "The question a fit answers is which one, and how much."
+    ]
+   ],
+   "end": 507.967
+  },
+  {
+   "start": 509.267,
+   "sents": [
+    [
+     509.267,
+     511.507,
+     "Now the lesson's worked example."
+    ],
+    [
+     511.787,
+     522.283,
+     "It picks up the cointegration lesson's numbers: AUD/USD against NZD/USD, with a hedge ratio of 1.10, and the intercept netted out to zero."
+    ]
+   ],
+   "end": 522.283
+  },
+  {
+   "start": 523.033,
+   "sents": [
+    [
+     523.033,
+     525.529,
+     "Here's a toy five-period history."
+    ],
+    [
+     525.809,
+     533.041,
+     "At the start, AUD/USD is 0.6600 and NZD/USD is 0.6000."
+    ],
+    [
+     533.321,
+     535.54,
+     "The spread is exactly zero."
+    ]
+   ],
+   "end": 535.54
+  },
+  {
+   "start": 536.29,
+   "sents": [
+    [
+     536.29,
+     539.021,
+     "Then the Aussie runs up faster than the Kiwi."
+    ],
+    [
+     539.301,
+     544.805,
+     "The spread widens to 49 pips, then peaks at 83.5 pips in period three."
+    ]
+   ],
+   "end": 544.805
+  },
+  {
+   "start": 545.555,
+   "sents": [
+    [
+     545.555,
+     547.219,
+     "Then it pulls back in."
+    ],
+    [
+     547.499,
+     550.827,
+     "57 pips, then 50 pips in period five."
+    ],
+    [
+     551.107,
+     553.709,
+     "It's correcting, not drifting off to a new level."
+    ]
+   ],
+   "end": 553.709
+  },
+  {
+   "start": 554.459,
+   "sents": [
+    [
+     554.459,
+     560.411,
+     "That last value, 0.0050, is our error-correction term for forecasting period six."
+    ],
+    [
+     560.691,
+     564.318,
+     "These are illustrative numbers, not a real fit for this pair."
+    ]
+   ],
+   "end": 564.318
+  },
+  {
+   "start": 565.618,
+   "sents": [
+    [
+     565.618,
+     573.405,
+     "Suppose the fit gives alpha Y of minus 0.35 for the Aussie, and alpha X of plus 0.15 for the Kiwi."
+    ],
+    [
+     573.685,
+     576.757,
+     "We switch the lag terms off, as the lesson does."
+    ]
+   ],
+   "end": 576.757
+  },
+  {
+   "start": 577.507,
+   "sents": [
+    [
+     577.507,
+     579.64,
+     "Before the arithmetic, a check."
+    ],
+    [
+     579.92,
+     583.12,
+     "With a positive spread, which way should each one move?"
+    ],
+    [
+     583.4,
+     585.021,
+     "Pause and decide."
+    ]
+   ],
+   "end": 585.021,
+   "ask": {
+    "q": "Spread is +50 pips, αY = −0.35, αX = +0.15. Which way should each price move?",
+    "at": 585.021,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 591.771,
+   "sents": [
+    [
+     591.771,
+     596.593,
+     "Y's change is minus 0.35 times 0.0050."
+    ],
+    [
+     596.873,
+     602.462,
+     "That's minus 0.00175: the Aussie falls 17.5 pips."
+    ]
+   ],
+   "end": 602.462
+  },
+  {
+   "start": 603.212,
+   "sents": [
+    [
+     603.212,
+     607.82,
+     "X's change is plus 0.15 times 0.0050."
+    ],
+    [
+     608.1,
+     613.455,
+     "That's plus 0.00075: the Kiwi rises 7.5 pips."
+    ]
+   ],
+   "end": 613.455
+  },
+  {
+   "start": 614.205,
+   "sents": [
+    [
+     614.205,
+     617.383,
+     "Both move to close the gap: Y down, X up."
+    ],
+    [
+     617.663,
+     619.562,
+     "That's the sign check passing."
+    ],
+    [
+     619.842,
+     624.429,
+     "And 0.35 over 0.15 is about 2.3."
+    ],
+    [
+     624.709,
+     628.549,
+     "The Aussie does about 2.3 times as much of the correcting."
+    ],
+    [
+     628.829,
+     631.837,
+     "It's the follower; the Kiwi sits closer to the anchor."
+    ]
+   ],
+   "end": 631.837
+  },
+  {
+   "start": 633.137,
+   "sents": [
+    [
+     633.137,
+     636.273,
+     "If both forecasts came true, what's left of the gap?"
+    ],
+    [
+     636.553,
+     639.667,
+     "The Aussie's fall takes 17.5 pips off."
+    ],
+    [
+     639.947,
+     644.107,
+     "The Kiwi's rise takes 1.10 times 7.5 off."
+    ],
+    [
+     644.387,
+     647.033,
+     "About 24 pips are left, from 50."
+    ]
+   ],
+   "end": 647.033
+  },
+  {
+   "start": 647.783,
+   "sents": [
+    [
+     647.783,
+     651.281,
+     "Keep going, and each period keeps just under half of the gap."
+    ],
+    [
+     651.561,
+     654.228,
+     "It shrinks by the same fraction every time."
+    ]
+   ],
+   "end": 654.228
+  },
+  {
+   "start": 654.978,
+   "sents": [
+    [
+     654.978,
+     661.89,
+     "That steady fractional decay is the same idea as a half-life, from the cointegration and mean reversion lessons."
+    ]
+   ],
+   "end": 661.89
+  },
+  {
+   "start": 662.64,
+   "sents": [
+    [
+     662.64,
+     665.307,
+     "And this repo's dashboard really does this."
+    ],
+    [
+     665.587,
+     673.331,
+     "Its single-equation model, fitVECM in arma.js, shrinks the remaining gap by a fixed factor at each forecast step."
+    ]
+   ],
+   "end": 673.331
+  },
+  {
+   "start": 674.631,
+   "sents": [
+    [
+     674.631,
+     677.063,
+     "The lesson has a live calculator."
+    ],
+    [
+     677.343,
+     678.772,
+     "Try this with it."
+    ],
+    [
+     679.052,
+     683.575,
+     "Keep alpha Y at minus 0.35 and the spread at 50 pips."
+    ],
+    [
+     683.855,
+     687.631,
+     "Cut alpha X from 0.15 to 0.05."
+    ],
+    [
+     687.911,
+     690.769,
+     "How many times faster is Y adjusting now?"
+    ],
+    [
+     691.049,
+     692.735,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 692.735,
+   "ask": {
+    "q": "αY = −0.35, αX cut from 0.15 to 0.05. How many times as fast as X is Y adjusting now?",
+    "at": 692.735,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 701.485,
+   "sents": [
+    [
+     701.485,
+     702.871,
+     "Seven times."
+    ],
+    [
+     703.151,
+     706.586,
+     "0.35 over 0.05 is 7."
+    ],
+    [
+     706.866,
+     711.687,
+     "Y's forecast is unchanged at minus 0.00175."
+    ],
+    [
+     711.967,
+     715.679,
+     "X's forecast shrinks to plus 0.00025."
+    ]
+   ],
+   "end": 715.679
+  },
+  {
+   "start": 716.429,
+   "sents": [
+    [
+     716.429,
+     718.84,
+     "X is drifting toward the pure anchor."
+    ],
+    [
+     719.12,
+     724.069,
+     "Set alpha X to zero, and X ignores the gap entirely: weak exogeneity."
+    ],
+    [
+     724.349,
+     726.312,
+     "Y then does all the work."
+    ]
+   ],
+   "end": 726.312
+  },
+  {
+   "start": 727.062,
+   "sents": [
+    [
+     727.062,
+     729.601,
+     "The sizes tell you who leads the correcting."
+    ],
+    [
+     729.881,
+     732.547,
+     "The signs tell you whether it's correcting at all."
+    ],
+    [
+     732.827,
+     734.299,
+     "That's the next scene."
+    ]
+   ],
+   "end": 734.299
+  },
+  {
+   "start": 735.599,
+   "sents": [
+    [
+     735.599,
+     737.839,
+     "Another self-test from the lesson."
+    ],
+    [
+     738.119,
+     745.159,
+     "Alpha Y is plus 0.40, alpha X is minus 0.10, and the spread is 0.02."
+    ],
+    [
+     745.439,
+     748.149,
+     "Work out both changes, and say what's wrong."
+    ],
+    [
+     748.429,
+     750.114,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 750.114,
+   "ask": {
+    "q": "αY = +0.40, αX = −0.10, Z = 0.02. Compute ΔY and ΔX. What's wrong?",
+    "at": 750.114,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 759.864,
+   "sents": [
+    [
+     759.864,
+     765.603,
+     "Y's change is 0.40 times 0.02, which is plus 0.008."
+    ],
+    [
+     765.883,
+     772.347,
+     "X's change is minus 0.10 times 0.02, which is minus 0.002."
+    ]
+   ],
+   "end": 772.347
+  },
+  {
+   "start": 773.097,
+   "sents": [
+    [
+     773.097,
+     775.23,
+     "But Y was already too high."
+    ],
+    [
+     775.51,
+     779.03,
+     "Now it's forecast to rise further, and X to fall further."
+    ],
+    [
+     779.31,
+     781.571,
+     "The gap grows instead of shrinking."
+    ]
+   ],
+   "end": 781.571
+  },
+  {
+   "start": 782.321,
+   "sents": [
+    [
+     782.321,
+     786.609,
+     "That's not error correction at all, and it doesn't fit a cointegrated pair."
+    ],
+    [
+     786.889,
+     791.071,
+     "One warning: everything here assumes Z is Y minus beta X."
+    ],
+    [
+     791.351,
+     795.169,
+     "Define the spread the other way round, and every sign flips with it."
+    ]
+   ],
+   "end": 795.169
+  },
+  {
+   "start": 796.469,
+   "sents": [
+    [
+     796.469,
+     799.157,
+     "Here's the lesson's real-world scenario."
+    ],
+    [
+     799.437,
+     808.675,
+     "A desk builds X not from a second currency, but from interest rates: a slow-moving fair value for the Aussie, built from the gap between Australian and US rates."
+    ]
+   ],
+   "end": 808.675
+  },
+  {
+   "start": 809.425,
+   "sents": [
+    [
+     809.425,
+     812.454,
+     "Suppose the pair passes a cointegration test."
+    ],
+    [
+     812.734,
+     819.219,
+     "A fitted VECM very plausibly finds alpha Y clearly negative, and alpha X close to zero."
+    ]
+   ],
+   "end": 819.219
+  },
+  {
+   "start": 819.969,
+   "sents": [
+    [
+     819.969,
+     821.313,
+     "That makes sense."
+    ],
+    [
+     821.593,
+     826.628,
+     "Policy rates move slowly, so the fair value barely reacts to a day's trading noise."
+    ],
+    [
+     826.908,
+     829.66,
+     "It behaves like a weakly exogenous anchor."
+    ]
+   ],
+   "end": 829.66
+  },
+  {
+   "start": 830.41,
+   "sents": [
+    [
+     830.41,
+     834.89,
+     "Spot, meanwhile, is pushed around by order flow, risk mood and positioning."
+    ],
+    [
+     835.17,
+     839.949,
+     "So spot does almost all the visible correcting, back toward the rate-implied level."
+    ]
+   ],
+   "end": 839.949
+  },
+  {
+   "start": 840.699,
+   "sents": [
+    [
+     840.699,
+     847.12,
+     "A desk could use that asymmetry to pick which series makes the better fair-value anchor for a mean-reversion signal."
+    ],
+    [
+     847.4,
+     850.984,
+     "It's a scenario from the lesson, not a result from our data."
+    ]
+   ],
+   "end": 850.984
+  },
+  {
+   "start": 852.284,
+   "sents": [
+    [
+     852.284,
+     854.439,
+     "How do practitioners use this?"
+    ],
+    [
+     854.719,
+     857.087,
+     "First, pairs trading with a forecast."
+    ],
+    [
+     857.367,
+     860.332,
+     "A plain z-score rule says the spread is wide."
+    ],
+    [
+     860.612,
+     865.263,
+     "A VECM adds how big the next move should be, and which leg should make it."
+    ]
+   ],
+   "end": 865.263
+  },
+  {
+   "start": 866.013,
+   "sents": [
+    [
+     866.013,
+     873.522,
+     "That helps split a trade's expected profit between the two legs, or decide which leg to fill first when both can't be filled at once."
+    ]
+   ],
+   "end": 873.522
+  },
+  {
+   "start": 874.272,
+   "sents": [
+    [
+     874.272,
+     876.704,
+     "Second, a cheap first look at who leads."
+    ],
+    [
+     876.984,
+     881.357,
+     "Compare the two speeds, before reaching for the full information share model."
+    ]
+   ],
+   "end": 881.357
+  },
+  {
+   "start": 882.107,
+   "sents": [
+    [
+     882.107,
+     883.771,
+     "Third, the half-life."
+    ],
+    [
+     884.051,
+     892.201,
+     "If one price does nearly all the correcting, its speed works like the decay rate of the spread, the same idea as in the mean reversion lesson."
+    ]
+   ],
+   "end": 892.201
+  },
+  {
+   "start": 892.951,
+   "sents": [
+    [
+     892.951,
+     901.057,
+     "And on our own site, Hedge Signals v2 lists the currency pairs that pass a cointegration test today, with each spread's current z-score."
+    ],
+    [
+     901.337,
+     903.599,
+     "That spread is this class's Z."
+    ],
+    [
+     903.879,
+     909.468,
+     "The dashboard's fitVECM is a single equation, though, not the full two-equation system."
+    ]
+   ],
+   "end": 909.468
+  },
+  {
+   "start": 910.768,
+   "sents": [
+    [
+     910.768,
+     913.136,
+     "Four ways this goes quietly wrong."
+    ],
+    [
+     913.416,
+     916.701,
+     "One: fitting it without first confirming cointegration."
+    ],
+    [
+     916.981,
+     921.845,
+     "If the spread was never shown to be stationary, the speeds carry no guaranteed meaning."
+    ]
+   ],
+   "end": 921.845
+  },
+  {
+   "start": 922.595,
+   "sents": [
+    [
+     922.595,
+     925.859,
+     "Two: reading a bigger speed as leadership without checking it."
+    ],
+    [
+     926.139,
+     931.899,
+     "In a small, noisy sample, a bigger alpha is a hypothesis to test, not proof of who follows."
+    ]
+   ],
+   "end": 931.899
+  },
+  {
+   "start": 932.649,
+   "sents": [
+    [
+     932.649,
+     934.505,
+     "Three: the sign convention."
+    ],
+    [
+     934.785,
+     938.071,
+     "Flip how the spread is defined, and every sign flips."
+    ],
+    [
+     938.351,
+     942.127,
+     "Wrong-way signs mean the gap would grow, which isn't error correction."
+    ]
+   ],
+   "end": 942.127
+  },
+  {
+   "start": 942.877,
+   "sents": [
+    [
+     942.877,
+     945.543,
+     "Four: dropping the lag terms in a real fit."
+    ],
+    [
+     945.823,
+     948.149,
+     "We switched them off to teach the idea."
+    ],
+    [
+     948.429,
+     953.293,
+     "But leaving out real short-run momentum biases the estimated speed itself."
+    ]
+   ],
+   "end": 953.293
+  },
+  {
+   "start": 954.593,
+   "sents": [
+    [
+     954.593,
+     958.241,
+     "An illustrative drill from the lesson, not a real trading day."
+    ],
+    [
+     958.521,
+     964.217,
+     "You trade AUD/USD against NZD/USD, hedge ratio 1.10."
+    ],
+    [
+     964.497,
+     967.675,
+     "The spread has stretched to 50 pips: the Aussie is rich."
+    ]
+   ],
+   "end": 967.675
+  },
+  {
+   "start": 968.425,
+   "sents": [
+    [
+     968.425,
+     975.167,
+     "Your fitted model gives the same speeds as before, both checked as significant on a pair that passed a cointegration test."
+    ],
+    [
+     975.447,
+     977.324,
+     "But liquidity is thin."
+    ],
+    [
+     977.604,
+     980.612,
+     "You can work one leg now; the other waits a period."
+    ]
+   ],
+   "end": 980.612
+  },
+  {
+   "start": 981.362,
+   "sents": [
+    [
+     981.362,
+     983.325,
+     "Which leg do you fill first?"
+    ],
+    [
+     983.605,
+     985.269,
+     "Sell the Aussie first?"
+    ],
+    [
+     985.549,
+     987.149,
+     "Buy the Kiwi first?"
+    ],
+    [
+     987.429,
+     988.794,
+     "Buy the Aussie?"
+    ],
+    [
+     989.074,
+     991.677,
+     "Or wait until both can be done together?"
+    ],
+    [
+     991.957,
+     993.578,
+     "Pause and decide."
+    ]
+   ],
+   "end": 993.578,
+   "ask": {
+    "q": "One leg now, one next period. Which do you fill first?",
+    "at": 993.578,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1002.328,
+   "sents": [
+    [
+     1002.328,
+     1004.035,
+     "Sell the Aussie first."
+    ],
+    [
+     1004.315,
+     1011.035,
+     "It's the follower, forecast to fall about 17.5 pips next period, so waiting on it gives away the most."
+    ],
+    [
+     1011.315,
+     1017.373,
+     "The Kiwi is forecast to rise only about 7.5, so delaying it costs less than half as much."
+    ]
+   ],
+   "end": 1017.373
+  },
+  {
+   "start": 1018.123,
+   "sents": [
+    [
+     1018.123,
+     1021.046,
+     "Buying the Kiwi first leaves the fast leg open."
+    ],
+    [
+     1021.326,
+     1023.95,
+     "Buying the Aussie reads the sign backwards."
+    ],
+    [
+     1024.23,
+     1027.174,
+     "Waiting is clean, but most of the gap may be gone."
+    ],
+    [
+     1027.454,
+     1032.083,
+     "And on real data, check that the gap between the speeds survives its standard errors."
+    ]
+   ],
+   "end": 1032.083
+  },
+  {
+   "start": 1033.383,
+   "sents": [
+    [
+     1033.383,
+     1034.877,
+     "Now our own desk."
+    ],
+    [
+     1035.157,
+     1039.146,
+     "The two-equation model in this lesson hasn't been built or tested here."
+    ],
+    [
+     1039.426,
+     1044.525,
+     "The lesson's box says the code has a single-equation version, and that is still accurate."
+    ]
+   ],
+   "end": 1044.525
+  },
+  {
+   "start": 1045.275,
+   "sents": [
+    [
+     1045.275,
+     1049.605,
+     "The closest tests asked whether these tied spreads revert enough to trade."
+    ],
+    [
+     1049.885,
+     1054.067,
+     "First, mean-reversion bands on crosses like the Aussie against the Kiwi."
+    ],
+    [
+     1054.347,
+     1056.117,
+     "Too few trades to tell."
+    ],
+    [
+     1056.397,
+     1059.96,
+     "Of 68 closed trades, only 4 reached the target."
+    ],
+    [
+     1060.24,
+     1063.675,
+     "Most drifted part of the way back, then hit the time stop."
+    ]
+   ],
+   "end": 1063.675
+  },
+  {
+   "start": 1064.425,
+   "sents": [
+    [
+     1064.425,
+     1070.249,
+     "Second, price against a macro fair value, the shape of the lesson's spot-versus-fair-value scenario."
+    ],
+    [
+     1070.529,
+     1075.265,
+     "Nothing found: only one of six markets showed a real edge, which reads as chance."
+    ]
+   ],
+   "end": 1075.265
+  },
+  {
+   "start": 1076.015,
+   "sents": [
+    [
+     1076.015,
+     1079.321,
+     "So the adjustment speeds themselves are still open here."
+    ],
+    [
+     1079.601,
+     1084.06,
+     "A tied spread is real, but closing it on a trading horizon wasn't shown."
+    ],
+    [
+     1084.34,
+     1086.473,
+     "That's description, not advice."
+    ]
+   ],
+   "end": 1086.473
+  },
+  {
+   "start": 1087.773,
+   "sents": [
+    [
+     1087.773,
+     1088.989,
+     "Let's recap."
+    ],
+    [
+     1089.269,
+     1091.851,
+     "Cointegration proves a leash exists."
+    ],
+    [
+     1092.131,
+     1099.064,
+     "A VECM says who gets pulled: each price's next move depends on last period's spread, through its own speed."
+    ]
+   ],
+   "end": 1099.064
+  },
+  {
+   "start": 1099.814,
+   "sents": [
+    [
+     1099.814,
+     1101.414,
+     "Compare the speeds."
+    ],
+    [
+     1101.694,
+     1105.321,
+     "The bigger one is the follower; the one near zero is the anchor."
+    ],
+    [
+     1105.601,
+     1110.337,
+     "In the worked example, the Aussie does about 2.3 times the Kiwi's correcting."
+    ]
+   ],
+   "end": 1110.337
+  },
+  {
+   "start": 1111.087,
+   "sents": [
+    [
+     1111.087,
+     1116.42,
+     "Cointegration and error correction are one fact, by the Granger Representation Theorem."
+    ],
+    [
+     1116.7,
+     1120.604,
+     "So both speeds can't be zero, and the signs must close the gap."
+    ]
+   ],
+   "end": 1120.604
+  },
+  {
+   "start": 1121.354,
+   "sents": [
+    [
+     1121.354,
+     1125.685,
+     "The full lesson has the live calculator, three practice rounds and the drill."
+    ],
+    [
+     1125.965,
+     1127.394,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1127.394
+  }
+ ]
+}

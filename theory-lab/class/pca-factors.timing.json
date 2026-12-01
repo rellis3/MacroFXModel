@@ -1,0 +1,1942 @@
+{
+ "slug": "pca-factors",
+ "hash": "08ca24e1",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1149.428,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.205,
+     "Picture a screen of currency pairs, on a day the market moves."
+    ]
+   ],
+   "end": 6.205
+  },
+  {
+   "start": 6.955,
+   "sents": [
+    [
+     6.955,
+     8.449,
+     "Euro-dollar up."
+    ],
+    [
+     8.729,
+     10.286,
+     "Sterling-dollar up."
+    ],
+    [
+     10.566,
+     12.017,
+     "Aussie-dollar up."
+    ],
+    [
+     12.297,
+     14.729,
+     "Dollar-yen down, and dollar-franc down."
+    ],
+    [
+     15.009,
+     19.425,
+     "Five different pairs, and they all just told you the same thing: the dollar got weaker."
+    ]
+   ],
+   "end": 19.425
+  },
+  {
+   "start": 20.175,
+   "sents": [
+    [
+     20.175,
+     23.844,
+     "If you hold all of them, thinking you have five separate views, you don't."
+    ],
+    [
+     24.124,
+     28.455,
+     "You have one large bet on one shared factor, plus a little noise around it."
+    ],
+    [
+     28.735,
+     31.103,
+     "One bet, wearing several costumes."
+    ]
+   ],
+   "end": 31.103
+  },
+  {
+   "start": 31.853,
+   "sents": [
+    [
+     31.853,
+     33.879,
+     "The opposite can happen too."
+    ],
+    [
+     34.159,
+     40.623,
+     "One pair has its own story, like a central bank surprise or a commodity shock, and it breaks away from the pack."
+    ]
+   ],
+   "end": 40.623
+  },
+  {
+   "start": 41.373,
+   "sents": [
+    [
+     41.373,
+     47.645,
+     "Knowing which situation you're in, with a number rather than by eyeballing a heatmap, is what this class is about."
+    ],
+    [
+     47.925,
+     51.808,
+     "The tool is called principal component analysis, or PCA."
+    ]
+   ],
+   "end": 51.808
+  },
+  {
+   "start": 53.108,
+   "sents": [
+    [
+     53.108,
+     55.348,
+     "Here's the picture to hold on to."
+    ],
+    [
+     55.628,
+     58.551,
+     "Imagine filming a swarm of fireflies at night."
+    ]
+   ],
+   "end": 58.551
+  },
+  {
+   "start": 59.301,
+   "sents": [
+    [
+     59.301,
+     64.271,
+     "From most camera angles, you see a confusing tangle of dots, moving every which way."
+    ]
+   ],
+   "end": 64.271
+  },
+  {
+   "start": 65.021,
+   "sents": [
+    [
+     65.021,
+     68.136,
+     "But from one angle, almost all the motion lines up."
+    ],
+    [
+     68.416,
+     72.064,
+     "Maybe the fireflies are mostly drifting left to right together."
+    ],
+    [
+     72.344,
+     76.803,
+     "Point the camera along that line, and one direction captures nearly everything."
+    ]
+   ],
+   "end": 76.803
+  },
+  {
+   "start": 77.553,
+   "sents": [
+    [
+     77.553,
+     81.777,
+     "Turn the camera ninety degrees from that, and you'd barely see anything move."
+    ],
+    [
+     82.057,
+     84.553,
+     "That's the angle with the least information."
+    ]
+   ],
+   "end": 84.553
+  },
+  {
+   "start": 85.303,
+   "sents": [
+    [
+     85.303,
+     88.673,
+     "PCA finds that best angle for you, automatically."
+    ],
+    [
+     88.953,
+     92.985,
+     "Only instead of fireflies, it works on a cloud of daily returns."
+    ]
+   ],
+   "end": 92.985
+  },
+  {
+   "start": 94.285,
+   "sents": [
+    [
+     94.285,
+     96.077,
+     "Here's the real version."
+    ],
+    [
+     96.357,
+     101.115,
+     "Take two pairs whose daily returns have a correlation of 0.75."
+    ],
+    [
+     101.395,
+     105.256,
+     "Each dot is one day: one pair's return across, the other's up."
+    ]
+   ],
+   "end": 105.256
+  },
+  {
+   "start": 106.006,
+   "sents": [
+    [
+     106.006,
+     110.699,
+     "The cloud is stretched along a diagonal, because the two pairs mostly move together."
+    ]
+   ],
+   "end": 110.699
+  },
+  {
+   "start": 111.449,
+   "sents": [
+    [
+     111.449,
+     117.103,
+     "The first principal component, PC1, is the direction the cloud is spread out along the most."
+    ]
+   ],
+   "end": 117.103
+  },
+  {
+   "start": 117.853,
+   "sents": [
+    [
+     117.853,
+     121.949,
+     "The second, PC2, sits at right angles to it, and it's much shorter."
+    ],
+    [
+     122.229,
+     124.533,
+     "It's what PC1 leaves over."
+    ]
+   ],
+   "end": 124.533
+  },
+  {
+   "start": 125.283,
+   "sents": [
+    [
+     125.283,
+     128.227,
+     "For two pairs like this, there's an exact shortcut."
+    ],
+    [
+     128.507,
+     132.944,
+     "PC1's share of the movement is one plus the correlation, over two."
+    ],
+    [
+     133.224,
+     138.045,
+     "One plus 0.75, over two, is 87.5 percent."
+    ]
+   ],
+   "end": 138.045
+  },
+  {
+   "start": 139.345,
+   "sents": [
+    [
+     139.345,
+     142.033,
+     "Every PCA starts from a simple table."
+    ],
+    [
+     142.313,
+     145.108,
+     "One row per day, one column per instrument."
+    ],
+    [
+     145.388,
+     146.54,
+     "Call it R."
+    ],
+    [
+     146.82,
+     149.721,
+     "It could be daily, hourly or weekly returns."
+    ],
+    [
+     150.001,
+     152.583,
+     "PCA doesn't care about the horizon."
+    ]
+   ],
+   "end": 152.583
+  },
+  {
+   "start": 153.333,
+   "sents": [
+    [
+     153.333,
+     155.701,
+     "Now, how do two pairs move together?"
+    ],
+    [
+     155.981,
+     159.458,
+     "On each day, take how far pair x was from its own average."
+    ]
+   ],
+   "end": 159.458
+  },
+  {
+   "start": 160.208,
+   "sents": [
+    [
+     160.208,
+     164.005,
+     "Do the same for pair y, on the same day, and multiply the two."
+    ]
+   ],
+   "end": 164.005
+  },
+  {
+   "start": 164.755,
+   "sents": [
+    [
+     164.755,
+     170.622,
+     "If both are above average on the same days, or below average together, the products are mostly positive."
+    ],
+    [
+     170.902,
+     174.486,
+     "Positive times positive, or negative times negative."
+    ]
+   ],
+   "end": 174.486
+  },
+  {
+   "start": 175.236,
+   "sents": [
+    [
+     175.236,
+     179.567,
+     "If one is up exactly when the other is down, the products are mostly negative."
+    ],
+    [
+     179.847,
+     183.324,
+     "And if there's no pattern, they roughly cancel out to zero."
+    ]
+   ],
+   "end": 183.324
+  },
+  {
+   "start": 184.074,
+   "sents": [
+    [
+     184.074,
+     188.383,
+     "Add up every day's product, and divide by the number of days minus one."
+    ],
+    [
+     188.663,
+     190.157,
+     "That's covariance."
+    ],
+    [
+     190.437,
+     192.975,
+     "Positive means the two move as a team."
+    ]
+   ],
+   "end": 192.975
+  },
+  {
+   "start": 194.275,
+   "sents": [
+    [
+     194.275,
+     196.387,
+     "Covariance has messy units."
+    ],
+    [
+     196.667,
+     201.723,
+     "So we usually rescale it into correlation, which always sits between minus one and one."
+    ]
+   ],
+   "end": 201.723
+  },
+  {
+   "start": 202.473,
+   "sents": [
+    [
+     202.473,
+     205.887,
+     "Do that for every pair, and lay the results out in a grid."
+    ],
+    [
+     206.167,
+     210.433,
+     "This is the lesson's example, for euro-dollar, sterling-dollar and Aussie-yen."
+    ]
+   ],
+   "end": 210.433
+  },
+  {
+   "start": 211.183,
+   "sents": [
+    [
+     211.183,
+     214.362,
+     "The diagonal is each pair with itself, so it's one."
+    ],
+    [
+     214.642,
+     218.802,
+     "Euro and sterling move together strongly, at 0.75."
+    ],
+    [
+     219.082,
+     221.429,
+     "Both have the dollar on one side."
+    ]
+   ],
+   "end": 221.429
+  },
+  {
+   "start": 222.179,
+   "sents": [
+    [
+     222.179,
+     227.064,
+     "Aussie-yen is only weakly linked to either, at 0.20 and 0.15."
+    ],
+    [
+     227.344,
+     230.864,
+     "It has its own drivers: commodities, risk mood and carry."
+    ]
+   ],
+   "end": 230.864
+  },
+  {
+   "start": 231.614,
+   "sents": [
+    [
+     231.614,
+     237.651,
+     "Using correlation also puts every pair on the same footing, however noisy each one is on its own."
+    ],
+    [
+     237.931,
+     239.382,
+     "Hold that thought."
+    ],
+    [
+     239.662,
+     241.582,
+     "It comes back as a pitfall."
+    ]
+   ],
+   "end": 241.582
+  },
+  {
+   "start": 242.882,
+   "sents": [
+    [
+     242.882,
+     245.783,
+     "Now the one piece of linear algebra we need."
+    ],
+    [
+     246.063,
+     250.394,
+     "The linear algebra class built it in full, so here's the short version."
+    ]
+   ],
+   "end": 250.394
+  },
+  {
+   "start": 251.144,
+   "sents": [
+    [
+     251.144,
+     253.213,
+     "Think of the grid as a machine."
+    ],
+    [
+     253.493,
+     257.888,
+     "Feed it almost any arrow, and it stretches it and turns it to point somewhere new."
+    ]
+   ],
+   "end": 257.888
+  },
+  {
+   "start": 258.638,
+   "sents": [
+    [
+     258.638,
+     261.326,
+     "But a few special arrows only get stretched."
+    ],
+    [
+     261.606,
+     264.251,
+     "They come out on exactly the same line."
+    ],
+    [
+     264.531,
+     266.579,
+     "Those are the eigenvectors."
+    ]
+   ],
+   "end": 266.579
+  },
+  {
+   "start": 267.329,
+   "sents": [
+    [
+     267.329,
+     270.807,
+     "We write that as sigma times v equals lambda times v."
+    ]
+   ],
+   "end": 270.807
+  },
+  {
+   "start": 271.557,
+   "sents": [
+    [
+     271.557,
+     273.306,
+     "Sigma is the machine."
+    ],
+    [
+     273.586,
+     277.063,
+     "v is a special direction, one principal component."
+    ],
+    [
+     277.343,
+     283.189,
+     "And lambda, the eigenvalue, is how much it gets stretched, which is the variance along that direction."
+    ]
+   ],
+   "end": 283.189
+  },
+  {
+   "start": 284.489,
+   "sents": [
+    [
+     284.489,
+     289.374,
+     "For a grid like ours, with three pairs, there are exactly three of these special directions."
+    ],
+    [
+     289.654,
+     292.342,
+     "And they are always at right angles to each other."
+    ]
+   ],
+   "end": 292.342
+  },
+  {
+   "start": 293.092,
+   "sents": [
+    [
+     293.092,
+     296.591,
+     "Their stretch factors, the eigenvalues, are never negative."
+    ],
+    [
+     296.871,
+     299.111,
+     "Variance can't be less than zero."
+    ]
+   ],
+   "end": 299.111
+  },
+  {
+   "start": 299.861,
+   "sents": [
+    [
+     299.861,
+     301.525,
+     "So here's a question."
+    ],
+    [
+     301.805,
+     305.623,
+     "Principal components always come out uncorrelated with each other."
+    ],
+    [
+     305.903,
+     309.53,
+     "Is that something we discover in the data, or something built in?"
+    ],
+    [
+     309.81,
+     311.431,
+     "Pause and decide."
+    ]
+   ],
+   "end": 311.431,
+   "ask": {
+    "q": "Principal components are always uncorrelated with each other. A discovery about the data, or built in?",
+    "at": 311.431,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 319.181,
+   "sents": [
+    [
+     319.181,
+     320.483,
+     "It's built in."
+    ],
+    [
+     320.763,
+     326.501,
+     "The directions are perpendicular by the geometry, and perpendicular directions can't share variance."
+    ],
+    [
+     326.781,
+     329.427,
+     "So uncorrelated isn't a finding."
+    ],
+    [
+     329.707,
+     331.776,
+     "It's how the components were made."
+    ]
+   ],
+   "end": 331.776
+  },
+  {
+   "start": 333.076,
+   "sents": [
+    [
+     333.076,
+     337.279,
+     "Now line the special directions up, from the biggest stretch to the smallest."
+    ]
+   ],
+   "end": 337.279
+  },
+  {
+   "start": 338.029,
+   "sents": [
+    [
+     338.029,
+     340.013,
+     "The biggest is PC1."
+    ],
+    [
+     340.293,
+     344.09,
+     "It's the single direction that best explains what happened today."
+    ],
+    [
+     344.37,
+     348.551,
+     "PC2 is the best direction at right angles to it, and so on."
+    ],
+    [
+     348.831,
+     352.01,
+     "By the last one, it's usually mopping up scraps of noise."
+    ]
+   ],
+   "end": 352.01
+  },
+  {
+   "start": 352.76,
+   "sents": [
+    [
+     352.76,
+     356.6,
+     "Each day can now be described in these new directions instead."
+    ],
+    [
+     356.88,
+     365.797,
+     "Not 3.2 pips on euro-dollar and minus 1.1 pips on sterling-dollar, but so much along PC1, and so much along PC2."
+    ]
+   ],
+   "end": 365.797
+  },
+  {
+   "start": 366.547,
+   "sents": [
+    [
+     366.547,
+     370.75,
+     "A day's number along PC1 is called its PC1 score."
+    ],
+    [
+     371.03,
+     374.337,
+     "It's one number for how much the shared factor moved today."
+    ]
+   ],
+   "end": 374.337
+  },
+  {
+   "start": 375.637,
+   "sents": [
+    [
+     375.637,
+     377.45,
+     "Here's the headline number."
+    ],
+    [
+     377.73,
+     381.741,
+     "Add up all the eigenvalues, and you get the basket's total variance."
+    ],
+    [
+     382.021,
+     383.493,
+     "Nothing is lost."
+    ],
+    [
+     383.773,
+     386.162,
+     "It's just shared out among the directions."
+    ]
+   ],
+   "end": 386.162
+  },
+  {
+   "start": 386.912,
+   "sents": [
+    [
+     386.912,
+     390.731,
+     "So each component's share is its eigenvalue, over the total."
+    ],
+    [
+     391.011,
+     394.381,
+     "This is the explained variance ratio, or EVR."
+    ],
+    [
+     394.661,
+     396.709,
+     "All the shares add up to one."
+    ]
+   ],
+   "end": 396.709
+  },
+  {
+   "start": 397.459,
+   "sents": [
+    [
+     397.459,
+     405.31,
+     "If PC1's share is 72 percent, then almost three-quarters of everything moving in the basket boils down to one shared story."
+    ]
+   ],
+   "end": 405.31
+  },
+  {
+   "start": 406.06,
+   "sents": [
+    [
+     406.06,
+     411.031,
+     "Now suppose PC1 explains 70 percent of your basket of six pairs."
+    ],
+    [
+     411.311,
+     414.191,
+     "What does that say about how diversified you are?"
+    ],
+    [
+     414.471,
+     416.092,
+     "Pause and decide."
+    ]
+   ],
+   "end": 416.092,
+   "ask": {
+    "q": "PC1 explains 70% of your six-pair basket. What does that say about your diversification?",
+    "at": 416.092,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 424.842,
+   "sents": [
+    [
+     424.842,
+     427.402,
+     "Much less than six positions suggests."
+    ],
+    [
+     427.682,
+     433.783,
+     "About 70 percent of what moves your book on a given day is one factor, running through all six at once."
+    ],
+    [
+     434.063,
+     439.503,
+     "The effective number of bets, from the linear algebra class, is closer to one or two than to six."
+    ],
+    [
+     439.783,
+     443.901,
+     "A broad dollar move hits most of the book the same way, at the same time."
+    ]
+   ],
+   "end": 443.901
+  },
+  {
+   "start": 445.201,
+   "sents": [
+    [
+     445.201,
+     446.929,
+     "Back to our three pairs."
+    ],
+    [
+     447.209,
+     450.857,
+     "Run PCA on that grid, and out come three eigenvalues."
+    ]
+   ],
+   "end": 450.857
+  },
+  {
+   "start": 451.607,
+   "sents": [
+    [
+     451.607,
+     455.681,
+     "About 1.82, 0.93 and 0.25."
+    ],
+    [
+     455.961,
+     460.249,
+     "They add up to three, because each of the three pairs brings a variance of one."
+    ]
+   ],
+   "end": 460.249
+  },
+  {
+   "start": 460.999,
+   "sents": [
+    [
+     460.999,
+     468.018,
+     "So PC1's share is 1.82, over 1.82 plus 0.93 plus 0.25."
+    ],
+    [
+     468.298,
+     470.687,
+     "That's 1.82 over three."
+    ]
+   ],
+   "end": 470.687
+  },
+  {
+   "start": 471.437,
+   "sents": [
+    [
+     471.437,
+     473.272,
+     "About 61 percent."
+    ],
+    [
+     473.552,
+     479.099,
+     "PC1 alone explains about 61 percent of everything that moves in this basket."
+    ],
+    [
+     479.379,
+     483.325,
+     "PC2 holds about 31, and PC3 about 8."
+    ]
+   ],
+   "end": 483.325
+  },
+  {
+   "start": 484.625,
+   "sents": [
+    [
+     484.625,
+     487.441,
+     "The eigenvalue says how big a factor is."
+    ],
+    [
+     487.721,
+     489.513,
+     "It doesn't say who's in it."
+    ],
+    [
+     489.793,
+     492.353,
+     "For that, read the eigenvector itself."
+    ]
+   ],
+   "end": 492.353
+  },
+  {
+   "start": 493.103,
+   "sents": [
+    [
+     493.103,
+     496.517,
+     "PC1 is a list of three numbers, one per pair."
+    ],
+    [
+     496.797,
+     498.439,
+     "These are its loadings."
+    ],
+    [
+     498.719,
+     505.439,
+     "Roughly 0.68 for euro-dollar, 0.67 for sterling-dollar, and 0.29 for Aussie-yen."
+    ]
+   ],
+   "end": 505.439
+  },
+  {
+   "start": 506.189,
+   "sents": [
+    [
+     506.189,
+     509.304,
+     "Euro and sterling load almost equally, and strongly."
+    ],
+    [
+     509.584,
+     511.696,
+     "They're driving the shared factor."
+    ],
+    [
+     511.976,
+     514.408,
+     "Aussie-yen loads the same way, but less."
+    ],
+    [
+     514.688,
+     516.821,
+     "It's partly doing its own thing."
+    ]
+   ],
+   "end": 516.821
+  },
+  {
+   "start": 517.571,
+   "sents": [
+    [
+     517.571,
+     519.577,
+     "Think of it as a cast list."
+    ],
+    [
+     519.857,
+     522.779,
+     "A big loading is a starring role in that story."
+    ],
+    [
+     523.059,
+     526.302,
+     "A loading near zero is an extra who barely appears."
+    ]
+   ],
+   "end": 526.302
+  },
+  {
+   "start": 527.052,
+   "sents": [
+    [
+     527.052,
+     528.076,
+     "Quick check."
+    ],
+    [
+     528.356,
+     532.964,
+     "What question does an eigenvalue answer, and what question does a loading answer?"
+    ],
+    [
+     533.244,
+     534.865,
+     "Pause and decide."
+    ]
+   ],
+   "end": 534.865,
+   "ask": {
+    "q": "What question does an eigenvalue answer, and what question does a loading answer?",
+    "at": 534.865,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 543.615,
+   "sents": [
+    [
+     543.615,
+     548.437,
+     "An eigenvalue is one number per component: how much of the total it captures."
+    ],
+    [
+     548.717,
+     554.925,
+     "A loading is one number per instrument, inside a component: how much, and which way, that instrument takes part."
+    ],
+    [
+     555.205,
+     558.703,
+     "So a big factor can still have a pair that barely joins in."
+    ]
+   ],
+   "end": 558.703
+  },
+  {
+   "start": 560.003,
+   "sents": [
+    [
+     560.003,
+     561.475,
+     "One small wrinkle."
+    ],
+    [
+     561.755,
+     566.193,
+     "Flip the sign of every loading, and you get a direction that works just as well."
+    ]
+   ],
+   "end": 566.193
+  },
+  {
+   "start": 566.943,
+   "sents": [
+    [
+     566.943,
+     578.868,
+     "So one program may hand you PC1 as 0.68, 0.67 and 0.29, and another as minus 0.68, minus 0.67 and minus 0.29."
+    ],
+    [
+     579.148,
+     582.668,
+     "Same factor, same line, just labelled from the other end."
+    ]
+   ],
+   "end": 582.668
+  },
+  {
+   "start": 583.418,
+   "sents": [
+    [
+     583.418,
+     590.223,
+     "What's never arbitrary is how the pairs compare inside one component: their signs and sizes relative to each other."
+    ],
+    [
+     590.503,
+     592.317,
+     "That's the real content."
+    ]
+   ],
+   "end": 592.317
+  },
+  {
+   "start": 593.617,
+   "sents": [
+    [
+     593.617,
+     595.409,
+     "Now change one thing."
+    ],
+    [
+     595.689,
+     604.734,
+     "Make Aussie-yen fully independent, with correlations of 0.02 and minus 0.03, instead of 0.20 and 0.15."
+    ]
+   ],
+   "end": 604.734
+  },
+  {
+   "start": 605.484,
+   "sents": [
+    [
+     605.484,
+     610.092,
+     "What happens to Aussie-yen's loading on PC1, and where does its movement go?"
+    ],
+    [
+     610.372,
+     611.993,
+     "Pause and decide."
+    ]
+   ],
+   "end": 611.993,
+   "ask": {
+    "q": "AUDJPY's correlations drop to about zero. What happens to its PC1 loading, and where does its movement go?",
+    "at": 611.993,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 620.743,
+   "sents": [
+    [
+     620.743,
+     623.047,
+     "Its loading shrinks to about zero."
+    ],
+    [
+     623.327,
+     630.687,
+     "PC1 becomes roughly 0.71, 0.71 and minus 0.01: euro and sterling alone."
+    ]
+   ],
+   "end": 630.687
+  },
+  {
+   "start": 631.437,
+   "sents": [
+    [
+     631.437,
+     633.336,
+     "But Aussie-yen still moves."
+    ],
+    [
+     633.616,
+     639.632,
+     "Its variance has to show up somewhere, so it gets a component of its own, loading almost entirely on it."
+    ]
+   ],
+   "end": 639.632
+  },
+  {
+   "start": 640.382,
+   "sents": [
+    [
+     640.382,
+     644.99,
+     "And PC1's share dips a little, to about 58 percent, from 61."
+    ],
+    [
+     645.27,
+     647.851,
+     "That's the whole diagnostic in miniature."
+    ],
+    [
+     648.131,
+     652.953,
+     "Every pair loading high on PC1 means one trade in several costumes."
+    ],
+    [
+     653.233,
+     657.521,
+     "A pair near zero, with a component of its own, is doing something different."
+    ]
+   ],
+   "end": 657.521
+  },
+  {
+   "start": 658.821,
+   "sents": [
+    [
+     658.821,
+     659.93,
+     "Your turn."
+    ],
+    [
+     660.21,
+     663.154,
+     "In a sell-off, the three pairs start moving together."
+    ],
+    [
+     663.434,
+     668.469,
+     "The eigenvalues shift to 2.40, 0.45 and 0.15."
+    ],
+    [
+     668.749,
+     670.669,
+     "They still add up to three."
+    ],
+    [
+     670.949,
+     672.975,
+     "What is PC1's share now?"
+    ],
+    [
+     673.255,
+     674.941,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 674.941,
+   "ask": {
+    "q": "Eigenvalues 2.40, 0.45, 0.15 (sum 3). What is PC1's share?",
+    "at": 674.941,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 684.691,
+   "sents": [
+    [
+     684.691,
+     689.021,
+     "2.40 over three is 80 percent, up from about 61."
+    ],
+    [
+     689.301,
+     691.477,
+     "The total variance didn't change."
+    ],
+    [
+     691.757,
+     693.997,
+     "It just moved into one direction."
+    ],
+    [
+     694.277,
+     697.733,
+     "That's what correlations going to one looks like in this table."
+    ]
+   ],
+   "end": 697.733
+  },
+  {
+   "start": 698.483,
+   "sents": [
+    [
+     698.483,
+     705.694,
+     "At the other extreme, eigenvalues of one, one and one mean three truly separate bets, at 33.3 percent each."
+    ]
+   ],
+   "end": 705.694
+  },
+  {
+   "start": 706.994,
+   "sents": [
+    [
+     706.994,
+     708.637,
+     "This really happened."
+    ],
+    [
+     708.917,
+     719.754,
+     "In March 2020, as COVID spread and lockdowns began, the S&P 500 fell about 34 percent, from its 19 February peak to its 23 March low."
+    ],
+    [
+     720.034,
+     724.365,
+     "The VIX closed at a record 82.69 on 16 March."
+    ]
+   ],
+   "end": 724.365
+  },
+  {
+   "start": 725.115,
+   "sents": [
+    [
+     725.115,
+     731.536,
+     "Firms, funds and foreign borrowers all needed dollars at once, for margin calls, redemptions and dollar debts."
+    ],
+    [
+     731.816,
+     734.525,
+     "So they sold whatever they could sell quickly."
+    ],
+    [
+     734.805,
+     738.368,
+     "Even Treasuries and gold, which normally rally in a panic."
+    ]
+   ],
+   "end": 738.368
+  },
+  {
+   "start": 739.118,
+   "sents": [
+    [
+     739.118,
+     743.214,
+     "The dollar rose against almost every other currency at the same time."
+    ],
+    [
+     743.494,
+     749.638,
+     "A basket with a euro story, a commodity story and a yen story collapsed onto one factor: the dollar."
+    ]
+   ],
+   "end": 749.638
+  },
+  {
+   "start": 750.388,
+   "sents": [
+    [
+     750.388,
+     756.105,
+     "In this class's language, PC1's share jumped, and the effective number of bets fell towards one."
+    ],
+    [
+     756.385,
+     759.308,
+     "Just when diversification was supposed to help."
+    ]
+   ],
+   "end": 759.308
+  },
+  {
+   "start": 760.058,
+   "sents": [
+    [
+     760.058,
+     765.69,
+     "Risk models that size by recent volatility and correlation suddenly showed far more risk."
+    ],
+    [
+     765.97,
+     769.17,
+     "So investors were forced to cut, adding to the selling."
+    ]
+   ],
+   "end": 769.17
+  },
+  {
+   "start": 769.92,
+   "sents": [
+    [
+     769.92,
+     779.179,
+     "The Fed cut rates to zero on 15 March, widened its dollar swap lines with other central banks, and on 23 March announced open-ended purchases."
+    ],
+    [
+     779.459,
+     783.149,
+     "The squeeze eased after that, and with it the one-factor market."
+    ]
+   ],
+   "end": 783.149
+  },
+  {
+   "start": 784.449,
+   "sents": [
+    [
+     784.449,
+     786.817,
+     "Here's where the textbook version breaks."
+    ],
+    [
+     787.097,
+     792.964,
+     "PCA summarises one grid for the whole window, as if the structure inside it never changed."
+    ]
+   ],
+   "end": 792.964
+  },
+  {
+   "start": 793.714,
+   "sents": [
+    [
+     793.714,
+     800.498,
+     "A PCA fitted on the calm months before March 2020 described a market with several factors."
+    ],
+    [
+     800.778,
+     803.103,
+     "That market disappeared in days."
+    ]
+   ],
+   "end": 803.103
+  },
+  {
+   "start": 803.853,
+   "sents": [
+    [
+     803.853,
+     806.051,
+     "And correlation is an average."
+    ],
+    [
+     806.331,
+     809.979,
+     "Assets tend to fall together more tightly than they rise together."
+    ],
+    [
+     810.259,
+     816.701,
+     "So a calm-period reading overstates how many separate bets you hold in the tail, which is exactly when it matters."
+    ]
+   ],
+   "end": 816.701
+  },
+  {
+   "start": 817.451,
+   "sents": [
+    [
+     817.451,
+     819.094,
+     "Back to the fireflies."
+    ],
+    [
+     819.374,
+     823.513,
+     "Most days they drift a few different ways, so you need a few camera angles."
+    ],
+    [
+     823.793,
+     828.87,
+     "In March 2020, something scared them all at once, and they flew the same way."
+    ],
+    [
+     829.15,
+     831.091,
+     "One angle showed everything."
+    ]
+   ],
+   "end": 831.091
+  },
+  {
+   "start": 832.391,
+   "sents": [
+    [
+     832.391,
+     834.013,
+     "Let's make it a drill."
+    ],
+    [
+     834.293,
+     837.023,
+     "It's 16 March 2020."
+    ],
+    [
+     837.303,
+     844.514,
+     "You hold six currency positions, sized as six separate bets, because a PCA on the calm months showed several factors."
+    ],
+    [
+     844.794,
+     847.887,
+     "Now the dollar is rising against almost everything."
+    ]
+   ],
+   "end": 847.887
+  },
+  {
+   "start": 848.637,
+   "sents": [
+    [
+     848.637,
+     850.088,
+     "Which would you do?"
+    ],
+    [
+     850.368,
+     851.989,
+     "Pause and decide."
+    ]
+   ],
+   "end": 851.989,
+   "ask": {
+    "q": "Six positions, one dollar factor. Which of A to D would you do?",
+    "at": 851.989,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 860.739,
+   "sents": [
+    [
+     860.739,
+     865.262,
+     "Keeping the sizes trusts a PCA that describes a market that just vanished."
+    ],
+    [
+     865.542,
+     869.574,
+     "Adding pairs only adds to the one dollar bet you already have too much of."
+    ],
+    [
+     869.854,
+     874.121,
+     "And holding for the Fed is a bet on policy timing, not risk management."
+    ]
+   ],
+   "end": 874.121
+  },
+  {
+   "start": 874.871,
+   "sents": [
+    [
+     874.871,
+     876.855,
+     "The lesson's answer is C."
+    ],
+    [
+     877.135,
+     883.791,
+     "Re-run the PCA on the last few weeks, treat the book as one dollar bet, and cut it to the size of a single position."
+    ],
+    [
+     884.071,
+     886.759,
+     "Count bets by factors, not by positions."
+    ]
+   ],
+   "end": 886.759
+  },
+  {
+   "start": 888.059,
+   "sents": [
+    [
+     888.059,
+     894.267,
+     "Across the G10 currencies, PC1 very reliably reads as a broad dollar or risk mood factor."
+    ],
+    [
+     894.547,
+     897.405,
+     "Most majors load on it with the same sign."
+    ],
+    [
+     897.685,
+     903.275,
+     "Later components pick up regional stories, like a euro factor or a commodity-bloc factor."
+    ]
+   ],
+   "end": 903.275
+  },
+  {
+   "start": 904.025,
+   "sents": [
+    [
+     904.025,
+     906.841,
+     "On yield curves, the idea is even older."
+    ],
+    [
+     907.121,
+     914.865,
+     "The first three components map almost exactly onto level, slope and curvature, the same three shapes you met in the Nelson-Siegel class."
+    ],
+    [
+     915.145,
+     918.323,
+     "Many desks quote curve risk directly in those units."
+    ]
+   ],
+   "end": 918.323
+  },
+  {
+   "start": 919.073,
+   "sents": [
+    [
+     919.073,
+     921.079,
+     "Two uses fall out of this."
+    ],
+    [
+     921.359,
+     926.009,
+     "The first is risk: how much of my book rides on PC1, versus the rest?"
+    ],
+    [
+     926.289,
+     931.153,
+     "A big grid of medium correlations can't tell you whether that's one factor or several."
+    ],
+    [
+     931.433,
+     933.247,
+     "The eigenvalues can."
+    ],
+    [
+     933.527,
+     936.065,
+     "That's the idea behind effective bets."
+    ]
+   ],
+   "end": 936.065
+  },
+  {
+   "start": 936.815,
+   "sents": [
+    [
+     936.815,
+     939.077,
+     "The second is spotting odd days."
+    ],
+    [
+     939.357,
+     948.85,
+     "A pair that normally loads heavily on PC1 suddenly not moving with it, or a loner suddenly joining the pack, often means something happened to that one instrument."
+    ]
+   ],
+   "end": 948.85
+  },
+  {
+   "start": 949.6,
+   "sents": [
+    [
+     949.6,
+     952.672,
+     "Either way, PCA describes the window you fed it."
+    ],
+    [
+     952.952,
+     955.597,
+     "It isn't a forecast of tomorrow's structure."
+    ]
+   ],
+   "end": 955.597
+  },
+  {
+   "start": 956.897,
+   "sents": [
+    [
+     956.897,
+     958.455,
+     "Now the pitfalls."
+    ],
+    [
+     958.735,
+     961.103,
+     "First: treating the loadings as fixed."
+    ],
+    [
+     961.383,
+     966.844,
+     "They come from whatever window you fed in, and two years can tell a very different story from two months."
+    ],
+    [
+     967.124,
+     968.873,
+     "Always say which window."
+    ]
+   ],
+   "end": 968.873
+  },
+  {
+   "start": 969.623,
+   "sents": [
+    [
+     969.623,
+     970.605,
+     "Second."
+    ],
+    [
+     970.885,
+     975.023,
+     "Picture a calm G10 pair next to a wild emerging-market cross."
+    ],
+    [
+     975.303,
+     979.058,
+     "Why could PCA on the raw covariance grid mislead you here?"
+    ],
+    [
+     979.338,
+     980.959,
+     "Pause and decide."
+    ]
+   ],
+   "end": 980.959,
+   "ask": {
+    "q": "A calm G10 pair and a volatile EM cross. Why can PCA on raw covariance mislead?",
+    "at": 980.959,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 989.709,
+   "sents": [
+    [
+     989.709,
+     992.461,
+     "Covariance carries each series' own scale."
+    ],
+    [
+     992.741,
+     999.056,
+     "The loud instrument has a bigger variance, so it dominates PC1 just for being loud, not for sharing more."
+    ],
+    [
+     999.336,
+     1005.032,
+     "The standard fix is to run on the correlation grid, which puts every series on the same footing."
+    ],
+    [
+     1005.312,
+     1008.427,
+     "It's what this lesson, and the desk's own code, uses."
+    ]
+   ],
+   "end": 1008.427
+  },
+  {
+   "start": 1009.727,
+   "sents": [
+    [
+     1009.727,
+     1014.697,
+     "Third: uncorrelated by construction isn't the same as economically independent."
+    ],
+    [
+     1014.977,
+     1018.988,
+     "Later components mix real stories with plain estimation noise."
+    ],
+    [
+     1019.268,
+     1023.94,
+     "Usually only PC1, and sometimes PC2, is worth giving a name."
+    ]
+   ],
+   "end": 1023.94
+  },
+  {
+   "start": 1024.69,
+   "sents": [
+    [
+     1024.69,
+     1029.767,
+     "Fourth: with only three to five instruments and a short sample, the eigenvectors are wobbly."
+    ],
+    [
+     1030.047,
+     1035.082,
+     "When two eigenvalues are close together, their directions can rotate into each other."
+    ],
+    [
+     1035.362,
+     1038.306,
+     "So don't trust a loading to two decimal places."
+    ]
+   ],
+   "end": 1038.306
+  },
+  {
+   "start": 1039.056,
+   "sents": [
+    [
+     1039.056,
+     1041.061,
+     "Fifth: PCA isn't causal."
+    ],
+    [
+     1041.341,
+     1044.733,
+     "A high loading says a pair moves with the main direction."
+    ],
+    [
+     1045.013,
+     1047.659,
+     "It doesn't say why, or whether that will last."
+    ]
+   ],
+   "end": 1047.659
+  },
+  {
+   "start": 1048.959,
+   "sents": [
+    [
+     1048.959,
+     1051.519,
+     "So what has this desk built and tested?"
+    ],
+    [
+     1051.799,
+     1053.74,
+     "The eigenvalues are built."
+    ],
+    [
+     1054.02,
+     1060.591,
+     "They feed an effective bets number on the Combined Book Explorer, and Book Stress shows it inside crisis windows."
+    ]
+   ],
+   "end": 1060.591
+  },
+  {
+   "start": 1061.341,
+   "sents": [
+    [
+     1061.341,
+     1063.41,
+     "The loadings are not built yet."
+    ],
+    [
+     1063.69,
+     1069.258,
+     "So today's tools can tell you a book is concentrated, but not which pairs it's concentrated in."
+    ],
+    [
+     1069.538,
+     1072.247,
+     "Adding them extends the existing code."
+    ],
+    [
+     1072.527,
+     1074.511,
+     "It isn't a new algorithm."
+    ]
+   ],
+   "end": 1074.511
+  },
+  {
+   "start": 1075.261,
+   "sents": [
+    [
+     1075.261,
+     1079.549,
+     "The desk also ran a PCA audit on its yield-spread trading sleeves."
+    ],
+    [
+     1079.829,
+     1084.523,
+     "About 55 percent of the raw book's risk was factor risk that did not pay."
+    ],
+    [
+     1084.803,
+     1087.747,
+     "But the ledger files it as context, not proof."
+    ],
+    [
+     1088.027,
+     1094.448,
+     "The hedge could leave a net dollar bet in the book, and the 2-year stream it rests on didn't hold on point-in-time data."
+    ],
+    [
+     1094.728,
+     1097.608,
+     "So the relative-value claim is unconfirmed."
+    ]
+   ],
+   "end": 1097.608
+  },
+  {
+   "start": 1098.358,
+   "sents": [
+    [
+     1098.358,
+     1104.715,
+     "The nearest thing to a one-factor day that was tested is all six stock indices closing down in one session."
+    ],
+    [
+     1104.995,
+     1109.006,
+     "That held up, as a range fact: the next five sessions ran wider."
+    ],
+    [
+     1109.286,
+     1112.571,
+     "Direction afterwards was just the ordinary drift."
+    ],
+    [
+     1112.851,
+     1114.558,
+     "So it's not a bounce call."
+    ]
+   ],
+   "end": 1114.558
+  },
+  {
+   "start": 1115.858,
+   "sents": [
+    [
+     1115.858,
+     1117.074,
+     "Let's recap."
+    ],
+    [
+     1117.354,
+     1119.914,
+     "A basket of pairs can really be one bet."
+    ],
+    [
+     1120.194,
+     1124.034,
+     "PC1's eigenvalue, over the total, tells you how much."
+    ]
+   ],
+   "end": 1124.034
+  },
+  {
+   "start": 1124.784,
+   "sents": [
+    [
+     1124.784,
+     1128.411,
+     "The loadings tell you which pairs are in that factor, and which way."
+    ],
+    [
+     1128.691,
+     1131.251,
+     "That's the piece this desk hasn't built yet."
+    ]
+   ],
+   "end": 1131.251
+  },
+  {
+   "start": 1132.001,
+   "sents": [
+    [
+     1132.001,
+     1133.622,
+     "And the structure shifts."
+    ],
+    [
+     1133.902,
+     1139.022,
+     "A calm-period PCA can count several bets, and a crisis can merge them into one."
+    ]
+   ],
+   "end": 1139.022
+  },
+  {
+   "start": 1139.772,
+   "sents": [
+    [
+     1139.772,
+     1145.319,
+     "The full lesson has a live calculator, a drag-the-correlation chart, and three rounds of practice."
+    ],
+    [
+     1145.599,
+     1147.028,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1147.028
+  }
+ ]
+}

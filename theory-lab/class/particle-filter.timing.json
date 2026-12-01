@@ -1,0 +1,2024 @@
+{
+ "slug": "particle-filter",
+ "hash": "6ef49581",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1169.345,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.371,
+     "Picture a boat at night."
+    ],
+    [
+     4.651,
+     7.979,
+     "Once a minute, a radar ping tells you roughly where it is."
+    ]
+   ],
+   "end": 7.979
+  },
+  {
+   "start": 8.729,
+   "sents": [
+    [
+     8.729,
+     14.531,
+     "The Kalman filter, from the earlier lesson, tracks a hidden thing like that, such as a drifting hedge ratio."
+    ],
+    [
+     14.811,
+     16.582,
+     "It keeps just two numbers."
+    ]
+   ],
+   "end": 16.582
+  },
+  {
+   "start": 17.332,
+   "sents": [
+    [
+     17.332,
+     21.129,
+     "A best guess, called x hat, and how unsure it is, called P."
+    ],
+    [
+     21.409,
+     23.756,
+     "Together they draw one bell curve."
+    ],
+    [
+     24.036,
+     26.788,
+     "That bell curve is the filter's whole belief."
+    ]
+   ],
+   "end": 26.788
+  },
+  {
+   "start": 27.538,
+   "sents": [
+    [
+     27.538,
+     29.351,
+     "Why are two numbers enough?"
+    ],
+    [
+     29.631,
+     31.381,
+     "A lucky coincidence."
+    ],
+    [
+     31.661,
+     40.151,
+     "Combine a bell-curve belief with a reading that relates to the state in a straight line, with bell-curve noise, and the new belief is an exact bell curve again."
+    ]
+   ],
+   "end": 40.151
+  },
+  {
+   "start": 40.901,
+   "sents": [
+    [
+     40.901,
+     43.696,
+     "That coincidence has a name: conjugacy."
+    ],
+    [
+     43.976,
+     47.581,
+     "It is the only reason the Kalman filter has a neat formula."
+    ]
+   ],
+   "end": 47.581
+  },
+  {
+   "start": 48.881,
+   "sents": [
+    [
+     48.881,
+     52.679,
+     "The coincidence needs two things, and real markets break both."
+    ]
+   ],
+   "end": 52.679
+  },
+  {
+   "start": 53.429,
+   "sents": [
+    [
+     53.429,
+     55.626,
+     "The link might not be a straight line."
+    ],
+    [
+     55.906,
+     61.069,
+     "Or the noise might not be a bell curve: mostly small nudges, with the occasional big jump."
+    ]
+   ],
+   "end": 61.069
+  },
+  {
+   "start": 61.819,
+   "sents": [
+    [
+     61.819,
+     64.272,
+     "Then the true belief can take any shape."
+    ],
+    [
+     64.552,
+     66.237,
+     "It can be lopsided."
+    ],
+    [
+     66.517,
+     70.72,
+     "It can even have two separate humps: two clusters of plausible values."
+    ]
+   ],
+   "end": 70.72
+  },
+  {
+   "start": 71.47,
+   "sents": [
+    [
+     71.47,
+     76.462,
+     "Force one bell curve onto that, with the same average and spread, and look where its peak sits."
+    ],
+    [
+     76.742,
+     80.39,
+     "Right in the gap, at 1.27, where neither cluster is."
+    ]
+   ],
+   "end": 80.39
+  },
+  {
+   "start": 81.14,
+   "sents": [
+    [
+     81.14,
+     83.764,
+     "And the Kalman filter doesn't fail loudly."
+    ],
+    [
+     84.044,
+     89.313,
+     "It quietly hands back a bell curve, wrong about where the state is, and wrong about how sure to be."
+    ]
+   ],
+   "end": 89.313
+  },
+  {
+   "start": 90.613,
+   "sents": [
+    [
+     90.613,
+     93.216,
+     "Here is the shock shape the lesson uses."
+    ],
+    [
+     93.496,
+     99.64,
+     "Ninety percent of the time the hidden value nudges by a small amount, with variance 0.01."
+    ],
+    [
+     99.92,
+     103.099,
+     "Ten percent of the time it jumps, with variance 1."
+    ]
+   ],
+   "end": 103.099
+  },
+  {
+   "start": 103.849,
+   "sents": [
+    [
+     103.849,
+     104.83,
+     "Draw it."
+    ],
+    [
+     105.11,
+     109.761,
+     "A tall, narrow spike for the small nudges, sitting on wide tails for the jumps."
+    ]
+   ],
+   "end": 109.761
+  },
+  {
+   "start": 110.511,
+   "sents": [
+    [
+     110.511,
+     115.737,
+     "Now the best single bell curve with the same overall variance, 0.109."
+    ],
+    [
+     116.017,
+     119.089,
+     "It is too low in the middle, and its tails die out."
+    ],
+    [
+     119.369,
+     123.935,
+     "Beyond 1.2 either way, the mixture keeps about 2 percent of its chance."
+    ],
+    [
+     124.215,
+     126.049,
+     "The bell keeps almost none."
+    ]
+   ],
+   "end": 126.049
+  },
+  {
+   "start": 126.799,
+   "sents": [
+    [
+     126.799,
+     129.125,
+     "That's the Kalman filter's dilemma."
+    ],
+    [
+     129.405,
+     131.965,
+     "Its process noise, Q, is one bell."
+    ],
+    [
+     132.245,
+     136.682,
+     "Set Q large to allow for jumps, and it overreacts on every quiet day."
+    ],
+    [
+     136.962,
+     140.951,
+     "Set Q small for quiet days, and it underreacts to a real jump."
+    ]
+   ],
+   "end": 140.951
+  },
+  {
+   "start": 142.251,
+   "sents": [
+    [
+     142.251,
+     144.662,
+     "So drop the single confident guesser."
+    ],
+    [
+     144.942,
+     149.401,
+     "Put a thousand guessers on the problem, each with their own guess of where the boat is."
+    ]
+   ],
+   "end": 149.401
+  },
+  {
+   "start": 150.151,
+   "sents": [
+    [
+     150.151,
+     153.009,
+     "Each minute, every guesser moves their guess forward."
+    ],
+    [
+     153.289,
+     157.62,
+     "A few also say: maybe a wave just hit, and shove their guess a long way."
+    ]
+   ],
+   "end": 157.62
+  },
+  {
+   "start": 158.37,
+   "sents": [
+    [
+     158.37,
+     160.055,
+     "Then the ping arrives."
+    ],
+    [
+     160.335,
+     162.021,
+     "Score every guesser."
+    ],
+    [
+     162.301,
+     165.501,
+     "A guess sitting near where the ping says gets a high score."
+    ],
+    [
+     165.781,
+     168.042,
+     "A guess far away gets a low one."
+    ]
+   ],
+   "end": 168.042
+  },
+  {
+   "start": 168.792,
+   "sents": [
+    [
+     168.792,
+     172.184,
+     "If the scores get badly lopsided, refresh the crowd."
+    ],
+    [
+     172.464,
+     176.197,
+     "Clone the believable guessers, and retire the ones who were way off."
+    ]
+   ],
+   "end": 176.197
+  },
+  {
+   "start": 176.947,
+   "sents": [
+    [
+     176.947,
+     183.667,
+     "That's a particle filter: a crowd of guesses, re-scored every step, and refreshed so it doesn't waste itself on dead ends."
+    ],
+    [
+     183.947,
+     186.017,
+     "Each guess is called a particle."
+    ]
+   ],
+   "end": 186.017
+  },
+  {
+   "start": 187.317,
+   "sents": [
+    [
+     187.317,
+     189.279,
+     "First, the maths of the model."
+    ],
+    [
+     189.559,
+     195.213,
+     "Today's hidden value comes from yesterday's, passed through some rule f, plus a random shock w."
+    ]
+   ],
+   "end": 195.213
+  },
+  {
+   "start": 195.963,
+   "sents": [
+    [
+     195.963,
+     197.499,
+     "Second, what we see."
+    ],
+    [
+     197.779,
+     203.283,
+     "The reading y comes from today's hidden value, through another rule h, plus its own noise v."
+    ]
+   ],
+   "end": 203.283
+  },
+  {
+   "start": 204.033,
+   "sents": [
+    [
+     204.033,
+     205.526,
+     "Here's what's new."
+    ],
+    [
+     205.806,
+     209.07,
+     "The rules f and h can be curved, not straight lines."
+    ],
+    [
+     209.35,
+     214.171,
+     "And the shocks w and v can come from any shape at all, including our jumpy mixture."
+    ]
+   ],
+   "end": 214.171
+  },
+  {
+   "start": 214.921,
+   "sents": [
+    [
+     214.921,
+     217.503,
+     "The Kalman filter is the special case."
+    ],
+    [
+     217.783,
+     220.791,
+     "Its f just adds the shock to yesterday's value."
+    ],
+    [
+     221.071,
+     223.887,
+     "Its h is a straight line, H times x."
+    ],
+    [
+     224.167,
+     226.3,
+     "And both shocks are bell curves."
+    ]
+   ],
+   "end": 226.3
+  },
+  {
+   "start": 227.05,
+   "sents": [
+    [
+     227.05,
+     228.991,
+     "The idea hasn't changed."
+    ],
+    [
+     229.271,
+     231.725,
+     "Only the shapes are allowed to be messier."
+    ]
+   ],
+   "end": 231.725
+  },
+  {
+   "start": 233.025,
+   "sents": [
+    [
+     233.025,
+     236.182,
+     "Next, how to write the belief down without a bell curve."
+    ],
+    [
+     236.462,
+     241.689,
+     "Think of sticky notes on a table, each one a guess, some pressed down harder because you trust them more."
+    ]
+   ],
+   "end": 241.689
+  },
+  {
+   "start": 242.439,
+   "sents": [
+    [
+     242.439,
+     248.625,
+     "In maths, each sticky note is a spike: all its probability sitting at one exact point, the particle's value."
+    ],
+    [
+     248.905,
+     253.023,
+     "The spike is called a Dirac delta, written with the Greek letter delta."
+    ]
+   ],
+   "end": 253.023
+  },
+  {
+   "start": 253.773,
+   "sents": [
+    [
+     253.773,
+     256.61,
+     "Then give each spike a height, its weight, w."
+    ],
+    [
+     256.89,
+     261.05,
+     "The weights must add up to 1, and the big sigma just means add them all up."
+    ],
+    [
+     261.33,
+     264.53,
+     "A taller spike is a guess the data supports more."
+    ]
+   ],
+   "end": 264.53
+  },
+  {
+   "start": 265.28,
+   "sents": [
+    [
+     265.28,
+     269.888,
+     "A pile of spikes can make any shape: two clumps, a lopsided smear, fat tails."
+    ],
+    [
+     270.168,
+     273.069,
+     "A bell curve is always one symmetric bump."
+    ]
+   ],
+   "end": 273.069
+  },
+  {
+   "start": 274.369,
+   "sents": [
+    [
+     274.369,
+     277.612,
+     "The algorithm repeats one cycle, with four steps."
+    ],
+    [
+     277.892,
+     279.385,
+     "Step one, start."
+    ],
+    [
+     279.665,
+     284.572,
+     "Draw N particles from your starting belief, and give each the same weight, 1 over N."
+    ]
+   ],
+   "end": 284.572
+  },
+  {
+   "start": 285.322,
+   "sents": [
+    [
+     285.322,
+     286.986,
+     "Step two, propagate."
+    ],
+    [
+     287.266,
+     291.874,
+     "Push every particle forward through the rule f, with its own fresh random shock."
+    ],
+    [
+     292.154,
+     293.647,
+     "No data yet."
+    ],
+    [
+     293.927,
+     295.655,
+     "This is the prediction."
+    ]
+   ],
+   "end": 295.655
+  },
+  {
+   "start": 296.405,
+   "sents": [
+    [
+     296.405,
+     297.899,
+     "Step three, weight."
+    ],
+    [
+     298.179,
+     304.365,
+     "When the reading arrives, score each particle by how well it explains it, then rescale so the weights add to 1."
+    ]
+   ],
+   "end": 304.365
+  },
+  {
+   "start": 305.115,
+   "sents": [
+    [
+     305.115,
+     313.115,
+     "Step four, resample, only if the crowd is too lopsided: draw a fresh crowd in proportion to weight, and reset every weight to 1 over N."
+    ],
+    [
+     313.395,
+     315.102,
+     "Then back to step two."
+    ]
+   ],
+   "end": 315.102
+  },
+  {
+   "start": 316.402,
+   "sents": [
+    [
+     316.402,
+     318.023,
+     "Let's watch step two."
+    ],
+    [
+     318.303,
+     322.506,
+     "Twenty particles, all starting at the same value, 1.20."
+    ]
+   ],
+   "end": 322.506
+  },
+  {
+   "start": 323.256,
+   "sents": [
+    [
+     323.256,
+     325.965,
+     "Each one draws its own shock from the mixture."
+    ],
+    [
+     326.245,
+     330.0,
+     "Most draw a small nudge and stay close to 1.20."
+    ]
+   ],
+   "end": 330.0
+  },
+  {
+   "start": 330.75,
+   "sents": [
+    [
+     330.75,
+     334.035,
+     "But in this draw, two of the twenty took the rare big jump."
+    ],
+    [
+     334.315,
+     338.561,
+     "One went up to about 2.0, one down to about 0.2."
+    ]
+   ],
+   "end": 338.561
+  },
+  {
+   "start": 339.311,
+   "sents": [
+    [
+     339.311,
+     341.935,
+     "No formula for the mixture was needed."
+    ],
+    [
+     342.215,
+     346.247,
+     "The crowd simply holds a few guesses that say: a jump just happened."
+    ],
+    [
+     346.527,
+     349.023,
+     "If the next reading agrees, they're ready."
+    ]
+   ],
+   "end": 349.023
+  },
+  {
+   "start": 350.323,
+   "sents": [
+    [
+     350.323,
+     351.944,
+     "Step three, the weight."
+    ],
+    [
+     352.224,
+     356.149,
+     "The new weight is proportional to the old weight, times the likelihood."
+    ]
+   ],
+   "end": 356.149
+  },
+  {
+   "start": 356.899,
+   "sents": [
+    [
+     356.899,
+     360.398,
+     "The likelihood, p of y given x, asks one question."
+    ],
+    [
+     360.678,
+     365.542,
+     "If the truth really were this particle's value, how likely is the reading we just saw?"
+    ]
+   ],
+   "end": 365.542
+  },
+  {
+   "start": 366.292,
+   "sents": [
+    [
+     366.292,
+     372.308,
+     "Proportional to means: work out the raw scores, then divide each by their total, so the weights add to 1."
+    ],
+    [
+     372.588,
+     375.319,
+     "No straight line or bell curve is needed."
+    ]
+   ],
+   "end": 375.319
+  },
+  {
+   "start": 376.069,
+   "sents": [
+    [
+     376.069,
+     382.106,
+     "If you resampled last step, every old weight is already 1 over N, so the new weight is just the likelihood."
+    ]
+   ],
+   "end": 382.106
+  },
+  {
+   "start": 382.856,
+   "sents": [
+    [
+     382.856,
+     385.736,
+     "Skip the resample, and you keep the old weight in."
+    ]
+   ],
+   "end": 385.736
+  },
+  {
+   "start": 387.036,
+   "sents": [
+    [
+     387.036,
+     389.276,
+     "Now the lesson's worked example."
+    ],
+    [
+     389.556,
+     398.281,
+     "After propagating, five particles sit at 1.05, 1.15, 1.20, 1.25 and 1.40."
+    ],
+    [
+     398.561,
+     400.78,
+     "Each has weight 0.20."
+    ]
+   ],
+   "end": 400.78
+  },
+  {
+   "start": 401.53,
+   "sents": [
+    [
+     401.53,
+     404.837,
+     "The reading arrives: y = 1.30."
+    ],
+    [
+     405.117,
+     409.042,
+     "The sensor's noise has variance R = 0.05."
+    ],
+    [
+     409.322,
+     411.583,
+     "Which particle will get the most weight?"
+    ],
+    [
+     411.863,
+     413.485,
+     "Pause and decide."
+    ]
+   ],
+   "end": 413.485,
+   "ask": {
+    "q": "Which of the five particles gets the most weight?",
+    "at": 413.485,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 420.235,
+   "sents": [
+    [
+     420.235,
+     424.245,
+     "The one at 1.25, the closest to 1.30."
+    ],
+    [
+     424.525,
+     428.195,
+     "Score each with a bell-shaped likelihood centred on the reading."
+    ]
+   ],
+   "end": 428.195
+  },
+  {
+   "start": 428.945,
+   "sents": [
+    [
+     428.945,
+     434.875,
+     "The formula: 1 over the square root of 2 pi R, times e to the minus distance squared over 2R."
+    ],
+    [
+     435.155,
+     440.979,
+     "Here 2 pi R is 0.3142, so the front number is 1.784."
+    ]
+   ],
+   "end": 440.979
+  },
+  {
+   "start": 441.729,
+   "sents": [
+    [
+     441.729,
+     447.084,
+     "Notice 1.20 and 1.40 score the same, 1.614."
+    ],
+    [
+     447.364,
+     451.716,
+     "Both are 0.10 away from the reading, one below and one above."
+    ]
+   ],
+   "end": 451.716
+  },
+  {
+   "start": 453.016,
+   "sents": [
+    [
+     453.016,
+     455.064,
+     "Now turn scores into weights."
+    ],
+    [
+     455.344,
+     459.568,
+     "Multiply each score by the old weight, 0.20, and add them up."
+    ],
+    [
+     459.848,
+     463.005,
+     "The total is about 1.4695."
+    ]
+   ],
+   "end": 463.005
+  },
+  {
+   "start": 463.755,
+   "sents": [
+    [
+     463.755,
+     467.126,
+     "Divide each by that total, so the five add to 1."
+    ],
+    [
+     467.406,
+     468.921,
+     "Here are the weights."
+    ]
+   ],
+   "end": 468.921
+  },
+  {
+   "start": 469.671,
+   "sents": [
+    [
+     469.671,
+     474.769,
+     "The closest particle, at 1.25, gets the most: 0.237."
+    ],
+    [
+     475.049,
+     479.529,
+     "The furthest, at 1.05, gets the least: 0.130."
+    ]
+   ],
+   "end": 479.529
+  },
+  {
+   "start": 480.279,
+   "sents": [
+    [
+     480.279,
+     483.927,
+     "The crowd has learned something, but no single particle dominates."
+    ]
+   ],
+   "end": 483.927
+  },
+  {
+   "start": 485.227,
+   "sents": [
+    [
+     485.227,
+     488.427,
+     "How lopsided the weights get depends on the sensor."
+    ],
+    [
+     488.707,
+     496.195,
+     "The lesson's picture has nine particles, evenly spaced from 0.9 to 1.7, and a reading of 1.32."
+    ],
+    [
+     496.475,
+     498.779,
+     "Each circle's size shows its weight."
+    ]
+   ],
+   "end": 498.779
+  },
+  {
+   "start": 499.529,
+   "sents": [
+    [
+     499.529,
+     504.116,
+     "With a noisy sensor, R about 0.06, the weight stays spread out."
+    ],
+    [
+     504.396,
+     507.937,
+     "The effective count is about 7.6 out of 9."
+    ]
+   ],
+   "end": 507.937
+  },
+  {
+   "start": 508.687,
+   "sents": [
+    [
+     508.687,
+     511.994,
+     "Now a sharp sensor, R = 0.01."
+    ],
+    [
+     512.274,
+     515.346,
+     "The weight piles onto the few particles nearest the reading."
+    ],
+    [
+     515.626,
+     520.682,
+     "Only about four still carry real weight, and the count falls to about 3.5."
+    ]
+   ],
+   "end": 520.682
+  },
+  {
+   "start": 521.432,
+   "sents": [
+    [
+     521.432,
+     525.763,
+     "A trustworthy reading rules out more guesses, which shrinks the useful crowd."
+    ]
+   ],
+   "end": 525.763
+  },
+  {
+   "start": 527.063,
+   "sents": [
+    [
+     527.063,
+     529.943,
+     "Left alone, weighting has a well-known failure."
+    ],
+    [
+     530.223,
+     533.871,
+     "After enough steps, one particle grabs almost all the weight."
+    ],
+    [
+     534.151,
+     536.455,
+     "That's called particle degeneracy."
+    ]
+   ],
+   "end": 536.455
+  },
+  {
+   "start": 537.205,
+   "sents": [
+    [
+     537.205,
+     540.767,
+     "The health check is the effective sample size, N eff."
+    ],
+    [
+     541.047,
+     543.97,
+     "It's 1 divided by the sum of the squared weights."
+    ]
+   ],
+   "end": 543.97
+  },
+  {
+   "start": 544.72,
+   "sents": [
+    [
+     544.72,
+     546.917,
+     "Try the friendly extreme first."
+    ],
+    [
+     547.197,
+     552.083,
+     "If all N particles share the weight equally, 1 over N each, what is N eff?"
+    ],
+    [
+     552.363,
+     553.984,
+     "Pause and decide."
+    ]
+   ],
+   "end": 553.984,
+   "ask": {
+    "q": "All N weights equal 1/N. What is N_eff?",
+    "at": 553.984,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 560.734,
+   "sents": [
+    [
+     560.734,
+     563.401,
+     "Each squared weight is 1 over N squared."
+    ],
+    [
+     563.681,
+     566.475,
+     "There are N of them, so the sum is 1 over N."
+    ],
+    [
+     566.755,
+     569.102,
+     "And 1 divided by that is N."
+    ],
+    [
+     569.382,
+     571.067,
+     "Every particle counts."
+    ]
+   ],
+   "end": 571.067
+  },
+  {
+   "start": 571.817,
+   "sents": [
+    [
+     571.817,
+     575.145,
+     "The other extreme: one particle holds nearly everything."
+    ],
+    [
+     575.425,
+     579.585,
+     "The sum of squares is then about 1, and N eff is about 1."
+    ],
+    [
+     579.865,
+     584.409,
+     "Like a group project with nine names on it, where one person does all the work."
+    ]
+   ],
+   "end": 584.409
+  },
+  {
+   "start": 585.159,
+   "sents": [
+    [
+     585.159,
+     590.173,
+     "A common rule: resample when N eff falls below half the crowd, N over 2."
+    ]
+   ],
+   "end": 590.173
+  },
+  {
+   "start": 591.473,
+   "sents": [
+    [
+     591.473,
+     593.115,
+     "Back to our five weights."
+    ],
+    [
+     593.395,
+     595.571,
+     "Square each one and add them up."
+    ],
+    [
+     595.851,
+     598.539,
+     "The total is 0.2072."
+    ]
+   ],
+   "end": 598.539
+  },
+  {
+   "start": 599.289,
+   "sents": [
+    [
+     599.289,
+     605.903,
+     "So N eff is 1 divided by 0.2072, about 4.83 out of 5."
+    ],
+    [
+     606.183,
+     607.889,
+     "That's close to perfect."
+    ],
+    [
+     608.169,
+     612.351,
+     "It's well above the trigger of 2.5, so no resample is needed."
+    ]
+   ],
+   "end": 612.351
+  },
+  {
+   "start": 613.101,
+   "sents": [
+    [
+     613.101,
+     615.533,
+     "Your turn, from the lesson's self-test."
+    ],
+    [
+     615.813,
+     622.213,
+     "Four particles, with weights 0.70, 0.10, 0.10 and 0.10."
+    ],
+    [
+     622.493,
+     625.799,
+     "Roughly how many particles is that crowd really worth?"
+    ],
+    [
+     626.079,
+     627.701,
+     "Pause and decide."
+    ]
+   ],
+   "end": 627.701,
+   "ask": {
+    "q": "Weights 0.70, 0.10, 0.10, 0.10: what is N_eff?",
+    "at": 627.701,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 634.451,
+   "sents": [
+    [
+     634.451,
+     635.667,
+     "About two."
+    ],
+    [
+     635.947,
+     641.792,
+     "The squares are 0.49, plus three lots of 0.01, which is 0.52."
+    ],
+    [
+     642.072,
+     646.296,
+     "And 1 divided by 0.52 is about 1.92."
+    ]
+   ],
+   "end": 646.296
+  },
+  {
+   "start": 647.046,
+   "sents": [
+    [
+     647.046,
+     649.457,
+     "Four on paper, but worth about two."
+    ]
+   ],
+   "end": 649.457
+  },
+  {
+   "start": 650.757,
+   "sents": [
+    [
+     650.757,
+     653.082,
+     "Now suppose the fat tail fires."
+    ],
+    [
+     653.362,
+     660.53,
+     "The state jumps, and the next reading is y = 1.60, from a sharper sensor, R = 0.01."
+    ],
+    [
+     660.81,
+     663.093,
+     "The five particles haven't moved."
+    ],
+    [
+     663.373,
+     667.149,
+     "Which particle survives, and does N eff rise or fall?"
+    ],
+    [
+     667.429,
+     669.05,
+     "Pause and decide."
+    ]
+   ],
+   "end": 669.05,
+   "ask": {
+    "q": "y = 1.60, R = 0.01: which particle survives, and what happens to N_eff?",
+    "at": 669.05,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 675.8,
+   "sents": [
+    [
+     675.8,
+     680.451,
+     "The one at 1.40, the only guess anywhere near 1.60."
+    ],
+    [
+     680.731,
+     683.803,
+     "It takes about 0.981 of the weight."
+    ],
+    [
+     684.083,
+     686.387,
+     "The other four are almost worthless."
+    ]
+   ],
+   "end": 686.387
+  },
+  {
+   "start": 687.137,
+   "sents": [
+    [
+     687.137,
+     692.321,
+     "And N eff falls to 1.04, far below the trigger of 2.5."
+    ],
+    [
+     692.601,
+     694.969,
+     "Five particles, but effectively one."
+    ],
+    [
+     695.249,
+     698.406,
+     "That's degeneracy, and it's the signal to resample."
+    ]
+   ],
+   "end": 698.406
+  },
+  {
+   "start": 699.156,
+   "sents": [
+    [
+     699.156,
+     701.951,
+     "Notice this isn't a failure of the method."
+    ],
+    [
+     702.231,
+     705.815,
+     "The one guess that took the jump was right, and the crowd found it."
+    ]
+   ],
+   "end": 705.815
+  },
+  {
+   "start": 707.115,
+   "sents": [
+    [
+     707.115,
+     709.013,
+     "Resampling is a raffle."
+    ],
+    [
+     709.293,
+     712.728,
+     "Each particle buys tickets in proportion to its weight."
+    ],
+    [
+     713.008,
+     716.571,
+     "Lay the weights end to end along a line from 0 to 1."
+    ],
+    [
+     716.851,
+     718.664,
+     "Here are our healthy weights."
+    ]
+   ],
+   "end": 718.664
+  },
+  {
+   "start": 719.414,
+   "sents": [
+    [
+     719.414,
+     722.891,
+     "The smart way to draw winners is systematic resampling."
+    ],
+    [
+     723.171,
+     727.054,
+     "Draw one random starting point, u, between 0 and 1 over N."
+    ],
+    [
+     727.334,
+     730.321,
+     "Then step along in equal jumps of 1 over N."
+    ],
+    [
+     730.601,
+     733.374,
+     "Here N is 5, and u is 0.1."
+    ],
+    [
+     733.654,
+     735.51,
+     "The white dots are the picks."
+    ]
+   ],
+   "end": 735.51
+  },
+  {
+   "start": 736.26,
+   "sents": [
+    [
+     736.26,
+     741.935,
+     "The picks land at 0.1, 0.3, 0.5, 0.7 and 0.9."
+    ],
+    [
+     742.215,
+     746.14,
+     "Each lands on a different particle, so each particle gets one copy."
+    ],
+    [
+     746.42,
+     748.745,
+     "A healthy crowd stays as it is."
+    ]
+   ],
+   "end": 748.745
+  },
+  {
+   "start": 749.495,
+   "sents": [
+    [
+     749.495,
+     751.095,
+     "Now the jump weights."
+    ],
+    [
+     751.375,
+     756.111,
+     "Particle five's ticket stretches from 0.019 all the way to 1."
+    ],
+    [
+     756.391,
+     758.418,
+     "All five picks land on it."
+    ],
+    [
+     758.698,
+     763.498,
+     "The new crowd is five clones of the survivor, each reset to weight 0.2."
+    ]
+   ],
+   "end": 763.498
+  },
+  {
+   "start": 764.248,
+   "sents": [
+    [
+     764.248,
+     765.955,
+     "Why evenly spaced?"
+    ],
+    [
+     766.235,
+     769.371,
+     "Drawing each winner separately is five lucky draws."
+    ],
+    [
+     769.651,
+     775.475,
+     "Even spacing makes a particle with twice the weight get picked about twice as often, with far less luck."
+    ]
+   ],
+   "end": 775.475
+  },
+  {
+   "start": 776.225,
+   "sents": [
+    [
+     776.225,
+     779.851,
+     "Resampling doesn't change what the crowd believes on average."
+    ],
+    [
+     780.131,
+     784.889,
+     "It moves the limited budget of particles onto the guesses the data still supports."
+    ]
+   ],
+   "end": 784.889
+  },
+  {
+   "start": 786.189,
+   "sents": [
+    [
+     786.189,
+     788.493,
+     "A real day, from the lesson's drill."
+    ],
+    [
+     788.773,
+     794.661,
+     "For over three years, the Swiss National Bank held a floor: at least 1.20 francs per euro."
+    ],
+    [
+     794.941,
+     796.733,
+     "The pair barely moved."
+    ]
+   ],
+   "end": 796.733
+  },
+  {
+   "start": 797.483,
+   "sents": [
+    [
+     797.483,
+     800.363,
+     "You track the pair's hidden fair level with a filter."
+    ],
+    [
+     800.643,
+     804.931,
+     "On 15 January 2015, the bank scraps the floor."
+    ],
+    [
+     805.211,
+     808.944,
+     "Within minutes EUR/CHF trades below 1.00."
+    ],
+    [
+     809.224,
+     811.123,
+     "Which filter do you want running?"
+    ],
+    [
+     811.403,
+     813.024,
+     "Pause and decide."
+    ]
+   ],
+   "end": 813.024,
+   "ask": {
+    "q": "Which filter do you want running when the floor goes?",
+    "at": 813.024,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 819.774,
+   "sents": [
+    [
+     819.774,
+     820.734,
+     "B."
+    ],
+    [
+     821.014,
+     824.001,
+     "Some particles take the rare jump every step."
+    ],
+    [
+     824.281,
+     831.342,
+     "When the print arrives, those few explain it, the weight collapses onto them, and resampling refills the crowd around the new level."
+    ]
+   ],
+   "end": 831.342
+  },
+  {
+   "start": 832.092,
+   "sents": [
+    [
+     832.092,
+     836.188,
+     "A treats the print as sensor noise and creeps, while saying it's confident."
+    ],
+    [
+     836.468,
+     840.095,
+     "C copes today, then overreacts on every quiet day after."
+    ],
+    [
+     840.375,
+     842.785,
+     "D works once, if someone is watching."
+    ],
+    [
+     843.065,
+     845.156,
+     "It's an override, not a model."
+    ]
+   ],
+   "end": 845.156
+  },
+  {
+   "start": 845.906,
+   "sents": [
+    [
+     845.906,
+     854.61,
+     "What happened: the bank ended the floor it had set in September 2011, and cut its deposit rate to −0.75%."
+    ],
+    [
+     854.89,
+     861.93,
+     "One source has EUR/CHF going from 1.201 to 0.895 in about 24 minutes."
+    ]
+   ],
+   "end": 861.93
+  },
+  {
+   "start": 863.23,
+   "sents": [
+    [
+     863.23,
+     865.363,
+     "The same story, simulated."
+    ],
+    [
+     865.643,
+     871.638,
+     "A hidden value sits near 1.20, then on step 20 it jumps down by 0.20."
+    ],
+    [
+     871.918,
+     874.051,
+     "The dots are noisy readings."
+    ]
+   ],
+   "end": 874.051
+  },
+  {
+   "start": 874.801,
+   "sents": [
+    [
+     874.801,
+     878.641,
+     "First, a Kalman filter with a small Q that suits the calm part."
+    ],
+    [
+     878.921,
+     881.012,
+     "After the jump it creeps down."
+    ],
+    [
+     881.292,
+     885.303,
+     "Five steps later it is still about 0.14 too high."
+    ]
+   ],
+   "end": 885.303
+  },
+  {
+   "start": 886.053,
+   "sents": [
+    [
+     886.053,
+     892.197,
+     "Now a particle filter with a thousand particles, and the mixture shocks: mostly tiny, sometimes large."
+    ],
+    [
+     892.477,
+     895.037,
+     "Within a step or two it is at the new level."
+    ]
+   ],
+   "end": 895.037
+  },
+  {
+   "start": 895.787,
+   "sents": [
+    [
+     895.787,
+     900.48,
+     "One model held both stories at once: ordinary drift, and the jump was real."
+    ],
+    [
+     900.76,
+     903.747,
+     "The readings decided which one the data backed."
+    ]
+   ],
+   "end": 903.747
+  },
+  {
+   "start": 904.497,
+   "sents": [
+    [
+     904.497,
+     908.081,
+     "This is an illustration with made-up numbers, not a test."
+    ]
+   ],
+   "end": 908.081
+  },
+  {
+   "start": 909.381,
+   "sents": [
+    [
+     909.381,
+     918.234,
+     "The first practical version, the bootstrap particle filter, came from Gordon, Salmond and Smith in 1993, for radar target tracking."
+    ]
+   ],
+   "end": 918.234
+  },
+  {
+   "start": 918.984,
+   "sents": [
+    [
+     918.984,
+     927.496,
+     "Outside finance it locates robots on a map, tracks weaving targets by radar and sonar, and follows video targets that hide and reappear."
+    ]
+   ],
+   "end": 927.496
+  },
+  {
+   "start": 928.246,
+   "sents": [
+    [
+     928.246,
+     931.19,
+     "In finance, the problem was hidden volatility."
+    ],
+    [
+     931.47,
+     937.251,
+     "Stochastic-volatility and jump models say the variance moves on its own, with fat-tailed shocks."
+    ],
+    [
+     937.531,
+     946.342,
+     "Full Bayesian fitting by MCMC worked, from 1994, but was far too slow to rerun each time a new price arrived."
+    ]
+   ],
+   "end": 946.342
+  },
+  {
+   "start": 947.092,
+   "sents": [
+    [
+     947.092,
+     953.727,
+     "Pitt and Shephard showed a particle filter on stochastic-volatility models in 1999."
+    ],
+    [
+     954.007,
+     961.388,
+     "Johannes, Polson and Stroud used one to pull volatility and jumps out of prices step by step, in 2009."
+    ],
+    [
+     961.668,
+     968.111,
+     "And particle MCMC, in 2010, used the filter to estimate the models' fixed settings too."
+    ]
+   ],
+   "end": 968.111
+  },
+  {
+   "start": 968.861,
+   "sents": [
+    [
+     968.861,
+     974.365,
+     "On a desk today it's a research and model-risk tool for hidden volatility, jumps and regimes."
+    ],
+    [
+     974.645,
+     979.039,
+     "It's slower than a Kalman filter, so it's kept for where the non-bell shape matters."
+    ]
+   ],
+   "end": 979.039
+  },
+  {
+   "start": 980.339,
+   "sents": [
+    [
+     980.339,
+     981.726,
+     "Four pitfalls."
+    ],
+    [
+     982.006,
+     983.734,
+     "First, impoverishment."
+    ],
+    [
+     984.014,
+     990.691,
+     "Cloning is not new information, so after many resamples the crowd can become copies of a few original guesses."
+    ],
+    [
+     990.971,
+     995.131,
+     "That's why you resample only when N eff drops, not every step."
+    ]
+   ],
+   "end": 995.131
+  },
+  {
+   "start": 995.881,
+   "sents": [
+    [
+     995.881,
+     998.271,
+     "Second, the curse of dimensionality."
+    ],
+    [
+     998.551,
+     1001.623,
+     "A handful of particles can cover one hidden number."
+    ],
+    [
+     1001.903,
+     1006.553,
+     "Track many linked hidden numbers at once, and the crowd you need grows very fast."
+    ]
+   ],
+   "end": 1006.553
+  },
+  {
+   "start": 1007.303,
+   "sents": [
+    [
+     1007.303,
+     1011.719,
+     "Third, tuning the trigger, or the number of particles, until the backtest looks good."
+    ],
+    [
+     1011.999,
+     1016.97,
+     "That's overfitting in a Monte Carlo disguise, the same trap as tuning Q and R."
+    ]
+   ],
+   "end": 1016.97
+  },
+  {
+   "start": 1017.72,
+   "sents": [
+    [
+     1017.72,
+     1020.109,
+     "Fourth, treating the answer as exact."
+    ],
+    [
+     1020.389,
+     1024.848,
+     "Rerun with a new random seed and it moves, especially with few particles."
+    ],
+    [
+     1025.128,
+     1028.221,
+     "More particles shrink that wobble, but never remove it."
+    ]
+   ],
+   "end": 1028.221
+  },
+  {
+   "start": 1029.521,
+   "sents": [
+    [
+     1029.521,
+     1033.617,
+     "A particle filter can do everything a Kalman filter can, and more."
+    ],
+    [
+     1033.897,
+     1038.847,
+     "So why not always use one, even when the problem really is straight lines and bell curves?"
+    ],
+    [
+     1039.127,
+     1040.748,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1040.748,
+   "ask": {
+    "q": "Why not use a particle filter even on a linear, bell-curve problem?",
+    "at": 1040.748,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 1047.498,
+   "sents": [
+    [
+     1047.498,
+     1054.111,
+     "On a genuinely straight-line, bell-curve problem, the Kalman filter gives the exact answer, instantly and cheaply."
+    ],
+    [
+     1054.391,
+     1059.127,
+     "With enough particles, the particle filter only crawls towards that same answer."
+    ]
+   ],
+   "end": 1059.127
+  },
+  {
+   "start": 1059.877,
+   "sents": [
+    [
+     1059.877,
+     1065.168,
+     "It pays for its generality with Monte Carlo noise and more computing, for no benefit."
+    ],
+    [
+     1065.448,
+     1069.459,
+     "Reach for particles only when the lines or bells genuinely fail."
+    ]
+   ],
+   "end": 1069.459
+  },
+  {
+   "start": 1070.759,
+   "sents": [
+    [
+     1070.759,
+     1072.38,
+     "Finally, this desk."
+    ],
+    [
+     1072.66,
+     1076.905,
+     "The lesson says the particle filter is not built anywhere in this repo."
+    ],
+    [
+     1077.185,
+     1078.679,
+     "That's out of date."
+    ]
+   ],
+   "end": 1078.679
+  },
+  {
+   "start": 1079.429,
+   "sents": [
+    [
+     1079.429,
+     1081.583,
+     "There is one, in the site's code."
+    ],
+    [
+     1081.863,
+     1087.858,
+     "It runs 200 particles over four regimes: bull, bear, range and chop, on five-minute bars."
+    ],
+    [
+     1088.138,
+     1094.261,
+     "It shows as a small badge next to the site's H M M regime reading, and flags when the two disagree."
+    ]
+   ],
+   "end": 1094.261
+  },
+  {
+   "start": 1095.011,
+   "sents": [
+    [
+     1095.011,
+     1096.931,
+     "But it has never been tested."
+    ],
+    [
+     1097.211,
+     1105.595,
+     "The evidence ledger has no entry for it, and a research plan in the repo lists particle filters as duplicates, with uncalibrated constants."
+    ]
+   ],
+   "end": 1105.595
+  },
+  {
+   "start": 1106.345,
+   "sents": [
+    [
+     1106.345,
+     1109.289,
+     "So read the badge as a description, not a signal."
+    ],
+    [
+     1109.569,
+     1115.563,
+     "Any real use would first have to beat the existing regime reading on genuinely out-of-sample data."
+    ]
+   ],
+   "end": 1115.563
+  },
+  {
+   "start": 1116.863,
+   "sents": [
+    [
+     1116.863,
+     1118.079,
+     "Let's recap."
+    ],
+    [
+     1118.359,
+     1122.562,
+     "When the world isn't straight lines and bell curves, there's no neat formula."
+    ],
+    [
+     1122.842,
+     1125.573,
+     "So hold a crowd of guesses, the particles."
+    ],
+    [
+     1125.853,
+     1130.61,
+     "Propagate each with its own shock, then weight each by how well it explains the reading."
+    ]
+   ],
+   "end": 1130.61
+  },
+  {
+   "start": 1131.36,
+   "sents": [
+    [
+     1131.36,
+     1135.755,
+     "Check the crowd's health with N eff, 1 over the sum of squared weights."
+    ],
+    [
+     1136.035,
+     1138.957,
+     "It runs from N, healthy, down to 1, collapsed."
+    ],
+    [
+     1139.237,
+     1143.44,
+     "Below N over 2, resample: clone the good guesses, retire the bad."
+    ]
+   ],
+   "end": 1143.44
+  },
+  {
+   "start": 1144.19,
+   "sents": [
+    [
+     1144.19,
+     1145.555,
+     "It isn't free."
+    ],
+    [
+     1145.835,
+     1151.851,
+     "Clones aren't new information, many dimensions need huge crowds, and the answer wobbles with the seed."
+    ],
+    [
+     1152.131,
+     1155.545,
+     "For straight lines and bells, the Kalman filter is exact."
+    ],
+    [
+     1155.825,
+     1160.369,
+     "And here, a particle filter is built as a badge, but has never been tested."
+    ]
+   ],
+   "end": 1160.369
+  },
+  {
+   "start": 1161.119,
+   "sents": [
+    [
+     1161.119,
+     1165.236,
+     "The full lesson has the live sliders, practice rounds and the franc drill."
+    ],
+    [
+     1165.516,
+     1166.945,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1166.945
+  }
+ ]
+}

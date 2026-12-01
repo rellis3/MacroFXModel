@@ -1,0 +1,1802 @@
+{
+ "slug": "institutional-garman-klass-yang-zhang",
+ "hash": "4f3f7efc",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1172.64,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.656,
+     "Imagine trying to describe how eventful someone's day was, using only one photo."
+    ],
+    [
+     7.936,
+     11.669,
+     "It's taken at six in the evening, the moment they walk in the door."
+    ]
+   ],
+   "end": 11.669
+  },
+  {
+   "start": 12.419,
+   "sents": [
+    [
+     12.419,
+     14.403,
+     "In the photo they look calm."
+    ],
+    [
+     14.683,
+     20.187,
+     "But they could look just as calm after the most chaotic day of their year as after the quietest one."
+    ],
+    [
+     20.467,
+     23.07,
+     "A single snapshot can't tell the difference."
+    ]
+   ],
+   "end": 23.07
+  },
+  {
+   "start": 23.82,
+   "sents": [
+    [
+     23.82,
+     29.431,
+     "Now suppose you're also told the highest and the lowest point their stress reached at any moment that day."
+    ],
+    [
+     29.711,
+     34.148,
+     "Suddenly you know how much really happened, whatever their face looks like at six."
+    ]
+   ],
+   "end": 34.148
+  },
+  {
+   "start": 34.898,
+   "sents": [
+    [
+     34.898,
+     36.818,
+     "Markets work the same way."
+    ],
+    [
+     37.098,
+     39.381,
+     "A closing price is the photo."
+    ],
+    [
+     39.661,
+     42.711,
+     "The day's high and low are the record of the chaos."
+    ],
+    [
+     42.991,
+     49.327,
+     "This class is about using that record to measure volatility, which simply means how much a price jumps around."
+    ]
+   ],
+   "end": 49.327
+  },
+  {
+   "start": 50.627,
+   "sents": [
+    [
+     50.627,
+     55.747,
+     "Every trading day, a price chart hands you a small bundle of four prices, called a bar."
+    ],
+    [
+     56.027,
+     58.673,
+     "Here is one day of euro against dollar."
+    ]
+   ],
+   "end": 58.673
+  },
+  {
+   "start": 59.423,
+   "sents": [
+    [
+     59.423,
+     63.476,
+     "The open is the first price of the day, here 1.0820."
+    ],
+    [
+     63.756,
+     67.084,
+     "The close is the last price, 1.0838."
+    ]
+   ],
+   "end": 67.084
+  },
+  {
+   "start": 67.834,
+   "sents": [
+    [
+     67.834,
+     72.207,
+     "The high is the highest price it touched all day, and the low is the lowest."
+    ],
+    [
+     72.487,
+     75.73,
+     "Together they tell you how far price actually travelled."
+    ]
+   ],
+   "end": 75.73
+  },
+  {
+   "start": 76.48,
+   "sents": [
+    [
+     76.48,
+     80.853,
+     "One more price matters: yesterday's close, 1.0815."
+    ],
+    [
+     81.133,
+     83.523,
+     "Today opened five pips higher."
+    ],
+    [
+     83.803,
+     88.133,
+     "That jump between one bar's close and the next bar's open is called the gap."
+    ]
+   ],
+   "end": 88.133
+  },
+  {
+   "start": 88.883,
+   "sents": [
+    [
+     88.883,
+     94.857,
+     "The usual way to measure volatility, called close-to-close, uses just one of these prices a day."
+    ],
+    [
+     95.137,
+     102.006,
+     "It takes each close against the one before as a log return, the percentage-style move from our Returns and Compounding class."
+    ],
+    [
+     102.286,
+     111.033,
+     "Then it takes their standard deviation, and scales it up to a year by multiplying by the square root of 252, the trading days in a year."
+    ]
+   ],
+   "end": 111.033
+  },
+  {
+   "start": 112.333,
+   "sents": [
+    [
+     112.333,
+     113.911,
+     "Here are two days."
+    ],
+    [
+     114.191,
+     123.877,
+     "The first opens at 1.0820, spikes up to 1.0900, collapses to 1.0790, and closes at 1.0825."
+    ],
+    [
+     124.157,
+     130.301,
+     "The second is dead quiet: it opens at 1.0820 and drifts to 1.0825."
+    ]
+   ],
+   "end": 130.301
+  },
+  {
+   "start": 131.051,
+   "sents": [
+    [
+     131.051,
+     134.549,
+     "Look only at the closes, and the two days are identical."
+    ],
+    [
+     134.829,
+     137.539,
+     "Both close at 1.0825."
+    ],
+    [
+     137.819,
+     141.296,
+     "Close-to-close volatility scores them exactly the same."
+    ]
+   ],
+   "end": 141.296
+  },
+  {
+   "start": 142.046,
+   "sents": [
+    [
+     142.046,
+     144.094,
+     "So, a question from the lesson."
+    ],
+    [
+     144.374,
+     149.857,
+     "What exactly does close-to-close throw away, that a range-based estimator uses instead?"
+    ],
+    [
+     150.137,
+     151.758,
+     "Pause and decide."
+    ]
+   ],
+   "end": 151.758,
+   "ask": {
+    "q": "What information does close-to-close volatility discard that a range-based estimator uses?",
+    "at": 151.758,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 159.508,
+   "sents": [
+    [
+     159.508,
+     163.412,
+     "It throws away the open, the high and the low of the day's own bar."
+    ],
+    [
+     163.692,
+     168.129,
+     "The high and low show how far price really travelled, not just where it landed."
+    ],
+    [
+     168.409,
+     172.164,
+     "The wild day travelled 110 pips, top to bottom."
+    ],
+    [
+     172.444,
+     174.3,
+     "The quiet day, barely any."
+    ]
+   ],
+   "end": 174.3
+  },
+  {
+   "start": 175.6,
+   "sents": [
+    [
+     175.6,
+     177.072,
+     "Why should we care?"
+    ],
+    [
+     177.352,
+     181.448,
+     "Because any volatility number built from a handful of days is noisy."
+    ],
+    [
+     181.728,
+     186.656,
+     "Measure it again on a different month of equally calm markets, and you'd get a different answer."
+    ]
+   ],
+   "end": 186.656
+  },
+  {
+   "start": 187.406,
+   "sents": [
+    [
+     187.406,
+     192.718,
+     "Statisticians call an estimator efficient when it gets close to the truth with little data."
+    ],
+    [
+     192.998,
+     198.63,
+     "Five times as efficient means it reaches the same precision from about a fifth as many days."
+    ]
+   ],
+   "end": 198.63
+  },
+  {
+   "start": 199.38,
+   "sents": [
+    [
+     199.38,
+     202.943,
+     "That matters on a desk, because a long window reacts slowly."
+    ],
+    [
+     203.223,
+     209.431,
+     "If you need a year of closes to get a sharp number, your number is still living last season when the market changes."
+    ]
+   ],
+   "end": 209.431
+  },
+  {
+   "start": 210.731,
+   "sents": [
+    [
+     210.731,
+     213.739,
+     "This class climbs a ladder of four estimators."
+    ],
+    [
+     214.019,
+     219.544,
+     "Each one uses a little more of the bar than the last, and each fixes a weakness of the one before."
+    ]
+   ],
+   "end": 219.544
+  },
+  {
+   "start": 220.294,
+   "sents": [
+    [
+     220.294,
+     225.435,
+     "First, Parkinson, from 1980, who used only the high and the low."
+    ]
+   ],
+   "end": 225.435
+  },
+  {
+   "start": 226.185,
+   "sents": [
+    [
+     226.185,
+     233.588,
+     "Then Garman and Klass, also 1980, writing with options pricing in mind, who added the open and the close."
+    ]
+   ],
+   "end": 233.588
+  },
+  {
+   "start": 234.338,
+   "sents": [
+    [
+     234.338,
+     240.461,
+     "Then Rogers and Satchell, in 1991, who made the range immune to a trending day."
+    ]
+   ],
+   "end": 240.461
+  },
+  {
+   "start": 241.211,
+   "sents": [
+    [
+     241.211,
+     246.224,
+     "And finally Yang and Zhang, in 2000, who added a term for the overnight gap."
+    ],
+    [
+     246.504,
+     250.173,
+     "That's the one this desk's live range forecaster uses today."
+    ]
+   ],
+   "end": 250.173
+  },
+  {
+   "start": 251.473,
+   "sents": [
+    [
+     251.473,
+     253.159,
+     "Start with the simplest."
+    ],
+    [
+     253.439,
+     255.849,
+     "Picture someone on a walk in the park."
+    ],
+    [
+     256.129,
+     261.633,
+     "If you only know where they finished, you can't tell whether they wandered all over or walked in a straight line."
+    ]
+   ],
+   "end": 261.633
+  },
+  {
+   "start": 262.383,
+   "sents": [
+    [
+     262.383,
+     266.885,
+     "But if you're told the furthest points they reached, you know how much ground they covered."
+    ],
+    [
+     267.165,
+     269.789,
+     "Parkinson's formula does exactly that."
+    ],
+    [
+     270.069,
+     272.949,
+     "It only asks how wide the day's range was."
+    ]
+   ],
+   "end": 272.949
+  },
+  {
+   "start": 273.699,
+   "sents": [
+    [
+     273.699,
+     276.067,
+     "Here's the formula, piece by piece."
+    ],
+    [
+     276.347,
+     278.843,
+     "First, the log of the high over the low."
+    ],
+    [
+     279.123,
+     283.283,
+     "That's the day's log range, how far price travelled from bottom to top."
+    ]
+   ],
+   "end": 283.283
+  },
+  {
+   "start": 284.033,
+   "sents": [
+    [
+     284.033,
+     289.793,
+     "Square it, and divide by four times the log of two, which is about 2.7726."
+    ],
+    [
+     290.073,
+     297.283,
+     "That constant is what makes the answer fair, or unbiased, if price wanders randomly with no drift, meaning no steady trend."
+    ]
+   ],
+   "end": 297.283
+  },
+  {
+   "start": 298.033,
+   "sents": [
+    [
+     298.033,
+     300.145,
+     "That gives one day's variance."
+    ],
+    [
+     300.425,
+     307.764,
+     "Average it over your window of days, take the square root, and scale by the square root of 252 to get a yearly figure."
+    ],
+    [
+     308.044,
+     317.068,
+     "On the lesson's first day, the high was 1.0845 and the low 1.0808, which works out to 3.258 percent a year."
+    ]
+   ],
+   "end": 317.068
+  },
+  {
+   "start": 317.818,
+   "sents": [
+    [
+     317.818,
+     324.581,
+     "Under its driftless model, Parkinson is about five times as efficient as close-to-close, from the very same days."
+    ]
+   ],
+   "end": 324.581
+  },
+  {
+   "start": 325.881,
+   "sents": [
+    [
+     325.881,
+     327.907,
+     "Another question from the lesson."
+    ],
+    [
+     328.187,
+     331.067,
+     "Parkinson uses only the high and the low."
+    ],
+    [
+     331.347,
+     334.355,
+     "What does it assume, and what does that assumption cost it?"
+    ],
+    [
+     334.635,
+     335.979,
+     "Pause and think."
+    ]
+   ],
+   "end": 335.979,
+   "ask": {
+    "q": "Parkinson uses only the high and low. What does it assume, and what does that cost it?",
+    "at": 335.979,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 343.729,
+   "sents": [
+    [
+     343.729,
+     346.865,
+     "It assumes price wanders smoothly, with no drift."
+    ],
+    [
+     347.145,
+     353.887,
+     "So a day that trends hard one way looks the same to it as a day that whipsaws back to flat, if the range is the same."
+    ]
+   ],
+   "end": 353.887
+  },
+  {
+   "start": 354.637,
+   "sents": [
+    [
+     354.637,
+     357.026,
+     "It never looks at the open or the close."
+    ],
+    [
+     357.306,
+     362.661,
+     "So it can't tell a day that swung wide and snapped back from one that swung wide and stayed out there."
+    ]
+   ],
+   "end": 362.661
+  },
+  {
+   "start": 363.411,
+   "sents": [
+    [
+     363.411,
+     365.587,
+     "And it reads a bit low in practice."
+    ],
+    [
+     365.867,
+     371.072,
+     "A bar built from one-minute prices only records the extremes of the moments it sampled."
+    ],
+    [
+     371.352,
+     375.747,
+     "The true high was at least as high, so the observed range is a lower bound."
+    ],
+    [
+     376.027,
+     378.331,
+     "A trading halt does the same thing."
+    ]
+   ],
+   "end": 378.331
+  },
+  {
+   "start": 379.631,
+   "sents": [
+    [
+     379.631,
+     382.212,
+     "Parkinson asks, how far did it swing?"
+    ],
+    [
+     382.492,
+     387.057,
+     "Garman and Klass also ask, and where did it end up compared with where it started?"
+    ]
+   ],
+   "end": 387.057
+  },
+  {
+   "start": 387.807,
+   "sents": [
+    [
+     387.807,
+     389.45,
+     "Here's their formula."
+    ],
+    [
+     389.73,
+     392.653,
+     "The first part is half of the squared log range."
+    ],
+    [
+     392.933,
+     398.245,
+     "That's the range term, everything that happened inside the bar, even moves that fully reversed."
+    ]
+   ],
+   "end": 398.245
+  },
+  {
+   "start": 398.995,
+   "sents": [
+    [
+     398.995,
+     403.133,
+     "Then it subtracts a slice of the squared log of the close over the open."
+    ],
+    [
+     403.413,
+     407.531,
+     "That's the open-close move, where the bar actually started and finished."
+    ]
+   ],
+   "end": 407.531
+  },
+  {
+   "start": 408.281,
+   "sents": [
+    [
+     408.281,
+     412.91,
+     "The weight, 0.3863, is two times the log of two, minus one."
+    ],
+    [
+     413.19,
+     414.939,
+     "It wasn't picked by feel."
+    ],
+    [
+     415.219,
+     421.449,
+     "It was derived to make the combination as precise as possible, in the same way Parkinson's constant was."
+    ]
+   ],
+   "end": 421.449
+  },
+  {
+   "start": 422.199,
+   "sents": [
+    [
+     422.199,
+     423.671,
+     "Why subtract?"
+    ],
+    [
+     423.951,
+     429.903,
+     "Two days with the same range but very different open-to-close moves shouldn't count as equally volatile."
+    ],
+    [
+     430.183,
+     433.873,
+     "Subtracting the right amount is what makes the mix minimum-noise."
+    ],
+    [
+     434.153,
+     438.377,
+     "The prize: about 7.4 times as efficient as close-to-close."
+    ]
+   ],
+   "end": 438.377
+  },
+  {
+   "start": 439.677,
+   "sents": [
+    [
+     439.677,
+     442.621,
+     "Let's test that with the lesson's own calculator."
+    ],
+    [
+     442.901,
+     448.427,
+     "Day one, as it really traded, reads 3.468 percent a year on Garman-Klass."
+    ]
+   ],
+   "end": 448.427
+  },
+  {
+   "start": 449.177,
+   "sents": [
+    [
+     449.177,
+     456.259,
+     "Now keep the same high and low, but suppose the day whipsawed and closed exactly where it opened, at 1.0820."
+    ],
+    [
+     456.539,
+     458.865,
+     "Does Garman-Klass go up or down?"
+    ],
+    [
+     459.145,
+     460.766,
+     "Pause and decide."
+    ]
+   ],
+   "end": 460.766,
+   "ask": {
+    "q": "Same high and low, but the close equals the open. Does Garman-Klass go up or down?",
+    "at": 460.766,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 468.516,
+   "sents": [
+    [
+     468.516,
+     471.481,
+     "It goes up, to about 3.84 percent."
+    ],
+    [
+     471.761,
+     476.241,
+     "The open-close term is the part that gets subtracted, and now it's zero."
+    ],
+    [
+     476.521,
+     478.527,
+     "So all of the range counts."
+    ]
+   ],
+   "end": 478.527
+  },
+  {
+   "start": 479.277,
+   "sents": [
+    [
+     479.277,
+     482.37,
+     "A close-to-close measure would call this a flat day."
+    ],
+    [
+     482.65,
+     486.981,
+     "Garman-Klass sees a day that travelled 37 pips and went nowhere."
+    ],
+    [
+     487.261,
+     494.258,
+     "And Parkinson doesn't move at all, 3.258 percent either way, because it never looks at the open or the close."
+    ]
+   ],
+   "end": 494.258
+  },
+  {
+   "start": 495.558,
+   "sents": [
+    [
+     495.558,
+     498.246,
+     "Garman-Klass has one real blind spot."
+    ],
+    [
+     498.526,
+     504.649,
+     "Think of it like filming someone's whole day on camera, then describing it using only what the camera recorded."
+    ]
+   ],
+   "end": 504.649
+  },
+  {
+   "start": 505.399,
+   "sents": [
+    [
+     505.399,
+     512.993,
+     "If a phone call at two in the morning changed everything, in the gap between Tuesday's recording and Wednesday's, the formula never sees it."
+    ],
+    [
+     513.273,
+     515.94,
+     "It was never designed to look between days."
+    ]
+   ],
+   "end": 515.94
+  },
+  {
+   "start": 516.69,
+   "sents": [
+    [
+     516.69,
+     524.135,
+     "In maths terms, it treats each bar as one unbroken path, with the next open picking up exactly where the last close left off."
+    ],
+    [
+     524.415,
+     527.189,
+     "For foreign exchange that's never quite true."
+    ],
+    [
+     527.469,
+     535.213,
+     "Price gaps across the weekend, from Friday's close to Sunday's open, and smaller gaps happen at thin-liquidity session boundaries."
+    ]
+   ],
+   "end": 535.213
+  },
+  {
+   "start": 535.963,
+   "sents": [
+    [
+     535.963,
+     545.605,
+     "To be fair, this bias is usually smaller for foreign exchange, which trades five days a week around the clock, than for a market that closes for eighteen hours or more every night."
+    ],
+    [
+     545.885,
+     547.933,
+     "But it is real, so we name it."
+    ]
+   ],
+   "end": 547.933
+  },
+  {
+   "start": 549.233,
+   "sents": [
+    [
+     549.233,
+     553.692,
+     "Parkinson and Garman-Klass share a second quiet assumption: zero drift."
+    ],
+    [
+     553.972,
+     558.921,
+     "They picture a day as pacing nervously on the spot, not walking somewhere on purpose."
+    ]
+   ],
+   "end": 558.921
+  },
+  {
+   "start": 559.671,
+   "sents": [
+    [
+     559.671,
+     565.09,
+     "On a day that trends steadily one way, both pick up a small, systematic error from the trend itself."
+    ],
+    [
+     565.37,
+     571.578,
+     "Rogers and Satchell, in 1991, built a formula where that error cancels exactly."
+    ]
+   ],
+   "end": 571.578
+  },
+  {
+   "start": 572.328,
+   "sents": [
+    [
+     572.328,
+     577.917,
+     "The first part multiplies how far the high sat above the close by how far it sat above the open."
+    ]
+   ],
+   "end": 577.917
+  },
+  {
+   "start": 578.667,
+   "sents": [
+    [
+     578.667,
+     583.958,
+     "The second does the same for the low: how far below the close, times how far below the open."
+    ],
+    [
+     584.238,
+     588.419,
+     "On the lesson's day one, it reads 3.392 percent a year."
+    ]
+   ],
+   "end": 588.419
+  },
+  {
+   "start": 589.169,
+   "sents": [
+    [
+     589.169,
+     591.644,
+     "It's rarely used entirely on its own."
+    ],
+    [
+     591.924,
+     598.025,
+     "Its real job is as an ingredient, the drift-proof range piece inside the last estimator on our ladder."
+    ]
+   ],
+   "end": 598.025
+  },
+  {
+   "start": 599.325,
+   "sents": [
+    [
+     599.325,
+     601.352,
+     "Before we build it, a question."
+    ],
+    [
+     601.632,
+     605.643,
+     "Garman-Klass's real limitation isn't the zero-drift assumption."
+    ],
+    [
+     605.923,
+     608.824,
+     "So what is it, and which estimator fixes it?"
+    ],
+    [
+     609.104,
+     610.725,
+     "Pause and decide."
+    ]
+   ],
+   "end": 610.725,
+   "ask": {
+    "q": "Garman-Klass's real limitation isn't zero drift. What is it, and which estimator fixes it?",
+    "at": 610.725,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 618.475,
+   "sents": [
+    [
+     618.475,
+     619.67,
+     "It's the gap."
+    ],
+    [
+     619.95,
+     625.731,
+     "It only looks inside one bar, so whatever happens between one close and the next open is invisible."
+    ],
+    [
+     626.011,
+     629.211,
+     "Yang and Zhang fix it by measuring that gap directly."
+    ],
+    [
+     629.491,
+     633.459,
+     "Rogers-Satchell fixes the drift problem, which is a separate issue."
+    ]
+   ],
+   "end": 633.459
+  },
+  {
+   "start": 634.209,
+   "sents": [
+    [
+     634.209,
+     636.449,
+     "Piece one is the overnight term."
+    ],
+    [
+     636.729,
+     640.377,
+     "Take the log of each day's open over the previous day's close."
+    ],
+    [
+     640.657,
+     643.025,
+     "That's the gap, every day in the window."
+    ],
+    [
+     643.305,
+     646.825,
+     "Its variance across the window is the overnight variance."
+    ]
+   ],
+   "end": 646.825
+  },
+  {
+   "start": 647.575,
+   "sents": [
+    [
+     647.575,
+     654.701,
+     "Piece two is the open-close term: the variance of the log of each day's close over its own open, the move during the session."
+    ]
+   ],
+   "end": 654.701
+  },
+  {
+   "start": 655.451,
+   "sents": [
+    [
+     655.451,
+     659.099,
+     "Piece three is our friend Rogers-Satchell, the drift-proof range."
+    ],
+    [
+     659.379,
+     664.968,
+     "The weight k decides how much of piece two goes in, and one minus k, how much of piece three."
+    ]
+   ],
+   "end": 664.968
+  },
+  {
+   "start": 665.718,
+   "sents": [
+    [
+     665.718,
+     672.587,
+     "The result is unbiased under both drift and opening jumps, the two failure modes that break Parkinson and Garman-Klass."
+    ]
+   ],
+   "end": 672.587
+  },
+  {
+   "start": 673.887,
+   "sents": [
+    [
+     673.887,
+     675.594,
+     "One more from the lesson."
+    ],
+    [
+     675.874,
+     682.893,
+     "Why does Yang-Zhang use Rogers-Satchell for its range piece, rather than just reusing Parkinson's or Garman-Klass's?"
+    ],
+    [
+     683.173,
+     684.517,
+     "Pause and think."
+    ]
+   ],
+   "end": 684.517,
+   "ask": {
+    "q": "Why does Yang-Zhang use the Rogers-Satchell range term instead of Parkinson's or Garman-Klass's?",
+    "at": 684.517,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 692.267,
+   "sents": [
+    [
+     692.267,
+     698.197,
+     "Because both of those range terms assume zero drift, so both carry a small error on a trending day."
+    ],
+    [
+     698.477,
+     701.741,
+     "Rogers-Satchell stays unbiased whatever the drift."
+    ],
+    [
+     702.021,
+     707.781,
+     "If the whole recipe is to be unbiased under drift as well as gaps, every ingredient has to be."
+    ]
+   ],
+   "end": 707.781
+  },
+  {
+   "start": 708.531,
+   "sents": [
+    [
+     708.531,
+     710.067,
+     "Now the weight k."
+    ],
+    [
+     710.347,
+     712.289,
+     "It isn't a knob you tune."
+    ],
+    [
+     712.569,
+     716.025,
+     "It depends only on n, the number of days in your window."
+    ]
+   ],
+   "end": 716.025
+  },
+  {
+   "start": 716.775,
+   "sents": [
+    [
+     716.775,
+     721.425,
+     "With the lesson's eight days, n plus one over n minus one is nine sevenths."
+    ],
+    [
+     721.705,
+     729.812,
+     "So k is 0.34 divided by 1.34 plus nine sevenths, which comes to about 0.1295."
+    ]
+   ],
+   "end": 729.812
+  },
+  {
+   "start": 730.562,
+   "sents": [
+    [
+     730.562,
+     736.45,
+     "The literature often quotes Yang-Zhang as up to about fourteen times as efficient as close-to-close."
+    ],
+    [
+     736.73,
+     740.677,
+     "But that's under the drift-and-gap conditions Yang and Zhang tested."
+    ],
+    [
+     740.957,
+     744.263,
+     "Without drift and gaps, as we'll see, its edge is smaller."
+    ]
+   ],
+   "end": 744.263
+  },
+  {
+   "start": 745.563,
+   "sents": [
+    [
+     745.563,
+     747.803,
+     "Now the lesson's worked example."
+    ],
+    [
+     748.083,
+     753.203,
+     "Eight made-up days of euro against dollar, every number really computed from this table."
+    ],
+    [
+     753.483,
+     756.363,
+     "Green days closed up, red days closed down."
+    ]
+   ],
+   "end": 756.363
+  },
+  {
+   "start": 757.113,
+   "sents": [
+    [
+     757.113,
+     760.953,
+     "Most days open within five to eight pips of the previous close."
+    ],
+    [
+     761.233,
+     763.068,
+     "Ordinary, tiny gaps."
+    ]
+   ],
+   "end": 763.068
+  },
+  {
+   "start": 763.818,
+   "sents": [
+    [
+     763.818,
+     765.461,
+     "But look at day five."
+    ],
+    [
+     765.741,
+     771.223,
+     "Day four closed at 1.0805, and day five opened at 1.0843."
+    ],
+    [
+     771.503,
+     774.618,
+     "A 38-pip gap, standing in for a weekend."
+    ]
+   ],
+   "end": 774.618
+  },
+  {
+   "start": 775.368,
+   "sents": [
+    [
+     775.368,
+     778.248,
+     "Which of our four estimators can see that gap?"
+    ],
+    [
+     778.528,
+     780.533,
+     "Only one has a term for it."
+    ],
+    [
+     780.813,
+     783.032,
+     "Let's see what that does to the numbers."
+    ]
+   ],
+   "end": 783.032
+  },
+  {
+   "start": 784.332,
+   "sents": [
+    [
+     784.332,
+     788.257,
+     "Here are all four, from the same eight bars, as yearly volatility."
+    ],
+    [
+     788.537,
+     793.935,
+     "Close-to-close, from the seven returns between eight closes, gives 3.08 percent."
+    ],
+    [
+     794.215,
+     795.729,
+     "That's the baseline."
+    ]
+   ],
+   "end": 795.729
+  },
+  {
+   "start": 796.479,
+   "sents": [
+    [
+     796.479,
+     800.106,
+     "Parkinson, using the ranges, reads 3.56."
+    ],
+    [
+     800.386,
+     804.247,
+     "Garman-Klass, adding open and close, reads 3.81."
+    ]
+   ],
+   "end": 804.247
+  },
+  {
+   "start": 804.997,
+   "sents": [
+    [
+     804.997,
+     810.288,
+     "And Yang-Zhang, with k at 0.1295, reads 4.27 percent."
+    ],
+    [
+     810.568,
+     812.36,
+     "The highest of the four."
+    ]
+   ],
+   "end": 812.36
+  },
+  {
+   "start": 813.11,
+   "sents": [
+    [
+     813.11,
+     814.39,
+     "Why highest?"
+    ],
+    [
+     814.67,
+     819.129,
+     "Because its overnight term picks up day five's 38-pip gap directly."
+    ],
+    [
+     819.409,
+     823.078,
+     "Parkinson and Garman-Klass have no term that could ever see it."
+    ],
+    [
+     823.358,
+     826.003,
+     "The blind spot, made concrete in numbers."
+    ]
+   ],
+   "end": 826.003
+  },
+  {
+   "start": 827.303,
+   "sents": [
+    [
+     827.303,
+     830.674,
+     "Is the efficiency claim real, or just a textbook number?"
+    ],
+    [
+     830.954,
+     833.386,
+     "The lesson checked it by simulation."
+    ],
+    [
+     833.666,
+     843.074,
+     "It built 800 random price histories for each window length, from fine-grained random wandering with no drift, and a true volatility fixed at 8 percent a year."
+    ]
+   ],
+   "end": 843.074
+  },
+  {
+   "start": 843.824,
+   "sents": [
+    [
+     843.824,
+     849.413,
+     "With a sixty-day window, close-to-close estimates scattered by about 9 percent of the true value."
+    ],
+    [
+     849.693,
+     853.171,
+     "Garman-Klass scattered by only about 3.2 percent."
+    ]
+   ],
+   "end": 853.171
+  },
+  {
+   "start": 853.921,
+   "sents": [
+    [
+     853.921,
+     859.83,
+     "That's a 7.8-fold cut in variance, close to Garman and Klass's published 7.4."
+    ],
+    [
+     860.11,
+     864.441,
+     "Parkinson came out at 5.1 times, against a textbook five."
+    ],
+    [
+     864.721,
+     871.483,
+     "Yang-Zhang, at 7.3 times, because with no drift and no gaps its extra pieces have nothing to catch."
+    ]
+   ],
+   "end": 871.483
+  },
+  {
+   "start": 872.233,
+   "sents": [
+    [
+     872.233,
+     873.62,
+     "Flip it around."
+    ],
+    [
+     873.9,
+     881.537,
+     "Close-to-close needed about 25 trading days to get as precise as the range estimators already were after just five."
+    ],
+    [
+     881.817,
+     884.527,
+     "Five times the history, for the same answer."
+    ]
+   ],
+   "end": 884.527
+  },
+  {
+   "start": 885.827,
+   "sents": [
+    [
+     885.827,
+     890.627,
+     "Here's how this plays out on a desk, in the lesson's own illustrative scenario."
+    ],
+    [
+     890.907,
+     896.923,
+     "You hold a euro-dollar swing position, and you size its stop as a multiple of thirty-day volatility."
+    ],
+    [
+     897.203,
+     901.0,
+     "All week, every estimator agrees within a few tenths of a percent."
+    ]
+   ],
+   "end": 901.0
+  },
+  {
+   "start": 901.75,
+   "sents": [
+    [
+     901.75,
+     908.449,
+     "Then a Friday-evening headline moves rate expectations, and the price opens Monday well above Friday's close."
+    ],
+    [
+     908.729,
+     912.526,
+     "Before Monday's bar is even finished, you need to reset the stop."
+    ]
+   ],
+   "end": 912.526
+  },
+  {
+   "start": 913.276,
+   "sents": [
+    [
+     913.276,
+     916.177,
+     "Which thirty-day volatility do you size it from?"
+    ],
+    [
+     916.457,
+     919.871,
+     "Garman-Klass, Yang-Zhang, close-to-close, or Parkinson?"
+    ],
+    [
+     920.151,
+     921.772,
+     "Pause and decide."
+    ]
+   ],
+   "end": 921.772,
+   "ask": {
+    "q": "After the weekend gap, which 30-day volatility should size the stop: GK, YZ, close-to-close or Parkinson?",
+    "at": 921.772,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 930.522,
+   "sents": [
+    [
+     930.522,
+     931.653,
+     "Yang-Zhang."
+    ],
+    [
+     931.933,
+     936.221,
+     "Its overnight term measures exactly this move, so it reacts straight away."
+    ],
+    [
+     936.501,
+     942.09,
+     "Garman-Klass and Parkinson barely move, because the gap sits outside every bar's own range."
+    ],
+    [
+     942.37,
+     946.658,
+     "A stop sized off them is sized for a quieter market than the one you're in."
+    ]
+   ],
+   "end": 946.658
+  },
+  {
+   "start": 947.408,
+   "sents": [
+    [
+     947.408,
+     952.549,
+     "Close-to-close is defensible: once Monday closes, its return includes the gap."
+    ],
+    [
+     952.829,
+     955.645,
+     "But with one price a day it's noisy and slow."
+    ],
+    [
+     955.925,
+     961.387,
+     "The rule of thumb: when your market can gap, size risk off the estimator that measures the gap."
+    ]
+   ],
+   "end": 961.387
+  },
+  {
+   "start": 962.687,
+   "sents": [
+    [
+     962.687,
+     964.884,
+     "These aren't just theory on this desk."
+    ],
+    [
+     965.164,
+     968.257,
+     "All four are in the code, each doing a different job."
+    ]
+   ],
+   "end": 968.257
+  },
+  {
+   "start": 969.007,
+   "sents": [
+    [
+     969.007,
+     975.365,
+     "Yang-Zhang is the main volatility input to the live daily range forecaster, for both currencies and gold."
+    ],
+    [
+     975.645,
+     982.429,
+     "A separate Python version is tested walk-forward, meaning only on data that came after the period it was set up on."
+    ]
+   ],
+   "end": 982.429
+  },
+  {
+   "start": 983.179,
+   "sents": [
+    [
+     983.179,
+     985.355,
+     "Garman-Klass is the referee."
+    ],
+    [
+     985.635,
+     991.672,
+     "A separate benchmark scores every candidate forecast against what Garman-Klass says actually happened."
+    ]
+   ],
+   "end": 991.672
+  },
+  {
+   "start": 992.422,
+   "sents": [
+    [
+     992.422,
+     995.494,
+     "Parkinson sorts markets into trending or choppy."
+    ],
+    [
+     995.774,
+     1006.206,
+     "It compares close-to-close volatility with Parkinson volatility over the same window, and a ratio beyond about 1.15 or 0.85 sets the label."
+    ]
+   ],
+   "end": 1006.206
+  },
+  {
+   "start": 1006.956,
+   "sents": [
+    [
+     1006.956,
+     1012.993,
+     "And Rogers-Satchell runs a shadow volatility estimate for gold, mirrored inside a live trading bot."
+    ]
+   ],
+   "end": 1012.993
+  },
+  {
+   "start": 1014.293,
+   "sents": [
+    [
+     1014.293,
+     1016.277,
+     "Three pitfalls to remember."
+    ],
+    [
+     1016.557,
+     1025.261,
+     "First, Garman-Klass and Parkinson both understate volatility across a real gap: a weekend, a scheduled data release, a thin session boundary."
+    ],
+    [
+     1025.541,
+     1031.152,
+     "On a market that gaps often, using them alone means choosing not to measure part of its volatility."
+    ]
+   ],
+   "end": 1031.152
+  },
+  {
+   "start": 1031.902,
+   "sents": [
+    [
+     1031.902,
+     1035.742,
+     "Second, bars built from sampled prices miss the true extremes."
+    ],
+    [
+     1036.022,
+     1038.966,
+     "Hourly prices miss more than a tick-by-tick feed."
+    ],
+    [
+     1039.246,
+     1043.214,
+     "Finer sampling shrinks the bias, but it never disappears completely."
+    ]
+   ],
+   "end": 1043.214
+  },
+  {
+   "start": 1043.964,
+   "sents": [
+    [
+     1043.964,
+     1048.828,
+     "Third, and most important: a volatility estimate is a measurement, not a forecast."
+    ],
+    [
+     1049.108,
+     1053.289,
+     "It tells you how much a bar already moved, not how much tomorrow's will."
+    ],
+    [
+     1053.569,
+     1059.585,
+     "This desk's code even shifts every measurement forward by a day before it's allowed in as a forecast input."
+    ],
+    [
+     1059.865,
+     1064.9,
+     "Turning measurements into a forecast is the job of the next class, HAR-RV."
+    ]
+   ],
+   "end": 1064.9
+  },
+  {
+   "start": 1066.2,
+   "sents": [
+    [
+     1066.2,
+     1068.099,
+     "What do our own records say?"
+    ],
+    [
+     1068.379,
+     1072.816,
+     "The lesson's status box says Yang-Zhang is the live production estimator."
+    ],
+    [
+     1073.096,
+     1076.68,
+     "That's still true: the live range forecaster still runs on it."
+    ],
+    [
+     1076.96,
+     1082.635,
+     "But it's a check of the code, not a test of whether it's the best choice, and since then it has challengers."
+    ]
+   ],
+   "end": 1082.635
+  },
+  {
+   "start": 1083.385,
+   "sents": [
+    [
+     1083.385,
+     1093.731,
+     "In a pre-registered race on euro-dollar, seventeen volatility inputs competed to keep the daily range lines hitting their target rates, in quiet spells and busy ones alike."
+    ],
+    [
+     1094.011,
+     1097.147,
+     "A forecasting model called HAR-CJ won."
+    ],
+    [
+     1097.427,
+     1105.619,
+     "It missed target by 1.38 percentage points on average across regimes, against 2.81 for the live ten-day Yang-Zhang."
+    ],
+    [
+     1105.899,
+     1107.179,
+     "That held up."
+    ]
+   ],
+   "end": 1107.179
+  },
+  {
+   "start": 1107.929,
+   "sents": [
+    [
+     1107.929,
+     1115.652,
+     "On New Zealand dollar, the winner was Yang-Zhang itself, but over twenty days instead of ten: 1.40 against 2.60."
+    ]
+   ],
+   "end": 1115.652
+  },
+  {
+   "start": 1116.402,
+   "sents": [
+    [
+     1116.402,
+     1122.013,
+     "Both winners run side by side with the live lines, as a shadow, until the owner signs off."
+    ],
+    [
+     1122.293,
+     1124.597,
+     "They haven't replaced anything yet."
+    ],
+    [
+     1124.877,
+     1128.439,
+     "And this is about the size of ranges, not their direction."
+    ]
+   ],
+   "end": 1128.439
+  },
+  {
+   "start": 1129.739,
+   "sents": [
+    [
+     1129.739,
+     1130.955,
+     "Let's recap."
+    ],
+    [
+     1131.235,
+     1134.094,
+     "One: close-to-close uses one price a day."
+    ],
+    [
+     1134.374,
+     1142.587,
+     "Range estimators read the whole bar, so they need far fewer days for the same precision, about five against twenty-five in the lesson's check."
+    ]
+   ],
+   "end": 1142.587
+  },
+  {
+   "start": 1143.337,
+   "sents": [
+    [
+     1143.337,
+     1144.66,
+     "Two: the ladder."
+    ],
+    [
+     1144.94,
+     1146.988,
+     "Parkinson uses the range."
+    ],
+    [
+     1147.268,
+     1149.764,
+     "Garman-Klass adds open and close."
+    ],
+    [
+     1150.044,
+     1152.796,
+     "Rogers-Satchell stops a trend fooling it."
+    ],
+    [
+     1153.076,
+     1155.465,
+     "Yang-Zhang adds the overnight gap."
+    ]
+   ],
+   "end": 1155.465
+  },
+  {
+   "start": 1156.215,
+   "sents": [
+    [
+     1156.215,
+     1160.119,
+     "Three: if your market gaps, use the estimator that measures the gap."
+    ],
+    [
+     1160.399,
+     1163.173,
+     "And remember, it's a measurement, not a forecast."
+    ]
+   ],
+   "end": 1163.173
+  },
+  {
+   "start": 1163.923,
+   "sents": [
+    [
+     1163.923,
+     1168.531,
+     "The full lesson has the live calculator and practice rounds to try yourself."
+    ],
+    [
+     1168.811,
+     1170.24,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1170.24
+  }
+ ]
+}

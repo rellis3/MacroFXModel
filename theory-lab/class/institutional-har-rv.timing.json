@@ -1,0 +1,2165 @@
+{
+ "slug": "institutional-har-rv",
+ "hash": "b7ec8870",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1324.864,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.947,
+     "How bumpy was your car ride today?"
+    ],
+    [
+     5.227,
+     8.277,
+     "You could judge it by one single moment of the trip."
+    ],
+    [
+     8.557,
+     13.229,
+     "Or you could add up every little jolt you felt, second by second, for the whole ride."
+    ]
+   ],
+   "end": 13.229
+  },
+  {
+   "start": 13.979,
+   "sents": [
+    [
+     13.979,
+     16.966,
+     "Forecasting volatility has the same choice."
+    ],
+    [
+     17.246,
+     19.742,
+     "Volatility is how big the moves are."
+    ],
+    [
+     20.022,
+     23.713,
+     "Its square, the variance, is the average squared size of a move."
+    ]
+   ],
+   "end": 23.713
+  },
+  {
+   "start": 24.463,
+   "sents": [
+    [
+     24.463,
+     30.607,
+     "The simplest daily estimate takes one return per day, from yesterday's close to today's close, and squares it."
+    ],
+    [
+     30.887,
+     33.745,
+     "That one number has to stand for the whole day."
+    ]
+   ],
+   "end": 33.745
+  },
+  {
+   "start": 34.495,
+   "sents": [
+    [
+     34.495,
+     39.125,
+     "Here are two simulated days, built with exactly the same true volatility."
+    ],
+    [
+     39.405,
+     41.709,
+     "Watch each one wander through the session."
+    ]
+   ],
+   "end": 41.709
+  },
+  {
+   "start": 42.459,
+   "sents": [
+    [
+     42.459,
+     44.869,
+     "Now look only at where each one closed."
+    ],
+    [
+     45.149,
+     49.8,
+     "Square those two close-to-close returns, and one is about 4 times the other."
+    ],
+    [
+     50.08,
+     54.539,
+     "Same true day, very different reading, purely from where the close happened to land."
+    ]
+   ],
+   "end": 54.539
+  },
+  {
+   "start": 55.839,
+   "sents": [
+    [
+     55.839,
+     58.079,
+     "The fix doesn't need a smarter model."
+    ],
+    [
+     58.359,
+     60.364,
+     "It needs a better-measured number."
+    ],
+    [
+     60.644,
+     64.783,
+     "Chop the day into small intervals and add up all their squared returns."
+    ]
+   ],
+   "end": 64.783
+  },
+  {
+   "start": 65.533,
+   "sents": [
+    [
+     65.533,
+     70.333,
+     "Each little r is the log return over one interval, say one five-minute bar."
+    ],
+    [
+     70.613,
+     72.085,
+     "Square each one."
+    ]
+   ],
+   "end": 72.085
+  },
+  {
+   "start": 72.835,
+   "sents": [
+    [
+     72.835,
+     74.648,
+     "Then add them all up."
+    ],
+    [
+     74.928,
+     77.125,
+     "M is the number of intervals."
+    ],
+    [
+     77.405,
+     82.419,
+     "With five-minute bars over a six-and-a-half-hour session, that's about 78 of them."
+    ]
+   ],
+   "end": 82.419
+  },
+  {
+   "start": 83.169,
+   "sents": [
+    [
+     83.169,
+     86.475,
+     "That sum is the day's realized variance, RV."
+    ],
+    [
+     86.755,
+     91.385,
+     "Here it is for our two simulated days, next to their single squared returns."
+    ]
+   ],
+   "end": 91.385
+  },
+  {
+   "start": 92.135,
+   "sents": [
+    [
+     92.135,
+     93.799,
+     "So here's a question."
+    ],
+    [
+     94.079,
+     99.732,
+     "Why are the two realized variances nearly equal, when the two single readings were so far apart?"
+    ],
+    [
+     100.012,
+     101.633,
+     "Pause and decide."
+    ]
+   ],
+   "end": 101.633,
+   "ask": {
+    "q": "Why is realized variance a much steadier reading of a day than one squared return?",
+    "at": 101.633,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 109.383,
+   "sents": [
+    [
+     109.383,
+     114.055,
+     "Because RV averages many readings of the same thing, instead of trusting one."
+    ],
+    [
+     114.335,
+     118.495,
+     "It's the oldest trick in statistics: a bigger sample is less noisy."
+    ],
+    [
+     118.775,
+     121.762,
+     "One reading per day becomes about 78."
+    ]
+   ],
+   "end": 121.762
+  },
+  {
+   "start": 123.062,
+   "sents": [
+    [
+     123.062,
+     124.854,
+     "Why five-minute bars?"
+    ],
+    [
+     125.134,
+     127.203,
+     "Why not every single trade?"
+    ]
+   ],
+   "end": 127.203
+  },
+  {
+   "start": 127.953,
+   "sents": [
+    [
+     127.953,
+     131.644,
+     "Five minutes is fine enough to catch most of the day's real movement."
+    ],
+    [
+     131.924,
+     135.06,
+     "And it's coarse enough that bid-ask bounce doesn't take over."
+    ],
+    [
+     135.34,
+     140.183,
+     "That's prices flicking between the buy and the sell quote, which looks like movement but isn't."
+    ]
+   ],
+   "end": 140.183
+  },
+  {
+   "start": 140.933,
+   "sents": [
+    [
+     140.933,
+     147.29,
+     "In theory, as the bars get finer and finer, RV closes in on something called the quadratic variation."
+    ],
+    [
+     147.57,
+     151.986,
+     "That's exactly how much the price path really moved that day, jumps included."
+    ],
+    [
+     152.266,
+     155.829,
+     "In practice nobody pushes it all the way down to every tick."
+    ]
+   ],
+   "end": 155.829
+  },
+  {
+   "start": 156.579,
+   "sents": [
+    [
+     156.579,
+     162.445,
+     "The next lesson, Bipower Variation, takes this same quantity and splits it into smooth moves and jumps."
+    ]
+   ],
+   "end": 162.445
+  },
+  {
+   "start": 163.745,
+   "sents": [
+    [
+     163.745,
+     167.948,
+     "Once you have a well-measured RV series, it shows a surprising habit."
+    ],
+    [
+     168.228,
+     172.687,
+     "A volatility shock leaves a fingerprint that lingers for a long, long time."
+    ]
+   ],
+   "end": 172.687
+  },
+  {
+   "start": 173.437,
+   "sents": [
+    [
+     173.437,
+     179.09,
+     "In the GARCH class, the memory of a shock faded at a steady rate: the same fraction lost every day."
+    ],
+    [
+     179.37,
+     181.61,
+     "That's a fast, geometric fade."
+    ]
+   ],
+   "end": 181.61
+  },
+  {
+   "start": 182.36,
+   "sents": [
+    [
+     182.36,
+     185.261,
+     "Real realized variance fades far more slowly."
+    ],
+    [
+     185.541,
+     188.549,
+     "Weeks later, today still looks a little like the shock."
+    ],
+    [
+     188.829,
+     191.389,
+     "This slow fade is called long memory."
+    ]
+   ],
+   "end": 191.389
+  },
+  {
+   "start": 192.139,
+   "sents": [
+    [
+     192.139,
+     196.15,
+     "The textbook model for long memory is called ARFIMA."
+    ],
+    [
+     196.43,
+     199.31,
+     "It needs a fractional differencing parameter, d."
+    ],
+    [
+     199.59,
+     204.497,
+     "It's real, working machinery, but hard to estimate robustly and hard to explain."
+    ]
+   ],
+   "end": 204.497
+  },
+  {
+   "start": 205.247,
+   "sents": [
+    [
+     205.247,
+     208.788,
+     "In 2009, Fulvio Corsi showed you don't need it."
+    ],
+    [
+     209.068,
+     212.119,
+     "Three plain averages get you almost all of the way."
+    ]
+   ],
+   "end": 212.119
+  },
+  {
+   "start": 213.419,
+   "sents": [
+    [
+     213.419,
+     215.275,
+     "Here's Corsi's picture."
+    ],
+    [
+     215.555,
+     218.52,
+     "Imagine three desks watching the same market."
+    ]
+   ],
+   "end": 218.52
+  },
+  {
+   "start": 219.27,
+   "sents": [
+    [
+     219.27,
+     223.153,
+     "A day trader cares about how choppy today and yesterday have been."
+    ],
+    [
+     223.433,
+     226.227,
+     "That's the horizon their positions live on."
+    ]
+   ],
+   "end": 226.227
+  },
+  {
+   "start": 226.977,
+   "sents": [
+    [
+     226.977,
+     231.927,
+     "A portfolio manager who rebalances weekly cares about the past week's average."
+    ],
+    [
+     232.207,
+     234.489,
+     "One wild day matters less to them."
+    ]
+   ],
+   "end": 234.489
+  },
+  {
+   "start": 235.239,
+   "sents": [
+    [
+     235.239,
+     240.295,
+     "And a macro allocator who repositions monthly cares about the past month's character."
+    ]
+   ],
+   "end": 240.295
+  },
+  {
+   "start": 241.045,
+   "sents": [
+    [
+     241.045,
+     242.752,
+     "None of them is wrong."
+    ],
+    [
+     243.032,
+     248.664,
+     "All three answers are true at once, and all three tell you something about where volatility goes next."
+    ],
+    [
+     248.944,
+     251.611,
+     "Corsi needed a model with a long memory."
+    ],
+    [
+     251.891,
+     254.579,
+     "Given these three desks, what would you feed it?"
+    ],
+    [
+     254.859,
+     256.48,
+     "Pause and decide."
+    ]
+   ],
+   "end": 256.48,
+   "ask": {
+    "q": "Given three desks on three clocks, how would you build a model with long memory out of simple pieces?",
+    "at": 256.48,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 264.23,
+   "sents": [
+    [
+     264.23,
+     266.022,
+     "One input per desk."
+    ],
+    [
+     266.302,
+     271.145,
+     "Each horizon adds its own simple persistence, and the market is the sum of them."
+    ],
+    [
+     271.425,
+     276.523,
+     "Add three simple pieces and you get something close to the slow, complicated aggregate."
+    ],
+    [
+     276.803,
+     285.23,
+     "This idea, of a market made of traders on different horizons, came from earlier work by Müller and colleagues in 1997."
+    ]
+   ],
+   "end": 285.23
+  },
+  {
+   "start": 286.53,
+   "sents": [
+    [
+     286.53,
+     290.071,
+     "So we need two rolling averages besides today's RV."
+    ],
+    [
+     290.351,
+     295.13,
+     "Picture the last 22 trading days as a row of cells, with today on the right."
+    ]
+   ],
+   "end": 295.13
+  },
+  {
+   "start": 295.88,
+   "sents": [
+    [
+     295.88,
+     300.893,
+     "The weekly average takes the last five days, today included, and divides by five."
+    ],
+    [
+     301.173,
+     303.904,
+     "Five trading days is one trading week."
+    ]
+   ],
+   "end": 303.904
+  },
+  {
+   "start": 304.654,
+   "sents": [
+    [
+     304.654,
+     310.371,
+     "The monthly average takes the last 22 days, today included, and divides by 22."
+    ],
+    [
+     310.651,
+     313.638,
+     "Twenty-two trading days is one trading month."
+    ]
+   ],
+   "end": 313.638
+  },
+  {
+   "start": 314.388,
+   "sents": [
+    [
+     314.388,
+     317.567,
+     "Both are just averages of numbers you already have."
+    ],
+    [
+     317.847,
+     319.895,
+     "Nothing is estimated yet."
+    ]
+   ],
+   "end": 319.895
+  },
+  {
+   "start": 321.195,
+   "sents": [
+    [
+     321.195,
+     322.944,
+     "Now the model itself."
+    ],
+    [
+     323.224,
+     329.112,
+     "It's called HAR-RV: the Heterogeneous Autoregressive model of Realized Volatility."
+    ],
+    [
+     329.392,
+     332.613,
+     "Heterogeneous, because the traders are on different clocks."
+    ]
+   ],
+   "end": 332.613
+  },
+  {
+   "start": 333.363,
+   "sents": [
+    [
+     333.363,
+     337.353,
+     "On the left, the thing we're forecasting: tomorrow's realized variance."
+    ]
+   ],
+   "end": 337.353
+  },
+  {
+   "start": 338.103,
+   "sents": [
+    [
+     338.103,
+     340.343,
+     "First, a constant, beta nought."
+    ],
+    [
+     340.623,
+     343.78,
+     "Then the daily term: a weight times today's RV."
+    ],
+    [
+     344.06,
+     346.407,
+     "It's the fastest-moving horizon."
+    ]
+   ],
+   "end": 346.407
+  },
+  {
+   "start": 347.157,
+   "sents": [
+    [
+     347.157,
+     350.783,
+     "Next, the weekly term: a weight times the past week's average."
+    ],
+    [
+     351.063,
+     353.837,
+     "It keeps a recent shock in view a little longer."
+    ]
+   ],
+   "end": 353.837
+  },
+  {
+   "start": 354.587,
+   "sents": [
+    [
+     354.587,
+     358.299,
+     "Then the monthly term: a weight times the past month's average."
+    ],
+    [
+     358.579,
+     360.328,
+     "That's the slow anchor."
+    ]
+   ],
+   "end": 360.328
+  },
+  {
+   "start": 361.078,
+   "sents": [
+    [
+     361.078,
+     366.859,
+     "Last, epsilon: whatever tomorrow's RV turns out to be that the three averages didn't explain."
+    ],
+    [
+     367.139,
+     370.489,
+     "The three betas are the weights, and the data chooses them."
+    ]
+   ],
+   "end": 370.489
+  },
+  {
+   "start": 371.789,
+   "sents": [
+    [
+     371.789,
+     373.986,
+     "Look at the right-hand side again."
+    ],
+    [
+     374.266,
+     377.637,
+     "Today's RV, this week's average, this month's average."
+    ],
+    [
+     377.917,
+     382.589,
+     "Every one of them is a number already sitting in your spreadsheet the moment today closes."
+    ]
+   ],
+   "end": 382.589
+  },
+  {
+   "start": 383.339,
+   "sents": [
+    [
+     383.339,
+     384.768,
+     "Compare GARCH."
+    ],
+    [
+     385.048,
+     391.192,
+     "Its inertia term uses yesterday's own forecast, which was itself a forecast, feeding into the next one."
+    ],
+    [
+     391.472,
+     393.989,
+     "HAR has no hidden state like that."
+    ]
+   ],
+   "end": 393.989
+  },
+  {
+   "start": 394.739,
+   "sents": [
+    [
+     394.739,
+     401.843,
+     "So fitting HAR-RV is just ordinary least squares, OLS: the standard way of fitting a straight-line regression."
+    ],
+    [
+     402.123,
+     408.353,
+     "The AR in its name means autoregressive, a series regressed on its own past, as in the ARIMA class."
+    ]
+   ],
+   "end": 408.353
+  },
+  {
+   "start": 409.103,
+   "sents": [
+    [
+     409.103,
+     412.217,
+     "Nothing about the fitting is special to volatility."
+    ],
+    [
+     412.497,
+     415.591,
+     "All the cleverness is in which three features you choose."
+    ],
+    [
+     415.871,
+     421.247,
+     "It's like predicting tomorrow's mood from three questions: how was today, this week, and this month?"
+    ],
+    [
+     421.527,
+     424.407,
+     "Then deciding how much to trust each answer."
+    ]
+   ],
+   "end": 424.407
+  },
+  {
+   "start": 425.707,
+   "sents": [
+    [
+     425.707,
+     430.229,
+     "Both models answer the same question: how big should tomorrow's variance be?"
+    ],
+    [
+     430.509,
+     433.155,
+     "The difference is what each one is allowed to see."
+    ]
+   ],
+   "end": 433.155
+  },
+  {
+   "start": 433.905,
+   "sents": [
+    [
+     433.905,
+     439.43,
+     "GARCH, from the GARCH class, sees one new number a day: yesterday's squared close-to-close return."
+    ],
+    [
+     439.71,
+     441.801,
+     "It never looks inside the day."
+    ],
+    [
+     442.081,
+     448.523,
+     "It mixes that one number with its own last forecast, and it's fitted by maximum likelihood, a nonlinear search."
+    ]
+   ],
+   "end": 448.523
+  },
+  {
+   "start": 449.273,
+   "sents": [
+    [
+     449.273,
+     454.244,
+     "HAR-RV uses realized variance as both the target and the inputs."
+    ],
+    [
+     454.524,
+     458.151,
+     "With real intraday data, that's hundreds of readings a day."
+    ],
+    [
+     458.431,
+     461.673,
+     "And it's three straight-line terms, fitted by OLS."
+    ]
+   ],
+   "end": 461.673
+  },
+  {
+   "start": 462.423,
+   "sents": [
+    [
+     462.423,
+     465.303,
+     "So which of these is the more complicated model?"
+    ],
+    [
+     465.583,
+     469.594,
+     "And when real intraday data exists, which usually forecasts better?"
+    ],
+    [
+     469.874,
+     471.495,
+     "Pause and decide."
+    ]
+   ],
+   "end": 471.495,
+   "ask": {
+    "q": "Which model is more complicated, GARCH or HAR-RV? And with intraday data, which usually forecasts better?",
+    "at": 471.495,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 479.245,
+   "sents": [
+    [
+     479.245,
+     481.4,
+     "GARCH is the more intricate one."
+    ],
+    [
+     481.68,
+     486.267,
+     "Yet with real intraday data, HAR-RV usually forecasts better."
+    ],
+    [
+     486.547,
+     490.899,
+     "Not because the model is fancier, but because its input is measured better."
+    ]
+   ],
+   "end": 490.899
+  },
+  {
+   "start": 491.649,
+   "sents": [
+    [
+     491.649,
+     495.083,
+     "Better data, simpler model, usually a better forecast."
+    ],
+    [
+     495.363,
+     499.609,
+     "A more sophisticated model and a better forecast are not the same thing."
+    ]
+   ],
+   "end": 499.609
+  },
+  {
+   "start": 500.909,
+   "sents": [
+    [
+     500.909,
+     502.509,
+     "One more comparison."
+    ],
+    [
+     502.789,
+     507.461,
+     "In GARCH, alpha plus beta is the persistence, and it has to stay below one."
+    ]
+   ],
+   "end": 507.461
+  },
+  {
+   "start": 508.211,
+   "sents": [
+    [
+     508.211,
+     511.475,
+     "In HAR, the three weights add up to something that looks similar."
+    ],
+    [
+     511.755,
+     515.296,
+     "In the lesson's example they add up to 0.96."
+    ],
+    [
+     515.576,
+     521.101,
+     "Below one keeps the forecast's response to a long busy spell bounded, instead of running away."
+    ]
+   ],
+   "end": 521.101
+  },
+  {
+   "start": 521.851,
+   "sents": [
+    [
+     521.851,
+     523.771,
+     "But it's not the same object."
+    ],
+    [
+     524.051,
+     527.315,
+     "GARCH's rule comes out of its own recursive definition."
+    ],
+    [
+     527.595,
+     533.313,
+     "HAR is a static regression with no recursion, so nothing forces its sum below any line."
+    ],
+    [
+     533.593,
+     537.603,
+     "It's a sanity check on the weights, not a mathematical requirement."
+    ]
+   ],
+   "end": 537.603
+  },
+  {
+   "start": 538.903,
+   "sents": [
+    [
+     538.903,
+     540.866,
+     "Now let's do one by hand."
+    ],
+    [
+     541.146,
+     545.711,
+     "Here are 22 trading days of daily volatility, sigma, in percent."
+    ],
+    [
+     545.991,
+     549.575,
+     "Square each one to get that day's RV, in percent squared."
+    ]
+   ],
+   "end": 549.575
+  },
+  {
+   "start": 550.325,
+   "sents": [
+    [
+     550.325,
+     553.973,
+     "The quiet days sit near sigma 0.60%."
+    ],
+    [
+     554.253,
+     556.963,
+     "That's about 9.5% a year."
+    ]
+   ],
+   "end": 556.963
+  },
+  {
+   "start": 557.713,
+   "sents": [
+    [
+     557.713,
+     560.123,
+     "Days 10 to 14 carry a shock."
+    ],
+    [
+     560.403,
+     565.395,
+     "Day 11 is the peak, sigma 1.20%, RV 1.44."
+    ],
+    [
+     565.675,
+     568.107,
+     "That's about 19% a year."
+    ],
+    [
+     568.387,
+     569.774,
+     "Then it fades."
+    ]
+   ],
+   "end": 569.774
+  },
+  {
+   "start": 570.524,
+   "sents": [
+    [
+     570.524,
+     572.593,
+     "Day 22 is today."
+    ],
+    [
+     572.873,
+     578.633,
+     "Sigma 0.63%, RV 0.3969: almost back to normal."
+    ]
+   ],
+   "end": 578.633
+  },
+  {
+   "start": 579.383,
+   "sents": [
+    [
+     579.383,
+     582.711,
+     "Each day's RV could come from real intraday data."
+    ],
+    [
+     582.991,
+     589.114,
+     "Or, if all you have are daily bars, from a range-based estimator like Garman-Klass or Yang-Zhang standing in."
+    ],
+    [
+     589.394,
+     592.722,
+     "Hold on to that difference: it comes back in the pitfalls."
+    ]
+   ],
+   "end": 592.722
+  },
+  {
+   "start": 594.022,
+   "sents": [
+    [
+     594.022,
+     595.75,
+     "Now the three inputs."
+    ],
+    [
+     596.03,
+     600.169,
+     "The daily one is easy: today's RV, 0.3969."
+    ]
+   ],
+   "end": 600.169
+  },
+  {
+   "start": 600.919,
+   "sents": [
+    [
+     600.919,
+     604.289,
+     "The weekly one averages days 18 to 22."
+    ],
+    [
+     604.569,
+     607.129,
+     "Add them: 2.1935."
+    ],
+    [
+     607.409,
+     610.417,
+     "Divide by five: 0.4387."
+    ],
+    [
+     610.697,
+     613.428,
+     "The week still holds a faint echo of the shock."
+    ]
+   ],
+   "end": 613.428
+  },
+  {
+   "start": 614.178,
+   "sents": [
+    [
+     614.178,
+     618.701,
+     "Before I show you the monthly average, will it be higher or lower than the weekly one?"
+    ],
+    [
+     618.981,
+     620.602,
+     "Pause and decide."
+    ]
+   ],
+   "end": 620.602,
+   "ask": {
+    "q": "Will the 22-day average be higher or lower than the 5-day average of 0.4387?",
+    "at": 620.602,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 627.352,
+   "sents": [
+    [
+     627.352,
+     628.205,
+     "Higher."
+    ],
+    [
+     628.485,
+     632.453,
+     "All 22 days add up to 13.1158."
+    ],
+    [
+     632.733,
+     637.149,
+     "Divide by 22: 0.5962, the highest of the three."
+    ],
+    [
+     637.429,
+     644.555,
+     "The month still contains the whole shock, including its peak on days 11 to 13, which the week has already left behind."
+    ]
+   ],
+   "end": 644.555
+  },
+  {
+   "start": 645.855,
+   "sents": [
+    [
+     645.855,
+     647.156,
+     "Now the weights."
+    ],
+    [
+     647.436,
+     654.903,
+     "We'll use 0.03 for the constant, 0.35 daily, 0.41 weekly and 0.20 monthly."
+    ],
+    [
+     655.183,
+     659.407,
+     "These are ballpark figures in the spirit of Corsi's published estimates."
+    ],
+    [
+     659.687,
+     665.063,
+     "They're not fitted to our 22 days, which is far too short to fit four numbers reliably."
+    ]
+   ],
+   "end": 665.063
+  },
+  {
+   "start": 665.813,
+   "sents": [
+    [
+     665.813,
+     671.466,
+     "Daily: 0.35 times 0.3969 is 0.1389."
+    ]
+   ],
+   "end": 671.466
+  },
+  {
+   "start": 672.216,
+   "sents": [
+    [
+     672.216,
+     677.955,
+     "Weekly: 0.41 times 0.4387 is 0.1799."
+    ],
+    [
+     678.235,
+     683.824,
+     "Monthly: 0.20 times 0.5962 is 0.1192."
+    ]
+   ],
+   "end": 683.824
+  },
+  {
+   "start": 684.574,
+   "sents": [
+    [
+     684.574,
+     688.179,
+     "Add them up with the constant: 0.4680."
+    ],
+    [
+     688.459,
+     691.083,
+     "That's the forecast of tomorrow's RV."
+    ]
+   ],
+   "end": 691.083
+  },
+  {
+   "start": 691.833,
+   "sents": [
+    [
+     691.833,
+     697.871,
+     "To turn variance back into volatility, take the square root: about 0.684% a day."
+    ],
+    [
+     698.151,
+     704.999,
+     "To make it a yearly figure, multiply by the square root of 252, the number of trading days in a year."
+    ],
+    [
+     705.279,
+     707.988,
+     "That gives 10.86% a year."
+    ]
+   ],
+   "end": 707.988
+  },
+  {
+   "start": 708.738,
+   "sents": [
+    [
+     708.738,
+     711.938,
+     "Compare the lazy forecast that just copies today."
+    ],
+    [
+     712.218,
+     718.81,
+     "RV 0.3969 is 0.63% a day, or 10.00% a year."
+    ]
+   ],
+   "end": 718.81
+  },
+  {
+   "start": 720.11,
+   "sents": [
+    [
+     720.11,
+     726.041,
+     "So HAR says 10.86%, and copying today says 10.00%."
+    ],
+    [
+     726.321,
+     727.921,
+     "Today looks calm."
+    ],
+    [
+     728.201,
+     730.633,
+     "Why does HAR forecast higher?"
+    ],
+    [
+     730.913,
+     732.534,
+     "Pause and decide."
+    ]
+   ],
+   "end": 732.534,
+   "ask": {
+    "q": "Today's RV is back near normal. Why does HAR still forecast above the copy-today 10.00%?",
+    "at": 732.534,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 740.284,
+   "sents": [
+    [
+     740.284,
+     745.937,
+     "Because the weekly and, above all, the monthly average still hold the shock from days 10 to 14."
+    ],
+    [
+     746.217,
+     749.908,
+     "They pull the blend up, even though the latest day has calmed down."
+    ]
+   ],
+   "end": 749.908
+  },
+  {
+   "start": 750.658,
+   "sents": [
+    [
+     750.658,
+     754.093,
+     "That's the whole case for HAR-RV in one number."
+    ],
+    [
+     754.373,
+     759.727,
+     "A forecast that only looks at yesterday can be fooled by one calm day right after a cluster."
+    ],
+    [
+     760.007,
+     765.575,
+     "The longer horizons keep the memory alive, just like the slow fade real volatility shows."
+    ]
+   ],
+   "end": 765.575
+  },
+  {
+   "start": 766.875,
+   "sents": [
+    [
+     766.875,
+     768.219,
+     "Try a change."
+    ],
+    [
+     768.499,
+     777.054,
+     "Suppose the whole month had been as calm as today, so the monthly average is 0.3969 instead of 0.5962."
+    ],
+    [
+     777.334,
+     779.339,
+     "Everything else stays the same."
+    ],
+    [
+     779.619,
+     781.753,
+     "What's the yearly forecast now?"
+    ],
+    [
+     782.033,
+     783.718,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 783.718,
+   "ask": {
+    "q": "If the monthly average were 0.3969 instead of 0.5962, what is the new annualized forecast?",
+    "at": 783.718,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 793.468,
+   "sents": [
+    [
+     793.468,
+     802.172,
+     "The monthly term drops from 0.1192 to 0.20 times 0.3969, which is 0.0794."
+    ],
+    [
+     802.452,
+     805.78,
+     "So tomorrow's RV is 0.4282."
+    ]
+   ],
+   "end": 805.78
+  },
+  {
+   "start": 806.53,
+   "sents": [
+    [
+     806.53,
+     809.901,
+     "Square root: about 0.654% a day."
+    ],
+    [
+     810.181,
+     815.493,
+     "Times the square root of 252: about 10.39% a year."
+    ]
+   ],
+   "end": 815.493
+  },
+  {
+   "start": 816.243,
+   "sents": [
+    [
+     816.243,
+     822.984,
+     "So nearly half of the forecast's gap above the lazy 10.00% came from the month remembering the shock."
+    ],
+    [
+     823.264,
+     825.419,
+     "The rest came mostly from the week."
+    ]
+   ],
+   "end": 825.419
+  },
+  {
+   "start": 826.719,
+   "sents": [
+    [
+     826.719,
+     830.239,
+     "Here's an illustrative decision built on the same numbers."
+    ],
+    [
+     830.519,
+     834.529,
+     "You size your positions from a one-day-ahead volatility forecast."
+    ],
+    [
+     834.809,
+     837.988,
+     "Today looks calm, about 10.0% a year."
+    ],
+    [
+     838.268,
+     841.831,
+     "Your HAR forecast says 10.86%."
+    ]
+   ],
+   "end": 841.831
+  },
+  {
+   "start": 842.581,
+   "sents": [
+    [
+     842.581,
+     847.274,
+     "A colleague wants to size off today's 10.0%, since the shock is over."
+    ],
+    [
+     847.554,
+     852.61,
+     "Another wants the plain 22-day average, about 12.3%, to be safe."
+    ],
+    [
+     852.89,
+     855.13,
+     "Which forecast would you size off?"
+    ],
+    [
+     855.41,
+     857.031,
+     "Pause and decide."
+    ]
+   ],
+   "end": 857.031,
+   "ask": {
+    "q": "Size off today's 10.0%, HAR's 10.86%, or the 22-day average's 12.3%?",
+    "at": 857.031,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 865.781,
+   "sents": [
+    [
+     865.781,
+     868.171,
+     "The method's answer is HAR."
+    ],
+    [
+     868.451,
+     875.576,
+     "Copying today is a forecast with one day of memory, and one calm day right after a cluster is exactly where it gets fooled."
+    ]
+   ],
+   "end": 875.576
+  },
+  {
+   "start": 876.326,
+   "sents": [
+    [
+     876.326,
+     882.171,
+     "The 22-day average remembers the shock, but it gives today no more say than a day three weeks ago."
+    ],
+    [
+     882.451,
+     885.523,
+     "It keeps you undersized long after things settle."
+    ],
+    [
+     885.803,
+     889.089,
+     "Safer than copying today, less accurate than the blend."
+    ]
+   ],
+   "end": 889.089
+  },
+  {
+   "start": 890.389,
+   "sents": [
+    [
+     890.389,
+     893.375,
+     "Is HAR-RV actually built on this desk?"
+    ],
+    [
+     893.655,
+     894.487,
+     "Yes."
+    ],
+    [
+     894.767,
+     897.989,
+     "But as a live challenger, not as the main forecast."
+    ]
+   ],
+   "end": 897.989
+  },
+  {
+   "start": 898.739,
+   "sents": [
+    [
+     898.739,
+     907.144,
+     "Every trading day, the daily vol forecast job also computes a HAR-RV shadow forecast, for each of its roughly 28 instruments."
+    ],
+    [
+     907.424,
+     910.773,
+     "It's stored beside the main numbers and never touches them."
+    ]
+   ],
+   "end": 910.773
+  },
+  {
+   "start": 911.523,
+   "sents": [
+    [
+     911.523,
+     920.611,
+     "A Vol Horse Race scores HAR-RV against seven rivals: a random walk, EWMA, rolling historical vol, Yang-Zhang, GARCH, and two blends."
+    ],
+    [
+     920.891,
+     926.267,
+     "It scores them out of sample with a loss called QLIKE, a standard score for variance forecasts."
+    ]
+   ],
+   "end": 926.267
+  },
+  {
+   "start": 927.017,
+   "sents": [
+    [
+     927.017,
+     932.884,
+     "For stock indices there's a variant built from the true five-minute path, not from a range-based proxy."
+    ],
+    [
+     933.164,
+     935.041,
+     "You'll see why in a moment."
+    ]
+   ],
+   "end": 935.041
+  },
+  {
+   "start": 935.791,
+   "sents": [
+    [
+     935.791,
+     946.65,
+     "And the live trading bands still come from other estimators: Yang-Zhang for currencies, GARCH for stock indices, and a plain close-to-close average for commodities, per the horse race's own table."
+    ]
+   ],
+   "end": 946.65
+  },
+  {
+   "start": 947.4,
+   "sents": [
+    [
+     947.4,
+     951.219,
+     "The lesson deliberately quotes no fixed win rate from the horse race."
+    ],
+    [
+     951.499,
+     955.168,
+     "The engine answers that question fresh, market by market."
+    ]
+   ],
+   "end": 955.168
+  },
+  {
+   "start": 956.468,
+   "sents": [
+    [
+     956.468,
+     960.031,
+     "Two findings written into this desk's own code show the catch."
+    ]
+   ],
+   "end": 960.031
+  },
+  {
+   "start": 960.781,
+   "sents": [
+    [
+     960.781,
+     962.573,
+     "First, stock indices."
+    ],
+    [
+     962.853,
+     968.229,
+     "An earlier HAR shadow ran on a Garman-Klass range proxy, which assumes no gap."
+    ],
+    [
+     968.509,
+     971.474,
+     "It missed the overnight gaps and the intraday path."
+    ],
+    [
+     971.754,
+     977.727,
+     "It read the S&P at about 9.5% when the true reading was near 19%."
+    ],
+    [
+     978.007,
+     979.309,
+     "Roughly half."
+    ]
+   ],
+   "end": 979.309
+  },
+  {
+   "start": 980.059,
+   "sents": [
+    [
+     980.059,
+     983.045,
+     "That's why the true five-minute variant was built."
+    ]
+   ],
+   "end": 983.045
+  },
+  {
+   "start": 983.795,
+   "sents": [
+    [
+     983.795,
+     985.225,
+     "Second, gold."
+    ],
+    [
+     985.505,
+     991.585,
+     "In an elevated regime, HAR sat roughly 15% under a simpler close-to-close estimate."
+    ],
+    [
+     991.865,
+     997.347,
+     "It's a smoothed forecast, and smoothed forecasts read low while a new regime is still under way."
+    ]
+   ],
+   "end": 997.347
+  },
+  {
+   "start": 998.097,
+   "sents": [
+    [
+     998.097,
+     1000.956,
+     "Neither finding says HAR is broken."
+    ],
+    [
+     1001.236,
+     1007.316,
+     "Both say it's only as good as the RV you feed it, and that averaging trades reactivity for stability."
+    ]
+   ],
+   "end": 1007.316
+  },
+  {
+   "start": 1008.616,
+   "sents": [
+    [
+     1008.616,
+     1011.517,
+     "How do practitioners use HAR-RV?"
+    ],
+    [
+     1011.797,
+     1016.064,
+     "First, they refit it walk-forward, on an expanding or rolling window."
+    ],
+    [
+     1016.344,
+     1021.827,
+     "Never fit once and frozen, because the link between the horizons drifts as markets change."
+    ]
+   ],
+   "end": 1021.827
+  },
+  {
+   "start": 1022.577,
+   "sents": [
+    [
+     1022.577,
+     1024.923,
+     "Second, the three inputs move together."
+    ],
+    [
+     1025.203,
+     1028.041,
+     "A calm month rarely contains a wild week."
+    ],
+    [
+     1028.321,
+     1033.291,
+     "That can make the individual weights jumpy, even when the combined forecast is fine."
+    ],
+    [
+     1033.571,
+     1038.627,
+     "A small ridge penalty, as this desk's own code uses, keeps the fit well-behaved."
+    ]
+   ],
+   "end": 1038.627
+  },
+  {
+   "start": 1039.377,
+   "sents": [
+    [
+     1039.377,
+     1044.177,
+     "Third, add implied volatility, from an index like the VIX or GVZ."
+    ],
+    [
+     1044.457,
+     1046.676,
+     "That's called HAR-IV."
+    ],
+    [
+     1046.956,
+     1055.105,
+     "Implied vol carries a variance risk premium, from the VRP class, and it helps forecast realized vol on top of HAR's own terms."
+    ],
+    [
+     1055.385,
+     1058.735,
+     "This desk runs a version for gold and stock indices."
+    ]
+   ],
+   "end": 1058.735
+  },
+  {
+   "start": 1059.485,
+   "sents": [
+    [
+     1059.485,
+     1060.85,
+     "Fourth, blend."
+    ],
+    [
+     1061.13,
+     1068.511,
+     "Average HAR with GARCH fifty-fifty, or let a regression on past data choose the blend, a Granger-Ramanathan blend."
+    ],
+    [
+     1068.791,
+     1070.797,
+     "The horse race scores both."
+    ]
+   ],
+   "end": 1070.797
+  },
+  {
+   "start": 1071.547,
+   "sents": [
+    [
+     1071.547,
+     1075.941,
+     "And on a trading desk, HAR is the standard realized-vol forecast."
+    ],
+    [
+     1076.221,
+     1083.603,
+     "It's set against implied vol to judge whether options look rich or cheap, and it sits behind volatility targets and risk limits."
+    ],
+    [
+     1083.883,
+     1087.019,
+     "The Action Vol to Size class shows that last step."
+    ]
+   ],
+   "end": 1087.019
+  },
+  {
+   "start": 1088.319,
+   "sents": [
+    [
+     1088.319,
+     1092.393,
+     "Four ways HAR-RV quietly stops being HAR-RV."
+    ],
+    [
+     1092.673,
+     1095.02,
+     "One: it needs real intraday data."
+    ],
+    [
+     1095.3,
+     1102.639,
+     "Run the same equation on a one-number-a-day proxy and it's a different, untested estimator that just shares Corsi's equation."
+    ]
+   ],
+   "end": 1102.639
+  },
+  {
+   "start": 1103.389,
+   "sents": [
+    [
+     1103.389,
+     1109.469,
+     "Two: the three inputs are strongly linked, so the individual weights can look unstable or odd on a short window."
+    ]
+   ],
+   "end": 1109.469
+  },
+  {
+   "start": 1110.219,
+   "sents": [
+    [
+     1110.219,
+     1113.717,
+     "Three: an averaged forecast lags a sharp regime change."
+    ],
+    [
+     1113.997,
+     1116.813,
+     "It reads low as volatility first spikes."
+    ],
+    [
+     1117.093,
+     1119.803,
+     "That's the gold gap: by design, not a bug."
+    ]
+   ],
+   "end": 1119.803
+  },
+  {
+   "start": 1120.553,
+   "sents": [
+    [
+     1120.553,
+     1123.881,
+     "Four: HAR beats GARCH is not a universal law."
+    ],
+    [
+     1124.161,
+     1129.899,
+     "It's a finding that holds with good high-frequency data, and it has to be rechecked market by market."
+    ]
+   ],
+   "end": 1129.899
+  },
+  {
+   "start": 1130.649,
+   "sents": [
+    [
+     1130.649,
+     1132.633,
+     "Your turn, from the self-test."
+    ],
+    [
+     1132.913,
+     1137.521,
+     "What has to be true of your data before HAR-RV is a real upgrade?"
+    ],
+    [
+     1137.801,
+     1139.423,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1139.423,
+   "ask": {
+    "q": "What has to be true of your data before HAR-RV is a legitimate upgrade over GARCH?",
+    "at": 1139.423,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 1146.173,
+   "sents": [
+    [
+     1146.173,
+     1150.589,
+     "You need genuine intraday prices to compute true RV in the first place."
+    ],
+    [
+     1150.869,
+     1154.666,
+     "Without them, you're back to a range-based estimator or GARCH."
+    ]
+   ],
+   "end": 1154.666
+  },
+  {
+   "start": 1155.966,
+   "sents": [
+    [
+     1155.966,
+     1158.377,
+     "What did this desk's own tests find?"
+    ],
+    [
+     1158.657,
+     1161.643,
+     "First, a note: the lesson's box is out of date."
+    ],
+    [
+     1161.923,
+     1164.334,
+     "It says no fixed result is stored."
+    ],
+    [
+     1164.614,
+     1168.411,
+     "Since it was written, the desk has banked several tests of HAR."
+    ]
+   ],
+   "end": 1168.411
+  },
+  {
+   "start": 1169.161,
+   "sents": [
+    [
+     1169.161,
+     1171.337,
+     "The biggest are the ladder races."
+    ],
+    [
+     1171.617,
+     1175.095,
+     "A ladder is a set of daily range lines built from a sigma."
+    ],
+    [
+     1175.375,
+     1181.583,
+     "The regime miss measures how far the lines' hit rates drift from target, from the calmest days to the busiest."
+    ],
+    [
+     1181.863,
+     1184.38,
+     "Lower is better, in percentage points."
+    ]
+   ],
+   "end": 1184.38
+  },
+  {
+   "start": 1185.13,
+   "sents": [
+    [
+     1185.13,
+     1193.386,
+     "Walk-forward, 2018 to 2026, an intraday HAR sigma beat the live Yang-Zhang sigma on all three."
+    ],
+    [
+     1193.666,
+     1196.973,
+     "NQ, 2.40 down to 1.49."
+    ],
+    [
+     1197.253,
+     1200.709,
+     "Gold, 3.53 down to 1.55."
+    ],
+    [
+     1200.989,
+     1204.487,
+     "EURUSD, 2.81 down to 1.38."
+    ],
+    [
+     1204.767,
+     1206.111,
+     "Those held up."
+    ]
+   ],
+   "end": 1206.111
+  },
+  {
+   "start": 1206.861,
+   "sents": [
+    [
+     1206.861,
+     1212.28,
+     "Notice these HAR versions use real five-minute RV, some with the jumps split off."
+    ],
+    [
+     1212.56,
+     1214.736,
+     "That's the lesson's point in action."
+    ],
+    [
+     1215.016,
+     1218.536,
+     "They run side by side only, until the owner signs off."
+    ],
+    [
+     1218.816,
+     1222.955,
+     "And they're about calibrating the size of the range, never its direction."
+    ]
+   ],
+   "end": 1222.955
+  },
+  {
+   "start": 1224.255,
+   "sents": [
+    [
+     1224.255,
+     1226.196,
+     "Other tests were more mixed."
+    ]
+   ],
+   "end": 1226.196
+  },
+  {
+   "start": 1226.946,
+   "sents": [
+    [
+     1226.946,
+     1232.919,
+     "An earlier production version, HAR-800, cut the live ladder's regime miss on one test year."
+    ],
+    [
+     1233.199,
+     1238.661,
+     "The audit on 28 November narrowed that: it reduces the miss, but it doesn't fix it."
+    ],
+    [
+     1238.941,
+     1240.797,
+     "The target was not met."
+    ]
+   ],
+   "end": 1240.797
+  },
+  {
+   "start": 1241.547,
+   "sents": [
+    [
+     1241.547,
+     1252.213,
+     "In a head-to-head of every daily forecast, a simpler persistence-adjusted forecast scored slightly better than HAR-800, 0.980 against 0.984."
+    ],
+    [
+     1252.493,
+     1256.12,
+     "So a persistence-based forecast was picked for the daily lines."
+    ]
+   ],
+   "end": 1256.12
+  },
+  {
+   "start": 1256.87,
+   "sents": [
+    [
+     1256.87,
+     1261.99,
+     "Adding implied vol to HAR beat HAR alone on 7 of 7 markets."
+    ],
+    [
+     1262.27,
+     1265.129,
+     "The HAR-IV idea held up here."
+    ]
+   ],
+   "end": 1265.129
+  },
+  {
+   "start": 1265.879,
+   "sents": [
+    [
+     1265.879,
+     1270.145,
+     "And adding a HAR monthly term to the desk's chosen sigma added nothing."
+    ],
+    [
+     1270.425,
+     1271.812,
+     "So it stays out."
+    ]
+   ],
+   "end": 1271.812
+  },
+  {
+   "start": 1272.562,
+   "sents": [
+    [
+     1272.562,
+     1279.133,
+     "The fair summary: fed real intraday RV, HAR is a strong challenger for the size of the day's range."
+    ],
+    [
+     1279.413,
+     1283.487,
+     "It isn't a free win everywhere, and none of it says which way price goes."
+    ]
+   ],
+   "end": 1283.487
+  },
+  {
+   "start": 1284.787,
+   "sents": [
+    [
+     1284.787,
+     1286.003,
+     "Let's recap."
+    ],
+    [
+     1286.283,
+     1292.939,
+     "Realized variance adds up many small intraday squared returns, instead of trusting one squared daily return."
+    ],
+    [
+     1293.219,
+     1295.609,
+     "A big sample, not one noisy draw."
+    ]
+   ],
+   "end": 1295.609
+  },
+  {
+   "start": 1296.359,
+   "sents": [
+    [
+     1296.359,
+     1303.399,
+     "HAR-RV forecasts tomorrow's RV from today, this week and this month, with weights fitted by a plain regression."
+    ],
+    [
+     1303.679,
+     1306.836,
+     "Three simple memories stand in for one long memory."
+    ]
+   ],
+   "end": 1306.836
+  },
+  {
+   "start": 1307.586,
+   "sents": [
+    [
+     1307.586,
+     1311.917,
+     "Its edge over GARCH comes from a better-measured input, not a fancier model."
+    ],
+    [
+     1312.197,
+     1316.186,
+     "Without real intraday data, it isn't the model the research tested."
+    ]
+   ],
+   "end": 1316.186
+  },
+  {
+   "start": 1316.936,
+   "sents": [
+    [
+     1316.936,
+     1320.755,
+     "The full lesson has the live calculator and more practice rounds."
+    ],
+    [
+     1321.035,
+     1322.464,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1322.464
+  }
+ ]
+}

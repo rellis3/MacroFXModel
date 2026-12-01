@@ -1,0 +1,1728 @@
+{
+ "slug": "model-selection-aic-bic",
+ "hash": "831ff2a3",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 981.961,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.629,
+     "Let's start with a game from school: connect the dots."
+    ],
+    [
+     5.909,
+     7.552,
+     "Here are eight dots."
+    ],
+    [
+     7.832,
+     12.248,
+     "They sit roughly along a straight line, with a little noise, a little random wobble."
+    ]
+   ],
+   "end": 12.248
+  },
+  {
+   "start": 12.998,
+   "sents": [
+    [
+     12.998,
+     16.817,
+     "A straight line has two knobs: where it starts and how steep it is."
+    ],
+    [
+     17.097,
+     20.467,
+     "It passes near the dots, but misses most of them by a little."
+    ]
+   ],
+   "end": 20.467
+  },
+  {
+   "start": 21.217,
+   "sents": [
+    [
+     21.217,
+     23.884,
+     "Now give a curve eight knobs, one per dot."
+    ],
+    [
+     24.164,
+     27.044,
+     "It can pass through every single dot exactly."
+    ],
+    [
+     27.324,
+     29.436,
+     "A perfect fit, zero error."
+    ],
+    [
+     29.716,
+     32.169,
+     "But that's no evidence of real structure."
+    ],
+    [
+     32.449,
+     35.756,
+     "It's just what happens when you have as many knobs as dots."
+    ]
+   ],
+   "end": 35.756
+  },
+  {
+   "start": 36.506,
+   "sents": [
+    [
+     36.506,
+     38.49,
+     "Here's the test that matters."
+    ],
+    [
+     38.77,
+     41.607,
+     "A new dot arrives, one neither line has seen."
+    ]
+   ],
+   "end": 41.607
+  },
+  {
+   "start": 42.357,
+   "sents": [
+    [
+     42.357,
+     44.555,
+     "The straight line lands close to it."
+    ],
+    [
+     44.835,
+     47.075,
+     "The wiggly curve misses by a mile."
+    ],
+    [
+     47.355,
+     52.176,
+     "It spent its extra knobs chasing this sample's noise, not the real relationship."
+    ]
+   ],
+   "end": 52.176
+  },
+  {
+   "start": 52.926,
+   "sents": [
+    [
+     52.926,
+     56.745,
+     "So the question of this whole class is: how many knobs is too many?"
+    ],
+    [
+     57.025,
+     61.249,
+     "AIC and BIC are the two standard ways to put a number on that."
+    ]
+   ],
+   "end": 61.249
+  },
+  {
+   "start": 62.549,
+   "sents": [
+    [
+     62.549,
+     64.255,
+     "Here's another picture."
+    ],
+    [
+     64.535,
+     68.866,
+     "Give someone a three-piece jigsaw of a photo, and they can match it roughly."
+    ]
+   ],
+   "end": 68.866
+  },
+  {
+   "start": 69.616,
+   "sents": [
+    [
+     69.616,
+     74.075,
+     "Give them a three-hundred-piece version and they can trace every tiny detail."
+    ],
+    [
+     74.355,
+     78.365,
+     "Even the random smudges on the photo that were never part of the picture."
+    ]
+   ],
+   "end": 78.365
+  },
+  {
+   "start": 79.115,
+   "sents": [
+    [
+     79.115,
+     82.017,
+     "That isn't because they understand the picture better."
+    ],
+    [
+     82.297,
+     85.433,
+     "More pieces simply let you match anything more closely."
+    ]
+   ],
+   "end": 85.433
+  },
+  {
+   "start": 86.183,
+   "sents": [
+    [
+     86.183,
+     90.855,
+     "In a model, a piece is a parameter: a free number the fitting is allowed to choose."
+    ],
+    [
+     91.135,
+     93.737,
+     "And every model you'll meet has this dial."
+    ],
+    [
+     94.017,
+     97.26,
+     "How many lags, how many factors, how many regimes."
+    ]
+   ],
+   "end": 97.26
+  },
+  {
+   "start": 98.56,
+   "sents": [
+    [
+     98.56,
+     101.056,
+     "A question from the lesson's self-test."
+    ],
+    [
+     101.336,
+     107.523,
+     "Why does raw fit always favour the model with more parameters, even parameters that describe nothing real?"
+    ],
+    [
+     107.803,
+     109.424,
+     "Pause and decide."
+    ]
+   ],
+   "end": 109.424,
+   "ask": {
+    "q": "Why does raw fit always favour a model with more parameters, even useless ones?",
+    "at": 109.424,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 117.174,
+   "sents": [
+    [
+     117.174,
+     120.011,
+     "Because the bigger model contains the smaller one."
+    ],
+    [
+     120.291,
+     125.561,
+     "Set Model B's three extra coefficients to zero, and you get Model A back, exactly."
+    ]
+   ],
+   "end": 125.561
+  },
+  {
+   "start": 126.311,
+   "sents": [
+    [
+     126.311,
+     128.7,
+     "So B can always match A's fit."
+    ],
+    [
+     128.98,
+     137.001,
+     "And it can usually do slightly better, by nudging the extras away from zero to chase whatever pattern is in this sample, real or pure noise."
+    ]
+   ],
+   "end": 137.001
+  },
+  {
+   "start": 137.751,
+   "sents": [
+    [
+     137.751,
+     143.213,
+     "It's the same reason R squared can never fall when you add a predictor, from the regression primer."
+    ],
+    [
+     143.493,
+     146.501,
+     "A mechanical fact about searching a bigger space."
+    ],
+    [
+     146.781,
+     149.341,
+     "Not evidence the extras mean anything."
+    ]
+   ],
+   "end": 149.341
+  },
+  {
+   "start": 150.641,
+   "sents": [
+    [
+     150.641,
+     152.539,
+     "Before the fix, two words."
+    ],
+    [
+     152.819,
+     157.47,
+     "The likelihood is the probability the model gives to the data you actually saw."
+    ]
+   ],
+   "end": 157.47
+  },
+  {
+   "start": 158.22,
+   "sents": [
+    [
+     158.22,
+     162.167,
+     "Fitting means choosing the parameters that make it as large as possible."
+    ],
+    [
+     162.447,
+     164.836,
+     "That best value is called L hat."
+    ],
+    [
+     165.116,
+     168.743,
+     "We take its natural log, so higher still means a better fit."
+    ]
+   ],
+   "end": 168.743
+  },
+  {
+   "start": 169.493,
+   "sents": [
+    [
+     169.493,
+     173.055,
+     "Now flip it over and double it: minus two log L hat."
+    ],
+    [
+     173.335,
+     174.978,
+     "That's called the deviance."
+    ],
+    [
+     175.258,
+     178.181,
+     "It's a badness-of-fit score, so lower is better."
+    ]
+   ],
+   "end": 178.181
+  },
+  {
+   "start": 178.931,
+   "sents": [
+    [
+     178.931,
+     181.896,
+     "On its own, the deviance can't choose a model size."
+    ],
+    [
+     182.176,
+     185.547,
+     "As you add parameters, it can only fall or stay flat."
+    ]
+   ],
+   "end": 185.547
+  },
+  {
+   "start": 186.847,
+   "sents": [
+    [
+     186.847,
+     188.468,
+     "So here's the fix."
+    ],
+    [
+     188.748,
+     190.945,
+     "Charge rent for every parameter."
+    ],
+    [
+     191.225,
+     194.276,
+     "A model has to buy more fit than it pays in rent."
+    ]
+   ],
+   "end": 194.276
+  },
+  {
+   "start": 195.026,
+   "sents": [
+    [
+     195.026,
+     202.407,
+     "Both AIC and BIC have the same shape: the deviance plus a penalty that rises with the number of parameters, called k."
+    ],
+    [
+     202.687,
+     204.607,
+     "Lower total is better."
+    ]
+   ],
+   "end": 204.607
+  },
+  {
+   "start": 205.357,
+   "sents": [
+    [
+     205.357,
+     208.387,
+     "Instead of asking: does this parameter help the fit?"
+    ],
+    [
+     208.667,
+     211.44,
+     "The answer to that is always yes, weakly."
+    ],
+    [
+     211.72,
+     215.432,
+     "They ask: does it help by more than the going rate for a free parameter?"
+    ]
+   ],
+   "end": 215.432
+  },
+  {
+   "start": 216.182,
+   "sents": [
+    [
+     216.182,
+     219.83,
+     "The two criteria differ only in how much rent they charge."
+    ]
+   ],
+   "end": 219.83
+  },
+  {
+   "start": 221.13,
+   "sents": [
+    [
+     221.13,
+     224.991,
+     "First, AIC, from Akaike in the early nineteen seventies."
+    ],
+    [
+     225.271,
+     228.77,
+     "His question was: which model will predict new data best?"
+    ]
+   ],
+   "end": 228.77
+  },
+  {
+   "start": 229.52,
+   "sents": [
+    [
+     229.52,
+     233.936,
+     "A model always looks a bit better on its own data than it will on new data."
+    ],
+    [
+     234.216,
+     236.179,
+     "It's grading its own homework."
+    ],
+    [
+     236.459,
+     241.493,
+     "Akaike showed the size of that flattering bias is about k, the number of parameters."
+    ]
+   ],
+   "end": 241.493
+  },
+  {
+   "start": 242.243,
+   "sents": [
+    [
+     242.243,
+     246.019,
+     "Add it back, doubled to fit the minus-two scale, and you get AIC."
+    ],
+    [
+     246.299,
+     248.262,
+     "Two k, plus the deviance."
+    ]
+   ],
+   "end": 248.262
+  },
+  {
+   "start": 249.012,
+   "sents": [
+    [
+     249.012,
+     251.935,
+     "The deviance is the in-sample badness of fit."
+    ],
+    [
+     252.215,
+     256.951,
+     "Two k is a flat charge of two points per parameter, whatever the sample size."
+    ],
+    [
+     257.231,
+     260.409,
+     "The total estimates badness of fit on new data."
+    ]
+   ],
+   "end": 260.409
+  },
+  {
+   "start": 261.709,
+   "sents": [
+    [
+     261.709,
+     263.864,
+     "Why does two points do the job?"
+    ],
+    [
+     264.144,
+     267.237,
+     "Suppose you add a parameter that is truly useless."
+    ]
+   ],
+   "end": 267.237
+  },
+  {
+   "start": 267.987,
+   "sents": [
+    [
+     267.987,
+     272.937,
+     "On average, it still trims the deviance by about one point, just by chasing noise."
+    ],
+    [
+     273.217,
+     277.931,
+     "Statisticians say that gain follows a chi-squared distribution with mean one."
+    ]
+   ],
+   "end": 277.931
+  },
+  {
+   "start": 278.681,
+   "sents": [
+    [
+     278.681,
+     280.751,
+     "But AIC charges two."
+    ],
+    [
+     281.031,
+     286.215,
+     "So on average, a useless parameter costs more than it buys, and AIC isn't fooled."
+    ]
+   ],
+   "end": 286.215
+  },
+  {
+   "start": 286.965,
+   "sents": [
+    [
+     286.965,
+     288.223,
+     "On average."
+    ],
+    [
+     288.503,
+     291.234,
+     "On any one noisy sample, it still can be."
+    ]
+   ],
+   "end": 291.234
+  },
+  {
+   "start": 292.534,
+   "sents": [
+    [
+     292.534,
+     295.841,
+     "Now BIC, from Schwarz in nineteen seventy-eight."
+    ],
+    [
+     296.121,
+     300.025,
+     "It asks a different question: which model is most likely the true one?"
+    ]
+   ],
+   "end": 300.025
+  },
+  {
+   "start": 300.775,
+   "sents": [
+    [
+     300.775,
+     308.177,
+     "Bayes' rule says: judge each model by its fit averaged over all the parameter values it allows, not just its single best point."
+    ],
+    [
+     308.457,
+     310.804,
+     "That average is hard to compute."
+    ]
+   ],
+   "end": 310.804
+  },
+  {
+   "start": 311.554,
+   "sents": [
+    [
+     311.554,
+     316.738,
+     "But with lots of data, it comes out as the best fit, minus a half k times log n."
+    ],
+    [
+     317.018,
+     319.173,
+     "Double it, and you get BIC."
+    ]
+   ],
+   "end": 319.173
+  },
+  {
+   "start": 319.923,
+   "sents": [
+    [
+     319.923,
+     321.416,
+     "The same deviance."
+    ],
+    [
+     321.696,
+     325.835,
+     "But now the rent is the log of the sample size, n, per parameter."
+    ],
+    [
+     326.115,
+     329.336,
+     "So the more data you collect, the more proof it demands."
+    ]
+   ],
+   "end": 329.336
+  },
+  {
+   "start": 330.636,
+   "sents": [
+    [
+     330.636,
+     333.367,
+     "So the two judges answer different questions."
+    ]
+   ],
+   "end": 333.367
+  },
+  {
+   "start": 334.117,
+   "sents": [
+    [
+     334.117,
+     337.018,
+     "AIC asks which model will forecast best."
+    ],
+    [
+     337.298,
+     342.653,
+     "It behaves like leave-one-out cross-validation: refit without one point, predict it, repeat."
+    ],
+    [
+     342.933,
+     346.09,
+     "It doesn't assume any candidate is exactly true."
+    ]
+   ],
+   "end": 346.09
+  },
+  {
+   "start": 346.84,
+   "sents": [
+    [
+     346.84,
+     349.763,
+     "BIC asks which model is the true one."
+    ],
+    [
+     350.043,
+     356.571,
+     "If the true model is among your candidates, BIC's chance of picking it heads to certainty as the data grows."
+    ],
+    [
+     356.851,
+     358.728,
+     "That's called consistency."
+    ]
+   ],
+   "end": 358.728
+  },
+  {
+   "start": 359.478,
+   "sents": [
+    [
+     359.478,
+     361.611,
+     "AIC has no such promise."
+    ],
+    [
+     361.891,
+     366.329,
+     "Even with endless data, it keeps a fixed chance of picking a model that's too big."
+    ],
+    [
+     366.609,
+     368.102,
+     "Neither is wrong."
+    ],
+    [
+     368.382,
+     370.985,
+     "Report both, and say when they disagree."
+    ]
+   ],
+   "end": 370.985
+  },
+  {
+   "start": 372.285,
+   "sents": [
+    [
+     372.285,
+     374.759,
+     "Let's put the two prices on one chart."
+    ],
+    [
+     375.039,
+     377.301,
+     "Across the bottom, sample size."
+    ],
+    [
+     377.581,
+     379.885,
+     "Up the side, the rent per parameter."
+    ]
+   ],
+   "end": 379.885
+  },
+  {
+   "start": 380.635,
+   "sents": [
+    [
+     380.635,
+     382.619,
+     "Here's a self-test question."
+    ],
+    [
+     382.899,
+     385.437,
+     "BIC's rent is the log of n."
+    ],
+    [
+     385.717,
+     389.472,
+     "At roughly what sample size does it first beat AIC's flat two?"
+    ],
+    [
+     389.752,
+     391.373,
+     "Pause and decide."
+    ]
+   ],
+   "end": 391.373,
+   "ask": {
+    "q": "BIC charges ln(n) per parameter, AIC charges 2. Above what sample size is BIC stricter?",
+    "at": 391.373,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 399.123,
+   "sents": [
+    [
+     399.123,
+     401.15,
+     "Where log n equals two."
+    ],
+    [
+     401.43,
+     404.715,
+     "That's n equals e squared, about 7.4."
+    ],
+    [
+     404.995,
+     409.219,
+     "Past about eight observations, BIC is always the stricter judge."
+    ]
+   ],
+   "end": 409.219
+  },
+  {
+   "start": 409.969,
+   "sents": [
+    [
+     409.969,
+     411.932,
+     "And it keeps climbing, slowly."
+    ],
+    [
+     412.212,
+     417.652,
+     "At a hundred observations, it charges about 4.6, more than double AIC's two."
+    ]
+   ],
+   "end": 417.652
+  },
+  {
+   "start": 418.952,
+   "sents": [
+    [
+     418.952,
+     421.192,
+     "Now the lesson's worked example."
+    ],
+    [
+     421.472,
+     423.413,
+     "A hundred observations."
+    ],
+    [
+     423.693,
+     427.085,
+     "Model A has two parameters and a deviance of a hundred."
+    ],
+    [
+     427.365,
+     431.227,
+     "Model B has five parameters and a deviance of ninety-four."
+    ]
+   ],
+   "end": 431.227
+  },
+  {
+   "start": 431.977,
+   "sents": [
+    [
+     431.977,
+     435.198,
+     "So three extra parameters bought six points of fit."
+    ],
+    [
+     435.478,
+     439.062,
+     "Exactly as the nesting argument predicts, B fits better."
+    ],
+    [
+     439.342,
+     441.689,
+     "Under AIC, which model wins?"
+    ],
+    [
+     441.969,
+     443.654,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 443.654,
+   "ask": {
+    "q": "AIC = 2k + deviance. A: k = 2, deviance 100. B: k = 5, deviance 94. Which wins?",
+    "at": 443.654,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 452.404,
+   "sents": [
+    [
+     452.404,
+     456.201,
+     "For A: two times two is four, plus a hundred, is a hundred and four."
+    ]
+   ],
+   "end": 456.201
+  },
+  {
+   "start": 456.951,
+   "sents": [
+    [
+     456.951,
+     461.431,
+     "For B: two times five is ten, plus ninety-four, is also a hundred and four."
+    ],
+    [
+     461.711,
+     462.949,
+     "A dead heat."
+    ]
+   ],
+   "end": 462.949
+  },
+  {
+   "start": 464.249,
+   "sents": [
+    [
+     464.249,
+     468.558,
+     "Now BIC, with the log of a hundred, about 4.605."
+    ]
+   ],
+   "end": 468.558
+  },
+  {
+   "start": 469.308,
+   "sents": [
+    [
+     469.308,
+     476.497,
+     "Model A: two times 4.605 is 9.21, plus a hundred, about 109.21."
+    ]
+   ],
+   "end": 476.497
+  },
+  {
+   "start": 477.247,
+   "sents": [
+    [
+     477.247,
+     485.546,
+     "Model B: five times 4.605 is 23.03, plus ninety-four, about 117.03."
+    ],
+    [
+     485.826,
+     490.306,
+     "BIC prefers the simpler Model A, by about 7.8 points."
+    ]
+   ],
+   "end": 490.306
+  },
+  {
+   "start": 491.056,
+   "sents": [
+    [
+     491.056,
+     492.976,
+     "Same data, same fit."
+    ],
+    [
+     493.256,
+     495.411,
+     "AIC calls it a dead heat."
+    ],
+    [
+     495.691,
+     498.869,
+     "BIC calls it a clear win for the simpler model."
+    ]
+   ],
+   "end": 498.869
+  },
+  {
+   "start": 500.169,
+   "sents": [
+    [
+     500.169,
+     502.068,
+     "Another self-test question."
+    ],
+    [
+     502.348,
+     504.908,
+     "The improvement in fit was identical."
+    ],
+    [
+     505.188,
+     509.604,
+     "So why did the same three parameters buy so much less under BIC?"
+    ],
+    [
+     509.884,
+     511.505,
+     "Pause and decide."
+    ]
+   ],
+   "end": 511.505,
+   "ask": {
+    "q": "Same 6-point fit gain. Why did the 3 extra parameters lose under BIC but tie under AIC?",
+    "at": 511.505,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 519.255,
+   "sents": [
+    [
+     519.255,
+     521.111,
+     "Only the price changed."
+    ],
+    [
+     521.391,
+     526.277,
+     "AIC charges three times two, six points: exactly what they bought, so a tie."
+    ]
+   ],
+   "end": 526.277
+  },
+  {
+   "start": 527.027,
+   "sents": [
+    [
+     527.027,
+     532.552,
+     "BIC at n of a hundred charges three times 4.6, about 13.8."
+    ],
+    [
+     532.832,
+     534.795,
+     "More than double what they bought."
+    ],
+    [
+     535.075,
+     537.656,
+     "So Model B ends up clearly worse off."
+    ]
+   ],
+   "end": 537.656
+  },
+  {
+   "start": 538.956,
+   "sents": [
+    [
+     538.956,
+     541.388,
+     "The lesson has a live calculator."
+    ],
+    [
+     541.668,
+     543.161,
+     "Here's its challenge."
+    ],
+    [
+     543.441,
+     548.092,
+     "Keep both fits exactly the same, but suppose you had a thousand observations."
+    ],
+    [
+     548.372,
+     551.572,
+     "By how many points would BIC now prefer Model A?"
+    ],
+    [
+     551.852,
+     553.26,
+     "Pause and guess."
+    ]
+   ],
+   "end": 553.26,
+   "ask": {
+    "q": "Same fits, but n = 1,000 (ln 1000 ≈ 6.91). By how many points does BIC now prefer Model A?",
+    "at": 553.26,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 562.01,
+   "sents": [
+    [
+     562.01,
+     564.143,
+     "About 14.7 points."
+    ],
+    [
+     564.423,
+     567.687,
+     "The log of a thousand is about 6.91."
+    ],
+    [
+     567.967,
+     574.687,
+     "Model A scores about 113.82, Model B about 128.54."
+    ]
+   ],
+   "end": 574.687
+  },
+  {
+   "start": 575.437,
+   "sents": [
+    [
+     575.437,
+     581.581,
+     "The three extra parameters now cost about 20.7 points, against the same six points of fit."
+    ],
+    [
+     581.861,
+     584.891,
+     "AIC still calls it a tie at a hundred and four."
+    ],
+    [
+     585.171,
+     587.517,
+     "Its price never changes with n."
+    ]
+   ],
+   "end": 587.517
+  },
+  {
+   "start": 588.267,
+   "sents": [
+    [
+     588.267,
+     590.23,
+     "And try n equals seven."
+    ],
+    [
+     590.51,
+     596.505,
+     "The log of seven is just under two, so BIC is briefly softer than AIC, and tips to Model B."
+    ]
+   ],
+   "end": 596.505
+  },
+  {
+   "start": 597.805,
+   "sents": [
+    [
+     597.805,
+     600.343,
+     "Your turn, from the lesson's practice rounds."
+    ],
+    [
+     600.623,
+     605.637,
+     "Two hundred observations, and the log of two hundred is 5.2983."
+    ],
+    [
+     605.917,
+     608.882,
+     "Model A: two parameters, deviance one fifty."
+    ],
+    [
+     609.162,
+     612.319,
+     "Model B: four parameters, deviance one forty-two."
+    ]
+   ],
+   "end": 612.319
+  },
+  {
+   "start": 613.069,
+   "sents": [
+    [
+     613.069,
+     618.573,
+     "AIC: A is 154, B is 150, so AIC prefers B."
+    ],
+    [
+     618.853,
+     622.395,
+     "BIC for A is 160.60."
+    ],
+    [
+     622.675,
+     626.515,
+     "What is BIC for B, and which model does BIC prefer?"
+    ],
+    [
+     626.795,
+     628.48,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 628.48,
+   "ask": {
+    "q": "BIC_B = 4 × 5.2983 + 142 = ?  Which model does BIC prefer?",
+    "at": 628.48,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 638.23,
+   "sents": [
+    [
+     638.23,
+     646.465,
+     "Four times 5.2983 is 21.19, plus a hundred and forty-two, is 163.19."
+    ],
+    [
+     646.745,
+     651.438,
+     "That's higher than 160.60, so BIC prefers A."
+    ],
+    [
+     651.718,
+     654.193,
+     "The two judges disagree outright."
+    ]
+   ],
+   "end": 654.193
+  },
+  {
+   "start": 655.493,
+   "sents": [
+    [
+     655.493,
+     658.053,
+     "Here's the whole idea as one picture."
+    ],
+    [
+     658.333,
+     661.021,
+     "This chart is a sketch, not real data."
+    ],
+    [
+     661.301,
+     663.967,
+     "Across the bottom, the number of parameters."
+    ],
+    [
+     664.247,
+     665.549,
+     "Up is better."
+    ]
+   ],
+   "end": 665.549
+  },
+  {
+   "start": 666.299,
+   "sents": [
+    [
+     666.299,
+     669.691,
+     "The in-sample fit keeps rising as you add parameters."
+    ],
+    [
+     669.971,
+     671.699,
+     "It never turns down."
+    ],
+    [
+     671.979,
+     674.965,
+     "But each extra parameter buys less than the last."
+    ]
+   ],
+   "end": 674.965
+  },
+  {
+   "start": 675.715,
+   "sents": [
+    [
+     675.715,
+     677.465,
+     "Now subtract the rent."
+    ],
+    [
+     677.745,
+     682.886,
+     "The criterion rises at first, because early parameters buy more fit than they cost."
+    ],
+    [
+     683.166,
+     686.686,
+     "Then the rent overtakes the shrinking gains, and it falls."
+    ]
+   ],
+   "end": 686.686
+  },
+  {
+   "start": 687.436,
+   "sents": [
+    [
+     687.436,
+     690.657,
+     "The top of that curve is the model the criterion picks."
+    ],
+    [
+     690.937,
+     695.503,
+     "Not the best in-sample fit, which is always the biggest model on the far right."
+    ]
+   ],
+   "end": 695.503
+  },
+  {
+   "start": 696.803,
+   "sents": [
+    [
+     696.803,
+     698.701,
+     "How did this reach trading?"
+    ],
+    [
+     698.981,
+     706.128,
+     "Every forecasting model on a desk has a dial: how many lags of the rate differential, how many factors, how many regimes."
+    ]
+   ],
+   "end": 706.128
+  },
+  {
+   "start": 706.878,
+   "sents": [
+    [
+     706.878,
+     713.811,
+     "Akaike built his criterion in the early nineteen seventies, for choosing the order of models in engineering control."
+    ],
+    [
+     714.091,
+     716.801,
+     "Schwarz followed in nineteen seventy-eight."
+    ]
+   ],
+   "end": 716.801
+  },
+  {
+   "start": 717.551,
+   "sents": [
+    [
+     717.551,
+     723.737,
+     "By the nineteen eighties, they were the default way to choose lag lengths in forecasting models, built into the software."
+    ]
+   ],
+   "end": 723.737
+  },
+  {
+   "start": 724.487,
+   "sents": [
+    [
+     724.487,
+     733.767,
+     "And Pesaran and Timmermann, in nineteen ninety-five, used them to re-pick stock-return forecasting models month by month, the way a real-time investor would have had to."
+    ]
+   ],
+   "end": 733.767
+  },
+  {
+   "start": 735.067,
+   "sents": [
+    [
+     735.067,
+     742.321,
+     "In practice, you compute both scores for every candidate: every lag length up to some maximum, or every number of hidden states."
+    ],
+    [
+     742.601,
+     744.585,
+     "The lowest score is preferred."
+    ]
+   ],
+   "end": 744.585
+  },
+  {
+   "start": 745.335,
+   "sents": [
+    [
+     745.335,
+     747.255,
+     "But don't just crown one winner."
+    ],
+    [
+     747.535,
+     750.82,
+     "Look at the gap, delta, between each model and the best one."
+    ]
+   ],
+   "end": 750.82
+  },
+  {
+   "start": 751.57,
+   "sents": [
+    [
+     751.57,
+     754.877,
+     "A gap of two or less: effectively tied with the best."
+    ],
+    [
+     755.157,
+     757.674,
+     "Four to seven: considerably less support."
+    ],
+    [
+     757.954,
+     760.855,
+     "Over ten: essentially none, safely ruled out."
+    ]
+   ],
+   "end": 760.855
+  },
+  {
+   "start": 761.605,
+   "sents": [
+    [
+     761.605,
+     763.013,
+     "One refinement."
+    ],
+    [
+     763.293,
+     770.227,
+     "When data is scarce for the number of parameters, a rule of thumb is n over k below forty, use corrected AIC."
+    ],
+    [
+     770.507,
+     773.024,
+     "It adds an extra, sharper penalty."
+    ]
+   ],
+   "end": 773.024
+  },
+  {
+   "start": 774.324,
+   "sents": [
+    [
+     774.324,
+     776.799,
+     "Now a trading scenario from the lesson."
+    ],
+    [
+     777.079,
+     783.521,
+     "A researcher models a demeaned FX cross spread, believed to revert toward zero, on the same hundred days."
+    ]
+   ],
+   "end": 783.521
+  },
+  {
+   "start": 784.271,
+   "sents": [
+    [
+     784.271,
+     789.69,
+     "The one-lag model has two parameters: the reversion coefficient, plus the size of the noise."
+    ],
+    [
+     789.97,
+     795.303,
+     "The five-lag model has five, a simplification the lesson makes to reuse the same numbers."
+    ],
+    [
+     795.583,
+     799.829,
+     "A colleague wants to trade five lags, because it explains the data better."
+    ],
+    [
+     800.109,
+     801.346,
+     "What do you do?"
+    ],
+    [
+     801.626,
+     803.247,
+     "Pause and decide."
+    ]
+   ],
+   "end": 803.247,
+   "ask": {
+    "q": "The 5-lag model fits better in sample. A colleague wants to trade it. What do you do?",
+    "at": 803.247,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 811.997,
+   "sents": [
+    [
+     811.997,
+     813.725,
+     "Take the one-lag model."
+    ],
+    [
+     814.005,
+     818.059,
+     "The five-lag model had to fit better, since it nests the one-lag model."
+    ],
+    [
+     818.339,
+     824.419,
+     "AIC ties them at a hundred and four, and BIC prefers one lag by about 7.8 points."
+    ]
+   ],
+   "end": 824.419
+  },
+  {
+   "start": 825.169,
+   "sents": [
+    [
+     825.169,
+     829.542,
+     "Those extra lags were very likely fitting noise in this hundred-day window."
+    ],
+    [
+     829.822,
+     835.859,
+     "So refit both on the same trimmed window, then test the simple model out of sample before risking money."
+    ]
+   ],
+   "end": 835.859
+  },
+  {
+   "start": 837.159,
+   "sents": [
+    [
+     837.159,
+     839.037,
+     "Now the common pitfalls."
+    ],
+    [
+     839.317,
+     842.005,
+     "One: treating the score as an absolute measure."
+    ],
+    [
+     842.285,
+     846.167,
+     "A low AIC only means best of the candidates you compared."
+    ],
+    [
+     846.447,
+     849.477,
+     "The best of five bad models is still a bad model."
+    ]
+   ],
+   "end": 849.477
+  },
+  {
+   "start": 850.227,
+   "sents": [
+    [
+     850.227,
+     852.211,
+     "Two: different usable samples."
+    ],
+    [
+     852.491,
+     857.269,
+     "A five-lag model uses its first five days as inputs, not as fitted data."
+    ],
+    [
+     857.549,
+     862.349,
+     "So refit both models on the same trimmed, aligned window before comparing."
+    ]
+   ],
+   "end": 862.349
+  },
+  {
+   "start": 863.099,
+   "sents": [
+    [
+     863.099,
+     865.339,
+     "Three: different data or response."
+    ],
+    [
+     865.619,
+     871.443,
+     "You can't compare a score on price levels with one on daily changes, without adjusting the likelihood."
+    ]
+   ],
+   "end": 871.443
+  },
+  {
+   "start": 872.193,
+   "sents": [
+    [
+     872.193,
+     874.476,
+     "Four: over-reading a small gap."
+    ],
+    [
+     874.756,
+     879.705,
+     "A gap of one or two is roughly a tie, as the worked example's exact tie shows."
+    ]
+   ],
+   "end": 879.705
+  },
+  {
+   "start": 881.005,
+   "sents": [
+    [
+     881.005,
+     883.032,
+     "And pitfall five, the big one."
+    ],
+    [
+     883.312,
+     887.472,
+     "Letting AIC or BIC stand in for a real out-of-sample check."
+    ]
+   ],
+   "end": 887.472
+  },
+  {
+   "start": 888.222,
+   "sents": [
+    [
+     888.222,
+     891.593,
+     "They are cheap, principled estimates computed in sample."
+    ],
+    [
+     891.873,
+     894.411,
+     "They narrow the candidate list honestly."
+    ],
+    [
+     894.691,
+     897.358,
+     "They don't replace holding data back and checking."
+    ]
+   ],
+   "end": 897.358
+  },
+  {
+   "start": 898.108,
+   "sents": [
+    [
+     898.108,
+     904.871,
+     "That's the walk-forward test from the research pipeline class: unseen data, real costs, and a bar written down first."
+    ],
+    [
+     905.151,
+     907.263,
+     "The winner still has to pass it."
+    ]
+   ],
+   "end": 907.263
+  },
+  {
+   "start": 908.013,
+   "sents": [
+    [
+     908.013,
+     909.506,
+     "And on this desk?"
+    ],
+    [
+     909.786,
+     916.399,
+     "Every model here has a complexity dial: a GARCH's terms, a hidden Markov model's states, a regression's lags."
+    ],
+    [
+     916.679,
+     922.141,
+     "The hidden Markov models class met this already: more states almost always raise the fit."
+    ]
+   ],
+   "end": 922.141
+  },
+  {
+   "start": 922.891,
+   "sents": [
+    [
+     922.891,
+     924.981,
+     "What our tests found: nothing yet."
+    ],
+    [
+     925.261,
+     933.645,
+     "The desk's evidence ledger has no test of AIC or BIC, and the lesson notes our engines have no AIC or BIC step built in."
+    ],
+    [
+     933.925,
+     938.192,
+     "So this is a method to use, not a desk result, and not a trading signal."
+    ]
+   ],
+   "end": 938.192
+  },
+  {
+   "start": 939.492,
+   "sents": [
+    [
+     939.492,
+     940.708,
+     "Let's recap."
+    ],
+    [
+     940.988,
+     943.655,
+     "More knobs can never fit worse in sample."
+    ],
+    [
+     943.935,
+     949.055,
+     "A bigger model contains the smaller one, so raw fit always votes for the biggest model."
+    ]
+   ],
+   "end": 949.055
+  },
+  {
+   "start": 949.805,
+   "sents": [
+    [
+     949.805,
+     953.965,
+     "AIC and BIC both charge rent: deviance plus a penalty."
+    ],
+    [
+     954.245,
+     958.362,
+     "AIC charges a flat two per parameter and aims at forecasting."
+    ],
+    [
+     958.642,
+     964.359,
+     "BIC charges log n, stricter past about eight observations, and aims at the true model."
+    ]
+   ],
+   "end": 964.359
+  },
+  {
+   "start": 965.109,
+   "sents": [
+    [
+     965.109,
+     969.056,
+     "And a low score only means best of the bunch, on the same data."
+    ],
+    [
+     969.336,
+     972.323,
+     "Let an out-of-sample test have the final word."
+    ]
+   ],
+   "end": 972.323
+  },
+  {
+   "start": 973.073,
+   "sents": [
+    [
+     973.073,
+     977.851,
+     "The full lesson has the live calculator, three practice rounds and the further reading."
+    ],
+    [
+     978.131,
+     979.561,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 979.561
+  }
+ ]
+}

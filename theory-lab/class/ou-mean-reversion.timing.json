@@ -1,0 +1,1793 @@
+{
+ "slug": "ou-mean-reversion",
+ "hash": "f644ad31",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1090.306,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.611,
+     "Here's a question traders ask over and over, at every timescale."
+    ],
+    [
+     6.891,
+     10.389,
+     "If price has moved away from normal, does it tend to come back?"
+    ],
+    [
+     10.669,
+     12.397,
+     "And if so, how fast?"
+    ]
+   ],
+   "end": 12.397
+  },
+  {
+   "start": 13.147,
+   "sents": [
+    [
+     13.147,
+     17.094,
+     "Fading the move and following the move are opposite bets on that answer."
+    ],
+    [
+     17.374,
+     19.891,
+     "Fading means betting price comes back."
+    ],
+    [
+     20.171,
+     22.561,
+     "Following means betting it keeps going."
+    ]
+   ],
+   "end": 22.561
+  },
+  {
+   "start": 23.311,
+   "sents": [
+    [
+     23.311,
+     25.465,
+     "Most tools give you a vague score."
+    ],
+    [
+     25.745,
+     31.228,
+     "The Ornstein-Uhlenbeck process, OU for short, gives you one number you can say out loud."
+    ],
+    [
+     31.508,
+     34.964,
+     "How many days price takes to get halfway back to its mean."
+    ]
+   ],
+   "end": 34.964
+  },
+  {
+   "start": 35.714,
+   "sents": [
+    [
+     35.714,
+     37.805,
+     "It isn't a trading strategy."
+    ],
+    [
+     38.085,
+     43.333,
+     "It's a precise description of mean reversion: does a series revert at all, and how fast?"
+    ]
+   ],
+   "end": 43.333
+  },
+  {
+   "start": 44.633,
+   "sents": [
+    [
+     44.633,
+     49.198,
+     "Picture a ball tied to a post by a rubber band, floating in a tub of water."
+    ],
+    [
+     49.478,
+     53.339,
+     "The water is choppy, so random currents keep knocking the ball about."
+    ]
+   ],
+   "end": 53.339
+  },
+  {
+   "start": 54.089,
+   "sents": [
+    [
+     54.089,
+     56.841,
+     "Two things act on the ball at every instant."
+    ],
+    [
+     57.121,
+     61.793,
+     "The band pulls it back toward the post, and the further away it is, the harder the pull."
+    ],
+    [
+     62.073,
+     66.084,
+     "The jostling pushes it in a random direction, by a random amount."
+    ]
+   ],
+   "end": 66.084
+  },
+  {
+   "start": 66.834,
+   "sents": [
+    [
+     66.834,
+     69.287,
+     "So the ball never sits still at the post."
+    ],
+    [
+     69.567,
+     72.021,
+     "But it never wanders off forever either."
+    ]
+   ],
+   "end": 72.021
+  },
+  {
+   "start": 72.771,
+   "sents": [
+    [
+     72.771,
+     74.328,
+     "Now name the parts."
+    ],
+    [
+     74.608,
+     77.253,
+     "The post is the long-run mean, called mu."
+    ],
+    [
+     77.533,
+     81.224,
+     "The stiffness of the band is the speed of reversion, called theta."
+    ],
+    [
+     81.504,
+     85.131,
+     "The size of the jostling is the volatility, called sigma."
+    ]
+   ],
+   "end": 85.131
+  },
+  {
+   "start": 85.881,
+   "sents": [
+    [
+     85.881,
+     87.993,
+     "And here is the special case."
+    ],
+    [
+     88.273,
+     90.897,
+     "Cut the band, and nothing pulls the ball back."
+    ],
+    [
+     91.177,
+     93.481,
+     "It can drift off as far as it likes."
+    ],
+    [
+     93.761,
+     96.961,
+     "That's a plain random walk: theta equals zero."
+    ]
+   ],
+   "end": 96.961
+  },
+  {
+   "start": 98.261,
+   "sents": [
+    [
+     98.261,
+     100.415,
+     "Let's see that in a simulation."
+    ],
+    [
+     100.695,
+     105.815,
+     "Both paths start in the same place and get exactly the same random shocks, day by day."
+    ],
+    [
+     106.095,
+     108.314,
+     "The only difference is the band."
+    ]
+   ],
+   "end": 108.314
+  },
+  {
+   "start": 109.064,
+   "sents": [
+    [
+     109.064,
+     112.605,
+     "The red path is the random walk, theta equals zero."
+    ],
+    [
+     112.885,
+     118.539,
+     "If you watched the Brownian motion class, this is our old friend, spreading out with the square root of time."
+    ],
+    [
+     118.819,
+     121.848,
+     "With nothing pulling it back, it drifts a long way."
+    ]
+   ],
+   "end": 121.848
+  },
+  {
+   "start": 122.598,
+   "sents": [
+    [
+     122.598,
+     126.865,
+     "The amber path has a band, with theta of 0.15 per day."
+    ],
+    [
+     127.145,
+     128.361,
+     "Same shocks."
+    ],
+    [
+     128.641,
+     132.033,
+     "But every time it strays, it gets reeled back toward the mean."
+    ]
+   ],
+   "end": 132.033
+  },
+  {
+   "start": 132.783,
+   "sents": [
+    [
+     132.783,
+     137.348,
+     "Bar to bar, the two look alike, and for the first few days they almost overlap."
+    ],
+    [
+     137.628,
+     139.953,
+     "The difference only shows over time."
+    ],
+    [
+     140.233,
+     144.393,
+     "That pull back, not the noise, is the whole signature of mean reversion."
+    ]
+   ],
+   "end": 144.393
+  },
+  {
+   "start": 145.693,
+   "sents": [
+    [
+     145.693,
+     148.765,
+     "Now let's build the equation, one piece at a time."
+    ],
+    [
+     149.045,
+     151.584,
+     "It's written for a tiny moment of time."
+    ],
+    [
+     151.864,
+     155.469,
+     "The tiny change in X over that moment is called d X."
+    ]
+   ],
+   "end": 155.469
+  },
+  {
+   "start": 156.219,
+   "sents": [
+    [
+     156.219,
+     158.374,
+     "X is whatever we're watching."
+    ],
+    [
+     158.654,
+     167.102,
+     "Usually not a raw price that trends, but something with a stable centre: a spread between two markets, or how far price sits from its moving average."
+    ]
+   ],
+   "end": 167.102
+  },
+  {
+   "start": 167.852,
+   "sents": [
+    [
+     167.852,
+     169.665,
+     "Start with noise alone."
+    ],
+    [
+     169.945,
+     173.039,
+     "Sigma is the volatility, the size of the shocks."
+    ],
+    [
+     173.319,
+     180.892,
+     "And d W is the tiny Brownian wiggle from the Brownian motion class: mean zero, no memory, unpredictable direction."
+    ]
+   ],
+   "end": 180.892
+  },
+  {
+   "start": 181.642,
+   "sents": [
+    [
+     181.642,
+     184.991,
+     "With only this term, the equation is a random walk."
+    ],
+    [
+     185.271,
+     188.919,
+     "Nothing in it knows where the mean is, so nothing pulls X back."
+    ],
+    [
+     189.199,
+     192.762,
+     "That's the model behind the idea that prices have no memory."
+    ]
+   ],
+   "end": 192.762
+  },
+  {
+   "start": 194.062,
+   "sents": [
+    [
+     194.062,
+     195.918,
+     "Now add the rubber band."
+    ],
+    [
+     196.198,
+     200.294,
+     "This is the drift term: theta, times mu minus X, times d t."
+    ]
+   ],
+   "end": 200.294
+  },
+  {
+   "start": 201.044,
+   "sents": [
+    [
+     201.044,
+     204.244,
+     "Mu minus X is the gap to the mean, with its sign."
+    ],
+    [
+     204.524,
+     208.407,
+     "If X is above the mean, the gap is negative, so the pull is down."
+    ],
+    [
+     208.687,
+     211.695,
+     "If X is below, it's positive, so the pull is up."
+    ],
+    [
+     211.975,
+     213.937,
+     "The pull always points home."
+    ]
+   ],
+   "end": 213.937
+  },
+  {
+   "start": 214.687,
+   "sents": [
+    [
+     214.687,
+     216.479,
+     "Theta is the stiffness."
+    ],
+    [
+     216.759,
+     221.389,
+     "The pull is the gap times theta, so the further away you are, the harder you're pulled."
+    ],
+    [
+     221.669,
+     223.909,
+     "That's exactly how a spring works."
+    ]
+   ],
+   "end": 223.909
+  },
+  {
+   "start": 224.659,
+   "sents": [
+    [
+     224.659,
+     231.016,
+     "So the whole equation says: the next tiny move is a predictable nudge back toward the mean, plus a random shock."
+    ],
+    [
+     231.296,
+     232.875,
+     "Drift is the shove."
+    ],
+    [
+     233.155,
+     235.672,
+     "Diffusion, the noise, is the jolt."
+    ]
+   ],
+   "end": 235.672
+  },
+  {
+   "start": 236.422,
+   "sents": [
+    [
+     236.422,
+     238.299,
+     "Here's one to think about."
+    ],
+    [
+     238.579,
+     242.206,
+     "What happens to this process as theta shrinks toward zero?"
+    ],
+    [
+     242.486,
+     245.067,
+     "And what happens to how fast it comes back?"
+    ],
+    [
+     245.347,
+     246.969,
+     "Pause and decide."
+    ]
+   ],
+   "end": 246.969,
+   "ask": {
+    "q": "As θ shrinks toward zero, what happens to the OU process, and to how fast it comes back?",
+    "at": 246.969,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 255.719,
+   "sents": [
+    [
+     255.719,
+     259.367,
+     "The drift term shrinks to nothing, however far X has strayed."
+    ],
+    [
+     259.647,
+     263.551,
+     "The band goes slack, and you're left with pure noise: a random walk."
+    ],
+    [
+     263.831,
+     266.412,
+     "So a random walk isn't a different model."
+    ],
+    [
+     266.692,
+     269.743,
+     "It's the OU process with theta set to zero."
+    ]
+   ],
+   "end": 269.743
+  },
+  {
+   "start": 271.043,
+   "sents": [
+    [
+     271.043,
+     276.717,
+     "Because the band always pulls back, an OU process doesn't blow up the way a random walk does."
+    ],
+    [
+     276.997,
+     282.16,
+     "Leave it long enough and it settles into a stable cloud of likely positions around the mean."
+    ]
+   ],
+   "end": 282.16
+  },
+  {
+   "start": 282.91,
+   "sents": [
+    [
+     282.91,
+     285.662,
+     "That cloud is a bell curve, centred on mu."
+    ],
+    [
+     285.942,
+     289.377,
+     "Its width, the variance, is sigma squared over two theta."
+    ]
+   ],
+   "end": 289.377
+  },
+  {
+   "start": 290.127,
+   "sents": [
+    [
+     290.127,
+     293.305,
+     "Both paths here get the same shocks, the same sigma."
+    ],
+    [
+     293.585,
+     296.273,
+     "Yet the right one stays much closer to home."
+    ],
+    [
+     296.553,
+     299.668,
+     "Why does a bigger theta give a smaller resting spread?"
+    ],
+    [
+     299.948,
+     301.569,
+     "Pause and decide."
+    ]
+   ],
+   "end": 301.569,
+   "ask": {
+    "q": "Same shocks, same σ. Why does a bigger θ mean a smaller resting spread?",
+    "at": 301.569,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 310.319,
+   "sents": [
+    [
+     310.319,
+     314.138,
+     "Theta sits underneath, so a bigger theta means a smaller spread."
+    ],
+    [
+     314.418,
+     319.645,
+     "A stiffer band corrects each stray faster, so the ball never gets far before it's pulled back."
+    ],
+    [
+     319.925,
+     323.402,
+     "More noise, a bigger sigma, widens the cloud instead."
+    ]
+   ],
+   "end": 323.402
+  },
+  {
+   "start": 324.152,
+   "sents": [
+    [
+     324.152,
+     327.971,
+     "So high volatility and fast mean reversion aren't opposites."
+    ],
+    [
+     328.251,
+     331.643,
+     "A market can be loud and quick to revert at the same time."
+    ],
+    [
+     331.923,
+     335.208,
+     "The two combine into how wide its resting range is."
+    ]
+   ],
+   "end": 335.208
+  },
+  {
+   "start": 336.508,
+   "sents": [
+    [
+     336.508,
+     339.857,
+     "Now the most useful number in the lesson: the half-life."
+    ],
+    [
+     340.137,
+     343.529,
+     "Start from today's gap to the mean, X nought minus mu."
+    ],
+    [
+     343.809,
+     346.135,
+     "What do we expect that gap to be later?"
+    ]
+   ],
+   "end": 346.135
+  },
+  {
+   "start": 346.885,
+   "sents": [
+    [
+     346.885,
+     350.981,
+     "The noise averages to zero, so in expectation we can ignore it."
+    ],
+    [
+     351.261,
+     355.933,
+     "What's left is the drift: the gap shrinks at a rate of theta times its own size."
+    ]
+   ],
+   "end": 355.933
+  },
+  {
+   "start": 356.683,
+   "sents": [
+    [
+     356.683,
+     361.099,
+     "Something that shrinks in proportion to its own size decays exponentially."
+    ],
+    [
+     361.379,
+     365.816,
+     "So the expected gap is today's gap, times e to the minus theta t."
+    ]
+   ],
+   "end": 365.816
+  },
+  {
+   "start": 366.566,
+   "sents": [
+    [
+     366.566,
+     371.857,
+     "Each day it loses the same fraction of whatever is left, so it never quite reaches zero."
+    ]
+   ],
+   "end": 371.857
+  },
+  {
+   "start": 373.157,
+   "sents": [
+    [
+     373.157,
+     377.743,
+     "The half-life is the time when the expected gap has shrunk to exactly half."
+    ],
+    [
+     378.023,
+     380.882,
+     "So set the decay factor equal to one half."
+    ]
+   ],
+   "end": 380.882
+  },
+  {
+   "start": 381.632,
+   "sents": [
+    [
+     381.632,
+     384.213,
+     "Take the natural log of both sides."
+    ],
+    [
+     384.493,
+     389.144,
+     "The log undoes the exponential, leaving minus theta times the half-life."
+    ],
+    [
+     389.424,
+     392.368,
+     "And the log of a half is minus the log of two."
+    ]
+   ],
+   "end": 392.368
+  },
+  {
+   "start": 393.118,
+   "sents": [
+    [
+     393.118,
+     395.017,
+     "The minus signs cancel."
+    ],
+    [
+     395.297,
+     397.643,
+     "Divide by theta, and there it is."
+    ],
+    [
+     397.923,
+     403.043,
+     "The half-life is the log of two, about 0.693, divided by theta."
+    ]
+   ],
+   "end": 403.043
+  },
+  {
+   "start": 403.793,
+   "sents": [
+    [
+     403.793,
+     409.169,
+     "It's the same constant as in radioactive decay, or how fast a drug leaves the body."
+    ],
+    [
+     409.449,
+     412.436,
+     "Same exponential maths, different thing decaying."
+    ]
+   ],
+   "end": 412.436
+  },
+  {
+   "start": 413.186,
+   "sents": [
+    [
+     413.186,
+     416.151,
+     "A half-life of 1 day is a snappy series."
+    ],
+    [
+     416.431,
+     421.039,
+     "A half-life of 60 days is lazy, too slow to trade over a few days."
+    ],
+    [
+     421.319,
+     426.994,
+     "And as theta goes to zero, the half-life goes to infinity: a random walk never comes back."
+    ]
+   ],
+   "end": 426.994
+  },
+  {
+   "start": 428.294,
+   "sents": [
+    [
+     428.294,
+     430.427,
+     "In practice you don't have theta."
+    ],
+    [
+     430.707,
+     432.499,
+     "You have daily closes."
+    ],
+    [
+     432.779,
+     437.622,
+     "So you run the simplest regression there is: predict today's value from yesterday's."
+    ]
+   ],
+   "end": 437.622
+  },
+  {
+   "start": 438.372,
+   "sents": [
+    [
+     438.372,
+     442.255,
+     "This is called an AR(1), an autoregression with one step back."
+    ],
+    [
+     442.535,
+     445.159,
+     "Phi is the coefficient on yesterday."
+    ],
+    [
+     445.439,
+     450.132,
+     "And epsilon is the regression's noise, the daily stand-in for sigma d W."
+    ]
+   ],
+   "end": 450.132
+  },
+  {
+   "start": 450.882,
+   "sents": [
+    [
+     450.882,
+     455.533,
+     "For an OU process sampled once a day, phi equals e to the minus theta."
+    ],
+    [
+     455.813,
+     460.783,
+     "Flip that around, and theta is minus the log of phi, divided by the time step."
+    ]
+   ],
+   "end": 460.783
+  },
+  {
+   "start": 461.533,
+   "sents": [
+    [
+     461.533,
+     467.4,
+     "Phi close to 1 means yesterday explains almost everything: slow reversion, long half-life."
+    ],
+    [
+     467.68,
+     472.139,
+     "Phi close to 0 means yesterday barely matters: a fast snap back."
+    ]
+   ],
+   "end": 472.139
+  },
+  {
+   "start": 473.439,
+   "sents": [
+    [
+     473.439,
+     475.743,
+     "Let's do the lesson's worked example."
+    ],
+    [
+     476.023,
+     479.671,
+     "A daily fit comes back with phi equals 0.90."
+    ]
+   ],
+   "end": 479.671
+  },
+  {
+   "start": 480.421,
+   "sents": [
+    [
+     480.421,
+     481.594,
+     "Step one."
+    ],
+    [
+     481.874,
+     487.357,
+     "The natural log of 0.90 is about minus 0.10536."
+    ],
+    [
+     487.637,
+     491.967,
+     "Negate it, and theta is about 0.10536 per day."
+    ]
+   ],
+   "end": 491.967
+  },
+  {
+   "start": 492.717,
+   "sents": [
+    [
+     492.717,
+     493.805,
+     "Step two."
+    ],
+    [
+     494.085,
+     499.781,
+     "The half-life is 0.6931 divided by 0.10536."
+    ],
+    [
+     500.061,
+     502.493,
+     "That's about 6.58 days."
+    ]
+   ],
+   "end": 502.493
+  },
+  {
+   "start": 503.243,
+   "sents": [
+    [
+     503.243,
+     510.134,
+     "So if this spread is 40 pips away from its mean today, you'd expect about 20 pips after six or seven trading days."
+    ],
+    [
+     510.414,
+     513.23,
+     "And about 10 pips after another six or seven."
+    ]
+   ],
+   "end": 513.23
+  },
+  {
+   "start": 513.98,
+   "sents": [
+    [
+     513.98,
+     515.324,
+     "Now compare."
+    ],
+    [
+     515.604,
+     522.068,
+     "If the fit had been phi equals 0.98, the half-life stretches to about 34.3 days."
+    ],
+    [
+     522.348,
+     526.103,
+     "Still mean-reverting, but far too slow for a fade of a few days."
+    ],
+    [
+     526.383,
+     530.159,
+     "And with no band at all, the expected gap just stays at 40."
+    ]
+   ],
+   "end": 530.159
+  },
+  {
+   "start": 531.459,
+   "sents": [
+    [
+     531.459,
+     532.568,
+     "Your turn."
+    ],
+    [
+     532.848,
+     536.432,
+     "Phi of 0.90 gave 6.58 days."
+    ],
+    [
+     536.712,
+     540.36,
+     "Suppose the fit had come back at 0.95 instead."
+    ],
+    [
+     540.64,
+     542.453,
+     "What's the half-life now?"
+    ],
+    [
+     542.733,
+     544.44,
+     "Pause and make a guess."
+    ]
+   ],
+   "end": 544.44,
+   "ask": {
+    "q": "φ = 0.90 gave a 6.58-day half-life. What is the half-life if φ = 0.95?",
+    "at": 544.44,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 555.19,
+   "sents": [
+    [
+     555.19,
+     557.451,
+     "About 13.5 days."
+    ],
+    [
+     557.731,
+     562.595,
+     "Minus the log of 0.95 is about 0.0513."
+    ],
+    [
+     562.875,
+     569.531,
+     "And 0.6931 divided by 0.0513 is about 13.51."
+    ]
+   ],
+   "end": 569.531
+  },
+  {
+   "start": 570.281,
+   "sents": [
+    [
+     570.281,
+     571.967,
+     "Notice what happened."
+    ],
+    [
+     572.247,
+     578.135,
+     "Halving the distance from 1, from 0.10 to 0.05, roughly doubled the half-life."
+    ],
+    [
+     578.415,
+     582.553,
+     "Near 1, small changes in phi make big changes in the half-life."
+    ]
+   ],
+   "end": 582.553
+  },
+  {
+   "start": 583.853,
+   "sents": [
+    [
+     583.853,
+     584.984,
+     "One more."
+    ],
+    [
+     585.264,
+     590.192,
+     "A daily regression comes back with phi equals 1.02, just above one."
+    ],
+    [
+     590.472,
+     595.187,
+     "What does that do to the half-life formula, and what should a careful analyst conclude?"
+    ],
+    [
+     595.467,
+     597.088,
+     "Pause and decide."
+    ]
+   ],
+   "end": 597.088,
+   "ask": {
+    "q": "An AR(1) on daily data gives φ = 1.02. What happens to θ and the half-life, and what should you conclude?",
+    "at": 597.088,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 607.838,
+   "sents": [
+    [
+     607.838,
+     612.446,
+     "The log of 1.02 is positive, so theta comes out negative."
+    ],
+    [
+     612.726,
+     616.203,
+     "A negative speed would mean the band pushes away from the mean."
+    ],
+    [
+     616.483,
+     618.787,
+     "That's explosive, not mean-reverting."
+    ]
+   ],
+   "end": 618.787
+  },
+  {
+   "start": 619.537,
+   "sents": [
+    [
+     619.537,
+     622.652,
+     "Phi of exactly one is the random walk itself."
+    ],
+    [
+     622.932,
+     626.516,
+     "So phi of one or more doesn't mean very slow reversion."
+    ],
+    [
+     626.796,
+     629.377,
+     "It means the OU model doesn't apply."
+    ],
+    [
+     629.657,
+     631.791,
+     "Don't force a half-life out of it."
+    ]
+   ],
+   "end": 631.791
+  },
+  {
+   "start": 632.541,
+   "sents": [
+    [
+     632.541,
+     636.765,
+     "A careful analyst says: no evidence of mean reversion in this sample."
+    ],
+    [
+     637.045,
+     640.949,
+     "Then checks the estimate again, because estimates near one are noisy."
+    ],
+    [
+     641.229,
+     645.133,
+     "That's a useful, humbling result, not something to explain away."
+    ]
+   ],
+   "end": 645.133
+  },
+  {
+   "start": 646.433,
+   "sents": [
+    [
+     646.433,
+     649.185,
+     "Here's the most important warning in the lesson."
+    ],
+    [
+     649.465,
+     654.542,
+     "The half-life describes the expected path, the average over many possible futures."
+    ],
+    [
+     654.822,
+     658.022,
+     "It doesn't promise anything about the one path you'll get."
+    ]
+   ],
+   "end": 658.022
+  },
+  {
+   "start": 658.772,
+   "sents": [
+    [
+     658.772,
+     663.103,
+     "The shaded band shows where one path typically lands, around that average."
+    ],
+    [
+     663.383,
+     665.921,
+     "It's wide, because the noise never stops."
+    ]
+   ],
+   "end": 665.921
+  },
+  {
+   "start": 666.671,
+   "sents": [
+    [
+     666.671,
+     669.061,
+     "And here is one simulated path."
+    ],
+    [
+     669.341,
+     671.218,
+     "Same model, same speed."
+    ],
+    [
+     671.498,
+     675.338,
+     "It widens first, to over 55 pips, before it comes back."
+    ],
+    [
+     675.618,
+     680.482,
+     "A stop sized only off the half-life would have been hit right before the reversion arrived."
+    ]
+   ],
+   "end": 680.482
+  },
+  {
+   "start": 681.232,
+   "sents": [
+    [
+     681.232,
+     688.464,
+     "So a half-life of 3 days tells a trader the natural timescale: a few days to a couple of weeks, not minutes and not months."
+    ],
+    [
+     688.744,
+     693.864,
+     "It doesn't say any one trade will revert on schedule, or that the mean itself will stay put."
+    ]
+   ],
+   "end": 693.864
+  },
+  {
+   "start": 695.164,
+   "sents": [
+    [
+     695.164,
+     699.964,
+     "This warning came true for a whole industry at once, in August 2007."
+    ],
+    [
+     700.244,
+     705.108,
+     "That summer, losses on US subprime mortgages were spreading through credit markets."
+    ]
+   ],
+   "end": 705.108
+  },
+  {
+   "start": 705.858,
+   "sents": [
+    [
+     705.858,
+     709.101,
+     "Then quantitative long-short equity funds broke."
+    ],
+    [
+     709.381,
+     719.578,
+     "Their books leaned on short-horizon mean reversion: buy stocks that had fallen too far against their peers, sell ones that had risen too far, and wait for the drift term to close the gap."
+    ]
+   ],
+   "end": 719.578
+  },
+  {
+   "start": 720.328,
+   "sents": [
+    [
+     720.328,
+     723.933,
+     "Many held the same trades: in effect, the same rubber band."
+    ]
+   ],
+   "end": 723.933
+  },
+  {
+   "start": 724.683,
+   "sents": [
+    [
+     724.683,
+     731.361,
+     "With no obvious news in the stocks themselves, many of these funds suffered sudden, severe losses over a few days."
+    ],
+    [
+     731.641,
+     737.785,
+     "One large bank's flagship quant fund took in about $3 billion of new capital after its losses."
+    ]
+   ],
+   "end": 737.785
+  },
+  {
+   "start": 739.085,
+   "sents": [
+    [
+     739.085,
+     744.119,
+     "Amir Khandani and Andrew Lo rebuilt the week with a deliberately simple strategy."
+    ],
+    [
+     744.399,
+     747.877,
+     "Each day, buy the previous day's losers and sell its winners."
+    ],
+    [
+     748.157,
+     750.973,
+     "A pure bet on short-horizon reversion."
+    ]
+   ],
+   "end": 750.973
+  },
+  {
+   "start": 751.723,
+   "sents": [
+    [
+     751.723,
+     755.136,
+     "It lost on the seventh, about 1.16 percent."
+    ],
+    [
+     755.416,
+     760.429,
+     "It lost 2.83 percent on the eighth, and 2.86 percent on the ninth."
+    ],
+    [
+     760.709,
+     763.568,
+     "Mean reversion ran backwards for three days."
+    ]
+   ],
+   "end": 763.568
+  },
+  {
+   "start": 764.318,
+   "sents": [
+    [
+     764.318,
+     767.667,
+     "Then on Friday the tenth, the reversion came, sharply."
+    ],
+    [
+     767.947,
+     772.854,
+     "But funds forced to cut on the Wednesday and Thursday had sold near the bottom, and missed it."
+    ]
+   ],
+   "end": 772.854
+  },
+  {
+   "start": 773.604,
+   "sents": [
+    [
+     773.604,
+     782.671,
+     "Their explanation, offered as a hypothesis, not a proven fact: at least one large fund unwound a quant book fast, probably to raise cash or cut risk."
+    ],
+    [
+     782.951,
+     786.108,
+     "Its selling pushed the same stocks the same way for days."
+    ],
+    [
+     786.388,
+     789.375,
+     "Others hit their risk limits and had to sell too."
+    ]
+   ],
+   "end": 789.375
+  },
+  {
+   "start": 790.125,
+   "sents": [
+    [
+     790.125,
+     795.351,
+     "They also found the strategy's returns had been shrinking for years as more money chased it."
+    ],
+    [
+     795.631,
+     799.066,
+     "That pushed funds to use more leverage to keep returns up."
+    ]
+   ],
+   "end": 799.066
+  },
+  {
+   "start": 800.366,
+   "sents": [
+    [
+     800.366,
+     802.649,
+     "Where does the textbook version break?"
+    ],
+    [
+     802.929,
+     810.182,
+     "The model assumes the push away from the mean is sigma d W: mean zero, no memory, independent of anyone's positions."
+    ]
+   ],
+   "end": 810.182
+  },
+  {
+   "start": 810.932,
+   "sents": [
+    [
+     810.932,
+     815.412,
+     "In August 2007 the push was a large, steady, one-way flow."
+    ],
+    [
+     815.692,
+     819.745,
+     "So for as long as it lasted, it acted like a drift away from the mean."
+    ]
+   ],
+   "end": 819.745
+  },
+  {
+   "start": 820.495,
+   "sents": [
+    [
+     820.495,
+     823.951,
+     "The model also treats theta as a constant of nature."
+    ],
+    [
+     824.231,
+     829.437,
+     "In practice, the pull back is supplied by traders with capital to buy what others are selling."
+    ]
+   ],
+   "end": 829.437
+  },
+  {
+   "start": 830.187,
+   "sents": [
+    [
+     830.187,
+     836.181,
+     "When those traders are the ones being forced out, theta drops toward zero exactly when the gap is widest."
+    ]
+   ],
+   "end": 836.181
+  },
+  {
+   "start": 837.481,
+   "sents": [
+    [
+     837.481,
+     840.361,
+     "So how do practitioners actually use OU?"
+    ],
+    [
+     840.641,
+     843.159,
+     "The best-known place is pairs trading."
+    ],
+    [
+     843.439,
+     848.943,
+     "Build a spread between two related markets, then fit an OU process to that spread's history."
+    ]
+   ],
+   "end": 848.943
+  },
+  {
+   "start": 849.693,
+   "sents": [
+    [
+     849.693,
+     853.511,
+     "The fitted theta says whether the spread reverts fast enough to trade."
+    ],
+    [
+     853.791,
+     856.501,
+     "The half-life gives a sane holding period."
+    ],
+    [
+     856.781,
+     865.186,
+     "And the resting spread gives natural entry and exit levels, like a z-score: say, enter two resting standard deviations away, exit near the mean."
+    ]
+   ],
+   "end": 865.186
+  },
+  {
+   "start": 865.936,
+   "sents": [
+    [
+     865.936,
+     868.859,
+     "Second, the half-life is a horizon filter."
+    ],
+    [
+     869.139,
+     874.771,
+     "If a signal's half-life is 2 days, a trade held for 3 weeks is fighting the wrong timescale."
+    ],
+    [
+     875.051,
+     878.656,
+     "And one closed in 10 minutes never lets the edge play out."
+    ]
+   ],
+   "end": 878.656
+  },
+  {
+   "start": 879.406,
+   "sents": [
+    [
+     879.406,
+     881.411,
+     "Third, it's a diagnostic."
+    ],
+    [
+     881.691,
+     888.177,
+     "If a fit gives phi of one or more, that's evidence the series behaves like a random walk, not a mean-reverter."
+    ]
+   ],
+   "end": 888.177
+  },
+  {
+   "start": 888.927,
+   "sents": [
+    [
+     888.927,
+     890.932,
+     "One caveat from day one."
+    ],
+    [
+     891.212,
+     898.188,
+     "A half-life is an estimate from noisy data, so give it a confidence interval, and test any trading rule on fresh data."
+    ]
+   ],
+   "end": 898.188
+  },
+  {
+   "start": 899.488,
+   "sents": [
+    [
+     899.488,
+     900.96,
+     "Five pitfalls."
+    ],
+    [
+     901.24,
+     903.757,
+     "One: treating the mean as fixed when it isn't."
+    ],
+    [
+     904.037,
+     907.152,
+     "Real fair values and moving averages drift."
+    ],
+    [
+     907.432,
+     911.805,
+     "Some of what looks like pulling back to the old mean is really chasing a new one."
+    ]
+   ],
+   "end": 911.805
+  },
+  {
+   "start": 912.555,
+   "sents": [
+    [
+     912.555,
+     914.454,
+     "Two: small-sample bias."
+    ],
+    [
+     914.734,
+     919.299,
+     "On short, noisy samples, the fitted phi is biased downward, away from 1."
+    ],
+    [
+     919.579,
+     923.867,
+     "So reversion looks faster than it is, and the half-life looks too short."
+    ]
+   ],
+   "end": 923.867
+  },
+  {
+   "start": 924.617,
+   "sents": [
+    [
+     924.617,
+     929.716,
+     "Three: failing to tell phi apart from 1 in a small sample doesn't prove it's a random walk."
+    ],
+    [
+     929.996,
+     933.708,
+     "There may just not be enough data to see a slow but real reversion."
+    ],
+    [
+     933.988,
+     937.145,
+     "Absence of evidence isn't evidence of absence."
+    ]
+   ],
+   "end": 937.145
+  },
+  {
+   "start": 937.895,
+   "sents": [
+    [
+     937.895,
+     939.41,
+     "Four: regimes."
+    ],
+    [
+     939.69,
+     942.719,
+     "Theta, mu and sigma are all assumed constant."
+    ],
+    [
+     942.999,
+     947.479,
+     "A spread can revert briskly in calm markets and barely at all in a crisis."
+    ],
+    [
+     947.759,
+     950.789,
+     "One full-sample theta averages over both."
+    ]
+   ],
+   "end": 950.789
+  },
+  {
+   "start": 951.539,
+   "sents": [
+    [
+     951.539,
+     958.792,
+     "Five, the one August 2007 taught: the half-life is about the average path, not a promise about any one trade."
+    ],
+    [
+     959.072,
+     962.293,
+     "Size the stop and the holding time for the noise too."
+    ]
+   ],
+   "end": 962.293
+  },
+  {
+   "start": 963.593,
+   "sents": [
+    [
+     963.593,
+     966.004,
+     "What did this desk's own tests find?"
+    ],
+    [
+     966.284,
+     973.623,
+     "First, a literal OU-band test on four currency crosses: Aussie New Zealand, euro Swiss, euro sterling and Aussie Canada."
+    ],
+    [
+     973.903,
+     975.823,
+     "Verdict: too small to tell."
+    ]
+   ],
+   "end": 975.823
+  },
+  {
+   "start": 976.573,
+   "sents": [
+    [
+     976.573,
+     981.095,
+     "It produced only 22 out-of-sample trades, against a floor of 30."
+    ],
+    [
+     981.375,
+     984.703,
+     "So this universe can't test the idea on daily data."
+    ],
+    [
+     984.983,
+     989.293,
+     "The out-of-sample score looked good, but the in-sample one went the other way."
+    ]
+   ],
+   "end": 989.293
+  },
+  {
+   "start": 990.043,
+   "sents": [
+    [
+     990.043,
+     999.749,
+     "The telling number: of 68 closed trades, 46 ended on the time stop at three half-lives, 18 on the stop, and only 4, 6 percent, reached the OU target."
+    ],
+    [
+     1000.029,
+     1004.68,
+     "These crosses mostly drifted part of the way back and rarely finished the reversion."
+    ]
+   ],
+   "end": 1004.68
+  },
+  {
+   "start": 1005.43,
+   "sents": [
+    [
+     1005.43,
+     1014.667,
+     "Second, a plainer daily band fade: a close outside a volatility band, faded back toward the twenty-day average, on 25 pairs plus gold, with costs."
+    ],
+    [
+     1014.947,
+     1016.739,
+     "Verdict: nothing found."
+    ],
+    [
+     1017.019,
+     1021.819,
+     "Price outside the band was no more likely to come back than shuffled prices were."
+    ]
+   ],
+   "end": 1021.819
+  },
+  {
+   "start": 1022.569,
+   "sents": [
+    [
+     1022.569,
+     1024.169,
+     "So, read plainly."
+    ],
+    [
+     1024.449,
+     1027.585,
+     "Neither result is proof against mean reversion."
+    ],
+    [
+     1027.865,
+     1030.596,
+     "But nothing here shows that OU bands work."
+    ],
+    [
+     1030.876,
+     1036.103,
+     "On this desk, OU is a description and a research candidate, not a validated feature."
+    ]
+   ],
+   "end": 1036.103
+  },
+  {
+   "start": 1037.403,
+   "sents": [
+    [
+     1037.403,
+     1038.619,
+     "Let's recap."
+    ],
+    [
+     1038.899,
+     1046.941,
+     "The OU equation is drift plus diffusion: a pull back toward the mean, sized by theta and the gap, plus random noise sized by sigma."
+    ],
+    [
+     1047.221,
+     1050.059,
+     "Set theta to zero and it's a random walk."
+    ]
+   ],
+   "end": 1050.059
+  },
+  {
+   "start": 1050.809,
+   "sents": [
+    [
+     1050.809,
+     1054.606,
+     "The half-life, the log of two over theta, turns that into days."
+    ],
+    [
+     1054.886,
+     1059.515,
+     "Fit it from daily data with an AR(1), then theta is minus the log of phi."
+    ],
+    [
+     1059.795,
+     1066.579,
+     "Phi of 0.90 gives about 6.6 days, and phi of one or more means the model doesn't apply."
+    ]
+   ],
+   "end": 1066.579
+  },
+  {
+   "start": 1067.329,
+   "sents": [
+    [
+     1067.329,
+     1070.465,
+     "And the half-life is the average path, not your path."
+    ],
+    [
+     1070.745,
+     1075.631,
+     "A crowded band can run backwards first, as August 2007 showed."
+    ],
+    [
+     1075.911,
+     1081.201,
+     "On this desk, the OU bands were too small to tell, and the daily band fade found nothing."
+    ]
+   ],
+   "end": 1081.201
+  },
+  {
+   "start": 1081.951,
+   "sents": [
+    [
+     1081.951,
+     1086.197,
+     "The full lesson has the calculator, the live slider and practice rounds."
+    ],
+    [
+     1086.477,
+     1087.906,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1087.906
+  }
+ ]
+}

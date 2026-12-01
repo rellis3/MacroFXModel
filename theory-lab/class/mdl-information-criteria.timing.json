@@ -1,0 +1,1690 @@
+{
+ "slug": "mdl-information-criteria",
+ "hash": "60c14c04",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1010.653,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.976,
+     "Imagine you have to send a friend a pile of data over a slow line, and you pay for every bit."
+    ],
+    [
+     8.256,
+     12.693,
+     "A bit is one yes-or-no answer, the smallest piece a message can be built from."
+    ]
+   ],
+   "end": 12.693
+  },
+  {
+   "start": 13.443,
+   "sents": [
+    [
+     13.443,
+     16.643,
+     "One option: send the raw data exactly as it is."
+    ],
+    [
+     16.923,
+     19.697,
+     "That's expensive, but it needs no model at all."
+    ]
+   ],
+   "end": 19.697
+  },
+  {
+   "start": 20.447,
+   "sents": [
+    [
+     20.447,
+     24.351,
+     "The other option: first send a short description of a pattern you found."
+    ],
+    [
+     24.631,
+     25.911,
+     "That's the model."
+    ],
+    [
+     26.191,
+     30.159,
+     "Then send only the leftovers, the part the pattern doesn't explain."
+    ]
+   ],
+   "end": 30.159
+  },
+  {
+   "start": 30.909,
+   "sents": [
+    [
+     30.909,
+     33.618,
+     "If the pattern is real, that's a great trade."
+    ],
+    [
+     33.898,
+     38.463,
+     "A short model plus small leftovers beats sending the raw data outright."
+    ]
+   ],
+   "end": 38.463
+  },
+  {
+   "start": 39.763,
+   "sents": [
+    [
+     39.763,
+     41.939,
+     "There are two ways to get this wrong."
+    ],
+    [
+     42.219,
+     44.481,
+     "First, a model that's too simple."
+    ],
+    [
+     44.761,
+     49.347,
+     "It's cheap to state, but it misses almost everything, so the leftover pile is huge."
+    ]
+   ],
+   "end": 49.347
+  },
+  {
+   "start": 50.097,
+   "sents": [
+    [
+     50.097,
+     51.612,
+     "Now the opposite."
+    ],
+    [
+     51.892,
+     56.82,
+     "A model with a knob for every quirk, so it fits every single data point perfectly."
+    ],
+    [
+     57.1,
+     59.703,
+     "Is that a short message or a long one?"
+    ],
+    [
+     59.983,
+     61.604,
+     "Pause and decide."
+    ]
+   ],
+   "end": 61.604,
+   "ask": {
+    "q": "A model that memorises every data point perfectly: a short total message, or a long one?",
+    "at": 61.604,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 69.354,
+   "sents": [
+    [
+     69.354,
+     71.167,
+     "Often the longest of all."
+    ],
+    [
+     71.447,
+     76.461,
+     "Its leftovers shrink to almost nothing, but the model itself is enormous to write down."
+    ],
+    [
+     76.741,
+     81.157,
+     "It describes every quirk of this one sample, instead of the pattern underneath."
+    ]
+   ],
+   "end": 81.157
+  },
+  {
+   "start": 81.907,
+   "sents": [
+    [
+     81.907,
+     84.573,
+     "So neither extreme wins automatically."
+    ],
+    [
+     84.853,
+     88.373,
+     "The winner is the shortest total: model plus leftovers."
+    ],
+    [
+     88.653,
+     92.493,
+     "That's the Minimum Description Length principle, MDL for short."
+    ]
+   ],
+   "end": 92.493
+  },
+  {
+   "start": 93.793,
+   "sents": [
+    [
+     93.793,
+     97.143,
+     "Occam's razor says: prefer the simpler explanation."
+    ],
+    [
+     97.423,
+     99.748,
+     "MDL turns that into a ruler."
+    ],
+    [
+     100.028,
+     102.481,
+     "Simpler means shorter, counted in bits."
+    ]
+   ],
+   "end": 102.481
+  },
+  {
+   "start": 103.231,
+   "sents": [
+    [
+     103.231,
+     106.517,
+     "Write M for a candidate model, and D for the data."
+    ],
+    [
+     106.797,
+     110.701,
+     "The total description length, DL of M, is built from two parts."
+    ]
+   ],
+   "end": 110.701
+  },
+  {
+   "start": 111.451,
+   "sents": [
+    [
+     111.451,
+     114.16,
+     "First, L of M: the bits to state the model."
+    ],
+    [
+     114.44,
+     116.765,
+     "Its form and its fitted parameters."
+    ]
+   ],
+   "end": 116.765
+  },
+  {
+   "start": 117.515,
+   "sents": [
+    [
+     117.515,
+     121.931,
+     "Then L of D given M: the bits to state the data once the model is known."
+    ],
+    [
+     122.211,
+     126.179,
+     "The leftover surprise, everything the model didn't already explain."
+    ]
+   ],
+   "end": 126.179
+  },
+  {
+   "start": 126.929,
+   "sents": [
+    [
+     126.929,
+     128.167,
+     "Add them up."
+    ],
+    [
+     128.447,
+     130.047,
+     "Lower is better."
+    ],
+    [
+     130.327,
+     134.145,
+     "The rest of this class is about putting an honest price on each part."
+    ]
+   ],
+   "end": 134.145
+  },
+  {
+   "start": 135.445,
+   "sents": [
+    [
+     135.445,
+     137.173,
+     "Start with the leftovers."
+    ],
+    [
+     137.453,
+     143.107,
+     "The price comes from Shannon's source coding theorem, from the first lesson in this category, on entropy."
+    ]
+   ],
+   "end": 143.107
+  },
+  {
+   "start": 143.857,
+   "sents": [
+    [
+     143.857,
+     149.574,
+     "It says the shortest code for an outcome with probability p is minus log base two of p bits."
+    ]
+   ],
+   "end": 149.574
+  },
+  {
+   "start": 150.324,
+   "sents": [
+    [
+     150.324,
+     154.121,
+     "Expected things are cheap, and surprising things are expensive."
+    ],
+    [
+     154.401,
+     156.791,
+     "A one-in-two outcome costs one bit."
+    ],
+    [
+     157.071,
+     159.503,
+     "A one-in-eight outcome costs three bits."
+    ]
+   ],
+   "end": 159.503
+  },
+  {
+   "start": 160.253,
+   "sents": [
+    [
+     160.253,
+     165.501,
+     "So a good model, one that makes the data look likely, leaves very little surprise to spell out."
+    ],
+    [
+     165.781,
+     167.765,
+     "A poor model leaves a lot."
+    ]
+   ],
+   "end": 167.765
+  },
+  {
+   "start": 169.065,
+   "sents": [
+    [
+     169.065,
+     173.63,
+     "A fitted model gives your whole data set a probability, called its likelihood."
+    ],
+    [
+     173.91,
+     176.705,
+     "Its best fitted value is written L hat."
+    ]
+   ],
+   "end": 176.705
+  },
+  {
+   "start": 177.455,
+   "sents": [
+    [
+     177.455,
+     181.167,
+     "So the leftover cost is just minus log two of L hat."
+    ]
+   ],
+   "end": 181.167
+  },
+  {
+   "start": 181.917,
+   "sents": [
+    [
+     181.917,
+     186.759,
+     "That's the deviance from the AIC and BIC lesson, minus two log L hat."
+    ],
+    [
+     187.039,
+     192.65,
+     "It's just counted in bits instead of natural-log units, called nats, and without the factor of two."
+    ]
+   ],
+   "end": 192.65
+  },
+  {
+   "start": 193.4,
+   "sents": [
+    [
+     193.4,
+     196.579,
+     "Model A in that lesson had a deviance of a hundred."
+    ],
+    [
+     196.859,
+     204.176,
+     "So log L hat is minus fifty, and its leftovers cost fifty over log two, about 72.135 bits."
+    ]
+   ],
+   "end": 204.176
+  },
+  {
+   "start": 205.476,
+   "sents": [
+    [
+     205.476,
+     208.463,
+     "Now the harder part, the price of the model itself."
+    ],
+    [
+     208.743,
+     214.908,
+     "A parameter is a real number, like 3.14159, and its digits go on forever."
+    ]
+   ],
+   "end": 214.908
+  },
+  {
+   "start": 215.658,
+   "sents": [
+    [
+     215.658,
+     218.837,
+     "Writing it exactly would take infinitely many bits."
+    ],
+    [
+     219.117,
+     221.101,
+     "But you don't need every digit."
+    ]
+   ],
+   "end": 221.101
+  },
+  {
+   "start": 221.851,
+   "sents": [
+    [
+     221.851,
+     227.077,
+     "A parameter estimated from n observations has a standard error, its own fuzziness."
+    ],
+    [
+     227.357,
+     231.005,
+     "That fuzziness shrinks roughly like one over the square root of n."
+    ]
+   ],
+   "end": 231.005
+  },
+  {
+   "start": 231.755,
+   "sents": [
+    [
+     231.755,
+     235.361,
+     "Digits finer than the fuzziness describe noise, not signal."
+    ],
+    [
+     235.641,
+     238.819,
+     "So you only state the digits the data can back up."
+    ],
+    [
+     239.099,
+     242.705,
+     "Few data points buy a coarse ruler, many buy a fine one."
+    ]
+   ],
+   "end": 242.705
+  },
+  {
+   "start": 244.005,
+   "sents": [
+    [
+     244.005,
+     245.434,
+     "Here's a question."
+    ],
+    [
+     245.714,
+     249.853,
+     "With more data, does stating one parameter cost more bits, or fewer?"
+    ],
+    [
+     250.133,
+     251.754,
+     "Pause and decide."
+    ]
+   ],
+   "end": 251.754,
+   "ask": {
+    "q": "With more data, does stating one parameter cost more bits or fewer?",
+    "at": 251.754,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 259.504,
+   "sents": [
+    [
+     259.504,
+     261.317,
+     "More, but only slowly."
+    ],
+    [
+     261.597,
+     267.016,
+     "More data pins the parameter down more finely, so there are more trustworthy digits to write down."
+    ]
+   ],
+   "end": 267.016
+  },
+  {
+   "start": 267.766,
+   "sents": [
+    [
+     267.766,
+     274.934,
+     "Rissanen's rule, from 1978, puts a number on it: about a half log base two of n bits per parameter."
+    ],
+    [
+     275.214,
+     279.139,
+     "With a hundred observations, about 3.32 bits each."
+    ]
+   ],
+   "end": 279.139
+  },
+  {
+   "start": 279.889,
+   "sents": [
+    [
+     279.889,
+     283.516,
+     "For a model with k free parameters, multiply by k."
+    ],
+    [
+     283.796,
+     287.807,
+     "The cost of stating the model is k over two, times log two of n."
+    ]
+   ],
+   "end": 287.807
+  },
+  {
+   "start": 289.107,
+   "sents": [
+    [
+     289.107,
+     291.283,
+     "Now put both prices together."
+    ],
+    [
+     291.563,
+     294.485,
+     "This is the full two-part code length, in bits."
+    ]
+   ],
+   "end": 294.485
+  },
+  {
+   "start": 295.235,
+   "sents": [
+    [
+     295.235,
+     298.201,
+     "The first part grows with every parameter you add."
+    ],
+    [
+     298.481,
+     300.657,
+     "That's the price of stating the model."
+    ]
+   ],
+   "end": 300.657
+  },
+  {
+   "start": 301.407,
+   "sents": [
+    [
+     301.407,
+     304.244,
+     "The second part shrinks as the fit improves."
+    ],
+    [
+     304.524,
+     306.7,
+     "That's the price of the leftovers."
+    ]
+   ],
+   "end": 306.7
+  },
+  {
+   "start": 307.45,
+   "sents": [
+    [
+     307.45,
+     312.506,
+     "Every extra parameter has to shorten the leftovers by more than it costs to write down."
+    ],
+    [
+     312.786,
+     315.026,
+     "Otherwise it doesn't earn its place."
+    ]
+   ],
+   "end": 315.026
+  },
+  {
+   "start": 316.326,
+   "sents": [
+    [
+     316.326,
+     321.382,
+     "Now the worked example, reusing the AIC and BIC lesson's exact numbers."
+    ],
+    [
+     321.662,
+     326.633,
+     "A hundred observations, and log base two of a hundred is 6.644."
+    ]
+   ],
+   "end": 326.633
+  },
+  {
+   "start": 327.383,
+   "sents": [
+    [
+     327.383,
+     329.367,
+     "Model A has two parameters."
+    ],
+    [
+     329.647,
+     336.217,
+     "Two over two is one, times 6.644, so stating the model costs 6.644 bits."
+    ]
+   ],
+   "end": 336.217
+  },
+  {
+   "start": 336.967,
+   "sents": [
+    [
+     336.967,
+     341.618,
+     "Its leftovers, from a moment ago, cost 72.135 bits."
+    ]
+   ],
+   "end": 341.618
+  },
+  {
+   "start": 342.368,
+   "sents": [
+    [
+     342.368,
+     343.477,
+     "Add them."
+    ],
+    [
+     343.757,
+     348.579,
+     "Model A's whole message is about 78.779 bits."
+    ]
+   ],
+   "end": 348.579
+  },
+  {
+   "start": 349.879,
+   "sents": [
+    [
+     349.879,
+     352.14,
+     "Model B has five parameters."
+    ],
+    [
+     352.42,
+     358.009,
+     "Five over two, times 6.644, is 16.610 bits to state."
+    ]
+   ],
+   "end": 358.009
+  },
+  {
+   "start": 358.759,
+   "sents": [
+    [
+     358.759,
+     363.069,
+     "Its deviance is ninety-four, so log L hat is minus forty-seven."
+    ],
+    [
+     363.349,
+     369.109,
+     "Its leftovers cost forty-seven over log two, about 67.807 bits."
+    ],
+    [
+     369.389,
+     372.333,
+     "B fits better, as more parameters always do."
+    ]
+   ],
+   "end": 372.333
+  },
+  {
+   "start": 373.083,
+   "sents": [
+    [
+     373.083,
+     379.739,
+     "So, is Model B's total message shorter or longer than Model A's 78.779 bits?"
+    ],
+    [
+     380.019,
+     381.704,
+     "Pause and add it up."
+    ]
+   ],
+   "end": 381.704,
+   "ask": {
+    "q": "Model B: 16.610 bits of model + 67.807 bits of leftovers. Shorter or longer than A's 78.779?",
+    "at": 381.704,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 390.454,
+   "sents": [
+    [
+     390.454,
+     391.393,
+     "Longer."
+    ],
+    [
+     391.673,
+     398.691,
+     "16.610 plus 67.807 is about 84.416 bits."
+    ],
+    [
+     398.971,
+     405.585,
+     "Model A's message is shorter, by about 5.64 bits, so the two-part code picks the simpler Model A."
+    ]
+   ],
+   "end": 405.585
+  },
+  {
+   "start": 406.885,
+   "sents": [
+    [
+     406.885,
+     409.573,
+     "Here are the two messages drawn to scale."
+    ],
+    [
+     409.853,
+     413.543,
+     "The blue part is the leftovers, and the amber top is the model."
+    ]
+   ],
+   "end": 413.543
+  },
+  {
+   "start": 414.293,
+   "sents": [
+    [
+     414.293,
+     417.259,
+     "B's blue part is shorter, because it fits better."
+    ],
+    [
+     417.539,
+     422.808,
+     "But its amber top is much taller, 16.61 bits against 6.64."
+    ]
+   ],
+   "end": 422.808
+  },
+  {
+   "start": 423.558,
+   "sents": [
+    [
+     423.558,
+     429.233,
+     "Model B's three extra parameters cost about 9.97 extra bits to state."
+    ],
+    [
+     429.513,
+     433.203,
+     "They saved only about 8.66 bits of leftovers."
+    ],
+    [
+     433.483,
+     435.211,
+     "That's a losing trade."
+    ]
+   ],
+   "end": 435.211
+  },
+  {
+   "start": 436.511,
+   "sents": [
+    [
+     436.511,
+     438.709,
+     "Now the surprise of this lesson."
+    ],
+    [
+     438.989,
+     445.794,
+     "Remember BIC from the AIC and BIC lesson: k log n, minus two log L hat, in natural logs."
+    ]
+   ],
+   "end": 445.794
+  },
+  {
+   "start": 446.544,
+   "sents": [
+    [
+     446.544,
+     450.811,
+     "Take the message length and multiply it by a fixed number, two log two."
+    ],
+    [
+     451.091,
+     456.957,
+     "That's about 1.386, the conversion from bits to nats, doubled to match BIC's scale."
+    ]
+   ],
+   "end": 456.957
+  },
+  {
+   "start": 457.707,
+   "sents": [
+    [
+     457.707,
+     463.254,
+     "One fact does the work: the natural log of anything equals log two times log base two of it."
+    ],
+    [
+     463.534,
+     469.721,
+     "So in the first part, the two and the half cancel, and log two times log base two of n is just log n."
+    ],
+    [
+     470.001,
+     471.921,
+     "It becomes k log n."
+    ]
+   ],
+   "end": 471.921
+  },
+  {
+   "start": 472.671,
+   "sents": [
+    [
+     472.671,
+     476.361,
+     "The second part becomes minus two log L hat, the deviance."
+    ],
+    [
+     476.641,
+     479.18,
+     "Put together, that's exactly BIC."
+    ]
+   ],
+   "end": 479.18
+  },
+  {
+   "start": 479.93,
+   "sents": [
+    [
+     479.93,
+     484.602,
+     "Every model's message gets multiplied by the same 1.386."
+    ],
+    [
+     484.882,
+     487.399,
+     "Can that ever change which model wins?"
+    ],
+    [
+     487.679,
+     489.301,
+     "Pause and decide."
+    ]
+   ],
+   "end": 489.301,
+   "ask": {
+    "q": "Every model's DL is multiplied by the same 1.386. Can that ever change which model wins?",
+    "at": 489.301,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 497.601,
+   "sents": [
+    [
+     497.601,
+     498.454,
+     "No."
+    ],
+    [
+     498.734,
+     503.043,
+     "Multiplying every score by the same positive number keeps their order."
+    ],
+    [
+     503.323,
+     506.438,
+     "The shortest message stays the smallest BIC."
+    ]
+   ],
+   "end": 506.438
+  },
+  {
+   "start": 507.188,
+   "sents": [
+    [
+     507.188,
+     508.788,
+     "Check it with the numbers."
+    ],
+    [
+     509.068,
+     515.639,
+     "1.386 times 78.779 is about 109.21."
+    ],
+    [
+     515.919,
+     518.863,
+     "That's Model A's BIC from the other lesson."
+    ]
+   ],
+   "end": 518.863
+  },
+  {
+   "start": 519.613,
+   "sents": [
+    [
+     519.613,
+     526.205,
+     "And 1.386 times 84.416 is about 117.03."
+    ],
+    [
+     526.485,
+     528.703,
+     "That's Model B's BIC."
+    ]
+   ],
+   "end": 528.703
+  },
+  {
+   "start": 529.453,
+   "sents": [
+    [
+     529.453,
+     531.203,
+     "Not similar in spirit."
+    ],
+    [
+     531.483,
+     533.616,
+     "The same number on a different scale."
+    ],
+    [
+     533.896,
+     539.805,
+     "Minimizing BIC and minimizing the two-part message are the same problem, with the same answer."
+    ]
+   ],
+   "end": 539.805
+  },
+  {
+   "start": 541.105,
+   "sents": [
+    [
+     541.105,
+     543.025,
+     "Here's why that matters."
+    ],
+    [
+     543.305,
+     549.257,
+     "In 1978, Gideon Schwarz derived BIC from Bayesian probability."
+    ],
+    [
+     549.537,
+     554.977,
+     "He approximated a model's fit averaged over all its parameter values, for large samples."
+    ]
+   ],
+   "end": 554.977
+  },
+  {
+   "start": 555.727,
+   "sents": [
+    [
+     555.727,
+     562.639,
+     "The same year, entirely independently, Jorma Rissanen, a compression engineer at IBM, asked a different question."
+    ],
+    [
+     562.919,
+     566.717,
+     "What is the shortest code that describes this model and this data?"
+    ]
+   ],
+   "end": 566.717
+  },
+  {
+   "start": 567.467,
+   "sents": [
+    [
+     567.467,
+     571.861,
+     "Two different toolkits landed on essentially the same price per parameter."
+    ],
+    [
+     572.141,
+     580.312,
+     "When two unrelated roads reach the same answer, that's strong evidence the penalty measures something real, not an accident of either approach."
+    ]
+   ],
+   "end": 580.312
+  },
+  {
+   "start": 581.612,
+   "sents": [
+    [
+     581.612,
+     584.044,
+     "The lesson has a live calculator."
+    ],
+    [
+     584.324,
+     585.817,
+     "Here's its challenge."
+    ],
+    [
+     586.097,
+     590.919,
+     "Model B's three extra parameters cost about 9.97 bits."
+    ],
+    [
+     591.199,
+     596.532,
+     "How low would B's deviance have to fall, from ninety-four, before B sends the shorter message?"
+    ],
+    [
+     596.812,
+     598.22,
+     "Pause and guess."
+    ]
+   ],
+   "end": 598.22,
+   "ask": {
+    "q": "B's 3 extra parameters cost 9.97 bits. How low must B's deviance fall, from 94, for B to win?",
+    "at": 598.22,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 606.97,
+   "sents": [
+    [
+     606.97,
+     611.642,
+     "B's saving in bits is the drop in deviance, divided by two log two."
+    ],
+    [
+     611.922,
+     615.037,
+     "That saving has to beat 9.97 bits."
+    ]
+   ],
+   "end": 615.037
+  },
+  {
+   "start": 615.787,
+   "sents": [
+    [
+     615.787,
+     618.56,
+     "Multiply through by 1.386."
+    ],
+    [
+     618.84,
+     624.707,
+     "The deviance has to drop by more than 13.8, so B wins below about 86.2."
+    ]
+   ],
+   "end": 624.707
+  },
+  {
+   "start": 625.457,
+   "sents": [
+    [
+     625.457,
+     630.726,
+     "That's three times log a hundred, the same 13.8 points BIC charges."
+    ],
+    [
+     631.006,
+     634.889,
+     "The bits and the BIC points agree, because they're the same rule."
+    ]
+   ],
+   "end": 634.889
+  },
+  {
+   "start": 636.189,
+   "sents": [
+    [
+     636.189,
+     638.621,
+     "MDL isn't against complexity."
+    ],
+    [
+     638.901,
+     641.034,
+     "It just makes complexity pay."
+    ],
+    [
+     641.314,
+     643.767,
+     "Here's the lesson's first practice round."
+    ]
+   ],
+   "end": 643.767
+  },
+  {
+   "start": 644.517,
+   "sents": [
+    [
+     644.517,
+     654.053,
+     "Model A: 11.95 bits of model, plus 144.27 bits of leftovers, is 156.22 bits."
+    ]
+   ],
+   "end": 654.053
+  },
+  {
+   "start": 654.803,
+   "sents": [
+    [
+     654.803,
+     664.446,
+     "Model B: 23.90 bits of model, plus 129.84 bits of leftovers, is 153.74 bits."
+    ],
+    [
+     664.726,
+     668.246,
+     "This time B is shorter, by about 2.48 bits."
+    ],
+    [
+     668.526,
+     671.065,
+     "Its extra parameters earned their keep."
+    ]
+   ],
+   "end": 671.065
+  },
+  {
+   "start": 671.815,
+   "sents": [
+    [
+     671.815,
+     675.335,
+     "In the second round, with fifty observations, it flips back."
+    ],
+    [
+     675.615,
+     678.793,
+     "Model A wins by about 1.25 bits."
+    ],
+    [
+     679.073,
+     681.057,
+     "Same rule, different evidence."
+    ]
+   ],
+   "end": 681.057
+  },
+  {
+   "start": 682.357,
+   "sents": [
+    [
+     682.357,
+     684.043,
+     "A self-test question."
+    ],
+    [
+     684.323,
+     690.509,
+     "A colleague says: MDL and BIC are secretly the same, so MDL and AIC must be too."
+    ],
+    [
+     690.789,
+     692.432,
+     "What's wrong with that?"
+    ],
+    [
+     692.712,
+     694.333,
+     "Pause and decide."
+    ]
+   ],
+   "end": 694.333,
+   "ask": {
+    "q": "MDL equals BIC exactly. Does that mean MDL and AIC are the same too?",
+    "at": 694.333,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 702.083,
+   "sents": [
+    [
+     702.083,
+     706.99,
+     "The exact bridge we built is only between BIC and the classical two-part code."
+    ],
+    [
+     707.27,
+     715.59,
+     "AIC aims at a different target: how well the model will predict new data, measured by an out-of-sample Kullback-Leibler divergence argument."
+    ]
+   ],
+   "end": 715.59
+  },
+  {
+   "start": 716.34,
+   "sents": [
+    [
+     716.34,
+     720.948,
+     "Looking alike, a fit term plus a penalty, doesn't make them the same identity."
+    ],
+    [
+     721.228,
+     727.585,
+     "Refined MDL versions relate more loosely to AIC in some settings, but that's outside this lesson."
+    ],
+    [
+     727.865,
+     731.641,
+     "Don't stretch the exact BIC bridge to cover AIC."
+    ]
+   ],
+   "end": 731.641
+  },
+  {
+   "start": 732.941,
+   "sents": [
+    [
+     732.941,
+     735.096,
+     "How do practitioners use this?"
+    ],
+    [
+     735.376,
+     736.528,
+     "Two ways."
+    ],
+    [
+     736.808,
+     738.813,
+     "First, as a sanity check."
+    ],
+    [
+     739.093,
+     744.768,
+     "When someone proposes a new penalty, the literature asks: does it match a sensible code length?"
+    ]
+   ],
+   "end": 744.768
+  },
+  {
+   "start": 745.518,
+   "sents": [
+    [
+     745.518,
+     748.931,
+     "Second, as a model-selection method in its own right."
+    ],
+    [
+     749.211,
+     753.883,
+     "The most rigorous version is called normalized maximum likelihood, NML."
+    ],
+    [
+     754.163,
+     760.883,
+     "The simple two-part code depends a little on how you choose to encode the parameters, and NML removes that choice."
+    ]
+   ],
+   "end": 760.883
+  },
+  {
+   "start": 761.633,
+   "sents": [
+    [
+     761.633,
+     769.804,
+     "Universal compressors, the kind used in data-compression benchmarks, are at heart solving an MDL-style choice between coding schemes."
+    ]
+   ],
+   "end": 769.804
+  },
+  {
+   "start": 770.554,
+   "sents": [
+    [
+     770.554,
+     772.858,
+     "But NML is hard to compute."
+    ],
+    [
+     773.138,
+     779.239,
+     "So day to day, people just compute BIC, knowing they are already choosing the shortest two-part description."
+    ]
+   ],
+   "end": 779.239
+  },
+  {
+   "start": 780.539,
+   "sents": [
+    [
+     780.539,
+     782.438,
+     "How did this reach trading?"
+    ],
+    [
+     782.718,
+     786.686,
+     "A strategy with enough rules and parameters can fit any history."
+    ],
+    [
+     786.966,
+     792.342,
+     "Traders have long suspected such a strategy memorised the past instead of learning from it."
+    ]
+   ],
+   "end": 792.342
+  },
+  {
+   "start": 793.092,
+   "sents": [
+    [
+     793.092,
+     798.511,
+     "Rissanen gave them a way to charge a model for its complexity, on the same scale as its fit."
+    ],
+    [
+     798.791,
+     804.7,
+     "It mostly reached markets through BIC: choosing lag lengths, factor counts and the number of regimes."
+    ]
+   ],
+   "end": 804.7
+  },
+  {
+   "start": 805.45,
+   "sents": [
+    [
+     805.45,
+     809.461,
+     "MDL itself stayed a research-desk tool, not a market standard."
+    ],
+    [
+     809.741,
+     814.839,
+     "It's used in places like splitting a series into regimes, or finding change points."
+    ]
+   ],
+   "end": 814.839
+  },
+  {
+   "start": 815.589,
+   "sents": [
+    [
+     815.589,
+     819.024,
+     "Its lasting use is a question to ask of any backtest."
+    ],
+    [
+     819.304,
+     823.037,
+     "Does this model compress the data, or does it only memorise it?"
+    ]
+   ],
+   "end": 823.037
+  },
+  {
+   "start": 824.337,
+   "sents": [
+    [
+     824.337,
+     826.343,
+     "Now the lesson's scenario."
+    ],
+    [
+     826.623,
+     830.399,
+     "You have a hundred days of a mean-reverting spread, and two models."
+    ],
+    [
+     830.679,
+     832.983,
+     "One uses yesterday's value."
+    ],
+    [
+     833.263,
+     835.695,
+     "The other uses the last five days."
+    ],
+    [
+     835.975,
+     838.727,
+     "The five-lag model fits better in sample."
+    ]
+   ],
+   "end": 838.727
+  },
+  {
+   "start": 839.477,
+   "sents": [
+    [
+     839.477,
+     845.066,
+     "The lesson prices the four extra lag coefficients at about 13.3 bits to state."
+    ],
+    [
+     845.346,
+     849.25,
+     "They cut the leftovers by only about 8.66 bits."
+    ],
+    [
+     849.53,
+     853.882,
+     "BIC also prefers one lag, by about 7.8 points."
+    ]
+   ],
+   "end": 853.882
+  },
+  {
+   "start": 854.632,
+   "sents": [
+    [
+     854.632,
+     856.189,
+     "One honest note."
+    ],
+    [
+     856.469,
+     864.149,
+     "The 7.8 points and the 8.66 bits come from the worked example, which counted three extra parameters, not four."
+    ],
+    [
+     864.429,
+     868.696,
+     "Three cost 9.97 bits, four cost 13.3."
+    ],
+    [
+     868.976,
+     871.984,
+     "Either way, the extra lags cost more than they save."
+    ]
+   ],
+   "end": 871.984
+  },
+  {
+   "start": 872.734,
+   "sents": [
+    [
+     872.734,
+     877.961,
+     "So take the one-lag model forward, as the shortest description among the two you compared."
+    ],
+    [
+     878.241,
+     880.118,
+     "Don't call it the true model."
+    ],
+    [
+     880.398,
+     882.894,
+     "Then check it on data it hasn't seen."
+    ]
+   ],
+   "end": 882.894
+  },
+  {
+   "start": 884.194,
+   "sents": [
+    [
+     884.194,
+     885.901,
+     "Four common pitfalls."
+    ],
+    [
+     886.181,
+     888.591,
+     "One: treating the model cost as fixed."
+    ],
+    [
+     888.871,
+     893.501,
+     "A different, equally valid way of encoding the parameters can shift it somewhat."
+    ],
+    [
+     893.781,
+     896.362,
+     "That's exactly why NML exists."
+    ]
+   ],
+   "end": 896.362
+  },
+  {
+   "start": 897.112,
+   "sents": [
+    [
+     897.112,
+     900.376,
+     "Two: confusing the shortest description with the true model."
+    ],
+    [
+     900.656,
+     904.261,
+     "It only means best compression among the candidates you tried."
+    ]
+   ],
+   "end": 904.261
+  },
+  {
+   "start": 905.011,
+   "sents": [
+    [
+     905.011,
+     910.473,
+     "Three: the half log two n rule is a large-sample approximation, like BIC itself."
+    ],
+    [
+     910.753,
+     919.158,
+     "With few observations per parameter, both get less reliable, and the small-sample correction, corrected AIC, from the earlier lesson, applies."
+    ]
+   ],
+   "end": 919.158
+  },
+  {
+   "start": 919.908,
+   "sents": [
+    [
+     919.908,
+     923.791,
+     "Four: reading the BIC bridge as covering AIC too."
+    ],
+    [
+     924.071,
+     925.201,
+     "It doesn't."
+    ]
+   ],
+   "end": 925.201
+  },
+  {
+   "start": 926.501,
+   "sents": [
+    [
+     926.501,
+     928.037,
+     "What our tests found."
+    ],
+    [
+     928.317,
+     933.053,
+     "The lesson calls this background maths, not built or tested anywhere in this repo."
+    ],
+    [
+     933.333,
+     938.155,
+     "The desk's evidence ledger has no test of MDL or BIC as a method."
+    ]
+   ],
+   "end": 938.155
+  },
+  {
+   "start": 938.905,
+   "sents": [
+    [
+     938.905,
+     941.422,
+     "That label is now a little out of date."
+    ],
+    [
+     941.702,
+     950.47,
+     "One desk study does use BIC as a tool: the rate-differential and Nasdaq lead-lag study used it to choose how many lags its Granger tests looked at."
+    ]
+   ],
+   "end": 950.47
+  },
+  {
+   "start": 951.22,
+   "sents": [
+    [
+     951.22,
+     955.977,
+     "That study found the two move together in the same minutes, with no lead that held up."
+    ],
+    [
+     956.257,
+     960.311,
+     "That's a result about rates and Nasdaq, not a test of BIC."
+    ]
+   ],
+   "end": 960.311
+  },
+  {
+   "start": 961.061,
+   "sents": [
+    [
+     961.061,
+     965.946,
+     "So use MDL as a way of thinking about overfitting, not as a trading signal."
+    ],
+    [
+     966.226,
+     969.17,
+     "The out-of-sample check still has the final word."
+    ]
+   ],
+   "end": 969.17
+  },
+  {
+   "start": 970.47,
+   "sents": [
+    [
+     970.47,
+     971.686,
+     "Let's recap."
+    ],
+    [
+     971.966,
+     977.747,
+     "The best model sends the shortest total message: bits to state the model, plus bits for the leftovers."
+    ]
+   ],
+   "end": 977.747
+  },
+  {
+   "start": 978.497,
+   "sents": [
+    [
+     978.497,
+     982.06,
+     "The leftovers cost minus log two of L hat, from Shannon."
+    ],
+    [
+     982.34,
+     986.137,
+     "Each parameter costs about a half log two of n, from Rissanen."
+    ],
+    [
+     986.417,
+     990.407,
+     "That's 3.32 bits each at a hundred observations."
+    ]
+   ],
+   "end": 990.407
+  },
+  {
+   "start": 991.157,
+   "sents": [
+    [
+     991.157,
+     996.383,
+     "Multiply by two log two and you get BIC exactly, so both pick the same model."
+    ],
+    [
+     996.663,
+     1001.015,
+     "But only BIC, not AIC, and only the best of the models you tried."
+    ]
+   ],
+   "end": 1001.015
+  },
+  {
+   "start": 1001.765,
+   "sents": [
+    [
+     1001.765,
+     1006.544,
+     "The full lesson has the live calculator, three practice rounds and the further reading."
+    ],
+    [
+     1006.824,
+     1008.253,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1008.253
+  }
+ ]
+}

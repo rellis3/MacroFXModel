@@ -1,0 +1,1943 @@
+{
+ "slug": "purchasing-power-parity",
+ "hash": "18c4c679",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1230.772,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.253,
+     "In the interest rate parity class, we met a parity that riskless arbitrage enforces in seconds."
+    ]
+   ],
+   "end": 8.253
+  },
+  {
+   "start": 9.003,
+   "sents": [
+    [
+     9.003,
+     14.742,
+     "Purchasing power parity, or PPP, is the other classic idea in international finance."
+    ],
+    [
+     15.022,
+     20.739,
+     "It anchors the spot exchange rate to prices: what the same basket of goods costs in each country."
+    ]
+   ],
+   "end": 20.739
+  },
+  {
+   "start": 21.489,
+   "sents": [
+    [
+     21.489,
+     23.943,
+     "But nothing forces it to hold quickly."
+    ],
+    [
+     24.223,
+     29.62,
+     "To close a PPP gap, real goods have to move, and wages and prices have to adjust."
+    ],
+    [
+     29.9,
+     31.351,
+     "That takes years."
+    ]
+   ],
+   "end": 31.351
+  },
+  {
+   "start": 32.101,
+   "sents": [
+    [
+     32.101,
+     34.575,
+     "So this lesson holds two facts together."
+    ],
+    [
+     34.855,
+     38.077,
+     "PPP is basically right over the long run."
+    ],
+    [
+     38.357,
+     40.981,
+     "And it is nearly useless for timing a trade."
+    ],
+    [
+     41.261,
+     43.117,
+     "Both are true at once."
+    ]
+   ],
+   "end": 43.117
+  },
+  {
+   "start": 44.417,
+   "sents": [
+    [
+     44.417,
+     45.889,
+     "Start with a picture."
+    ],
+    [
+     46.169,
+     48.793,
+     "Imagine an identical cup of coffee."
+    ],
+    [
+     49.073,
+     51.654,
+     "Same beans, same size, same everything."
+    ],
+    [
+     51.934,
+     55.433,
+     "It costs $3 in New York and £3 in London."
+    ]
+   ],
+   "end": 55.433
+  },
+  {
+   "start": 56.183,
+   "sents": [
+    [
+     56.183,
+     58.551,
+     "One pound buys $1.50."
+    ],
+    [
+     58.831,
+     62.287,
+     "So in dollars, the London coffee costs $4.50."
+    ],
+    [
+     62.567,
+     65.831,
+     "That's 50% more, for exactly the same cup."
+    ]
+   ],
+   "end": 65.831
+  },
+  {
+   "start": 66.581,
+   "sents": [
+    [
+     66.581,
+     68.778,
+     "That's a gap someone can exploit."
+    ],
+    [
+     69.058,
+     73.474,
+     "Buy coffee where it's cheap, ship it, sell it where it's dear, until the prices meet."
+    ],
+    [
+     73.754,
+     80.922,
+     "That's the Law of One Price: an identical, freely traded good should cost the same everywhere, once priced in one currency."
+    ]
+   ],
+   "end": 80.922
+  },
+  {
+   "start": 81.672,
+   "sents": [
+    [
+     81.672,
+     83.507,
+     "Here's your first question."
+    ],
+    [
+     83.787,
+     88.523,
+     "How far would the pound have to fall against the dollar for the two coffees to cost the same?"
+    ],
+    [
+     88.803,
+     90.488,
+     "Is it 50%?"
+    ],
+    [
+     90.768,
+     92.389,
+     "Pause and decide."
+    ]
+   ],
+   "end": 92.389,
+   "ask": {
+    "q": "Coffee: $3 in New York, £3 in London, £1 = $1.50. By what percent must the pound fall for the two to match?",
+    "at": 92.389,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 101.139,
+   "sents": [
+    [
+     101.139,
+     103.934,
+     "About 33%, not 50%."
+    ],
+    [
+     104.214,
+     109.59,
+     "The matching rate is $3 over £3, which is 1.00 dollar per pound."
+    ],
+    [
+     109.87,
+     117.379,
+     "Falling from 1.50 to 1.00 is a drop of 0.50 out of 1.50: one third."
+    ],
+    [
+     117.659,
+     120.497,
+     "The two percentages start from different places."
+    ]
+   ],
+   "end": 120.497
+  },
+  {
+   "start": 121.797,
+   "sents": [
+    [
+     121.797,
+     125.53,
+     "Purchasing power parity is the Law of One Price, scaled up."
+    ],
+    [
+     125.81,
+     130.525,
+     "Instead of one coffee, compare a whole economy's basket of goods and services."
+    ]
+   ],
+   "end": 130.525
+  },
+  {
+   "start": 131.275,
+   "sents": [
+    [
+     131.275,
+     133.749,
+     "Think of something like a CPI basket."
+    ],
+    [
+     134.029,
+     139.128,
+     "CPI, the consumer price index, tracks what a typical household's shopping costs."
+    ],
+    [
+     139.408,
+     141.627,
+     "Its level is called the price level."
+    ]
+   ],
+   "end": 141.627
+  },
+  {
+   "start": 142.377,
+   "sents": [
+    [
+     142.377,
+     149.907,
+     "If one country's whole basket is systematically cheaper, once converted into one currency, PPP says something has to give."
+    ],
+    [
+     150.187,
+     155.819,
+     "Either the price levels converge, or the exchange rate moves until the comparison is fair again."
+    ]
+   ],
+   "end": 155.819
+  },
+  {
+   "start": 156.569,
+   "sents": [
+    [
+     156.569,
+     159.407,
+     "Same buy-low, sell-high logic as the coffee."
+    ],
+    [
+     159.687,
+     163.313,
+     "But it's millions of goods and services, and it takes far longer."
+    ],
+    [
+     163.593,
+     167.156,
+     "You can't ship a haircut, or a hospital visit, across a border."
+    ]
+   ],
+   "end": 167.156
+  },
+  {
+   "start": 168.456,
+   "sents": [
+    [
+     168.456,
+     170.888,
+     "PPP comes in two versions."
+    ],
+    [
+     171.168,
+     173.92,
+     "The strict one is called absolute PPP."
+    ],
+    [
+     174.2,
+     178.275,
+     "It says the exchange rate should equal the ratio of the two price levels."
+    ]
+   ],
+   "end": 178.275
+  },
+  {
+   "start": 179.025,
+   "sents": [
+    [
+     179.025,
+     184.763,
+     "S is the spot exchange rate: units of domestic currency for one unit of foreign currency."
+    ],
+    [
+     185.043,
+     188.243,
+     "When S rises, the domestic currency has weakened."
+    ]
+   ],
+   "end": 188.243
+  },
+  {
+   "start": 188.993,
+   "sents": [
+    [
+     188.993,
+     193.089,
+     "P domestic is the cost of the basket at home, in home currency."
+    ],
+    [
+     193.369,
+     197.721,
+     "P foreign is the cost of the same basket abroad, in foreign currency."
+    ]
+   ],
+   "end": 197.721
+  },
+  {
+   "start": 198.471,
+   "sents": [
+    [
+     198.471,
+     204.871,
+     "In plain words: the exchange rate should be whatever number makes the same basket cost the same in either currency."
+    ],
+    [
+     205.151,
+     212.063,
+     "With the coffee as our basket, taking dollars as domestic, that's 3 over 3, which is 1.00 dollar per pound."
+    ]
+   ],
+   "end": 212.063
+  },
+  {
+   "start": 213.363,
+   "sents": [
+    [
+     213.363,
+     216.969,
+     "Absolute PPP is close to never exactly true."
+    ],
+    [
+     217.249,
+     219.553,
+     "The reasons are well understood."
+    ],
+    [
+     219.833,
+     221.241,
+     "Here are three."
+    ]
+   ],
+   "end": 221.241
+  },
+  {
+   "start": 221.991,
+   "sents": [
+    [
+     221.991,
+     223.633,
+     "One: baskets differ."
+    ],
+    [
+     223.913,
+     229.716,
+     "A Japanese basket and an Argentine basket don't hold the same goods in the same proportions."
+    ]
+   ],
+   "end": 229.716
+  },
+  {
+   "start": 230.466,
+   "sents": [
+    [
+     230.466,
+     233.389,
+     "Two: a big share of any economy can't be traded."
+    ],
+    [
+     233.669,
+     236.677,
+     "Haircuts, rent, a restaurant meal, most healthcare."
+    ],
+    [
+     236.957,
+     239.282,
+     "You can't ship them to undercut a price."
+    ]
+   ],
+   "end": 239.282
+  },
+  {
+   "start": 240.032,
+   "sents": [
+    [
+     240.032,
+     244.427,
+     "Three: tariffs, transport costs and taxes drive a wedge between the prices."
+    ]
+   ],
+   "end": 244.427
+  },
+  {
+   "start": 245.177,
+   "sents": [
+    [
+     245.177,
+     247.033,
+     "Here's the simple version."
+    ],
+    [
+     247.313,
+     251.089,
+     "Add up the cost of everything an average family buys in a year."
+    ],
+    [
+     251.369,
+     254.953,
+     "Price the same list in another country, converted to dollars."
+    ],
+    [
+     255.233,
+     258.049,
+     "Absolute PPP says the totals match."
+    ],
+    [
+     258.329,
+     260.739,
+     "In real life they almost never do."
+    ],
+    [
+     261.019,
+     265.542,
+     "So treat it as a clean textbook limit, not something that holds to the decimal."
+    ]
+   ],
+   "end": 265.542
+  },
+  {
+   "start": 266.842,
+   "sents": [
+    [
+     266.842,
+     269.338,
+     "So economists use a weaker version."
+    ],
+    [
+     269.618,
+     273.714,
+     "To get there, we turn absolute PPP into a statement about change."
+    ],
+    [
+     273.994,
+     276.469,
+     "Step one: take logs of both sides."
+    ]
+   ],
+   "end": 276.469
+  },
+  {
+   "start": 277.219,
+   "sents": [
+    [
+     277.219,
+     279.907,
+     "A log turns a ratio into a difference."
+    ],
+    [
+     280.187,
+     285.669,
+     "The domestic price level over the foreign one becomes the log of one, minus the log of the other."
+    ],
+    [
+     285.949,
+     288.701,
+     "Differences are easier to track over time."
+    ]
+   ],
+   "end": 288.701
+  },
+  {
+   "start": 289.451,
+   "sents": [
+    [
+     289.451,
+     292.523,
+     "Step two: look at how each piece changes over time."
+    ],
+    [
+     292.803,
+     295.939,
+     "Delta means the change from one period to the next."
+    ]
+   ],
+   "end": 295.939
+  },
+  {
+   "start": 296.689,
+   "sents": [
+    [
+     296.689,
+     301.127,
+     "Now the claim is about how things change, not whether the levels ever matched."
+    ],
+    [
+     301.407,
+     304.564,
+     "So the two baskets no longer have to be identical."
+    ]
+   ],
+   "end": 304.564
+  },
+  {
+   "start": 305.864,
+   "sents": [
+    [
+     305.864,
+     307.229,
+     "One last step."
+    ],
+    [
+     307.509,
+     311.136,
+     "The change in the log of a price level is just its growth rate."
+    ],
+    [
+     311.416,
+     315.619,
+     "And the growth rate of the price level has a name: inflation, written pi."
+    ]
+   ],
+   "end": 315.619
+  },
+  {
+   "start": 316.369,
+   "sents": [
+    [
+     316.369,
+     320.123,
+     "On the left, the exchange rate's percentage change over a period."
+    ],
+    [
+     320.403,
+     324.947,
+     "On the right, home inflation minus foreign inflation over the same period."
+    ]
+   ],
+   "end": 324.947
+  },
+  {
+   "start": 325.697,
+   "sents": [
+    [
+     325.697,
+     330.839,
+     "In words: the currency with higher inflation should weaken by roughly the inflation gap."
+    ],
+    [
+     331.119,
+     335.3,
+     "Say prices rise 8% a year at home and 2% abroad."
+    ],
+    [
+     335.58,
+     340.167,
+     "Then the home currency should fall about 6% a year, to keep things level."
+    ]
+   ],
+   "end": 340.167
+  },
+  {
+   "start": 340.917,
+   "sents": [
+    [
+     340.917,
+     343.413,
+     "A question from the lesson's self-test."
+    ],
+    [
+     343.693,
+     348.066,
+     "Why is this relative version more useful in practice than the absolute one?"
+    ],
+    [
+     348.346,
+     350.949,
+     "Pause and think about what each one needs."
+    ]
+   ],
+   "end": 350.949,
+   "ask": {
+    "q": "Why is relative PPP more useful in practice than absolute PPP?",
+    "at": 350.949,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 359.699,
+   "sents": [
+    [
+     359.699,
+     367.016,
+     "Absolute PPP needs identical baskets in identical proportions, and real CPI baskets don't give you that."
+    ],
+    [
+     367.296,
+     371.477,
+     "Relative PPP only needs the growth rates to move together."
+    ],
+    [
+     371.757,
+     375.256,
+     "That weaker claim survives real, messy data far better."
+    ]
+   ],
+   "end": 375.256
+  },
+  {
+   "start": 376.556,
+   "sents": [
+    [
+     376.556,
+     380.993,
+     "Now PPP's most useful practical tool: the real exchange rate."
+    ],
+    [
+     381.273,
+     384.772,
+     "It's the ordinary rate, adjusted for the two price levels."
+    ]
+   ],
+   "end": 384.772
+  },
+  {
+   "start": 385.522,
+   "sents": [
+    [
+     385.522,
+     388.466,
+     "S is the nominal rate, the one on your screen."
+    ],
+    [
+     388.746,
+     393.823,
+     "The price-level ratio strips out the part of the move that is just catching up with inflation."
+    ]
+   ],
+   "end": 393.823
+  },
+  {
+   "start": 394.573,
+   "sents": [
+    [
+     394.573,
+     398.648,
+     "Rearrange absolute PPP, and this number would be a constant."
+    ],
+    [
+     398.928,
+     405.968,
+     "If PPP held exactly, every nominal move would just offset the inflation gap, and the real rate would never move."
+    ]
+   ],
+   "end": 405.968
+  },
+  {
+   "start": 406.718,
+   "sents": [
+    [
+     406.718,
+     408.595,
+     "Here's one to reason out."
+    ],
+    [
+     408.875,
+     413.889,
+     "With S as domestic per foreign, the real rate is sitting far above its usual level."
+    ],
+    [
+     414.169,
+     417.39,
+     "Does the domestic currency look cheap or expensive?"
+    ],
+    [
+     417.67,
+     419.291,
+     "Pause and decide."
+    ]
+   ],
+   "end": 419.291,
+   "ask": {
+    "q": "Real FX = S × P_foreign / P_domestic sits far above its usual level. Is the domestic currency cheap or expensive on PPP?",
+    "at": 419.291,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 428.041,
+   "sents": [
+    [
+     428.041,
+     428.852,
+     "Cheap."
+    ],
+    [
+     429.132,
+     435.959,
+     "A high real rate means each unit of foreign currency buys a lot of home goods, so home goods look cheap to foreigners."
+    ],
+    [
+     436.239,
+     438.351,
+     "That's what undervalued means."
+    ],
+    [
+     438.631,
+     441.02,
+     "Unusually low means overvalued."
+    ],
+    [
+     441.3,
+     444.521,
+     "And none of it says when, or even whether, it snaps back."
+    ]
+   ],
+   "end": 444.521
+  },
+  {
+   "start": 445.821,
+   "sents": [
+    [
+     445.821,
+     448.531,
+     "In practice, the real exchange rate wanders."
+    ],
+    [
+     448.811,
+     451.861,
+     "Here's a stylized picture over twenty-four years."
+    ],
+    [
+     452.141,
+     454.851,
+     "It's illustrative, not real market data."
+    ],
+    [
+     455.131,
+     458.011,
+     "The dashed line is the PPP fair value."
+    ]
+   ],
+   "end": 458.011
+  },
+  {
+   "start": 458.761,
+   "sents": [
+    [
+     458.761,
+     463.283,
+     "First, one long slow swing above the line, real rate high, so undervalued."
+    ],
+    [
+     463.563,
+     465.505,
+     "It lasts about a decade."
+    ]
+   ],
+   "end": 465.505
+  },
+  {
+   "start": 466.255,
+   "sents": [
+    [
+     466.255,
+     471.46,
+     "Then a slow decline through fair value, into an overvalued stretch of about six years."
+    ],
+    [
+     471.74,
+     473.553,
+     "Then a slow climb back."
+    ]
+   ],
+   "end": 473.553
+  },
+  {
+   "start": 474.303,
+   "sents": [
+    [
+     474.303,
+     478.57,
+     "In the Ornstein-Uhlenbeck class, the pull back to the mean was fast and steady."
+    ],
+    [
+     478.85,
+     483.735,
+     "PPP's pull is real too, on a far slower clock: years, not days or weeks."
+    ]
+   ],
+   "end": 483.735
+  },
+  {
+   "start": 485.035,
+   "sents": [
+    [
+     485.035,
+     493.206,
+     "The most famous informal check of absolute PPP is The Economist's Big Mac Index, published since 1986."
+    ],
+    [
+     493.486,
+     497.411,
+     "A Big Mac is close to the same product in dozens of countries."
+    ]
+   ],
+   "end": 497.411
+  },
+  {
+   "start": 498.161,
+   "sents": [
+    [
+     498.161,
+     505.799,
+     "Say a Big Mac costs $5.50 in the US, and the equivalent of $3.20 in another country at today's exchange rate."
+    ],
+    [
+     506.079,
+     510.452,
+     "On a Big Mac basis, that currency is cheap by roughly 42%."
+    ]
+   ],
+   "end": 510.452
+  },
+  {
+   "start": 511.202,
+   "sents": [
+    [
+     511.202,
+     514.466,
+     "It's great for teaching, because everyone knows a Big Mac."
+    ],
+    [
+     514.746,
+     517.135,
+     "But it's not rigorous, for three reasons."
+    ]
+   ],
+   "end": 517.135
+  },
+  {
+   "start": 517.885,
+   "sents": [
+    [
+     517.885,
+     519.997,
+     "It's one good, not a basket."
+    ],
+    [
+     520.277,
+     525.312,
+     "Its price bakes in local rent and wages, which have nothing to do with currency value."
+    ],
+    [
+     525.592,
+     527.768,
+     "And it says nothing about timing."
+    ],
+    [
+     528.048,
+     532.699,
+     "Treat it as a memorable picture of the Law of One Price, not a model to trade."
+    ]
+   ],
+   "end": 532.699
+  },
+  {
+   "start": 533.999,
+   "sents": [
+    [
+     533.999,
+     536.793,
+     "Let's try one from the lesson's practice rounds."
+    ],
+    [
+     537.073,
+     541.916,
+     "A Big Mac costs $5.50 in the US, and 20 crowns in Country A."
+    ],
+    [
+     542.196,
+     545.439,
+     "The market rate is 6.00 crowns per dollar."
+    ]
+   ],
+   "end": 545.439
+  },
+  {
+   "start": 546.189,
+   "sents": [
+    [
+     546.189,
+     547.639,
+     "Two steps first."
+    ],
+    [
+     547.919,
+     556.133,
+     "The PPP rate is the local price over the US price: 20 over 5.50, about 3.64 crowns per dollar."
+    ],
+    [
+     556.413,
+     563.858,
+     "The burger's dollar cost is the local price over the market rate: 20 over 6.00, about $3.33."
+    ]
+   ],
+   "end": 563.858
+  },
+  {
+   "start": 564.608,
+   "sents": [
+    [
+     564.608,
+     565.696,
+     "Now you."
+    ],
+    [
+     565.976,
+     569.837,
+     "The gap is the dollar cost against the US price, minus one."
+    ],
+    [
+     570.117,
+     573.253,
+     "Is the crown cheap or dear, and by roughly how much?"
+    ],
+    [
+     573.533,
+     575.219,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 575.219,
+   "ask": {
+    "q": "Dollar cost $3.33 vs US price $5.50. Gap = 3.33 / 5.50 − 1 = ?",
+    "at": 575.219,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 585.969,
+   "sents": [
+    [
+     585.969,
+     591.046,
+     "3.33 over 5.50 is about 0.606."
+    ],
+    [
+     591.326,
+     595.059,
+     "Minus one gives about −39.4%."
+    ],
+    [
+     595.339,
+     597.686,
+     "Negative means the crown looks cheap."
+    ],
+    [
+     597.966,
+     602.361,
+     "And like every Big Mac gap, it says nothing about when, or whether, it closes."
+    ]
+   ],
+   "end": 602.361
+  },
+  {
+   "start": 603.661,
+   "sents": [
+    [
+     603.661,
+     606.114,
+     "Now the central fact of this lesson."
+    ],
+    [
+     606.394,
+     610.362,
+     "PPP gaps are large, they last, and they close very slowly."
+    ],
+    [
+     610.642,
+     615.826,
+     "Kenneth Rogoff's 1996 review named this the PPP puzzle."
+    ]
+   ],
+   "end": 615.826
+  },
+  {
+   "start": 616.576,
+   "sents": [
+    [
+     616.576,
+     620.352,
+     "Real exchange rates do drift back, given a long enough sample."
+    ],
+    [
+     620.632,
+     626.285,
+     "But the half-life, the time for a gap to shrink by half, is usually found to be three to five years."
+    ]
+   ],
+   "end": 626.285
+  },
+  {
+   "start": 627.035,
+   "sents": [
+    [
+     627.035,
+     632.561,
+     "So a currency 20% too cheap today takes three to five years just to get to 10%."
+    ],
+    [
+     632.841,
+     638.537,
+     "Like a helium balloon that drifts down so slowly you'd have to check every few months to see it move."
+    ]
+   ],
+   "end": 638.537
+  },
+  {
+   "start": 639.287,
+   "sents": [
+    [
+     639.287,
+     641.612,
+     "The lesson's self-test asks this."
+    ],
+    [
+     641.892,
+     645.647,
+     "Why can a currency stay PPP-cheap for a decade or more?"
+    ],
+    [
+     645.927,
+     649.404,
+     "Pause and decide what would have to happen to close the gap."
+    ]
+   ],
+   "end": 649.404,
+   "ask": {
+    "q": "Why can a currency stay \"PPP-cheap\" for a decade or more?",
+    "at": 649.404,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 658.154,
+   "sents": [
+    [
+     658.154,
+     660.394,
+     "Because nothing forces it quickly."
+    ],
+    [
+     660.674,
+     665.261,
+     "There's no riskless arbitrage, like the one behind covered interest parity."
+    ],
+    [
+     665.541,
+     671.343,
+     "Only slow real-economy channels: prices and wages adjusting, trade shifting, capital moving."
+    ],
+    [
+     671.623,
+     674.205,
+     "The puzzle isn't whether PPP holds."
+    ],
+    [
+     674.485,
+     676.362,
+     "It's why it takes so long."
+    ]
+   ],
+   "end": 676.362
+  },
+  {
+   "start": 677.662,
+   "sents": [
+    [
+     677.662,
+     679.241,
+     "And here's the trap."
+    ],
+    [
+     679.521,
+     682.486,
+     "A PPP gap can widen before it narrows."
+    ],
+    [
+     682.766,
+     685.838,
+     "Nothing says a cheap currency is at its turning point."
+    ]
+   ],
+   "end": 685.838
+  },
+  {
+   "start": 686.588,
+   "sents": [
+    [
+     686.588,
+     689.66,
+     "Now picture a typical trade, held for three months."
+    ],
+    [
+     689.94,
+     695.956,
+     "With a three-to-five-year half-life, a 20% gap is still about 19% when that trade ends."
+    ]
+   ],
+   "end": 695.956
+  },
+  {
+   "start": 696.706,
+   "sents": [
+    [
+     696.706,
+     702.103,
+     "So suppose an analyst says a currency is 20% undervalued on PPP."
+    ],
+    [
+     702.383,
+     706.671,
+     "On a horizon of days to a few months, that tells a trader almost nothing."
+    ],
+    [
+     706.951,
+     710.407,
+     "Gaps of 20 or 30% have lasted for years."
+    ]
+   ],
+   "end": 710.407
+  },
+  {
+   "start": 711.157,
+   "sents": [
+    [
+     711.157,
+     716.299,
+     "Being right on a three-to-five-year clock is cold comfort to a position built for a few weeks."
+    ],
+    [
+     716.579,
+     720.141,
+     "The loss along the way can sink the book before the thesis pays."
+    ]
+   ],
+   "end": 720.141
+  },
+  {
+   "start": 721.441,
+   "sents": [
+    [
+     721.441,
+     723.468,
+     "So is PPP useless?"
+    ],
+    [
+     723.748,
+     724.601,
+     "No."
+    ],
+    [
+     724.881,
+     728.252,
+     "Its usefulness depends on the horizon of the decision."
+    ]
+   ],
+   "end": 728.252
+  },
+  {
+   "start": 729.002,
+   "sents": [
+    [
+     729.002,
+     733.951,
+     "Picture a company treasurer deciding whether to hedge a five-year foreign-currency debt."
+    ],
+    [
+     734.231,
+     736.578,
+     "They're not timing a three-week entry."
+    ],
+    [
+     736.858,
+     741.359,
+     "They want a view on where the currency is likely to sit, on average, for years."
+    ]
+   ],
+   "end": 741.359
+  },
+  {
+   "start": 742.109,
+   "sents": [
+    [
+     742.109,
+     746.355,
+     "A pension fund setting a long-run currency hedge ratio is the same."
+    ],
+    [
+     746.635,
+     751.691,
+     "For these people, a slow multi-year tendency is exactly the information they need."
+    ]
+   ],
+   "end": 751.691
+  },
+  {
+   "start": 752.441,
+   "sents": [
+    [
+     752.441,
+     754.126,
+     "A self-test question."
+    ],
+    [
+     754.406,
+     759.377,
+     "A trader shorts a currency purely because it looks PPP-rich, that is, expensive."
+    ],
+    [
+     759.657,
+     763.71,
+     "What's the realistic risk, and why might the same reading suit someone else?"
+    ],
+    [
+     763.99,
+     765.611,
+     "Pause and decide."
+    ]
+   ],
+   "end": 765.611,
+   "ask": {
+    "q": "A trader shorts a currency only because it looks PPP-rich. What's the realistic risk, and who could still use that reading?",
+    "at": 765.611,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 774.361,
+   "sents": [
+    [
+     774.361,
+     776.025,
+     "The risk is timing."
+    ],
+    [
+     776.305,
+     782.449,
+     "The gap can last or widen for years, so the trader loses money on a thesis that may be right in the end."
+    ],
+    [
+     782.729,
+     788.169,
+     "The same reading suits the treasurer or the allocator, whose horizon matches the slow clock."
+    ]
+   ],
+   "end": 788.169
+  },
+  {
+   "start": 789.469,
+   "sents": [
+    [
+     789.469,
+     791.923,
+     "A few mistakes come up again and again."
+    ],
+    [
+     792.203,
+     798.389,
+     "The first, and most common: treating undervalued on PPP as a buy signal on a trading horizon."
+    ]
+   ],
+   "end": 798.389
+  },
+  {
+   "start": 799.139,
+   "sents": [
+    [
+     799.139,
+     802.51,
+     "Second: mixing up absolute and relative PPP."
+    ],
+    [
+     802.79,
+     808.614,
+     "Quoting a Big Mac gap as if it were a precise, levels-based fact claims more than one burger can show."
+    ]
+   ],
+   "end": 808.614
+  },
+  {
+   "start": 809.364,
+   "sents": [
+    [
+     809.364,
+     811.604,
+     "Third: forgetting a gap can widen."
+    ],
+    [
+     811.884,
+     815.127,
+     "Long-run reversion is about the average tendency."
+    ],
+    [
+     815.407,
+     818.457,
+     "It doesn't mean today's gap is near its turning point."
+    ]
+   ],
+   "end": 818.457
+  },
+  {
+   "start": 819.207,
+   "sents": [
+    [
+     819.207,
+     821.319,
+     "Fourth: not checking the horizon."
+    ],
+    [
+     821.599,
+     824.266,
+     "The reading isn't wrong for a hedge decision."
+    ],
+    [
+     824.546,
+     827.447,
+     "The mistake is using it at the wrong horizon."
+    ]
+   ],
+   "end": 827.447
+  },
+  {
+   "start": 828.747,
+   "sents": [
+    [
+     828.747,
+     832.353,
+     "One more pitfall has a name: the Balassa-Samuelson effect."
+    ],
+    [
+     832.633,
+     836.43,
+     "It's about non-tradeable things like rent, haircuts and healthcare."
+    ]
+   ],
+   "end": 836.43
+  },
+  {
+   "start": 837.18,
+   "sents": [
+    [
+     837.18,
+     842.428,
+     "In richer, more productive countries, workers who make exportable goods earn high wages."
+    ]
+   ],
+   "end": 842.428
+  },
+  {
+   "start": 843.178,
+   "sents": [
+    [
+     843.178,
+     848.511,
+     "Those high wages pull up wages, and so prices, in the services you can't trade too."
+    ],
+    [
+     848.791,
+     852.866,
+     "So haircuts and restaurant meals cost more there, even in the long run."
+    ]
+   ],
+   "end": 852.866
+  },
+  {
+   "start": 853.616,
+   "sents": [
+    [
+     853.616,
+     856.283,
+     "That's not a currency bubble waiting to pop."
+    ],
+    [
+     856.563,
+     865.288,
+     "A currency that looks expensive on a simple PPP check may partly reflect genuinely higher local wages, not a mispricing that will revert."
+    ]
+   ],
+   "end": 865.288
+  },
+  {
+   "start": 866.588,
+   "sents": [
+    [
+     866.588,
+     868.167,
+     "Now a real case."
+    ],
+    [
+     868.447,
+     877.577,
+     "Japan from 2022 to 2024 was a real-world version of the 20% undervalued scenario, at a bigger scale."
+    ],
+    [
+     877.857,
+     881.185,
+     "The yen looked deeply cheap on every PPP measure."
+    ]
+   ],
+   "end": 881.185
+  },
+  {
+   "start": 881.935,
+   "sents": [
+    [
+     881.935,
+     884.005,
+     "Run relative PPP."
+    ],
+    [
+     884.285,
+     889.575,
+     "US inflation peaked at 9.1% in June 2022."
+    ],
+    [
+     889.855,
+     894.143,
+     "Japanese inflation rose too, but stayed well below the US rate."
+    ],
+    [
+     894.423,
+     898.413,
+     "With the US as domestic, the inflation gap was positive."
+    ]
+   ],
+   "end": 898.413
+  },
+  {
+   "start": 899.163,
+   "sents": [
+    [
+     899.163,
+     903.621,
+     "So relative PPP said the dollar should weaken, and the yen should gain."
+    ]
+   ],
+   "end": 903.621
+  },
+  {
+   "start": 904.371,
+   "sents": [
+    [
+     904.371,
+     906.099,
+     "The yen fell instead."
+    ],
+    [
+     906.379,
+     915.318,
+     "USD/JPY, the number of yen per dollar, went from around 115 at the start of 2022 to near 152 that October."
+    ],
+    [
+     915.598,
+     923.299,
+     "In 2024 it passed 160, the weakest yen against the dollar since the mid-1980s."
+    ]
+   ],
+   "end": 923.299
+  },
+  {
+   "start": 924.599,
+   "sents": [
+    [
+     924.599,
+     926.69,
+     "What overpowered the price gap?"
+    ],
+    [
+     926.97,
+     930.234,
+     "The interest-rate gap from the interest rate parity class."
+    ]
+   ],
+   "end": 930.234
+  },
+  {
+   "start": 930.984,
+   "sents": [
+    [
+     930.984,
+     941.331,
+     "The Fed raised its policy rate from near zero in March 2022 to 5.25–5.50% by July 2023."
+    ]
+   ],
+   "end": 941.331
+  },
+  {
+   "start": 942.081,
+   "sents": [
+    [
+     942.081,
+     952.79,
+     "The Bank of Japan kept its short rate at −0.1%, held down ten-year yields with yield-curve control, and didn't end negative rates until March 2024."
+    ]
+   ],
+   "end": 952.79
+  },
+  {
+   "start": 953.54,
+   "sents": [
+    [
+     953.54,
+     956.377,
+     "Holding dollars paid far more than holding yen."
+    ],
+    [
+     956.657,
+     959.836,
+     "Capital followed the yield, and investors sold yen."
+    ],
+    [
+     960.116,
+     964.959,
+     "Over two or three years, that money was far bigger and faster than any trade in goods."
+    ]
+   ],
+   "end": 964.959
+  },
+  {
+   "start": 966.259,
+   "sents": [
+    [
+     966.259,
+     968.392,
+     "So the real exchange rate sank."
+    ],
+    [
+     968.672,
+     976.757,
+     "The yen's real effective exchange rate, compiled by the BIS, fell to levels widely reported as the weakest in more than fifty years."
+    ]
+   ],
+   "end": 976.757
+  },
+  {
+   "start": 977.507,
+   "sents": [
+    [
+     977.507,
+     981.049,
+     "Foreign tourists poured into a Japan that had become cheap for them."
+    ],
+    [
+     981.329,
+     986.619,
+     "That is PPP's arbitrage really happening: people travelling to buy cheap services."
+    ],
+    [
+     986.899,
+     989.651,
+     "And it was nowhere near enough to turn the currency."
+    ]
+   ],
+   "end": 989.651
+  },
+  {
+   "start": 990.401,
+   "sents": [
+    [
+     990.401,
+     1000.385,
+     "Japan's Ministry of Finance bought yen in autumn 2022, its first yen-buying since 1998, and again in 2024."
+    ],
+    [
+     1000.665,
+     1002.223,
+     "That slowed the fall."
+    ],
+    [
+     1002.503,
+     1003.996,
+     "It didn't reverse it."
+    ]
+   ],
+   "end": 1003.996
+  },
+  {
+   "start": 1004.746,
+   "sents": [
+    [
+     1004.746,
+     1014.239,
+     "When the yen finally bounced hard in mid-2024, the trigger was a Bank of Japan hike and the carry-trade unwind from the interest rate parity class."
+    ],
+    [
+     1014.519,
+     1017.143,
+     "It wasn't PPP finally being right."
+    ],
+    [
+     1017.423,
+     1024.186,
+     "Anyone who bought the yen in 2022 because it was 20% cheap sat through a much cheaper yen first."
+    ]
+   ],
+   "end": 1024.186
+  },
+  {
+   "start": 1025.486,
+   "sents": [
+    [
+     1025.486,
+     1027.193,
+     "Let's put you in the seat."
+    ],
+    [
+     1027.473,
+     1030.417,
+     "It's early January 2022."
+    ],
+    [
+     1030.697,
+     1033.235,
+     "You trade on a horizon of a few months."
+    ],
+    [
+     1033.515,
+     1038.891,
+     "USD/JPY is around 115, and the yen looks cheap on every PPP measure."
+    ]
+   ],
+   "end": 1038.891
+  },
+  {
+   "start": 1039.641,
+   "sents": [
+    [
+     1039.641,
+     1045.017,
+     "US inflation is above Japan's, so relative PPP says the yen should gain."
+    ],
+    [
+     1045.297,
+     1047.431,
+     "The Fed hasn't started hiking."
+    ],
+    [
+     1047.711,
+     1053.215,
+     "The Bank of Japan holds its rate at −0.1% and caps ten-year yields."
+    ]
+   ],
+   "end": 1053.215
+  },
+  {
+   "start": 1053.965,
+   "sents": [
+    [
+     1053.965,
+     1055.33,
+     "Four choices."
+    ],
+    [
+     1055.61,
+     1057.701,
+     "Leveraged yen for three months."
+    ],
+    [
+     1057.981,
+     1060.263,
+     "Buying and adding as it gets cheaper."
+    ],
+    [
+     1060.543,
+     1062.975,
+     "No position on PPP alone."
+    ],
+    [
+     1063.255,
+     1065.453,
+     "Or a small multi-year position."
+    ],
+    [
+     1065.733,
+     1067.695,
+     "Which fits your few-month book?"
+    ],
+    [
+     1067.975,
+     1069.597,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1069.597,
+   "ask": {
+    "q": "Few-month horizon, yen 20% cheap on PPP, Fed about to hike, BoJ below zero. A, B, C or D?",
+    "at": 1069.597,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 1080.347,
+   "sents": [
+    [
+     1080.347,
+     1081.733,
+     "C fits best."
+    ],
+    [
+     1082.013,
+     1091.443,
+     "Over months, capital chasing a rate gap moves currencies far faster than goods, and a Fed about to hike against a Bank of Japan below zero points the other way."
+    ],
+    [
+     1091.723,
+     1093.728,
+     "A ignores the slow clock."
+    ],
+    [
+     1094.008,
+     1097.037,
+     "B turns a slow anchor into a fast drawdown."
+    ],
+    [
+     1097.317,
+     1101.157,
+     "D is defensible only if your horizon really is years."
+    ]
+   ],
+   "end": 1101.157
+  },
+  {
+   "start": 1102.457,
+   "sents": [
+    [
+     1102.457,
+     1104.655,
+     "So what has this desk tested?"
+    ],
+    [
+     1104.935,
+     1108.007,
+     "First, plainly: there is no PPP model here."
+    ],
+    [
+     1108.287,
+     1113.129,
+     "There's no CPI data pipeline and no real-exchange-rate calculation."
+    ],
+    [
+     1113.409,
+     1116.119,
+     "PPP itself hasn't been tested here."
+    ]
+   ],
+   "end": 1116.119
+  },
+  {
+   "start": 1116.869,
+   "sents": [
+    [
+     1116.869,
+     1123.119,
+     "But the same shape of claim has been tested: a currency far from fair value will drift back, so trade the gap."
+    ],
+    [
+     1123.399,
+     1129.458,
+     "The fair value here was an OLS macro model, a statistical fit, rather than PPP."
+    ],
+    [
+     1129.738,
+     1131.935,
+     "The ledger says: nothing found."
+    ]
+   ],
+   "end": 1131.935
+  },
+  {
+   "start": 1132.685,
+   "sents": [
+    [
+     1132.685,
+     1140.579,
+     "Across six instruments, only one, EURUSD, cleared both a real icEdge, a measure of predictive link, and a better-than-coin-flip hit rate."
+    ],
+    [
+     1140.859,
+     1142.907,
+     "The pool reads that as chance."
+    ],
+    [
+     1143.187,
+     1146.856,
+     "The mean icEdge was −0.030."
+    ],
+    [
+     1147.136,
+     1149.952,
+     "USDJPY's numbers contradicted each other."
+    ],
+    [
+     1150.232,
+     1156.931,
+     "A later check of the 2022 to 2024 window for EURUSD confirmed the null."
+    ]
+   ],
+   "end": 1156.931
+  },
+  {
+   "start": 1157.681,
+   "sents": [
+    [
+     1157.681,
+     1162.929,
+     "Second, reversion bands on four currency crosses that ought to revert: too small to tell."
+    ],
+    [
+     1163.209,
+     1167.262,
+     "Only 22 out-of-sample trades, against a floor of 30."
+    ],
+    [
+     1167.542,
+     1175.499,
+     "Of 68 closed trades, 46, or 68%, ended on the time stop, and only 4, about 6%, reached the target."
+    ],
+    [
+     1175.779,
+     1180.409,
+     "They mostly drift part of the way back, which is PPP's slow clock in miniature."
+    ]
+   ],
+   "end": 1180.409
+  },
+  {
+   "start": 1181.709,
+   "sents": [
+    [
+     1181.709,
+     1182.925,
+     "Let's recap."
+    ],
+    [
+     1183.205,
+     1186.362,
+     "PPP is the Law of One Price, scaled up."
+    ],
+    [
+     1186.642,
+     1189.33,
+     "The strict absolute version rarely holds."
+    ],
+    [
+     1189.61,
+     1196.373,
+     "Relative PPP is the useful one: the higher-inflation currency should weaken by roughly the inflation gap."
+    ]
+   ],
+   "end": 1196.373
+  },
+  {
+   "start": 1197.123,
+   "sents": [
+    [
+     1197.123,
+     1200.024,
+     "The real exchange rate is the cheap-o-meter."
+    ],
+    [
+     1200.304,
+     1206.768,
+     "It would be constant if PPP held, but it wanders for years, and closes with a half-life of three to five years."
+    ]
+   ],
+   "end": 1206.768
+  },
+  {
+   "start": 1207.518,
+   "sents": [
+    [
+     1207.518,
+     1209.353,
+     "And cheap can get cheaper."
+    ],
+    [
+     1209.633,
+     1217.163,
+     "The yen showed it in 2022 to 2024, and fair-value reversion found nothing on this desk's data."
+    ],
+    [
+     1217.443,
+     1220.921,
+     "PPP is a long-run anchor, not a timing signal."
+    ]
+   ],
+   "end": 1220.921
+  },
+  {
+   "start": 1221.671,
+   "sents": [
+    [
+     1221.671,
+     1226.663,
+     "The full lesson has the practice rounds, the formula builder and the yen story in detail."
+    ],
+    [
+     1226.943,
+     1228.372,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1228.372
+  }
+ ]
+}

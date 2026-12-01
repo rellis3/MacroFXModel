@@ -1,0 +1,2002 @@
+{
+ "slug": "random-matrix-theory",
+ "hash": "689d72f9",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1148.481,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.883,
+     "Here's a puzzle from a trading desk."
+    ],
+    [
+     5.163,
+     9.899,
+     "A researcher runs a principal component analysis on thirty currency pairs."
+    ],
+    [
+     10.179,
+     15.768,
+     "That's the PCA from an earlier class: it splits a correlation matrix into ranked factors."
+    ]
+   ],
+   "end": 15.768
+  },
+  {
+   "start": 16.518,
+   "sents": [
+    [
+     16.518,
+     18.609,
+     "The first factor is the dollar."
+    ],
+    [
+     18.889,
+     20.723,
+     "Most pairs move with it."
+    ],
+    [
+     21.003,
+     23.734,
+     "The second factor looks like a euro factor."
+    ],
+    [
+     24.014,
+     26.062,
+     "Should the desk hedge it separately?"
+    ]
+   ],
+   "end": 26.062
+  },
+  {
+   "start": 26.812,
+   "sents": [
+    [
+     26.812,
+     29.287,
+     "Before answering, ask a harder question."
+    ],
+    [
+     29.567,
+     33.215,
+     "Would a pile of pure noise have shown you that second factor anyway?"
+    ]
+   ],
+   "end": 33.215
+  },
+  {
+   "start": 33.965,
+   "sents": [
+    [
+     33.965,
+     36.055,
+     "That's what this class is about."
+    ],
+    [
+     36.335,
+     44.314,
+     "Random Matrix Theory tells you exactly what noise looks like inside a correlation matrix, so you can check a factor before you believe it."
+    ]
+   ],
+   "end": 44.314
+  },
+  {
+   "start": 45.614,
+   "sents": [
+    [
+     45.614,
+     47.662,
+     "Start with something everyday."
+    ],
+    [
+     47.942,
+     50.182,
+     "Flip a fair coin twenty times."
+    ],
+    [
+     50.462,
+     52.617,
+     "A fair coin should give ten heads."
+    ],
+    [
+     52.897,
+     55.329,
+     "But you almost never get exactly ten."
+    ]
+   ],
+   "end": 55.329
+  },
+  {
+   "start": 56.079,
+   "sents": [
+    [
+     56.079,
+     58.916,
+     "Here are ten people, each flipping twenty times."
+    ],
+    [
+     59.196,
+     61.479,
+     "Thirteen, nine, eleven, twelve."
+    ],
+    [
+     61.759,
+     63.444,
+     "One person got six."
+    ],
+    [
+     63.724,
+     66.647,
+     "Only one person landed exactly on ten."
+    ]
+   ],
+   "end": 66.647
+  },
+  {
+   "start": 67.397,
+   "sents": [
+    [
+     67.397,
+     69.466,
+     "None of these coins is rigged."
+    ],
+    [
+     69.746,
+     73.607,
+     "This wobble is simply what no pattern looks like, in a small sample."
+    ],
+    [
+     73.887,
+     79.178,
+     "Statistics can even tell you how much wobble is normal before you'd suspect a rigged coin."
+    ]
+   ],
+   "end": 79.178
+  },
+  {
+   "start": 79.928,
+   "sents": [
+    [
+     79.928,
+     84.899,
+     "Random Matrix Theory does the same job for the factors of a correlation matrix."
+    ],
+    [
+     85.179,
+     87.291,
+     "It gives the normal wobble band."
+    ],
+    [
+     87.571,
+     89.085,
+     "Inside it, shrug."
+    ],
+    [
+     89.365,
+     92.8,
+     "Far outside it, that's like nineteen heads out of twenty."
+    ]
+   ],
+   "end": 92.8
+  },
+  {
+   "start": 94.1,
+   "sents": [
+    [
+     94.1,
+     97.855,
+     "A quick reminder from the linear algebra and PCA classes."
+    ],
+    [
+     98.135,
+     99.799,
+     "Take N instruments."
+    ],
+    [
+     100.079,
+     102.511,
+     "Here, N is thirty currency pairs."
+    ],
+    [
+     102.791,
+     104.988,
+     "Measure T days of returns."
+    ],
+    [
+     105.268,
+     108.361,
+     "Here, T is two hundred and fifty, about one year."
+    ]
+   ],
+   "end": 108.361
+  },
+  {
+   "start": 109.111,
+   "sents": [
+    [
+     109.111,
+     115.213,
+     "From those, build the correlation matrix: a thirty by thirty grid, one correlation for every pair."
+    ],
+    [
+     115.493,
+     120.399,
+     "Every diagonal entry is one, because each pair correlates perfectly with itself."
+    ]
+   ],
+   "end": 120.399
+  },
+  {
+   "start": 121.149,
+   "sents": [
+    [
+     121.149,
+     126.099,
+     "PCA turns that grid into thirty eigenvalues, ranked from biggest to smallest."
+    ],
+    [
+     126.379,
+     129.813,
+     "Each one says how much shared movement one factor explains."
+    ]
+   ],
+   "end": 129.813
+  },
+  {
+   "start": 130.563,
+   "sents": [
+    [
+     130.563,
+     135.79,
+     "And one fact we'll use: the eigenvalues of a correlation matrix always add up to N."
+    ],
+    [
+     136.07,
+     139.803,
+     "Thirty of them, summing to thirty, so they average exactly one."
+    ]
+   ],
+   "end": 139.803
+  },
+  {
+   "start": 141.103,
+   "sents": [
+    [
+     141.103,
+     144.645,
+     "Now imagine the thirty pairs had nothing to do with each other."
+    ],
+    [
+     144.925,
+     146.61,
+     "Truly independent."
+    ],
+    [
+     146.89,
+     149.919,
+     "And imagine infinite history to measure them with."
+    ]
+   ],
+   "end": 149.919
+  },
+  {
+   "start": 150.669,
+   "sents": [
+    [
+     150.669,
+     153.635,
+     "Then every correlation would be exactly zero."
+    ],
+    [
+     153.915,
+     158.8,
+     "The matrix would be the identity: ones on the diagonal, zeros everywhere else."
+    ],
+    [
+     159.08,
+     161.832,
+     "And every eigenvalue would be exactly one."
+    ],
+    [
+     162.112,
+     163.947,
+     "A perfectly flat line."
+    ]
+   ],
+   "end": 163.947
+  },
+  {
+   "start": 164.697,
+   "sents": [
+    [
+     164.697,
+     166.937,
+     "But nobody has infinite data."
+    ],
+    [
+     167.217,
+     169.777,
+     "A year is two hundred and fifty days."
+    ],
+    [
+     170.057,
+     174.323,
+     "A decade is a few thousand, if the instrument even existed that long."
+    ]
+   ],
+   "end": 174.323
+  },
+  {
+   "start": 175.073,
+   "sents": [
+    [
+     175.073,
+     177.356,
+     "So the flat line is only a limit."
+    ],
+    [
+     177.636,
+     180.025,
+     "It's never what you actually observe."
+    ],
+    [
+     180.305,
+     185.511,
+     "And the gap between that ideal and your finite sample is exactly where the trouble starts."
+    ]
+   ],
+   "end": 185.511
+  },
+  {
+   "start": 186.811,
+   "sents": [
+    [
+     186.811,
+     188.987,
+     "Let's do the experiment for real."
+    ],
+    [
+     189.267,
+     194.749,
+     "We made thirty completely random series on a computer, with no shared driver of any kind."
+    ],
+    [
+     195.029,
+     199.424,
+     "Two hundred and fifty days each, like one year of a thirty-pair basket."
+    ]
+   ],
+   "end": 199.424
+  },
+  {
+   "start": 200.174,
+   "sents": [
+    [
+     200.174,
+     203.971,
+     "The true correlation between any two of them is exactly zero."
+    ],
+    [
+     204.251,
+     205.83,
+     "That's how we built them."
+    ],
+    [
+     206.11,
+     210.803,
+     "But the measured correlations, over those two hundred and fifty days, are not zero."
+    ]
+   ],
+   "end": 210.803
+  },
+  {
+   "start": 211.553,
+   "sents": [
+    [
+     211.553,
+     214.519,
+     "Some pairs come out at plus 0.06."
+    ],
+    [
+     214.799,
+     218.767,
+     "Others at minus 0.11, or plus 0.03."
+    ],
+    [
+     219.047,
+     220.241,
+     "Pure chance."
+    ],
+    [
+     220.521,
+     225.428,
+     "Two unrelated series happen to drift together on some days, and apart on others."
+    ]
+   ],
+   "end": 225.428
+  },
+  {
+   "start": 226.178,
+   "sents": [
+    [
+     226.178,
+     228.247,
+     "Here's a picture from the lesson."
+    ],
+    [
+     228.527,
+     233.093,
+     "Ask thirty people who've never met whether they wore the same colour shirt this month."
+    ],
+    [
+     233.373,
+     237.298,
+     "With only a month of data, some pairs look matched, purely by luck."
+    ]
+   ],
+   "end": 237.298
+  },
+  {
+   "start": 238.598,
+   "sents": [
+    [
+     238.598,
+     245.105,
+     "Now feed those coincidental correlations into the thirty by thirty matrix, and work out its eigenvalues."
+    ],
+    [
+     245.385,
+     246.963,
+     "Pause and predict."
+    ],
+    [
+     247.243,
+     249.099,
+     "Will they all come out at one?"
+    ]
+   ],
+   "end": 249.099,
+   "ask": {
+    "q": "Thirty truly random series, 250 days. Will the eigenvalues of their correlation matrix all equal 1?",
+    "at": 249.099,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 255.849,
+   "sents": [
+    [
+     255.849,
+     256.703,
+     "No."
+    ],
+    [
+     256.983,
+     258.263,
+     "They spread out."
+    ],
+    [
+     258.543,
+     263.044,
+     "The biggest comes out near 1.7, the smallest near 0.5."
+    ],
+    [
+     263.324,
+     268.764,
+     "Some well above one, some well below, even though there is no real structure anywhere in this data."
+    ]
+   ],
+   "end": 268.764
+  },
+  {
+   "start": 269.514,
+   "sents": [
+    [
+     269.514,
+     270.367,
+     "Why?"
+    ],
+    [
+     270.647,
+     274.466,
+     "Because the flat line at one only happens with infinite data."
+    ],
+    [
+     274.746,
+     280.357,
+     "With a finite sample, every correlation drifts away from zero by chance, like coin flips."
+    ],
+    [
+     280.637,
+     284.434,
+     "Eigenvalues built from those drifting numbers have to spread too."
+    ]
+   ],
+   "end": 284.434
+  },
+  {
+   "start": 285.184,
+   "sents": [
+    [
+     285.184,
+     287.189,
+     "This spread looks like structure."
+    ],
+    [
+     287.469,
+     290.285,
+     "A big first eigenvalue looks like a factor."
+    ],
+    [
+     290.565,
+     291.952,
+     "But it isn't one."
+    ],
+    [
+     292.232,
+     294.685,
+     "It's the footprint noise always leaves."
+    ],
+    [
+     294.965,
+     298.208,
+     "And the good news: that footprint can be worked out in advance."
+    ]
+   ],
+   "end": 298.208
+  },
+  {
+   "start": 299.508,
+   "sents": [
+    [
+     299.508,
+     308.532,
+     "In 1967, two mathematicians, Vladimir Marchenko and Leonid Pastur, proved something remarkable about this exact experiment."
+    ],
+    [
+     308.812,
+     310.924,
+     "The spread isn't just some spread."
+    ],
+    [
+     311.204,
+     313.529,
+     "It follows a precise, known shape."
+    ]
+   ],
+   "end": 313.529
+  },
+  {
+   "start": 314.279,
+   "sents": [
+    [
+     314.279,
+     316.519,
+     "It depends on one number only."
+    ],
+    [
+     316.799,
+     318.037,
+     "Call it q."
+    ],
+    [
+     318.317,
+     322.285,
+     "It's N, the number of instruments, divided by T, the number of days."
+    ],
+    [
+     322.565,
+     324.698,
+     "Instruments relative to history."
+    ]
+   ],
+   "end": 324.698
+  },
+  {
+   "start": 325.448,
+   "sents": [
+    [
+     325.448,
+     328.883,
+     "For pure noise, the eigenvalues land inside a band."
+    ],
+    [
+     329.163,
+     332.683,
+     "The ceiling is one plus the square root of q, all squared."
+    ]
+   ],
+   "end": 332.683
+  },
+  {
+   "start": 333.433,
+   "sents": [
+    [
+     333.433,
+     338.531,
+     "The floor is the same, with a minus sign: one minus the square root of q, all squared."
+    ]
+   ],
+   "end": 338.531
+  },
+  {
+   "start": 339.281,
+   "sents": [
+    [
+     339.281,
+     342.311,
+     "Between the floor and the ceiling is the noise band."
+    ],
+    [
+     342.591,
+     345.769,
+     "Strictly, the theorem is about very large N and T."
+    ],
+    [
+     346.049,
+     350.167,
+     "In that limit, no pure-noise eigenvalue falls outside the band at all."
+    ]
+   ],
+   "end": 350.167
+  },
+  {
+   "start": 351.467,
+   "sents": [
+    [
+     351.467,
+     354.773,
+     "Inside the band, the eigenvalues aren't spread evenly."
+    ],
+    [
+     355.053,
+     360.536,
+     "We ran our noise experiment two hundred times, and stacked up all six thousand eigenvalues."
+    ]
+   ],
+   "end": 360.536
+  },
+  {
+   "start": 361.286,
+   "sents": [
+    [
+     361.286,
+     362.715,
+     "They form a hump."
+    ],
+    [
+     362.995,
+     366.942,
+     "Most pile up in the middle, and they taper away towards both edges."
+    ]
+   ],
+   "end": 366.942
+  },
+  {
+   "start": 367.692,
+   "sents": [
+    [
+     367.692,
+     371.212,
+     "This curve is what Marchenko and Pastur's formula predicts."
+    ],
+    [
+     371.492,
+     376.356,
+     "It fits the hump, and it drops to zero at 0.43 and 1.81."
+    ],
+    [
+     376.636,
+     380.967,
+     "Those edges are the band for thirty pairs over two hundred and fifty days."
+    ]
+   ],
+   "end": 380.967
+  },
+  {
+   "start": 381.717,
+   "sents": [
+    [
+     381.717,
+     387.199,
+     "A handful of the stacked eigenvalues do poke just past the edges, roughly one in 200."
+    ],
+    [
+     387.479,
+     390.082,
+     "That's because thirty is not infinity."
+    ],
+    [
+     390.362,
+     393.029,
+     "Hold that thought: it comes back as a pitfall."
+    ]
+   ],
+   "end": 393.029
+  },
+  {
+   "start": 394.329,
+   "sents": [
+    [
+     394.329,
+     396.931,
+     "Here's a self-test question from the lesson."
+    ],
+    [
+     397.211,
+     401.307,
+     "Make q smaller, by using more days of history for the same instruments."
+    ],
+    [
+     401.587,
+     404.19,
+     "What happens to the width of the noise band?"
+    ],
+    [
+     404.47,
+     406.091,
+     "Pause and decide."
+    ]
+   ],
+   "end": 406.091,
+   "ask": {
+    "q": "If q = N/T gets smaller (more history per instrument), does the noise band get wider or narrower?",
+    "at": 406.091,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 413.841,
+   "sents": [
+    [
+     413.841,
+     415.271,
+     "It gets narrower."
+    ],
+    [
+     415.551,
+     420.948,
+     "As q shrinks, the square root of q heads to zero, so both edges squeeze in towards one."
+    ],
+    [
+     421.228,
+     426.604,
+     "More data per pair means each correlation is measured more tightly, so noise wobbles less."
+    ]
+   ],
+   "end": 426.604
+  },
+  {
+   "start": 427.354,
+   "sents": [
+    [
+     427.354,
+     429.466,
+     "A bigger q does the opposite."
+    ],
+    [
+     429.746,
+     432.903,
+     "More instruments relative to history widens the band."
+    ],
+    [
+     433.183,
+     436.362,
+     "Then noise alone can make a much bigger eigenvalue."
+    ]
+   ],
+   "end": 436.362
+  },
+  {
+   "start": 437.112,
+   "sents": [
+    [
+     437.112,
+     439.587,
+     "And notice: only the ratio counts."
+    ],
+    [
+     439.867,
+     446.651,
+     "A hundred instruments over a hundred thousand days, and three instruments over three thousand days, both have the same q."
+    ],
+    [
+     446.931,
+     448.829,
+     "So they get the same band."
+    ]
+   ],
+   "end": 448.829
+  },
+  {
+   "start": 450.129,
+   "sents": [
+    [
+     450.129,
+     453.863,
+     "Push q all the way to one, nearly as many instruments as days."
+    ],
+    [
+     454.143,
+     456.02,
+     "The floor falls to zero."
+    ]
+   ],
+   "end": 456.02
+  },
+  {
+   "start": 456.77,
+   "sents": [
+    [
+     456.77,
+     461.25,
+     "Go past one, with more instruments than days of data, and something worse happens."
+    ],
+    [
+     461.53,
+     463.002,
+     "The matrix breaks."
+    ],
+    [
+     463.282,
+     466.055,
+     "It becomes what mathematicians call singular."
+    ]
+   ],
+   "end": 466.055
+  },
+  {
+   "start": 466.805,
+   "sents": [
+    [
+     466.805,
+     471.563,
+     "A share of its eigenvalues, one minus one over q, sits at exactly zero."
+    ],
+    [
+     471.843,
+     474.915,
+     "Those are directions the data simply cannot see."
+    ],
+    [
+     475.195,
+     477.989,
+     "That's a separate failure, beyond a wide band."
+    ]
+   ],
+   "end": 477.989
+  },
+  {
+   "start": 478.739,
+   "sents": [
+    [
+     478.739,
+     483.177,
+     "So a wide basket over a short window doesn't just have a wide noise band."
+    ],
+    [
+     483.457,
+     486.294,
+     "Some of its directions can't be recovered at all."
+    ]
+   ],
+   "end": 486.294
+  },
+  {
+   "start": 487.594,
+   "sents": [
+    [
+     487.594,
+     489.834,
+     "Now the lesson's worked example."
+    ],
+    [
+     490.114,
+     493.122,
+     "Thirty FX pairs, two hundred and fifty days."
+    ],
+    [
+     493.402,
+     495.429,
+     "Before the arithmetic, guess."
+    ],
+    [
+     495.709,
+     498.013,
+     "Where's the ceiling of the noise band?"
+    ],
+    [
+     498.293,
+     499.999,
+     "Pause and make a guess."
+    ]
+   ],
+   "end": 499.999,
+   "ask": {
+    "q": "30 pairs, 250 days. Guess the ceiling of the noise band, λmax. Closer to 1, or closer to 2?",
+    "at": 499.999,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 507.749,
+   "sents": [
+    [
+     507.749,
+     512.315,
+     "Step one: q is thirty over two hundred and fifty, which is 0.12."
+    ]
+   ],
+   "end": 512.315
+  },
+  {
+   "start": 513.065,
+   "sents": [
+    [
+     513.065,
+     517.779,
+     "Step two: the square root of 0.12 is about 0.3464."
+    ]
+   ],
+   "end": 517.779
+  },
+  {
+   "start": 518.529,
+   "sents": [
+    [
+     518.529,
+     524.204,
+     "Step three, the floor: one minus 0.3464 is 0.6536."
+    ],
+    [
+     524.484,
+     527.535,
+     "Squared, that's about 0.4272."
+    ]
+   ],
+   "end": 527.535
+  },
+  {
+   "start": 528.285,
+   "sents": [
+    [
+     528.285,
+     533.917,
+     "Step four, the ceiling: one plus 0.3464 is 1.3464."
+    ],
+    [
+     534.197,
+     537.141,
+     "Squared, that's about 1.8128."
+    ],
+    [
+     537.421,
+     539.789,
+     "Most people guess much closer to one."
+    ],
+    [
+     540.069,
+     543.61,
+     "But noise alone reaches nearly twice the no-structure level."
+    ]
+   ],
+   "end": 543.61
+  },
+  {
+   "start": 544.36,
+   "sents": [
+    [
+     544.36,
+     547.496,
+     "And if you had four years of data, T of a thousand?"
+    ],
+    [
+     547.776,
+     552.533,
+     "Then q is 0.03, and the ceiling drops to about 1.38."
+    ],
+    [
+     552.813,
+     554.925,
+     "More history, a tighter band."
+    ]
+   ],
+   "end": 554.925
+  },
+  {
+   "start": 556.225,
+   "sents": [
+    [
+     556.225,
+     559.724,
+     "Now put the basket's real eigenvalues next to that band."
+    ],
+    [
+     560.004,
+     565.529,
+     "Here's the number line, with the noise band shaded from 0.43 to 1.81."
+    ]
+   ],
+   "end": 565.529
+  },
+  {
+   "start": 566.279,
+   "sents": [
+    [
+     566.279,
+     568.967,
+     "The biggest eigenvalue is 8.2."
+    ],
+    [
+     569.247,
+     571.743,
+     "That's miles above 1.81."
+    ],
+    [
+     572.023,
+     577.378,
+     "An easy call: a real common factor, almost certainly the dollar factor from the PCA class."
+    ]
+   ],
+   "end": 577.378
+  },
+  {
+   "start": 578.128,
+   "sents": [
+    [
+     578.128,
+     584.059,
+     "The next few, lambda two to lambda four, all come back somewhere between 0.5 and 1.7."
+    ],
+    [
+     584.339,
+     586.344,
+     "Squarely inside the band."
+    ]
+   ],
+   "end": 586.344
+  },
+  {
+   "start": 587.094,
+   "sents": [
+    [
+     587.094,
+     588.822,
+     "So the rule is simple."
+    ],
+    [
+     589.102,
+     591.875,
+     "Above the ceiling: a candidate real factor."
+    ],
+    [
+     592.155,
+     595.697,
+     "Inside the band: this sample can't tell it apart from noise."
+    ],
+    [
+     595.977,
+     600.073,
+     "Treating the second or third factor as real here would be fitting noise."
+    ]
+   ],
+   "end": 600.073
+  },
+  {
+   "start": 601.373,
+   "sents": [
+    [
+     601.373,
+     604.125,
+     "Another question from the lesson's self-test."
+    ],
+    [
+     604.405,
+     607.413,
+     "The second eigenvalue landed inside the band."
+    ],
+    [
+     607.693,
+     610.445,
+     "Does that prove there's no real second factor?"
+    ],
+    [
+     610.725,
+     612.346,
+     "Pause and decide."
+    ]
+   ],
+   "end": 612.346,
+   "ask": {
+    "q": "λ₂ sits inside the noise band. Does that prove there is no real second factor?",
+    "at": 612.346,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 620.096,
+   "sents": [
+    [
+     620.096,
+     620.949,
+     "No."
+    ],
+    [
+     621.229,
+     622.979,
+     "It isn't proven fake."
+    ],
+    [
+     623.259,
+     624.688,
+     "It's unproven."
+    ],
+    [
+     624.968,
+     630.088,
+     "A real but modest factor can hide inside the band, when there's too little data to see it."
+    ]
+   ],
+   "end": 630.088
+  },
+  {
+   "start": 630.838,
+   "sents": [
+    [
+     630.838,
+     634.977,
+     "Think of it as a question of power: how much this sample is able to see."
+    ],
+    [
+     635.257,
+     640.547,
+     "The claim it does support is narrower: calling that factor confirmed right now isn't justified."
+    ]
+   ],
+   "end": 640.547
+  },
+  {
+   "start": 641.297,
+   "sents": [
+    [
+     641.297,
+     643.644,
+     "And the honest fix is more history."
+    ],
+    [
+     643.924,
+     647.444,
+     "A bigger T shrinks q, narrows the band, and might reveal it."
+    ],
+    [
+     647.724,
+     650.284,
+     "Not a cleverer reading of the same sample."
+    ]
+   ],
+   "end": 650.284
+  },
+  {
+   "start": 651.584,
+   "sents": [
+    [
+     651.584,
+     652.693,
+     "Your turn."
+    ],
+    [
+     652.973,
+     655.405,
+     "Twenty pairs and four hundred days."
+    ],
+    [
+     655.685,
+     659.077,
+     "q is twenty over four hundred, 0.05."
+    ],
+    [
+     659.357,
+     662.344,
+     "Its square root is 0.2236."
+    ],
+    [
+     662.624,
+     665.184,
+     "The floor is 0.6028."
+    ],
+    [
+     665.464,
+     667.512,
+     "Pause and work out the ceiling."
+    ]
+   ],
+   "end": 667.512,
+   "ask": {
+    "q": "N = 20, T = 400, √q = 0.2236. What is λmax = (1 + √q)²?",
+    "at": 667.512,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 677.262,
+   "sents": [
+    [
+     677.262,
+     681.742,
+     "One plus 0.2236 is 1.2236."
+    ],
+    [
+     682.022,
+     684.817,
+     "Squared, about 1.4972."
+    ],
+    [
+     685.097,
+     688.958,
+     "So the band is roughly 0.60 to 1.50."
+    ]
+   ],
+   "end": 688.958
+  },
+  {
+   "start": 689.708,
+   "sents": [
+    [
+     689.708,
+     695.34,
+     "Round two from the lesson: twelve pairs, but only five years of monthly returns, so T is sixty."
+    ],
+    [
+     695.62,
+     697.433,
+     "q is 0.2."
+    ],
+    [
+     697.713,
+     700.743,
+     "The square root is 0.4472."
+    ],
+    [
+     701.023,
+     705.801,
+     "The band runs from about 0.31 all the way up to 2.09."
+    ]
+   ],
+   "end": 705.801
+  },
+  {
+   "start": 706.551,
+   "sents": [
+    [
+     706.551,
+     710.541,
+     "Fewer instruments, but far fewer data points, so a much wider band."
+    ],
+    [
+     710.821,
+     716.026,
+     "Round three, forty-five pairs over five hundred days, is in the full lesson for you to try."
+    ]
+   ],
+   "end": 716.026
+  },
+  {
+   "start": 717.326,
+   "sents": [
+    [
+     717.326,
+     721.038,
+     "This idea reached trading in 1999."
+    ],
+    [
+     721.318,
+     727.185,
+     "A portfolio optimiser takes a correlation matrix estimated from history, and inverts it."
+    ],
+    [
+     727.465,
+     733.353,
+     "With hundreds of assets and a few years of data, the matrix has more numbers than the data can pin down."
+    ]
+   ],
+   "end": 733.353
+  },
+  {
+   "start": 734.103,
+   "sents": [
+    [
+     734.103,
+     736.663,
+     "Two physics groups looked at this, separately."
+    ],
+    [
+     736.943,
+     739.78,
+     "Laloux, Cizeau, Bouchaud and Potters in Paris."
+    ],
+    [
+     740.06,
+     744.028,
+     "And Plerou, Gopikrishnan, Rosenow, Amaral and Stanley in Boston."
+    ]
+   ],
+   "end": 744.028
+  },
+  {
+   "start": 744.778,
+   "sents": [
+    [
+     744.778,
+     749.962,
+     "They compared large US stock correlation matrices with the Marchenko-Pastur band."
+    ],
+    [
+     750.242,
+     753.015,
+     "Almost every eigenvalue sat inside it."
+    ],
+    [
+     753.295,
+     757.455,
+     "Only a handful stood clear: one market mode, and a few sector modes."
+    ]
+   ],
+   "end": 757.455
+  },
+  {
+   "start": 758.205,
+   "sents": [
+    [
+     758.205,
+     762.259,
+     "Bouchaud and Potters worked at the hedge fund Capital Fund Management."
+    ],
+    [
+     762.539,
+     769.429,
+     "Their group went on to show that optimising with a cleaned matrix brings realised risk much closer to predicted risk."
+    ]
+   ],
+   "end": 769.429
+  },
+  {
+   "start": 770.729,
+   "sents": [
+    [
+     770.729,
+     773.097,
+     "Why does an optimiser care so much?"
+    ],
+    [
+     773.377,
+     775.596,
+     "Think back to the Markowitz class."
+    ],
+    [
+     775.876,
+     780.015,
+     "The optimiser hunts for the combination of assets with the lowest risk."
+    ]
+   ],
+   "end": 780.015
+  },
+  {
+   "start": 780.765,
+   "sents": [
+    [
+     780.765,
+     788.658,
+     "If noise makes some combination look unusually safe, an eigenvalue that's too small by chance, the optimiser piles weight into it."
+    ]
+   ],
+   "end": 788.658
+  },
+  {
+   "start": 789.408,
+   "sents": [
+    [
+     789.408,
+     790.88,
+     "It's being fooled."
+    ],
+    [
+     791.16,
+     796.109,
+     "That safety isn't real, so the risk you actually get comes out bigger than the risk it promised."
+    ],
+    [
+     796.389,
+     801.808,
+     "Markowitz optimisation is famously sensitive to exactly this estimation error."
+    ]
+   ],
+   "end": 801.808
+  },
+  {
+   "start": 802.558,
+   "sents": [
+    [
+     802.558,
+     809.833,
+     "So the noise band gives a first, principled cut between estimation error and real signal, before you optimise on top of it."
+    ]
+   ],
+   "end": 809.833
+  },
+  {
+   "start": 811.133,
+   "sents": [
+    [
+     811.133,
+     813.757,
+     "Practitioners use the band in two ways."
+    ],
+    [
+     814.037,
+     818.538,
+     "The first is a simple screen: count how many eigenvalues clear the ceiling."
+    ],
+    [
+     818.818,
+     822.018,
+     "That tells you how many factors are worth treating as real."
+    ]
+   ],
+   "end": 822.018
+  },
+  {
+   "start": 822.768,
+   "sents": [
+    [
+     822.768,
+     824.688,
+     "The second is called cleaning."
+    ],
+    [
+     824.968,
+     828.552,
+     "Keep the eigenvalues above the band exactly as they are."
+    ],
+    [
+     828.832,
+     832.096,
+     "Flatten all the rest to one shared value, their average."
+    ]
+   ],
+   "end": 832.096
+  },
+  {
+   "start": 832.846,
+   "sents": [
+    [
+     832.846,
+     835.662,
+     "Then rebuild the matrix from that tidier list."
+    ],
+    [
+     835.942,
+     839.803,
+     "It's still a valid correlation matrix with thirty eigenvalues."
+    ],
+    [
+     840.083,
+     843.113,
+     "It just stops pretending the noise carries information."
+    ]
+   ],
+   "end": 843.113
+  },
+  {
+   "start": 843.863,
+   "sents": [
+    [
+     843.863,
+     850.497,
+     "The lesson's picture: it's like smoothing the hiss out of an old radio recording, while leaving every real note untouched."
+    ],
+    [
+     850.777,
+     855.791,
+     "Ledoit-Wolf shrinkage, from another class, is the other standard way to clean a matrix."
+    ]
+   ],
+   "end": 855.791
+  },
+  {
+   "start": 856.541,
+   "sents": [
+    [
+     856.541,
+     858.098,
+     "One honest note."
+    ],
+    [
+     858.378,
+     860.725,
+     "The lesson teaches the screen in full."
+    ],
+    [
+     861.005,
+     865.591,
+     "Cleaning is a real, well-established extension, but it's mentioned there, not built."
+    ]
+   ],
+   "end": 865.591
+  },
+  {
+   "start": 866.891,
+   "sents": [
+    [
+     866.891,
+     868.449,
+     "Now the pitfalls."
+    ],
+    [
+     868.729,
+     870.649,
+     "Here's the lesson's question."
+    ],
+    [
+     870.929,
+     878.502,
+     "Why is an eigenvalue just barely above the ceiling a weaker signal than one far above it, even though both are technically outside?"
+    ],
+    [
+     878.782,
+     880.126,
+     "Pause and think."
+    ]
+   ],
+   "end": 880.126,
+   "ask": {
+    "q": "Against a ceiling of 1.81, why is an eigenvalue of 2.0 weaker evidence than one of 8.2?",
+    "at": 880.126,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 888.876,
+   "sents": [
+    [
+     888.876,
+     892.204,
+     "Because the band is a result about infinite N and T."
+    ],
+    [
+     892.484,
+     896.217,
+     "Thirty and two hundred and fifty are nowhere near infinity."
+    ],
+    [
+     896.497,
+     902.129,
+     "With real, finite samples, the largest noise eigenvalue doesn't stop exactly at the ceiling."
+    ],
+    [
+     902.409,
+     903.988,
+     "It wobbles around it."
+    ]
+   ],
+   "end": 903.988
+  },
+  {
+   "start": 904.738,
+   "sents": [
+    [
+     904.738,
+     908.535,
+     "That edge wobble has its own name, Tracy-Widom fluctuations."
+    ],
+    [
+     908.815,
+     914.106,
+     "So 2.0 against 1.81 could just be an unusually big noise draw."
+    ],
+    [
+     914.386,
+     917.586,
+     "But 8.2 is far beyond any plausible wobble."
+    ]
+   ],
+   "end": 917.586
+  },
+  {
+   "start": 918.886,
+   "sents": [
+    [
+     918.886,
+     920.251,
+     "Pitfall two."
+    ],
+    [
+     920.531,
+     926.462,
+     "The theorem assumes each series is independent and identically distributed, with a fixed variance."
+    ],
+    [
+     926.742,
+     928.555,
+     "Real returns aren't."
+    ],
+    [
+     928.835,
+     933.614,
+     "Their volatility changes over time, they have fat tails, and some autocorrelation."
+    ]
+   ],
+   "end": 933.614
+  },
+  {
+   "start": 934.364,
+   "sents": [
+    [
+     934.364,
+     937.585,
+     "Studies still find the band a good practical benchmark."
+    ],
+    [
+     937.865,
+     942.025,
+     "Just read it as the right order of magnitude, not an exact verdict."
+    ]
+   ],
+   "end": 942.025
+  },
+  {
+   "start": 942.775,
+   "sents": [
+    [
+     942.775,
+     946.061,
+     "Pitfall three: use the true number of independent days."
+    ],
+    [
+     946.341,
+     950.693,
+     "Rolling weekly returns, stepped forward one day at a time, give you more rows."
+    ],
+    [
+     950.973,
+     954.365,
+     "But they overlap, so they don't add independent information."
+    ]
+   ],
+   "end": 954.365
+  },
+  {
+   "start": 955.115,
+   "sents": [
+    [
+     955.115,
+     960.277,
+     "Plug the inflated row count into q and the band looks narrower than the data supports."
+    ],
+    [
+     960.557,
+     963.139,
+     "Then a noise factor can look significant."
+    ]
+   ],
+   "end": 963.139
+  },
+  {
+   "start": 963.889,
+   "sents": [
+    [
+     963.889,
+     965.19,
+     "Pitfall four."
+    ],
+    [
+     965.47,
+     969.523,
+     "Saying two of thirty eigenvalues are real is a useful statement."
+    ],
+    [
+     969.803,
+     973.771,
+     "It's not the same as building a cleaned matrix ready for an optimiser."
+    ],
+    [
+     974.051,
+     976.398,
+     "That's a separate, more involved job."
+    ]
+   ],
+   "end": 976.398
+  },
+  {
+   "start": 977.698,
+   "sents": [
+    [
+     977.698,
+     981.495,
+     "Let's put it together in the lesson's drill, an illustrative Monday."
+    ],
+    [
+     981.775,
+     985.146,
+     "Thirty FX pairs, the last two hundred and fifty days."
+    ],
+    [
+     985.426,
+     988.519,
+     "The first eigenvalue is 8.2, the dollar."
+    ],
+    [
+     988.799,
+     992.469,
+     "The second is 1.6, and it looks like a euro block."
+    ]
+   ],
+   "end": 992.469
+  },
+  {
+   "start": 993.219,
+   "sents": [
+    [
+     993.219,
+     996.781,
+     "A colleague wants to add a separate hedge for this euro factor."
+    ],
+    [
+     997.061,
+     998.299,
+     "What do you say?"
+    ],
+    [
+     998.579,
+     1000.2,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1000.2,
+   "ask": {
+    "q": "λ₂ = 1.6 with a band of 0.43 to 1.81. Should the book hedge the 'euro factor' separately?",
+    "at": 1000.2,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1008.95,
+   "sents": [
+    [
+     1008.95,
+     1011.041,
+     "Check it against the band first."
+    ],
+    [
+     1011.321,
+     1015.587,
+     "1.6 sits inside 0.43 to 1.81."
+    ],
+    [
+     1015.867,
+     1020.603,
+     "So it's exactly what thirty unrelated series over a year could throw up by chance."
+    ],
+    [
+     1020.883,
+     1023.721,
+     "Treat it as unproven, and don't hedge it for now."
+    ]
+   ],
+   "end": 1023.721
+  },
+  {
+   "start": 1024.471,
+   "sents": [
+    [
+     1024.471,
+     1026.412,
+     "Two tempting wrong turns."
+    ],
+    [
+     1026.692,
+     1031.151,
+     "Rebuilding with overlapping weekly returns adds rows, not information."
+    ],
+    [
+     1031.431,
+     1035.1,
+     "And deleting the factor from every report for good goes too far."
+    ],
+    [
+     1035.38,
+     1039.625,
+     "Inside the band is about this sample's power, not proof there's nothing there."
+    ]
+   ],
+   "end": 1039.625
+  },
+  {
+   "start": 1040.925,
+   "sents": [
+    [
+     1040.925,
+     1042.419,
+     "Now our own desk."
+    ],
+    [
+     1042.699,
+     1046.411,
+     "The lesson's page is a concept page with no desk-test box."
+    ],
+    [
+     1046.691,
+     1053.645,
+     "It says the Book stress tool turns the eigenvalues into an effective number of bets, but never checks them against the noise band."
+    ]
+   ],
+   "end": 1053.645
+  },
+  {
+   "start": 1054.395,
+   "sents": [
+    [
+     1054.395,
+     1056.593,
+     "That's still true of the tool today."
+    ],
+    [
+     1056.873,
+     1058.281,
+     "And it matters."
+    ],
+    [
+     1058.561,
+     1064.662,
+     "A basket could report a reassuring number of bets that's partly just noise eigenvalues adding up neatly."
+    ]
+   ],
+   "end": 1064.662
+  },
+  {
+   "start": 1065.412,
+   "sents": [
+    [
+     1065.412,
+     1067.652,
+     "One update to the lesson's box."
+    ],
+    [
+     1067.932,
+     1072.071,
+     "Our current evidence ledger shows two research studies did use the band."
+    ],
+    [
+     1072.351,
+     1075.529,
+     "One chose two currency factors by the noise band."
+    ],
+    [
+     1075.809,
+     1079.351,
+     "The other measured a portfolio of eleven traded instruments."
+    ]
+   ],
+   "end": 1079.351
+  },
+  {
+   "start": 1080.101,
+   "sents": [
+    [
+     1080.101,
+     1085.69,
+     "In that eleven-instrument study, two eigenvalues cleared a noise ceiling of 1.17."
+    ],
+    [
+     1085.97,
+     1092.178,
+     "One for the stock indices, 2.27, and one for euro dollar with dollar Swiss, 1.49."
+    ],
+    [
+     1092.458,
+     1095.615,
+     "About 5.5 effective bets out of 11."
+    ]
+   ],
+   "end": 1095.615
+  },
+  {
+   "start": 1096.365,
+   "sents": [
+    [
+     1096.365,
+     1099.565,
+     "That's a description of structure, not a trading result."
+    ],
+    [
+     1099.845,
+     1103.365,
+     "The sizing test in that study is still too small to tell."
+    ],
+    [
+     1103.645,
+     1105.523,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1105.523
+  },
+  {
+   "start": 1106.823,
+   "sents": [
+    [
+     1106.823,
+     1108.039,
+     "Let's recap."
+    ],
+    [
+     1108.319,
+     1114.185,
+     "Finite data always spreads eigenvalues away from one, even for truly independent series."
+    ],
+    [
+     1114.465,
+     1117.409,
+     "Like twenty coin flips rarely landing ten-ten."
+    ]
+   ],
+   "end": 1117.409
+  },
+  {
+   "start": 1118.159,
+   "sents": [
+    [
+     1118.159,
+     1124.047,
+     "The Marchenko-Pastur law gives the band: one minus root q squared, to one plus root q squared."
+    ],
+    [
+     1124.327,
+     1127.741,
+     "Only the ratio q, instruments over days, matters."
+    ]
+   ],
+   "end": 1127.741
+  },
+  {
+   "start": 1128.491,
+   "sents": [
+    [
+     1128.491,
+     1131.264,
+     "Above the ceiling: a candidate real factor."
+    ],
+    [
+     1131.544,
+     1133.72,
+     "Inside: unproven, not fake."
+    ],
+    [
+     1134.0,
+     1138.416,
+     "With thirty pairs and a year of data, only 8.2 clears the bar."
+    ]
+   ],
+   "end": 1138.416
+  },
+  {
+   "start": 1139.166,
+   "sents": [
+    [
+     1139.166,
+     1144.371,
+     "The full lesson has the noise band chart, all three practice rounds, and the full self-test."
+    ],
+    [
+     1144.651,
+     1146.081,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1146.081
+  }
+ ]
+}

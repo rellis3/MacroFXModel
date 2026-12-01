@@ -1,0 +1,2118 @@
+{
+ "slug": "regularized-regression-lasso-ridge",
+ "hash": "50dac127",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1216.875,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.989,
+     "Picture a child packing for a holiday."
+    ],
+    [
+     5.269,
+     8.256,
+     "They've been told, bring anything that might be useful."
+    ],
+    [
+     8.536,
+     10.157,
+     "So they bring everything."
+    ]
+   ],
+   "end": 10.157
+  },
+  {
+   "start": 10.907,
+   "sents": [
+    [
+     10.907,
+     12.785,
+     "The suitcase is a mess."
+    ],
+    [
+     13.065,
+     15.539,
+     "Half of what's in it will never be used."
+    ],
+    [
+     15.819,
+     19.083,
+     "That child is a plain regression, called least squares."
+    ]
+   ],
+   "end": 19.083
+  },
+  {
+   "start": 19.833,
+   "sents": [
+    [
+     19.833,
+     23.844,
+     "One parent says, fine, bring it all, but everything gets squeezed smaller."
+    ],
+    [
+     24.124,
+     25.895,
+     "That parent is Ridge."
+    ]
+   ],
+   "end": 25.895
+  },
+  {
+   "start": 26.645,
+   "sents": [
+    [
+     26.645,
+     28.522,
+     "Another parent says, no."
+    ],
+    [
+     28.802,
+     32.365,
+     "If it's not actually useful, it's not going in the bag at all."
+    ],
+    [
+     32.645,
+     34.501,
+     "That parent is LASSO."
+    ]
+   ],
+   "end": 34.501
+  },
+  {
+   "start": 35.251,
+   "sents": [
+    [
+     35.251,
+     37.619,
+     "This class is about those two parents."
+    ],
+    [
+     37.899,
+     41.739,
+     "How they work, why they behave so differently, and when to use each."
+    ]
+   ],
+   "end": 41.739
+  },
+  {
+   "start": 43.039,
+   "sents": [
+    [
+     43.039,
+     44.724,
+     "First, what goes wrong."
+    ],
+    [
+     45.004,
+     50.38,
+     "A regression takes some predictors, things you think might explain a target, and gives each one a weight."
+    ],
+    [
+     50.66,
+     52.708,
+     "The weights are called coefficients."
+    ]
+   ],
+   "end": 52.708
+  },
+  {
+   "start": 53.458,
+   "sents": [
+    [
+     53.458,
+     57.725,
+     "Plain least squares has one job: fit the data as closely as it can."
+    ],
+    [
+     58.005,
+     61.738,
+     "It does that job perfectly, even when the best fit is nonsense."
+    ]
+   ],
+   "end": 61.738
+  },
+  {
+   "start": 62.488,
+   "sents": [
+    [
+     62.488,
+     68.909,
+     "Hand it two predictors that are 95% the same signal, and it may give them huge weights that cancel out."
+    ],
+    [
+     69.189,
+     75.077,
+     "Hand it pure noise, and it gives the noise a little weight, because on this sample the noise happened to line up."
+    ]
+   ],
+   "end": 75.077
+  },
+  {
+   "start": 75.827,
+   "sents": [
+    [
+     75.827,
+     80.99,
+     "The result often looks great on the data it was fitted on, a high R², a tight fit."
+    ],
+    [
+     81.27,
+     83.617,
+     "Then it falls apart on new data."
+    ],
+    [
+     83.897,
+     87.395,
+     "It learned the noise of one sample, and noise doesn't repeat."
+    ]
+   ],
+   "end": 87.395
+  },
+  {
+   "start": 88.695,
+   "sents": [
+    [
+     88.695,
+     90.85,
+     "Here's the lesson's other picture."
+    ],
+    [
+     91.13,
+     94.309,
+     "A student writes an essay, told that longer is better."
+    ],
+    [
+     94.589,
+     98.151,
+     "They pad every sentence and say the same thing three ways."
+    ]
+   ],
+   "end": 98.151
+  },
+  {
+   "start": 98.901,
+   "sents": [
+    [
+     98.901,
+     103.083,
+     "An editor steps in with a rule: every sentence you keep costs something."
+    ],
+    [
+     103.363,
+     105.795,
+     "So only keep the ones earning their place."
+    ]
+   ],
+   "end": 105.795
+  },
+  {
+   "start": 106.545,
+   "sents": [
+    [
+     106.545,
+     110.705,
+     "A Ridge editor trims every sentence a little, but never deletes one."
+    ],
+    [
+     110.985,
+     115.187,
+     "A LASSO editor cuts the sentences that aren't pulling weight, entirely."
+    ]
+   ],
+   "end": 115.187
+  },
+  {
+   "start": 115.937,
+   "sents": [
+    [
+     115.937,
+     117.921,
+     "Both make the same trade."
+    ],
+    [
+     118.201,
+     122.596,
+     "The weights are no longer the pure least-squares answer, a small amount of bias."
+    ],
+    [
+     122.876,
+     127.335,
+     "In return, the weights swing far less if you refit on a slightly different sample."
+    ],
+    [
+     127.615,
+     129.684,
+     "That swing is called variance."
+    ]
+   ],
+   "end": 129.684
+  },
+  {
+   "start": 130.434,
+   "sents": [
+    [
+     130.434,
+     135.17,
+     "That bias for variance trade is the single idea under everything else today."
+    ]
+   ],
+   "end": 135.17
+  },
+  {
+   "start": 136.47,
+   "sents": [
+    [
+     136.47,
+     137.985,
+     "Let's write it down."
+    ],
+    [
+     138.265,
+     139.907,
+     "Call the target y."
+    ],
+    [
+     140.187,
+     145.222,
+     "Call the table of predictors X, one row per observation, one column per predictor."
+    ],
+    [
+     145.502,
+     147.977,
+     "And call the list of coefficients beta."
+    ]
+   ],
+   "end": 147.977
+  },
+  {
+   "start": 148.727,
+   "sents": [
+    [
+     148.727,
+     151.457,
+     "X times beta is the model's prediction."
+    ],
+    [
+     151.737,
+     156.111,
+     "So y minus X beta is the miss on each row, called the residual."
+    ]
+   ],
+   "end": 156.111
+  },
+  {
+   "start": 156.861,
+   "sents": [
+    [
+     156.861,
+     160.722,
+     "The double bars with a square mean: square every miss and add them up."
+    ],
+    [
+     161.002,
+     165.055,
+     "Argmin just means, pick the beta that makes this as small as possible."
+    ],
+    [
+     165.335,
+     168.599,
+     "The optimisation basics class covers that word."
+    ]
+   ],
+   "end": 168.599
+  },
+  {
+   "start": 169.349,
+   "sents": [
+    [
+     169.349,
+     172.208,
+     "Ridge and LASSO both keep this exact term."
+    ],
+    [
+     172.488,
+     176.648,
+     "They just add a second one that charges for the size of the coefficients."
+    ]
+   ],
+   "end": 176.648
+  },
+  {
+   "start": 177.948,
+   "sents": [
+    [
+     177.948,
+     182.065,
+     "Ridge came from Hoerl & Kennard, in 1970."
+    ],
+    [
+     182.345,
+     186.079,
+     "They wrote it for exactly our problem: predictors that overlap."
+    ]
+   ],
+   "end": 186.079
+  },
+  {
+   "start": 186.829,
+   "sents": [
+    [
+     186.829,
+     188.258,
+     "Keep the fit term."
+    ],
+    [
+     188.538,
+     191.994,
+     "Then add a penalty: the sum of every coefficient squared."
+    ],
+    [
+     192.274,
+     194.407,
+     "That's called the L2 penalty."
+    ]
+   ],
+   "end": 194.407
+  },
+  {
+   "start": 195.157,
+   "sents": [
+    [
+     195.157,
+     197.44,
+     "In front sits lambda, a dial."
+    ],
+    [
+     197.72,
+     201.539,
+     "At zero, there's no penalty, and you're back to plain least squares."
+    ],
+    [
+     201.819,
+     205.509,
+     "Turn it up, and every coefficient is pushed harder toward zero."
+    ]
+   ],
+   "end": 205.509
+  },
+  {
+   "start": 206.259,
+   "sents": [
+    [
+     206.259,
+     210.078,
+     "Squaring punishes one very big coefficient especially hard."
+    ],
+    [
+     210.358,
+     216.673,
+     "So the cheapest way to pay is to spread the credit across overlapping predictors, rather than pile it on one."
+    ],
+    [
+     216.953,
+     219.427,
+     "That calms the wild, cancelling weights."
+    ]
+   ],
+   "end": 219.427
+  },
+  {
+   "start": 220.727,
+   "sents": [
+    [
+     220.727,
+     224.759,
+     "For a single coefficient, on its own, Ridge has a tiny formula."
+    ],
+    [
+     225.039,
+     228.623,
+     "It just divides the least-squares answer by one plus lambda."
+    ]
+   ],
+   "end": 228.623
+  },
+  {
+   "start": 229.373,
+   "sents": [
+    [
+     229.373,
+     233.128,
+     "Take the lesson's number, 3.4, with lambda set to 1."
+    ],
+    [
+     233.408,
+     237.739,
+     "Ridge gives 3.4 divided by 2, which is 1.7."
+    ]
+   ],
+   "end": 237.739
+  },
+  {
+   "start": 238.489,
+   "sents": [
+    [
+     238.489,
+     240.451,
+     "Now turn the dial further."
+    ],
+    [
+     240.731,
+     243.953,
+     "The curve keeps falling, but it only creeps toward zero."
+    ],
+    [
+     244.233,
+     246.985,
+     "Dividing never gets you to zero exactly."
+    ]
+   ],
+   "end": 246.985
+  },
+  {
+   "start": 247.735,
+   "sents": [
+    [
+     247.735,
+     252.3,
+     "The lesson's picture: Ridge turns down the volume on every instrument in a band."
+    ],
+    [
+     252.58,
+     255.481,
+     "The loud ones get quieter, the quiet ones too."
+    ],
+    [
+     255.761,
+     257.639,
+     "But nobody gets muted."
+    ],
+    [
+     257.919,
+     259.199,
+     "Ridge shrinks."
+    ],
+    [
+     259.479,
+     261.036,
+     "It does not select."
+    ]
+   ],
+   "end": 261.036
+  },
+  {
+   "start": 262.336,
+   "sents": [
+    [
+     262.336,
+     266.304,
+     "LASSO came from Tibshirani, in 1996."
+    ],
+    [
+     266.584,
+     272.621,
+     "The name is short for least absolute shrinkage and selection operator, and that describes exactly what it does."
+    ]
+   ],
+   "end": 272.621
+  },
+  {
+   "start": 273.371,
+   "sents": [
+    [
+     273.371,
+     274.843,
+     "Same fit term."
+    ],
+    [
+     275.123,
+     276.382,
+     "Same dial."
+    ],
+    [
+     276.662,
+     282.273,
+     "The one change: instead of squaring each coefficient, add up their plain sizes, ignoring the sign."
+    ],
+    [
+     282.553,
+     284.601,
+     "That's the L1 penalty."
+    ]
+   ],
+   "end": 284.601
+  },
+  {
+   "start": 285.351,
+   "sents": [
+    [
+     285.351,
+     288.913,
+     "Squares to plain sizes sounds like a cosmetic change."
+    ],
+    [
+     289.193,
+     290.729,
+     "It's anything but."
+    ],
+    [
+     291.009,
+     296.492,
+     "LASSO's answers regularly land with some coefficients at exactly zero, not just small."
+    ]
+   ],
+   "end": 296.492
+  },
+  {
+   "start": 297.242,
+   "sents": [
+    [
+     297.242,
+     300.89,
+     "An exact zero means that predictor is removed from the model."
+    ],
+    [
+     301.17,
+     304.05,
+     "So LASSO picks features for you, automatically."
+    ]
+   ],
+   "end": 304.05
+  },
+  {
+   "start": 305.35,
+   "sents": [
+    [
+     305.35,
+     309.169,
+     "For a single coefficient, LASSO has its own tiny formula."
+    ],
+    [
+     309.449,
+     312.691,
+     "Instead of dividing, it subtracts lambda from the size."
+    ],
+    [
+     312.971,
+     314.678,
+     "And it stops at zero."
+    ]
+   ],
+   "end": 314.678
+  },
+  {
+   "start": 315.428,
+   "sents": [
+    [
+     315.428,
+     319.055,
+     "Same numbers as before: 3.4, and lambda of 1."
+    ],
+    [
+     319.335,
+     323.068,
+     "LASSO gives 3.4 minus 1, which is 2.4."
+    ]
+   ],
+   "end": 323.068
+  },
+  {
+   "start": 323.818,
+   "sents": [
+    [
+     323.818,
+     325.247,
+     "Here's a question."
+    ],
+    [
+     325.527,
+     328.045,
+     "Keep the coefficient at 3.4."
+    ],
+    [
+     328.325,
+     332.847,
+     "What is the smallest lambda that makes the LASSO coefficient exactly zero?"
+    ],
+    [
+     333.127,
+     334.749,
+     "Pause and decide."
+    ]
+   ],
+   "end": 334.749,
+   "ask": {
+    "q": "OLS coefficient 3.4: what is the smallest λ that makes LASSO give exactly zero?",
+    "at": 334.749,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 343.499,
+   "sents": [
+    [
+     343.499,
+     345.568,
+     "It's 3.4 itself."
+    ],
+    [
+     345.848,
+     351.267,
+     "3.4 minus 3.4 is zero, and any bigger lambda still stops at zero."
+    ],
+    [
+     351.547,
+     358.651,
+     "At that same lambda, Ridge gives 3.4 over 4.4, about 0.77, still clearly not zero."
+    ]
+   ],
+   "end": 358.651
+  },
+  {
+   "start": 359.401,
+   "sents": [
+    [
+     359.401,
+     361.086,
+     "Push lambda to 10."
+    ],
+    [
+     361.366,
+     363.243,
+     "LASSO stays at zero."
+    ],
+    [
+     363.523,
+     366.873,
+     "Ridge only creeps down to about 0.31."
+    ],
+    [
+     367.153,
+     370.182,
+     "That floor at zero is the whole feature selection."
+    ]
+   ],
+   "end": 370.182
+  },
+  {
+   "start": 371.482,
+   "sents": [
+    [
+     371.482,
+     373.829,
+     "Let's practise with the lesson's rounds."
+    ],
+    [
+     374.109,
+     376.562,
+     "Ridge divides by one plus lambda."
+    ],
+    [
+     376.842,
+     380.234,
+     "LASSO subtracts lambda from the size and stops at zero."
+    ]
+   ],
+   "end": 380.234
+  },
+  {
+   "start": 380.984,
+   "sents": [
+    [
+     380.984,
+     382.157,
+     "Round one."
+    ],
+    [
+     382.437,
+     386.405,
+     "A coefficient of 2.5, lambda of 0.5."
+    ],
+    [
+     386.685,
+     391.677,
+     "Ridge gives 2.5 over 1.5, which is 1.667."
+    ],
+    [
+     391.957,
+     396.416,
+     "LASSO gives 2.5 minus 0.5, which is 2.0."
+    ]
+   ],
+   "end": 396.416
+  },
+  {
+   "start": 397.166,
+   "sents": [
+    [
+     397.166,
+     402.499,
+     "Round two has a negative coefficient: minus 1.8, with lambda 0.6."
+    ],
+    [
+     402.779,
+     405.659,
+     "Both methods keep the sign, and shrink the size."
+    ],
+    [
+     405.939,
+     411.166,
+     "Ridge gives minus 1.8 over 1.6, minus 1.125."
+    ],
+    [
+     411.446,
+     413.793,
+     "LASSO gives minus 1.2."
+    ]
+   ],
+   "end": 413.793
+  },
+  {
+   "start": 414.543,
+   "sents": [
+    [
+     414.543,
+     416.548,
+     "Round three, on your own."
+    ],
+    [
+     416.828,
+     420.732,
+     "A coefficient of 0.9, and lambda of 1.2."
+    ],
+    [
+     421.012,
+     423.316,
+     "What do Ridge and LASSO each give?"
+    ],
+    [
+     423.596,
+     425.281,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 425.281,
+   "ask": {
+    "q": "OLS coefficient 0.9, λ = 1.2. What do Ridge and LASSO give?",
+    "at": 425.281,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 436.031,
+   "sents": [
+    [
+     436.031,
+     440.81,
+     "Ridge gives 0.9 over 2.2, about 0.409."
+    ],
+    [
+     441.09,
+     445.058,
+     "LASSO gives zero, because the penalty is bigger than the coefficient."
+    ],
+    [
+     445.338,
+     448.645,
+     "LASSO deletes it, while Ridge keeps almost half of it."
+    ]
+   ],
+   "end": 448.645
+  },
+  {
+   "start": 449.945,
+   "sents": [
+    [
+     449.945,
+     453.038,
+     "Now the real reason LASSO makes exact zeros."
+    ],
+    [
+     453.318,
+     455.025,
+     "It's pure geometry."
+    ],
+    [
+     455.305,
+     458.59,
+     "There's another way to write both methods: as a budget."
+    ]
+   ],
+   "end": 458.59
+  },
+  {
+   "start": 459.34,
+   "sents": [
+    [
+     459.34,
+     465.228,
+     "Fit the data as well as you can, but the coefficients must stay inside an allowed region around zero."
+    ],
+    [
+     465.508,
+     468.047,
+     "A bigger lambda means a smaller region."
+    ]
+   ],
+   "end": 468.047
+  },
+  {
+   "start": 468.797,
+   "sents": [
+    [
+     468.797,
+     472.125,
+     "With two coefficients, Ridge's region is a circle."
+    ],
+    [
+     472.405,
+     476.095,
+     "Beta one squared plus beta two squared stays below a limit."
+    ]
+   ],
+   "end": 476.095
+  },
+  {
+   "start": 476.845,
+   "sents": [
+    [
+     476.845,
+     480.451,
+     "LASSO's region is a diamond: a square turned on its point."
+    ],
+    [
+     480.731,
+     482.565,
+     "And look where its corners sit."
+    ],
+    [
+     482.845,
+     486.301,
+     "Exactly on the axes, where one coefficient is zero."
+    ]
+   ],
+   "end": 486.301
+  },
+  {
+   "start": 487.601,
+   "sents": [
+    [
+     487.601,
+     489.137,
+     "Now add the fit."
+    ],
+    [
+     489.417,
+     495.476,
+     "The least-squares miss forms a bowl, seen from above as rings of ellipses around the plain least-squares answer."
+    ],
+    [
+     495.756,
+     497.612,
+     "Further out, worse fit."
+    ]
+   ],
+   "end": 497.612
+  },
+  {
+   "start": 498.362,
+   "sents": [
+    [
+     498.362,
+     501.818,
+     "Grow the rings outward until one first touches the region."
+    ],
+    [
+     502.098,
+     505.085,
+     "That touching point is the regularized answer."
+    ]
+   ],
+   "end": 505.085
+  },
+  {
+   "start": 505.835,
+   "sents": [
+    [
+     505.835,
+     508.48,
+     "Here's the lesson's first self-test question."
+    ],
+    [
+     508.76,
+     514.499,
+     "Which shape is more likely to be touched exactly on an axis, the smooth circle or the pointed diamond?"
+    ],
+    [
+     514.779,
+     516.4,
+     "Pause and decide."
+    ]
+   ],
+   "end": 516.4,
+   "ask": {
+    "q": "Which is more likely to be touched exactly on an axis: the circle or the diamond?",
+    "at": 516.4,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 525.15,
+   "sents": [
+    [
+     525.15,
+     526.387,
+     "The diamond."
+    ],
+    [
+     526.667,
+     529.377,
+     "A circle is smooth, with no special points."
+    ],
+    [
+     529.657,
+     535.033,
+     "So a tilted ellipse touches it somewhere along the edge, where both coefficients are nonzero."
+    ]
+   ],
+   "end": 535.033
+  },
+  {
+   "start": 535.783,
+   "sents": [
+    [
+     535.783,
+     540.753,
+     "The diamond's corners stick out, and they catch the ellipse for a big range of shapes and tilts."
+    ],
+    [
+     541.033,
+     544.681,
+     "Here it touches the corner, so beta two is exactly zero."
+    ]
+   ],
+   "end": 544.681
+  },
+  {
+   "start": 545.431,
+   "sents": [
+    [
+     545.431,
+     550.765,
+     "The lesson's balloon picture: squeeze a balloon against a diamond, and it keeps catching on a corner."
+    ],
+    [
+     551.045,
+     556.037,
+     "Those corners sit where a number is zero, so that number gets deleted, not just shrunk."
+    ]
+   ],
+   "end": 556.037
+  },
+  {
+   "start": 557.337,
+   "sents": [
+    [
+     557.337,
+     559.299,
+     "LASSO has one weak spot."
+    ],
+    [
+     559.579,
+     568.07,
+     "When several predictors are strongly correlated, it tends to pick one of them almost at random and zero the rest, even if they were all useful together."
+    ]
+   ],
+   "end": 568.07
+  },
+  {
+   "start": 568.82,
+   "sents": [
+    [
+     568.82,
+     572.873,
+     "Zou & Hastie, in 2005, blended the two penalties."
+    ],
+    [
+     573.153,
+     575.009,
+     "This is Elastic Net."
+    ]
+   ],
+   "end": 575.009
+  },
+  {
+   "start": 575.759,
+   "sents": [
+    [
+     575.759,
+     578.661,
+     "Rho is a mixing weight between zero and one."
+    ],
+    [
+     578.941,
+     580.797,
+     "At one, it's pure LASSO."
+    ],
+    [
+     581.077,
+     582.89,
+     "At zero, pure Ridge."
+    ]
+   ],
+   "end": 582.89
+  },
+  {
+   "start": 583.64,
+   "sents": [
+    [
+     583.64,
+     589.549,
+     "The Ridge part keeps a correlated group together, shrunk, instead of one member surviving at full strength."
+    ],
+    [
+     589.829,
+     593.669,
+     "The LASSO part still zeroes the predictors that are genuinely useless."
+    ]
+   ],
+   "end": 593.669
+  },
+  {
+   "start": 594.969,
+   "sents": [
+    [
+     594.969,
+     597.209,
+     "Now the lesson's worked example."
+    ],
+    [
+     597.489,
+     600.305,
+     "We build a toy dataset where we know the truth."
+    ],
+    [
+     600.585,
+     604.084,
+     "The target is 2 times the first predictor, plus noise."
+    ]
+   ],
+   "end": 604.084
+  },
+  {
+   "start": 604.834,
+   "sents": [
+    [
+     604.834,
+     607.181,
+     "Predictor one is the real driver."
+    ],
+    [
+     607.461,
+     614.671,
+     "Predictor two is a near-duplicate of it, with a correlation of about 0.9, like a second proxy for the same thing."
+    ],
+    [
+     614.951,
+     617.17,
+     "Predictor three is pure noise."
+    ]
+   ],
+   "end": 617.17
+  },
+  {
+   "start": 617.92,
+   "sents": [
+    [
+     617.92,
+     621.632,
+     "All three are standardized first: same average, same spread."
+    ],
+    [
+     621.912,
+     624.216,
+     "We'll see why that matters later."
+    ]
+   ],
+   "end": 624.216
+  },
+  {
+   "start": 624.966,
+   "sents": [
+    [
+     624.966,
+     627.803,
+     "So the right answer is 2, 0 and 0."
+    ],
+    [
+     628.083,
+     631.155,
+     "Now let's see what each method finds on one sample."
+    ]
+   ],
+   "end": 631.155
+  },
+  {
+   "start": 632.455,
+   "sents": [
+    [
+     632.455,
+     637.255,
+     "Plain least squares gives 3.4, minus 1.3, and 0.4."
+    ]
+   ],
+   "end": 637.255
+  },
+  {
+   "start": 638.005,
+   "sents": [
+    [
+     638.005,
+     640.757,
+     "Here's the lesson's third self-test question."
+    ],
+    [
+     641.037,
+     644.707,
+     "Predictor two has no real negative link to the target at all."
+    ],
+    [
+     644.987,
+     647.632,
+     "So why did it get minus 1.3?"
+    ],
+    [
+     647.912,
+     649.256,
+     "Pause and think."
+    ]
+   ],
+   "end": 649.256,
+   "ask": {
+    "q": "x₂ has no true negative link to y. Why did least squares give it −1.3?",
+    "at": 649.256,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 658.006,
+   "sents": [
+    [
+     658.006,
+     663.297,
+     "Because predictors one and two are near-twins, least squares can't tell which one deserves the credit."
+    ],
+    [
+     663.577,
+     666.414,
+     "Many combinations fit almost equally well."
+    ]
+   ],
+   "end": 666.414
+  },
+  {
+   "start": 667.164,
+   "sents": [
+    [
+     667.164,
+     671.367,
+     "So it inflated one and gave the other a compensating negative weight."
+    ],
+    [
+     671.647,
+     676.788,
+     "Their sum, 3.4 minus 1.3, is 2.1, close to the true 2."
+    ],
+    [
+     677.068,
+     679.841,
+     "But neither number means anything on its own."
+    ]
+   ],
+   "end": 679.841
+  },
+  {
+   "start": 680.591,
+   "sents": [
+    [
+     680.591,
+     686.01,
+     "And the noise column picked up 0.4, just because it happened to line up a little on this sample."
+    ]
+   ],
+   "end": 686.01
+  },
+  {
+   "start": 687.31,
+   "sents": [
+    [
+     687.31,
+     689.273,
+     "Same data, three fits."
+    ],
+    [
+     689.553,
+     695.099,
+     "Each penalty's lambda is chosen by cross-validation, testing on data the fit didn't see."
+    ],
+    [
+     695.379,
+     697.705,
+     "Here's least squares again, in red."
+    ]
+   ],
+   "end": 697.705
+  },
+  {
+   "start": 698.455,
+   "sents": [
+    [
+     698.455,
+     702.785,
+     "Ridge gives 2.2, minus 0.2, and 0.36."
+    ],
+    [
+     703.065,
+     705.604,
+     "Every coefficient moved toward zero."
+    ],
+    [
+     705.884,
+     711.879,
+     "The cancelling twin shrank the most, so the sign flip almost disappears, while the pair's sum stays near 2."
+    ]
+   ],
+   "end": 711.879
+  },
+  {
+   "start": 712.629,
+   "sents": [
+    [
+     712.629,
+     714.634,
+     "The noise only shrank a little."
+    ],
+    [
+     714.914,
+     717.047,
+     "Ridge doesn't know it's useless."
+    ],
+    [
+     717.327,
+     721.082,
+     "It only knows the coefficient is small, and shrinks it accordingly."
+    ]
+   ],
+   "end": 721.082
+  },
+  {
+   "start": 721.832,
+   "sents": [
+    [
+     721.832,
+     724.797,
+     "LASSO gives 1.9, zero, and zero."
+    ],
+    [
+     725.077,
+     731.285,
+     "The twin and the noise are deleted outright, and all the signal goes to predictor one, close to the true 2."
+    ]
+   ],
+   "end": 731.285
+  },
+  {
+   "start": 732.035,
+   "sents": [
+    [
+     732.035,
+     733.742,
+     "One honest caveat."
+    ],
+    [
+     734.022,
+     736.774,
+     "Which twin survives is close to arbitrary."
+    ],
+    [
+     737.054,
+     741.001,
+     "On a slightly different sample, LASSO might keep predictor two instead."
+    ],
+    [
+     741.281,
+     743.969,
+     "The sparse model is the point, not which twin."
+    ]
+   ],
+   "end": 743.969
+  },
+  {
+   "start": 745.269,
+   "sents": [
+    [
+     745.269,
+     748.895,
+     "Here's what happens as you slowly turn lambda up from zero."
+    ],
+    [
+     749.175,
+     750.498,
+     "Left, Ridge."
+    ],
+    [
+     750.778,
+     752.058,
+     "Right, LASSO."
+    ],
+    [
+     752.338,
+     755.73,
+     "These are illustrative paths, built from the worked example."
+    ]
+   ],
+   "end": 755.73
+  },
+  {
+   "start": 756.48,
+   "sents": [
+    [
+     756.48,
+     759.659,
+     "Ridge's three curves all head toward the zero line."
+    ],
+    [
+     759.939,
+     764.44,
+     "The cancelling pair moves fastest, the uncorrelated noise barely at all."
+    ],
+    [
+     764.72,
+     766.725,
+     "None of them reaches zero."
+    ]
+   ],
+   "end": 766.725
+  },
+  {
+   "start": 767.475,
+   "sents": [
+    [
+     767.475,
+     772.489,
+     "LASSO's curves hit the zero line one by one, and then go flat, exactly on it."
+    ],
+    [
+     772.769,
+     775.115,
+     "The noise goes first, then the twin."
+    ],
+    [
+     775.395,
+     778.083,
+     "The real signal stays clearly above zero."
+    ]
+   ],
+   "end": 778.083
+  },
+  {
+   "start": 778.833,
+   "sents": [
+    [
+     778.833,
+     780.199,
+     "True or false?"
+    ],
+    [
+     780.479,
+     787.049,
+     "Turn Ridge's lambda up far enough, and a coefficient will eventually land on exactly zero, just like LASSO."
+    ],
+    [
+     787.329,
+     788.951,
+     "Pause and decide."
+    ]
+   ],
+   "end": 788.951,
+   "ask": {
+    "q": "True or false: with a big enough λ, Ridge sets a coefficient to exactly zero.",
+    "at": 788.951,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 796.701,
+   "sents": [
+    [
+     796.701,
+     797.554,
+     "False."
+    ],
+    [
+     797.834,
+     805.407,
+     "Ridge's shrinking fades as it gets closer, so the coefficient approaches zero but, apart from odd edge cases, never lands on it."
+    ],
+    [
+     805.687,
+     808.823,
+     "Only the diamond's corners force exact zeros."
+    ],
+    [
+     809.103,
+     811.749,
+     "That's a difference in kind, not in degree."
+    ]
+   ],
+   "end": 811.749
+  },
+  {
+   "start": 813.049,
+   "sents": [
+    [
+     813.049,
+     815.459,
+     "Here's the lesson's trading scenario."
+    ],
+    [
+     815.739,
+     821.414,
+     "A researcher wants to predict a currency pair's monthly return, using fifteen macro predictors."
+    ]
+   ],
+   "end": 821.414
+  },
+  {
+   "start": 822.164,
+   "sents": [
+    [
+     822.164,
+     826.9,
+     "Several are yield-curve spreads at different maturities that move almost in lockstep."
+    ],
+    [
+     827.18,
+     829.591,
+     "Others were thrown in just in case."
+    ],
+    [
+     829.871,
+     832.687,
+     "Several are almost certainly irrelevant to this pair."
+    ]
+   ],
+   "end": 832.687
+  },
+  {
+   "start": 833.437,
+   "sents": [
+    [
+     833.437,
+     839.047,
+     "Run LASSO, with lambda chosen by cross-validation, and roughly nine of the fifteen are zeroed."
+    ],
+    [
+     839.327,
+     844.149,
+     "What's left is a compact six-predictor model: easy to explain, easy to monitor."
+    ]
+   ],
+   "end": 844.149
+  },
+  {
+   "start": 844.899,
+   "sents": [
+    [
+     844.899,
+     849.72,
+     "Run Ridge instead, and all fifteen stay in, with smaller, steadier coefficients."
+    ],
+    [
+     850.0,
+     857.467,
+     "That's reasonable if you believe most of them carry a little information, and you don't want to gamble on LASSO's arbitrary pick among the spreads."
+    ]
+   ],
+   "end": 857.467
+  },
+  {
+   "start": 858.217,
+   "sents": [
+    [
+     858.217,
+     861.225,
+     "Neither answer is more correct in the abstract."
+    ],
+    [
+     861.505,
+     866.518,
+     "It depends on your honest prior, and on how much a short, readable model is worth to you."
+    ]
+   ],
+   "end": 866.518
+  },
+  {
+   "start": 867.268,
+   "sents": [
+    [
+     867.268,
+     869.871,
+     "That's the lesson's trade-off in one line."
+    ],
+    [
+     870.151,
+     873.031,
+     "Ridge assumes most predictors matter a little."
+    ],
+    [
+     873.311,
+     875.465,
+     "LASSO assumes most are noise."
+    ],
+    [
+     875.745,
+     881.356,
+     "Which is closer to the truth is a question about your data, and neither method can answer it alone."
+    ],
+    [
+     881.636,
+     884.111,
+     "Elastic Net hedges between them."
+    ]
+   ],
+   "end": 884.111
+  },
+  {
+   "start": 885.411,
+   "sents": [
+    [
+     885.411,
+     887.16,
+     "Now the real history."
+    ],
+    [
+     887.44,
+     892.475,
+     "Return data is short and noisy, and the list of candidate predictors keeps growing."
+    ],
+    [
+     892.755,
+     896.659,
+     "Plain least squares with many correlated predictors fits the noise."
+    ]
+   ],
+   "end": 896.659
+  },
+  {
+   "start": 897.409,
+   "sents": [
+    [
+     897.409,
+     904.214,
+     "Goyal & Welch, in 2008, showed that the classic market-timing regressions mostly failed out of sample."
+    ],
+    [
+     904.494,
+     909.678,
+     "And portfolio optimisers fed raw estimates produced extreme, unstable weights."
+    ]
+   ],
+   "end": 909.678
+  },
+  {
+   "start": 910.428,
+   "sents": [
+    [
+     910.428,
+     918.599,
+     "Shrinkage was developed in engineering and statistics: Ridge in 1970, the LASSO in 1996."
+    ],
+    [
+     918.879,
+     920.991,
+     "Finance took it up in stages."
+    ],
+    [
+     921.271,
+     927.479,
+     "Philippe Jorion, in 1986, shrank expected returns toward a common average."
+    ]
+   ],
+   "end": 927.479
+  },
+  {
+   "start": 928.229,
+   "sents": [
+    [
+     928.229,
+     936.975,
+     "Olivier Ledoit and Michael Wolf, in 2003 and 2004, shrank the covariance matrix, now a standard input to risk models."
+    ]
+   ],
+   "end": 936.975
+  },
+  {
+   "start": 937.725,
+   "sents": [
+    [
+     937.725,
+     943.592,
+     "Then in 2011, John Cochrane called the hundreds of published return predictors a zoo."
+    ],
+    [
+     943.872,
+     946.197,
+     "The LASSO became a way to tame it."
+    ]
+   ],
+   "end": 946.197
+  },
+  {
+   "start": 946.947,
+   "sents": [
+    [
+     946.947,
+     957.913,
+     "In 2020, Feng, Giglio & Xiu used LASSO-based selection to test which factors add anything new, and Kozak, Nagel & Santosh shrank the factor weights across the whole market."
+    ]
+   ],
+   "end": 957.913
+  },
+  {
+   "start": 959.213,
+   "sents": [
+    [
+     959.213,
+     961.581,
+     "How do practitioners choose lambda?"
+    ],
+    [
+     961.861,
+     963.653,
+     "Here's a question first."
+    ],
+    [
+     963.933,
+     969.735,
+     "If you picked lambda by whichever gives the best fit on the training data itself, which lambda would win?"
+    ],
+    [
+     970.015,
+     971.637,
+     "Pause and decide."
+    ]
+   ],
+   "end": 971.637,
+   "ask": {
+    "q": "If you choose λ by the best in-sample fit, which λ always wins?",
+    "at": 971.637,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 980.387,
+   "sents": [
+    [
+     980.387,
+     982.115,
+     "Zero, every time."
+    ],
+    [
+     982.395,
+     985.957,
+     "No penalty always fits the training data at least as well."
+    ],
+    [
+     986.237,
+     991.635,
+     "So choosing by in-sample fit always says, don't regularize, which defeats the whole point."
+    ]
+   ],
+   "end": 991.635
+  },
+  {
+   "start": 992.385,
+   "sents": [
+    [
+     992.385,
+     998.294,
+     "Instead, sweep lambda over a grid, and pick the value with the smallest error on held-out folds of data."
+    ],
+    [
+     998.574,
+     1000.323,
+     "That's cross-validation."
+    ],
+    [
+     1000.603,
+     1004.358,
+     "Occasionally an information criterion is used instead."
+    ]
+   ],
+   "end": 1004.358
+  },
+  {
+   "start": 1005.108,
+   "sents": [
+    [
+     1005.108,
+     1008.841,
+     "Trees are a different answer to the same too-many-predictors problem."
+    ],
+    [
+     1009.121,
+     1017.228,
+     "A tree splits on the single most useful predictor at each step, so useless ones are just ignored, and it can capture curves and interactions."
+    ]
+   ],
+   "end": 1017.228
+  },
+  {
+   "start": 1017.978,
+   "sents": [
+    [
+     1017.978,
+     1020.069,
+     "Ridge and LASSO stay linear."
+    ],
+    [
+     1020.349,
+     1024.935,
+     "But they give one clean coefficient per predictor, and LASSO's exact zeros."
+    ],
+    [
+     1025.215,
+     1029.461,
+     "Reach for them when the link is roughly a straight line and you want to read the model."
+    ]
+   ],
+   "end": 1029.461
+  },
+  {
+   "start": 1030.761,
+   "sents": [
+    [
+     1030.761,
+     1032.979,
+     "Four ways this gets misused."
+    ],
+    [
+     1033.259,
+     1035.329,
+     "One: forgetting to standardize."
+    ],
+    [
+     1035.609,
+     1037.721,
+     "Here's the lesson's last question."
+    ],
+    [
+     1038.001,
+     1043.91,
+     "Why must predictors be put on the same scale before Ridge or LASSO, when plain least squares doesn't care?"
+    ],
+    [
+     1044.19,
+     1045.534,
+     "Pause and think."
+    ]
+   ],
+   "end": 1045.534,
+   "ask": {
+    "q": "Why must predictors be standardized before Ridge or LASSO, but not for plain least squares?",
+    "at": 1045.534,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1054.284,
+   "sents": [
+    [
+     1054.284,
+     1059.788,
+     "The penalty acts on the coefficient's raw size, and that size depends on the predictor's units."
+    ],
+    [
+     1060.068,
+     1066.063,
+     "A predictor in basis points gets a tiny coefficient for reasons that have nothing to do with importance."
+    ],
+    [
+     1066.343,
+     1069.287,
+     "Least squares has no penalty, so it doesn't care."
+    ]
+   ],
+   "end": 1069.287
+  },
+  {
+   "start": 1070.037,
+   "sents": [
+    [
+     1070.037,
+     1072.575,
+     "Two: treating LASSO selected it as proof."
+    ],
+    [
+     1072.855,
+     1076.909,
+     "Among a correlated group, the pick can flip on a slightly different sample."
+    ],
+    [
+     1077.189,
+     1081.135,
+     "Check selection across bootstrap resamples, or use Elastic Net."
+    ]
+   ],
+   "end": 1081.135
+  },
+  {
+   "start": 1081.885,
+   "sents": [
+    [
+     1081.885,
+     1084.147,
+     "The lesson's drill makes this real."
+    ],
+    [
+     1084.427,
+     1087.029,
+     "Last month, LASSO kept the five-year spread."
+    ],
+    [
+     1087.309,
+     1091.597,
+     "This month, with one extra month of data, it keeps the ten-year instead."
+    ],
+    [
+     1091.877,
+     1094.096,
+     "That's not news about the economy."
+    ],
+    [
+     1094.376,
+     1096.595,
+     "It's the coin flip among twins."
+    ]
+   ],
+   "end": 1096.595
+  },
+  {
+   "start": 1097.345,
+   "sents": [
+    [
+     1097.345,
+     1099.734,
+     "Three: both are still straight-line models."
+    ],
+    [
+     1100.014,
+     1104.302,
+     "A beautifully sparse model can still have the wrong shape if the true link curves."
+    ]
+   ],
+   "end": 1104.302
+  },
+  {
+   "start": 1105.052,
+   "sents": [
+    [
+     1105.052,
+     1108.017,
+     "Four: picking lambda once and never revisiting it."
+    ],
+    [
+     1108.297,
+     1113.14,
+     "The right amount of shrinkage depends on the noise in the current data, and that drifts."
+    ]
+   ],
+   "end": 1113.14
+  },
+  {
+   "start": 1114.44,
+   "sents": [
+    [
+     1114.44,
+     1115.933,
+     "Now our own desk."
+    ],
+    [
+     1116.213,
+     1118.645,
+     "This lesson is marked as a concept."
+    ],
+    [
+     1118.925,
+     1123.533,
+     "Ridge runs here as a fixed-strength combining step in one walk-forward model."
+    ],
+    [
+     1123.813,
+     1125.968,
+     "LASSO isn't used anywhere."
+    ]
+   ],
+   "end": 1125.968
+  },
+  {
+   "start": 1126.718,
+   "sents": [
+    [
+     1126.718,
+     1132.713,
+     "The lesson has no desk verdict of its own, but ridge shows up inside three tests in our evidence book."
+    ],
+    [
+     1132.993,
+     1134.721,
+     "First, hedge sizing."
+    ],
+    [
+     1135.001,
+     1142.958,
+     "A ridge hedge ratio removed only 0.13 percentage points more daily variance than the plain 60-day least-squares ratio."
+    ],
+    [
+     1143.238,
+     1144.838,
+     "That's within noise."
+    ]
+   ],
+   "end": 1144.838
+  },
+  {
+   "start": 1145.588,
+   "sents": [
+    [
+     1145.588,
+     1148.084,
+     "Second, rates forecasting EUR/USD."
+    ],
+    [
+     1148.364,
+     1155.575,
+     "Cross-validation turned the ridge dial to 100 to 1,000, so heavy that the forecasts were mostly the yearly average."
+    ],
+    [
+     1155.855,
+     1158.969,
+     "The verdict is too small to tell, not proven false."
+    ]
+   ],
+   "end": 1158.969
+  },
+  {
+   "start": 1159.719,
+   "sents": [
+    [
+     1159.719,
+     1164.647,
+     "Third, a heavily regularized learner for FX direction, over morning readings."
+    ],
+    [
+     1164.927,
+     1166.805,
+     "It didn't beat the base rate."
+    ],
+    [
+     1167.085,
+     1168.45,
+     "Nothing found."
+    ],
+    [
+     1168.73,
+     1173.338,
+     "None of this is a trade signal: it's a description of what the method did here."
+    ]
+   ],
+   "end": 1173.338
+  },
+  {
+   "start": 1174.638,
+   "sents": [
+    [
+     1174.638,
+     1175.854,
+     "Let's recap."
+    ],
+    [
+     1176.134,
+     1180.081,
+     "Plain least squares fits noise when predictors overlap or are useless."
+    ],
+    [
+     1180.361,
+     1185.033,
+     "A penalty on coefficient size trades a little bias for a lot less variance."
+    ]
+   ],
+   "end": 1185.033
+  },
+  {
+   "start": 1185.783,
+   "sents": [
+    [
+     1185.783,
+     1187.809,
+     "Ridge squares the coefficients."
+    ],
+    [
+     1188.089,
+     1191.225,
+     "It shrinks everything smoothly and never hits zero."
+    ],
+    [
+     1191.505,
+     1193.724,
+     "LASSO uses plain sizes."
+    ],
+    [
+     1194.004,
+     1198.143,
+     "Its diamond's corners make exact zeros, which deletes predictors."
+    ]
+   ],
+   "end": 1198.143
+  },
+  {
+   "start": 1198.893,
+   "sents": [
+    [
+     1198.893,
+     1202.925,
+     "And among correlated twins, LASSO's pick is close to a coin flip."
+    ],
+    [
+     1203.205,
+     1208.026,
+     "Elastic Net keeps groups together, and a selected list is never proof on its own."
+    ]
+   ],
+   "end": 1208.026
+  },
+  {
+   "start": 1208.776,
+   "sents": [
+    [
+     1208.776,
+     1212.765,
+     "The full lesson has the live shrinkage calculator and more practice."
+    ],
+    [
+     1213.045,
+     1214.475,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1214.475
+  }
+ ]
+}

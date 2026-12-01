@@ -1,0 +1,1835 @@
+{
+ "slug": "institutional-pin",
+ "hash": "9fa5a80e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1103.256,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.485,
+     "In the Glosten-Milgrom class, a market maker faced orders from two kinds of trader."
+    ],
+    [
+     7.765,
+     10.155,
+     "A few know something the market doesn't."
+    ],
+    [
+     10.435,
+     14.637,
+     "Most are trading for ordinary reasons, like hedging or rebalancing."
+    ]
+   ],
+   "end": 14.637
+  },
+  {
+   "start": 15.387,
+   "sents": [
+    [
+     15.387,
+     18.225,
+     "That theory explains why a spread must exist."
+    ],
+    [
+     18.505,
+     20.681,
+     "But it leaves a practical question."
+    ],
+    [
+     20.961,
+     24.587,
+     "In this stock, this quarter, how much of the trading is informed?"
+    ],
+    [
+     24.867,
+     27.555,
+     "Nobody wears a badge, so you can't just look."
+    ]
+   ],
+   "end": 27.555
+  },
+  {
+   "start": 28.305,
+   "sents": [
+    [
+     28.305,
+     33.105,
+     "This class is about the answer researchers built in 1996."
+    ],
+    [
+     33.385,
+     39.145,
+     "It's called PIN, the probability of informed trading, from Easley, Kiefer, O'Hara and Paperman."
+    ]
+   ],
+   "end": 39.145
+  },
+  {
+   "start": 40.445,
+   "sents": [
+    [
+     40.445,
+     43.219,
+     "PIN is not a new theory of the spread."
+    ],
+    [
+     43.499,
+     48.896,
+     "It takes the same informed-versus-noise story and turns it into a number you can estimate."
+    ]
+   ],
+   "end": 48.896
+  },
+  {
+   "start": 49.646,
+   "sents": [
+    [
+     49.646,
+     52.377,
+     "Glosten-Milgrom works one trade at a time."
+    ],
+    [
+     52.657,
+     57.222,
+     "The market maker updates a belief after every single order and re-quotes."
+    ]
+   ],
+   "end": 57.222
+  },
+  {
+   "start": 57.972,
+   "sents": [
+    [
+     57.972,
+     65.46,
+     "PIN uses something much coarser and easier to get: how many trades were buys and how many were sells, each day, over many days."
+    ],
+    [
+     65.74,
+     68.407,
+     "Out comes one number per stock, per period."
+    ]
+   ],
+   "end": 68.407
+  },
+  {
+   "start": 69.157,
+   "sents": [
+    [
+     69.157,
+     71.994,
+     "And VPIN, from an earlier class, came later."
+    ],
+    [
+     72.274,
+     75.645,
+     "It was built because PIN is too slow to run live."
+    ],
+    [
+     75.925,
+     77.759,
+     "More on that in a moment."
+    ]
+   ],
+   "end": 77.759
+  },
+  {
+   "start": 79.059,
+   "sents": [
+    [
+     79.059,
+     87.017,
+     "PIN's only input is two numbers per day: B, the count of buyer-initiated trades, and S, the count of seller-initiated trades."
+    ],
+    [
+     87.297,
+     91.329,
+     "A buyer-initiated trade is one where the buyer was the eager side."
+    ]
+   ],
+   "end": 91.329
+  },
+  {
+   "start": 92.079,
+   "sents": [
+    [
+     92.079,
+     94.98,
+     "But a raw tape of trades doesn't say who was eager."
+    ],
+    [
+     95.26,
+     97.884,
+     "Something has to label each trade first."
+    ],
+    [
+     98.164,
+     102.964,
+     "That's trade classification, such as the Lee-Ready tick rule, which has its own lesson."
+    ]
+   ],
+   "end": 102.964
+  },
+  {
+   "start": 103.714,
+   "sents": [
+    [
+     103.714,
+     108.919,
+     "Count the labels up for each day, and you have the buys and sells that PIN's fit consumes."
+    ]
+   ],
+   "end": 108.919
+  },
+  {
+   "start": 109.669,
+   "sents": [
+    [
+     109.669,
+     114.149,
+     "So get the labels wrong, and every PIN built on top inherits the error."
+    ],
+    [
+     114.429,
+     116.285,
+     "PIN can't correct it."
+    ],
+    [
+     116.565,
+     119.552,
+     "It treats whatever counts it's handed as the truth."
+    ]
+   ],
+   "end": 119.552
+  },
+  {
+   "start": 120.852,
+   "sents": [
+    [
+     120.852,
+     123.263,
+     "Here's the whole idea as a picture."
+    ],
+    [
+     123.543,
+     126.231,
+     "A lemonade stand has regular customers."
+    ],
+    [
+     126.511,
+     130.329,
+     "They show up every day at a steady pace, some buying, some selling."
+    ]
+   ],
+   "end": 130.329
+  },
+  {
+   "start": 131.079,
+   "sents": [
+    [
+     131.079,
+     136.242,
+     "Now, on some days, a group of kids hears a storm is coming, which is bad for lemonade."
+    ],
+    [
+     136.522,
+     138.634,
+     "They all show up at once to sell."
+    ]
+   ],
+   "end": 138.634
+  },
+  {
+   "start": 139.384,
+   "sents": [
+    [
+     139.384,
+     142.307,
+     "On other days, a group hears a heatwave is coming."
+    ],
+    [
+     142.587,
+     144.336,
+     "They all show up to buy."
+    ]
+   ],
+   "end": 144.336
+  },
+  {
+   "start": 145.086,
+   "sents": [
+    [
+     145.086,
+     149.353,
+     "Most days, it's just the regulars, and buying and selling roughly balance."
+    ],
+    [
+     149.633,
+     155.606,
+     "Some days, an extra crowd piles onto one side only, because they know something the regulars don't yet."
+    ]
+   ],
+   "end": 155.606
+  },
+  {
+   "start": 156.906,
+   "sents": [
+    [
+     156.906,
+     160.063,
+     "The model tells this story about every trading day."
+    ],
+    [
+     160.343,
+     162.797,
+     "Each day is one independent draw."
+    ],
+    [
+     163.077,
+     165.21,
+     "First, nature flips a coin."
+    ],
+    [
+     165.49,
+     167.943,
+     "Is there an information event today?"
+    ]
+   ],
+   "end": 167.943
+  },
+  {
+   "start": 168.693,
+   "sents": [
+    [
+     168.693,
+     173.429,
+     "With probability alpha, yes: some private information reaches a few traders."
+    ],
+    [
+     173.709,
+     176.952,
+     "With probability one minus alpha, nothing happens."
+    ],
+    [
+     177.232,
+     178.96,
+     "It's an ordinary day."
+    ]
+   ],
+   "end": 178.96
+  },
+  {
+   "start": 179.71,
+   "sents": [
+    [
+     179.71,
+     183.23,
+     "If there is news, a second coin decides its direction."
+    ],
+    [
+     183.51,
+     188.822,
+     "With probability delta, it's bad news: the asset is really worth less than the market thinks."
+    ],
+    [
+     189.102,
+     192.238,
+     "Otherwise, with one minus delta, it's good news."
+    ]
+   ],
+   "end": 192.238
+  },
+  {
+   "start": 192.988,
+   "sents": [
+    [
+     192.988,
+     197.553,
+     "With alpha at 0.25, news arrives on about one day in four."
+    ]
+   ],
+   "end": 197.553
+  },
+  {
+   "start": 198.853,
+   "sents": [
+    [
+     198.853,
+     200.731,
+     "Next, who actually trades."
+    ],
+    [
+     201.011,
+     206.621,
+     "Traders arrive at random moments, but at a steady average rate, like customers walking into a shop."
+    ],
+    [
+     206.901,
+     211.936,
+     "The model calls this a Poisson process: random arrivals with a fixed average rate."
+    ]
+   ],
+   "end": 211.936
+  },
+  {
+   "start": 212.686,
+   "sents": [
+    [
+     212.686,
+     216.739,
+     "The uninformed crowd turns up every single day, news or not."
+    ],
+    [
+     217.019,
+     223.014,
+     "Uninformed buyers arrive at a rate called epsilon, and uninformed sellers at the same rate epsilon."
+    ]
+   ],
+   "end": 223.014
+  },
+  {
+   "start": 223.764,
+   "sents": [
+    [
+     223.764,
+     228.18,
+     "The informed crowd turns up only on news days, at a rate called mu."
+    ],
+    [
+     228.46,
+     232.748,
+     "And they all trade the same way: they buy on good news and sell on bad news."
+    ],
+    [
+     233.028,
+     235.247,
+     "On a quiet day, there are none at all."
+    ]
+   ],
+   "end": 235.247
+  },
+  {
+   "start": 235.997,
+   "sents": [
+    [
+     235.997,
+     240.669,
+     "The original model sets the buy and sell noise rates equal, to keep it simple."
+    ],
+    [
+     240.949,
+     243.146,
+     "Later versions let them differ."
+    ]
+   ],
+   "end": 243.146
+  },
+  {
+   "start": 244.446,
+   "sents": [
+    [
+     244.446,
+     247.454,
+     "Put it together and there are exactly three kinds of day."
+    ],
+    [
+     247.734,
+     256.011,
+     "Let's use numbers: alpha 0.25, epsilon 100 trades per side, mu 150, and delta 0.55."
+    ]
+   ],
+   "end": 256.011
+  },
+  {
+   "start": 256.761,
+   "sents": [
+    [
+     256.761,
+     263.033,
+     "On a no-event day, three days in four, it's 100 buys and 100 sells expected: balanced."
+    ]
+   ],
+   "end": 263.033
+  },
+  {
+   "start": 263.783,
+   "sents": [
+    [
+     263.783,
+     272.253,
+     "On a bad-news day, buys stay near 100, but informed sellers add 150 to the sell side, so about 250 sells."
+    ],
+    [
+     272.533,
+     278.805,
+     "That happens on 0.25 times 0.55 of days: 13.75%."
+    ]
+   ],
+   "end": 278.805
+  },
+  {
+   "start": 279.555,
+   "sents": [
+    [
+     279.555,
+     288.28,
+     "A good-news day is the mirror image: about 250 buys and 100 sells, on the remaining 11.25% of days."
+    ]
+   ],
+   "end": 288.28
+  },
+  {
+   "start": 289.03,
+   "sents": [
+    [
+     289.03,
+     290.63,
+     "Here's one for you."
+    ],
+    [
+     290.91,
+     295.411,
+     "On a day when no news arrives, what produces the buy and sell counts we see?"
+    ],
+    [
+     295.691,
+     297.313,
+     "Pause and decide."
+    ]
+   ],
+   "end": 297.313,
+   "ask": {
+    "q": "On a no-news day, what generates the buys and the sells?",
+    "at": 297.313,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 305.063,
+   "sents": [
+    [
+     305.063,
+     307.175,
+     "Only the uninformed crowd."
+    ],
+    [
+     307.455,
+     311.06,
+     "Buys arrive at rate epsilon and sells at rate epsilon."
+    ],
+    [
+     311.34,
+     316.908,
+     "Informed traders only come on news days, so a quiet day is pure background on both sides."
+    ]
+   ],
+   "end": 316.908
+  },
+  {
+   "start": 318.208,
+   "sents": [
+    [
+     318.208,
+     319.616,
+     "Here's the catch."
+    ],
+    [
+     319.896,
+     322.84,
+     "A researcher never sees which kind of day it was."
+    ],
+    [
+     323.12,
+     324.891,
+     "They only see the counts."
+    ],
+    [
+     325.171,
+     330.056,
+     "So here are forty days simulated from that model, shown as buys minus sells."
+    ]
+   ],
+   "end": 330.056
+  },
+  {
+   "start": 330.806,
+   "sents": [
+    [
+     330.806,
+     334.198,
+     "Most days hug zero: ordinary two-sided noise."
+    ],
+    [
+     334.478,
+     337.657,
+     "A few days spike, up for good news, down for bad."
+    ],
+    [
+     337.937,
+     341.435,
+     "Noise trading almost never makes spikes that big on its own."
+    ]
+   ],
+   "end": 341.435
+  },
+  {
+   "start": 342.185,
+   "sents": [
+    [
+     342.185,
+     345.001,
+     "That pattern is the fingerprint the fit uses."
+    ],
+    [
+     345.281,
+     347.649,
+     "How often days spike tells you alpha."
+    ],
+    [
+     347.929,
+     350.319,
+     "How tall the spikes are tells you mu."
+    ],
+    [
+     350.599,
+     353.543,
+     "And the calm days give the background rate, epsilon."
+    ]
+   ],
+   "end": 353.543
+  },
+  {
+   "start": 354.843,
+   "sents": [
+    [
+     354.843,
+     357.125,
+     "To fit the model, we need one tool."
+    ],
+    [
+     357.405,
+     363.784,
+     "Call it f of k and lambda: the Poisson chance of seeing exactly k trades when the average rate is lambda."
+    ]
+   ],
+   "end": 363.784
+  },
+  {
+   "start": 364.534,
+   "sents": [
+    [
+     364.534,
+     366.795,
+     "Now, the chance of one day's counts."
+    ],
+    [
+     367.075,
+     369.294,
+     "First, it might have been a quiet day."
+    ],
+    [
+     369.574,
+     375.526,
+     "That happens with probability one minus alpha, and then both buys and sells come from rate epsilon."
+    ]
+   ],
+   "end": 375.526
+  },
+  {
+   "start": 376.276,
+   "sents": [
+    [
+     376.276,
+     380.607,
+     "Or it might have been a bad-news day, with probability alpha times delta."
+    ],
+    [
+     380.887,
+     383.703,
+     "Then informed sellers add mu to the sell rate."
+    ]
+   ],
+   "end": 383.703
+  },
+  {
+   "start": 384.453,
+   "sents": [
+    [
+     384.453,
+     388.698,
+     "Or a good-news day, with probability alpha times one minus delta."
+    ],
+    [
+     388.978,
+     391.687,
+     "Then informed buyers add mu to the buy rate."
+    ]
+   ],
+   "end": 391.687
+  },
+  {
+   "start": 392.437,
+   "sents": [
+    [
+     392.437,
+     398.048,
+     "Since we never know which kind of day it was, we add all three, each weighted by how likely it is."
+    ],
+    [
+     398.328,
+     399.907,
+     "That's called a mixture."
+    ]
+   ],
+   "end": 399.907
+  },
+  {
+   "start": 401.207,
+   "sents": [
+    [
+     401.207,
+     402.999,
+     "One day isn't enough."
+    ],
+    [
+     403.279,
+     410.937,
+     "Treat the days as independent, a simplifying assumption, and the score for the whole sample is the sum of each day's log likelihood."
+    ]
+   ],
+   "end": 410.937
+  },
+  {
+   "start": 411.687,
+   "sents": [
+    [
+     411.687,
+     415.293,
+     "Now picture four dials: alpha, delta, mu and epsilon."
+    ],
+    [
+     415.573,
+     420.202,
+     "Turn them until the story makes the days you actually saw as likely as possible."
+    ],
+    [
+     420.482,
+     422.445,
+     "That's maximum likelihood."
+    ]
+   ],
+   "end": 422.445
+  },
+  {
+   "start": 423.195,
+   "sents": [
+    [
+     423.195,
+     431.024,
+     "Here only the alpha dial turns, with the others held still, on 250 days simulated with alpha 0.25."
+    ],
+    [
+     431.304,
+     433.928,
+     "The score peaks near 0.25."
+    ],
+    [
+     434.208,
+     436.875,
+     "The fit has found how often news arrived."
+    ]
+   ],
+   "end": 436.875
+  },
+  {
+   "start": 437.625,
+   "sents": [
+    [
+     437.625,
+     440.249,
+     "For real, all four dials turn together."
+    ],
+    [
+     440.529,
+     445.03,
+     "There's no neat formula for the answer, so a computer searches for it numerically."
+    ],
+    [
+     445.31,
+     447.763,
+     "And that search can be tricky, as we'll see."
+    ]
+   ],
+   "end": 447.763
+  },
+  {
+   "start": 449.063,
+   "sents": [
+    [
+     449.063,
+     452.05,
+     "Once the dials are set, PIN itself is short."
+    ],
+    [
+     452.33,
+     454.485,
+     "Let's build it a piece at a time."
+    ]
+   ],
+   "end": 454.485
+  },
+  {
+   "start": 455.235,
+   "sents": [
+    [
+     455.235,
+     457.24,
+     "On top: alpha times mu."
+    ],
+    [
+     457.52,
+     462.085,
+     "That's the chance of news, times how many informed trades come when there is news."
+    ],
+    [
+     462.365,
+     467.144,
+     "Averaged over all days, quiet ones too, it's the expected informed trades per day."
+    ]
+   ],
+   "end": 467.144
+  },
+  {
+   "start": 467.894,
+   "sents": [
+    [
+     467.894,
+     470.667,
+     "Underneath, the same thing plus two epsilon."
+    ],
+    [
+     470.947,
+     476.43,
+     "Epsilon buyers plus epsilon sellers, every day, makes two epsilon uninformed trades."
+    ]
+   ],
+   "end": 476.43
+  },
+  {
+   "start": 477.18,
+   "sents": [
+    [
+     477.18,
+     482.919,
+     "So PIN is the informed share of all expected trading, a number between zero and one."
+    ],
+    [
+     483.199,
+     485.46,
+     "Mostly noise, and it's near zero."
+    ],
+    [
+     485.74,
+     489.687,
+     "Frequent news with a big informed crowd, and it heads toward one."
+    ]
+   ],
+   "end": 489.687
+  },
+  {
+   "start": 490.987,
+   "sents": [
+    [
+     490.987,
+     493.141,
+     "Now look closely at that formula."
+    ],
+    [
+     493.421,
+     496.387,
+     "Delta, the chance that news is bad, is missing."
+    ],
+    [
+     496.667,
+     498.139,
+     "Why would that be?"
+    ],
+    [
+     498.419,
+     500.04,
+     "Pause and decide."
+    ]
+   ],
+   "end": 500.04,
+   "ask": {
+    "q": "Why doesn't δ, the chance news is bad, appear in the PIN formula?",
+    "at": 500.04,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 508.79,
+   "sents": [
+    [
+     508.79,
+     513.462,
+     "Because PIN asks how much of the trading is driven by private information."
+    ],
+    [
+     513.742,
+     516.537,
+     "It doesn't ask which way that information points."
+    ]
+   ],
+   "end": 516.537
+  },
+  {
+   "start": 517.287,
+   "sents": [
+    [
+     517.287,
+     522.663,
+     "Picture one stock where every event is bad news, and another where every event is good news."
+    ],
+    [
+     522.943,
+     527.316,
+     "With the same alpha, mu and epsilon, they have exactly the same PIN."
+    ]
+   ],
+   "end": 527.316
+  },
+  {
+   "start": 528.066,
+   "sents": [
+    [
+     528.066,
+     531.543,
+     "Delta shapes what informed trading looks like on a news day."
+    ],
+    [
+     531.823,
+     534.831,
+     "PIN measures only how much of it there is."
+    ],
+    [
+     535.111,
+     537.778,
+     "So PIN is never a direction call."
+    ]
+   ],
+   "end": 537.778
+  },
+  {
+   "start": 539.078,
+   "sents": [
+    [
+     539.078,
+     541.041,
+     "Let's do the lesson's example."
+    ],
+    [
+     541.321,
+     548.19,
+     "Suppose the fit on some stock returned alpha 0.25, mu 150 and epsilon 100."
+    ],
+    [
+     548.47,
+     553.313,
+     "It also returned delta 0.55, slightly more bad news than good."
+    ],
+    [
+     553.593,
+     555.107,
+     "But we won't need it."
+    ]
+   ],
+   "end": 555.107
+  },
+  {
+   "start": 555.857,
+   "sents": [
+    [
+     555.857,
+     557.927,
+     "Step one: informed trades."
+    ],
+    [
+     558.207,
+     565.076,
+     "0.25 times 150 is 37.5 informed trades a day, on average."
+    ]
+   ],
+   "end": 565.076
+  },
+  {
+   "start": 565.826,
+   "sents": [
+    [
+     565.826,
+     567.959,
+     "Step two: uninformed trades."
+    ],
+    [
+     568.239,
+     571.162,
+     "Two times 100 is 200 a day."
+    ]
+   ],
+   "end": 571.162
+  },
+  {
+   "start": 571.912,
+   "sents": [
+    [
+     571.912,
+     574.643,
+     "Step three: divide informed by the total."
+    ],
+    [
+     574.923,
+     581.28,
+     "37.5 over 237.5 is about 0.158."
+    ]
+   ],
+   "end": 581.28
+  },
+  {
+   "start": 582.03,
+   "sents": [
+    [
+     582.03,
+     588.686,
+     "So about 15.8% of this stock's expected order flow is estimated to come from informed traders."
+    ],
+    [
+     588.966,
+     590.267,
+     "That's moderate."
+    ],
+    [
+     590.547,
+     598.611,
+     "Published estimates for US stocks have ranged from the high single digits to over 30%, depending a lot on size and liquidity."
+    ]
+   ],
+   "end": 598.611
+  },
+  {
+   "start": 599.911,
+   "sents": [
+    [
+     599.911,
+     601.021,
+     "Your turn."
+    ],
+    [
+     601.301,
+     607.146,
+     "A stock's fitted values are alpha 0.20, mu 120 and epsilon 80."
+    ],
+    [
+     607.426,
+     609.111,
+     "What is its PIN?"
+    ],
+    [
+     609.391,
+     611.077,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 611.077,
+   "ask": {
+    "q": "α = 0.20, μ = 120, ε = 80. What is PIN?",
+    "at": 611.077,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 621.827,
+   "sents": [
+    [
+     621.827,
+     625.965,
+     "Informed: 0.20 times 120 is 24."
+    ],
+    [
+     626.245,
+     629.552,
+     "Uninformed: two times 80 is 160."
+    ],
+    [
+     629.832,
+     636.104,
+     "So 24 over 184, about 0.130, or 13% informed."
+    ]
+   ],
+   "end": 636.104
+  },
+  {
+   "start": 636.854,
+   "sents": [
+    [
+     636.854,
+     637.985,
+     "One more."
+    ],
+    [
+     638.265,
+     642.339,
+     "Back to the worked example, where PIN was 0.158."
+    ],
+    [
+     642.619,
+     648.998,
+     "Double the news probability, alpha, from 0.25 to 0.50, and keep everything else."
+    ],
+    [
+     649.278,
+     651.198,
+     "What happens to PIN?"
+    ],
+    [
+     651.478,
+     653.057,
+     "Pause and predict."
+    ]
+   ],
+   "end": 653.057,
+   "ask": {
+    "q": "Double α from 0.25 to 0.50 (μ 150, ε 100). Does PIN double from 0.158?",
+    "at": 653.057,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 661.807,
+   "sents": [
+    [
+     661.807,
+     665.348,
+     "It rises to about 0.273, not double."
+    ],
+    [
+     665.628,
+     673.479,
+     "Informed trades double to 75 a day, but they sit in the bottom of the fraction too: 75 over 275."
+    ],
+    [
+     673.759,
+     678.495,
+     "PIN is a share, so doubling alpha raises it by about 70%."
+    ]
+   ],
+   "end": 678.495
+  },
+  {
+   "start": 679.795,
+   "sents": [
+    [
+     679.795,
+     684.445,
+     "PIN already existed when VPIN was built in 2012."
+    ],
+    [
+     684.725,
+     686.261,
+     "So why build it?"
+    ],
+    [
+     686.541,
+     688.163,
+     "Pause and decide."
+    ]
+   ],
+   "end": 688.163,
+   "ask": {
+    "q": "PIN already existed. Why was VPIN built?",
+    "at": 688.163,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 695.913,
+   "sents": [
+    [
+     695.913,
+     698.195,
+     "Because PIN can't run live."
+    ],
+    [
+     698.475,
+     702.465,
+     "It needs a real history of many days and a slow numerical fit."
+    ],
+    [
+     702.745,
+     707.246,
+     "A desk that needs to know how informed the flow looks right now can't wait for that."
+    ]
+   ],
+   "end": 707.246
+  },
+  {
+   "start": 707.996,
+   "sents": [
+    [
+     707.996,
+     711.217,
+     "VPIN has no likelihood and no daily counts."
+    ],
+    [
+     711.497,
+     718.473,
+     "It buckets the tape by volume, guesses each bucket's buy and sell split from its price move, and averages the imbalance."
+    ],
+    [
+     718.753,
+     721.569,
+     "It updates continuously, but it's a rougher guess."
+    ]
+   ],
+   "end": 721.569
+  },
+  {
+   "start": 722.319,
+   "sents": [
+    [
+     722.319,
+     728.57,
+     "The lesson's picture: PIN is counting a month's receipts at month end to see how often the store was robbed."
+    ],
+    [
+     728.85,
+     730.365,
+     "Thorough, but late."
+    ],
+    [
+     730.645,
+     734.122,
+     "VPIN is a guard glancing at the till every few minutes."
+    ],
+    [
+     734.402,
+     736.002,
+     "Faster, but rougher."
+    ]
+   ],
+   "end": 736.002
+  },
+  {
+   "start": 736.752,
+   "sents": [
+    [
+     736.752,
+     742.704,
+     "So treat VPIN as PIN's fast, approximate cousin, not a newer, strictly better replacement."
+    ],
+    [
+     742.984,
+     745.523,
+     "Each is the right tool for a different job."
+    ]
+   ],
+   "end": 745.523
+  },
+  {
+   "start": 746.823,
+   "sents": [
+    [
+     746.823,
+     753.756,
+     "Before PIN, there was no standard way to say that one stock's order flow carries more private information than another's."
+    ]
+   ],
+   "end": 753.756
+  },
+  {
+   "start": 754.506,
+   "sents": [
+    [
+     754.506,
+     759.263,
+     "The 1996 paper estimated it from daily counts alone."
+    ],
+    [
+     759.543,
+     766.69,
+     "It found informed trading made up a larger share of flow in infrequently traded stocks, one reason their spreads are wider."
+    ]
+   ],
+   "end": 766.69
+  },
+  {
+   "start": 767.44,
+   "sents": [
+    [
+     767.44,
+     773.84,
+     "In 2002, Easley, Hvidkjaer and O'Hara argued that high-PIN stocks earn higher returns."
+    ],
+    [
+     774.12,
+     777.448,
+     "That turned PIN into a measure of information risk."
+    ]
+   ],
+   "end": 777.448
+  },
+  {
+   "start": 778.198,
+   "sents": [
+    [
+     778.198,
+     781.782,
+     "In 2009, Duarte and Young challenged that reading."
+    ],
+    [
+     782.062,
+     783.982,
+     "We'll come to their argument."
+    ]
+   ],
+   "end": 783.982
+  },
+  {
+   "start": 784.732,
+   "sents": [
+    [
+     784.732,
+     790.407,
+     "And in 2012 came VPIN, the real-time version, for monitoring toxic flow."
+    ],
+    [
+     790.687,
+     795.977,
+     "Its claimed early warning before the 2010 Flash Crash is itself disputed."
+    ]
+   ],
+   "end": 795.977
+  },
+  {
+   "start": 796.727,
+   "sents": [
+    [
+     796.727,
+     800.653,
+     "Today, PIN is mainly a research tool, used to compare stocks."
+    ],
+    [
+     800.933,
+     804.026,
+     "Its live descendant is the toxicity monitor."
+    ]
+   ],
+   "end": 804.026
+  },
+  {
+   "start": 805.326,
+   "sents": [
+    [
+     805.326,
+     811.833,
+     "Where PIN has been computed, it's mostly used to compare stocks with each other, or the same stocks over time."
+    ],
+    [
+     812.113,
+     814.331,
+     "Not as a live trading signal."
+    ]
+   ],
+   "end": 814.331
+  },
+  {
+   "start": 815.081,
+   "sents": [
+    [
+     815.081,
+     817.663,
+     "Researchers ask questions like these."
+    ],
+    [
+     817.943,
+     821.207,
+     "Do more informationally risky stocks trade at a discount?"
+    ]
+   ],
+   "end": 821.207
+  },
+  {
+   "start": 821.957,
+   "sents": [
+    [
+     821.957,
+     825.199,
+     "Does PIN predict future liquidity or spreads?"
+    ]
+   ],
+   "end": 825.199
+  },
+  {
+   "start": 825.949,
+   "sents": [
+    [
+     825.949,
+     832.413,
+     "And does it line up with company events, like earnings or M&A rumours, the way the model's own story says it should?"
+    ]
+   ],
+   "end": 832.413
+  },
+  {
+   "start": 833.163,
+   "sents": [
+    [
+     833.163,
+     835.638,
+     "It has never been a practical intraday tool."
+    ],
+    [
+     835.918,
+     838.798,
+     "That gap is the whole reason VPIN exists."
+    ]
+   ],
+   "end": 838.798
+  },
+  {
+   "start": 840.098,
+   "sents": [
+    [
+     840.098,
+     842.146,
+     "Now the serious objection."
+    ],
+    [
+     842.426,
+     846.778,
+     "Buy and sell orders in a stock rarely arrive in exactly equal numbers."
+    ],
+    [
+     847.058,
+     853.458,
+     "In a thin, illiquid stock, days can look lopsided for reasons that have nothing to do with anyone knowing anything."
+    ]
+   ],
+   "end": 853.458
+  },
+  {
+   "start": 854.208,
+   "sents": [
+    [
+     854.208,
+     864.939,
+     "Duarte and Young, in 2009, argued that a meaningful part of what standard PIN measures is exactly that: ordinary imbalance from illiquidity, not private information."
+    ]
+   ],
+   "end": 864.939
+  },
+  {
+   "start": 865.689,
+   "sents": [
+    [
+     865.689,
+     868.206,
+     "They split PIN into two pieces."
+    ],
+    [
+     868.486,
+     873.094,
+     "One is pure adverse selection, the informed trading the model means to catch."
+    ],
+    [
+     873.374,
+     876.51,
+     "The other is a symmetric order-flow imbalance piece."
+    ]
+   ],
+   "end": 876.51
+  },
+  {
+   "start": 877.26,
+   "sents": [
+    [
+     877.26,
+     884.449,
+     "And they found that much of what PIN seems to price in returns tests loads onto the imbalance piece, not the information piece."
+    ]
+   ],
+   "end": 884.449
+  },
+  {
+   "start": 885.199,
+   "sents": [
+    [
+     885.199,
+     892.346,
+     "The honest upshot: PIN is a real, well-defined number, with a serious published argument that part of it is something else."
+    ],
+    [
+     892.626,
+     895.293,
+     "It's an open debate, not a settled tool."
+    ]
+   ],
+   "end": 895.293
+  },
+  {
+   "start": 896.593,
+   "sents": [
+    [
+     896.593,
+     899.451,
+     "Three practical traps, on top of that debate."
+    ],
+    [
+     899.731,
+     902.099,
+     "First, the fit itself is delicate."
+    ]
+   ],
+   "end": 902.099
+  },
+  {
+   "start": 902.849,
+   "sents": [
+    [
+     902.849,
+     906.988,
+     "The fit score can have several peaks, so the search can stop on the wrong one."
+    ],
+    [
+     907.268,
+     911.641,
+     "And it can drift to the edges, pushing epsilon or alpha to silly values."
+    ],
+    [
+     911.921,
+     915.463,
+     "Later papers rewrote the likelihood to fix exactly this."
+    ],
+    [
+     915.743,
+     919.028,
+     "A PIN is only as good as the search that found it."
+    ]
+   ],
+   "end": 919.028
+  },
+  {
+   "start": 919.778,
+   "sents": [
+    [
+     919.778,
+     921.463,
+     "Second, garbage in."
+    ],
+    [
+     921.743,
+     926.757,
+     "Any bias in the trade labels flows straight into the fitted dials and the final number."
+    ]
+   ],
+   "end": 926.757
+  },
+  {
+   "start": 927.507,
+   "sents": [
+    [
+     927.507,
+     929.683,
+     "Third, reading it as direction."
+    ],
+    [
+     929.963,
+     932.971,
+     "PIN never says which way the next move goes."
+    ],
+    [
+     933.251,
+     935.085,
+     "Delta isn't even in it."
+    ]
+   ],
+   "end": 935.085
+  },
+  {
+   "start": 936.385,
+   "sents": [
+    [
+     936.385,
+     939.991,
+     "Here's an illustrative situation, not a real episode."
+    ],
+    [
+     940.271,
+     944.815,
+     "A research screen ranks stocks by PIN, fitted on a quarter of daily counts."
+    ],
+    [
+     945.095,
+     951.559,
+     "Top of the list is a thinly traded small company at about 0.31, roughly double a typical name."
+    ]
+   ],
+   "end": 951.559
+  },
+  {
+   "start": 952.309,
+   "sents": [
+    [
+     952.309,
+     955.893,
+     "Its fitted delta is high, so most of its news looks bad."
+    ],
+    [
+     956.173,
+     960.055,
+     "A colleague wants to short it, as a stock full of informed sellers."
+    ],
+    [
+     960.335,
+     961.573,
+     "What do you do?"
+    ],
+    [
+     961.853,
+     963.474,
+     "Pause and decide."
+    ]
+   ],
+   "end": 963.474,
+   "ask": {
+    "q": "High PIN, high δ, thin stock. Short it, switch to VPIN, ignore it, or investigate?",
+    "at": 963.474,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 972.224,
+   "sents": [
+    [
+     972.224,
+     974.613,
+     "Treat it as a flag to investigate."
+    ],
+    [
+     974.893,
+     977.304,
+     "Check the trade labels behind the counts."
+    ],
+    [
+     977.584,
+     981.339,
+     "Refit from several starting points, to rule out a wrong peak."
+    ],
+    [
+     981.619,
+     985.544,
+     "And test whether ordinary illiquidity imbalance explains the number."
+    ]
+   ],
+   "end": 985.544
+  },
+  {
+   "start": 986.294,
+   "sents": [
+    [
+     986.294,
+     992.118,
+     "Not a short: PIN has no direction, and one quarter's delta is a weak basis for a trade."
+    ],
+    [
+     992.398,
+     995.555,
+     "Not VPIN: it's rougher, and doesn't settle the question."
+    ],
+    [
+     995.835,
+     999.185,
+     "And not ignore it: contested isn't the same as empty."
+    ]
+   ],
+   "end": 999.185
+  },
+  {
+   "start": 1000.485,
+   "sents": [
+    [
+     1000.485,
+     1001.978,
+     "Now our own desk."
+    ],
+    [
+     1002.258,
+     1004.925,
+     "PIN has never been estimated here."
+    ],
+    [
+     1005.205,
+     1008.682,
+     "The lesson marks it as a concept, and that's still accurate."
+    ]
+   ],
+   "end": 1008.682
+  },
+  {
+   "start": 1009.432,
+   "sents": [
+    [
+     1009.432,
+     1011.523,
+     "One thing to avoid mixing up."
+    ],
+    [
+     1011.803,
+     1016.581,
+     "Elsewhere on this site, a pin day means options dealers holding price near a strike."
+    ],
+    [
+     1016.861,
+     1019.336,
+     "That's a different idea with the same word."
+    ]
+   ],
+   "end": 1019.336
+  },
+  {
+   "start": 1020.086,
+   "sents": [
+    [
+     1020.086,
+     1024.31,
+     "The closest tests used the same raw input: buy and sell imbalance."
+    ],
+    [
+     1024.59,
+     1028.75,
+     "Whether a five-minute bar's imbalance predicts the next five or fifteen minutes."
+    ],
+    [
+     1029.03,
+     1036.667,
+     "Nothing was found, on Nasdaq futures with the tick rule, or on euro and yen futures with the exchange's own buyer and seller flag."
+    ]
+   ],
+   "end": 1036.667
+  },
+  {
+   "start": 1037.417,
+   "sents": [
+    [
+     1037.417,
+     1044.521,
+     "And one-sided flow over the last hour did help forecast the next hour's range, but only by about 0.2%."
+    ],
+    [
+     1044.801,
+     1048.897,
+     "Too small to use: volume and recent volatility already carry it."
+    ]
+   ],
+   "end": 1048.897
+  },
+  {
+   "start": 1049.647,
+   "sents": [
+    [
+     1049.647,
+     1052.378,
+     "So, on this desk, flow describes the tape."
+    ],
+    [
+     1052.658,
+     1057.33,
+     "A forecast from it hasn't been shown here, and PIN itself hasn't been tested."
+    ]
+   ],
+   "end": 1057.33
+  },
+  {
+   "start": 1058.63,
+   "sents": [
+    [
+     1058.63,
+     1059.846,
+     "Let's recap."
+    ],
+    [
+     1060.126,
+     1064.585,
+     "PIN fits the informed-versus-noise story to daily buy and sell counts."
+    ],
+    [
+     1064.865,
+     1070.497,
+     "Three kinds of day: quiet, bad news and good news, with four dials fit by maximum likelihood."
+    ]
+   ],
+   "end": 1070.497
+  },
+  {
+   "start": 1071.247,
+   "sents": [
+    [
+     1071.247,
+     1076.708,
+     "PIN is alpha mu over alpha mu plus two epsilon: the informed share of all trading."
+    ],
+    [
+     1076.988,
+     1079.868,
+     "0.158 in the worked example."
+    ],
+    [
+     1080.148,
+     1083.092,
+     "And delta drops out, so it never says which way."
+    ]
+   ],
+   "end": 1083.092
+  },
+  {
+   "start": 1083.842,
+   "sents": [
+    [
+     1083.842,
+     1087.021,
+     "It's slow, so VPIN was built as the live cousin."
+    ],
+    [
+     1087.301,
+     1091.311,
+     "And it's contested: part of it may be illiquidity, not information."
+    ],
+    [
+     1091.591,
+     1093.511,
+     "Here it hasn't been tested."
+    ]
+   ],
+   "end": 1093.511
+  },
+  {
+   "start": 1094.261,
+   "sents": [
+    [
+     1094.261,
+     1099.147,
+     "The full lesson has a live PIN calculator, three practice rounds and the drill."
+    ],
+    [
+     1099.427,
+     1100.856,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1100.856
+  }
+ ]
+}

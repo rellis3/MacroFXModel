@@ -1,0 +1,1927 @@
+{
+ "slug": "hierarchical-risk-parity",
+ "hash": "e51b1b58",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1261.783,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     11.88,
+     "Imagine a recipe, and you want to work out exactly how much each ingredient adds to the taste, by solving for every ingredient and every interaction all at once."
+    ]
+   ],
+   "end": 11.88
+  },
+  {
+   "start": 12.63,
+   "sents": [
+    [
+     12.63,
+     17.217,
+     "Now say two ingredients are almost identical, like butter and margarine."
+    ],
+    [
+     17.497,
+     19.225,
+     "The maths gets wobbly."
+    ],
+    [
+     19.505,
+     23.345,
+     "A tiny measurement error can spit out a wild, nonsensical answer."
+    ]
+   ],
+   "end": 23.345
+  },
+  {
+   "start": 24.095,
+   "sents": [
+    [
+     24.095,
+     27.167,
+     "A portfolio optimizer has the same problem."
+    ],
+    [
+     27.447,
+     32.503,
+     "The Markowitz and Black-Litterman class showed it leans on fragile return forecasts."
+    ],
+    [
+     32.783,
+     37.668,
+     "But there's a second fragility underneath, which bites even if the forecasts were perfect."
+    ]
+   ],
+   "end": 37.668
+  },
+  {
+   "start": 38.418,
+   "sents": [
+    [
+     38.418,
+     45.031,
+     "This class is about that second one, and a method built to avoid it: Hierarchical Risk Parity, H R P for short."
+    ]
+   ],
+   "end": 45.031
+  },
+  {
+   "start": 46.331,
+   "sents": [
+    [
+     46.331,
+     54.502,
+     "Remember the covariance matrix from the risk parity class: a table of every asset's volatility squared, and how every pair moves together."
+    ],
+    [
+     54.782,
+     56.83,
+     "We write it as a big sigma."
+    ]
+   ],
+   "end": 56.83
+  },
+  {
+   "start": 57.58,
+   "sents": [
+    [
+     57.58,
+     61.868,
+     "To find its weights, the Markowitz optimizer has to invert that table."
+    ],
+    [
+     62.148,
+     66.052,
+     "Inverting means running it backwards, a bit like dividing by it."
+    ]
+   ],
+   "end": 66.052
+  },
+  {
+   "start": 66.802,
+   "sents": [
+    [
+     66.802,
+     69.725,
+     "Dividing by a number close to zero blows up."
+    ],
+    [
+     70.005,
+     74.826,
+     "Inverting a matrix whose rows are near-copies of each other blows up in the same way."
+    ],
+    [
+     75.106,
+     78.839,
+     "Such a matrix is called close to singular, or ill-conditioned."
+    ]
+   ],
+   "end": 78.839
+  },
+  {
+   "start": 79.589,
+   "sents": [
+    [
+     79.589,
+     83.536,
+     "Highly correlated assets give exactly those near-copy rows."
+    ],
+    [
+     83.816,
+     90.216,
+     "Many FX pairs share one dominant dollar or risk-on, risk-off factor, in the language of the P C A class."
+    ],
+    [
+     90.496,
+     95.936,
+     "So small errors in the estimate get amplified into big, unstable swings in the weights."
+    ]
+   ],
+   "end": 95.936
+  },
+  {
+   "start": 96.686,
+   "sents": [
+    [
+     96.686,
+     99.779,
+     "The risk parity class dropped the return forecasts."
+    ],
+    [
+     100.059,
+     108.443,
+     "But its general solve still works with the full matrix, and usually still touches an inversion, or something just as ill-conditioned, somewhere inside."
+    ]
+   ],
+   "end": 108.443
+  },
+  {
+   "start": 109.743,
+   "sents": [
+    [
+     109.743,
+     112.431,
+     "Here's the everyday picture behind the fix."
+    ],
+    [
+     112.711,
+     121.757,
+     "Imagine handing out a company's travel budget to every single employee at once, accounting for how every person's travel overlaps with every other person's."
+    ],
+    [
+     122.037,
+     125.151,
+     "Hopeless, and worse the more people share the same role."
+    ]
+   ],
+   "end": 125.151
+  },
+  {
+   "start": 125.901,
+   "sents": [
+    [
+     125.901,
+     128.525,
+     "The obvious fix is to go in layers."
+    ],
+    [
+     128.805,
+     131.579,
+     "Split the budget across departments first."
+    ],
+    [
+     131.859,
+     134.781,
+     "Then, inside each department, across teams."
+    ],
+    [
+     135.061,
+     137.557,
+     "Then, inside each team, across people."
+    ]
+   ],
+   "end": 137.557
+  },
+  {
+   "start": 138.307,
+   "sents": [
+    [
+     138.307,
+     145.539,
+     "Every decision is now a small, well-behaved one: more to this half, or to that half, of a group that already belongs together."
+    ],
+    [
+     145.819,
+     148.017,
+     "That's the whole of H R P."
+    ],
+    [
+     148.297,
+     152.649,
+     "Group the assets into a tree first, then share out the money from the top down."
+    ]
+   ],
+   "end": 152.649
+  },
+  {
+   "start": 153.949,
+   "sents": [
+    [
+     153.949,
+     158.706,
+     "The method comes from Marcos López de Prado's 2016 paper."
+    ],
+    [
+     158.986,
+     162.015,
+     "It runs in three stages, each feeding the next."
+    ]
+   ],
+   "end": 162.015
+  },
+  {
+   "start": 162.765,
+   "sents": [
+    [
+     162.765,
+     164.835,
+     "Stage one, tree clustering."
+    ],
+    [
+     165.115,
+     170.085,
+     "Turn each correlation into a distance, then group the closest assets into a tree."
+    ]
+   ],
+   "end": 170.085
+  },
+  {
+   "start": 170.835,
+   "sents": [
+    [
+     170.835,
+     173.566,
+     "Stage two, quasi-diagonalization."
+    ],
+    [
+     173.846,
+     177.366,
+     "Reorder the matrix so similar assets sit next to each other."
+    ]
+   ],
+   "end": 177.366
+  },
+  {
+   "start": 178.116,
+   "sents": [
+    [
+     178.116,
+     180.527,
+     "Stage three, recursive bisection."
+    ],
+    [
+     180.807,
+     184.775,
+     "Split the money down the tree, giving the calmer half more at every fork."
+    ]
+   ],
+   "end": 184.775
+  },
+  {
+   "start": 185.525,
+   "sents": [
+    [
+     185.525,
+     188.405,
+     "None of the three ever inverts the full table."
+    ],
+    [
+     188.685,
+     192.269,
+     "We'll take them one at a time, on the lesson's five-pair basket."
+    ]
+   ],
+   "end": 192.269
+  },
+  {
+   "start": 193.569,
+   "sents": [
+    [
+     193.569,
+     198.283,
+     "A clustering tool merges the closest pair first, where close means a small number."
+    ],
+    [
+     198.563,
+     199.993,
+     "Here's a question."
+    ],
+    [
+     200.273,
+     203.238,
+     "Why can't you just feed it the correlations directly?"
+    ],
+    [
+     203.518,
+     205.139,
+     "Pause and decide."
+    ]
+   ],
+   "end": 205.139,
+   "ask": {
+    "q": "A clustering tool merges the pair with the SMALLEST number first. Why can't you feed it correlations directly?",
+    "at": 205.139,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 213.889,
+   "sents": [
+    [
+     213.889,
+     216.449,
+     "Because correlation runs the wrong way."
+    ],
+    [
+     216.729,
+     219.567,
+     "Bigger correlation means more alike, not less."
+    ],
+    [
+     219.847,
+     223.409,
+     "It can also go negative, so it isn't a proper distance at all."
+    ]
+   ],
+   "end": 223.409
+  },
+  {
+   "start": 224.159,
+   "sents": [
+    [
+     224.159,
+     225.439,
+     "So we flip it."
+    ],
+    [
+     225.719,
+     230.157,
+     "It's like saying two songs are 90% similar, or 10% different."
+    ],
+    [
+     230.437,
+     232.378,
+     "Same fact, said backwards."
+    ],
+    [
+     232.658,
+     234.215,
+     "Here's the formula."
+    ]
+   ],
+   "end": 234.215
+  },
+  {
+   "start": 234.965,
+   "sents": [
+    [
+     234.965,
+     236.373,
+     "Start in the middle."
+    ],
+    [
+     236.653,
+     243.544,
+     "One minus rho is zero when two assets are perfectly correlated, and two, its largest, when they're perfectly opposite."
+    ]
+   ],
+   "end": 243.544
+  },
+  {
+   "start": 244.294,
+   "sents": [
+    [
+     244.294,
+     246.363,
+     "Halve it, and take the square root."
+    ],
+    [
+     246.643,
+     252.083,
+     "Now the distance runs from zero, for identical assets, to one, for perfectly opposite ones."
+    ],
+    [
+     252.363,
+     254.582,
+     "It behaves like a real distance."
+    ]
+   ],
+   "end": 254.582
+  },
+  {
+   "start": 255.332,
+   "sents": [
+    [
+     255.332,
+     256.335,
+     "Try it."
+    ],
+    [
+     256.615,
+     260.86,
+     "EURUSD and GBPUSD have a correlation of 0.80."
+    ],
+    [
+     261.14,
+     264.319,
+     "One minus 0.80 is 0.2."
+    ],
+    [
+     264.599,
+     266.732,
+     "Half of that is 0.1."
+    ],
+    [
+     267.012,
+     270.681,
+     "The square root of 0.1 is about 0.32."
+    ],
+    [
+     270.961,
+     273.116,
+     "A short distance, so they're close."
+    ]
+   ],
+   "end": 273.116
+  },
+  {
+   "start": 274.416,
+   "sents": [
+    [
+     274.416,
+     275.909,
+     "Now the clustering."
+    ],
+    [
+     276.189,
+     279.112,
+     "Start with every asset as its own little group."
+    ],
+    [
+     279.392,
+     284.811,
+     "Then, again and again, merge the two closest groups, and write down the distance at which they merged."
+    ]
+   ],
+   "end": 284.811
+  },
+  {
+   "start": 285.561,
+   "sents": [
+    [
+     285.561,
+     290.723,
+     "The closest pair is EURUSD and GBPUSD, at a distance of 0.32."
+    ],
+    [
+     291.003,
+     292.433,
+     "They merge first."
+    ]
+   ],
+   "end": 292.433
+  },
+  {
+   "start": 293.183,
+   "sents": [
+    [
+     293.183,
+     300.265,
+     "Next, USDJPY and USDCHF, with a correlation of 0.65, which is a distance of 0.42."
+    ]
+   ],
+   "end": 300.265
+  },
+  {
+   "start": 301.015,
+   "sents": [
+    [
+     301.015,
+     305.602,
+     "Then AUDUSD joins the euro and sterling group, at 0.47."
+    ],
+    [
+     305.882,
+     309.381,
+     "Its correlation is about 0.5 with each of them."
+    ]
+   ],
+   "end": 309.381
+  },
+  {
+   "start": 310.131,
+   "sents": [
+    [
+     310.131,
+     317.064,
+     "Last, the two groups join each other, at 0.72, the biggest distance of all, because they are the least correlated."
+    ],
+    [
+     317.344,
+     319.456,
+     "The tree is called a dendrogram."
+    ],
+    [
+     319.736,
+     325.005,
+     "It's like a family tree: the leaves are the assets, and every join is labelled with its distance."
+    ]
+   ],
+   "end": 325.005
+  },
+  {
+   "start": 325.755,
+   "sents": [
+    [
+     325.755,
+     329.553,
+     "Read the tree from the top, and it has found two families on its own."
+    ],
+    [
+     329.833,
+     333.246,
+     "On the left, euro, sterling and the Aussie: a risk-on bloc."
+    ],
+    [
+     333.526,
+     336.854,
+     "On the right, the yen and the franc: a safe-haven bloc."
+    ],
+    [
+     337.134,
+     342.574,
+     "They only join at the very top, where the correlation between them is lowest, slightly negative."
+    ]
+   ],
+   "end": 342.574
+  },
+  {
+   "start": 343.324,
+   "sents": [
+    [
+     343.324,
+     344.668,
+     "One detail."
+    ],
+    [
+     344.948,
+     347.188,
+     "The lesson uses single linkage."
+    ],
+    [
+     347.468,
+     352.972,
+     "That means the distance between two groups is the distance between their closest pair of members."
+    ],
+    [
+     353.252,
+     355.855,
+     "It's the simplest rule to work by hand."
+    ],
+    [
+     356.135,
+     358.567,
+     "We'll come back to why that choice matters."
+    ]
+   ],
+   "end": 358.567
+  },
+  {
+   "start": 359.867,
+   "sents": [
+    [
+     359.867,
+     362.064,
+     "Stage two is the gentlest."
+    ],
+    [
+     362.344,
+     364.136,
+     "Picture a dinner party."
+    ],
+    [
+     364.416,
+     366.165,
+     "You don't change any guest."
+    ],
+    [
+     366.445,
+     370.2,
+     "You just re-seat them, so people who get along sit next to each other."
+    ]
+   ],
+   "end": 370.2
+  },
+  {
+   "start": 370.95,
+   "sents": [
+    [
+     370.95,
+     374.299,
+     "Here's the correlation table in an arbitrary order."
+    ],
+    [
+     374.579,
+     377.651,
+     "The big correlations are scattered all over the place."
+    ]
+   ],
+   "end": 377.651
+  },
+  {
+   "start": 378.401,
+   "sents": [
+    [
+     378.401,
+     383.393,
+     "Now list the rows and columns in the tree's leaf order, the order you'd read along its bottom."
+    ],
+    [
+     383.673,
+     385.593,
+     "E, G, A, then J, C."
+    ]
+   ],
+   "end": 385.593
+  },
+  {
+   "start": 386.343,
+   "sents": [
+    [
+     386.343,
+     392.317,
+     "The risk-on bloc now forms one block in the top corner, and the safe-haven bloc another in the bottom corner."
+    ],
+    [
+     392.597,
+     395.135,
+     "Similar assets sit side by side."
+    ],
+    [
+     395.415,
+     403.799,
+     "That's quasi-diagonalization: not truly diagonal, since the off-diagonal numbers are still there, but grouped into blocks near the diagonal."
+    ]
+   ],
+   "end": 403.799
+  },
+  {
+   "start": 404.549,
+   "sents": [
+    [
+     404.549,
+     405.573,
+     "Quick check."
+    ],
+    [
+     405.853,
+     409.544,
+     "What did that step change about the table, and what did it leave alone?"
+    ],
+    [
+     409.824,
+     411.445,
+     "Pause and decide."
+    ]
+   ],
+   "end": 411.445,
+   "ask": {
+    "q": "Quasi-diagonalization: what does it change about the covariance matrix, and what does it leave unchanged?",
+    "at": 411.445,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 419.195,
+   "sents": [
+    [
+     419.195,
+     422.331,
+     "It changed only the order of the rows and columns."
+    ],
+    [
+     422.611,
+     424.382,
+     "Not one value moved."
+    ],
+    [
+     424.662,
+     426.817,
+     "Same guests, new seating chart."
+    ]
+   ],
+   "end": 426.817
+  },
+  {
+   "start": 427.567,
+   "sents": [
+    [
+     427.567,
+     430.873,
+     "But that one reordering is what makes stage three easy."
+    ],
+    [
+     431.153,
+     435.249,
+     "The problem stops being five assets tangled together in any old way."
+    ],
+    [
+     435.529,
+     442.612,
+     "It becomes a tree of nested blocks, each mostly correlated inside itself, and blocks can be handled one split at a time."
+    ]
+   ],
+   "end": 442.612
+  },
+  {
+   "start": 443.912,
+   "sents": [
+    [
+     443.912,
+     445.235,
+     "Stage three."
+    ],
+    [
+     445.515,
+     448.565,
+     "Think of splitting an inheritance between two siblings."
+    ],
+    [
+     448.845,
+     453.752,
+     "The calmer, more stable one gets the bigger share, the more unpredictable one gets less."
+    ],
+    [
+     454.032,
+     457.296,
+     "Then repeat that rule at every fork in the family tree."
+    ]
+   ],
+   "end": 457.296
+  },
+  {
+   "start": 458.046,
+   "sents": [
+    [
+     458.046,
+     461.033,
+     "First, each group needs one number for its risk."
+    ],
+    [
+     461.313,
+     463.169,
+     "We give it a variance, V."
+    ],
+    [
+     463.449,
+     467.395,
+     "Take one over each member's variance, add them up, and flip the total."
+    ]
+   ],
+   "end": 467.395
+  },
+  {
+   "start": 468.145,
+   "sents": [
+    [
+     468.145,
+     472.476,
+     "Then, at a fork with two children, the first child gets a share alpha one."
+    ],
+    [
+     472.756,
+     476.703,
+     "It's one, minus its own variance as a fraction of the two together."
+    ],
+    [
+     476.983,
+     481.185,
+     "The second child takes the rest, so the two shares always add up to one."
+    ]
+   ],
+   "end": 481.185
+  },
+  {
+   "start": 481.935,
+   "sents": [
+    [
+     481.935,
+     484.453,
+     "Why does the calmer side always win?"
+    ],
+    [
+     484.733,
+     489.853,
+     "If V one is small next to V two, the fraction is small, and alpha one is close to one."
+    ],
+    [
+     490.133,
+     494.271,
+     "If V one is large, the fraction nears one, and alpha one nears zero."
+    ],
+    [
+     494.551,
+     498.455,
+     "It's the risk parity idea, applied one two-way split at a time."
+    ]
+   ],
+   "end": 498.455
+  },
+  {
+   "start": 499.755,
+   "sents": [
+    [
+     499.755,
+     501.163,
+     "Now the numbers."
+    ],
+    [
+     501.443,
+     514.329,
+     "The lesson gives the five pairs illustrative volatilities, a year's typical swing: EURUSD 8%, GBPUSD 9%, AUDUSD 11%, USDJPY 7%, and USDCHF 6%."
+    ]
+   ],
+   "end": 514.329
+  },
+  {
+   "start": 515.079,
+   "sents": [
+    [
+     515.079,
+     517.319,
+     "Square each one for its variance."
+    ],
+    [
+     517.599,
+     520.82,
+     "8% squared is 0.0064."
+    ],
+    [
+     521.1,
+     524.407,
+     "9% squared is 0.0081."
+    ],
+    [
+     524.687,
+     528.036,
+     "11% squared is 0.0121."
+    ]
+   ],
+   "end": 528.036
+  },
+  {
+   "start": 528.786,
+   "sents": [
+    [
+     528.786,
+     531.687,
+     "Now combine them by bloc, with the V formula."
+    ],
+    [
+     531.967,
+     535.807,
+     "The risk-on bloc comes out at 0.00276."
+    ],
+    [
+     536.087,
+     539.501,
+     "The safe-haven bloc at 0.00208."
+    ]
+   ],
+   "end": 539.501
+  },
+  {
+   "start": 540.801,
+   "sents": [
+    [
+     540.801,
+     544.534,
+     "Start at the top of the tree with all the money, 100%."
+    ],
+    [
+     544.814,
+     548.675,
+     "The risk-on bloc has three pairs, the safe-haven bloc only two."
+    ],
+    [
+     548.955,
+     551.067,
+     "Which bloc gets the bigger share?"
+    ],
+    [
+     551.347,
+     552.969,
+     "Pause and decide."
+    ]
+   ],
+   "end": 552.969,
+   "ask": {
+    "q": "Root split: risk-on bloc (3 pairs, V = 0.00276) vs safe-haven bloc (2 pairs, V = 0.00208). Which gets the bigger share?",
+    "at": 552.969,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 561.719,
+   "sents": [
+    [
+     561.719,
+     564.599,
+     "The safe-haven bloc, even with fewer members."
+    ],
+    [
+     564.879,
+     569.743,
+     "The split looks only at each bloc's variance, never at how many assets are inside."
+    ],
+    [
+     570.023,
+     573.351,
+     "The safe-haven bloc's variance is lower, so it wins."
+    ]
+   ],
+   "end": 573.351
+  },
+  {
+   "start": 574.101,
+   "sents": [
+    [
+     574.101,
+     577.77,
+     "The two variances add to 0.00484."
+    ],
+    [
+     578.05,
+     586.498,
+     "So the risk-on bloc gets one minus 0.00276 over 0.00484, which is 0.429."
+    ],
+    [
+     586.778,
+     590.575,
+     "The safe-haven bloc gets the other 0.571."
+    ]
+   ],
+   "end": 590.575
+  },
+  {
+   "start": 591.875,
+   "sents": [
+    [
+     591.875,
+     593.987,
+     "Go down one level on the left."
+    ],
+    [
+     594.267,
+     598.961,
+     "The risk-on bloc splits into the euro and sterling pair, and AUDUSD on its own."
+    ]
+   ],
+   "end": 598.961
+  },
+  {
+   "start": 599.711,
+   "sents": [
+    [
+     599.711,
+     603.188,
+     "The pair's variance is 0.00358."
+    ],
+    [
+     603.468,
+     609.719,
+     "The Aussie is alone, so its variance is just its own, 0.0121, more than three times bigger."
+    ]
+   ],
+   "end": 609.719
+  },
+  {
+   "start": 610.469,
+   "sents": [
+    [
+     610.469,
+     617.402,
+     "So the pair takes one minus 0.00358 over the two together, which is 0.772."
+    ],
+    [
+     617.682,
+     620.178,
+     "The Aussie takes 0.228."
+    ]
+   ],
+   "end": 620.178
+  },
+  {
+   "start": 620.928,
+   "sents": [
+    [
+     620.928,
+     625.344,
+     "But those are shares of the bloc's 42.9%, not of the whole."
+    ],
+    [
+     625.624,
+     632.173,
+     "The pair gets 0.772 times 0.429, which is 33.1%."
+    ],
+    [
+     632.453,
+     638.491,
+     "The Aussie gets 0.228 times 0.429, which is 9.8%."
+    ]
+   ],
+   "end": 638.491
+  },
+  {
+   "start": 639.791,
+   "sents": [
+    [
+     639.791,
+     641.135,
+     "One more level."
+    ],
+    [
+     641.415,
+     644.593,
+     "The euro and sterling pair splits into its two members."
+    ],
+    [
+     644.873,
+     652.105,
+     "EURUSD's variance is 0.0064, and the pair's two variances add to 0.0145."
+    ]
+   ],
+   "end": 652.105
+  },
+  {
+   "start": 652.855,
+   "sents": [
+    [
+     652.855,
+     660.237,
+     "So EURUSD takes 0.559 of the pair's 33.1%, which is 18.5%."
+    ],
+    [
+     660.517,
+     664.015,
+     "GBPUSD takes the rest, 14.6%."
+    ]
+   ],
+   "end": 664.015
+  },
+  {
+   "start": 664.765,
+   "sents": [
+    [
+     664.765,
+     667.027,
+     "On the right, the yen and franc split."
+    ],
+    [
+     667.307,
+     674.965,
+     "USDJPY takes 0.424 of the safe-haven bloc's 57.1%, which is 24.2%."
+    ],
+    [
+     675.245,
+     679.683,
+     "USDCHF, the calmest pair of all, takes 32.9%."
+    ]
+   ],
+   "end": 679.683
+  },
+  {
+   "start": 680.433,
+   "sents": [
+    [
+     680.433,
+     685.489,
+     "Each pair's final weight is just the product of every split along its path from the top."
+    ],
+    [
+     685.769,
+     694.195,
+     "For EURUSD, that's 0.429, times 0.772, times 0.559, which is 0.185."
+    ]
+   ],
+   "end": 694.195
+  },
+  {
+   "start": 694.945,
+   "sents": [
+    [
+     694.945,
+     697.335,
+     "Every step was a small two-way sum."
+    ],
+    [
+     697.615,
+     701.049,
+     "The five-by-five table was never inverted, anywhere."
+    ]
+   ],
+   "end": 701.049
+  },
+  {
+   "start": 702.349,
+   "sents": [
+    [
+     702.349,
+     704.099,
+     "Here's the whole picture."
+    ],
+    [
+     704.379,
+     706.939,
+     "The tree's shape came from the correlations."
+    ],
+    [
+     707.219,
+     710.205,
+     "At every fork the calmer side got the bigger share."
+    ]
+   ],
+   "end": 710.205
+  },
+  {
+   "start": 710.955,
+   "sents": [
+    [
+     710.955,
+     717.249,
+     "Notice the calmest pair in each bloc, USDCHF and EURUSD, ends up with the biggest weight inside it."
+    ],
+    [
+     717.529,
+     721.795,
+     "And the five weights add up to 100%, give or take rounding."
+    ]
+   ],
+   "end": 721.795
+  },
+  {
+   "start": 723.095,
+   "sents": [
+    [
+     723.095,
+     724.205,
+     "Your turn."
+    ],
+    [
+     724.485,
+     730.394,
+     "AUDUSD runs at 11% volatility and ends with 9.8% of the basket."
+    ],
+    [
+     730.674,
+     735.09,
+     "Double its volatility to 22%, everything else unchanged."
+    ],
+    [
+     735.37,
+     737.823,
+     "Does its weight halve, or fall by more?"
+    ],
+    [
+     738.103,
+     739.789,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 739.789,
+   "ask": {
+    "q": "AUDUSD's volatility doubles from 11% to 22%. Does its HRP weight halve, or fall by more?",
+    "at": 739.789,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 750.539,
+   "sents": [
+    [
+     750.539,
+     751.776,
+     "By much more."
+    ],
+    [
+     752.056,
+     754.659,
+     "It drops to about 2.6%."
+    ],
+    [
+     754.939,
+     759.675,
+     "Doubling the volatility quadruples the variance, to 0.0484."
+    ]
+   ],
+   "end": 759.675
+  },
+  {
+   "start": 760.425,
+   "sents": [
+    [
+     760.425,
+     769.321,
+     "Inside the bloc, the split moves from 0.772 and 0.228 to about 0.931 and 0.069."
+    ],
+    [
+     769.601,
+     776.982,
+     "And the whole bloc now looks riskier, so it gets only 38.4% at the root instead of 42.9%."
+    ]
+   ],
+   "end": 776.982
+  },
+  {
+   "start": 777.732,
+   "sents": [
+    [
+     777.732,
+     783.087,
+     "0.384 times 0.069 is about 0.026."
+    ],
+    [
+     783.367,
+     787.825,
+     "Weights fall with variance, not volatility, and the change ripples up the tree."
+    ]
+   ],
+   "end": 787.825
+  },
+  {
+   "start": 789.125,
+   "sents": [
+    [
+     789.125,
+     790.619,
+     "Now scale it up."
+    ],
+    [
+     790.899,
+     796.104,
+     "Picture a basket of 12 G10 crosses, built to express a broad view on the dollar."
+    ]
+   ],
+   "end": 796.104
+  },
+  {
+   "start": 796.854,
+   "sents": [
+    [
+     796.854,
+     803.659,
+     "Some are commodity-bloc pairs, the Aussie, kiwi and Canadian crosses, which tend to move together on risk sentiment."
+    ],
+    [
+     803.939,
+     809.465,
+     "Some are safe-haven or funding pairs, the yen and franc crosses, which tend to move the other way."
+    ],
+    [
+     809.745,
+     812.475,
+     "And some European crosses sit in between."
+    ]
+   ],
+   "end": 812.475
+  },
+  {
+   "start": 813.225,
+   "sents": [
+    [
+     813.225,
+     821.332,
+     "A plain optimizer fed this basket gets a table with several near-duplicate rows, many pairs carrying almost the same commodity signal."
+    ],
+    [
+     821.612,
+     825.985,
+     "That's the ill-conditioned case, prone to wild weight swings from tiny noise."
+    ]
+   ],
+   "end": 825.985
+  },
+  {
+   "start": 826.735,
+   "sents": [
+    [
+     826.735,
+     830.298,
+     "H R P finds the blocs by itself from the distance tree."
+    ],
+    [
+     830.578,
+     833.757,
+     "Nobody has to hand-label which pairs belong together."
+    ],
+    [
+     834.037,
+     838.261,
+     "Then it decides how much goes to each bloc, then to each pair inside it."
+    ],
+    [
+     838.541,
+     841.954,
+     "Never one inversion of the full twelve-by-twelve table."
+    ]
+   ],
+   "end": 841.954
+  },
+  {
+   "start": 843.254,
+   "sents": [
+    [
+     843.254,
+     848.011,
+     "López de Prado's paper opens with a problem he called Markowitz's curse."
+    ],
+    [
+     848.291,
+     853.369,
+     "The more correlated your assets, the more unstable the inverse-matrix answer becomes."
+    ],
+    [
+     853.649,
+     856.358,
+     "And crises are when correlations jump."
+    ]
+   ],
+   "end": 856.358
+  },
+  {
+   "start": 857.108,
+   "sents": [
+    [
+     857.108,
+     867.796,
+     "Going into 2008, a popular trade was carry: borrow in low-yielding currencies, mainly the yen and the Swiss franc, and hold high-yielders such as the Australian and New Zealand dollars."
+    ],
+    [
+     868.076,
+     871.617,
+     "It looked diversified: different countries, different central banks."
+    ]
+   ],
+   "end": 871.617
+  },
+  {
+   "start": 872.367,
+   "sents": [
+    [
+     872.367,
+     876.89,
+     "Then Lehman Brothers failed, on the 15th of September 2008."
+    ],
+    [
+     877.17,
+     883.357,
+     "Funding dried up, and investors facing losses and margin calls unwound their carry trades all at once."
+    ]
+   ],
+   "end": 883.357
+  },
+  {
+   "start": 884.107,
+   "sents": [
+    [
+     884.107,
+     886.475,
+     "The high-yielders fell as one block."
+    ],
+    [
+     886.755,
+     891.299,
+     "AUD/USD dropped by more than a third between its July high and late October."
+    ],
+    [
+     891.579,
+     894.544,
+     "The yen rose sharply against almost everything."
+    ]
+   ],
+   "end": 894.544
+  },
+  {
+   "start": 895.294,
+   "sents": [
+    [
+     895.294,
+     898.473,
+     "Inside each bloc, correlations rose toward one."
+    ],
+    [
+     898.753,
+     902.315,
+     "The high-yielders' rows in the table became near-duplicates."
+    ],
+    [
+     902.595,
+     906.905,
+     "Five different carry trades had become, for risk purposes, one carry trade."
+    ]
+   ],
+   "end": 906.905
+  },
+  {
+   "start": 907.655,
+   "sents": [
+    [
+     907.655,
+     910.236,
+     "The starred link is this lesson's idea."
+    ],
+    [
+     910.516,
+     914.313,
+     "It doesn't say H R P would have made money in 2008."
+    ],
+    [
+     914.593,
+     921.015,
+     "It says the instability H R P avoids is real, and it peaks in the same weeks correlation goes to one."
+    ]
+   ],
+   "end": 921.015
+  },
+  {
+   "start": 922.315,
+   "sents": [
+    [
+     922.315,
+     924.043,
+     "Put yourself in the seat."
+    ],
+    [
+     924.323,
+     930.509,
+     "You run five high-yielders funded in yen and francs, weighted by an optimizer using calm data from before."
+    ],
+    [
+     930.789,
+     936.763,
+     "The high-yielders are now falling together, and each time you re-run the optimizer, its weights jump around."
+    ]
+   ],
+   "end": 936.763
+  },
+  {
+   "start": 937.513,
+   "sents": [
+    [
+     937.513,
+     945.854,
+     "Re-run and trade, keep the weights, treat the high-yielders as one bloc and size it on recent risk, or switch to H R P using the tree from August."
+    ],
+    [
+     946.134,
+     947.606,
+     "Which would you pick?"
+    ],
+    [
+     947.886,
+     949.507,
+     "Pause and decide."
+    ]
+   ],
+   "end": 949.507,
+   "ask": {
+    "q": "Late Sept 2008: re-run the optimizer, keep the weights, size the high-yielders as one bloc on recent risk, or switch to HRP on August data?",
+    "at": 949.507,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 959.257,
+   "sents": [
+    [
+     959.257,
+     964.548,
+     "Re-running trusts a near-singular table, so the new weights are least reliable exactly now."
+    ],
+    [
+     964.828,
+     969.863,
+     "Keeping the weights trusts calm-time diversity that has gone: five trades have become one."
+    ]
+   ],
+   "end": 969.863
+  },
+  {
+   "start": 970.613,
+   "sents": [
+    [
+     970.613,
+     975.285,
+     "Switching to H R P removes the fragile inversion, a real improvement."
+    ],
+    [
+     975.565,
+     981.175,
+     "But its variances come from calm data, so the falling bloc still looks cheaper in risk than it is."
+    ]
+   ],
+   "end": 981.175
+  },
+  {
+   "start": 981.925,
+   "sents": [
+    [
+     981.925,
+     983.909,
+     "The lesson's answer is C."
+    ],
+    [
+     984.189,
+     990.803,
+     "Treat the high-yielders as one bet, measure that bloc's risk on recent data, and size the whole bloc down first."
+    ],
+    [
+     991.083,
+     993.664,
+     "That's the tree's top split, done honestly."
+    ]
+   ],
+   "end": 993.664
+  },
+  {
+   "start": 994.964,
+   "sents": [
+    [
+     994.964,
+     996.713,
+     "Here's the honest catch."
+    ],
+    [
+     996.993,
+     1000.407,
+     "H R P avoids the inversion, not the estimation."
+    ]
+   ],
+   "end": 1000.407
+  },
+  {
+   "start": 1001.157,
+   "sents": [
+    [
+     1001.157,
+     1008.047,
+     "Its tree, its leaf order and every split's variance are all read from a correlation table estimated on past data."
+    ],
+    [
+     1008.327,
+     1011.805,
+     "In 2008 that table changed within weeks."
+    ],
+    [
+     1012.085,
+     1017.397,
+     "Correlations inside the blocs rose toward one, and volatilities jumped several-fold."
+    ]
+   ],
+   "end": 1017.397
+  },
+  {
+   "start": 1018.147,
+   "sents": [
+    [
+     1018.147,
+     1023.544,
+     "A tree built in the calm would have grouped the blocs roughly right, but weighted them on calm variances."
+    ],
+    [
+     1023.824,
+     1028.475,
+     "So the high-yield bloc, the one about to fall, would have looked cheaper in risk than it was."
+    ]
+   ],
+   "end": 1028.475
+  },
+  {
+   "start": 1029.225,
+   "sents": [
+    [
+     1029.225,
+     1033.534,
+     "And the distance assumes one straight-line correlation describes each pair."
+    ],
+    [
+     1033.814,
+     1037.526,
+     "In a crisis, what matters is how they move together in the tail."
+    ]
+   ],
+   "end": 1037.526
+  },
+  {
+   "start": 1038.826,
+   "sents": [
+    [
+     1038.826,
+     1052.97,
+     "In practice, H R P replaces the optimizer where the table is expected to be poorly conditioned: large, highly correlated universes: broad equity universes, credit baskets, or an FX universe with several currencies sharing blocs."
+    ]
+   ],
+   "end": 1052.97
+  },
+  {
+   "start": 1053.72,
+   "sents": [
+    [
+     1053.72,
+     1063.107,
+     "López de Prado reports that its out-of-sample results are more robust than the optimizer's, or plain risk parity's, because it sidesteps that ill-conditioning."
+    ],
+    [
+     1063.387,
+     1069.317,
+     "It's designed to degrade gracefully as correlation rises, where inversion degrades catastrophically."
+    ]
+   ],
+   "end": 1069.317
+  },
+  {
+   "start": 1070.067,
+   "sents": [
+    [
+     1070.067,
+     1074.313,
+     "Read that as his published claim, a real, peer-reviewed finding worth knowing."
+    ],
+    [
+     1074.593,
+     1079.179,
+     "It is not something this desk has re-tested on its own pairs, with its own costs."
+    ]
+   ],
+   "end": 1079.179
+  },
+  {
+   "start": 1079.929,
+   "sents": [
+    [
+     1079.929,
+     1088.676,
+     "On the desk, the Correlation Lab page shows the live pair-correlation table with its risk clusters, the groups of pairs that are essentially the same trade."
+    ],
+    [
+     1088.956,
+     1091.879,
+     "They're the first thing an H R P tree would find."
+    ]
+   ],
+   "end": 1091.879
+  },
+  {
+   "start": 1093.179,
+   "sents": [
+    [
+     1093.179,
+     1094.565,
+     "Four pitfalls."
+    ],
+    [
+     1094.845,
+     1097.533,
+     "First, the linkage rule changes the tree."
+    ],
+    [
+     1097.813,
+     1105.408,
+     "Single, complete, average or Ward's method can build noticeably different trees from the very same table, and so give different weights."
+    ]
+   ],
+   "end": 1105.408
+  },
+  {
+   "start": 1106.158,
+   "sents": [
+    [
+     1106.158,
+     1110.723,
+     "Second, like plain risk parity, it ignores expected returns completely."
+    ],
+    [
+     1111.003,
+     1115.846,
+     "If you truly expect one asset to do better, H R P has no way to say so."
+    ]
+   ],
+   "end": 1115.846
+  },
+  {
+   "start": 1116.596,
+   "sents": [
+    [
+     1116.596,
+     1121.46,
+     "Third, the correlation table is still an estimate, from a finite, noisy sample."
+    ],
+    [
+     1121.74,
+     1125.004,
+     "It can look different on the next window, and so can the tree."
+    ]
+   ],
+   "end": 1125.004
+  },
+  {
+   "start": 1125.754,
+   "sents": [
+    [
+     1125.754,
+     1129.615,
+     "Fourth, the out-of-sample advantage is the paper's own result."
+    ],
+    [
+     1129.895,
+     1135.655,
+     "Worth knowing, but not confirmed until it's tested here, with real costs and a true out-of-sample split."
+    ]
+   ],
+   "end": 1135.655
+  },
+  {
+   "start": 1136.955,
+   "sents": [
+    [
+     1136.955,
+     1140.475,
+     "Plainly: no H R P tree has been run on this desk's data."
+    ],
+    [
+     1140.755,
+     1146.387,
+     "Whether it gives a steadier book than simpler allocators on our FX pairs hasn't been tested here."
+    ]
+   ],
+   "end": 1146.387
+  },
+  {
+   "start": 1147.137,
+   "sents": [
+    [
+     1147.137,
+     1149.655,
+     "The lesson sets out how it would be tested."
+    ],
+    [
+     1149.935,
+     1157.572,
+     "Re-fit H R P, inverse-volatility, equal risk and minimum variance each month, on a rolling year of data, with no look-ahead."
+    ],
+    [
+     1157.852,
+     1167.857,
+     "H R P passes only if its realised volatility beats inverse-volatility in both halves of the sample and in stress windows like 2008, after costs."
+    ]
+   ],
+   "end": 1167.857
+  },
+  {
+   "start": 1168.607,
+   "sents": [
+    [
+     1168.607,
+     1171.274,
+     "One update the lesson box doesn't have."
+    ],
+    [
+     1171.554,
+     1180.471,
+     "The ledger now holds a simpler cousin: rule A's trades sized by correlation cluster, where legs correlated 0.30 or more share one risk budget."
+    ],
+    [
+     1180.751,
+     1190.181,
+     "The Sharpe ratio went from 0.71 to 0.99, but the interval on the gain runs from minus 0.05 to plus 0.68."
+    ],
+    [
+     1190.461,
+     1191.975,
+     "Too small to tell."
+    ]
+   ],
+   "end": 1191.975
+  },
+  {
+   "start": 1192.725,
+   "sents": [
+    [
+     1192.725,
+     1197.845,
+     "What it did show: the gain came from the shared cluster budget, not from inverse volatility."
+    ],
+    [
+     1198.125,
+     1207.064,
+     "So the ledger's reading is to treat NQ, SPX500 and US30 as about one bet, and EURUSD with USDCHF as about one."
+    ]
+   ],
+   "end": 1207.064
+  },
+  {
+   "start": 1207.814,
+   "sents": [
+    [
+     1207.814,
+     1213.041,
+     "So the lesson's line that no clustering allocator has been tried here is now out of date."
+    ],
+    [
+     1213.321,
+     1216.478,
+     "The H R P claim itself still hasn't been tested."
+    ]
+   ],
+   "end": 1216.478
+  },
+  {
+   "start": 1217.778,
+   "sents": [
+    [
+     1217.778,
+     1218.994,
+     "Let's recap."
+    ],
+    [
+     1219.274,
+     1226.399,
+     "Inverting the covariance table gets wobbly when assets are near-copies, a second fragility on top of bad forecasts."
+    ]
+   ],
+   "end": 1226.399
+  },
+  {
+   "start": 1227.149,
+   "sents": [
+    [
+     1227.149,
+     1230.029,
+     "H R P sidesteps it in three stages."
+    ],
+    [
+     1230.309,
+     1233.403,
+     "Turn correlation into distance and grow a tree."
+    ],
+    [
+     1233.683,
+     1235.88,
+     "Reorder the table by the tree."
+    ],
+    [
+     1236.16,
+     1241.003,
+     "Then split the money down it, calmer side first, so each weight is a product of splits."
+    ]
+   ],
+   "end": 1241.003
+  },
+  {
+   "start": 1241.753,
+   "sents": [
+    [
+     1241.753,
+     1246.083,
+     "It avoids the inversion, not the estimation, as 2008 showed."
+    ],
+    [
+     1246.363,
+     1250.502,
+     "Its out-of-sample edge is the paper's claim, untested on this desk."
+    ]
+   ],
+   "end": 1250.502
+  },
+  {
+   "start": 1251.252,
+   "sents": [
+    [
+     1251.252,
+     1257.673,
+     "The full lesson has a live calculator and practice rounds, and Factor-Based Portfolio Construction comes next."
+    ],
+    [
+     1257.953,
+     1259.383,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1259.383
+  }
+ ]
+}

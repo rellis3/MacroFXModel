@@ -1,0 +1,2106 @@
+{
+ "slug": "institutional-barra-risk-models",
+ "hash": "f635d33d",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1260.797,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.605,
+     "Think about two kinds of knowledge."
+    ],
+    [
+     4.885,
+     7.915,
+     "A physics paper puts its whole method on the page."
+    ],
+    [
+     8.195,
+     11.757,
+     "Anyone with the same inputs gets the same answer, forever."
+    ]
+   ],
+   "end": 11.757
+  },
+  {
+   "start": 12.507,
+   "sents": [
+    [
+     12.507,
+     14.555,
+     "A weather service is different."
+    ],
+    [
+     14.835,
+     17.054,
+     "The physics of the air is public."
+    ],
+    [
+     17.334,
+     24.843,
+     "But which satellites feed it, how its thousands of settings were tuned, and how it is corrected each day are the company's private product."
+    ]
+   ],
+   "end": 24.843
+  },
+  {
+   "start": 25.593,
+   "sents": [
+    [
+     25.593,
+     29.199,
+     "Today's subject, the commercial risk model, is the second kind."
+    ],
+    [
+     29.479,
+     32.465,
+     "Barra, MSCI Barra and Axioma sell them."
+    ],
+    [
+     32.745,
+     35.092,
+     "The shape of the equation is public."
+    ],
+    [
+     35.372,
+     37.975,
+     "The exact recipe is a trade secret."
+    ]
+   ],
+   "end": 37.975
+  },
+  {
+   "start": 38.725,
+   "sents": [
+    [
+     38.725,
+     41.562,
+     "So this class is an honest map, not a build."
+    ],
+    [
+     41.842,
+     48.903,
+     "We'll learn what these systems are, what is public, what they're used for, and do their core arithmetic by hand on a small toy model."
+    ]
+   ],
+   "end": 48.903
+  },
+  {
+   "start": 50.203,
+   "sents": [
+    [
+     50.203,
+     53.019,
+     "Every earlier model in this group came from print."
+    ],
+    [
+     53.299,
+     55.39,
+     "CAPM, from Sharpe and Lintner."
+    ],
+    [
+     55.67,
+     59.595,
+     "Fama-French and Carhart, from sorting rules anyone can copy."
+    ],
+    [
+     59.875,
+     64.931,
+     "Fama-MacBeth, a two-step regression in a 1973 paper."
+    ],
+    [
+     65.211,
+     69.201,
+     "APT, which lets you pick any factors and estimate them openly."
+    ]
+   ],
+   "end": 69.201
+  },
+  {
+   "start": 69.951,
+   "sents": [
+    [
+     69.951,
+     72.681,
+     "Here's one of the lesson's self-test questions."
+    ],
+    [
+     72.961,
+     77.271,
+     "Why can't a Barra-style model be rebuilt from a published paper the same way?"
+    ],
+    [
+     77.551,
+     79.172,
+     "Pause and decide."
+    ]
+   ],
+   "end": 79.172,
+   "ask": {
+    "q": "Why can't a Barra-style model be rebuilt from a published paper?",
+    "at": 79.172,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 87.922,
+   "sents": [
+    [
+     87.922,
+     89.181,
+     "Two reasons."
+    ],
+    [
+     89.461,
+     94.943,
+     "The exact way its dozens of factors are scaled, weighted and combined is owned by the vendor."
+    ],
+    [
+     95.223,
+     102.669,
+     "And the whole system is re-estimated on a rolling basis and revised now and then, so there's no single fixed version to cite."
+    ]
+   ],
+   "end": 102.669
+  },
+  {
+   "start": 103.419,
+   "sents": [
+    [
+     103.419,
+     107.237,
+     "The academic models are fixed specifications, published once."
+    ],
+    [
+     107.517,
+     110.632,
+     "That difference is the main thing to take from this lesson."
+    ]
+   ],
+   "end": 110.632
+  },
+  {
+   "start": 111.932,
+   "sents": [
+    [
+     111.932,
+     115.964,
+     "Before these models, a portfolio manager had two poor choices."
+    ],
+    [
+     116.244,
+     118.761,
+     "One number for market risk, a beta."
+    ],
+    [
+     119.041,
+     125.548,
+     "Or a full table of how every stock moves with every other, which can't be estimated reliably for hundreds of names."
+    ]
+   ],
+   "end": 125.548
+  },
+  {
+   "start": 126.298,
+   "sents": [
+    [
+     126.298,
+     128.709,
+     "Neither told you where the risk came from."
+    ],
+    [
+     128.989,
+     131.634,
+     "An accidental bet on small companies."
+    ],
+    [
+     131.914,
+     133.535,
+     "On one industry."
+    ],
+    [
+     133.815,
+     135.927,
+     "On stocks that had been rising."
+    ]
+   ],
+   "end": 135.927
+  },
+  {
+   "start": 136.677,
+   "sents": [
+    [
+     136.677,
+     146.683,
+     "In the early 1970s Barr Rosenberg described returns through things you can measure about a stock: its industry, size, value, volatility and momentum."
+    ],
+    [
+     146.963,
+     151.379,
+     "He founded Barra in 1975 to sell that approach."
+    ],
+    [
+     151.659,
+     155.243,
+     "Barra became part of MSCI in 2004."
+    ]
+   ],
+   "end": 155.243
+  },
+  {
+   "start": 155.993,
+   "sents": [
+    [
+     155.993,
+     163.139,
+     "Today a risk officer sees a book's predicted risk split into style, industry, country and stock-specific parts every morning."
+    ],
+    [
+     163.419,
+     167.366,
+     "And the same numbers sit inside the tool that builds the portfolio."
+    ]
+   ],
+   "end": 167.366
+  },
+  {
+   "start": 168.666,
+   "sents": [
+    [
+     168.666,
+     171.546,
+     "Here's the lesson's picture for a five-year-old."
+    ],
+    [
+     171.826,
+     174.919,
+     "Every student in a school gets scores on a few traits."
+    ],
+    [
+     175.199,
+     177.759,
+     "How tall, how fast, how good at maths."
+    ],
+    [
+     178.039,
+     180.194,
+     "Measured the same way for everyone."
+    ]
+   ],
+   "end": 180.194
+  },
+  {
+   "start": 180.944,
+   "sents": [
+    [
+     180.944,
+     182.992,
+     "Then there's a school-wide race."
+    ],
+    [
+     183.272,
+     187.411,
+     "Knowing everyone's scores and everyone's result, you can work backwards."
+    ],
+    [
+     187.691,
+     190.4,
+     "How much was being fast worth, on that day?"
+    ],
+    [
+     190.68,
+     192.493,
+     "That's a factor return."
+    ]
+   ],
+   "end": 192.493
+  },
+  {
+   "start": 193.243,
+   "sents": [
+    [
+     193.243,
+     198.555,
+     "Whatever's left for each student, after their traits are counted, is their own performance that day."
+    ],
+    [
+     198.835,
+     201.033,
+     "Unrelated to anyone else's."
+    ]
+   ],
+   "end": 201.033
+  },
+  {
+   "start": 201.783,
+   "sents": [
+    [
+     201.783,
+     204.535,
+     "A commercial risk model does exactly this."
+    ],
+    [
+     204.815,
+     208.313,
+     "Dozens of traits, thousands of stocks, every single day."
+    ]
+   ],
+   "end": 208.313
+  },
+  {
+   "start": 209.613,
+   "sents": [
+    [
+     209.613,
+     214.136,
+     "Strip away every vendor's private factor list, and one equation is left."
+    ],
+    [
+     214.416,
+     216.485,
+     "It is public, standard knowledge."
+    ],
+    [
+     216.765,
+     219.048,
+     "Let's build it one piece at a time."
+    ]
+   ],
+   "end": 219.048
+  },
+  {
+   "start": 219.798,
+   "sents": [
+    [
+     219.798,
+     222.785,
+     "R i is stock i's return over the period."
+    ],
+    [
+     223.065,
+     224.345,
+     "Say, today."
+    ]
+   ],
+   "end": 224.345
+  },
+  {
+   "start": 225.095,
+   "sents": [
+    [
+     225.095,
+     228.295,
+     "X i k is the stock's exposure to factor k."
+    ],
+    [
+     228.575,
+     231.967,
+     "Its size score, its momentum score, or a sector tag."
+    ],
+    [
+     232.247,
+     234.465,
+     "These are known before the day starts."
+    ]
+   ],
+   "end": 234.465
+  },
+  {
+   "start": 235.215,
+   "sents": [
+    [
+     235.215,
+     238.01,
+     "f k is factor k's return that period."
+    ],
+    [
+     238.29,
+     241.106,
+     "How much one unit of momentum paid today."
+    ],
+    [
+     241.386,
+     243.541,
+     "Nobody knows it in advance."
+    ],
+    [
+     243.821,
+     247.49,
+     "The big sigma just means: add this up over all K factors."
+    ]
+   ],
+   "end": 247.49
+  },
+  {
+   "start": 248.24,
+   "sents": [
+    [
+     248.24,
+     249.648,
+     "Last, u i."
+    ],
+    [
+     249.928,
+     253.427,
+     "The stock's own specific return, whatever the factors miss."
+    ],
+    [
+     253.707,
+     256.395,
+     "It's assumed to be unrelated across stocks."
+    ]
+   ],
+   "end": 256.395
+  },
+  {
+   "start": 257.145,
+   "sents": [
+    [
+     257.145,
+     259.043,
+     "Another self-test question."
+    ],
+    [
+     259.323,
+     264.678,
+     "In this equation, which pieces are known inputs, and which one is estimated fresh each period?"
+    ],
+    [
+     264.958,
+     266.579,
+     "Pause and decide."
+    ]
+   ],
+   "end": 266.579,
+   "ask": {
+    "q": "Which pieces are known inputs, and which is estimated fresh each period?",
+    "at": 266.579,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 275.329,
+   "sents": [
+    [
+     275.329,
+     278.444,
+     "The exposures X are known, pre-computed inputs."
+    ],
+    [
+     278.724,
+     283.033,
+     "The factor returns f are the unknowns, recovered fresh every period."
+    ],
+    [
+     283.313,
+     286.023,
+     "And u is simply whatever is left over."
+    ]
+   ],
+   "end": 286.023
+  },
+  {
+   "start": 287.323,
+   "sents": [
+    [
+     287.323,
+     288.496,
+     "Step one."
+    ],
+    [
+     288.776,
+     292.019,
+     "Every stock gets a number on every factor, this period."
+    ],
+    [
+     292.299,
+     295.157,
+     "Raw size is the log of its market value."
+    ],
+    [
+     295.437,
+     298.915,
+     "Raw momentum is its return over the past twelve months."
+    ]
+   ],
+   "end": 298.915
+  },
+  {
+   "start": 299.665,
+   "sents": [
+    [
+     299.665,
+     304.102,
+     "Each continuous score is then standardised across all the stocks that period."
+    ],
+    [
+     304.382,
+     309.801,
+     "That's called a z-score: how many standard deviations above or below the average stock you are."
+    ],
+    [
+     310.081,
+     313.899,
+     "A standard deviation is the typical distance from the average."
+    ]
+   ],
+   "end": 313.899
+  },
+  {
+   "start": 314.649,
+   "sents": [
+    [
+     314.649,
+     320.153,
+     "So a momentum exposure of plus 1.5 doesn't mean a 1.5 percent return."
+    ],
+    [
+     320.433,
+     325.127,
+     "It means 1.5 standard deviations above this period's average stock."
+    ]
+   ],
+   "end": 325.127
+  },
+  {
+   "start": 325.877,
+   "sents": [
+    [
+     325.877,
+     327.669,
+     "Industry is different."
+    ],
+    [
+     327.949,
+     330.53,
+     "It's a 0 or 1 tag, called a dummy."
+    ],
+    [
+     330.81,
+     333.562,
+     "One if the stock is a bank, zero if not."
+    ],
+    [
+     333.842,
+     336.914,
+     "Sectors often come from a standard list called GICS."
+    ]
+   ],
+   "end": 336.914
+  },
+  {
+   "start": 338.214,
+   "sents": [
+    [
+     338.214,
+     339.302,
+     "Step two."
+    ],
+    [
+     339.582,
+     342.483,
+     "At the end of the day, every stock's return is in."
+    ],
+    [
+     342.763,
+     348.31,
+     "Put each stock on a chart: its momentum score along the bottom, its return today up the side."
+    ]
+   ],
+   "end": 348.31
+  },
+  {
+   "start": 349.06,
+   "sents": [
+    [
+     349.06,
+     351.428,
+     "Now fit the best straight line through them."
+    ],
+    [
+     351.708,
+     356.572,
+     "Its slope answers one question: how much did one unit of momentum pay today?"
+    ],
+    [
+     356.852,
+     360.095,
+     "That slope is the momentum factor's return, f."
+    ]
+   ],
+   "end": 360.095
+  },
+  {
+   "start": 360.845,
+   "sents": [
+    [
+     360.845,
+     366.135,
+     "A real model does this with all factors at once, in one regression across all N stocks."
+    ],
+    [
+     366.415,
+     369.317,
+     "Dozens of style scores plus industry tags."
+    ],
+    [
+     369.597,
+     372.093,
+     "Then it repeats it, fresh, every period."
+    ]
+   ],
+   "end": 372.093
+  },
+  {
+   "start": 372.843,
+   "sents": [
+    [
+     372.843,
+     377.216,
+     "If you've seen the Fama-MacBeth lesson, this is exactly its second stage."
+    ],
+    [
+     377.496,
+     381.827,
+     "Known exposures held fixed, one cross-sectional regression per period."
+    ],
+    [
+     382.107,
+     384.112,
+     "Same move, far more factors."
+    ]
+   ],
+   "end": 384.112
+  },
+  {
+   "start": 385.412,
+   "sents": [
+    [
+     385.412,
+     386.585,
+     "Step three."
+    ],
+    [
+     386.865,
+     390.428,
+     "What the factors can't explain is u, the specific return."
+    ],
+    [
+     390.708,
+     394.975,
+     "The model assumes these leftovers are unrelated from stock to stock."
+    ],
+    [
+     395.255,
+     398.135,
+     "That one assumption makes everything manageable."
+    ]
+   ],
+   "end": 398.135
+  },
+  {
+   "start": 398.885,
+   "sents": [
+    [
+     398.885,
+     399.738,
+     "Why?"
+    ],
+    [
+     400.018,
+     404.477,
+     "Without it, you'd need a separate estimate of how every pair of stocks moves together."
+    ],
+    [
+     404.757,
+     410.09,
+     "With it, you only need how the K factors move together, plus one leftover variance per stock."
+    ],
+    [
+     410.37,
+     413.442,
+     "Variance is just risk measured as squared wobble."
+    ]
+   ],
+   "end": 413.442
+  },
+  {
+   "start": 414.192,
+   "sents": [
+    [
+     414.192,
+     417.819,
+     "Written as matrices, the whole risk table becomes this."
+    ]
+   ],
+   "end": 417.819
+  },
+  {
+   "start": 418.569,
+   "sents": [
+    [
+     418.569,
+     421.214,
+     "X F X transpose is factor risk."
+    ],
+    [
+     421.494,
+     426.443,
+     "X is the table of every stock's scores, and F is how the factors move together."
+    ],
+    [
+     426.723,
+     429.646,
+     "X transpose is just X turned on its side."
+    ]
+   ],
+   "end": 429.646
+  },
+  {
+   "start": 430.396,
+   "sents": [
+    [
+     430.396,
+     432.188,
+     "D is specific risk."
+    ],
+    [
+     432.468,
+     440.148,
+     "It's diagonal: each stock's own leftover variance on the diagonal, zeros everywhere else, because the leftovers are unrelated."
+    ]
+   ],
+   "end": 440.148
+  },
+  {
+   "start": 441.448,
+   "sents": [
+    [
+     441.448,
+     444.136,
+     "So what does a vendor actually hand a client?"
+    ],
+    [
+     444.416,
+     446.059,
+     "Not raw returns."
+    ],
+    [
+     446.339,
+     447.683,
+     "Three objects."
+    ]
+   ],
+   "end": 447.683
+  },
+  {
+   "start": 448.433,
+   "sents": [
+    [
+     448.433,
+     450.267,
+     "X, the exposure table."
+    ],
+    [
+     450.547,
+     454.494,
+     "N stocks by K factors: every stock's score on every factor."
+    ]
+   ],
+   "end": 454.494
+  },
+  {
+   "start": 455.244,
+   "sents": [
+    [
+     455.244,
+     457.121,
+     "F, the factor covariance."
+    ],
+    [
+     457.401,
+     462.095,
+     "K by K: how each factor moves, and how each pair of factors moves together."
+    ]
+   ],
+   "end": 462.095
+  },
+  {
+   "start": 462.845,
+   "sents": [
+    [
+     462.845,
+     464.935,
+     "D, the specific variances."
+    ],
+    [
+     465.215,
+     466.965,
+     "One number per stock."
+    ]
+   ],
+   "end": 466.965
+  },
+  {
+   "start": 467.715,
+   "sents": [
+    [
+     467.715,
+     474.925,
+     "Refreshed on a schedule, ready to plug straight into a portfolio optimiser: the tool that picks weights to hit a goal within limits."
+    ]
+   ],
+   "end": 474.925
+  },
+  {
+   "start": 476.225,
+   "sents": [
+    [
+     476.225,
+     479.98,
+     "Here's the kind of picture a report hands a portfolio manager."
+    ],
+    [
+     480.26,
+     482.564,
+     "One made-up active portfolio."
+    ],
+    [
+     482.844,
+     487.196,
+     "Active means measured against its benchmark, the index it's judged against."
+    ]
+   ],
+   "end": 487.196
+  },
+  {
+   "start": 487.946,
+   "sents": [
+    [
+     487.946,
+     492.789,
+     "At the bottom, 25 percent of the risk is specific: the stock picks themselves."
+    ]
+   ],
+   "end": 492.789
+  },
+  {
+   "start": 493.539,
+   "sents": [
+    [
+     493.539,
+     496.952,
+     "Next, 30 percent comes from industry and sector bets."
+    ]
+   ],
+   "end": 496.952
+  },
+  {
+   "start": 497.702,
+   "sents": [
+    [
+     497.702,
+     503.483,
+     "And the biggest piece, 45 percent, comes from style factors like size, momentum and value."
+    ],
+    [
+     503.763,
+     506.771,
+     "All together, 100 percent of the variance."
+    ]
+   ],
+   "end": 506.771
+  },
+  {
+   "start": 507.521,
+   "sents": [
+    [
+     507.521,
+     509.868,
+     "These numbers aren't fitted to anything."
+    ],
+    [
+     510.148,
+     513.028,
+     "Real splits vary hugely by portfolio."
+    ],
+    [
+     513.308,
+     517.468,
+     "In a moment we'll compute a real split ourselves, on a two-factor toy."
+    ]
+   ],
+   "end": 517.468
+  },
+  {
+   "start": 518.768,
+   "sents": [
+    [
+     518.768,
+     522.053,
+     "It's tempting to call this Fama-French with more factors."
+    ],
+    [
+     522.333,
+     523.464,
+     "That's wrong."
+    ],
+    [
+     523.744,
+     527.755,
+     "Four things set a commercial model apart, and none is just the count."
+    ]
+   ],
+   "end": 527.755
+  },
+  {
+   "start": 528.505,
+   "sents": [
+    [
+     528.505,
+     533.923,
+     "One: careful covariance shrinkage, so the risk matrix can be safely used by an optimiser."
+    ],
+    [
+     534.203,
+     535.718,
+     "More on that next."
+    ]
+   ],
+   "end": 535.718
+  },
+  {
+   "start": 536.468,
+   "sents": [
+    [
+     536.468,
+     538.623,
+     "Two: continuous re-estimation."
+    ],
+    [
+     538.903,
+     544.727,
+     "The covariance inputs are often updated daily, with private methodology revisions now and then."
+    ]
+   ],
+   "end": 544.727
+  },
+  {
+   "start": 545.477,
+   "sents": [
+    [
+     545.477,
+     552.047,
+     "Three: industry, sector and, for global models, country tags sit formally in the same table as the style scores."
+    ],
+    [
+     552.327,
+     554.653,
+     "Those effects are large and real."
+    ]
+   ],
+   "end": 554.653
+  },
+  {
+   "start": 555.403,
+   "sents": [
+    [
+     555.403,
+     556.853,
+     "Four: the purpose."
+    ],
+    [
+     557.133,
+     561.144,
+     "Fama-French tests a research question about expected returns."
+    ],
+    [
+     561.424,
+     566.672,
+     "A Barra-style model answers a production question: right now, where is my risk coming from?"
+    ]
+   ],
+   "end": 566.672
+  },
+  {
+   "start": 567.972,
+   "sents": [
+    [
+     567.972,
+     569.871,
+     "Another self-test question."
+    ],
+    [
+     570.151,
+     575.932,
+     "Why does shrinking the covariance matrix matter so much when you feed it to a portfolio optimiser?"
+    ],
+    [
+     576.212,
+     577.833,
+     "Pause and decide."
+    ]
+   ],
+   "end": 577.833,
+   "ask": {
+    "q": "Why does covariance shrinkage matter for a portfolio optimiser?",
+    "at": 577.833,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 586.583,
+   "sents": [
+    [
+     586.583,
+     589.613,
+     "An optimiser effectively inverts the matrix."
+    ],
+    [
+     589.893,
+     597.231,
+     "A matrix estimated from data has small eigenvalues, the matrix's weakest directions, that are mostly sampling noise."
+    ],
+    [
+     597.511,
+     601.373,
+     "Inverting turns that small noise into huge, wild weights."
+    ]
+   ],
+   "end": 601.373
+  },
+  {
+   "start": 602.123,
+   "sents": [
+    [
+     602.123,
+     605.792,
+     "The Random Matrix Theory lesson shows this with its noise band."
+    ],
+    [
+     606.072,
+     611.128,
+     "Our Ledoit-Wolf class showed one cure: blend the noisy matrix with a stable target."
+    ],
+    [
+     611.408,
+     616.208,
+     "Hierarchical Risk Parity dodges it by never inverting the full matrix at all."
+    ]
+   ],
+   "end": 616.208
+  },
+  {
+   "start": 616.958,
+   "sents": [
+    [
+     616.958,
+     621.843,
+     "Vendors run their own private version of this correction on every matrix they publish."
+    ],
+    [
+     622.123,
+     627.67,
+     "The lesson argues that this clean-up, more than the factor list, is where much of the paid-for value sits."
+    ]
+   ],
+   "end": 627.67
+  },
+  {
+   "start": 628.97,
+   "sents": [
+    [
+     628.97,
+     632.021,
+     "Nobody buys one of these to find a trading edge."
+    ],
+    [
+     632.301,
+     635.351,
+     "Its scores are widely known and already in prices."
+    ],
+    [
+     635.631,
+     638.49,
+     "The real uses are all about managing risk."
+    ],
+    [
+     638.77,
+     640.071,
+     "There are three."
+    ]
+   ],
+   "end": 640.071
+  },
+  {
+   "start": 640.821,
+   "sents": [
+    [
+     640.821,
+     642.464,
+     "Risk attribution."
+    ],
+    [
+     642.744,
+     647.459,
+     "How much of my forecast risk against the benchmark comes from my momentum tilt?"
+    ],
+    [
+     647.739,
+     652.389,
+     "That's x p transpose F x p, for the portfolio's own exposures."
+    ]
+   ],
+   "end": 652.389
+  },
+  {
+   "start": 653.139,
+   "sents": [
+    [
+     653.139,
+     655.017,
+     "Performance attribution."
+    ],
+    [
+     655.297,
+     658.113,
+     "Same split, but on returns that already happened."
+    ]
+   ],
+   "end": 658.113
+  },
+  {
+   "start": 658.863,
+   "sents": [
+    [
+     658.863,
+     660.633,
+     "Construction constraints."
+    ],
+    [
+     660.913,
+     664.263,
+     "Feed X, F and D into the optimiser as rules."
+    ],
+    [
+     664.543,
+     668.553,
+     "For example: keep sector exposure within 2 percent of the benchmark."
+    ]
+   ],
+   "end": 668.553
+  },
+  {
+   "start": 669.303,
+   "sents": [
+    [
+     669.303,
+     670.882,
+     "Self-test question."
+    ],
+    [
+     671.162,
+     675.087,
+     "What's the difference between risk attribution and performance attribution?"
+    ],
+    [
+     675.367,
+     676.989,
+     "Pause and decide."
+    ]
+   ],
+   "end": 676.989,
+   "ask": {
+    "q": "What's the difference between risk attribution and performance attribution?",
+    "at": 676.989,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 685.739,
+   "sents": [
+    [
+     685.739,
+     691.541,
+     "Risk attribution looks forward: expected risk from the exposures and F, before returns happen."
+    ],
+    [
+     691.821,
+     698.392,
+     "Performance attribution looks back: each factor's exposure times its realised return, versus pure stock selection."
+    ],
+    [
+     698.672,
+     701.189,
+     "Same split, two directions in time."
+    ]
+   ],
+   "end": 701.189
+  },
+  {
+   "start": 702.489,
+   "sents": [
+    [
+     702.489,
+     705.924,
+     "Now the arithmetic a real model runs, at toy scale."
+    ],
+    [
+     706.204,
+     708.593,
+     "Two factors, momentum and value."
+    ],
+    [
+     708.873,
+     717.407,
+     "Their covariance matrix F is fixed: 0.04 for momentum, 0.02 for value, and 0.01 for how they move together."
+    ]
+   ],
+   "end": 717.407
+  },
+  {
+   "start": 718.157,
+   "sents": [
+    [
+     718.157,
+     723.021,
+     "Our position has 1.00 unit of momentum exposure and 0.50 of value."
+    ],
+    [
+     723.301,
+     725.434,
+     "Call them x1 and x2."
+    ]
+   ],
+   "end": 725.434
+  },
+  {
+   "start": 726.184,
+   "sents": [
+    [
+     726.184,
+     730.387,
+     "Factor variance is a three-term sum, written x transpose F x."
+    ],
+    [
+     730.667,
+     735.232,
+     "First, x1 squared times 0.04: that's 0.0400."
+    ]
+   ],
+   "end": 735.232
+  },
+  {
+   "start": 735.982,
+   "sents": [
+    [
+     735.982,
+     740.633,
+     "Second, the cross term: 2 times x1 times x2 times 0.01."
+    ],
+    [
+     740.913,
+     746.545,
+     "That's 2 times 1 times 0.5 times 0.01, which is 0.0100."
+    ]
+   ],
+   "end": 746.545
+  },
+  {
+   "start": 747.295,
+   "sents": [
+    [
+     747.295,
+     753.801,
+     "Third, x2 squared times 0.02: a quarter of 0.02, which is 0.0050."
+    ]
+   ],
+   "end": 753.801
+  },
+  {
+   "start": 754.551,
+   "sents": [
+    [
+     754.551,
+     755.789,
+     "Add them up."
+    ],
+    [
+     756.069,
+     759.205,
+     "The factor variance is 0.0550."
+    ]
+   ],
+   "end": 759.205
+  },
+  {
+   "start": 760.505,
+   "sents": [
+    [
+     760.505,
+     764.302,
+     "Now add the specific variance, the stock's own leftover risk."
+    ],
+    [
+     764.582,
+     767.227,
+     "For this position it's 0.0100."
+    ]
+   ],
+   "end": 767.227
+  },
+  {
+   "start": 767.977,
+   "sents": [
+    [
+     767.977,
+     775.273,
+     "Total variance is factor plus specific: 0.0550 plus 0.0100 is 0.0650."
+    ]
+   ],
+   "end": 775.273
+  },
+  {
+   "start": 776.023,
+   "sents": [
+    [
+     776.023,
+     778.05,
+     "So what share is factor risk?"
+    ],
+    [
+     778.33,
+     784.495,
+     "0.0550 divided by 0.0650 is 84.6 percent."
+    ],
+    [
+     784.775,
+     788.21,
+     "Specific risk is the other 15.4 percent."
+    ]
+   ],
+   "end": 788.21
+  },
+  {
+   "start": 788.96,
+   "sents": [
+    [
+     788.96,
+     793.632,
+     "If you thought you were a stock picker, the model says you're mostly running a momentum bet."
+    ],
+    [
+     793.912,
+     799.885,
+     "That's a real, correct instance of the split a forty-factor model produces, just with two factors."
+    ]
+   ],
+   "end": 799.885
+  },
+  {
+   "start": 801.185,
+   "sents": [
+    [
+     801.185,
+     803.596,
+     "Here's the lesson's predict-first puzzle."
+    ],
+    [
+     803.876,
+     810.724,
+     "Keep value at 0.50 and specific variance at 0.0100, but set momentum exposure to zero."
+    ],
+    [
+     811.004,
+     813.671,
+     "What share of the risk is factor risk now?"
+    ],
+    [
+     813.951,
+     815.572,
+     "Pause and decide."
+    ]
+   ],
+   "end": 815.572,
+   "ask": {
+    "q": "Momentum set to zero, value 0.50, specific 0.0100. What share is factor risk?",
+    "at": 815.572,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 825.322,
+   "sents": [
+    [
+     825.322,
+     831.509,
+     "Only the value term is left: 0.5 squared times 0.02 is 0.0050."
+    ],
+    [
+     831.789,
+     834.839,
+     "The momentum term and the cross term both vanish."
+    ]
+   ],
+   "end": 834.839
+  },
+  {
+   "start": 835.589,
+   "sents": [
+    [
+     835.589,
+     841.2,
+     "Total is 0.0050 plus 0.0100, which is 0.0150."
+    ],
+    [
+     841.48,
+     847.517,
+     "Factor risk is 0.0050 over 0.0150: 33.3 percent."
+    ]
+   ],
+   "end": 847.517
+  },
+  {
+   "start": 848.267,
+   "sents": [
+    [
+     848.267,
+     853.473,
+     "Dropping one exposure removed two terms: its own, and the cross term it shared with value."
+    ]
+   ],
+   "end": 853.473
+  },
+  {
+   "start": 854.773,
+   "sents": [
+    [
+     854.773,
+     857.653,
+     "The lesson's second check uses different inputs."
+    ],
+    [
+     857.933,
+     863.607,
+     "Momentum 0.50, value minus 0.30, and specific variance 0.0200."
+    ]
+   ],
+   "end": 863.607
+  },
+  {
+   "start": 864.357,
+   "sents": [
+    [
+     864.357,
+     870.437,
+     "The three terms are 0.0100, minus 0.0030, and 0.0018."
+    ],
+    [
+     870.717,
+     876.648,
+     "The cross term is negative, because the two exposures have opposite signs, and the factors move together."
+    ],
+    [
+     876.928,
+     879.189,
+     "So one partly offsets the other."
+    ]
+   ],
+   "end": 879.189
+  },
+  {
+   "start": 879.939,
+   "sents": [
+    [
+     879.939,
+     883.054,
+     "Factor variance is 0.0088."
+    ],
+    [
+     883.334,
+     888.07,
+     "Add the specific 0.0200, and the total is 0.0288."
+    ]
+   ],
+   "end": 888.07
+  },
+  {
+   "start": 888.82,
+   "sents": [
+    [
+     888.82,
+     890.143,
+     "The split flips."
+    ],
+    [
+     890.423,
+     895.671,
+     "Factor risk is 30.6 percent, specific risk 69.4 percent."
+    ],
+    [
+     895.951,
+     902.585,
+     "Smaller, partly offsetting exposures leave this position mostly carrying its own stock-specific risk, as it should."
+    ]
+   ],
+   "end": 902.585
+  },
+  {
+   "start": 903.885,
+   "sents": [
+    [
+     903.885,
+     908.131,
+     "This is the last lesson in its group, so let's line up all four models."
+    ]
+   ],
+   "end": 908.131
+  },
+  {
+   "start": 908.881,
+   "sents": [
+    [
+     908.881,
+     912.273,
+     "CAPM: one factor, the market, from equilibrium theory."
+    ],
+    [
+     912.553,
+     917.822,
+     "Fama-French and Carhart: three or four factors, found in the data and formalised afterwards."
+    ],
+    [
+     918.102,
+     921.835,
+     "APT: any factors you like, from a no-free-lunch argument."
+    ]
+   ],
+   "end": 921.835
+  },
+  {
+   "start": 922.585,
+   "sents": [
+    [
+     922.585,
+     929.711,
+     "Barra-style: dozens of style factors, plus industry and country tags, built by engineering for accurate risk prediction."
+    ],
+    [
+     929.991,
+     932.273,
+     "Its recipe is a trade secret."
+    ]
+   ],
+   "end": 932.273
+  },
+  {
+   "start": 933.023,
+   "sents": [
+    [
+     933.023,
+     937.802,
+     "The first three all answer a research question: why do expected returns differ?"
+    ],
+    [
+     938.082,
+     940.535,
+     "Each loosens the last one's assumptions."
+    ]
+   ],
+   "end": 940.535
+  },
+  {
+   "start": 941.285,
+   "sents": [
+    [
+     941.285,
+     944.315,
+     "Barra isn't a further step along that line at all."
+    ],
+    [
+     944.595,
+     947.304,
+     "It's a different project, a production risk tool."
+    ],
+    [
+     947.584,
+     953.472,
+     "That's why it needs engineering, like shrinkage and constant re-estimation, that the first three never did."
+    ]
+   ],
+   "end": 953.472
+  },
+  {
+   "start": 954.772,
+   "sents": [
+    [
+     954.772,
+     958.463,
+     "This desk trades currencies and gold, not thousands of stocks."
+    ],
+    [
+     958.743,
+     962.817,
+     "Self-test question: why is there no widely used Barra for FX?"
+    ],
+    [
+     963.097,
+     964.719,
+     "Pause and decide."
+    ]
+   ],
+   "end": 964.719,
+   "ask": {
+    "q": "Why is there no widely used commercial Barra for FX?",
+    "at": 964.719,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 973.469,
+   "sents": [
+    [
+     973.469,
+     979.826,
+     "The industry grew up around big stock universes, with hundreds or thousands of names and rich company data."
+    ],
+    [
+     980.106,
+     986.271,
+     "A few dozen currency pairs and gold don't give that cross-section, and no such product is in wide use."
+    ]
+   ],
+   "end": 986.271
+  },
+  {
+   "start": 987.021,
+   "sents": [
+    [
+     987.021,
+     991.971,
+     "But the logic still applies: split risk into named shared buckets plus a leftover."
+    ],
+    [
+     992.251,
+     995.28,
+     "Three lessons in this curriculum do that job here."
+    ]
+   ],
+   "end": 995.28
+  },
+  {
+   "start": 996.03,
+   "sents": [
+    [
+     996.03,
+     1003.731,
+     "Risk Parity groups pairs into blocs, like risk-on EURUSD, GBPUSD and AUDUSD versus safe-haven USDJPY and USDCHF."
+    ],
+    [
+     1004.011,
+     1009.003,
+     "Factor-Based Construction builds the same equation for carry, momentum and value."
+    ],
+    [
+     1009.283,
+     1013.145,
+     "Random Matrix Theory checks which correlations are just noise."
+    ]
+   ],
+   "end": 1013.145
+  },
+  {
+   "start": 1013.895,
+   "sents": [
+    [
+     1013.895,
+     1016.156,
+     "Picture a fund with both desks."
+    ],
+    [
+     1016.436,
+     1019.721,
+     "The equity desk gets a Barra report every morning."
+    ],
+    [
+     1020.001,
+     1023.201,
+     "The FX desk uses these three tools instead."
+    ],
+    [
+     1023.481,
+     1025.871,
+     "Both do the same underlying job."
+    ],
+    [
+     1026.151,
+     1030.289,
+     "And the FX version is honestly labelled as unvalidated here."
+    ]
+   ],
+   "end": 1030.289
+  },
+  {
+   "start": 1031.589,
+   "sents": [
+    [
+     1031.589,
+     1033.467,
+     "The lesson's scenario."
+    ],
+    [
+     1033.747,
+     1036.605,
+     "You run a book sold as bottom-up stock picking."
+    ],
+    [
+     1036.885,
+     1045.035,
+     "This morning's report says 84.6 percent of your active risk is factor exposure, mostly a momentum tilt you never meant to take."
+    ],
+    [
+     1045.315,
+     1048.472,
+     "Only 15.4 percent is your stock picks."
+    ]
+   ],
+   "end": 1048.472
+  },
+  {
+   "start": 1049.222,
+   "sents": [
+    [
+     1049.222,
+     1054.449,
+     "Ignore it, lean into momentum, cut everything by a third, or use the model as a constraint?"
+    ],
+    [
+     1054.729,
+     1056.35,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1056.35,
+   "ask": {
+    "q": "Ignore it, lean in, cut by a third, or constrain it?",
+    "at": 1056.35,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 1066.1,
+   "sents": [
+    [
+     1066.1,
+     1070.537,
+     "Ignoring it fails: if momentum reverses, most of the book falls together."
+    ],
+    [
+     1070.817,
+     1076.087,
+     "Leaning in uses a risk model as an alpha model, and everyone sees the same scores."
+    ],
+    [
+     1076.367,
+     1081.06,
+     "Cutting by a third makes you smaller, but the mix is still about 85 and 15."
+    ]
+   ],
+   "end": 1081.06
+  },
+  {
+   "start": 1081.81,
+   "sents": [
+    [
+     1081.81,
+     1090.13,
+     "The answer the lesson gives: keep your picks, cap the momentum tilt in the optimiser, and re-run until most of the active risk is stock-specific."
+    ],
+    [
+     1090.41,
+     1093.269,
+     "Then your results reflect the bet you meant to make."
+    ]
+   ],
+   "end": 1093.269
+  },
+  {
+   "start": 1094.569,
+   "sents": [
+    [
+     1094.569,
+     1097.15,
+     "Four ways these models get misused."
+    ]
+   ],
+   "end": 1097.15
+  },
+  {
+   "start": 1097.9,
+   "sents": [
+    [
+     1097.9,
+     1100.865,
+     "One: mistaking a risk model for an alpha model."
+    ],
+    [
+     1101.145,
+     1104.388,
+     "Knowing a stock's Barra momentum score is no edge."
+    ],
+    [
+     1104.668,
+     1107.548,
+     "Everyone with the subscription sees the same number."
+    ]
+   ],
+   "end": 1107.548
+  },
+  {
+   "start": 1108.298,
+   "sents": [
+    [
+     1108.298,
+     1111.327,
+     "Two: treating a weak or noisy factor as settled."
+    ],
+    [
+     1111.607,
+     1118.434,
+     "Everything is re-estimated on a rolling basis, so a factor that looks like noise this quarter may look different next quarter."
+    ]
+   ],
+   "end": 1118.434
+  },
+  {
+   "start": 1119.184,
+   "sents": [
+    [
+     1119.184,
+     1121.019,
+     "Three: factors overlap."
+    ],
+    [
+     1121.299,
+     1126.483,
+     "Momentum and a technology factor can both load on the same few stocks in a rally."
+    ],
+    [
+     1126.763,
+     1132.373,
+     "That muddies the neat 'this much from momentum, this much from sector' story, just when it matters most."
+    ]
+   ],
+   "end": 1132.373
+  },
+  {
+   "start": 1133.123,
+   "sents": [
+    [
+     1133.123,
+     1135.939,
+     "Four: the private recipe is itself a risk."
+    ],
+    [
+     1136.219,
+     1143.366,
+     "A quiet methodology change by the vendor can move your reported exposures, with no change in your actual portfolio."
+    ]
+   ],
+   "end": 1143.366
+  },
+  {
+   "start": 1144.666,
+   "sents": [
+    [
+     1144.666,
+     1146.863,
+     "So what has this desk tested?"
+    ],
+    [
+     1147.143,
+     1149.383,
+     "The lesson's badge says concept."
+    ],
+    [
+     1149.663,
+     1155.146,
+     "The repo doesn't build a commercial-style risk model, and the evidence ledger has no entry for one."
+    ]
+   ],
+   "end": 1155.146
+  },
+  {
+   "start": 1155.896,
+   "sents": [
+    [
+     1155.896,
+     1157.816,
+     "A last self-test question."
+    ],
+    [
+     1158.096,
+     1163.771,
+     "A colleague says: we have this lesson's calculator, so we now have a validated FX risk model."
+    ],
+    [
+     1164.051,
+     1165.203,
+     "What's wrong?"
+    ],
+    [
+     1165.483,
+     1167.104,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1167.104,
+   "ask": {
+    "q": "What's wrong with calling the lesson's calculator a validated FX risk model?",
+    "at": 1167.104,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1175.854,
+   "sents": [
+    [
+     1175.854,
+     1180.398,
+     "The arithmetic is correct, but the factor matrix is a fixed teaching example."
+    ],
+    [
+     1180.678,
+     1185.99,
+     "Nothing was estimated from our FX data, with no shrinkage and no recalibration."
+    ]
+   ],
+   "end": 1185.99
+  },
+  {
+   "start": 1186.74,
+   "sents": [
+    [
+     1186.74,
+     1189.044,
+     "One update the lesson doesn't have."
+    ],
+    [
+     1189.324,
+     1193.612,
+     "It says the carry, momentum and value factors are not validated here."
+    ],
+    [
+     1193.892,
+     1198.009,
+     "Since then, in November, the desk did test them across eight currencies."
+    ],
+    [
+     1198.289,
+     1205.201,
+     "The verdict was too small to tell: the combined book was near zero, with an interval that holds both no edge and a real one."
+    ]
+   ],
+   "end": 1205.201
+  },
+  {
+   "start": 1205.951,
+   "sents": [
+    [
+     1205.951,
+     1208.81,
+     "That isn't a finding that the factors don't exist."
+    ],
+    [
+     1209.09,
+     1212.887,
+     "Eight and a half years of data just can't see an edge that size."
+    ],
+    [
+     1213.167,
+     1217.114,
+     "So nothing here is validated, and none of it is a trade signal."
+    ],
+    [
+     1217.394,
+     1219.271,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1219.271
+  },
+  {
+   "start": 1220.571,
+   "sents": [
+    [
+     1220.571,
+     1221.787,
+     "Let's recap."
+    ],
+    [
+     1222.067,
+     1228.361,
+     "The shape is public: each return is known exposures times factor returns, plus a specific leftover."
+    ],
+    [
+     1228.641,
+     1232.907,
+     "The factor returns come from one regression across stocks, every period."
+    ]
+   ],
+   "end": 1232.907
+  },
+  {
+   "start": 1233.657,
+   "sents": [
+    [
+     1233.657,
+     1238.585,
+     "Risk splits into factor variance, x transpose F x, plus specific variance."
+    ],
+    [
+     1238.865,
+     1242.599,
+     "Our toy position was 84.6 percent factor risk."
+    ]
+   ],
+   "end": 1242.599
+  },
+  {
+   "start": 1243.349,
+   "sents": [
+    [
+     1243.349,
+     1245.631,
+     "It's a risk tool, not an alpha source."
+    ],
+    [
+     1245.911,
+     1250.626,
+     "Its private value sits largely in the clean-up, and its recipe can't be audited."
+    ]
+   ],
+   "end": 1250.626
+  },
+  {
+   "start": 1251.376,
+   "sents": [
+    [
+     1251.376,
+     1256.688,
+     "The full lesson has the live risk-split calculator, three practice rounds, and the self-test."
+    ],
+    [
+     1256.968,
+     1258.397,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1258.397
+  }
+ ]
+}

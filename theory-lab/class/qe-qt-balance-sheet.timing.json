@@ -1,0 +1,1924 @@
+{
+ "slug": "qe-qt-balance-sheet",
+ "hash": "bc50b3b0",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1251.386,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.267,
+     "You'll often hear that the Fed is printing money."
+    ],
+    [
+     5.547,
+     7.915,
+     "That's half right, and half misleading."
+    ],
+    [
+     8.195,
+     11.288,
+     "By the end you'll be able to draw exactly what happens."
+    ]
+   ],
+   "end": 11.288
+  },
+  {
+   "start": 12.038,
+   "sents": [
+    [
+     12.038,
+     16.646,
+     "In the corridor class, the Fed steered the overnight rate between a floor and a ceiling."
+    ],
+    [
+     16.926,
+     19.166,
+     "That only works with enough reserves."
+    ],
+    [
+     19.446,
+     23.158,
+     "QE made most of today's reserves; QT drains them."
+    ]
+   ],
+   "end": 23.158
+  },
+  {
+   "start": 23.908,
+   "sents": [
+    [
+     23.908,
+     25.337,
+     "First, a picture."
+    ],
+    [
+     25.617,
+     29.095,
+     "Imagine a playground where kids trade marbles and tokens."
+    ],
+    [
+     29.375,
+     31.145,
+     "The marbles are bonds."
+    ],
+    [
+     31.425,
+     35.5,
+     "The tokens are reserves, the special money banks use to pay each other."
+    ]
+   ],
+   "end": 35.5
+  },
+  {
+   "start": 36.25,
+   "sents": [
+    [
+     36.25,
+     38.938,
+     "The head teacher can make brand-new tokens."
+    ],
+    [
+     39.218,
+     43.805,
+     "Buy marbles with new tokens, and fewer marbles go round, so they get pricier."
+    ],
+    [
+     44.085,
+     46.901,
+     "That's QE: bond prices up, yields down."
+    ]
+   ],
+   "end": 46.901
+  },
+  {
+   "start": 47.651,
+   "sents": [
+    [
+     47.651,
+     51.384,
+     "Now the teacher stops replacing marbles as they get used up."
+    ],
+    [
+     51.664,
+     54.416,
+     "Tokens quietly disappear from the playground."
+    ],
+    [
+     54.696,
+     56.061,
+     "That's QT."
+    ]
+   ],
+   "end": 56.061
+  },
+  {
+   "start": 56.811,
+   "sents": [
+    [
+     56.811,
+     59.947,
+     "If tokens get too rare, trading suddenly jams."
+    ],
+    [
+     60.227,
+     63.555,
+     "That's September 2019, later on."
+    ]
+   ],
+   "end": 63.555
+  },
+  {
+   "start": 64.855,
+   "sents": [
+    [
+     64.855,
+     66.285,
+     "First, a tool."
+    ],
+    [
+     66.565,
+     72.282,
+     "A balance sheet has two columns: what you own, your assets, and what you owe, your liabilities plus capital."
+    ],
+    [
+     72.562,
+     74.631,
+     "The two sides always balance."
+    ]
+   ],
+   "end": 74.631
+  },
+  {
+   "start": 75.381,
+   "sents": [
+    [
+     75.381,
+     81.525,
+     "Say the Fed buys X dollars of Treasuries, which are US government bonds, or of mortgage-backed securities."
+    ],
+    [
+     81.805,
+     83.747,
+     "Its assets grow by X."
+    ]
+   ],
+   "end": 83.747
+  },
+  {
+   "start": 84.497,
+   "sents": [
+    [
+     84.497,
+     85.862,
+     "How does it pay?"
+    ],
+    [
+     86.142,
+     90.643,
+     "It credits the seller's bank with new reserves, just an entry on its own books."
+    ],
+    [
+     90.923,
+     92.801,
+     "Nothing is borrowed first."
+    ],
+    [
+     93.081,
+     95.769,
+     "So its liabilities grow by the same X."
+    ]
+   ],
+   "end": 95.769
+  },
+  {
+   "start": 96.519,
+   "sents": [
+    [
+     96.519,
+     99.889,
+     "Now follow a seller that isn't a bank, like a pension fund."
+    ],
+    [
+     100.169,
+     104.031,
+     "It hands over the bond, and gets a bank deposit of the same size."
+    ]
+   ],
+   "end": 104.031
+  },
+  {
+   "start": 104.781,
+   "sents": [
+    [
+     104.781,
+     107.725,
+     "So its wealth changes by minus X plus X."
+    ],
+    [
+     108.005,
+     108.986,
+     "Zero."
+    ],
+    [
+     109.266,
+     110.973,
+     "Nobody is richer."
+    ],
+    [
+     111.253,
+     117.29,
+     "That's the whole of the printing: a real new pile of reserves, matched one for one by a bond the Fed now owns."
+    ]
+   ],
+   "end": 117.29
+  },
+  {
+   "start": 118.04,
+   "sents": [
+    [
+     118.04,
+     124.675,
+     "The real balance sheet has other liabilities too, like currency and the Treasury's account, which also move reserves."
+    ],
+    [
+     124.955,
+     126.597,
+     "We leave them out here."
+    ],
+    [
+     126.877,
+     130.333,
+     "QT runs these same entries with the signs flipped."
+    ]
+   ],
+   "end": 130.333
+  },
+  {
+   "start": 131.633,
+   "sents": [
+    [
+     131.633,
+     133.553,
+     "A question from the lesson."
+    ],
+    [
+     133.833,
+     138.164,
+     "The Fed buys 200 billion dollars of Treasuries from a pension fund."
+    ],
+    [
+     138.444,
+     142.049,
+     "What changes on the Fed's, the banks' and the fund's balance sheets?"
+    ],
+    [
+     142.329,
+     143.951,
+     "Pause and decide."
+    ]
+   ],
+   "end": 143.951,
+   "ask": {
+    "q": "The Fed buys $200bn of Treasuries from a pension fund. What changes on each balance sheet?",
+    "at": 143.951,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 150.701,
+   "sents": [
+    [
+     150.701,
+     156.695,
+     "The Fed: assets up 200 billion in Treasuries, liabilities up 200 billion in reserves."
+    ]
+   ],
+   "end": 156.695
+  },
+  {
+   "start": 157.445,
+   "sents": [
+    [
+     157.445,
+     164.037,
+     "The banks: assets up 200 billion in reserves, liabilities up 200 billion in the fund's deposits."
+    ]
+   ],
+   "end": 164.037
+  },
+  {
+   "start": 164.787,
+   "sents": [
+    [
+     164.787,
+     170.483,
+     "The pension fund: minus 200 billion in Treasuries, plus 200 billion in deposits."
+    ],
+    [
+     170.763,
+     174.219,
+     "Every sheet balances, and the fund's wealth is unchanged."
+    ],
+    [
+     174.499,
+     176.633,
+     "It swapped a bond for a deposit."
+    ]
+   ],
+   "end": 176.633
+  },
+  {
+   "start": 177.933,
+   "sents": [
+    [
+     177.933,
+     180.258,
+     "Let's run the lesson's little machine."
+    ],
+    [
+     180.538,
+     187.898,
+     "Reserves start at 3,000 billion dollars; the Fed holds 5,000 billion of securities."
+    ],
+    [
+     188.178,
+     191.271,
+     "Each operation is 250 billion."
+    ],
+    [
+     191.551,
+     195.669,
+     "The starting numbers and zones are made up; the accounting is exact."
+    ]
+   ],
+   "end": 195.669
+  },
+  {
+   "start": 196.419,
+   "sents": [
+    [
+     196.419,
+     204.333,
+     "Three operations: QE buying from a bank, QE buying from a pension fund, then QT, where a Fed bond matures and isn't replaced."
+    ],
+    [
+     204.613,
+     206.512,
+     "Where do reserves end?"
+    ],
+    [
+     206.792,
+     208.413,
+     "Pause and decide."
+    ]
+   ],
+   "end": 208.413,
+   "ask": {
+    "q": "Bank sale, pension-fund sale, then one QT runoff, $250bn each. Where do reserves end up?",
+    "at": 208.413,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 215.163,
+   "sents": [
+    [
+     215.163,
+     223.547,
+     "Buying from a bank: reserves up 250 billion, to 3,250, and the Fed's securities up the same 250."
+    ],
+    [
+     223.827,
+     227.667,
+     "Deposits don't change: the bank just swapped one asset for another."
+    ]
+   ],
+   "end": 227.667
+  },
+  {
+   "start": 228.417,
+   "sents": [
+    [
+     228.417,
+     234.028,
+     "Buying from a pension fund: reserves to 3,500, securities to 5,500."
+    ],
+    [
+     234.308,
+     240.025,
+     "This time the fund's bank grows on both sides, so deposits rise by 250 too."
+    ],
+    [
+     240.305,
+     244.017,
+     "Most QE bonds came from non-banks like this, through dealers."
+    ]
+   ],
+   "end": 244.017
+  },
+  {
+   "start": 244.767,
+   "sents": [
+    [
+     244.767,
+     247.839,
+     "Then QT takes 250 back out."
+    ],
+    [
+     248.119,
+     250.829,
+     "The answer is 3,250."
+    ],
+    [
+     251.109,
+     255.482,
+     "Who sells to the Fed doesn't change the reserve effect, only the deposits."
+    ],
+    [
+     255.762,
+     261.565,
+     "And the Fed's securities move in step, from 5,000 to 5,250."
+    ]
+   ],
+   "end": 261.565
+  },
+  {
+   "start": 262.865,
+   "sents": [
+    [
+     262.865,
+     265.254,
+     "So why would a swap move yields at all?"
+    ],
+    [
+     265.534,
+     268.051,
+     "Split a long yield into two pieces."
+    ],
+    [
+     268.331,
+     272.982,
+     "The first is the market's guess of the average policy rate over the bond's life."
+    ]
+   ],
+   "end": 272.982
+  },
+  {
+   "start": 273.732,
+   "sents": [
+    [
+     273.732,
+     280.281,
+     "The second piece is the term premium: extra pay for tying your money up for years, instead of rolling short loans."
+    ]
+   ],
+   "end": 280.281
+  },
+  {
+   "start": 281.031,
+   "sents": [
+    [
+     281.031,
+     284.381,
+     "QE leans on both pieces, through different channels."
+    ],
+    [
+     284.661,
+     287.199,
+     "Signalling works on the expected path."
+    ],
+    [
+     287.479,
+     290.317,
+     "Portfolio balance works on the term premium."
+    ]
+   ],
+   "end": 290.317
+  },
+  {
+   "start": 291.067,
+   "sents": [
+    [
+     291.067,
+     292.325,
+     "One warning."
+    ],
+    [
+     292.605,
+     295.72,
+     "The term premium isn't something you can see on a screen."
+    ],
+    [
+     296.0,
+     299.392,
+     "It's estimated by models, and the estimates disagree."
+    ]
+   ],
+   "end": 299.392
+  },
+  {
+   "start": 300.692,
+   "sents": [
+    [
+     300.692,
+     304.937,
+     "The first channel is called portfolio balance, or duration extraction."
+    ],
+    [
+     305.217,
+     308.631,
+     "Duration is a bond's sensitivity to interest rates."
+    ],
+    [
+     308.911,
+     312.9,
+     "Long bonds swing a lot when rates move, so they carry a lot of risk."
+    ]
+   ],
+   "end": 312.9
+  },
+  {
+   "start": 313.65,
+   "sents": [
+    [
+     313.65,
+     318.493,
+     "The Fed removes long bonds, and their interest-rate risk, from private portfolios."
+    ],
+    [
+     318.773,
+     323.423,
+     "Investors who still want them bid up what's left, so the term premium gets squeezed."
+    ]
+   ],
+   "end": 323.423
+  },
+  {
+   "start": 324.173,
+   "sents": [
+    [
+     324.173,
+     329.741,
+     "Some investors get pushed into substitutes instead: corporate bonds, mortgages or equities."
+    ],
+    [
+     330.021,
+     332.453,
+     "That spreads the effect beyond Treasuries."
+    ]
+   ],
+   "end": 332.453
+  },
+  {
+   "start": 333.753,
+   "sents": [
+    [
+     333.753,
+     335.823,
+     "The second channel is signalling."
+    ],
+    [
+     336.103,
+     341.159,
+     "A central bank buying trillions of long bonds is unlikely to raise rates soon."
+    ],
+    [
+     341.439,
+     345.94,
+     "So QE makes low for long more believable, lowering the expected path."
+    ]
+   ],
+   "end": 345.94
+  },
+  {
+   "start": 346.69,
+   "sents": [
+    [
+     346.69,
+     348.866,
+     "Here's a question from the lesson."
+    ],
+    [
+     349.146,
+     353.327,
+     "Why can a QE announcement move yields before a single bond is bought?"
+    ],
+    [
+     353.607,
+     355.229,
+     "Pause and decide."
+    ]
+   ],
+   "end": 355.229,
+   "ask": {
+    "q": "Why can a QE announcement move yields before any bonds are bought?",
+    "at": 355.229,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 361.979,
+   "sents": [
+    [
+     361.979,
+     363.237,
+     "Through signalling."
+    ],
+    [
+     363.517,
+     371.859,
+     "The expected path drops the moment the commitment is believed, and markets price the future squeeze on the term premium as soon as the purchases are known."
+    ]
+   ],
+   "end": 371.859
+  },
+  {
+   "start": 372.609,
+   "sents": [
+    [
+     372.609,
+     374.87,
+     "The third channel is liquidity."
+    ],
+    [
+     375.15,
+     381.038,
+     "When a market is broken, sellers and no buyers, a buyer of last resort gets trading going again."
+    ],
+    [
+     381.318,
+     384.582,
+     "That's about stopping a fire sale, not the level of yields."
+    ]
+   ],
+   "end": 384.582
+  },
+  {
+   "start": 385.332,
+   "sents": [
+    [
+     385.332,
+     387.167,
+     "And the reserves themselves?"
+    ],
+    [
+     387.447,
+     392.951,
+     "Banks can't lend them to the public or move them off the Fed's books, only swap them between themselves."
+    ],
+    [
+     393.231,
+     398.756,
+     "So the old story of reserves multiplied into loans is a poor description of today's system."
+    ]
+   ],
+   "end": 398.756
+  },
+  {
+   "start": 400.056,
+   "sents": [
+    [
+     400.056,
+     405.389,
+     "How much interest-rate risk does a 100 billion dollar purchase take out of the market?"
+    ],
+    [
+     405.669,
+     411.941,
+     "Take a 10-year Treasury at par, meaning it trades at face value, with a 4% coupon paid twice a year."
+    ]
+   ],
+   "end": 411.941
+  },
+  {
+   "start": 412.691,
+   "sents": [
+    [
+     412.691,
+     419.049,
+     "Modified duration is the percentage a bond's price moves when its yield moves by one percentage point."
+    ],
+    [
+     419.329,
+     421.867,
+     "For a par bond there's a short formula."
+    ]
+   ],
+   "end": 421.867
+  },
+  {
+   "start": 422.617,
+   "sents": [
+    [
+     422.617,
+     426.031,
+     "One over 0.04 is 25."
+    ]
+   ],
+   "end": 426.031
+  },
+  {
+   "start": 426.781,
+   "sents": [
+    [
+     426.781,
+     430.642,
+     "Half the yield is 2%, and ten years is 20 half-years."
+    ],
+    [
+     430.922,
+     436.405,
+     "One over 1.02 to the power 20 is 0.6730."
+    ],
+    [
+     436.685,
+     442.402,
+     "So we get 25 times 0.3270, which is about 8.18."
+    ]
+   ],
+   "end": 442.402
+  },
+  {
+   "start": 443.152,
+   "sents": [
+    [
+     443.152,
+     451.259,
+     "Now DV01, the dollar value of one basis point: what a holding gains or loses when its yield moves one hundredth of a percent."
+    ],
+    [
+     451.539,
+     457.789,
+     "Holding, times duration, times 0.0001: about 82 million dollars."
+    ]
+   ],
+   "end": 457.789
+  },
+  {
+   "start": 458.539,
+   "sents": [
+    [
+     458.539,
+     465.067,
+     "So private investors as a group now carry about 82 million dollars less exposure per basis point."
+    ],
+    [
+     465.347,
+     467.267,
+     "That risk sits with the Fed."
+    ],
+    [
+     467.547,
+     471.579,
+     "Repeat it across trillions, and that's the portfolio-balance argument."
+    ]
+   ],
+   "end": 471.579
+  },
+  {
+   "start": 472.329,
+   "sents": [
+    [
+     472.329,
+     479.796,
+     "Swap the bond for a 2-year note, with a duration under 2, and the same 100 billion takes out only a fraction as much risk."
+    ],
+    [
+     480.076,
+     485.345,
+     "That's why later programmes leaned toward longer maturities when the goal was the long end."
+    ]
+   ],
+   "end": 485.345
+  },
+  {
+   "start": 486.645,
+   "sents": [
+    [
+     486.645,
+     487.755,
+     "Your turn."
+    ],
+    [
+     488.035,
+     492.451,
+     "The Fed buys 50 billion dollars of a 7-year 3% par bond."
+    ],
+    [
+     492.731,
+     495.739,
+     "Its duration works out at 6.27."
+    ],
+    [
+     496.019,
+     497.917,
+     "What's the DV01?"
+    ],
+    [
+     498.197,
+     499.883,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 499.883,
+   "ask": {
+    "q": "$50bn of a 7-year 3% par bond, duration 6.27. What is the DV01?",
+    "at": 499.883,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 506.633,
+   "sents": [
+    [
+     506.633,
+     515.145,
+     "50 billion times 6.27 times 0.0001 is about 31 million dollars per basis point."
+    ]
+   ],
+   "end": 515.145
+  },
+  {
+   "start": 515.895,
+   "sents": [
+    [
+     515.895,
+     519.649,
+     "Now 200 billion of a 30-year 5% bond."
+    ],
+    [
+     519.929,
+     527.503,
+     "Its duration is about 15.45, so the DV01 is about 309 million dollars per basis point."
+    ]
+   ],
+   "end": 527.503
+  },
+  {
+   "start": 528.253,
+   "sents": [
+    [
+     528.253,
+     531.389,
+     "And 80 billion of a 5-year 2% note."
+    ],
+    [
+     531.669,
+     537.258,
+     "Its duration is about 4.74, and the DV01 about 38 million."
+    ]
+   ],
+   "end": 537.258
+  },
+  {
+   "start": 538.008,
+   "sents": [
+    [
+     538.008,
+     539.416,
+     "Look at the bars."
+    ],
+    [
+     539.696,
+     545.456,
+     "Per dollar spent, the 30-year bond takes out more than three times the duration of the 5-year note."
+    ]
+   ],
+   "end": 545.456
+  },
+  {
+   "start": 546.756,
+   "sents": [
+    [
+     546.756,
+     548.079,
+     "Now QT."
+    ],
+    [
+     548.359,
+     553.095,
+     "It's like not refilling a cookie jar as cookies get eaten, instead of tipping them out."
+    ],
+    [
+     553.375,
+     556.319,
+     "Only so many go each month, so nobody panics."
+    ]
+   ],
+   "end": 556.319
+  },
+  {
+   "start": 557.069,
+   "sents": [
+    [
+     557.069,
+     566.327,
+     "In both QT programmes, 2017 to 2019 and 2022 to 2025, the Fed didn't sell."
+    ],
+    [
+     566.607,
+     572.837,
+     "It let bonds mature without reinvesting, up to a monthly cap; anything above the cap was reinvested."
+    ]
+   ],
+   "end": 572.837
+  },
+  {
+   "start": 573.587,
+   "sents": [
+    [
+     573.587,
+     575.912,
+     "Here's another question from the lesson."
+    ],
+    [
+     576.192,
+     580.117,
+     "How does QT reduce reserves, if the Fed never sells a bond?"
+    ],
+    [
+     580.397,
+     582.019,
+     "Pause and decide."
+    ]
+   ],
+   "end": 582.019,
+   "ask": {
+    "q": "How does QT reduce reserves if the Fed never sells a bond?",
+    "at": 582.019,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 588.769,
+   "sents": [
+    [
+     588.769,
+     590.113,
+     "Follow the money."
+    ],
+    [
+     590.393,
+     592.462,
+     "A Fed-held bond matures."
+    ],
+    [
+     592.742,
+     596.561,
+     "The Treasury repays the Fed by selling a new bond to the public."
+    ],
+    [
+     596.841,
+     601.897,
+     "The buyer pays from a bank deposit, and that bank loses the same amount in reserves."
+    ]
+   ],
+   "end": 601.897
+  },
+  {
+   "start": 602.647,
+   "sents": [
+    [
+     602.647,
+     607.916,
+     "Net result: Fed securities down X, reserves down X, private Treasuries up X."
+    ],
+    [
+     608.196,
+     611.844,
+     "Selling would do the same faster, with a visible price impact."
+    ],
+    [
+     612.124,
+     616.924,
+     "Runoff does it quietly, on a known schedule, while the policy rate does the active work."
+    ]
+   ],
+   "end": 616.924
+  },
+  {
+   "start": 618.224,
+   "sents": [
+    [
+     618.224,
+     626.331,
+     "Before 2008, reserves were scarce: a thin layer, and the Fed nudged the overnight rate by adding or draining small amounts daily."
+    ]
+   ],
+   "end": 626.331
+  },
+  {
+   "start": 627.081,
+   "sents": [
+    [
+     627.081,
+     635.209,
+     "QE flooded the system, so reserves became ample: so many that the overnight rate sits on the floor the Fed pays on them, IORB."
+    ]
+   ],
+   "end": 635.209
+  },
+  {
+   "start": 635.959,
+   "sents": [
+    [
+     635.959,
+     639.415,
+     "When reserves are ample, small changes barely move rates."
+    ],
+    [
+     639.695,
+     641.743,
+     "But ample has no sign on it."
+    ],
+    [
+     642.023,
+     648.529,
+     "Drain with QT, and at some unknown point the curve turns steep: a little less cash means a much higher repo rate."
+    ]
+   ],
+   "end": 648.529
+  },
+  {
+   "start": 649.279,
+   "sents": [
+    [
+     649.279,
+     650.666,
+     "Here's the trap."
+    ],
+    [
+     650.946,
+     654.125,
+     "The danger point isn't visible from total reserves."
+    ],
+    [
+     654.405,
+     661.167,
+     "It depends on how they're spread across banks, what each bank wants to hold, and calendar days that drain cash all at once."
+    ],
+    [
+     661.447,
+     664.519,
+     "The Fed has only ever found the line by crossing it."
+    ]
+   ],
+   "end": 664.519
+  },
+  {
+   "start": 665.819,
+   "sents": [
+    [
+     665.819,
+     670.47,
+     "Here's the shape of the Fed's balance sheet, drawn by hand, not plotted from data."
+    ],
+    [
+     670.75,
+     673.758,
+     "Before the crisis it was under a trillion dollars."
+    ],
+    [
+     674.038,
+     679.009,
+     "QE1, QE2 and QE3 took it to roughly 4.5 trillion."
+    ]
+   ],
+   "end": 679.009
+  },
+  {
+   "start": 679.759,
+   "sents": [
+    [
+     679.759,
+     684.303,
+     "Then QT1 shrank it, slowly, until September 2019."
+    ]
+   ],
+   "end": 684.303
+  },
+  {
+   "start": 685.053,
+   "sents": [
+    [
+     685.053,
+     694.354,
+     "In 2020 it exploded, past 7 trillion within about three months, and kept growing to close to 9 trillion by 2022."
+    ]
+   ],
+   "end": 694.354
+  },
+  {
+   "start": 695.104,
+   "sents": [
+    [
+     695.104,
+     697.557,
+     "Then QT2 brought it down again."
+    ],
+    [
+     697.837,
+     701.443,
+     "Only the three labelled levels are figures; the rest is shape."
+    ]
+   ],
+   "end": 701.443
+  },
+  {
+   "start": 702.743,
+   "sents": [
+    [
+     702.743,
+     707.159,
+     "Late November 2008, rates heading to zero after Lehman."
+    ],
+    [
+     707.439,
+     715.887,
+     "The Fed said it would buy up to 100 billion dollars of Fannie Mae and Freddie Mac debt, and up to 500 billion of mortgage-backed securities."
+    ]
+   ],
+   "end": 715.887
+  },
+  {
+   "start": 716.637,
+   "sents": [
+    [
+     716.637,
+     723.079,
+     "In March 2009 it expanded that and added up to 300 billion of longer-term Treasuries."
+    ],
+    [
+     723.359,
+     728.095,
+     "The 10-year yield fell by about half a percentage point on the day of that announcement."
+    ]
+   ],
+   "end": 728.095
+  },
+  {
+   "start": 728.845,
+   "sents": [
+    [
+     728.845,
+     732.429,
+     "Now May 2013, with QE3 running."
+    ],
+    [
+     732.709,
+     738.448,
+     "Chairman Bernanke tells Congress the Fed could begin to slow its purchases within the next few meetings."
+    ],
+    [
+     738.728,
+     740.989,
+     "Nothing has been sold or stopped."
+    ],
+    [
+     741.269,
+     744.0,
+     "A colleague says nothing has changed for yields."
+    ],
+    [
+     744.28,
+     745.517,
+     "Is that right?"
+    ],
+    [
+     745.797,
+     747.419,
+     "Pause and decide."
+    ]
+   ],
+   "end": 747.419,
+   "ask": {
+    "q": "May 2013: a hint that purchases may slow, nothing sold. Has anything changed for yields?",
+    "at": 747.419,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 754.169,
+   "sents": [
+    [
+     754.169,
+     755.022,
+     "No."
+    ],
+    [
+     755.302,
+     764.283,
+     "The 10-year climbed from around 1.6% in early May to near 3% by September, and emerging-market currencies and bonds sold off hard."
+    ],
+    [
+     764.563,
+     769.022,
+     "The actual taper didn't begin until January 2014."
+    ]
+   ],
+   "end": 769.022
+  },
+  {
+   "start": 769.772,
+   "sents": [
+    [
+     769.772,
+     772.993,
+     "That's the cleanest real case of signalling in reverse."
+    ],
+    [
+     773.273,
+     778.18,
+     "Markets repriced the expected policy path on a hint, before any purchase changed."
+    ]
+   ],
+   "end": 778.18
+  },
+  {
+   "start": 779.48,
+   "sents": [
+    [
+     779.48,
+     786.797,
+     "QT1 began in October 2017, with caps that started at 10 billion dollars a month and stepped up."
+    ],
+    [
+     787.077,
+     790.405,
+     "The Fed ended the runoff in 2019."
+    ]
+   ],
+   "end": 790.405
+  },
+  {
+   "start": 791.155,
+   "sents": [
+    [
+     791.155,
+     798.259,
+     "In mid-September 2019, corporate tax payments and a Treasury settlement both pulled cash out on the same day."
+    ]
+   ],
+   "end": 798.259
+  },
+  {
+   "start": 799.009,
+   "sents": [
+    [
+     799.009,
+     802.636,
+     "Overnight repo rates spiked far above the Fed's target range."
+    ],
+    [
+     802.916,
+     807.865,
+     "SOFR printed above 5%, against a range of 2.00 to 2.25%."
+    ]
+   ],
+   "end": 807.865
+  },
+  {
+   "start": 808.615,
+   "sents": [
+    [
+     808.615,
+     816.615,
+     "The Fed ran its first repo operations in over a decade, then bought Treasury bills to rebuild reserves, stressing this was not QE."
+    ]
+   ],
+   "end": 816.615
+  },
+  {
+   "start": 817.365,
+   "sents": [
+    [
+     817.365,
+     821.461,
+     "Reserves had crossed from ample toward scarce, and nobody saw it coming."
+    ],
+    [
+     821.741,
+     828.589,
+     "The corridor class covers that morning in detail; it later led to the standing repo facility, the corridor's ceiling."
+    ]
+   ],
+   "end": 828.589
+  },
+  {
+   "start": 829.889,
+   "sents": [
+    [
+     829.889,
+     832.812,
+     "March 2020, the dash for cash."
+    ],
+    [
+     833.092,
+     840.217,
+     "Even Treasuries, the safest, most liquid market in the world, stopped trading normally, as investors sold whatever they could."
+    ]
+   ],
+   "end": 840.217
+  },
+  {
+   "start": 840.967,
+   "sents": [
+    [
+     840.967,
+     849.074,
+     "On 15 March the Fed announced at least 500 billion dollars of Treasury purchases and 200 billion of mortgage-backed ones."
+    ],
+    [
+     849.354,
+     854.73,
+     "On 23 March it dropped the limit, buying in the amounts needed for smooth market functioning."
+    ],
+    [
+     855.01,
+     857.293,
+     "Liquidity, in its purest form."
+    ]
+   ],
+   "end": 857.293
+  },
+  {
+   "start": 858.043,
+   "sents": [
+    [
+     858.043,
+     862.651,
+     "With inflation high, QT began on 1 June 2022."
+    ],
+    [
+     862.931,
+     870.739,
+     "Caps were 30 billion a month in Treasuries and 17.5 billion in mortgage-backed securities, doubling after three months."
+    ]
+   ],
+   "end": 870.739
+  },
+  {
+   "start": 871.489,
+   "sents": [
+    [
+     871.489,
+     881.217,
+     "It slowed the Treasury cap in June 2024 and again in 2025, saying it wanted to approach the line between ample and scarce gradually."
+    ],
+    [
+     881.497,
+     885.657,
+     "And it ended the runoff on 1 December 2025."
+    ]
+   ],
+   "end": 885.657
+  },
+  {
+   "start": 886.957,
+   "sents": [
+    [
+     886.957,
+     892.546,
+     "Put the stories together and you get one chain, from the Fed's purchase to the term premium to the floor."
+    ],
+    [
+     892.826,
+     897.114,
+     "QT runs it backwards, until at an unknown point repo spikes."
+    ]
+   ],
+   "end": 897.114
+  },
+  {
+   "start": 897.864,
+   "sents": [
+    [
+     897.864,
+     899.144,
+     "Now use it."
+    ],
+    [
+     899.424,
+     903.435,
+     "A Fed statement says the monthly cap on Treasury runoff will be cut."
+    ],
+    [
+     903.715,
+     906.381,
+     "A trader asks three questions, in order."
+    ]
+   ],
+   "end": 906.381
+  },
+  {
+   "start": 907.131,
+   "sents": [
+    [
+     907.131,
+     909.03,
+     "First, signal or plumbing?"
+    ],
+    [
+     909.31,
+     915.177,
+     "The Fed has framed a slower runoff as plumbing, avoiding another 2019, not as easing."
+    ],
+    [
+     915.457,
+     918.273,
+     "So the expected rate path should barely move."
+    ]
+   ],
+   "end": 918.273
+  },
+  {
+   "start": 919.023,
+   "sents": [
+    [
+     919.023,
+     920.58,
+     "Second, duration."
+    ],
+    [
+     920.86,
+     925.34,
+     "A lower cap means slightly less duration lands in private hands each month."
+    ],
+    [
+     925.62,
+     929.332,
+     "Any effect should show up, if at all, in the long-end term premium."
+    ]
+   ],
+   "end": 929.332
+  },
+  {
+   "start": 930.082,
+   "sents": [
+    [
+     930.082,
+     931.49,
+     "Third, funding."
+    ],
+    [
+     931.77,
+     937.274,
+     "Reserves drain more slowly, so month-end and mid-month repo pressure should be a little less acute."
+    ]
+   ],
+   "end": 937.274
+  },
+  {
+   "start": 938.024,
+   "sents": [
+    [
+     938.024,
+     941.459,
+     "Notice what's missing: a confident call on the 10-year."
+    ],
+    [
+     941.739,
+     948.203,
+     "The honest read is which channel the news touches, not how many basis points, because this desk hasn't measured that."
+    ]
+   ],
+   "end": 948.203
+  },
+  {
+   "start": 949.503,
+   "sents": [
+    [
+     949.503,
+     953.471,
+     "Desks watch the Fed's weekly balance sheet, the H.4.1 release."
+    ],
+    [
+     953.751,
+     961.836,
+     "They read total assets, reserves, the Treasury's cash account and reverse repo together, because reserves are what's left after the others move."
+    ]
+   ],
+   "end": 961.836
+  },
+  {
+   "start": 962.586,
+   "sents": [
+    [
+     962.586,
+     968.303,
+     "Since the term premium isn't observed, desks lean on published model estimates, like the New York Fed's."
+    ],
+    [
+     968.583,
+     972.146,
+     "The models disagree, so treat them as a lens, not a measurement."
+    ]
+   ],
+   "end": 972.146
+  },
+  {
+   "start": 972.896,
+   "sents": [
+    [
+     972.896,
+     977.355,
+     "Tax and settlement dates, and month and quarter ends, drain reserves in lumps."
+    ],
+    [
+     977.635,
+     982.307,
+     "In a QT world, expect repo to print high then, as calendar, not crisis."
+    ]
+   ],
+   "end": 982.307
+  },
+  {
+   "start": 983.057,
+   "sents": [
+    [
+     983.057,
+     990.886,
+     "And parse the language: not QE, in 2019, and smooth market functioning, in 2020, each named the channel."
+    ],
+    [
+     991.166,
+     996.179,
+     "On our site, the Global liquidity page tracks the big central banks' balance sheets weekly."
+    ],
+    [
+     996.459,
+     999.681,
+     "Read it through these channels, not as a yield forecast."
+    ]
+   ],
+   "end": 999.681
+  },
+  {
+   "start": 1000.981,
+   "sents": [
+    [
+     1000.981,
+     1004.266,
+     "Pitfall one: QE floods the economy with new money."
+    ],
+    [
+     1004.546,
+     1008.279,
+     "In fact it creates reserves, which stay inside the banking system."
+    ],
+    [
+     1008.559,
+     1011.269,
+     "Any effect runs through prices and yields."
+    ]
+   ],
+   "end": 1011.269
+  },
+  {
+   "start": 1012.019,
+   "sents": [
+    [
+     1012.019,
+     1015.133,
+     "Pitfall two: QT means the Fed is dumping bonds."
+    ],
+    [
+     1015.413,
+     1017.867,
+     "In this cycle it has been capped runoff."
+    ],
+    [
+     1018.147,
+     1021.24,
+     "The Treasury, not the Fed, sells the replacement bonds."
+    ]
+   ],
+   "end": 1021.24
+  },
+  {
+   "start": 1021.99,
+   "sents": [
+    [
+     1021.99,
+     1024.721,
+     "Pitfall three: QE always lowers yields."
+    ],
+    [
+     1025.001,
+     1031.187,
+     "During QE2 and QE3, long yields at times rose, as markets priced a stronger recovery."
+    ],
+    [
+     1031.467,
+     1035.99,
+     "QE can push one piece of the yield down while the outlook pushes the other up."
+    ]
+   ],
+   "end": 1035.99
+  },
+  {
+   "start": 1036.74,
+   "sents": [
+    [
+     1036.74,
+     1039.684,
+     "Pitfall four: SOFR above the floor means stress."
+    ],
+    [
+     1039.964,
+     1045.127,
+     "On this desk it has meant the calendar, month-end and mid-month, far more often than stress."
+    ],
+    [
+     1045.407,
+     1046.644,
+     "That's next."
+    ]
+   ],
+   "end": 1046.644
+  },
+  {
+   "start": 1047.944,
+   "sents": [
+    [
+     1047.944,
+     1049.523,
+     "Now the honest part."
+    ],
+    [
+     1049.803,
+     1056.459,
+     "The central folk claim, QE pushes long yields down and QT pushes them up, has not been tested on this desk."
+    ]
+   ],
+   "end": 1056.459
+  },
+  {
+   "start": 1057.209,
+   "sents": [
+    [
+     1057.209,
+     1059.107,
+     "Both series are on hand."
+    ],
+    [
+     1059.387,
+     1069.585,
+     "The planned test takes every balance-sheet announcement since November 2008 and compares the two-day move in the 10-year with Fed meeting days that had no balance-sheet news."
+    ]
+   ],
+   "end": 1069.585
+  },
+  {
+   "start": 1070.335,
+   "sents": [
+    [
+     1070.335,
+     1074.196,
+     "With fewer than 20 events, it would be banked as too small to tell."
+    ],
+    [
+     1074.476,
+     1078.849,
+     "Until it runs, the yield channels in this class are explained, not measured."
+    ],
+    [
+     1079.129,
+     1082.201,
+     "No number from this desk supports or rejects them."
+    ]
+   ],
+   "end": 1082.201
+  },
+  {
+   "start": 1082.951,
+   "sents": [
+    [
+     1082.951,
+     1091.122,
+     "Academic event studies of the 2008 and 2009 announcements found sizeable falls in long yields on the day."
+    ],
+    [
+     1091.402,
+     1095.903,
+     "But the channels are debated, and later rounds are generally found to matter less."
+    ],
+    [
+     1096.183,
+     1098.445,
+     "None of this is a desk result."
+    ]
+   ],
+   "end": 1098.445
+  },
+  {
+   "start": 1099.745,
+   "sents": [
+    [
+     1099.745,
+     1104.673,
+     "What the desk has tested is the other end of the chain: the plumbing that QT drains."
+    ],
+    [
+     1104.953,
+     1112.931,
+     "The funding-stress test looked at 2,123 SOFR sessions, from 2018 to 2026."
+    ],
+    [
+     1113.211,
+     1115.003,
+     "Result: nothing found."
+    ]
+   ],
+   "end": 1115.003
+  },
+  {
+   "start": 1115.753,
+   "sents": [
+    [
+     1115.753,
+     1124.457,
+     "SOFR at least 3 basis points over the floor, away from month-end, happened just 15 times, too few to test against the pre-set minimum of 20."
+    ],
+    [
+     1124.737,
+     1131.841,
+     "And 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates, like September 2019."
+    ]
+   ],
+   "end": 1131.841
+  },
+  {
+   "start": 1132.591,
+   "sents": [
+    [
+     1132.591,
+     1144.218,
+     "When the Standing Repo Facility was drawn, the S&P 500 was calmer over the next five sessions than a matched control, not wilder: about 0.56 of an average daily range narrower."
+    ],
+    [
+     1144.498,
+     1146.61,
+     "Direction was null throughout."
+    ],
+    [
+     1146.89,
+     1152.223,
+     "And the facility is drawn on 31% of sessions, so using it is routine plumbing."
+    ]
+   ],
+   "end": 1152.223
+  },
+  {
+   "start": 1152.973,
+   "sents": [
+    [
+     1152.973,
+     1158.797,
+     "That calmer reading is not proof the backstop works; the sample has no crisis before 2018."
+    ],
+    [
+     1159.077,
+     1169.275,
+     "A related check, repo-stress-range, found 26 episodes of SOFR's 99th percentile 10 basis points over the floor, and the next week wasn't measurably wider."
+    ],
+    [
+     1169.555,
+     1171.645,
+     "Month-end plumbing, not stress."
+    ]
+   ],
+   "end": 1171.645
+  },
+  {
+   "start": 1172.395,
+   "sents": [
+    [
+     1172.395,
+     1174.358,
+     "Last question from the lesson."
+    ],
+    [
+     1174.638,
+     1181.934,
+     "A colleague says SOFR printed 4 basis points over the floor mid-month and the repo facility was drawn, so risk-off is coming."
+    ],
+    [
+     1182.214,
+     1184.241,
+     "What does the desk evidence say?"
+    ],
+    [
+     1184.521,
+     1186.142,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1186.142,
+   "ask": {
+    "q": "SOFR 4bp over the floor mid-month and the SRF drawn: is risk-off coming?",
+    "at": 1186.142,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 1192.892,
+   "sents": [
+    [
+     1192.892,
+     1194.3,
+     "Calendar plumbing."
+    ],
+    [
+     1194.58,
+     1202.687,
+     "Mid-month prints cluster on tax and settlement dates, the facility is drawn on nearly a third of sessions, and markets were calmer after a draw."
+    ],
+    [
+     1202.967,
+     1206.188,
+     "Unless something else is going on, that's the honest read."
+    ]
+   ],
+   "end": 1206.188
+  },
+  {
+   "start": 1207.488,
+   "sents": [
+    [
+     1207.488,
+     1209.28,
+     "Three ideas to keep."
+    ],
+    [
+     1209.56,
+     1211.373,
+     "One: QE is a swap."
+    ],
+    [
+     1211.653,
+     1217.285,
+     "The Fed's securities and the banks' reserves rise by the same amount, and nobody's wealth goes up."
+    ]
+   ],
+   "end": 1217.285
+  },
+  {
+   "start": 1218.035,
+   "sents": [
+    [
+     1218.035,
+     1219.55,
+     "Two: three channels."
+    ],
+    [
+     1219.83,
+     1226.166,
+     "Portfolio balance on the term premium, signalling on the expected path, liquidity on market functioning."
+    ]
+   ],
+   "end": 1226.166
+  },
+  {
+   "start": 1226.916,
+   "sents": [
+    [
+     1226.916,
+     1230.116,
+     "Three: QT is capped runoff, and it drains reserves."
+    ],
+    [
+     1230.396,
+     1236.753,
+     "The line between ample and scarce is invisible until it's crossed, as in September 2019."
+    ]
+   ],
+   "end": 1236.753
+  },
+  {
+   "start": 1237.503,
+   "sents": [
+    [
+     1237.503,
+     1243.135,
+     "From the desk: QE and yields is untested here, and funding stress found nothing but the calendar."
+    ],
+    [
+     1243.415,
+     1247.277,
+     "The full lesson has the interactive balance sheets and practice sums."
+    ],
+    [
+     1247.557,
+     1248.986,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1248.986
+  }
+ ]
+}
