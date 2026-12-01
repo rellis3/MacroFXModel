@@ -717,7 +717,7 @@
   {
    "slug": "institutional-trade-classification",
    "title": "Trade classification, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "No trade print says who started it. How the tick rule, the quote rule, Lee-Ready and bulk volume classification guess the side, and how far to trust the guess.",
    "lesson": "lessons/institutional-trade-classification.html"
   },
@@ -780,14 +780,14 @@
   {
    "slug": "limit-order-books",
    "title": "Limit order books, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "The ladder behind every quoted price: how orders queue, what a market order really pays as it walks the book, why your place in line can matter more than your price, and the October 2014 Treasury flash rally.",
    "lesson": "lessons/limit-order-books.html"
   },
   {
    "slug": "limits-integrals-annuity-factors",
    "title": "Limits, integrals and annuity factors, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why duration is a derivative, a perpetuity is a limit and continuous discounting is an integral, with the annuity factor derived in three lines. No maths background needed.",
    "lesson": "lessons/limits-integrals-annuity-factors.html"
   },

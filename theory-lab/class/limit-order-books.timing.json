@@ -1,0 +1,1976 @@
+{
+ "slug": "limit-order-books",
+ "hash": "d907ea5d",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1131.443,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.651,
+     "Open any trading screen and you see two prices."
+    ],
+    [
+     5.931,
+     8.277,
+     "One to sell at, and one to buy at."
+    ],
+    [
+     8.557,
+     13.421,
+     "Here, sell at 1.1004, or buy at 1.1005."
+    ]
+   ],
+   "end": 13.421
+  },
+  {
+   "start": 14.171,
+   "sents": [
+    [
+     14.171,
+     18.694,
+     "Those are only the top of a whole ladder of orders, waiting at other prices."
+    ]
+   ],
+   "end": 18.694
+  },
+  {
+   "start": 19.444,
+   "sents": [
+    [
+     19.444,
+     25.396,
+     "The market microstructure class showed why a spread exists, and why bigger orders move the price more."
+    ],
+    [
+     25.676,
+     28.108,
+     "Both treated the market as one number."
+    ]
+   ],
+   "end": 28.108
+  },
+  {
+   "start": 28.858,
+   "sents": [
+    [
+     28.858,
+     33.039,
+     "This class opens up the real object behind them: the limit order book."
+    ]
+   ],
+   "end": 33.039
+  },
+  {
+   "start": 34.339,
+   "sents": [
+    [
+     34.339,
+     35.811,
+     "Start with a picture."
+    ],
+    [
+     36.091,
+     42.619,
+     "A deli counter sells one item, but at several prices at once, and each price has its own line of customers."
+    ]
+   ],
+   "end": 42.619
+  },
+  {
+   "start": 43.369,
+   "sents": [
+    [
+     43.369,
+     46.889,
+     "A new customer joining the $5.05 line doesn't cut in."
+    ],
+    [
+     47.169,
+     50.092,
+     "They take a ticket and go to the back of that line."
+    ],
+    [
+     50.372,
+     54.767,
+     "To be served there, everyone ahead of them has to be served, or walk away, first."
+    ]
+   ],
+   "end": 54.767
+  },
+  {
+   "start": 55.517,
+   "sents": [
+    [
+     55.517,
+     59.399,
+     "Now a customer arrives who says: serve me now, whatever it costs."
+    ]
+   ],
+   "end": 59.399
+  },
+  {
+   "start": 60.149,
+   "sents": [
+    [
+     60.149,
+     63.136,
+     "The counter fills them from the cheapest line first."
+    ],
+    [
+     63.416,
+     68.664,
+     "If that runs out, it moves on to the next cheapest line, and so on, until the order is filled."
+    ],
+    [
+     68.944,
+     71.717,
+     "That impatient customer is a market order."
+    ]
+   ],
+   "end": 71.717
+  },
+  {
+   "start": 72.467,
+   "sents": [
+    [
+     72.467,
+     75.966,
+     "Everyone who was happy to wait in a line is called liquidity."
+    ],
+    [
+     76.246,
+     80.385,
+     "The impatient order eats through those lines, and is said to consume it."
+    ]
+   ],
+   "end": 80.385
+  },
+  {
+   "start": 81.685,
+   "sents": [
+    [
+     81.685,
+     83.306,
+     "Now the real thing."
+    ],
+    [
+     83.586,
+     85.933,
+     "A limit order book has two sides."
+    ],
+    [
+     86.213,
+     89.199,
+     "The bid side holds every resting order to buy."
+    ],
+    [
+     89.479,
+     93.682,
+     "The ask side, also called the offer, holds every resting order to sell."
+    ]
+   ],
+   "end": 93.682
+  },
+  {
+   "start": 94.432,
+   "sents": [
+    [
+     94.432,
+     98.379,
+     "Bids run from the highest price down; the top one is the best bid."
+    ],
+    [
+     98.659,
+     102.648,
+     "Asks run from the lowest price up; the bottom one is the best ask."
+    ]
+   ],
+   "end": 102.648
+  },
+  {
+   "start": 103.398,
+   "sents": [
+    [
+     103.398,
+     105.915,
+     "Each distinct price is called a level."
+    ],
+    [
+     106.195,
+     112.041,
+     "A level's size is the total amount resting there, added up across every order at that exact price."
+    ]
+   ],
+   "end": 112.041
+  },
+  {
+   "start": 112.791,
+   "sents": [
+    [
+     112.791,
+     114.476,
+     "And that's the key point."
+    ],
+    [
+     114.756,
+     116.719,
+     "A level isn't one order."
+    ],
+    [
+     116.999,
+     121.436,
+     "It's a queue of many orders from many traders, waiting their turn at that price."
+    ]
+   ],
+   "end": 121.436
+  },
+  {
+   "start": 122.736,
+   "sents": [
+    [
+     122.736,
+     125.211,
+     "Two numbers fall straight out of this ladder."
+    ],
+    [
+     125.491,
+     128.947,
+     "They are the standard liquidity measures every desk watches."
+    ]
+   ],
+   "end": 128.947
+  },
+  {
+   "start": 129.697,
+   "sents": [
+    [
+     129.697,
+     133.217,
+     "The first is the spread: the best ask minus the best bid."
+    ],
+    [
+     133.497,
+     140.131,
+     "1.1005 minus 1.1004 is 0.0001, which is one pip."
+    ],
+    [
+     140.411,
+     144.955,
+     "It's the cost of demanding to trade immediately, in either direction, right now."
+    ]
+   ],
+   "end": 144.955
+  },
+  {
+   "start": 145.705,
+   "sents": [
+    [
+     145.705,
+     150.079,
+     "The second is depth: how much size is resting at and near the best prices."
+    ],
+    [
+     150.359,
+     154.796,
+     "Here, 200 on the ask side at the top, and 400 on the bid side."
+    ]
+   ],
+   "end": 154.796
+  },
+  {
+   "start": 155.546,
+   "sents": [
+    [
+     155.546,
+     158.789,
+     "A tight spread with lots of size is a liquid market."
+    ],
+    [
+     159.069,
+     164.189,
+     "A wide spread with thin size is an illiquid one, the high lambda world from Kyle's model."
+    ]
+   ],
+   "end": 164.189
+  },
+  {
+   "start": 164.939,
+   "sents": [
+    [
+     164.939,
+     168.373,
+     "Two numbers, one question: what does trading right now cost?"
+    ]
+   ],
+   "end": 168.373
+  },
+  {
+   "start": 169.673,
+   "sents": [
+    [
+     169.673,
+     175.22,
+     "When a market order arrives, the exchange's matching engine must decide who gets filled first."
+    ],
+    [
+     175.5,
+     180.023,
+     "Rule one is price priority: better prices always fill before worse ones."
+    ]
+   ],
+   "end": 180.023
+  },
+  {
+   "start": 180.773,
+   "sents": [
+    [
+     180.773,
+     187.215,
+     "An incoming market buy always takes the lowest ask in full, before it is ever allowed to touch the next one up."
+    ],
+    [
+     187.495,
+     190.781,
+     "No order can skip a better price to reach a worse one."
+    ]
+   ],
+   "end": 190.781
+  },
+  {
+   "start": 192.081,
+   "sents": [
+    [
+     192.081,
+     194.982,
+     "Rule two is time priority, within a price."
+    ],
+    [
+     195.262,
+     200.339,
+     "Among all the orders at the exact same price, the one that arrived first is filled first."
+    ],
+    [
+     200.619,
+     203.883,
+     "Strictly first in, first out, often written FIFO."
+    ]
+   ],
+   "end": 203.883
+  },
+  {
+   "start": 204.633,
+   "sents": [
+    [
+     204.633,
+     211.503,
+     "An order placed a millisecond earlier is filled completely ahead of one placed a millisecond later, whatever their sizes."
+    ]
+   ],
+   "end": 211.503
+  },
+  {
+   "start": 212.253,
+   "sents": [
+    [
+     212.253,
+     213.917,
+     "It's a checkout line."
+    ],
+    [
+     214.197,
+     219.381,
+     "Cheapest price is served first, and among people at that price, whoever joined the line first."
+    ],
+    [
+     219.661,
+     222.007,
+     "No cutting, however big your cart."
+    ]
+   ],
+   "end": 222.007
+  },
+  {
+   "start": 222.757,
+   "sents": [
+    [
+     222.757,
+     226.213,
+     "Together, these two rules are called price time priority."
+    ],
+    [
+     226.493,
+     231.955,
+     "It's the default at most modern electronic exchanges, across shares, futures and currencies."
+    ]
+   ],
+   "end": 231.955
+  },
+  {
+   "start": 232.705,
+   "sents": [
+    [
+     232.705,
+     234.475,
+     "The consequence is big."
+    ],
+    [
+     234.755,
+     238.51,
+     "When you joined a price matters as much as what price you joined at."
+    ],
+    [
+     238.79,
+     242.843,
+     "An order at the back of a long queue can wait all session with no fill."
+    ]
+   ],
+   "end": 242.843
+  },
+  {
+   "start": 244.143,
+   "sents": [
+    [
+     244.143,
+     250.223,
+     "A small number of venues, common in some futures markets, use a different rule called pro-rata matching."
+    ]
+   ],
+   "end": 250.223
+  },
+  {
+   "start": 250.973,
+   "sents": [
+    [
+     250.973,
+     257.885,
+     "An incoming order is shared out across everyone at a price, in proportion to their size, whatever order they arrived in."
+    ]
+   ],
+   "end": 257.885
+  },
+  {
+   "start": 258.635,
+   "sents": [
+    [
+     258.635,
+     260.129,
+     "Question for you."
+    ],
+    [
+     260.409,
+     263.566,
+     "Under FIFO, what kind of trader gets the advantage?"
+    ],
+    [
+     263.846,
+     265.702,
+     "And under pro-rata?"
+    ],
+    [
+     265.982,
+     267.603,
+     "Pause and decide."
+    ]
+   ],
+   "end": 267.603,
+   "ask": {
+    "q": "Under FIFO, what wins you fills at a price? And under pro-rata matching?",
+    "at": 267.603,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 275.353,
+   "sents": [
+    [
+     275.353,
+     278.105,
+     "FIFO rewards being early to a price."
+    ],
+    [
+     278.385,
+     282.823,
+     "A huge order placed later still waits behind a tiny one placed earlier."
+    ],
+    [
+     283.103,
+     288.671,
+     "Pro-rata rewards being large at a price: a big resting order gets a big slice straight away."
+    ]
+   ],
+   "end": 288.671
+  },
+  {
+   "start": 289.421,
+   "sents": [
+    [
+     289.421,
+     293.111,
+     "So check which rule a venue uses before assuming FIFO."
+    ]
+   ],
+   "end": 293.111
+  },
+  {
+   "start": 294.411,
+   "sents": [
+    [
+     294.411,
+     296.587,
+     "There are two basic kinds of order."
+    ],
+    [
+     296.867,
+     302.883,
+     "A limit order names a price and a side, and rests in the book until it's matched, cancelled, or it expires."
+    ],
+    [
+     303.163,
+     304.977,
+     "It provides liquidity."
+    ]
+   ],
+   "end": 304.977
+  },
+  {
+   "start": 305.727,
+   "sents": [
+    [
+     305.727,
+     310.932,
+     "Its trader accepts not knowing whether, or when, it fills, in exchange for a better price."
+    ]
+   ],
+   "end": 310.932
+  },
+  {
+   "start": 311.682,
+   "sents": [
+    [
+     311.682,
+     314.711,
+     "A market order names only a size and a side."
+    ],
+    [
+     314.991,
+     316.207,
+     "No price."
+    ],
+    [
+     316.487,
+     321.522,
+     "It demands to trade immediately against whatever is resting, at whatever price that takes."
+    ],
+    [
+     321.802,
+     323.423,
+     "It takes liquidity."
+    ]
+   ],
+   "end": 323.423
+  },
+  {
+   "start": 324.173,
+   "sents": [
+    [
+     324.173,
+     325.453,
+     "Think of a bike."
+    ],
+    [
+     325.733,
+     331.515,
+     "A limit order is posting, I'll sell my bike for exactly 200 dollars, and waiting for a buyer."
+    ],
+    [
+     331.795,
+     336.637,
+     "A market order is walking into a shop and saying, give me a bike now, whatever it costs."
+    ]
+   ],
+   "end": 336.637
+  },
+  {
+   "start": 337.937,
+   "sents": [
+    [
+     337.937,
+     339.751,
+     "Now the worked example."
+    ],
+    [
+     340.031,
+     343.401,
+     "A market buy for 600 units hits our ask side."
+    ],
+    [
+     343.681,
+     346.092,
+     "The best level has only 200."
+    ]
+   ],
+   "end": 346.092
+  },
+  {
+   "start": 346.842,
+   "sents": [
+    [
+     346.842,
+     348.037,
+     "Level one."
+    ],
+    [
+     348.317,
+     352.327,
+     "It takes all 200 units at 1.1005."
+    ],
+    [
+     352.607,
+     355.423,
+     "That costs 220.10."
+    ],
+    [
+     355.703,
+     357.837,
+     "There are still 400 to fill."
+    ]
+   ],
+   "end": 357.837
+  },
+  {
+   "start": 358.587,
+   "sents": [
+    [
+     358.587,
+     360.677,
+     "Level two, one step worse."
+    ],
+    [
+     360.957,
+     364.925,
+     "It takes all 300 units at 1.1006."
+    ],
+    [
+     365.205,
+     368.533,
+     "The running cost is 550.28."
+    ],
+    [
+     368.813,
+     370.925,
+     "Now 100 still to fill."
+    ]
+   ],
+   "end": 370.925
+  },
+  {
+   "start": 371.675,
+   "sents": [
+    [
+     371.675,
+     372.913,
+     "Level three."
+    ],
+    [
+     373.193,
+     376.819,
+     "It needs only 100 of the 500 resting there."
+    ],
+    [
+     377.099,
+     380.193,
+     "The other 400 stay in the book for the next order."
+    ],
+    [
+     380.473,
+     383.822,
+     "Total cost: 660.35."
+    ]
+   ],
+   "end": 383.822
+  },
+  {
+   "start": 384.572,
+   "sents": [
+    [
+     384.572,
+     386.151,
+     "That's walking the book."
+    ],
+    [
+     386.431,
+     390.633,
+     "When a market order is bigger than the best level, it doesn't fail or wait."
+    ],
+    [
+     390.913,
+     395.18,
+     "It fills level after level, at worse and worse prices, until it's done."
+    ]
+   ],
+   "end": 395.18
+  },
+  {
+   "start": 396.48,
+   "sents": [
+    [
+     396.48,
+     398.912,
+     "So what price did the order really pay?"
+    ],
+    [
+     399.192,
+     401.88,
+     "Divide the total cost by the units filled."
+    ],
+    [
+     402.16,
+     405.381,
+     "That's the volume weighted average price, or VWAP."
+    ]
+   ],
+   "end": 405.381
+  },
+  {
+   "start": 406.131,
+   "sents": [
+    [
+     406.131,
+     410.185,
+     "Each level's price is weighted by how much was actually filled there."
+    ],
+    [
+     410.465,
+     413.985,
+     "Work it out, and you get about 1.10058."
+    ]
+   ],
+   "end": 413.985
+  },
+  {
+   "start": 414.735,
+   "sents": [
+    [
+     414.735,
+     418.383,
+     "Compare that with the 1.1005 on the screen."
+    ],
+    [
+     418.663,
+     422.801,
+     "The gap, divided by one pip, is about 0.83 pips."
+    ],
+    [
+     423.081,
+     426.388,
+     "That's the cost of walking the book, read straight off the ladder."
+    ]
+   ],
+   "end": 426.388
+  },
+  {
+   "start": 427.138,
+   "sents": [
+    [
+     427.138,
+     429.015,
+     "And look what it left behind."
+    ],
+    [
+     429.295,
+     433.263,
+     "The best ask is now 1.1007, two steps up."
+    ],
+    [
+     433.543,
+     436.018,
+     "The spread has gone from one pip to three."
+    ]
+   ],
+   "end": 436.018
+  },
+  {
+   "start": 436.768,
+   "sents": [
+    [
+     436.768,
+     441.632,
+     "Kyle's Δp = λQ is a smooth approximation of this ladder."
+    ]
+   ],
+   "end": 441.632
+  },
+  {
+   "start": 442.932,
+   "sents": [
+    [
+     442.932,
+     446.175,
+     "Desks often draw the ladder sideways, as a depth chart."
+    ],
+    [
+     446.455,
+     448.737,
+     "Bids on the left, asks on the right."
+    ],
+    [
+     449.017,
+     452.943,
+     "Each bar is the total size resting from the middle out to that price."
+    ]
+   ],
+   "end": 452.943
+  },
+  {
+   "start": 453.693,
+   "sents": [
+    [
+     453.693,
+     456.103,
+     "Both sides step up away from the middle."
+    ]
+   ],
+   "end": 456.103
+  },
+  {
+   "start": 456.853,
+   "sents": [
+    [
+     456.853,
+     459.712,
+     "Now shade what our 600 unit order ate."
+    ],
+    [
+     459.992,
+     463.853,
+     "All of level one, all of level two, and only part of level three."
+    ]
+   ],
+   "end": 463.853
+  },
+  {
+   "start": 464.603,
+   "sents": [
+    [
+     464.603,
+     469.126,
+     "The other 400 units at 1.1007 still sit there."
+    ]
+   ],
+   "end": 469.126
+  },
+  {
+   "start": 470.426,
+   "sents": [
+    [
+     470.426,
+     471.535,
+     "Your turn."
+    ],
+    [
+     471.815,
+     475.527,
+     "Same ladder: 200, 300 and 500 units."
+    ],
+    [
+     475.807,
+     479.05,
+     "But the market buy is only 450 units."
+    ],
+    [
+     479.33,
+     482.21,
+     "What does it pay on average, and why is it different?"
+    ],
+    [
+     482.49,
+     484.175,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 484.175,
+   "ask": {
+    "q": "A 450-unit market buy against 200 @ 1.1005, 300 @ 1.1006, 500 @ 1.1007: what VWAP does it pay?",
+    "at": 484.175,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 493.925,
+   "sents": [
+    [
+     493.925,
+     500.368,
+     "It takes all 200 at the best level, then 250 at level two, and never touches level three."
+    ],
+    [
+     500.648,
+     507.837,
+     "The average is 495.25 over 450, about 1.10056."
+    ]
+   ],
+   "end": 507.837
+  },
+  {
+   "start": 508.587,
+   "sents": [
+    [
+     508.587,
+     514.945,
+     "Closer to the top than the 600 unit order: cost rises with size, Kyle's claim as plain arithmetic."
+    ]
+   ],
+   "end": 514.945
+  },
+  {
+   "start": 515.695,
+   "sents": [
+    [
+     515.695,
+     520.196,
+     "Now keep the 600 units, but thin out the best level to only 50."
+    ],
+    [
+     520.476,
+     527.26,
+     "The average is now about 1.33 pips worse than 1.1005, not 0.83."
+    ],
+    [
+     527.54,
+     530.1,
+     "More of the order lands on worse levels."
+    ]
+   ],
+   "end": 530.1
+  },
+  {
+   "start": 530.85,
+   "sents": [
+    [
+     530.85,
+     532.621,
+     "Here's a deeper question."
+    ],
+    [
+     532.901,
+     539.045,
+     "Why is a market order's average price always at least as bad as the best quoted price it started at?"
+    ],
+    [
+     539.325,
+     541.479,
+     "And when does that gap get large?"
+    ],
+    [
+     541.759,
+     543.103,
+     "Pause and think."
+    ]
+   ],
+   "end": 543.103,
+   "ask": {
+    "q": "Why is a market order's average price never better than the best quote, and when is the gap large?",
+    "at": 543.103,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 551.853,
+   "sents": [
+    [
+     551.853,
+     555.672,
+     "Price priority forces the first units to fill at the best price."
+    ],
+    [
+     555.952,
+     559.664,
+     "Every unit after that can only fill there or worse, never better."
+    ],
+    [
+     559.944,
+     563.187,
+     "So the average can only be pulled away from the best price."
+    ],
+    [
+     563.467,
+     568.864,
+     "The gap gets large when the order is big compared with the size resting at the first few levels."
+    ]
+   ],
+   "end": 568.864
+  },
+  {
+   "start": 570.164,
+   "sents": [
+    [
+     570.164,
+     572.873,
+     "Now switch sides, to a resting limit order."
+    ],
+    [
+     573.153,
+     576.439,
+     "The most useful number isn't how close your price is."
+    ],
+    [
+     576.719,
+     579.641,
+     "It's how much size is ahead of you in your own queue."
+    ]
+   ],
+   "end": 579.641
+  },
+  {
+   "start": 580.391,
+   "sents": [
+    [
+     580.391,
+     581.565,
+     "Call that A."
+    ],
+    [
+     581.845,
+     585.727,
+     "Your order can't get a single unit of fill until all of A has gone."
+    ],
+    [
+     586.007,
+     588.034,
+     "And A only shrinks two ways."
+    ]
+   ],
+   "end": 588.034
+  },
+  {
+   "start": 588.784,
+   "sents": [
+    [
+     588.784,
+     591.813,
+     "Matched: an incoming order trades against your queue."
+    ]
+   ],
+   "end": 591.813
+  },
+  {
+   "start": 592.563,
+   "sents": [
+    [
+     592.563,
+     595.785,
+     "Or cancelled: traders ahead of you leave, which helps you too."
+    ]
+   ],
+   "end": 595.785
+  },
+  {
+   "start": 596.535,
+   "sents": [
+    [
+     596.535,
+     598.049,
+     "A small example."
+    ],
+    [
+     598.329,
+     602.212,
+     "You join the back of the best bid queue with 800 units ahead of you."
+    ],
+    [
+     602.492,
+     604.988,
+     "A market sell of 300 arrives."
+    ],
+    [
+     605.268,
+     610.175,
+     "Every one of those 300 comes from the front, from the orders that got there before you."
+    ]
+   ],
+   "end": 610.175
+  },
+  {
+   "start": 610.925,
+   "sents": [
+    [
+     610.925,
+     615.767,
+     "You've moved 300 closer, but you're still 500 away from a single fill."
+    ],
+    [
+     616.047,
+     618.991,
+     "You're waiting for other people's trades to happen to you."
+    ]
+   ],
+   "end": 618.991
+  },
+  {
+   "start": 620.291,
+   "sents": [
+    [
+     620.291,
+     622.169,
+     "A real-world scenario."
+    ],
+    [
+     622.449,
+     628.699,
+     "A market making desk posts a limit buy at the best bid, the moment the session opens, when the queue is empty."
+    ],
+    [
+     628.979,
+     630.622,
+     "It's first in line."
+    ]
+   ],
+   "end": 630.622
+  },
+  {
+   "start": 631.372,
+   "sents": [
+    [
+     631.372,
+     639.308,
+     "Thirty seconds later, a second desk posts the same size at the same price, with 2,000 units already queued ahead of it."
+    ]
+   ],
+   "end": 639.308
+  },
+  {
+   "start": 640.058,
+   "sents": [
+    [
+     640.058,
+     644.858,
+     "Over the next few minutes only 1,500 units of selling arrive at that price."
+    ],
+    [
+     645.138,
+     651.346,
+     "What single number explains why these two identical orders end up so differently, and what does it depend on?"
+    ],
+    [
+     651.626,
+     653.247,
+     "Pause and decide."
+    ]
+   ],
+   "end": 653.247,
+   "ask": {
+    "q": "Same price, same size. What single number explains the different outcomes, and what does it depend on?",
+    "at": 653.247,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 661.997,
+   "sents": [
+    [
+     661.997,
+     666.605,
+     "The size ahead, A: zero for desk one, 2,000 for desk two."
+    ],
+    [
+     666.885,
+     672.24,
+     "It depends only on arrival time, and how fast the orders ahead get matched or cancelled."
+    ]
+   ],
+   "end": 672.24
+  },
+  {
+   "start": 672.99,
+   "sents": [
+    [
+     672.99,
+     675.998,
+     "So the 1,500 units fill from the front."
+    ],
+    [
+     676.278,
+     679.457,
+     "Desk one is filled completely and earns the spread."
+    ],
+    [
+     679.737,
+     686.243,
+     "Desk two moves from 2,000 behind to 500 behind, and has not one unit of fill."
+    ]
+   ],
+   "end": 686.243
+  },
+  {
+   "start": 686.993,
+   "sents": [
+    [
+     686.993,
+     689.468,
+     "Same price, same size, same risk."
+    ],
+    [
+     689.748,
+     692.884,
+     "Thirty seconds of queue position made the whole difference."
+    ]
+   ],
+   "end": 692.884
+  },
+  {
+   "start": 694.184,
+   "sents": [
+    [
+     694.184,
+     696.061,
+     "Now a real episode."
+    ],
+    [
+     696.341,
+     701.035,
+     "US government bonds, Treasuries, are usually called the deepest market there is."
+    ]
+   ],
+   "end": 701.035
+  },
+  {
+   "start": 701.785,
+   "sents": [
+    [
+     701.785,
+     706.542,
+     "On the morning of 15 October 2014 yields were already falling."
+    ],
+    [
+     706.822,
+     712.411,
+     "US retail sales came in weaker than expected at 8:30 in the morning, New York time."
+    ],
+    [
+     712.691,
+     714.206,
+     "Trading was heavy."
+    ]
+   ],
+   "end": 714.206
+  },
+  {
+   "start": 714.956,
+   "sents": [
+    [
+     714.956,
+     722.465,
+     "Then, between 9:33 and 9:45, the 10-year yield fell about 16 basis points, and rose straight back again."
+    ],
+    [
+     722.745,
+     726.5,
+     "A falling yield means bond prices jumped up, then fell back."
+    ]
+   ],
+   "end": 726.5
+  },
+  {
+   "start": 727.25,
+   "sents": [
+    [
+     727.25,
+     731.133,
+     "A move that size, that fast, in that market, was almost unheard of."
+    ],
+    [
+     731.413,
+     737.791,
+     "A later joint report by the Treasury, the Fed and the regulators found no clear news in that window to explain it."
+    ]
+   ],
+   "end": 737.791
+  },
+  {
+   "start": 739.091,
+   "sents": [
+    [
+     739.091,
+     742.718,
+     "What the report did find is this lesson's ladder, under stress."
+    ],
+    [
+     742.998,
+     745.217,
+     "Trading volume was very high."
+    ],
+    [
+     745.497,
+     749.827,
+     "But the size resting at the best bid and offer was thin all morning, and got thinner."
+    ]
+   ],
+   "end": 749.827
+  },
+  {
+   "start": 750.577,
+   "sents": [
+    [
+     750.577,
+     755.015,
+     "Bank dealers, the traditional market makers, pulled back their resting orders."
+    ]
+   ],
+   "end": 755.015
+  },
+  {
+   "start": 755.765,
+   "sents": [
+    [
+     755.765,
+     759.775,
+     "Automated trading firms made up most of the volume and kept trading."
+    ],
+    [
+     760.055,
+     764.919,
+     "But they showed little size at any one price, and cancelled and replaced quotes quickly."
+    ]
+   ],
+   "end": 764.919
+  },
+  {
+   "start": 765.669,
+   "sents": [
+    [
+     765.669,
+     770.96,
+     "So each market order took the top, found little behind it, and moved on, level after level."
+    ],
+    [
+     771.24,
+     774.376,
+     "A thin ladder plus heavy one-way flow was enough."
+    ]
+   ],
+   "end": 774.376
+  },
+  {
+   "start": 775.126,
+   "sents": [
+    [
+     775.126,
+     777.494,
+     "Put it in our worked example's terms."
+    ],
+    [
+     777.774,
+     783.854,
+     "Cut every level to a tenth, and the same 600 unit order walks right through the ladder and keeps going."
+    ],
+    [
+     784.134,
+     786.609,
+     "The last trade becomes the new price."
+    ]
+   ],
+   "end": 786.609
+  },
+  {
+   "start": 787.359,
+   "sents": [
+    [
+     787.359,
+     792.052,
+     "The deli had its busiest day ever, but each line had only one or two people in it."
+    ]
+   ],
+   "end": 792.052
+  },
+  {
+   "start": 793.352,
+   "sents": [
+    [
+     793.352,
+     796.744,
+     "Our worked example treated the book as a fixed photograph."
+    ],
+    [
+     797.024,
+     800.949,
+     "October 2014 shows two things that photo leaves out."
+    ]
+   ],
+   "end": 800.949
+  },
+  {
+   "start": 801.699,
+   "sents": [
+    [
+     801.699,
+     803.747,
+     "First, volume is not depth."
+    ],
+    [
+     804.027,
+     813.179,
+     "A market can trade huge size with very little resting at any one price, because the same liquidity is posted, hit and replaced in a fraction of a second."
+    ]
+   ],
+   "end": 813.179
+  },
+  {
+   "start": 813.929,
+   "sents": [
+    [
+     813.929,
+     816.063,
+     "Second, resting size reacts."
+    ],
+    [
+     816.343,
+     820.759,
+     "Market makers cancel in response to the very flow that's about to hit them."
+    ],
+    [
+     821.039,
+     825.497,
+     "So the depth you see when you decide isn't the depth left when your order arrives."
+    ]
+   ],
+   "end": 825.497
+  },
+  {
+   "start": 826.247,
+   "sents": [
+    [
+     826.247,
+     828.999,
+     "A busy tape, lots of trades, is activity."
+    ],
+    [
+     829.279,
+     831.733,
+     "It isn't information, and it isn't depth."
+    ]
+   ],
+   "end": 831.733
+  },
+  {
+   "start": 833.033,
+   "sents": [
+    [
+     833.033,
+     834.334,
+     "Let's use that."
+    ],
+    [
+     834.614,
+     839.862,
+     "It's about 9:35 that morning, yields falling fast, no headline, huge volume."
+    ],
+    [
+     840.142,
+     845.795,
+     "You must buy a large block of 10-year notes for a client hedge, and the size at the best offer is small."
+    ]
+   ],
+   "end": 845.795
+  },
+  {
+   "start": 846.545,
+   "sents": [
+    [
+     846.545,
+     848.828,
+     "Send it all as one market order?"
+    ],
+    [
+     849.108,
+     854.015,
+     "Or work it, with limit orders near the top and buying in slices as depth refills?"
+    ],
+    [
+     854.295,
+     855.916,
+     "Pause and decide."
+    ]
+   ],
+   "end": 855.916,
+   "ask": {
+    "q": "Thin offer, huge volume, no news: one big market order, or work the order in slices?",
+    "at": 855.916,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 863.666,
+   "sents": [
+    [
+     863.666,
+     864.733,
+     "Working it."
+    ],
+    [
+     865.013,
+     872.394,
+     "Volume isn't depth, so one big market order would walk level after level, at the worst prices of a move with no news behind it."
+    ]
+   ],
+   "end": 872.394
+  },
+  {
+   "start": 873.144,
+   "sents": [
+    [
+     873.144,
+     878.136,
+     "With no news driving it, patience costs little, and check real depth before each slice."
+    ],
+    [
+     878.416,
+     883.792,
+     "Anyone who bought at market at the low in yields paid the top of a move that reversed within minutes."
+    ]
+   ],
+   "end": 883.792
+  },
+  {
+   "start": 885.092,
+   "sents": [
+    [
+     885.092,
+     887.204,
+     "How do desks use the ladder?"
+    ],
+    [
+     887.484,
+     889.767,
+     "One: read depth before sizing."
+    ],
+    [
+     890.047,
+     895.679,
+     "Check what's resting near the top, to estimate how many levels an order will walk, and what it'll pay."
+    ],
+    [
+     895.959,
+     898.988,
+     "The same arithmetic as our example, run live."
+    ]
+   ],
+   "end": 898.988
+  },
+  {
+   "start": 899.738,
+   "sents": [
+    [
+     899.738,
+     902.234,
+     "Two: choose limit or market on purpose."
+    ],
+    [
+     902.514,
+     907.954,
+     "Most execution algorithms are, at heart, a policy for making that choice order by order."
+    ],
+    [
+     908.234,
+     910.943,
+     "That's the execution algorithms class."
+    ]
+   ],
+   "end": 910.943
+  },
+  {
+   "start": 911.693,
+   "sents": [
+    [
+     911.693,
+     915.427,
+     "Three: race to be first in the queue, and track your place in it live."
+    ]
+   ],
+   "end": 915.427
+  },
+  {
+   "start": 916.177,
+   "sents": [
+    [
+     916.177,
+     918.502,
+     "Four: split an order across levels."
+    ],
+    [
+     918.782,
+     924.35,
+     "Rest part of it as limit orders near the top, and cross the spread only for the urgent remainder."
+    ]
+   ],
+   "end": 924.35
+  },
+  {
+   "start": 925.1,
+   "sents": [
+    [
+     925.1,
+     930.007,
+     "And for a big order spread out over time, the Almgren-Chriss class picks up exactly here."
+    ]
+   ],
+   "end": 930.007
+  },
+  {
+   "start": 931.307,
+   "sents": [
+    [
+     931.307,
+     933.184,
+     "Four mistakes to avoid."
+    ],
+    [
+     933.464,
+     936.429,
+     "One: assuming the quoted price is what you'll pay."
+    ],
+    [
+     936.709,
+     939.803,
+     "The best price is only the price for the first unit."
+    ],
+    [
+     940.083,
+     942.664,
+     "Anything bigger than that level walks the book."
+    ]
+   ],
+   "end": 942.664
+  },
+  {
+   "start": 943.414,
+   "sents": [
+    [
+     943.414,
+     945.846,
+     "Two: treating displayed depth as fixed."
+    ],
+    [
+     946.126,
+     951.481,
+     "A snapshot is a photo of one instant, and orders are cancelled and replaced all the time."
+    ],
+    [
+     951.761,
+     955.963,
+     "Backtests that trust one stale snapshot overstate what was really there."
+    ]
+   ],
+   "end": 955.963
+  },
+  {
+   "start": 956.713,
+   "sents": [
+    [
+     956.713,
+     958.761,
+     "Three: ignoring queue position."
+    ],
+    [
+     959.041,
+     967.127,
+     "Assuming a resting order fills whenever the market trades through its price overstates a passive strategy's fills, sometimes dramatically."
+    ]
+   ],
+   "end": 967.127
+  },
+  {
+   "start": 967.877,
+   "sents": [
+    [
+     967.877,
+     970.522,
+     "Four: assuming every venue is FIFO."
+    ],
+    [
+     970.802,
+     973.49,
+     "Some futures markets are pro-rata."
+    ],
+    [
+     973.77,
+     974.943,
+     "Check first."
+    ]
+   ],
+   "end": 974.943
+  },
+  {
+   "start": 975.693,
+   "sents": [
+    [
+     975.693,
+     981.048,
+     "And the cousin of all four: a tight spread with thin depth can still be expensive in any real size."
+    ],
+    [
+     981.328,
+     982.885,
+     "Always check both."
+    ]
+   ],
+   "end": 982.885
+  },
+  {
+   "start": 984.185,
+   "sents": [
+    [
+     984.185,
+     986.212,
+     "What has our own desk tested?"
+    ],
+    [
+     986.492,
+     990.247,
+     "The lesson page says not tested here, which is now out of date."
+    ]
+   ],
+   "end": 990.247
+  },
+  {
+   "start": 990.997,
+   "sents": [
+    [
+     990.997,
+     996.351,
+     "The desk still has no order book data: no record of every resting order, add and cancel."
+    ],
+    [
+     996.631,
+     1002.946,
+     "But it does have trade data, with the exchange's flag for which side was the aggressor, the one that crossed the spread."
+    ]
+   ],
+   "end": 1002.946
+  },
+  {
+   "start": 1003.696,
+   "sents": [
+    [
+     1003.696,
+     1005.829,
+     "So the trade side was tested."
+    ],
+    [
+     1006.109,
+     1013.256,
+     "Does buying or selling pressure in a five minute bar predict the next five or fifteen minutes, on euro, yen and Nasdaq futures?"
+    ],
+    [
+     1013.536,
+     1017.333,
+     "Nothing found, and the tests were big enough to see a useful effect."
+    ]
+   ],
+   "end": 1017.333
+  },
+  {
+   "start": 1018.083,
+   "sents": [
+    [
+     1018.083,
+     1023.502,
+     "Heavy aggressive volume against a bar's close, the footprint absorption idea, wasn't shown either."
+    ],
+    [
+     1023.782,
+     1026.897,
+     "Trading on it lost money, and the flow added nothing."
+    ]
+   ],
+   "end": 1026.897
+  },
+  {
+   "start": 1027.647,
+   "sents": [
+    [
+     1027.647,
+     1034.516,
+     "And price impact per contract traded, a stand-in for thin liquidity, was not a usable gate for the next hour's range."
+    ],
+    [
+     1034.796,
+     1037.356,
+     "That says nothing about real book depth."
+    ]
+   ],
+   "end": 1037.356
+  },
+  {
+   "start": 1038.656,
+   "sents": [
+    [
+     1038.656,
+     1040.981,
+     "What about the lesson's own two claims?"
+    ],
+    [
+     1041.261,
+     1043.672,
+     "The depth you see is the depth you'll get."
+    ],
+    [
+     1043.952,
+     1046.875,
+     "And book imbalance tells you where price goes next."
+    ],
+    [
+     1047.155,
+     1049.224,
+     "Neither has been tested here."
+    ],
+    [
+     1049.504,
+     1051.765,
+     "Both need full order book data."
+    ]
+   ],
+   "end": 1051.765
+  },
+  {
+   "start": 1052.515,
+   "sents": [
+    [
+     1052.515,
+     1054.201,
+     "Careful with the words."
+    ],
+    [
+     1054.481,
+     1058.982,
+     "Trade imbalance, from the trades, is not book imbalance, from the resting orders."
+    ],
+    [
+     1059.262,
+     1061.502,
+     "Only the first has been tested."
+    ]
+   ],
+   "end": 1061.502
+  },
+  {
+   "start": 1062.252,
+   "sents": [
+    [
+     1062.252,
+     1071.596,
+     "The lesson also suggests a daily stand-in: estimate each day's spread from highs and lows, with the Corwin-Schultz estimator, and see if it widens on stressed days."
+    ]
+   ],
+   "end": 1071.596
+  },
+  {
+   "start": 1072.346,
+   "sents": [
+    [
+     1072.346,
+     1076.378,
+     "But the desk has since checked that estimator against real quoted spreads."
+    ],
+    [
+     1076.658,
+     1078.365,
+     "It doesn't reproduce them."
+    ],
+    [
+     1078.645,
+     1083.957,
+     "It overstates them about 6 to 11 times, and mostly tracks the volatility cycle."
+    ],
+    [
+     1084.237,
+     1087.202,
+     "So that plan would need a better spread measure first."
+    ]
+   ],
+   "end": 1087.202
+  },
+  {
+   "start": 1088.502,
+   "sents": [
+    [
+     1088.502,
+     1089.718,
+     "Let's recap."
+    ],
+    [
+     1089.998,
+     1093.923,
+     "The book is two ladders of price levels, and every level is a queue."
+    ],
+    [
+     1094.203,
+     1096.251,
+     "Better prices fill first."
+    ],
+    [
+     1096.531,
+     1099.219,
+     "At the same price, first come, first served."
+    ]
+   ],
+   "end": 1099.219
+  },
+  {
+   "start": 1099.969,
+   "sents": [
+    [
+     1099.969,
+     1102.999,
+     "A market order bigger than the top level walks the book."
+    ],
+    [
+     1103.279,
+     1111.065,
+     "It pays the weighted average of every level it touched, 0.83 pips worse in our example, and leaves a wider spread behind."
+    ]
+   ],
+   "end": 1111.065
+  },
+  {
+   "start": 1111.815,
+   "sents": [
+    [
+     1111.815,
+     1115.698,
+     "A resting order waits behind everyone who joined its price first."
+    ],
+    [
+     1115.978,
+     1118.538,
+     "Queue position can matter more than price."
+    ],
+    [
+     1118.818,
+     1122.594,
+     "And volume is not depth: depth can leave exactly when you need it."
+    ]
+   ],
+   "end": 1122.594
+  },
+  {
+   "start": 1123.344,
+   "sents": [
+    [
+     1123.344,
+     1127.333,
+     "The full lesson lets you walk the book yourself, with any sizes you like."
+    ],
+    [
+     1127.613,
+     1129.043,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1129.043
+  }
+ ]
+}

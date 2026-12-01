@@ -589,6 +589,24 @@
    "md5": "d0a3fd9d8df3091318aa491cde9c0b15",
    "timing": "f3b0a6e5"
   },
+  "institutional-trade-classification": {
+   "bytes": 7155391,
+   "sha256": "8a499121ef4357e48a0c81eec0da0631f8aa9d601895f5e0aa8d26d08c9fddd6",
+   "md5": "e828ee2b0cc45f91a2bb751c51b29355",
+   "timing": "b8cc8d75"
+  },
+  "institutional-triple-barrier-labeling": {
+   "bytes": 6113179,
+   "sha256": "2b8d3efd45d354ad09ede9ce649893c3fd9e68f7f99cc75820e0aa107b7537d0",
+   "md5": "af0c47e60527de8070c5c66fdfb3238d",
+   "timing": "b7e9428b"
+  },
+  "institutional-vecm": {
+   "bytes": 6697958,
+   "sha256": "723d7a039547b65c5fb057a2004c2b19f88c4ecd837b2c3923739b895670bcc7",
+   "md5": "89e510b38fdc59dab1abed2cdfd98674",
+   "timing": "acd15282"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
@@ -613,11 +631,35 @@
    "md5": "ed0f447b58cd9b2229e094f56e664a19",
    "timing": "fc0f629d"
   },
+  "kalman-smoother-ekf-ukf": {
+   "bytes": 7176674,
+   "sha256": "433ee39ab9792847f7d6d4a8931d0b82e8c223841b44abc173ba5719ff15ad4f",
+   "md5": "7e6b5cfce8325fc8eb7bc27206162486",
+   "timing": "d93f6d61"
+  },
   "kelly-criterion": {
    "bytes": 7024182,
    "sha256": "d48c36f05ee25971e60bbee2f1806953dee58c55e6ed1b324621d9ff2f36edf7",
    "md5": "6dfa385246e33c2b90cfb178c663520f",
    "timing": "84052b0a"
+  },
+  "limit-order-books": {
+   "bytes": 6742146,
+   "sha256": "a3ed1d02b11193ca0090d9a1a5f05c47e3977cb3e87b84565206d58c956554c2",
+   "md5": "8b73b8cbca9216139a56c7d6f4af93d1",
+   "timing": "d907ea5d"
+  },
+  "limits-integrals-annuity-factors": {
+   "bytes": 6950523,
+   "sha256": "919219b721ff47ac1a462a9c98a727a1bed6e72bf03e2af60d5d2e1a0b32ebf2",
+   "md5": "d8df31f11063195441483ee57c1b2ff3",
+   "timing": "2d495095"
+  },
+  "linear-algebra-matrices": {
+   "bytes": 6297434,
+   "sha256": "2a9a631397629e7d1f3963ee4fc8cdbd6affefa9de3d1eba04d0d5cab91bb4e5",
+   "md5": "3c26877c8e791ed2adee1093200b29b3",
+   "timing": "74a996cf"
   },
   "market-microstructure": {
    "bytes": 6860754,
