@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol Line Odds</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --good:#10b981;--warn:#d29922;--bad:#f85149;--blue:#4f7df0;--good-bg:rgba(16,185,129,.12);--warn-bg:rgba(210,153,34,.12);--bad-bg:rgba(248,81,73,.12);--blue-bg:rgba(79,125,240,.12);
+    --up:#10b981;--dn:#f85149;--px:#c9d1d9;--l50:#6b93ff;--l75:#f0883e;--l90:#b392f0;--loc:#e3b341;--grid:rgba(240,246,252,.08)}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781;--px:#1f2328;--l50:#2f5fd0;--l75:#c4561a;--l90:#8250df;--loc:#9a6700;--grid:rgba(31,35,40,.08)}}
+  :root[data-theme="light"]{--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781;--px:#1f2328;--l50:#2f5fd0;--l75:#c4561a;--l90:#8250df;--loc:#9a6700;--grid:rgba(31,35,40,.08)}
+  :root[data-theme="dark"]{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;--px:#c9d1d9}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:13px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:60px}
+  a{color:var(--blue);text-decoration:none}
+  code{font-size:11.5px;background:var(--card2);border-radius:4px;padding:1px 4px}
+  .hdr{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hdr h1{font-size:17px;font-weight:700}.hdr .sp{flex:1}.hdr .st{font-size:11px;color:var(--text3)}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
+  .card h2{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+  .p{color:var(--text2);margin-bottom:8px}.p b{color:var(--text)}
+  .chip{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700}
+  .c-explo{background:var(--warn-bg);color:var(--warn)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab,.btn,select,input[type=date]{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+  .tab[aria-pressed="true"]{border-color:var(--blue);color:var(--text);background:var(--blue-bg)}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  svg{display:block;width:100%;height:auto}
+  svg text{fill:var(--text3);font-size:10.5px}
+  .odds{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--card2)}
+  .odds h3{font-size:13px;margin-bottom:6px}
+  .orow{display:grid;grid-template-columns:88px 1fr 44px 40px;gap:6px;align-items:center;font-size:12px;margin:4px 0}
+  .obar{height:9px;border-radius:5px;background:var(--grid);position:relative;overflow:hidden}
+  .obar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+  .obar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text)}
+  .delta{font-size:11px;font-variant-numeric:tabular-nums}
+  .up{color:var(--good)}.dn{color:var(--bad)}.mut{color:var(--text3)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--text2);margin:6px 0}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer}
+  td{padding:5px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .evlist{max-height:220px;overflow:auto;margin-top:10px;font-size:12px}
+  .evlist div{padding:3px 6px;border-radius:6px;cursor:pointer}.evlist div:hover,.evlist div.sel{background:var(--blue-bg)}
+  .note{font-size:11.5px;color:var(--text3);margin-top:6px}
+  .err{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>Vol Line Odds</h1>
+  <span class="chip c-explo">exploratory · replay · review period only</span>
+  <span class="sp"></span>
+  <span class="st" id="stamp"></span>
+  <a class="btn" href="vol-term-structure.html">Research book page</a>
+</div>
+<div class="wrap">
+  <div class="card">
+    <h2>What this is</h2>
+    <div class="p">C.OG: "I use the forecaster as a single layer within a several layer structure… rather than just the vol zones, I create an actual vol distribution… If there's a significant increase in short term volatility relative to the longer term baseline then you have an indication of a developing vol event." This page replays past days with our forecast lines and, at every line touch and every vol-gap jump, the odds the vol state gave <b>at that moment</b>: break out to the next line, revert to the line inside, or neither within 4 hours, and the chance of a big move in the next hour. <b>Normal</b> (the tick on each bar) is what the forecast and time of day alone say; the bar is what C.OG's vol layers (distribution across 5m–4w, plus speed) change it to.</div>
+    <div class="p"><b>Honest status.</b> Out-of-sample: each day's odds come from a model fitted only on the 3 years before its 6-month block. Exploratory, not confirmed. Shown only up to 2025-03-31: later days are sealed until the independent review's picks are recorded. The "big move" odds are where the vol layer is strongest; the which-way odds mostly stay close to normal (NQ at the 75th line is the exception). Not a live signal.</div>
+  </div>
+
+  <div class="card">
+    <div class="bar">
+      <div class="tabs" id="instTabs"></div>
+      <select id="year"></select>
+      <button class="btn" id="prevEv">◀ day with events</button>
+      <button class="btn" id="prev">◀</button>
+      <input type="date" id="day">
+      <button class="btn" id="next">▶</button>
+      <button class="btn" id="nextEv">day with events ▶</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <div id="chart"></div>
+        <div class="legend"><span><i style="background:var(--loc)"></i>open</span><span><i style="background:var(--l50)"></i>median (p50)</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span><span><i style="background:var(--text3)"></i>dashed = Close± lines</span><span>● touch · ⚡ vol-gap jump</span></div>
+        <div id="strip"></div>
+        <div class="note">Vol strip: where vol sits on each timeframe against its own past year (0 = quietest, 1 = busiest), every 30 minutes. Bottom row: the 30m-vs-1d gap; ⚡ marks its jump into the top fifth.</div>
+      </div>
+      <div>
+        <div class="odds" id="odds"><div class="p">Click a marker on the chart or an event below.</div></div>
+        <div class="evlist" id="evlist"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Were the odds right? (this instrument, loaded year)</h2>
+    <div class="p">Every event in the loaded year, grouped by what the odds said. If the odds are honest, the "happened" column tracks the "said" column, and it should spread further than the normal-only odds do.</div>
+    <div class="tw" id="calib"></div>
+  </div>
+
+  <div class="card">
+    <h2>Full calibration grid (C3, review blocks)</h2>
+    <div class="p">Every combination tried, nothing filtered. <b>C.OG layers</b> = vol distribution + speed (+ acceleration in sweep B), % better than the forecast alone, with the 95% range and the review blocks positive. <b>Ours</b> = what our price-side layer adds on top. Click a column to sort.</div>
+    <div class="bar">
+      <select id="gInst"><option value="">all instruments</option><option>EURUSD</option><option>GBPUSD</option><option>GOLD</option><option>NQ</option></select>
+      <select id="gOut"><option value="">both outcomes</option><option value="vol_expansion">big move (vol expansion)</option><option value="which_way">which way</option></select>
+      <select id="gSw"><option value="">both sweeps</option><option value="A">A: lines, gaps, windows</option><option value="B">B: how speed/accel are measured</option></select>
+    </div>
+    <div class="tw" id="grid"></div>
+  </div>
+</div>
+
+<script>
+const R = 'analysis/output/vol-term-structure-surface/';
+const INST = ['EURUSD','GBPUSD','GOLD','NQ'];
+let IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+const pct = x => x == null ? '–' : Math.round(x*100) + '%';
+const LN = {hl50:'HL p50', hl75:'HL p75', oc50:'Close± p50', oc75:'Close± p75', 'gap 30m-1d':'vol gap 30m-1d'};
+
+async function j(u){ const r = await fetch(u, {cache:'no-store'}); if(!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.json(); }
+
+async function init(){
+  try { IDX = await j(R + 'replay/index.json'); } catch(e){ $('chart').innerHTML = '<div class="err">Replay data not found: ' + e.message + '</div>'; return; }
+  if(!IDX[inst]) inst = INST.find(i => IDX[i]);
+  $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i}</button>`).join('');
+  $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); loadYear(IDX[inst].years.at(-1)); };
+  $('year').onchange = () => loadYear($('year').value);
+  $('prev').onclick = () => go(dayI-1); $('next').onclick = () => go(dayI+1);
+  $('prevEv').onclick = () => { for(let i=dayI-1;i>=0;i--) if(DATA.days[days[i]].ev.length){ go(i); return; } };
+  $('nextEv').onclick = () => { for(let i=dayI+1;i<days.length;i++) if(DATA.days[days[i]].ev.length){ go(i); return; } };
+  $('day').onchange = () => { const d = $('day').value; if(d.slice(0,4) !== DATA.year){ loadYear(d.slice(0,4), d); return; } const i = days.findIndex(x => x >= d); go(i < 0 ? days.length-1 : i); };
+  loadYear(IDX[inst].years.at(-1));
+  try { GRID = await j(R + 'tables/c3_grid_review.json'); ['gInst','gOut','gSw'].forEach(id => $(id).onchange = drawGrid); drawGrid(); } catch(e){ $('grid').innerHTML = '<div class="err">' + e.message + '</div>'; }
+}
+
+async function loadYear(y, want){
+  $('year').innerHTML = IDX[inst].years.map(x => `<option ${x===y?'selected':''}>${x}</option>`).join('');
+  $('stamp').textContent = `${inst}: ${IDX[inst].first} → ${IDX[inst].last} · sealed from ${IDX[inst].sealed_from}`;
+  try { DATA = await j(R + `replay/${inst}_${y}.json`); } catch(e){ $('chart').innerHTML = '<div class="err">' + e.message + '</div>'; return; }
+  days = Object.keys(DATA.days).sort();
+  $('day').min = IDX[inst].first; $('day').max = IDX[inst].last;
+  let i = want ? days.findIndex(x => x >= want) : days.length - 1;
+  if(!want){ while(i > 0 && !DATA.days[days[i]].ev.length) i--; }
+  calib(); go(i < 0 ? 0 : i);
+}
+
+function go(i){
+  if(i < 0 || i >= days.length) return;
+  dayI = i; const d = days[i]; $('day').value = d; selEv = null;
+  const D = DATA.days[d]; draw(D); strip(D); list(D);
+  const firstBig = D.ev.find(e => e.kind==='gap') || D.ev[0];
+  if(firstBig) show(D, D.ev.indexOf(firstBig)); else $('odds').innerHTML = '<div class="p">No touches or gap jumps on this day.</div>';
+}
+
+function lineLevels(D){
+  const L = D.lines, o = 1000;   // % -> 0.1bp units: v% = v*1000
+  const out = [];
+  for(const p of ['p50','p75','p90']){
+    const col = p==='p50' ? '--l50' : p==='p75' ? '--l75' : '--l90';
+    if(L['oh_'+p] != null) out.push({y: L['oh_'+p]*o, col, dash:'', lab:'H '+p});
+    if(L['ol_'+p] != null) out.push({y: -L['ol_'+p]*o, col, dash:'', lab:'L '+p});
+    if(p !== 'p90' && L['oc_'+p] != null){ out.push({y: L['oc_'+p]*o, col, dash:'4 3', lab:'C+ '+p}); out.push({y: -L['oc_'+p]*o, col, dash:'4 3', lab:'C− '+p}); }
+  }
+  return out;
+}
+
+function evY(D, e){
+  const L = D.lines, key = e.line;
+  if(e.kind === 'gap'){ const k = Math.floor((e.t-1)/5); return D.c[k]; }
+  const pfx = key.startsWith('hl') ? (e.side>0 ? 'oh_' : 'ol_') : 'oc_';
+  const p = key.endsWith('50') ? 'p50' : 'p75';
+  return e.side * L[pfx+p] * 1000;
+}
+
+function draw(D){
+  const W = 760, H = 340, pl = 8, pr = 64, pt = 10, pb = 22;
+  const lv = lineLevels(D), vals = [...D.h, ...D.l].filter(v => v != null);
+  let lo = Math.min(...vals, 0), hi = Math.max(...vals, 0);
+  for(const l of lv){ if(l.y > lo - (hi-lo)*0.6 && l.y < hi + (hi-lo)*0.6){ lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); } }
+  const pad = (hi-lo)*0.05 || 10; lo -= pad; hi += pad;
+  const n = D.c.length, x = i => pl + (W-pl-pr) * (i+0.5) / n, y = v => pt + (H-pt-pb) * (hi - v) / (hi - lo);
+  const price = v => (DATA ? (D.open * (1 + v/1e5)) : 0);
+  const dig = D.open > 1000 ? 1 : D.open > 50 ? 2 : 5;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${inst} ${days[dayI]} price with forecast lines and events">`;
+  for(let h=2; h<=22; h+=2){ const xx = pl + (W-pl-pr)*(h*12)/n; s += `<line x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}" stroke="${css('--grid')}"/><text x="${xx}" y="${H-6}" text-anchor="middle">${String(h).padStart(2,'0')}:00</text>`; }
+  const labs = [{yy: y(0), t: 'open ' + D.open.toFixed(dig)}];
+  for(const l of lv){ if(l.y < lo || l.y > hi) continue; s += `<line x1="${pl}" x2="${W-pr}" y1="${y(l.y)}" y2="${y(l.y)}" stroke="${css(l.col)}" stroke-width="1.2" stroke-dasharray="${l.dash}" opacity=".85"/>`; labs.push({yy: y(l.y), t: l.lab}); }
+  s += `<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--loc')}" stroke-width="1.6"/>`;
+  labs.sort((a,b) => a.yy - b.yy); let lastY = -99;
+  for(const L of labs){ const yy = Math.max(L.yy, lastY + 11); s += `<text x="${W-pr+4}" y="${yy+3}">${L.t}</text>`; lastY = yy; }
+  const bw = Math.max(1, (W-pl-pr)/n*0.6);
+  for(let i=0;i<n;i++){
+    if(D.h[i]==null) continue;
+    const op = i ? D.c[i-1] : 0, cl = D.c[i], up = cl >= (op ?? cl), col = css(up ? '--up' : '--dn');
+    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(D.h[i])}" y2="${y(D.l[i])}" stroke="${col}" opacity=".8"/>`;
+    s += `<rect x="${x(i)-bw/2}" y="${y(Math.max(op??cl,cl))}" width="${bw}" height="${Math.max(1, Math.abs(y(op??cl)-y(cl)))}" fill="${col}"/>`;
+  }
+  D.ev.forEach((e,k) => {
+    const yy = evY(D,e); if(yy == null) return;
+    const xx = pl + (W-pl-pr) * (e.t/5) / n, c = e.kind==='gap' ? css('--warn') : css(e.line.endsWith('50') ? '--l50' : '--l75');
+    s += e.kind==='gap'
+      ? `<text data-k="${k}" x="${xx}" y="${y(yy)-6}" text-anchor="middle" style="font-size:15px;cursor:pointer;fill:${c}">⚡</text>`
+      : `<circle data-k="${k}" cx="${xx}" cy="${y(yy)}" r="${k===selEv?7:5}" fill="${c}" stroke="${css('--card')}" stroke-width="1.5" style="cursor:pointer"/>`;
+  });
+  s += '</svg>';
+  $('chart').innerHTML = s;
+  $('chart').querySelectorAll('[data-k]').forEach(el => el.onclick = () => show(D, +el.dataset.k));
+}
+
+function strip(D){
+  const rows = ['5m','30m','2h','1d','1w','2w','4w','gap'], W = 760, rh = 13, pl = 8, pr = 64, n = D.strip.t.length;
+  const cw = (W-pl-pr) * 6 / 264;
+  let s = `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" aria-label="vol strip">`;
+  rows.forEach((r,ri) => {
+    D.strip[r].forEach((v,i) => {
+      if(v == null) return;
+      const xx = pl + (W-pl-pr) * (D.strip.t[i]/5 - 6) / 264;
+      const a = 0.12 + 0.88 * Math.abs(v - 0.5) * 2, col = v >= 0.5 ? css('--bad') : css('--blue');
+      s += `<rect x="${xx}" y="${ri*rh+2}" width="${cw-1}" height="${rh-2}" fill="${col}" opacity="${a.toFixed(2)}"><title>${r} ${hhmm(D.strip.t[i])}: ${v}</title></rect>`;
+      if(r==='gap' && v >= 0.8 && (i===0 || (D.strip.gap[i-1] ?? 0) < 0.8)) s += `<text x="${xx+cw/2}" y="${ri*rh+11}" text-anchor="middle" style="font-size:9px">⚡</text>`;
+    });
+    s += `<text x="${W-pr+4}" y="${ri*rh+11}">${r}</text>`;
+  });
+  $('strip').innerHTML = s + '</svg>';
+}
+
+function list(D){
+  $('evlist').innerHTML = D.ev.map((e,k) => `<div data-k="${k}">${hhmm(e.t)} · ${e.kind==='gap' ? '⚡ ' : ''}${LN[e.line]||e.line}${e.kind==='touch' ? ` ${e.side>0?'up':'down'} · touch ${e.n}` : ` · ${e.side>0?'rising':'falling'}`} → <span class="mut">${e.out}</span></div>`).join('') || '';
+  $('evlist').querySelectorAll('[data-k]').forEach(el => el.onclick = () => show(D, +el.dataset.k));
+}
+
+function orow(lab, p, p0, col){
+  const d = p - p0, cls = Math.abs(d) < 0.02 ? 'mut' : d > 0 ? 'up' : 'dn';
+  return `<div class="orow"><span>${lab}</span><span class="obar"><i style="width:${(p*100).toFixed(0)}%;background:${col}"></i><b style="left:${(p0*100).toFixed(0)}%"></b></span><span>${pct(p)}</span><span class="delta ${cls}">${d>=0?'+':''}${Math.round(d*100)}</span></div>`;
+}
+
+function show(D, k){
+  selEv = k; const e = D.ev[k];
+  [...$('evlist').children].forEach(x => x.classList.toggle('sel', +x.dataset.k === k));
+  draw(D);
+  const head = e.kind==='gap' ? `⚡ Vol gap jump (30m vs 1d) at ${hhmm(e.t)}, price ${e.side>0?'rising':'falling'}` : `${LN[e.line]} ${e.side>0?'upper':'lower'} line · touch ${e.n} · ${hhmm(e.t)}`;
+  const bo = e.kind==='gap' ? 'Carries on' : 'Breakout', rv = e.kind==='gap' ? 'Reverses' : 'Reversion';
+  const vol = ['5m','30m','2h','1d','1w','2w','4w'].map(h => `${h} ${e.vol[h]==null?'–':Math.round(e.vol[h]*100)}`).join(' · ');
+  $('odds').innerHTML = `<h3>${head}</h3>
+    <div class="note" style="margin:0 0 6px">Next 4 hours. Bar = with C.OG's vol layers; tick = normal (forecast + time only); right = change in points.</div>
+    ${orow(bo, e.p[0], e.p0[0], css('--good'))}${orow(rv, e.p[1], e.p0[1], css('--bad'))}${orow('Neither', e.p[2], e.p0[2], css('--text3'))}
+    <div class="note" style="margin:8px 0 4px">Big move in the next hour (vol expansion)</div>
+    ${e.big==null ? '<div class="mut">–</div>' : orow('Big move', e.big, e.big0, css('--warn'))}
+    <div class="note" style="margin-top:8px">Vol percentile now: ${vol} · gap ${e.gap==null?'–':Math.round(e.gap*100)}</div>
+    <div class="p" style="margin-top:8px"><b>What happened:</b> ${e.out}${e.bigout==null?'':' · big move next hour: ' + (e.bigout ? 'yes' : 'no')}</div>
+    <div class="note">${e.kind==='touch' ? (e.line.endsWith('50') ? `Breakout = reaches the ${e.line.startsWith('hl')?'p75':'Close p75'} line first; reversion = back to the open first.` : `Breakout = reaches the p90 line first; reversion = back to the p50 line first.`) : 'Carries on / reverses = moves ±0.5 × the median forecast line in / against the last 30 minutes\' direction first.'}</div>`;
+}
+
+function calib(){
+  const ev = Object.values(DATA.days).flatMap(d => d.ev);
+  const block = (title, getP, getP0, hit) => {
+    const xs = ev.map(e => ({p:getP(e), p0:getP0(e), h:hit(e)})).filter(o => o.p != null && o.h != null).sort((a,b) => a.p-b.p);
+    if(xs.length < 25) return `<tr><td>${title}</td><td colspan="6" class="mut">too few events (${xs.length})</td></tr>`;
+    const q = 5, out = [];
+    for(let i=0;i<q;i++){ const sl = xs.slice(Math.floor(i*xs.length/q), Math.floor((i+1)*xs.length/q)); const m = f => sl.reduce((a,o)=>a+f(o),0)/sl.length; out.push(`${pct(m(o=>o.p))} → <b>${pct(m(o=>o.h))}</b>`); }
+    return `<tr><td>${title}</td><td>${xs.length}</td>${out.map(o=>`<td>${o}</td>`).join('')}</tr>`;
+  };
+  $('calib').innerHTML = `<table><tr><th>Odds of</th><th>events</th><th>lowest fifth: said → happened</th><th>2nd</th><th>3rd</th><th>4th</th><th>highest fifth</th></tr>
+    ${block('Big move next 1h (vol layers)', e=>e.big, e=>e.big0, e=>e.bigout)}
+    ${block('Big move next 1h (normal only)', e=>e.big0, e=>e.big0, e=>e.bigout)}
+    ${block('Reversion, touches (vol layers)', e=>e.kind==='touch'?e.p[1]:null, e=>e.p0[1], e=>e.out==='reversion'?1:0)}
+    ${block('Reversion, touches (normal only)', e=>e.kind==='touch'?e.p0[1]:null, e=>e.p0[1], e=>e.out==='reversion'?1:0)}
+    ${block('Breakout, touches (vol layers)', e=>e.kind==='touch'?e.p[0]:null, e=>e.p0[0], e=>e.out==='breakout'?1:0)}
+    ${block('Carries on, gap jumps (vol layers)', e=>e.kind==='gap'?e.p[0]:null, e=>e.p0[0], e=>e.out==='breakout'?1:0)}</table>`;
+}
+
+function drawGrid(){
+  const fi = $('gInst').value, fo = $('gOut').value, fs = $('gSw').value;
+  let rows = GRID.filter(r => (!fi || r.instrument===fi) && (!fo || r.outcome===fo) && (!fs || r.sweep===fs));
+  rows.sort((a,b) => { const x = a[gsort.k], y = b[gsort.k]; if(x==null) return 1; if(y==null) return -1; return (x>y?1:x<y?-1:0) * gsort.d; });
+  const cols = [['instrument','Instr'],['sweep','Sweep'],['set','Moment'],['outcome','Outcome'],['window_min','Window'],['span','Smooth'],['lag','Lag'],['n_review','Events'],['cog_lift','C.OG layers %'],['cog_blocks_pos','Blocks +'],['ours_price_adds','Ours adds %'],['total_lift','Total %']];
+  const f = (r,k) => { const v = r[k]; if(v==null) return r.note && k==='cog_lift' ? `<span class="mut">${r.note}</span>` : ''; if(k==='cog_lift') return `<b class="${r.cog_lo>0?'up':''}">${v>=0?'+':''}${v.toFixed(1)}</b> <span class="mut">[${r.cog_lo.toFixed(1)}, ${r.cog_hi.toFixed(1)}]</span>`; if(k==='cog_blocks_pos') return `${v}/${r.n_blocks}`; if(typeof v==='number' && k!=='window_min' && k!=='span' && k!=='n_review') return (v>=0?'+':'') + v.toFixed(1); if(k==='outcome') return v==='vol_expansion' ? 'big move' : 'which way'; return v; };
+  $('grid').innerHTML = `<div class="note">${rows.length} rows</div><table><tr>${cols.map(([k,l]) => `<th data-k="${k}">${l}${gsort.k===k?(gsort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>${rows.map(r => `<tr>${cols.map(([k]) => `<td>${f(r,k)}</td>`).join('')}</tr>`).join('')}</table>`;
+  $('grid').querySelectorAll('th').forEach(th => th.onclick = () => { const k = th.dataset.k; gsort = {k, d: gsort.k===k ? -gsort.d : -1}; drawGrid(); });
+}
+init();
+</script>
+</body>
+</html>
