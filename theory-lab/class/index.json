@@ -976,14 +976,14 @@
   {
    "slug": "overconfidence-overtrading",
    "title": "Overconfidence and overtrading, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "A toy swap, six honest guesses and 66,465 brokerage accounts: how feeling sure turns into turnover, and how a small fee on every trade compounds into a large hole. No background needed.",
    "lesson": "lessons/overconfidence-overtrading.html"
   },
   {
    "slug": "particle-filter",
    "title": "The particle filter, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "When the world won't fit a bell curve, track it with a crowd of guesses: move them, weigh them by the data, and refresh the crowd when it collapses. No maths background needed.",
    "lesson": "lessons/particle-filter.html"
   },

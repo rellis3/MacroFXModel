@@ -793,11 +793,35 @@
    "md5": "54c65d3895fb643c5d03ae3bcc3e0910",
    "timing": "434f6330"
   },
+  "options-trade-selection": {
+   "bytes": 7151557,
+   "sha256": "c5c0bceb54cf8b680206070bfb10e7f4ea2b00fbc7f0b49b899b5d32663559c7",
+   "md5": "7ffa20e0c5b8c8e2d42bde9c2216b2ad",
+   "timing": "643d9f79"
+  },
   "options-trading-styles": {
    "bytes": 6941618,
    "sha256": "bc2f18283d671ab44bd17200fc46c398b0e2d928c8394a0a3d89f33c16bd1d0c",
    "md5": "85f407c4fa3d0574c76788a929e81057",
    "timing": "899479e7"
+  },
+  "ou-mean-reversion": {
+   "bytes": 6541193,
+   "sha256": "c160e3d5ae8d332ad99f601867d30c43266fe9a9fcfe494c94fefd170d7b99ef",
+   "md5": "32cca9df1d0e0653b4741ee6b6e727b9",
+   "timing": "f644ad31"
+  },
+  "overconfidence-overtrading": {
+   "bytes": 6999254,
+   "sha256": "184956c0191655676535fe5a1f21da1046d842327d5a3bc1e201594785a1e8b2",
+   "md5": "0a3ef8c6d86d670f33b52c7848166272",
+   "timing": "7ea5d136"
+  },
+  "particle-filter": {
+   "bytes": 6999603,
+   "sha256": "198654b8b152a3d462cbc9e38a4d533062a180b6296bdf4e3a2254add2725d58",
+   "md5": "05054bd80ad8c4e6adbd7ff07b59913e",
+   "timing": "6ef49581"
   },
   "payoff-shape-vs-greek-signs": {
    "bytes": 6759246,
