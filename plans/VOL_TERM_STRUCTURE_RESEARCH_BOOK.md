@@ -1375,3 +1375,19 @@ Sources (his words only; no earlier repo test results used): the DM (§0.1); the
   a primary rule at the lines (fade in low vol, follow in high vol, per his lessons) → label each trade → does the vol
   state (his five variables) predict which trades win, and size them?
 - **G6, other layers.** Correlation vs variance and the other ~5 layers are outside this programme so far.
+
+## 16. C.OG's reply to the results (DM, 2026-12-01 21:00-21:01, owner screenshot)
+
+The owner sent C.OG a short summary (built / found / next options; the meta-labelling option was dropped before
+sending, so "option one" = build expected change in vol from the forecaster). The owner also asked whether the forecast
+levels the analysis is built on might be "off". Verbatim:
+
+> **C.OG (21:00):** This is all very very good
+>
+> **C.OG (21:01):** I think option one here / Is the best first route to take / Expected change in vol is still very
+> valuable / Because you don't even need to price an expected direction at all / And can still have very positive
+> returns without it
+
+**Reading (ours).** (1) Next step = "expected change in volatility" from his 28/09 state list, built from the
+forecaster, not the raw realised derivative. (2) The returns are meant to come **without a direction view**: the layer's
+job is size and timing, which matches C1-C3b (size yes, direction ~0). (3) He did not say the forecast levels are off.

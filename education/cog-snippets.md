@@ -565,3 +565,22 @@ worse forecast.
   rich-day breaks, Jordan's impulse / VWAP findings as entries) are run with each forecast variant, and the variant
   is scored on system net R.
 
+
+---
+
+## 14. "Expected change in vol… you don't even need to price an expected direction" (DM to Rich, 2026-12-01)
+
+**Context (DM screenshot shared by Rich).** Rich sent a short summary of the vol term structure work (vol distribution
+5m-4w, derivatives, short-vs-long gaps at the forecast lines; size predictable, direction not from vol alone, second
+derivative noisy) with next-step options, and asked whether the forecast levels might be "off".
+
+> **C.OG (21:00):** This is all very very good
+>
+> **C.OG (21:01):** I think option one here / Is the best first route to take / Expected change in vol is still very
+> valuable / Because you don't even need to price an expected direction at all / And can still have very positive
+> returns without it
+
+**Reading (ours).** "Option one" = build "expected change in volatility" (his 28/09 state variable, snippet source
+`education/cog_inbox/2026-09-28-market-movers-vol-forecaster-as-a-layer.md`) from the forecaster rather than the raw
+rate of change of realised vol. The returns he describes come without a direction view. Programme:
+`plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` §16.
