@@ -1193,3 +1193,49 @@ revisit the moment definitions. Risk: fewer events (about 1.3 line touches and 0
 reported, lines pooled with a p50/p75 marker.
 
 Script: `scripts/vol-term-structure/c2_which_way.py`; output `tables/c2_which_way_<I>.json`.
+
+### C2 outcome (2026-12-01). Market finding, exploratory walk-forward (12 six-month test blocks, 2020-10 to 2026-08-20)
+
+Run time about 5 minutes per instrument (events are far fewer than C1's checkpoints). Test-period events per
+instrument: about 1,700-2,100 first line touches and 1,420-1,470 gap jumps. Lift = log-loss improvement over the base
+model (forecast + time + line/side), pooled, 95% session-bootstrap interval, blocks positive out of 12.
+
+**1. What happens at a first line touch (plain shares, test period, no model).** These come from the forecast lines
+alone, and they lean in opposite directions:
+
+| | p50 line → p75 first (breakout) | → back to the open first | neither in 4 h | p75 line → p90 first | → back to p50 first | neither |
+|---|---|---|---|---|---|---|
+| EURUSD | 35% | 20% | 45% | 28% | 35% | 37% |
+| GBPUSD | 35% | 21% | 44% | 30% | 37% | 33% |
+| GOLD | 33% | 21% | 47% | 30% | 35% | 36% |
+| NQ | 35% | 26% | 40% | 30% | 36% | 34% |
+
+At the median line, carrying on to the 75th line beats a full return to the open. At the 75th line, falling back to the
+median beats reaching the 90th. (The distances differ: p50→p75 is shorter than p50→open, so this is a
+description, not an edge.) In a high 4-week vol regime gold and NQ break out from p50 less often (29-30% vs 36-38%).
+
+**2. Which way at the line: the vol state adds almost nothing.** Full-model lift: EURUSD −0.45 [−1.26, +0.32],
+GBPUSD −0.05, GOLD −0.06, NQ +0.68 [−0.43, +1.70] (10/12 blocks; NQ speed layer +1.04 [+0.25, +1.81]). No regime or
+line split changes that.
+
+**3. Which way after a gap jump: small and real on three of four.** Lift from the vol distribution layer: EURUSD
++0.70 [+0.34, +1.10] (11/12), GOLD +0.72 [+0.12, +1.56] (9/12), NQ +1.13 to +2.09 with speed/price (10/12; 2025-26
++3.5 to +4.4), GBPUSD −0.48 (no). Price side adds nothing on top. When the full model leans hardest to breakout it is
+overconfident (predicts ~55%, gets 45-49%), so the tilt is real but small.
+
+**4. Vol expansion after a line touch: the biggest result so far.** Will vol keep expanding over the next 2 hours after
+price reaches a line? Full-model lift EURUSD +11.8 [+8.2, +15.4] (12/12), GBPUSD +12.2 [+9.1, +15.1] (12/12), NQ
++12.4 [+8.5, +16.5] (11/12; p75 line +18.0; high 4w regime +19.2), GOLD +3.5 [−0.2, +6.8] (8/12). Most of it comes
+from the **price side**: how far price moved in the last 1-2 hours measured in forecast-σ units, i.e. how hard it
+arrived at the line relative to what the forecast expected. It holds in 2025-26 (EURUSD +13.8, GBPUSD +19.7, NQ
++19.3). Vol expansion after a gap jump: NQ +10.4 [+5.6, +15.0], EURUSD +4.5, GBPUSD +3.8, GOLD +1.1 (not clear).
+
+**What it says, against C.OG's message.** Outcome (b) of the brief: the vol finding is stronger at the moments his
+words point to (arriving at a line, a regime jump), and direction is weak. At the line the state tells you **how big
+the next stretch is likely to be**, mainly from how fast price got there against the forecast's vol, not which way it
+goes. After a gap jump there is a small directional lean on EURUSD, gold and NQ. That is consistent with "pre
+positioning before large breakouts or large mean reversion": the layer says *large*, the other layers have to say
+*which*. Gold is the weakest on the vol side throughout.
+
+**Caveat.** Exploratory calibration with layer choices made in-sample per block; not a confirmed result. A confirmation
+needs its own pre-registered step on untouched data (the lockbox stays untouched until then).

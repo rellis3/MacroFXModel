@@ -86,7 +86,7 @@
       <div class="step"><b>A2 · Remove the time-of-day pattern</b><span class="chip c-fail">closed: 5-min horizon dropped</span></div>
       <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-done">done: speed yes, acceleration no</span></div>
       <div class="step"><b>C1 · Vol states → what follows (calibration)</b><span class="chip c-done">done: vol events yes, direction not yet</span></div>
-      <div class="step"><b>C2 · Which way and how big, at lines and gap jumps</b><span class="chip c-wait">running</span></div>
+      <div class="step"><b>C2 · done: at the line, how big yes (+12% on 3 of 4), which way no; small lean after gap jumps</b><span class="chip c-wait">done</span></div>
     </div>
     <div class="note">Programme: <code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code> (the plan, built from C.OG's message: "from 1-5 min all the way to 1-4 weeks… first derivatives… second derivative"). Register row <code>vol-term-structure-surface</code>. Data window 2016-10-03 to 2026-08-20; the lockbox after 2026-08-21 is untouched.</div>
   </div>
@@ -274,9 +274,24 @@
     </div>
   </div>
 
+  <div class="card" id="c2">
+    <h2>C2 results: at the line, the vol state says how big, not which way <span class="chip c-wait">market finding &middot; exploratory</span></h2>
+    <div class="p">Read only at the moments C.OG's words point to: price first touching a forecast line, and the 30m-vs-1d vol gap first jumping into its top fifth. Same walk-forward as C1 (12 six-month test blocks, 2020-10 to 2026-08). Numbers are % better than the forecast alone, [95% range], blocks positive.</div>
+    <table>
+      <tr><th></th><th>EURUSD</th><th>GBPUSD</th><th>GOLD</th><th>NQ</th></tr>
+      <tr><td>Vol keeps expanding after a line touch</td><td><b>+11.8</b> [+8.2, +15.4] 12/12</td><td><b>+12.2</b> [+9.1, +15.1] 12/12</td><td>+3.5 [&minus;0.2, +6.8] 8/12</td><td><b>+12.4</b> [+8.5, +16.5] 11/12</td></tr>
+      <tr><td>Which way at the line</td><td>&minus;0.5</td><td>&minus;0.1</td><td>&minus;0.1</td><td>+0.7 [&minus;0.4, +1.7]</td></tr>
+      <tr><td>Which way after a gap jump</td><td>+0.7 [+0.3, +1.1] 11/12</td><td>&minus;0.5</td><td>+0.7 [+0.1, +1.6] 9/12</td><td>+2.1 [+0.8, +3.7] 10/12</td></tr>
+      <tr><td>Vol expansion after a gap jump</td><td>+4.5</td><td>+3.8</td><td>+1.1</td><td><b>+10.4</b></td></tr>
+    </table>
+    <div class="p"><b>At a first touch (no model):</b> from the median line, price reaches the 75th line first 33-35% of the time and gets back to the open first 20-26%. From the 75th line, it falls back to the median first 35-37% and reaches the 90th first 28-30%. The rest is neither within 4 hours.</div>
+    <div class="p"><b>What drives the big number:</b> how hard price arrived at the line (its move over the last 1-2 hours measured in the forecast's vol) tells you whether vol keeps expanding. It holds in 2025-26 (+14 to +20 on EURUSD, GBPUSD and NQ).</div>
+    <div class="p"><b>Against C.OG's message:</b> the vol layer says a <i>large</i> move is coming, and it's strongest where he says to look. Which way is small: a slight lean after gap jumps on EURUSD, gold and NQ, and nothing at the lines. That fits his "single layer within a several layer structure": direction has to come from the other layers. Exploratory, not yet confirmed. Book &sect;14.</div>
+  </div>
+
   <div class="card" id="nextrun" style="border-color:var(--blue)">
-    <h2>Now: C2, which way and how big? <span class="chip c-wait">running (owner go 2026-12-01)</span></h2>
-    <div class="p">C1 answered "is a move coming?" (yes) from checks every 30 minutes. Checked against C.OG's words, it read the state at the wrong moments and didn't measure size. C2 reads the vol state only (1) when price first touches a forecast line (p50 or p75, each side) and (2) when the short-vs-long gap first jumps into its top fifth. It then asks: does price break out to the next line, revert to the line inside, or do neither in 4 hours? It also checks whether vol expands. Inputs: the vol distribution and speed, plus the price side (move from the open and over the last 1-2 hours, in vol units). Splits: p50 vs p75 and the 4-week vol regime. Same walk-forward. Market finding. Brief: book &sect;14.</div>
+    <h2>Next: owner's call <span class="chip c-wait">waiting</span></h2>
+    <div class="p">Options: (1) turn the line-touch read into a live "how big from here" panel next to the forecast lines; (2) a pre-registered confirmation of the line-touch expansion result; (3) add C.OG's other layers (rates, dollar) at the line to look for direction.</div>
   </div>
 
   <div class="qbox">
