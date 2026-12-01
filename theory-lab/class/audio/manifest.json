@@ -661,6 +661,24 @@
    "md5": "3c26877c8e791ed2adee1093200b29b3",
    "timing": "74a996cf"
   },
+  "linear-quadratic-programming": {
+   "bytes": 6859598,
+   "sha256": "86fca2914f898e6cb4ade0a5b6dcd95753ae1e1a981f6eacecf6daffdd426a7d",
+   "md5": "7ac3e2ceda2fee7fad4d80c19b80ae83",
+   "timing": "8ed4b649"
+  },
+  "loss-aversion-prospect-theory": {
+   "bytes": 7055544,
+   "sha256": "836d2d6318a315439710a537a4b76a05063ca8e2b9e825b41593f41e4eedcc6d",
+   "md5": "a969004ddffbe07fee99b784b4ed1d53",
+   "timing": "2212233e"
+  },
+  "market-impact-almgren-chriss": {
+   "bytes": 6142018,
+   "sha256": "009ab3e0b3ad1f054837c3dfde5786bada698d5eb4741da9aaedcfe775a08254",
+   "md5": "f4057899978aff2449682b1f908d8e81",
+   "timing": "339eae2c"
+  },
   "market-microstructure": {
    "bytes": 6860754,
    "sha256": "998d88ac6b31a74667206501d47d47531870aed52f5e7b0f624f4d97fa886c58",
@@ -672,6 +690,24 @@
    "sha256": "394fd91d87d9d31be6334cf86690d1fa7222d10bb626df52467bfaa23e469d60",
    "md5": "1b63b0e1ffcb00549a2a7ceb9814cbc5",
    "timing": "b2c988a9"
+  },
+  "mcmc-metropolis-gibbs": {
+   "bytes": 6824423,
+   "sha256": "ef5cd52561ea18fd36a438254c653be9c7602b4fb12c91456d980f4a0ca82e78",
+   "md5": "185dad753609af4bb01a27bfa584edb6",
+   "timing": "44c06f16"
+  },
+  "mdl-information-criteria": {
+   "bytes": 5940559,
+   "sha256": "25e6504ca8b473123e18ddf26ed9f00c4fa410d10827330ed861f5a577441220",
+   "md5": "eaa4f4d0bbf0203daaefb869855879ad",
+   "timing": "60c14c04"
+  },
+  "mdp-bellman-equation": {
+   "bytes": 6943722,
+   "sha256": "549062edb4593997eba799ded336b95ef98c60d105572f8b86bb33e23f228937",
+   "md5": "fb0513aa5a51ddce705e64f025d21d86",
+   "timing": "b0478bae"
   },
   "merton-jump-diffusion": {
    "bytes": 6371427,

@@ -1,0 +1,1879 @@
+{
+ "slug": "market-impact-almgren-chriss",
+ "hash": "339eae2c",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1031.317,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.611,
+     "In the limit order book lesson, one big market order walked down the book."
+    ],
+    [
+     6.891,
+     10.048,
+     "Each level it ate was a worse price than the one before."
+    ],
+    [
+     10.328,
+     13.037,
+     "So it paid more than the best quote it started at."
+    ]
+   ],
+   "end": 13.037
+  },
+  {
+   "start": 13.787,
+   "sents": [
+    [
+     13.787,
+     16.475,
+     "Now make the order far bigger than the whole book."
+    ],
+    [
+     16.755,
+     18.483,
+     "Ten times bigger, say."
+    ],
+    [
+     18.763,
+     21.707,
+     "You can't sell it in one go without crushing the price."
+    ]
+   ],
+   "end": 21.707
+  },
+  {
+   "start": 22.457,
+   "sents": [
+    [
+     22.457,
+     25.124,
+     "So this lesson asks the next question up."
+    ],
+    [
+     25.404,
+     30.929,
+     "Not what does one order cost right now, but what's the best way to spread a large order out over time?"
+    ]
+   ],
+   "end": 30.929
+  },
+  {
+   "start": 31.679,
+   "sents": [
+    [
+     31.679,
+     35.903,
+     "Robert Almgren and Neil Chriss gave the formal answer in 2000."
+    ],
+    [
+     36.183,
+     40.749,
+     "It sits behind almost every execution algorithm big institutions use."
+    ]
+   ],
+   "end": 40.749
+  },
+  {
+   "start": 42.049,
+   "sents": [
+    [
+     42.049,
+     43.926,
+     "Picture the two extremes."
+    ],
+    [
+     44.206,
+     46.787,
+     "One: sell everything right now, in one shot."
+    ],
+    [
+     47.067,
+     51.569,
+     "You walk deep into the book and pay a big price for demanding that much, that fast."
+    ]
+   ],
+   "end": 51.569
+  },
+  {
+   "start": 52.319,
+   "sents": [
+    [
+     52.319,
+     55.135,
+     "Two: sell a tiny sliver every hour for a month."
+    ],
+    [
+     55.415,
+     57.612,
+     "Each sale barely moves the price."
+    ],
+    [
+     57.892,
+     63.097,
+     "But you're holding a big unsold position the whole month, while the market wanders up and down."
+    ]
+   ],
+   "end": 63.097
+  },
+  {
+   "start": 63.847,
+   "sents": [
+    [
+     63.847,
+     69.01,
+     "If the price drifts against you that month, the loss can dwarf anything you saved on impact."
+    ],
+    [
+     69.29,
+     73.621,
+     "That's timing risk: the risk of being exposed to volatility while you wait."
+    ]
+   ],
+   "end": 73.621
+  },
+  {
+   "start": 74.371,
+   "sents": [
+    [
+     74.371,
+     76.888,
+     "Neither extreme is obviously right."
+    ],
+    [
+     77.168,
+     80.752,
+     "It depends on how much you personally dislike uncertainty."
+    ],
+    [
+     81.032,
+     83.848,
+     "Almgren-Chriss turns that into a single dial."
+    ]
+   ],
+   "end": 83.848
+  },
+  {
+   "start": 85.148,
+   "sents": [
+    [
+     85.148,
+     88.177,
+     "First, why does your own trading move the price at all?"
+    ],
+    [
+     88.457,
+     91.593,
+     "There are two different reasons, and they behave differently."
+    ]
+   ],
+   "end": 91.593
+  },
+  {
+   "start": 92.343,
+   "sents": [
+    [
+     92.343,
+     95.031,
+     "Press your thumb into a memory-foam pillow."
+    ],
+    [
+     95.311,
+     98.255,
+     "Some of the dent springs back the moment you let go."
+    ]
+   ],
+   "end": 98.255
+  },
+  {
+   "start": 99.005,
+   "sents": [
+    [
+     99.005,
+     100.84,
+     "That's temporary impact."
+    ],
+    [
+     101.12,
+     107.328,
+     "It's the extra price you give up to get filled right now: crossing the spread, walking the book, demanding immediacy."
+    ]
+   ],
+   "end": 107.328
+  },
+  {
+   "start": 108.078,
+   "sents": [
+    [
+     108.078,
+     110.403,
+     "Once you stop trading, it reverts."
+    ],
+    [
+     110.683,
+     115.739,
+     "The book refills, liquidity comes back, and the price drifts back toward where it would have been."
+    ]
+   ],
+   "end": 115.739
+  },
+  {
+   "start": 117.039,
+   "sents": [
+    [
+     117.039,
+     121.797,
+     "But if you press hard enough to change the foam itself, part of the dent stays forever."
+    ],
+    [
+     122.077,
+     123.89,
+     "That's permanent impact."
+    ]
+   ],
+   "end": 123.89
+  },
+  {
+   "start": 124.64,
+   "sents": [
+    [
+     124.64,
+     126.112,
+     "Why would it stay?"
+    ],
+    [
+     126.392,
+     130.019,
+     "It's the adverse selection idea from the microstructure class."
+    ],
+    [
+     130.299,
+     132.432,
+     "Your order is itself a clue."
+    ],
+    [
+     132.712,
+     137.939,
+     "Others update their view of fair value partly because you traded, and nobody un-learns that."
+    ]
+   ],
+   "end": 137.939
+  },
+  {
+   "start": 138.689,
+   "sents": [
+    [
+     138.689,
+     141.313,
+     "Here's both at once, for a big sell order."
+    ],
+    [
+     141.593,
+     147.886,
+     "The price falls the whole time you're selling, from both effects together, and hits its lowest point the moment you stop."
+    ]
+   ],
+   "end": 147.886
+  },
+  {
+   "start": 148.636,
+   "sents": [
+    [
+     148.636,
+     150.897,
+     "Then part of the fall bounces back."
+    ],
+    [
+     151.177,
+     153.503,
+     "That's the temporary part unwinding."
+    ],
+    [
+     153.783,
+     156.065,
+     "The rest stays: a new, lower level."
+    ],
+    [
+     156.345,
+     159.204,
+     "That leftover gap is the permanent impact."
+    ]
+   ],
+   "end": 159.204
+  },
+  {
+   "start": 160.504,
+   "sents": [
+    [
+     160.504,
+     162.211,
+     "How big is impact?"
+    ],
+    [
+     162.491,
+     167.931,
+     "Kyle's model in the microstructure class said price moves in a straight line with order size."
+    ],
+    [
+     168.211,
+     173.288,
+     "Many studies, across stocks, futures and FX, find something different for big orders."
+    ]
+   ],
+   "end": 173.288
+  },
+  {
+   "start": 174.038,
+   "sents": [
+    [
+     174.038,
+     177.899,
+     "I is the impact, usually measured in basis points of the price."
+    ]
+   ],
+   "end": 177.899
+  },
+  {
+   "start": 178.649,
+   "sents": [
+    [
+     178.649,
+     182.895,
+     "Q over ADV is your order as a share of the average daily volume."
+    ],
+    [
+     183.175,
+     186.993,
+     "And impact grows with its square root, not with the size itself."
+    ]
+   ],
+   "end": 186.993
+  },
+  {
+   "start": 187.743,
+   "sents": [
+    [
+     187.743,
+     192.863,
+     "Sigma is the volatility, and Y is a constant of about one, fitted to each market."
+    ],
+    [
+     193.143,
+     195.063,
+     "It soaks up everything else."
+    ]
+   ],
+   "end": 195.063
+  },
+  {
+   "start": 195.813,
+   "sents": [
+    [
+     195.813,
+     196.923,
+     "Your turn."
+    ],
+    [
+     197.203,
+     199.528,
+     "You make your order four times bigger."
+    ],
+    [
+     199.808,
+     202.475,
+     "How much more does each unit move the price?"
+    ],
+    [
+     202.755,
+     206.467,
+     "And how much more is the total cost, size times impact?"
+    ],
+    [
+     206.747,
+     208.368,
+     "Pause and decide."
+    ]
+   ],
+   "end": 208.368,
+   "ask": {
+    "q": "Four times the order size: how much more impact per unit, and how much more total cost?",
+    "at": 208.368,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 217.118,
+   "sents": [
+    [
+     217.118,
+     219.166,
+     "The square root of four is two."
+    ],
+    [
+     219.446,
+     222.795,
+     "So the impact per unit only doubles, not four times."
+    ],
+    [
+     223.075,
+     227.342,
+     "But the total cost is four times the size, times twice the impact."
+    ],
+    [
+     227.622,
+     229.841,
+     "That's about eight times as much."
+    ]
+   ],
+   "end": 229.841
+  },
+  {
+   "start": 231.141,
+   "sents": [
+    [
+     231.141,
+     232.399,
+     "Let's draw it."
+    ],
+    [
+     232.679,
+     237.906,
+     "Here's square-root impact: 200 times the square root of the order's share of daily volume."
+    ],
+    [
+     238.186,
+     242.581,
+     "And a straight line pinned to agree with it at zero and at half a day's volume."
+    ]
+   ],
+   "end": 242.581
+  },
+  {
+   "start": 243.331,
+   "sents": [
+    [
+     243.331,
+     248.152,
+     "At a quarter of daily volume, the square-root law says about 100 basis points."
+    ],
+    [
+     248.432,
+     251.333,
+     "The straight line says only about 71."
+    ],
+    [
+     251.613,
+     253.683,
+     "The curve bows above the line."
+    ]
+   ],
+   "end": 253.683
+  },
+  {
+   "start": 254.433,
+   "sents": [
+    [
+     254.433,
+     257.718,
+     "Think of pouring water into a glass versus a bathtub."
+    ],
+    [
+     257.998,
+     262.094,
+     "The same splash makes a big change in the glass, and barely any in the tub."
+    ]
+   ],
+   "end": 262.094
+  },
+  {
+   "start": 262.844,
+   "sents": [
+    [
+     262.844,
+     265.084,
+     "So two readings, from one shape."
+    ],
+    [
+     265.364,
+     269.183,
+     "Very large orders cost less per share than a straight line would guess."
+    ],
+    [
+     269.463,
+     274.903,
+     "And smaller orders already cost more per share than a line fitted to a big order would predict."
+    ]
+   ],
+   "end": 274.903
+  },
+  {
+   "start": 276.203,
+   "sents": [
+    [
+     276.203,
+     277.824,
+     "Now the main event."
+    ],
+    [
+     278.104,
+     280.536,
+     "You must sell X units by time T."
+    ],
+    [
+     280.816,
+     284.165,
+     "Call the number still unsold at time t, x of t."
+    ]
+   ],
+   "end": 284.165
+  },
+  {
+   "start": 284.915,
+   "sents": [
+    [
+     284.915,
+     287.71,
+     "The trading rate is how fast that pile shrinks."
+    ],
+    [
+     287.99,
+     291.339,
+     "Mathematicians write it with a dot on top: x dot."
+    ]
+   ],
+   "end": 291.339
+  },
+  {
+   "start": 292.089,
+   "sents": [
+    [
+     292.089,
+     295.503,
+     "Your job is to choose the whole path, from full to empty."
+    ],
+    [
+     295.783,
+     297.937,
+     "A straight line is one choice."
+    ],
+    [
+     298.217,
+     300.585,
+     "Selling most of it early is another."
+    ],
+    [
+     300.865,
+     302.167,
+     "Which is best?"
+    ]
+   ],
+   "end": 302.167
+  },
+  {
+   "start": 303.467,
+   "sents": [
+    [
+     303.467,
+     305.92,
+     "Almgren and Chriss add up two costs."
+    ],
+    [
+     306.2,
+     309.144,
+     "The first is the impact cost of trading fast."
+    ]
+   ],
+   "end": 309.144
+  },
+  {
+   "start": 309.894,
+   "sents": [
+    [
+     309.894,
+     313.627,
+     "The integral sign just means add it up over the whole time window."
+    ]
+   ],
+   "end": 313.627
+  },
+  {
+   "start": 314.377,
+   "sents": [
+    [
+     314.377,
+     316.724,
+     "Inside, the trading rate is squared."
+    ],
+    [
+     317.004,
+     318.988,
+     "Squaring punishes bursts."
+    ],
+    [
+     319.268,
+     323.108,
+     "Selling twice as fast costs four times as much for that moment."
+    ]
+   ],
+   "end": 323.108
+  },
+  {
+   "start": 323.858,
+   "sents": [
+    [
+     323.858,
+     328.999,
+     "Eta is the temporary impact coefficient: how much each unit of rate squared costs."
+    ],
+    [
+     329.279,
+     331.285,
+     "The half is just tidiness."
+    ]
+   ],
+   "end": 331.285
+  },
+  {
+   "start": 332.035,
+   "sents": [
+    [
+     332.035,
+     336.813,
+     "If this were the only cost, the best plan is the most even one: a constant rate."
+    ],
+    [
+     337.093,
+     338.523,
+     "A straight line."
+    ]
+   ],
+   "end": 338.523
+  },
+  {
+   "start": 339.823,
+   "sents": [
+    [
+     339.823,
+     342.127,
+     "The second cost is timing risk."
+    ],
+    [
+     342.407,
+     346.951,
+     "Every unit still unsold is exposed to the market's volatility, sigma."
+    ]
+   ],
+   "end": 346.951
+  },
+  {
+   "start": 347.701,
+   "sents": [
+    [
+     347.701,
+     352.202,
+     "The risk, the variance, grows with sigma squared times the amount held, squared."
+    ],
+    [
+     352.482,
+     355.149,
+     "Holding inventory now costs something too."
+    ]
+   ],
+   "end": 355.149
+  },
+  {
+   "start": 355.899,
+   "sents": [
+    [
+     355.899,
+     358.651,
+     "And lambda is the dial: your risk aversion."
+    ],
+    [
+     358.931,
+     362.557,
+     "It sets how much you hate that risk compared with paying impact."
+    ]
+   ],
+   "end": 362.557
+  },
+  {
+   "start": 363.307,
+   "sents": [
+    [
+     363.307,
+     369.473,
+     "Now add them and choose the path that makes the total as small as possible, starting full and ending empty."
+    ]
+   ],
+   "end": 369.473
+  },
+  {
+   "start": 370.223,
+   "sents": [
+    [
+     370.223,
+     372.697,
+     "Fast trading makes the first term big."
+    ],
+    [
+     372.977,
+     375.559,
+     "Slow trading makes the second term big."
+    ],
+    [
+     375.839,
+     377.823,
+     "The best path balances them."
+    ]
+   ],
+   "end": 377.823
+  },
+  {
+   "start": 379.123,
+   "sents": [
+    [
+     379.123,
+     380.637,
+     "Notice something."
+    ],
+    [
+     380.917,
+     383.605,
+     "Permanent impact isn't in that sum at all."
+    ],
+    [
+     383.885,
+     386.531,
+     "Question for you: why would the model leave it out?"
+    ],
+    [
+     386.811,
+     388.987,
+     "And does that mean it doesn't matter?"
+    ],
+    [
+     389.267,
+     390.611,
+     "Pause and think."
+    ]
+   ],
+   "end": 390.611,
+   "ask": {
+    "q": "Why does permanent impact drop out of the Almgren-Chriss sum, and does that mean it doesn't matter?",
+    "at": 390.611,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 399.361,
+   "sents": [
+    [
+     399.361,
+     405.931,
+     "When permanent impact is linear in the trading rate, its total depends only on how much you trade in all, X."
+    ],
+    [
+     406.211,
+     408.153,
+     "Not on the shape of the path."
+    ]
+   ],
+   "end": 408.153
+  },
+  {
+   "start": 408.903,
+   "sents": [
+    [
+     408.903,
+     413.041,
+     "Every schedule pays it identically, so it can't help you choose between them."
+    ],
+    [
+     413.321,
+     415.113,
+     "It drops out of the choice."
+    ]
+   ],
+   "end": 415.113
+  },
+  {
+   "start": 415.863,
+   "sents": [
+    [
+     415.863,
+     419.298,
+     "But it's still real money, often a big share of the whole cost."
+    ],
+    [
+     419.578,
+     422.821,
+     "Doesn't change the shape is not the same as doesn't matter."
+    ]
+   ],
+   "end": 422.821
+  },
+  {
+   "start": 424.121,
+   "sents": [
+    [
+     424.121,
+     426.169,
+     "How do you find the best whole path?"
+    ],
+    [
+     426.449,
+     430.822,
+     "The optimisation class found the best point by looking where the slope is flat."
+    ],
+    [
+     431.102,
+     435.027,
+     "For a best path, there's a matching rule: the Euler-Lagrange equation."
+    ]
+   ],
+   "end": 435.027
+  },
+  {
+   "start": 435.777,
+   "sents": [
+    [
+     435.777,
+     437.527,
+     "Take it piece by piece."
+    ],
+    [
+     437.807,
+     439.983,
+     "How does L change with the rate?"
+    ],
+    [
+     440.263,
+     442.14,
+     "Eta times x dot."
+    ],
+    [
+     442.42,
+     447.86,
+     "Then how that changes over time: eta times x double dot, the rate's own rate of change."
+    ]
+   ],
+   "end": 447.86
+  },
+  {
+   "start": 448.61,
+   "sents": [
+    [
+     448.61,
+     451.127,
+     "How does L change with the amount held?"
+    ],
+    [
+     451.407,
+     453.669,
+     "Lambda sigma squared times x."
+    ]
+   ],
+   "end": 453.669
+  },
+  {
+   "start": 454.419,
+   "sents": [
+    [
+     454.419,
+     456.147,
+     "Put them into the rule."
+    ],
+    [
+     456.427,
+     460.629,
+     "Eta x double dot, minus lambda sigma squared x, equals zero."
+    ],
+    [
+     460.909,
+     462.531,
+     "Divide by eta."
+    ]
+   ],
+   "end": 462.531
+  },
+  {
+   "start": 463.281,
+   "sents": [
+    [
+     463.281,
+     469.169,
+     "And all three inputs fold into one number, kappa: the square root of lambda sigma squared over eta."
+    ],
+    [
+     469.449,
+     471.326,
+     "Kappa sets the whole shape."
+    ]
+   ],
+   "end": 471.326
+  },
+  {
+   "start": 472.626,
+   "sents": [
+    [
+     472.626,
+     476.829,
+     "The equation says x's acceleration is kappa squared times x."
+    ],
+    [
+     477.109,
+     481.461,
+     "Things that grow or shrink in proportion to themselves are exponentials."
+    ]
+   ],
+   "end": 481.461
+  },
+  {
+   "start": 482.211,
+   "sents": [
+    [
+     482.211,
+     486.221,
+     "The decaying one is the same decay as in the mean-reversion lesson."
+    ],
+    [
+     486.501,
+     491.408,
+     "But with a condition at each end, start full and end empty, the growing one is mixed in too."
+    ],
+    [
+     491.688,
+     494.632,
+     "That mix is called sinh, the hyperbolic sine."
+    ]
+   ],
+   "end": 494.632
+  },
+  {
+   "start": 495.382,
+   "sents": [
+    [
+     495.382,
+     500.075,
+     "Pin down the constants with those two ends, and the answer is one clean formula."
+    ]
+   ],
+   "end": 500.075
+  },
+  {
+   "start": 500.825,
+   "sents": [
+    [
+     500.825,
+     502.745,
+     "X is what you start with."
+    ],
+    [
+     503.025,
+     508.7,
+     "The fraction on the right is the shape: it starts at one, and falls to zero exactly at the end time."
+    ]
+   ],
+   "end": 508.7
+  },
+  {
+   "start": 509.45,
+   "sents": [
+    [
+     509.45,
+     517.087,
+     "The trading rate comes from differentiating it: X kappa, times cosh of kappa times what's left of the window, over sinh of kappa T."
+    ]
+   ],
+   "end": 517.087
+  },
+  {
+   "start": 518.387,
+   "sents": [
+    [
+     518.387,
+     520.542,
+     "Here's a question to reason out."
+    ],
+    [
+     520.822,
+     523.958,
+     "What happens to this curve when kappa goes to zero?"
+    ],
+    [
+     524.238,
+     527.523,
+     "And what does kappa equal zero mean, in plain terms?"
+    ],
+    [
+     527.803,
+     529.425,
+     "Pause and decide."
+    ]
+   ],
+   "end": 529.425,
+   "ask": {
+    "q": "When kappa goes to zero, what shape is the best schedule, and what does kappa = 0 mean for the trader?",
+    "at": 529.425,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 538.175,
+   "sents": [
+    [
+     538.175,
+     541.055,
+     "For tiny numbers, sinh of z is about z."
+    ],
+    [
+     541.335,
+     544.321,
+     "So the fraction becomes T minus t, over T."
+    ],
+    [
+     544.601,
+     546.031,
+     "A straight line."
+    ]
+   ],
+   "end": 546.031
+  },
+  {
+   "start": 546.781,
+   "sents": [
+    [
+     546.781,
+     553.821,
+     "And kappa is zero when lambda is zero: a trader with no fear of risk, who only wants the lowest expected impact."
+    ],
+    [
+     554.101,
+     556.277,
+     "The rate is constant all day."
+    ],
+    [
+     556.557,
+     559.373,
+     "That's TWAP, the time-weighted average price."
+    ]
+   ],
+   "end": 559.373
+  },
+  {
+   "start": 560.123,
+   "sents": [
+    [
+     560.123,
+     561.893,
+     "Now turn the dial up."
+    ],
+    [
+     562.173,
+     568.104,
+     "As kappa grows, the curve front-loads: a fast burst early, then a long flat tail with little left to sell."
+    ]
+   ],
+   "end": 568.104
+  },
+  {
+   "start": 568.854,
+   "sents": [
+    [
+     568.854,
+     571.521,
+     "Like a metronome at the bottom of the dial."
+    ],
+    [
+     571.801,
+     578.542,
+     "At the top, rushing to sell most of it early, accepting a worse average price to stop worrying about later in the day."
+    ]
+   ],
+   "end": 578.542
+  },
+  {
+   "start": 579.842,
+   "sents": [
+    [
+     579.842,
+     581.826,
+     "Let's use the lesson's numbers."
+    ],
+    [
+     582.106,
+     584.325,
+     "One trading day, so T is 1."
+    ],
+    [
+     584.605,
+     590.237,
+     "Variance sigma squared is 0.0004, which is a 2% daily move, squared."
+    ],
+    [
+     590.517,
+     593.183,
+     "And eta is 0.0012."
+    ]
+   ],
+   "end": 593.183
+  },
+  {
+   "start": 593.933,
+   "sents": [
+    [
+     593.933,
+     596.813,
+     "A risk-neutral trader has lambda of zero."
+    ],
+    [
+     597.093,
+     601.595,
+     "So kappa is zero, and the path is the straight line: pure TWAP."
+    ]
+   ],
+   "end": 601.595
+  },
+  {
+   "start": 602.345,
+   "sents": [
+    [
+     602.345,
+     605.907,
+     "A moderately risk-averse trader picks lambda of 27."
+    ],
+    [
+     606.187,
+     611.649,
+     "Multiply 27 by 0.0004: that's 0.0108."
+    ]
+   ],
+   "end": 611.649
+  },
+  {
+   "start": 612.399,
+   "sents": [
+    [
+     612.399,
+     615.897,
+     "Divide by 0.0012 and you get 9."
+    ],
+    [
+     616.177,
+     618.311,
+     "The square root of 9 is 3."
+    ],
+    [
+     618.591,
+     620.703,
+     "So kappa is 3, per day."
+    ]
+   ],
+   "end": 620.703
+  },
+  {
+   "start": 622.003,
+   "sents": [
+    [
+     622.003,
+     624.989,
+     "Now compare the two paths at the same checkpoints."
+    ],
+    [
+     625.269,
+     629.813,
+     "After a quarter of the day, the straight-line seller still has 75% left."
+    ],
+    [
+     630.093,
+     633.805,
+     "The kappa 3 seller has only 46.8%."
+    ]
+   ],
+   "end": 633.805
+  },
+  {
+   "start": 634.555,
+   "sents": [
+    [
+     634.555,
+     638.609,
+     "At half day, it's 50% against 21.3%."
+    ],
+    [
+     638.889,
+     642.835,
+     "At three quarters, 25% against 8.2%."
+    ],
+    [
+     643.115,
+     645.398,
+     "Both finish exactly at the close."
+    ]
+   ],
+   "end": 645.398
+  },
+  {
+   "start": 646.148,
+   "sents": [
+    [
+     646.148,
+     651.247,
+     "All of that gap comes from lambda, through kappa, through the exponential growth inside sinh."
+    ],
+    [
+     651.527,
+     654.044,
+     "Same order, same day, very different shape."
+    ]
+   ],
+   "end": 654.044
+  },
+  {
+   "start": 654.794,
+   "sents": [
+    [
+     654.794,
+     656.202,
+     "Predict this one."
+    ],
+    [
+     656.482,
+     661.709,
+     "Quadruple the risk aversion, to lambda 108, keeping everything else the same."
+    ],
+    [
+     661.989,
+     664.293,
+     "What share is left at half day now?"
+    ],
+    [
+     664.573,
+     665.981,
+     "Pause and guess."
+    ]
+   ],
+   "end": 665.981,
+   "ask": {
+    "q": "Lambda goes from 27 to 108. What share of the order is left at half day?",
+    "at": 665.981,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 674.731,
+   "sents": [
+    [
+     674.731,
+     676.309,
+     "About 5%."
+    ],
+    [
+     676.589,
+     681.645,
+     "Four times the risk aversion only doubles kappa, to 6, because of the square root."
+    ],
+    [
+     681.925,
+     685.765,
+     "And sinh 3 over sinh 6 is about 0.05."
+    ],
+    [
+     686.045,
+     688.968,
+     "So 95% is sold by midday."
+    ]
+   ],
+   "end": 688.968
+  },
+  {
+   "start": 690.268,
+   "sents": [
+    [
+     690.268,
+     692.871,
+     "Here's how this plays out on a real desk."
+    ],
+    [
+     693.151,
+     699.892,
+     "A portfolio manager must exit a big position today, and a major data release lands partway through the session."
+    ]
+   ],
+   "end": 699.892
+  },
+  {
+   "start": 700.642,
+   "sents": [
+    [
+     700.642,
+     702.669,
+     "They have no edge on the news."
+    ],
+    [
+     702.949,
+     706.149,
+     "But they know volatility will likely jump around it."
+    ]
+   ],
+   "end": 706.149
+  },
+  {
+   "start": 706.899,
+   "sents": [
+    [
+     706.899,
+     711.741,
+     "A desk near risk-neutral, low kappa, sells evenly all day, right through the release."
+    ],
+    [
+     712.021,
+     715.627,
+     "It accepts the news risk to keep expected impact lowest."
+    ]
+   ],
+   "end": 715.627
+  },
+  {
+   "start": 716.377,
+   "sents": [
+    [
+     716.377,
+     721.966,
+     "A more risk-averse desk, high kappa, front-loads hard, to have most of it sold before the release."
+    ],
+    [
+     722.246,
+     726.555,
+     "It pays more impact on purpose, to avoid holding size through the storm."
+    ]
+   ],
+   "end": 726.555
+  },
+  {
+   "start": 727.305,
+   "sents": [
+    [
+     727.305,
+     728.799,
+     "Neither is wrong."
+    ],
+    [
+     729.079,
+     734.753,
+     "They're two honest values of lambda, and the model makes that choice explicit instead of a gut feeling."
+    ]
+   ],
+   "end": 734.753
+  },
+  {
+   "start": 736.053,
+   "sents": [
+    [
+     736.053,
+     737.717,
+     "Now the real world."
+    ],
+    [
+     737.997,
+     739.661,
+     "March 2021."
+    ],
+    [
+     739.941,
+     746.661,
+     "Archegos, a family office, had built huge positions in a handful of stocks, ViacomCBS among them."
+    ]
+   ],
+   "end": 746.661
+  },
+  {
+   "start": 747.411,
+   "sents": [
+    [
+     747.411,
+     750.547,
+     "It held them through swaps with several prime brokers."
+    ],
+    [
+     750.827,
+     755.649,
+     "Each bank held the real shares as a hedge, and no single bank saw the whole position."
+    ]
+   ],
+   "end": 755.649
+  },
+  {
+   "start": 756.399,
+   "sents": [
+    [
+     756.399,
+     762.713,
+     "ViacomCBS sold new shares, its stock fell sharply, and Archegos couldn't meet its margin calls."
+    ],
+    [
+     762.993,
+     765.788,
+     "Talks on an orderly joint wind-down failed."
+    ]
+   ],
+   "end": 765.788
+  },
+  {
+   "start": 766.538,
+   "sents": [
+    [
+     766.538,
+     774.709,
+     "On Friday 26 March, some banks, Goldman Sachs among them, sold billions in big blocks at steep discounts, before the market caught up."
+    ],
+    [
+     774.989,
+     779.49,
+     "Goldman, Deutsche Bank and Wells Fargo later reported no material loss."
+    ]
+   ],
+   "end": 779.49
+  },
+  {
+   "start": 780.24,
+   "sents": [
+    [
+     780.24,
+     784.336,
+     "The slower banks sold into prices everyone else had already pushed down."
+    ],
+    [
+     784.616,
+     790.824,
+     "Credit Suisse lost about $5.5 billion, and Nomura about $2.9 billion."
+    ]
+   ],
+   "end": 790.824
+  },
+  {
+   "start": 792.124,
+   "sents": [
+    [
+     792.124,
+     794.812,
+     "Why did the patient schedule fail so badly?"
+    ],
+    [
+     795.092,
+     797.055,
+     "The formula isn't wrong."
+    ],
+    [
+     797.335,
+     799.916,
+     "The model assumes you are the only seller."
+    ]
+   ],
+   "end": 799.916
+  },
+  {
+   "start": 800.666,
+   "sents": [
+    [
+     800.666,
+     804.485,
+     "Then timing risk is just random noise, zero on average."
+    ],
+    [
+     804.765,
+     810.759,
+     "But with rival forced sellers, every block another bank sells is permanent impact on what you still hold."
+    ]
+   ],
+   "end": 810.759
+  },
+  {
+   "start": 811.509,
+   "sents": [
+    [
+     811.509,
+     817.141,
+     "That's a predictable drift against you, and the cost of holding is far bigger than sigma squared suggests."
+    ],
+    [
+     817.421,
+     820.451,
+     "So the race to the exit is the rational outcome."
+    ]
+   ],
+   "end": 820.451
+  },
+  {
+   "start": 821.201,
+   "sents": [
+    [
+     821.201,
+     825.403,
+     "Picture five kids on one street, all selling the same lemonade today."
+    ],
+    [
+     825.683,
+     828.286,
+     "Whoever sells first gets the good price."
+    ],
+    [
+     828.566,
+     831.894,
+     "Whoever waits sells to customers who already have plenty."
+    ]
+   ],
+   "end": 831.894
+  },
+  {
+   "start": 832.644,
+   "sents": [
+    [
+     832.644,
+     838.532,
+     "Brunnermeier and Pedersen modelled a close cousin of this in 2005, called predatory trading."
+    ],
+    [
+     838.812,
+     841.564,
+     "When others know you must sell, they sell first."
+    ]
+   ],
+   "end": 841.564
+  },
+  {
+   "start": 842.864,
+   "sents": [
+    [
+     842.864,
+     846.427,
+     "Almost nobody solves the equation by hand for each order."
+    ],
+    [
+     846.707,
+     849.437,
+     "But its outputs shape everyday execution."
+    ]
+   ],
+   "end": 849.437
+  },
+  {
+   "start": 850.187,
+   "sents": [
+    [
+     850.187,
+     855.691,
+     "One: calibrate eta and sigma from real trade data, often starting from the square-root law."
+    ],
+    [
+     855.971,
+     858.745,
+     "The answer is only as good as those inputs."
+    ]
+   ],
+   "end": 858.745
+  },
+  {
+   "start": 859.495,
+   "sents": [
+    [
+     859.495,
+     865.233,
+     "Two: choose lambda as a stated risk policy, not whatever the algorithm's default happens to be."
+    ]
+   ],
+   "end": 865.233
+  },
+  {
+   "start": 865.983,
+   "sents": [
+    [
+     865.983,
+     868.031,
+     "Three: the algorithm families."
+    ],
+    [
+     868.311,
+     871.213,
+     "TWAP is the kappa zero limit."
+    ],
+    [
+     871.493,
+     875.29,
+     "VWAP follows the market's normal volume through the day."
+    ],
+    [
+     875.57,
+     881.117,
+     "Implementation shortfall algorithms minimise exactly this trade-off, front-loading built in."
+    ]
+   ],
+   "end": 881.117
+  },
+  {
+   "start": 881.867,
+   "sents": [
+    [
+     881.867,
+     883.872,
+     "Four: adapt in real time."
+    ],
+    [
+     884.152,
+     891.256,
+     "Live algorithms re-solve the path when volatility spikes, liquidity thins, or fills run ahead or behind plan."
+    ]
+   ],
+   "end": 891.256
+  },
+  {
+   "start": 892.556,
+   "sents": [
+    [
+     892.556,
+     894.199,
+     "Four common mistakes."
+    ],
+    [
+     894.479,
+     897.572,
+     "First, treating the sinh curve as literally optimal."
+    ],
+    [
+     897.852,
+     903.484,
+     "It assumes constant volatility and constant impact all day, and real markets don't oblige."
+    ]
+   ],
+   "end": 903.484
+  },
+  {
+   "start": 904.234,
+   "sents": [
+    [
+     904.234,
+     909.461,
+     "Second, forgetting that permanent impact still costs money, even though it doesn't change the shape."
+    ]
+   ],
+   "end": 909.461
+  },
+  {
+   "start": 910.211,
+   "sents": [
+    [
+     910.211,
+     913.432,
+     "Third, assuming more risk aversion is always safer."
+    ],
+    [
+     913.712,
+     917.787,
+     "A front-loaded schedule pays more impact on average, by design."
+    ],
+    [
+     918.067,
+     920.136,
+     "It's a trade, not a free lunch."
+    ]
+   ],
+   "end": 920.136
+  },
+  {
+   "start": 920.886,
+   "sents": [
+    [
+     920.886,
+     924.321,
+     "Fourth, mixing up Kyle's straight line and the square-root law."
+    ],
+    [
+     924.601,
+     928.825,
+     "A line fitted on small orders overstates the impact of big ones."
+    ],
+    [
+     929.105,
+     933.265,
+     "A line fitted on big orders understates the impact of small ones."
+    ]
+   ],
+   "end": 933.265
+  },
+  {
+   "start": 934.565,
+   "sents": [
+    [
+     934.565,
+     936.591,
+     "So, has this desk tested it?"
+    ],
+    [
+     936.871,
+     937.725,
+     "No."
+    ],
+    [
+     938.005,
+     944.511,
+     "Trading slower lowers your total cost is the trade-off the whole model rests on, and it hasn't been tested here."
+    ]
+   ],
+   "end": 944.511
+  },
+  {
+   "start": 945.261,
+   "sents": [
+    [
+     945.261,
+     948.952,
+     "This desk sends single small orders at a flat modelled cost."
+    ],
+    [
+     949.232,
+     952.261,
+     "It has never sliced an order or measured impact."
+    ],
+    [
+     952.541,
+     955.315,
+     "The lesson's not tested label is still current."
+    ]
+   ],
+   "end": 955.315
+  },
+  {
+   "start": 956.065,
+   "sents": [
+    [
+     956.065,
+     958.411,
+     "The lesson spells out a fair test."
+    ],
+    [
+     958.691,
+     966.414,
+     "For six months, send each of the desk's own FX orders, at random, either as one fill or as equal slices over 30 minutes."
+    ]
+   ],
+   "end": 966.414
+  },
+  {
+   "start": 967.164,
+   "sents": [
+    [
+     967.164,
+     971.729,
+     "Measure the shortfall against the mid price at arrival, in pips, spread included."
+    ],
+    [
+     972.009,
+     979.732,
+     "Slicing passes only if it beats the single fill by at least 0.1 pip, with a 95% interval that excludes zero."
+    ]
+   ],
+   "end": 979.732
+  },
+  {
+   "start": 980.482,
+   "sents": [
+    [
+     980.482,
+     984.493,
+     "At this desk's small sizes, the expected answer is no gain."
+    ],
+    [
+     984.773,
+     988.485,
+     "There's little impact to save, and slicing adds timing risk."
+    ]
+   ],
+   "end": 988.485
+  },
+  {
+   "start": 989.785,
+   "sents": [
+    [
+     989.785,
+     991.001,
+     "Let's recap."
+    ],
+    [
+     991.281,
+     995.227,
+     "Temporary impact is the price of trading right now, and it reverts."
+    ],
+    [
+     995.507,
+     999.881,
+     "Permanent impact is the information your trade gives away, and it stays."
+    ]
+   ],
+   "end": 999.881
+  },
+  {
+   "start": 1000.631,
+   "sents": [
+    [
+     1000.631,
+     1003.276,
+     "Impact grows with the square root of size."
+    ],
+    [
+     1003.556,
+     1008.74,
+     "Four times the order, about twice the impact per unit, and about eight times the total."
+    ]
+   ],
+   "end": 1008.74
+  },
+  {
+   "start": 1009.49,
+   "sents": [
+    [
+     1009.49,
+     1013.415,
+     "Almgren-Chriss trades impact against timing risk with one dial."
+    ],
+    [
+     1013.695,
+     1015.957,
+     "Lambda zero gives a straight line."
+    ],
+    [
+     1016.237,
+     1018.797,
+     "Turn it up, and the sinh curve front-loads."
+    ],
+    [
+     1019.077,
+     1022.533,
+     "And if rivals are selling too, the patient path is the worst."
+    ]
+   ],
+   "end": 1022.533
+  },
+  {
+   "start": 1023.283,
+   "sents": [
+    [
+     1023.283,
+     1027.208,
+     "The full lesson has a live calculator and a curve you can drag."
+    ],
+    [
+     1027.488,
+     1028.917,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1028.917
+  }
+ ]
+}
