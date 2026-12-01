@@ -163,14 +163,28 @@ def run(name):
         for v in sub.values():
             v["ev"].sort(key=lambda e: e["t"])
         (OUT / f"{name}_{y}.json").write_text(json.dumps({"instrument": name, "year": y, "days": sub}, separators=(",", ":")), encoding="utf-8")
-    idx = OUT / "index.json"
-    I = json.loads(idx.read_text()) if idx.exists() else {}
-    I[name] = {"years": years, "first": min(days), "last": max(days), "sealed_from": str(SEAL.date())}
-    idx.write_text(json.dumps(I, indent=1), encoding="utf-8")
+    write_index()
     C1.log(f"  {name}: replay written {len(days)} days {time.time() - t0:.0f}s")
 
 
+def write_index():
+    """rebuilt from the files on disk (parallel runs per instrument; the last to finish sees all)."""
+    I = {}
+    for f in sorted(OUT.glob("*_*.json")):
+        n, y = f.stem.rsplit("_", 1)
+        I.setdefault(n, {"years": [], "sealed_from": str(SEAL.date())})["years"].append(y)
+    for n, v in I.items():
+        v["years"].sort()
+        d0 = json.loads((OUT / f"{n}_{v['years'][0]}.json").read_text())["days"]
+        d1 = json.loads((OUT / f"{n}_{v['years'][-1]}.json").read_text())["days"]
+        v["first"], v["last"] = min(d0), max(d1)
+    (OUT / "index.json").write_text(json.dumps(I, indent=1), encoding="utf-8")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--index"]:
+        write_index()
+        sys.exit()
     names = sys.argv[1:] or ["EURUSD", "GBPUSD", "GOLD", "NQ"]
     C1.LOG = open(C1.DATA / f"c4_{'smoke_' if C1.SMOKE else ''}{'_'.join(names)}.log", "a", encoding="utf-8")
     C3B.LOG = C1.LOG
