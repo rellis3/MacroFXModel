@@ -943,11 +943,29 @@
    "md5": "b6bde0d3d291124cb63f8dbaec315b0a",
    "timing": "77505357"
   },
+  "risk-parity-erc": {
+   "bytes": 6249708,
+   "sha256": "5b7a52a9d41101f598ea99f82156aa9e0b79000c080f22f7b586266829056ae0",
+   "md5": "77e609c2ed81ed311e49d3185a207e96",
+   "timing": "9a5ac014"
+  },
   "sabr-model": {
    "bytes": 6289252,
    "sha256": "1a73cc5682167447a6ab45e3880867b707dbb5652692dd3b04ec76e87d7bcdbc",
    "md5": "fd99825b779008280fc20dfc8a3d55ac",
    "timing": "82b63f98"
+  },
+  "sde-existence-uniqueness": {
+   "bytes": 7135362,
+   "sha256": "f37d915fcc1fa51dbe5aa3b5fb5900852a63c3b9af4fa1dc1cf1b52398857cb8",
+   "md5": "5e5217dfde5591ccbd039d74ff774eff",
+   "timing": "93dc1e85"
+  },
+  "sde-numerical-schemes": {
+   "bytes": 6123734,
+   "sha256": "eb9d687ca00f891c6b0c4e01a02e1ce8aef44433ac4f7bd5bebd6222ae448583",
+   "md5": "450625cc79003c9125b36d9cc1ccd9cb",
+   "timing": "bdbcfbee"
   },
   "second-order-greeks": {
    "bytes": 6938942,
@@ -960,6 +978,12 @@
    "sha256": "17de9848c3fc9cfe56e5199cba4edfb4710aec877cb7b8c5541ae8cbbb68bf88",
    "md5": "dea4f94be9c115d0505e5cd38f8632ed",
    "timing": "e4cdb843"
+  },
+  "short-premium-risk-and-sizing": {
+   "bytes": 7197713,
+   "sha256": "e0a2b26939ad5c1d8203175ab9c66600ecdcfa248ba4c6fd059f667d898728a6",
+   "md5": "9b4d977d19b44ef1cda708c482b262f9",
+   "timing": "482390b7"
   },
   "stationarity-acf-pacf": {
    "bytes": 7013142,

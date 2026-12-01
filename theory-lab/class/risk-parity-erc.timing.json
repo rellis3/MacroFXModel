@@ -1,0 +1,1721 @@
+{
+ "slug": "risk-parity-erc",
+ "hash": "9a5ac014",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1060.728,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.211,
+     "Imagine a sat-nav that changes your whole route every time the traffic estimate moves by a minute."
+    ],
+    [
+     8.491,
+     10.005,
+     "You'd stop trusting it."
+    ]
+   ],
+   "end": 10.005
+  },
+  {
+   "start": 10.755,
+   "sents": [
+    [
+     10.755,
+     16.089,
+     "The Markowitz optimizer, from the Markowitz and Black-Litterman class, behaves like that."
+    ],
+    [
+     16.369,
+     24.625,
+     "It leans hardest on expected returns, the least reliable numbers you have, and a small nudge to a forecast can flip the weights to extremes."
+    ]
+   ],
+   "end": 24.625
+  },
+  {
+   "start": 25.375,
+   "sents": [
+    [
+     25.375,
+     28.937,
+     "Black-Litterman's fix was to soften that fragile input."
+    ],
+    [
+     29.217,
+     31.799,
+     "Risk parity takes a more radical line."
+    ],
+    [
+     32.079,
+     34.916,
+     "It throws the return forecast out completely."
+    ]
+   ],
+   "end": 34.916
+  },
+  {
+   "start": 35.666,
+   "sents": [
+    [
+     35.666,
+     41.533,
+     "Instead, it allocates so that every asset contributes the same slice of the portfolio's total risk."
+    ]
+   ],
+   "end": 41.533
+  },
+  {
+   "start": 42.833,
+   "sents": [
+    [
+     42.833,
+     44.753,
+     "Here's the everyday picture."
+    ],
+    [
+     45.033,
+     46.953,
+     "You have 300 dollars."
+    ],
+    [
+     47.233,
+     53.803,
+     "You put 100 in a government bond fund, 100 in a stock index, and 100 in a commodity index."
+    ]
+   ],
+   "end": 53.803
+  },
+  {
+   "start": 54.553,
+   "sents": [
+    [
+     54.553,
+     57.092,
+     "Bonds swing about 5% a year."
+    ],
+    [
+     57.372,
+     59.633,
+     "Equities about 15%."
+    ],
+    [
+     59.913,
+     62.345,
+     "Commodities about 25%."
+    ],
+    [
+     62.625,
+     68.151,
+     "Every pair has a correlation of 0.3, a measure of how much two assets move together."
+    ]
+   ],
+   "end": 68.151
+  },
+  {
+   "start": 68.901,
+   "sents": [
+    [
+     68.901,
+     70.821,
+     "A third of the money each."
+    ],
+    [
+     71.101,
+     72.722,
+     "That feels balanced."
+    ],
+    [
+     73.002,
+     74.154,
+     "But is it?"
+    ],
+    [
+     74.434,
+     79.469,
+     "Which sleeve supplies most of the portfolio's day-to-day swings, and roughly how much?"
+    ],
+    [
+     79.749,
+     81.37,
+     "Pause and decide."
+    ]
+   ],
+   "end": 81.37,
+   "ask": {
+    "q": "Equal dollars in bonds (5% vol), equities (15%) and commodities (25%). Which sleeve supplies most of the swings, and roughly how much?",
+    "at": 81.37,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 90.12,
+   "sents": [
+    [
+     90.12,
+     92.125,
+     "Commodities, by a long way."
+    ],
+    [
+     92.405,
+     99.552,
+     "Bonds supply about 7% of the risk, equities about 30%, and commodities about 64%."
+    ],
+    [
+     99.832,
+     103.011,
+     "Two-thirds of your swings come from one third of your money."
+    ]
+   ],
+   "end": 103.011
+  },
+  {
+   "start": 103.761,
+   "sents": [
+    [
+     103.761,
+     108.07,
+     "In risk terms the bond sleeve is a rounding error, just along for the ride."
+    ],
+    [
+     108.35,
+     116.371,
+     "Risk parity fixes that by holding more money in the calm assets and less in the wild ones, until each one's share of the wiggle is the same."
+    ]
+   ],
+   "end": 116.371
+  },
+  {
+   "start": 117.671,
+   "sents": [
+    [
+     117.671,
+     120.573,
+     "Before the maths, be clear about what this gives up."
+    ],
+    [
+     120.853,
+     124.885,
+     "Risk parity has no opinion at all about which asset will do better."
+    ]
+   ],
+   "end": 124.885
+  },
+  {
+   "start": 125.635,
+   "sents": [
+    [
+     125.635,
+     129.133,
+     "Its only opinion is how much risk each asset brings."
+    ],
+    [
+     129.413,
+     134.683,
+     "As the Markowitz class showed, risk is the one piece that can be estimated fairly steadily."
+    ]
+   ],
+   "end": 134.683
+  },
+  {
+   "start": 135.433,
+   "sents": [
+    [
+     135.433,
+     140.681,
+     "So if one asset truly had a better expected return, risk parity could not express it."
+    ],
+    [
+     140.961,
+     145.121,
+     "Two assets with the same risk profile get the same size, full stop."
+    ]
+   ],
+   "end": 145.121
+  },
+  {
+   "start": 145.871,
+   "sents": [
+    [
+     145.871,
+     147.599,
+     "Is that a good trade?"
+    ],
+    [
+     147.879,
+     151.889,
+     "It depends on how much real signal was in the forecasts you threw away."
+    ],
+    [
+     152.169,
+     155.924,
+     "The lesson does not settle that, and this desk has not tested it."
+    ]
+   ],
+   "end": 155.924
+  },
+  {
+   "start": 157.224,
+   "sents": [
+    [
+     157.224,
+     159.656,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     159.936,
+     163.883,
+     "Start with the portfolio's variance, the square of its volatility."
+    ]
+   ],
+   "end": 163.883
+  },
+  {
+   "start": 164.633,
+   "sents": [
+    [
+     164.633,
+     168.473,
+     "W is the list of weights, the fraction of money in each asset."
+    ]
+   ],
+   "end": 168.473
+  },
+  {
+   "start": 169.223,
+   "sents": [
+    [
+     169.223,
+     172.465,
+     "The big sigma in the middle is the covariance matrix."
+    ],
+    [
+     172.745,
+     177.993,
+     "It's a table holding every asset's volatility squared, and how every pair moves together."
+    ]
+   ],
+   "end": 177.993
+  },
+  {
+   "start": 178.743,
+   "sents": [
+    [
+     178.743,
+     181.581,
+     "The volatilities squared sit on the diagonal."
+    ],
+    [
+     181.861,
+     186.533,
+     "Off the diagonal, each entry is the correlation times the two volatilities."
+    ],
+    [
+     186.813,
+     191.015,
+     "The linear algebra class showed how a matrix like this acts on the weights."
+    ]
+   ],
+   "end": 191.015
+  },
+  {
+   "start": 192.315,
+   "sents": [
+    [
+     192.315,
+     193.595,
+     "Next question."
+    ],
+    [
+     193.875,
+     198.91,
+     "If you nudge one asset's weight up a little, how much does the portfolio's variance move?"
+    ]
+   ],
+   "end": 198.91
+  },
+  {
+   "start": 199.66,
+   "sents": [
+    [
+     199.66,
+     204.695,
+     "The answer is twice the i-th entry of the covariance matrix times the weights."
+    ],
+    [
+     204.975,
+     208.367,
+     "Call that entry asset i's marginal contribution."
+    ]
+   ],
+   "end": 208.367
+  },
+  {
+   "start": 209.117,
+   "sents": [
+    [
+     209.117,
+     211.826,
+     "It isn't just the asset's own volatility."
+    ],
+    [
+     212.106,
+     215.669,
+     "It includes how the asset moves with everything else you hold."
+    ],
+    [
+     215.949,
+     220.706,
+     "A loud asset that moves with the crowd adds more than a loud one that moves alone."
+    ]
+   ],
+   "end": 220.706
+  },
+  {
+   "start": 222.006,
+   "sents": [
+    [
+     222.006,
+     229.003,
+     "Now scale that marginal contribution by the asset's own weight, and divide by the portfolio's total volatility."
+    ],
+    [
+     229.283,
+     231.843,
+     "That's the risk contribution, R C."
+    ]
+   ],
+   "end": 231.843
+  },
+  {
+   "start": 232.593,
+   "sents": [
+    [
+     232.593,
+     235.217,
+     "The weight says how much of the asset you hold."
+    ],
+    [
+     235.497,
+     238.569,
+     "The marginal piece says how much each unit adds."
+    ]
+   ],
+   "end": 238.569
+  },
+  {
+   "start": 239.319,
+   "sents": [
+    [
+     239.319,
+     244.098,
+     "Dividing by sigma p puts the answer back in units of risk, not risk squared."
+    ]
+   ],
+   "end": 244.098
+  },
+  {
+   "start": 244.848,
+   "sents": [
+    [
+     244.848,
+     246.64,
+     "Here's the lovely part."
+    ],
+    [
+     246.92,
+     252.872,
+     "The risk contributions add up exactly to the portfolio's total volatility, for any weights at all."
+    ],
+    [
+     253.152,
+     254.389,
+     "Not roughly."
+    ],
+    [
+     254.669,
+     255.8,
+     "Exactly."
+    ]
+   ],
+   "end": 255.8
+  },
+  {
+   "start": 256.55,
+   "sents": [
+    [
+     256.55,
+     261.67,
+     "Think of splitting a restaurant bill by what each person ordered, instead of evenly per head."
+    ],
+    [
+     261.95,
+     264.873,
+     "Everyone's share adds up perfectly to the total."
+    ],
+    [
+     265.153,
+     270.977,
+     "The reason is a result called Euler's theorem, because the variance is a neat quadratic in the weights."
+    ]
+   ],
+   "end": 270.977
+  },
+  {
+   "start": 272.277,
+   "sents": [
+    [
+     272.277,
+     275.071,
+     "Risk parity's whole rule fits on one line."
+    ],
+    [
+     275.351,
+     281.41,
+     "Every asset's slice must be the same size, and the weights must add up to one, so all the money is invested."
+    ]
+   ],
+   "end": 281.41
+  },
+  {
+   "start": 282.16,
+   "sents": [
+    [
+     282.16,
+     286.384,
+     "This is the Equal Risk Contribution portfolio, E R C for short."
+    ]
+   ],
+   "end": 286.384
+  },
+  {
+   "start": 287.134,
+   "sents": [
+    [
+     287.134,
+     293.235,
+     "With N assets, that's N minus one equal-slice equations plus the budget, for N unknown weights."
+    ],
+    [
+     293.515,
+     298.678,
+     "Enough equations, but they're tangled, because every slice depends on every weight at once."
+    ]
+   ],
+   "end": 298.678
+  },
+  {
+   "start": 299.428,
+   "sents": [
+    [
+     299.428,
+     306.489,
+     "It's like handing out backpacks so everyone carries the same strain, when each person's strain depends on what the others carry."
+    ],
+    [
+     306.769,
+     308.625,
+     "There's no clean formula."
+    ],
+    [
+     308.905,
+     312.276,
+     "You shuffle the load a little at a time until it balances."
+    ],
+    [
+     312.556,
+     314.412,
+     "That's a numerical solve."
+    ]
+   ],
+   "end": 314.412
+  },
+  {
+   "start": 315.712,
+   "sents": [
+    [
+     315.712,
+     318.08,
+     "One case does have a clean answer."
+    ],
+    [
+     318.36,
+     322.179,
+     "Suppose every pair of assets shares the same correlation, rho."
+    ],
+    [
+     322.459,
+     325.189,
+     "That's an idealization, but a useful one."
+    ]
+   ],
+   "end": 325.189
+  },
+  {
+   "start": 325.939,
+   "sents": [
+    [
+     325.939,
+     327.411,
+     "Now try a guess."
+    ],
+    [
+     327.691,
+     331.915,
+     "Make each weight a constant k divided by that asset's volatility."
+    ],
+    [
+     332.195,
+     334.926,
+     "Calm assets get more, wild ones less."
+    ],
+    [
+     335.206,
+     337.638,
+     "This is inverse-volatility weighting."
+    ]
+   ],
+   "end": 337.638
+  },
+  {
+   "start": 338.388,
+   "sents": [
+    [
+     338.388,
+     341.759,
+     "Notice what happens to the weight times the volatility."
+    ],
+    [
+     342.039,
+     344.151,
+     "It equals k for every asset."
+    ],
+    [
+     344.431,
+     347.097,
+     "The same number, whichever asset you pick."
+    ]
+   ],
+   "end": 347.097
+  },
+  {
+   "start": 347.847,
+   "sents": [
+    [
+     347.847,
+     350.941,
+     "That one fact is going to make everything cancel."
+    ],
+    [
+     351.221,
+     352.373,
+     "Let's see it."
+    ]
+   ],
+   "end": 352.373
+  },
+  {
+   "start": 353.673,
+   "sents": [
+    [
+     353.673,
+     358.11,
+     "Write out asset i's marginal contribution under a shared correlation."
+    ],
+    [
+     358.39,
+     361.846,
+     "It has two pieces: its own wiggle, and its pull with everyone."
+    ],
+    [
+     362.126,
+     365.731,
+     "S here is the sum of every weight times its volatility."
+    ]
+   ],
+   "end": 365.731
+  },
+  {
+   "start": 366.481,
+   "sents": [
+    [
+     366.481,
+     368.081,
+     "Now use the trick."
+    ],
+    [
+     368.361,
+     372.351,
+     "Sigma i squared times w i is sigma i times k."
+    ],
+    [
+     372.631,
+     376.023,
+     "So both pieces carry a single sigma i out front."
+    ]
+   ],
+   "end": 376.023
+  },
+  {
+   "start": 376.773,
+   "sents": [
+    [
+     376.773,
+     379.589,
+     "Multiply by the weight, k over sigma i."
+    ],
+    [
+     379.869,
+     384.135,
+     "The sigma i on top meets the sigma i underneath, and they cancel."
+    ]
+   ],
+   "end": 384.135
+  },
+  {
+   "start": 384.885,
+   "sents": [
+    [
+     384.885,
+     387.211,
+     "What's left has no i in it at all."
+    ],
+    [
+     387.491,
+     390.861,
+     "k, rho, S and sigma p are shared by every asset."
+    ],
+    [
+     391.141,
+     394.149,
+     "So every risk contribution is the same number."
+    ],
+    [
+     394.429,
+     398.461,
+     "Inverse-volatility weights satisfy the equal-risk rule exactly."
+    ]
+   ],
+   "end": 398.461
+  },
+  {
+   "start": 399.761,
+   "sents": [
+    [
+     399.761,
+     403.196,
+     "Scale the weights so they add up to one, and here's the recipe."
+    ],
+    [
+     403.476,
+     409.087,
+     "Each weight is one over its volatility, divided by the sum of all the one-over-volatilities."
+    ]
+   ],
+   "end": 409.087
+  },
+  {
+   "start": 409.837,
+   "sents": [
+    [
+     409.837,
+     419.287,
+     "In plain words: give the calm, steady assets bigger piles of money and the wild, jumpy ones smaller piles, in exact inverse proportion to how jumpy each one is."
+    ],
+    [
+     419.567,
+     421.594,
+     "That keeps the risk in balance."
+    ]
+   ],
+   "end": 421.594
+  },
+  {
+   "start": 422.344,
+   "sents": [
+    [
+     422.344,
+     423.603,
+     "One warning."
+    ],
+    [
+     423.883,
+     427.445,
+     "This is exact only when every pair shares one correlation."
+    ],
+    [
+     427.725,
+     431.651,
+     "With real, uneven correlations you're back to the numerical solve."
+    ]
+   ],
+   "end": 431.651
+  },
+  {
+   "start": 432.951,
+   "sents": [
+    [
+     432.951,
+     435.276,
+     "Let's check it with the lesson's numbers."
+    ],
+    [
+     435.556,
+     443.62,
+     "Bonds 5% volatility, equities 15%, commodities 25%, a correlation of 0.3 for every pair."
+    ]
+   ],
+   "end": 443.62
+  },
+  {
+   "start": 444.37,
+   "sents": [
+    [
+     444.37,
+     448.701,
+     "One over each volatility: 1 over 0.05 is 20."
+    ],
+    [
+     448.981,
+     452.65,
+     "1 over 0.15 is 6.667."
+    ],
+    [
+     452.93,
+     455.511,
+     "1 over 0.25 is 4."
+    ],
+    [
+     455.791,
+     458.415,
+     "They add up to 30.667."
+    ]
+   ],
+   "end": 458.415
+  },
+  {
+   "start": 459.165,
+   "sents": [
+    [
+     459.165,
+     461.256,
+     "Divide each by the total."
+    ],
+    [
+     461.536,
+     469.259,
+     "Bonds get 65.2% of the money, equities 21.7%, commodities 13.0%."
+    ]
+   ],
+   "end": 469.259
+  },
+  {
+   "start": 470.009,
+   "sents": [
+    [
+     470.009,
+     473.678,
+     "The calm bonds hold the biggest pile, about two-thirds of the money."
+    ]
+   ],
+   "end": 473.678
+  },
+  {
+   "start": 474.978,
+   "sents": [
+    [
+     474.978,
+     479.735,
+     "Now build the covariance table from those numbers and multiply it by the weights."
+    ],
+    [
+     480.015,
+     489.914,
+     "That gives each asset's marginal contribution: 0.002609, 0.007826 and 0.013043."
+    ]
+   ],
+   "end": 489.914
+  },
+  {
+   "start": 490.664,
+   "sents": [
+    [
+     490.664,
+     492.968,
+     "Multiply each by its own weight."
+    ],
+    [
+     493.248,
+     496.768,
+     "All three come out at 0.001701."
+    ],
+    [
+     497.048,
+     499.8,
+     "Identical, just as the derivation said."
+    ]
+   ],
+   "end": 499.8
+  },
+  {
+   "start": 500.55,
+   "sents": [
+    [
+     500.55,
+     504.369,
+     "Add them up for the variance, 0.005104."
+    ],
+    [
+     504.649,
+     509.769,
+     "Its square root is the portfolio volatility, 7.144%."
+    ]
+   ],
+   "end": 509.769
+  },
+  {
+   "start": 510.519,
+   "sents": [
+    [
+     510.519,
+     519.116,
+     "Each risk contribution is 0.001701 over 0.07144, which is 2.381%."
+    ],
+    [
+     519.396,
+     522.127,
+     "One third of the total each, on the nose."
+    ]
+   ],
+   "end": 522.127
+  },
+  {
+   "start": 523.427,
+   "sents": [
+    [
+     523.427,
+     526.328,
+     "Now put the two portfolios side by side."
+    ],
+    [
+     526.608,
+     528.421,
+     "Blue is equal dollars."
+    ],
+    [
+     528.701,
+     530.515,
+     "Green is equal risk."
+    ],
+    [
+     530.795,
+     533.803,
+     "The bars show each asset's share of total risk."
+    ]
+   ],
+   "end": 533.803
+  },
+  {
+   "start": 534.553,
+   "sents": [
+    [
+     534.553,
+     539.395,
+     "Same three assets, same correlation, two very different pictures of where the risk sits."
+    ]
+   ],
+   "end": 539.395
+  },
+  {
+   "start": 540.145,
+   "sents": [
+    [
+     540.145,
+     542.001,
+     "There's a side effect too."
+    ],
+    [
+     542.281,
+     546.441,
+     "Equal dollars runs at 11.64% volatility."
+    ],
+    [
+     546.721,
+     552.311,
+     "Equal risk runs at 7.14%, because it leans away from the noisiest asset."
+    ],
+    [
+     552.591,
+     555.321,
+     "That drop isn't the goal, just a by-product."
+    ]
+   ],
+   "end": 555.321
+  },
+  {
+   "start": 556.621,
+   "sents": [
+    [
+     556.621,
+     557.731,
+     "Your turn."
+    ],
+    [
+     558.011,
+     562.661,
+     "At 25% volatility, commodities get 13.0% of the money."
+    ],
+    [
+     562.941,
+     567.635,
+     "Now double their volatility to 50%, keeping everything else the same."
+    ],
+    [
+     567.915,
+     570.197,
+     "What weight do commodities get now?"
+    ],
+    [
+     570.477,
+     572.163,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 572.163,
+   "ask": {
+    "q": "Commodities' volatility doubles from 25% to 50%. What weight does the equal-risk portfolio give them now?",
+    "at": 572.163,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 582.913,
+   "sents": [
+    [
+     582.913,
+     584.555,
+     "About 7.0%."
+    ],
+    [
+     584.835,
+     591.15,
+     "The one-over-volatilities are now 20, 6.67 and 2, adding to 28.67."
+    ],
+    [
+     591.43,
+     595.27,
+     "Two over 28.67 is about 7%."
+    ]
+   ],
+   "end": 595.27
+  },
+  {
+   "start": 596.02,
+   "sents": [
+    [
+     596.02,
+     599.028,
+     "Doubling the volatility roughly halved the weight."
+    ],
+    [
+     599.308,
+     602.38,
+     "And the risk shares still sit at exactly a third each."
+    ]
+   ],
+   "end": 602.38
+  },
+  {
+   "start": 603.68,
+   "sents": [
+    [
+     603.68,
+     605.984,
+     "Here's how it looks on an FX book."
+    ],
+    [
+     606.264,
+     614.733,
+     "Say you want exposure to EUR/CHF, a historically quiet, tightly managed pair, and AUD/JPY, which is routinely several times more volatile."
+    ]
+   ],
+   "end": 614.733
+  },
+  {
+   "start": 615.483,
+   "sents": [
+    [
+     615.483,
+     620.369,
+     "Split the money fifty-fifty, and nearly all the book's daily swings come from AUD/JPY."
+    ],
+    [
+     620.649,
+     624.062,
+     "The EUR/CHF leg is close to a rounding error."
+    ]
+   ],
+   "end": 624.062
+  },
+  {
+   "start": 624.812,
+   "sents": [
+    [
+     624.812,
+     632.855,
+     "Equal-risk sizing holds a much bigger notional in EUR/CHF, so a typical day's move in either pair moves the book by a comparable amount."
+    ]
+   ],
+   "end": 632.855
+  },
+  {
+   "start": 633.605,
+   "sents": [
+    [
+     633.605,
+     635.546,
+     "Notice what it doesn't say."
+    ],
+    [
+     635.826,
+     638.237,
+     "Nothing about which pair will make money."
+    ],
+    [
+     638.517,
+     641.183,
+     "It's a sizing discipline, not a forecast."
+    ]
+   ],
+   "end": 641.183
+  },
+  {
+   "start": 642.483,
+   "sents": [
+    [
+     642.483,
+     652.723,
+     "Going into 2020, a lot of money ran on rules close to this one: risk-parity funds, usually with leverage on the bond sleeve, and volatility-targeting funds."
+    ],
+    [
+     653.003,
+     657.526,
+     "Their weights came from a covariance table estimated on calm recent history."
+    ]
+   ],
+   "end": 657.526
+  },
+  {
+   "start": 658.276,
+   "sents": [
+    [
+     658.276,
+     660.281,
+     "Then COVID-19 spread."
+    ],
+    [
+     660.561,
+     668.604,
+     "The VIX closed at a record 82.69 on the 16th of March, and volatility jumped in almost every asset class at once."
+    ]
+   ],
+   "end": 668.604
+  },
+  {
+   "start": 669.354,
+   "sents": [
+    [
+     669.354,
+     672.213,
+     "Worse, the diversifier stopped diversifying."
+    ],
+    [
+     672.493,
+     678.551,
+     "For several days stocks and Treasuries fell together, as investors sold whatever had a bid to raise cash."
+    ]
+   ],
+   "end": 678.551
+  },
+  {
+   "start": 679.301,
+   "sents": [
+    [
+     679.301,
+     681.179,
+     "Here's this lesson's link."
+    ],
+    [
+     681.459,
+     685.043,
+     "The big bond sleeve now carried far more risk than it was given."
+    ],
+    [
+     685.323,
+     689.931,
+     "Its risk contribution ballooned, and total volatility overshot the target."
+    ]
+   ],
+   "end": 689.931
+  },
+  {
+   "start": 690.681,
+   "sents": [
+    [
+     690.681,
+     693.603,
+     "The rules told every fund the same thing: cut."
+    ],
+    [
+     693.883,
+     703.014,
+     "They sold into the fall, after the losses, and held less when markets rebounded after the Federal Reserve's open-ended purchases on the 23rd of March."
+    ]
+   ],
+   "end": 703.014
+  },
+  {
+   "start": 703.764,
+   "sents": [
+    [
+     703.764,
+     709.972,
+     "The S and P 500 fell about a third from its February peak to its low on the 23rd of March."
+    ],
+    [
+     710.252,
+     714.561,
+     "The split was exact, but for a covariance table that no longer existed."
+    ]
+   ],
+   "end": 714.561
+  },
+  {
+   "start": 715.861,
+   "sents": [
+    [
+     715.861,
+     717.589,
+     "Put yourself in the seat."
+    ],
+    [
+     717.869,
+     721.795,
+     "You run a risk-parity fund with leverage on the big bond sleeve."
+    ],
+    [
+     722.075,
+     725.851,
+     "Today the VIX hit a record, and bonds are losing along with stocks."
+    ],
+    [
+     726.131,
+     729.267,
+     "Your risk is far over target, mostly from bonds."
+    ]
+   ],
+   "end": 729.267
+  },
+  {
+   "start": 730.017,
+   "sents": [
+    [
+     730.017,
+     736.971,
+     "Hold, add to bonds, cut in planned steps starting with the bond sleeve, or cut everything at today's close in one go."
+    ],
+    [
+     737.251,
+     738.723,
+     "Which would you pick?"
+    ],
+    [
+     739.003,
+     740.625,
+     "Pause and decide."
+    ]
+   ],
+   "end": 740.625,
+   "ask": {
+    "q": "Your risk-parity book is far over its risk target, mostly from the levered bond sleeve. Hold, add to bonds, cut in planned steps, or cut everything at the close?",
+    "at": 740.625,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 749.375,
+   "sents": [
+    [
+     749.375,
+     753.855,
+     "Holding trusts stale data: the slices are equal only on the old table."
+    ],
+    [
+     754.135,
+     757.783,
+     "Adding to bonds doubles down on the assumption that just failed."
+    ]
+   ],
+   "end": 757.783
+  },
+  {
+   "start": 758.533,
+   "sents": [
+    [
+     758.533,
+     765.765,
+     "Cutting everything at once is the right direction but the worst execution, because every fund on the same rule is selling too."
+    ],
+    [
+     766.045,
+     772.21,
+     "Re-estimating risk and cutting in planned steps, starting with the bond sleeve, is the answer the lesson gives."
+    ]
+   ],
+   "end": 772.21
+  },
+  {
+   "start": 772.96,
+   "sents": [
+    [
+     772.96,
+     775.179,
+     "Cutting cost money in hindsight."
+    ],
+    [
+     775.459,
+     781.603,
+     "But holding a book far over its risk target with no plan would have risked much worse had the fall continued."
+    ]
+   ],
+   "end": 781.603
+  },
+  {
+   "start": 782.903,
+   "sents": [
+    [
+     782.903,
+     786.465,
+     "The textbook treats the covariance table as known and steady."
+    ],
+    [
+     786.745,
+     789.924,
+     "March 2020 broke that three ways."
+    ]
+   ],
+   "end": 789.924
+  },
+  {
+   "start": 790.674,
+   "sents": [
+    [
+     790.674,
+     796.775,
+     "First, volatilities jumped several-fold in days, and the stock-bond correlation flipped sign for a stretch."
+    ],
+    [
+     797.055,
+     800.362,
+     "The equal slices were equal only on stale data."
+    ]
+   ],
+   "end": 800.362
+  },
+  {
+   "start": 801.112,
+   "sents": [
+    [
+     801.112,
+     807.789,
+     "Second, correlations didn't just change, they changed unevenly, so the one-shared-correlation shortcut broke too."
+    ]
+   ],
+   "end": 807.789
+  },
+  {
+   "start": 808.539,
+   "sents": [
+    [
+     808.539,
+     813.745,
+     "Third, thousands of funds run similar rules, so their selling is itself a market event."
+    ]
+   ],
+   "end": 813.745
+  },
+  {
+   "start": 815.045,
+   "sents": [
+    [
+     815.045,
+     825.498,
+     "Risk parity is a real, widely used style, most visibly in balanced-risk and all-weather multi-asset funds that split risk roughly evenly across equities, bonds and commodities."
+    ]
+   ],
+   "end": 825.498
+  },
+  {
+   "start": 826.248,
+   "sents": [
+    [
+     826.248,
+     830.941,
+     "Inverse-volatility weighting, ignoring correlation, is a common cheap shortcut."
+    ],
+    [
+     831.221,
+     837.579,
+     "When correlations are uneven, the real tool is the numerical solve, standard in cross-asset risk systems."
+    ]
+   ],
+   "end": 837.579
+  },
+  {
+   "start": 838.329,
+   "sents": [
+    [
+     838.329,
+     839.673,
+     "Now a question."
+    ],
+    [
+     839.953,
+     844.262,
+     "Why would a real risk-parity fund borrow money to lever up its bond sleeve?"
+    ],
+    [
+     844.542,
+     845.886,
+     "Pause and think."
+    ]
+   ],
+   "end": 845.886,
+   "ask": {
+    "q": "Why does a real risk-parity fund often apply leverage to its bond (low-volatility) sleeve?",
+    "at": 845.886,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 854.636,
+   "sents": [
+    [
+     854.636,
+     860.396,
+     "Because to match the risk of the wilder assets, most of the money ends up in calm, low-return bonds."
+    ],
+    [
+     860.676,
+     863.364,
+     "Unlevered, the whole portfolio earns little."
+    ],
+    [
+     863.644,
+     867.036,
+     "Levering the bonds brings the expected return back up."
+    ]
+   ],
+   "end": 867.036
+  },
+  {
+   "start": 867.786,
+   "sents": [
+    [
+     867.786,
+     872.501,
+     "It's like a bigger engine in the slow, steady car so the trip still finishes on time."
+    ],
+    [
+     872.781,
+     877.453,
+     "But if the calm car turns wild, the extra engine makes the crash much worse."
+    ]
+   ],
+   "end": 877.453
+  },
+  {
+   "start": 878.753,
+   "sents": [
+    [
+     878.753,
+     880.139,
+     "Four pitfalls."
+    ],
+    [
+     880.419,
+     884.75,
+     "First, dropping expected returns is a real cost, not a free lunch."
+    ],
+    [
+     885.03,
+     888.422,
+     "Any genuine return information you had is thrown away."
+    ]
+   ],
+   "end": 888.422
+  },
+  {
+   "start": 889.172,
+   "sents": [
+    [
+     889.172,
+     893.14,
+     "Second, the one-shared-correlation shortcut is an idealization."
+    ],
+    [
+     893.42,
+     894.849,
+     "Here's a question."
+    ],
+    [
+     895.129,
+     900.356,
+     "Why can't you just use inverse-volatility weights as the real allocator for a real basket?"
+    ],
+    [
+     900.636,
+     902.257,
+     "Pause and decide."
+    ]
+   ],
+   "end": 902.257,
+   "ask": {
+    "q": "Why can't the shared-correlation shortcut (inverse-vol weights) be the real allocator for a real basket?",
+    "at": 902.257,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 911.007,
+   "sents": [
+    [
+     911.007,
+     913.951,
+     "Because real correlations are never all equal."
+    ],
+    [
+     914.231,
+     923.213,
+     "An asset that moves with the rest of the basket adds risk the basket already has, so a true solve sizes it down below what inverse volatility gives it."
+    ],
+    [
+     923.493,
+     926.095,
+     "The neat cancellation no longer works."
+    ]
+   ],
+   "end": 926.095
+  },
+  {
+   "start": 926.845,
+   "sents": [
+    [
+     926.845,
+     929.896,
+     "Third, volatility and correlation both drift."
+    ],
+    [
+     930.176,
+     933.717,
+     "The table is steadier than a return forecast, but not fixed."
+    ],
+    [
+     933.997,
+     938.605,
+     "Bonds and stocks losing their usual opposite moves is the most cited case."
+    ]
+   ],
+   "end": 938.605
+  },
+  {
+   "start": 939.355,
+   "sents": [
+    [
+     939.355,
+     942.726,
+     "Fourth, leverage on the calm sleeve is a tail-risk source."
+    ],
+    [
+     943.006,
+     948.745,
+     "If that sleeve's own character changes just as stress hits everything else, losses are magnified."
+    ]
+   ],
+   "end": 948.745
+  },
+  {
+   "start": 950.045,
+   "sents": [
+    [
+     950.045,
+     951.858,
+     "First, what hasn't been done."
+    ],
+    [
+     952.138,
+     955.189,
+     "Every strategy on this desk trades one instrument."
+    ],
+    [
+     955.469,
+     961.933,
+     "No multi-asset risk-parity allocator has been built or tested here, so the theory itself hasn't been tested."
+    ]
+   ],
+   "end": 961.933
+  },
+  {
+   "start": 962.683,
+   "sents": [
+    [
+     962.683,
+     969.595,
+     "The closest thing is an equal-risk blend of two yield-spread FX sleeves, one using the 2-year spread and one the 10-year."
+    ],
+    [
+     969.875,
+     974.269,
+     "With two streams, equal risk is exactly inverse-volatility weighting."
+    ]
+   ],
+   "end": 974.269
+  },
+  {
+   "start": 975.019,
+   "sents": [
+    [
+     975.019,
+     982.23,
+     "In the backtest the blend scored a Sharpe ratio of 1.15, against 1.02 and 0.81 alone."
+    ],
+    [
+     982.51,
+     985.902,
+     "But the 2-year leg doesn't hold up on point-in-time data."
+    ],
+    [
+     986.182,
+     993.627,
+     "The 10-year leg reproduces honestly, yet its deflated Sharpe is 0.85, short of the 0.95 bar."
+    ]
+   ],
+   "end": 993.627
+  },
+  {
+   "start": 994.377,
+   "sents": [
+    [
+     994.377,
+     997.663,
+     "So the ledger files it as context, not validated."
+    ],
+    [
+     997.943,
+     1000.609,
+     "The diversification result wasn't shown."
+    ],
+    [
+     1000.889,
+     1005.689,
+     "The lesson's own summary line still says validated, and that line is out of date."
+    ]
+   ],
+   "end": 1005.689
+  },
+  {
+   "start": 1006.439,
+   "sents": [
+    [
+     1006.439,
+     1011.431,
+     "And the 0.3 correlation between the sleeves was measured on ordinary days."
+    ],
+    [
+     1011.711,
+     1016.447,
+     "March 2020 shows that kind of number can move when it matters most."
+    ]
+   ],
+   "end": 1016.447
+  },
+  {
+   "start": 1017.747,
+   "sents": [
+    [
+     1017.747,
+     1018.963,
+     "Let's recap."
+    ],
+    [
+     1019.243,
+     1021.505,
+     "Equal money is not equal risk."
+    ],
+    [
+     1021.785,
+     1027.139,
+     "Risk contribution splits the portfolio's volatility into slices that add up exactly."
+    ]
+   ],
+   "end": 1027.139
+  },
+  {
+   "start": 1027.889,
+   "sents": [
+    [
+     1027.889,
+     1031.217,
+     "Equal risk contribution makes every slice the same."
+    ],
+    [
+     1031.497,
+     1036.575,
+     "With one shared correlation, that means weights in proportion to one over volatility."
+    ],
+    [
+     1036.855,
+     1039.18,
+     "Otherwise, you solve for them numerically."
+    ]
+   ],
+   "end": 1039.18
+  },
+  {
+   "start": 1039.93,
+   "sents": [
+    [
+     1039.93,
+     1046.287,
+     "And the split is only equal for the risk you measured, not the risk that arrives, as March 2020 showed."
+    ],
+    [
+     1046.567,
+     1049.959,
+     "Here it's theory: no allocator has been tested on this desk."
+    ]
+   ],
+   "end": 1049.959
+  },
+  {
+   "start": 1050.709,
+   "sents": [
+    [
+     1050.709,
+     1056.619,
+     "The full lesson has a live calculator and practice rounds, and Hierarchical Risk Parity comes next."
+    ],
+    [
+     1056.899,
+     1058.328,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1058.328
+  }
+ ]
+}
