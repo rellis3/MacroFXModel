@@ -1455,3 +1455,25 @@ Script `scripts/vol-term-structure/e2_bracket_sweep.py`; review grid `tables/e2_
 the spread and slippage at the moment vol jumps (often news), which the fixed per-trade cost does not model. A
 bid/ask fill check (`data/m1_bidask`) comes before opening the sealed blocks. 720 rows per instrument were looked at;
 the plateau, the 9/9 blocks on NQ and the same direction on all three are what make it more than a best-of-720.
+
+### Brief E3: fill check with real bid/ask (written 2026-12-01, waiting for the owner's go)
+
+**What.** Re-run E2's leading designs with fills from real quotes (`data/m1_bidask/{eurusd,gold,nq}_m1.parquet`,
+bid and ask OHLC per minute, read only, to 2025-03-31): a buy stop fills when the **ask** reaches the trigger, at the
+trigger or the ask open if price gapped through; a sell stop on the **bid**; the protective stop and the time exit
+leave on the bid (longs) / ask (shorts); targets need the bid (long) / ask (short) to reach them. On top, extra
+slippage of 0 / 0.5 / 1 × the median spread of that minute's instrument, applied to entries and stop exits.
+Designs: b 0.05σ and 0.10σ × target 2R / 3R / next line × gate EC top fifth (EC 1 h; EURUSD also EC 4 h), exit 4 h.
+Same first touches, same walk-forward gates, review blocks only.
+
+**Why.** The best E2 cells risk 0.1σ in total on 1-minute bars; the fixed per-trade cost does not model the spread at
+the moment vol jumps (often news). If the edge survives real quotes and a spread of slippage, the tight stops are real.
+
+**What it reports.** Mean R per trade [95%], blocks positive, against E2's mid-price number for the same design;
+the spread at fill vs the median spread; how often entries or stops fill worse than the trigger by more than one
+spread; separately for touches within 5 minutes of a scheduled release.
+
+**Outcomes.** (a) The edge survives at 1× extra slippage → record picks, then open the sealed blocks once. (b) It
+survives only at b 0.10σ → picks move to the wider bracket. (c) It disappears → the tight-stop result was a fill
+artefact; record that and look at wider brackets with a different target.
+**Type:** tool check on fills, then market finding. Cost: about 30-60 minutes.
