@@ -74,3 +74,12 @@ markets: BH q = 0.10 over the G1 p-values.
 - T4 and Σ values are built from sessions before the one they apply to; checked by recomputing one session by hand.
 
 ## Amendments
+
+- **A1 (PRE-RESULTS, 2026-12-01, before any R was seen): wording and seeds.**
+  (1) When the VWAP-based target is on the loss side at the fill, the engine sets no target for T1 (exit at the stop or
+  22:00), as in every earlier run; it does not fall back to T2 as the Menu text said. T5 uses its formula, so it
+  behaves the same way. (2) The 20 fake-line shuffles use the same seed as line-system-tick-3mkt (20261131), so the
+  fake runs match the earlier ones; the study seed 20261201 drives the bootstrap. (3) Checks done before the run:
+  R-T1 and R-T2 reproduce line-system-dynamic-vwap vwap_fix and base trade for trade on gold (1,163 each); the T4
+  value for hlH75 at one session equals the hand-computed median of earlier touches' MFE. Only trade counts,
+  target-exit shares and tick coverage were printed; no R.
