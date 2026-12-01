@@ -675,21 +675,21 @@
   {
    "slug": "institutional-market-depth-slope",
    "title": "Market depth and order-book slope, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "What sits behind the quote: how much size is resting, how fast it builds as you step away from the best price, and which side of the book is heavier.",
    "lesson": "lessons/institutional-market-depth-slope.html"
   },
   {
    "slug": "institutional-obizhaeva-wang-impact",
    "title": "Transient price impact, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why your second slice fills worse than your first: impact that heals at a finite speed, and why that makes the start and the end the cheap places to trade bigger. No maths background needed.",
    "lesson": "lessons/institutional-obizhaeva-wang-impact.html"
   },
   {
    "slug": "institutional-order-flow-imbalance",
    "title": "Order flow imbalance and the microprice, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "What a fast desk watches at the top of the book: order flow imbalance from quote updates, queue imbalance, and the microprice that leans toward the thinner side before the price moves.",
    "lesson": "lessons/institutional-order-flow-imbalance.html"
   },
@@ -703,14 +703,14 @@
   {
    "slug": "institutional-reality-check-spa",
    "title": "White's Reality Check and Hansen's SPA test, from scratch",
-   "minutes": 16,
+   "minutes": 17,
    "blurb": "Is your best backtest real, or just the luckiest of many tries? Replay history with no edge anywhere and see. No statistics background needed.",
    "lesson": "lessons/institutional-reality-check-spa.html"
   },
   {
    "slug": "institutional-roll-spread-estimator",
    "title": "Roll's spread estimator, from scratch",
-   "minutes": 16,
+   "minutes": 18,
    "blurb": "How the bid-ask bounce leaves a fingerprint in trade prices alone, how Roll turns it into a spread, and why it sometimes returns no answer at all.",
    "lesson": "lessons/institutional-roll-spread-estimator.html"
   },

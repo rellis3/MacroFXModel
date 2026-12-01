@@ -1,0 +1,1789 @@
+{
+ "slug": "institutional-reality-check-spa",
+ "hash": "5b178474",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1040.373,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.357,
+     "Say you test five versions of a trading strategy over the same sixteen periods."
+    ],
+    [
+     7.637,
+     9.856,
+     "Momentum comes out on top."
+    ]
+   ],
+   "end": 9.856
+  },
+  {
+   "start": 10.606,
+   "sents": [
+    [
+     10.606,
+     12.014,
+     "Can you trust it?"
+    ],
+    [
+     12.294,
+     15.089,
+     "That depends on a question most people skip."
+    ]
+   ],
+   "end": 15.089
+  },
+  {
+   "start": 15.839,
+   "sents": [
+    [
+     15.839,
+     19.551,
+     "How good would the best of five look if none of them had any edge at all?"
+    ]
+   ],
+   "end": 19.551
+  },
+  {
+   "start": 20.301,
+   "sents": [
+    [
+     20.301,
+     22.754,
+     "This class answers it with two tests."
+    ],
+    [
+     23.034,
+     28.623,
+     "White's Reality Check, from 2000, and Hansen's SPA test, from 2005."
+    ]
+   ],
+   "end": 28.623
+  },
+  {
+   "start": 29.923,
+   "sents": [
+    [
+     29.923,
+     33.422,
+     "You've met this problem before, in the Deflated Sharpe class."
+    ],
+    [
+     33.702,
+     37.841,
+     "The best of many tries looks good, partly because you tried many times."
+    ]
+   ],
+   "end": 37.841
+  },
+  {
+   "start": 38.591,
+   "sents": [
+    [
+     38.591,
+     41.577,
+     "Picture 50 lottery players, and one wins big."
+    ],
+    [
+     41.857,
+     44.503,
+     "The deflated Sharpe's route is a shortcut."
+    ],
+    [
+     44.783,
+     50.927,
+     "Assume winnings follow a bell curve, plug in a count and a spread, and work out how big the luckiest one should be."
+    ]
+   ],
+   "end": 50.927
+  },
+  {
+   "start": 51.677,
+   "sents": [
+    [
+     51.677,
+     55.474,
+     "White's Reality Check and Hansen's test take the direct route."
+    ],
+    [
+     55.754,
+     58.463,
+     "You still have every player's actual results."
+    ],
+    [
+     58.743,
+     63.074,
+     "So replay the draw, over and over, in a world where nobody has an edge."
+    ]
+   ],
+   "end": 63.074
+  },
+  {
+   "start": 63.824,
+   "sents": [
+    [
+     63.824,
+     67.792,
+     "Count how often the replayed winner does at least as well as the real one."
+    ],
+    [
+     68.072,
+     72.488,
+     "No bell curve is assumed, because the real data supplies its own shape."
+    ]
+   ],
+   "end": 72.488
+  },
+  {
+   "start": 73.788,
+   "sents": [
+    [
+     73.788,
+     76.476,
+     "Here's the same idea for a five year old."
+    ],
+    [
+     76.756,
+     80.127,
+     "Five kids each flip their own coin 16 times."
+    ],
+    [
+     80.407,
+     82.412,
+     "One kid gets the most heads."
+    ],
+    [
+     82.692,
+     85.103,
+     "Is that kid's coin secretly weighted?"
+    ]
+   ],
+   "end": 85.103
+  },
+  {
+   "start": 85.853,
+   "sents": [
+    [
+     85.853,
+     89.927,
+     "To check, without any coin-flipping theory, hand out five fair coins."
+    ],
+    [
+     90.207,
+     93.493,
+     "Run the same contest and write down the winning score."
+    ]
+   ],
+   "end": 93.493
+  },
+  {
+   "start": 94.243,
+   "sents": [
+    [
+     94.243,
+     97.357,
+     "Now repeat that whole contest thousands of times."
+    ],
+    [
+     97.637,
+     101.947,
+     "If fair coins often reach your real winner's score, nothing is suspicious."
+    ],
+    [
+     102.227,
+     105.555,
+     "Fair coins do that all the time when five kids compete."
+    ]
+   ],
+   "end": 105.555
+  },
+  {
+   "start": 106.305,
+   "sents": [
+    [
+     106.305,
+     108.011,
+     "That's the whole idea."
+    ],
+    [
+     108.291,
+     110.339,
+     "Don't do the maths by formula."
+    ],
+    [
+     110.619,
+     115.377,
+     "Run the fair contest for real, many times, and see how often it beats what you saw."
+    ]
+   ],
+   "end": 115.377
+  },
+  {
+   "start": 116.677,
+   "sents": [
+    [
+     116.677,
+     120.154,
+     "These tests were built for one job: trading-rule research."
+    ],
+    [
+     120.434,
+     125.127,
+     "Researchers test hundreds of rules on the same history and report the best one."
+    ]
+   ],
+   "end": 125.127
+  },
+  {
+   "start": 125.877,
+   "sents": [
+    [
+     125.877,
+     129.291,
+     "Halbert White published the Reality Check in 2000."
+    ],
+    [
+     129.571,
+     133.453,
+     "It bootstraps the whole set of rules that were tried, not just the winner."
+    ]
+   ],
+   "end": 133.453
+  },
+  {
+   "start": 134.203,
+   "sents": [
+    [
+     134.203,
+     141.627,
+     "Sullivan, Timmermann & White applied it to about 7,800 technical trading rules on a century of Dow Jones data."
+    ],
+    [
+     141.907,
+     145.342,
+     "The best rule's apparent edge did not survive out of sample."
+    ]
+   ],
+   "end": 145.342
+  },
+  {
+   "start": 146.092,
+   "sents": [
+    [
+     146.092,
+     154.071,
+     "Then Peter Hansen's SPA test, in 2005, made the check more powerful, by not letting obviously bad rules widen the bar."
+    ]
+   ],
+   "end": 154.071
+  },
+  {
+   "start": 154.821,
+   "sents": [
+    [
+     154.821,
+     163.397,
+     "Today, alongside deflated Sharpe ratios and false-discovery controls, these tests decide whether the best of many backtests is worth real capital."
+    ],
+    [
+     163.677,
+     166.151,
+     "They sit at the test stage of the pipeline."
+    ]
+   ],
+   "end": 166.151
+  },
+  {
+   "start": 167.451,
+   "sents": [
+    [
+     167.451,
+     169.883,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     170.163,
+     174.878,
+     "You have N candidate strategies: the whole sweep, every lookback, every variant."
+    ],
+    [
+     175.158,
+     178.166,
+     "Each has a return in each of the same T periods."
+    ]
+   ],
+   "end": 178.166
+  },
+  {
+   "start": 178.916,
+   "sents": [
+    [
+     178.916,
+     181.028,
+     "Start with the excess return."
+    ],
+    [
+     181.308,
+     188.113,
+     "d, for candidate k in period t, is that candidate's return minus the benchmark's return in the same period."
+    ]
+   ],
+   "end": 188.113
+  },
+  {
+   "start": 188.863,
+   "sents": [
+    [
+     188.863,
+     192.725,
+     "R k t is what candidate k really earned in period t."
+    ],
+    [
+     193.005,
+     195.714,
+     "And the benchmark is something you name up front."
+    ]
+   ],
+   "end": 195.714
+  },
+  {
+   "start": 196.464,
+   "sents": [
+    [
+     196.464,
+     199.557,
+     "Zero asks: is any candidate better than nothing?"
+    ],
+    [
+     199.837,
+     203.08,
+     "Buy-and-hold asks: better than doing nothing active?"
+    ],
+    [
+     203.36,
+     207.029,
+     "The strategy already running asks: better than what's deployed?"
+    ]
+   ],
+   "end": 207.029
+  },
+  {
+   "start": 207.779,
+   "sents": [
+    [
+     207.779,
+     210.937,
+     "Then average each candidate over its T periods."
+    ],
+    [
+     211.217,
+     215.121,
+     "That's d bar k, the candidate's own sample mean excess return."
+    ],
+    [
+     215.401,
+     217.897,
+     "In our worked panel the benchmark is zero."
+    ]
+   ],
+   "end": 217.897
+  },
+  {
+   "start": 219.197,
+   "sents": [
+    [
+     219.197,
+     223.463,
+     "White's null hypothesis, the claim the test tries to knock down, is this."
+    ],
+    [
+     223.743,
+     226.453,
+     "No candidate truly beats the benchmark."
+    ],
+    [
+     226.733,
+     230.402,
+     "Any apparent winner is just the luckiest of N noisy draws."
+    ]
+   ],
+   "end": 230.402
+  },
+  {
+   "start": 231.152,
+   "sents": [
+    [
+     231.152,
+     235.248,
+     "The test statistic is V bar: the largest of the N sample means."
+    ],
+    [
+     235.528,
+     236.979,
+     "Why the largest?"
+    ],
+    [
+     237.259,
+     239.712,
+     "Because the winner is what you would report."
+    ]
+   ],
+   "end": 239.712
+  },
+  {
+   "start": 240.462,
+   "sents": [
+    [
+     240.462,
+     245.689,
+     "And the max is taken across every candidate actually run, not just the one you reported."
+    ]
+   ],
+   "end": 245.689
+  },
+  {
+   "start": 246.439,
+   "sents": [
+    [
+     246.439,
+     257.447,
+     "In our panel, V bar is the max of 0.469, −0.006, 0.156, −0.013 and −0.163."
+    ],
+    [
+     257.727,
+     260.607,
+     "That's 0.469, from Momentum."
+    ]
+   ],
+   "end": 260.607
+  },
+  {
+   "start": 261.907,
+   "sents": [
+    [
+     261.907,
+     268.093,
+     "One strategy's mean could be judged with a textbook t-test, if its returns were independent over time."
+    ],
+    [
+     268.373,
+     272.171,
+     "So why is a textbook critical value the wrong tool for V bar?"
+    ],
+    [
+     272.451,
+     274.072,
+     "Pause and decide."
+    ]
+   ],
+   "end": 274.072,
+   "ask": {
+    "q": "Why can't a textbook normal critical value judge V̄, the best of N means?",
+    "at": 274.072,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 280.822,
+   "sents": [
+    [
+     280.822,
+     282.529,
+     "Two problems stack up."
+    ],
+    [
+     282.809,
+     288.227,
+     "First, financial returns are usually autocorrelated: each period is linked to the last."
+    ],
+    [
+     288.507,
+     293.179,
+     "So the usual square-root-of-T standard error is wrong, even for one series."
+    ]
+   ],
+   "end": 293.179
+  },
+  {
+   "start": 293.929,
+   "sents": [
+    [
+     293.929,
+     299.455,
+     "Second, and this is the new problem, V bar is a maximum across candidates that move together."
+    ],
+    [
+     299.735,
+     305.367,
+     "Variations on a theme share the same bets, like adjacent lookbacks or related entry filters."
+    ]
+   ],
+   "end": 305.367
+  },
+  {
+   "start": 306.117,
+   "sents": [
+    [
+     306.117,
+     309.893,
+     "There's no simple formula for the maximum of many linked things."
+    ],
+    [
+     310.173,
+     312.285,
+     "So White stops looking for one."
+    ],
+    [
+     312.565,
+     316.703,
+     "He bootstraps the distribution of V bar itself, from the real data."
+    ]
+   ],
+   "end": 316.703
+  },
+  {
+   "start": 318.003,
+   "sents": [
+    [
+     318.003,
+     323.678,
+     "The Bootstrapping class built the tool we need: the stationary block bootstrap of Politis and Romano."
+    ],
+    [
+     323.958,
+     327.478,
+     "It resamples history in chunks of consecutive periods."
+    ]
+   ],
+   "end": 327.478
+  },
+  {
+   "start": 328.228,
+   "sents": [
+    [
+     328.228,
+     331.599,
+     "The chunk lengths are random, with an average length called l."
+    ],
+    [
+     331.879,
+     333.393,
+     "Here l is 2."
+    ],
+    [
+     333.673,
+     336.681,
+     "Short streaks inside a chunk survive the reshuffle."
+    ],
+    [
+     336.961,
+     339.052,
+     "This replay drew 7 chunks."
+    ]
+   ],
+   "end": 339.052
+  },
+  {
+   "start": 339.802,
+   "sents": [
+    [
+     339.802,
+     341.615,
+     "White makes two changes."
+    ],
+    [
+     341.895,
+     346.567,
+     "The first: one shared path of periods, applied to all N candidates at once."
+    ]
+   ],
+   "end": 346.567
+  },
+  {
+   "start": 347.317,
+   "sents": [
+    [
+     347.317,
+     349.045,
+     "Why does that matter?"
+    ],
+    [
+     349.325,
+     355.107,
+     "If two strategies had a bad week from the same market move, that bad week stays shared in the replay."
+    ],
+    [
+     355.387,
+     358.48,
+     "It isn't scattered independently across the candidates."
+    ]
+   ],
+   "end": 358.48
+  },
+  {
+   "start": 359.78,
+   "sents": [
+    [
+     359.78,
+     362.255,
+     "The second change enforces the null."
+    ],
+    [
+     362.535,
+     366.14,
+     "Before replaying, take away each candidate's own real mean."
+    ],
+    [
+     366.42,
+     371.177,
+     "In the replay world, every candidate has exactly zero edge, by construction."
+    ]
+   ],
+   "end": 371.177
+  },
+  {
+   "start": 371.927,
+   "sents": [
+    [
+     371.927,
+     375.767,
+     "d bar star is candidate k's mean on replay number b."
+    ],
+    [
+     376.047,
+     379.375,
+     "Subtracting its real mean, d bar k, removes the edge."
+    ]
+   ],
+   "end": 379.375
+  },
+  {
+   "start": 380.125,
+   "sents": [
+    [
+     380.125,
+     385.48,
+     "Then take the largest of those N replayed means, exactly as the real statistic does."
+    ],
+    [
+     385.76,
+     388.768,
+     "That's one replay of V bar, built from pure luck."
+    ]
+   ],
+   "end": 388.768
+  },
+  {
+   "start": 389.518,
+   "sents": [
+    [
+     389.518,
+     390.99,
+     "Do it B times."
+    ],
+    [
+     391.27,
+     394.129,
+     "The lesson uses 5,000."
+    ],
+    [
+     394.409,
+     399.827,
+     "Our first three replays gave 0.31, 0.09 and 0.31."
+    ]
+   ],
+   "end": 399.827
+  },
+  {
+   "start": 401.127,
+   "sents": [
+    [
+     401.127,
+     402.322,
+     "Now count."
+    ],
+    [
+     402.602,
+     407.381,
+     "The p-value is the share of replays where luck's winner matched or beat the real winner."
+    ]
+   ],
+   "end": 407.381
+  },
+  {
+   "start": 408.131,
+   "sents": [
+    [
+     408.131,
+     412.419,
+     "The hash sign means: how many of the B replays reached the real V bar."
+    ],
+    [
+     412.699,
+     415.003,
+     "Divide by the number of replays."
+    ]
+   ],
+   "end": 415.003
+  },
+  {
+   "start": 415.753,
+   "sents": [
+    [
+     415.753,
+     418.654,
+     "The plus ones are the Davison–Hinkley correction."
+    ],
+    [
+     418.934,
+     424.246,
+     "They stop a p-value reading as exactly zero, since no finite replay can prove that."
+    ]
+   ],
+   "end": 424.246
+  },
+  {
+   "start": 424.996,
+   "sents": [
+    [
+     424.996,
+     429.967,
+     "A small p means the real best would be rare even in a world with no edge anywhere."
+    ],
+    [
+     430.247,
+     434.727,
+     "A large p means it's exactly what N noisy candidates produce anyway."
+    ]
+   ],
+   "end": 434.727
+  },
+  {
+   "start": 436.027,
+   "sents": [
+    [
+     436.027,
+     438.139,
+     "Time for the lesson's worked panel."
+    ],
+    [
+     438.419,
+     442.323,
+     "Five toy strategies, 16 periods each, benchmark zero."
+    ],
+    [
+     442.603,
+     445.355,
+     "Every number is a percent return per period."
+    ]
+   ],
+   "end": 445.355
+  },
+  {
+   "start": 446.105,
+   "sents": [
+    [
+     446.105,
+     448.43,
+     "A, Momentum, has a real edge."
+    ],
+    [
+     448.71,
+     451.057,
+     "B, D and E are ordinary noise."
+    ]
+   ],
+   "end": 451.057
+  },
+  {
+   "start": 451.807,
+   "sents": [
+    [
+     451.807,
+     453.94,
+     "And C, Carry, is noise too."
+    ],
+    [
+     454.22,
+     458.103,
+     "It just happened to have unusually small swings over this short sample."
+    ]
+   ],
+   "end": 458.103
+  },
+  {
+   "start": 458.853,
+   "sents": [
+    [
+     458.853,
+     465.167,
+     "For each one we compute the mean, and s, the standard deviation: the typical size of the wobble around that mean."
+    ],
+    [
+     465.447,
+     469.266,
+     "The Sharpe here is simply mean divided by s, not annualised."
+    ]
+   ],
+   "end": 469.266
+  },
+  {
+   "start": 470.566,
+   "sents": [
+    [
+     470.566,
+     471.846,
+     "Look at Carry."
+    ],
+    [
+     472.126,
+     477.033,
+     "Its Sharpe is 0.93, not far behind Momentum's 1.19."
+    ],
+    [
+     477.313,
+     479.105,
+     "Is Carry a winner too?"
+    ],
+    [
+     479.385,
+     481.006,
+     "Pause and decide."
+    ]
+   ],
+   "end": 481.006,
+   "ask": {
+    "q": "Carry's Sharpe (0.93) is close to Momentum's (1.19). Is Carry a real winner too?",
+    "at": 481.006,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 487.756,
+   "sents": [
+    [
+     487.756,
+     489.825,
+     "No, and this is the trap."
+    ],
+    [
+     490.105,
+     494.948,
+     "Carry's Sharpe is high only because its s came out tiny, 0.168."
+    ],
+    [
+     495.228,
+     499.025,
+     "A Sharpe rewards low wobble just as much as a real mean edge."
+    ]
+   ],
+   "end": 499.025
+  },
+  {
+   "start": 499.775,
+   "sents": [
+    [
+     499.775,
+     501.631,
+     "Look at the means instead."
+    ],
+    [
+     501.911,
+     504.301,
+     "Carry's is 0.156."
+    ],
+    [
+     504.581,
+     507.418,
+     "Momentum's is 0.469."
+    ],
+    [
+     507.698,
+     510.407,
+     "Carry's edge is barely a third the size."
+    ]
+   ],
+   "end": 510.407
+  },
+  {
+   "start": 511.157,
+   "sents": [
+    [
+     511.157,
+     514.315,
+     "A researcher scanning for the best Sharpe would notice Carry."
+    ],
+    [
+     514.595,
+     518.755,
+     "But the statistic the Reality Check tests is the mean, not the ratio."
+    ]
+   ],
+   "end": 518.755
+  },
+  {
+   "start": 520.055,
+   "sents": [
+    [
+     520.055,
+     525.239,
+     "Now run it: mean block length 2, one shared path, 5,000 replays."
+    ],
+    [
+     525.519,
+     529.849,
+     "Here's the pile of luck's best-of-five, from a world with no edge anywhere."
+    ]
+   ],
+   "end": 529.849
+  },
+  {
+   "start": 530.599,
+   "sents": [
+    [
+     530.599,
+     533.522,
+     "Most replays land well below 0.3."
+    ],
+    [
+     533.802,
+     537.023,
+     "Pure luck, five times over, usually doesn't get far."
+    ]
+   ],
+   "end": 537.023
+  },
+  {
+   "start": 537.773,
+   "sents": [
+    [
+     537.773,
+     542.296,
+     "Momentum's real mean, 0.469, sits out in the thin tail."
+    ],
+    [
+     542.576,
+     545.285,
+     "About three replays in a thousand reached it."
+    ],
+    [
+     545.565,
+     550.707,
+     "So p for White's test is about 0.003: a real edge, on this sample."
+    ]
+   ],
+   "end": 550.707
+  },
+  {
+   "start": 551.457,
+   "sents": [
+    [
+     551.457,
+     555.297,
+     "Carry's mean, 0.156, sits inside the pile."
+    ],
+    [
+     555.577,
+     558.99,
+     "Luck's best of five reached it about one replay in four."
+    ],
+    [
+     559.27,
+     561.851,
+     "p is about 0.24: noise."
+    ]
+   ],
+   "end": 561.851
+  },
+  {
+   "start": 562.601,
+   "sents": [
+    [
+     562.601,
+     565.353,
+     "Carry's tidy Sharpe did not make it a real winner."
+    ],
+    [
+     565.633,
+     569.111,
+     "An impressive Sharpe and a real edge are two different claims."
+    ]
+   ],
+   "end": 569.111
+  },
+  {
+   "start": 570.411,
+   "sents": [
+    [
+     570.411,
+     573.163,
+     "White's test is correct, but it has a weak spot."
+    ],
+    [
+     573.443,
+     577.005,
+     "Suppose you add a pile of obviously terrible strategies."
+    ],
+    [
+     577.285,
+     580.251,
+     "In the replay, each is recentred to zero edge."
+    ],
+    [
+     580.531,
+     583.389,
+     "What happens to the bar the real winner must clear?"
+    ],
+    [
+     583.669,
+     585.291,
+     "Pause and decide."
+    ]
+   ],
+   "end": 585.291,
+   "ask": {
+    "q": "Junk candidates are recentred to zero edge in White's replay. What does that do to the bar the real winner must clear?",
+    "at": 585.291,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 592.041,
+   "sents": [
+    [
+     592.041,
+     593.555,
+     "The bar rises."
+    ],
+    [
+     593.835,
+     601.025,
+     "Recentred at zero, every junk candidate gets a fresh shot at being the replay's best, even though it clearly never could have been."
+    ]
+   ],
+   "end": 601.025
+  },
+  {
+   "start": 601.775,
+   "sents": [
+    [
+     601.775,
+     605.252,
+     "More junk widens luck's pile and pushes the bar higher."
+    ],
+    [
+     605.532,
+     610.929,
+     "The test loses power to spot a real winner, just because it was tested alongside the losers."
+    ]
+   ],
+   "end": 610.929
+  },
+  {
+   "start": 611.679,
+   "sents": [
+    [
+     611.679,
+     615.711,
+     "Think of a footrace where three of ten runners tripped and walked the whole way."
+    ],
+    [
+     615.991,
+     619.063,
+     "Imagining a rerun where they might have won is silly."
+    ],
+    [
+     619.343,
+     622.586,
+     "Real evidence already says they weren't competitive."
+    ]
+   ],
+   "end": 622.586
+  },
+  {
+   "start": 623.886,
+   "sents": [
+    [
+     623.886,
+     630.286,
+     "Hansen's SPA test, Superior Predictive Ability, keeps White's whole bootstrap engine and makes two changes."
+    ],
+    [
+     630.566,
+     633.446,
+     "The first: studentise before taking the max."
+    ]
+   ],
+   "end": 633.446
+  },
+  {
+   "start": 634.196,
+   "sents": [
+    [
+     634.196,
+     640.105,
+     "Divide each candidate's mean by its own standard error: its s divided by the square root of T."
+    ],
+    [
+     640.385,
+     645.484,
+     "It's the same reasoning a Sharpe ratio uses, applied across the whole candidate set."
+    ]
+   ],
+   "end": 645.484
+  },
+  {
+   "start": 646.234,
+   "sents": [
+    [
+     646.234,
+     649.05,
+     "Our T is 16, so the square root is 4."
+    ],
+    [
+     649.33,
+     656.114,
+     "Momentum: 0.469 divided by 0.394 over 4 gives 4.75."
+    ],
+    [
+     656.394,
+     658.591,
+     "Carry gives 3.72."
+    ],
+    [
+     658.871,
+     661.773,
+     "Contrarian gives −1.30."
+    ]
+   ],
+   "end": 661.773
+  },
+  {
+   "start": 662.523,
+   "sents": [
+    [
+     662.523,
+     665.936,
+     "SPA's statistic, Z, is the largest of these."
+    ],
+    [
+     666.216,
+     669.352,
+     "Z is 4.75, Momentum again."
+    ],
+    [
+     669.632,
+     673.579,
+     "Now a quiet candidate and a wild one stand on the same footing."
+    ]
+   ],
+   "end": 673.579
+  },
+  {
+   "start": 674.879,
+   "sents": [
+    [
+     674.879,
+     677.801,
+     "The second change stops clear losers padding the null."
+    ],
+    [
+     678.081,
+     681.431,
+     "Each candidate gets its own recentring point, g k."
+    ]
+   ],
+   "end": 681.431
+  },
+  {
+   "start": 682.181,
+   "sents": [
+    [
+     682.181,
+     688.133,
+     "A contender, anything not clearly bad, gets the benefit of the doubt: recentred at zero, like White."
+    ],
+    [
+     688.413,
+     694.493,
+     "A candidate more than one of its own standard errors below zero keeps its own negative mean in the replay."
+    ]
+   ],
+   "end": 694.493
+  },
+  {
+   "start": 695.243,
+   "sents": [
+    [
+     695.243,
+     698.571,
+     "That cut-off of one is the lesson's simplified rule."
+    ],
+    [
+     698.851,
+     702.904,
+     "Hansen's paper uses a threshold that shrinks slowly as T grows."
+    ]
+   ],
+   "end": 702.904
+  },
+  {
+   "start": 703.654,
+   "sents": [
+    [
+     703.654,
+     708.795,
+     "Each replay then adds g back and divides by the standard error, before taking the max."
+    ]
+   ],
+   "end": 708.795
+  },
+  {
+   "start": 709.545,
+   "sents": [
+    [
+     709.545,
+     714.132,
+     "In our panel, only Contrarian, at −1.30, is flagged."
+    ],
+    [
+     714.412,
+     717.1,
+     "It can't drift up and pretend it might have won."
+    ],
+    [
+     717.38,
+     723.823,
+     "The result: p for SPA is about 0.0002, against about 0.003 for White."
+    ],
+    [
+     724.103,
+     726.193,
+     "Same data, more confidence."
+    ]
+   ],
+   "end": 726.193
+  },
+  {
+   "start": 726.943,
+   "sents": [
+    [
+     726.943,
+     731.53,
+     "That's why SPA is called the modern successor to White's test, not a rival."
+    ],
+    [
+     731.81,
+     736.077,
+     "It reuses the same engine and repairs one known source of lost power."
+    ]
+   ],
+   "end": 736.077
+  },
+  {
+   "start": 737.377,
+   "sents": [
+    [
+     737.377,
+     740.235,
+     "Your turn, with the lesson's first practice round."
+    ],
+    [
+     740.515,
+     742.478,
+     "T is 25 periods."
+    ],
+    [
+     742.758,
+     746.406,
+     "A has mean 0.30 and s 0.60."
+    ],
+    [
+     746.686,
+     750.462,
+     "B has mean 0.20 and s 0.25."
+    ]
+   ],
+   "end": 750.462
+  },
+  {
+   "start": 751.212,
+   "sents": [
+    [
+     751.212,
+     755.607,
+     "Which candidate does White's test start from, and which does SPA start from?"
+    ],
+    [
+     755.887,
+     757.572,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 757.572,
+   "ask": {
+    "q": "T = 25. A: mean 0.30, s 0.60. B: mean 0.20, s 0.25. Which candidate is White's V̄, and which is SPA's Z?",
+    "at": 757.572,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 764.322,
+   "sents": [
+    [
+     764.322,
+     768.674,
+     "White uses the largest mean, so V bar is 0.30, from A."
+    ]
+   ],
+   "end": 768.674
+  },
+  {
+   "start": 769.424,
+   "sents": [
+    [
+     769.424,
+     771.344,
+     "SPA divides first."
+    ],
+    [
+     771.624,
+     776.424,
+     "t for A is 0.30 over 0.12, which is 2.5."
+    ],
+    [
+     776.704,
+     781.717,
+     "t for B is 0.20 over 0.05, which is 4.0."
+    ],
+    [
+     781.997,
+     784.408,
+     "So Z is 4.0, from B."
+    ]
+   ],
+   "end": 784.408
+  },
+  {
+   "start": 785.158,
+   "sents": [
+    [
+     785.158,
+     787.611,
+     "The two tests can start from different winners."
+    ],
+    [
+     787.891,
+     791.945,
+     "A big mean and a big mean relative to its own noise are different things."
+    ]
+   ],
+   "end": 791.945
+  },
+  {
+   "start": 793.245,
+   "sents": [
+    [
+     793.245,
+     796.274,
+     "Now the ways these tests quietly get misused."
+    ],
+    [
+     796.554,
+     802.058,
+     "First, and most important: the candidate set you declare has to be the real one, junk and all."
+    ]
+   ],
+   "end": 802.058
+  },
+  {
+   "start": 802.808,
+   "sents": [
+    [
+     802.808,
+     806.243,
+     "Second, treating a small p as proof of a tradable edge."
+    ],
+    [
+     806.523,
+     810.875,
+     "Passing says the result is unlikely to be best-of-N luck on this sample."
+    ],
+    [
+     811.155,
+     815.635,
+     "It says nothing about costs, regime shifts, or data the search never touched."
+    ],
+    [
+     815.915,
+     818.837,
+     "A true out-of-sample check is still required."
+    ]
+   ],
+   "end": 818.837
+  },
+  {
+   "start": 819.587,
+   "sents": [
+    [
+     819.587,
+     822.211,
+     "Third, forgetting the benchmark is a choice."
+    ],
+    [
+     822.491,
+     825.691,
+     "Switching it can change which candidate is even the winner."
+    ]
+   ],
+   "end": 825.691
+  },
+  {
+   "start": 826.441,
+   "sents": [
+    [
+     826.441,
+     829.641,
+     "Fourth, reading not significant as definitely fake."
+    ],
+    [
+     829.921,
+     834.636,
+     "A modest real edge over 16 periods may simply not have enough data yet."
+    ],
+    [
+     834.916,
+     840.825,
+     "That's why a sound rule, this desk's included, wants at least 30 trades before reading a result either way."
+    ]
+   ],
+   "end": 840.825
+  },
+  {
+   "start": 842.125,
+   "sents": [
+    [
+     842.125,
+     844.301,
+     "Here's the lesson's review drill."
+    ],
+    [
+     844.581,
+     846.437,
+     "You swept 50 variants."
+    ],
+    [
+     846.717,
+     849.256,
+     "45 looked poor, so you dropped them."
+    ],
+    [
+     849.536,
+     853.952,
+     "A Reality Check on the five you kept gives p of 0.003."
+    ],
+    [
+     854.232,
+     856.984,
+     "A colleague wants capital behind it this week."
+    ],
+    [
+     857.264,
+     859.333,
+     "Is that p-value trustworthy?"
+    ],
+    [
+     859.613,
+     861.235,
+     "Pause and decide."
+    ]
+   ],
+   "end": 861.235,
+   "ask": {
+    "q": "50 variants run, 45 dropped, the best of the remaining 5 passes a Reality Check at p = 0.003. Trust it?",
+    "at": 861.235,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 867.985,
+   "sents": [
+    [
+     867.985,
+     868.838,
+     "No."
+    ],
+    [
+     869.118,
+     872.19,
+     "The test answered: is the best of these five real?"
+    ],
+    [
+     872.47,
+     874.518,
+     "But the search was fifty wide."
+    ],
+    [
+     874.798,
+     878.083,
+     "The replay never saw how many chances luck really had."
+    ]
+   ],
+   "end": 878.083
+  },
+  {
+   "start": 878.833,
+   "sents": [
+    [
+     878.833,
+     884.337,
+     "Rerun on all fifty, SPA ideally, since it stops the 45 weak variants padding the null."
+    ],
+    [
+     884.617,
+     887.967,
+     "Then check the survivor on data the search never touched."
+    ]
+   ],
+   "end": 887.967
+  },
+  {
+   "start": 888.717,
+   "sents": [
+    [
+     888.717,
+     892.343,
+     "And no formula can catch the dropped 45 after the fact."
+    ],
+    [
+     892.623,
+     895.887,
+     "This is a discipline problem, not a statistical one."
+    ]
+   ],
+   "end": 895.887
+  },
+  {
+   "start": 897.187,
+   "sents": [
+    [
+     897.187,
+     899.235,
+     "These are gatekeeping tools."
+    ],
+    [
+     899.515,
+     904.358,
+     "They're applied once, near the end of research, to the full honest set of everything tried."
+    ],
+    [
+     904.638,
+     907.497,
+     "They're not a routine line on every tearsheet."
+    ]
+   ],
+   "end": 907.497
+  },
+  {
+   "start": 908.247,
+   "sents": [
+    [
+     908.247,
+     915.095,
+     "A team treats 'my best variant beats the incumbent' as unverified, until it clears this test against the whole sweep."
+    ]
+   ],
+   "end": 915.095
+  },
+  {
+   "start": 915.845,
+   "sents": [
+    [
+     915.845,
+     921.455,
+     "SPA has become the default, because it recovers power without giving up anything White got right."
+    ]
+   ],
+   "end": 921.455
+  },
+  {
+   "start": 922.205,
+   "sents": [
+    [
+     922.205,
+     926.323,
+     "The inputs come from walk-forward backtests: honest return histories."
+    ],
+    [
+     926.603,
+     933.387,
+     "The survivors then go to the deflated Sharpe and multiple-testing checks, and on to sizing with the Kelly criterion."
+    ]
+   ],
+   "end": 933.387
+  },
+  {
+   "start": 934.687,
+   "sents": [
+    [
+     934.687,
+     936.393,
+     "What does this desk have?"
+    ],
+    [
+     936.673,
+     943.287,
+     "The lesson's desk box says it has a real stationary block bootstrap, in its stats core, used across several tools."
+    ],
+    [
+     943.567,
+     947.513,
+     "But every use tests one strategy or one statistic at a time."
+    ]
+   ],
+   "end": 947.513
+  },
+  {
+   "start": 948.263,
+   "sents": [
+    [
+     948.263,
+     955.858,
+     "The one best-of-N correction it describes, the volatility-reversion test over four horizons, uses a Bonferroni adjustment."
+    ],
+    [
+     956.138,
+     960.213,
+     "That's honest, but more conservative, and it isn't a bootstrap of the max."
+    ]
+   ],
+   "end": 960.213
+  },
+  {
+   "start": 960.963,
+   "sents": [
+    [
+     960.963,
+     971.117,
+     "And the desk's own self-assessment names the sharp version of this problem as unresolved: optimiser headlines picked as the best of about 600 random configs per pair."
+    ]
+   ],
+   "end": 971.117
+  },
+  {
+   "start": 971.867,
+   "sents": [
+    [
+     971.867,
+     974.897,
+     "One update: that lesson box is now out of date."
+    ],
+    [
+     975.177,
+     980.275,
+     "The validation desk has since gained a White's Reality Check, on the stationary bootstrap."
+    ],
+    [
+     980.555,
+     985.483,
+     "There's no SPA test yet, and the evidence book holds no result from it so far."
+    ]
+   ],
+   "end": 985.483
+  },
+  {
+   "start": 986.233,
+   "sents": [
+    [
+     986.233,
+     989.775,
+     "Strategy Lab runs twelve strategies through one harness."
+    ],
+    [
+     990.055,
+     994.428,
+     "That leaderboard is exactly the kind of panel these tests are built to bootstrap."
+    ]
+   ],
+   "end": 994.428
+  },
+  {
+   "start": 995.728,
+   "sents": [
+    [
+     995.728,
+     996.944,
+     "Let's recap."
+    ],
+    [
+     997.224,
+     1003.176,
+     "White's Reality Check asks whether the best of N strategies beats a benchmark, or is just luck's best."
+    ],
+    [
+     1003.456,
+     1006.272,
+     "Its statistic is the winner's mean, V bar."
+    ]
+   ],
+   "end": 1006.272
+  },
+  {
+   "start": 1007.022,
+   "sents": [
+    [
+     1007.022,
+     1013.401,
+     "Hansen's SPA test divides each candidate by its own noise, and keeps clear losers at their own mean."
+    ],
+    [
+     1013.681,
+     1015.622,
+     "Same data, more power."
+    ],
+    [
+     1015.902,
+     1020.766,
+     "In our panel, Momentum survived both, and Carry's tidy Sharpe did not make it real."
+    ]
+   ],
+   "end": 1020.766
+  },
+  {
+   "start": 1021.516,
+   "sents": [
+    [
+     1021.516,
+     1025.676,
+     "And both tests are only as honest as the candidate set you feed them."
+    ],
+    [
+     1025.956,
+     1029.668,
+     "Show them everything you tried, then still check on fresh data."
+    ]
+   ],
+   "end": 1029.668
+  },
+  {
+   "start": 1030.418,
+   "sents": [
+    [
+     1030.418,
+     1036.263,
+     "The full lesson has a live bootstrap you can run on this panel, three practice rounds and the further reading."
+    ],
+    [
+     1036.543,
+     1037.973,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1037.973
+  }
+ ]
+}

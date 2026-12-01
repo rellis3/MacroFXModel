@@ -1,0 +1,1895 @@
+{
+ "slug": "institutional-market-depth-slope",
+ "hash": "49e4ebed",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1158.291,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.691,
+     "Imagine a vending machine."
+    ],
+    [
+     4.971,
+     8.128,
+     "From the front you see the candy behind the little door."
+    ],
+    [
+     8.408,
+     13.165,
+     "It can look completely normal from the front, and still be nearly empty one row back."
+    ]
+   ],
+   "end": 13.165
+  },
+  {
+   "start": 13.915,
+   "sents": [
+    [
+     13.915,
+     17.819,
+     "A market's quote, the best bid and the best ask, is that front row."
+    ],
+    [
+     18.099,
+     20.681,
+     "This class is about what sits behind it."
+    ]
+   ],
+   "end": 20.681
+  },
+  {
+   "start": 21.431,
+   "sents": [
+    [
+     21.431,
+     23.18,
+     "Here's a second picture."
+    ],
+    [
+     23.46,
+     27.599,
+     "Two driveways after a snowstorm, cleared the same right at the front door."
+    ],
+    [
+     27.879,
+     31.484,
+     "In the first, all the snow was dumped in one pile near the door."
+    ],
+    [
+     31.764,
+     35.135,
+     "In the second, it was spread evenly down the whole driveway."
+    ]
+   ],
+   "end": 35.135
+  },
+  {
+   "start": 35.885,
+   "sents": [
+    [
+     35.885,
+     38.53,
+     "Glance only at the door and they look the same."
+    ],
+    [
+     38.81,
+     43.333,
+     "The difference shows up when you ask how the pile changes as you walk further away."
+    ],
+    [
+     43.613,
+     45.511,
+     "That is order-book slope."
+    ]
+   ],
+   "end": 45.511
+  },
+  {
+   "start": 46.261,
+   "sents": [
+    [
+     46.261,
+     51.68,
+     "A second, simpler question about the same picture: is there more snow on the left side or the right?"
+    ],
+    [
+     51.96,
+     53.752,
+     "That is depth imbalance."
+    ],
+    [
+     54.032,
+     57.125,
+     "Neither question needs a single trade to answer."
+    ]
+   ],
+   "end": 57.125
+  },
+  {
+   "start": 58.425,
+   "sents": [
+    [
+     58.425,
+     60.132,
+     "Why does this matter?"
+    ],
+    [
+     60.412,
+     65.617,
+     "Two markets can show exactly the same best bid and best ask, the same quoted spread."
+    ]
+   ],
+   "end": 65.617
+  },
+  {
+   "start": 66.367,
+   "sents": [
+    [
+     66.367,
+     71.509,
+     "Book A has a thick wall of size resting right at the best price, and almost nothing behind it."
+    ]
+   ],
+   "end": 71.509
+  },
+  {
+   "start": 72.259,
+   "sents": [
+    [
+     72.259,
+     77.507,
+     "Book B has modest size at the touch, the best price, but plenty more stacked up a few ticks back."
+    ],
+    [
+     77.787,
+     80.624,
+     "A tick is the smallest step a price can move."
+    ]
+   ],
+   "end": 80.624
+  },
+  {
+   "start": 81.374,
+   "sents": [
+    [
+     81.374,
+     84.446,
+     "For a small order they are the same place to trade."
+    ],
+    [
+     84.726,
+     87.435,
+     "For a large order they are wildly different."
+    ],
+    [
+     87.715,
+     90.062,
+     "The quoted spread can't tell them apart."
+    ],
+    [
+     90.342,
+     92.091,
+     "Depth and slope can."
+    ]
+   ],
+   "end": 92.091
+  },
+  {
+   "start": 93.391,
+   "sents": [
+    [
+     93.391,
+     98.106,
+     "On a trading floor, or in a dealer market, depth beyond the best quote was invisible."
+    ],
+    [
+     98.386,
+     100.221,
+     "You found it by trading."
+    ]
+   ],
+   "end": 100.221
+  },
+  {
+   "start": 100.971,
+   "sents": [
+    [
+     100.971,
+     105.408,
+     "Electronic order books published the whole queue, and with it a shape you could measure."
+    ],
+    [
+     105.688,
+     113.795,
+     "Toronto's CATS from 1977, the Paris Bourse's CAC system from 1986, London's SETS from 1997."
+    ]
+   ],
+   "end": 113.795
+  },
+  {
+   "start": 114.545,
+   "sents": [
+    [
+     114.545,
+     117.041,
+     "Researchers read that shape directly."
+    ],
+    [
+     117.321,
+     121.673,
+     "Biais, Hillion & Spatt studied the Paris Bourse book in 1995."
+    ],
+    [
+     121.953,
+     130.059,
+     "Næs & Skjeltorp, in 2006 on the Oslo Stock Exchange, tied order-book slope to how volume and volatility move together."
+    ]
+   ],
+   "end": 130.059
+  },
+  {
+   "start": 130.809,
+   "sents": [
+    [
+     130.809,
+     136.185,
+     "Regulators then used depth as a stress gauge, as we'll see for October 2014."
+    ],
+    [
+     136.465,
+     145.575,
+     "Today desks read depth before sizing their orders, and risk managers watch top-of-book depth in E-mini and Treasury futures as a live liquidity gauge."
+    ]
+   ],
+   "end": 145.575
+  },
+  {
+   "start": 146.875,
+   "sents": [
+    [
+     146.875,
+     150.608,
+     "The limit order books class built the book: two ladders of prices."
+    ],
+    [
+     150.888,
+     153.64,
+     "Sellers' asks on top, buyers' bids below."
+    ],
+    [
+     153.92,
+     157.376,
+     "Here is the lesson's toy book, three levels on each side."
+    ]
+   ],
+   "end": 157.376
+  },
+  {
+   "start": 158.126,
+   "sents": [
+    [
+     158.126,
+     162.158,
+     "Each level holds a size, the amount resting there, waiting to trade."
+    ],
+    [
+     162.438,
+     165.19,
+     "Levels are counted outward from the best price."
+    ],
+    [
+     165.47,
+     167.71,
+     "Level 1 is the touch itself."
+    ]
+   ],
+   "end": 167.71
+  },
+  {
+   "start": 168.46,
+   "sents": [
+    [
+     168.46,
+     174.113,
+     "We write the size at level i on the bid side as Qb(i), and on the ask side as Qa(i)."
+    ],
+    [
+     174.393,
+     179.364,
+     "The same Qb and Qa the order flow imbalance class used at the top of the book."
+    ]
+   ],
+   "end": 179.364
+  },
+  {
+   "start": 180.114,
+   "sents": [
+    [
+     180.114,
+     183.442,
+     "Level-1 depth is simply those two numbers at the touch."
+    ],
+    [
+     183.722,
+     187.114,
+     "Here, 300 on the bid and 200 on the ask."
+    ]
+   ],
+   "end": 187.114
+  },
+  {
+   "start": 188.414,
+   "sents": [
+    [
+     188.414,
+     192.467,
+     "A trader working an order bigger than the touch needs more than level 1."
+    ],
+    [
+     192.747,
+     194.603,
+     "They need a running total."
+    ]
+   ],
+   "end": 194.603
+  },
+  {
+   "start": 195.353,
+   "sents": [
+    [
+     195.353,
+     200.217,
+     "Cumulative depth, Db(n), adds up the size resting on the first n levels."
+    ],
+    [
+     200.497,
+     204.209,
+     "Level 1, plus level 2, and so on, out to level n."
+    ]
+   ],
+   "end": 204.209
+  },
+  {
+   "start": 204.959,
+   "sents": [
+    [
+     204.959,
+     213.237,
+     "For the bids: 300, then 300 plus 250 is 550, then plus 400 is 950."
+    ]
+   ],
+   "end": 213.237
+  },
+  {
+   "start": 213.987,
+   "sents": [
+    [
+     213.987,
+     218.68,
+     "For the asks: 200, then 350, then 530."
+    ]
+   ],
+   "end": 218.68
+  },
+  {
+   "start": 219.43,
+   "sents": [
+    [
+     219.43,
+     222.694,
+     "So D(n) answers a question the quote never can."
+    ],
+    [
+     222.974,
+     227.731,
+     "How much size would I have to eat through before reaching a price n ticks worse than the touch?"
+    ],
+    [
+     228.011,
+     232.897,
+     "Anyone trading more than the touch always cares about D(n) for some n above 1."
+    ]
+   ],
+   "end": 232.897
+  },
+  {
+   "start": 234.197,
+   "sents": [
+    [
+     234.197,
+     235.775,
+     "Back to the driveway."
+    ],
+    [
+     236.055,
+     240.663,
+     "Slope asks how fast the running total grows as you walk away from the touch."
+    ]
+   ],
+   "end": 240.663
+  },
+  {
+   "start": 241.413,
+   "sents": [
+    [
+     241.413,
+     244.848,
+     "The lesson follows the construction from Næs & Skjeltorp."
+    ],
+    [
+     245.128,
+     247.709,
+     "Start with one level, i, beyond the touch."
+    ],
+    [
+     247.989,
+     252.085,
+     "How much more depth has built up by level i than was already at the touch?"
+    ],
+    [
+     252.365,
+     254.691,
+     "That's D(i) minus D(1)."
+    ]
+   ],
+   "end": 254.691
+  },
+  {
+   "start": 255.441,
+   "sents": [
+    [
+     255.441,
+     259.686,
+     "Divide by i minus 1, the number of ticks between level i and the touch."
+    ],
+    [
+     259.966,
+     262.761,
+     "That gives the extra depth per tick of distance."
+    ]
+   ],
+   "end": 262.761
+  },
+  {
+   "start": 263.511,
+   "sents": [
+    [
+     263.511,
+     269.164,
+     "Then add that up for every level from 2 to n, and divide by how many there are, n minus 1."
+    ],
+    [
+     269.444,
+     271.919,
+     "It's an average of the per-tick build-up."
+    ]
+   ],
+   "end": 271.919
+  },
+  {
+   "start": 272.669,
+   "sents": [
+    [
+     272.669,
+     274.781,
+     "Each side gets its own slope."
+    ],
+    [
+     275.061,
+     282.271,
+     "In this convention a larger slope means depth builds fast: a deep book, where a large order does relatively little damage."
+    ],
+    [
+     282.551,
+     289.847,
+     "A slope near zero means almost nothing rests beyond the touch, so any size beyond level 1 has to move the price to get filled."
+    ]
+   ],
+   "end": 289.847
+  },
+  {
+   "start": 291.147,
+   "sents": [
+    [
+     291.147,
+     292.897,
+     "Let's do the bid side."
+    ],
+    [
+     293.177,
+     299.427,
+     "Level 2 adds 550 minus 300, over one tick: 250 per tick."
+    ]
+   ],
+   "end": 299.427
+  },
+  {
+   "start": 300.177,
+   "sents": [
+    [
+     300.177,
+     306.961,
+     "Level 3 adds 950 minus 300, over two ticks: 325 per tick."
+    ],
+    [
+     307.241,
+     313.748,
+     "The average of 250 and 325 is 287.5."
+    ]
+   ],
+   "end": 313.748
+  },
+  {
+   "start": 314.498,
+   "sents": [
+    [
+     314.498,
+     316.439,
+     "The ask side, the same way."
+    ],
+    [
+     316.719,
+     324.101,
+     "Level 2 adds 150 per tick, level 3 adds 330 over two, so 165."
+    ],
+    [
+     324.381,
+     327.773,
+     "The average is 157.5."
+    ]
+   ],
+   "end": 327.773
+  },
+  {
+   "start": 328.523,
+   "sents": [
+    [
+     328.523,
+     335.904,
+     "So 287.5 over 157.5 is about 1.825."
+    ],
+    [
+     336.184,
+     340.664,
+     "Bid depth builds about 1.8 times faster per tick than ask depth."
+    ],
+    [
+     340.944,
+     344.891,
+     "You can see it in the bars: the green pulls further ahead at every level."
+    ]
+   ],
+   "end": 344.891
+  },
+  {
+   "start": 346.191,
+   "sents": [
+    [
+     346.191,
+     349.839,
+     "Some practitioners skip the averaging and use a plain ratio."
+    ],
+    [
+     350.119,
+     354.065,
+     "Cumulative depth some distance out, divided by depth at the touch."
+    ]
+   ],
+   "end": 354.065
+  },
+  {
+   "start": 354.815,
+   "sents": [
+    [
+     354.815,
+     360.938,
+     "R close to 1 means almost all the size sits at the touch, a thin, front-loaded book however far you look."
+    ],
+    [
+     361.218,
+     364.098,
+     "R well above 1 means real depth further out."
+    ]
+   ],
+   "end": 364.098
+  },
+  {
+   "start": 364.848,
+   "sents": [
+    [
+     364.848,
+     371.227,
+     "On the toy book, the bid ratio is 950 over 300, about 3.167."
+    ],
+    [
+     371.507,
+     376.819,
+     "The ask ratio is 530 over 200, which is 2.65."
+    ]
+   ],
+   "end": 376.819
+  },
+  {
+   "start": 377.569,
+   "sents": [
+    [
+     377.569,
+     383.713,
+     "Same conclusion as the slope, from a much cheaper sum: the bid side grows more, relative to its own touch."
+    ],
+    [
+     383.993,
+     387.897,
+     "The two measures normally move together, but they are not the same number."
+    ]
+   ],
+   "end": 387.897
+  },
+  {
+   "start": 389.197,
+   "sents": [
+    [
+     389.197,
+     390.434,
+     "Now a trap."
+    ],
+    [
+     390.714,
+     394.341,
+     "Flip the axes, and look at the book the way a trader walking it would."
+    ],
+    [
+     394.621,
+     398.61,
+     "Plot how many ticks the price has moved against how much size you've filled."
+    ]
+   ],
+   "end": 398.61
+  },
+  {
+   "start": 399.36,
+   "sents": [
+    [
+     399.36,
+     403.093,
+     "Selling into the toy bids, the first 300 fill at the touch."
+    ],
+    [
+     403.373,
+     408.472,
+     "You reach 550 one tick away, and 950 two ticks away."
+    ]
+   ],
+   "end": 408.472
+  },
+  {
+   "start": 409.222,
+   "sents": [
+    [
+     409.222,
+     414.001,
+     "Buying from the toy asks, you reach two ticks after only 530."
+    ],
+    [
+     414.281,
+     419.038,
+     "Under this lesson's convention, does a larger slope mean a deeper book or a thinner one?"
+    ],
+    [
+     419.318,
+     423.158,
+     "And on this chart, is the thinner side the steep line or the flat one?"
+    ],
+    [
+     423.438,
+     425.059,
+     "Pause and decide."
+    ]
+   ],
+   "end": 425.059,
+   "ask": {
+    "q": "Under this lesson's convention, does a larger slope mean a deeper or thinner book? On the walk-the-book chart, is the thin side steep or flat?",
+    "at": 425.059,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 433.809,
+   "sents": [
+    [
+     433.809,
+     438.801,
+     "In the lesson's convention, depth against distance, a larger slope means a deeper book."
+    ],
+    [
+     439.081,
+     444.436,
+     "But on this chart, the thin ask side is the steep line: the price jumps fast for modest size."
+    ],
+    [
+     444.716,
+     446.743,
+     "The deep bid side is flatter."
+    ]
+   ],
+   "end": 446.743
+  },
+  {
+   "start": 447.493,
+   "sents": [
+    [
+     447.493,
+     451.503,
+     "When traders call a book steep, they nearly always mean this second sense."
+    ],
+    [
+     451.783,
+     454.493,
+     "Both uses are common, and neither is wrong."
+    ],
+    [
+     454.773,
+     460.191,
+     "So always check which way a slope figure is measured, before calling a big number good or bad."
+    ]
+   ],
+   "end": 460.191
+  },
+  {
+   "start": 460.941,
+   "sents": [
+    [
+     460.941,
+     463.16,
+     "Think of filling a pool with a hose."
+    ],
+    [
+     463.44,
+     468.304,
+     "How fast the water rises per bucket, fast meaning a small pool, is bad news."
+    ],
+    [
+     468.584,
+     473.277,
+     "How many buckets it takes to raise it an inch, many meaning a big pool, is good news."
+    ],
+    [
+     473.557,
+     476.715,
+     "The same pool, described from opposite directions."
+    ]
+   ],
+   "end": 476.715
+  },
+  {
+   "start": 478.015,
+   "sents": [
+    [
+     478.015,
+     481.343,
+     "Now the other question: which side is heavier right now?"
+    ],
+    [
+     481.623,
+     484.929,
+     "Is there more snow on the left of the driveway or the right?"
+    ]
+   ],
+   "end": 484.929
+  },
+  {
+   "start": 485.679,
+   "sents": [
+    [
+     485.679,
+     489.413,
+     "Take bid size minus ask size, and divide by the total."
+    ]
+   ],
+   "end": 489.413
+  },
+  {
+   "start": 490.163,
+   "sents": [
+    [
+     490.163,
+     494.6,
+     "Dividing by the total keeps the answer between minus 1 and plus 1."
+    ],
+    [
+     494.88,
+     500.256,
+     "Minus 1 means everything sits on the ask, plus 1 means everything sits on the bid."
+    ]
+   ],
+   "end": 500.256
+  },
+  {
+   "start": 501.006,
+   "sents": [
+    [
+     501.006,
+     503.118,
+     "If that looks familiar, it should."
+    ],
+    [
+     503.398,
+     508.881,
+     "At level 1 this is exactly the queue imbalance, QI, from the order flow imbalance class."
+    ],
+    [
+     509.161,
+     511.507,
+     "The lesson reuses that formula."
+    ],
+    [
+     511.787,
+     513.75,
+     "It doesn't invent a new one."
+    ]
+   ],
+   "end": 513.75
+  },
+  {
+   "start": 514.5,
+   "sents": [
+    [
+     514.5,
+     519.407,
+     "On the toy book: 300 minus 200 is 100, over 500."
+    ],
+    [
+     519.687,
+     523.42,
+     "That gives 0.20, a mildly bid-heavy book at the touch."
+    ]
+   ],
+   "end": 523.42
+  },
+  {
+   "start": 524.72,
+   "sents": [
+    [
+     524.72,
+     530.757,
+     "Because DI(1) is QI, the microprice from the order flow imbalance class works unchanged."
+    ],
+    [
+     531.037,
+     533.107,
+     "Here is that formula again."
+    ]
+   ],
+   "end": 533.107
+  },
+  {
+   "start": 533.857,
+   "sents": [
+    [
+     533.857,
+     537.846,
+     "M is the midpoint, halfway between the best bid and the best ask."
+    ],
+    [
+     538.126,
+     540.899,
+     "Here that's 1.100450."
+    ]
+   ],
+   "end": 540.899
+  },
+  {
+   "start": 541.649,
+   "sents": [
+    [
+     541.649,
+     545.425,
+     "S is the spread, so S over 2 is half the spread, half a pip."
+    ],
+    [
+     545.705,
+     549.737,
+     "A pip is the usual unit for a currency move, 0.0001."
+    ]
+   ],
+   "end": 549.737
+  },
+  {
+   "start": 550.487,
+   "sents": [
+    [
+     550.487,
+     552.407,
+     "Plug in our 0.20."
+    ],
+    [
+     552.687,
+     556.079,
+     "Half a pip times 0.20 is a tenth of a pip."
+    ],
+    [
+     556.359,
+     563.506,
+     "So the microprice is 1.100460, a tenth of a pip above the mid, leaning toward the thinner ask side."
+    ]
+   ],
+   "end": 563.506
+  },
+  {
+   "start": 564.256,
+   "sents": [
+    [
+     564.256,
+     566.517,
+     "Nothing new was invented here."
+    ],
+    [
+     566.797,
+     570.531,
+     "This lesson's own depth number plugs straight into the old formula."
+    ]
+   ],
+   "end": 570.531
+  },
+  {
+   "start": 571.831,
+   "sents": [
+    [
+     571.831,
+     573.985,
+     "Here is what this lesson adds."
+    ],
+    [
+     574.265,
+     580.004,
+     "If your order is bigger than the touch, swap the touch sizes for cumulative depth, out to n levels."
+    ]
+   ],
+   "end": 580.004
+  },
+  {
+   "start": 580.754,
+   "sents": [
+    [
+     580.754,
+     586.407,
+     "For three levels: 950 minus 530 is 420."
+    ],
+    [
+     586.687,
+     591.402,
+     "Over 950 plus 530, which is 1,480."
+    ],
+    [
+     591.682,
+     594.178,
+     "That gives about 0.284."
+    ]
+   ],
+   "end": 594.178
+  },
+  {
+   "start": 594.928,
+   "sents": [
+    [
+     594.928,
+     602.437,
+     "So the book looks more bid-heavy three levels deep than at the touch alone, because the bids' extra size further out outpaces the asks'."
+    ]
+   ],
+   "end": 602.437
+  },
+  {
+   "start": 603.187,
+   "sents": [
+    [
+     603.187,
+     605.982,
+     "The two agree in direction, but not in size."
+    ],
+    [
+     606.262,
+     609.91,
+     "Which n you compute over is a real choice, not an afterthought."
+    ],
+    [
+     610.19,
+     614.542,
+     "A book can be lopsided at the touch and balanced a few ticks back, or the reverse."
+    ]
+   ],
+   "end": 614.542
+  },
+  {
+   "start": 615.842,
+   "sents": [
+    [
+     615.842,
+     618.21,
+     "Try one from the lesson's self-test."
+    ],
+    [
+     618.49,
+     622.202,
+     "At the touch, the bid has 400 and the ask has 100."
+    ],
+    [
+     622.482,
+     628.157,
+     "But three levels deep, cumulative bids are 900 and cumulative asks are 1,100."
+    ]
+   ],
+   "end": 628.157
+  },
+  {
+   "start": 628.907,
+   "sents": [
+    [
+     628.907,
+     632.235,
+     "Work out DI at the touch and DI over three levels."
+    ],
+    [
+     632.515,
+     634.541,
+     "What does the disagreement mean?"
+    ],
+    [
+     634.821,
+     636.443,
+     "Pause and decide."
+    ]
+   ],
+   "end": 636.443,
+   "ask": {
+    "q": "Touch: bid 400, ask 100. Three levels: bids 900, asks 1,100. What are DI(1) and DI(3), and what does the gap mean?",
+    "at": 636.443,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 646.193,
+   "sents": [
+    [
+     646.193,
+     651.078,
+     "At the touch, 300 over 500 is 0.60, strongly bid-heavy."
+    ],
+    [
+     651.358,
+     657.566,
+     "Three levels deep, minus 200 over 2,000 is minus 0.10, mildly ask-heavy."
+    ]
+   ],
+   "end": 657.566
+  },
+  {
+   "start": 658.316,
+   "sents": [
+    [
+     658.316,
+     664.481,
+     "The buy interest is all front-loaded at the best price, while the ask side has much more resting a few ticks back."
+    ],
+    [
+     664.761,
+     670.18,
+     "Anyone trading more than the smallest size, reading only the touch, would get the heavier side wrong."
+    ]
+   ],
+   "end": 670.18
+  },
+  {
+   "start": 671.48,
+   "sents": [
+    [
+     671.48,
+     676.792,
+     "Back to the toy book: 0.20 at the touch, about 0.284 three levels deep."
+    ]
+   ],
+   "end": 676.792
+  },
+  {
+   "start": 677.542,
+   "sents": [
+    [
+     677.542,
+     682.875,
+     "Now a large seller rests 600 at the third ask level, instead of 180."
+    ],
+    [
+     683.155,
+     685.139,
+     "Nothing changes at the touch."
+    ],
+    [
+     685.419,
+     687.894,
+     "What happens to DI over three levels?"
+    ],
+    [
+     688.174,
+     689.795,
+     "Pause and decide."
+    ]
+   ],
+   "end": 689.795,
+   "ask": {
+    "q": "A seller now rests 600 at ask level 3 instead of 180. What is DI(3) now?",
+    "at": 689.795,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 697.545,
+   "sents": [
+    [
+     697.545,
+     704.777,
+     "Ask depth over three levels becomes 200 plus 150 plus 600, which is 950."
+    ],
+    [
+     705.057,
+     706.764,
+     "The same as the bids."
+    ],
+    [
+     707.044,
+     712.164,
+     "So DI(3) is 0 over 1,900, which is zero: perfectly balanced."
+    ]
+   ],
+   "end": 712.164
+  },
+  {
+   "start": 712.914,
+   "sents": [
+    [
+     712.914,
+     714.706,
+     "The touch says bid-heavy."
+    ],
+    [
+     714.986,
+     716.927,
+     "The deeper book says balanced."
+    ],
+    [
+     717.207,
+     723.586,
+     "And the ask slope jumps from 157.5 to 262.5."
+    ]
+   ],
+   "end": 723.586
+  },
+  {
+   "start": 724.886,
+   "sents": [
+    [
+     724.886,
+     727.233,
+     "Depth imbalance is a photograph."
+    ],
+    [
+     727.513,
+     731.033,
+     "Right now, is there more candy in the left jar or the right jar?"
+    ]
+   ],
+   "end": 731.033
+  },
+  {
+   "start": 731.783,
+   "sents": [
+    [
+     731.783,
+     735.089,
+     "Order flow imbalance, from the earlier class, is a flip-book."
+    ],
+    [
+     735.369,
+     739.764,
+     "Over the last few seconds, which jar has been filling and which has been emptying?"
+    ],
+    [
+     740.044,
+     744.524,
+     "It is built from the changes between book updates, so one snapshot can't give it."
+    ]
+   ],
+   "end": 744.524
+  },
+  {
+   "start": 745.274,
+   "sents": [
+    [
+     745.274,
+     748.943,
+     "Both give a number that sounds like buy pressure versus sell pressure."
+    ],
+    [
+     749.223,
+     752.018,
+     "So why can they disagree at the same instant?"
+    ],
+    [
+     752.298,
+     753.919,
+     "Pause and decide."
+    ]
+   ],
+   "end": 753.919,
+   "ask": {
+    "q": "Depth imbalance and order flow imbalance both sound like buy vs sell pressure. Why can they disagree at the same instant?",
+    "at": 753.919,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 761.669,
+   "sents": [
+    [
+     761.669,
+     763.76,
+     "One describes the current state."
+    ],
+    [
+     764.04,
+     766.408,
+     "The other describes the recent path."
+    ],
+    [
+     766.688,
+     771.765,
+     "A book can be bid-heavy right now while that bid size has been shrinking update after update."
+    ],
+    [
+     772.045,
+     773.987,
+     "Heavy, and draining fast."
+    ],
+    [
+     774.267,
+     776.4,
+     "Both readings are true at once."
+    ]
+   ],
+   "end": 776.4
+  },
+  {
+   "start": 777.7,
+   "sents": [
+    [
+     777.7,
+     779.193,
+     "One more look-alike."
+    ],
+    [
+     779.473,
+     784.231,
+     "Kyle's lambda, from its own class, also describes how much size moves price."
+    ],
+    [
+     784.511,
+     788.223,
+     "Its formula is on the board, and that class explains the parts."
+    ]
+   ],
+   "end": 788.223
+  },
+  {
+   "start": 788.973,
+   "sents": [
+    [
+     788.973,
+     797.399,
+     "But lambda is one number estimated from a history of trades: how far price has actually moved per unit of signed order flow, over some window."
+    ],
+    [
+     797.679,
+     803.29,
+     "It needs that trade history, and assumptions about informed versus noise traders to interpret it."
+    ]
+   ],
+   "end": 803.29
+  },
+  {
+   "start": 804.04,
+   "sents": [
+    [
+     804.04,
+     806.152,
+     "Slope is pure geometry."
+    ],
+    [
+     806.432,
+     811.381,
+     "One snapshot of the resting book, how fast displayed size builds away from the touch."
+    ],
+    [
+     811.661,
+     814.264,
+     "No trade history, and no estimating."
+    ]
+   ],
+   "end": 814.264
+  },
+  {
+   "start": 815.014,
+   "sents": [
+    [
+     815.014,
+     819.281,
+     "A steep drop in depth beyond the touch is consistent with a large lambda."
+    ],
+    [
+     819.561,
+     822.377,
+     "But one is observed, the other estimated."
+    ],
+    [
+     822.657,
+     826.433,
+     "They are complementary evidence, not interchangeable numbers."
+    ]
+   ],
+   "end": 826.433
+  },
+  {
+   "start": 827.733,
+   "sents": [
+    [
+     827.733,
+     832.682,
+     "A desk needs to work an order much larger than what rests at the touch on either side."
+    ]
+   ],
+   "end": 832.682
+  },
+  {
+   "start": 833.432,
+   "sents": [
+    [
+     833.432,
+     838.317,
+     "The quoted spread gives no guidance at all: both sides look identical from there."
+    ],
+    [
+     838.597,
+     841.861,
+     "Cumulative depth out to a few ticks changes the picture."
+    ]
+   ],
+   "end": 841.861
+  },
+  {
+   "start": 842.611,
+   "sents": [
+    [
+     842.611,
+     850.697,
+     "If the side it trades against shows a shallow slope, the desk knows pushing size through will move the price faster than a naive estimate suggests."
+    ],
+    [
+     850.977,
+     855.883,
+     "A reason to slice the order smaller, work it more patiently, or split it across venues."
+    ],
+    [
+     856.163,
+     859.15,
+     "The Almgren-Chriss class covers that cost side."
+    ]
+   ],
+   "end": 859.15
+  },
+  {
+   "start": 859.9,
+   "sents": [
+    [
+     859.9,
+     862.439,
+     "Depth imbalance adds a second read."
+    ],
+    [
+     862.719,
+     870.804,
+     "A book already lopsided toward the side the desk is about to trade into says it will likely compete for size with others leaning the same way."
+    ]
+   ],
+   "end": 870.804
+  },
+  {
+   "start": 872.104,
+   "sents": [
+    [
+     872.104,
+     875.261,
+     "The morning of the fifteenth of October 2014."
+    ],
+    [
+     875.541,
+     877.333,
+     "Treasuries have been rallying."
+    ],
+    [
+     877.613,
+     884.419,
+     "Looking past the best bid and offer in the ten-year futures book, the size resting within a few ticks is far below normal."
+    ],
+    [
+     884.699,
+     887.515,
+     "Cumulative depth barely grows beyond the touch."
+    ]
+   ],
+   "end": 887.515
+  },
+  {
+   "start": 888.265,
+   "sents": [
+    [
+     888.265,
+     891.059,
+     "You have a large sell order to finish before noon."
+    ],
+    [
+     891.339,
+     893.835,
+     "Send it all now as one market order?"
+    ],
+    [
+     894.115,
+     897.443,
+     "Size it like a normal day, since the spread is still one tick?"
+    ],
+    [
+     897.723,
+     900.283,
+     "Hold everything until depth recovers?"
+    ],
+    [
+     900.563,
+     903.102,
+     "Or slice it small and work it patiently?"
+    ],
+    [
+     903.382,
+     905.003,
+     "Pause and decide."
+    ]
+   ],
+   "end": 905.003,
+   "ask": {
+    "q": "A thin book, a large sell order, a noon deadline. Which way would you work it?",
+    "at": 905.003,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 913.753,
+   "sents": [
+    [
+     913.753,
+     917.487,
+     "The big market order walks level after level, each further away."
+    ],
+    [
+     917.767,
+     921.756,
+     "The normal-day slices trust the quote, which only shows the front door."
+    ],
+    [
+     922.036,
+     928.18,
+     "Holding avoids walking a thin book, but you carry the whole position and its risk, and you still have a deadline."
+    ]
+   ],
+   "end": 928.18
+  },
+  {
+   "start": 928.93,
+   "sents": [
+    [
+     928.93,
+     935.693,
+     "The lesson's answer: read depth a few levels deep, cut child orders well below what's resting there, and work them patiently."
+    ]
+   ],
+   "end": 935.693
+  },
+  {
+   "start": 936.443,
+   "sents": [
+    [
+     936.443,
+     937.659,
+     "What happened?"
+    ],
+    [
+     937.939,
+     947.475,
+     "Between about 9:33 and 9:45 in the morning, New York time, the ten-year yield fell roughly 16 basis points, then came back, with no clear news."
+    ],
+    [
+     947.755,
+     953.472,
+     "The US agencies' joint staff report documented how thin order book depth was around the move."
+    ]
+   ],
+   "end": 953.472
+  },
+  {
+   "start": 954.772,
+   "sents": [
+    [
+     954.772,
+     957.247,
+     "Four ways desks use these numbers."
+    ],
+    [
+     957.527,
+     960.257,
+     "One: a cheap, model-free liquidity gauge."
+    ],
+    [
+     960.537,
+     963.439,
+     "Unlike lambda, no historical calibration."
+    ],
+    [
+     963.719,
+     965.831,
+     "Read it straight off one snapshot."
+    ]
+   ],
+   "end": 965.831
+  },
+  {
+   "start": 966.581,
+   "sents": [
+    [
+     966.581,
+     968.863,
+     "Two: sizing the first child order."
+    ],
+    [
+     969.143,
+     974.967,
+     "A shallow slope on the side you're about to hit warns that even a modest clip will walk further down the book."
+    ]
+   ],
+   "end": 974.967
+  },
+  {
+   "start": 975.717,
+   "sents": [
+    [
+     975.717,
+     978.299,
+     "Three: a partner to order flow imbalance."
+    ],
+    [
+     978.579,
+     981.288,
+     "Flow says which way pressure has been building."
+    ],
+    [
+     981.568,
+     984.128,
+     "Depth says how the book is shaped this instant."
+    ],
+    [
+     984.408,
+     988.632,
+     "Track both and you get a flow read and a stock read of the same market."
+    ]
+   ],
+   "end": 988.632
+  },
+  {
+   "start": 989.382,
+   "sents": [
+    [
+     989.382,
+     993.009,
+     "Four: an input to an impact model, not a substitute for one."
+    ],
+    [
+     993.289,
+     995.742,
+     "Slope is seen directly in the book."
+    ],
+    [
+     996.022,
+     998.966,
+     "Lambda still has to be estimated from trades."
+    ]
+   ],
+   "end": 998.966
+  },
+  {
+   "start": 1000.266,
+   "sents": [
+    [
+     1000.266,
+     1003.039,
+     "Four ways these numbers quietly mislead."
+    ],
+    [
+     1003.319,
+     1006.157,
+     "One: displayed depth is not committed depth."
+    ],
+    [
+     1006.437,
+     1009.509,
+     "Iceberg orders show only part of their real size."
+    ],
+    [
+     1009.789,
+     1013.949,
+     "Spoofed orders are posted to be seen, then cancelled before they trade."
+    ],
+    [
+     1014.229,
+     1017.642,
+     "Every formula here takes displayed size at face value."
+    ]
+   ],
+   "end": 1017.642
+  },
+  {
+   "start": 1018.392,
+   "sents": [
+    [
+     1018.392,
+     1021.315,
+     "Two: spot currency trading has no single book."
+    ],
+    [
+     1021.595,
+     1025.392,
+     "It trades across many competing venues, each with its own book."
+    ],
+    [
+     1025.672,
+     1028.979,
+     "A reading from one venue describes that venue only."
+    ],
+    [
+     1029.259,
+     1033.291,
+     "And our own main venue, OANDA spot, doesn't show a live ladder at all."
+    ]
+   ],
+   "end": 1033.291
+  },
+  {
+   "start": 1034.041,
+   "sents": [
+    [
+     1034.041,
+     1036.942,
+     "Three: these are snapshots, not slow-moving facts."
+    ],
+    [
+     1037.222,
+     1040.358,
+     "Slope and imbalance can change within milliseconds."
+    ],
+    [
+     1040.638,
+     1044.755,
+     "Treating one reading as a forecast for minutes is a category error."
+    ]
+   ],
+   "end": 1044.755
+  },
+  {
+   "start": 1045.505,
+   "sents": [
+    [
+     1045.505,
+     1050.241,
+     "Four: check which slope convention a source uses before calling a number good or bad."
+    ],
+    [
+     1050.521,
+     1052.932,
+     "Steep can mean deep, or it can mean thin."
+    ]
+   ],
+   "end": 1052.932
+  },
+  {
+   "start": 1054.232,
+   "sents": [
+    [
+     1054.232,
+     1056.28,
+     "What has our desk tested here?"
+    ],
+    [
+     1056.56,
+     1059.397,
+     "Nothing on depth, slope or depth imbalance."
+    ],
+    [
+     1059.677,
+     1062.621,
+     "The lesson's box says no code computes them."
+    ],
+    [
+     1062.901,
+     1071.584,
+     "That's now slightly out of date: our futures order flow bars have empty slots for depth, imbalance and slope, waiting for book history that hasn't been bought."
+    ]
+   ],
+   "end": 1071.584
+  },
+  {
+   "start": 1072.334,
+   "sents": [
+    [
+     1072.334,
+     1074.169,
+     "The reason is data."
+    ],
+    [
+     1074.449,
+     1077.585,
+     "Our main currency venue has no live order book."
+    ],
+    [
+     1077.865,
+     1083.667,
+     "The nearest thing is a retail position book: a head count of traders' positions, about twenty minutes stale."
+    ],
+    [
+     1083.947,
+     1087.915,
+     "That isn't resting bid and ask size at set distances from the touch."
+    ],
+    [
+     1088.195,
+     1092.099,
+     "A script to download book history exists, but it has never been run."
+    ]
+   ],
+   "end": 1092.099
+  },
+  {
+   "start": 1092.849,
+   "sents": [
+    [
+     1092.849,
+     1095.815,
+     "The closest test we ran used trades, not the book."
+    ],
+    [
+     1096.095,
+     1102.047,
+     "Price impact per contract traded, over the last hour, on euro and yen futures and Nasdaq futures."
+    ],
+    [
+     1102.327,
+     1106.359,
+     "It did not forecast the coming range enough to use as a liquidity gate."
+    ],
+    [
+     1106.639,
+     1110.116,
+     "Our own ledger notes that says nothing about real book depth."
+    ]
+   ],
+   "end": 1110.116
+  },
+  {
+   "start": 1110.866,
+   "sents": [
+    [
+     1110.866,
+     1114.343,
+     "So this lesson's ideas are still open here, not failed."
+    ],
+    [
+     1114.623,
+     1116.501,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1116.501
+  },
+  {
+   "start": 1117.801,
+   "sents": [
+    [
+     1117.801,
+     1119.017,
+     "Let's recap."
+    ],
+    [
+     1119.297,
+     1121.494,
+     "Depth is what's resting right now."
+    ],
+    [
+     1121.774,
+     1126.809,
+     "Level 1 at the touch, and cumulative depth, D(n), the running total out to n levels."
+    ],
+    [
+     1127.089,
+     1128.753,
+     "No trades needed."
+    ]
+   ],
+   "end": 1128.753
+  },
+  {
+   "start": 1129.503,
+   "sents": [
+    [
+     1129.503,
+     1133.129,
+     "Slope is how fast that total builds per tick away from the touch."
+    ],
+    [
+     1133.409,
+     1135.372,
+     "Here larger means deeper."
+    ],
+    [
+     1135.652,
+     1139.748,
+     "But steep can mean thin to a trader walking the book, so check the axis."
+    ]
+   ],
+   "end": 1139.748
+  },
+  {
+   "start": 1140.498,
+   "sents": [
+    [
+     1140.498,
+     1143.143,
+     "Depth imbalance is which side is heavier."
+    ],
+    [
+     1143.423,
+     1146.943,
+     "At the touch it's the queue imbalance that feeds the microprice."
+    ],
+    [
+     1147.223,
+     1149.442,
+     "Deeper, it can tell a different story."
+    ]
+   ],
+   "end": 1149.442
+  },
+  {
+   "start": 1150.192,
+   "sents": [
+    [
+     1150.192,
+     1154.181,
+     "The full lesson has a live book you can edit, and three practice rounds."
+    ],
+    [
+     1154.461,
+     1155.891,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1155.891
+  }
+ ]
+}

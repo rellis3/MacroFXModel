@@ -553,6 +553,42 @@
    "md5": "7ffb382612e9d667123c25f4da6924fb",
    "timing": "fffa1542"
   },
+  "institutional-market-depth-slope": {
+   "bytes": 6963802,
+   "sha256": "9b7d042416c2f145dbd5921dfebe9fb34ddc32b4fe38526ed6dfe3bc1c82f09d",
+   "md5": "b243b31428b61c52b6ba88e572edffbc",
+   "timing": "49e4ebed"
+  },
+  "institutional-obizhaeva-wang-impact": {
+   "bytes": 6824181,
+   "sha256": "08d63d066265219007e2fa119069f0c9409ba98192071d1888375df5047258ca",
+   "md5": "76d10ecf852523672be5177c6d907ebc",
+   "timing": "5ce689e8"
+  },
+  "institutional-order-flow-imbalance": {
+   "bytes": 6928279,
+   "sha256": "de1378636f6c1eab30538855d280ae0e6653deeb15d8365f574775ed91c118ed",
+   "md5": "154d112ba2b24658c68faf37e3dc8dfc",
+   "timing": "c4b329d9"
+  },
+  "institutional-pin": {
+   "bytes": 6529538,
+   "sha256": "9bc7c336a69cf09959eee8f9d5a7041ec44835753a0dc3ad2d3480b0824d60b7",
+   "md5": "232087e628b4b0988dcb9bb4b67c56ec",
+   "timing": "9fa5a80e"
+  },
+  "institutional-reality-check-spa": {
+   "bytes": 6260032,
+   "sha256": "c7e4c03d6503d351c4655777f9c327041ae77cb01a8cce1200f2c5d0310b2fcb",
+   "md5": "a34420e6933a0738bdd9e2e3450d0752",
+   "timing": "5b178474"
+  },
+  "institutional-roll-spread-estimator": {
+   "bytes": 6319223,
+   "sha256": "5d515885ca3f6d23d5c7b372c622de6f48f18502a4e3d51bbb34504cff141f55",
+   "md5": "d0a3fd9d8df3091318aa491cde9c0b15",
+   "timing": "f3b0a6e5"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",

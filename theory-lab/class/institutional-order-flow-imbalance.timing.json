@@ -1,0 +1,1912 @@
+{
+ "slug": "institutional-order-flow-imbalance",
+ "hash": "c4b329d9",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1150.325,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.16,
+     "Picture a deli counter with two lines."
+    ],
+    [
+     5.44,
+     8.981,
+     "One line is buyers, waiting at the best price on their side."
+    ],
+    [
+     9.261,
+     11.757,
+     "The other is sellers, waiting at theirs."
+    ]
+   ],
+   "end": 11.757
+  },
+  {
+   "start": 12.507,
+   "sents": [
+    [
+     12.507,
+     18.417,
+     "One way to study the shop is a security camera: footage of people already served, judged afterwards."
+    ]
+   ],
+   "end": 18.417
+  },
+  {
+   "start": 19.167,
+   "sents": [
+    [
+     19.167,
+     23.967,
+     "The other way is to stand at the front and watch the lines themselves grow and shrink."
+    ],
+    [
+     24.247,
+     28.897,
+     "If the buyer line keeps growing while the seller line gets shorter, pressure is building."
+    ],
+    [
+     29.177,
+     31.545,
+     "You see it before anyone is served."
+    ]
+   ],
+   "end": 31.545
+  },
+  {
+   "start": 32.295,
+   "sents": [
+    [
+     32.295,
+     37.501,
+     "That second view is this lesson: the two signals a live desk watches on every update."
+    ]
+   ],
+   "end": 37.501
+  },
+  {
+   "start": 38.801,
+   "sents": [
+    [
+     38.801,
+     42.534,
+     "The limit order books class built the book: two ladders of prices."
+    ],
+    [
+     42.814,
+     45.417,
+     "Here we only need the top rung on each side."
+    ]
+   ],
+   "end": 45.417
+  },
+  {
+   "start": 46.167,
+   "sents": [
+    [
+     46.167,
+     50.135,
+     "The best ask is the lowest price a seller is waiting to accept."
+    ],
+    [
+     50.415,
+     53.956,
+     "We'll call that price Pa, and the size resting there Qa."
+    ]
+   ],
+   "end": 53.956
+  },
+  {
+   "start": 54.706,
+   "sents": [
+    [
+     54.706,
+     58.418,
+     "The best bid is the highest price a buyer is waiting to pay."
+    ],
+    [
+     58.698,
+     62.389,
+     "Its price is Pb, and the size resting there is Qb."
+    ]
+   ],
+   "end": 62.389
+  },
+  {
+   "start": 63.139,
+   "sents": [
+    [
+     63.139,
+     67.853,
+     "A pip is the usual unit for a currency move, here 0.0001."
+    ],
+    [
+     68.133,
+     70.437,
+     "Now the question for this whole lesson."
+    ],
+    [
+     70.717,
+     77.544,
+     "Given how the top of the book looks right now, and how it just changed, which way is the price likely to go in the next few ticks?"
+    ]
+   ],
+   "end": 77.544
+  },
+  {
+   "start": 78.844,
+   "sents": [
+    [
+     78.844,
+     80.849,
+     "Where do these ideas come from?"
+    ],
+    [
+     81.129,
+     85.865,
+     "Classic order flow measures were built from trades, each signed as a buy or a sell."
+    ]
+   ],
+   "end": 85.865
+  },
+  {
+   "start": 86.615,
+   "sents": [
+    [
+     86.615,
+     91.757,
+     "Most of what happens on an electronic book is quotes being added, cancelled and refilled."
+    ],
+    [
+     92.037,
+     94.917,
+     "And that activity moves price before trades do."
+    ]
+   ],
+   "end": 94.917
+  },
+  {
+   "start": 95.667,
+   "sents": [
+    [
+     95.667,
+     107.037,
+     "In 2014, Rama Cont, Arseniy Kukanov and Sasha Stoikov showed that over short intervals, price changes in US stocks are close to a straight line in the net imbalance of best-quote events."
+    ],
+    [
+     107.317,
+     109.899,
+     "The slope gets smaller when the book is deeper."
+    ]
+   ],
+   "end": 109.899
+  },
+  {
+   "start": 110.649,
+   "sents": [
+    [
+     110.649,
+     119.566,
+     "In 2018, Stoikov turned queue imbalance into a fair value estimate, the microprice, that forecasts the next midpoint better than the midpoint itself."
+    ],
+    [
+     119.846,
+     125.329,
+     "Today both are standard inputs for high-frequency market makers and execution algorithms."
+    ]
+   ],
+   "end": 125.329
+  },
+  {
+   "start": 126.629,
+   "sents": [
+    [
+     126.629,
+     131.471,
+     "The earlier lessons in this group work from trades, a record of what already happened."
+    ],
+    [
+     131.751,
+     136.082,
+     "Trade classification, which has its own class, guesses who pushed each trade."
+    ]
+   ],
+   "end": 136.082
+  },
+  {
+   "start": 136.832,
+   "sents": [
+    [
+     136.832,
+     142.656,
+     "But a trade only happens when someone crosses the spread, the gap between the best bid and the best ask."
+    ],
+    [
+     142.936,
+     146.584,
+     "So trades arrive late, after an aggressor has already acted."
+    ],
+    [
+     146.864,
+     149.147,
+     "The aggressor is the one who crossed."
+    ]
+   ],
+   "end": 149.147
+  },
+  {
+   "start": 149.897,
+   "sents": [
+    [
+     149.897,
+     154.825,
+     "Most book events aren't trades at all: an order added, cancelled, or a price improved."
+    ],
+    [
+     155.105,
+     157.387,
+     "Pressure often shows up there first."
+    ]
+   ],
+   "end": 157.387
+  },
+  {
+   "start": 158.137,
+   "sents": [
+    [
+     158.137,
+     159.801,
+     "So here's a question."
+    ],
+    [
+     160.081,
+     165.692,
+     "Trade classification and order flow imbalance both try to measure buying against selling pressure."
+    ],
+    [
+     165.972,
+     169.343,
+     "What is the basic difference in the data each one uses?"
+    ],
+    [
+     169.623,
+     171.244,
+     "Pause and decide."
+    ]
+   ],
+   "end": 171.244,
+   "ask": {
+    "q": "Trade classification and order flow imbalance both measure buying vs selling pressure. What is the difference in the data each uses?",
+    "at": 171.244,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 178.994,
+   "sents": [
+    [
+     178.994,
+     184.541,
+     "Trade classification uses executed trades, and works out afterwards who the aggressor was."
+    ],
+    [
+     184.821,
+     191.562,
+     "Order flow imbalance uses the changes in the best bid and ask, price and size, from one book update to the next."
+    ],
+    [
+     191.842,
+     197.239,
+     "That includes every update where nothing traded, so it can show pressure before any trade happens."
+    ]
+   ],
+   "end": 197.239
+  },
+  {
+   "start": 198.539,
+   "sents": [
+    [
+     198.539,
+     201.931,
+     "Order flow imbalance, or OFI, is a tug of war."
+    ],
+    [
+     202.211,
+     204.302,
+     "Don't watch the players' faces."
+    ],
+    [
+     204.582,
+     208.145,
+     "Watch which way the rope slides as people join or let go."
+    ]
+   ],
+   "end": 208.145
+  },
+  {
+   "start": 208.895,
+   "sents": [
+    [
+     208.895,
+     212.713,
+     "Each time the book updates, compare it with the update just before."
+    ],
+    [
+     212.993,
+     215.66,
+     "The bid side gets a score, called eb."
+    ],
+    [
+     215.94,
+     217.625,
+     "There are three cases."
+    ]
+   ],
+   "end": 217.625
+  },
+  {
+   "start": 218.375,
+   "sents": [
+    [
+     218.375,
+     220.637,
+     "Case one: the bid price moved up."
+    ],
+    [
+     220.917,
+     223.327,
+     "Someone will pay more than a moment ago."
+    ],
+    [
+     223.607,
+     226.935,
+     "The score is the whole new bid size, so it's positive."
+    ]
+   ],
+   "end": 226.935
+  },
+  {
+   "start": 227.685,
+   "sents": [
+    [
+     227.685,
+     231.163,
+     "Case two: the bid price stayed the same, but its size changed."
+    ],
+    [
+     231.443,
+     234.621,
+     "The score is the new size minus the old size."
+    ],
+    [
+     234.901,
+     236.885,
+     "Size added counts plus."
+    ],
+    [
+     237.165,
+     239.128,
+     "Size pulled counts minus."
+    ]
+   ],
+   "end": 239.128
+  },
+  {
+   "start": 239.878,
+   "sents": [
+    [
+     239.878,
+     242.033,
+     "Case three: the bid price dropped."
+    ],
+    [
+     242.313,
+     244.937,
+     "The old bid is gone, used up or pulled."
+    ],
+    [
+     245.217,
+     248.459,
+     "The score is minus the old size, so it's negative."
+    ]
+   ],
+   "end": 248.459
+  },
+  {
+   "start": 249.759,
+   "sents": [
+    [
+     249.759,
+     253.642,
+     "The ask side gets its own score, ea, built as a mirror image."
+    ],
+    [
+     253.922,
+     258.167,
+     "If the ask price dropped toward the buyers, the score is the new ask size."
+    ],
+    [
+     258.447,
+     262.287,
+     "If the ask price stayed put, it's the new size minus the old."
+    ],
+    [
+     262.567,
+     266.066,
+     "If the ask price rose, it's minus the old ask size."
+    ]
+   ],
+   "end": 266.066
+  },
+  {
+   "start": 266.816,
+   "sents": [
+    [
+     266.816,
+     270.805,
+     "Then one update's OFI is the bid score minus the ask score."
+    ]
+   ],
+   "end": 270.805
+  },
+  {
+   "start": 271.555,
+   "sents": [
+    [
+     271.555,
+     272.921,
+     "Here's a puzzle."
+    ],
+    [
+     273.201,
+     276.337,
+     "The ask size shrinks, and the ask price doesn't move."
+    ],
+    [
+     276.617,
+     278.707,
+     "Nothing traded against the bid."
+    ],
+    [
+     278.987,
+     282.614,
+     "Why should that count as buying pressure, a positive OFI?"
+    ],
+    [
+     282.894,
+     284.515,
+     "Pause and decide."
+    ]
+   ],
+   "end": 284.515,
+   "ask": {
+    "q": "The ask size shrinks at an unchanged price. Why is that a positive contribution to OFI?",
+    "at": 284.515,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 292.265,
+   "sents": [
+    [
+     292.265,
+     296.873,
+     "The sellers resting at that price have gone, whether a trade took them or they cancelled."
+    ],
+    [
+     297.153,
+     300.695,
+     "Less supply there means less in the way of the price moving up."
+    ],
+    [
+     300.975,
+     304.111,
+     "The ask score is new minus old, so it's negative."
+    ],
+    [
+     304.391,
+     307.825,
+     "And subtracting a negative number adds to OFI."
+    ]
+   ],
+   "end": 307.825
+  },
+  {
+   "start": 308.575,
+   "sents": [
+    [
+     308.575,
+     312.074,
+     "So a thinning ask reads as buying pressure, not as nothing."
+    ]
+   ],
+   "end": 312.074
+  },
+  {
+   "start": 313.374,
+   "sents": [
+    [
+     313.374,
+     315.273,
+     "That gives four plain rules."
+    ],
+    [
+     315.553,
+     318.731,
+     "One: the bid price goes up, or the bid size grows."
+    ],
+    [
+     319.011,
+     320.569,
+     "More buy interest."
+    ],
+    [
+     320.849,
+     321.894,
+     "Positive."
+    ]
+   ],
+   "end": 321.894
+  },
+  {
+   "start": 322.644,
+   "sents": [
+    [
+     322.644,
+     325.609,
+     "Two: the bid size shrinks, or the bid price drops."
+    ],
+    [
+     325.889,
+     328.983,
+     "Buy interest pulled or used up, and not replaced."
+    ],
+    [
+     329.263,
+     330.372,
+     "Negative."
+    ]
+   ],
+   "end": 330.372
+  },
+  {
+   "start": 331.122,
+   "sents": [
+    [
+     331.122,
+     334.194,
+     "Three: the ask size shrinks, or the ask price drops."
+    ],
+    [
+     334.474,
+     337.375,
+     "Sellers thinning out, or giving ground to buyers."
+    ],
+    [
+     337.655,
+     340.215,
+     "After the sign flip, that's positive too."
+    ]
+   ],
+   "end": 340.215
+  },
+  {
+   "start": 340.965,
+   "sents": [
+    [
+     340.965,
+     347.024,
+     "Four: add up the OFI of every update in a short window, say the last second, or the last 50 events."
+    ],
+    [
+     347.304,
+     348.947,
+     "That gives one number."
+    ],
+    [
+     349.227,
+     351.509,
+     "Positive means net buying pressure."
+    ],
+    [
+     351.789,
+     354.115,
+     "Negative means net selling pressure."
+    ]
+   ],
+   "end": 354.115
+  },
+  {
+   "start": 355.415,
+   "sents": [
+    [
+     355.415,
+     357.207,
+     "Now the second signal."
+    ],
+    [
+     357.487,
+     362.415,
+     "The usual fair price is the midpoint, halfway between the best bid and the best ask."
+    ]
+   ],
+   "end": 362.415
+  },
+  {
+   "start": 363.165,
+   "sents": [
+    [
+     363.165,
+     365.405,
+     "Take the book from our worked example."
+    ],
+    [
+     365.685,
+     371.146,
+     "The bid is 1.10040 and the ask is 1.10050."
+    ],
+    [
+     371.426,
+     374.839,
+     "So the midpoint is 1.100450."
+    ]
+   ],
+   "end": 374.839
+  },
+  {
+   "start": 375.589,
+   "sents": [
+    [
+     375.589,
+     377.616,
+     "But notice what it ignores."
+    ],
+    [
+     377.896,
+     382.653,
+     "In that book, 900 is resting on the bid and only 300 on the ask."
+    ],
+    [
+     382.933,
+     387.179,
+     "The midpoint would be exactly the same if the sizes were the other way round."
+    ],
+    [
+     387.459,
+     390.765,
+     "It looks at the two prices, never at the size behind them."
+    ]
+   ],
+   "end": 390.765
+  },
+  {
+   "start": 392.065,
+   "sents": [
+    [
+     392.065,
+     393.836,
+     "Back to the tug of war."
+    ],
+    [
+     394.116,
+     397.103,
+     "Ten people on one side of the rope, two on the other."
+    ],
+    [
+     397.383,
+     401.649,
+     "You'd bet the rope drifts toward the two-person side, where there's less holding it."
+    ]
+   ],
+   "end": 401.649
+  },
+  {
+   "start": 402.399,
+   "sents": [
+    [
+     402.399,
+     404.725,
+     "The microprice writes that bet down."
+    ],
+    [
+     405.005,
+     408.503,
+     "Weight each side's price by the size on the opposite side."
+    ]
+   ],
+   "end": 408.503
+  },
+  {
+   "start": 409.253,
+   "sents": [
+    [
+     409.253,
+     411.984,
+     "The bid price is weighted by the ask size."
+    ],
+    [
+     412.264,
+     415.016,
+     "The ask price is weighted by the bid size."
+    ],
+    [
+     415.296,
+     420.075,
+     "Then divide by the total size, so the answer is an average of the two prices."
+    ]
+   ],
+   "end": 420.075
+  },
+  {
+   "start": 420.825,
+   "sents": [
+    [
+     420.825,
+     423.662,
+     "Why the opposite side's size, and not its own?"
+    ],
+    [
+     423.942,
+     425.563,
+     "Pause and decide."
+    ]
+   ],
+   "end": 425.563,
+   "ask": {
+    "q": "Why does the microprice weight each side's price by the OPPOSITE side's resting size?",
+    "at": 425.563,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 433.313,
+   "sents": [
+    [
+     433.313,
+     438.455,
+     "Heavy size on one side is a wall that has to be worked through before the price can get there."
+    ],
+    [
+     438.735,
+     441.977,
+     "So the price is less likely to move toward the heavy side."
+    ],
+    [
+     442.257,
+     446.759,
+     "Weighting by the opposite size puts the big weight on the lighter side's price."
+    ],
+    [
+     447.039,
+     451.327,
+     "The estimate leans toward the thin side, the one that's easier to push through."
+    ]
+   ],
+   "end": 451.327
+  },
+  {
+   "start": 452.077,
+   "sents": [
+    [
+     452.077,
+     460.738,
+     "With our numbers: 1.10040 times 300, plus 1.10050 times 900, all over 1,200."
+    ],
+    [
+     461.018,
+     465.967,
+     "That's 1.100475, a quarter of a pip above the midpoint."
+    ]
+   ],
+   "end": 465.967
+  },
+  {
+   "start": 467.267,
+   "sents": [
+    [
+     467.267,
+     471.641,
+     "Underneath the microprice is a simpler number: queue imbalance, or QI."
+    ],
+    [
+     471.921,
+     475.334,
+     "It's the bid size minus the ask size, over the total."
+    ]
+   ],
+   "end": 475.334
+  },
+  {
+   "start": 476.084,
+   "sents": [
+    [
+     476.084,
+     482.719,
+     "It runs from minus one, with every unit of size on the ask, a seller-heavy book, to plus one, with everything on the bid."
+    ],
+    [
+     482.999,
+     485.537,
+     "Zero means a perfectly balanced book."
+    ]
+   ],
+   "end": 485.537
+  },
+  {
+   "start": 486.287,
+   "sents": [
+    [
+     486.287,
+     491.194,
+     "Our book: 900 minus 300, over 1,200, is 0.5."
+    ],
+    [
+     491.474,
+     494.951,
+     "The bid holds three units of size for every one on the ask."
+    ]
+   ],
+   "end": 494.951
+  },
+  {
+   "start": 496.251,
+   "sents": [
+    [
+     496.251,
+     497.873,
+     "Here's the neat part."
+    ],
+    [
+     498.153,
+     501.523,
+     "The microprice and queue imbalance aren't just related."
+    ],
+    [
+     501.803,
+     504.022,
+     "One is the other, rearranged."
+    ]
+   ],
+   "end": 504.022
+  },
+  {
+   "start": 504.772,
+   "sents": [
+    [
+     504.772,
+     508.313,
+     "Call the half spread h, half the gap between bid and ask."
+    ],
+    [
+     508.593,
+     513.159,
+     "Then the bid is the midpoint minus h, and the ask is the midpoint plus h."
+    ]
+   ],
+   "end": 513.159
+  },
+  {
+   "start": 513.909,
+   "sents": [
+    [
+     513.909,
+     516.49,
+     "Put those into the microprice formula."
+    ],
+    [
+     516.77,
+     519.053,
+     "The midpoint factors out completely."
+    ],
+    [
+     519.333,
+     525.114,
+     "What's left is h times the bid size minus the ask size, which is exactly the top of QI."
+    ]
+   ],
+   "end": 525.114
+  },
+  {
+   "start": 525.864,
+   "sents": [
+    [
+     525.864,
+     528.573,
+     "Divide through, and QI appears on its own."
+    ],
+    [
+     528.853,
+     533.333,
+     "The microprice is the midpoint, plus half the spread, times the queue imbalance."
+    ]
+   ],
+   "end": 533.333
+  },
+  {
+   "start": 534.083,
+   "sents": [
+    [
+     534.083,
+     543.598,
+     "Check it with our book: 1.100450, plus 0.00005 times 0.5, is 1.100475."
+    ],
+    [
+     543.878,
+     545.905,
+     "The same answer as before."
+    ]
+   ],
+   "end": 545.905
+  },
+  {
+   "start": 546.655,
+   "sents": [
+    [
+     546.655,
+     551.135,
+     "And for a balanced book, QI is zero, so the microprice is just the midpoint."
+    ],
+    [
+     551.415,
+     554.081,
+     "A bid-heavy book pulls it up toward the ask."
+    ]
+   ],
+   "end": 554.081
+  },
+  {
+   "start": 555.381,
+   "sents": [
+    [
+     555.381,
+     559.648,
+     "Now the worked example: four snapshots of a small, made-up currency book."
+    ],
+    [
+     559.928,
+     567.288,
+     "Snapshot one: bid 1.10040 with 400 resting, ask 1.10050 with 400."
+    ],
+    [
+     567.568,
+     568.528,
+     "Balanced."
+    ],
+    [
+     568.808,
+     572.456,
+     "QI is zero, and the microprice sits right on the midpoint."
+    ]
+   ],
+   "end": 572.456
+  },
+  {
+   "start": 573.206,
+   "sents": [
+    [
+     573.206,
+     574.593,
+     "Snapshot two."
+    ],
+    [
+     574.873,
+     579.118,
+     "Neither price moves, but the bid grows from 400 to 600."
+    ],
+    [
+     579.398,
+     583.11,
+     "The bid score is plus 200, and the ask score is zero."
+    ],
+    [
+     583.39,
+     585.737,
+     "So OFI is plus 200."
+    ]
+   ],
+   "end": 585.737
+  },
+  {
+   "start": 586.487,
+   "sents": [
+    [
+     586.487,
+     592.887,
+     "QI rises to 0.2, and the microprice edges up to 1.100460."
+    ],
+    [
+     593.167,
+     595.3,
+     "The midpoint hasn't moved at all."
+    ]
+   ],
+   "end": 595.3
+  },
+  {
+   "start": 596.05,
+   "sents": [
+    [
+     596.05,
+     597.479,
+     "Snapshot three."
+    ],
+    [
+     597.759,
+     600.106,
+     "The bid keeps growing, to 900."
+    ],
+    [
+     600.386,
+     603.799,
+     "And now the ask thins, from 400 to 300."
+    ],
+    [
+     604.079,
+     608.517,
+     "The bid score is plus 300, and the ask score is minus 100."
+    ],
+    [
+     608.797,
+     613.319,
+     "So OFI is 300 minus minus 100: plus 400."
+    ]
+   ],
+   "end": 613.319
+  },
+  {
+   "start": 614.069,
+   "sents": [
+    [
+     614.069,
+     616.395,
+     "QI is now 0.5."
+    ],
+    [
+     616.675,
+     623.779,
+     "The microprice has pulled to 1.100475, a quarter pip above a midpoint that still hasn't budged."
+    ]
+   ],
+   "end": 623.779
+  },
+  {
+   "start": 625.079,
+   "sents": [
+    [
+     625.079,
+     626.7,
+     "Here's where we are."
+    ],
+    [
+     626.98,
+     630.991,
+     "Two straight updates of buying pressure, and a book three to one on the bid."
+    ],
+    [
+     631.271,
+     632.999,
+     "So what happens next?"
+    ],
+    [
+     633.279,
+     635.732,
+     "Will the next price move be up, or down?"
+    ],
+    [
+     636.012,
+     637.633,
+     "Pause and decide."
+    ]
+   ],
+   "end": 637.633,
+   "ask": {
+    "q": "The bid built from 400 to 900 and the ask thinned to 300, with no price change. Which way is the next price move?",
+    "at": 637.633,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 644.383,
+   "sents": [
+    [
+     644.383,
+     645.109,
+     "Up."
+    ],
+    [
+     645.389,
+     648.183,
+     "At snapshot four, both prices tick up a pip."
+    ],
+    [
+     648.463,
+     657.359,
+     "The new best bid is 1.10050 with 500, and the new best ask is 1.10060 with 350."
+    ]
+   ],
+   "end": 657.359
+  },
+  {
+   "start": 658.109,
+   "sents": [
+    [
+     658.109,
+     661.395,
+     "Both sides moved price, so we use the price cases."
+    ],
+    [
+     661.675,
+     665.301,
+     "The bid improved, so its score is the new size, 500."
+    ],
+    [
+     665.581,
+     669.891,
+     "The ask rose, so its score is minus the old size, minus 300."
+    ]
+   ],
+   "end": 669.891
+  },
+  {
+   "start": 670.641,
+   "sents": [
+    [
+     670.641,
+     676.465,
+     "OFI is 500 minus minus 300: plus 800, the biggest reading yet."
+    ],
+    [
+     676.745,
+     682.377,
+     "QI is 0.18, and the microprice is 1.100559."
+    ],
+    [
+     682.657,
+     685.281,
+     "The price moved the way the book had been leaning."
+    ]
+   ],
+   "end": 685.281
+  },
+  {
+   "start": 686.031,
+   "sents": [
+    [
+     686.031,
+     691.001,
+     "Add up the window: 200, plus 400, plus 800, is 1,400."
+    ],
+    [
+     691.281,
+     695.036,
+     "One number, built only from book updates, with no trades at all."
+    ],
+    [
+     695.316,
+     699.327,
+     "It's a hand-built picture of how it works, not a live market run."
+    ]
+   ],
+   "end": 699.327
+  },
+  {
+   "start": 700.627,
+   "sents": [
+    [
+     700.627,
+     702.44,
+     "Try one in your head."
+    ],
+    [
+     702.72,
+     704.171,
+     "Same prices."
+    ],
+    [
+     704.451,
+     711.363,
+     "With 900 on the bid and 300 on the ask, the microprice was 1.100475."
+    ],
+    [
+     711.643,
+     715.419,
+     "Now swap them: 300 on the bid, 900 on the ask."
+    ],
+    [
+     715.699,
+     717.427,
+     "What's the microprice?"
+    ],
+    [
+     717.707,
+     719.392,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 719.392,
+   "ask": {
+    "q": "Bid 1.10040 with 300, ask 1.10050 with 900. What is the microprice?",
+    "at": 719.392,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 727.142,
+   "sents": [
+    [
+     727.142,
+     732.731,
+     "QI is 300 minus 900, over 1,200: minus 0.5."
+    ],
+    [
+     733.011,
+     743.017,
+     "So the microprice is 1.100450 minus 0.00005 times 0.5, which is 1.100425."
+    ],
+    [
+     743.297,
+     748.011,
+     "A quarter pip below the midpoint, leaning toward the bid, which is now the thin side."
+    ]
+   ],
+   "end": 748.011
+  },
+  {
+   "start": 748.761,
+   "sents": [
+    [
+     748.761,
+     751.727,
+     "Set both sizes equal, and QI is zero."
+    ],
+    [
+     752.007,
+     754.631,
+     "The microprice snaps back onto the midpoint."
+    ]
+   ],
+   "end": 754.631
+  },
+  {
+   "start": 755.381,
+   "sents": [
+    [
+     755.381,
+     756.511,
+     "One more."
+    ],
+    [
+     756.791,
+     764.557,
+     "A book has a midpoint of 1.2050, a spread of 0.0004, and a QI of minus 0.4."
+    ],
+    [
+     764.837,
+     768.165,
+     "What's the microprice, and which side does it lean toward?"
+    ],
+    [
+     768.445,
+     770.066,
+     "Pause and decide."
+    ]
+   ],
+   "end": 770.066,
+   "ask": {
+    "q": "Midpoint 1.2050, spread 0.0004, QI = −0.4. What is the microprice, and which way does it lean?",
+    "at": 770.066,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 777.816,
+   "sents": [
+    [
+     777.816,
+     780.696,
+     "Half the spread is 0.0002."
+    ],
+    [
+     780.976,
+     785.456,
+     "Times minus 0.4, that's minus 0.00008."
+    ],
+    [
+     785.736,
+     789.917,
+     "So the microprice is 1.20492, below the midpoint."
+    ],
+    [
+     790.197,
+     795.168,
+     "A negative QI means more size on the ask, so it leans down, toward the lighter bid."
+    ]
+   ],
+   "end": 795.168
+  },
+  {
+   "start": 796.468,
+   "sents": [
+    [
+     796.468,
+     798.217,
+     "Where does this get used?"
+    ],
+    [
+     798.497,
+     800.652,
+     "Picture a market-making desk."
+    ],
+    [
+     800.932,
+     807.055,
+     "It quotes both a bid and an ask in a currency pair all day, and re-marks them every time the book updates."
+    ]
+   ],
+   "end": 807.055
+  },
+  {
+   "start": 807.805,
+   "sents": [
+    [
+     807.805,
+     813.479,
+     "Marking quotes off the plain midpoint assumes the book is always balanced, which is almost never true."
+    ],
+    [
+     813.759,
+     816.255,
+     "So with our tilted book, what should it do?"
+    ]
+   ],
+   "end": 816.255
+  },
+  {
+   "start": 817.005,
+   "sents": [
+    [
+     817.005,
+     819.267,
+     "Doing nothing is the bad choice."
+    ],
+    [
+     819.547,
+     824.795,
+     "The stale offer on the thin ask is the one an informed buyer lifts, just before the move."
+    ]
+   ],
+   "end": 824.795
+  },
+  {
+   "start": 825.545,
+   "sents": [
+    [
+     825.545,
+     829.811,
+     "Pulling the offer is safe, but the desk stops making a two-sided market."
+    ],
+    [
+     830.091,
+     837.537,
+     "Skewing far up for an hour misreads the signal: it speaks to the next few ticks, and the 900 could vanish an instant later."
+    ]
+   ],
+   "end": 837.537
+  },
+  {
+   "start": 838.287,
+   "sents": [
+    [
+     838.287,
+     845.113,
+     "The lesson's answer: re-centre both quotes on the microprice, leaning them up a little, and keep updating on every book event."
+    ],
+    [
+     845.393,
+     847.719,
+     "OFI is the early warning."
+    ],
+    [
+     847.999,
+     851.604,
+     "The microprice is the reference price the desk quotes around."
+    ]
+   ],
+   "end": 851.604
+  },
+  {
+   "start": 852.904,
+   "sents": [
+    [
+     852.904,
+     855.421,
+     "Four ways desks use these signals."
+    ],
+    [
+     855.701,
+     861.44,
+     "One: as short-horizon features, feeding models that look a fraction of a second to a few seconds ahead."
+    ]
+   ],
+   "end": 861.44
+  },
+  {
+   "start": 862.19,
+   "sents": [
+    [
+     862.19,
+     864.366,
+     "Two: as a truer reference price."
+    ],
+    [
+     864.646,
+     872.39,
+     "Desks marking profit and loss, or judging whether a resting order is at a good price, often use the microprice instead of the midpoint."
+    ]
+   ],
+   "end": 872.39
+  },
+  {
+   "start": 873.14,
+   "sents": [
+    [
+     873.14,
+     875.252,
+     "Three: timing aggressive orders."
+    ],
+    [
+     875.532,
+     880.695,
+     "An execution algorithm can cross the spread when the imbalance already favours its side."
+    ],
+    [
+     880.975,
+     883.599,
+     "That's cheaper than crossing into resistance."
+    ]
+   ],
+   "end": 883.599
+  },
+  {
+   "start": 884.349,
+   "sents": [
+    [
+     884.349,
+     886.994,
+     "Four: a live partner to the slower tools."
+    ],
+    [
+     887.274,
+     891.967,
+     "PIN and Glosten-Milgrom estimate from history how much trading is informed."
+    ],
+    [
+     892.247,
+     897.965,
+     "OFI and the microprice are what the desk watches tick by tick while those sit in the background."
+    ]
+   ],
+   "end": 897.965
+  },
+  {
+   "start": 899.265,
+   "sents": [
+    [
+     899.265,
+     902.102,
+     "Four ways these signals quietly mislead."
+    ],
+    [
+     902.382,
+     905.369,
+     "One: treating displayed size as committed size."
+    ],
+    [
+     905.649,
+     908.635,
+     "Size can be cancelled an instant after you see it."
+    ],
+    [
+     908.915,
+     913.865,
+     "Spoofing, posting size you never mean to trade, fakes a QI reading on purpose."
+    ]
+   ],
+   "end": 913.865
+  },
+  {
+   "start": 914.615,
+   "sents": [
+    [
+     914.615,
+     917.367,
+     "Two: reading OFI's sign as who is right."
+    ],
+    [
+     917.647,
+     921.38,
+     "Strong positive OFI says buying pressure is building."
+    ],
+    [
+     921.66,
+     927.185,
+     "It doesn't say whether that's new information, or just a big uninformed order working through the book."
+    ]
+   ],
+   "end": 927.185
+  },
+  {
+   "start": 927.935,
+   "sents": [
+    [
+     927.935,
+     929.898,
+     "Three: stretching the horizon."
+    ],
+    [
+     930.178,
+     933.314,
+     "Both signals are built for the next few updates or ticks."
+    ],
+    [
+     933.594,
+     938.138,
+     "Treating one reading as a forecast for minutes or hours is a category error."
+    ],
+    [
+     938.418,
+     941.682,
+     "The queue can refill or reverse within the same second."
+    ]
+   ],
+   "end": 941.682
+  },
+  {
+   "start": 942.432,
+   "sents": [
+    [
+     942.432,
+     944.864,
+     "Four: looking only at the top of the book."
+    ],
+    [
+     945.144,
+     949.283,
+     "A book can be thin at the touch, with plenty of size one or two levels back."
+    ],
+    [
+     949.563,
+     953.189,
+     "Desks that need that extend both ideas to several levels."
+    ]
+   ],
+   "end": 953.189
+  },
+  {
+   "start": 954.489,
+   "sents": [
+    [
+     954.489,
+     958.884,
+     "This is the last lesson in its group, so here is how the five fit together."
+    ],
+    [
+     959.164,
+     964.113,
+     "One: trade classification signs each past trade as buyer or seller initiated."
+    ]
+   ],
+   "end": 964.113
+  },
+  {
+   "start": 964.863,
+   "sents": [
+    [
+     964.863,
+     969.77,
+     "Two and three: Roll and Glosten-Milgrom explain and estimate why a spread exists at all."
+    ],
+    [
+     970.05,
+     973.613,
+     "Four: PIN estimates how much of a day's trading is informed."
+    ]
+   ],
+   "end": 973.613
+  },
+  {
+   "start": 974.363,
+   "sents": [
+    [
+     974.363,
+     978.053,
+     "Five, this lesson, asks the live version of the same question."
+    ],
+    [
+     978.333,
+     982.131,
+     "What do the book's own updates say about pressure and fair value, right now?"
+    ]
+   ],
+   "end": 982.131
+  },
+  {
+   "start": 982.881,
+   "sents": [
+    [
+     982.881,
+     984.865,
+     "So these don't replace PIN."
+    ],
+    [
+     985.145,
+     989.945,
+     "A high PIN reading is background that might make a desk trade more carefully overall."
+    ],
+    [
+     990.225,
+     995.814,
+     "OFI and the microprice are what that same desk watches, update by update, while it trades."
+    ],
+    [
+     996.094,
+     998.419,
+     "Different timescales, different questions."
+    ]
+   ],
+   "end": 998.419
+  },
+  {
+   "start": 999.719,
+   "sents": [
+    [
+     999.719,
+     1001.746,
+     "What has our own desk tested?"
+    ],
+    [
+     1002.026,
+     1009.13,
+     "The lesson's box says no order flow imbalance code exists here, and the nearest thing is a cost estimate for order book data."
+    ],
+    [
+     1009.41,
+     1011.949,
+     "That box is now partly out of date."
+    ]
+   ],
+   "end": 1011.949
+  },
+  {
+   "start": 1012.699,
+   "sents": [
+    [
+     1012.699,
+     1018.501,
+     "The desk has since pulled futures trade data, with the exchange's flag for which side was the aggressor."
+    ],
+    [
+     1018.781,
+     1024.349,
+     "Its order flow bars even have a slot for OFI, still empty until book data is bought."
+    ],
+    [
+     1024.629,
+     1028.747,
+     "The main spot currency venue, OANDA, still has no order book at all."
+    ]
+   ],
+   "end": 1028.747
+  },
+  {
+   "start": 1029.497,
+   "sents": [
+    [
+     1029.497,
+     1031.801,
+     "So trade-based flow was tested."
+    ],
+    [
+     1032.081,
+     1036.945,
+     "Does buy and sell imbalance in a five minute bar predict the next five or fifteen minutes?"
+    ],
+    [
+     1037.225,
+     1039.742,
+     "On Nasdaq futures, nothing found."
+    ],
+    [
+     1040.022,
+     1044.417,
+     "On euro and yen futures, signed by the exchange flag, nothing found."
+    ],
+    [
+     1044.697,
+     1047.534,
+     "The tests were big enough to see a useful effect."
+    ]
+   ],
+   "end": 1047.534
+  },
+  {
+   "start": 1048.284,
+   "sents": [
+    [
+     1048.284,
+     1054.044,
+     "Heavy aggressive volume against a bar's close, the footprint absorption idea, wasn't shown as an edge."
+    ],
+    [
+     1054.324,
+     1059.444,
+     "Both versions of the trade lost about 0.3 R, where R is the amount risked."
+    ]
+   ],
+   "end": 1059.444
+  },
+  {
+   "start": 1060.194,
+   "sents": [
+    [
+     1060.194,
+     1061.943,
+     "One small positive."
+    ],
+    [
+     1062.223,
+     1068.431,
+     "Flow over the last hour helped forecast the next hour's range, how far price travels, not its direction."
+    ],
+    [
+     1068.711,
+     1071.399,
+     "But only by about 0.2%."
+    ],
+    [
+     1071.679,
+     1074.111,
+     "Real, and too small to be worth using."
+    ]
+   ],
+   "end": 1074.111
+  },
+  {
+   "start": 1075.411,
+   "sents": [
+    [
+     1075.411,
+     1079.529,
+     "And this lesson's own two signals, book OFI and the microprice?"
+    ],
+    [
+     1079.809,
+     1081.878,
+     "Neither has been tested here."
+    ],
+    [
+     1082.158,
+     1087.363,
+     "Both need order book history: every best bid and ask, price and size, update by update."
+    ]
+   ],
+   "end": 1087.363
+  },
+  {
+   "start": 1088.113,
+   "sents": [
+    [
+     1088.113,
+     1089.799,
+     "Careful with the words."
+    ],
+    [
+     1090.079,
+     1095.135,
+     "Trade imbalance, from executed trades, is not order flow imbalance, from the book's quotes."
+    ],
+    [
+     1095.415,
+     1097.655,
+     "Only the first has been tested."
+    ]
+   ],
+   "end": 1097.655
+  },
+  {
+   "start": 1098.405,
+   "sents": [
+    [
+     1098.405,
+     1101.391,
+     "And the trade tests looked five to fifteen minutes ahead."
+    ],
+    [
+     1101.671,
+     1104.445,
+     "The lesson's signals speak to the next few ticks."
+    ],
+    [
+     1104.725,
+     1107.605,
+     "So those nulls don't say the book version fails."
+    ],
+    [
+     1107.885,
+     1109.442,
+     "It is still open."
+    ]
+   ],
+   "end": 1109.442
+  },
+  {
+   "start": 1110.742,
+   "sents": [
+    [
+     1110.742,
+     1111.958,
+     "Let's recap."
+    ],
+    [
+     1112.238,
+     1115.779,
+     "Order flow imbalance is built from book updates, not trades."
+    ],
+    [
+     1116.059,
+     1122.993,
+     "Each side scores whether its price improved, held with a size change, or fell, with mirrored signs, summed over a short window."
+    ]
+   ],
+   "end": 1122.993
+  },
+  {
+   "start": 1123.743,
+   "sents": [
+    [
+     1123.743,
+     1127.327,
+     "The microprice weights each price by the opposite side's size."
+    ],
+    [
+     1127.607,
+     1133.409,
+     "It's the midpoint plus half the spread times queue imbalance, so it leans toward the lighter, easier side."
+    ]
+   ],
+   "end": 1133.409
+  },
+  {
+   "start": 1134.159,
+   "sents": [
+    [
+     1134.159,
+     1141.477,
+     "Both live on displayed size that can vanish an instant later, and both speak only to the next few ticks, at the top of the book."
+    ]
+   ],
+   "end": 1141.477
+  },
+  {
+   "start": 1142.227,
+   "sents": [
+    [
+     1142.227,
+     1146.216,
+     "The full lesson has a live book you can edit, and three practice rounds."
+    ],
+    [
+     1146.496,
+     1147.925,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1147.925
+  }
+ ]
+}

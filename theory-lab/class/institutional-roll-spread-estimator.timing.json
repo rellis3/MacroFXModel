@@ -1,0 +1,1934 @@
+{
+ "slug": "institutional-roll-spread-estimator",
+ "hash": "f3b0a6e5",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1061.211,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.291,
+     "Imagine you're handed years of trade prices for a thin market."
+    ],
+    [
+     6.571,
+     10.645,
+     "Each record says only two things: when a trade happened, and the price."
+    ],
+    [
+     10.925,
+     13.379,
+     "No bid, no ask, no order book."
+    ]
+   ],
+   "end": 13.379
+  },
+  {
+   "start": 14.129,
+   "sents": [
+    [
+     14.129,
+     16.795,
+     "But your backtest still has to pay the spread."
+    ],
+    [
+     17.075,
+     21.086,
+     "That's the gap between the price a buyer pays and the price a seller gets."
+    ],
+    [
+     21.366,
+     24.353,
+     "With no quotes, how could you know how big it was?"
+    ]
+   ],
+   "end": 24.353
+  },
+  {
+   "start": 25.103,
+   "sents": [
+    [
+     25.103,
+     28.857,
+     "In 1984, Richard Roll showed that you can."
+    ],
+    [
+     29.137,
+     32.572,
+     "The spread leaves a fingerprint in the trade prices themselves."
+    ],
+    [
+     32.852,
+     35.561,
+     "This class is about reading that fingerprint."
+    ]
+   ],
+   "end": 35.561
+  },
+  {
+   "start": 36.861,
+   "sents": [
+    [
+     36.861,
+     40.403,
+     "For most of market history, a tape like that is all there is."
+    ],
+    [
+     40.683,
+     43.456,
+     "Decades of daily closing prices exist."
+    ],
+    [
+     43.736,
+     50.179,
+     "But intraday quote data for US stocks, called TAQ, only begins in 1993."
+    ],
+    [
+     50.459,
+     54.064,
+     "And many over-the-counter markets never published quotes at all."
+    ]
+   ],
+   "end": 54.064
+  },
+  {
+   "start": 54.814,
+   "sents": [
+    [
+     54.814,
+     60.062,
+     "Roll's 1984 paper backed the spread out of trade prices alone."
+    ],
+    [
+     60.342,
+     66.763,
+     "Hasbrouck, in 2009, made it far more usable, with a Bayesian version that works on daily data."
+    ]
+   ],
+   "end": 66.763
+  },
+  {
+   "start": 67.513,
+   "sents": [
+    [
+     67.513,
+     73.679,
+     "Bao, Pan and Wang, in 2011, used the same idea to measure how illiquid corporate bonds are."
+    ],
+    [
+     73.959,
+     79.612,
+     "And Corwin and Schultz, in 2012, offered a different route, using each day's high and low."
+    ],
+    [
+     79.892,
+     81.812,
+     "We'll meet them near the end."
+    ]
+   ],
+   "end": 81.812
+  },
+  {
+   "start": 82.562,
+   "sents": [
+    [
+     82.562,
+     88.727,
+     "Today, a Roll-type estimate is a first-pass cost for long backtests, and for markets without clean quotes."
+    ],
+    [
+     89.007,
+     92.207,
+     "It's also a standard liquidity control in research."
+    ]
+   ],
+   "end": 92.207
+  },
+  {
+   "start": 93.507,
+   "sents": [
+    [
+     93.507,
+     95.534,
+     "Start with an everyday picture."
+    ],
+    [
+     95.814,
+     99.014,
+     "A see-saw, perfectly balanced, that never tips over."
+    ],
+    [
+     99.294,
+     102.217,
+     "That's the true price: calm, and not moving at all."
+    ]
+   ],
+   "end": 102.217
+  },
+  {
+   "start": 102.967,
+   "sents": [
+    [
+     102.967,
+     105.505,
+     "Now someone taps one end, then the other."
+    ],
+    [
+     105.785,
+     108.473,
+     "A buyer who crosses the gap pays the ask."
+    ],
+    [
+     108.753,
+     111.015,
+     "A seller who crosses gets the bid."
+    ]
+   ],
+   "end": 111.015
+  },
+  {
+   "start": 111.765,
+   "sents": [
+    [
+     111.765,
+     114.687,
+     "Suppose the trades go ask, bid, ask, bid."
+    ],
+    [
+     114.967,
+     119.682,
+     "Look only at the printed prices, and the price seems to fall, rise, fall, rise."
+    ],
+    [
+     119.962,
+     122.415,
+     "It looks just like real volatility."
+    ],
+    [
+     122.695,
+     125.106,
+     "But the true value never moved a cent."
+    ]
+   ],
+   "end": 125.106
+  },
+  {
+   "start": 125.856,
+   "sents": [
+    [
+     125.856,
+     127.627,
+     "That's the bid-ask bounce."
+    ],
+    [
+     127.907,
+     132.131,
+     "Noise put into the prices only by which side each trade happened to hit."
+    ]
+   ],
+   "end": 132.131
+  },
+  {
+   "start": 133.431,
+   "sents": [
+    [
+     133.431,
+     136.439,
+     "Roll's insight is that this noise has a structure."
+    ],
+    [
+     136.719,
+     140.089,
+     "And the structure depends on just one unknown: the spread."
+    ]
+   ],
+   "end": 140.089
+  },
+  {
+   "start": 140.839,
+   "sents": [
+    [
+     140.839,
+     142.717,
+     "Call the printed price P."
+    ],
+    [
+     142.997,
+     145.621,
+     "That's the only thing that's ever recorded."
+    ],
+    [
+     145.901,
+     148.802,
+     "The true price, m, is never printed anywhere."
+    ]
+   ],
+   "end": 148.802
+  },
+  {
+   "start": 149.552,
+   "sents": [
+    [
+     149.552,
+     152.773,
+     "A trade at the ask sits half a spread above the true price."
+    ],
+    [
+     153.053,
+     155.72,
+     "A trade at the bid sits half a spread below."
+    ],
+    [
+     156.0,
+     158.475,
+     "So we add half the spread, s over two."
+    ]
+   ],
+   "end": 158.475
+  },
+  {
+   "start": 159.225,
+   "sents": [
+    [
+     159.225,
+     161.465,
+     "Times q, the side of the trade."
+    ],
+    [
+     161.745,
+     165.265,
+     "Plus one when it hits the ask, minus one when it hits the bid."
+    ]
+   ],
+   "end": 165.265
+  },
+  {
+   "start": 166.015,
+   "sents": [
+    [
+     166.015,
+     170.281,
+     "So every print is the true price, nudged up or down by half a spread."
+    ],
+    [
+     170.561,
+     173.271,
+     "The spread s is the number we want to find."
+    ]
+   ],
+   "end": 173.271
+  },
+  {
+   "start": 174.571,
+   "sents": [
+    [
+     174.571,
+     176.896,
+     "The model rests on two assumptions."
+    ],
+    [
+     177.176,
+     179.821,
+     "First, the true price is a random walk."
+    ],
+    [
+     180.101,
+     184.283,
+     "Its changes have no memory: one change tells you nothing about the next."
+    ],
+    [
+     184.563,
+     187.443,
+     "It's the random walk from the stationarity class."
+    ]
+   ],
+   "end": 187.443
+  },
+  {
+   "start": 188.193,
+   "sents": [
+    [
+     188.193,
+     190.966,
+     "Second, each trade's side is a coin flip."
+    ],
+    [
+     191.246,
+     193.571,
+     "Ask or bid, roughly half and half."
+    ],
+    [
+     193.851,
+     198.395,
+     "No memory from one trade to the next, and no link to how the true price moves."
+    ]
+   ],
+   "end": 198.395
+  },
+  {
+   "start": 199.145,
+   "sents": [
+    [
+     199.145,
+     201.257,
+     "Hold on to that second one."
+    ],
+    [
+     201.537,
+     203.649,
+     "Real order flow can break it."
+    ],
+    [
+     203.929,
+     206.873,
+     "Think of a run of buyers during a genuine rally."
+    ],
+    [
+     207.153,
+     211.143,
+     "That's one of the ways the estimator can fail, and we'll come back to it."
+    ]
+   ],
+   "end": 211.143
+  },
+  {
+   "start": 211.893,
+   "sents": [
+    [
+     211.893,
+     213.77,
+     "And one simplification."
+    ],
+    [
+     214.05,
+     217.549,
+     "The spread is taken to be the same size for the whole sample."
+    ]
+   ],
+   "end": 217.549
+  },
+  {
+   "start": 218.849,
+   "sents": [
+    [
+     218.849,
+     221.281,
+     "We don't analyse the prices themselves."
+    ],
+    [
+     221.561,
+     224.569,
+     "We analyse the change from one trade to the next."
+    ],
+    [
+     224.849,
+     227.686,
+     "Take the change of both sides of the equation."
+    ]
+   ],
+   "end": 227.686
+  },
+  {
+   "start": 228.436,
+   "sents": [
+    [
+     228.436,
+     230.42,
+     "The change has two pieces."
+    ],
+    [
+     230.7,
+     233.772,
+     "A genuine move in the true value, usually tiny."
+    ]
+   ],
+   "end": 233.772
+  },
+  {
+   "start": 234.522,
+   "sents": [
+    [
+     234.522,
+     236.037,
+     "Plus a bounce term."
+    ],
+    [
+     236.317,
+     239.474,
+     "It depends only on which sides the last two trades hit."
+    ]
+   ],
+   "end": 239.474
+  },
+  {
+   "start": 240.224,
+   "sents": [
+    [
+     240.224,
+     241.781,
+     "Here's one to try."
+    ],
+    [
+     242.061,
+     244.493,
+     "Two trades in a row both hit the ask."
+    ],
+    [
+     244.773,
+     246.693,
+     "How big is the bounce term?"
+    ],
+    [
+     246.973,
+     248.595,
+     "Pause and decide."
+    ]
+   ],
+   "end": 248.595,
+   "ask": {
+    "q": "Two trades in a row both hit the ask. How big is the bounce term?",
+    "at": 248.595,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 256.345,
+   "sents": [
+    [
+     256.345,
+     257.326,
+     "Zero."
+    ],
+    [
+     257.606,
+     260.102,
+     "q minus q is one minus one."
+    ],
+    [
+     260.382,
+     262.686,
+     "Same side twice, no bounce."
+    ],
+    [
+     262.966,
+     266.998,
+     "But when the trades flip sides, the bounce is a whole spread, up or down."
+    ]
+   ],
+   "end": 266.998
+  },
+  {
+   "start": 268.298,
+   "sents": [
+    [
+     268.298,
+     269.919,
+     "Now another picture."
+    ],
+    [
+     270.199,
+     273.485,
+     "A ball bounces between a low wall and a high wall."
+    ],
+    [
+     273.765,
+     275.45,
+     "You can't see the walls."
+    ],
+    [
+     275.73,
+     278.631,
+     "You only measure how far the ball moved each time."
+    ]
+   ],
+   "end": 278.631
+  },
+  {
+   "start": 279.381,
+   "sents": [
+    [
+     279.381,
+     281.557,
+     "You'd notice something reliable."
+    ],
+    [
+     281.837,
+     286.68,
+     "A move toward the high wall is almost always followed by a move back toward the low wall."
+    ]
+   ],
+   "end": 286.68
+  },
+  {
+   "start": 287.43,
+   "sents": [
+    [
+     287.43,
+     289.883,
+     "The moves aren't pointing every which way."
+    ],
+    [
+     290.163,
+     294.643,
+     "They're anti-correlated, because the ball is trapped between the same two walls."
+    ]
+   ],
+   "end": 294.643
+  },
+  {
+   "start": 295.393,
+   "sents": [
+    [
+     295.393,
+     298.103,
+     "The distance between the walls is the spread."
+    ],
+    [
+     298.383,
+     302.564,
+     "And the bounce pattern lets you measure that distance without ever seeing the walls."
+    ]
+   ],
+   "end": 302.564
+  },
+  {
+   "start": 303.864,
+   "sents": [
+    [
+     303.864,
+     307.299,
+     "Statisticians measure 'tends to undo' with covariance."
+    ],
+    [
+     307.579,
+     312.656,
+     "It's positive when two things move together, and negative when one tends to undo the other."
+    ]
+   ],
+   "end": 312.656
+  },
+  {
+   "start": 313.406,
+   "sents": [
+    [
+     313.406,
+     316.926,
+     "Here, we covary each price change with the one just before it."
+    ],
+    [
+     317.206,
+     321.43,
+     "That's the lag-one covariance, gamma of one, from the stationarity class."
+    ]
+   ],
+   "end": 321.43
+  },
+  {
+   "start": 322.18,
+   "sents": [
+    [
+     322.18,
+     324.953,
+     "Every term with a true-price change drops out."
+    ],
+    [
+     325.233,
+     329.415,
+     "Those changes have no memory, and they're unrelated to the trade sides."
+    ],
+    [
+     329.695,
+     332.66,
+     "So only the bounce terms are left to meet each other."
+    ]
+   ],
+   "end": 332.66
+  },
+  {
+   "start": 333.41,
+   "sents": [
+    [
+     333.41,
+     336.183,
+     "And the half-spread comes out in front, squared."
+    ],
+    [
+     336.463,
+     341.157,
+     "Each bounce term carries one half-spread, and covariance multiplies two of them."
+    ]
+   ],
+   "end": 341.157
+  },
+  {
+   "start": 342.457,
+   "sents": [
+    [
+     342.457,
+     345.401,
+     "Now expand that covariance of the two brackets."
+    ],
+    [
+     345.681,
+     347.622,
+     "It splits into four pieces."
+    ]
+   ],
+   "end": 347.622
+  },
+  {
+   "start": 348.372,
+   "sents": [
+    [
+     348.372,
+     350.569,
+     "Three of them pair two different trades."
+    ],
+    [
+     350.849,
+     355.052,
+     "Trade sides are coin flips with no memory, so each of those is zero."
+    ]
+   ],
+   "end": 355.052
+  },
+  {
+   "start": 355.802,
+   "sents": [
+    [
+     355.802,
+     359.023,
+     "The third piece is the same trade paired with itself."
+    ],
+    [
+     359.303,
+     360.797,
+     "That's its variance."
+    ],
+    [
+     361.077,
+     364.106,
+     "q is plus or minus one, equally likely."
+    ],
+    [
+     364.386,
+     369.399,
+     "Its average is zero and its square is always one, so its variance is exactly one."
+    ]
+   ],
+   "end": 369.399
+  },
+  {
+   "start": 370.149,
+   "sents": [
+    [
+     370.149,
+     375.205,
+     "It's subtracted, because it sits with a minus sign in one bracket and a plus in the other."
+    ],
+    [
+     375.485,
+     378.152,
+     "So the four pieces add up to minus one."
+    ]
+   ],
+   "end": 378.152
+  },
+  {
+   "start": 378.902,
+   "sents": [
+    [
+     378.902,
+     383.147,
+     "Put it back in front of the half-spread squared, and we have Roll's central result."
+    ],
+    [
+     383.427,
+     388.099,
+     "The covariance of each move with the one before is minus s squared over four."
+    ]
+   ],
+   "end": 388.099
+  },
+  {
+   "start": 389.399,
+   "sents": [
+    [
+     389.399,
+     391.042,
+     "Pause on that four."
+    ],
+    [
+     391.322,
+     395.589,
+     "Why is the answer minus s squared over four, and not minus s squared?"
+    ],
+    [
+     395.869,
+     397.49,
+     "Pause and decide."
+    ]
+   ],
+   "end": 397.49,
+   "ask": {
+    "q": "Why is Roll's result minus s squared over four, and not minus s squared?",
+    "at": 397.49,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 405.24,
+   "sents": [
+    [
+     405.24,
+     409.08,
+     "Because each bounce moves the price by half a spread, not a whole one."
+    ],
+    [
+     409.36,
+     412.389,
+     "Covariance multiplies two of those half-spreads."
+    ],
+    [
+     412.669,
+     415.592,
+     "Half the spread, squared, is s squared over four."
+    ],
+    [
+     415.872,
+     417.941,
+     "The four isn't arbitrary."
+    ]
+   ],
+   "end": 417.941
+  },
+  {
+   "start": 418.691,
+   "sents": [
+    [
+     418.691,
+     420.121,
+     "And why minus?"
+    ],
+    [
+     420.401,
+     424.177,
+     "A bounce up is, on average, undone by the next bounce down."
+    ],
+    [
+     424.457,
+     427.678,
+     "Real news moves have no reason to reverse like that."
+    ],
+    [
+     427.958,
+     429.963,
+     "The bounce does it mechanically."
+    ]
+   ],
+   "end": 429.963
+  },
+  {
+   "start": 430.713,
+   "sents": [
+    [
+     430.713,
+     432.335,
+     "One more consequence."
+    ],
+    [
+     432.615,
+     437.137,
+     "Trade sides have no memory at all, so the bounce only links neighbouring moves."
+    ],
+    [
+     437.417,
+     441.428,
+     "The model says the covariance two trades apart, or more, is zero."
+    ]
+   ],
+   "end": 441.428
+  },
+  {
+   "start": 442.728,
+   "sents": [
+    [
+     442.728,
+     444.733,
+     "Now turn the result around."
+    ],
+    [
+     445.013,
+     448.875,
+     "Multiply both sides by minus four, and take the square root."
+    ],
+    [
+     449.155,
+     450.797,
+     "Out comes the spread."
+    ]
+   ],
+   "end": 450.797
+  },
+  {
+   "start": 451.547,
+   "sents": [
+    [
+     451.547,
+     453.51,
+     "That's Roll's estimator."
+    ],
+    [
+     453.79,
+     460.169,
+     "Its only input is the measured covariance of price changes, which you can compute from trade prices alone."
+    ]
+   ],
+   "end": 460.169
+  },
+  {
+   "start": 460.919,
+   "sents": [
+    [
+     460.919,
+     462.007,
+     "Try one."
+    ],
+    [
+     462.287,
+     466.319,
+     "The covariance comes out at minus 0.0025."
+    ],
+    [
+     466.599,
+     468.583,
+     "What spread does that imply?"
+    ],
+    [
+     468.863,
+     470.548,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 470.548,
+   "ask": {
+    "q": "The covariance is minus 0.0025. What spread does Roll's estimator imply?",
+    "at": 470.548,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 478.298,
+   "sents": [
+    [
+     478.298,
+     483.397,
+     "Minus minus 0.0025 is plus 0.0025."
+    ],
+    [
+     483.677,
+     486.258,
+     "Its square root is 0.05."
+    ],
+    [
+     486.538,
+     488.522,
+     "Twice that is 0.10."
+    ],
+    [
+     488.802,
+     492.599,
+     "A spread of 0.10, in whatever units the prices are in."
+    ]
+   ],
+   "end": 492.599
+  },
+  {
+   "start": 493.349,
+   "sents": [
+    [
+     493.349,
+     496.379,
+     "The lesson's first practice round works the same way."
+    ],
+    [
+     496.659,
+     502.056,
+     "A covariance of minus 0.000900 has a root of 0.0300."
+    ],
+    [
+     502.336,
+     504.661,
+     "So the spread is 0.06."
+    ]
+   ],
+   "end": 504.661
+  },
+  {
+   "start": 505.961,
+   "sents": [
+    [
+     505.961,
+     508.863,
+     "Now the single most important practical fact."
+    ],
+    [
+     509.143,
+     511.703,
+     "Look at the minus sign under the square root."
+    ]
+   ],
+   "end": 511.703
+  },
+  {
+   "start": 512.453,
+   "sents": [
+    [
+     512.453,
+     517.295,
+     "The estimator only exists when the measured covariance really comes out negative."
+    ],
+    [
+     517.575,
+     521.223,
+     "Roll's result is about the average, under an ideal model."
+    ],
+    [
+     521.503,
+     524.447,
+     "It's no promise about one short, noisy sample."
+    ]
+   ],
+   "end": 524.447
+  },
+  {
+   "start": 525.197,
+   "sents": [
+    [
+     525.197,
+     529.912,
+     "So, a real sample gives a covariance of plus 0.0004."
+    ],
+    [
+     530.192,
+     532.432,
+     "What does Roll's estimator say?"
+    ],
+    [
+     532.712,
+     534.333,
+     "Pause and decide."
+    ]
+   ],
+   "end": 534.333,
+   "ask": {
+    "q": "A real sample gives a lag-one covariance of plus 0.0004. What does Roll's estimator say?",
+    "at": 534.333,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 542.083,
+   "sents": [
+    [
+     542.083,
+     543.449,
+     "Nothing at all."
+    ],
+    [
+     543.729,
+     548.678,
+     "Minus a positive number is negative, and no real number has a negative square."
+    ],
+    [
+     548.958,
+     551.283,
+     "The estimator is undefined."
+    ],
+    [
+     551.563,
+     554.422,
+     "Not noisy, not imprecise: undefined."
+    ]
+   ],
+   "end": 554.422
+  },
+  {
+   "start": 555.172,
+   "sents": [
+    [
+     555.172,
+     557.199,
+     "And it's routine, not rare."
+    ],
+    [
+     557.479,
+     561.404,
+     "Short windows, strong trends, momentum, one-sided order flow."
+    ],
+    [
+     561.684,
+     563.668,
+     "Any of them can flip the sign."
+    ],
+    [
+     563.948,
+     567.212,
+     "Above all, it does not mean the spread was close to zero."
+    ]
+   ],
+   "end": 567.212
+  },
+  {
+   "start": 568.512,
+   "sents": [
+    [
+     568.512,
+     571.349,
+     "Let's test it on the lesson's worked example."
+    ],
+    [
+     571.629,
+     576.237,
+     "The true price starts at 100.00, and drifts up 0.02 every trade."
+    ],
+    [
+     576.517,
+     579.035,
+     "A genuine trend, not a flat line."
+    ]
+   ],
+   "end": 579.035
+  },
+  {
+   "start": 579.785,
+   "sents": [
+    [
+     579.785,
+     582.515,
+     "The true spread is exactly 0.10."
+    ],
+    [
+     582.795,
+     588.577,
+     "So the ask sits 0.05 above the true price, and the bid sits 0.05 below."
+    ]
+   ],
+   "end": 588.577
+  },
+  {
+   "start": 589.327,
+   "sents": [
+    [
+     589.327,
+     593.828,
+     "Each of the fourteen trades is put on the ask or the bid by a hand-picked pattern."
+    ],
+    [
+     594.108,
+     597.564,
+     "It mixes runs and flips, the way real order flow does."
+    ]
+   ],
+   "end": 597.564
+  },
+  {
+   "start": 598.314,
+   "sents": [
+    [
+     598.314,
+     601.066,
+     "Only these blue prints would be in your data."
+    ],
+    [
+     601.346,
+     603.821,
+     "The true price and the quotes stay hidden."
+    ]
+   ],
+   "end": 603.821
+  },
+  {
+   "start": 605.121,
+   "sents": [
+    [
+     605.121,
+     607.339,
+     "Take the thirteen price changes."
+    ],
+    [
+     607.619,
+     609.603,
+     "They come in three sizes."
+    ],
+    [
+     609.883,
+     612.934,
+     "Minus 0.08 when the side flips down."
+    ],
+    [
+     613.214,
+     615.625,
+     "Plus 0.12 when it flips up."
+    ],
+    [
+     615.905,
+     620.193,
+     "And plus 0.02 when the side stays the same, which is just the drift."
+    ]
+   ],
+   "end": 620.193
+  },
+  {
+   "start": 620.943,
+   "sents": [
+    [
+     620.943,
+     623.268,
+     "Pair each change with the one before it."
+    ],
+    [
+     623.548,
+     625.361,
+     "That gives twelve pairs."
+    ],
+    [
+     625.641,
+     631.039,
+     "After a move of minus 0.08, the next move averaged plus 0.07."
+    ],
+    [
+     631.319,
+     635.884,
+     "After plus 0.12, it averaged about minus 0.01."
+    ],
+    [
+     636.164,
+     638.489,
+     "Moves tend to undo the move before."
+    ]
+   ],
+   "end": 638.489
+  },
+  {
+   "start": 639.239,
+   "sents": [
+    [
+     639.239,
+     642.802,
+     "Now the covariance, done the way the correlation primer does it."
+    ],
+    [
+     643.082,
+     648.031,
+     "Take each series' own mean, 0.0283 and 0.0117."
+    ],
+    [
+     648.311,
+     652.898,
+     "Multiply the deviations pair by pair, add them up, and divide by twelve."
+    ]
+   ],
+   "end": 652.898
+  },
+  {
+   "start": 653.648,
+   "sents": [
+    [
+     653.648,
+     655.696,
+     "Negative, as Roll predicts."
+    ],
+    [
+     655.976,
+     661.821,
+     "Twice the square root of 0.002431 is about 0.0986."
+    ]
+   ],
+   "end": 661.821
+  },
+  {
+   "start": 662.571,
+   "sents": [
+    [
+     662.571,
+     664.833,
+     "The true spread was 0.10."
+    ],
+    [
+     665.113,
+     669.123,
+     "From fourteen prints alone, that's within about 1.4%."
+    ],
+    [
+     669.403,
+     671.579,
+     "And the upward drift didn't spoil it."
+    ],
+    [
+     671.859,
+     676.105,
+     "A smooth drift with no memory adds nothing to the lag-one covariance."
+    ],
+    [
+     676.385,
+     678.283,
+     "The bounce does all the work."
+    ]
+   ],
+   "end": 678.283
+  },
+  {
+   "start": 679.583,
+   "sents": [
+    [
+     679.583,
+     681.269,
+     "Now a different series."
+    ],
+    [
+     681.549,
+     685.687,
+     "It rises every trade, by a little more each time, with no bounce at all."
+    ],
+    [
+     685.967,
+     687.674,
+     "What will Roll report?"
+    ],
+    [
+     687.954,
+     691.73,
+     "About 0.10 again, a bigger spread, or no estimate at all?"
+    ],
+    [
+     692.01,
+     693.631,
+     "Pause and decide."
+    ]
+   ],
+   "end": 693.631,
+   "ask": {
+    "q": "A series rises every trade, a bit more each time, with no bounce. About 0.10, a bigger spread, or no estimate?",
+    "at": 693.631,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 701.381,
+   "sents": [
+    [
+     701.381,
+     702.768,
+     "No estimate."
+    ],
+    [
+     703.048,
+     707.784,
+     "The moves are 0.01, 0.02, 0.03, and so on."
+    ],
+    [
+     708.064,
+     712.224,
+     "Each move is bigger than the last, so a big move is followed by a bigger one."
+    ]
+   ],
+   "end": 712.224
+  },
+  {
+   "start": 712.974,
+   "sents": [
+    [
+     712.974,
+     717.241,
+     "The covariance comes out at plus 0.001192."
+    ],
+    [
+     717.521,
+     718.566,
+     "Positive."
+    ],
+    [
+     718.846,
+     723.753,
+     "Roll needs a negative number under the square root, so the estimator is undefined."
+    ]
+   ],
+   "end": 723.753
+  },
+  {
+   "start": 724.503,
+   "sents": [
+    [
+     724.503,
+     727.596,
+     "A trend with momentum looks nothing like a bounce."
+    ],
+    [
+     727.876,
+     732.228,
+     "Moves that build on each other are the opposite of moves that undo each other."
+    ]
+   ],
+   "end": 732.228
+  },
+  {
+   "start": 733.528,
+   "sents": [
+    [
+     733.528,
+     738.008,
+     "Roll's estimator founded a whole family of price-only estimators."
+    ],
+    [
+     738.288,
+     743.515,
+     "The modern one most worth knowing by name is Corwin and Schultz, from 2012."
+    ]
+   ],
+   "end": 743.515
+  },
+  {
+   "start": 744.265,
+   "sents": [
+    [
+     744.265,
+     747.123,
+     "It doesn't use the covariance of trade prices."
+    ],
+    [
+     747.403,
+     749.793,
+     "It uses each day's high and low."
+    ],
+    [
+     750.073,
+     752.697,
+     "The high print gets pushed up toward the ask."
+    ],
+    [
+     752.977,
+     755.643,
+     "The low print gets pulled down toward the bid."
+    ]
+   ],
+   "end": 755.643
+  },
+  {
+   "start": 756.393,
+   "sents": [
+    [
+     756.393,
+     760.532,
+     "So a day's range holds two things: real volatility, and the spread."
+    ],
+    [
+     760.812,
+     764.503,
+     "Volatility grows differently over one day than over two days."
+    ],
+    [
+     764.783,
+     766.489,
+     "The spread's share doesn't."
+    ]
+   ],
+   "end": 766.489
+  },
+  {
+   "start": 767.239,
+   "sents": [
+    [
+     767.239,
+     771.591,
+     "Comparing one-day and two-day ranges lets the spread be separated out."
+    ],
+    [
+     771.871,
+     775.391,
+     "The lesson names it so you'll know it on sight, but doesn't derive it."
+    ]
+   ],
+   "end": 775.391
+  },
+  {
+   "start": 776.141,
+   "sents": [
+    [
+     776.141,
+     781.261,
+     "Because it never needs a negative covariance, it fails to give an answer far less often."
+    ],
+    [
+     781.541,
+     784.72,
+     "That's why the lesson calls it the more robust successor."
+    ],
+    [
+     785.0,
+     788.243,
+     "Hold that thought, because our own test of it is coming up."
+    ]
+   ],
+   "end": 788.243
+  },
+  {
+   "start": 789.543,
+   "sents": [
+    [
+     789.543,
+     792.828,
+     "On a desk, Roll is rarely the final word on cost."
+    ],
+    [
+     793.108,
+     797.033,
+     "It's a cheap check that needs no quotes, and the cheapness is the point."
+    ],
+    [
+     797.313,
+     798.913,
+     "Three habits follow."
+    ]
+   ],
+   "end": 798.913
+  },
+  {
+   "start": 799.663,
+   "sents": [
+    [
+     799.663,
+     803.013,
+     "One: compute it over rolling windows, and expect gaps."
+    ],
+    [
+     803.293,
+     805.49,
+     "Some windows will return nothing."
+    ],
+    [
+     805.77,
+     808.927,
+     "Treat that as a normal outcome, not an error to hide."
+    ]
+   ],
+   "end": 808.927
+  },
+  {
+   "start": 809.677,
+   "sents": [
+    [
+     809.677,
+     812.685,
+     "Two: where you can, cross-check against Corwin and Schultz."
+    ],
+    [
+     812.965,
+     815.547,
+     "If they broadly agree, that's reassuring."
+    ],
+    [
+     815.827,
+     821.373,
+     "And if Roll gives nothing where the other gives a number, that tells you how little bounce that window held."
+    ],
+    [
+     821.653,
+     825.877,
+     "But be warned: on our own data, that cross-check failed, as you will see shortly."
+    ]
+   ],
+   "end": 825.877
+  },
+  {
+   "start": 826.627,
+   "sents": [
+    [
+     826.627,
+     829.529,
+     "Three: use it only when quotes really aren't there."
+    ],
+    [
+     829.809,
+     834.523,
+     "If you have the real bid and ask, the measured spread almost always beats any estimate."
+    ]
+   ],
+   "end": 834.523
+  },
+  {
+   "start": 835.823,
+   "sents": [
+    [
+     835.823,
+     837.125,
+     "Now a drill."
+    ],
+    [
+     837.405,
+     841.97,
+     "You're backfilling a monthly spread history for a thin FX cross from trade prints."
+    ],
+    [
+     842.25,
+     845.066,
+     "Most months give a sensible Roll estimate."
+    ],
+    [
+     845.346,
+     850.445,
+     "But one volatile, trending month gives a positive covariance, so Roll returns nothing."
+    ]
+   ],
+   "end": 850.445
+  },
+  {
+   "start": 851.195,
+   "sents": [
+    [
+     851.195,
+     853.755,
+     "The backtest needs a number for every month."
+    ],
+    [
+     854.035,
+     855.677,
+     "What goes in that cell?"
+    ],
+    [
+     855.957,
+     857.472,
+     "Pause and choose."
+    ]
+   ],
+   "end": 857.472,
+   "ask": {
+    "q": "Zero, copy last month, record it as missing with a flag, or widen the window?",
+    "at": 857.472,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 865.222,
+   "sents": [
+    [
+     865.222,
+     866.011,
+     "C."
+    ],
+    [
+     866.291,
+     868.659,
+     "Record it as missing, with a flag."
+    ],
+    [
+     868.939,
+     871.457,
+     "Cross-check with a high-low estimator."
+    ],
+    [
+     871.737,
+     876.793,
+     "And charge the backtest a cost you state openly for that month, as a labelled assumption."
+    ]
+   ],
+   "end": 876.793
+  },
+  {
+   "start": 877.543,
+   "sents": [
+    [
+     877.543,
+     882.087,
+     "A is wrong: a volatile month usually has a wider spread, not a smaller one."
+    ],
+    [
+     882.367,
+     885.332,
+     "B hides the failure from anyone reading later."
+    ],
+    [
+     885.612,
+     889.473,
+     "D can give a number, but it blurs exactly the month you care about."
+    ],
+    [
+     889.753,
+     892.228,
+     "It's a rough fill at best, if you say so."
+    ]
+   ],
+   "end": 892.228
+  },
+  {
+   "start": 893.528,
+   "sents": [
+    [
+     893.528,
+     896.451,
+     "Three ways Roll's estimator gets misread."
+    ],
+    [
+     896.731,
+     900.741,
+     "One: treating an undefined result as 'the spread is about zero'."
+    ],
+    [
+     901.021,
+     904.947,
+     "A positive covariance means the assumptions broke for that window."
+    ],
+    [
+     905.227,
+     909.067,
+     "Usually a trend, a short sample, or one-sided order flow."
+    ],
+    [
+     909.347,
+     911.928,
+     "It says nothing about the spread being small."
+    ]
+   ],
+   "end": 911.928
+  },
+  {
+   "start": 912.678,
+   "sents": [
+    [
+     912.678,
+     915.473,
+     "Two: mixing up two uses of the same phrase."
+    ],
+    [
+     915.753,
+     921.022,
+     "In the Hurst and variance ratio lesson, the bid-ask bounce is a nuisance to be filtered out."
+    ],
+    [
+     921.302,
+     924.31,
+     "Here, the bounce is the very signal being measured."
+    ],
+    [
+     924.59,
+     926.873,
+     "Same mechanism, opposite role."
+    ]
+   ],
+   "end": 926.873
+  },
+  {
+   "start": 927.623,
+   "sents": [
+    [
+     927.623,
+     930.055,
+     "Three: assuming the spread stays constant."
+    ],
+    [
+     930.335,
+     934.729,
+     "A real spread widens around news, and changes as sessions hand over."
+    ],
+    [
+     935.009,
+     938.103,
+     "One Roll estimate averages over all of that."
+    ],
+    [
+     938.383,
+     940.516,
+     "It doesn't track it through the window."
+    ]
+   ],
+   "end": 940.516
+  },
+  {
+   "start": 941.816,
+   "sents": [
+    [
+     941.816,
+     943.309,
+     "Now our own desk."
+    ],
+    [
+     943.589,
+     946.64,
+     "Roll's estimator itself hasn't been tested here."
+    ],
+    [
+     946.92,
+     951.997,
+     "The lesson's status box says no file in this repo computes it, and that's still the case."
+    ]
+   ],
+   "end": 951.997
+  },
+  {
+   "start": 952.747,
+   "sents": [
+    [
+     952.747,
+     955.329,
+     "But on one point the lesson is out of date."
+    ],
+    [
+     955.609,
+     960.046,
+     "The high-low estimator it recommends, Corwin and Schultz, has been tested here."
+    ],
+    [
+     960.326,
+     963.185,
+     "So has a close cousin, from Abdi and Ranaldo."
+    ]
+   ],
+   "end": 963.185
+  },
+  {
+   "start": 963.935,
+   "sents": [
+    [
+     963.935,
+     972.404,
+     "We compared their monthly values with the real quoted spread, on 34 instruments, from 2016 to 2026."
+    ],
+    [
+     972.684,
+     974.903,
+     "Both missed every bar we set."
+    ],
+    [
+     975.183,
+     980.985,
+     "They overstated the spread about 6 to 11 times, and didn't rank the instruments in the right order."
+    ]
+   ],
+   "end": 980.985
+  },
+  {
+   "start": 981.735,
+   "sents": [
+    [
+     981.735,
+     985.383,
+     "A check that paired the months at random agreed almost as well."
+    ],
+    [
+     985.663,
+     990.997,
+     "So on our data, these estimators follow the shared swings in volatility, not the spread."
+    ]
+   ],
+   "end": 990.997
+  },
+  {
+   "start": 991.747,
+   "sents": [
+    [
+     991.747,
+     997.293,
+     "So our costs come from measured bid and ask prices, from October 2016 on."
+    ],
+    [
+     997.573,
+     1000.944,
+     "Results from before then are kept as before-cost numbers."
+    ],
+    [
+     1001.224,
+     1011.976,
+     "And why costs matter so much: when the spread is more than 0.15 of the average daily range, none of the thirty strategy and timeframe combinations we tried came out profitable."
+    ]
+   ],
+   "end": 1011.976
+  },
+  {
+   "start": 1013.276,
+   "sents": [
+    [
+     1013.276,
+     1014.492,
+     "Let's recap."
+    ],
+    [
+     1014.772,
+     1018.377,
+     "Every print is the true price plus or minus half a spread."
+    ],
+    [
+     1018.657,
+     1022.327,
+     "That bid-ask bounce makes each move tend to undo the one before."
+    ]
+   ],
+   "end": 1022.327
+  },
+  {
+   "start": 1023.077,
+   "sents": [
+    [
+     1023.077,
+     1028.026,
+     "The true price drops out, and the lag-one covariance is minus s squared over four."
+    ],
+    [
+     1028.306,
+     1032.466,
+     "Solve backwards: the spread is twice the square root of minus the covariance."
+    ],
+    [
+     1032.746,
+     1037.61,
+     "The worked example got 0.0986 against a true 0.10."
+    ]
+   ],
+   "end": 1037.61
+  },
+  {
+   "start": 1038.36,
+   "sents": [
+    [
+     1038.36,
+     1039.491,
+     "And the catch."
+    ],
+    [
+     1039.771,
+     1042.928,
+     "A positive covariance means no estimate at all."
+    ],
+    [
+     1043.208,
+     1045.725,
+     "Record it as missing, never as zero."
+    ],
+    [
+     1046.005,
+     1050.549,
+     "And on our own data, the high-low alternative didn't reproduce the real spread."
+    ]
+   ],
+   "end": 1050.549
+  },
+  {
+   "start": 1051.299,
+   "sents": [
+    [
+     1051.299,
+     1057.102,
+     "The full lesson has a live calculator where you can feed in your own prices, and three practice rounds."
+    ],
+    [
+     1057.382,
+     1058.811,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1058.811
+  }
+ ]
+}
