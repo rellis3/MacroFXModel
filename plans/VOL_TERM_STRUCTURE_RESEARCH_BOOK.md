@@ -1151,3 +1151,45 @@ characteristics say which way. C2 keeps the vol distribution layer and asks whic
 move so far (from the open and over the last 1-2 h) against each timeframe's vol, the gap's position when price is
 already extended, and the 4-week regime split. The retouch gets a separate look with wider stops (stop size in vol
 units is itself a vol question).
+
+### Review of C1 against C.OG's message (2026-12-01, owner asked "are you happy with the output vs C.OG's intentions")
+
+Parts 1 (where vol sits on every timeframe) and 2 (short vol pulling away from the baseline flags a vol event) are
+met by C1. Part 3 (what leads to continuation vs reversion) is not. Three design gaps against his words:
+1. C1 read the state every 30 minutes. The owner's question to him was fade vs continuation **at an entry zone**, and
+   he talks about the **change between** vol regimes. The state should be read at those moments.
+2. "Large breakouts or large mean reversion" needs an outcome measured in **move size** (reaching the next line), not
+   only "vol went up".
+3. He uses the forecaster as one layer of several, so the vol layer alone is not expected to carry all of direction.
+C1 stands as the answer to its own question; the fixes go into C2, not a C1 rerun.
+
+### Brief C2: at the moment it matters, which way and how big? (owner go 2026-12-01)
+
+**What.** Read the vol state only at two kinds of moment, 07:00-20:00 London, from data up to the minute before:
+- **LINE:** the first touch in the session of a forecast line (O-H / O-L p50 and p75, each side its own line).
+  Outcome from the minute after the touch (the touch minute is used by neither side): **breakout** = the next line out
+  first (p50 to p75, p75 to p90); **reversion** = back to the line inside first (p50 to the open, p75 to p50);
+  **neither** within 4 hours (cut 22:00; a minute hitting both = neither).
+- **GAP:** the first 5-minute mark where the 30m-vs-1d gap percentile jumps to 0.8 or above from below. Direction =
+  the last 30 minutes' move. Barriers ±0.5 × that side's forecast median line: breakout / reversion / neither, 4 h.
+- Both kinds also score **vol expansion** (as C1's O2), to see if the vol finding is stronger at these moments.
+
+**Inputs.** Base (forecast σ, range so far, line side, p50/p75, hour) → +vol distribution → +speed → +price side
+(move from the open and over the last 1 h and 2 h, in forecast-σ units, raw and oriented by side). Acceleration and
+the open position are dropped (they added nothing in C1). Splits: p50 vs p75 lines, 4-week vol regime (L|4w above or
+below its median), 2025-26.
+
+**How.** Same walk-forward and scoring as C1 (3-year calibration, 6-month test blocks, 2020-10 to 2026-08-20; log-loss
+lift over base; session bootstrap; blocks positive). Plus a "when the model leans" table: in the top fifth of predicted
+breakout (and of reversion), what actually happened.
+
+**Why / how it moves toward the output.** Matches his words: entry zone, change between regimes, large breakout or
+large mean reversion. Aimed at part 3. **Market finding.**
+
+**What could come back.** (a) A clear tilt at lines or gap jumps → the start of "what leads to what". (b) The vol
+finding stronger at these moments but no tilt → the vol layer is confirmed as his information layer and direction
+needs his other layers (what he describes, not a failure). (c) Both weaker → the 30-minute picture was the real one;
+revisit the moment definitions. Risk: fewer events (about 1.3 line touches and 0.9 gap jumps per session); sample sizes
+reported, lines pooled with a p50/p75 marker.
+
+Script: `scripts/vol-term-structure/c2_which_way.py`; output `tables/c2_which_way_<I>.json`.
