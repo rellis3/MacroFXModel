@@ -25,7 +25,7 @@ test('queue, ledger, register and verdict lists render and escape', () => {
   const q = V.queueHtml([{ id: '1', kind: 'video', status: 'queued', lane: 'cog', at: '2026-11-12T15:00:00Z', url: 'https://youtu.be/a"b', note: '<x>' }, { id: '2', kind: 'text', status: 'done', lane: 'auto', at: '2026-11-12T15:00:00Z', text: 'hello', result: { note: 'ok', path: 'p.md' } }], { cog: 'C.OG' });
   assert.ok(q.includes('🎬 video') && q.includes('C.OG') && q.includes('&lt;x&gt;') && q.includes('a&quot;b') && q.includes('<code>p.md</code>'));
   assert.match(V.queueHtml([]), /Nothing dropped/);
-  assert.match(V.intakeHtml([]), /process the research inbox/);
+  assert.match(V.intakeHtml([]), /\/read-queue/);
   assert.match(V.intakeHtml(null), /Could not read/);
   assert.match(V.registerHtml([{ id: 'r', status: 'RUNNING', question: 'q', updated: '2026-11-12', next: 'n' }]), /running/);
   assert.match(V.latestHtml([{ id: 'e', verdict: 'null', date: '2026-11-01', claim: 'c' }]), /NULL/);
