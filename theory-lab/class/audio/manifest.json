@@ -1039,6 +1039,12 @@
    "md5": "ebf292307667fd710937c4baef13e88a",
    "timing": "3c3d2c35"
   },
+  "time-value-of-money": {
+   "bytes": 7276111,
+   "sha256": "cf3bb7e15c1b2b7895550f07c668844fc83224b22174eeabf7efa696d525968d",
+   "md5": "89b7faae1c6e22625cf33a24d1f6ba8c",
+   "timing": "42c90ad5"
+  },
   "trade-management-exits": {
    "bytes": 7255318,
    "sha256": "66a1f863eb899c09733fa7cf0fa50cb6ceb622ee83209da4a6c1c22811496a16",

@@ -1,0 +1,1823 @@
+{
+ "slug": "time-value-of-money",
+ "hash": "42c90ad5",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1200.726,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.349,
+     "Let's start with a choice."
+    ],
+    [
+     4.629,
+     11.691,
+     "Someone offers you $100 in your hand right now, or a guaranteed $100 exactly one year from today."
+    ],
+    [
+     11.971,
+     13.485,
+     "Which would you take?"
+    ]
+   ],
+   "end": 13.485
+  },
+  {
+   "start": 14.235,
+   "sents": [
+    [
+     14.235,
+     15.409,
+     "Take it now."
+    ],
+    [
+     15.689,
+     19.913,
+     "Not because you're impatient, but because of what you can do with it while you wait."
+    ],
+    [
+     20.193,
+     25.953,
+     "Put it in a bank paying 5% interest, and in a year it has become $105."
+    ]
+   ],
+   "end": 25.953
+  },
+  {
+   "start": 26.703,
+   "sents": [
+    [
+     26.703,
+     33.465,
+     "The person who waited for their $100 is now $5 poorer than you, for a promise that looked identical."
+    ],
+    [
+     33.745,
+     36.135,
+     "That's the whole idea of this lesson."
+    ],
+    [
+     36.415,
+     40.937,
+     "Interest is the price the world pays you for the use of your money while you wait."
+    ]
+   ],
+   "end": 40.937
+  },
+  {
+   "start": 42.237,
+   "sents": [
+    [
+     42.237,
+     45.672,
+     "This one idea hides inside a lot of other formulas."
+    ],
+    [
+     45.952,
+     50.731,
+     "The Black-Scholes option formula has a term written K e to the minus r T."
+    ],
+    [
+     51.011,
+     54.211,
+     "It means the strike price, discounted back to today."
+    ],
+    [
+     54.491,
+     56.731,
+     "This lesson is where that comes from."
+    ]
+   ],
+   "end": 56.731
+  },
+  {
+   "start": 57.481,
+   "sents": [
+    [
+     57.481,
+     64.755,
+     "It's also the whole foundation of the next lesson, interest rate parity, which sets currency forward rates from two interest rates."
+    ],
+    [
+     65.035,
+     69.025,
+     "That turns out to be this same idea run twice, once per currency."
+    ]
+   ],
+   "end": 69.025
+  },
+  {
+   "start": 69.775,
+   "sents": [
+    [
+     69.775,
+     72.697,
+     "And it builds on the returns and compounding class."
+    ],
+    [
+     72.977,
+     76.177,
+     "If you've watched that one, you've already met most of the tools."
+    ],
+    [
+     76.457,
+     78.036,
+     "If not, don't worry."
+    ],
+    [
+     78.316,
+     80.428,
+     "We'll build everything from scratch."
+    ]
+   ],
+   "end": 80.428
+  },
+  {
+   "start": 81.728,
+   "sents": [
+    [
+     81.728,
+     83.371,
+     "Let's make it exact."
+    ],
+    [
+     83.651,
+     86.936,
+     "Call the money you have today PV, for present value."
+    ],
+    [
+     87.216,
+     92.592,
+     "And call the interest rate r, written as a decimal, so 6% is 0.06."
+    ]
+   ],
+   "end": 92.592
+  },
+  {
+   "start": 93.342,
+   "sents": [
+    [
+     93.342,
+     97.075,
+     "After one year, you keep what you had, and you add the interest on it."
+    ],
+    [
+     97.355,
+     99.851,
+     "That's PV plus PV times r."
+    ],
+    [
+     100.131,
+     103.438,
+     "Pull out the PV, and it's PV times one plus r."
+    ]
+   ],
+   "end": 103.438
+  },
+  {
+   "start": 104.188,
+   "sents": [
+    [
+     104.188,
+     107.473,
+     "What it grows into is called FV, the future value."
+    ],
+    [
+     107.753,
+     112.852,
+     "With $1,000 at 6%, one year gives $1,060."
+    ]
+   ],
+   "end": 112.852
+  },
+  {
+   "start": 114.152,
+   "sents": [
+    [
+     114.152,
+     116.541,
+     "Now year two, and here's the key step."
+    ],
+    [
+     116.821,
+     121.92,
+     "The 6% in year two is paid on the whole balance, $1,060."
+    ],
+    [
+     122.2,
+     125.016,
+     "Not just on the original $1,000."
+    ]
+   ],
+   "end": 125.016
+  },
+  {
+   "start": 125.766,
+   "sents": [
+    [
+     125.766,
+     133.019,
+     "So year two ends at $1,123.60, not $1,120."
+    ],
+    [
+     133.299,
+     138.227,
+     "That extra $3.60 is interest earned on last year's interest."
+    ],
+    [
+     138.507,
+     140.491,
+     "That's all compounding means."
+    ]
+   ],
+   "end": 140.491
+  },
+  {
+   "start": 141.241,
+   "sents": [
+    [
+     141.241,
+     143.759,
+     "Picture a snowball rolling down a hill."
+    ],
+    [
+     144.039,
+     146.62,
+     "The snow it picks up doesn't just sit on top."
+    ],
+    [
+     146.9,
+     150.612,
+     "It becomes part of the ball, and then picks up more snow of its own."
+    ],
+    [
+     150.892,
+     154.476,
+     "Interest joins the pile, and starts earning interest itself."
+    ]
+   ],
+   "end": 154.476
+  },
+  {
+   "start": 155.776,
+   "sents": [
+    [
+     155.776,
+     161.728,
+     "Do that t times, one factor of one plus r for every year, and you get the future value formula."
+    ]
+   ],
+   "end": 161.728
+  },
+  {
+   "start": 162.478,
+   "sents": [
+    [
+     162.478,
+     166.766,
+     "The little t is the number of periods: years, if r is a yearly rate."
+    ],
+    [
+     167.046,
+     169.201,
+     "It doesn't have to be a whole number."
+    ],
+    [
+     169.481,
+     174.281,
+     "Three months is t equals 0.25, and we'll use exactly that later."
+    ]
+   ],
+   "end": 174.281
+  },
+  {
+   "start": 175.031,
+   "sents": [
+    [
+     175.031,
+     177.484,
+     "Here it is with our $1,000."
+    ],
+    [
+     177.764,
+     185.807,
+     "Each year's gain is bigger than the last: $60, then $63.60, then $67.42."
+    ],
+    [
+     186.087,
+     191.249,
+     "After five years, you have $1,338.23."
+    ]
+   ],
+   "end": 191.249
+  },
+  {
+   "start": 192.549,
+   "sents": [
+    [
+     192.549,
+     194.683,
+     "Why raise it to the power t?"
+    ],
+    [
+     194.963,
+     197.245,
+     "Why not just add r once a year?"
+    ],
+    [
+     197.525,
+     201.621,
+     "Adding is called simple interest: PV times one plus r t."
+    ],
+    [
+     201.901,
+     205.251,
+     "It only ever pays interest on the original amount."
+    ]
+   ],
+   "end": 205.251
+  },
+  {
+   "start": 206.001,
+   "sents": [
+    [
+     206.001,
+     210.801,
+     "Compound interest multiplies the running balance every year, so it curves upward."
+    ],
+    [
+     211.081,
+     216.435,
+     "The two agree after exactly one year, because there's no earlier interest yet to compound."
+    ],
+    [
+     216.715,
+     220.086,
+     "After that, compounding pulls ahead, faster and faster."
+    ]
+   ],
+   "end": 220.086
+  },
+  {
+   "start": 220.836,
+   "sents": [
+    [
+     220.836,
+     222.287,
+     "One small catch."
+    ],
+    [
+     222.567,
+     226.833,
+     "For a slice of a single year, simple interest actually gives slightly more."
+    ],
+    [
+     227.113,
+     231.124,
+     "Short money-market deals, under a year, usually use the simple version."
+    ]
+   ],
+   "end": 231.124
+  },
+  {
+   "start": 231.874,
+   "sents": [
+    [
+     231.874,
+     236.375,
+     "If you watched the returns class, this is the same add-versus-multiply gap."
+    ],
+    [
+     236.655,
+     240.261,
+     "There, multiplying volatile returns dragged growth down."
+    ],
+    [
+     240.541,
+     244.871,
+     "Here, multiplying a fixed, certain rate makes money grow faster than adding."
+    ],
+    [
+     245.151,
+     247.839,
+     "Same mechanism, opposite-looking result."
+    ]
+   ],
+   "end": 247.839
+  },
+  {
+   "start": 249.139,
+   "sents": [
+    [
+     249.139,
+     251.209,
+     "Now flip the question around."
+    ],
+    [
+     251.489,
+     261.43,
+     "If $100 today grows to $105 in a year, then $105 arriving in a year must be worth exactly $100 today."
+    ],
+    [
+     261.71,
+     263.438,
+     "No more, and no less."
+    ]
+   ],
+   "end": 263.438
+  },
+  {
+   "start": 264.188,
+   "sents": [
+    [
+     264.188,
+     268.881,
+     "In symbols, divide both sides of the future value formula by the growth factor."
+    ],
+    [
+     269.161,
+     273.791,
+     "Today's amount is the future amount, divided by one plus r, to the t."
+    ]
+   ],
+   "end": 273.791
+  },
+  {
+   "start": 274.541,
+   "sents": [
+    [
+     274.541,
+     279.234,
+     "The number you multiply a future amount by is called the discount factor, DF."
+    ],
+    [
+     279.514,
+     281.349,
+     "It answers one question."
+    ],
+    [
+     281.629,
+     285.17,
+     "What is one dollar, arriving t years from now, worth today?"
+    ]
+   ],
+   "end": 285.17
+  },
+  {
+   "start": 285.92,
+   "sents": [
+    [
+     285.92,
+     291.488,
+     "Five years at 6% gives a discount factor of 0.74726."
+    ],
+    [
+     291.768,
+     300.387,
+     "And $1,338.23 times 0.74726 is about $1,000."
+    ],
+    [
+     300.667,
+     302.672,
+     "We're right back where we started."
+    ]
+   ],
+   "end": 302.672
+  },
+  {
+   "start": 303.972,
+   "sents": [
+    [
+     303.972,
+     305.785,
+     "Here's a question for you."
+    ],
+    [
+     306.065,
+     311.015,
+     "When the rate and the time are both positive, can a discount factor ever be bigger than one?"
+    ],
+    [
+     311.295,
+     314.644,
+     "And what happens to it as the wait gets longer and longer?"
+    ],
+    [
+     314.924,
+     316.545,
+     "Pause and decide."
+    ]
+   ],
+   "end": 316.545,
+   "ask": {
+    "q": "If r and t are positive, can DF = 1/(1+r)^t be above 1? What happens as t grows?",
+    "at": 316.545,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 325.295,
+   "sents": [
+    [
+     325.295,
+     327.685,
+     "It's always between zero and one."
+    ],
+    [
+     327.965,
+     331.293,
+     "If r is positive, one plus r is bigger than one."
+    ],
+    [
+     331.573,
+     335.157,
+     "Raise it to any positive power and it stays bigger than one."
+    ],
+    [
+     335.437,
+     338.722,
+     "So one divided by it lands between zero and one."
+    ]
+   ],
+   "end": 338.722
+  },
+  {
+   "start": 339.472,
+   "sents": [
+    [
+     339.472,
+     341.733,
+     "Two limits are worth holding on to."
+    ],
+    [
+     342.013,
+     346.941,
+     "With nothing to wait for, the discount factor is one: a dollar due now is worth a dollar."
+    ],
+    [
+     347.221,
+     350.656,
+     "As the wait grows without end, it heads towards zero."
+    ],
+    [
+     350.936,
+     355.608,
+     "A dollar due far enough away is worth almost nothing today, however big it looks."
+    ]
+   ],
+   "end": 355.608
+  },
+  {
+   "start": 356.358,
+   "sents": [
+    [
+     356.358,
+     359.11,
+     "Here it is over thirty years, at two rates."
+    ],
+    [
+     359.39,
+     363.358,
+     "This chart uses the continuous version, which we'll meet in a moment."
+    ],
+    [
+     363.638,
+     367.947,
+     "Both curves start at exactly one, and the higher rate shrinks much faster."
+    ]
+   ],
+   "end": 367.947
+  },
+  {
+   "start": 368.697,
+   "sents": [
+    [
+     368.697,
+     375.417,
+     "At 10%, it falls to about 0.37 by year ten, and under 0.14 by year twenty."
+    ],
+    [
+     375.697,
+     382.204,
+     "At 3%, it's still above 0.74 at year ten, and above 0.54 at year twenty."
+    ]
+   ],
+   "end": 382.204
+  },
+  {
+   "start": 382.954,
+   "sents": [
+    [
+     382.954,
+     386.922,
+     "Waiting always costs something, and a higher rate makes it cost more."
+    ],
+    [
+     387.202,
+     392.898,
+     "That's why long-dated bonds are far more sensitive to interest rate moves than short-dated ones."
+    ]
+   ],
+   "end": 392.898
+  },
+  {
+   "start": 394.198,
+   "sents": [
+    [
+     394.198,
+     397.014,
+     "So far, interest is added once a year."
+    ],
+    [
+     397.294,
+     400.963,
+     "But a bank could add it twice a year, or every month, or every day."
+    ],
+    [
+     401.243,
+     404.998,
+     "If it's added n times a year, each time pays r over n."
+    ]
+   ],
+   "end": 404.998
+  },
+  {
+   "start": 405.748,
+   "sents": [
+    [
+     405.748,
+     409.716,
+     "Here's one year at 6%, as the additions get more frequent."
+    ],
+    [
+     409.996,
+     412.193,
+     "Annual gives 1.06."
+    ],
+    [
+     412.473,
+     415.14,
+     "Twice a year, 1.0609."
+    ],
+    [
+     415.42,
+     418.172,
+     "Quarterly, 1.06136."
+    ],
+    [
+     418.452,
+     421.14,
+     "Monthly, 1.06168."
+    ]
+   ],
+   "end": 421.14
+  },
+  {
+   "start": 421.89,
+   "sents": [
+    [
+     421.89,
+     424.706,
+     "Daily gives 1.06183."
+    ],
+    [
+     424.986,
+     428.527,
+     "And infinitely often gives 1.06184."
+    ],
+    [
+     428.807,
+     431.645,
+     "Daily is already within a thousandth of the limit."
+    ],
+    [
+     431.925,
+     433.802,
+     "The growth stops growing."
+    ]
+   ],
+   "end": 433.802
+  },
+  {
+   "start": 434.552,
+   "sents": [
+    [
+     434.552,
+     436.323,
+     "One word to keep straight."
+    ],
+    [
+     436.603,
+     443.6,
+     "The stated 6% here is called the nominal rate: the quoted yearly rate, before you account for how often it compounds."
+    ],
+    [
+     443.88,
+     448.36,
+     "Hold on to that, because the word nominal comes back later with a different meaning."
+    ]
+   ],
+   "end": 448.36
+  },
+  {
+   "start": 449.66,
+   "sents": [
+    [
+     449.66,
+     451.985,
+     "Push n all the way to infinity."
+    ],
+    [
+     452.265,
+     459.092,
+     "Picture interest added in endless tiny drips, like a tap that never stops, instead of one bucket poured in once a year."
+    ]
+   ],
+   "end": 459.092
+  },
+  {
+   "start": 459.842,
+   "sents": [
+    [
+     459.842,
+     464.578,
+     "All those drips add up to one clean number, built from a special constant called e."
+    ],
+    [
+     464.858,
+     467.589,
+     "The growth factor becomes e to the r t."
+    ],
+    [
+     467.869,
+     472.349,
+     "This is a standard calculus limit, the same limit that defines e itself."
+    ]
+   ],
+   "end": 472.349
+  },
+  {
+   "start": 473.099,
+   "sents": [
+    [
+     473.099,
+     477.28,
+     "Run it backwards, and the discount factor becomes e to the minus r t."
+    ],
+    [
+     477.56,
+     481.976,
+     "So present value is the future value, times e to the minus r t."
+    ]
+   ],
+   "end": 481.976
+  },
+  {
+   "start": 482.726,
+   "sents": [
+    [
+     482.726,
+     485.307,
+     "And there's the piece inside Black-Scholes."
+    ],
+    [
+     485.587,
+     491.369,
+     "K e to the minus r T is just the strike price, K, run back to today with this discount factor."
+    ]
+   ],
+   "end": 491.369
+  },
+  {
+   "start": 492.669,
+   "sents": [
+    [
+     492.669,
+     496.061,
+     "Back to $1,000 at 6% for five years."
+    ],
+    [
+     496.341,
+     501.951,
+     "Compounding once a year gave $1,338.23."
+    ],
+    [
+     502.231,
+     508.098,
+     "Now compound the same 6% continuously: $1,000 times e to the 0.3."
+    ]
+   ],
+   "end": 508.098
+  },
+  {
+   "start": 508.848,
+   "sents": [
+    [
+     508.848,
+     513.221,
+     "That gives $1,349.86."
+    ],
+    [
+     513.501,
+     520.648,
+     "An $11.63 gap, from the same stated 6%, purely from how often the interest is added."
+    ],
+    [
+     520.928,
+     526.261,
+     "Continuous compounding lets interest start earning straight away, instead of waiting a full year."
+    ]
+   ],
+   "end": 526.261
+  },
+  {
+   "start": 527.011,
+   "sents": [
+    [
+     527.011,
+     528.291,
+     "Now predict."
+    ],
+    [
+     528.571,
+     533.222,
+     "Double the time to ten years, same $1,000 and the same 6%."
+    ],
+    [
+     533.502,
+     536.595,
+     "Does the gap simply double, to about $23?"
+    ],
+    [
+     536.875,
+     538.838,
+     "Or does it grow more than that?"
+    ],
+    [
+     539.118,
+     540.739,
+     "Pause and decide."
+    ]
+   ],
+   "end": 540.739,
+   "ask": {
+    "q": "At 10 years instead of 5, does the $11.63 gap double, or grow more?",
+    "at": 540.739,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 548.489,
+   "sents": [
+    [
+     548.489,
+     551.711,
+     "It grows more: $31.27."
+    ],
+    [
+     551.991,
+     560.801,
+     "Annual gives $1,790.85, and continuous gives $1,822.12."
+    ],
+    [
+     561.081,
+     565.028,
+     "The gap nearly triples, because the extra growth itself compounds."
+    ],
+    [
+     565.308,
+     568.252,
+     "By thirty years, it passes $300."
+    ]
+   ],
+   "end": 568.252
+  },
+  {
+   "start": 569.552,
+   "sents": [
+    [
+     569.552,
+     571.984,
+     "Here's the link back to the returns class."
+    ],
+    [
+     572.264,
+     577.384,
+     "Take the natural log of both sides of FV equals PV times e to the r t."
+    ]
+   ],
+   "end": 577.384
+  },
+  {
+   "start": 578.134,
+   "sents": [
+    [
+     578.134,
+     584.555,
+     "The left side is exactly the log return from the returns class: the log of the end value over the start value."
+    ],
+    [
+     584.835,
+     588.526,
+     "Here it's for a safe deposit, growing from PV to FV."
+    ]
+   ],
+   "end": 588.526
+  },
+  {
+   "start": 589.276,
+   "sents": [
+    [
+     589.276,
+     593.991,
+     "The right side says that log return builds up at a constant rate r, every year."
+    ],
+    [
+     594.271,
+     598.345,
+     "So a continuously compounded rate isn't just like a log return."
+    ],
+    [
+     598.625,
+     600.673,
+     "It is one, per unit of time."
+    ]
+   ],
+   "end": 600.673
+  },
+  {
+   "start": 601.423,
+   "sents": [
+    [
+     601.423,
+     604.005,
+     "That's why these rates add up across time."
+    ],
+    [
+     604.285,
+     612.818,
+     "Two years at 5% continuously grows exactly as much as one year at 5%, then another year at 5%, with no cross term."
+    ],
+    [
+     613.098,
+     616.917,
+     "It's the same adding rule for logs you met in the returns class."
+    ]
+   ],
+   "end": 616.917
+  },
+  {
+   "start": 618.217,
+   "sents": [
+    [
+     618.217,
+     626.131,
+     "Everything so far assumes that $105 next year really buys 5% more stuff than $100 today."
+    ],
+    [
+     626.411,
+     628.907,
+     "That's only true if prices haven't risen."
+    ],
+    [
+     629.187,
+     633.902,
+     "If inflation runs at 3%, part of your growth just keeps up with prices."
+    ]
+   ],
+   "end": 633.902
+  },
+  {
+   "start": 634.652,
+   "sents": [
+    [
+     634.652,
+     638.791,
+     "This is the Fisher equation, named after the economist Irving Fisher."
+    ],
+    [
+     639.071,
+     645.385,
+     "One plus the nominal rate, the number you're quoted, equals one plus the real rate, times one plus inflation."
+    ]
+   ],
+   "end": 645.385
+  },
+  {
+   "start": 646.135,
+   "sents": [
+    [
+     646.135,
+     649.933,
+     "For small rates it's roughly just nominal minus inflation."
+    ],
+    [
+     650.213,
+     658.575,
+     "A nominal 5% with 3% inflation gives an exact real rate of about 1.94%, close to the quick 2%."
+    ]
+   ],
+   "end": 658.575
+  },
+  {
+   "start": 659.325,
+   "sents": [
+    [
+     659.325,
+     660.413,
+     "Try one."
+    ],
+    [
+     660.693,
+     664.64,
+     "A nominal rate of 7%, with inflation at 4%."
+    ],
+    [
+     664.92,
+     666.712,
+     "What's the quick real rate?"
+    ],
+    [
+     666.992,
+     669.872,
+     "And is the exact one a bit higher, or a bit lower?"
+    ],
+    [
+     670.152,
+     671.837,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 671.837,
+   "ask": {
+    "q": "Nominal 7%, inflation 4%: the quick real rate, and is the exact one higher or lower?",
+    "at": 671.837,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 680.587,
+   "sents": [
+    [
+     680.587,
+     682.785,
+     "The quick answer is 3%."
+    ],
+    [
+     683.065,
+     690.638,
+     "The exact one is 1.07 divided by 1.04, minus one: about 2.88%, a little lower."
+    ],
+    [
+     690.918,
+     693.585,
+     "The nominal rate counts your extra dollars."
+    ],
+    [
+     693.865,
+     697.086,
+     "The real rate counts what you can actually buy with them."
+    ]
+   ],
+   "end": 697.086
+  },
+  {
+   "start": 698.386,
+   "sents": [
+    [
+     698.386,
+     701.543,
+     "Comparing money on different dates is an old problem."
+    ],
+    [
+     701.823,
+     706.111,
+     "A dollar due in five years and a dollar today are really two different things."
+    ],
+    [
+     706.391,
+     711.341,
+     "Without a rule that brings both to one date, no bond, loan or swap can be priced."
+    ]
+   ],
+   "end": 711.341
+  },
+  {
+   "start": 712.091,
+   "sents": [
+    [
+     712.091,
+     713.904,
+     "Merchants met it first."
+    ],
+    [
+     714.184,
+     720.413,
+     "Fibonacci's book Liber Abaci, from 1202, compares payments due on different dates."
+    ],
+    [
+     720.693,
+     725.707,
+     "The economist William Goetzmann has called it the first written present value analysis."
+    ]
+   ],
+   "end": 725.707
+  },
+  {
+   "start": 726.457,
+   "sents": [
+    [
+     726.457,
+     737.507,
+     "Irving Fisher's Theory of Interest, in 1930, and John Burr Williams in 1938, made discounting future cash the standard theory of what an asset is worth."
+    ]
+   ],
+   "end": 737.507
+  },
+  {
+   "start": 738.257,
+   "sents": [
+    [
+     738.257,
+     748.711,
+     "When the swap market took off after the 1981 currency swap between IBM and the World Bank, swaps were priced the same way: the present value of one side against the other."
+    ]
+   ],
+   "end": 748.711
+  },
+  {
+   "start": 749.461,
+   "sents": [
+    [
+     749.461,
+     753.877,
+     "And today, the live question is which interest rate curve to discount with."
+    ],
+    [
+     754.157,
+     761.282,
+     "After 2008, dealers and clearing houses moved from LIBOR to overnight index rates, called OIS."
+    ],
+    [
+     761.562,
+     764.933,
+     "LCH's SwapClear switched in 2010."
+    ]
+   ],
+   "end": 764.933
+  },
+  {
+   "start": 766.233,
+   "sents": [
+    [
+     766.233,
+     770.179,
+     "On a real desk, this is the plumbing under almost all of fixed income."
+    ],
+    [
+     770.459,
+     778.673,
+     "A bond's price is just its coupon payments and its final repayment, each one discounted back to today by the discount factor for its own date."
+    ]
+   ],
+   "end": 778.673
+  },
+  {
+   "start": 779.423,
+   "sents": [
+    [
+     779.423,
+     785.268,
+     "A company judging a new project does the same: future cash, discounted, minus the cost today."
+    ],
+    [
+     785.548,
+     788.3,
+     "That's called net present value, NPV."
+    ]
+   ],
+   "end": 788.3
+  },
+  {
+   "start": 789.05,
+   "sents": [
+    [
+     789.05,
+     795.941,
+     "And a yield curve is nothing more than a table of discount factors at different maturities, pulled out of real bond prices."
+    ]
+   ],
+   "end": 795.941
+  },
+  {
+   "start": 796.691,
+   "sents": [
+    [
+     796.691,
+     799.912,
+     "None of this needs a forecast of where markets go."
+    ],
+    [
+     800.192,
+     805.056,
+     "The real judgment is which rate to use, and how certain the future cash really is."
+    ],
+    [
+     805.336,
+     808.152,
+     "The arithmetic itself isn't in dispute."
+    ]
+   ],
+   "end": 808.152
+  },
+  {
+   "start": 809.452,
+   "sents": [
+    [
+     809.452,
+     811.585,
+     "Now let's take it to currencies."
+    ],
+    [
+     811.865,
+     817.007,
+     "A forward is an exchange rate agreed today, for a swap of currencies that happens later."
+    ]
+   ],
+   "end": 817.007
+  },
+  {
+   "start": 817.757,
+   "sents": [
+    [
+     817.757,
+     821.533,
+     "Say USD/JPY spot is 150.00."
+    ],
+    [
+     821.813,
+     825.333,
+     "That means 150 yen buys one dollar today."
+    ],
+    [
+     825.613,
+     830.775,
+     "Dollar deposits pay 5% a year, and yen deposits just 0.1%."
+    ]
+   ],
+   "end": 830.775
+  },
+  {
+   "start": 831.525,
+   "sents": [
+    [
+     831.525,
+     833.659,
+     "Picture two banks down the street."
+    ],
+    [
+     833.939,
+     836.733,
+     "One pays almost nothing, one pays a lot."
+    ],
+    [
+     837.013,
+     842.048,
+     "If you could borrow from the cheap one and park the money in the dear one for free, everyone would."
+    ],
+    [
+     842.328,
+     845.464,
+     "The forward rate has to be set to close that loophole."
+    ]
+   ],
+   "end": 845.464
+  },
+  {
+   "start": 846.214,
+   "sents": [
+    [
+     846.214,
+     847.942,
+     "So here's the question."
+    ],
+    [
+     848.222,
+     856.862,
+     "With no opinion at all about where the dollar is heading, should the fair three-month forward sit above 150, at 150, or below it?"
+    ],
+    [
+     857.142,
+     858.763,
+     "Pause and decide."
+    ]
+   ],
+   "end": 858.763,
+   "ask": {
+    "q": "USD pays 5%, JPY 0.1%, spot 150. Is the fair 3-month forward above, at, or below 150?",
+    "at": 858.763,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 868.063,
+   "sents": [
+    [
+     868.063,
+     869.066,
+     "Below."
+    ],
+    [
+     869.346,
+     873.698,
+     "To see why, pretend the forward were 150, the same as spot."
+    ],
+    [
+     873.978,
+     875.941,
+     "Watch what a trader could do."
+    ]
+   ],
+   "end": 875.941
+  },
+  {
+   "start": 876.691,
+   "sents": [
+    [
+     876.691,
+     881.085,
+     "Borrow 150 yen for three months at 0.1%."
+    ],
+    [
+     881.365,
+     890.731,
+     "Three months is a quarter of a year, so you owe back 150 times 1.00025: 150.0375 yen."
+    ]
+   ],
+   "end": 890.731
+  },
+  {
+   "start": 891.481,
+   "sents": [
+    [
+     891.481,
+     894.979,
+     "Swap the 150 yen into $1 at spot."
+    ],
+    [
+     895.259,
+     898.353,
+     "Put it on deposit at 5% for the quarter."
+    ],
+    [
+     898.633,
+     901.491,
+     "It grows to $1.0125."
+    ]
+   ],
+   "end": 901.491
+  },
+  {
+   "start": 902.241,
+   "sents": [
+    [
+     902.241,
+     910.689,
+     "Sell that $1.0125 back at the forward of 150, and you get 151.875 yen."
+    ],
+    [
+     910.969,
+     918.201,
+     "Repay the 150.0375 yen loan, and 1.8375 yen is left over."
+    ]
+   ],
+   "end": 918.201
+  },
+  {
+   "start": 918.951,
+   "sents": [
+    [
+     918.951,
+     921.981,
+     "That's riskless profit, using none of your own money."
+    ],
+    [
+     922.261,
+     924.287,
+     "Every price was fixed today."
+    ],
+    [
+     924.567,
+     927.533,
+     "So the forward cannot sit at 150."
+    ]
+   ],
+   "end": 927.533
+  },
+  {
+   "start": 928.833,
+   "sents": [
+    [
+     928.833,
+     932.758,
+     "The fair forward is the rate where that trade earns exactly nothing."
+    ],
+    [
+     933.038,
+     937.497,
+     "It's spot, times the yen growth factor, divided by the dollar growth factor."
+    ]
+   ],
+   "end": 937.497
+  },
+  {
+   "start": 938.247,
+   "sents": [
+    [
+     938.247,
+     943.324,
+     "The numerator is the low-rate currency, growing at 0.1% for a quarter."
+    ],
+    [
+     943.604,
+     947.743,
+     "The denominator is the high-rate currency, growing at 5%."
+    ]
+   ],
+   "end": 947.743
+  },
+  {
+   "start": 948.493,
+   "sents": [
+    [
+     948.493,
+     951.693,
+     "That gives about 148.19."
+    ],
+    [
+     951.973,
+     959.503,
+     "About 1.81 yen below spot, or roughly minus 181 forward points in the usual quoting units."
+    ]
+   ],
+   "end": 959.503
+  },
+  {
+   "start": 960.253,
+   "sents": [
+    [
+     960.253,
+     961.171,
+     "Check it."
+    ],
+    [
+     961.451,
+     970.709,
+     "Sell the $1.0125 at 148.185, and you get about 150.0375 yen."
+    ],
+    [
+     970.989,
+     974.381,
+     "Exactly enough to repay the loan, with nothing left over."
+    ],
+    [
+     974.661,
+     976.475,
+     "The loophole is closed."
+    ]
+   ],
+   "end": 976.475
+  },
+  {
+   "start": 977.225,
+   "sents": [
+    [
+     977.225,
+     981.278,
+     "A quick rule of thumb: minus spot, times the rate gap, times the time."
+    ],
+    [
+     981.558,
+     989.003,
+     "Minus 150 times 0.049 times 0.25 is about minus 1.84 yen."
+    ],
+    [
+     989.283,
+     992.761,
+     "Close to the exact answer, and handy for a sanity check."
+    ]
+   ],
+   "end": 992.761
+  },
+  {
+   "start": 994.061,
+   "sents": [
+    [
+     994.061,
+     996.514,
+     "Now a scene from an illustrative morning."
+    ],
+    [
+     996.794,
+     1001.338,
+     "The forward is quoted at 148.19, below spot."
+    ],
+    [
+     1001.618,
+     1010.407,
+     "A colleague says the market is pricing the dollar to fall about 1.2% in three months, and wants to sell dollars forward as a market-implied bet."
+    ]
+   ],
+   "end": 1010.407
+  },
+  {
+   "start": 1011.157,
+   "sents": [
+    [
+     1011.157,
+     1012.437,
+     "That's the trap."
+    ],
+    [
+     1012.717,
+     1015.469,
+     "The forward contains no forecast at all."
+    ],
+    [
+     1015.749,
+     1019.589,
+     "It's spot, adjusted for the interest gap between the two currencies."
+    ],
+    [
+     1019.869,
+     1023.389,
+     "The discount tells you about interest rates, not about the future."
+    ]
+   ],
+   "end": 1023.389
+  },
+  {
+   "start": 1024.139,
+   "sents": [
+    [
+     1024.139,
+     1026.977,
+     "And the opposite idea is no bargain either."
+    ],
+    [
+     1027.257,
+     1031.971,
+     "Buying dollars forward at 148.19 isn't a cheap deal."
+    ],
+    [
+     1032.251,
+     1041.275,
+     "Buying dollars now and holding them earns 5% instead of 0.1%, and that extra interest is worth the same 1.81 yen."
+    ]
+   ],
+   "end": 1041.275
+  },
+  {
+   "start": 1042.025,
+   "sents": [
+    [
+     1042.025,
+     1045.289,
+     "Whether the dollar actually falls is a separate question."
+    ],
+    [
+     1045.569,
+     1048.599,
+     "That's taken up in the interest rate parity lesson."
+    ]
+   ],
+   "end": 1048.599
+  },
+  {
+   "start": 1049.899,
+   "sents": [
+    [
+     1049.899,
+     1051.541,
+     "Four common mistakes."
+    ],
+    [
+     1051.821,
+     1056.344,
+     "First, reading a forward discount or premium as a forecast of direction."
+    ],
+    [
+     1056.624,
+     1058.672,
+     "We've just seen why that's wrong."
+    ]
+   ],
+   "end": 1058.672
+  },
+  {
+   "start": 1059.422,
+   "sents": [
+    [
+     1059.422,
+     1062.131,
+     "Second, mixing up the two meanings of nominal."
+    ],
+    [
+     1062.411,
+     1065.825,
+     "One is the quoted rate before compounding frequency."
+    ],
+    [
+     1066.105,
+     1069.027,
+     "The other is the quoted rate before inflation."
+    ],
+    [
+     1069.307,
+     1073.809,
+     "They're unrelated, and continuous compounding does nothing about inflation."
+    ]
+   ],
+   "end": 1073.809
+  },
+  {
+   "start": 1074.559,
+   "sents": [
+    [
+     1074.559,
+     1078.761,
+     "Third, forgetting how much a small rate gap grows over long horizons."
+    ],
+    [
+     1079.041,
+     1086.999,
+     "At three years, 3% and 10% give discount factors of 0.914 and 0.741, fairly close."
+    ],
+    [
+     1087.279,
+     1093.188,
+     "By twenty years it's 0.549 against 0.135: a four times gap."
+    ]
+   ],
+   "end": 1093.188
+  },
+  {
+   "start": 1093.938,
+   "sents": [
+    [
+     1093.938,
+     1097.607,
+     "Fourth, using simple and compound interest interchangeably."
+    ],
+    [
+     1097.887,
+     1101.877,
+     "Deals under a year usually use simple interest, one plus r t."
+    ],
+    [
+     1102.157,
+     1105.335,
+     "Multi-year investments almost always compound."
+    ]
+   ],
+   "end": 1105.335
+  },
+  {
+   "start": 1106.635,
+   "sents": [
+    [
+     1106.635,
+     1108.683,
+     "So why should a trader care?"
+    ],
+    [
+     1108.963,
+     1113.955,
+     "Because every forward point, bond price and option formula you look at is a present value."
+    ]
+   ],
+   "end": 1113.955
+  },
+  {
+   "start": 1114.705,
+   "sents": [
+    [
+     1114.705,
+     1118.161,
+     "Take K e to the minus r T in Black-Scholes again."
+    ],
+    [
+     1118.441,
+     1123.817,
+     "Using only this lesson, it's the present value of the strike, which may be paid T years from now."
+    ],
+    [
+     1124.097,
+     1133.1,
+     "Comparing a future amount with a price today, without discounting it first, is the $100 now versus $100 next year mistake again."
+    ]
+   ],
+   "end": 1133.1
+  },
+  {
+   "start": 1133.85,
+   "sents": [
+    [
+     1133.85,
+     1138.97,
+     "On the desk, the Rate Differential Matrix shows today's short-rate gap for every major pair."
+    ],
+    [
+     1139.25,
+     1144.946,
+     "Put one cell into the forward formula and you'll see roughly how far the three-month forward sits from spot."
+    ]
+   ],
+   "end": 1144.946
+  },
+  {
+   "start": 1145.696,
+   "sents": [
+    [
+     1145.696,
+     1150.539,
+     "This is arithmetic, not a trading signal, and it hasn't been tested as an edge here."
+    ],
+    [
+     1150.819,
+     1155.277,
+     "Reading a present value as a forecast is the classic, costly mistake."
+    ]
+   ],
+   "end": 1155.277
+  },
+  {
+   "start": 1156.577,
+   "sents": [
+    [
+     1156.577,
+     1157.793,
+     "Let's recap."
+    ],
+    [
+     1158.073,
+     1164.9,
+     "Money grows by compounding: interest earns interest, so future value is PV times one plus r, to the t."
+    ]
+   ],
+   "end": 1164.9
+  },
+  {
+   "start": 1165.65,
+   "sents": [
+    [
+     1165.65,
+     1170.194,
+     "Present value runs it backwards, with a discount factor between zero and one."
+    ],
+    [
+     1170.474,
+     1177.429,
+     "Compound continuously and that factor is e to the minus r t, and the rate is a log return per unit of time."
+    ]
+   ],
+   "end": 1177.429
+  },
+  {
+   "start": 1178.179,
+   "sents": [
+    [
+     1178.179,
+     1182.36,
+     "And a currency forward is priced by no free money, not by a forecast."
+    ],
+    [
+     1182.64,
+     1190.661,
+     "The higher-rate currency trades forward at a discount: about 148.19 against a spot of 150."
+    ]
+   ],
+   "end": 1190.661
+  },
+  {
+   "start": 1191.411,
+   "sents": [
+    [
+     1191.411,
+     1196.617,
+     "The full lesson has the calculator, the practice rounds and every derivation in detail."
+    ],
+    [
+     1196.897,
+     1198.326,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1198.326
+  }
+ ]
+}
