@@ -1426,3 +1426,32 @@ positive returns without it": a direction-free bracket that is switched on by ex
 in this first design and leans the right way on the other three. The fade side (calm expected → fade) does not work at
 the lines. Next: decide the confirm (picks recorded, then the sealed blocks once) and whether to tune the bracket
 (distance, target, time exit) in its own counted sweep first.
+
+## 18. E2: bracket tuning sweep, GOLD / EURUSD / NQ (owner go 2026-12-01: "tune first")
+
+**Brief.** E1's bracket at the first touch of each HL p50 / p75 line, full grid kept: distance b = 0.05 / 0.10 / 0.15 /
+0.20σ; target 1R / 2R / 3R / the next forecast line in the fill's direction; time exit 1 / 2 / 4 h; gate always / EC
+top third / EC top fifth (EC at 1 h or 4 h, thresholds from each block's calibration window). 48 designs × 5 gates ×
+(both lines, p50, p75). Picks by plateau (neighbouring settings also good), not the best cell; tries counted.
+Script `scripts/vol-term-structure/e2_bracket_sweep.py`; review grid `tables/e2_bracket_<I>.json`; sealed
+`tables/e2_SEALED_<I>.json`, unopened.
+
+**Outcome (review blocks; pessimistic fills, costs on; mean R per trade [95% low], blocks positive of 9).**
+- **The gate is what makes it work.** Always-on: NQ positive (b 0.1, 3R: +0.16 [+0.08] 8/9), EURUSD ~0, GOLD
+  negative everywhere. With expected vol in its top fifth, positive in almost every cell on all three.
+- **Tighter is better on all three**, with a plateau over the targets at b = 0.05σ:
+  NQ (EC 1 h top fifth) 2R +0.27 [+0.13] 9/9, 3R +0.38 [+0.19] 9/9, line +0.66 [+0.40] 9/9; at b 0.1σ still
+  +0.27 / +0.34 / +0.29, all lows above 0. **NQ is a broad plateau.**
+  EURUSD (EC 4 h top fifth) b 0.05: 3R +0.25 [+0.05], line +0.36 [+0.11], 6/9; b 0.1: 3R +0.23 [+0.05], line +0.18
+  [+0.03]. **Moderate.**
+  GOLD (EC 1 h top fifth) b 0.05: 2R +0.29 [+0.14] 8/9, 3R +0.31 [+0.09], line +0.40 [+0.11]; at b ≥ 0.1 the lows
+  cross 0. **Narrow: only the tightest bracket.**
+- Time exit hardly matters (1, 2 and 4 h within a few hundredths): the move comes fast or not at all.
+- Gated, the p75 line beats p50 on all three (b 0.1, line target: EUR +0.21 vs +0.08, GOLD +0.24 vs +0.06, NQ +0.42
+  vs +0.24).
+- Optimistic fills add only +0.06 to +0.08R. Win rate at b 0.05 / line ≈ 27-31%: few winners, large ones.
+
+**Caution before any confirm.** The best cells use a 0.1σ total risk on 1-minute bars. Fills at that size depend on
+the spread and slippage at the moment vol jumps (often news), which the fixed per-trade cost does not model. A
+bid/ask fill check (`data/m1_bidask`) comes before opening the sealed blocks. 720 rows per instrument were looked at;
+the plateau, the 9/9 blocks on NQ and the same direction on all three are what make it more than a best-of-720.
