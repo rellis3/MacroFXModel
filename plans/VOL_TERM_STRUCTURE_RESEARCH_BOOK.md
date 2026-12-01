@@ -1273,3 +1273,27 @@ blocks, size of effect), not just "highest number". Then the sealed slice is ope
 
 **Type:** market finding (calibration, done in the open). Script `scripts/vol-term-structure/c3_sweep.py`; output
 `tables/c3_sweep_<I>.json` (review) and `tables/c3_SEALED_<I>.json`.
+
+### Brief C3b: every line touch, by touch number, time of day and vol distribution (owner go 2026-12-01)
+
+Owner: "need to see if more touches or a line change the analysis and probability with time of day and vol distribution
+across timings". C2/C3 used only the first touch of each line per day (our choice, to avoid counting chop as many
+events). That misses retests, which are often the real entry zone.
+
+**What.** Every touch of each line (HL p50 / p75, Close± p50 / p75, each side), 02:00-20:00 London. After a touch the
+line counts as used until price moves back inside by at least k × forecast σ (k = 0.05 / 0.1 / 0.2); the next trade at
+the line is a new touch. Each touch carries its number (1st, 2nd, 3rd, 4th+), the minutes since the previous one, the
+pullback depth in between (σ units), and the session (Asia 02-07, London 07-12, NY 12-17, late 17-20).
+Outcomes as C3 (breakout to next line / reversion to the line inside / neither; vol expansion), 1 / 2 / 4 hours.
+
+**Layers.** Base (forecast + hour + side) → +touch (number, time since, pullback) → +vol distribution → +speed → +price.
+Model lift reported overall and split by touch number and by session.
+
+**Plain tables (no model).** Outcome shares by touch number × session, × 30m-1d gap tercile, × 30-minute vol level
+tercile, × daily vol level tercile, × 4-week regime; session × gap tercile; touch number × window.
+
+**Scoring.** Same walk-forward; intervals resampled by day (repeated touches on one day are not independent). Same
+split as C3: review blocks (test start before 2025-04-01) in `c3b_touches_<I>.json`; sealed blocks and sealed plain
+tables in `c3b_SEALED_<I>.json`, opened once for the recorded picks only. All output kept.
+
+**Type:** market finding. Runs after C3. Script `scripts/vol-term-structure/c3b_touches.py`.
