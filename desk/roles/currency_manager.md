@@ -17,8 +17,10 @@ global ruling: in a risk-off backdrop a haven's strengthen case usually carries 
 Then rank all eight from strongest to weakest. That ranking is what the asset desks use to read every pair from its two
 legs, so make it consistent with your biases.
 
-You also get yesterday's biases. A bias stands until something changes it (prereg A20). Where you move a currency to the
-other side of 0, or to or from 0, name the input that changed since yesterday, with the number (a print against
-consensus, a central bank decision or speech, a price through a level, a feed that came back). Reading the same inputs
+You also get yesterday's biases and the list of feeds whose numbers changed since yesterday's book. A bias stands until
+something changes it (prereg A20). Where you move a currency to the other side of 0, or to or from 0, name the input that
+changed since yesterday by the changed feed's id, as written in that list (e.g. "boe/latest", "cpi"; market-priced feeds such as rate futures change every day and do not count), with the number
+(a print against consensus, a central bank decision or speech, a price through a level, a feed that came back). In the
+Head's book a change that names no feed on the list is held at yesterday's side by code (prereg A24). Reading the same inputs
 differently is not a change: on 16-27 Nov the yen went 0, +1, -1, -1, +1, +1, -1, 0, +1, -1 while USD/JPY held a 1%
 range and the same 277bp gap was cited on both sides.
