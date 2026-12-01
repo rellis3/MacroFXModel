@@ -1326,3 +1326,52 @@ or lag (3/5/10 × 0.25-4) makes acceleration or speed add more than about ±1 an
 **Against C.OG's message:** the vol distribution says "a large move is coming" and does it best on NQ; which way is
 not in the vol layer at the lines. Retest count and pullback depth carry real size information of their own (an
 owner-requested addition, not C.OG's words).
+
+## 15. Re-review of C.OG's guidance against what we found (owner request, 2026-12-01)
+
+Sources (his words only; no earlier repo test results used): the DM (§0.1); the Market Movers thread 28/09
+(`education/cog_inbox/2026-09-28-market-movers-vol-forecaster-as-a-layer.md`); snippets 5 and 10
+(`education/cog-snippets.md`); his Volatility Intelligence lessons ("Why Volatility Is Predictable", "Weekly Regimes",
+"Session Structure", "Position Sizing with Volatility", `education/bank-verbatim/`).
+
+**What he says, beyond the DM**
+- 28/09: "it's not quite possible to match what I'm doing by using purely a vol forecaster… a vol forecaster as a
+  single layer in a multi layer system"; "something like 6 layers"; "Have you ever looked into meta labelling?";
+  "the way to really develop this is by having conditional views and then other layers supporting it"; the vol
+  forecaster "can drive… position sizing, regime states, but you can also use its errors as a feedback loop".
+  Vol as a **shared state variable**: current conditional volatility; expected change in volatility; volatility
+  relative to its long-run level; probability of being in different volatility regimes; forecast error. Plus jump
+  intensity / jump diffusion. Example of a layer: "splitting correlation from variance".
+- Snippets 5 / 10: map your system's own trade distribution (MFE/MAE) first and engineer to it; don't try to remove
+  the losses.
+- Lessons: "Returns are nearly impossible to forecast. Volatility is surprisingly predictable" → sizing, stops,
+  targets. Regime = today's vol percentile against the last 6-12 months (low < 25th, normal 25-75th, high > 75th).
+  Regime sets the strategy type: low → "mean reversion works, range-bound conditions favor fading"; normal → "trend
+  following shines"; high → "momentum, breakouts", "reversals come fast". Transitions: low → high is sudden (cut
+  size, widen stops); normal → low "consider mean reversion setups, prepare for eventual breakout". Asia range sets
+  the day's expansion; "context, not a signal".
+
+**Expectation vs finding**
+
+| His expectation | What we found (this programme) | Match? |
+|---|---|---|
+| Vol (size) is predictable and the layer's main job | Big-move odds clearly better than the forecast alone (C1-C3b), best on NQ and EURUSD | yes |
+| Short vol jumping above the long baseline = developing vol event | Gap jumps: next-hour big-move odds +10% (NQ, EURUSD) | yes |
+| Regime percentiles against recent history | Built (each timeframe vs its own past year) | yes |
+| First / second derivatives | Speed adds little, acceleration nothing at any of 15 settings | gap: see G1 |
+| "Which way" from the characteristics | Vol state alone adds ~0 to breakout vs reversion at the lines | expected per his own lessons ("returns nearly impossible to forecast"); our target was set wrong, see G5 |
+| Asia quiet, London/NY expand | Asia and late touches end "neither" 50-74%; NY resolves most | yes |
+| Forecast error as an input | Not built explicitly; our "price side" (move in forecast-σ units, range so far vs forecast) is close to it and was strong | partly, see G3 |
+
+**Gaps (what his guidance has that our build does not)**
+- **G1, derivatives.** His state list says "expected change in volatility", which is a forecast of the change, not the
+  raw derivative of realised vol we measured. Untested.
+- **G2, regime probabilities and his three regimes.** "Probability of being in different volatility regimes" was never
+  built, and his low/normal/high (25/75 on 6-12 months) was never used to decide the strategy type.
+- **G3, forecast error.** Realised so far vs the forecast, as its own named state variable.
+- **G4, jumps.** Jump intensity not built.
+- **G5, meta-labelling (the biggest).** His method takes a primary system's trades and uses the layers to decide which
+  to take and how big. We asked the vol layer to predict the market's direction by itself. The test that matches him:
+  a primary rule at the lines (fade in low vol, follow in high vol, per his lessons) → label each trade → does the vol
+  state (his five variables) predict which trades win, and size them?
+- **G6, other layers.** Correlation vs variance and the other ~5 layers are outside this programme so far.
