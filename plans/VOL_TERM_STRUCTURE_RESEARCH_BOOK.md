@@ -1239,3 +1239,37 @@ positioning before large breakouts or large mean reversion": the layer says *lar
 
 **Caveat.** Exploratory calibration with layer choices made in-sample per block; not a confirmed result. A confirmation
 needs its own pre-registered step on untouched data (the lockbox stays untouched until then).
+
+### C.OG's "calibrate" step, and the owner's design rule for it (2026-12-01)
+
+C.OG: "It will take quite a while to calibrate and set everything up." Our reading (inference, not his words): tuning
+how vol and its derivatives are measured, what counts as a state, what each state leads to, how the layers combine,
+then running it forward. C1 and C2 were single passes at settings we chose.
+
+**Owner rule:** run the analysis first, produce all of the output, then review it independently, instead of the code
+choosing what to keep or discard as noise. Kept, with one guard against luck: the review only sees the review blocks;
+the last three test blocks are sealed until the picks are written down.
+
+### Brief C3: calibration sweep, full grid, independent review (owner go 2026-12-01)
+
+**What.** Every combination below, on all four instruments, same walk-forward and scoring as C2. Nothing filtered.
+- **Sweep A (state and outcome),** speed fixed as in C2: event sets = first touch of the HL-side p50 / p75 lines and
+  the Close± p50 / p75 lines (Jordan's Close lines), and first gap jumps for the 4 pairs (5m-2h, 30m-1d, 2h-1w, 1d-4w)
+  at thresholds 0.7 / 0.8 / 0.9; outcomes = which way (breakout / reversion / neither) and vol expansion, each over
+  1 / 2 / 4 hours. 16 event sets × 2 outcomes × 3 windows = 96 rows per instrument.
+- **Sweep B (how vol is measured):** smoothing span 3 / 5 / 10 × derivative lag 0.25 / 0.5 / 1 / 2 / 4 (each × the
+  timeframe), with acceleration back in as its own layer, on four cells: HL p50 and p75 vol expansion 2 h, gap 30m-1d
+  at 0.8 which way 4 h, HL p50 which way 4 h. 15 × 4 = 60 rows per instrument.
+
+**Sealing.** Review blocks = test blocks starting before 2025-04-01 (9 blocks, 2020-10 to 2025-03). Sealed = the
+last 3 blocks (2025-04 to 2026-08-20), written to separate `c3_SEALED_<I>.json` files that nobody opens until the
+picks are recorded in this book. (The brief said "to 2024-12"; moved to 2025-03 to fall on a block edge.) **Caveat:**
+C2's exact settings (HL lines pooled, gap 30m-1d at 0.8, span 5) already had their 2025-26 numbers reported, so for
+those cells the sealed slice is not fresh; for every other row it is.
+
+**Review.** A fresh reviewer (the owner, and an independent agent given only the review tables and C.OG's message,
+not our conclusions) reads the whole grid and records picks with a reason (fits C.OG's description, steady across
+blocks, size of effect), not just "highest number". Then the sealed slice is opened once, for the picks only.
+
+**Type:** market finding (calibration, done in the open). Script `scripts/vol-term-structure/c3_sweep.py`; output
+`tables/c3_sweep_<I>.json` (review) and `tables/c3_SEALED_<I>.json`.
