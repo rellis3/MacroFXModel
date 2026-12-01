@@ -325,6 +325,8 @@ import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
 import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _efReleases, headlinesText as _efHeadlines, ratesText as _efRates, pastEvents as _efPast, RATE_SERIES as _EF_RATES } from './js/eveningFacts.js';
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
 import { engineSections as _deskEngineSections } from './js/deskEngines.js';
+import { factorComposites as _deskFactorComposites } from './js/deskVoice.js';
+import { changedFeedIds as _deskChangedFeeds } from './js/deskStability.js';
 import { biasRecord as _biasRecord, HORIZONS as _BR_HORIZONS } from './js/biasRecord.js';
 import { compareBooks as _deskCompareBooks, consistencyText as _deskConsistencyText } from './js/deskConsistency.js';
 import { COST_REPORT_URL as _AC_URL, costReportQuery as _acQuery, parseCostReport as _acParse, dayFlag as _acFlag } from './js/anthropicCost.js';   // Anthropic's own daily cost figures (Admin API)
@@ -5124,14 +5126,21 @@ async function _deskRun(trigger, job, mode = 'full') {
       yesterday = { date: prev.date, book: { currencies: prev.head.book.currencies, instruments } };
     }
   } catch (e) { console.warn('[desk-run] yesterday:', e.message); }
+  // prereg A24: the feeds whose numbers changed between yesterday's book's Desk Pack and today's (hashes of each feed's data);
+  // a change of side must cite one. null (yesterday's pack missing) keeps the A20 check.
+  let changedFeeds = null;
+  if (yesterday) {
+    try { changedFeeds = _deskChangedFeeds(await _dpLoad(yesterday.date), pack); } catch (e) { console.warn('[desk-run] changed feeds:', e.message); }
+  }
   // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
-  let engines = [];
+  let engines = [], factors = null;
   try {
     const [be, bp, fxf] = await Promise.all(['bias-engine', 'desk-bias-process', 'fx-factors'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 90_000 })));
     engines = _deskEngineSections(be.json, bp.json, fxf.json);   // prereg A21: the factor scorecard joins the engines
+    factors = _deskFactorComposites(fxf.json);   // prereg A24: per-currency composite z, the anchor for the currency biases
   } catch (e) { console.warn('[desk-run] engines:', e.message); }
   const run = await _runDesk({
-    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday,
+    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday, factors, changedFeeds,
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
     // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call

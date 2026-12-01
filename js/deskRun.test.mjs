@@ -242,14 +242,62 @@ await t('runDesk: a dropped connection is retried once; a 4xx is not', async () 
 await t('runDesk: yesterday reaches the Head, and an unexplained change of side is held (prereg A20)', async () => {
   const m = fakeModel(); let headPrompt = '';
   const fn = async a => { if (a.system.includes('You are the Head of Desk')) headPrompt = a.prompt; return m.fn(a); };
-  const yesterday = { date: '2026-11-26', book: { currencies: { JPY: { bias: 1 } }, instruments: { EURUSD: { rating: 'SHORT', size: 0.4 }, GOLD: { rating: 'LONG', size: 0.3 } } } };
+  // USDNOK, not EURUSD: since prereg A24 a G10 pair takes its direction from the currency legs and is not held card by card
+  const yesterday = { date: '2026-11-26', book: { currencies: { JPY: { bias: 1 } }, instruments: { USDNOK: { rating: 'SHORT', size: 0.4 }, GOLD: { rating: 'LONG', size: 0.3 } } } };
   const run = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: fn, parseJson, now: clock, mode: 'quick', yesterday });
   assert.ok(headPrompt.includes("Yesterday's book") && headPrompt.includes('SHORT 0.4'));
+  assert.ok(!headPrompt.includes('Feeds whose numbers changed'), 'no changedFeeds: no changed-feeds section');
   const b = run.head.book;
-  assert.equal(b.instruments.EURUSD.rating, 'SHORT', 'the fake Head wrote LONG with no reason: held');
+  assert.equal(b.instruments.USDNOK.rating, 'SHORT', 'the fake Head wrote LONG with no reason: held');
   assert.equal(b.instruments.GOLD.rating, 'LONG');
   assert.equal(b.currencies.JPY.bias, 1);
-  assert.deepEqual(b.stability.held.map(h => h.name).sort(), ['EURUSD', 'JPY']);
+  assert.deepEqual(b.stability.held.map(h => h.name).sort(), ['JPY', 'USDNOK']);
+});
+
+await t('runDesk: factor anchor, feed-cited holds and G10 pair cards from the currency legs (prereg A24)', async () => {
+  const m = fakeModel(); let headPrompt = '';
+  const bias = { USD: [-1, 'Dollar soft on the data.'], EUR: [2, 'ECB repricing; carry overruled by the rates path.'], GBP: [1, 'w', 'BoE hiked rates on an 8-1 vote'],
+    CHF: [-1, 'w', 'cb-expectations: SNB cut pricing rose 15bp'], JPY: [0, 'w'], AUD: [-1, 'Commodities soft.'], NZD: [0, 'w'], CAD: [0, 'w'] };
+  const fn = async a => {
+    const r = await m.fn(a);
+    if (!a.system.includes('You are the Head of Desk')) return r;
+    headPrompt = a.prompt;
+    const book = JSON.parse(r.text);
+    for (const [c, [b, why, cb]] of Object.entries(bias)) book.currencies[c] = { bias: b, why, ...(cb ? { changedBecause: cb } : {}) };
+    for (const c of Object.values(book.instruments)) c.size = 0.5;
+    book.instruments.USDNOK.changedBecause = 'Norges Bank surprised; oil up 4%';
+    return { ...r, text: JSON.stringify(book) };
+  };
+  const yesterday = { date: '2026-11-28', book: { currencies: { GBP: { bias: -1 }, CHF: { bias: 1 }, USD: { bias: -1 }, AUD: { bias: 1 } },
+    instruments: { EURUSD: { rating: 'SHORT', size: 0.4 }, USDNOK: { rating: 'SHORT', size: 0.4 } } } };
+  const run = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: fn, parseJson, now: clock, mode: 'quick', yesterday,
+    factors: { USD: 1.0, EUR: -0.8, GBP: 0.2, AUD: 0.9 }, changedFeeds: ['cb-expectations', 'rates_cb'], exposureCap: 0 });
+  assert.ok(headPrompt.includes("Feeds whose numbers changed since yesterday's book") && headPrompt.includes('cb-expectations'));
+  const b = run.head.book;
+  // 1. anchor: USD -1 against +1.0 with no factor named -> 0 (and yesterday was -1, so the Head did not change its call: the 0 stands);
+  //    EUR +2 against -0.8 names carry overruled -> kept; AUD -1 against +0.9 -> anchored, then held below
+  assert.equal(b.currencies.USD.bias, 0); assert.equal(b.currencies.USD.anchored.wanted, -1);
+  assert.equal(b.currencies.EUR.bias, 2);
+  assert.deepEqual(b.voice.anchored.map(a => a.ccy), ['USD', 'AUD']);
+  // 2. holds: GBP's reason cites no changed feed -> held at -1; CHF's cites cb-expectations -> stands; AUD +1 -> -1 unexplained -> held at +1
+  assert.equal(b.currencies.GBP.bias, -1); assert.match(b.currencies.GBP.why, /cites no feed that changed since yesterday/);
+  assert.equal(b.currencies.CHF.bias, -1);
+  assert.equal(b.currencies.AUD.bias, 1); assert.equal(b.currencies.AUD.held.wanted, -1);
+  assert.equal(b.instruments.USDNOK.rating, 'SHORT', 'NOK pair: held, its reason cites no changed feed');
+  assert.ok(!b.stability.held.some(h => h.name === 'EURUSD'), 'G10 pairs are not held card by card');
+  assert.deepEqual(b.stability.changed.map(h => [h.name, h.cites]), [['CHF', ['cb-expectations']]]);
+  // 3. derived pairs from EUR +2, AUD +1, USD 0, GBP -1, CHF -1, the rest 0
+  const I = b.instruments;
+  assert.equal(I.EURGBP.rating, 'STRONG_LONG'); assert.equal(I.EURGBP.size, 0.5, 'same direction as the Head: size kept');
+  assert.equal(I.EURUSD.rating, 'LONG'); assert.equal(I.EURUSD.modelRating, undefined); assert.equal(I.EURUSD.size, 0.5);
+  assert.equal(I.GBPUSD.rating, 'SHORT'); assert.equal(I.GBPUSD.modelRating, 'LONG'); assert.equal(I.GBPUSD.size, 0);
+  assert.match(I.GBPUSD.why, /the Head sized the other side/);
+  assert.equal(I.USDJPY.rating, 'FLAT'); assert.equal(I.USDJPY.size, 0);
+  assert.equal(I.GOLD.rating, 'LONG'); assert.equal(I.EURNOK.rating, 'LONG'); assert.equal(I.EURNOK.modelRating, undefined);
+  assert.equal(b.voice.derived, 7 + 21);
+  assert.ok(b.voice.derivedChanged.some(d => d.name === 'GBPUSD' && d.from === 'LONG' && d.to === 'SHORT'));
+  assert.equal(I.GBPUSD.plan?.builtBy, undefined, 'a card sized 0 by the derivation gets no built plan');
+  assert.equal(I.USDJPY.plan ?? null, null, 'a card sized 0 by the derivation gets no built plan');
 });
 
 await t('head prompt lists every instrument with its legs and the analysts in global-first order', () => {

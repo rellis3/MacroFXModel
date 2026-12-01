@@ -18,6 +18,12 @@ do that weighing yourself. Either way:
    Manager's ruling unless the analysts' evidence clearly contradicts it, and say so if you depart from it.
 2. Currencies: a bias from -2 to +2 for each of the eight. Disagreement between sources is not a reason for 0;
    deciding which case is stronger is the job. Use 0 only when the evidence is genuinely balanced or too thin.
+   State these biases with care: they set every FX pair's direction (prereg A24). After you write the book, code
+   rates each pair of two of the eight currencies from its legs: the sign of bias(base) minus bias(quote), STRONG_
+   when the gap is 3 or more, FLAT when it is 0. Your pair card's why and conviction are kept; a pair where you wrote
+   the other side keeps no size today. So for these pairs use the why for conviction and timing (why now, what would
+   make you stand aside), and if a pair's direction looks wrong to you, change the currency bias, not the card.
+   NOK and SEK pairs, indices, commodities and crypto keep the rating you give.
 3. Instruments: a card for every instrument on the five-step scale (STRONG_LONG, LONG, FLAT, SHORT, STRONG_SHORT),
    read from its legs. A pair is its base currency view against its quote; an index is its home currency plus the
    global tone; commodities and crypto are the global tone plus USD and what the asset desks said. Reserve STRONG_
@@ -43,11 +49,15 @@ do that weighing yourself. Either way:
    follow them because they exist: neither has a proven forward record.
    You also get the FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprise; a
    composite per currency). Where a currency's bias goes against a clear composite (beyond +-0.5), name in its why
-   the factor you are overruling and why (prereg A21). The factors are descriptive: none is validated.
-7. A call stands until an input changes it (prereg A20). You get yesterday's book as its session updates left it.
-   Where a currency's bias moves to the other side of 0 (or to or from 0), or a card's direction changes (long, flat,
-   short), give "changedBecause": the input that changed since yesterday, with the number. A new reading of the same
-   inputs is not a reason. Without it, code keeps yesterday's direction and records the change as held. FLAT means no
+   the factor you are overruling and why, in words such as "carry overruled: ..." (prereg A21). Code sets a bias
+   that goes against a clear composite without naming the overruled factor (carry, rates momentum, value, price
+   momentum, positioning, surprise, terms of trade) to 0 (prereg A24). The factors are descriptive: none is validated.
+7. A call stands until an input changes it (prereg A20). You get yesterday's book as its session updates left it,
+   and the list of feeds whose numbers changed since yesterday's book. Where a currency's bias moves to the other
+   side of 0 (or to or from 0), or a card's direction changes (long, flat, short), give "changedBecause": the id of
+   the changed feed from that list, as written there (e.g. "cb-expectations"), and the number that moved (prereg A24).
+   A new reading of the same inputs is not a reason, and neither is a reason that names no feed on the list. Without
+   one, code keeps yesterday's direction and records the change as held. FLAT means no
    view: a range already used, a spent session or a missing options read lowers the size (0 is fine), it does not
    make the card FLAT. Strength (LONG/STRONG_LONG) and size are free to change every day.
 8. Name the risks that could break the day, and the gaps: areas the desk could not see.

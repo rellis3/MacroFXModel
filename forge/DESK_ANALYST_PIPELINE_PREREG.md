@@ -379,6 +379,50 @@ Neither changes a rating or a direction score.
 
 The FX factor scorecard (A21) gains a terms-of-trade column for AUD, NZD and CAD (the ToT board's 3-year index z, oriented +), counted in their composite (of 7; 6 for the other five). The Head reads the composite as before; its section label names terms of trade. Untested in the Evidence Book. No other change.
 
+### A24 — 2026-12-01 — PRE-RESULTS — one voice: factor anchor, feed-cited changes, pair cards from the currency legs
+Owner-approved, 2026-12-01. No hypothesis test had been run and no desk score was read to make this change.
+
+**Why.** A consistency trial ran the full desk twice on the 27 Nov saved pack (same inputs). The currency biases agreed on side
+for 5 of 8 (GBP and CAD opposite, CHF 0 vs -1). The cards agreed in direction on 24 of 51 (24 "one flat", 3 opposite: EURAUD,
+EURCAD, GOLD); the single-prompt control, run twice the same way, agreed on 34 of 51. On the 1 Dec book the Head flipped GBP -1 to
++1 and CHF +1 to -1 with `changedBecause` texts that named no new input ("BoE hiked ... on 8-1", "the ruling now states ..."), and
+A20's text-length check accepted them. Anthropic models take no temperature setting, so the fix is structural. Exploratory (one
+pack, two runs); the numbers motivate the change, they are not a test of it.
+
+**Changes**, applied by code in `js/deskRun.js` runDesk after the Head's book is validated, in this order:
+1. **Factor anchor** (`js/deskVoice.js` anchorToFactors). runDesk gets `factors` = the per-currency composite z of `/api/fx-factors`
+   (A21, A23). A currency bias whose sign is opposite to a composite of |z| >= 0.5, and whose why does not name a factor (carry,
+   rates momentum/2y, value/REER, price momentum, positioning/COT, surprise, terms of trade) together with an overrule word
+   (overruled, overrides, outweighs, despite), is set to 0 and recorded as `anchored: { wanted, composite, why }`, with a note in
+   the why. A bias that agrees with the composite, at 0, or against a composite inside +-0.5 is left alone.
+2. **Stricter stability** (`js/deskStability.js` holdUnexplained). The server hashes each feed's data in yesterday's saved Desk
+   Pack and today's (keys sorted, clock fields such as asOf/generatedAt dropped) and passes `changedFeeds`: the ids of feeds whose
+   numbers changed (data today, different or none yesterday), the base id of changed per-instrument feeds (swing-map), and their
+   skill ids. A change of side counts only if `changedBecause` names one of them (case-insensitive whole word); otherwise
+   yesterday's direction is kept as under A20, with the note "cites no feed that changed since yesterday". Without yesterday's
+   pack the A20 check applies. A bias the anchor set to 0 is judged on the side the Head wanted (the anchor is not a change of
+   call). The Head and the Currency Manager get a section "Feeds whose numbers changed since yesterday's book" (full and quick
+   runs); `head_of_desk.md` item 7 and `currency_manager.md` ask for the changed feed's id in `changedBecause`.
+3. **FX pair cards from the currency calls** (`js/deskVoice.js` derivePairCards). Every pair of two of the eight currencies (USD
+   EUR GBP JPY AUD NZD CAD CHF; 28 of the 51 markets; not the NOK/SEK pairs) is rated from the final biases (after 1 and 2):
+   sign(bias[base] - bias[quote]), STRONG_ when the gap is 3 or more, FLAT at 0. The Head's why and conviction are kept and its
+   rating recorded as `modelRating` where it differs. Size: the Head's size where its direction equals the derived one, else 0
+   (its plan moved to `modelPlan`; note "direction from the currency legs; the Head sized the other side"). The A20 card hold
+   applies only to markets not derived. Indices, metals, energy, ags, crypto and NOK/SEK pairs keep the Head's rating.
+   `head_of_desk.md` item 2 says so: state the currency biases with care, and use the pair why for conviction and timing.
+Then levels, the built plans (A19), the plan check (A18) and the exposure cap run as before. The book records
+`voice: { anchored, derived, derivedChanged, changedFeeds }`. `rolesHash` changes.
+
+**Unchanged.** The direction H1 scores (the book as published), the scoring method, the arms and the judgement date. The
+single-prompt control is unchanged: it gets no anchor, no feed-cited hold and no derived pairs, so from this date H2 compares a
+desk whose pair directions are set by code from its currency biases against an unconstrained control; H2 rows are not pooled
+across the date.
+
+**Watch (descriptive, no threshold set here).** The next consistency trial (the full desk twice on one saved pack): the number of
+the 8 currencies on the same side and of the 51 cards in the same direction, against 5 of 8 and 24 of 51 before this change and
+34 of 51 for the control. Each morning: anchored currencies, held changes, and derived pair cards whose direction differs from
+the Head's (`voice.derivedChanged`).
+
 ---
 
 ## RESULTS — not run
