@@ -997,7 +997,7 @@
   {
    "slug": "pca-factors",
    "title": "PCA and factor regimes, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why six currency pairs can be one bet, how PCA measures it, and why a crisis merges your bets into one. No maths background needed.",
    "lesson": "lessons/pca-factors.html"
   },
@@ -1011,7 +1011,7 @@
   {
    "slug": "policy-gradients-actor-critic",
    "title": "Policy gradients and actor-critic, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Tune a policy directly, even a continuous one like a position size: the score-function trick, REINFORCE, the advantage and the critic, one softmax update worked by hand, and why a powerful optimizer is not an edge. No maths background needed.",
    "lesson": "lessons/policy-gradients-actor-critic.html"
   },
@@ -1025,7 +1025,7 @@
   {
    "slug": "primer-probability",
    "title": "Probability and random variables, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "Dice, coins and weather first: expectation, variance, independence, and why averages turn into bell curves. No maths background needed.",
    "lesson": "lessons/primer-probability.html"
   },
@@ -1060,7 +1060,7 @@
   {
    "slug": "q-learning-temporal-difference",
    "title": "Q-learning and TD learning, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Learn values from a fills log with no map of the market: the TD error, the Q-learning update worked by hand on a flat/long/short book, off-policy versus SARSA, and why exploring and shrinking steps matter. No maths background needed.",
    "lesson": "lessons/q-learning-temporal-difference.html"
   },

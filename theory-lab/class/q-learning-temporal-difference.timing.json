@@ -1,0 +1,1968 @@
+{
+ "slug": "q-learning-temporal-difference",
+ "hash": "9389b11f",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1161.557,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.141,
+     "Last lesson, we solved a tiny trading problem by hand."
+    ],
+    [
+     6.421,
+     11.968,
+     "We could only do it because someone handed us a map: the odds of every move, and the reward for each one."
+    ]
+   ],
+   "end": 11.968
+  },
+  {
+   "start": 12.718,
+   "sents": [
+    [
+     12.718,
+     15.043,
+     "Real markets don't hand you that map."
+    ],
+    [
+     15.323,
+     17.99,
+     "Nobody can write down the odds of a market."
+    ]
+   ],
+   "end": 17.99
+  },
+  {
+   "start": 18.74,
+   "sents": [
+    [
+     18.74,
+     20.767,
+     "What you do have is experience."
+    ],
+    [
+     21.047,
+     23.116,
+     "Each record says four things."
+    ],
+    [
+     23.396,
+     26.66,
+     "Where I was, what I did, what I got, and where I landed."
+    ]
+   ],
+   "end": 26.66
+  },
+  {
+   "start": 27.41,
+   "sents": [
+    [
+     27.41,
+     30.077,
+     "That's exactly what a fills log looks like."
+    ],
+    [
+     30.357,
+     36.437,
+     "Temporal-difference learning, TD for short, turns a stream of these records into values, with no map at all."
+    ]
+   ],
+   "end": 36.437
+  },
+  {
+   "start": 37.187,
+   "sents": [
+    [
+     37.187,
+     39.704,
+     "It's the gap the Kelly lesson ended on."
+    ],
+    [
+     39.984,
+     45.445,
+     "Its formula assumes you know the inputs, but in real life you only have estimates from data."
+    ]
+   ],
+   "end": 45.445
+  },
+  {
+   "start": 46.745,
+   "sents": [
+    [
+     46.745,
+     49.519,
+     "Imagine guessing how a road trip will go."
+    ],
+    [
+     49.799,
+     53.98,
+     "One way is to wait until the trip is over, then learn from how it went."
+    ],
+    [
+     54.26,
+     56.265,
+     "That's called Monte Carlo."
+    ]
+   ],
+   "end": 56.265
+  },
+  {
+   "start": 57.015,
+   "sents": [
+    [
+     57.015,
+     58.807,
+     "It's accurate, but slow."
+    ],
+    [
+     59.087,
+     61.263,
+     "You learn nothing until the end."
+    ],
+    [
+     61.543,
+     64.509,
+     "And one weird detour can throw the whole lesson off."
+    ]
+   ],
+   "end": 64.509
+  },
+  {
+   "start": 65.259,
+   "sents": [
+    [
+     65.259,
+     71.616,
+     "The other way is to update your guess after every single mile, using your best current guess about the rest of the trip."
+    ],
+    [
+     71.896,
+     73.965,
+     "That's temporal-difference learning."
+    ]
+   ],
+   "end": 73.965
+  },
+  {
+   "start": 74.715,
+   "sents": [
+    [
+     74.715,
+     76.017,
+     "Quicker feedback."
+    ],
+    [
+     76.297,
+     77.961,
+     "But notice the catch."
+    ],
+    [
+     78.241,
+     82.315,
+     "Your guess about the rest of the trip is itself still a work in progress."
+    ]
+   ],
+   "end": 82.315
+  },
+  {
+   "start": 83.615,
+   "sents": [
+    [
+     83.615,
+     86.431,
+     "Here's the TD idea in trading words."
+    ],
+    [
+     86.711,
+     89.463,
+     "I thought holding this position was worth X."
+    ],
+    [
+     89.743,
+     92.41,
+     "I took one step and got a real reward."
+    ],
+    [
+     92.69,
+     95.229,
+     "Now I'm somewhere I think is worth Y."
+    ]
+   ],
+   "end": 95.229
+  },
+  {
+   "start": 95.979,
+   "sents": [
+    [
+     95.979,
+     101.461,
+     "The real reward plus my discounted guess about Y should have matched my old guess about X."
+    ],
+    [
+     101.741,
+     104.941,
+     "To the extent it didn't, nudge X toward that new number."
+    ]
+   ],
+   "end": 104.941
+  },
+  {
+   "start": 105.691,
+   "sents": [
+    [
+     105.691,
+     109.553,
+     "Building a guess partly out of another guess has a name: bootstrapping."
+    ],
+    [
+     109.833,
+     112.627,
+     "It lets you update after every single step."
+    ]
+   ],
+   "end": 112.627
+  },
+  {
+   "start": 113.377,
+   "sents": [
+    [
+     113.377,
+     114.807,
+     "Here's a question."
+    ],
+    [
+     115.087,
+     120.42,
+     "Compared with waiting for the end of the episode, what does bootstrapping give up, and what does it gain?"
+    ],
+    [
+     120.7,
+     122.321,
+     "Pause and decide."
+    ]
+   ],
+   "end": 122.321,
+   "ask": {
+    "q": "Compared with waiting for the end, what does bootstrapping give up, and what does it gain?",
+    "at": 122.321,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 131.071,
+   "sents": [
+    [
+     131.071,
+     133.183,
+     "It gives up a little accuracy."
+    ],
+    [
+     133.463,
+     138.605,
+     "The target is only as good as your current guess about Y, and early on that guess is wrong."
+    ],
+    [
+     138.885,
+     140.399,
+     "That's called bias."
+    ],
+    [
+     140.679,
+     147.399,
+     "In return, each update is far less noisy, and you learn after every step instead of waiting for the whole episode."
+    ]
+   ],
+   "end": 147.399
+  },
+  {
+   "start": 148.699,
+   "sents": [
+    [
+     148.699,
+     151.686,
+     "Recall the Bellman equation from the last lesson."
+    ],
+    [
+     151.966,
+     159.219,
+     "The value of a state is the average of two things added together: the reward now, plus the discount times the value of where you land."
+    ]
+   ],
+   "end": 159.219
+  },
+  {
+   "start": 159.969,
+   "sents": [
+    [
+     159.969,
+     162.679,
+     "V of s is the value of state s."
+    ],
+    [
+     162.959,
+     164.857,
+     "r is the reward now."
+    ],
+    [
+     165.137,
+     171.964,
+     "Gamma is the discount, 0.9 in our example, so a reward one step later counts for 90% as much."
+    ],
+    [
+     172.244,
+     175.209,
+     "And V of s prime is the value of the next state."
+    ]
+   ],
+   "end": 175.209
+  },
+  {
+   "start": 175.959,
+   "sents": [
+    [
+     175.959,
+     178.541,
+     "Without the map, we can't work out that average."
+    ],
+    [
+     178.821,
+     181.786,
+     "But every record is one noisy sample of it."
+    ],
+    [
+     182.066,
+     185.01,
+     "So move toward each sample a little at a time."
+    ]
+   ],
+   "end": 185.01
+  },
+  {
+   "start": 186.31,
+   "sents": [
+    [
+     186.31,
+     187.974,
+     "Now build the update."
+    ],
+    [
+     188.254,
+     191.454,
+     "Start from your current guess, V of s, before this update."
+    ]
+   ],
+   "end": 191.454
+  },
+  {
+   "start": 192.204,
+   "sents": [
+    [
+     192.204,
+     193.633,
+     "Next, the target."
+    ],
+    [
+     193.913,
+     197.476,
+     "One real reward, plus the discounted guess for the next state."
+    ],
+    [
+     197.756,
+     199.761,
+     "That's called the TD target."
+    ]
+   ],
+   "end": 199.761
+  },
+  {
+   "start": 200.511,
+   "sents": [
+    [
+     200.511,
+     202.303,
+     "Subtract the old guess."
+    ],
+    [
+     202.583,
+     206.018,
+     "What's left is the TD error, usually written delta."
+    ],
+    [
+     206.298,
+     210.159,
+     "It's how wrong the old guess turned out to be, given this one sample."
+    ]
+   ],
+   "end": 210.159
+  },
+  {
+   "start": 210.909,
+   "sents": [
+    [
+     210.909,
+     215.944,
+     "Finally, multiply by alpha, the learning rate, a number above zero and at most one."
+    ],
+    [
+     216.224,
+     218.635,
+     "You don't jump all the way to the target."
+    ],
+    [
+     218.915,
+     222.392,
+     "You move part of the way, because any single sample is noisy."
+    ]
+   ],
+   "end": 222.392
+  },
+  {
+   "start": 223.142,
+   "sents": [
+    [
+     223.142,
+     224.913,
+     "That's TD zero."
+    ],
+    [
+     225.193,
+     228.819,
+     "One step of experience, one small nudge toward the target."
+    ]
+   ],
+   "end": 228.819
+  },
+  {
+   "start": 230.119,
+   "sents": [
+    [
+     230.119,
+     233.362,
+     "The TD error is just: how surprised was I?"
+    ],
+    [
+     233.642,
+     238.165,
+     "You expected one thing, one step showed you another, and the gap is the surprise."
+    ]
+   ],
+   "end": 238.165
+  },
+  {
+   "start": 238.915,
+   "sents": [
+    [
+     238.915,
+     243.736,
+     "The true values are exactly the ones where the TD error is zero, on average."
+    ],
+    [
+     244.016,
+     249.029,
+     "It's the Bellman equation again, with the equals sign turned into a gap you can measure."
+    ]
+   ],
+   "end": 249.029
+  },
+  {
+   "start": 249.779,
+   "sents": [
+    [
+     249.779,
+     253.385,
+     "Alpha decides how much one surprise changes your mind."
+    ],
+    [
+     253.665,
+     260.385,
+     "Take numbers from the worked example coming up: an old guess of 0.5 and a target of 1.45."
+    ]
+   ],
+   "end": 260.385
+  },
+  {
+   "start": 261.135,
+   "sents": [
+    [
+     261.135,
+     265.188,
+     "With alpha of a half, you move halfway, to 0.975."
+    ],
+    [
+     265.468,
+     269.799,
+     "With alpha of 0.1, you'd only reach 0.595."
+    ],
+    [
+     270.079,
+     273.897,
+     "With alpha of one, you'd jump all the way to 1.45."
+    ]
+   ],
+   "end": 273.897
+  },
+  {
+   "start": 274.647,
+   "sents": [
+    [
+     274.647,
+     277.165,
+     "So a small alpha is stable but slow."
+    ],
+    [
+     277.445,
+     279.791,
+     "A big alpha is fast but noisy."
+    ],
+    [
+     280.071,
+     282.567,
+     "It's the same trade any learning rate makes."
+    ]
+   ],
+   "end": 282.567
+  },
+  {
+   "start": 283.867,
+   "sents": [
+    [
+     283.867,
+     285.894,
+     "Now compare the two properly."
+    ],
+    [
+     286.174,
+     293.299,
+     "Monte Carlo waits for the episode to end, then adds up the actual rewards from here on, each one discounted a bit more."
+    ],
+    [
+     293.579,
+     295.35,
+     "Call that total G."
+    ]
+   ],
+   "end": 295.35
+  },
+  {
+   "start": 296.1,
+   "sents": [
+    [
+     296.1,
+     299.385,
+     "Then it nudges the guess toward that real total, G."
+    ],
+    [
+     299.665,
+     302.993,
+     "TD nudges it toward the one-step target instead."
+    ],
+    [
+     303.273,
+     305.684,
+     "Same shape of update, different target."
+    ]
+   ],
+   "end": 305.684
+  },
+  {
+   "start": 306.434,
+   "sents": [
+    [
+     306.434,
+     310.061,
+     "Monte Carlo's target is the real thing, so it's unbiased."
+    ],
+    [
+     310.341,
+     314.565,
+     "But it has to wait for the end, and it carries the noise of the entire path."
+    ]
+   ],
+   "end": 314.565
+  },
+  {
+   "start": 315.315,
+   "sents": [
+    [
+     315.315,
+     319.261,
+     "TD's target arrives after one step, with much less noise."
+    ],
+    [
+     319.541,
+     324.448,
+     "But it's biased whenever the next guess is still wrong, and early in learning it always is."
+    ]
+   ],
+   "end": 324.448
+  },
+  {
+   "start": 325.748,
+   "sents": [
+    [
+     325.748,
+     327.796,
+     "So far we've valued states."
+    ],
+    [
+     328.076,
+     333.175,
+     "But knowing a state is good doesn't tell you which action to take, unless you also know the map."
+    ],
+    [
+     333.455,
+     335.567,
+     "So we value actions instead."
+    ]
+   ],
+   "end": 335.567
+  },
+  {
+   "start": 336.317,
+   "sents": [
+    [
+     336.317,
+     342.29,
+     "Q of s and a is the value of taking action a in state s, and then carrying on as well as you can."
+    ],
+    [
+     342.57,
+     345.301,
+     "We keep one guess for every pair, in a table."
+    ],
+    [
+     345.581,
+     347.906,
+     "Our three-state book has six cells."
+    ]
+   ],
+   "end": 347.906
+  },
+  {
+   "start": 348.656,
+   "sents": [
+    [
+     348.656,
+     351.92,
+     "To choose, read across the row and take the higher value."
+    ],
+    [
+     352.2,
+     356.808,
+     "Q-learning is the same TD nudge, applied cell by cell to this table."
+    ]
+   ],
+   "end": 356.808
+  },
+  {
+   "start": 358.108,
+   "sents": [
+    [
+     358.108,
+     361.223,
+     "Here's the Q-learning update, one term at a time."
+    ],
+    [
+     361.503,
+     365.001,
+     "Start from the current guess for taking action a in state s."
+    ],
+    [
+     365.281,
+     367.393,
+     "Before any learning it's zero."
+    ],
+    [
+     367.673,
+     371.172,
+     "At the point in our example we'll use, it's 0.5."
+    ]
+   ],
+   "end": 371.172
+  },
+  {
+   "start": 371.922,
+   "sents": [
+    [
+     371.922,
+     373.33,
+     "Build the target."
+    ],
+    [
+     373.61,
+     378.367,
+     "One real reward, plus the discount times the best guess for the state you landed in."
+    ],
+    [
+     378.647,
+     381.741,
+     "Best means the highest value over the next actions."
+    ],
+    [
+     382.021,
+     387.61,
+     "In the example: one, plus 0.9 times 0.5, which is 1.45."
+    ]
+   ],
+   "end": 387.61
+  },
+  {
+   "start": 388.36,
+   "sents": [
+    [
+     388.36,
+     392.371,
+     "Subtract the old guess to get the TD error, how surprised you are."
+    ],
+    [
+     392.651,
+     397.131,
+     "Here, 1.45 minus 0.5 is 0.95."
+    ]
+   ],
+   "end": 397.131
+  },
+  {
+   "start": 397.881,
+   "sents": [
+    [
+     397.881,
+     400.782,
+     "Move only a fraction, alpha, of that error."
+    ],
+    [
+     401.062,
+     407.313,
+     "With alpha of a half: 0.5 plus half of 0.95 is 0.975."
+    ],
+    [
+     407.593,
+     409.662,
+     "Put together, that's Q-learning."
+    ]
+   ],
+   "end": 409.662
+  },
+  {
+   "start": 410.412,
+   "sents": [
+    [
+     410.412,
+     412.311,
+     "Three pieces to remember."
+    ],
+    [
+     412.591,
+     415.193,
+     "The reward is the only part that's real."
+    ],
+    [
+     415.473,
+     419.377,
+     "The max is the bootstrap, a best-case guess that may still be wrong."
+    ],
+    [
+     419.657,
+     422.26,
+     "And the old Q gets nudged a small step."
+    ]
+   ],
+   "end": 422.26
+  },
+  {
+   "start": 423.56,
+   "sents": [
+    [
+     423.56,
+     426.909,
+     "Let's run it on the same three-state book as last lesson."
+    ],
+    [
+     427.189,
+     431.264,
+     "You can be Flat, Long or Short, and the discount is 0.9."
+    ]
+   ],
+   "end": 431.264
+  },
+  {
+   "start": 432.014,
+   "sents": [
+    [
+     432.014,
+     434.851,
+     "From Flat you can Stay, for zero, or Open."
+    ],
+    [
+     435.131,
+     439.27,
+     "Opening costs 0.1 and lands you Long or Short, half and half."
+    ]
+   ],
+   "end": 439.27
+  },
+  {
+   "start": 440.02,
+   "sents": [
+    [
+     440.02,
+     442.623,
+     "Long pays plus one a step if you Hold."
+    ],
+    [
+     442.903,
+     445.74,
+     "Short costs 0.5 a step if you Hold."
+    ],
+    [
+     446.02,
+     449.945,
+     "Closing either one costs 0.1 and takes you back to Flat."
+    ]
+   ],
+   "end": 449.945
+  },
+  {
+   "start": 450.695,
+   "sents": [
+    [
+     450.695,
+     455.09,
+     "Last lesson, with the full map, holding Long came out worth exactly ten."
+    ],
+    [
+     455.37,
+     456.991,
+     "Now forget the map."
+    ],
+    [
+     457.271,
+     463.287,
+     "Start every Q at zero, and use a big learning rate, alpha of a half, so the arithmetic stays readable."
+    ]
+   ],
+   "end": 463.287
+  },
+  {
+   "start": 464.587,
+   "sents": [
+    [
+     464.587,
+     465.803,
+     "First sample."
+    ],
+    [
+     466.083,
+     471.929,
+     "You're Flat, you take Open, you land Long, and the reward is minus 0.1, the cost of opening."
+    ]
+   ],
+   "end": 471.929
+  },
+  {
+   "start": 472.679,
+   "sents": [
+    [
+     472.679,
+     477.735,
+     "The target is minus 0.1, plus 0.9 times the best guess at Long."
+    ],
+    [
+     478.015,
+     482.9,
+     "Both Long guesses are still zero, so the target is just minus 0.1."
+    ]
+   ],
+   "end": 482.9
+  },
+  {
+   "start": 483.65,
+   "sents": [
+    [
+     483.65,
+     488.365,
+     "The TD error is minus 0.1, minus the old guess of zero."
+    ],
+    [
+     488.645,
+     490.01,
+     "Move half of it."
+    ],
+    [
+     490.29,
+     493.789,
+     "Q of Flat, Open becomes minus 0.05."
+    ]
+   ],
+   "end": 493.789
+  },
+  {
+   "start": 494.539,
+   "sents": [
+    [
+     494.539,
+     496.203,
+     "Now something odd."
+    ],
+    [
+     496.483,
+     499.128,
+     "Open really is the better move from Flat."
+    ],
+    [
+     499.408,
+     502.715,
+     "So why does it now look worse than Stay, which is still zero?"
+    ],
+    [
+     502.995,
+     504.616,
+     "Pause and decide."
+    ]
+   ],
+   "end": 504.616,
+   "ask": {
+    "q": "Open is really the better move from Flat. Why does it now look worse than Stay?",
+    "at": 504.616,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 513.366,
+   "sents": [
+    [
+     513.366,
+     516.587,
+     "Because that one sample only showed the cost of opening."
+    ],
+    [
+     516.867,
+     521.689,
+     "Nothing has yet revealed what being Long is worth, so the bootstrap term added nothing."
+    ],
+    [
+     521.969,
+     523.761,
+     "That's normal early on."
+    ],
+    [
+     524.041,
+     529.694,
+     "Only more samples, and exploration that keeps trying Open anyway, will straighten the ranking out."
+    ]
+   ],
+   "end": 529.694
+  },
+  {
+   "start": 530.994,
+   "sents": [
+    [
+     530.994,
+     532.317,
+     "Second sample."
+    ],
+    [
+     532.597,
+     535.669,
+     "You're Long, you Hold, you stay Long, and you earn plus one."
+    ],
+    [
+     535.949,
+     539.917,
+     "The target is one plus 0.9 times zero, which is one."
+    ],
+    [
+     540.197,
+     541.754,
+     "The error is one."
+    ],
+    [
+     542.034,
+     545.341,
+     "Move half: Q of Long, Hold becomes 0.5."
+    ]
+   ],
+   "end": 545.341
+  },
+  {
+   "start": 546.091,
+   "sents": [
+    [
+     546.091,
+     548.309,
+     "Third sample, the same move again."
+    ],
+    [
+     548.589,
+     551.469,
+     "Now the best guess at Long is 0.5."
+    ],
+    [
+     551.749,
+     556.848,
+     "Target: one plus 0.9 times 0.5, which is 1.45."
+    ],
+    [
+     557.128,
+     561.907,
+     "Error: 1.45 minus 0.5, which is 0.95."
+    ],
+    [
+     562.187,
+     565.749,
+     "Half of that, added on, gives 0.975."
+    ]
+   ],
+   "end": 565.749
+  },
+  {
+   "start": 566.499,
+   "sents": [
+    [
+     566.499,
+     567.609,
+     "Your turn."
+    ],
+    [
+     567.889,
+     570.491,
+     "You hold once more, earn one, and stay Long."
+    ],
+    [
+     570.771,
+     575.166,
+     "The current guess and the best next guess are both 0.975."
+    ],
+    [
+     575.446,
+     576.961,
+     "What's the new Q?"
+    ],
+    [
+     577.241,
+     578.926,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 578.926,
+   "ask": {
+    "q": "Hold again, earn +1, stay Long. Old Q and best next guess are both 0.975. What is the new Q?",
+    "at": 578.926,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 589.676,
+   "sents": [
+    [
+     589.676,
+     591.745,
+     "About 1.426."
+    ],
+    [
+     592.025,
+     598.895,
+     "The target is one plus 0.9 times 0.975, which is 1.8775."
+    ],
+    [
+     599.175,
+     601.905,
+     "The error is 0.9025."
+    ],
+    [
+     602.185,
+     605.428,
+     "Half of that, added on, gives 1.426."
+    ],
+    [
+     605.708,
+     608.716,
+     "It still climbs fast, because it's far below ten."
+    ]
+   ],
+   "end": 608.716
+  },
+  {
+   "start": 610.016,
+   "sents": [
+    [
+     610.016,
+     614.176,
+     "Keep feeding it that same sample, and the update becomes a simple rule."
+    ],
+    [
+     614.456,
+     618.275,
+     "Take Q, add half of one plus 0.9 Q minus Q."
+    ],
+    [
+     618.555,
+     623.973,
+     "Tidy it up, and the next Q is 0.95 times this Q, plus 0.5."
+    ]
+   ],
+   "end": 623.973
+  },
+  {
+   "start": 624.723,
+   "sents": [
+    [
+     624.723,
+     626.579,
+     "Where does that stop moving?"
+    ],
+    [
+     626.859,
+     630.678,
+     "Where Q equals 0.95 Q plus 0.5."
+    ],
+    [
+     630.958,
+     632.771,
+     "Solve it, and Q is ten."
+    ],
+    [
+     633.051,
+     636.486,
+     "That's the same ten the last lesson found with the full map."
+    ]
+   ],
+   "end": 636.486
+  },
+  {
+   "start": 637.236,
+   "sents": [
+    [
+     637.236,
+     640.521,
+     "Each update closes five percent of the gap that's left."
+    ],
+    [
+     640.801,
+     645.815,
+     "That five percent is alpha times one minus gamma: a half, times 0.1."
+    ]
+   ],
+   "end": 645.815
+  },
+  {
+   "start": 646.565,
+   "sents": [
+    [
+     646.565,
+     649.317,
+     "Fast at first, then a long, slow approach."
+    ],
+    [
+     649.597,
+     652.733,
+     "After two updates it's 0.975."
+    ],
+    [
+     653.013,
+     655.829,
+     "After sixty, it's about 9.5."
+    ],
+    [
+     656.109,
+     658.263,
+     "It got there from samples alone."
+    ],
+    [
+     658.543,
+     660.442,
+     "Nobody told it the map."
+    ]
+   ],
+   "end": 660.442
+  },
+  {
+   "start": 661.742,
+   "sents": [
+    [
+     661.742,
+     665.219,
+     "To learn every value, the learner has to keep trying things."
+    ],
+    [
+     665.499,
+     670.918,
+     "Picture a mouse in a maze that sometimes runs down a random tunnel, just to see what's there."
+    ]
+   ],
+   "end": 670.918
+  },
+  {
+   "start": 671.668,
+   "sents": [
+    [
+     671.668,
+     674.399,
+     "The usual rule is called epsilon-greedy."
+    ],
+    [
+     674.679,
+     677.943,
+     "Most of the time, take the action that currently looks best."
+    ],
+    [
+     678.223,
+     683.855,
+     "With a small chance, called epsilon, take a random action instead, purely to gather information."
+    ]
+   ],
+   "end": 683.855
+  },
+  {
+   "start": 684.605,
+   "sents": [
+    [
+     684.605,
+     690.983,
+     "Without that, a purely greedy learner can lock onto one habit and never find out that an untried move was better."
+    ]
+   ],
+   "end": 690.983
+  },
+  {
+   "start": 692.283,
+   "sents": [
+    [
+     692.283,
+     694.246,
+     "Now look again at the update."
+    ],
+    [
+     694.526,
+     697.449,
+     "It always uses the max, the best next action."
+    ],
+    [
+     697.729,
+     700.673,
+     "It doesn't care what the agent actually did next."
+    ]
+   ],
+   "end": 700.673
+  },
+  {
+   "start": 701.423,
+   "sents": [
+    [
+     701.423,
+     708.1,
+     "So Q-learning is like the mouse keeping a private notebook that always assumes: from here on, I'd take the best path."
+    ],
+    [
+     708.38,
+     711.644,
+     "Even on the runs where its feet wandered off to explore."
+    ]
+   ],
+   "end": 711.644
+  },
+  {
+   "start": 712.394,
+   "sents": [
+    [
+     712.394,
+     716.981,
+     "Learning about one policy while following another is called off-policy learning."
+    ],
+    [
+     717.261,
+     720.418,
+     "A policy is just a rule for which action to take."
+    ],
+    [
+     720.698,
+     725.413,
+     "Q-learning learns the values of the greedy rule while it behaves the exploring way."
+    ]
+   ],
+   "end": 725.413
+  },
+  {
+   "start": 726.163,
+   "sents": [
+    [
+     726.163,
+     729.448,
+     "That suits a system that must keep testing alternatives."
+    ],
+    [
+     729.728,
+     734.699,
+     "It keeps exploring, yet its values still head toward what the fully greedy rule is worth."
+    ]
+   ],
+   "end": 734.699
+  },
+  {
+   "start": 735.999,
+   "sents": [
+    [
+     735.999,
+     738.367,
+     "SARSA is the on-policy sibling."
+    ],
+    [
+     738.647,
+     740.993,
+     "It changes exactly one thing."
+    ],
+    [
+     741.273,
+     745.391,
+     "Replace the max with the value of the action the agent really took next."
+    ]
+   ],
+   "end": 745.391
+  },
+  {
+   "start": 746.141,
+   "sents": [
+    [
+     746.141,
+     748.637,
+     "So SARSA's notebook is more honest."
+    ],
+    [
+     748.917,
+     755.381,
+     "If the exploring habit sometimes sends the mouse down a dangerous tunnel, SARSA's numbers include that real risk."
+    ],
+    [
+     755.661,
+     760.141,
+     "Q-learning's numbers pretend the mouse always takes the best tunnel from here on."
+    ]
+   ],
+   "end": 760.141
+  },
+  {
+   "start": 760.891,
+   "sents": [
+    [
+     760.891,
+     766.096,
+     "Picture a route that's best if you never slip, but costly whenever an exploring step goes wrong."
+    ],
+    [
+     766.376,
+     768.808,
+     "Which learner is more likely to prefer it?"
+    ],
+    [
+     769.088,
+     770.709,
+     "Pause and decide."
+    ]
+   ],
+   "end": 770.709,
+   "ask": {
+    "q": "A route is best if you never slip, but costly when an exploring step goes wrong. Which learner prefers it?",
+    "at": 770.709,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 779.459,
+   "sents": [
+    [
+     779.459,
+     780.675,
+     "Q-learning."
+    ],
+    [
+     780.955,
+     786.843,
+     "It values the purely greedy path, so it can prefer riskier routes that are only best once exploring stops."
+    ],
+    [
+     787.123,
+     789.961,
+     "SARSA counts the cost of its own exploring."
+    ],
+    [
+     790.241,
+     794.337,
+     "More honest, but it mixes the rule's true worth with the cost of learning it."
+    ]
+   ],
+   "end": 794.337
+  },
+  {
+   "start": 795.637,
+   "sents": [
+    [
+     795.637,
+     797.535,
+     "How did this reach trading?"
+    ],
+    [
+     797.815,
+     805.09,
+     "Q-learning came out of machine-learning research in 1989, and it learns from exactly the records a fills log holds."
+    ]
+   ],
+   "end": 805.09
+  },
+  {
+   "start": 805.84,
+   "sents": [
+    [
+     805.84,
+     811.835,
+     "In work from the late 1990s, John Moody and Matthew Saffell tested it on stock-index allocation."
+    ],
+    [
+     812.115,
+     817.64,
+     "They compared it with a method that learns the policy directly, and the direct approach did better."
+    ]
+   ],
+   "end": 817.64
+  },
+  {
+   "start": 818.39,
+   "sents": [
+    [
+     818.39,
+     820.907,
+     "The cleaner success came in execution."
+    ],
+    [
+     821.187,
+     830.105,
+     "In 2006, Nevmyvaka, Feng and Kearns used a table-based, Q-learning-style method on historical order-book data for NASDAQ stocks."
+    ],
+    [
+     830.385,
+     834.225,
+     "The state was time left, shares left and a few market variables."
+    ],
+    [
+     834.505,
+     837.235,
+     "The action was where to place the limit price."
+    ]
+   ],
+   "end": 837.235
+  },
+  {
+   "start": 837.985,
+   "sents": [
+    [
+     837.985,
+     843.745,
+     "Their learned policies cut trading costs substantially, compared with simple submit-and-leave orders."
+    ],
+    [
+     844.025,
+     846.692,
+     "Directional trading results have been weaker."
+    ]
+   ],
+   "end": 846.692
+  },
+  {
+   "start": 847.992,
+   "sents": [
+    [
+     847.992,
+     851.085,
+     "A table only works when you can list every state."
+    ],
+    [
+     851.365,
+     856.677,
+     "Deep Q-Networks, from Mnih and colleagues in 2015, swapped the table for a neural network."
+    ],
+    [
+     856.957,
+     860.541,
+     "That's what made Q-learning work on raw Atari game screens."
+    ],
+    [
+     860.821,
+     865.856,
+     "Same update, but as a small step on the network's weights instead of overwriting a cell."
+    ]
+   ],
+   "end": 865.856
+  },
+  {
+   "start": 866.606,
+   "sents": [
+    [
+     866.606,
+     870.083,
+     "TD zero is only the simplest member of a family."
+    ],
+    [
+     870.363,
+     875.398,
+     "Multi-step versions and eligibility traces, called TD lambda, extend it."
+    ]
+   ],
+   "end": 875.398
+  },
+  {
+   "start": 876.148,
+   "sents": [
+    [
+     876.148,
+     885.193,
+     "In markets, Q-learning-style methods live mainly in execution and market-making research, such as Spooner and colleagues' 2018 market-making agents."
+    ]
+   ],
+   "end": 885.193
+  },
+  {
+   "start": 885.943,
+   "sents": [
+    [
+     885.943,
+     888.013,
+     "And in offline evaluation."
+    ],
+    [
+     888.293,
+     894.565,
+     "You take fills logged under your current rule, and ask what a different rule would have earned, without running it live first."
+    ],
+    [
+     894.845,
+     898.365,
+     "That's off-policy learning doing exactly what it was built for."
+    ]
+   ],
+   "end": 898.365
+  },
+  {
+   "start": 899.665,
+   "sents": [
+    [
+     899.665,
+     901.222,
+     "Now the pitfalls."
+    ],
+    [
+     901.502,
+     908.115,
+     "First: with alpha fixed at a half, why does Q of Long, Hold never exactly reach ten, however many updates you run?"
+    ],
+    [
+     908.395,
+     910.017,
+     "Pause and decide."
+    ]
+   ],
+   "end": 910.017,
+   "ask": {
+    "q": "With alpha fixed at 0.5, why does Q(Long, Hold) never exactly reach 10?",
+    "at": 910.017,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 918.767,
+   "sents": [
+    [
+     918.767,
+     923.524,
+     "Because every update closes the same five percent of whatever gap is left."
+    ],
+    [
+     923.804,
+     928.433,
+     "The gap after k updates is ten times 0.95 to the power k."
+    ],
+    [
+     928.713,
+     931.785,
+     "After sixty it's still about 0.46."
+    ],
+    [
+     932.065,
+     934.604,
+     "It never hits zero at any finite step."
+    ]
+   ],
+   "end": 934.604
+  },
+  {
+   "start": 935.354,
+   "sents": [
+    [
+     935.354,
+     940.303,
+     "In this toy, the reward never varies, so the gap does shrink toward nothing in the limit."
+    ],
+    [
+     940.583,
+     942.802,
+     "Real samples are noisy, though."
+    ],
+    [
+     943.082,
+     948.671,
+     "With a fixed step, each new sample keeps knocking the guess around, so it jitters near the answer for good."
+    ]
+   ],
+   "end": 948.671
+  },
+  {
+   "start": 949.421,
+   "sents": [
+    [
+     949.421,
+     953.283,
+     "So the formal guarantees need a step size that shrinks over time."
+    ],
+    [
+     953.563,
+     956.144,
+     "These are the Robbins-Monro conditions."
+    ],
+    [
+     956.424,
+     960.477,
+     "The steps must add up to infinity, so you can travel as far as you need."
+    ],
+    [
+     960.757,
+     965.088,
+     "Their squares must add up to something finite, so the noise averages out."
+    ]
+   ],
+   "end": 965.088
+  },
+  {
+   "start": 966.388,
+   "sents": [
+    [
+     966.388,
+     968.969,
+     "Second pitfall: too little exploration."
+    ],
+    [
+     969.249,
+     973.239,
+     "The guarantees need every state and action pair tried again and again."
+    ],
+    [
+     973.519,
+     976.676,
+     "A purely greedy learner can miss a better move forever."
+    ],
+    [
+     976.956,
+     980.519,
+     "So exploration isn't optional: the maths depends on it."
+    ]
+   ],
+   "end": 980.519
+  },
+  {
+   "start": 981.269,
+   "sents": [
+    [
+     981.269,
+     982.869,
+     "Third: optimism."
+    ],
+    [
+     983.149,
+     988.738,
+     "Ask five noisy weather apps for tomorrow's temperature, then trust whichever gave the highest number."
+    ],
+    [
+     989.018,
+     990.831,
+     "You'll tend to be too warm."
+    ],
+    [
+     991.111,
+     996.231,
+     "Not because any app lies, but because picking the max favours whichever one happened to overshoot."
+    ]
+   ],
+   "end": 996.231
+  },
+  {
+   "start": 996.981,
+   "sents": [
+    [
+     996.981,
+     1001.205,
+     "Q-learning takes a max over its own noisy guesses at every update."
+    ],
+    [
+     1001.485,
+     1007.309,
+     "So its values tend to run high, especially early on, and more so when a network replaces the table."
+    ]
+   ],
+   "end": 1007.309
+  },
+  {
+   "start": 1008.059,
+   "sents": [
+    [
+     1008.059,
+     1012.433,
+     "The standard fix is Double Q-learning, from van Hasselt in 2010."
+    ],
+    [
+     1012.713,
+     1014.739,
+     "It keeps two separate estimates."
+    ],
+    [
+     1015.019,
+     1017.942,
+     "One picks the best action, and the other scores it."
+    ]
+   ],
+   "end": 1017.942
+  },
+  {
+   "start": 1019.242,
+   "sents": [
+    [
+     1019.242,
+     1022.378,
+     "Here's an illustrative drill, not a real episode."
+    ],
+    [
+     1022.658,
+     1027.565,
+     "You trained a Q-table on a year of logged order-book data to place limit orders."
+    ],
+    [
+     1027.845,
+     1030.853,
+     "The state is time left, shares left, and the spread."
+    ]
+   ],
+   "end": 1030.853
+  },
+  {
+   "start": 1031.603,
+   "sents": [
+    [
+     1031.603,
+     1036.253,
+     "In one state, the table rates an aggressive limit price far above every other action."
+    ],
+    [
+     1036.533,
+     1039.136,
+     "But that pair was tried only three times."
+    ],
+    [
+     1039.416,
+     1043.043,
+     "Do you trust it, ban it, raise alpha, or treat it as unproven?"
+    ],
+    [
+     1043.323,
+     1044.944,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1044.944,
+   "ask": {
+    "q": "Top-rated action, tried only 3 times: trust it, ban it, raise alpha, or treat it as unproven?",
+    "at": 1044.944,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 1055.694,
+   "sents": [
+    [
+     1055.694,
+     1057.443,
+     "Treat it as unproven."
+    ],
+    [
+     1057.723,
+     1061.883,
+     "Three samples are mostly noise, and the max in the target runs high."
+    ],
+    [
+     1062.163,
+     1067.326,
+     "A rarely tried action at the top of the table is exactly where that bias bites hardest."
+    ]
+   ],
+   "end": 1067.326
+  },
+  {
+   "start": 1068.076,
+   "sents": [
+    [
+     1068.076,
+     1076.183,
+     "So gather more experience in that state, and check it with a less biased estimate such as Double Q-learning, before real orders depend on it."
+    ],
+    [
+     1076.463,
+     1078.212,
+     "Banning it stops learning."
+    ],
+    [
+     1078.492,
+     1081.756,
+     "Raising alpha makes three data points even louder."
+    ]
+   ],
+   "end": 1081.756
+  },
+  {
+   "start": 1083.056,
+   "sents": [
+    [
+     1083.056,
+     1084.955,
+     "What has this desk found?"
+    ],
+    [
+     1085.235,
+     1088.008,
+     "Nothing yet, because nothing has been tested."
+    ],
+    [
+     1088.288,
+     1092.341,
+     "The evidence ledger has no entry for Q-learning or TD learning."
+    ]
+   ],
+   "end": 1092.341
+  },
+  {
+   "start": 1093.091,
+   "sents": [
+    [
+     1093.091,
+     1098.553,
+     "The lesson calls itself a concept page: explained here, not built or tested in this repo."
+    ],
+    [
+     1098.833,
+     1100.369,
+     "That still holds."
+    ],
+    [
+     1100.649,
+     1107.753,
+     "The code has no Q-learning or TD learner, and a written plan for a related method, PPO, has never been run."
+    ]
+   ],
+   "end": 1107.753
+  },
+  {
+   "start": 1108.503,
+   "sents": [
+    [
+     1108.503,
+     1114.22,
+     "So treat everything in this class as how the method works, not as evidence that it finds an edge."
+    ],
+    [
+     1114.5,
+     1116.377,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1116.377
+  },
+  {
+   "start": 1117.677,
+   "sents": [
+    [
+     1117.677,
+     1118.893,
+     "Let's recap."
+    ],
+    [
+     1119.173,
+     1126.32,
+     "TD learning nudges a guess part of the way toward one real reward plus its own discounted guess about the next step."
+    ],
+    [
+     1126.6,
+     1129.181,
+     "The gap it closes is the TD error."
+    ]
+   ],
+   "end": 1129.181
+  },
+  {
+   "start": 1129.931,
+   "sents": [
+    [
+     1129.931,
+     1135.115,
+     "Q-learning does that for every state and action, always bootstrapping off the best next action."
+    ],
+    [
+     1135.395,
+     1137.294,
+     "That makes it off-policy."
+    ],
+    [
+     1137.574,
+     1141.201,
+     "SARSA uses the action really taken, so it's on-policy."
+    ]
+   ],
+   "end": 1141.201
+  },
+  {
+   "start": 1141.951,
+   "sents": [
+    [
+     1141.951,
+     1143.401,
+     "And it needs care."
+    ],
+    [
+     1143.681,
+     1148.78,
+     "Keep exploring, shrink the steps for real convergence, and remember the max runs high."
+    ]
+   ],
+   "end": 1148.78
+  },
+  {
+   "start": 1149.53,
+   "sents": [
+    [
+     1149.53,
+     1153.306,
+     "The full lesson has a live calculator and three practice rounds."
+    ],
+    [
+     1153.586,
+     1157.447,
+     "Next comes Deep Q-Networks, where a network replaces the table."
+    ],
+    [
+     1157.727,
+     1159.157,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1159.157
+  }
+ ]
+}

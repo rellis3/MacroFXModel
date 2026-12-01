@@ -829,17 +829,35 @@
    "md5": "fb910e315e4c6d7c3dc14a0e34e74052",
    "timing": "b425bdaf"
   },
+  "pca-factors": {
+   "bytes": 6771910,
+   "sha256": "72857ea61fef78bfbd4da6815f816c3360c3da3dabcb8b4d010ac110c93af4a5",
+   "md5": "dce401ed522940cfa3cbf4e94d098a4e",
+   "timing": "08ca24e1"
+  },
   "point-in-time-data-survivorship-bias": {
    "bytes": 7360169,
    "sha256": "2da9c5b53f59fea9f158d5deb943f1fd47831743605d1e4c2fe848e8224bdb75",
    "md5": "9f8042e63a342f5066a6ad2700861694",
    "timing": "7ec80d72"
   },
+  "policy-gradients-actor-critic": {
+   "bytes": 6810628,
+   "sha256": "6be6b351479e2bf177f2a70cdf5d36c4c5b7ff4dbe2ca388daca5b1d4cf71d4f",
+   "md5": "88061532c52ab57f655312e0c18671fc",
+   "timing": "8132f19f"
+  },
   "primer-correlation-regression": {
    "bytes": 7586678,
    "sha256": "5dd479fb3cfd1583bedc0797d2f17b5d451ce15be8a8ea5b1a1c67622716be20",
    "md5": "5beeae4e04875702fcb7da7119cff24d",
    "timing": "869200b8"
+  },
+  "primer-probability": {
+   "bytes": 6597910,
+   "sha256": "15e9c8ef955b950aa7874bf595cb188b72aedfb83744ced266ddc77fcf9804d2",
+   "md5": "18002d46a807c4b2341e48e913d36fcb",
+   "timing": "acbf2dcc"
   },
   "primer-returns-compounding": {
    "bytes": 1645427,
@@ -858,6 +876,24 @@
    "sha256": "bc1156c483f8fc041b5bf05b7d6804bf689a452c255aeb98c3370c2e9a8e9b18",
    "md5": "e43f922352945c92e4b1184edfd3b57d",
    "timing": "6cd99fac"
+  },
+  "purchasing-power-parity": {
+   "bytes": 7280774,
+   "sha256": "4342c09d560379159b28c1410a244fc0e0a01fe7b97d0e8989d81752cc7f94ae",
+   "md5": "69cdefb5b05464cb56b005be474906ea",
+   "timing": "18c4c679"
+  },
+  "q-learning-temporal-difference": {
+   "bytes": 6881274,
+   "sha256": "0b748d1adb80ffd5d0c5f82a60175eb98c726ed6b32e5107d4baf29f16c7a409",
+   "md5": "373777364acebfeae2f642e217a3bfa6",
+   "timing": "9389b11f"
+  },
+  "qe-qt-balance-sheet": {
+   "bytes": 7509075,
+   "sha256": "6bf3e143c9ac6c7c7576a53f1f714206b5e69be48dc795ba1f2dd69bcf4e1ab2",
+   "md5": "ccebee8d1bad7ed0101c3fd20a33fb9e",
+   "timing": "bc50b3b0"
   },
   "research-pipeline-hypothesis-to-backtest": {
    "bytes": 6833869,
