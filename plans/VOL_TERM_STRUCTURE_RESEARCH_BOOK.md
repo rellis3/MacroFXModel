@@ -1297,3 +1297,32 @@ split as C3: review blocks (test start before 2025-04-01) in `c3b_touches_<I>.js
 tables in `c3b_SEALED_<I>.json`, opened once for the recorded picks only. All output kept.
 
 **Type:** market finding. Runs after C3. Script `scripts/vol-term-structure/c3b_touches.py`.
+
+### C3 and C3b outcome, review blocks only (2026-12-01). Market finding, exploratory; picks not yet made
+
+Read by the analyst; the independent review and the sealed check (2025-04 onward) are still to come. Full grids in
+`tables/c3_grid_review.json` and `tables/c3b_touches_<I>.json`.
+
+**C3 (first touches and gap jumps, C.OG layers only).** Big move: strongest after gap jumps over the next hour: NQ
+30m-1d top 20% +10.8 [+7.0, +15.0] 8/9, EURUSD 5m-2h top 20% +9.9 [+5.7, +14.0] 9/9; combinations with interval
+above zero: NQ 26/39, EURUSD 18/39, GBPUSD 8/39, GOLD 4/39. Which way: NQ at the 75th line +4.2 [+1.6, +7.1] 9/9 (2 h);
+EURUSD after the biggest 30m-1d jumps +3.2 (1 h, 7/9); GBPUSD and gold at chance level. Measurement sweep: no smoothing
+or lag (3/5/10 × 0.25-4) makes acceleration or speed add more than about ±1 anywhere.
+
+**C3b (every touch, k = 0.1).** Layers in order base → touch → C.OG (distribution, speed) → ours (price).
+- **Big move next hour:** the touch layer alone (touch number, time since the last touch, pullback depth) gives
+  +3 to +11. **C.OG's distribution adds on top:** NQ +4.7 to +8.2 on all four lines (intervals above zero); EURUSD
+  +2.1 / +2.8 and gold +1.4 / +0.2 at the p50 lines; GBPUSD and the FX p75 lines nothing. Speed adds nothing.
+- **Which way:** C.OG layers add about 0 at every line on all four (largest +1.6, NQ Close± p75 1 h); over 4 h
+  slightly negative.
+- **Touch number (plain shares):** at the p50 lines breakout odds stay about 31-38% whatever the touch number. On NQ
+  reversion grows with retests (p50: 25% first touch → 33% at 4th+; Close± p75 36% → 41-43%). At FX/gold p75 lines
+  later touches end "neither" more often.
+- **Time of day:** first touches in Asia and after 17:00 end "neither" 50-74% of the time; NY resolves most (neither
+  24-40%). NQ London p50 first touches: 66% neither.
+- **Vol gap at the touch:** big-move odds rise from about 23-27% (gap low) to 39-41% (gap high) at p50 lines and to
+  46-59% at p75 lines; breakout/reversion shares barely move with the gap.
+
+**Against C.OG's message:** the vol distribution says "a large move is coming" and does it best on NQ; which way is
+not in the vol layer at the lines. Retest count and pullback depth carry real size information of their own (an
+owner-requested addition, not C.OG's words).
