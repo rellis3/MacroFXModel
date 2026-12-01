@@ -864,14 +864,14 @@
   {
    "slug": "merton-portfolio-problem",
    "title": "Merton's portfolio problem, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Where Kelly's edge-over-variance really comes from: wealth that wiggles, a value function that works like a sat nav, the HJB equation, and the one formula, edge over risk aversion times variance, that makes half-Kelly an exact answer. Plus what LTCM showed about rebalancing at 25 to 1. No maths background needed.",
    "lesson": "lessons/merton-portfolio-problem.html"
   },
   {
    "slug": "model-selection-aic-bic",
    "title": "Choosing model size with AIC and BIC, from scratch",
-   "minutes": 15,
+   "minutes": 16,
    "blurb": "Why more knobs always fit better, and how AIC and BIC charge rent for each one. One worked example, two judges, no maths background needed.",
    "lesson": "lessons/model-selection-aic-bic.html"
   },
@@ -885,7 +885,7 @@
   {
    "slug": "multivariate-correlated-sdes",
    "title": "Correlated random processes and the Cholesky recipe, from scratch",
-   "minutes": 19,
+   "minutes": 20,
    "blurb": "How two independent dice rolls become two correlated price moves: the vector SDE, where covariance comes from, the Cholesky recipe, and why a broken matrix or a small run can fool you. No maths background needed.",
    "lesson": "lessons/multivariate-correlated-sdes.html"
   },
@@ -899,21 +899,21 @@
   {
    "slug": "neural-sdes-spdes",
    "title": "Neural SDEs and SPDEs, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "What happens when a neural network, not a person, writes an SDE's drift and noise: how it's trained like a forger and a detective, why the memory bill forces the adjoint trick, and how the idea stretches to a whole volatility surface. No maths background needed.",
    "lesson": "lessons/neural-sdes-spdes.html"
   },
   {
    "slug": "newton-raphson-gradient-descent",
    "title": "Newton-Raphson and gradient descent, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "How a computer finds a bond's yield or an option's implied vol by sliding down tangent lines, and how it walks to the bottom of a bowl. No maths background needed.",
    "lesson": "lessons/newton-raphson-gradient-descent.html"
   },
   {
    "slug": "nlp-trading-signals-sentiment",
    "title": "Turning words into trading numbers, from scratch",
-   "minutes": 17,
+   "minutes": 18,
    "blurb": "How a model learns what words mean, reads whole sentences and scores a Fed statement, and why a score that fits the past still has to prove itself out of sample.",
    "lesson": "lessons/nlp-trading-signals-sentiment.html"
   },
