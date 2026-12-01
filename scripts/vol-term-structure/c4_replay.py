@@ -162,9 +162,25 @@ def run(name):
         sub = {d: v for d, v in days.items() if d.startswith(y)}
         for v in sub.values():
             v["ev"].sort(key=lambda e: e["t"])
+            compact(v)
         (OUT / f"{name}_{y}.json").write_text(json.dumps({"instrument": name, "year": y, "days": sub}, separators=(",", ":")), encoding="utf-8")
     write_index()
     C1.log(f"  {name}: replay written {len(days)} days {time.time() - t0:.0f}s")
+
+
+def compact(day):
+    """smaller files: percentiles as 0-100 ints, odds as 0-1000 ints, event vol as a list in STRIP order."""
+    pc = lambda x: None if x is None else int(round(x * 100))
+    od = lambda x: None if x is None else int(round(x * 1000))
+    st = day["strip"]
+    for k in STRIP + ["gap"]:
+        st[k] = [pc(x) for x in st[k]]
+    for e in day["ev"]:
+        e["p"], e["p0"] = [od(x) for x in e["p"]], [od(x) for x in e["p0"]]
+        e["big"], e["big0"], e["gap"] = od(e["big"]), od(e["big0"]), pc(e["gap"])
+        e["vol"] = [pc(e["vol"][h]) for h in STRIP]
+    day["v"] = 2
+    return day
 
 
 def write_index():
@@ -184,6 +200,14 @@ def write_index():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--index"]:
         write_index()
+        sys.exit()
+    if sys.argv[1:] == ["--compact"]:                # convert files written before compact() existed
+        for f in sorted(OUT.glob("*_*.json")):
+            J = json.loads(f.read_text())
+            for v in J["days"].values():
+                if v.get("v") != 2:
+                    compact(v)
+            f.write_text(json.dumps(J, separators=(",", ":")), encoding="utf-8")
         sys.exit()
     names = sys.argv[1:] or ["EURUSD", "GBPUSD", "GOLD", "NQ"]
     C1.LOG = open(C1.DATA / f"c4_{'smoke_' if C1.SMOKE else ''}{'_'.join(names)}.log", "a", encoding="utf-8")

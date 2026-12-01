@@ -62,7 +62,7 @@
 <div class="wrap">
   <div class="card">
     <h2>What this is</h2>
-    <div class="p">C.OG: "I use the forecaster as a single layer within a several layer structure… rather than just the vol zones, I create an actual vol distribution… If there's a significant increase in short term volatility relative to the longer term baseline then you have an indication of a developing vol event." This page replays past days with our forecast lines and, at every line touch and every vol-gap jump, the odds the vol state gave <b>at that moment</b>: break out to the next line, revert to the line inside, or neither within 4 hours, and the chance of a big move in the next hour. <b>Normal</b> (the tick on each bar) is what the forecast and time of day alone say; the bar is what C.OG's vol layers (distribution across 5m–4w, plus speed) change it to.</div>
+    <div class="p">C.OG: "I use the forecaster as a single layer within a several layer structure… rather than just the vol zones, I create an actual vol distribution… If there's a significant increase in short term volatility relative to the longer term baseline then you have an indication of a developing vol event." This page replays past days with our forecast lines and, at every line touch and every vol-gap jump, the odds the vol state gave <b>at that moment</b>: break out to the next line, revert to the line inside, or neither within 4 hours, and the chance of a big move in the next hour. <b>Normal</b> (the tick on each bar) is what the forecast and time of day alone say; the bar is what C.OG's vol layers (distribution across 5m–4w, plus speed) change it to; at line touches the bar also uses the touch pattern (touch number, time since the last touch, pullback depth).</div>
     <div class="p"><b>Honest status.</b> Out-of-sample: each day's odds come from a model fitted only on the 3 years before its 6-month block. Exploratory, not confirmed. Shown only up to 2025-03-31: later days are sealed until the independent review's picks are recorded. The "big move" odds are where the vol layer is strongest; the which-way odds mostly stay close to normal (NQ at the 75th line is the exception). Not a live signal.</div>
   </div>
 
@@ -111,7 +111,7 @@
 <script>
 const R = 'analysis/output/vol-term-structure-surface/';
 const INST = ['EURUSD','GBPUSD','GOLD','NQ'];
-let IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
+let gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
@@ -138,6 +138,13 @@ async function loadYear(y, want){
   $('year').innerHTML = IDX[inst].years.map(x => `<option ${x===y?'selected':''}>${x}</option>`).join('');
   $('stamp').textContent = `${inst}: ${IDX[inst].first} → ${IDX[inst].last} · sealed from ${IDX[inst].sealed_from}`;
   try { DATA = await j(R + `replay/${inst}_${y}.json`); } catch(e){ $('chart').innerHTML = '<div class="err">' + e.message + '</div>'; return; }
+  const VH = ['5m','30m','2h','1d','1w','2w','4w'], pc = x => x == null ? null : x/100, od = x => x == null ? null : x/1000;
+  for(const D of Object.values(DATA.days)){
+    if(D.v !== 2) continue;
+    for(const k of [...VH, 'gap']) D.strip[k] = D.strip[k].map(pc);
+    for(const e of D.ev){ e.p = e.p.map(od); e.p0 = e.p0.map(od); e.big = od(e.big); e.big0 = od(e.big0); e.gap = pc(e.gap); const v = e.vol; e.vol = {}; VH.forEach((h,i) => e.vol[h] = pc(v[i])); }
+    D.v = 1;
+  }
   days = Object.keys(DATA.days).sort();
   $('day').min = IDX[inst].first; $('day').max = IDX[inst].last;
   let i = want ? days.findIndex(x => x >= want) : days.length - 1;
@@ -174,7 +181,7 @@ function evY(D, e){
 }
 
 function draw(D){
-  const W = 760, H = 340, pl = 8, pr = 64, pt = 10, pb = 22;
+  const W = 760, H = 340, pl = 8, pr = 84, pt = 10, pb = 22;
   const lv = lineLevels(D), vals = [...D.h, ...D.l].filter(v => v != null);
   let lo = Math.min(...vals, 0), hi = Math.max(...vals, 0);
   for(const l of lv){ if(l.y > lo - (hi-lo)*0.6 && l.y < hi + (hi-lo)*0.6){ lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); } }
@@ -209,7 +216,7 @@ function draw(D){
 }
 
 function strip(D){
-  const rows = ['5m','30m','2h','1d','1w','2w','4w','gap'], W = 760, rh = 13, pl = 8, pr = 64, n = D.strip.t.length;
+  const rows = ['5m','30m','2h','1d','1w','2w','4w','gap'], W = 760, rh = 13, pl = 8, pr = 84, n = D.strip.t.length;
   const cw = (W-pl-pr) * 6 / 264;
   let s = `<svg viewBox="0 0 ${W} ${rows.length*rh+4}" aria-label="vol strip">`;
   rows.forEach((r,ri) => {
@@ -243,7 +250,7 @@ function show(D, k){
   const bo = e.kind==='gap' ? 'Carries on' : 'Breakout', rv = e.kind==='gap' ? 'Reverses' : 'Reversion';
   const vol = ['5m','30m','2h','1d','1w','2w','4w'].map(h => `${h} ${e.vol[h]==null?'–':Math.round(e.vol[h]*100)}`).join(' · ');
   $('odds').innerHTML = `<h3>${head}</h3>
-    <div class="note" style="margin:0 0 6px">Next 4 hours. Bar = with C.OG's vol layers; tick = normal (forecast + time only); right = change in points.</div>
+    <div class="note" style="margin:0 0 6px">Next 4 hours. Bar = with C.OG's vol layers${e.kind==='touch' ? ' + touch pattern' : ''}; tick = normal (forecast + time only); right = change in points.</div>
     ${orow(bo, e.p[0], e.p0[0], css('--good'))}${orow(rv, e.p[1], e.p0[1], css('--bad'))}${orow('Neither', e.p[2], e.p0[2], css('--text3'))}
     <div class="note" style="margin:8px 0 4px">Big move in the next hour (vol expansion)</div>
     ${e.big==null ? '<div class="mut">–</div>' : orow('Big move', e.big, e.big0, css('--warn'))}
@@ -274,9 +281,11 @@ function drawGrid(){
   const fi = $('gInst').value, fo = $('gOut').value, fs = $('gSw').value;
   let rows = GRID.filter(r => (!fi || r.instrument===fi) && (!fo || r.outcome===fo) && (!fs || r.sweep===fs));
   rows.sort((a,b) => { const x = a[gsort.k], y = b[gsort.k]; if(x==null) return 1; if(y==null) return -1; return (x>y?1:x<y?-1:0) * gsort.d; });
+  const total = rows.length; if(!gAll) rows = rows.slice(0, 50);
   const cols = [['instrument','Instr'],['sweep','Sweep'],['set','Moment'],['outcome','Outcome'],['window_min','Window'],['span','Smooth'],['lag','Lag'],['n_review','Events'],['cog_lift','C.OG layers %'],['cog_blocks_pos','Blocks +'],['ours_price_adds','Ours adds %'],['total_lift','Total %']];
   const f = (r,k) => { const v = r[k]; if(v==null) return r.note && k==='cog_lift' ? `<span class="mut">${r.note}</span>` : ''; if(k==='cog_lift') return `<b class="${r.cog_lo>0?'up':''}">${v>=0?'+':''}${v.toFixed(1)}</b> <span class="mut">[${r.cog_lo.toFixed(1)}, ${r.cog_hi.toFixed(1)}]</span>`; if(k==='cog_blocks_pos') return `${v}/${r.n_blocks}`; if(typeof v==='number' && k!=='window_min' && k!=='span' && k!=='n_review') return (v>=0?'+':'') + v.toFixed(1); if(k==='outcome') return v==='vol_expansion' ? 'big move' : 'which way'; return v; };
-  $('grid').innerHTML = `<div class="note">${rows.length} rows</div><table><tr>${cols.map(([k,l]) => `<th data-k="${k}">${l}${gsort.k===k?(gsort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>${rows.map(r => `<tr>${cols.map(([k]) => `<td>${f(r,k)}</td>`).join('')}</tr>`).join('')}</table>`;
+  $('grid').innerHTML = `<div class="note">${total} rows${total > 50 ? ` · <a href="#" id="gAll">${gAll ? 'show top 50' : 'show all'}</a>` : ''}</div><table><tr>${cols.map(([k,l]) => `<th data-k="${k}">${l}${gsort.k===k?(gsort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>${rows.map(r => `<tr>${cols.map(([k]) => `<td>${f(r,k)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const ga = $('gAll'); if(ga) ga.onclick = ev => { ev.preventDefault(); gAll = !gAll; drawGrid(); };
   $('grid').querySelectorAll('th').forEach(th => th.onclick = () => { const k = th.dataset.k; gsort = {k, d: gsort.k===k ? -gsort.d : -1}; drawGrid(); });
 }
 init();
