@@ -920,7 +920,7 @@
   {
    "slug": "numerical-integration",
    "title": "Numerical integration, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "Why prices are areas, how trapezoids and Simpson's parabolas measure them, and why many dimensions force Monte Carlo. No maths background needed.",
    "lesson": "lessons/numerical-integration.html"
   },

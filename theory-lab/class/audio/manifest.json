@@ -763,6 +763,12 @@
    "md5": "0d4000377ece0b767bedcdc459d9695d",
    "timing": "68b3521f"
   },
+  "numerical-integration": {
+   "bytes": 6471932,
+   "sha256": "6d0048d444e2ce9fab8988788cb41387f62be3a2d02beb0a821fc9dc7267d5ee",
+   "md5": "57f6509065862a9dc601a94a887d5a6d",
+   "timing": "beed85cb"
+  },
   "open-interest-walls-max-pain": {
    "bytes": 6875682,
    "sha256": "2e068ecae42b7eafae5483df4efb660693f196229eff8a4d9f7aab86cc260a9c",
