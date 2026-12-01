@@ -75,6 +75,7 @@
       <input type="date" id="day">
       <button class="btn" id="next">▶</button>
       <button class="btn" id="nextEv">day with events ▶</button>
+      <label class="btn" style="cursor:pointer"><input type="checkbox" id="showOC"> Close± lines</label>
     </div>
     <div class="grid2">
       <div>
@@ -111,7 +112,7 @@
 <script>
 const R = 'analysis/output/vol-term-structure-surface/';
 const INST = ['EURUSD','GBPUSD','GOLD','NQ'];
-let gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
+let showOC = false, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
@@ -126,6 +127,7 @@ async function init(){
   $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i}</button>`).join('');
   $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); loadYear(IDX[inst].years.at(-1)); };
   $('year').onchange = () => loadYear($('year').value);
+  $('showOC').onchange = () => { showOC = $('showOC').checked; go(dayI); };
   $('prev').onclick = () => go(dayI-1); $('next').onclick = () => go(dayI+1);
   $('prevEv').onclick = () => { for(let i=dayI-1;i>=0;i--) if(DATA.days[days[i]].ev.length){ go(i); return; } };
   $('nextEv').onclick = () => { for(let i=dayI+1;i<days.length;i++) if(DATA.days[days[i]].ev.length){ go(i); return; } };
@@ -155,7 +157,7 @@ async function loadYear(y, want){
 function go(i){
   if(i < 0 || i >= days.length) return;
   dayI = i; const d = days[i]; $('day').value = d; selEv = null;
-  const D = DATA.days[d]; draw(D); strip(D); list(D);
+  const D0 = DATA.days[d], D = {...D0, ev: D0.ev.filter(e => showOC || !e.line.startsWith('oc'))}; draw(D); strip(D); list(D);
   const firstBig = D.ev.find(e => e.kind==='gap') || D.ev[0];
   if(firstBig) show(D, D.ev.indexOf(firstBig)); else $('odds').innerHTML = '<div class="p">No touches or gap jumps on this day.</div>';
 }
@@ -167,7 +169,7 @@ function lineLevels(D){
     const col = p==='p50' ? '--l50' : p==='p75' ? '--l75' : '--l90';
     if(L['oh_'+p] != null) out.push({y: L['oh_'+p]*o, col, dash:'', lab:'H '+p});
     if(L['ol_'+p] != null) out.push({y: -L['ol_'+p]*o, col, dash:'', lab:'L '+p});
-    if(p !== 'p90' && L['oc_'+p] != null){ out.push({y: L['oc_'+p]*o, col, dash:'4 3', lab:'C+ '+p}); out.push({y: -L['oc_'+p]*o, col, dash:'4 3', lab:'C− '+p}); }
+    if(showOC && p !== 'p90' && L['oc_'+p] != null){ out.push({y: L['oc_'+p]*o, col, dash:'4 3', lab:'C+ '+p}); out.push({y: -L['oc_'+p]*o, col, dash:'4 3', lab:'C− '+p}); }
   }
   return out;
 }
@@ -210,6 +212,10 @@ function draw(D){
       ? `<text data-k="${k}" x="${xx}" y="${y(yy)-6}" text-anchor="middle" style="font-size:15px;cursor:pointer;fill:${c}">⚡</text>`
       : `<circle data-k="${k}" cx="${xx}" cy="${y(yy)}" r="${k===selEv?7:5}" fill="${c}" stroke="${css('--card')}" stroke-width="1.5" style="cursor:pointer"/>`;
   });
+  if(selEv != null && D.ev[selEv]){ const e = D.ev[selEv], yy = evY(D,e); if(yy != null){ const xx = pl + (W-pl-pr) * (e.t/5) / n, tx = Math.min(Math.max(xx, 70), W-pr-70), up = e.side > 0;
+    const t = e.kind==='gap' ? `→ carries on ${pct(e.p[0])} · ↩ reverses ${pct(e.p[1])}` : `↩ reversal ${pct(e.p[1])} · → continue ${pct(e.p[0])} · big move ${pct(e.big)}`;
+    const ty = Math.min(Math.max(y(yy) + (up ? -14 : 20), pt+10), H-pb-4);
+    s += `<rect x="${tx-118}" y="${ty-11}" width="236" height="16" rx="4" fill="${css('--card')}" stroke="${css('--border')}"/><text x="${tx}" y="${ty+1}" text-anchor="middle" style="fill:${css('--text')};font-size:11px;font-weight:600">${t}</text>`; } }
   s += '</svg>';
   $('chart').innerHTML = s;
   $('chart').querySelectorAll('[data-k]').forEach(el => el.onclick = () => show(D, +el.dataset.k));
