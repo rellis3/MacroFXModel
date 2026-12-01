@@ -55,3 +55,10 @@ H1 pass → the exhaustion lines (and the Jordan-faithful system test) use pinba
 later-drawn line set becomes a shadow line option. No live export change without the owner's OK.
 
 ## Amendments
+
+- **A1 (POST-HOC, results partly seen, 2026-12-01): fault fix, no change of question.** The first run's walk-forward
+  picks were all empty: losses existed only for test years, and the Close lines' missing rows broke the 5% rule. Fixed
+  by picking from 2022 with a training window of 2021 to the year before, on each line's rows that have a target.
+  Pick-based tests (H1, H3) therefore cover 2022 -> 2026-08-21; single-calc figures 2021 -> 2026-08-21. Also: BH runs
+  over the 24 tests actually defined (H1 x 1, H2 x 3, H3 x 4, per market); the "27" above was a miscount. H2's
+  single-calc numbers had been seen before the fix; the fix touched only the picks. Can only demote.

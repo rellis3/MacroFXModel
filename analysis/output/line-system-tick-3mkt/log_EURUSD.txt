@@ -1,0 +1,16 @@
+EURUSD: 1656 sessions, tick 5e-05, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), stop window 1m, dukascopy EURUSD
+pass 1: coverage {'base': 0.0, 'B': 0.0, 'P': 0.0, 'BP': 0.0}, missing hours 1672, minutes tick/fallback 0/1805530, sessions skipped (minute mismatch) 0, 1 min
+  fetched {'ok': 1672}
+pass 2: coverage {'base': 92.2, 'B': 89.7, 'P': 92.1, 'BP': 91.0}, missing hours 124, minutes tick/fallback 99096/1706434, sessions skipped (minute mismatch) 0, 521 min
+  fetched {'ok': 124}
+pass 3: coverage {'base': 100.0, 'B': 100.0, 'P': 100.0, 'BP': 100.0}, missing hours 0, minutes tick/fallback 106390/1699140, sessions skipped (minute mismatch) 0, 569 min
+final pass with fake lines
+EURUSD base     IS -0.145 (n 460) | OOS -0.239 [-0.341,-0.114] n 747 tot -178R w/o top1% -262R gross +0.017 L -0.319 S -0.171 | cov 100.0% | fake -0.397 p95 -0.310 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False} -> NULL
+    by year [[2021.0, 203.0, -0.236], [2022.0, 257.0, -0.072], [2023.0, 245.0, -0.152], [2024.0, 210.0, -0.35], [2025.0, 180.0, -0.239], [2026.0, 112.0, -0.218]]
+EURUSD B        IS +0.116 (n 53) | OOS -0.548 [-1.143,+0.237] n 25 tot -14R w/o top1% -20R gross -0.217 L -0.648 S -0.470 | cov 100.0% | vs base [-0.929,+0.440] | fake -0.779 p95 -0.456 (cov 44%) | {'G1': False, 'G2': False, 'G3': False, 'G4': True, 'G5': False} -> UNDERPOWERED
+    by year [[2022.0, 53.0, 0.116], [2023.0, 2.0, -1.477], [2024.0, 16.0, -0.688], [2025.0, 4.0, 0.984], [2026.0, 3.0, -1.225]]
+EURUSD P        IS -0.151 (n 458) | OOS -0.233 [-0.351,-0.074] n 741 tot -172R w/o top1% -282R gross +0.029 L -0.389 S -0.101 | cov 100.0% | vs base [-0.066,+0.094] | fake -0.403 p95 -0.320 (cov 45%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+    by year [[2021.0, 202.0, -0.352], [2022.0, 256.0, 0.007], [2023.0, 243.0, -0.19], [2024.0, 208.0, -0.275], [2025.0, 178.0, -0.378], [2026.0, 112.0, -0.014]]
+EURUSD BP       IS -0.011 (n 53) | OOS -0.564 [-1.030,+0.099] n 25 tot -14R w/o top1% -19R gross -0.233 L -0.578 S -0.553 | cov 100.0% | vs base [-0.809,+0.310] | fake -0.767 p95 -0.223 (cov 45%) | {'G1': False, 'G2': False, 'G3': False, 'G4': False, 'G5': False} -> UNDERPOWERED
+    by year [[2022.0, 53.0, -0.011], [2023.0, 2.0, -1.477], [2024.0, 16.0, -0.64], [2025.0, 4.0, 0.692], [2026.0, 3.0, -1.225]]
+done in 576 min

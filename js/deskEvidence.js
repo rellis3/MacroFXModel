@@ -5202,6 +5202,41 @@ export const DESK_EVIDENCE = [
     instruments: ['GOLD'],
   },
   {
+    id: 'line-system-tick-3mkt', domain: 'volatility', verdict: 'null', date: '2026-12-01', doc: 'forge/LINE_SYSTEM_TICK_3MKT_PREREG.md', also: ['analysis/output/line-system-tick-3mkt/RESULTS.md', 'line-system-backtest.html'],
+    claim: "Jordan's 8-line system (HL up/down, Close+/- at P75/P90; poke-retest entry; rolling-MAE stop; VWAP +-0.5 sigma target) makes money on GC, NQ and 6E with honest tick fills, alone or with a daily-bias or previous-day-POC layer",
+    result: 'NULL on 10 cells, UNDERPOWERED on 6E +B and +B+P (25 OOS trades). OOS avg R per trade: GC +0.140 [-0.003, +0.255] (n 819, IS +0.008), NQ +0.033 [-0.160, +0.215] (n 739, IS -0.282), 6E -0.239 [-0.341, -0.114] (n 747). Every cell fails CI>0 and total-without-best-1%>0. Gross edge GC +0.26 / NQ +0.08 / 6E +0.02 R; costs take half, most and all of it. Layers: no difference vs base. method: futures M1 with Dukascopy tick path inside each minute, stop window per market (GC 2m, NQ 2m, 6E 1m), 20 shuffled-line placebo runs, 63-session block bootstrap B 2000, IS 2021-22, OOS 2023 -> 2026-08-21.',
+    use: 'Not a trading system on any of the three markets. Shown on line-system-backtest.html with each market at its own stop window.',
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
+    id: 'line-system-dynamic-vwap', domain: 'volatility', verdict: 'null', date: '2026-12-01', doc: 'forge/LINE_SYSTEM_DYNAMIC_VWAP_PREREG.md', also: ['analysis/output/line-system-dynamic-vwap/RESULTS.md', 'line-system-backtest.html'],
+    claim: "On Jordan's 8-line system with tick fills, a target that moves with VWAP through the day, or Jordan's plain VWAP line (fixed at the fill or moving), beats VWAP +-0.5 sigma fixed at the fill",
+    result: 'NULL on all 12 cells. OOS avg R: GC base +0.140, VWAP+-0.5 sigma moving +0.090 (vs base [-0.082, -0.009], worse), VWAP line fixed +0.121 [-0.04, +0.24], VWAP line moving +0.139 [-0.03, +0.27]; NQ +0.026 to +0.050; 6E -0.215 to -0.256. No arm has CI>0 or a positive total without the best 1%. method: as line-system-tick-3mkt, only the target changes; VWAP from completed minutes, reset 00:00 London; moving targets live on the profit side only.',
+    use: "Jordan's VWAP-line target performs like the +-0.5 sigma band; do not let a band target drift on gold.",
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
+    id: 'line-system-vwap-anchor', domain: 'volatility', verdict: 'null', date: '2026-12-01', doc: 'forge/LINE_SYSTEM_VWAP_ANCHOR_PREREG.md', also: ['analysis/output/line-system-vwap-anchor/RESULTS.md'],
+    claim: "Resetting the session VWAP at the CME Globex open (18:00 NY) instead of 00:00 London improves Jordan's 8-line system's VWAP targets on GC, NQ and 6E",
+    result: 'NULL on all 9 cells. Globex minus London OOS avg R: GC -0.010 to +0.009, NQ -0.013 to -0.009, 6E -0.003 to +0.002; only GC moving-VWAP is above 0 (+0.009 [+0.001, +0.016]), 1 of 3 markets against a 2-of-3 rule. The two VWAPs differ by a median 0.02-0.04 sigma. method: paired days, 63-session block bootstrap B 2000, tick fills, IS 2021-22, OOS 2023 -> 2026-08-21.',
+    use: 'Keep the 00:00 London VWAP reset; the reset hour does not matter.',
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
+    id: 'line-fill-path', domain: 'volatility', verdict: 'null', date: '2026-12-01', doc: 'forge/LINE_FILL_PATH_PREREG.md', also: ['analysis/output/line-fill-path/RESULTS.md', 'line-system-backtest.html'],
+    claim: "After a fill at Jordan's real lines, price heads toward VWAP (reaches halfway, hits VWAP, larger best move) more than after fills at shuffled fake lines, on GC, NQ and 6E",
+    result: 'NULL: 0 of 3 markets pass all four gates. Reach halfway beats the fake p95 OOS on all 3 (GC 26.1% vs p95 25.1%, NQ 19.4 vs 18.8, 6E 28.09 vs 28.08) and median best move too (GC 0.93R vs 0.88, NQ 1.03 vs 0.81, 6E 0.96 vs 0.91); stopped 2-6 points less often. Hitting VWAP does not (GC 11.5% vs p95 11.7, NQ 8.8 vs 9.9, 6E 12.0 vs 13.4); NQ in-sample target below the fake mean. Ignoring the stop, real fills touch VWAP by 22:00 less often (about 21% vs 25-32%): VWAP is further from a real line. Stopped trades got a median 9-10% of the way. method: Jordan system with the VWAP line fixed at the fill, tick fills, futures-minute path from the minute after the fill, 20 shuffled-line runs, 63-session block bootstrap B 2000.',
+    use: 'The lines start a better turn than fake lines, but too small to reach VWAP before the rolling-MAE stop. A closer target or a wider stop is the next question (needs its own prereg); not a reusable candidate yet (fails in-sample on one market each).',
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
+    id: 'exhaustion-calc-timing', domain: 'volatility', verdict: 'context', date: '2026-12-01', doc: 'forge/EXHAUSTION_CALC_TIMING_PREREG.md', also: ['analysis/output/exhaustion-calc-timing/RESULTS.md'],
+    claim: "Jordan's lines (HL, Close+, Close-) land better as exhaustion lines when each line's calc is picked by pinball loss instead of QLIKE (H1), with realised vol since the NY close added (H2), or drawn at 23:00/07:00/08:00/09:30 NY instead of midnight (H3); GC, NQ, 6E",
+    result: 'H1 NULL: pinball pick minus QLIKE pick GC +0.0009, NQ -0.0068, 6E -0.0184 (p 0.045, fails BH) of naive loss. H2 CONTEXT: so-far vol helps GC at 08:00 (-0.0095, p 0.012) and 6E at 09:30 NY (-0.0222, p 0.005), about 1-2%; hurts NQ in the morning. H3 NULL: later draws no better; NQ 08:00 worse (-0.034, p 0.005). Lines beat a naive trailing-median line by about 10-16% (GC, NQ) and 6-10% (6E); on GC the shadow calc (N7) is best on every line and draw time. method: pinball loss at tau 0.5/0.75/0.9, walk-forward picks 2022 -> 2026-08-21 (A1), 63-session block bootstrap B 2000, BH q 0.10 over 24 tests.',
+    use: 'No change to the line calcs: QLIKE picks and the midnight draw stand. So-far vol is a candidate layer only for gold at 08:00 and EUR/USD at the US open.',
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
     id: 'oi-gold-magnet-m4', domain: 'positioning', verdict: 'underpowered', date: '2026-11-30', doc: 'forge/OI_GOLD_MAGNET_PREREG.md', also: ['analysis/output/oi-gold-magnet/RESULTS.md', 'analysis/output/oi-gold-magnet/results.json'],
     claim: 'On gold expiry day (and the day before), the session close pins within 0.1 sigma of the gamma peak or max pain more often than distance-matched placebos',
     result: '+5.67pp [-4.04, +16.29] on 54 real sites (79 sessions); first-half estimate not computable (too few placebos per bin). method: Databento CME gold monthly options (OG) 2022-11 to 2026-04, OI from two business days before each session, rebuilt through the live OI Profile build (877 sessions, 07:00-22:00 London on OANDA M1); reach = any M1 bar touches the line 07:00-22:00; expected = placebo sites (lines shifted +-0.25/0.5 sigma) in the same 0.1-sigma signed-distance bin; date-clustered bootstrap B 2000; zero control passed (-0.16pp).',
@@ -5553,6 +5588,11 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'line-system-tick-3mkt': { n: 'GC 819 / NQ 739 / 6E 747 OOS trades 2023-2026.08, 63-session blocks B 2000, 20 placebo runs', note: 'CI half-width ~0.12-0.19R; 6E bias cells 25 trades' },
+  'line-system-dynamic-vwap': { n: 'same trades as line-system-tick-3mkt, 4 target arms x 3 markets', note: 'paired difference CI half-width ~0.04R' },
+  'line-system-vwap-anchor': { n: 'same days as line-system-dynamic-vwap, paired', note: 'difference CI half-width ~0.01-0.04R' },
+  'line-fill-path': { n: 'GC 819 / NQ 751 / 6E 744 OOS fills, 20 placebo runs', note: 'reach-50% CI half-width ~2pp' },
+  'exhaustion-calc-timing': { n: 'about 1,400 sessions per market 2021-2026.08, 3 lines x 3 quantiles', note: 'H2/H3 differences resolved to ~0.01 of naive loss' },
   'g10-2y-gap-l20h5': { n: '5,416 signal days, 9 currencies (8.3 a day), 21-day blocks (~258 blocks)', note: 'MDE 0.029 vs bar 0.03: powered; CI upper +0.025 < bar' },
   'g10-2y-gap-l5h5': { n: '5,416 signal days, 21-day blocks', note: 'MDE 0.027 vs bar 0.03; CI upper +0.031 includes the bar' },
   'g10-2y-gap-l20h20': { n: '5,401 signal days, 40-day blocks (~135 blocks)', note: 'MDE 0.048 vs bar 0.03 (underpowered by design) but CI upper +0.015 < bar' },

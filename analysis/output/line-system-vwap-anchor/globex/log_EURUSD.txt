@@ -1,0 +1,12 @@
+EURUSD: 1656 sessions, tick 5e-05, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), stop window 1m, dukascopy EURUSD
+pass 1: coverage {'base': 99.8, 'vwap_fix': 99.3, 'vwap_dyn': 99.8}, missing hours 13, minutes tick/fallback 117644/1687886, sessions skipped (minute mismatch) 0, 6 min
+  fetched {'ok': 13}
+pass 2: coverage {'base': 100.0, 'vwap_fix': 100.0, 'vwap_dyn': 100.0}, missing hours 0, minutes tick/fallback 120613/1684917, sessions skipped (minute mismatch) 0, 23 min
+final pass with fake lines
+EURUSD base     IS -0.178 (n 464) | OOS -0.240 [-0.342,-0.119] n 747 tot -180R w/o top1% -264R gross +0.016 L -0.315 S -0.178 | cov 100.0% | fake -0.398 p95 -0.316 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False} -> NULL
+    by year [[2021.0, 207.0, -0.252], [2022.0, 257.0, -0.119], [2023.0, 245.0, -0.149], [2024.0, 210.0, -0.34], [2025.0, 180.0, -0.267], [2026.0, 112.0, -0.211]]
+EURUSD vwap_fix IS -0.154 (n 464) | OOS -0.240 [-0.345,-0.115] n 744 tot -178R w/o top1% -272R gross +0.019 L -0.342 S -0.154 | cov 100.0% | vs base [-0.039,+0.035] | fake -0.423 p95 -0.351 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+    by year [[2021.0, 207.0, -0.296], [2022.0, 257.0, -0.04], [2023.0, 245.0, -0.17], [2024.0, 208.0, -0.31], [2025.0, 179.0, -0.304], [2026.0, 112.0, -0.158]]
+EURUSD vwap_dyn IS -0.167 (n 464) | OOS -0.254 [-0.366,-0.124] n 747 tot -190R w/o top1% -276R gross +0.003 L -0.333 S -0.188 | cov 100.0% | vs base [-0.048,+0.012] | fake -0.419 p95 -0.351 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+    by year [[2021.0, 207.0, -0.287], [2022.0, 257.0, -0.07], [2023.0, 245.0, -0.167], [2024.0, 210.0, -0.381], [2025.0, 179.0, -0.285], [2026.0, 113.0, -0.158]]
+done in 36 min

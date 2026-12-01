@@ -1,0 +1,18 @@
+GOLD: 1659 sessions, tick 0.1, costs (0.1, 0.1, 0.12), stop window 2m, dukascopy XAUUSD
+pass 1: coverage {'base': 97.2, 'B': 98.5, 'P': 88.6, 'BP': 88.5, 'base_3m': 100.0}, missing hours 134, minutes tick/fallback 163260/1674075, sessions skipped (minute mismatch) 0, 4 min
+  fetched {'ok': 134}
+pass 2: coverage {'base': 99.8, 'B': 99.6, 'P': 99.7, 'BP': 99.3, 'base_3m': 100.0}, missing hours 1, minutes tick/fallback 171255/1666080, sessions skipped (minute mismatch) 0, 32 min
+  fetched {'ok': 1}
+pass 3: coverage {'base': 99.9, 'B': 99.6, 'P': 99.7, 'BP': 99.3, 'base_3m': 100.0}, missing hours 0, minutes tick/fallback 171315/1666020, sessions skipped (minute mismatch) 0, 48 min
+final pass with fake lines
+GOLD base     IS +0.008 (n 344) | OOS +0.140 [-0.003,+0.255] n 819 tot +115R w/o top1% -49R gross +0.258 L +0.192 S +0.091 | cov 99.9% | fake -0.333 p95 -0.250 (cov 57%) | {'G1': False, 'G2': False, 'G3': True, 'G4': True} -> NULL
+    by year [[2021.0, 183.0, 0.347], [2022.0, 161.0, -0.377], [2023.0, 195.0, 0.279], [2024.0, 243.0, -0.01], [2025.0, 229.0, 0.203], [2026.0, 152.0, 0.109]]
+GOLD B        IS +0.510 (n 71) | OOS +0.005 [-0.191,+0.288] n 199 tot +1R w/o top1% -21R gross +0.133 L -0.073 S +0.066 | cov 99.6% | vs base [-0.282,+0.117] | fake -0.315 p95 -0.084 (cov 60%) | {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False} -> NULL
+    by year [[2021.0, 22.0, 2.762], [2022.0, 49.0, -0.502], [2023.0, 59.0, 0.2], [2024.0, 65.0, -0.037], [2025.0, 45.0, 0.137], [2026.0, 30.0, -0.483]]
+GOLD P        IS +0.018 (n 344) | OOS +0.119 [-0.060,+0.251] n 817 tot +97R w/o top1% -103R gross +0.239 L +0.175 S +0.066 | cov 99.7% | vs base [-0.100,+0.043] | fake -0.340 p95 -0.270 (cov 57%) | {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False} -> NULL
+    by year [[2021.0, 183.0, 0.445], [2022.0, 161.0, -0.467], [2023.0, 195.0, 0.237], [2024.0, 243.0, -0.049], [2025.0, 228.0, 0.256], [2026.0, 151.0, 0.03]]
+GOLD BP       IS +0.595 (n 71) | OOS +0.010 [-0.244,+0.424] n 199 tot +2R w/o top1% -34R gross +0.140 L -0.131 S +0.119 | cov 99.3% | vs base [-0.343,+0.243] | fake -0.356 p95 -0.092 (cov 59%) | {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False} -> NULL
+    by year [[2021.0, 22.0, 3.217], [2022.0, 49.0, -0.583], [2023.0, 59.0, 0.238], [2024.0, 65.0, 0.046], [2025.0, 45.0, 0.15], [2026.0, 30.0, -0.726]]
+GOLD base_3m  IS -0.150 (n 354) | OOS +0.082 [-0.072,+0.186] n 815 tot +67R w/o top1% -66R gross +0.199 L +0.116 S +0.050 | cov 100.0%
+    by year [[2021.0, 192.0, 0.014], [2022.0, 162.0, -0.345], [2023.0, 193.0, 0.106], [2024.0, 245.0, -0.078], [2025.0, 226.0, 0.202], [2026.0, 151.0, 0.129]]
+done in 70 min

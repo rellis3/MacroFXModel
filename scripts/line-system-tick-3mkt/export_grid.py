@@ -28,7 +28,8 @@ DIMS = {
     "fill": [("tick", "Tick fills (honest: the retouch must happen on the tick path)"),
              ("m1c", "M1 bars: same-minute retouch fills on the minute close (LOOKAHEAD, best case)"),
              ("m1i", "M1 bars: same-minute retouch ignored")],
-    "stop": [("2m", "Rolling-MAE stop, 2-month window"), ("3m", "Rolling-MAE stop, 3-month window")],
+    "stop": [("1m", "Rolling-MAE stop, 1-month window"), ("2m", "Rolling-MAE stop, 2-month window"),
+             ("3m", "Rolling-MAE stop, 3-month window")],
     "target": [("vwap", "VWAP ± 0.5σ, frozen at the fill"), ("poc", "Previous-day POC (else VWAP ± 0.5σ)")],
     "bias": [("b0", "off"), ("b1", "on: longs on bull days, shorts on bear days, none on neutral")],
     "filter": [("f0", "off"), ("f1", "on: only fade fills 2σ+ from VWAP")],
@@ -43,6 +44,18 @@ VERDICTS = {
         "g_tick_3m_vwap_b0_f0": ("gold-line-poke-size", "NULL", "base arm (10% poke) of the poke-size study"),
         "g_m1c_3m_vwap_b0_f0": ("gold-line-system-jordan", "UNDERPOWERED", "same-minute lookahead; honest fills NULL"),
         "g_m1c_3m_vwap_b0_f1": ("gold-line-vwap-stretch-filter", "UNDERPOWERED", "same-minute lookahead"),
+    },
+    "NQ": {
+        "g_tick_2m_vwap_b0_f0": ("line-system-tick-3mkt", "NULL", "base"),
+        "g_tick_2m_vwap_b1_f0": ("line-system-tick-3mkt", "NULL", "bias layer"),
+        "g_tick_2m_poc_b0_f0": ("line-system-tick-3mkt", "NULL", "POC layer"),
+        "g_tick_2m_poc_b1_f0": ("line-system-tick-3mkt", "NULL", "bias + POC"),
+    },
+    "EURUSD": {
+        "g_tick_1m_vwap_b0_f0": ("line-system-tick-3mkt", "NULL", "base"),
+        "g_tick_1m_vwap_b1_f0": ("line-system-tick-3mkt", "UNDERPOWERED", "bias layer (25 OOS trades)"),
+        "g_tick_1m_poc_b0_f0": ("line-system-tick-3mkt", "NULL", "POC layer"),
+        "g_tick_1m_poc_b1_f0": ("line-system-tick-3mkt", "UNDERPOWERED", "bias + POC (25 OOS trades)"),
     },
 }
 
@@ -60,7 +73,7 @@ def main(sym):
     pdays = sorted(POCd); prev = {pdays[i]: POCd[pdays[i - 1]] for i in range(1, len(pdays))}
     BIAS = M.load_bias(sym)
     T_ = R_ = S.R
-    stops = {w: {"3m": R_.rolling_stops(R_.touches(Dold, W), nsess, "usd", wins=[w])[w]} for w in ("2m", "3m")}
+    stops = {w: {"3m": R_.rolling_stops(R_.touches(Dold, W), nsess, "usd", wins=[w])[w]} for w in ("1m", "2m", "3m")}
     sess = [s for s in S.prep(DV, W) if M.START <= s[1] <= M.END]
     lt = {}
     m_, di, starts, ends = M.london_frame(sym)
@@ -169,7 +182,7 @@ def main(sym):
     meta = dict(sym=sym, name=nm, point_value=pv, tick=round(tick, 8), dp=dp, levels=LEVELS,
                 costs=dict(slip_in=costs[0], slip_out=costs[1], commission=costs[2]),
                 grid={d: [[k, l] for k, l in v] for d, v in DIMS.items()},
-                default="g_tick_2m_vwap_b0_f0", verdicts=ver, summary=summ,
+                default=f"g_tick_{'1m' if sym == 'EURUSD' else '2m'}_vwap_b0_f0", verdicts=ver, summary=summ,
                 tick_results=f"analysis/output/line-system-tick-3mkt/results_{sym}.json",
                 system="Jordan's 8 shadow lines (HL projection up/down, Close+, Close-, at P75/P90) + Jordan's entry "
                        "(arm 0.10 x stop through, fill on the retest, cancel 1.2 x stop, chase outward) + target + "

@@ -29,6 +29,7 @@ SEED, B, BLOCK = 20261201, 2000, 63
 LINES, TAUS = ("hl", "cup", "cdn"), (0.50, 0.75, 0.90)
 FIT0, TEST = 2018, range(2021, 2027)
 HALVES = {"2021-23": (2021, 2023), "2024-26": (2024, 2026)}
+PICK = range(2022, 2027)          # A1: picks need a scored year behind them; pick-based tests run 2022 -> 2026-08
 ANCHORS = ("g2300", "0000", "0700", "0800", "us")
 BUILD = {"GOLD": "analysis/output/ladder-per-line/build/gold", "NQ": "analysis/output/ladder-per-line/build/nq",
          "EURUSD": "analysis/output/ladder-per-line/build/eurusd"}
@@ -136,11 +137,12 @@ def qlike_loss(y, sig, yrs):
     return np.where(np.isfinite(r) & (r > 0), r - np.log(np.where(r > 0, r, np.nan)) - 1, np.nan)
 
 
-def wf_pick(loss_by_arm, yrs, pool):
-    """Per test year, the arm with the lowest mean loss over earlier test-eligible years (>= 2019 rows with a value)."""
+def wf_pick(loss_by_arm, yrs, pool, has_y):
+    """A1 fix: per pick year Y >= 2022, the arm with the lowest mean loss over 2021..Y-1 (every arm, N7_ALL included,
+    has losses from 2021), on the rows where this line has a target; arms missing > 5% of those rows are skipped."""
     sel = {}
-    for Y in TEST:
-        tr = (yrs >= 2019) & (yrs < Y)
+    for Y in PICK:
+        tr = (yrs >= 2021) & (yrs < Y) & has_y
         best, bv = None, np.inf
         for a in pool:
             v = loss_by_arm[a][tr]
@@ -157,12 +159,12 @@ def block_ci(diff_by_day, rng):
     v = diff_by_day[np.isfinite(diff_by_day)]
     n = len(v)
     if n < 2 * BLOCK:
-        return [np.nan, np.nan]
+        return [np.nan, np.nan, np.nan]
     nb = int(np.ceil(n / BLOCK)); bs = np.empty(B)
     for b in range(B):
         ii = (rng.integers(0, n - BLOCK + 1, nb)[:, None] + np.arange(BLOCK)).ravel()[:n]
         bs[b] = v[ii].mean()
-    return np.percentile(bs, [5, 95]).tolist()
+    return np.percentile(bs, [5, 95]).tolist() + [float(min(1.0, 2 * min((bs <= 0).mean(), (bs >= 0).mean())))]
 
 
 def main(sym, smoke=False):
@@ -202,8 +204,9 @@ def main(sym, smoke=False):
         for q in LINES:
             nav = PB[(q, "NAIVE")]
             skill = {arm: float(1 - np.nanmean(PB[(q, arm)][test]) / np.nanmean(nav[test])) for arm in allarms}
-            pq = wf_pick({k: QL[(q, k)] for k in pool}, yrs, pool)
-            pp = wf_pick({k: PB[(q, k)] for k in pool}, yrs, pool)
+            has_y = np.isfinite(X[q].to_numpy())
+            pq = wf_pick({k: QL[(q, k)] for k in pool}, yrs, pool, has_y)
+            pp = wf_pick({k: PB[(q, k)] for k in pool}, yrs, pool, has_y)
             lq =np.array([PB[(q, pq[Y])][i] if (Y in pq and pq[Y]) else np.nan for i, Y in enumerate(yrs)])
             lp = np.array([PB[(q, pp[Y])][i] if (Y in pp and pp[Y]) else np.nan for i, Y in enumerate(yrs)])
             nm = np.nanmean(nav[test])
@@ -227,7 +230,8 @@ def main(sym, smoke=False):
         for key in ("pick_diff", "sofar_diff"):
             s = pooled(a, key)
             halves = {h: float(s[(s.index.year >= y0) & (s.index.year <= y1)].mean()) for h, (y0, y1) in HALVES.items()}
-            H[f"{a}:{key}"] = dict(mean=float(s.mean()), ci90=block_ci(s.to_numpy(), rng), halves=halves, n=int(s.notna().sum()))
+            ci = block_ci(s.to_numpy(), rng)
+            H[f"{a}:{key}"] = dict(mean=float(s.mean()), ci90=ci[:2], p=ci[2], halves=halves, n=int(s.notna().sum()))
     s0 = pooled("0000", "skill_best")
     for a in ANCHORS:
         if a == "0000":
@@ -235,7 +239,8 @@ def main(sym, smoke=False):
         s = pooled(a, "skill_best")
         j = pd.concat([s, s0], axis=1, keys=["a", "z"]).dropna()
         d = j["a"] - j["z"]
-        H[f"{a}:skill_vs_0000"] = dict(mean=float(d.mean()), ci90=block_ci(d.to_numpy(), rng), n=len(d),
+        ci = block_ci(d.to_numpy(), rng)
+        H[f"{a}:skill_vs_0000"] = dict(mean=float(d.mean()), ci90=ci[:2], p=ci[2], n=len(d),
                                        halves={h: float(d[(d.index.year >= y0) & (d.index.year <= y1)].mean())
                                                for h, (y0, y1) in HALVES.items()})
     res["H"] = H
@@ -250,7 +255,7 @@ def main(sym, smoke=False):
                          f"{c['skill']['SOFAR']:+.3f} | top {[(k, round(v, 3)) for k, v in top]}")
     lines.append("tests (pooled over HL/Close+/Close-, share of naive pinball; negative diff = better):")
     for k, v in H.items():
-        lines.append(f"  {k:22s} {v['mean']:+.4f} [{v['ci90'][0]:+.4f},{v['ci90'][1]:+.4f}] halves "
+        lines.append(f"  {k:22s} {v['mean']:+.4f} [{v['ci90'][0]:+.4f},{v['ci90'][1]:+.4f}] p {v.get('p', float('nan')):.4f} halves "
                      f"{ {h: round(x, 4) for h, x in v['halves'].items()} } n {v['n']}")
     (OUT / f"report_{sym}.txt").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines), flush=True)

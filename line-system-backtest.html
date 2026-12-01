@@ -144,6 +144,18 @@ svg text{font:11px var(--mono);fill:var(--text2)}
     <p class="note">MAE and MFE come from the real M1 path between fill and exit (a stop caps MAE at 1R, a target caps MFE at the target).</p>
   </div>
 
+  <div class="box" id="researchBox">
+    <h2>Follow-up tests on this system <span class="note">(each pre-registered; 2021–22 in sample, 2023 → 21 Aug 2026 out of sample; tick fills)</span></h2>
+    <h3>After the fill: does price head for VWAP more at the real lines than at fake lines?</h3>
+    <div class="scroll" id="fillPath"></div>
+    <p class="note" id="fillPathNote"></p>
+    <h3>Target: Jordan's VWAP line, fixed at the fill vs moving with the day, and where VWAP resets</h3>
+    <div class="scroll" id="vwapTargets"></div>
+    <p class="note">Avg R per trade out of sample, after costs (90% day-block interval). "Midnight" = VWAP reset at 00:00 London (what every other number on this page uses); "Futures open" = reset at the 18:00 New York Globex open. The two VWAPs differ by a median 0.02–0.04 σ, so the results barely move. Verdict: NULL on all three markets — no target choice turns the system positive in both halves.</p>
+    <h3>When the lines are drawn and which calc draws them</h3>
+    <p class="note">Exhaustion-calc timing study (2026-12-01): the lines beat a naive line (trailing median) by about 10–16% on gold and Nasdaq, 6–10% on EUR/USD. Choosing each line's calc by pinball loss instead of QLIKE changes nothing (NULL). Drawing at 07:00, 08:00 or the US open is no better than midnight (NULL; Nasdaq at 08:00 is worse). Adding the move since the NY close helps gold at 08:00 and EUR/USD at the US open by about 1–2% (CONTEXT). The shadow calc (N7) is the best calc on gold for every line. <a href="analysis/output/exhaustion-calc-timing/RESULTS.md">results</a></p>
+  </div>
+
   <div class="box" id="tradeBox">
     <h2>Trade chart</h2>
     <div class="ctl"><button id="prevT">◀ Prev</button><button id="nextT">Next ▶</button><button id="bestT">🏆 Best trade</button><button id="worstT">⚠ Worst trade</button><button id="bestD">Best day</button><button id="worstD">Worst day</button><button id="randT">Random trade</button><label><input type="checkbox" id="allLines" checked> show the other 7 lines</label><label><input type="checkbox" id="showAll"> also OH / OL / P50</label></div>
@@ -185,9 +197,12 @@ svg text{font:11px var(--mono);fill:var(--text2)}
 // Instrument registry: one row per instrument in the book. Add an instrument by exporting it with
 // scripts/gold-line-system-base/export_backtest.py <SYM> and adding a row here (with its own banked verdict).
 const INSTR = [
-  { sym: 'GOLD', label: 'Gold (GC)', dir: 'analysis/output/line-system-backtest/GOLD', results: 'analysis/output/gold-line-system-jordan/results.json', arm: 'S2', rules: 'analysis/output/gold-line-system-jordan/entry_rules.json', layer: 'analysis/output/gold-line-vwap-stretch-filter/results.json', tick: 'analysis/output/line-system-tick-3mkt/results_GOLD.json', on: true, status: 'NULL on tick fills' },
+  { sym: 'GOLD', label: 'Gold (GC)', dir: 'analysis/output/line-system-backtest/GOLD', results: 'analysis/output/gold-line-system-jordan/results.json', arm: 'S2', rules: 'analysis/output/gold-line-system-jordan/entry_rules.json', layer: 'analysis/output/gold-line-vwap-stretch-filter/results.json', tick: 'analysis/output/line-system-tick-3mkt/results_GOLD.json', on: true, own: '2m', status: 'NULL on tick fills' },
+  { sym: 'NQ', label: 'Nasdaq (NQ)', dir: 'analysis/output/line-system-backtest/NQ', tick: 'analysis/output/line-system-tick-3mkt/results_NQ.json', on: true, own: '2m', status: 'NULL on tick fills' },
+  { sym: 'EURUSD', label: 'EUR/USD (6E)', dir: 'analysis/output/line-system-backtest/EURUSD', tick: 'analysis/output/line-system-tick-3mkt/results_EURUSD.json', on: true, own: '1m', status: 'NULL on tick fills' },
 ];
-const NOT_IN_BOOK = 'NQ and EURUSD join when their tick-fill runs finish (line-system-tick-3mkt, running).';
+const NOT_IN_BOOK = 'Stop window "each market\'s own" = the window its rolling-MAE test picked (gold 2m, Nasdaq 2m, EUR/USD 1m).';
+const comboKeyFor = i => comboKey().replace(/^g_([a-z0-9]+)_own_/, (_, f) => `g_${f}_${i.own}_`);
 const comboKey = () => ['g', $('gFill').value, $('gStop').value, $('gTarget').value, $('gBias').checked ? 'b1' : 'b0', $('vwapF').checked ? 'f1' : 'f0'].join('_');
 const TIERS = ['P75', 'P90'], FAMS = ['HL up', 'HL down', 'Close+', 'Close-'];
 const LINE_NAME = { OH: 'OH (forecast high)', OL: 'OL (forecast low)', 'Close+': 'Close+', 'Close-': 'Close−', 'HL up': 'HL projection up', 'HL down': 'HL projection down' };
@@ -208,20 +223,20 @@ async function init() {
   $('tierBox').innerHTML = TIERS.map(t => `<button class="on" data-tier="${t}">${t}</button>`).join(' ');
   $('famBox').innerHTML = FAMS.map(t => `<button class="on" data-fam="${t}">${t === 'Close-' ? 'Close−' : t}</button>`).join(' ');
   for (const i of INSTR) {
-    const [m, r, ru, la, tk] = await Promise.all([getJSON(i.dir + '/meta.json'), i.results ? getJSON(i.results).catch(() => null) : null, i.rules ? getJSON(i.rules).catch(() => null) : null, i.layer ? getJSON(i.layer).catch(() => null) : null, i.tick ? getJSON(i.tick).catch(() => null) : null]);
+    const [m, r, ru, la, tk] = await Promise.all([getJSON(i.dir + '/meta.json').catch(() => ({})), i.results ? getJSON(i.results).catch(() => null) : null, i.rules ? getJSON(i.rules).catch(() => null) : null, i.layer ? getJSON(i.layer).catch(() => null) : null, i.tick ? getJSON(i.tick).catch(() => null) : null]);
     D.meta[i.sym] = m; D.res[i.sym] = r; D.rules[i.sym] = ru; D.layer[i.sym] = la; D.tick[i.sym] = tk;
   }
   const m0 = D.meta[INSTR[0].sym], g = m0.grid, def = m0.default.split('_').slice(1);
-  [['gFill', 'fill', 0], ['gStop', 'stop', 1], ['gTarget', 'target', 2]].forEach(([id, dim, n]) => { $(id).innerHTML = g[dim].map(([k, l]) => `<option value="${k}" ${k === def[n] ? 'selected' : ''}>${l}</option>`).join(''); });
+  [['gFill', 'fill', 0], ['gStop', 'stop', 1], ['gTarget', 'target', 2]].forEach(([id, dim, n]) => { $(id).innerHTML = (dim === 'stop' ? '<option value="own" selected>Each market\'s own tested window (gold 2m, Nasdaq 2m, EUR/USD 1m)</option>' : '') + g[dim].map(([k, l]) => `<option value="${k}" ${k === def[n] && dim !== 'stop' ? 'selected' : ''}>${l}</option>`).join(''); });
   $('gBias').checked = def[3] === 'b1'; $('vwapF').checked = def[4] === 'f1';
   $('fMonth').innerHTML += Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]}</option>`).join('');
-  wire(); renderHow(); await loadTrades();
+  wire(); renderHow(); renderResearch(); await loadTrades();
 }
 async function loadTrades() {
   const v = comboKey(); D.trades = [];
   for (const i of INSTR) {
     if (!D.meta[i.sym].grid) continue;
-    const t = await getJSON(`${i.dir}/${v}/trades.json`);
+    const t = await getJSON(`${i.dir}/${comboKeyFor(i)}/trades.json`).catch(() => []);
     for (const x of t) { x.sym = i.sym; x.dow = new Date(x.date + 'T12:00:00Z').getUTCDay(); x.hr = +x.fill.slice(0, 2); x.mon = x.date.slice(0, 7); D.trades.push(x); }
   }
   D.trades.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.fill < b.fill ? -1 : 1);
@@ -339,20 +354,39 @@ function render() {
   drawEquity(); renderHeat(); renderBreakdowns(); renderRobust(); drawMae(); renderBlotter(); renderExpNote();
   if (!st.sel || !st.cur.some(t => t.id === st.sel.id)) pick(st.cur[st.cur.length - 1], false); else drawTrade(st.cur.find(t => t.id === st.sel.id));
 }
-function costText() { return INSTR.filter(i => i.on).map(i => { const c = D.meta[i.sym].costs; return `${i.sym}: ${c.slip_in} in, ${c.slip_out} out on non-target exits, ${c.commission} commission (price units)`; }).join('; '); }
+function costText() { return INSTR.filter(i => i.on && D.meta[i.sym].costs).map(i => { const c = D.meta[i.sym].costs; return `${i.sym}: ${c.slip_in} in, ${c.slip_out} out on non-target exits, ${c.commission} commission (price units)`; }).join('; '); }
 
 function renderVerdict() {
   const v = comboKey(), c = v.split('_').slice(1), m0 = D.meta[INSTR[0].sym];
-  const lab = (dim, k) => (m0.grid[dim].find(x => x[0] === k) || [k, k])[1];
-  const vr = INSTR.map(i => [i, D.meta[i.sym].verdicts?.[v], D.meta[i.sym].summary?.[v]]);
+  const lab = (dim, k) => dim === 'stop' && k === 'own' ? 'each market\'s own window (gold 2m, Nasdaq 2m, EUR/USD 1m)' : (m0.grid[dim].find(x => x[0] === k) || [k, k])[1];
+  const vr = INSTR.map(i => [i, D.meta[i.sym].verdicts?.[comboKeyFor(i)], D.meta[i.sym].summary?.[comboKeyFor(i)]]);
   const comboLine = vr.map(([i, ve, su]) => `<p><b>${i.label}, these settings:</b> ${ve ? `pre-registered in <b>${ve.study}</b> (${ve.note}) → verdict <b>${ve.verdict}</b>.` : '<b>descriptive only</b>: this combination was not pre-registered, so it has no verdict (any edge you find by clicking through settings is a lead at best).'} ${su ? `2021–22 ${fs(su.IS_R, 3)}R a trade (n ${su.IS_n}); 2023 → Aug 2026 ${fs(su.OOS_R, 3)}R (n ${su.OOS_n})${su.tick_cov != null ? `; ${f(su.tick_cov, 1)}% of trades fully on real ticks` : ''}.` : ''}</p>`).join('');
   const settings = `<p class="note">Fills: ${lab('fill', c[0])} · Stop: ${lab('stop', c[1])} · Target: ${lab('target', c[2])} · Daily bias: ${c[3] === 'b1' ? 'on' : 'off'} · VWAP filter: ${c[4] === 'f1' ? 'on' : 'off'}</p>`;
   const ARM_NAME = { base: 'no layer', B: '+ daily bias', P: '+ prev-day POC target', BP: '+ bias + POC', base_3m: '3-month stop' };
   const cellRow = (sym, a, cc) => `<tr><td>${INSTR.find(i => i.sym === sym).label}</td><td>${ARM_NAME[a] || a}</td>${td(cc.IS_R, 3)}<td>${cc.IS_n}</td>${td(cc.OOS_R, 3)}<td>${cc.OOS_ci ? fs(cc.OOS_ci[0], 3) + ', ' + fs(cc.OOS_ci[1], 3) : '–'}</td><td>${cc.OOS_n}</td>${td(cc.OOS_wo_top1, 0)}<td>${cc.fake_p95 != null ? fs(cc.fake_p95, 3) : '–'}</td><td>${cc.verdict ? '<b>' + cc.verdict + '</b>' : 'descriptive'}</td></tr>`;
   const tk = INSTR.filter(i => D.tick[i.sym]).flatMap(i => Object.entries(D.tick[i.sym].cells).map(([a, cc]) => cellRow(i.sym, a, cc))).join('');
-  const tline = tk ? `<h3>Pre-registered tick-fill test (line-system-tick-3mkt, 2026-11-30)</h3><p>Fills on tick data, 2-month stop (3-month shown as a descriptive row). Pass needs: 2023–26 above 0 with its 90% range above 0, still positive without the best 1% of trades, above the 95th percentile of fake lines, and 2021–22 not negative; a layer must also beat the no-layer version. Prereg <a href="forge/LINE_SYSTEM_TICK_3MKT_PREREG.md">LINE_SYSTEM_TICK_3MKT_PREREG.md</a>.</p><div class="scroll"><table><tr><th>Market</th><th>Version</th><th>2021–22 R/trade</th><th>n</th><th>2023 → Aug 2026 R/trade</th><th>90% range</th><th>n</th><th>w/o best 1%</th><th>fake lines p95</th><th>Verdict</th></tr>${tk}</table></div>` : '';
+  const tline = tk ? `<h3>Pre-registered tick-fill test (line-system-tick-3mkt, 2026-11-30)</h3><p>Fills on tick data, each market's own stop window (gold 2m, Nasdaq 2m, EUR/USD 1m; gold's 3-month stop shown as a descriptive row). Pass needs: 2023–26 above 0 with its 90% range above 0, still positive without the best 1% of trades, above the 95th percentile of fake lines, and 2021–22 not negative; a layer must also beat the no-layer version. Prereg <a href="forge/LINE_SYSTEM_TICK_3MKT_PREREG.md">LINE_SYSTEM_TICK_3MKT_PREREG.md</a>.</p><div class="scroll"><table><tr><th>Market</th><th>Version</th><th>2021–22 R/trade</th><th>n</th><th>2023 → Aug 2026 R/trade</th><th>90% range</th><th>n</th><th>w/o best 1%</th><th>fake lines p95</th><th>Verdict</th></tr>${tk}</table></div>` : '';
   const warn = c[0] === 'm1c' ? `<p class="warn" style="font-size:14px;border:2px solid var(--amber);padding:10px;border-radius:6px"><b>Lookahead: these fills are a best case.</b> In the minute price pokes the line, this setting fills only when that minute closes back inside, which a live trader doesn't know yet, so losing same-minute retouches are dropped. Switch Fills to "Tick" for the honest version.</p>` : c[0] === 'm1i' ? `<p class="warn">M1 with the same-minute retouch ignored: no lookahead, but it also throws away real same-minute fills. The honest version is Tick.</p>` : '';
   $('verdict').innerHTML = `${warn}<h2>What this is</h2><p>The line system on <b>Jordan's 8 shadow lines</b> (HL projection up / down, Close+, Close−, at P75 and P90) → <b>Jordan's entry</b> (poke 10% of the stop through the line arms a stop order at the line; fill on the retest; cancel at 1.2× stop; chase outward) → target → <b>rolling-MAE stop</b> per line. Every trade 2021 → 21 Aug 2026 (lockbox untouched). Pick how finely fills are checked and the trading rules separately above.</p>${settings}${comboLine}${tline}<p class="note">VWAP check (2026-11-30): the session VWAP used for targets is built from completed minutes only (the value at a minute excludes that minute's own bar), so the target uses no future data. An earlier note here said otherwise; that was wrong.</p>`;
+}
+function renderResearch() {
+  const M = [['GOLD', 'Gold'], ['NQ', 'Nasdaq'], ['EURUSD', 'EUR/USD']];
+  Promise.all(M.map(([s]) => getJSON(`analysis/output/line-fill-path/summary_${s}.json`).catch(() => null))).then(R => {
+    const K = [['reach_25', '25% of the way'], ['reach_50', '50% of the way'], ['reach_75', '75% of the way'], ['target', 'hit VWAP (target)'], ['stop', 'stopped'], ['day_reach', 'VWAP touched by 22:00 (ignoring the stop)'], ['mfe_R', 'median best move (R)'], ['mae_R', 'median worst move (R)'], ['R', 'avg result (R)']];
+    const pct = k => !/_R$|^R$/.test(k);
+    let h = '<table><tr><th>Out of sample</th>' + M.map(([s, l], j) => `<th colspan="2">${l}${R[j] ? ` <span class="note">n ${R[j].OOS.real.n}</span>` : ''}</th>`).join('') + '</tr><tr><th></th>' + M.map(() => '<th>Real lines</th><th>Fake lines (mean / p95)</th>').join('') + '</tr>';
+    for (const [k, l] of K) h += `<tr><td>${l}</td>` + R.map(r => { if (!r) return '<td>–</td><td>running</td>'; const v = r.OOS.real[k], fk = r.OOS.fake[k], u = pct(k) ? '%' : ''; const better = k === 'stop' || k === 'mae_R' ? v < fk.mean : v > fk.mean; return `<td class="${better ? 'pos' : 'neg'}">${f(v, pct(k) ? 1 : 2)}${u}</td><td>${f(fk.mean, pct(k) ? 1 : 2)} / ${f(fk.p95, pct(k) ? 1 : 2)}${u}</td>`; }).join('') + '</tr>';
+    h += '<tr><td>Gates passed (G1 reach 50%, G2 target, G3 best move, G4 in sample)</td>' + R.map(r => r ? `<td colspan="2">${Object.entries(r.gates).map(([g, v]) => `<span class="${v ? 'pos' : 'neg'}">${g} ${v ? '✓' : '✗'}</span>`).join(' ')}</td>` : '<td colspan="2">–</td>').join('') + '</tr></table>';
+    $('fillPath').innerHTML = h;
+    $('fillPathNote').innerHTML = `Every fill of Jordan's system (his 8 lines, his entry, rolling-MAE stop, target = the VWAP line fixed at the fill) against the same system on 20 sets of fake lines (each year's lines shuffled between days). Path measured on futures minutes from the minute after the fill. "50% of the way" = price got at least halfway from the entry to VWAP before the exit. A market passes only if real beats the fake p95 on reaching halfway, hitting VWAP and best move, and leans the same way in 2021–22. Green = real better than the fake mean. <a href="analysis/output/line-fill-path/RESULTS.md">results</a>`;
+  });
+  Promise.all(M.map(([s]) => Promise.all([getJSON(`analysis/output/line-system-dynamic-vwap/results_${s}.json`).catch(() => null), getJSON(`analysis/output/line-system-vwap-anchor/globex/results_${s}.json`).catch(() => null)]))).then(R => {
+    const A = [['vwap_fix', 'VWAP line, fixed at the fill (Jordan)'], ['vwap_dyn', 'VWAP line, moving with the day'], ['base', 'VWAP ± 0.5σ, fixed (our variant)'], ['dyn', 'VWAP ± 0.5σ, moving (our variant)']];
+    const cell = c => c ? `<td class="${cls(c.OOS_R)}">${fs(c.OOS_R, 3)} <span class="note">[${fs(c.OOS_ci[0], 2)}, ${fs(c.OOS_ci[1], 2)}]</span></td>` : '<td>–</td>';
+    let h = '<table><tr><th>Target</th>' + M.map(([, l]) => `<th>${l}: midnight</th><th>${l}: futures open</th>`).join('') + '</tr>';
+    for (const [k, l] of A) h += `<tr><td>${l}</td>` + R.map(([lo, gl]) => cell(lo && lo.cells[k]) + cell(gl && gl.cells[k])).join('') + '</tr>';
+    $('vwapTargets').innerHTML = h + '</table>';
+  });
 }
 function renderHow() {
   const m = D.meta.GOLD;

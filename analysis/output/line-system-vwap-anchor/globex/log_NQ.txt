@@ -1,0 +1,12 @@
+NQ: 1681 sessions, tick 0.25, costs (0.25, 0.25, 0.25), stop window 2m, dukascopy USATECHIDXUSD
+pass 1: coverage {'base': 85.9, 'vwap_fix': 84.2, 'vwap_dyn': 85.9}, missing hours 6, minutes tick/fallback 97799/1763669, sessions skipped (minute mismatch) 0, 8 min
+  fetched {'ok': 6}
+pass 2: coverage {'base': 86.0, 'vwap_fix': 84.6, 'vwap_dyn': 86.2}, missing hours 0, minutes tick/fallback 99823/1761645, sessions skipped (minute mismatch) 0, 15 min
+final pass with fake lines
+NQ base     IS -0.300 (n 485) | OOS +0.023 [-0.167,+0.206] n 752 tot +17R w/o top1% -113R gross +0.073 L +0.179 S -0.132 | cov 86.0% | fake -0.451 p95 -0.333 (cov 39%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False} -> NULL
+    by year [[2021.0, 205.0, -0.34], [2022.0, 280.0, -0.27], [2023.0, 232.0, 0.157], [2024.0, 240.0, -0.306], [2025.0, 173.0, 0.396], [2026.0, 107.0, -0.136]]
+NQ vwap_fix IS -0.321 (n 484) | OOS +0.038 [-0.191,+0.212] n 751 tot +28R w/o top1% -111R gross +0.088 L +0.164 S -0.087 | cov 84.6% | vs base [-0.050,+0.054] | fake -0.447 p95 -0.298 (cov 39%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+    by year [[2021.0, 205.0, -0.394], [2022.0, 279.0, -0.267], [2023.0, 232.0, 0.176], [2024.0, 239.0, -0.321], [2025.0, 173.0, 0.454], [2026.0, 107.0, -0.133]]
+NQ vwap_dyn IS -0.260 (n 486) | OOS +0.017 [-0.197,+0.182] n 752 tot +13R w/o top1% -114R gross +0.067 L +0.194 S -0.156 | cov 86.2% | vs base [-0.051,+0.012] | fake -0.453 p95 -0.342 (cov 39%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+    by year [[2021.0, 205.0, -0.276], [2022.0, 281.0, -0.249], [2023.0, 232.0, 0.144], [2024.0, 239.0, -0.331], [2025.0, 173.0, 0.353], [2026.0, 108.0, -0.02]]
+done in 50 min
