@@ -2,6 +2,17 @@
 
 Supporting knowledge, not evidence (see README).
 
+### "Good news is bad news" is a regime, not a rule (2026-12-01, Jessinskip, informational)
+The same data surprise moves equities opposite ways depending on what the market fears. When inflation is the worry, a
+strong jobs report means a firmer Fed, higher yields and lower indices (5 June 2026: a hold instead of the hoped-for cut,
+Nasdaq −4%). When growth is the worry, the same beat is bullish. Her 2026 frame has two drivers: inflation (oil, Hormuz,
+yields) pushes the S&P down, AI earnings push it up, inside a 7,300–7,620 range. Reasoning: she names what would release
+the range (AI earnings continue, Hormuz resolved, so inflation expectations and yields fall).
+Status: PARTLY ON FILE: `rate-surprise-events` uses the sign of the rolling Nasdaq–2y correlation as this regime switch
+(UNDERPOWERED for post-release returns); `stock-bond-flip` CONTEXT (inflation-regime episodes last a median 5 sessions).
+Tags: mechanism, reasoning, equities, rates.
+Source: [note](../intake/informational/jessinskip/2026-12-01-spx-range-inflation-vs-ai.md)
+
 ### The refinancing wall: bills reach the interest bill first (2026-11-30, Refinancing Wall page, informational)
 About $31.9tn of US marketable debt (31 Oct 2026) has to roll. Of the $10.9tn due within 12 months, $7.4tn is T-bills that
 already pay the bill rate. The real cheap-to-expensive roll is about $3.2tn a year of notes and bonds at a ~2.8% average coupon,

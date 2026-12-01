@@ -15,7 +15,7 @@ actually does" sections record where the code falls short. Both are useful.
 - **Ask what information the target needs** (terminal vs path-dependent). [path-signatures]
 - **Judge ex ante.** "Did it beat the S&P" is hindsight. [shorts-backtest-ex-ante]
 - **The portfolio job is maximum geometric growth at the leverage you'll run**, not maximum Sharpe; position for survival, not prediction. [volatility-drag, tail-risk, shorts-how-hedge-funds-trade]
-- **Classify independence by mechanism before looking at data**: "real diversification is structural, not statistical." [diversification-vs-hedging]
+- **Classify independence by mechanism before looking at data**: "real diversification is structural, not statistical." [diversification-vs-hedging, dalio-holy-grail]
 - **Quant and discretionary play the same game**: a time-variant policy π*. Quants keep discretion upstream (research); discretion can be "low touch", switching a systematic engine on and off; "high vol" is relative to the market's own past. [quant-vs-discretionary]
 - **"Over conditioning or under conditioning, that really is the game."** [fama-macbeth-regressions]
 - **Frontier models: start from the nearest tractable relative**, add one change at a time, name what each loses. [how-to-learn]

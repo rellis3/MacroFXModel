@@ -27,7 +27,7 @@ simulations; the questions are his, the evidence must be ours.
 | Outcome distribution | correlation matrix per state; blend drawdown in stress; leg behaviour vs its mechanism label |
 | Benchmark / control / mirror | full-sample correlation (what the Portfolio Book uses) |
 | Mechanism | in stress, liquidity and de-risking flows make unrelated bets correlate |
-| Builds on | Portfolio Book; factor blend; `rule-a-portfolio-second-book` (joint worst-5% days 6 vs 3.9, p 0.19) as the template; `stress-filter-hold` |
+| Builds on | Portfolio Book; factor blend; `rule-a-portfolio-second-book` (joint worst-5% days 6 vs 3.9, p 0.19) as the template; `stress-filter-hold`. Source also: QG Dalio "holy grail" (2026-12-01; managed futures as the crisis leg) |
 | Data & power | book histories on hand; few stress windows, so wide intervals; CONTEXT |
 | If yes → | the Portfolio Book's diversification line stands |
 | If no → | haircut the blend's drawdown benefit; size for stress correlation |
