@@ -985,11 +985,41 @@
    "md5": "9b4d977d19b44ef1cda708c482b262f9",
    "timing": "482390b7"
   },
+  "short-rate-models-vasicek-cir-hull-white": {
+   "bytes": 7281418,
+   "sha256": "b2c332cee507d167701f2bf0df3cee19c8d320f6955c7729d3cecb579c8492ef",
+   "md5": "8747450e43afbd602baf293f39e5c488",
+   "timing": "26d151aa"
+  },
   "stationarity-acf-pacf": {
    "bytes": 7013142,
    "sha256": "48182574a0531766ac77a2f33d3e02373544fe4d063de9177ba5864c1c196d2d",
    "md5": "ef269918fdf115aad14d9e7af541a9dc",
    "timing": "8ba833f5"
+  },
+  "stochastic-pdes": {
+   "bytes": 6619416,
+   "sha256": "5b44f3649fd8dd1b3c6ef57c5bf2fe65593dcaac33636a8de0457b682b3b87ed",
+   "md5": "a462fbbb70a4106621454b1fb0edc078",
+   "timing": "ced2e7de"
+  },
+  "stress-testing-scenario-analysis": {
+   "bytes": 6814154,
+   "sha256": "1766c51edb865dfc0b2e489e2c70d772d9a2097dc51efda8f1ed68f485404acc",
+   "md5": "c00f4ab2cf4cff17d8a6a59feabbd9a2",
+   "timing": "534a0df2"
+  },
+  "swap-curves-ois": {
+   "bytes": 6943178,
+   "sha256": "1569ac20d081a31e17243bad01c13353ea6eeca317b893fef333c5b97a6dbc10",
+   "md5": "0c2a97495b2a2b026194f5813af48c09",
+   "timing": "7f74f920"
+  },
+  "systemic-risk-networks": {
+   "bytes": 6392282,
+   "sha256": "34dae273d96ca62dc494620c7b4f9a31dd24e11413a3dbf4d605a78bf7f42da7",
+   "md5": "ca7e424c72b8fcefe09ef5bceeb305ce",
+   "timing": "5a4c61c2"
   },
   "tail-risk-hedging-convexity": {
    "bytes": 6694606,

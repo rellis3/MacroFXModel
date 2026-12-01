@@ -1179,7 +1179,7 @@
   {
    "slug": "short-rate-models-vasicek-cir-hull-white",
    "title": "Short-rate models: Vasicek, CIR and Hull-White, from scratch",
-   "minutes": 21,
+   "minutes": 20,
    "blurb": "Three stories for how interest rates move, each fixing the last one's flaw, and what happened when real rates went below zero. No maths background needed.",
    "lesson": "lessons/short-rate-models-vasicek-cir-hull-white.html"
   },
@@ -1193,28 +1193,28 @@
   {
    "slug": "stochastic-pdes",
    "title": "Stochastic PDEs, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "When the thing moving at random is a whole curve, not one number: white noise with no value at a point, the mild solution, the whole forward curve as one equation, and why Hull-White is just its short end. No maths background needed.",
    "lesson": "lessons/stochastic-pdes.html"
   },
   {
    "slug": "stress-testing-scenario-analysis",
    "title": "Stress tests and reverse stress tests, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Replay a real crisis, imagine new ones, or start from the loss you cannot survive and solve backward for the shock, and why the third question finds the one beam the house rests on.",
    "lesson": "lessons/stress-testing-scenario-analysis.html"
   },
   {
    "slug": "swap-curves-ois",
    "title": "Swap curves and OIS discounting, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "What an interest rate swap is, how its fair fixed rate is found, and why 2008 moved discounting from LIBOR to OIS and split one curve into two. No background needed.",
    "lesson": "lessons/swap-curves-ois.html"
   },
   {
    "slug": "systemic-risk-networks",
    "title": "Systemic risk and contagion networks, from scratch",
-   "minutes": 17,
+   "minutes": 18,
    "blurb": "One bank fails and the damage travels down a web of exposures. DebtRank measures how far, round by round, and why the total can be bigger than the shock. No maths background needed.",
    "lesson": "lessons/systemic-risk-networks.html"
   },
