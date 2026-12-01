@@ -1391,3 +1391,38 @@ levels the analysis is built on might be "off". Verbatim:
 **Reading (ours).** (1) Next step = "expected change in volatility" from his 28/09 state list, built from the
 forecaster, not the raw realised derivative. (2) The returns are meant to come **without a direction view**: the layer's
 job is size and timing, which matches C1-C3b (size yes, direction ~0). (3) He did not say the forecast levels are off.
+
+## 17. E1: expected change in vol, and trades without a direction view (owner go 2026-12-01)
+
+**Brief.** C.OG's pick (§16). Part 1, tool check: at every 5-minute mark 07:00-20:00, the expected change in vol over
+the next 1 h and 4 h = a walk-forward model's expected log realised variance (inputs: realised vol over the last 5m to
+5 sessions, and the forecaster's daily σ shaped by its trailing time-of-day share) minus the realised vol of the last
+matching window. Compared with "no change", the raw rate of change (what C1-C3 used) and the forecaster alone.
+Part 2, market finding, no direction view, at the first touch of each HL p50 / p75 line: **bracket** (buy stop line
++0.1σ, sell stop line −0.1σ, the other trigger is the stop, target 2R, time exit 4 h) and **fade** (enter at the
+line, target the line inside, stop the next line out). Rule: expected change in the calibration window's top third →
+bracket, bottom third → fade, else stand aside; against always-bracket, always-fade and the rule with the signal
+shuffled. Costs on, pessimistic fills headline. Review blocks only; sealed blocks in `tables/e1_SEALED_<I>.json`,
+unopened. Script `scripts/vol-term-structure/e1_expected_vol.py`.
+
+**Outcome (review blocks 2020-10 to 2025-03; exploratory, one fixed design).**
+
+1. *Tool check.* Share of the actual next-hour vol change explained, out of sample:
+   raw rate of change **0.2-1.8%**; forecaster alone 37-41%; **expected change 42-44%**, every block 35-52%. Over
+   4 hours: raw 2-42%, expected change 69-74%. Most of it is the forecaster's time-of-day shape (London and NY opens
+   are known in advance); recent realised vol adds a further 3-4 points. As C.OG said, the expected change is far
+   more useful than the raw derivative. It is somewhat smoother too (5-minute step 0.25-0.28 of its spread vs
+   0.31-0.33), but the change of the change is not smoother at a 30-minute spacing.
+2. *Fade at the lines loses on all four* (−0.055 to −0.080R per trade, intervals below zero), including when
+   expected vol is falling.
+3. *Bracket at the lines:* R rises with expected change. Top fifth vs bottom fifth: EURUSD +0.13 vs −0.07,
+   GBPUSD +0.05 vs −0.04, GOLD +0.10 vs −0.05, **NQ +0.29 [+0.13, +0.45] vs +0.08**. Only NQ's interval clears zero.
+4. *NQ:* always-bracket +0.13R [+0.06, +0.21]; bracket only when expected vol is in the top third **+0.27R
+   [+0.15, +0.39]**, 558 trades; the rule +0.13 against +0.04 with the signal shuffled. Fill bound hardly matters
+   (optimistic about the same).
+
+**Against C.OG's words.** "You don't even need to price an expected direction at all and can still have very
+positive returns without it": a direction-free bracket that is switched on by expected vol rising makes money on NQ
+in this first design and leans the right way on the other three. The fade side (calm expected → fade) does not work at
+the lines. Next: decide the confirm (picks recorded, then the sealed blocks once) and whether to tune the bracket
+(distance, target, time exit) in its own counted sweep first.
