@@ -104,3 +104,12 @@ test('A24: a bias the factor anchor set to 0 is judged on the side the Head want
   assert.equal(b.currencies.AUD.bias, 1, 'the Head changed side unexplained: yesterday stands'); assert.equal(b.currencies.AUD.held.wanted, -1);
   assert.deepEqual(r.held.map(h => h.name), ['AUD']);
 });
+
+test('only event feeds can justify a change of side (1 Dec: cb-expectations and global-read change every session)', async () => {
+  const { eventFeedsOnly, citesChanged } = await import('./deskStability.js');
+  const ev = eventFeedsOnly(['cb-expectations', 'global-read', 'macro_economy', 'boe/latest', 'cpi']);
+  assert.deepEqual(ev, ['boe/latest', 'cpi']);
+  assert.deepEqual(citesChanged('BoE hiked ... SONIA pricing more (cb-expectations)', ev), []);
+  assert.deepEqual(citesChanged('BoE statement turned hawkish (boe/latest)', ev), ['boe/latest']);
+  assert.equal(eventFeedsOnly(null), null);
+});

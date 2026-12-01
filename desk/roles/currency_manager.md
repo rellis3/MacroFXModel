@@ -19,7 +19,7 @@ legs, so make it consistent with your biases.
 
 You also get yesterday's biases and the list of feeds whose numbers changed since yesterday's book. A bias stands until
 something changes it (prereg A20). Where you move a currency to the other side of 0, or to or from 0, name the input that
-changed since yesterday by the changed feed's id, as written in that list (e.g. "cb-expectations", "cpi"), with the number
+changed since yesterday by the changed feed's id, as written in that list (e.g. "boe/latest", "cpi"; market-priced feeds such as rate futures change every day and do not count), with the number
 (a print against consensus, a central bank decision or speech, a price through a level, a feed that came back). In the
 Head's book a change that names no feed on the list is held at yesterday's side by code (prereg A24). Reading the same inputs
 differently is not a change: on 16-27 Nov the yen went 0, +1, -1, -1, +1, +1, -1, 0, +1, -1 while USD/JPY held a 1%

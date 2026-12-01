@@ -113,13 +113,24 @@ export function changedFeedIds(prevPack, pack) {
   }
   return [...feeds, ...[...bases].filter(x => !feeds.includes(x)), ...[...skills].filter(x => !feeds.includes(x))];
 }
+/**
+ * Feeds that change only when there is news: central-bank decisions, statements and speeches, policy rates, data releases, the weekly COT.
+ * Market-priced feeds (futures pricing, yields, the global read, levels) change every session, so citing one proves nothing: on 1 Dec,
+ * 114 of 134 pack feeds had changed since the day before, including the two cited for the GBP and CHF flips. A change of side must cite
+ * one of these (prereg A24, as amended).
+ */
+export const EVENT_FEEDS = ['beigebook/latest', 'boc/latest', 'boe/latest', 'boj/latest', 'ecb/latest', 'fomc/latest', 'rba/latest', 'rbnz/decisions', 'rbnz/latest',
+  'snb/latest', 'policy-rates', 'fed-speakers', 'speech-drift', 'treasury-auctions', 'consumer-confidence', 'cpi', 'gdp', 'ism', 'labor-market', 'ppi',
+  'retail-sales', 'trade-balance', 'econ-surprise', 'macro-changes', 'release-reactions', 'events', 'fiscal/events', 'cot-state', 'cot-extremes'];
+/** The event feeds among the changed ids (null stays null: no yesterday's pack, fall back to the A20 check). */
+export const eventFeedsOnly = ids => (Array.isArray(ids) ? ids.filter(id => EVENT_FEEDS.includes(id)) : null);
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** The ids in `ids` that `text` names as a whole word (case-insensitive; a letter, digit or _ next to it breaks the match). */
 export function citesChanged(text, ids) {
   if (typeof text !== 'string' || !Array.isArray(ids)) return [];
   return ids.filter(id => typeof id === 'string' && id && new RegExp(`(?<![A-Za-z0-9_])${esc(id)}(?![A-Za-z0-9_])`, 'i').test(text));
 }
-export const CHANGED_TITLE = "Feeds whose numbers changed since yesterday's book (a change of side must name one of these feed or skill ids in changedBecause, or code keeps yesterday's direction)";
+export const CHANGED_TITLE = "News feeds that changed since yesterday's book (central banks, data releases, COT): a change of side must name one of these feed ids in changedBecause, or code keeps yesterday's direction. Market-priced feeds change every session and do not count";
 /** The section for the Head and the Currency Manager: changed feed ids grouped by skill; null when unknown (no yesterday's pack). */
 export function changedSection(changedFeeds, pack) {
   if (!Array.isArray(changedFeeds)) return null;

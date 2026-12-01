@@ -423,6 +423,8 @@ the 8 currencies on the same side and of the 51 cards in the same direction, aga
 34 of 51 for the control. Each morning: anchored currencies, held changes, and derived pair cards whose direction differs from
 the Head's (`voice.derivedChanged`).
 
+**A24 amendment (same day, before any run under A24).** A check on the real packs showed 114 of 134 feeds changed between 30 Nov and 1 Dec (every market-priced feed changes each session), so the cited `cb-expectations` and `global-read` would have passed. Only news feeds count (`EVENT_FEEDS` in `js/deskStability.js`: central-bank decisions, statements and speeches, policy rates, data releases, the COT); 11 of them changed 30 Nov to 1 Dec, and both 1 Dec flips (GBP, CHF) would have been held.
+
 ---
 
 ## RESULTS — not run

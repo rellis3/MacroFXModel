@@ -53,9 +53,9 @@ do that weighing yourself. Either way:
    that goes against a clear composite without naming the overruled factor (carry, rates momentum, value, price
    momentum, positioning, surprise, terms of trade) to 0 (prereg A24). The factors are descriptive: none is validated.
 7. A call stands until an input changes it (prereg A20). You get yesterday's book as its session updates left it,
-   and the list of feeds whose numbers changed since yesterday's book. Where a currency's bias moves to the other
+   and the list of news feeds (central banks, data releases, COT) that changed since yesterday's book. Where a currency's bias moves to the other
    side of 0 (or to or from 0), or a card's direction changes (long, flat, short), give "changedBecause": the id of
-   the changed feed from that list, as written there (e.g. "cb-expectations"), and the number that moved (prereg A24).
+   the changed feed from that list, as written there (e.g. "boe/latest", "cpi"), and the number that moved (prereg A24).
    A new reading of the same inputs is not a reason, and neither is a reason that names no feed on the list. Without
    one, code keeps yesterday's direction and records the change as held. FLAT means no
    view: a range already used, a spent session or a missing options read lowers the size (0 is fine), it does not

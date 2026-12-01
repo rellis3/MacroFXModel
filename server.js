@@ -326,7 +326,7 @@ import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
 import { engineSections as _deskEngineSections } from './js/deskEngines.js';
 import { factorComposites as _deskFactorComposites } from './js/deskVoice.js';
-import { changedFeedIds as _deskChangedFeeds } from './js/deskStability.js';
+import { changedFeedIds as _deskChangedFeeds, eventFeedsOnly as _deskEventFeeds } from './js/deskStability.js';
 import { biasRecord as _biasRecord, HORIZONS as _BR_HORIZONS } from './js/biasRecord.js';
 import { compareBooks as _deskCompareBooks, consistencyText as _deskConsistencyText } from './js/deskConsistency.js';
 import { COST_REPORT_URL as _AC_URL, costReportQuery as _acQuery, parseCostReport as _acParse, dayFlag as _acFlag } from './js/anthropicCost.js';   // Anthropic's own daily cost figures (Admin API)
@@ -5127,10 +5127,10 @@ async function _deskRun(trigger, job, mode = 'full') {
     }
   } catch (e) { console.warn('[desk-run] yesterday:', e.message); }
   // prereg A24: the feeds whose numbers changed between yesterday's book's Desk Pack and today's (hashes of each feed's data);
-  // a change of side must cite one. null (yesterday's pack missing) keeps the A20 check.
+  // a change of side must cite one, and only news feeds count (EVENT_FEEDS). null (yesterday's pack missing) keeps the A20 check.
   let changedFeeds = null;
   if (yesterday) {
-    try { changedFeeds = _deskChangedFeeds(await _dpLoad(yesterday.date), pack); } catch (e) { console.warn('[desk-run] changed feeds:', e.message); }
+    try { changedFeeds = _deskEventFeeds(_deskChangedFeeds(await _dpLoad(yesterday.date), pack)); } catch (e) { console.warn('[desk-run] changed feeds:', e.message); }
   }
   // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
   let engines = [], factors = null;

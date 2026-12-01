@@ -272,7 +272,7 @@ await t('runDesk: factor anchor, feed-cited holds and G10 pair cards from the cu
     instruments: { EURUSD: { rating: 'SHORT', size: 0.4 }, USDNOK: { rating: 'SHORT', size: 0.4 } } } };
   const run = await runDesk({ pack, roles, ledger: DESK_EVIDENCE, callModel: fn, parseJson, now: clock, mode: 'quick', yesterday,
     factors: { USD: 1.0, EUR: -0.8, GBP: 0.2, AUD: 0.9 }, changedFeeds: ['cb-expectations', 'rates_cb'], exposureCap: 0 });
-  assert.ok(headPrompt.includes("Feeds whose numbers changed since yesterday's book") && headPrompt.includes('cb-expectations'));
+  assert.ok(headPrompt.includes("News feeds that changed since yesterday's book") && headPrompt.includes('cb-expectations'));
   const b = run.head.book;
   // 1. anchor: USD -1 against +1.0 with no factor named -> 0 (and yesterday was -1, so the Head did not change its call: the 0 stands);
   //    EUR +2 against -0.8 names carry overruled -> kept; AUD -1 against +0.9 -> anchored, then held below
