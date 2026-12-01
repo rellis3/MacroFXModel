@@ -1,0 +1,1909 @@
+{
+ "slug": "multivariate-correlated-sdes",
+ "hash": "9691fd5d",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1178.311,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.525,
+     "So far in this course, every random model has followed one thing."
+    ],
+    [
+     6.805,
+     11.797,
+     "One price, pushed around by one source of randomness, like one dice roll per moment."
+    ]
+   ],
+   "end": 11.797
+  },
+  {
+   "start": 12.547,
+   "sents": [
+    [
+     12.547,
+     14.681,
+     "Real books never look like that."
+    ],
+    [
+     14.961,
+     17.969,
+     "An FX book holds pairs that share a currency."
+    ],
+    [
+     18.249,
+     21.534,
+     "EUR/USD and GBP/USD both have the dollar in them."
+    ]
+   ],
+   "end": 21.534
+  },
+  {
+   "start": 22.284,
+   "sents": [
+    [
+     22.284,
+     25.975,
+     "A rates desk holds a whole curve of interest rates at different lengths."
+    ],
+    [
+     26.255,
+     29.86,
+     "An equity book holds shares that all fall together in a selloff."
+    ]
+   ],
+   "end": 29.86
+  },
+  {
+   "start": 30.61,
+   "sents": [
+    [
+     30.61,
+     36.498,
+     "This lesson builds the machinery for many random processes at once, moving together by a chosen amount."
+    ],
+    [
+     36.778,
+     40.682,
+     "It is the standard recipe for simulating anything correlated."
+    ]
+   ],
+   "end": 40.682
+  },
+  {
+   "start": 41.982,
+   "sents": [
+    [
+     41.982,
+     43.966,
+     "Start with no maths at all."
+    ],
+    [
+     44.246,
+     47.851,
+     "Roll two ordinary dice that have nothing to do with each other."
+    ],
+    [
+     48.131,
+     50.627,
+     "Call the results z₁ and z₂."
+    ]
+   ],
+   "end": 50.627
+  },
+  {
+   "start": 51.377,
+   "sents": [
+    [
+     51.377,
+     53.532,
+     "Now build two new numbers from them."
+    ],
+    [
+     53.812,
+     56.287,
+     "The first, y₁, is just z₁."
+    ],
+    [
+     56.567,
+     61.537,
+     "The second, y₂, is 0.6 of z₁, plus 0.8 of z₂."
+    ]
+   ],
+   "end": 61.537
+  },
+  {
+   "start": 62.287,
+   "sents": [
+    [
+     62.287,
+     63.717,
+     "Here's a question."
+    ],
+    [
+     63.997,
+     66.365,
+     "Suppose z₁ comes up large."
+    ],
+    [
+     66.645,
+     68.65,
+     "What does y₂ tend to do?"
+    ],
+    [
+     68.93,
+     70.551,
+     "Pause and decide."
+    ]
+   ],
+   "end": 70.551,
+   "ask": {
+    "q": "z₁ comes up large. What does y₂ = 0.6 z₁ + 0.8 z₂ tend to do?",
+    "at": 70.551,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 77.301,
+   "sents": [
+    [
+     77.301,
+     81.333,
+     "It tends to be large too, because y₂ re-uses part of z₁."
+    ],
+    [
+     81.613,
+     84.707,
+     "So whenever y₁ is big, y₂ leans big."
+    ],
+    [
+     84.987,
+     88.485,
+     "The new numbers are correlated, yet the dice never changed."
+    ]
+   ],
+   "end": 88.485
+  },
+  {
+   "start": 89.785,
+   "sents": [
+    [
+     89.785,
+     91.236,
+     "First, a word."
+    ],
+    [
+     91.516,
+     99.004,
+     "Correlation, written with the Greek letter rho, measures how strongly two things move together, on a scale from minus one to plus one."
+    ]
+   ],
+   "end": 99.004
+  },
+  {
+   "start": 99.754,
+   "sents": [
+    [
+     99.754,
+     103.253,
+     "The strength of our link is set entirely by the mixing weights."
+    ],
+    [
+     103.533,
+     106.135,
+     "Change them and the correlation changes."
+    ],
+    [
+     106.415,
+     108.741,
+     "The dice themselves are never touched."
+    ]
+   ],
+   "end": 108.741
+  },
+  {
+   "start": 109.491,
+   "sents": [
+    [
+     109.491,
+     111.795,
+     "And the weights are not random choices."
+    ],
+    [
+     112.075,
+     117.323,
+     "For a target correlation of 0.6, the first weight is the correlation itself."
+    ]
+   ],
+   "end": 117.323
+  },
+  {
+   "start": 118.073,
+   "sents": [
+    [
+     118.073,
+     121.593,
+     "The second is the square root of one minus rho squared."
+    ],
+    [
+     121.873,
+     127.398,
+     "One minus 0.36 is 0.64, and its square root is 0.8."
+    ]
+   ],
+   "end": 127.398
+  },
+  {
+   "start": 128.148,
+   "sents": [
+    [
+     128.148,
+     133.972,
+     "In the real thing, the dice become tiny random price moves, and the weights become a table of numbers."
+    ],
+    [
+     134.252,
+     136.663,
+     "That's the whole lesson in one picture."
+    ]
+   ],
+   "end": 136.663
+  },
+  {
+   "start": 137.963,
+   "sents": [
+    [
+     137.963,
+     139.115,
+     "Let's see it."
+    ],
+    [
+     139.395,
+     144.451,
+     "Here are 60 random draws of two independent shocks, one plotted against the other."
+    ],
+    [
+     144.731,
+     146.395,
+     "It's a round cloud."
+    ],
+    [
+     146.675,
+     151.133,
+     "The sample correlation is minus 0.08, basically nothing."
+    ]
+   ],
+   "end": 151.133
+  },
+  {
+   "start": 151.883,
+   "sents": [
+    [
+     151.883,
+     156.598,
+     "Now mix the same 60 draws with the weights 0.6 and 0.8."
+    ],
+    [
+     156.878,
+     160.675,
+     "Nothing about the raw shocks changed, but the cloud tilts upward."
+    ]
+   ],
+   "end": 160.675
+  },
+  {
+   "start": 161.425,
+   "sents": [
+    [
+     161.425,
+     164.412,
+     "Its sample correlation is 0.58."
+    ],
+    [
+     164.692,
+     169.94,
+     "That's near the 0.6 target, but not on it, because 60 draws is a small sample."
+    ],
+    [
+     170.22,
+     172.055,
+     "Hold on to that thought."
+    ]
+   ],
+   "end": 172.055
+  },
+  {
+   "start": 173.355,
+   "sents": [
+    [
+     173.355,
+     175.083,
+     "Now the real version."
+    ],
+    [
+     175.363,
+     179.416,
+     "Recall a single SDE, a stochastic differential equation."
+    ],
+    [
+     179.696,
+     184.176,
+     "Each instant, a process gets a steady push, the drift, plus a random kick."
+    ]
+   ],
+   "end": 184.176
+  },
+  {
+   "start": 184.926,
+   "sents": [
+    [
+     184.926,
+     188.702,
+     "Now stack n processes into one list, called a vector, X."
+    ],
+    [
+     188.982,
+     192.779,
+     "For example, n different prices, or n points on a rate curve."
+    ]
+   ],
+   "end": 192.779
+  },
+  {
+   "start": 193.529,
+   "sents": [
+    [
+     193.529,
+     197.284,
+     "The drift, mu, becomes a list too, one drift for each process."
+    ]
+   ],
+   "end": 197.284
+  },
+  {
+   "start": 198.034,
+   "sents": [
+    [
+     198.034,
+     203.581,
+     "The noise comes from W, a list of m Brownian motions, the continuous version of our dice."
+    ],
+    [
+     203.861,
+     207.679,
+     "A matrix is just a table of numbers, in rows and columns."
+    ]
+   ],
+   "end": 207.679
+  },
+  {
+   "start": 208.429,
+   "sents": [
+    [
+     208.429,
+     211.096,
+     "Big sigma is an n×m matrix."
+    ],
+    [
+     211.376,
+     215.024,
+     "It says how much of each random source goes into each process."
+    ]
+   ],
+   "end": 215.024
+  },
+  {
+   "start": 216.324,
+   "sents": [
+    [
+     216.324,
+     217.967,
+     "Here's the key question."
+    ],
+    [
+     218.247,
+     221.98,
+     "In this equation, are the parts of W correlated with each other?"
+    ],
+    [
+     222.26,
+     223.839,
+     "Think about the dice."
+    ],
+    [
+     224.119,
+     225.74,
+     "Pause and decide."
+    ]
+   ],
+   "end": 225.74,
+   "ask": {
+    "q": "Are the separate parts of W correlated with each other?",
+    "at": 225.74,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 232.49,
+   "sents": [
+    [
+     232.49,
+     233.343,
+     "No."
+    ],
+    [
+     233.623,
+     237.357,
+     "By convention, they're always independent, like untouched dice."
+    ],
+    [
+     237.637,
+     244.25,
+     "All the correlation between the processes is put in afterwards, by big sigma, which mixes the independent shocks."
+    ]
+   ],
+   "end": 244.25
+  },
+  {
+   "start": 245.0,
+   "sents": [
+    [
+     245.0,
+     248.328,
+     "This is a modelling choice, not a law of mathematics."
+    ],
+    [
+     248.608,
+     252.299,
+     "But everyone makes it, because it cleanly separates two questions."
+    ]
+   ],
+   "end": 252.299
+  },
+  {
+   "start": 253.049,
+   "sents": [
+    [
+     253.049,
+     255.779,
+     "How much randomness does each process have?"
+    ],
+    [
+     256.059,
+     259.43,
+     "And how does that randomness line up across the processes?"
+    ],
+    [
+     259.71,
+     263.209,
+     "Both answers live in one tidy object, big sigma."
+    ]
+   ],
+   "end": 263.209
+  },
+  {
+   "start": 263.959,
+   "sents": [
+    [
+     263.959,
+     266.988,
+     "Rigging the dice to agree secretly would be messy."
+    ],
+    [
+     267.268,
+     271.321,
+     "Keeping them honest and doing all the mixing in one step is just tidier."
+    ]
+   ],
+   "end": 271.321
+  },
+  {
+   "start": 272.621,
+   "sents": [
+    [
+     272.621,
+     276.355,
+     "Next question: given the mixing, how do the moves vary together?"
+    ],
+    [
+     276.635,
+     281.584,
+     "That's the covariance, the joint version of variance, measured in the processes' own units."
+    ]
+   ],
+   "end": 281.584
+  },
+  {
+   "start": 282.334,
+   "sents": [
+    [
+     282.334,
+     285.278,
+     "We use the same rule Itô's lemma rests on."
+    ],
+    [
+     285.558,
+     289.121,
+     "Each independent random piece times itself gives dt."
+    ],
+    [
+     289.401,
+     292.921,
+     "Two different pieces multiplied together average to nothing."
+    ]
+   ],
+   "end": 292.921
+  },
+  {
+   "start": 293.671,
+   "sents": [
+    [
+     293.671,
+     297.212,
+     "Written for the whole list at once, that gives one identity."
+    ],
+    [
+     297.492,
+     302.292,
+     "The covariance of the moves is big sigma times its transpose, times dt."
+    ],
+    [
+     302.572,
+     306.348,
+     "The transpose just flips the table, so rows become columns."
+    ]
+   ],
+   "end": 306.348
+  },
+  {
+   "start": 307.098,
+   "sents": [
+    [
+     307.098,
+     310.81,
+     "This is the single identity the whole topic comes down to."
+    ],
+    [
+     311.09,
+     315.271,
+     "Down the diagonal sit the variances, each process's own wobble."
+    ],
+    [
+     315.551,
+     319.754,
+     "Off the diagonal sit the covariances, how each pair moves together."
+    ]
+   ],
+   "end": 319.754
+  },
+  {
+   "start": 321.054,
+   "sents": [
+    [
+     321.054,
+     323.806,
+     "Let's use real volatilities from the lesson."
+    ],
+    [
+     324.086,
+     332.278,
+     "Two currency pairs, the first with volatility 7% a year, the second with 8%, linked by a correlation of 0.6."
+    ]
+   ],
+   "end": 332.278
+  },
+  {
+   "start": 333.028,
+   "sents": [
+    [
+     333.028,
+     335.353,
+     "Here's one mixing table that does it."
+    ],
+    [
+     335.633,
+     338.961,
+     "The first pair gets 0.07 of the first shock."
+    ],
+    [
+     339.241,
+     345.108,
+     "The second gets 0.048 of the first shock and 0.064 of a fresh one."
+    ]
+   ],
+   "end": 345.108
+  },
+  {
+   "start": 345.858,
+   "sents": [
+    [
+     345.858,
+     348.183,
+     "Multiply it by its flipped self."
+    ],
+    [
+     348.463,
+     353.114,
+     "The first variance is 0.07 squared, 0.0049."
+    ],
+    [
+     353.394,
+     362.183,
+     "The second is 0.048 squared plus 0.064 squared, which is 0.0064, exactly 8% squared."
+    ]
+   ],
+   "end": 362.183
+  },
+  {
+   "start": 362.933,
+   "sents": [
+    [
+     362.933,
+     369.867,
+     "The off-diagonal is 0.07 times 0.048, which is 0.00336."
+    ],
+    [
+     370.147,
+     376.909,
+     "Divide by 0.07 times 0.08 and you get 0.6, the correlation we wanted."
+    ]
+   ],
+   "end": 376.909
+  },
+  {
+   "start": 377.659,
+   "sents": [
+    [
+     377.659,
+     379.409,
+     "Notice the direction."
+    ],
+    [
+     379.689,
+     382.505,
+     "We picked the table and the covariance fell out."
+    ],
+    [
+     382.785,
+     386.774,
+     "Where did 0.048 and 0.064 come from?"
+    ],
+    [
+     387.054,
+     389.251,
+     "That's the backward question, next."
+    ]
+   ],
+   "end": 389.251
+  },
+  {
+   "start": 390.551,
+   "sents": [
+    [
+     390.551,
+     392.215,
+     "Think of mixing paint."
+    ],
+    [
+     392.495,
+     395.823,
+     "If you know how much of each colour you poured, you know the blend."
+    ],
+    [
+     396.103,
+     398.706,
+     "That's the forward direction, and it's easy."
+    ]
+   ],
+   "end": 398.706
+  },
+  {
+   "start": 399.456,
+   "sents": [
+    [
+     399.456,
+     402.379,
+     "But a desk usually faces the backward question."
+    ],
+    [
+     402.659,
+     406.2,
+     "Market data hands you the blend, a target correlation."
+    ],
+    [
+     406.48,
+     409.083,
+     "You must work out the recipe that produces it."
+    ]
+   ],
+   "end": 409.083
+  },
+  {
+   "start": 409.833,
+   "sents": [
+    [
+     409.833,
+     413.929,
+     "That backward step is exactly what the Cholesky decomposition does."
+    ],
+    [
+     414.209,
+     419.905,
+     "It was devised around 1910 as a shortcut for land surveying calculations."
+    ]
+   ],
+   "end": 419.905
+  },
+  {
+   "start": 421.205,
+   "sents": [
+    [
+     421.205,
+     424.127,
+     "Start with a target correlation matrix, rho."
+    ],
+    [
+     424.407,
+     429.271,
+     "It has ones down the diagonal, because everything is perfectly correlated with itself."
+    ],
+    [
+     429.551,
+     432.367,
+     "The pairwise correlations sit everywhere else."
+    ]
+   ],
+   "end": 432.367
+  },
+  {
+   "start": 433.117,
+   "sents": [
+    [
+     433.117,
+     438.92,
+     "Cholesky finds a lower-triangular matrix, L, so that rho equals L times L transposed."
+    ],
+    [
+     439.2,
+     443.68,
+     "Lower-triangular just means every entry above the diagonal is zero."
+    ]
+   ],
+   "end": 443.68
+  },
+  {
+   "start": 444.43,
+   "sents": [
+    [
+     444.43,
+     449.123,
+     "Whenever rho is a genuine, valid correlation matrix, such an L exists."
+    ],
+    [
+     449.403,
+     455.867,
+     "When no variable is an exact blend of the others, it is also unique, with positive numbers on its diagonal."
+    ]
+   ],
+   "end": 455.867
+  },
+  {
+   "start": 456.617,
+   "sents": [
+    [
+     456.617,
+     461.097,
+     "Then, at every time step, draw fresh independent shocks and push them through L."
+    ],
+    [
+     461.377,
+     465.495,
+     "Out come shocks correlated exactly as rho asks, by construction."
+    ]
+   ],
+   "end": 465.495
+  },
+  {
+   "start": 466.795,
+   "sents": [
+    [
+     466.795,
+     470.315,
+     "For two processes, L has a formula worth memorising."
+    ],
+    [
+     470.595,
+     472.792,
+     "The top row is one, then zero."
+    ],
+    [
+     473.072,
+     477.147,
+     "The bottom row is rho, then the square root of one minus rho squared."
+    ]
+   ],
+   "end": 477.147
+  },
+  {
+   "start": 477.897,
+   "sents": [
+    [
+     477.897,
+     480.158,
+     "Push two independent shocks through it."
+    ],
+    [
+     480.438,
+     484.385,
+     "The first correlated shock is simply the first independent shock."
+    ]
+   ],
+   "end": 484.385
+  },
+  {
+   "start": 485.135,
+   "sents": [
+    [
+     485.135,
+     492.196,
+     "The second is rho times the first independent shock, plus the square root of one minus rho squared, times a fresh one."
+    ]
+   ],
+   "end": 492.196
+  },
+  {
+   "start": 492.946,
+   "sents": [
+    [
+     492.946,
+     498.919,
+     "At rho equal to 0.6, those are our dice weights, 0.6 and 0.8, exactly."
+    ]
+   ],
+   "end": 498.919
+  },
+  {
+   "start": 500.219,
+   "sents": [
+    [
+     500.219,
+     502.907,
+     "Let's check the variance of the second shock."
+    ],
+    [
+     503.187,
+     506.985,
+     "It's rho squared dt, plus one minus rho squared, dt."
+    ],
+    [
+     507.265,
+     511.169,
+     "That adds to exactly dt, one unit, like any honest shock."
+    ]
+   ],
+   "end": 511.169
+  },
+  {
+   "start": 511.919,
+   "sents": [
+    [
+     511.919,
+     513.519,
+     "Now the correlation."
+    ],
+    [
+     513.799,
+     516.764,
+     "Multiply the two correlated shocks and average."
+    ],
+    [
+     517.044,
+     520.564,
+     "You get rho times the first shock squared, plus a cross term."
+    ]
+   ],
+   "end": 520.564
+  },
+  {
+   "start": 521.314,
+   "sents": [
+    [
+     521.314,
+     525.218,
+     "The cross term is the first shock times a fresh, independent one."
+    ],
+    [
+     525.498,
+     528.741,
+     "Independent shocks average to zero, so it vanishes."
+    ]
+   ],
+   "end": 528.741
+  },
+  {
+   "start": 529.491,
+   "sents": [
+    [
+     529.491,
+     532.2,
+     "The first shock squared averages to dt."
+    ],
+    [
+     532.48,
+     535.787,
+     "Divide by dt and you are left with rho, exactly."
+    ],
+    [
+     536.067,
+     538.968,
+     "It's right by algebra, not by trial and error."
+    ]
+   ],
+   "end": 538.968
+  },
+  {
+   "start": 540.268,
+   "sents": [
+    [
+     540.268,
+     542.615,
+     "You have met this before, without the name."
+    ],
+    [
+     542.895,
+     547.908,
+     "The Heston model, from an earlier lesson, has two processes: the price, and its variance."
+    ]
+   ],
+   "end": 547.908
+  },
+  {
+   "start": 548.658,
+   "sents": [
+    [
+     548.658,
+     552.071,
+     "Their two random sources are linked by one number, rho."
+    ],
+    [
+     552.351,
+     556.533,
+     "That link is what lets Heston produce a realistic volatility smile."
+    ]
+   ],
+   "end": 556.533
+  },
+  {
+   "start": 557.283,
+   "sents": [
+    [
+     557.283,
+     562.723,
+     "Heston's single rho is exactly this two-by-two Cholesky factor, just never named as one."
+    ],
+    [
+     563.003,
+     565.84,
+     "Two processes only ever need one number."
+    ]
+   ],
+   "end": 565.84
+  },
+  {
+   "start": 566.59,
+   "sents": [
+    [
+     566.59,
+     571.219,
+     "Add a third process, like a second currency pair, and one number stops being enough."
+    ],
+    [
+     571.499,
+     574.763,
+     "You need the full matrix, and the recipe we just built."
+    ]
+   ],
+   "end": 574.763
+  },
+  {
+   "start": 576.063,
+   "sents": [
+    [
+     576.063,
+     578.154,
+     "Now some numbers from the lesson."
+    ],
+    [
+     578.434,
+     583.149,
+     "The target rho is 0.6, and both raw shocks come up at exactly 1."
+    ]
+   ],
+   "end": 583.149
+  },
+  {
+   "start": 583.899,
+   "sents": [
+    [
+     583.899,
+     586.16,
+     "The first correlated shock is 1."
+    ],
+    [
+     586.44,
+     592.051,
+     "The second is 0.6 times 1, plus 0.8 times 1, which is 1.4."
+    ]
+   ],
+   "end": 592.051
+  },
+  {
+   "start": 592.801,
+   "sents": [
+    [
+     592.801,
+     597.43,
+     "Now flip the target to minus 0.6, keeping both raw shocks at 1."
+    ],
+    [
+     597.71,
+     600.035,
+     "What is the second correlated shock?"
+    ],
+    [
+     600.315,
+     602.001,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 602.001,
+   "ask": {
+    "q": "ρ = −0.6, z₁ = z₂ = 1. What is the second correlated shock?",
+    "at": 602.001,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 610.751,
+   "sents": [
+    [
+     610.751,
+     612.329,
+     "It's 0.2."
+    ],
+    [
+     612.609,
+     618.583,
+     "The fresh weight is still 0.8, because minus 0.6 squared is still 0.36."
+    ],
+    [
+     618.863,
+     624.857,
+     "But the slice of the first shock flips sign: minus 0.6 plus 0.8 is 0.2."
+    ]
+   ],
+   "end": 624.857
+  },
+  {
+   "start": 625.607,
+   "sents": [
+    [
+     625.607,
+     628.53,
+     "A big first shock now drags the second one down."
+    ],
+    [
+     628.81,
+     636.917,
+     "And at rho 0.99, the fresh weight is the root of one minus 0.9801, only about 0.141."
+    ],
+    [
+     637.197,
+     640.119,
+     "The second shock is almost a copy of the first."
+    ]
+   ],
+   "end": 640.119
+  },
+  {
+   "start": 641.419,
+   "sents": [
+    [
+     641.419,
+     643.723,
+     "Three practice rounds from the lesson."
+    ],
+    [
+     644.003,
+     649.87,
+     "Round one: rho is 0.5, z₁ is 1.2, and z₂ is minus 0.4."
+    ],
+    [
+     650.15,
+     655.313,
+     "The fresh weight is the root of 0.75, which is 0.866."
+    ]
+   ],
+   "end": 655.313
+  },
+  {
+   "start": 656.063,
+   "sents": [
+    [
+     656.063,
+     665.897,
+     "So the second shock is 0.5 times 1.2, which is 0.6, minus 0.866 times 0.4, which is 0.346."
+    ],
+    [
+     666.177,
+     668.311,
+     "That's 0.254."
+    ]
+   ],
+   "end": 668.311
+  },
+  {
+   "start": 669.061,
+   "sents": [
+    [
+     669.061,
+     671.002,
+     "Round two, on your own."
+    ],
+    [
+     671.282,
+     676.829,
+     "Rho is minus 0.8, z₁ is 0.5, and z₂ is 1.5."
+    ],
+    [
+     677.109,
+     679.669,
+     "Find the fresh weight, then the second shock."
+    ],
+    [
+     679.949,
+     681.634,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 681.634,
+   "ask": {
+    "q": "ρ = −0.8, z₁ = 0.5, z₂ = 1.5. Fresh weight? Second shock?",
+    "at": 681.634,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 692.384,
+   "sents": [
+    [
+     692.384,
+     697.653,
+     "The fresh weight is the root of one minus 0.64, which is 0.6."
+    ],
+    [
+     697.933,
+     706.701,
+     "The shock is minus 0.8 times 0.5, that's minus 0.4, plus 0.6 times 1.5, that's 0.9."
+    ],
+    [
+     706.981,
+     708.923,
+     "Total: 0.5."
+    ]
+   ],
+   "end": 708.923
+  },
+  {
+   "start": 709.673,
+   "sents": [
+    [
+     709.673,
+     714.174,
+     "Round three: rho 0.9, z₁ minus 1, z₂ 0.8."
+    ],
+    [
+     714.454,
+     724.097,
+     "The weights are 0.9 and 0.436, and the shock is minus 0.9 plus 0.349, which is minus 0.551."
+    ],
+    [
+     724.377,
+     728.899,
+     "It follows the first shock closely, as a correlation of 0.9 should."
+    ]
+   ],
+   "end": 728.899
+  },
+  {
+   "start": 730.199,
+   "sents": [
+    [
+     730.199,
+     732.695,
+     "Now the full simulation from the lesson."
+    ],
+    [
+     732.975,
+     737.263,
+     "Two currency pairs, each a geometric Brownian motion with no drift."
+    ],
+    [
+     737.543,
+     740.935,
+     "One like EUR/USD, with volatility 7%."
+    ],
+    [
+     741.215,
+     743.818,
+     "One like GBP/USD, with 8%."
+    ]
+   ],
+   "end": 743.818
+  },
+  {
+   "start": 744.568,
+   "sents": [
+    [
+     744.568,
+     750.712,
+     "They share the dollar, so their random shocks are mixed with rho at 0.6, using the two-by-two recipe."
+    ],
+    [
+     750.992,
+     753.253,
+     "Here is one simulated year."
+    ]
+   ],
+   "end": 753.253
+  },
+  {
+   "start": 754.003,
+   "sents": [
+    [
+     754.003,
+     756.457,
+     "They broadly rise and fall together."
+    ],
+    [
+     756.737,
+     760.854,
+     "Both climb through the middle of the year, and both give some back near the end."
+    ],
+    [
+     761.134,
+     762.777,
+     "But not in lockstep."
+    ]
+   ],
+   "end": 762.777
+  },
+  {
+   "start": 763.527,
+   "sents": [
+    [
+     763.527,
+     766.065,
+     "That's what a moderate correlation looks like."
+    ],
+    [
+     766.345,
+     771.849,
+     "This one run's own sample correlation came out at 0.50, not 0.6."
+    ],
+    [
+     772.129,
+     775.415,
+     "Any single run is one noisy draw from the target."
+    ]
+   ],
+   "end": 775.415
+  },
+  {
+   "start": 776.715,
+   "sents": [
+    [
+     776.715,
+     778.507,
+     "Here's a classic worry."
+    ],
+    [
+     778.787,
+     784.611,
+     "You simulate with a target of 0.6, using just 50 paths, and measure 0.66."
+    ],
+    [
+     784.891,
+     786.811,
+     "Is your Cholesky step wrong?"
+    ],
+    [
+     787.091,
+     788.712,
+     "Pause and decide."
+    ]
+   ],
+   "end": 788.712,
+   "ask": {
+    "q": "Target 0.6, 50 paths, measured 0.66. Is the Cholesky step wrong?",
+    "at": 788.712,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 796.462,
+   "sents": [
+    [
+     796.462,
+     798.062,
+     "Not necessarily."
+    ],
+    [
+     798.342,
+     803.547,
+     "The measured correlation is itself an estimate from a finite sample, so it carries noise."
+    ],
+    [
+     803.827,
+     808.03,
+     "In the lesson's own run, 50 paths gave 0.655."
+    ]
+   ],
+   "end": 808.03
+  },
+  {
+   "start": 808.78,
+   "sents": [
+    [
+     808.78,
+     810.273,
+     "Think of a poll."
+    ],
+    [
+     810.553,
+     813.604,
+     "Ask 50 strangers and you get a wobbly answer."
+    ],
+    [
+     813.884,
+     819.985,
+     "Ask 100,000 and the wobble mostly washes out, leaving something close to the truth."
+    ]
+   ],
+   "end": 819.985
+  },
+  {
+   "start": 820.735,
+   "sents": [
+    [
+     820.735,
+     825.066,
+     "So a gap at 50 paths is expected noise, not evidence of a bug."
+    ],
+    [
+     825.346,
+     828.951,
+     "Still, run it again with many more paths before you trust the code."
+    ]
+   ],
+   "end": 828.951
+  },
+  {
+   "start": 830.251,
+   "sents": [
+    [
+     830.251,
+     832.641,
+     "Here is the lesson's real output."
+    ],
+    [
+     832.921,
+     839.641,
+     "Each point is a fresh batch of paths, measuring the correlation of the two pairs' year-end log returns across the batch."
+    ]
+   ],
+   "end": 839.641
+  },
+  {
+   "start": 840.391,
+   "sents": [
+    [
+     840.391,
+     843.292,
+     "50 paths gave 0.655."
+    ],
+    [
+     843.572,
+     849.609,
+     "200 gave 0.623, and 1,000 gave 0.604."
+    ]
+   ],
+   "end": 849.609
+  },
+  {
+   "start": 850.359,
+   "sents": [
+    [
+     850.359,
+     860.877,
+     "By 5,000 paths it's 0.600, and it stays within about 0.006 of the target all the way to 100,000."
+    ],
+    [
+     861.157,
+     864.143,
+     "Notice it wobbles rather than marching straight in."
+    ]
+   ],
+   "end": 864.143
+  },
+  {
+   "start": 864.893,
+   "sents": [
+    [
+     864.893,
+     867.709,
+     "That's ordinary Monte Carlo convergence."
+    ],
+    [
+     867.989,
+     872.0,
+     "The noise shrinks like one over the square root of the number of paths."
+    ],
+    [
+     872.28,
+     876.205,
+     "So a hundred times more paths gives about ten times less noise."
+    ]
+   ],
+   "end": 876.205
+  },
+  {
+   "start": 877.505,
+   "sents": [
+    [
+     877.505,
+     879.468,
+     "Here's where it bites on a desk."
+    ],
+    [
+     879.748,
+     883.759,
+     "A desk holds EUR/USD, GBP/USD and EUR/GBP at once."
+    ],
+    [
+     884.039,
+     885.297,
+     "Three pairs."
+    ]
+   ],
+   "end": 885.297
+  },
+  {
+   "start": 886.047,
+   "sents": [
+    [
+     886.047,
+     890.207,
+     "But EUR/GBP is close to EUR/USD divided by GBP/USD."
+    ],
+    [
+     890.487,
+     896.482,
+     "So there are really only two independent sources of currency risk, the euro and the pound against the dollar."
+    ]
+   ],
+   "end": 896.482
+  },
+  {
+   "start": 897.232,
+   "sents": [
+    [
+     897.232,
+     901.008,
+     "A euro move shows up in both EUR/USD and EUR/GBP."
+    ],
+    [
+     901.288,
+     904.957,
+     "A pound move pushes GBP/USD up and EUR/GBP down."
+    ],
+    [
+     905.237,
+     914.048,
+     "Simulate the three independently and you miss all of that, so the portfolio risk number is wrong, too high or too low depending on how the positions face."
+    ]
+   ],
+   "end": 914.048
+  },
+  {
+   "start": 914.798,
+   "sents": [
+    [
+     914.798,
+     924.441,
+     "The honest way: build the three-by-three correlation matrix from historical returns, Cholesky-decompose it, and drive all three pairs from the same correlated shocks."
+    ],
+    [
+     924.721,
+     927.473,
+     "The same recipe, with n equal to three."
+    ]
+   ],
+   "end": 927.473
+  },
+  {
+   "start": 928.773,
+   "sents": [
+    [
+     928.773,
+     932.101,
+     "Practitioners use this recipe in three big places."
+    ],
+    [
+     932.381,
+     937.565,
+     "First, basket and spread options: any payoff that depends on several prices at once."
+    ]
+   ],
+   "end": 937.565
+  },
+  {
+   "start": 938.315,
+   "sents": [
+    [
+     938.315,
+     944.885,
+     "Second, portfolio value at risk, or VaR, a loss level you expect to exceed only rarely, plus stress testing."
+    ],
+    [
+     945.165,
+     949.432,
+     "Both depend on how all the positions move jointly, not one at a time."
+    ]
+   ],
+   "end": 949.432
+  },
+  {
+   "start": 950.182,
+   "sents": [
+    [
+     950.182,
+     952.486,
+     "Third, multi-factor curve models."
+    ],
+    [
+     952.766,
+     960.211,
+     "A yield curve's level, slope and curvature move as correlated factors, and simulating them forward needs exactly this machinery."
+    ]
+   ],
+   "end": 960.211
+  },
+  {
+   "start": 960.961,
+   "sents": [
+    [
+     960.961,
+     968.087,
+     "How it reached trading: JP Morgan's RiskMetrics published daily covariance matrices in 1994."
+    ],
+    [
+     968.367,
+     975.556,
+     "Banks generated correlated scenarios from them for VaR, and multi-asset exotic products moved to simulation too."
+    ]
+   ],
+   "end": 975.556
+  },
+  {
+   "start": 976.856,
+   "sents": [
+    [
+     976.856,
+     978.413,
+     "Now the pitfalls."
+    ],
+    [
+     978.693,
+     982.427,
+     "The big one: Cholesky needs rho to be positive semi-definite."
+    ],
+    [
+     982.707,
+     988.979,
+     "In plain words, no mix of the assets may come out with a negative variance, which real data can never do."
+    ]
+   ],
+   "end": 988.979
+  },
+  {
+   "start": 989.729,
+   "sents": [
+    [
+     989.729,
+     997.195,
+     "A matrix stitched together from mismatched data, like different trading hours, or missing days handled differently, can fail that test."
+    ],
+    [
+     997.475,
+     1000.569,
+     "Then Cholesky fails outright, or gives nonsense."
+    ],
+    [
+     1000.849,
+     1005.905,
+     "Checking that all the matrix's eigenvalues are zero or above is cheap insurance."
+    ]
+   ],
+   "end": 1005.905
+  },
+  {
+   "start": 1006.655,
+   "sents": [
+    [
+     1006.655,
+     1008.425,
+     "A drill from the lesson."
+    ],
+    [
+     1008.705,
+     1016.62,
+     "Monday morning, your matrix came from two vendors with different closing times, Cholesky just failed, and the risk report is due in an hour."
+    ],
+    [
+     1016.9,
+     1022.212,
+     "Simulate independently, zero the bad entries, repair the matrix, or drop EUR/GBP?"
+    ],
+    [
+     1022.492,
+     1024.007,
+     "Pause and choose."
+    ]
+   ],
+   "end": 1024.007,
+   "ask": {
+    "q": "Cholesky failed. Simulate independently, zero entries, repair the matrix, or drop EUR/GBP?",
+    "at": 1024.007,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 1033.757,
+   "sents": [
+    [
+     1033.757,
+     1040.775,
+     "Repair it to the nearest valid correlation matrix, check the eigenvalues, run, and fix the closing times at the source."
+    ],
+    [
+     1041.055,
+     1048.031,
+     "That's Higham's 2002 method, which came straight from this problem, and it changes the matrix as little as possible."
+    ]
+   ],
+   "end": 1048.031
+  },
+  {
+   "start": 1048.781,
+   "sents": [
+    [
+     1048.781,
+     1050.211,
+     "The others fail."
+    ],
+    [
+     1050.491,
+     1053.947,
+     "Independent simulation gets every joint risk wrong."
+    ],
+    [
+     1054.227,
+     1057.853,
+     "Zeroing entries is arbitrary and may still leave it broken."
+    ],
+    [
+     1058.133,
+     1062.827,
+     "Dropping the cross works for this tidy triangle, but the broken input is still there."
+    ]
+   ],
+   "end": 1062.827
+  },
+  {
+   "start": 1064.127,
+   "sents": [
+    [
+     1064.127,
+     1067.881,
+     "Trap two: change the order of the variables and you get a different L."
+    ],
+    [
+     1068.161,
+     1071.105,
+     "Both are correct and give the same correlations."
+    ],
+    [
+     1071.385,
+     1075.375,
+     "They just look inconsistent if two programs order things differently."
+    ]
+   ],
+   "end": 1075.375
+  },
+  {
+   "start": 1076.125,
+   "sents": [
+    [
+     1076.125,
+     1079.73,
+     "Trap three: expecting a small run to hit the target exactly."
+    ],
+    [
+     1080.01,
+     1085.429,
+     "We've seen that 50 paths can land visibly off, and that's just what Monte Carlo looks like."
+    ]
+   ],
+   "end": 1085.429
+  },
+  {
+   "start": 1086.179,
+   "sents": [
+    [
+     1086.179,
+     1091.128,
+     "Trap four, the deepest: a fixed rho is a historical estimate, not a law of nature."
+    ],
+    [
+     1091.408,
+     1098.256,
+     "Real correlations shift over time, sometimes sharply in stress, the famous \"correlations go to one in a crisis\"."
+    ]
+   ],
+   "end": 1098.256
+  },
+  {
+   "start": 1099.006,
+   "sents": [
+    [
+     1099.006,
+     1102.931,
+     "A single fixed rho across a whole simulation can't capture that."
+    ],
+    [
+     1103.211,
+     1107.393,
+     "The copulas lesson picks up where one correlation number is not enough."
+    ]
+   ],
+   "end": 1107.393
+  },
+  {
+   "start": 1108.693,
+   "sents": [
+    [
+     1108.693,
+     1110.293,
+     "What about our own desk?"
+    ],
+    [
+     1110.573,
+     1112.45,
+     "This is a method lesson."
+    ],
+    [
+     1112.73,
+     1117.551,
+     "The evidence ledger has no desk test of it, so there's no desk result to report."
+    ]
+   ],
+   "end": 1117.551
+  },
+  {
+   "start": 1118.301,
+   "sents": [
+    [
+     1118.301,
+     1123.421,
+     "On the site, the Correlation Lab page shows the live correlation matrix across pairs."
+    ],
+    [
+     1123.701,
+     1127.093,
+     "That's the input a Cholesky step like this one would factor."
+    ]
+   ],
+   "end": 1127.093
+  },
+  {
+   "start": 1127.843,
+   "sents": [
+    [
+     1127.843,
+     1130.659,
+     "It's maths to understand, not a trade signal."
+    ],
+    [
+     1130.939,
+     1132.817,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1132.817
+  },
+  {
+   "start": 1134.117,
+   "sents": [
+    [
+     1134.117,
+     1135.333,
+     "Let's recap."
+    ],
+    [
+     1135.613,
+     1138.749,
+     "Keep the raw shocks independent, like honest dice."
+    ],
+    [
+     1139.029,
+     1146.965,
+     "All the correlation lives in one mixing matrix, and the covariance of the moves is big sigma times its transpose, times dt."
+    ]
+   ],
+   "end": 1146.965
+  },
+  {
+   "start": 1147.715,
+   "sents": [
+    [
+     1147.715,
+     1156.035,
+     "To hit a target, run it backwards with Cholesky: rho equals L times L transposed, and the correlated shocks are L times independent ones."
+    ],
+    [
+     1156.315,
+     1160.816,
+     "For two processes, the weights are rho and the root of one minus rho squared."
+    ]
+   ],
+   "end": 1160.816
+  },
+  {
+   "start": 1161.566,
+   "sents": [
+    [
+     1161.566,
+     1163.23,
+     "And check it honestly."
+    ],
+    [
+     1163.51,
+     1169.569,
+     "Small runs are noisy, matrices can be broken and need repair, and a fixed rho is only an estimate."
+    ]
+   ],
+   "end": 1169.569
+  },
+  {
+   "start": 1170.319,
+   "sents": [
+    [
+     1170.319,
+     1174.201,
+     "The full lesson has a live mixing calculator and practice rounds."
+    ],
+    [
+     1174.481,
+     1175.911,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1175.911
+  }
+ ]
+}

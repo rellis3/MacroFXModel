@@ -1,0 +1,1860 @@
+{
+ "slug": "newton-raphson-gradient-descent",
+ "hash": "664f5307",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1089.278,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.488,
+     "Every yield on a bond screen, and every implied volatility on an options screen, came out of a search."
+    ],
+    [
+     8.768,
+     11.477,
+     "Today you'll learn the two searches behind them."
+    ]
+   ],
+   "end": 11.477
+  },
+  {
+   "start": 12.227,
+   "sents": [
+    [
+     12.227,
+     16.089,
+     "Almost every problem in quant finance is one of two questions."
+    ],
+    [
+     16.369,
+     20.187,
+     "The first: what input makes a formula match a number I can see?"
+    ]
+   ],
+   "end": 20.187
+  },
+  {
+   "start": 20.937,
+   "sents": [
+    [
+     20.937,
+     24.436,
+     "The second: what input makes a formula as small as possible?"
+    ]
+   ],
+   "end": 24.436
+  },
+  {
+   "start": 25.186,
+   "sents": [
+    [
+     25.186,
+     28.663,
+     "Usually you can't answer either by rearranging the formula."
+    ],
+    [
+     28.943,
+     34.127,
+     "So a computer guesses, checks how wrong it is, and improves the guess, one step at a time."
+    ],
+    [
+     34.407,
+     36.199,
+     "That's called iterating."
+    ]
+   ],
+   "end": 36.199
+  },
+  {
+   "start": 37.499,
+   "sents": [
+    [
+     37.499,
+     40.294,
+     "Here's the example we'll use all the way through."
+    ],
+    [
+     40.574,
+     43.134,
+     "A bond is a loan you can buy and sell."
+    ],
+    [
+     43.414,
+     47.915,
+     "This one lasts three years, pays 5 a year, and pays back 100 at the end."
+    ]
+   ],
+   "end": 47.915
+  },
+  {
+   "start": 48.665,
+   "sents": [
+    [
+     48.665,
+     54.596,
+     "Its price depends on its yield, y: the interest rate that makes those future payments worth today's price."
+    ],
+    [
+     54.876,
+     57.82,
+     "Each payment gets shrunk by how long you wait for it."
+    ]
+   ],
+   "end": 57.82
+  },
+  {
+   "start": 58.57,
+   "sents": [
+    [
+     58.57,
+     61.727,
+     "Going forwards is easy: pick a yield, get a price."
+    ],
+    [
+     62.007,
+     66.935,
+     "But the market hands us the price, 97.50, and asks for the yield."
+    ],
+    [
+     67.215,
+     70.543,
+     "There's no way to rearrange this to get y on its own."
+    ]
+   ],
+   "end": 70.543
+  },
+  {
+   "start": 71.293,
+   "sents": [
+    [
+     71.293,
+     73.747,
+     "Options have exactly the same problem."
+    ],
+    [
+     74.027,
+     78.869,
+     "The Black-Scholes formula turns a volatility into a price, not the other way round."
+    ]
+   ],
+   "end": 78.869
+  },
+  {
+   "start": 80.169,
+   "sents": [
+    [
+     80.169,
+     84.479,
+     "Picture a hilly path, and you want the exact spot where it crosses ground level."
+    ],
+    [
+     84.759,
+     87.703,
+     "But you can only see a small slice of the path around you."
+    ]
+   ],
+   "end": 87.703
+  },
+  {
+   "start": 88.453,
+   "sents": [
+    [
+     88.453,
+     91.439,
+     "So feel how steep the path is right where you stand."
+    ],
+    [
+     91.719,
+     95.773,
+     "Pretend it carries on in a perfectly straight line at that same steepness."
+    ],
+    [
+     96.053,
+     98.527,
+     "That straight line is called the tangent."
+    ]
+   ],
+   "end": 98.527
+  },
+  {
+   "start": 99.277,
+   "sents": [
+    [
+     99.277,
+     103.053,
+     "Walk along the straight line, not the path, until it hits ground level."
+    ],
+    [
+     103.333,
+     104.869,
+     "That's your next guess."
+    ]
+   ],
+   "end": 104.869
+  },
+  {
+   "start": 105.619,
+   "sents": [
+    [
+     105.619,
+     107.433,
+     "Then do it again from there."
+    ],
+    [
+     107.713,
+     114.07,
+     "Close to the crossing, a smooth curve looks almost exactly like its tangent, so every step lands much closer."
+    ]
+   ],
+   "end": 114.07
+  },
+  {
+   "start": 115.37,
+   "sents": [
+    [
+     115.37,
+     117.653,
+     "Now the same idea in symbols."
+    ],
+    [
+     117.933,
+     120.045,
+     "Call your current guess x n."
+    ],
+    [
+     120.325,
+     124.869,
+     "The curve's height there is f of x n, and its slope is f prime of x n."
+    ]
+   ],
+   "end": 124.869
+  },
+  {
+   "start": 125.619,
+   "sents": [
+    [
+     125.619,
+     130.568,
+     "That's the tangent line: the height where you stand, plus the slope times how far you move."
+    ]
+   ],
+   "end": 130.568
+  },
+  {
+   "start": 131.318,
+   "sents": [
+    [
+     131.318,
+     133.857,
+     "We want the point where that line hits zero."
+    ],
+    [
+     134.137,
+     138.489,
+     "So set y to zero, and call that point the next guess, x n plus one."
+    ]
+   ],
+   "end": 138.489
+  },
+  {
+   "start": 139.239,
+   "sents": [
+    [
+     139.239,
+     142.396,
+     "Solve for it, and out comes the Newton-Raphson step."
+    ],
+    [
+     142.676,
+     146.943,
+     "The next guess is the current guess, minus the height divided by the slope."
+    ]
+   ],
+   "end": 146.943
+  },
+  {
+   "start": 148.243,
+   "sents": [
+    [
+     148.243,
+     150.248,
+     "Let's read it piece by piece."
+    ],
+    [
+     150.528,
+     156.288,
+     "The height divided by the slope is the correction: how far the tangent's zero sits from where you stand."
+    ]
+   ],
+   "end": 156.288
+  },
+  {
+   "start": 157.038,
+   "sents": [
+    [
+     157.038,
+     159.278,
+     "The minus sign is the direction."
+    ],
+    [
+     159.558,
+     162.779,
+     "Subtracting moves you toward the crossing, not away from it."
+    ]
+   ],
+   "end": 162.779
+  },
+  {
+   "start": 163.529,
+   "sents": [
+    [
+     163.529,
+     165.641,
+     "And the result is a new guess."
+    ],
+    [
+     165.921,
+     170.615,
+     "You repeat until the step is tiny, smaller than a tolerance you chose in advance."
+    ],
+    [
+     170.895,
+     172.153,
+     "Then you stop."
+    ]
+   ],
+   "end": 172.153
+  },
+  {
+   "start": 172.903,
+   "sents": [
+    [
+     172.903,
+     175.25,
+     "Notice that we divide by the slope."
+    ],
+    [
+     175.53,
+     178.773,
+     "If the slope is nearly flat, that division blows up."
+    ],
+    [
+     179.053,
+     181.591,
+     "Hold on to that thought, it matters later."
+    ]
+   ],
+   "end": 181.591
+  },
+  {
+   "start": 182.891,
+   "sents": [
+    [
+     182.891,
+     184.321,
+     "Back to the bond."
+    ],
+    [
+     184.601,
+     186.905,
+     "Let's turn it into a crossing problem."
+    ],
+    [
+     187.185,
+     193.179,
+     "Define f of y as the model's price minus the market price, 97.50."
+    ],
+    [
+     193.459,
+     196.425,
+     "The yield we want is wherever f equals zero."
+    ]
+   ],
+   "end": 196.425
+  },
+  {
+   "start": 197.175,
+   "sents": [
+    [
+     197.175,
+     199.607,
+     "Before we compute anything, a question."
+    ],
+    [
+     199.887,
+     204.025,
+     "The bond pays a 5 percent coupon, but it's priced below 100."
+    ],
+    [
+     204.305,
+     207.121,
+     "Is its yield above 5 percent, or below?"
+    ],
+    [
+     207.401,
+     209.023,
+     "Pause and decide."
+    ]
+   ],
+   "end": 209.023,
+   "ask": {
+    "q": "The 5% bond is priced below 100. Is its yield above or below 5%?",
+    "at": 209.023,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 216.773,
+   "sents": [
+    [
+     216.773,
+     217.711,
+     "Above."
+    ],
+    [
+     217.991,
+     223.197,
+     "At a 5 percent yield, a 5 percent coupon bond is worth exactly 100."
+    ],
+    [
+     223.477,
+     227.189,
+     "This one is cheaper, so buyers are earning more than 5 percent."
+    ],
+    [
+     227.469,
+     231.607,
+     "You can see it on the chart: the curve crosses zero to the right of 5."
+    ]
+   ],
+   "end": 231.607
+  },
+  {
+   "start": 232.907,
+   "sents": [
+    [
+     232.907,
+     236.811,
+     "So start from the natural guess: 5 percent, the coupon rate."
+    ],
+    [
+     237.091,
+     244.942,
+     "The price there is exactly 100, so the error is 100 minus 97.50, which is 2.50."
+    ]
+   ],
+   "end": 244.942
+  },
+  {
+   "start": 245.692,
+   "sents": [
+    [
+     245.692,
+     252.22,
+     "The slope there, found by differentiating each payment, is about minus 272.32."
+    ],
+    [
+     252.5,
+     256.361,
+     "The price falls as the yield rises, so the slope is negative."
+    ]
+   ],
+   "end": 256.361
+  },
+  {
+   "start": 257.111,
+   "sents": [
+    [
+     257.111,
+     258.626,
+     "Now take the step."
+    ],
+    [
+     258.906,
+     265.434,
+     "0.05, minus 2.50 divided by minus 272.32."
+    ],
+    [
+     265.714,
+     269.767,
+     "Two minuses make a plus, so we add 0.00918."
+    ],
+    [
+     270.047,
+     273.055,
+     "The new guess is 5.918 percent."
+    ]
+   ],
+   "end": 273.055
+  },
+  {
+   "start": 273.805,
+   "sents": [
+    [
+     273.805,
+     278.328,
+     "Look where the tangent landed: almost on top of the true crossing, in one step."
+    ]
+   ],
+   "end": 278.328
+  },
+  {
+   "start": 279.628,
+   "sents": [
+    [
+     279.628,
+     282.551,
+     "Do it again from 5.918 percent."
+    ],
+    [
+     282.831,
+     289.188,
+     "The price there is about 97.5424, so the error is just 0.0424."
+    ],
+    [
+     289.468,
+     292.284,
+     "One step made it about sixty times smaller."
+    ]
+   ],
+   "end": 292.284
+  },
+  {
+   "start": 293.034,
+   "sents": [
+    [
+     293.034,
+     297.343,
+     "The slope there is about minus 263.15."
+    ],
+    [
+     297.623,
+     302.21,
+     "Divide the error by it, and the step adds 0.000161."
+    ],
+    [
+     302.49,
+     305.455,
+     "The new guess is 5.934 percent."
+    ]
+   ],
+   "end": 305.455
+  },
+  {
+   "start": 306.205,
+   "sents": [
+    [
+     306.205,
+     310.621,
+     "A third step moves the yield by less than one ten-thousandth of a percent."
+    ],
+    [
+     310.901,
+     315.509,
+     "The price is already within a fraction of a cent of 97.50."
+    ],
+    [
+     315.789,
+     320.696,
+     "The solver reports a yield to maturity of about 5.934 percent."
+    ]
+   ],
+   "end": 320.696
+  },
+  {
+   "start": 321.446,
+   "sents": [
+    [
+     321.446,
+     323.067,
+     "Notice the pattern."
+    ],
+    [
+     323.347,
+     326.313,
+     "Each error is roughly the square of the one before."
+    ],
+    [
+     326.593,
+     328.534,
+     "That's where the speed comes from."
+    ]
+   ],
+   "end": 328.534
+  },
+  {
+   "start": 329.834,
+   "sents": [
+    [
+     329.834,
+     331.242,
+     "Why so fast?"
+    ],
+    [
+     331.522,
+     336.983,
+     "Near the crossing, the gap between a smooth curve and its tangent shrinks with the square of the distance."
+    ],
+    [
+     337.263,
+     340.549,
+     "So each new error is roughly the old error, squared."
+    ]
+   ],
+   "end": 340.549
+  },
+  {
+   "start": 341.299,
+   "sents": [
+    [
+     341.299,
+     342.771,
+     "Try it yourself."
+    ],
+    [
+     343.051,
+     345.44,
+     "Say a guess is off by 0.1."
+    ],
+    [
+     345.72,
+     349.496,
+     "If the error roughly squares each step, how far off is the next guess?"
+    ],
+    [
+     349.776,
+     351.504,
+     "And the one after that?"
+    ],
+    [
+     351.784,
+     353.469,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 353.469,
+   "ask": {
+    "q": "Off by 0.1, and the error squares each step. What are the next two errors?",
+    "at": 353.469,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 362.219,
+   "sents": [
+    [
+     362.219,
+     367.766,
+     "0.01, then 0.0001, then 0.00000001."
+    ],
+    [
+     368.046,
+     371.374,
+     "The number of correct digits roughly doubles every step."
+    ],
+    [
+     371.654,
+     373.894,
+     "That's called quadratic convergence."
+    ]
+   ],
+   "end": 373.894
+  },
+  {
+   "start": 374.644,
+   "sents": [
+    [
+     374.644,
+     378.804,
+     "Compare a method called bisection, which keeps cutting an interval in half."
+    ],
+    [
+     379.084,
+     383.052,
+     "It only ever halves the error, no matter how close it already is."
+    ],
+    [
+     383.332,
+     385.401,
+     "That's called linear convergence."
+    ]
+   ],
+   "end": 385.401
+  },
+  {
+   "start": 386.701,
+   "sents": [
+    [
+     386.701,
+     388.259,
+     "But here's the catch."
+    ],
+    [
+     388.539,
+     391.76,
+     "That speed is only promised once you're already close."
+    ],
+    [
+     392.04,
+     394.856,
+     "Far from the answer, there's no promise at all."
+    ]
+   ],
+   "end": 394.856
+  },
+  {
+   "start": 395.606,
+   "sents": [
+    [
+     395.606,
+     397.761,
+     "Here's the lesson's own test."
+    ],
+    [
+     398.041,
+     401.369,
+     "Start the same bond at a wild guess of 50 percent."
+    ],
+    [
+     401.649,
+     403.697,
+     "Where does the first step land?"
+    ],
+    [
+     403.977,
+     405.577,
+     "Near 6 percent?"
+    ],
+    [
+     405.857,
+     408.033,
+     "Somewhere between 6 and 50?"
+    ],
+    [
+     408.313,
+     411.193,
+     "Or right past the answer, at a negative yield?"
+    ],
+    [
+     411.473,
+     413.094,
+     "Pause and decide."
+    ]
+   ],
+   "end": 413.094,
+   "ask": {
+    "q": "Start at 50%. Does the first Newton step land near 6%, between 6% and 50%, or past the answer?",
+    "at": 413.094,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 421.844,
+   "sents": [
+    [
+     421.844,
+     424.681,
+     "Past the answer, at about minus 40 percent."
+    ],
+    [
+     424.961,
+     431.447,
+     "At 50 percent the bond is worth only 36.67, so the error is minus 60.83."
+    ],
+    [
+     431.727,
+     436.847,
+     "But the curve is shallow out there, a slope of only about minus 67.4."
+    ]
+   ],
+   "end": 436.847
+  },
+  {
+   "start": 437.597,
+   "sents": [
+    [
+     437.597,
+     446.322,
+     "The correction is about 0.90: a jump of ninety percentage points that flies straight past 5.934 percent into a nonsense yield."
+    ],
+    [
+     446.602,
+     451.381,
+     "And the next step lands near minus 23.8 percent, still nowhere near."
+    ]
+   ],
+   "end": 451.381
+  },
+  {
+   "start": 452.681,
+   "sents": [
+    [
+     452.681,
+     460.297,
+     "Every way Newton-Raphson fails comes back to two things: that division by the slope, or the tangent being a poor copy of the curve."
+    ]
+   ],
+   "end": 460.297
+  },
+  {
+   "start": 461.047,
+   "sents": [
+    [
+     461.047,
+     462.647,
+     "One: a flat slope."
+    ],
+    [
+     462.927,
+     469.348,
+     "Divide by something close to zero, and the next guess lands somewhere wild, sometimes worse than where you started."
+    ]
+   ],
+   "end": 469.348
+  },
+  {
+   "start": 470.098,
+   "sents": [
+    [
+     470.098,
+     472.018,
+     "Two: a bad starting point."
+    ],
+    [
+     472.298,
+     479.615,
+     "Far from the answer, it can overshoot, bounce between two points forever, or settle on a different crossing, if the curve has more than one."
+    ]
+   ],
+   "end": 479.615
+  },
+  {
+   "start": 480.365,
+   "sents": [
+    [
+     480.365,
+     485.784,
+     "That's what the minus 40 percent was: a shallow slope and a start that was far too far away."
+    ]
+   ],
+   "end": 485.784
+  },
+  {
+   "start": 487.084,
+   "sents": [
+    [
+     487.084,
+     491.137,
+     "So real pricing engines rarely run Newton-Raphson unguarded."
+    ],
+    [
+     491.417,
+     493.337,
+     "They add three guardrails."
+    ]
+   ],
+   "end": 493.337
+  },
+  {
+   "start": 494.087,
+   "sents": [
+    [
+     494.087,
+     502.087,
+     "First, a sensible starting guess: the coupon rate for a bond near 100, or an approximation formula for implied volatility."
+    ]
+   ],
+   "end": 502.087
+  },
+  {
+   "start": 502.837,
+   "sents": [
+    [
+     502.837,
+     506.379,
+     "Second, a cap on how big any single step is allowed to be."
+    ]
+   ],
+   "end": 506.379
+  },
+  {
+   "start": 507.129,
+   "sents": [
+    [
+     507.129,
+     508.75,
+     "Third, a fallback."
+    ],
+    [
+     509.03,
+     511.611,
+     "Keep a range that must contain the answer."
+    ],
+    [
+     511.891,
+     516.521,
+     "If a step ever leaves it, switch to bisection, which is slower but always gets there."
+    ]
+   ],
+   "end": 516.521
+  },
+  {
+   "start": 517.271,
+   "sents": [
+    [
+     517.271,
+     521.772,
+     "Newton's speed where it's safe, and a slow method with a guarantee where it isn't."
+    ]
+   ],
+   "end": 521.772
+  },
+  {
+   "start": 523.072,
+   "sents": [
+    [
+     523.072,
+     526.763,
+     "Bond yields and option volatilities are really the same job."
+    ],
+    [
+     527.043,
+     531.843,
+     "A pricing formula, P, takes an input you can't see, called theta, and gives a price."
+    ],
+    [
+     532.123,
+     534.171,
+     "The market gives you one price."
+    ],
+    [
+     534.451,
+     536.52,
+     "Find the theta that matches."
+    ]
+   ],
+   "end": 536.52
+  },
+  {
+   "start": 537.27,
+   "sents": [
+    [
+     537.27,
+     539.297,
+     "The top is the pricing error."
+    ],
+    [
+     539.577,
+     543.587,
+     "The bottom is the slope: how sensitive the price is to the input."
+    ]
+   ],
+   "end": 543.587
+  },
+  {
+   "start": 544.337,
+   "sents": [
+    [
+     544.337,
+     552.039,
+     "For a bond, theta is the yield, and the slope is tied to the bond's duration, which measures how sensitive its price is to the yield."
+    ]
+   ],
+   "end": 552.039
+  },
+  {
+   "start": 552.789,
+   "sents": [
+    [
+     552.789,
+     560.17,
+     "For an option, theta is the volatility, and the slope is called vega: how much the option's price moves when volatility moves."
+    ]
+   ],
+   "end": 560.17
+  },
+  {
+   "start": 560.92,
+   "sents": [
+    [
+     560.92,
+     569.176,
+     "That's why every implied-volatility solver in practice is some version of Newton-Raphson, or a close cousin, run on the pricing formula."
+    ]
+   ],
+   "end": 569.176
+  },
+  {
+   "start": 570.476,
+   "sents": [
+    [
+     570.476,
+     575.105,
+     "Options trade as prices, but traders compare them as implied volatilities."
+    ],
+    [
+     575.385,
+     578.457,
+     "Bonds trade as prices, but are compared as yields."
+    ],
+    [
+     578.737,
+     580.743,
+     "Neither flip has a formula."
+    ]
+   ],
+   "end": 580.743
+  },
+  {
+   "start": 581.493,
+   "sents": [
+    [
+     581.493,
+     586.527,
+     "Once Black-Scholes was in use, implied volatilities were backed out by iteration."
+    ],
+    [
+     586.807,
+     594.679,
+     "In 1982, Manaster and Koehler gave a starting value that guarantees Newton-Raphson converges for Black-Scholes."
+    ]
+   ],
+   "end": 594.679
+  },
+  {
+   "start": 595.429,
+   "sents": [
+    [
+     595.429,
+     598.267,
+     "Each step divides the pricing error by vega."
+    ],
+    [
+     598.547,
+     603.944,
+     "So it's fast near the money, and needs care in the wings, the far-away strikes, where vega is tiny."
+    ],
+    [
+     604.224,
+     609.237,
+     "Jäckel's paper, Let's Be Rational, from 2015, is a modern refinement."
+    ]
+   ],
+   "end": 609.237
+  },
+  {
+   "start": 609.987,
+   "sents": [
+    [
+     609.987,
+     620.739,
+     "With many inputs at once, gradient methods do the same job: calibrating models like Heston or SABR to a whole volatility surface, fitting a curve, or training a machine-learning model."
+    ]
+   ],
+   "end": 620.739
+  },
+  {
+   "start": 622.039,
+   "sents": [
+    [
+     622.039,
+     626.647,
+     "Here's how it goes wrong, in an illustrative example rather than a dated event."
+    ],
+    [
+     626.927,
+     631.493,
+     "A job solves the implied volatility for every strike on an options chain."
+    ],
+    [
+     631.773,
+     634.546,
+     "Near the money, each one takes two or three steps."
+    ]
+   ],
+   "end": 634.546
+  },
+  {
+   "start": 635.296,
+   "sents": [
+    [
+     635.296,
+     640.16,
+     "But far out of the money, options barely react to volatility, so vega is tiny."
+    ],
+    [
+     640.44,
+     645.133,
+     "Three strikes come back at about 400 percent, and one never converges."
+    ],
+    [
+     645.413,
+     647.909,
+     "The surface is due out in ten minutes."
+    ]
+   ],
+   "end": 647.909
+  },
+  {
+   "start": 648.659,
+   "sents": [
+    [
+     648.659,
+     650.089,
+     "What would you do?"
+    ],
+    [
+     650.369,
+     651.777,
+     "Publish as is?"
+    ],
+    [
+     652.057,
+     654.062,
+     "Raise the iteration cap?"
+    ],
+    [
+     654.342,
+     657.414,
+     "Re-solve those strikes with guardrails and flag them?"
+    ],
+    [
+     657.694,
+     658.953,
+     "Or drop them?"
+    ],
+    [
+     659.233,
+     660.854,
+     "Pause and decide."
+    ]
+   ],
+   "end": 660.854,
+   "ask": {
+    "q": "Three strikes at 400% vol. Publish, raise the cap, re-solve with guards, or drop them?",
+    "at": 660.854,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 669.604,
+   "sents": [
+    [
+     669.604,
+     670.393,
+     "C."
+    ],
+    [
+     670.673,
+     679.121,
+     "Cap the step, stay inside a sane range, fall back to bisection or Brent's method, and flag anything outside a plausible band for a human to check."
+    ]
+   ],
+   "end": 679.121
+  },
+  {
+   "start": 679.871,
+   "sents": [
+    [
+     679.871,
+     683.754,
+     "Publishing bends the smile for every model that reads the surface."
+    ],
+    [
+     684.034,
+     686.978,
+     "More steps don't fix a step that's the wrong size."
+    ],
+    [
+     687.258,
+     691.205,
+     "And dropping the strikes hides the problem, right where tail risk lives."
+    ]
+   ],
+   "end": 691.205
+  },
+  {
+   "start": 692.505,
+   "sents": [
+    [
+     692.505,
+     695.726,
+     "Now the second question: where is a formula smallest?"
+    ],
+    [
+     696.006,
+     698.907,
+     "Picture a hilly landscape, and you're blindfolded."
+    ],
+    [
+     699.187,
+     703.262,
+     "You can't see the valley, but you can feel which way is downhill under your feet."
+    ]
+   ],
+   "end": 703.262
+  },
+  {
+   "start": 704.012,
+   "sents": [
+    [
+     704.012,
+     705.911,
+     "That feel is the gradient."
+    ],
+    [
+     706.191,
+     710.329,
+     "Strictly, the gradient points uphill, the direction of steepest increase."
+    ],
+    [
+     710.609,
+     712.572,
+     "So you step the opposite way."
+    ]
+   ],
+   "end": 712.572
+  },
+  {
+   "start": 713.322,
+   "sents": [
+    [
+     713.322,
+     714.986,
+     "How far do you step?"
+    ],
+    [
+     715.266,
+     719.341,
+     "That's alpha, the learning rate: a fixed fraction you choose in advance."
+    ],
+    [
+     719.621,
+     721.477,
+     "It's the one knob you get."
+    ]
+   ],
+   "end": 721.477
+  },
+  {
+   "start": 722.227,
+   "sents": [
+    [
+     722.227,
+     724.232,
+     "Why not just use Newton?"
+    ],
+    [
+     724.512,
+     728.331,
+     "You could: the bottom is where the slope is zero, a crossing problem."
+    ],
+    [
+     728.611,
+     734.349,
+     "But with many inputs, the full curvature is often too expensive to compute and invert at every step."
+    ],
+    [
+     734.629,
+     737.019,
+     "Gradient descent is the cheap option."
+    ]
+   ],
+   "end": 737.019
+  },
+  {
+   "start": 738.319,
+   "sents": [
+    [
+     738.319,
+     740.068,
+     "Let's try it on a bowl."
+    ],
+    [
+     740.348,
+     742.972,
+     "f of x is x minus 3, squared."
+    ],
+    [
+     743.252,
+     745.641,
+     "Its bottom is obviously at 3."
+    ],
+    [
+     745.921,
+     748.524,
+     "Its slope is 2 times x minus 3."
+    ]
+   ],
+   "end": 748.524
+  },
+  {
+   "start": 749.274,
+   "sents": [
+    [
+     749.274,
+     752.453,
+     "Start at 0, with a learning rate of 0.3."
+    ],
+    [
+     752.733,
+     758.493,
+     "Each step is 0.3 times the slope, so we move by 0.6 times x minus 3."
+    ]
+   ],
+   "end": 758.493
+  },
+  {
+   "start": 759.243,
+   "sents": [
+    [
+     759.243,
+     761.76,
+     "From 0, we jump to 1.8."
+    ],
+    [
+     762.04,
+     766.861,
+     "Then 2.52, then 2.808, then 2.923."
+    ]
+   ],
+   "end": 766.861
+  },
+  {
+   "start": 767.611,
+   "sents": [
+    [
+     767.611,
+     775.291,
+     "The height drops from 9 to 1.44, then 0.23, 0.037, and 0.0059."
+    ],
+    [
+     775.571,
+     779.326,
+     "Each step multiplies the distance to 3 by 0.4."
+    ],
+    [
+     779.606,
+     782.294,
+     "Steady, but it only shrinks by a fixed ratio."
+    ],
+    [
+     782.574,
+     785.326,
+     "It never squares the error the way Newton does."
+    ]
+   ],
+   "end": 785.326
+  },
+  {
+   "start": 786.626,
+   "sents": [
+    [
+     786.626,
+     788.162,
+     "Why 0.4?"
+    ],
+    [
+     788.442,
+     794.543,
+     "Rewrite the step, and it says: the new distance from 3 equals 1 minus 2 alpha, times the old distance."
+    ],
+    [
+     794.823,
+     799.858,
+     "With alpha at 0.3, that's 1 minus 0.6, which is 0.4."
+    ]
+   ],
+   "end": 799.858
+  },
+  {
+   "start": 800.608,
+   "sents": [
+    [
+     800.608,
+     802.272,
+     "So here's a question."
+    ],
+    [
+     802.552,
+     805.688,
+     "What learning rate makes that factor exactly zero?"
+    ],
+    [
+     805.968,
+     807.632,
+     "And what happens then?"
+    ],
+    [
+     807.912,
+     809.533,
+     "Pause and decide."
+    ]
+   ],
+   "end": 809.533,
+   "ask": {
+    "q": "What learning rate makes (1 − 2α) zero, and what happens then?",
+    "at": 809.533,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 817.283,
+   "sents": [
+    [
+     817.283,
+     819.566,
+     "Alpha equals 0.5."
+    ],
+    [
+     819.846,
+     824.667,
+     "The factor is zero, so from any start, the very next step lands exactly on 3."
+    ]
+   ],
+   "end": 824.667
+  },
+  {
+   "start": 825.417,
+   "sents": [
+    [
+     825.417,
+     828.639,
+     "Between 0.5 and 1, the factor is negative."
+    ],
+    [
+     828.919,
+     831.777,
+     "You flip sides every step, but still close in."
+    ],
+    [
+     832.057,
+     835.876,
+     "At 1 or more, each bounce is as big or bigger, and you never settle."
+    ]
+   ],
+   "end": 835.876
+  },
+  {
+   "start": 836.626,
+   "sents": [
+    [
+     836.626,
+     838.887,
+     "Too small, and it's safe but slow."
+    ],
+    [
+     839.167,
+     841.898,
+     "Too big, and it overshoots and can diverge."
+    ],
+    [
+     842.178,
+     845.762,
+     "There is no free lunch: the rate has to be tuned to the problem."
+    ]
+   ],
+   "end": 845.762
+  },
+  {
+   "start": 847.062,
+   "sents": [
+    [
+     847.062,
+     851.585,
+     "Newton's method for optimisation is the bridge between the two ideas."
+    ],
+    [
+     851.865,
+     856.43,
+     "Instead of a hand-picked alpha, it uses the curvature, the second derivative."
+    ],
+    [
+     856.71,
+     859.825,
+     "With many inputs, that's a table called the Hessian, H."
+    ]
+   ],
+   "end": 859.825
+  },
+  {
+   "start": 860.575,
+   "sents": [
+    [
+     860.575,
+     863.199,
+     "For our bowl, the curvature is 2 everywhere."
+    ],
+    [
+     863.479,
+     868.471,
+     "One over 2 is 0.5: exactly the perfect learning rate we just found."
+    ],
+    [
+     868.751,
+     870.564,
+     "One step to the bottom."
+    ],
+    [
+     870.844,
+     872.721,
+     "That's not a coincidence."
+    ]
+   ],
+   "end": 872.721
+  },
+  {
+   "start": 873.471,
+   "sents": [
+    [
+     873.471,
+     877.802,
+     "On other shapes it still usually needs far fewer steps than gradient descent."
+    ],
+    [
+     878.082,
+     882.861,
+     "But with p inputs, H is a p by p table to build and invert at every step."
+    ]
+   ],
+   "end": 882.861
+  },
+  {
+   "start": 883.611,
+   "sents": [
+    [
+     883.611,
+     886.149,
+     "With millions of inputs, that's out of reach."
+    ],
+    [
+     886.429,
+     891.592,
+     "That's why large machine-learning models still train with gradient descent and its cousins."
+    ]
+   ],
+   "end": 891.592
+  },
+  {
+   "start": 892.892,
+   "sents": [
+    [
+     892.892,
+     896.86,
+     "In practice, almost nobody hand-codes a bare loop for live pricing."
+    ],
+    [
+     897.14,
+     903.199,
+     "Quant libraries offer a single solve implied vol or solve yield function, with the guardrails built in."
+    ]
+   ],
+   "end": 903.199
+  },
+  {
+   "start": 903.949,
+   "sents": [
+    [
+     903.949,
+     908.365,
+     "A common starting guess is yesterday's solved answer, called a warm start."
+    ]
+   ],
+   "end": 908.365
+  },
+  {
+   "start": 909.115,
+   "sents": [
+    [
+     909.115,
+     912.421,
+     "Plain gradient descent has a family of refinements."
+    ],
+    [
+     912.701,
+     915.027,
+     "Momentum smooths out the bouncing."
+    ],
+    [
+     915.307,
+     920.96,
+     "Methods such as AdaGrad, RMSProp and Adam adjust alpha separately for each input."
+    ]
+   ],
+   "end": 920.96
+  },
+  {
+   "start": 921.71,
+   "sents": [
+    [
+     921.71,
+     931.075,
+     "And quasi-Newton methods, such as BFGS and L-BFGS, build up the useful part of the curvature as they go, without ever forming the full Hessian."
+    ],
+    [
+     931.355,
+     934.171,
+     "Much of Newton's speed, without its full cost."
+    ]
+   ],
+   "end": 934.171
+  },
+  {
+   "start": 935.471,
+   "sents": [
+    [
+     935.471,
+     937.391,
+     "Four mistakes people make."
+    ],
+    [
+     937.671,
+     940.679,
+     "One: trusting the answer without checking it's plausible."
+    ],
+    [
+     940.959,
+     944.245,
+     "A negative volatility can still be a valid root."
+    ],
+    [
+     944.525,
+     947.981,
+     "Fast convergence isn't the same as the answer you wanted."
+    ]
+   ],
+   "end": 947.981
+  },
+  {
+   "start": 948.731,
+   "sents": [
+    [
+     948.731,
+     951.909,
+     "Two: picking one learning rate and never revisiting it."
+    ],
+    [
+     952.189,
+     956.307,
+     "A rate that suits one problem can be far too big or too small for another."
+    ]
+   ],
+   "end": 956.307
+  },
+  {
+   "start": 957.057,
+   "sents": [
+    [
+     957.057,
+     957.91,
+     "Three."
+    ],
+    [
+     958.19,
+     962.841,
+     "A researcher's gradient descent converges, and the slope at the end is zero."
+    ],
+    [
+     963.121,
+     965.489,
+     "Have they found the lowest point there is?"
+    ],
+    [
+     965.769,
+     967.39,
+     "Pause and decide."
+    ]
+   ],
+   "end": 967.39,
+   "ask": {
+    "q": "Gradient descent converged and the slope is zero. Is it guaranteed to be the lowest point?",
+    "at": 967.39,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 975.14,
+   "sents": [
+    [
+     975.14,
+     975.993,
+     "No."
+    ],
+    [
+     976.273,
+     978.577,
+     "A zero slope only means flat."
+    ],
+    [
+     978.857,
+     981.439,
+     "It could be a small dip, a peak, or a saddle."
+    ],
+    [
+     981.719,
+     986.305,
+     "Only on a convex function is every dip the lowest one, and that's the next lesson."
+    ]
+   ],
+   "end": 986.305
+  },
+  {
+   "start": 987.055,
+   "sents": [
+    [
+     987.055,
+     993.562,
+     "And four: forgetting that Newton's curvature table becomes impossible to build when the model has millions of inputs."
+    ]
+   ],
+   "end": 993.562
+  },
+  {
+   "start": 994.862,
+   "sents": [
+    [
+     994.862,
+     996.355,
+     "Now our own desk."
+    ],
+    [
+     996.635,
+     1001.158,
+     "The lesson's badge says this is a concept, not built or tested in this repo."
+    ],
+    [
+     1001.438,
+     1003.721,
+     "On the building part, that's out of date."
+    ]
+   ],
+   "end": 1003.721
+  },
+  {
+   "start": 1004.471,
+   "sents": [
+    [
+     1004.471,
+     1009.783,
+     "Our options research does back implied volatilities out of exchange settlement prices."
+    ],
+    [
+     1010.063,
+     1019.407,
+     "It uses the safe bracketing methods the lesson recommends as a fallback: plain bisection in the OI research book, and Brent's method for the gold option history."
+    ]
+   ],
+   "end": 1019.407
+  },
+  {
+   "start": 1020.157,
+   "sents": [
+    [
+     1020.157,
+     1026.621,
+     "It also throws away solved vols outside a set range, the same plausibility guard the lesson describes."
+    ],
+    [
+     1026.901,
+     1035.135,
+     "And Newton's method itself appears too: the bias-learner models are fitted with Newton steps, guarded by halving the step when it fails to improve."
+    ]
+   ],
+   "end": 1035.135
+  },
+  {
+   "start": 1035.885,
+   "sents": [
+    [
+     1035.885,
+     1040.259,
+     "What isn't there is a desk test, and there's no entry for it in the evidence book."
+    ],
+    [
+     1040.539,
+     1043.781,
+     "That's fair: a solver is a tool, not a trading signal."
+    ]
+   ],
+   "end": 1043.781
+  },
+  {
+   "start": 1045.081,
+   "sents": [
+    [
+     1045.081,
+     1046.297,
+     "Let's recap."
+    ],
+    [
+     1046.577,
+     1050.033,
+     "Newton-Raphson follows the tangent line down to zero."
+    ],
+    [
+     1050.313,
+     1054.687,
+     "Near the answer the error squares each step, so the bond's yield took two steps."
+    ],
+    [
+     1054.967,
+     1056.993,
+     "Far away, it can fly off."
+    ]
+   ],
+   "end": 1056.993
+  },
+  {
+   "start": 1057.743,
+   "sents": [
+    [
+     1057.743,
+     1065.445,
+     "Bond yields and implied volatilities are the same task in disguise: find the input that makes a pricing formula match the market price."
+    ],
+    [
+     1065.725,
+     1067.794,
+     "Real solvers guard the step."
+    ]
+   ],
+   "end": 1067.794
+  },
+  {
+   "start": 1068.544,
+   "sents": [
+    [
+     1068.544,
+     1071.445,
+     "Gradient descent steps a fixed fraction downhill."
+    ],
+    [
+     1071.725,
+     1078.872,
+     "The learning rate has to be tuned, and Newton's method for optimisation uses curvature to pick the step for you, at a cost."
+    ]
+   ],
+   "end": 1078.872
+  },
+  {
+   "start": 1079.622,
+   "sents": [
+    [
+     1079.622,
+     1085.169,
+     "The full lesson has the try-it-yourself bond calculator and a learning-rate slider to play with."
+    ],
+    [
+     1085.449,
+     1086.878,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1086.878
+  }
+ ]
+}

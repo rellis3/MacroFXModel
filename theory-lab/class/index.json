@@ -668,28 +668,28 @@
   {
    "slug": "institutional-ledoit-wolf-shrinkage",
    "title": "Ledoit-Wolf shrinkage, from scratch",
-   "minutes": 19,
+   "minutes": 20,
    "blurb": "Why a noisy covariance matrix wrecks an optimiser, and how blending it with a simple target, by an amount the data sets, beats both.",
    "lesson": "lessons/institutional-ledoit-wolf-shrinkage.html"
   },
   {
    "slug": "institutional-market-depth-slope",
    "title": "Market depth and order-book slope, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "What sits behind the quote: how much size is resting, how fast it builds as you step away from the best price, and which side of the book is heavier.",
    "lesson": "lessons/institutional-market-depth-slope.html"
   },
   {
    "slug": "institutional-obizhaeva-wang-impact",
    "title": "Transient price impact, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why your second slice fills worse than your first: impact that heals at a finite speed, and why that makes the start and the end the cheap places to trade bigger. No maths background needed.",
    "lesson": "lessons/institutional-obizhaeva-wang-impact.html"
   },
   {
    "slug": "institutional-order-flow-imbalance",
    "title": "Order flow imbalance and the microprice, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "What a fast desk watches at the top of the book: order flow imbalance from quote updates, queue imbalance, and the microprice that leans toward the thinner side before the price moves.",
    "lesson": "lessons/institutional-order-flow-imbalance.html"
   },
@@ -703,21 +703,21 @@
   {
    "slug": "institutional-reality-check-spa",
    "title": "White's Reality Check and Hansen's SPA test, from scratch",
-   "minutes": 16,
+   "minutes": 17,
    "blurb": "Is your best backtest real, or just the luckiest of many tries? Replay history with no edge anywhere and see. No statistics background needed.",
    "lesson": "lessons/institutional-reality-check-spa.html"
   },
   {
    "slug": "institutional-roll-spread-estimator",
    "title": "Roll's spread estimator, from scratch",
-   "minutes": 16,
+   "minutes": 18,
    "blurb": "How the bid-ask bounce leaves a fingerprint in trade prices alone, how Roll turns it into a spread, and why it sometimes returns no answer at all.",
    "lesson": "lessons/institutional-roll-spread-estimator.html"
   },
   {
    "slug": "institutional-trade-classification",
    "title": "Trade classification, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "No trade print says who started it. How the tick rule, the quote rule, Lee-Ready and bulk volume classification guess the side, and how far to trust the guess.",
    "lesson": "lessons/institutional-trade-classification.html"
   },
@@ -780,14 +780,14 @@
   {
    "slug": "limit-order-books",
    "title": "Limit order books, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "The ladder behind every quoted price: how orders queue, what a market order really pays as it walks the book, why your place in line can matter more than your price, and the October 2014 Treasury flash rally.",
    "lesson": "lessons/limit-order-books.html"
   },
   {
    "slug": "limits-integrals-annuity-factors",
    "title": "Limits, integrals and annuity factors, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why duration is a derivative, a perpetuity is a limit and continuous discounting is an integral, with the annuity factor derived in three lines. No maths background needed.",
    "lesson": "lessons/limits-integrals-annuity-factors.html"
   },
@@ -801,7 +801,7 @@
   {
    "slug": "linear-quadratic-programming",
    "title": "Linear and quadratic programming, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Why a linear program's best plan is always a corner, why portfolio risk turns it into a bowl, and why real caps and no-short rules need a solver, not a formula. No maths background needed.",
    "lesson": "lessons/linear-quadratic-programming.html"
   },
@@ -815,7 +815,7 @@
   {
    "slug": "market-impact-almgren-chriss",
    "title": "Market impact and Almgren-Chriss, from scratch",
-   "minutes": 15,
+   "minutes": 17,
    "blurb": "Why big orders move the price, the square-root law, and the one dial that sets how fast to sell. No maths background needed.",
    "lesson": "lessons/market-impact-almgren-chriss.html"
   },
@@ -836,7 +836,7 @@
   {
    "slug": "mcmc-metropolis-gibbs",
    "title": "MCMC: Metropolis-Hastings and Gibbs, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "When a posterior has no formula, walk on it: step uphill always and downhill sometimes, let the visits trace the shape, then check the walk before you trust it. No maths background needed.",
    "lesson": "lessons/mcmc-metropolis-gibbs.html"
   },
@@ -864,14 +864,14 @@
   {
    "slug": "merton-portfolio-problem",
    "title": "Merton's portfolio problem, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Where Kelly's edge-over-variance really comes from: wealth that wiggles, a value function that works like a sat nav, the HJB equation, and the one formula, edge over risk aversion times variance, that makes half-Kelly an exact answer. Plus what LTCM showed about rebalancing at 25 to 1. No maths background needed.",
    "lesson": "lessons/merton-portfolio-problem.html"
   },
   {
    "slug": "model-selection-aic-bic",
    "title": "Choosing model size with AIC and BIC, from scratch",
-   "minutes": 15,
+   "minutes": 16,
    "blurb": "Why more knobs always fit better, and how AIC and BIC charge rent for each one. One worked example, two judges, no maths background needed.",
    "lesson": "lessons/model-selection-aic-bic.html"
   },
@@ -885,7 +885,7 @@
   {
    "slug": "multivariate-correlated-sdes",
    "title": "Correlated random processes and the Cholesky recipe, from scratch",
-   "minutes": 19,
+   "minutes": 20,
    "blurb": "How two independent dice rolls become two correlated price moves: the vector SDE, where covariance comes from, the Cholesky recipe, and why a broken matrix or a small run can fool you. No maths background needed.",
    "lesson": "lessons/multivariate-correlated-sdes.html"
   },
@@ -899,21 +899,21 @@
   {
    "slug": "neural-sdes-spdes",
    "title": "Neural SDEs and SPDEs, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "What happens when a neural network, not a person, writes an SDE's drift and noise: how it's trained like a forger and a detective, why the memory bill forces the adjoint trick, and how the idea stretches to a whole volatility surface. No maths background needed.",
    "lesson": "lessons/neural-sdes-spdes.html"
   },
   {
    "slug": "newton-raphson-gradient-descent",
    "title": "Newton-Raphson and gradient descent, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "How a computer finds a bond's yield or an option's implied vol by sliding down tangent lines, and how it walks to the bottom of a bowl. No maths background needed.",
    "lesson": "lessons/newton-raphson-gradient-descent.html"
   },
   {
    "slug": "nlp-trading-signals-sentiment",
    "title": "Turning words into trading numbers, from scratch",
-   "minutes": 17,
+   "minutes": 18,
    "blurb": "How a model learns what words mean, reads whole sentences and scores a Fed statement, and why a score that fits the past still has to prove itself out of sample.",
    "lesson": "lessons/nlp-trading-signals-sentiment.html"
   },

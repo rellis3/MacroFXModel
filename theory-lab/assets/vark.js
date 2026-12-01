@@ -18,7 +18,7 @@
   try {
     if (window.TLTopbar || document.querySelector('script[src*="assets/topbar.js"]')) return;
     var me = document.currentScript; if (!me || !me.src) return;
-    var s = document.createElement('script'); s.src = me.src.replace(/[^\/?#]+(\?.*)?$/, 'topbar.js?v=4');
+    var s = document.createElement('script'); s.src = me.src.replace(/[^\/?#]+(\?.*)?$/, 'topbar.js?v=5');
     document.head.appendChild(s);
   } catch (e) {}
 })();

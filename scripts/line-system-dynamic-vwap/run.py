@@ -1,5 +1,5 @@
 """line-system-dynamic-vwap (forge/LINE_SYSTEM_DYNAMIC_VWAP_PREREG.md): moving vs frozen VWAP target on the
-line-system-tick-3mkt engine, with VWAP taken from completed minutes only (fixes the fill-minute fault).
+line-system-tick-3mkt engine (session VWAP already uses completed minutes only; see Amendment 1).
 
     python scripts/line-system-dynamic-vwap/run.py SYM        (GOLD | NQ | EURUSD)
 """
@@ -21,12 +21,13 @@ def engine():
         ("        elif tmode == 2: tp = VB[j]\n",
          "        elif tmode == 2: tp = VB[j]\n"
          "        elif tmode == 4: tp = poc if ((sh and poc < entry) or ((not sh) and poc > entry)) else VB[j] + sgn * 0.5 * sv\n"
-         "        elif tmode == 5: tp = VB[j] + sgn * 0.5 * sv\n"),
+         "        elif tmode == 5: tp = VB[j] + sgn * 0.5 * sv\n"
+         "        elif tmode == 6: tp = VB[j]\n"),
         ("inpos = False; sh = False; pk = 0;", "inpos = False; sgn = 0.0; sh = False; pk = 0;"),
         ("        if inpos:\n            ex, oc = manage(O, H, Lo, C, j, n, sh, SP, TP, fbar, moved)\n",
          "        if inpos:\n"
-         "            if tmode == 5:\n"
-         "                tpn = VB[j] + sgn * 0.5 * sv\n"
+         "            if tmode == 5 or tmode == 6:\n"
+         "                tpn = VB[j] + (sgn * 0.5 * sv if tmode == 5 else 0.0)\n"
          "                if np.isfinite(tpn) and ((sh and tpn < entry) or ((not sh) and tpn > entry)):\n"
          "                    TP = tpn\n"
          "                else:\n"
@@ -41,19 +42,14 @@ def engine():
     return m
 
 
-_load = M.J.load
-
-
-def load_shifted(sym):
-    """J.load with each session's VWAP lagged one minute: VB[j] = VWAP of the completed minutes before j."""
-    W, DV, Dold, tick = _load(sym)
-    DV2 = {d: (O, H, Lo, C, np.r_[np.nan, VB[:-1]], sv, t) for d, (O, H, Lo, C, VB, sv, t) in DV.items()}
-    return W, DV2, Dold, tick
-
-
+# Amendment 1 (PRE-RESULTS, 2026-11-30): no extra lag. The session VWAP from gold-line-target-stop/run.py sessions()
+# is already VB[j] = VWAP of the completed minutes before j (vb = np.r_[np.nan, run_[:-1]]), so the "fill-minute fault"
+# in the prereg does not exist; lagging again would have used VWAP through j-2. base here must therefore reproduce the
+# line-system-tick-3mkt base exactly (a check, not a result).
 M.ER = engine()
-M.J = types.SimpleNamespace(load=load_shifted, MASK8=M.J.MASK8)
-M.ARMS = {"base": (False, 1), "dyn": (False, 5)}
+# Amendment 2 (PRE-RESULTS, 2026-12-01, owner: "track vwap as a tp"): plain VWAP target, frozen (tmode 2) and
+# moving (tmode 6), as two more arms; vwap_dyn is compared with vwap_fix.
+M.ARMS = {"base": (False, 1), "dyn": (False, 5), "vwap_fix": (False, 2), "vwap_dyn": (False, 6)}
 M.OUT = ROOT / "analysis/output/line-system-dynamic-vwap"
 M.OUT.mkdir(parents=True, exist_ok=True)
 M.load_bias = lambda sym: {}

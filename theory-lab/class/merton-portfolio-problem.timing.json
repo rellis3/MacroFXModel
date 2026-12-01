@@ -1,0 +1,1912 @@
+{
+ "slug": "merton-portfolio-problem",
+ "hash": "ebb3c6cd",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1145.581,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.245,
+     "The Kelly class asked one narrow question."
+    ],
+    [
+     5.525,
+     9.216,
+     "What fraction of my money grows it fastest over the long run?"
+    ],
+    [
+     9.496,
+     11.928,
+     "The answer was edge over variance."
+    ]
+   ],
+   "end": 11.928
+  },
+  {
+   "start": 12.678,
+   "sents": [
+    [
+     12.678,
+     15.174,
+     "But a real investor asks something bigger."
+    ],
+    [
+     15.454,
+     21.961,
+     "How much of my money should I hold in a risky asset, at every moment, given how much I personally dislike risk?"
+    ]
+   ],
+   "end": 21.961
+  },
+  {
+   "start": 22.711,
+   "sents": [
+    [
+     22.711,
+     30.476,
+     "Robert Merton posed that question and solved it, in two papers, in 1969 and 1971."
+    ],
+    [
+     30.756,
+     32.676,
+     "This class walks through how."
+    ]
+   ],
+   "end": 32.676
+  },
+  {
+   "start": 33.426,
+   "sents": [
+    [
+     33.426,
+     35.474,
+     "Here's the ending in advance."
+    ],
+    [
+     35.754,
+     39.701,
+     "Kelly turns out to be one exact special case of Merton's answer."
+    ],
+    [
+     39.981,
+     43.202,
+     "The last formula of the course explains the first one."
+    ]
+   ],
+   "end": 43.202
+  },
+  {
+   "start": 44.502,
+   "sents": [
+    [
+     44.502,
+     47.211,
+     "Merton's investor has some wealth, W."
+    ],
+    [
+     47.491,
+     50.286,
+     "Part sits in cash, earning a safe rate, r."
+    ],
+    [
+     50.566,
+     55.771,
+     "The rest sits in a risky asset, earning an extra mu on average, with variance sigma squared."
+    ]
+   ],
+   "end": 55.771
+  },
+  {
+   "start": 56.521,
+   "sents": [
+    [
+     56.521,
+     59.529,
+     "At every instant, the investor makes two choices."
+    ],
+    [
+     59.809,
+     64.503,
+     "First, the consumption rate, C: money taken out and spent, gone from the pot for good."
+    ]
+   ],
+   "end": 64.503
+  },
+  {
+   "start": 65.253,
+   "sents": [
+    [
+     65.253,
+     70.266,
+     "Second, the allocation fraction, f: the share of what's left that goes into the risky asset."
+    ]
+   ],
+   "end": 70.266
+  },
+  {
+   "start": 71.016,
+   "sents": [
+    [
+     71.016,
+     73.491,
+     "Kelly picked one bet size and kept it."
+    ],
+    [
+     73.771,
+     76.395,
+     "Merton re-decides both, continuously."
+    ],
+    [
+     76.675,
+     82.584,
+     "It's like re-deciding your grocery budget every moment, while your bank balance and the market both move."
+    ]
+   ],
+   "end": 82.584
+  },
+  {
+   "start": 83.884,
+   "sents": [
+    [
+     83.884,
+     87.895,
+     "Let's write down how wealth changes over one tiny moment, d t."
+    ],
+    [
+     88.175,
+     90.436,
+     "We'll call the change d W."
+    ]
+   ],
+   "end": 90.436
+  },
+  {
+   "start": 91.186,
+   "sents": [
+    [
+     91.186,
+     92.871,
+     "First, the steady part."
+    ],
+    [
+     93.151,
+     97.098,
+     "Cash earns r, and the risky share, f, earns the extra mu on top."
+    ],
+    [
+     97.378,
+     99.682,
+     "All of it multiplied by wealth."
+    ]
+   ],
+   "end": 99.682
+  },
+  {
+   "start": 100.432,
+   "sents": [
+    [
+     100.432,
+     102.587,
+     "Then subtract consumption, C."
+    ],
+    [
+     102.867,
+     104.936,
+     "Whatever you spend leaves the pot."
+    ]
+   ],
+   "end": 104.936
+  },
+  {
+   "start": 105.686,
+   "sents": [
+    [
+     105.686,
+     107.222,
+     "Finally, the shock."
+    ],
+    [
+     107.502,
+     111.918,
+     "d Z is a random wiggle, like the coin-flip walk from the Itô class."
+    ],
+    [
+     112.198,
+     114.459,
+     "The more you hold, the bigger the swing."
+    ]
+   ],
+   "end": 114.459
+  },
+  {
+   "start": 115.209,
+   "sents": [
+    [
+     115.209,
+     116.404,
+     "So predict."
+    ],
+    [
+     116.684,
+     118.753,
+     "Double the risky share, f."
+    ],
+    [
+     119.033,
+     121.103,
+     "What happens to the extra growth?"
+    ],
+    [
+     121.383,
+     124.348,
+     "And what happens to the risk, measured as variance?"
+    ],
+    [
+     124.628,
+     126.249,
+     "Pause and decide."
+    ]
+   ],
+   "end": 126.249,
+   "ask": {
+    "q": "Double f: what happens to the extra growth, and to the variance?",
+    "at": 126.249,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 133.999,
+   "sents": [
+    [
+     133.999,
+     137.178,
+     "The extra growth doubles, because it's f times mu."
+    ],
+    [
+     137.458,
+     142.898,
+     "But the variance goes up four times, because the shock is f times sigma, and variance squares it."
+    ],
+    [
+     143.178,
+     145.909,
+     "That square is why there's a best size at all."
+    ]
+   ],
+   "end": 145.909
+  },
+  {
+   "start": 147.209,
+   "sents": [
+    [
+     147.209,
+     148.489,
+     "Now the goal."
+    ],
+    [
+     148.769,
+     153.099,
+     "Economists measure how good something feels with a utility function, U."
+    ],
+    [
+     153.379,
+     156.622,
+     "Spending C right now gives a happiness of U of C."
+    ]
+   ],
+   "end": 156.622
+  },
+  {
+   "start": 157.372,
+   "sents": [
+    [
+     157.372,
+     160.252,
+     "Future happiness counts a bit less than today's."
+    ],
+    [
+     160.532,
+     165.375,
+     "So each future moment is discounted by e to the minus rho times the wait."
+    ],
+    [
+     165.655,
+     168.492,
+     "Rho is the investor's own impatience rate."
+    ]
+   ],
+   "end": 168.492
+  },
+  {
+   "start": 169.242,
+   "sents": [
+    [
+     169.242,
+     176.239,
+     "At the end date, T, whatever wealth is left also counts, through a second utility, B, for bequest: what you leave behind."
+    ]
+   ],
+   "end": 176.239
+  },
+  {
+   "start": 176.989,
+   "sents": [
+    [
+     176.989,
+     180.573,
+     "E means the average over every way the future could turn out."
+    ],
+    [
+     180.853,
+     186.656,
+     "The investor chooses the whole future plan, every C and every f, to make this as big as possible."
+    ]
+   ],
+   "end": 186.656
+  },
+  {
+   "start": 187.956,
+   "sents": [
+    [
+     187.956,
+     191.327,
+     "Choosing a whole future plan at once sounds impossible."
+    ],
+    [
+     191.607,
+     193.377,
+     "Think of a sat nav."
+    ],
+    [
+     193.657,
+     198.287,
+     "Planning every turn in advance, against every possible jam, would be a nightmare."
+    ]
+   ],
+   "end": 198.287
+  },
+  {
+   "start": 199.037,
+   "sents": [
+    [
+     199.037,
+     201.021,
+     "A sat nav doesn't do that."
+    ],
+    [
+     201.301,
+     208.063,
+     "For every place and every moment, it knows one number: the best remaining journey time from there, if you drive well from then on."
+    ]
+   ],
+   "end": 208.063
+  },
+  {
+   "start": 208.813,
+   "sents": [
+    [
+     208.813,
+     211.032,
+     "Then choosing the next turn is easy."
+    ],
+    [
+     211.312,
+     215.067,
+     "Look up the number for each place one step ahead, and take the best."
+    ],
+    [
+     215.347,
+     217.992,
+     "Here the times are made up: place B wins."
+    ]
+   ],
+   "end": 217.992
+  },
+  {
+   "start": 218.742,
+   "sents": [
+    [
+     218.742,
+     222.262,
+     "Merton's version does the same with wealth instead of place."
+    ],
+    [
+     222.542,
+     231.481,
+     "J of W and t is the best average lifetime happiness you can get, starting with wealth W at time t, if every future choice is made well."
+    ]
+   ],
+   "end": 231.481
+  },
+  {
+   "start": 232.781,
+   "sents": [
+    [
+     232.781,
+     235.981,
+     "This is Richard Bellman's principle of optimality."
+    ],
+    [
+     236.261,
+     241.829,
+     "Whatever you did before, the rest of an optimal plan must still be optimal from wherever you ended up."
+    ]
+   ],
+   "end": 241.829
+  },
+  {
+   "start": 242.579,
+   "sents": [
+    [
+     242.579,
+     245.629,
+     "The MDP and Bellman class did this in steps."
+    ],
+    [
+     245.909,
+     250.091,
+     "The value now equals the payoff now, plus the value of where you land next."
+    ]
+   ],
+   "end": 250.091
+  },
+  {
+   "start": 250.841,
+   "sents": [
+    [
+     250.841,
+     258.606,
+     "J packs everything into one number for each wealth and time: every future spending path, every future share, and every random outcome."
+    ]
+   ],
+   "end": 258.606
+  },
+  {
+   "start": 259.356,
+   "sents": [
+    [
+     259.356,
+     264.689,
+     "So instead of one enormous problem over all of time, you solve a small one: what to do right now."
+    ],
+    [
+     264.969,
+     267.679,
+     "You only need to know J an instant ahead."
+    ]
+   ],
+   "end": 267.679
+  },
+  {
+   "start": 268.979,
+   "sents": [
+    [
+     268.979,
+     274.696,
+     "Now Merton's continuous version, called the Hamilton-Jacobi-Bellman equation, or HJB."
+    ],
+    [
+     274.976,
+     278.027,
+     "It looks scary, so let's read it one piece at a time."
+    ]
+   ],
+   "end": 278.027
+  },
+  {
+   "start": 278.777,
+   "sents": [
+    [
+     278.777,
+     281.891,
+     "First, the happiness from spending right now, U of C."
+    ],
+    [
+     282.171,
+     286.673,
+     "Minus rho times J, the cost of waiting, since the future is discounted."
+    ],
+    [
+     286.953,
+     290.771,
+     "Plus J sub t, how the value changes with the clock alone."
+    ]
+   ],
+   "end": 290.771
+  },
+  {
+   "start": 291.521,
+   "sents": [
+    [
+     291.521,
+     295.127,
+     "Next, J prime times the steady part of the wealth equation."
+    ],
+    [
+     295.407,
+     300.889,
+     "J prime is the slope of J in wealth: how much one extra unit of money is worth to you."
+    ]
+   ],
+   "end": 300.889
+  },
+  {
+   "start": 301.639,
+   "sents": [
+    [
+     301.639,
+     305.565,
+     "Last, a half times J double prime times the variance of the shock."
+    ],
+    [
+     305.845,
+     308.383,
+     "J double prime is how J bends."
+    ],
+    [
+     308.663,
+     314.615,
+     "This is exactly the extra term from Itô's lemma: when wealth jiggles and J bends, the jiggle counts."
+    ]
+   ],
+   "end": 314.615
+  },
+  {
+   "start": 315.365,
+   "sents": [
+    [
+     315.365,
+     320.485,
+     "Max over C and f means: choose the spending and the share that make this come out best."
+    ]
+   ],
+   "end": 320.485
+  },
+  {
+   "start": 321.785,
+   "sents": [
+    [
+     321.785,
+     324.388,
+     "Here's a self-test question from the lesson."
+    ],
+    [
+     324.668,
+     329.276,
+     "In the Kelly class, ordinary calculus was enough: set one slope to zero."
+    ],
+    [
+     329.556,
+     333.887,
+     "Why does this problem need an equation for a whole function, J, instead?"
+    ],
+    [
+     334.167,
+     335.788,
+     "Pause and decide."
+    ]
+   ],
+   "end": 335.788,
+   "ask": {
+    "q": "Why does Merton's problem need an equation for a whole function J?",
+    "at": 335.788,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 343.538,
+   "sents": [
+    [
+     343.538,
+     348.871,
+     "Because the best choice now depends on how valuable every possible future wealth level will be."
+    ],
+    [
+     349.151,
+     351.519,
+     "And that is exactly what J is."
+    ],
+    [
+     351.799,
+     356.855,
+     "So the choosing and the valuing of the future have to be solved together, as one equation."
+    ]
+   ],
+   "end": 356.855
+  },
+  {
+   "start": 357.605,
+   "sents": [
+    [
+     357.605,
+     363.771,
+     "In one sentence: the best move now equals what you get immediately, plus how good things become right after."
+    ]
+   ],
+   "end": 363.771
+  },
+  {
+   "start": 365.071,
+   "sents": [
+    [
+     365.071,
+     368.377,
+     "Now pick out the parts of the HJB that contain f."
+    ],
+    [
+     368.657,
+     369.916,
+     "There are two."
+    ],
+    [
+     370.196,
+     373.46,
+     "J prime times f mu W, the extra growth."
+    ],
+    [
+     373.74,
+     378.391,
+     "And a half J double prime, f squared, sigma squared, W squared: the risk."
+    ]
+   ],
+   "end": 378.391
+  },
+  {
+   "start": 379.141,
+   "sents": [
+    [
+     379.141,
+     384.41,
+     "J double prime is negative, because each extra unit of money adds a little less happiness."
+    ],
+    [
+     384.69,
+     387.911,
+     "So the second part is a penalty growing with f squared."
+    ],
+    [
+     388.191,
+     393.119,
+     "Gain in a line, penalty in a square: a hill, drawn here with numbers we'll meet later."
+    ]
+   ],
+   "end": 393.119
+  },
+  {
+   "start": 393.869,
+   "sents": [
+    [
+     393.869,
+     395.981,
+     "At the top, the slope is zero."
+    ],
+    [
+     396.261,
+     399.333,
+     "Take the slope in f, set it to zero, and solve."
+    ],
+    [
+     399.613,
+     400.936,
+     "Out comes this."
+    ]
+   ],
+   "end": 400.936
+  },
+  {
+   "start": 401.686,
+   "sents": [
+    [
+     401.686,
+     403.606,
+     "Look at the right-hand piece."
+    ],
+    [
+     403.886,
+     407.555,
+     "Mu over sigma squared: Kelly's edge over variance again."
+    ],
+    [
+     407.835,
+     411.59,
+     "It's multiplied by something we read off the value function, J."
+    ]
+   ],
+   "end": 411.59
+  },
+  {
+   "start": 412.89,
+   "sents": [
+    [
+     412.89,
+     420.015,
+     "That left-hand piece, minus J prime over W times J double prime, is the investor's relative risk tolerance."
+    ],
+    [
+     420.295,
+     423.41,
+     "Its reciprocal is called relative risk aversion."
+    ],
+    [
+     423.69,
+     425.141,
+     "We write it gamma."
+    ]
+   ],
+   "end": 425.141
+  },
+  {
+   "start": 425.891,
+   "sents": [
+    [
+     425.891,
+     427.0,
+     "Picture it."
+    ],
+    [
+     427.28,
+     429.755,
+     "Each curve shows how good wealth feels."
+    ],
+    [
+     430.035,
+     432.083,
+     "They all rise, but they bend."
+    ],
+    [
+     432.363,
+     438.507,
+     "The more a curve bends, the faster extra money stops helping, and the more a loss hurts next to an equal gain."
+    ]
+   ],
+   "end": 438.507
+  },
+  {
+   "start": 439.257,
+   "sents": [
+    [
+     439.257,
+     441.177,
+     "Gamma measures that bend."
+    ],
+    [
+     441.457,
+     443.825,
+     "A gamma of one is the log curve."
+    ],
+    [
+     444.105,
+     447.646,
+     "A bigger gamma means more bend, and a more cautious investor."
+    ]
+   ],
+   "end": 447.646
+  },
+  {
+   "start": 448.946,
+   "sents": [
+    [
+     448.946,
+     454.685,
+     "Merton's classic case uses a family called constant relative risk aversion, or CRRA."
+    ],
+    [
+     454.965,
+     459.679,
+     "Utility is c to the power one minus gamma, divided by one minus gamma."
+    ]
+   ],
+   "end": 459.679
+  },
+  {
+   "start": 460.429,
+   "sents": [
+    [
+     460.429,
+     462.797,
+     "A gamma of one is a special case."
+    ],
+    [
+     463.077,
+     465.915,
+     "There the formula becomes the log, ln c."
+    ],
+    [
+     466.195,
+     470.419,
+     "That's a standard limit of the family, not an extra assumption bolted on."
+    ]
+   ],
+   "end": 470.419
+  },
+  {
+   "start": 471.169,
+   "sents": [
+    [
+     471.169,
+     472.449,
+     "Now the trick."
+    ],
+    [
+     472.729,
+     477.806,
+     "Guess that J has the same power shape as U, plug it into the HJB, and check."
+    ],
+    [
+     478.086,
+     479.153,
+     "It works."
+    ],
+    [
+     479.433,
+     484.126,
+     "This guess and verify step is standard; the lesson skips the full algebra too."
+    ]
+   ],
+   "end": 484.126
+  },
+  {
+   "start": 484.876,
+   "sents": [
+    [
+     484.876,
+     489.783,
+     "With that J, the risk tolerance collapses to a constant: exactly one over gamma."
+    ],
+    [
+     490.063,
+     492.217,
+     "Wealth and time cancel out."
+    ]
+   ],
+   "end": 492.217
+  },
+  {
+   "start": 492.967,
+   "sents": [
+    [
+     492.967,
+     498.109,
+     "So the best share is the Merton fraction: mu, divided by gamma times sigma squared."
+    ]
+   ],
+   "end": 498.109
+  },
+  {
+   "start": 499.409,
+   "sents": [
+    [
+     499.409,
+     500.667,
+     "Four pieces."
+    ],
+    [
+     500.947,
+     503.977,
+     "Mu is the edge: the extra return over cash."
+    ],
+    [
+     504.257,
+     508.502,
+     "Sigma squared is the risk: the same variance that Kelly divides by."
+    ]
+   ],
+   "end": 508.502
+  },
+  {
+   "start": 509.252,
+   "sents": [
+    [
+     509.252,
+     511.471,
+     "Gamma is the risk-aversion dial."
+    ],
+    [
+     511.751,
+     516.359,
+     "And f star is the answer: the constant share of wealth to hold in the risky asset."
+    ]
+   ],
+   "end": 516.359
+  },
+  {
+   "start": 517.109,
+   "sents": [
+    [
+     517.109,
+     520.437,
+     "Notice what's missing: no W, and no time left."
+    ],
+    [
+     520.717,
+     525.367,
+     "A CRRA investor holds the same share, rich or poor, young or old."
+    ],
+    [
+     525.647,
+     529.829,
+     "Like a thermostat set to one temperature, whatever the size of the house."
+    ]
+   ],
+   "end": 529.829
+  },
+  {
+   "start": 530.579,
+   "sents": [
+    [
+     530.579,
+     532.157,
+     "Self-test question."
+    ],
+    [
+     532.437,
+     536.0,
+     "Is a constant share like this true for every utility function?"
+    ],
+    [
+     536.28,
+     537.901,
+     "Pause and decide."
+    ]
+   ],
+   "end": 537.901,
+   "ask": {
+    "q": "Is a constant share true for every utility function?",
+    "at": 537.901,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 545.651,
+   "sents": [
+    [
+     545.651,
+     546.505,
+     "No."
+    ],
+    [
+     546.785,
+     551.841,
+     "It comes from choosing CRRA, where wealth and time cancel out of the risk tolerance."
+    ],
+    [
+     552.121,
+     558.35,
+     "Other shapes, like decreasing relative risk aversion, give a share that does change with wealth and with the time left."
+    ]
+   ],
+   "end": 558.35
+  },
+  {
+   "start": 559.65,
+   "sents": [
+    [
+     559.65,
+     561.037,
+     "Now the payoff."
+    ],
+    [
+     561.317,
+     565.007,
+     "Put a gamma of one, log utility, into Merton's formula."
+    ],
+    [
+     565.287,
+     569.277,
+     "Mu over one times sigma squared is just mu over sigma squared."
+    ]
+   ],
+   "end": 569.277
+  },
+  {
+   "start": 570.027,
+   "sents": [
+    [
+     570.027,
+     572.309,
+     "That's exactly the Kelly formula."
+    ],
+    [
+     572.589,
+     574.509,
+     "Not roughly: term for term."
+    ]
+   ],
+   "end": 574.509
+  },
+  {
+   "start": 575.259,
+   "sents": [
+    [
+     575.259,
+     577.627,
+     "And there's a reason it has to be."
+    ],
+    [
+     577.907,
+     580.83,
+     "Kelly maximises the average log of wealth."
+    ],
+    [
+     581.11,
+     586.251,
+     "Merton, with a gamma of one, maximises average utility, where utility is the log."
+    ],
+    [
+     586.531,
+     589.454,
+     "That's the same problem, so it has the same answer."
+    ]
+   ],
+   "end": 589.454
+  },
+  {
+   "start": 590.204,
+   "sents": [
+    [
+     590.204,
+     593.532,
+     "So Kelly and Merton were never two competing ideas."
+    ],
+    [
+     593.812,
+     597.119,
+     "Kelly is Merton's framework at one setting of the dial."
+    ]
+   ],
+   "end": 597.119
+  },
+  {
+   "start": 598.419,
+   "sents": [
+    [
+     598.419,
+     600.552,
+     "Let's put in the lesson's numbers."
+    ],
+    [
+     600.832,
+     605.739,
+     "An asset beats cash by 6 percent a year, with 25 percent volatility."
+    ],
+    [
+     606.019,
+     613.272,
+     "Square the volatility: 0.25 squared is 0.0625, a variance of six and a quarter percent."
+    ]
+   ],
+   "end": 613.272
+  },
+  {
+   "start": 614.022,
+   "sents": [
+    [
+     614.022,
+     618.225,
+     "Six percent over six and a quarter percent is 0.96."
+    ],
+    [
+     618.505,
+     623.369,
+     "At a gamma of one, full Kelly, you'd hold 96 percent of your wealth in the asset."
+    ]
+   ],
+   "end": 623.369
+  },
+  {
+   "start": 624.119,
+   "sents": [
+    [
+     624.119,
+     625.399,
+     "Now predict."
+    ],
+    [
+     625.679,
+     630.095,
+     "Someone with a gamma of 4 sees the same edge and the same volatility."
+    ],
+    [
+     630.375,
+     632.231,
+     "What share should they hold?"
+    ],
+    [
+     632.511,
+     634.132,
+     "Pause and decide."
+    ]
+   ],
+   "end": 634.132,
+   "ask": {
+    "q": "Same edge, same volatility, γ = 4: what share of wealth?",
+    "at": 634.132,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 641.882,
+   "sents": [
+    [
+     641.882,
+     644.677,
+     "24 percent: a quarter of full Kelly."
+    ],
+    [
+     644.957,
+     648.349,
+     "Four times the risk aversion means a quarter of the share."
+    ],
+    [
+     648.629,
+     652.575,
+     "And a gamma of two gives 48 percent: exactly half-Kelly."
+    ]
+   ],
+   "end": 652.575
+  },
+  {
+   "start": 653.325,
+   "sents": [
+    [
+     653.325,
+     658.765,
+     "Go the other way, to a gamma of a half, and the share doubles to 192 percent."
+    ],
+    [
+     659.045,
+     661.84,
+     "That's more than all your wealth, so it means borrowing."
+    ]
+   ],
+   "end": 661.84
+  },
+  {
+   "start": 663.14,
+   "sents": [
+    [
+     663.14,
+     666.084,
+     "Two traders run the same currency strategy."
+    ],
+    [
+     666.364,
+     670.823,
+     "It's been honestly tested out of sample, and they agree on its mu and its sigma."
+    ],
+    [
+     671.103,
+     673.193,
+     "They only differ in themselves."
+    ]
+   ],
+   "end": 673.193
+  },
+  {
+   "start": 673.943,
+   "sents": [
+    [
+     673.943,
+     680.151,
+     "Trader A, honestly assessed, has a gamma of one: comfortable with the deep drawdowns that full growth brings."
+    ],
+    [
+     680.431,
+     682.586,
+     "Merton says hold full Kelly."
+    ]
+   ],
+   "end": 682.586
+  },
+  {
+   "start": 683.336,
+   "sents": [
+    [
+     683.336,
+     685.576,
+     "Trader B has a gamma of two."
+    ],
+    [
+     685.856,
+     688.928,
+     "Merton says hold exactly half of what A holds."
+    ]
+   ],
+   "end": 688.928
+  },
+  {
+   "start": 689.678,
+   "sents": [
+    [
+     689.678,
+     691.257,
+     "Self-test question."
+    ],
+    [
+     691.537,
+     693.713,
+     "Is Trader B wrong to bet less?"
+    ],
+    [
+     693.993,
+     695.614,
+     "Pause and decide."
+    ]
+   ],
+   "end": 695.614,
+   "ask": {
+    "q": "Same edge, γ = 1 and γ = 2. Is the one betting less wrong?",
+    "at": 695.614,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 703.364,
+   "sents": [
+    [
+     703.364,
+     704.217,
+     "No."
+    ],
+    [
+     704.497,
+     708.167,
+     "Each is doing the exact best thing for their own risk aversion."
+    ],
+    [
+     708.447,
+     710.836,
+     "Half-Kelly isn't a timid discount."
+    ],
+    [
+     711.116,
+     713.975,
+     "It is the true answer for someone with B's stomach."
+    ],
+    [
+     714.255,
+     717.732,
+     "And most real investors' risk aversion sits above one."
+    ]
+   ],
+   "end": 717.732
+  },
+  {
+   "start": 719.032,
+   "sents": [
+    [
+     719.032,
+     720.739,
+     "Try one from the lesson."
+    ],
+    [
+     721.019,
+     726.992,
+     "Mu is 0.05 and sigma is 0.20, so sigma squared is 0.04."
+    ],
+    [
+     727.272,
+     735.933,
+     "Full Kelly is 0.05 over 0.04, which is 1.25: 125 percent of wealth, so some borrowing."
+    ],
+    [
+     736.213,
+     739.435,
+     "What share does an investor with a gamma of 2 hold?"
+    ],
+    [
+     739.715,
+     741.4,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 741.4,
+   "ask": {
+    "q": "μ = 0.05, σ = 0.20, γ = 2. What is f*?",
+    "at": 741.4,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 751.15,
+   "sents": [
+    [
+     751.15,
+     753.177,
+     "0.625."
+    ],
+    [
+     753.457,
+     757.937,
+     "It's half of 1.25: 62.5 percent of wealth."
+    ]
+   ],
+   "end": 757.937
+  },
+  {
+   "start": 758.687,
+   "sents": [
+    [
+     758.687,
+     759.945,
+     "A harder one."
+    ],
+    [
+     760.225,
+     765.409,
+     "Mu is 0.03, sigma is 0.12, and gamma is 1.5."
+    ],
+    [
+     765.689,
+     768.697,
+     "Sigma squared is 0.0144."
+    ],
+    [
+     768.977,
+     774.396,
+     "Full Kelly is 0.03 over 0.0144, about 2.08."
+    ]
+   ],
+   "end": 774.396
+  },
+  {
+   "start": 775.146,
+   "sents": [
+    [
+     775.146,
+     781.951,
+     "Divide by 1.5, and the share is about 1.39, or 139 percent of wealth."
+    ],
+    [
+     782.231,
+     785.005,
+     "That's more than everything you own, so you'd borrow."
+    ],
+    [
+     785.285,
+     789.658,
+     "Hold that thought: above 100 percent, the rule behaves very differently."
+    ]
+   ],
+   "end": 789.658
+  },
+  {
+   "start": 790.958,
+   "sents": [
+    [
+     790.958,
+     794.478,
+     "Holding a constant share means trading after every move."
+    ],
+    [
+     794.758,
+     798.214,
+     "Below one, a fall shrinks the risky share, so you buy a little."
+    ],
+    [
+     798.494,
+     800.734,
+     "Above one, it's the other way round."
+    ]
+   ],
+   "end": 800.734
+  },
+  {
+   "start": 801.484,
+   "sents": [
+    [
+     801.484,
+     806.177,
+     "Take 25 to 1: positions worth 25 for every 1 of your own money."
+    ],
+    [
+     806.457,
+     808.185,
+     "They fall 1 percent."
+    ],
+    [
+     808.465,
+     814.865,
+     "The book drops to 24.75, but your own money drops by a quarter, to 0.75."
+    ]
+   ],
+   "end": 814.865
+  },
+  {
+   "start": 815.615,
+   "sents": [
+    [
+     815.615,
+     823.189,
+     "To stay at 25 times, the book must shrink to 25 times 0.75, which is 18.75."
+    ],
+    [
+     823.469,
+     826.669,
+     "So you sell 6: nearly a quarter of everything you own."
+    ]
+   ],
+   "end": 826.669
+  },
+  {
+   "start": 827.419,
+   "sents": [
+    [
+     827.419,
+     831.451,
+     "In general, the sale is f, times the fall, times f minus one."
+    ],
+    [
+     831.731,
+     836.189,
+     "So the further f is above one, the bigger the forced sale compared with the move."
+    ]
+   ],
+   "end": 836.189
+  },
+  {
+   "start": 837.489,
+   "sents": [
+    [
+     837.489,
+     840.007,
+     "It actually happened, to Merton himself."
+    ],
+    [
+     840.287,
+     845.364,
+     "He was a partner at Long-Term Capital Management, LTCM, with Myron Scholes."
+    ],
+    [
+     845.644,
+     855.287,
+     "In early 1998 it held well over $100 billion of positions on under $5 billion of capital: roughly 25 to 1."
+    ]
+   ],
+   "end": 855.287
+  },
+  {
+   "start": 856.037,
+   "sents": [
+    [
+     856.037,
+     862.842,
+     "Nothing public says LTCM sized its book with this formula, so this is not a claim that Merton's model failed."
+    ],
+    [
+     863.122,
+     867.495,
+     "It's about the shared assumption: that you can always rebalance at the current price."
+    ]
+   ],
+   "end": 867.495
+  },
+  {
+   "start": 868.245,
+   "sents": [
+    [
+     868.245,
+     873.408,
+     "On 17 August 1998, Russia devalued and defaulted."
+    ],
+    [
+     873.688,
+     878.637,
+     "Investors fled to the most liquid bonds, and LTCM's spreads widened together."
+    ],
+    [
+     878.917,
+     884.229,
+     "Its lenders wanted more collateral: the de-levering the rule demands, enforced from outside."
+    ]
+   ],
+   "end": 884.229
+  },
+  {
+   "start": 884.979,
+   "sents": [
+    [
+     884.979,
+     890.313,
+     "But the market knew roughly what LTCM held, so every sale moved prices against it."
+    ],
+    [
+     890.593,
+     894.561,
+     "By late September it had lost about $4.6 billion."
+    ],
+    [
+     894.841,
+     903.865,
+     "On 23 September, the New York Fed brought together fourteen banks and brokers, who put in about $3.6 billion to take over the portfolio."
+    ]
+   ],
+   "end": 903.865
+  },
+  {
+   "start": 904.615,
+   "sents": [
+    [
+     904.615,
+     909.265,
+     "Many of the trades did converge later, after the fund could no longer hold them."
+    ]
+   ],
+   "end": 909.265
+  },
+  {
+   "start": 910.565,
+   "sents": [
+    [
+     910.565,
+     920.464,
+     "Merton's constant share assumes four things: continuous rebalancing, no transaction costs, no price impact from your own trades, and smooth prices with a constant sigma."
+    ]
+   ],
+   "end": 920.464
+  },
+  {
+   "start": 921.214,
+   "sents": [
+    [
+     921.214,
+     924.627,
+     "In 1998 all four broke at once."
+    ],
+    [
+     924.907,
+     931.201,
+     "Spreads gapped, volatility jumped, the trades needed were big enough to move the market, and lenders chose the timing."
+    ]
+   ],
+   "end": 931.201
+  },
+  {
+   "start": 931.951,
+   "sents": [
+    [
+     931.951,
+     934.447,
+     "Even mild frictions change the answer."
+    ],
+    [
+     934.727,
+     939.761,
+     "With transaction costs, the best policy becomes a no-trade region around the target."
+    ],
+    [
+     940.041,
+     943.86,
+     "You only rebalance when the share drifts far enough to be worth the cost."
+    ]
+   ],
+   "end": 943.86
+  },
+  {
+   "start": 944.61,
+   "sents": [
+    [
+     944.61,
+     948.621,
+     "The lesson's drill puts you at 25 to 1 on 17 August."
+    ],
+    [
+     948.901,
+     955.834,
+     "Its answer: bring the leverage down early, in sizes the market can absorb, and take the loss while you still choose the timing."
+    ]
+   ],
+   "end": 955.834
+  },
+  {
+   "start": 957.134,
+   "sents": [
+    [
+     957.134,
+     960.995,
+     "Merton's papers are foundations of continuous-time finance."
+    ],
+    [
+     961.275,
+     970.598,
+     "With Black-Scholes-Merton option pricing, built on the same toolkit, they're behind his 1997 Nobel prize, shared with Myron Scholes."
+    ]
+   ],
+   "end": 970.598
+  },
+  {
+   "start": 971.348,
+   "sents": [
+    [
+     971.348,
+     974.377,
+     "In practice, the formula is rarely used literally."
+    ],
+    [
+     974.657,
+     976.364,
+     "Gamma can't be looked up."
+    ],
+    [
+     976.644,
+     982.041,
+     "It's estimated from questionnaires, from choices under real risk, or from market risk premia."
+    ],
+    [
+     982.321,
+     987.164,
+     "The equity premium puzzle is largely a debate about what gamma would have to be."
+    ]
+   ],
+   "end": 987.164
+  },
+  {
+   "start": 987.914,
+   "sents": [
+    [
+     987.914,
+     989.983,
+     "What survives is the structure."
+    ],
+    [
+     990.263,
+     994.637,
+     "Merton share is real shop talk for the best constant weight in the risky asset."
+    ],
+    [
+     994.917,
+     1000.314,
+     "Target-date fund glide paths descend from this idea, though they're built from age-based rules."
+    ]
+   ],
+   "end": 1000.314
+  },
+  {
+   "start": 1001.614,
+   "sents": [
+    [
+     1001.614,
+     1003.321,
+     "Four common pitfalls."
+    ],
+    [
+     1003.601,
+     1005.585,
+     "One: treating gamma as known."
+    ],
+    [
+     1005.865,
+     1012.201,
+     "It has to be estimated, and the methods disagree, so an over-precise gamma gives an overconfident size."
+    ]
+   ],
+   "end": 1012.201
+  },
+  {
+   "start": 1012.951,
+   "sents": [
+    [
+     1012.951,
+     1014.913,
+     "Two: assuming no frictions."
+    ],
+    [
+     1015.193,
+     1019.417,
+     "With costs, the answer is a no-trade band, not one constant weight."
+    ]
+   ],
+   "end": 1019.417
+  },
+  {
+   "start": 1020.167,
+   "sents": [
+    [
+     1020.167,
+     1022.834,
+     "Three: assuming mu and sigma stay constant."
+    ],
+    [
+     1023.114,
+     1029.898,
+     "Real markets have regimes, volatility clustering and jumps, the subject of Merton's own jump-diffusion lesson."
+    ],
+    [
+     1030.178,
+     1033.271,
+     "The constant is only as stable as those inputs."
+    ]
+   ],
+   "end": 1033.271
+  },
+  {
+   "start": 1034.021,
+   "sents": [
+    [
+     1034.021,
+     1038.757,
+     "Four: choosing CRRA because the maths is neat, not because it describes you."
+    ],
+    [
+     1039.037,
+     1042.451,
+     "Clean maths and a true description of you are different claims."
+    ]
+   ],
+   "end": 1042.451
+  },
+  {
+   "start": 1043.751,
+   "sents": [
+    [
+     1043.751,
+     1045.948,
+     "So what has this desk tested?"
+    ],
+    [
+     1046.228,
+     1050.175,
+     "Sizing by the Merton fraction itself has not been tested here."
+    ],
+    [
+     1050.455,
+     1056.279,
+     "The lesson's plan still stands: gammas of 1, 2 and 4 against a fixed-risk baseline, after costs."
+    ]
+   ],
+   "end": 1056.279
+  },
+  {
+   "start": 1057.029,
+   "sents": [
+    [
+     1057.029,
+     1059.759,
+     "But one line in the lesson is out of date."
+    ],
+    [
+     1060.039,
+     1063.965,
+     "It says no sizing rule has been scored against alternatives here."
+    ],
+    [
+     1064.245,
+     1065.461,
+     "Several have."
+    ]
+   ],
+   "end": 1065.461
+  },
+  {
+   "start": 1066.211,
+   "sents": [
+    [
+     1066.211,
+     1070.477,
+     "Sizing by a volatility forecast, against constant risk, held up."
+    ],
+    [
+     1070.757,
+     1073.765,
+     "It buys a smaller worst month, not more return."
+    ]
+   ],
+   "end": 1073.765
+  },
+  {
+   "start": 1074.515,
+   "sents": [
+    [
+     1074.515,
+     1078.953,
+     "With the edge held fixed, Merton's rule sizes by one over the variance."
+    ],
+    [
+     1079.233,
+     1081.195,
+     "That shape was tested too."
+    ],
+    [
+     1081.475,
+     1088.11,
+     "Its Sharpe gain wasn't shown, and it gave less steady risk than one over volatility, so it's closed for sizing here."
+    ]
+   ],
+   "end": 1088.11
+  },
+  {
+   "start": 1088.86,
+   "sents": [
+    [
+     1088.86,
+     1093.873,
+     "The bot code does hold an HJB-style no-trade band, for factor exposure."
+    ],
+    [
+     1094.153,
+     1098.911,
+     "But it's an advisory alert, not a Merton sizer, and it has no desk test result."
+    ],
+    [
+     1099.191,
+     1102.22,
+     "So read all of this as description, not advice."
+    ]
+   ],
+   "end": 1102.22
+  },
+  {
+   "start": 1103.52,
+   "sents": [
+    [
+     1103.52,
+     1104.736,
+     "Let's recap."
+    ],
+    [
+     1105.016,
+     1114.061,
+     "Solve for the value function with the HJB equation, and CRRA gives one constant share: the edge, divided by risk aversion times variance."
+    ]
+   ],
+   "end": 1114.061
+  },
+  {
+   "start": 1114.811,
+   "sents": [
+    [
+     1114.811,
+     1117.179,
+     "A gamma of one is Kelly, exactly."
+    ],
+    [
+     1117.459,
+     1123.561,
+     "A gamma of two is exactly half-Kelly: not a timid discount, but the right answer for a more cautious person."
+    ]
+   ],
+   "end": 1123.561
+  },
+  {
+   "start": 1124.311,
+   "sents": [
+    [
+     1124.311,
+     1128.023,
+     "And above a share of one, holding steady means selling into losses."
+    ],
+    [
+     1128.303,
+     1131.012,
+     "The model assumes that rebalancing is free."
+    ],
+    [
+     1131.292,
+     1135.324,
+     "At 25 to 1, in 1998, it wasn't."
+    ]
+   ],
+   "end": 1135.324
+  },
+  {
+   "start": 1136.074,
+   "sents": [
+    [
+     1136.074,
+     1141.471,
+     "The full lesson has a gamma slider, practice rounds and the 1998 drill."
+    ],
+    [
+     1141.751,
+     1143.181,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1143.181
+  }
+ ]
+}

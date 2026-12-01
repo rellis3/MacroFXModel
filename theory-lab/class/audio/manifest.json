@@ -547,6 +547,66 @@
    "md5": "fbd73ca35c01b86f34183ffd11983f67",
    "timing": "9e7caa18"
   },
+  "institutional-ledoit-wolf-shrinkage": {
+   "bytes": 7115390,
+   "sha256": "a279071e0382378354d5a64340e1c9374bafaf58ed7388e22f15541993d0e73c",
+   "md5": "7ffb382612e9d667123c25f4da6924fb",
+   "timing": "fffa1542"
+  },
+  "institutional-market-depth-slope": {
+   "bytes": 6963802,
+   "sha256": "9b7d042416c2f145dbd5921dfebe9fb34ddc32b4fe38526ed6dfe3bc1c82f09d",
+   "md5": "b243b31428b61c52b6ba88e572edffbc",
+   "timing": "49e4ebed"
+  },
+  "institutional-obizhaeva-wang-impact": {
+   "bytes": 6824181,
+   "sha256": "08d63d066265219007e2fa119069f0c9409ba98192071d1888375df5047258ca",
+   "md5": "76d10ecf852523672be5177c6d907ebc",
+   "timing": "5ce689e8"
+  },
+  "institutional-order-flow-imbalance": {
+   "bytes": 6928279,
+   "sha256": "de1378636f6c1eab30538855d280ae0e6653deeb15d8365f574775ed91c118ed",
+   "md5": "154d112ba2b24658c68faf37e3dc8dfc",
+   "timing": "c4b329d9"
+  },
+  "institutional-pin": {
+   "bytes": 6529538,
+   "sha256": "9bc7c336a69cf09959eee8f9d5a7041ec44835753a0dc3ad2d3480b0824d60b7",
+   "md5": "232087e628b4b0988dcb9bb4b67c56ec",
+   "timing": "9fa5a80e"
+  },
+  "institutional-reality-check-spa": {
+   "bytes": 6260032,
+   "sha256": "c7e4c03d6503d351c4655777f9c327041ae77cb01a8cce1200f2c5d0310b2fcb",
+   "md5": "a34420e6933a0738bdd9e2e3450d0752",
+   "timing": "5b178474"
+  },
+  "institutional-roll-spread-estimator": {
+   "bytes": 6319223,
+   "sha256": "5d515885ca3f6d23d5c7b372c622de6f48f18502a4e3d51bbb34504cff141f55",
+   "md5": "d0a3fd9d8df3091318aa491cde9c0b15",
+   "timing": "f3b0a6e5"
+  },
+  "institutional-trade-classification": {
+   "bytes": 7155391,
+   "sha256": "8a499121ef4357e48a0c81eec0da0631f8aa9d601895f5e0aa8d26d08c9fddd6",
+   "md5": "e828ee2b0cc45f91a2bb751c51b29355",
+   "timing": "b8cc8d75"
+  },
+  "institutional-triple-barrier-labeling": {
+   "bytes": 6113179,
+   "sha256": "2b8d3efd45d354ad09ede9ce649893c3fd9e68f7f99cc75820e0aa107b7537d0",
+   "md5": "af0c47e60527de8070c5c66fdfb3238d",
+   "timing": "b7e9428b"
+  },
+  "institutional-vecm": {
+   "bytes": 6697958,
+   "sha256": "723d7a039547b65c5fb057a2004c2b19f88c4ecd837b2c3923739b895670bcc7",
+   "md5": "89e510b38fdc59dab1abed2cdfd98674",
+   "timing": "acd15282"
+  },
   "interest-rate-parity": {
    "bytes": 7151703,
    "sha256": "775c30c45db2aa08d44af7a10b7cea54996bb9dd21807e4b108cc887ae4bd793",
@@ -571,11 +631,53 @@
    "md5": "ed0f447b58cd9b2229e094f56e664a19",
    "timing": "fc0f629d"
   },
+  "kalman-smoother-ekf-ukf": {
+   "bytes": 7176674,
+   "sha256": "433ee39ab9792847f7d6d4a8931d0b82e8c223841b44abc173ba5719ff15ad4f",
+   "md5": "7e6b5cfce8325fc8eb7bc27206162486",
+   "timing": "d93f6d61"
+  },
   "kelly-criterion": {
    "bytes": 7024182,
    "sha256": "d48c36f05ee25971e60bbee2f1806953dee58c55e6ed1b324621d9ff2f36edf7",
    "md5": "6dfa385246e33c2b90cfb178c663520f",
    "timing": "84052b0a"
+  },
+  "limit-order-books": {
+   "bytes": 6742146,
+   "sha256": "a3ed1d02b11193ca0090d9a1a5f05c47e3977cb3e87b84565206d58c956554c2",
+   "md5": "8b73b8cbca9216139a56c7d6f4af93d1",
+   "timing": "d907ea5d"
+  },
+  "limits-integrals-annuity-factors": {
+   "bytes": 6950523,
+   "sha256": "919219b721ff47ac1a462a9c98a727a1bed6e72bf03e2af60d5d2e1a0b32ebf2",
+   "md5": "d8df31f11063195441483ee57c1b2ff3",
+   "timing": "2d495095"
+  },
+  "linear-algebra-matrices": {
+   "bytes": 6297434,
+   "sha256": "2a9a631397629e7d1f3963ee4fc8cdbd6affefa9de3d1eba04d0d5cab91bb4e5",
+   "md5": "3c26877c8e791ed2adee1093200b29b3",
+   "timing": "74a996cf"
+  },
+  "linear-quadratic-programming": {
+   "bytes": 6859598,
+   "sha256": "86fca2914f898e6cb4ade0a5b6dcd95753ae1e1a981f6eacecf6daffdd426a7d",
+   "md5": "7ac3e2ceda2fee7fad4d80c19b80ae83",
+   "timing": "8ed4b649"
+  },
+  "loss-aversion-prospect-theory": {
+   "bytes": 7055544,
+   "sha256": "836d2d6318a315439710a537a4b76a05063ca8e2b9e825b41593f41e4eedcc6d",
+   "md5": "a969004ddffbe07fee99b784b4ed1d53",
+   "timing": "2212233e"
+  },
+  "market-impact-almgren-chriss": {
+   "bytes": 6142018,
+   "sha256": "009ab3e0b3ad1f054837c3dfde5786bada698d5eb4741da9aaedcfe775a08254",
+   "md5": "f4057899978aff2449682b1f908d8e81",
+   "timing": "339eae2c"
   },
   "market-microstructure": {
    "bytes": 6860754,
@@ -589,11 +691,41 @@
    "md5": "1b63b0e1ffcb00549a2a7ceb9814cbc5",
    "timing": "b2c988a9"
   },
+  "mcmc-metropolis-gibbs": {
+   "bytes": 6824423,
+   "sha256": "ef5cd52561ea18fd36a438254c653be9c7602b4fb12c91456d980f4a0ca82e78",
+   "md5": "185dad753609af4bb01a27bfa584edb6",
+   "timing": "44c06f16"
+  },
+  "mdl-information-criteria": {
+   "bytes": 5940559,
+   "sha256": "25e6504ca8b473123e18ddf26ed9f00c4fa410d10827330ed861f5a577441220",
+   "md5": "eaa4f4d0bbf0203daaefb869855879ad",
+   "timing": "60c14c04"
+  },
+  "mdp-bellman-equation": {
+   "bytes": 6943722,
+   "sha256": "549062edb4593997eba799ded336b95ef98c60d105572f8b86bb33e23f228937",
+   "md5": "fb0513aa5a51ddce705e64f025d21d86",
+   "timing": "b0478bae"
+  },
   "merton-jump-diffusion": {
    "bytes": 6371427,
    "sha256": "47644ae087c1702349f9b9ac2ac0fffa3974b2db6b64ea7c980afbbcaab09182",
    "md5": "8f3e93be5a6cb8e806bd64445b3b179a",
    "timing": "3693ea87"
+  },
+  "merton-portfolio-problem": {
+   "bytes": 6793970,
+   "sha256": "5db41f2fc346c3b78d482caf14195649f66916282c2a5c3581bab318f3e59f7f",
+   "md5": "b95eda942f3b80a8d626b80284f0b2fa",
+   "timing": "ebb3c6cd"
+  },
+  "model-selection-aic-bic": {
+   "bytes": 5710310,
+   "sha256": "8293fbab7580f8c4bb9c197128a61f2c28115a8afdf6ae850f4256ea5af23be9",
+   "md5": "2c8ea24ce6eced943508f35b47281990",
+   "timing": "831ff2a3"
   },
   "multiple-testing": {
    "bytes": 7120242,
@@ -601,11 +733,35 @@
    "md5": "3afc2dfae47c431dd5c09e3eed2da8fc",
    "timing": "aa524060"
   },
+  "multivariate-correlated-sdes": {
+   "bytes": 6995844,
+   "sha256": "b487e60579c463bfa8ab8f95fbba7919fe3d3e07f104e099bbd31b1a947955f9",
+   "md5": "70afec35d16a2911114c59c62cb943fc",
+   "timing": "9691fd5d"
+  },
   "nelson-siegel-svensson": {
    "bytes": 6859300,
    "sha256": "df8c722b7418da77c775eb2c8f42da1a56c59b6696da1cef800f51c836794bf3",
    "md5": "1bd0627288427703f8a27c90c5ed801a",
    "timing": "672f8006"
+  },
+  "neural-sdes-spdes": {
+   "bytes": 6366539,
+   "sha256": "5d0553efcf43af0913f237ff000c07dafcd0c133527933118c0d970de824eb40",
+   "md5": "152b042b5958e9249f552494e104c511",
+   "timing": "fcc7961f"
+  },
+  "newton-raphson-gradient-descent": {
+   "bytes": 6417858,
+   "sha256": "40c9dfaae8674af0f0dff7e5e19197c17b4b9fd8fbae7b8ef9a11c6debf72823",
+   "md5": "b3fea793e8809641167a2a1017a95f4c",
+   "timing": "664f5307"
+  },
+  "nlp-trading-signals-sentiment": {
+   "bytes": 6376555,
+   "sha256": "40567f2ba7dc89e1eee89592ac2327f7873bf61926b4f2abd168824da750cb6f",
+   "md5": "0d4000377ece0b767bedcdc459d9695d",
+   "timing": "68b3521f"
   },
   "open-interest-walls-max-pain": {
    "bytes": 6875682,

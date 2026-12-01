@@ -23894,7 +23894,10 @@ async function _refreshNowcast() {
       const last = {}; let asOf = null;
       for (const d of c.dataset) {
         const key = { 'CPI Inflation': 'cpi', 'Core CPI Inflation': 'core', 'PCE Inflation': 'pce', 'Core PCE Inflation': 'corepce' }[d.seriesname]; if (!key) continue;
-        for (let i = d.data.length - 1; i >= 0; i--) { const v = d.data[i]?.value; if (v !== '' && v != null) { last[key] = +(+v).toFixed(3); const m = labels[i]?.match?.(/^(\d{2})\/(\d{2})$/); if (m && !asOf) { let y = yy; const M = +m[1]; if (M < mm - 1) y = yy + 1; if (mm === 12 && M === 1) y = yy + 1; asOf = `${y}-${m[1]}-${m[2]}`; } break; } }
+        // Cleveland interleaves release-day columns labelled "CPI Oct" / "PCE Oct" between the dated ones, and the latest value can sit on one
+        // (2026-12-01: November's last value was on "PCE Oct", so asOf was null and the Atlas said "Nowcasts did not load"). Date it by the nearest dated column before it.
+        const dated = i => { for (let j = i; j >= 0; j--) { const m = labels[j]?.match?.(/^(\d{2})\/(\d{2})$/); if (m) return m; } return null; };
+        for (let i = d.data.length - 1; i >= 0; i--) { const v = d.data[i]?.value; if (v !== '' && v != null) { last[key] = +(+v).toFixed(3); const m = dated(i); if (m && !asOf) { let y = yy; const M = +m[1]; if (M < mm - 1) y = yy + 1; if (mm === 12 && M === 1) y = yy + 1; asOf = `${y}-${m[1]}-${m[2]}`; } break; } }
       }
       return { month: `${yy}-${String(mm).padStart(2, '0')}`, asOf, ...last };
     };

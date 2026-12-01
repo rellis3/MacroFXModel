@@ -116,6 +116,29 @@ code{font-family:var(--mono);font-size:12.5px;background:var(--chip);padding:1px
 </section>
 
 <section>
+  <h2>Gold, 3½ years of history: hold, reach, expiry and vanna</h2>
+  <p class="small">Databento gold monthly options (OG), 877 sessions 2022-11 → 2026-04, OI from two business days before each session (what was known at 07:00), rebuilt through the same OI Profile code. Weeklies are only ~2% of gold OI, so this book is close to the full one.</p>
+  <div class="panel scroll"><table>
+    <tr><th>Question</th><th>Answer</th><th>Numbers</th><th>Verdict</th></tr>
+    <tr><td>Do lines hold a first touch more than the same line shifted? (2026-11-26)</td><td>No</td><td>48.0% vs 49.0%, −1.0pp [−4.8, +2.7], 844 touches</td><td><span class="verdict">NULL</span></td></tr>
+    <tr><td>Gamma peak on PIN days, the ★ lead</td><td>Reversed on gold: breaks more</td><td>39.7% vs 51.4%, −11.7pp [−20.2, −3.3], 189 touches</td><td><span class="verdict">NULL</span></td></tr>
+    <tr><td>Are lines magnets: reached more than prices the same distance away? (2026-11-30)</td><td>No</td><td>23.2% vs 23.0%, +0.3pp [−0.5, +1.1], 3,609 lines; each type within ±1.5pp</td><td><span class="verdict">NULL</span></td></tr>
+    <tr><td>Magnet in expiry week (front expiry 0–3 business days away)</td><td>No</td><td>+1.4pp [−1.1, +4.2], 659 lines, 159 sessions</td><td><span class="verdict">NULL</span></td></tr>
+    <tr><td>Close pins to gamma peak / max pain on expiry day</td><td>Too few days to say</td><td>+5.7pp [−4.0, +16.3], 54 lines</td><td><span class="verdict">UNDERPOWERED</span></td></tr>
+    <tr><td>Hold in expiry week</td><td>Too few touches to say</td><td>+2.7pp [−5.2, +10.4], 238 touches</td><td><span class="verdict">UNDERPOWERED</span></td></tr>
+    <tr><td>Vanna: does dealer vanna hedging move gold when IV changes?</td><td>No</td><td>+0.001σ per SD [−0.046, +0.045], 800 days</td><td><span class="verdict">NULL</span></td></tr>
+    <tr><td>Vanna: does yesterday's flow predict tomorrow?</td><td>Leans yes, far too weak to say</td><td>rank corr +0.026 [−0.044, +0.096]</td><td><span class="verdict">UNDERPOWERED</span></td></tr>
+    <tr><td>Charm: does delta decay call the direction into monthly expiry?</td><td>Too few expiries</td><td>58.5% of 41 [43%, 72%]</td><td><span class="verdict">UNDERPOWERED</span></td></tr>
+  </table></div>
+  <div class="panel">
+    <p><b>Run brief, magnet (written before the run).</b> The hold test asked "does price bounce at the line?". This asks the other half: does price <em>get to</em> the line more often than to an ordinary price? Each line is compared only with fake lines at the same starting distance on the same side, because distance decides most of whether a price is reached: a price $5 away gets hit most days, a price $50 away rarely. Pass: +5pp on all days, +8pp in expiry week, both halves of the history agreeing.</p>
+    <p><b>Run brief, vanna (written before the run).</b> If dealers are short the options customers bought, a change in IV changes their delta and forces them to trade futures (vanna). As expiry nears, time decay does the same (charm). Gold already moves with its own IV, so vanna is only credited with what it adds on top of that link. Pass: +0.05σ per standard deviation of flow, with the 95% range above zero.</p>
+    <p><b>What it means.</b> On gold, OI lines behave like ordinary prices, both for getting there and for bouncing. The likely reasons: gold's option hedging is small next to its futures and OTC market (median vanna flow ≈ 320 GC contracts a day), the book is mostly a month or more out, and OI doesn't say who is short. The ★ stays as it is until the forward test <code>oi-gamma-peak-pin</code> reads.</p>
+    <p class="small">Preregs <code>forge/OI_PROFILE_GOLD_HISTORY_PREREG.md</code>, <code>forge/OI_GOLD_MAGNET_PREREG.md</code>, <code>forge/OI_GOLD_VANNA_PREREG.md</code> · Evidence Book <code>oi-profile-gold-history-g1…g4</code>, <code>oi-gold-magnet-m1…m5</code>, <code>oi-gold-vanna-v1…v3</code>.</p>
+  </div>
+</section>
+
+<section>
   <h2>Scored tests</h2>
   <div class="panel scroll"><table id="tScored"></table></div>
   <p class="small" id="controls"></p>

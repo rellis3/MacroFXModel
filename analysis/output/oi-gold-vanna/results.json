@@ -1,0 +1,93 @@
+{
+ "seed": 20261130,
+ "B": 2000,
+ "block": 5,
+ "panel_dates": 861,
+ "pairs": 860,
+ "dropped": {
+  "no_iv_or_short_T": 5871
+ },
+ "burn_in_rows": 60,
+ "positive_control": {
+  "c": 0.1008,
+  "b_volspot": 0.0122,
+  "ci": [
+   0.0536,
+   0.1452
+  ],
+  "halves": [
+   0.1766,
+   0.0632
+  ],
+  "n": 800,
+  "first": "2023-02-02",
+  "last": "2026-04-13",
+  "pass": true
+ },
+ "sign_check": {
+  "corr_sign_V_vs_otm_call_share": 0.6752,
+  "share_days_V_pos": 0.7174
+ },
+ "V1": {
+  "c": 0.0008,
+  "b_volspot": 0.0122,
+  "ci": [
+   -0.0464,
+   0.0452
+  ],
+  "halves": [
+   0.0766,
+   -0.0368
+  ],
+  "n": 800,
+  "first": "2023-02-02",
+  "last": "2026-04-13",
+  "perm_band": [
+   -0.0217,
+   0.0269
+  ],
+  "outside_perm": false,
+  "verdict": "NULL",
+  "note": null
+ },
+ "V2": {
+  "c": 0.0263,
+  "ci": [
+   -0.0439,
+   0.0958
+  ],
+  "halves": [
+   -0.0261,
+   0.0666
+  ],
+  "n": 799,
+  "verdict": "UNDERPOWERED",
+  "note": null
+ },
+ "V3": {
+  "hit": 0.5854,
+  "wilson": [
+   0.4337,
+   0.7224
+  ],
+  "halves": [
+   0.55,
+   0.619
+  ],
+  "n": 41,
+  "share_trade_buy": 0.8293,
+  "share_ret_up": 0.5122,
+  "verdict": "UNDERPOWERED",
+  "note": null
+ },
+ "reported": {
+  "c_by_absV_tercile": {
+   "low": -0.0431,
+   "mid": -0.0232,
+   "high": 0.1145
+  },
+  "b_volspot": 0.0122,
+  "share_days_V_pos": 0.7174,
+  "median_abs_H_oz": 32243.8313
+ }
+}

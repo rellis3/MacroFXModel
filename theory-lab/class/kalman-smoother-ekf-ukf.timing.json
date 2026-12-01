@@ -1,0 +1,2067 @@
+{
+ "slug": "kalman-smoother-ekf-ukf",
+ "hash": "d93f6d61",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1194.683,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.544,
+     "This class picks up where the Kalman filter class stopped."
+    ],
+    [
+     5.824,
+     9.749,
+     "That filter tracks a number you can't see, like a drifting hedge ratio."
+    ]
+   ],
+   "end": 9.749
+  },
+  {
+   "start": 10.499,
+   "sents": [
+    [
+     10.499,
+     12.483,
+     "Every day it does two things."
+    ],
+    [
+     12.763,
+     16.433,
+     "Predict: carry yesterday's estimate forward, a little less sure."
+    ],
+    [
+     16.713,
+     21.726,
+     "Update: move part of the way towards today's noisy reading, by a fraction called the gain."
+    ]
+   ],
+   "end": 21.726
+  },
+  {
+   "start": 22.476,
+   "sents": [
+    [
+     22.476,
+     23.969,
+     "It has two limits."
+    ],
+    [
+     24.249,
+     29.497,
+     "First, it only looks backwards: today's estimate uses data up to today, nothing after."
+    ]
+   ],
+   "end": 29.497
+  },
+  {
+   "start": 30.247,
+   "sents": [
+    [
+     30.247,
+     34.194,
+     "Second, its formulas only work when every link is a straight line."
+    ],
+    [
+     34.474,
+     36.458,
+     "Real links often curve."
+    ]
+   ],
+   "end": 36.458
+  },
+  {
+   "start": 37.208,
+   "sents": [
+    [
+     37.208,
+     39.512,
+     "This lesson gives one fix for each."
+    ],
+    [
+     39.792,
+     42.565,
+     "A backward pass, called the smoother, for the first."
+    ],
+    [
+     42.845,
+     47.859,
+     "And two nonlinear filters, the extended and the unscented Kalman filter, for the second."
+    ]
+   ],
+   "end": 47.859
+  },
+  {
+   "start": 49.159,
+   "sents": [
+    [
+     49.159,
+     51.015,
+     "Remember the boat at night."
+    ],
+    [
+     51.295,
+     54.985,
+     "You can't see it, so you keep a running guess from noisy radar pings."
+    ]
+   ],
+   "end": 54.985
+  },
+  {
+   "start": 55.735,
+   "sents": [
+    [
+     55.735,
+     59.81,
+     "At two in the morning, the crew had to steer using only the pings so far."
+    ],
+    [
+     60.09,
+     61.775,
+     "That's the live answer."
+    ]
+   ],
+   "end": 61.775
+  },
+  {
+   "start": 62.525,
+   "sents": [
+    [
+     62.525,
+     64.445,
+     "Now the voyage is over."
+    ],
+    [
+     64.725,
+     68.245,
+     "Every ping from the whole night is in the logbook in front of you."
+    ],
+    [
+     68.525,
+     70.381,
+     "Where was the boat at two?"
+    ]
+   ],
+   "end": 70.381
+  },
+  {
+   "start": 71.131,
+   "sents": [
+    [
+     71.131,
+     74.225,
+     "You can use the three, four and five o'clock pings too."
+    ],
+    [
+     74.505,
+     79.283,
+     "If the two o'clock guess doesn't fit where the boat clearly was by four, you revise it."
+    ]
+   ],
+   "end": 79.283
+  },
+  {
+   "start": 80.033,
+   "sents": [
+    [
+     80.033,
+     84.492,
+     "That revised, better-informed answer is exactly what the smoother computes."
+    ],
+    [
+     84.772,
+     86.884,
+     "One backward pass through the log."
+    ]
+   ],
+   "end": 86.884
+  },
+  {
+   "start": 88.184,
+   "sents": [
+    [
+     88.184,
+     91.277,
+     "First, a way to say which data an estimate used."
+    ],
+    [
+     91.557,
+     96.635,
+     "The lesson writes x hat, then a label: the day it's about, a bar, then the data it used."
+    ]
+   ],
+   "end": 96.635
+  },
+  {
+   "start": 97.385,
+   "sents": [
+    [
+     97.385,
+     99.177,
+     "Read the bar as given."
+    ],
+    [
+     99.457,
+     103.446,
+     "So this says: the estimate for day t, given data up to day t."
+    ],
+    [
+     103.726,
+     106.201,
+     "That's the ordinary filtered estimate."
+    ]
+   ],
+   "end": 106.201
+  },
+  {
+   "start": 106.951,
+   "sents": [
+    [
+     106.951,
+     111.473,
+     "Next, the prediction for tomorrow, made today, before tomorrow's reading arrives."
+    ],
+    [
+     111.753,
+     113.972,
+     "That's t plus one, given t."
+    ]
+   ],
+   "end": 113.972
+  },
+  {
+   "start": 114.722,
+   "sents": [
+    [
+     114.722,
+     116.023,
+     "And the new one."
+    ],
+    [
+     116.303,
+     119.482,
+     "Capital T is the last day in the whole dataset."
+    ],
+    [
+     119.762,
+     125.543,
+     "So x hat of t given T is the estimate for day t using everything: the smoothed estimate."
+    ]
+   ],
+   "end": 125.543
+  },
+  {
+   "start": 126.293,
+   "sents": [
+    [
+     126.293,
+     130.517,
+     "Each estimate has a partner P with the same label: how unsure it is."
+    ],
+    [
+     130.797,
+     134.808,
+     "The forward filter stores these for every day, and the smoother needs them."
+    ]
+   ],
+   "end": 134.808
+  },
+  {
+   "start": 136.108,
+   "sents": [
+    [
+     136.108,
+     138.988,
+     "Now let's build the smoother one piece at a time."
+    ],
+    [
+     139.268,
+     143.385,
+     "Start from what the live filter knew on day t: the filtered estimate."
+    ]
+   ],
+   "end": 143.385
+  },
+  {
+   "start": 144.135,
+   "sents": [
+    [
+     144.135,
+     146.375,
+     "Then add what the future revealed."
+    ],
+    [
+     146.655,
+     151.413,
+     "Take where tomorrow really ended up, with all the data, the smoothed value for tomorrow."
+    ],
+    [
+     151.693,
+     154.829,
+     "Subtract where the filter predicted tomorrow would be."
+    ]
+   ],
+   "end": 154.829
+  },
+  {
+   "start": 155.579,
+   "sents": [
+    [
+     155.579,
+     159.184,
+     "That bracket is a surprise, just like the filter's innovation."
+    ],
+    [
+     159.464,
+     163.667,
+     "If tomorrow turned out lower than predicted, today gets pulled down a bit."
+    ],
+    [
+     163.947,
+     165.589,
+     "If higher, pulled up."
+    ]
+   ],
+   "end": 165.589
+  },
+  {
+   "start": 166.339,
+   "sents": [
+    [
+     166.339,
+     167.79,
+     "But not all of it."
+    ],
+    [
+     168.07,
+     170.609,
+     "Scale it by a number C, the smoother gain."
+    ],
+    [
+     170.889,
+     172.787,
+     "We'll see what sets C next."
+    ]
+   ],
+   "end": 172.787
+  },
+  {
+   "start": 173.537,
+   "sents": [
+    [
+     173.537,
+     175.991,
+     "In the lesson's symbols, it's this line."
+    ],
+    [
+     176.271,
+     178.895,
+     "Same thing, with the labels we just learned."
+    ]
+   ],
+   "end": 178.895
+  },
+  {
+   "start": 180.195,
+   "sents": [
+    [
+     180.195,
+     182.627,
+     "The smoother gain C is a ratio."
+    ],
+    [
+     182.907,
+     186.384,
+     "On top: how unsure the filtered estimate for today was."
+    ],
+    [
+     186.664,
+     189.885,
+     "Underneath: how unsure the prediction for tomorrow was."
+    ]
+   ],
+   "end": 189.885
+  },
+  {
+   "start": 190.635,
+   "sents": [
+    [
+     190.635,
+     192.875,
+     "It's a cousin of the Kalman gain."
+    ],
+    [
+     193.155,
+     198.254,
+     "If today's guess was shaky, C is big, and today defers more to what the future showed."
+    ]
+   ],
+   "end": 198.254
+  },
+  {
+   "start": 199.004,
+   "sents": [
+    [
+     199.004,
+     203.292,
+     "Think of rereading a diary a week later, once you know how the week turned out."
+    ],
+    [
+     203.572,
+     206.089,
+     "C is how much to revise an entry."
+    ],
+    [
+     206.369,
+     209.036,
+     "A shaky entry gets revised a lot."
+    ],
+    [
+     209.316,
+     211.428,
+     "A solid one, hardly at all."
+    ]
+   ],
+   "end": 211.428
+  },
+  {
+   "start": 212.178,
+   "sents": [
+    [
+     212.178,
+     214.589,
+     "Uncertainty gets the same treatment."
+    ],
+    [
+     214.869,
+     220.458,
+     "The smoothed variance is the filtered variance, plus C squared times its own future surprise."
+    ]
+   ],
+   "end": 220.458
+  },
+  {
+   "start": 221.208,
+   "sents": [
+    [
+     221.208,
+     222.915,
+     "And where does it start?"
+    ],
+    [
+     223.195,
+     228.357,
+     "On the very last day there's no future left, so the smoothed answer equals the filtered one."
+    ],
+    [
+     228.637,
+     231.432,
+     "From there you walk backwards, one day at a time."
+    ]
+   ],
+   "end": 231.432
+  },
+  {
+   "start": 232.732,
+   "sents": [
+    [
+     232.732,
+     236.999,
+     "Let's use the exact two hedge-ratio days from the Kalman filter class."
+    ],
+    [
+     237.279,
+     242.868,
+     "After day one, the filter said 1.321, with P of 0.0080."
+    ]
+   ],
+   "end": 242.868
+  },
+  {
+   "start": 243.618,
+   "sents": [
+    [
+     243.618,
+     249.357,
+     "For day two it predicted 1.321 again, with P grown to 0.0089."
+    ],
+    [
+     249.637,
+     257.679,
+     "Day two's reading was 1.30, and the filtered answer came in at 1.311, with P of 0.0047."
+    ]
+   ],
+   "end": 257.679
+  },
+  {
+   "start": 258.429,
+   "sents": [
+    [
+     258.429,
+     262.973,
+     "Day two is the last day, so its smoothed value is just 1.311."
+    ],
+    [
+     263.253,
+     267.797,
+     "Now: will the smoothed day one end up above 1.321, or below it?"
+    ],
+    [
+     268.077,
+     269.699,
+     "Pause and decide."
+    ]
+   ],
+   "end": 269.699,
+   "ask": {
+    "q": "Day 2 came in lower than predicted (1.311 vs 1.321). Will the smoothed Day 1 be above or below 1.321?",
+    "at": 269.699,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 276.449,
+   "sents": [
+    [
+     276.449,
+     277.451,
+     "Below."
+    ],
+    [
+     277.731,
+     283.961,
+     "First the gain: 0.0080 over 0.0089, about 0.899."
+    ]
+   ],
+   "end": 283.961
+  },
+  {
+   "start": 284.711,
+   "sents": [
+    [
+     284.711,
+     291.793,
+     "The surprise from day two is 1.311 minus 1.321, which is minus 0.010."
+    ],
+    [
+     292.073,
+     296.703,
+     "Times 0.899, that's about minus 0.009."
+    ],
+    [
+     296.983,
+     301.74,
+     "So day one drops from 1.321 to about 1.312."
+    ]
+   ],
+   "end": 301.74
+  },
+  {
+   "start": 302.49,
+   "sents": [
+    [
+     302.49,
+     306.223,
+     "Day two came in lower, so hindsight pulls day one down a little."
+    ],
+    [
+     306.503,
+     309.938,
+     "Notice, nobody trading on day one could have known that number."
+    ]
+   ],
+   "end": 309.938
+  },
+  {
+   "start": 311.238,
+   "sents": [
+    [
+     311.238,
+     313.073,
+     "Now the uncertainty."
+    ],
+    [
+     313.353,
+     316.766,
+     "Filtered day one had P of 0.0080."
+    ]
+   ],
+   "end": 316.766
+  },
+  {
+   "start": 317.516,
+   "sents": [
+    [
+     317.516,
+     323.425,
+     "The bracket is 0.0047 minus 0.0089, a negative number."
+    ],
+    [
+     323.705,
+     328.804,
+     "Times 0.899 squared, it takes about 0.0034 off."
+    ],
+    [
+     329.084,
+     332.369,
+     "So P falls to about 0.0046."
+    ]
+   ],
+   "end": 332.369
+  },
+  {
+   "start": 333.119,
+   "sents": [
+    [
+     333.119,
+     334.378,
+     "Why smaller?"
+    ],
+    [
+     334.658,
+     340.226,
+     "The smoothed number also knows day two's reading, which bears on where the ratio was on day one."
+    ],
+    [
+     340.506,
+     344.154,
+     "More information can only sharpen an estimate, never blur it."
+    ]
+   ],
+   "end": 344.154
+  },
+  {
+   "start": 344.904,
+   "sents": [
+    [
+     344.904,
+     348.851,
+     "So the smoothed variance is always at most the filtered variance."
+    ],
+    [
+     349.131,
+     352.139,
+     "The estimate really is better known in hindsight."
+    ],
+    [
+     352.419,
+     354.979,
+     "But both numbers need day two to exist."
+    ]
+   ],
+   "end": 354.979
+  },
+  {
+   "start": 356.279,
+   "sents": [
+    [
+     356.279,
+     360.588,
+     "Here's the lesson's longer example: eight noisy readings, the grey dots."
+    ],
+    [
+     360.868,
+     366.756,
+     "Reading noise R is 0.02, and the drift setting Q is 0.0085."
+    ]
+   ],
+   "end": 366.756
+  },
+  {
+   "start": 367.506,
+   "sents": [
+    [
+     367.506,
+     370.642,
+     "First, the forward filter, run live, day by day."
+    ],
+    [
+     370.922,
+     372.757,
+     "It swings with each reading."
+    ]
+   ],
+   "end": 372.757
+  },
+  {
+   "start": 373.507,
+   "sents": [
+    [
+     373.507,
+     375.939,
+     "Then the backward pass, using all eight."
+    ],
+    [
+     376.219,
+     380.272,
+     "The smoothed line, in green, sits inside the filtered line's swings."
+    ],
+    [
+     380.552,
+     385.437,
+     "Its shaded band, the smoothed uncertainty, is narrower than the filtered one would be."
+    ]
+   ],
+   "end": 385.437
+  },
+  {
+   "start": 386.187,
+   "sents": [
+    [
+     386.187,
+     391.009,
+     "On these numbers, the two lines sit an average of 0.0141 apart."
+    ],
+    [
+     391.289,
+     397.198,
+     "Raise Q, and the filter trusts each reading more and swings harder, so the smoother has more to pull back."
+    ]
+   ],
+   "end": 397.198
+  },
+  {
+   "start": 398.498,
+   "sents": [
+    [
+     398.498,
+     401.591,
+     "Now the single most important warning in this lesson."
+    ],
+    [
+     401.871,
+     407.013,
+     "Could a live trading system, on day t, ever produce the smoothed estimate for day t?"
+    ],
+    [
+     407.293,
+     408.914,
+     "Pause and decide."
+    ]
+   ],
+   "end": 408.914,
+   "ask": {
+    "q": "Could a live system, on day t, ever produce the smoothed estimate x̂(t | T)?",
+    "at": 408.914,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 415.664,
+   "sents": [
+    [
+     415.664,
+     416.901,
+     "No, never."
+    ],
+    [
+     417.181,
+     421.533,
+     "Computing it needs readings from after day t, all the way to the last day."
+    ],
+    [
+     421.813,
+     424.181,
+     "On day t, those don't exist yet."
+    ]
+   ],
+   "end": 424.181
+  },
+  {
+   "start": 424.931,
+   "sents": [
+    [
+     424.931,
+     429.603,
+     "So a backtest built on smoothed values is using the future without saying so."
+    ],
+    [
+     429.883,
+     433.083,
+     "It can look better than anything you could really have traded."
+    ]
+   ],
+   "end": 433.083
+  },
+  {
+   "start": 433.833,
+   "sents": [
+    [
+     433.833,
+     438.441,
+     "It's the same trap the hidden Markov model lesson flags for regime labels."
+    ],
+    [
+     438.721,
+     442.22,
+     "So: smoothed paths are for research notes and post-mortems."
+    ],
+    [
+     442.5,
+     446.191,
+     "Live signals and honest backtests use the filtered estimate."
+    ]
+   ],
+   "end": 446.191
+  },
+  {
+   "start": 447.491,
+   "sents": [
+    [
+     447.491,
+     449.197,
+     "Now the second limit."
+    ],
+    [
+     449.477,
+     454.149,
+     "The update needs to know how much the reading moves when the hidden number moves a little."
+    ],
+    [
+     454.429,
+     457.715,
+     "For a straight line, that's the same everywhere: one slope."
+    ]
+   ],
+   "end": 457.715
+  },
+  {
+   "start": 458.465,
+   "sents": [
+    [
+     458.465,
+     461.942,
+     "For a curve, the slope changes depending on where you are."
+    ],
+    [
+     462.222,
+     464.099,
+     "Gentle here, steep there."
+    ]
+   ],
+   "end": 464.099
+  },
+  {
+   "start": 464.849,
+   "sents": [
+    [
+     464.849,
+     466.812,
+     "Markets are full of curves."
+    ],
+    [
+     467.092,
+     470.889,
+     "An option price is a curved function of hidden volatility."
+    ],
+    [
+     471.169,
+     474.647,
+     "A regime probability is squeezed between nought and one."
+    ]
+   ],
+   "end": 474.647
+  },
+  {
+   "start": 475.397,
+   "sents": [
+    [
+     475.397,
+     479.877,
+     "So we write the model with curves f and h, as in the particle filter lesson."
+    ],
+    [
+     480.157,
+     484.978,
+     "The hidden number moves by f, plus noise, and the reading is h of it, plus noise."
+    ]
+   ],
+   "end": 484.978
+  },
+  {
+   "start": 486.278,
+   "sents": [
+    [
+     486.278,
+     490.331,
+     "The extended Kalman filter, or EKF, has a simple answer."
+    ],
+    [
+     490.611,
+     494.558,
+     "Lay a straight ruler against the curve, right at your current best guess."
+    ]
+   ],
+   "end": 494.558
+  },
+  {
+   "start": 495.308,
+   "sents": [
+    [
+     495.308,
+     497.569,
+     "That ruler is the tangent line."
+    ],
+    [
+     497.849,
+     502.351,
+     "It touches the curve at the guess, here 1.30, with the same slope there."
+    ],
+    [
+     502.631,
+     505.02,
+     "Further away, the curve peels off it."
+    ]
+   ],
+   "end": 505.02
+  },
+  {
+   "start": 505.77,
+   "sents": [
+    [
+     505.77,
+     508.799,
+     "The slope of that ruler has a name: the Jacobian."
+    ],
+    [
+     509.079,
+     512.386,
+     "In one dimension, it's just the ordinary derivative."
+    ],
+    [
+     512.666,
+     515.098,
+     "For x squared, the slope is two x."
+    ],
+    [
+     515.378,
+     518.365,
+     "At 1.30, that's 2.60."
+    ]
+   ],
+   "end": 518.365
+  },
+  {
+   "start": 519.115,
+   "sents": [
+    [
+     519.115,
+     522.187,
+     "Picture a ruler laid on a hiking trail at your feet."
+    ],
+    [
+     522.467,
+     527.053,
+     "The EKF re-lays it at every step, so it's never wildly wrong for long."
+    ],
+    [
+     527.333,
+     529.616,
+     "But it can misjudge a sharp bend."
+    ]
+   ],
+   "end": 529.616
+  },
+  {
+   "start": 530.916,
+   "sents": [
+    [
+     530.916,
+     537.721,
+     "With two slopes in hand, F for the curve f and H for the curve h, the EKF runs the plain Kalman equations."
+    ]
+   ],
+   "end": 537.721
+  },
+  {
+   "start": 538.471,
+   "sents": [
+    [
+     538.471,
+     539.41,
+     "Predict."
+    ],
+    [
+     539.69,
+     542.101,
+     "The mean goes through the true curve f."
+    ],
+    [
+     542.381,
+     544.045,
+     "No approximation."
+    ],
+    [
+     544.325,
+     549.445,
+     "The uncertainty P is carried forward using the slope, F squared times P, plus Q."
+    ]
+   ],
+   "end": 549.445
+  },
+  {
+   "start": 550.195,
+   "sents": [
+    [
+     550.195,
+     551.197,
+     "Update."
+    ],
+    [
+     551.477,
+     554.101,
+     "The surprise uses the true curve h."
+    ],
+    [
+     554.381,
+     559.032,
+     "The gain and the new P use the slope H, exactly as the plain filter did."
+    ]
+   ],
+   "end": 559.032
+  },
+  {
+   "start": 559.782,
+   "sents": [
+    [
+     559.782,
+     561.723,
+     "So here's the whole story."
+    ],
+    [
+     562.003,
+     564.67,
+     "The mean is exact: it walks the true curve."
+    ],
+    [
+     564.95,
+     569.451,
+     "The uncertainty is approximate: it's carried as if the curve were its ruler."
+    ]
+   ],
+   "end": 569.451
+  },
+  {
+   "start": 570.201,
+   "sents": [
+    [
+     570.201,
+     574.041,
+     "That mismatch is the root of nearly every EKF failure."
+    ],
+    [
+     574.321,
+     579.911,
+     "On a sharp bend, the EKF can grow overconfident: its P too small, with no warning."
+    ]
+   ],
+   "end": 579.911
+  },
+  {
+   "start": 581.211,
+   "sents": [
+    [
+     581.211,
+     585.115,
+     "Let's run one EKF update on the lesson's toy example."
+    ],
+    [
+     585.395,
+     587.827,
+     "The reading is x squared, plus noise."
+    ],
+    [
+     588.107,
+     591.883,
+     "It's chosen for easy arithmetic, not as a real trading link."
+    ]
+   ],
+   "end": 591.883
+  },
+  {
+   "start": 592.633,
+   "sents": [
+    [
+     592.633,
+     597.369,
+     "The predicted reading is 1.30 squared, which is 1.69."
+    ],
+    [
+     597.649,
+     603.515,
+     "So the surprise is 1.75 minus 1.69, which is 0.06."
+    ]
+   ],
+   "end": 603.515
+  },
+  {
+   "start": 604.265,
+   "sents": [
+    [
+     604.265,
+     606.74,
+     "The slope H is 2.60."
+    ],
+    [
+     607.02,
+     615.084,
+     "The total uncertainty is 2.60 squared times 0.01, plus 0.02: that's 0.0876."
+    ]
+   ],
+   "end": 615.084
+  },
+  {
+   "start": 615.834,
+   "sents": [
+    [
+     615.834,
+     621.679,
+     "So the gain is 0.01 times 2.60, over 0.0876."
+    ],
+    [
+     621.959,
+     624.349,
+     "That's about 0.297."
+    ]
+   ],
+   "end": 624.349
+  },
+  {
+   "start": 625.099,
+   "sents": [
+    [
+     625.099,
+     632.949,
+     "The new estimate is 1.30 plus 0.297 times 0.06, about 1.3178."
+    ],
+    [
+     633.229,
+     636.472,
+     "And P shrinks to about 0.00228."
+    ]
+   ],
+   "end": 636.472
+  },
+  {
+   "start": 637.772,
+   "sents": [
+    [
+     637.772,
+     641.889,
+     "The unscented Kalman filter, or UKF, throws the ruler away."
+    ],
+    [
+     642.169,
+     644.409,
+     "Instead, it sends out a few scouts."
+    ]
+   ],
+   "end": 644.409
+  },
+  {
+   "start": 645.159,
+   "sents": [
+    [
+     645.159,
+     647.421,
+     "One scout stands at your best guess."
+    ],
+    [
+     647.701,
+     650.431,
+     "One a bit to the right, one a bit to the left."
+    ],
+    [
+     650.711,
+     652.674,
+     "These are called sigma points."
+    ]
+   ],
+   "end": 652.674
+  },
+  {
+   "start": 653.424,
+   "sents": [
+    [
+     653.424,
+     657.328,
+     "Each scout walks the real curve, with no ruler and no derivative."
+    ],
+    [
+     657.608,
+     659.763,
+     "Then you average where they landed."
+    ]
+   ],
+   "end": 659.763
+  },
+  {
+   "start": 660.513,
+   "sents": [
+    [
+     660.513,
+     663.009,
+     "How far out do the side scouts stand?"
+    ],
+    [
+     663.289,
+     667.385,
+     "The guess, plus or minus the square root of L plus lambda, times P."
+    ]
+   ],
+   "end": 667.385
+  },
+  {
+   "start": 668.135,
+   "sents": [
+    [
+     668.135,
+     673.02,
+     "L is the number of hidden values, here one, so there are two L plus one scouts: three."
+    ],
+    [
+     673.3,
+     675.433,
+     "Lambda sets how far they spread."
+    ],
+    [
+     675.713,
+     678.743,
+     "It's a constant you choose, not one the maths gives you."
+    ]
+   ],
+   "end": 678.743
+  },
+  {
+   "start": 680.043,
+   "sents": [
+    [
+     680.043,
+     682.069,
+     "Same numbers as before."
+    ],
+    [
+     682.349,
+     684.803,
+     "The lesson picks lambda equal to 2."
+    ],
+    [
+     685.083,
+     690.992,
+     "So the spread is the square root of 3 times 0.01, which is 0.1732."
+    ]
+   ],
+   "end": 690.992
+  },
+  {
+   "start": 691.742,
+   "sents": [
+    [
+     691.742,
+     695.326,
+     "The weights: two thirds on the middle scout, one sixth on each side."
+    ],
+    [
+     695.606,
+     697.185,
+     "They add up to one."
+    ]
+   ],
+   "end": 697.185
+  },
+  {
+   "start": 697.935,
+   "sents": [
+    [
+     697.935,
+     700.516,
+     "Each scout walks the true curve, x squared."
+    ],
+    [
+     700.796,
+     707.089,
+     "They land at 1.6900, 2.1703 and 1.2697."
+    ]
+   ],
+   "end": 707.089
+  },
+  {
+   "start": 707.839,
+   "sents": [
+    [
+     707.839,
+     711.445,
+     "The EKF predicted a reading of 1.69."
+    ],
+    [
+     711.725,
+     715.181,
+     "Will the scouts' weighted average be higher, lower, or the same?"
+    ],
+    [
+     715.461,
+     717.082,
+     "Pause and decide."
+    ]
+   ],
+   "end": 717.082,
+   "ask": {
+    "q": "EKF's predicted reading was 1.69. Will the UKF's weighted average of the three landings be higher, lower, or the same?",
+    "at": 717.082,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 723.832,
+   "sents": [
+    [
+     723.832,
+     726.093,
+     "Higher: 1.700."
+    ],
+    [
+     726.373,
+     731.323,
+     "The curve bends upwards, so the two outer scouts rise more than they would on a straight line."
+    ],
+    [
+     731.603,
+     735.635,
+     "Averaging the curve's outputs gives more than the curve at the average input."
+    ]
+   ],
+   "end": 735.635
+  },
+  {
+   "start": 736.385,
+   "sents": [
+    [
+     736.385,
+     738.838,
+     "That's called Jensen's inequality."
+    ],
+    [
+     739.118,
+     742.83,
+     "Here the gap, 0.01, is exactly the variance P."
+    ],
+    [
+     743.11,
+     747.931,
+     "The EKF's ruler only knows the slope at one point, so it can't see this at all."
+    ]
+   ],
+   "end": 747.931
+  },
+  {
+   "start": 749.231,
+   "sents": [
+    [
+     749.231,
+     753.349,
+     "Now the UKF builds the gain from the scouts, not from a slope."
+    ],
+    [
+     753.629,
+     756.381,
+     "First, how spread out the predicted reading is."
+    ],
+    [
+     756.661,
+     759.733,
+     "The scouts' spread gives 0.0678."
+    ],
+    [
+     760.013,
+     764.578,
+     "Add the reading noise, 0.02, and that's 0.0878."
+    ]
+   ],
+   "end": 764.578
+  },
+  {
+   "start": 765.328,
+   "sents": [
+    [
+     765.328,
+     769.509,
+     "Second, how the hidden value and the reading move together, across the scouts."
+    ],
+    [
+     769.789,
+     772.2,
+     "That's 0.0260."
+    ],
+    [
+     772.48,
+     778.325,
+     "It stands in for the EKF's P times H, and for x squared it comes out exactly equal to it."
+    ]
+   ],
+   "end": 778.325
+  },
+  {
+   "start": 779.075,
+   "sents": [
+    [
+     779.075,
+     783.235,
+     "The gain is the second over the first: about 0.296."
+    ],
+    [
+     783.515,
+     793.158,
+     "The new estimate is 1.30 plus 0.296 times 1.75 minus 1.700, about 1.3148."
+    ]
+   ],
+   "end": 793.158
+  },
+  {
+   "start": 793.908,
+   "sents": [
+    [
+     793.908,
+     800.969,
+     "Side by side: the EKF says 1.3178, the UKF says 1.3148."
+    ],
+    [
+     801.249,
+     805.644,
+     "About 0.003 apart, with almost the same new uncertainty."
+    ]
+   ],
+   "end": 805.644
+  },
+  {
+   "start": 806.394,
+   "sents": [
+    [
+     806.394,
+     810.383,
+     "They nearly agree, because the bend is mild across such a narrow band."
+    ],
+    [
+     810.663,
+     814.162,
+     "Over a range that small, the ruler is still a fair stand-in."
+    ]
+   ],
+   "end": 814.162
+  },
+  {
+   "start": 815.462,
+   "sents": [
+    [
+     815.462,
+     817.894,
+     "Now the lesson's predict-first question."
+    ],
+    [
+     818.174,
+     822.995,
+     "Same example, but the prediction is ten times less sure: P of 0.10."
+    ],
+    [
+     823.275,
+     825.857,
+     "How far apart will the two answers land?"
+    ],
+    [
+     826.137,
+     827.758,
+     "Pause and decide."
+    ]
+   ],
+   "end": 827.758,
+   "ask": {
+    "q": "Same example but P = 0.10 (ten times less sure). How far apart are the EKF and UKF estimates now?",
+    "at": 827.758,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 834.508,
+   "sents": [
+    [
+     834.508,
+     838.476,
+     "About 0.037, more than ten times the old gap."
+    ],
+    [
+     838.756,
+     844.836,
+     "The EKF lands at 1.3224, the UKF at 1.2855."
+    ]
+   ],
+   "end": 844.836
+  },
+  {
+   "start": 845.586,
+   "sents": [
+    [
+     845.586,
+     846.717,
+     "Look why."
+    ],
+    [
+     846.997,
+     852.671,
+     "With a wider band, the side scouts stand far out on the curve, well above the ruler on both sides."
+    ],
+    [
+     852.951,
+     856.258,
+     "Their average reading rises to 1.79."
+    ]
+   ],
+   "end": 856.258
+  },
+  {
+   "start": 857.008,
+   "sents": [
+    [
+     857.008,
+     862.341,
+     "That's above the actual reading of 1.75, so the UKF revises down."
+    ],
+    [
+     862.621,
+     867.272,
+     "The EKF's ruler still expects 1.69, so it revises up."
+    ],
+    [
+     867.552,
+     870.539,
+     "They now disagree on direction, not just size."
+    ]
+   ],
+   "end": 870.539
+  },
+  {
+   "start": 871.289,
+   "sents": [
+    [
+     871.289,
+     876.067,
+     "Push P to 0.25 and the gap reaches about 0.09."
+    ],
+    [
+     876.347,
+     881.681,
+     "Stronger curves, or wider uncertainty, push the scouts into territory the ruler gets wrong."
+    ]
+   ],
+   "end": 881.681
+  },
+  {
+   "start": 882.981,
+   "sents": [
+    [
+     882.981,
+     884.538,
+     "So which do you reach for?"
+    ],
+    [
+     884.818,
+     891.111,
+     "The EKF is cheap, one slope per step, and has been the default since the 1960s."
+    ],
+    [
+     891.391,
+     894.314,
+     "It even flew in the Apollo guidance computer."
+    ]
+   ],
+   "end": 894.314
+  },
+  {
+   "start": 895.064,
+   "sents": [
+    [
+     895.064,
+     900.013,
+     "The UKF came from Julier and Uhlmann in 1997."
+    ],
+    [
+     900.293,
+     904.624,
+     "It's preferred when the curve bends hard, or the slope is awkward to work out."
+    ],
+    [
+     904.904,
+     908.936,
+     "The cost: three runs of the true function per step, and choosing lambda."
+    ]
+   ],
+   "end": 908.936
+  },
+  {
+   "start": 909.686,
+   "sents": [
+    [
+     909.686,
+     911.563,
+     "Here's one to reason out."
+    ],
+    [
+     911.843,
+     915.15,
+     "Suppose the link turns out to be a straight line after all."
+    ],
+    [
+     915.43,
+     918.523,
+     "What do the EKF and the UKF become?"
+    ],
+    [
+     918.803,
+     920.425,
+     "Pause and decide."
+    ]
+   ],
+   "end": 920.425,
+   "ask": {
+    "q": "If the observation link is really a straight line, what do the EKF and the UKF reduce to?",
+    "at": 920.425,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 927.175,
+   "sents": [
+    [
+     927.175,
+     930.161,
+     "Both become the plain Kalman filter, exactly."
+    ],
+    [
+     930.441,
+     936.073,
+     "A straight line's ruler is the line itself, and scouts on a straight line average to the plain answer."
+    ],
+    [
+     936.353,
+     938.529,
+     "They'd just cost more for no gain."
+    ]
+   ],
+   "end": 938.529
+  },
+  {
+   "start": 939.829,
+   "sents": [
+    [
+     939.829,
+     941.792,
+     "How did this reach markets?"
+    ],
+    [
+     942.072,
+     946.744,
+     "The smoother is from Rauch, Tung and Striebel, in 1965."
+    ],
+    [
+     947.024,
+     948.795,
+     "That's the R T S."
+    ]
+   ],
+   "end": 948.795
+  },
+  {
+   "start": 949.545,
+   "sents": [
+    [
+     949.545,
+     960.958,
+     "From the 1990s, people fitting yield-curve models to bond and swap yields used Kalman-type filters as the engine, with the EKF and UKF for the curved pricing equations."
+    ],
+    [
+     961.238,
+     968.939,
+     "A 2014 paper by Christoffersen, Dorion, Jacobs and Karoui compared the two directly on swap-rate data."
+    ]
+   ],
+   "end": 968.939
+  },
+  {
+   "start": 969.689,
+   "sents": [
+    [
+     969.689,
+     976.58,
+     "On a desk today, the EKF or UKF pulls hidden factors out of yield curves and volatility surfaces."
+    ],
+    [
+     976.86,
+     980.444,
+     "The smoother rebuilds the history of those factors for research."
+    ],
+    [
+     980.724,
+     982.516,
+     "Never for a live signal."
+    ]
+   ],
+   "end": 982.516
+  },
+  {
+   "start": 983.266,
+   "sents": [
+    [
+     983.266,
+     988.535,
+     "And when the hidden state is wildly non-bell-shaped, the work passes on to the particle filter."
+    ]
+   ],
+   "end": 988.535
+  },
+  {
+   "start": 989.835,
+   "sents": [
+    [
+     989.835,
+     991.393,
+     "Now the pitfalls."
+    ],
+    [
+     991.673,
+     996.665,
+     "Number one, again: treating a smoothed estimate as something a live system could have known."
+    ]
+   ],
+   "end": 996.665
+  },
+  {
+   "start": 997.415,
+   "sents": [
+    [
+     997.415,
+     999.463,
+     "Two: EKF divergence."
+    ],
+    [
+     999.743,
+     1005.823,
+     "On a sharp curve or a wide band, the estimate can drift while its reported uncertainty shrinks anyway."
+    ],
+    [
+     1006.103,
+     1010.817,
+     "Check from outside, by watching whether the surprises behave as the model expects."
+    ]
+   ],
+   "end": 1010.817
+  },
+  {
+   "start": 1011.567,
+   "sents": [
+    [
+     1011.567,
+     1013.957,
+     "Three: unscented doesn't mean exact."
+    ],
+    [
+     1014.237,
+     1019.442,
+     "Rebuilding a mean and variance from a few points is still an approximation for a real curve."
+    ],
+    [
+     1019.722,
+     1022.325,
+     "Usually a better one, not a perfect one."
+    ]
+   ],
+   "end": 1022.325
+  },
+  {
+   "start": 1023.075,
+   "sents": [
+    [
+     1023.075,
+     1025.827,
+     "Four: lambda is a knob, just like Q and R."
+    ],
+    [
+     1026.107,
+     1028.923,
+     "Don't grid-search it until the backtest looks good."
+    ]
+   ],
+   "end": 1028.923
+  },
+  {
+   "start": 1029.673,
+   "sents": [
+    [
+     1029.673,
+     1034.537,
+     "Five: reaching for EKF or UKF when the problem is actually linear."
+    ],
+    [
+     1034.817,
+     1037.675,
+     "Make sure the curve is real and matters first."
+    ]
+   ],
+   "end": 1037.675
+  },
+  {
+   "start": 1038.975,
+   "sents": [
+    [
+     1038.975,
+     1041.599,
+     "Let's practise on an illustrative review."
+    ],
+    [
+     1041.879,
+     1046.125,
+     "A colleague shows you a pairs strategy built on a Kalman-tracked hedge ratio."
+    ],
+    [
+     1046.405,
+     1049.413,
+     "The backtest is very smooth, with few losing weeks."
+    ]
+   ],
+   "end": 1049.413
+  },
+  {
+   "start": 1050.163,
+   "sents": [
+    [
+     1050.163,
+     1055.261,
+     "In the code, each day's hedge ratio comes from a smoother run once over all five years."
+    ],
+    [
+     1055.541,
+     1061.024,
+     "Approve it, rerun it with the filtered ratio, swap in an unscented filter, or halve the returns?"
+    ],
+    [
+     1061.304,
+     1062.925,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1062.925,
+   "ask": {
+    "q": "Hedge ratios from a smoother run over the full sample. Approve, rerun with filtered ratios, swap in a UKF, or halve the returns?",
+    "at": 1062.925,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 1069.675,
+   "sents": [
+    [
+     1069.675,
+     1074.646,
+     "Rerun it with the filtered ratio, the number a live system would really have had each day."
+    ],
+    [
+     1074.926,
+     1076.697,
+     "Then judge it on that."
+    ],
+    [
+     1076.977,
+     1080.838,
+     "The gap between the two runs measures how much came from hindsight."
+    ]
+   ],
+   "end": 1080.838
+  },
+  {
+   "start": 1081.588,
+   "sents": [
+    [
+     1081.588,
+     1083.529,
+     "Approving it trusts lookahead."
+    ],
+    [
+     1083.809,
+     1089.292,
+     "A UKF answers a different question: it handles curves, but the problem here is hindsight."
+    ],
+    [
+     1089.572,
+     1093.497,
+     "And halving the returns admits the problem but only guesses its size."
+    ]
+   ],
+   "end": 1093.497
+  },
+  {
+   "start": 1094.797,
+   "sents": [
+    [
+     1094.797,
+     1096.995,
+     "What have this desk's tests found?"
+    ],
+    [
+     1097.275,
+     1101.136,
+     "The smoother, EKF and UKF aren't built or tested here."
+    ],
+    [
+     1101.416,
+     1103.784,
+     "A search of the code today agrees."
+    ]
+   ],
+   "end": 1103.784
+  },
+  {
+   "start": 1104.534,
+   "sents": [
+    [
+     1104.534,
+     1108.566,
+     "The lesson also says the plain filter suffices for a hedge ratio."
+    ],
+    [
+     1108.846,
+     1114.329,
+     "A desk test has since checked that, with a plain Kalman filter among several ways of sizing a hedge."
+    ]
+   ],
+   "end": 1114.329
+  },
+  {
+   "start": 1115.079,
+   "sents": [
+    [
+     1115.079,
+     1117.788,
+     "It ran forward only, with no hindsight."
+    ],
+    [
+     1118.068,
+     1126.281,
+     "Against the desk's sixty-day ratio, the Kalman ratio added nothing reliable: about a fifth of a point less variance removed, within noise."
+    ]
+   ],
+   "end": 1126.281
+  },
+  {
+   "start": 1127.031,
+   "sents": [
+    [
+     1127.031,
+     1132.919,
+     "The one method that held up, by a small margin, was a recency-weighted regression, EWMA."
+    ],
+    [
+     1133.199,
+     1136.421,
+     "That's variance removed, not profit, with no costs."
+    ]
+   ],
+   "end": 1136.421
+  },
+  {
+   "start": 1137.171,
+   "sents": [
+    [
+     1137.171,
+     1144.488,
+     "So: no nonlinear extension is needed for a hedge ratio, but the plain filter wasn't shown to beat a sixty-day ratio either."
+    ],
+    [
+     1144.768,
+     1147.051,
+     "Nothing here is a claim of edge."
+    ]
+   ],
+   "end": 1147.051
+  },
+  {
+   "start": 1148.351,
+   "sents": [
+    [
+     1148.351,
+     1149.567,
+     "Let's recap."
+    ],
+    [
+     1149.847,
+     1153.26,
+     "The smoother is one backward pass over the whole dataset."
+    ],
+    [
+     1153.54,
+     1159.151,
+     "It sharpens every past estimate, but only after the fact, so it's for research, never a live signal."
+    ]
+   ],
+   "end": 1159.151
+  },
+  {
+   "start": 1159.901,
+   "sents": [
+    [
+     1159.901,
+     1163.421,
+     "The EKF lays a ruler, the slope, at the current guess."
+    ],
+    [
+     1163.701,
+     1166.346,
+     "Mean exact, uncertainty approximate."
+    ],
+    [
+     1166.626,
+     1170.189,
+     "Cheap, but it can grow quietly overconfident on a sharp bend."
+    ]
+   ],
+   "end": 1170.189
+  },
+  {
+   "start": 1170.939,
+   "sents": [
+    [
+     1170.939,
+     1175.269,
+     "The UKF sends three scouts along the real curve and averages them."
+    ],
+    [
+     1175.549,
+     1179.155,
+     "No slope needed, usually more accurate on strong curves."
+    ],
+    [
+     1179.435,
+     1184.299,
+     "On the lesson's mild example, the two landed about 0.003 apart."
+    ]
+   ],
+   "end": 1184.299
+  },
+  {
+   "start": 1185.049,
+   "sents": [
+    [
+     1185.049,
+     1190.574,
+     "The full lesson has the live calculator, the eight-step chart with its slider, and the practice rounds."
+    ],
+    [
+     1190.854,
+     1192.283,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1192.283
+  }
+ ]
+}
