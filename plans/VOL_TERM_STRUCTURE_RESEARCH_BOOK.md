@@ -1477,3 +1477,30 @@ spread; separately for touches within 5 minutes of a scheduled release.
 survives only at b 0.10σ → picks move to the wider bracket. (c) It disappears → the tight-stop result was a fill
 artefact; record that and look at wider brackets with a different target.
 **Type:** tool check on fills, then market finding. Cost: about 30-60 minutes.
+
+### E3 outcome: bid/ask fill check (2026-12-01, owner go). Tool check on fills, review blocks only
+
+Script `scripts/vol-term-structure/e3_fill_check.py`, file `tables/e3_fill_check_<I>.json`. Bid/ask read only before
+2025-04-01 UTC. The mid-price column reproduces E2 exactly (same trades). Quotes are OANDA CFD quotes (median spread
+EURUSD 1.4 pips, gold $0.29, NQ 1.7 points). Mean R per trade [95% low], expected vol top fifth, 4 h exit.
+
+| | mid (E2) | bid/ask, no slip | +0.5 spread | +1 spread | risk in spreads |
+|---|---|---|---|---|---|
+| EURUSD b0.05 line (EC 4 h) | +0.36 [+0.10] | −0.32 | −0.60 | −0.88 | 3 |
+| EURUSD b0.10 3R (EC 4 h) | +0.23 [+0.06] | −0.08 | −0.21 | −0.34 | 6 |
+| GOLD b0.05 line (EC 1 h) | +0.40 [+0.12] | −0.22 | −0.39 | −0.56 | 5 |
+| GOLD b0.05 2R (EC 1 h) | +0.29 [+0.13] | −0.34 | −0.49 | −0.64 | 5 |
+| NQ b0.05 line (EC 1 h) | +0.66 [+0.40] | +0.18 [−0.06] | +0.09 | +0.01 | 10 |
+| **NQ b0.10 3R (EC 1 h)** | +0.34 [+0.15] | **+0.23 [+0.06]** | **+0.19 [+0.02]** | +0.15 [−0.03] | 21 |
+| NQ b0.10 2R (EC 1 h) | +0.27 [+0.13] | +0.16 [+0.02] | +0.12 | +0.08 | 21 |
+
+- **The tight-bracket edge was mostly a fill artefact.** With real quotes a stop order triggers on the ask (buys) or the
+  bid (sells), so the bracket is effectively one spread narrower and the stop one spread closer: at 3-10 spreads of risk
+  that eats the edge. EURUSD and gold turn negative in every design; it is not spread blow-outs (spread at fill is
+  1.0-1.2× normal; 90th percentile 1.3-1.9×) but the risk being only a few spreads wide.
+- **NQ at b 0.10σ survives** (risk ≈ 21 spreads): +0.23R with no extra slippage, +0.19 at half a spread, +0.15 (low
+  −0.03) at a full spread. Touches within 5 minutes of a release are worse everywhere.
+- Outcome (b)/(c) of the brief: EURUSD / gold → artefact at these sizes; NQ → survives only at the wider bracket and
+  modest slippage.
+- These are CFD spreads. Futures spreads are several times tighter (NQ 0.25 points vs 1.7; GC $0.10 vs $0.29), so the
+  same check on futures with tick costs is a fair next test, as is a bid/ask sweep of wider brackets (0.15-0.5σ).
