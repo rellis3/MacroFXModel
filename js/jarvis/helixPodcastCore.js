@@ -728,13 +728,13 @@ export async function polishScript(segs, gate, pack, { callModel, parseJson = nu
  * The script: { segments, chapters, factPack, gate, model }. useModel false (or no callModel) gives the template. A model call that THROWS goes straight to the template
  * (no retry: the paid-API rule); a reply that fails the gate is retried ONCE with the violations listed, then the template. At most two calls, ever.
  */
-export async function scriptFor(pack, { callModel = null, parseJson = null, useModel = true, label = null, polish = true } = {}) {
+export async function scriptFor(pack, { callModel = null, parseJson = null, useModel = true, label = null, polish = true, polishModel = null } = {}) {
   const template = () => { const segs = templateDialogue(pack); return { segs, gate: factGate(segs, pack) }; };
   const done0 = (segs, gate, model) => ({ segments: segs, chapters: chaptersOf(segs), factPack: pack, gate, model });
   // a gate-passing MODEL script gets the conversation pass (one more call); the template and a thrown model call do not
   const done = async (segs, gate, model) => {
     if (!polish || !model?.used || !gate?.ok || typeof callModel !== 'function') return done0(segs, gate, model);
-    const p = await polishScript(segs, gate, pack, { callModel, parseJson });
+    const p = await polishScript(segs, gate, pack, { callModel: polishModel ?? callModel, parseJson });
     return done0(p.segs, p.gate, { ...model, polished: p.polished });
   };
   if (!useModel || typeof callModel !== 'function') { const t = template(); return done(t.segs, t.gate, { used: false, tries: 0, fallback: 'template', reason: useModel ? 'no model available' : 'template asked for' }); }

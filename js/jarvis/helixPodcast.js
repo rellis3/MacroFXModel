@@ -23,6 +23,7 @@ import { pushOk } from './helixBroadcast.js';
 import { prepareWeekly, forwardItems, cleanForward, historyWanted, R2_FORWARD, RECORD_KEY } from './helixPodcastLookback.js';
 import { SEED_FORWARD } from './helixPodcastSeed.js';
 
+export const POLISH_DAY_CAP = 40;             // the conversation pass: one cheap call per chapter (about 9 for a weekly), counted apart from the script calls
 export const MODEL_DAY_CAP = 6;               // model calls a London day across every kind (a daily, a weekly, two flashes, each with its one retry)
 export const SCRIPT_TTL_MS = 3 * 3600e3;
 export const EDGE_HOST = 'en-US-AndrewMultilingualNeural', EDGE_ANALYST = 'en-US-AvaMultilingualNeural';   // 2026-12-02 owner picked these by ear over Ryan + Libby (more natural). They fail now and then, so each line is tried 3 times, then the fallback below
@@ -70,7 +71,7 @@ export async function mount(app, deps) {
   const auth = (req, res, next) => (podAuthOk(req.get('X-Auth-Token')) ? next() : ownerOnly(req, res, next));
   const day = () => (londonDate ? londonDate(Date.now()) : new Date().toISOString().slice(0, 10));
   const scripts = new Map();                     // `${kind}|${day}|${releaseKey}|${useModel}` -> { at, out }; at most 8
-  let calls = { date: null, n: 0 };
+  let calls = { date: null, n: 0 }, polishCalls = { date: null, n: 0 };
   const building = new Map();
 
   async function build(kind, useModel, release) {
@@ -98,7 +99,9 @@ export async function mount(app, deps) {
     const allowed = useModel && typeof deps.callModel === 'function' && calls.n + 2 <= MODEL_DAY_CAP;
     // every call is counted BEFORE it is sent (a failed call can still bill)
     const callModel = allowed ? async args => { calls.n++; return deps.callModel(args); } : null;
-    const out = await scriptFor(pack, { callModel, parseJson: deps.parseModelJson, useModel: allowed });
+    if (polishCalls.date !== d) polishCalls = { date: d, n: 0 };
+    const polishModel = allowed ? async args => { if (polishCalls.n >= POLISH_DAY_CAP) throw new Error(`the conversation pass budget for today (${POLISH_DAY_CAP} calls) is used`); polishCalls.n++; return deps.callModel(args); } : null;
+    const out = await scriptFor(pack, { callModel, parseJson: deps.parseModelJson, useModel: allowed, polishModel });
     if (useModel && !allowed) out.model.reason = calls.n + 2 > MODEL_DAY_CAP ? `the podcast's model budget for today (${MODEL_DAY_CAP} calls) is used` : out.model.reason;
     out.words = wordCount(out.segments);
     if (kind === 'weekly') {

@@ -188,23 +188,42 @@ test('conversation pass: a clean rewrite is used (second call), sign-off kept, r
   assert.equal(out.model.polished.used, true); assert.ok(out.gate.ok);
   assert.equal(out.segments[2].text, 'Yeah, and inflation expectations rose 3 basis points.'); assert.equal(out.segments.at(-2).chapter, 'Sign-off');
 });
-test('conversation pass: a dropped number, a banned word, a changed chapter, a bad length or a thrown call keep the original', async () => {
+test('conversation pass: a dropped number, a banned word, a bad length or a thrown call keep the original (the reason is kept per chapter)', async () => {
   const p = pack();
   const base = await scriptFor(p, { callModel: async () => ({ text: good(p) }), polish: false });
   const seg = (sp, t, ch = 'The story') => ({ chapter: ch, speaker: sp, text: t });
   const run = async reply => polishScript(base.segments, base.gate, p, { callModel: async () => { if (reply instanceof Error) throw reply; return { text: JSON.stringify({ segments: reply }) }; } });
+  const why = r => r.polished.chapters[0].why;
   let r = await run([seg('HOST', 'Oil fell quite a bit.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.')]);
-  assert.equal(r.polished.used, false); assert.match(r.polished.why, /numbers dropped: 1\.9/); assert.equal(r.segs, base.segments);
+  assert.equal(r.polished.used, false); assert.match(why(r), /numbers dropped: 1\.9/); assert.equal(r.segs, base.segments);
   r = await run([seg('HOST', 'Oil fell 1.9 percent, so you should watch it.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.')]);
-  assert.equal(r.polished.why, 'fact gate');
+  assert.equal(why(r), 'fact gate');
   r = await run([seg('HOST', 'Oil fell 1.9 percent.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.', 'The idea')]);
-  assert.equal(r.polished.why, 'chapters changed');
-  r = await run([seg('HOST', 'Oil fell 1.9 percent, and that is a move people noticed all across the desk this week, plainly.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.')]);
-  assert.match(r.polished.why, /^length/);
+  assert.equal(r.polished.used, true); assert.ok(r.segs.filter(s => s.chapter !== 'Sign-off').every(s => s.chapter === 'The story'), 'the chapter title is the original one, whatever the reply says');
+  r = await run([seg('HOST', 'Oil fell 1.9 percent, and that is a move people noticed all across the desk this week, plainly and clearly.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.')]);
+  assert.match(why(r), /^length/);
   r = await run(new Error('DeepSeek 502'));
   assert.match(r.polished.why, /model failed: DeepSeek 502/); assert.equal(r.segs, base.segments);
   assert.equal(polishCheck(base.segments, base.segments, p).ok, true);
   assert.ok(!polishPrompt(base.segments, p).prompt.includes('Sign-off'));
+});
+test('conversation pass: chapter by chapter, a failing chapter keeps its lines, the others keep their rewrite; a thrown call stops the rest', async () => {
+  const p = pack();
+  const s = (ch, sp, t) => ({ chapter: ch, speaker: sp, text: t });
+  const orig = [s('The story', 'HOST', 'Oil fell 1.9 percent.'), s('The story', 'ANALYST', 'And inflation expectations rose 3 basis points.'),
+    s('The idea', 'HOST', 'Oil fell 1.9 percent again.'), s('The idea', 'ANALYST', 'And inflation expectations rose 3 basis points again.'),
+    s('What would change the picture', 'HOST', 'Oil fell 1.9 percent once more.'), s('What would change the picture', 'ANALYST', 'And expectations rose 3 basis points.')];
+  const gate0 = factGate(orig, p); assert.ok(gate0.ok);
+  const replies = [
+    [s('', 'HOST', "Oil's down 1.9 percent."), s('', 'ANALYST', 'Yeah, and inflation expectations rose 3 basis points.')],
+    [s('', 'HOST', 'Oil fell a lot again.'), s('', 'ANALYST', 'And inflation expectations rose 3 basis points again.')],   // drops 1.9: kept as written
+  ];
+  let n = 0;
+  const r = await polishScript(orig, gate0, p, { callModel: async () => { const i = n++; if (i === 2) throw new Error('DeepSeek 502'); return { text: JSON.stringify({ segments: replies[i] }) }; } });
+  assert.equal(n, 3); assert.equal(r.polished.used, true); assert.equal(r.polished.chaptersRewritten, 1);
+  assert.deepEqual(r.polished.chapters.map(c => c.used), [true, false, false]); assert.match(r.polished.chapters[2].why, /model failed/);
+  assert.equal(r.segs[0].text, "Oil's down 1.9 percent."); assert.equal(r.segs[2].text, 'Oil fell 1.9 percent again.'); assert.equal(r.segs[4].text, 'Oil fell 1.9 percent once more.');
+  assert.ok(r.gate.ok);
 });
 test('conversation pass: the template (model not used) is never sent for a rewrite', async () => {
   const p = pack(); let n = 0;
