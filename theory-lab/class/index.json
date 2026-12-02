@@ -199,7 +199,7 @@
   {
    "slug": "corporate-actions-series-continuity",
    "title": "Splits, dividends and futures rolls, from scratch",
-   "minutes": 16,
+   "minutes": 20,
    "blurb": "Why a stock can 'crash' 50% without anyone losing a cent, how the Panama and ratio methods splice futures rolls, and what each one keeps true.",
    "lesson": "lessons/corporate-actions-series-continuity.html"
   },
@@ -234,7 +234,7 @@
   {
    "slug": "data-pipeline-raw-to-trading-ready",
    "title": "From raw feed to trading-ready data, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "The six stages a raw price feed passes through before you can trust a backtest on it, why you capture first and correct later, and why one-minute bars are the weaker default. No maths background needed.",
    "lesson": "lessons/data-pipeline-raw-to-trading-ready.html"
   },

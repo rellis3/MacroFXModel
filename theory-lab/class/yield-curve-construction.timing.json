@@ -1,0 +1,1852 @@
+{
+ "slug": "yield-curve-construction",
+ "hash": "4bd8c420",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1125.483,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.592,
+     "In the bond pricing class, we used one yield to discount every payment a bond makes."
+    ],
+    [
+     7.872,
+     12.608,
+     "One rate for the coupon next year, and the same rate for the payment in five years."
+    ]
+   ],
+   "end": 12.608
+  },
+  {
+   "start": 13.358,
+   "sents": [
+    [
+     13.358,
+     16.643,
+     "That's a handy shortcut for pricing one bond on its own."
+    ],
+    [
+     16.923,
+     18.843,
+     "But it hides a real problem."
+    ],
+    [
+     19.123,
+     23.539,
+     "The market doesn't charge the same rent on money for one year as it does for five."
+    ]
+   ],
+   "end": 23.539
+  },
+  {
+   "start": 24.289,
+   "sents": [
+    [
+     24.289,
+     29.708,
+     "So a payment due in one year, and a payment due in five, should each be discounted at their own rate."
+    ],
+    [
+     29.988,
+     34.553,
+     "A full set of those rates, one for every maturity, is called the term structure."
+    ]
+   ],
+   "end": 34.553
+  },
+  {
+   "start": 35.303,
+   "sents": [
+    [
+     35.303,
+     39.485,
+     "Every serious pricing and hedging desk is built on that set of rates."
+    ],
+    [
+     39.765,
+     44.117,
+     "Bootstrapping is the standard way to build it from a handful of bond prices."
+    ],
+    [
+     44.397,
+     45.783,
+     "That's this class."
+    ]
+   ],
+   "end": 45.783
+  },
+  {
+   "start": 47.083,
+   "sents": [
+    [
+     47.083,
+     48.769,
+     "Let's start with a picture."
+    ],
+    [
+     49.049,
+     51.011,
+     "You're renting storage lockers."
+    ],
+    [
+     51.291,
+     59.569,
+     "The landlord quotes one average monthly rate for a bundle: a small locker you can use today, and a much bigger locker you won't get into for three years."
+    ]
+   ],
+   "end": 59.569
+  },
+  {
+   "start": 60.319,
+   "sents": [
+    [
+     60.319,
+     63.86,
+     "That average is an honest number for the bundle as a whole."
+    ],
+    [
+     64.14,
+     67.383,
+     "But it can't tell you what the three-year locker alone costs."
+    ],
+    [
+     67.663,
+     70.479,
+     "For that, you'd need each locker priced on its own."
+    ]
+   ],
+   "end": 70.479
+  },
+  {
+   "start": 71.229,
+   "sents": [
+    [
+     71.229,
+     74.194,
+     "A bond's yield to maturity is the bundle rate."
+    ],
+    [
+     74.474,
+     78.975,
+     "A zero rate is the rate for one single locker: one payment, at one date."
+    ]
+   ],
+   "end": 78.975
+  },
+  {
+   "start": 79.725,
+   "sents": [
+    [
+     79.725,
+     86.189,
+     "And bootstrapping is how you back out each single locker's rate, when all the landlord ever quotes is bundle prices."
+    ]
+   ],
+   "end": 86.189
+  },
+  {
+   "start": 87.489,
+   "sents": [
+    [
+     87.489,
+     90.924,
+     "Three different rates get mixed up all the time, so let's name them."
+    ],
+    [
+     91.204,
+     93.103,
+     "Think of a grocery shop."
+    ]
+   ],
+   "end": 93.103
+  },
+  {
+   "start": 93.853,
+   "sents": [
+    [
+     93.853,
+     95.431,
+     "First, the par rate."
+    ],
+    [
+     95.711,
+     101.173,
+     "It's the coupon that would make a bond of a given maturity price exactly at its face value."
+    ],
+    [
+     101.453,
+     105.783,
+     "It's a real market rate, but it's a blend across every payment the bond makes."
+    ],
+    [
+     106.063,
+     109.306,
+     "Like the average price of a whole grocery basket."
+    ]
+   ],
+   "end": 109.306
+  },
+  {
+   "start": 110.056,
+   "sents": [
+    [
+     110.056,
+     113.171,
+     "Second, the spot rate, also called the zero rate."
+    ],
+    [
+     113.451,
+     117.44,
+     "It's the discount rate for one single payment, at one single date."
+    ],
+    [
+     117.72,
+     120.643,
+     "Like the price tag on one item in the basket."
+    ],
+    [
+     120.923,
+     124.016,
+     "This is the correct rate for a payment due at that date."
+    ]
+   ],
+   "end": 124.016
+  },
+  {
+   "start": 124.766,
+   "sents": [
+    [
+     124.766,
+     126.494,
+     "Third, the forward rate."
+    ],
+    [
+     126.774,
+     130.486,
+     "It's a rate agreed today, for lending between two future dates."
+    ],
+    [
+     130.766,
+     133.71,
+     "Say, the one-year rate starting one year from now."
+    ],
+    [
+     133.99,
+     139.025,
+     "Like working out next month's price from today's prices for subscriptions of different lengths."
+    ]
+   ],
+   "end": 139.025
+  },
+  {
+   "start": 139.775,
+   "sents": [
+    [
+     139.775,
+     146.58,
+     "Using the basket's average to work out what one item costs is exactly the mistake bootstrapping exists to prevent."
+    ]
+   ],
+   "end": 146.58
+  },
+  {
+   "start": 147.88,
+   "sents": [
+    [
+     147.88,
+     149.779,
+     "Why is a yield a blend?"
+    ],
+    [
+     150.059,
+     157.269,
+     "A bond paying coupons mixes the rates for its year-one coupon, its year-two coupon, and so on, into one single number."
+    ]
+   ],
+   "end": 157.269
+  },
+  {
+   "start": 158.019,
+   "sents": [
+    [
+     158.019,
+     159.662,
+     "Here's the surprise."
+    ],
+    [
+     159.942,
+     168.582,
+     "Two bonds with the same maturity, but different coupons, will usually have slightly different yields, even when there's one true zero curve underneath both."
+    ]
+   ],
+   "end": 168.582
+  },
+  {
+   "start": 169.332,
+   "sents": [
+    [
+     169.332,
+     173.236,
+     "That's because a high-coupon bond gets more of its value back early."
+    ],
+    [
+     173.516,
+     176.417,
+     "So its yield leans more towards the short rates."
+    ],
+    [
+     176.697,
+     179.897,
+     "It's the same cash-weighting idea as duration."
+    ]
+   ],
+   "end": 179.897
+  },
+  {
+   "start": 180.647,
+   "sents": [
+    [
+     180.647,
+     182.461,
+     "Here's a question for you."
+    ],
+    [
+     182.741,
+     188.735,
+     "Why can't you just use a five-year bond's yield as the discount rate for a five-year payment from somewhere else?"
+    ],
+    [
+     189.015,
+     190.637,
+     "Pause and decide."
+    ]
+   ],
+   "end": 190.637,
+   "ask": {
+    "q": "Why can't a 5-year bond's yield be the discount rate for some other 5-year payment?",
+    "at": 190.637,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 199.387,
+   "sents": [
+    [
+     199.387,
+     203.717,
+     "Because that yield blends all of the bond's own payments, years one to five."
+    ],
+    [
+     203.997,
+     207.539,
+     "It isn't a rate for a payment landing in exactly year five."
+    ],
+    [
+     207.819,
+     212.96,
+     "The right rate for that payment is the five-year zero rate, which belongs to that date alone."
+    ]
+   ],
+   "end": 212.96
+  },
+  {
+   "start": 214.26,
+   "sents": [
+    [
+     214.26,
+     218.292,
+     "So how do you get zero rates, when the market mostly quotes bundles?"
+    ],
+    [
+     218.572,
+     222.135,
+     "Picture a group dinner, where you only ever see combined totals."
+    ]
+   ],
+   "end": 222.135
+  },
+  {
+   "start": 222.885,
+   "sents": [
+    [
+     222.885,
+     225.317,
+     "First, work out what the starter cost."
+    ],
+    [
+     225.597,
+     227.943,
+     "That's easy, because it's on its own."
+    ],
+    [
+     228.223,
+     231.594,
+     "That's the shortest bond, which has only one payment left."
+    ]
+   ],
+   "end": 231.594
+  },
+  {
+   "start": 232.344,
+   "sents": [
+    [
+     232.344,
+     237.421,
+     "Once you know the starter, subtract it from the next total, and what's left is the main course."
+    ],
+    [
+     237.701,
+     239.515,
+     "That's the next bond up."
+    ]
+   ],
+   "end": 239.515
+  },
+  {
+   "start": 240.265,
+   "sents": [
+    [
+     240.265,
+     246.515,
+     "Keep going, course by course, and you know the true price of every item, even though you only ever saw totals."
+    ]
+   ],
+   "end": 246.515
+  },
+  {
+   "start": 247.265,
+   "sents": [
+    [
+     247.265,
+     248.78,
+     "That's bootstrapping."
+    ],
+    [
+     249.06,
+     251.492,
+     "Solve the shortest maturity first."
+    ],
+    [
+     251.772,
+     253.927,
+     "Then use it to solve the next."
+    ],
+    [
+     254.207,
+     255.487,
+     "Then the next."
+    ],
+    [
+     255.767,
+     257.644,
+     "Always from short to long."
+    ]
+   ],
+   "end": 257.644
+  },
+  {
+   "start": 258.944,
+   "sents": [
+    [
+     258.944,
+     261.675,
+     "Now with real numbers, straight from the lesson."
+    ],
+    [
+     261.955,
+     268.952,
+     "Three bonds, each priced exactly at 100, each with a face value of 100, paying coupons once a year."
+    ]
+   ],
+   "end": 268.952
+  },
+  {
+   "start": 269.702,
+   "sents": [
+    [
+     269.702,
+     272.155,
+     "A one-year bond paying 3.00%."
+    ],
+    [
+     272.435,
+     275.379,
+     "A two-year bond paying 3.50%."
+    ],
+    [
+     275.659,
+     278.241,
+     "And a three-year bond paying 4.00%."
+    ]
+   ],
+   "end": 278.241
+  },
+  {
+   "start": 278.991,
+   "sents": [
+    [
+     278.991,
+     282.66,
+     "Because each one is priced at par, its coupon is its par yield."
+    ],
+    [
+     282.94,
+     286.332,
+     "But, as we just saw, not automatically its zero rate."
+    ],
+    [
+     286.612,
+     289.449,
+     "Our job is to find the three zero rates."
+    ]
+   ],
+   "end": 289.449
+  },
+  {
+   "start": 290.749,
+   "sents": [
+    [
+     290.749,
+     292.733,
+     "Start with the one-year bond."
+    ],
+    [
+     293.013,
+     300.459,
+     "It has exactly one payment left: a 3 coupon plus the 100 face value, together 103, all in one year."
+    ]
+   ],
+   "end": 300.459
+  },
+  {
+   "start": 301.209,
+   "sents": [
+    [
+     301.209,
+     303.491,
+     "Its price today is 100."
+    ],
+    [
+     303.771,
+     308.891,
+     "So the price equals 103, shrunk by one year of the one-year zero rate."
+    ]
+   ],
+   "end": 308.891
+  },
+  {
+   "start": 309.641,
+   "sents": [
+    [
+     309.641,
+     312.479,
+     "There's only one unknown, so solve it directly."
+    ],
+    [
+     312.759,
+     316.684,
+     "103 over 100 is 1.03."
+    ],
+    [
+     316.964,
+     320.505,
+     "Take away one, and the one-year zero rate is 3.00%."
+    ]
+   ],
+   "end": 320.505
+  },
+  {
+   "start": 321.255,
+   "sents": [
+    [
+     321.255,
+     325.949,
+     "For a bond with a single payment, the zero rate and the par yield are the same number."
+    ],
+    [
+     326.229,
+     329.642,
+     "That's the easy starting point every bootstrap begins from."
+    ]
+   ],
+   "end": 329.642
+  },
+  {
+   "start": 330.942,
+   "sents": [
+    [
+     330.942,
+     332.713,
+     "Now the two-year bond."
+    ],
+    [
+     332.993,
+     337.75,
+     "It pays 3.50 at year one, and 103.50 at year two."
+    ],
+    [
+     338.03,
+     340.889,
+     "Two payments, so two rates in its price equation."
+    ]
+   ],
+   "end": 340.889
+  },
+  {
+   "start": 341.639,
+   "sents": [
+    [
+     341.639,
+     343.921,
+     "But we already know the one-year rate."
+    ],
+    [
+     344.201,
+     346.655,
+     "So the first coupon isn't a mystery."
+    ],
+    [
+     346.935,
+     351.777,
+     "3.50 divided by 1.03 is 3.398."
+    ],
+    [
+     352.057,
+     354.767,
+     "That's what the year-one coupon is worth today."
+    ]
+   ],
+   "end": 354.767
+  },
+  {
+   "start": 355.517,
+   "sents": [
+    [
+     355.517,
+     357.287,
+     "Take that off the price."
+    ],
+    [
+     357.567,
+     362.474,
+     "100 minus 3.398 leaves 96.602."
+    ],
+    [
+     362.754,
+     365.997,
+     "That's what the year-two payment alone must be worth today."
+    ]
+   ],
+   "end": 365.997
+  },
+  {
+   "start": 366.747,
+   "sents": [
+    [
+     366.747,
+     372.528,
+     "So 103.50, shrunk by two years, equals 96.602."
+    ],
+    [
+     372.808,
+     378.056,
+     "Divide one by the other: the growth over two years is 1.07141."
+    ]
+   ],
+   "end": 378.056
+  },
+  {
+   "start": 378.806,
+   "sents": [
+    [
+     378.806,
+     384.566,
+     "Take the square root, subtract one, and the two-year zero rate is about 3.51%."
+    ],
+    [
+     384.846,
+     387.961,
+     "Only one new unknown, so only one simple solve."
+    ]
+   ],
+   "end": 387.961
+  },
+  {
+   "start": 389.261,
+   "sents": [
+    [
+     389.261,
+     390.541,
+     "Look closely."
+    ],
+    [
+     390.821,
+     394.575,
+     "The two-year zero rate came out at 3.51%."
+    ],
+    [
+     394.855,
+     398.098,
+     "The bond's own par yield was 3.50%."
+    ],
+    [
+     398.378,
+     400.127,
+     "Close, but not the same."
+    ]
+   ],
+   "end": 400.127
+  },
+  {
+   "start": 400.877,
+   "sents": [
+    [
+     400.877,
+     402.307,
+     "Here's a question."
+    ],
+    [
+     402.587,
+     406.043,
+     "Why is the zero rate slightly higher than the bond's own yield?"
+    ],
+    [
+     406.323,
+     409.459,
+     "Hint: think about the rate used on the year-one coupon."
+    ],
+    [
+     409.739,
+     411.36,
+     "Pause and decide."
+    ]
+   ],
+   "end": 411.36,
+   "ask": {
+    "q": "Why is the 2-year zero rate (3.51%) a little above the 2-year par yield (3.50%)?",
+    "at": 411.36,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 421.11,
+   "sents": [
+    [
+     421.11,
+     426.273,
+     "The 3.50% yield is a blend of the year-one rate and the year-two rate."
+    ],
+    [
+     426.553,
+     432.227,
+     "The year-one coupon was discounted at 3.00%, which is lower than 3.50%."
+    ]
+   ],
+   "end": 432.227
+  },
+  {
+   "start": 432.977,
+   "sents": [
+    [
+     432.977,
+     440.337,
+     "So to land the price at exactly 100, the year-two rate has to do more of the work, and it ends up a touch above the blend."
+    ],
+    [
+     440.617,
+     445.417,
+     "Par rate and zero rate really are different things, even for the same maturity."
+    ]
+   ],
+   "end": 445.417
+  },
+  {
+   "start": 446.717,
+   "sents": [
+    [
+     446.717,
+     449.192,
+     "Same move again for the three-year bond."
+    ],
+    [
+     449.472,
+     453.909,
+     "It pays 4 at year one, 4 at year two, and 104 at year three."
+    ]
+   ],
+   "end": 453.909
+  },
+  {
+   "start": 454.659,
+   "sents": [
+    [
+     454.659,
+     457.305,
+     "Both early coupons now have known rates."
+    ],
+    [
+     457.585,
+     461.211,
+     "4 over 1.03 is 3.883."
+    ],
+    [
+     461.491,
+     466.185,
+     "4 over 1.07141 is 3.733."
+    ],
+    [
+     466.465,
+     468.939,
+     "Together, 7.617."
+    ]
+   ],
+   "end": 468.939
+  },
+  {
+   "start": 469.689,
+   "sents": [
+    [
+     469.689,
+     477.156,
+     "Take that off the price: 100 minus 7.617 leaves 92.383 for the final payment."
+    ]
+   ],
+   "end": 477.156
+  },
+  {
+   "start": 477.906,
+   "sents": [
+    [
+     477.906,
+     483.986,
+     "104 over 92.383 is about 1.12572."
+    ],
+    [
+     484.266,
+     489.941,
+     "Take the cube root, subtract one, and the three-year zero rate is about 4.03%."
+    ],
+    [
+     490.221,
+     492.973,
+     "Again, just above the 4.00% par yield."
+    ]
+   ],
+   "end": 492.973
+  },
+  {
+   "start": 494.273,
+   "sents": [
+    [
+     494.273,
+     496.257,
+     "Why must it go in this order?"
+    ],
+    [
+     496.537,
+     498.819,
+     "Look at what each step had to solve."
+    ]
+   ],
+   "end": 498.819
+  },
+  {
+   "start": 499.569,
+   "sents": [
+    [
+     499.569,
+     503.345,
+     "At every step, every earlier payment already has a solved rate."
+    ],
+    [
+     503.625,
+     508.02,
+     "So exactly one unknown is left: that maturity's own zero rate."
+    ],
+    [
+     508.3,
+     510.412,
+     "One equation, one unknown."
+    ],
+    [
+     510.692,
+     514.276,
+     "Each step is as simple as finding a single bond's yield."
+    ]
+   ],
+   "end": 514.276
+  },
+  {
+   "start": 515.026,
+   "sents": [
+    [
+     515.026,
+     521.298,
+     "Try the three-year bond first, and you'd have three unknown rates in one equation, with no way to separate them."
+    ],
+    [
+     521.578,
+     523.69,
+     "That's why it's called sequential."
+    ],
+    [
+     523.97,
+     526.871,
+     "Each solve depends on every solve before it."
+    ]
+   ],
+   "end": 526.871
+  },
+  {
+   "start": 528.171,
+   "sents": [
+    [
+     528.171,
+     530.561,
+     "Now the third kind of rate: the forward."
+    ],
+    [
+     530.841,
+     536.793,
+     "Once you have two zero rates, you can ask what rate is implied today for lending between two future dates."
+    ]
+   ],
+   "end": 536.793
+  },
+  {
+   "start": 537.543,
+   "sents": [
+    [
+     537.543,
+     538.609,
+     "Route one."
+    ],
+    [
+     538.889,
+     542.516,
+     "Invest a dollar straight for two years at the two-year zero rate."
+    ],
+    [
+     542.796,
+     545.313,
+     "It grows to one plus z two, squared."
+    ]
+   ],
+   "end": 545.313
+  },
+  {
+   "start": 546.063,
+   "sents": [
+    [
+     546.063,
+     547.173,
+     "Route two."
+    ],
+    [
+     547.453,
+     549.906,
+     "Invest for one year at the one-year rate."
+    ],
+    [
+     550.186,
+     554.218,
+     "Then roll over for a second year, at a forward rate agreed today."
+    ],
+    [
+     554.498,
+     557.783,
+     "It grows to one plus z one, times one plus f."
+    ]
+   ],
+   "end": 557.783
+  },
+  {
+   "start": 558.533,
+   "sents": [
+    [
+     558.533,
+     560.645,
+     "Both start with the same dollar."
+    ],
+    [
+     560.925,
+     565.171,
+     "Neither carries any risk, because every rate is known or locked in today."
+    ],
+    [
+     565.451,
+     570.997,
+     "So if one paid more, you'd borrow through the cheap route, invest through the dear one, and pocket free money."
+    ],
+    [
+     571.277,
+     572.707,
+     "That can't last."
+    ]
+   ],
+   "end": 572.707
+  },
+  {
+   "start": 573.457,
+   "sents": [
+    [
+     573.457,
+     575.718,
+     "So the two routes must pay the same."
+    ],
+    [
+     575.998,
+     583.166,
+     "That's the no-arbitrage identity, the same logic as covered interest rate parity, applied to time instead of currencies."
+    ]
+   ],
+   "end": 583.166
+  },
+  {
+   "start": 584.466,
+   "sents": [
+    [
+     584.466,
+     587.559,
+     "Rearrange it, and the forward rate falls straight out."
+    ],
+    [
+     587.839,
+     591.786,
+     "It's the two-year growth, divided by the one-year growth, minus one."
+    ]
+   ],
+   "end": 591.786
+  },
+  {
+   "start": 592.536,
+   "sents": [
+    [
+     592.536,
+     594.115,
+     "Put in our numbers."
+    ],
+    [
+     594.395,
+     600.752,
+     "1.07141 over 1.03, minus one, is about 4.02%."
+    ],
+    [
+     601.032,
+     605.619,
+     "That's the one-year rate, starting one year from now, implied by today's curve."
+    ]
+   ],
+   "end": 605.619
+  },
+  {
+   "start": 606.369,
+   "sents": [
+    [
+     606.369,
+     613.366,
+     "It's well above today's one-year rate of 3.00%, and even above the two-year zero rate of 3.51%."
+    ],
+    [
+     613.646,
+     620.174,
+     "The same trick one step further gives the forward from year two to year three: about 5.07%."
+    ]
+   ],
+   "end": 620.174
+  },
+  {
+   "start": 620.924,
+   "sents": [
+    [
+     620.924,
+     624.828,
+     "Think of a moving company quoting you a locked price for a move next year."
+    ],
+    [
+     625.108,
+     627.625,
+     "They're not psychic about fuel prices."
+    ],
+    [
+     627.905,
+     633.537,
+     "Today's one-year and two-year prices only make sense together if that's the rate for the second year."
+    ]
+   ],
+   "end": 633.537
+  },
+  {
+   "start": 634.837,
+   "sents": [
+    [
+     634.837,
+     636.096,
+     "Let's draw it."
+    ],
+    [
+     636.376,
+     639.939,
+     "Here are the three par yields: 3.00, 3.50 and 4.00."
+    ]
+   ],
+   "end": 639.939
+  },
+  {
+   "start": 640.689,
+   "sents": [
+    [
+     640.689,
+     646.449,
+     "The bootstrap turns them into the zero curve, in blue: 3.00, 3.51, 4.03."
+    ],
+    [
+     646.729,
+     649.054,
+     "It sits just above the par yields."
+    ]
+   ],
+   "end": 649.054
+  },
+  {
+   "start": 649.804,
+   "sents": [
+    [
+     649.804,
+     656.311,
+     "And the forward rates, in amber, fall out of the zero curve: 3.00, then 4.02, then 5.07."
+    ],
+    [
+     656.591,
+     659.62,
+     "They sit well above it, because the curve slopes up."
+    ]
+   ],
+   "end": 659.62
+  },
+  {
+   "start": 660.37,
+   "sents": [
+    [
+     660.37,
+     662.055,
+     "That's a general rule."
+    ],
+    [
+     662.335,
+     667.733,
+     "When the zero curve slopes upward, every forward sits above the spot rate for the same horizon."
+    ]
+   ],
+   "end": 667.733
+  },
+  {
+   "start": 669.033,
+   "sents": [
+    [
+     669.033,
+     671.209,
+     "Here's the lesson's own challenge."
+    ],
+    [
+     671.489,
+     676.865,
+     "With the worked numbers, the forward from year two to year three is 5.07%."
+    ],
+    [
+     677.145,
+     683.054,
+     "Now raise only the three-year coupon by half a point, from 4.00% to 4.50%."
+    ]
+   ],
+   "end": 683.054
+  },
+  {
+   "start": 683.804,
+   "sents": [
+    [
+     683.804,
+     686.343,
+     "What does that two-to-three-year forward become?"
+    ],
+    [
+     686.623,
+     688.82,
+     "Roughly 5.5%?"
+    ],
+    [
+     689.1,
+     690.38,
+     "6%?"
+    ],
+    [
+     690.66,
+     691.513,
+     "Higher?"
+    ],
+    [
+     691.793,
+     693.5,
+     "Pause and make a guess."
+    ]
+   ],
+   "end": 693.5,
+   "ask": {
+    "q": "Raise only the 3-year coupon from 4.00% to 4.50%. What does the 2-to-3-year forward (5.07%) become?",
+    "at": 693.5,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 703.25,
+   "sents": [
+    [
+     703.25,
+     706.983,
+     "About 6.68%, up 1.6 points."
+    ],
+    [
+     707.263,
+     711.743,
+     "The one and two-year rates don't move at all, because they come from the shorter bonds."
+    ],
+    [
+     712.023,
+     716.439,
+     "The three-year zero rate rises to about 4.55%."
+    ]
+   ],
+   "end": 716.439
+  },
+  {
+   "start": 717.189,
+   "sents": [
+    [
+     717.189,
+     722.032,
+     "And the whole change has to be explained by just one year, from year two to year three."
+    ],
+    [
+     722.312,
+     726.003,
+     "So the forward moves about three times as far as the coupon did."
+    ]
+   ],
+   "end": 726.003
+  },
+  {
+   "start": 727.303,
+   "sents": [
+    [
+     727.303,
+     733.809,
+     "It's tempting to read that 4.02% forward as the market saying rates will rise to 4%."
+    ],
+    [
+     734.089,
+     735.071,
+     "Careful."
+    ]
+   ],
+   "end": 735.071
+  },
+  {
+   "start": 735.821,
+   "sents": [
+    [
+     735.821,
+     737.25,
+     "Here's a question."
+    ],
+    [
+     737.53,
+     741.327,
+     "Is a forward rate the same as the market's expected future rate?"
+    ],
+    [
+     741.607,
+     743.229,
+     "Pause and decide."
+    ]
+   ],
+   "end": 743.229,
+   "ask": {
+    "q": "Is a forward rate the same thing as the market's expected future spot rate?",
+    "at": 743.229,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 750.979,
+   "sents": [
+    [
+     750.979,
+     751.832,
+     "No."
+    ],
+    [
+     752.112,
+     755.867,
+     "A forward, as we built it, is a no-arbitrage identity."
+    ],
+    [
+     756.147,
+     760.648,
+     "It holds today by construction, whatever anyone believes about the future."
+    ],
+    [
+     760.928,
+     763.637,
+     "It tells you what is priced, not what will happen."
+    ]
+   ],
+   "end": 763.637
+  },
+  {
+   "start": 764.387,
+   "sents": [
+    [
+     764.387,
+     768.313,
+     "It's the same split as covered and uncovered interest rate parity."
+    ],
+    [
+     768.593,
+     771.259,
+     "The covered forward is pinned by arbitrage."
+    ],
+    [
+     771.539,
+     777.875,
+     "The claim that it equals the expected future rate has failed, on average, in currency markets for decades."
+    ]
+   ],
+   "end": 777.875
+  },
+  {
+   "start": 779.175,
+   "sents": [
+    [
+     779.175,
+     781.01,
+     "So who uses all this?"
+    ],
+    [
+     781.29,
+     788.543,
+     "First, a rates desk valuing the floating leg of an interest-rate swap: a series of future payments whose size isn't known yet."
+    ],
+    [
+     788.823,
+     792.749,
+     "By convention, each one is valued at the forward rate for its period."
+    ]
+   ],
+   "end": 792.749
+  },
+  {
+   "start": 793.499,
+   "sents": [
+    [
+     793.499,
+     798.853,
+     "In practice desks bootstrap from deposit rates, futures and swap rates, not three toy bonds."
+    ],
+    [
+     799.133,
+     803.293,
+     "The instruments differ, but the solve is the same: short first, then outward."
+    ]
+   ],
+   "end": 803.293
+  },
+  {
+   "start": 804.043,
+   "sents": [
+    [
+     804.043,
+     806.774,
+     "Second, anything that settles in the future."
+    ],
+    [
+     807.054,
+     815.097,
+     "FX forwards, forward rate agreements and futures all come down to one question: what rate does today's curve imply between these two dates?"
+    ]
+   ],
+   "end": 815.097
+  },
+  {
+   "start": 815.847,
+   "sents": [
+    [
+     815.847,
+     819.857,
+     "Third, a macro trader reads the forward curve as what's priced in."
+    ],
+    [
+     820.137,
+     826.9,
+     "If her own view is that rates will rise by less than the forwards imply, receiving the forward rate expresses that view."
+    ],
+    [
+     827.18,
+     831.084,
+     "It's the usual question: my forecast against what's already priced."
+    ]
+   ],
+   "end": 831.084
+  },
+  {
+   "start": 831.834,
+   "sents": [
+    [
+     831.834,
+     833.967,
+     "And fourth, key-rate duration."
+    ],
+    [
+     834.247,
+     838.941,
+     "It bumps one zero rate on the curve, holds the others still, and measures the change."
+    ],
+    [
+     839.221,
+     843.381,
+     "That's how desks hedge the curve moves a single duration number can't see."
+    ]
+   ],
+   "end": 843.381
+  },
+  {
+   "start": 844.681,
+   "sents": [
+    [
+     844.681,
+     846.622,
+     "Now a time it went wrong."
+    ],
+    [
+     846.902,
+     851.041,
+     "Bootstrapping assumes every input price sits on one true zero curve."
+    ],
+    [
+     851.321,
+     856.846,
+     "For a few weeks in March 2020, the deepest bond market in the world didn't have one."
+    ]
+   ],
+   "end": 856.846
+  },
+  {
+   "start": 857.596,
+   "sents": [
+    [
+     857.596,
+     863.804,
+     "As the Covid-19 shock spread, investors everywhere wanted cash, and sold what they could sell fastest."
+    ],
+    [
+     864.084,
+     866.239,
+     "That included US Treasuries."
+    ],
+    [
+     866.519,
+     873.665,
+     "Foreign official holders, funds meeting redemptions, and leveraged hedge funds unwinding basis trades all sold at once."
+    ]
+   ],
+   "end": 873.665
+  },
+  {
+   "start": 874.415,
+   "sents": [
+    [
+     874.415,
+     877.743,
+     "For several days, Treasury yields rose while stocks fell."
+    ],
+    [
+     878.023,
+     881.031,
+     "That's the opposite of the usual flight to safety."
+    ]
+   ],
+   "end": 881.031
+  },
+  {
+   "start": 881.781,
+   "sents": [
+    [
+     881.781,
+     885.707,
+     "Dealers, who stand between buyers and sellers, ran out of balance sheet."
+    ],
+    [
+     885.987,
+     893.517,
+     "Bid-ask spreads widened, and older off-the-run bonds cheapened against the newest on-the-run bonds of almost the same maturity."
+    ]
+   ],
+   "end": 893.517
+  },
+  {
+   "start": 894.267,
+   "sents": [
+    [
+     894.267,
+     899.921,
+     "In this lesson's terms, two bonds with nearly identical payments were being priced off different curves."
+    ],
+    [
+     900.201,
+     903.891,
+     "The zero rates you solved depended on which bonds you fed in."
+    ]
+   ],
+   "end": 903.891
+  },
+  {
+   "start": 905.191,
+   "sents": [
+    [
+     905.191,
+     906.791,
+     "Here's how it ended."
+    ],
+    [
+     907.071,
+     914.133,
+     "On March 15 the Fed cut rates to near zero and announced at least $500 billion of Treasury purchases."
+    ],
+    [
+     914.413,
+     919.085,
+     "On March 23 it dropped the limit, and said it would buy in the amounts needed."
+    ]
+   ],
+   "end": 919.085
+  },
+  {
+   "start": 919.835,
+   "sents": [
+    [
+     919.835,
+     924.315,
+     "On April 1 it eased banks' leverage rule, which freed dealer balance sheet."
+    ],
+    [
+     924.595,
+     927.517,
+     "Within weeks, the bonds lined up on one curve again."
+    ],
+    [
+     927.797,
+     936.565,
+     "The cost: leveraged relative-value funds were forced out at the worst prices, and the Fed's balance sheet grew by more than a trillion dollars in about a month."
+    ]
+   ],
+   "end": 936.565
+  },
+  {
+   "start": 937.315,
+   "sents": [
+    [
+     937.315,
+     940.046,
+     "The lesson here is the law of one price."
+    ],
+    [
+     940.326,
+     943.441,
+     "Two bonds with the same payments should be worth the same."
+    ],
+    [
+     943.721,
+     947.795,
+     "What enforces that is arbitrage, and arbitrage needs balance sheet."
+    ]
+   ],
+   "end": 947.795
+  },
+  {
+   "start": 948.545,
+   "sents": [
+    [
+     948.545,
+     958.316,
+     "So a builder that day should use the most liquid inputs they trust, check the short end hard, and treat the gap between near-identical bonds as a liquidity cost, not a rate."
+    ],
+    [
+     958.596,
+     960.772,
+     "The sequential solve still worked."
+    ],
+    [
+     961.052,
+     962.929,
+     "Its inputs disagreed."
+    ]
+   ],
+   "end": 962.929
+  },
+  {
+   "start": 964.229,
+   "sents": [
+    [
+     964.229,
+     965.872,
+     "Four common mistakes."
+    ],
+    [
+     966.152,
+     970.227,
+     "First, using one bond's yield to discount some unrelated payment."
+    ],
+    [
+     970.507,
+     976.949,
+     "That's the exact mistake bootstrapping exists to prevent, and it gets worse the more the two sets of payments differ."
+    ]
+   ],
+   "end": 976.949
+  },
+  {
+   "start": 977.699,
+   "sents": [
+    [
+     977.699,
+     980.558,
+     "Second, treating forward rates as a forecast."
+    ],
+    [
+     980.838,
+     983.505,
+     "A forward is an arbitrage identity."
+    ],
+    [
+     983.785,
+     985.833,
+     "It isn't guaranteed to happen."
+    ]
+   ],
+   "end": 985.833
+  },
+  {
+   "start": 986.583,
+   "sents": [
+    [
+     986.583,
+     988.588,
+     "Third, mixing conventions."
+    ],
+    [
+     988.868,
+     991.321,
+     "We used simple annual compounding."
+    ],
+    [
+     991.601,
+     996.828,
+     "Real inputs use annual, semiannual or continuous compounding, and different day counts."
+    ],
+    [
+     997.108,
+     1001.503,
+     "Mix them up, and every zero rate solved after the mismatch is quietly wrong."
+    ]
+   ],
+   "end": 1001.503
+  },
+  {
+   "start": 1002.253,
+   "sents": [
+    [
+     1002.253,
+     1004.535,
+     "Fourth, trusting a thin short end."
+    ],
+    [
+     1004.815,
+     1011.919,
+     "Because the solve is sequential, one stale or illiquid short price spoils every longer rate too, not just the short end."
+    ]
+   ],
+   "end": 1011.919
+  },
+  {
+   "start": 1013.219,
+   "sents": [
+    [
+     1013.219,
+     1022.499,
+     "Once you've built the curve, the most famous claim about its shape is this: an inverted curve, short rates above long rates, warns of a recession, so expect weaker shares."
+    ],
+    [
+     1022.779,
+     1025.339,
+     "This desk tested it over fifty years."
+    ]
+   ],
+   "end": 1025.339
+  },
+  {
+   "start": 1026.089,
+   "sents": [
+    [
+     1026.089,
+     1035.689,
+     "12,581 days of the 10y minus 2y spread, from 1976, collapse to just ten inversion episodes."
+    ],
+    [
+     1035.969,
+     1039.191,
+     "A recession followed within two years in 6 of 10."
+    ],
+    [
+     1039.471,
+     1045.721,
+     "That's 60%, with a range from 31% to 83%, which includes a coin flip."
+    ],
+    [
+     1046.001,
+     1048.348,
+     "Within one year, only 3 of 10."
+    ]
+   ],
+   "end": 1048.348
+  },
+  {
+   "start": 1049.098,
+   "sents": [
+    [
+     1049.098,
+     1057.013,
+     "For shares, the Nasdaq a year after an inversion rose 10.5%, against 13.0% for matched months with no inversion."
+    ],
+    [
+     1057.293,
+     1059.447,
+     "That gap could easily be chance."
+    ],
+    [
+     1059.727,
+     1064.655,
+     "And steepening episodes, the mirror image, did worse: minus 1.1%."
+    ]
+   ],
+   "end": 1064.655
+  },
+  {
+   "start": 1065.405,
+   "sents": [
+    [
+     1065.405,
+     1067.667,
+     "So the verdict is: nothing found."
+    ],
+    [
+     1067.947,
+     1070.549,
+     "The inversion is not a tradeable signal."
+    ],
+    [
+     1070.829,
+     1080.131,
+     "August 2019 is the case to remember: right about the recession, and up 48.5% on the Nasdaq-100 over the next year."
+    ]
+   ],
+   "end": 1080.131
+  },
+  {
+   "start": 1081.431,
+   "sents": [
+    [
+     1081.431,
+     1082.647,
+     "Let's recap."
+    ],
+    [
+     1082.927,
+     1085.551,
+     "Par, spot and forward are three different rates."
+    ],
+    [
+     1085.831,
+     1087.644,
+     "A yield is a blend."
+    ],
+    [
+     1087.924,
+     1091.593,
+     "A zero rate is the right rate for one payment at one date."
+    ]
+   ],
+   "end": 1091.593
+  },
+  {
+   "start": 1092.343,
+   "sents": [
+    [
+     1092.343,
+     1094.818,
+     "Bootstrapping solves from short to long."
+    ],
+    [
+     1095.098,
+     1101.903,
+     "Each new zero rate is the only unknown left, once every earlier payment is discounted at a rate already solved."
+    ]
+   ],
+   "end": 1101.903
+  },
+  {
+   "start": 1102.653,
+   "sents": [
+    [
+     1102.653,
+     1106.152,
+     "And forward rates fall out of a no-arbitrage identity."
+    ],
+    [
+     1106.432,
+     1108.8,
+     "They are what's priced, not a forecast."
+    ],
+    [
+     1109.08,
+     1112.045,
+     "And a bad short input spreads through the whole curve."
+    ]
+   ],
+   "end": 1112.045
+  },
+  {
+   "start": 1112.795,
+   "sents": [
+    [
+     1112.795,
+     1116.955,
+     "The full lesson has a live bootstrap you can edit, and practice rounds."
+    ],
+    [
+     1117.235,
+     1121.374,
+     "Next comes fitting a smooth curve between the points, in Nelson-Siegel."
+    ],
+    [
+     1121.654,
+     1123.083,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1123.083
+  }
+ ]
+}

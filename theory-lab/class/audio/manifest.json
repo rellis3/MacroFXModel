@@ -169,6 +169,12 @@
    "md5": "31969590c42466ddb1d0af155641f5a3",
    "timing": "71f1dfb2"
   },
+  "corporate-actions-series-continuity": {
+   "bytes": 7211578,
+   "sha256": "fd7a5e230f5212a05ee4f344065831c3f488ca2836059437a9af5bb9c89041f0",
+   "md5": "ca8350a0fcf40212cfd4ea3e7a07385c",
+   "timing": "e1621b1a"
+  },
   "correlation-networks-mst": {
    "bytes": 6762207,
    "sha256": "d04e613db99a449b6b099523690932871eac752256d8476f7cb4f6aec54f613e",
@@ -180,6 +186,24 @@
    "sha256": "f6ad2d9726f11456f797b78a7390552c6d1fa242384e7d6c02be8db035220ca4",
    "md5": "9cff8a90091783c6d9d2f8ebd93f63c4",
    "timing": "c20da7af"
+  },
+  "data-architecture-storage-versioning": {
+   "bytes": 7488714,
+   "sha256": "c60c1517fb7d0006f5857202a309d9fe3f89b0d9d22d8cb256bf0410b117d319",
+   "md5": "2bfe9bc094c6aca9b209db054bb2cef2",
+   "timing": "ac651597"
+  },
+  "data-cleaning-outliers-missing-data": {
+   "bytes": 7079975,
+   "sha256": "f80b98bdb1006de585fccde316fd1a9cf89195dbf7f48b29237fb5bbb4745c52",
+   "md5": "3378e7c09b82e661710b7e563547690e",
+   "timing": "226ebc82"
+  },
+  "data-pipeline-raw-to-trading-ready": {
+   "bytes": 7021480,
+   "sha256": "96c412d2e938e96fe7b16b9c25c87578d83a32804417f07810e4c6017a0f4d3c",
+   "md5": "4527f57bbdd8adac7216d16422825e34",
+   "timing": "77458ac9"
   },
   "decision-trees-random-forests": {
    "bytes": 6580598,
@@ -1098,6 +1122,12 @@
    "sha256": "fcffc6ad506d26d15a1fed7bef31901b1059ac706aa2f562be07b22a166534b0",
    "md5": "42c1949ba8995d119559bd6a68bdb7f9",
    "timing": "0a374bf5"
+  },
+  "yield-curve-construction": {
+   "bytes": 6766665,
+   "sha256": "bef1f44004e6a7686257d83462e6d4016f8a332848b4d523a79a3e8a93048422",
+   "md5": "c74bdedc0bf891a3b867362d8ad49120",
+   "timing": "4bd8c420"
   },
   "yield-curve-growth-expectations": {
    "bytes": 6972131,

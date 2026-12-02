@@ -1,0 +1,2013 @@
+{
+ "slug": "data-pipeline-raw-to-trading-ready",
+ "hash": "77458ac9",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1184.421,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.349,
+     "Let's start in a kitchen."
+    ],
+    [
+     4.629,
+     8.661,
+     "A delivery truck pulls up with unwashed vegetables and uncut meat."
+    ],
+    [
+     8.941,
+     11.203,
+     "Nobody eats straight off the truck."
+    ]
+   ],
+   "end": 11.203
+  },
+  {
+   "start": 11.953,
+   "sents": [
+    [
+     11.953,
+     15.025,
+     "Between delivery and plate, a kitchen has stations."
+    ],
+    [
+     15.305,
+     21.641,
+     "Write down what arrived, check it against the order, wash, cut to standard sizes, store, and only cook from what's ready."
+    ]
+   ],
+   "end": 21.641
+  },
+  {
+   "start": 22.391,
+   "sents": [
+    [
+     22.391,
+     24.375,
+     "Market data is the same."
+    ],
+    [
+     24.655,
+     29.22,
+     "A raw feed from an exchange or a data vendor is the delivery, not the meal."
+    ]
+   ],
+   "end": 29.22
+  },
+  {
+   "start": 29.97,
+   "sents": [
+    [
+     29.97,
+     32.893,
+     "Skipping a station doesn't make the meal faster."
+    ],
+    [
+     33.173,
+     37.546,
+     "It makes a customer sick two stations later, where it's much harder to trace."
+    ]
+   ],
+   "end": 37.546
+  },
+  {
+   "start": 38.846,
+   "sents": [
+    [
+     38.846,
+     40.553,
+     "Why does this matter?"
+    ],
+    [
+     40.833,
+     46.422,
+     "Every feature, every signal and every backtest quietly assumes something about the prices feeding it."
+    ]
+   ],
+   "end": 46.422
+  },
+  {
+   "start": 47.172,
+   "sents": [
+    [
+     47.172,
+     54.916,
+     "It assumes the series is complete, correctly timestamped, free of fake jumps, and dated to when the information was actually knowable."
+    ]
+   ],
+   "end": 54.916
+  },
+  {
+   "start": 55.666,
+   "sents": [
+    [
+     55.666,
+     60.381,
+     "Below that is the data layer: turning a raw feed into data fit to build on."
+    ],
+    [
+     60.661,
+     62.602,
+     "That's what this lesson maps."
+    ]
+   ],
+   "end": 62.602
+  },
+  {
+   "start": 63.352,
+   "sents": [
+    [
+     63.352,
+     66.893,
+     "Get this layer wrong, and no care later rescues the result."
+    ],
+    [
+     67.173,
+     71.611,
+     "A gap, a leak or a stale value flows silently into everything built on it."
+    ]
+   ],
+   "end": 71.611
+  },
+  {
+   "start": 72.911,
+   "sents": [
+    [
+     72.911,
+     80.676,
+     "A raw feed passes through six stages before it's trading-ready, meaning fit to build a feature, run a backtest, or drive a live signal."
+    ]
+   ],
+   "end": 80.676
+  },
+  {
+   "start": 81.426,
+   "sents": [
+    [
+     81.426,
+     85.074,
+     "One, ingestion: capture the feed exactly as it arrived."
+    ],
+    [
+     85.354,
+     88.191,
+     "Two, validation: check it and flag problems."
+    ],
+    [
+     88.471,
+     90.818,
+     "Three, cleaning: fix what was flagged."
+    ]
+   ],
+   "end": 90.818
+  },
+  {
+   "start": 91.568,
+   "sents": [
+    [
+     91.568,
+     96.752,
+     "Four, normalization: remove fake jumps from splits, dividends and contract rolls."
+    ],
+    [
+     97.032,
+     100.723,
+     "Five, storage: keep one versioned copy everyone uses."
+    ],
+    [
+     101.003,
+     105.867,
+     "Six, point-in-time serving: only hand out what was knowable on the date asked about."
+    ]
+   ],
+   "end": 105.867
+  },
+  {
+   "start": 106.617,
+   "sents": [
+    [
+     106.617,
+     112.121,
+     "Each stage closes one specific way the earlier stages can still leave the data unfit."
+    ],
+    [
+     112.401,
+     117.499,
+     "Skip one, or squash two together, and a clean-looking dataset can still hide a corruption."
+    ]
+   ],
+   "end": 117.499
+  },
+  {
+   "start": 118.249,
+   "sents": [
+    [
+     118.249,
+     120.127,
+     "This lesson is the map."
+    ],
+    [
+     120.407,
+     124.268,
+     "Stages three to six each get a full lesson of their own later."
+    ]
+   ],
+   "end": 124.268
+  },
+  {
+   "start": 125.568,
+   "sents": [
+    [
+     125.568,
+     127.616,
+     "Stage one is ingestion."
+    ],
+    [
+     127.896,
+     134.147,
+     "The feed delivers ticks, which are individual trade prints, and quotes, which are updates to the bid and ask prices."
+    ]
+   ],
+   "end": 134.147
+  },
+  {
+   "start": 134.897,
+   "sents": [
+    [
+     134.897,
+     142.406,
+     "This stage has exactly one job: get every message onto durable storage, in the order it arrived, with the timestamp it arrived."
+    ],
+    [
+     142.686,
+     144.457,
+     "Nothing gets fixed here."
+    ]
+   ],
+   "end": 144.457
+  },
+  {
+   "start": 145.207,
+   "sents": [
+    [
+     145.207,
+     147.127,
+     "Here's the lesson's question."
+    ],
+    [
+     147.407,
+     151.481,
+     "Suppose that last tick is obviously bad, and your fix would be correct."
+    ],
+    [
+     151.761,
+     155.111,
+     "Why is it still a mistake to fix it the moment it arrives?"
+    ],
+    [
+     155.391,
+     157.012,
+     "Pause and decide."
+    ]
+   ],
+   "end": 157.012,
+   "ask": {
+    "q": "If your fix is correct, why is fixing a bad tick during ingestion still a mistake?",
+    "at": 157.012,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 164.762,
+   "sents": [
+    [
+     164.762,
+     170.757,
+     "Because then the original record is gone, and it's the only ground truth later checks can compare against."
+    ],
+    [
+     171.037,
+     175.346,
+     "You can never show what the feed really said, or whether your fix was reasonable."
+    ]
+   ],
+   "end": 175.346
+  },
+  {
+   "start": 176.096,
+   "sents": [
+    [
+     176.096,
+     180.832,
+     "So the rule is: capture first, and correct later, in a separate step you can audit."
+    ]
+   ],
+   "end": 180.832
+  },
+  {
+   "start": 182.132,
+   "sents": [
+    [
+     182.132,
+     184.201,
+     "Stage two is validation."
+    ],
+    [
+     184.481,
+     187.02,
+     "Before anything is trusted, it's checked."
+    ],
+    [
+     187.3,
+     189.327,
+     "Three kinds of check matter most."
+    ]
+   ],
+   "end": 189.327
+  },
+  {
+   "start": 190.077,
+   "sents": [
+    [
+     190.077,
+     191.826,
+     "First, a schema check."
+    ],
+    [
+     192.106,
+     197.055,
+     "Does every record have the fields it's supposed to have, like a time, a price and a size?"
+    ]
+   ],
+   "end": 197.055
+  },
+  {
+   "start": 197.805,
+   "sents": [
+    [
+     197.805,
+     199.576,
+     "Second, gap detection."
+    ],
+    [
+     199.856,
+     204.4,
+     "A session that should have continuous quotes but goes silent for an hour is suspicious."
+    ]
+   ],
+   "end": 204.4
+  },
+  {
+   "start": 205.15,
+   "sents": [
+    [
+     205.15,
+     206.835,
+     "Third, sanity bounds."
+    ],
+    [
+     207.115,
+     212.555,
+     "A price far outside a plausible range for that instrument is caught as a likely feed error."
+    ]
+   ],
+   "end": 212.555
+  },
+  {
+   "start": 213.305,
+   "sents": [
+    [
+     213.305,
+     216.612,
+     "The key point: validation doesn't try to fix anything."
+    ],
+    [
+     216.892,
+     220.988,
+     "It only raises a flag, so the next stage knows what needs attention."
+    ]
+   ],
+   "end": 220.988
+  },
+  {
+   "start": 222.288,
+   "sents": [
+    [
+     222.288,
+     225.488,
+     "Stage three is cleaning, where the flags get dealt with."
+    ],
+    [
+     225.768,
+     231.229,
+     "Bad ticks, stale quotes, trading halts, duplicate or out-of-order timestamps, and missing values."
+    ]
+   ],
+   "end": 231.229
+  },
+  {
+   "start": 231.979,
+   "sents": [
+    [
+     231.979,
+     236.289,
+     "Each problem gets its own defensible method, never one blanket rule."
+    ],
+    [
+     236.569,
+     238.915,
+     "That's the next lesson, Data Cleaning."
+    ]
+   ],
+   "end": 238.915
+  },
+  {
+   "start": 239.665,
+   "sents": [
+    [
+     239.665,
+     242.076,
+     "Stage four is normalization."
+    ],
+    [
+     242.356,
+     246.132,
+     "A raw price series can jump for reasons that aren't trading at all."
+    ]
+   ],
+   "end": 246.132
+  },
+  {
+   "start": 246.882,
+   "sents": [
+    [
+     246.882,
+     253.645,
+     "A stock split, a dividend, or a futures contract roll each put a jump in the raw series that nobody could have traded."
+    ],
+    [
+     253.925,
+     257.189,
+     "A naive backtest would read it as a real return."
+    ]
+   ],
+   "end": 257.189
+  },
+  {
+   "start": 257.939,
+   "sents": [
+    [
+     257.939,
+     264.552,
+     "Normalization adjusts for those events, so the series is continuous and its returns could really have been earned."
+    ]
+   ],
+   "end": 264.552
+  },
+  {
+   "start": 265.852,
+   "sents": [
+    [
+     265.852,
+     267.815,
+     "Stage five is storage."
+    ],
+    [
+     268.095,
+     272.02,
+     "The cleaned, normalized data needs one versioned source of truth."
+    ]
+   ],
+   "end": 272.02
+  },
+  {
+   "start": 272.77,
+   "sents": [
+    [
+     272.77,
+     277.826,
+     "Not five teams each recomputing their own adjusted close, slowly drifting apart."
+    ]
+   ],
+   "end": 277.826
+  },
+  {
+   "start": 278.576,
+   "sents": [
+    [
+     278.576,
+     283.184,
+     "Stage six is point-in-time serving, and it's the most commonly mishandled."
+    ],
+    [
+     283.464,
+     287.133,
+     "Picture someone asking: what did we have in the fridge on Tuesday?"
+    ]
+   ],
+   "end": 287.133
+  },
+  {
+   "start": 287.883,
+   "sents": [
+    [
+     287.883,
+     292.875,
+     "The honest answer uses only what was there on Tuesday, not something bought yesterday."
+    ],
+    [
+     293.155,
+     299.129,
+     "For data, no later revisions, and no company that's in today's list only because it survived."
+    ]
+   ],
+   "end": 299.129
+  },
+  {
+   "start": 299.879,
+   "sents": [
+    [
+     299.879,
+     303.889,
+     "Even perfectly clean data in a perfect store can fail this stage."
+    ]
+   ],
+   "end": 303.889
+  },
+  {
+   "start": 305.189,
+   "sents": [
+    [
+     305.189,
+     309.989,
+     "Now, one choice hiding inside stage one: how raw ticks get grouped into bars."
+    ],
+    [
+     310.269,
+     315.091,
+     "A bar is one summary of price over a stretch: its open, high, low and close."
+    ]
+   ],
+   "end": 315.091
+  },
+  {
+   "start": 315.841,
+   "sents": [
+    [
+     315.841,
+     317.355,
+     "Think of a flipbook."
+    ],
+    [
+     317.635,
+     319.598,
+     "Each bar is one photo."
+    ],
+    [
+     319.878,
+     323.291,
+     "The question is what makes the camera click for the next photo."
+    ]
+   ],
+   "end": 323.291
+  },
+  {
+   "start": 324.041,
+   "sents": [
+    [
+     324.041,
+     327.583,
+     "Marcos López de Prado lays out four standard clocks."
+    ],
+    [
+     327.863,
+     332.023,
+     "Time bars click every fixed interval, say every minute, whatever happened."
+    ]
+   ],
+   "end": 332.023
+  },
+  {
+   "start": 332.773,
+   "sents": [
+    [
+     332.773,
+     335.695,
+     "Tick bars click after a fixed number of trades."
+    ],
+    [
+     335.975,
+     340.967,
+     "Volume bars click once a fixed amount of shares, contracts or units has traded."
+    ],
+    [
+     341.247,
+     345.983,
+     "Dollar bars click once a fixed amount of money has traded, price times volume."
+    ]
+   ],
+   "end": 345.983
+  },
+  {
+   "start": 346.733,
+   "sents": [
+    [
+     346.733,
+     347.885,
+     "A question."
+    ],
+    [
+     348.165,
+     353.584,
+     "A share's price doubles over ten years, so a fixed number of shares now carries twice the money."
+    ],
+    [
+     353.864,
+     356.659,
+     "Which clock keeps a bar the same size in money?"
+    ],
+    [
+     356.939,
+     358.56,
+     "Pause and decide."
+    ]
+   ],
+   "end": 358.56,
+   "ask": {
+    "q": "A share's price doubles over ten years. Which clock keeps each bar the same size in money?",
+    "at": 358.56,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 366.31,
+   "sents": [
+    [
+     366.31,
+     367.654,
+     "Dollar bars."
+    ],
+    [
+     367.934,
+     371.433,
+     "They count money, so they stay comparable as the price drifts."
+    ],
+    [
+     371.713,
+     375.638,
+     "Each clock holds one thing fixed: time, trades, units, or money."
+    ]
+   ],
+   "end": 375.638
+  },
+  {
+   "start": 376.938,
+   "sents": [
+    [
+     376.938,
+     380.287,
+     "Time bars are the default almost everyone starts with."
+    ],
+    [
+     380.567,
+     383.063,
+     "They're intuitive and easy to build."
+    ],
+    [
+     383.343,
+     385.199,
+     "But they have a known weakness."
+    ]
+   ],
+   "end": 385.199
+  },
+  {
+   "start": 385.949,
+   "sents": [
+    [
+     385.949,
+     391.027,
+     "Imagine counting shoppers by checking the store door every five minutes, no matter what."
+    ],
+    [
+     391.307,
+     393.845,
+     "On a slow Tuesday morning, that's fine."
+    ]
+   ],
+   "end": 393.845
+  },
+  {
+   "start": 394.595,
+   "sents": [
+    [
+     394.595,
+     399.267,
+     "But in a Black Friday rush, hundreds of people pile through in those same five minutes."
+    ],
+    [
+     399.547,
+     404.305,
+     "Your method can't tell quiet from mobbed, because it's watching the clock instead of the door."
+    ]
+   ],
+   "end": 404.305
+  },
+  {
+   "start": 405.055,
+   "sents": [
+    [
+     405.055,
+     406.676,
+     "Markets are like that."
+    ],
+    [
+     406.956,
+     411.649,
+     "Trading clusters around the open, the close and news, and thins out in between."
+    ],
+    [
+     411.929,
+     416.729,
+     "A quiet time bar holds very few ticks, a busy one crams in a huge number."
+    ]
+   ],
+   "end": 416.729
+  },
+  {
+   "start": 417.479,
+   "sents": [
+    [
+     417.479,
+     420.317,
+     "Volume and dollar bars watch the door instead."
+    ],
+    [
+     420.597,
+     425.205,
+     "They click when real activity has happened, so a rush gets counted as a rush."
+    ]
+   ],
+   "end": 425.205
+  },
+  {
+   "start": 426.505,
+   "sents": [
+    [
+     426.505,
+     429.683,
+     "Let's make it concrete with the lesson's worked example."
+    ],
+    [
+     429.963,
+     435.147,
+     "One trading hour in a liquid currency pair, with a scheduled data release early in the hour."
+    ]
+   ],
+   "end": 435.147
+  },
+  {
+   "start": 435.897,
+   "sents": [
+    [
+     435.897,
+     441.657,
+     "In the fifteen quiet minutes before the release, about 200 ticks arrive, roughly 13 a minute."
+    ]
+   ],
+   "end": 441.657
+  },
+  {
+   "start": 442.407,
+   "sents": [
+    [
+     442.407,
+     447.783,
+     "Then, in the five minutes around the release, a burst of about 4,000 ticks."
+    ],
+    [
+     448.063,
+     450.282,
+     "That's around 800 a minute."
+    ]
+   ],
+   "end": 450.282
+  },
+  {
+   "start": 451.032,
+   "sents": [
+    [
+     451.032,
+     454.275,
+     "And in the last forty minutes, about 300 ticks."
+    ],
+    [
+     454.555,
+     457.499,
+     "The hour's total is about 4,500."
+    ]
+   ],
+   "end": 457.499
+  },
+  {
+   "start": 458.249,
+   "sents": [
+    [
+     458.249,
+     459.571,
+     "Predict first."
+    ],
+    [
+     459.851,
+     463.521,
+     "What share of the whole hour's ticks lands in those five release minutes?"
+    ],
+    [
+     463.801,
+     465.422,
+     "Pause and decide."
+    ]
+   ],
+   "end": 465.422,
+   "ask": {
+    "q": "200 + 4,000 + 300 ticks. What share of the hour's ticks lands in the 5 release minutes?",
+    "at": 465.422,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 473.722,
+   "sents": [
+    [
+     473.722,
+     475.557,
+     "About 89%."
+    ],
+    [
+     475.837,
+     477.095,
+     "Let's build it."
+    ],
+    [
+     477.375,
+     482.133,
+     "The burst is 4,000 ticks, out of 4,500 in the hour."
+    ]
+   ],
+   "end": 482.133
+  },
+  {
+   "start": 482.883,
+   "sents": [
+    [
+     482.883,
+     491.715,
+     "Four thousand divided by four thousand five hundred is about 0.89, so 89% of the hour's activity sits in five minutes."
+    ]
+   ],
+   "end": 491.715
+  },
+  {
+   "start": 492.465,
+   "sents": [
+    [
+     492.465,
+     494.065,
+     "Now count the bars."
+    ],
+    [
+     494.345,
+     498.59,
+     "A one-minute clock makes exactly 60 bars an hour, no matter what."
+    ],
+    [
+     498.87,
+     503.585,
+     "Those five minutes get exactly five of them, the same as any other quiet five minutes."
+    ]
+   ],
+   "end": 503.585
+  },
+  {
+   "start": 504.335,
+   "sents": [
+    [
+     504.335,
+     507.663,
+     "Five out of sixty is about 8.3%."
+    ]
+   ],
+   "end": 507.663
+  },
+  {
+   "start": 508.413,
+   "sents": [
+    [
+     508.413,
+     514.429,
+     "So the busiest five minutes hold almost nine tenths of the activity, but get less than a tenth of the bars."
+    ]
+   ],
+   "end": 514.429
+  },
+  {
+   "start": 515.729,
+   "sents": [
+    [
+     515.729,
+     518.203,
+     "Here's the rule that separates the clocks."
+    ],
+    [
+     518.483,
+     523.262,
+     "Ticks per bar equals the ticks in a window, divided by the bars in that window."
+    ]
+   ],
+   "end": 523.262
+  },
+  {
+   "start": 524.012,
+   "sents": [
+    [
+     524.012,
+     529.047,
+     "In the release, with one-minute bars: 4,000 ticks over five bars."
+    ],
+    [
+     529.327,
+     531.972,
+     "Each bar is stuffed with 800 ticks."
+    ]
+   ],
+   "end": 531.972
+  },
+  {
+   "start": 532.722,
+   "sents": [
+    [
+     532.722,
+     536.903,
+     "In the quiet last forty minutes: 300 ticks over forty bars."
+    ],
+    [
+     537.183,
+     539.53,
+     "That's 7.5 ticks per bar."
+    ]
+   ],
+   "end": 539.53
+  },
+  {
+   "start": 540.28,
+   "sents": [
+    [
+     540.28,
+     544.824,
+     "Same clock, same hour, and one bar carries about a hundred times more than another."
+    ],
+    [
+     545.104,
+     547.579,
+     "Yet each counts as one observation."
+    ]
+   ],
+   "end": 547.579
+  },
+  {
+   "start": 548.879,
+   "sents": [
+    [
+     548.879,
+     550.543,
+     "Now flip it around."
+    ],
+    [
+     550.823,
+     553.703,
+     "Fix the activity per bar instead of the time."
+    ],
+    [
+     553.983,
+     557.801,
+     "Size the clock so a typical hour still gives about sixty bars."
+    ]
+   ],
+   "end": 557.801
+  },
+  {
+   "start": 558.551,
+   "sents": [
+    [
+     558.551,
+     564.546,
+     "4,500 over sixty is 75, so a bar closes after about 75 ticks."
+    ],
+    [
+     564.826,
+     568.282,
+     "Like the lesson, we assume volume roughly tracks the tick count."
+    ]
+   ],
+   "end": 568.282
+  },
+  {
+   "start": 569.032,
+   "sents": [
+    [
+     569.032,
+     570.141,
+     "Your turn."
+    ],
+    [
+     570.421,
+     576.16,
+     "The release burst has 4,000 ticks, and each bar closes after 75."
+    ],
+    [
+     576.44,
+     580.493,
+     "Roughly how many bars does the burst now get, out of the hour's sixty?"
+    ],
+    [
+     580.773,
+     582.395,
+     "Pause and decide."
+    ]
+   ],
+   "end": 582.395,
+   "ask": {
+    "q": "The burst has 4,000 ticks and a bar closes every 75 ticks. How many bars does the burst get?",
+    "at": 582.395,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 590.145,
+   "sents": [
+    [
+     590.145,
+     591.766,
+     "About 53."
+    ],
+    [
+     592.046,
+     599.15,
+     "Four thousand divided by seventy-five is about 53.3, in line with the lesson's 50 to 55."
+    ],
+    [
+     599.43,
+     602.31,
+     "The burst goes from five bars to about fifty."
+    ]
+   ],
+   "end": 602.31
+  },
+  {
+   "start": 603.61,
+   "sents": [
+    [
+     603.61,
+     606.618,
+     "Let's see where all sixty bars go, under each clock."
+    ],
+    [
+     606.898,
+     611.591,
+     "With one-minute bars: fifteen in the lull, five in the release, forty in the quiet stretch."
+    ]
+   ],
+   "end": 611.591
+  },
+  {
+   "start": 612.341,
+   "sents": [
+    [
+     612.341,
+     616.885,
+     "With the volume clock: the lull's 200 ticks make between two and three bars."
+    ],
+    [
+     617.165,
+     620.045,
+     "The quiet stretch's 300 ticks make four."
+    ]
+   ],
+   "end": 620.045
+  },
+  {
+   "start": 620.795,
+   "sents": [
+    [
+     620.795,
+     623.185,
+     "And the release gets about 53."
+    ],
+    [
+     623.465,
+     626.387,
+     "Add them up, and it's still sixty bars in the hour."
+    ],
+    [
+     626.667,
+     629.825,
+     "Same ticks, same total, very different allocation."
+    ]
+   ],
+   "end": 629.825
+  },
+  {
+   "start": 630.575,
+   "sents": [
+    [
+     630.575,
+     633.924,
+     "The activity clock speeds up exactly when trading does."
+    ],
+    [
+     634.204,
+     640.284,
+     "Each bar keeps carrying a comparable slice of real activity, instead of a comparable slice of the clock."
+    ]
+   ],
+   "end": 640.284
+  },
+  {
+   "start": 641.584,
+   "sents": [
+    [
+     641.584,
+     643.931,
+     "The lesson gives three practice rounds."
+    ],
+    [
+     644.211,
+     649.309,
+     "Round one: lull 300 ticks, burst 3,000, the rest 700."
+    ],
+    [
+     649.589,
+     654.987,
+     "The total is 4,000, and the burst holds 75% of the hour."
+    ]
+   ],
+   "end": 654.987
+  },
+  {
+   "start": 655.737,
+   "sents": [
+    [
+     655.737,
+     662.499,
+     "With sixty bars an hour, ticks per bar is 4,000 over 60, about 66.67."
+    ],
+    [
+     662.779,
+     665.425,
+     "How many volume bars does the burst close?"
+    ],
+    [
+     665.705,
+     667.326,
+     "Pause and decide."
+    ]
+   ],
+   "end": 667.326,
+   "ask": {
+    "q": "Ticks per bar is 4,000 / 60 ≈ 66.67. How many volume bars does a 3,000-tick burst close?",
+    "at": 667.326,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 675.076,
+   "sents": [
+    [
+     675.076,
+     676.377,
+     "Forty-five."
+    ],
+    [
+     676.657,
+     682.972,
+     "Three thousand divided by 66.67 is 45, against five for a one-minute clock."
+    ]
+   ],
+   "end": 682.972
+  },
+  {
+   "start": 683.722,
+   "sents": [
+    [
+     683.722,
+     691.466,
+     "Round two: lull 150, burst 5,000, rest 850, so 6,000 in all."
+    ],
+    [
+     691.746,
+     697.101,
+     "Burst share about 83.3%, 100 ticks per bar, 50 burst bars."
+    ]
+   ],
+   "end": 697.101
+  },
+  {
+   "start": 697.851,
+   "sents": [
+    [
+     697.851,
+     701.157,
+     "Round three sizes the clock for 80 bars an hour."
+    ],
+    [
+     701.437,
+     707.645,
+     "Lull 600, burst 2,000, rest 1,400: 4,000 in all."
+    ],
+    [
+     707.925,
+     711.616,
+     "Share 50%, 50 ticks per bar, 40 burst bars."
+    ],
+    [
+     711.896,
+     714.435,
+     "A one-minute clock still gives it five."
+    ]
+   ],
+   "end": 714.435
+  },
+  {
+   "start": 715.735,
+   "sents": [
+    [
+     715.735,
+     718.423,
+     "Why does any of this matter beyond counting?"
+    ],
+    [
+     718.703,
+     725.529,
+     "Many statistical tools assume returns are IID, which stands for independent and identically distributed."
+    ]
+   ],
+   "end": 725.529
+  },
+  {
+   "start": 726.279,
+   "sents": [
+    [
+     726.279,
+     731.335,
+     "In plain words: each return is a fresh draw from the same hat, not linked to the last."
+    ],
+    [
+     731.615,
+     735.306,
+     "Many tools also assume a rough bell curve, the Gaussian shape."
+    ]
+   ],
+   "end": 735.306
+  },
+  {
+   "start": 736.056,
+   "sents": [
+    [
+     736.056,
+     738.531,
+     "Real markets only approximate this."
+    ],
+    [
+     738.811,
+     747.152,
+     "López de Prado, citing earlier empirical work, argues that volume and dollar bar returns sit closer to both than time-bar returns."
+    ]
+   ],
+   "end": 747.152
+  },
+  {
+   "start": 747.902,
+   "sents": [
+    [
+     747.902,
+     749.801,
+     "The lesson tells a story."
+    ],
+    [
+     750.081,
+     756.587,
+     "A team's volatility model on five-minute time bars kept giving fat-tailed, autocorrelated leftovers."
+    ],
+    [
+     756.867,
+     759.769,
+     "Rounds of fixing the model only partly helped."
+    ]
+   ],
+   "end": 759.769
+  },
+  {
+   "start": 760.519,
+   "sents": [
+    [
+     760.519,
+     765.575,
+     "They reran the same model, unchanged, on dollar bars, and the fit improved meaningfully."
+    ],
+    [
+     765.855,
+     767.689,
+     "The model hadn't got better."
+    ],
+    [
+     767.969,
+     769.356,
+     "The input had."
+    ]
+   ],
+   "end": 769.356
+  },
+  {
+   "start": 770.656,
+   "sents": [
+    [
+     770.656,
+     775.285,
+     "Now a real afternoon, when the raw record itself changed after it was captured."
+    ],
+    [
+     775.565,
+     778.829,
+     "The sixth of May 2010, the Flash Crash."
+    ]
+   ],
+   "end": 778.829
+  },
+  {
+   "start": 779.579,
+   "sents": [
+    [
+     779.579,
+     791.761,
+     "According to the joint SEC and CFTC staff report, a large fund's algorithm sold 75,000 E-mini S&P 500 futures, about $4.1 billion."
+    ],
+    [
+     792.041,
+     796.286,
+     "It aimed at a share of trading volume, with no regard to price or time."
+    ]
+   ],
+   "end": 796.286
+  },
+  {
+   "start": 797.036,
+   "sents": [
+    [
+     797.036,
+     798.657,
+     "Liquidity thinned."
+    ],
+    [
+     798.937,
+     807.215,
+     "Within minutes the Dow fell close to 1,000 points, about 9%, then recovered most of the drop in roughly half an hour."
+    ]
+   ],
+   "end": 807.215
+  },
+  {
+   "start": 807.965,
+   "sents": [
+    [
+     807.965,
+     814.514,
+     "Inside trading firms, automated data checks saw inconsistent feeds and paused trading, pulling their quotes."
+    ]
+   ],
+   "end": 814.514
+  },
+  {
+   "start": 815.264,
+   "sents": [
+    [
+     815.264,
+     820.661,
+     "With real bids gone, market orders hit placeholder stub quotes far from any sensible price."
+    ],
+    [
+     820.941,
+     824.461,
+     "Accenture, a large and liquid stock, traded at one cent."
+    ]
+   ],
+   "end": 824.461
+  },
+  {
+   "start": 825.211,
+   "sents": [
+    [
+     825.211,
+     833.126,
+     "After the close, the exchanges and FINRA cancelled trades more than 60% away from each stock's 2:40 price in the afternoon."
+    ],
+    [
+     833.406,
+     838.27,
+     "Over 20,000 trades, in more than 300 securities."
+    ]
+   ],
+   "end": 838.27
+  },
+  {
+   "start": 839.57,
+   "sents": [
+    [
+     839.57,
+     842.258,
+     "So two versions of that afternoon exist."
+    ],
+    [
+     842.538,
+     844.671,
+     "The raw tape, as it was printed."
+    ],
+    [
+     844.951,
+     848.173,
+     "And the corrected tape, with the cancelled trades removed."
+    ]
+   ],
+   "end": 848.173
+  },
+  {
+   "start": 848.923,
+   "sents": [
+    [
+     848.923,
+     851.141,
+     "Which one does your dataset hold?"
+    ],
+    [
+     851.421,
+     857.565,
+     "That depends on when it was built, and whether its pipeline applied the cancellations as a separate, dated step."
+    ]
+   ],
+   "end": 857.565
+  },
+  {
+   "start": 858.315,
+   "sents": [
+    [
+     858.315,
+     860.534,
+     "Here's where the textbook map breaks."
+    ],
+    [
+     860.814,
+     863.673,
+     "It assumes validation only looks backwards."
+    ],
+    [
+     863.953,
+     869.563,
+     "That day, firms' validation was part of the market, and its pauses helped remove the liquidity."
+    ]
+   ],
+   "end": 869.563
+  },
+  {
+   "start": 870.313,
+   "sents": [
+    [
+     870.313,
+     874.089,
+     "And cleaning needed information that only arrived after the close."
+    ],
+    [
+     874.369,
+     878.849,
+     "So clean as of the close, and clean as of the next morning, are different datasets."
+    ]
+   ],
+   "end": 878.849
+  },
+  {
+   "start": 879.599,
+   "sents": [
+    [
+     879.599,
+     885.594,
+     "A one-minute bar from the raw tape that afternoon has a range nobody could have traded at backtest size."
+    ],
+    [
+     885.874,
+     889.927,
+     "Keep the raw prints, log the corrections, and you can serve either version."
+    ]
+   ],
+   "end": 889.927
+  },
+  {
+   "start": 891.227,
+   "sents": [
+    [
+     891.227,
+     892.763,
+     "The lesson's drill."
+    ],
+    [
+     893.043,
+     897.182,
+     "You backtest a buy-the-dip strategy on one-minute bars for US stocks."
+    ],
+    [
+     897.462,
+     902.262,
+     "The tape shows Accenture at one cent, and the backtest books a spectacular result there."
+    ]
+   ],
+   "end": 902.262
+  },
+  {
+   "start": 903.012,
+   "sents": [
+    [
+     903.012,
+     906.169,
+     "You know the venues later cancelled many of those trades."
+    ],
+    [
+     906.449,
+     908.263,
+     "What do you do with the data?"
+    ],
+    [
+     908.543,
+     909.823,
+     "Four options."
+    ],
+    [
+     910.103,
+     911.724,
+     "Pause and decide."
+    ]
+   ],
+   "end": 911.724,
+   "ask": {
+    "q": "Keep the raw prints, delete the day, keep raw and apply the cancellations as a dated step, or swap in a corrected tape?",
+    "at": 911.724,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 919.474,
+   "sents": [
+    [
+     919.474,
+     924.722,
+     "Keeping the raw prints fails: many were cancelled, so the result is an artefact of the data."
+    ],
+    [
+     925.002,
+     927.114,
+     "Deleting the day fails too."
+    ],
+    [
+     927.394,
+     931.213,
+     "It makes history look calmer, and hides the day you most need to see."
+    ]
+   ],
+   "end": 931.213
+  },
+  {
+   "start": 931.963,
+   "sents": [
+    [
+     931.963,
+     940.411,
+     "Swapping in a vendor's corrected tape is closer, but you lose the record of what a live system would have seen, and you can't audit how the correction was made."
+    ]
+   ],
+   "end": 940.411
+  },
+  {
+   "start": 941.161,
+   "sents": [
+    [
+     941.161,
+     943.209,
+     "The best answer is the third."
+    ],
+    [
+     943.489,
+     952.363,
+     "Keep the raw capture, apply the cancellations as a separate, dated cleaning step, build bars from the corrected tape, and record which version the backtest used."
+    ]
+   ],
+   "end": 952.363
+  },
+  {
+   "start": 953.663,
+   "sents": [
+    [
+     953.663,
+     956.885,
+     "How do institutional data teams actually run this?"
+    ],
+    [
+     957.165,
+     959.767,
+     "As infrastructure, not a one-off script."
+    ]
+   ],
+   "end": 959.767
+  },
+  {
+   "start": 960.517,
+   "sents": [
+    [
+     960.517,
+     966.384,
+     "Ingestion runs continuously and append-only: data is only ever added, never written over."
+    ],
+    [
+     966.664,
+     969.907,
+     "Validation alerts are watched like any system health check."
+    ]
+   ],
+   "end": 969.907
+  },
+  {
+   "start": 970.657,
+   "sents": [
+    [
+     970.657,
+     977.099,
+     "The bar clock is chosen once, deliberately, for each research use, rather than re-decided for every new study."
+    ]
+   ],
+   "end": 977.099
+  },
+  {
+   "start": 977.849,
+   "sents": [
+    [
+     977.849,
+     979.812,
+     "And many desks keep both."
+    ],
+    [
+     980.092,
+     983.889,
+     "Time bars for charts, because people want a familiar time axis."
+    ],
+    [
+     984.169,
+     988.436,
+     "Volume or dollar bars for models, which want better-behaved returns."
+    ]
+   ],
+   "end": 988.436
+  },
+  {
+   "start": 989.186,
+   "sents": [
+    [
+     989.186,
+     990.914,
+     "Time bars aren't wrong."
+    ],
+    [
+     991.194,
+     993.69,
+     "They're simple, universal and readable."
+    ],
+    [
+     993.97,
+     998.173,
+     "They're just the weaker default for statistics, and should be chosen knowingly."
+    ]
+   ],
+   "end": 998.173
+  },
+  {
+   "start": 999.473,
+   "sents": [
+    [
+     999.473,
+     1002.097,
+     "Five places a pipeline quietly breaks."
+    ],
+    [
+     1002.377,
+     1005.406,
+     "First, treating a chart as trading-ready data."
+    ],
+    [
+     1005.686,
+     1009.206,
+     "A chart smooths over gaps and rarely flags a stale quote."
+    ]
+   ],
+   "end": 1009.206
+  },
+  {
+   "start": 1009.956,
+   "sents": [
+    [
+     1009.956,
+     1012.452,
+     "Second, fixing problems at ingestion."
+    ],
+    [
+     1012.732,
+     1016.487,
+     "That destroys the original record you'd need to audit the fix."
+    ]
+   ],
+   "end": 1016.487
+  },
+  {
+   "start": 1017.237,
+   "sents": [
+    [
+     1017.237,
+     1021.994,
+     "Third, assuming time bars are statistically neutral because everyone uses them."
+    ],
+    [
+     1022.274,
+     1024.386,
+     "Popularity isn't evidence."
+    ]
+   ],
+   "end": 1024.386
+  },
+  {
+   "start": 1025.136,
+   "sents": [
+    [
+     1025.136,
+     1027.632,
+     "Fourth, never revisiting the bar choice."
+    ],
+    [
+     1027.912,
+     1033.224,
+     "A clock picked for a slow macro strategy may suit a later short-horizon study badly."
+    ]
+   ],
+   "end": 1033.224
+  },
+  {
+   "start": 1033.974,
+   "sents": [
+    [
+     1033.974,
+     1036.342,
+     "And fifth, jumping straight to modelling."
+    ],
+    [
+     1036.622,
+     1040.611,
+     "Data that looks clean by eye hasn't necessarily passed the stages."
+    ],
+    [
+     1040.891,
+     1042.385,
+     "Check that they ran."
+    ]
+   ],
+   "end": 1042.385
+  },
+  {
+   "start": 1043.685,
+   "sents": [
+    [
+     1043.685,
+     1045.967,
+     "What about this desk's own data?"
+    ],
+    [
+     1046.247,
+     1048.146,
+     "The lesson is honest here."
+    ],
+    [
+     1048.426,
+     1054.847,
+     "Whether the historical bars the desk backtests on match what its live feed showed at the time has not been tested."
+    ],
+    [
+     1055.127,
+     1057.815,
+     "The evidence ledger has no entry on it."
+    ]
+   ],
+   "end": 1057.815
+  },
+  {
+   "start": 1058.565,
+   "sents": [
+    [
+     1058.565,
+     1061.531,
+     "I checked the ledger again, and that's still true today."
+    ],
+    [
+     1061.811,
+     1064.093,
+     "The lesson sets out how to test it."
+    ],
+    [
+     1064.373,
+     1068.448,
+     "For four to eight weeks, store the live feed's one-minute bars as they form."
+    ],
+    [
+     1068.728,
+     1074.019,
+     "Days later, fetch the same windows from the historical source, and count the bars that differ."
+    ]
+   ],
+   "end": 1074.019
+  },
+  {
+   "start": 1074.769,
+   "sents": [
+    [
+     1074.769,
+     1086.011,
+     "The gate, fixed in advance: fewer than 1% of bars differ by more than half a pip, and rerunning one short backtest on each copy moves its headline number by less than its own confidence interval."
+    ]
+   ],
+   "end": 1086.011
+  },
+  {
+   "start": 1086.761,
+   "sents": [
+    [
+     1086.761,
+     1091.177,
+     "Until then, it's an open question, not a known problem and not a known pass."
+    ]
+   ],
+   "end": 1091.177
+  },
+  {
+   "start": 1092.477,
+   "sents": [
+    [
+     1092.477,
+     1095.848,
+     "The desk's own data rules show why the stages matter."
+    ],
+    [
+     1096.128,
+     1101.205,
+     "Its research runs on one-minute time bars, the default clock this lesson describes."
+    ]
+   ],
+   "end": 1101.205
+  },
+  {
+   "start": 1101.955,
+   "sents": [
+    [
+     1101.955,
+     1104.409,
+     "Its fault log reads like this lesson."
+    ],
+    [
+     1104.689,
+     1109.254,
+     "One calendar file was found to hold tens of thousands of duplicate rows."
+    ],
+    [
+     1109.534,
+     1114.27,
+     "The file was kept as it was, and the loader drops them: capture kept, cleaning separate."
+    ]
+   ],
+   "end": 1114.27
+  },
+  {
+   "start": 1115.02,
+   "sents": [
+    [
+     1115.02,
+     1122.103,
+     "Another check found one source stamps each minute bar at its end, so the half past nine New York minute reads nine thirty-one."
+    ],
+    [
+     1122.383,
+     1126.308,
+     "Checking the data spotted it, and the loaders shift it back one minute."
+    ]
+   ],
+   "end": 1126.308
+  },
+  {
+   "start": 1127.058,
+   "sents": [
+    [
+     1127.058,
+     1129.319,
+     "None of this is a trading signal."
+    ],
+    [
+     1129.599,
+     1134.997,
+     "It's a description of the plumbing, and of why every result is only as good as the bars underneath it."
+    ]
+   ],
+   "end": 1134.997
+  },
+  {
+   "start": 1136.297,
+   "sents": [
+    [
+     1136.297,
+     1137.513,
+     "Let's recap."
+    ],
+    [
+     1137.793,
+     1145.793,
+     "A raw feed passes six stages in order: ingestion, validation, cleaning, normalization, storage, and point-in-time serving."
+    ],
+    [
+     1146.073,
+     1148.803,
+     "Each one closes a gap the others leave."
+    ]
+   ],
+   "end": 1148.803
+  },
+  {
+   "start": 1149.553,
+   "sents": [
+    [
+     1149.553,
+     1152.049,
+     "Ingestion captures, it doesn't correct."
+    ],
+    [
+     1152.329,
+     1157.748,
+     "Keep the raw record, fix things in a separate, logged step, and know which version a backtest used."
+    ],
+    [
+     1158.028,
+     1162.039,
+     "The Flash Crash showed the official tape can change after you capture it."
+    ]
+   ],
+   "end": 1162.039
+  },
+  {
+   "start": 1162.789,
+   "sents": [
+    [
+     1162.789,
+     1165.178,
+     "And choose your bar clock on purpose."
+    ],
+    [
+     1165.458,
+     1170.023,
+     "A one-minute clock gave an 89% burst just 5 of 60 bars."
+    ],
+    [
+     1170.303,
+     1173.119,
+     "A volume clock gave it about 53."
+    ]
+   ],
+   "end": 1173.119
+  },
+  {
+   "start": 1173.869,
+   "sents": [
+    [
+     1173.869,
+     1180.312,
+     "The full lesson has the practice rounds, the drill, and links to each stage's own lesson, starting with Data Cleaning."
+    ],
+    [
+     1180.592,
+     1182.021,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1182.021
+  }
+ ]
+}

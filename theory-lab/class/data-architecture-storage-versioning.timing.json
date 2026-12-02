@@ -1,0 +1,2099 @@
+{
+ "slug": "data-architecture-storage-versioning",
+ "hash": "ac651597",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1260.675,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.587,
+     "Let's start with two accountants at the same company."
+    ],
+    [
+     5.867,
+     10.624,
+     "Each one keeps their own spreadsheet of adjusted revenue for the same past years."
+    ]
+   ],
+   "end": 10.624
+  },
+  {
+   "start": 11.374,
+   "sents": [
+    [
+     11.374,
+     15.833,
+     "Each applies similar correction rules by hand, but not quite the same ones."
+    ],
+    [
+     16.113,
+     19.675,
+     "For the first year or two, the two spreadsheets agree closely."
+    ]
+   ],
+   "end": 19.675
+  },
+  {
+   "start": 20.425,
+   "sents": [
+    [
+     20.425,
+     27.551,
+     "Three years later, after a dozen small judgment calls on each side, the numbers for the same year have quietly drifted apart."
+    ],
+    [
+     27.831,
+     31.372,
+     "Nobody can say which one is right, or even why they differ."
+    ]
+   ],
+   "end": 31.372
+  },
+  {
+   "start": 32.122,
+   "sents": [
+    [
+     32.122,
+     34.703,
+     "Neither did anything obviously wrong."
+    ],
+    [
+     34.983,
+     38.247,
+     "The failure is having two sources of truth for one fact."
+    ]
+   ],
+   "end": 38.247
+  },
+  {
+   "start": 38.997,
+   "sents": [
+    [
+     38.997,
+     44.992,
+     "The fix is one versioned pipeline that everyone reads from, with a record of what produced every value."
+    ],
+    [
+     45.272,
+     46.979,
+     "That's this whole lesson."
+    ]
+   ],
+   "end": 46.979
+  },
+  {
+   "start": 48.279,
+   "sents": [
+    [
+     48.279,
+     51.735,
+     "This is the last of five lessons on data engineering."
+    ],
+    [
+     52.015,
+     58.756,
+     "The earlier ones cover the stages: bringing data in, cleaning it, adjusting it, and serving it as it was known at the time."
+    ]
+   ],
+   "end": 58.756
+  },
+  {
+   "start": 59.506,
+   "sents": [
+    [
+     59.506,
+     68.295,
+     "Adjusting means fixing price history for corporate actions, events like a stock split or a dividend, and for futures rolling from one contract to the next."
+    ]
+   ],
+   "end": 68.295
+  },
+  {
+   "start": 69.045,
+   "sents": [
+    [
+     69.045,
+     73.013,
+     "Every one of those stages produces a value that has to live somewhere."
+    ],
+    [
+     73.293,
+     75.64,
+     "This lesson isn't another stage."
+    ],
+    [
+     75.92,
+     78.288,
+     "It's the layer underneath all of them."
+    ]
+   ],
+   "end": 78.288
+  },
+  {
+   "start": 79.038,
+   "sents": [
+    [
+     79.038,
+     80.979,
+     "That layer has three jobs."
+    ],
+    [
+     81.259,
+     83.606,
+     "Keep values durable, so they last."
+    ],
+    [
+     83.886,
+     86.638,
+     "Make them safe for more than one user to trust."
+    ],
+    [
+     86.918,
+     90.609,
+     "And make them reproducible, so anyone can rebuild them later."
+    ]
+   ],
+   "end": 90.609
+  },
+  {
+   "start": 91.359,
+   "sents": [
+    [
+     91.359,
+     96.265,
+     "Rerunning an old result needs the exact old version of the data, on demand."
+    ],
+    [
+     96.545,
+     98.764,
+     "This layer is what hands it over."
+    ]
+   ],
+   "end": 98.764
+  },
+  {
+   "start": 100.064,
+   "sents": [
+    [
+     100.064,
+     103.456,
+     "Picture a filing cabinet with one folder per person."
+    ],
+    [
+     103.736,
+     106.616,
+     "You only ever want one thing: everyone's birthday."
+    ]
+   ],
+   "end": 106.616
+  },
+  {
+   "start": 107.366,
+   "sents": [
+    [
+     107.366,
+     109.713,
+     "Price history has a similar shape."
+    ],
+    [
+     109.993,
+     115.881,
+     "It's a table with long, mostly numeric columns, like time, prices and volume, one row per minute."
+    ]
+   ],
+   "end": 115.881
+  },
+  {
+   "start": 116.631,
+   "sents": [
+    [
+     116.631,
+     121.708,
+     "Row storage keeps each row together, like keeping each person's whole folder together."
+    ],
+    [
+     121.988,
+     125.636,
+     "To read one value from each row, you pull out every full row."
+    ]
+   ],
+   "end": 125.636
+  },
+  {
+   "start": 126.386,
+   "sents": [
+    [
+     126.386,
+     127.73,
+     "Now a question."
+    ],
+    [
+     128.01,
+     131.103,
+     "A backtest wants just time and close, for last year."
+    ],
+    [
+     131.383,
+     135.181,
+     "Which reads less: storage by rows, or storage by columns?"
+    ],
+    [
+     135.461,
+     137.082,
+     "Pause and decide."
+    ]
+   ],
+   "end": 137.082,
+   "ask": {
+    "q": "A backtest needs only time and close over a year. Row storage or column storage: which reads less?",
+    "at": 137.082,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 144.832,
+   "sents": [
+    [
+     144.832,
+     146.304,
+     "Column storage."
+    ],
+    [
+     146.584,
+     152.749,
+     "It keeps each column's values side by side, so the query reads just those two columns and skips the rest."
+    ],
+    [
+     153.029,
+     155.333,
+     "Here that's two columns out of eight."
+    ]
+   ],
+   "end": 155.333
+  },
+  {
+   "start": 156.083,
+   "sents": [
+    [
+     156.083,
+     160.841,
+     "That's the usual question for historical data: a few columns over a date range."
+    ]
+   ],
+   "end": 160.841
+  },
+  {
+   "start": 162.141,
+   "sents": [
+    [
+     162.141,
+     167.197,
+     "Formats that store data column by column are now the standard for big price archives."
+    ],
+    [
+     167.477,
+     171.637,
+     "The best known is Parquet, a widely used file format built this way."
+    ]
+   ],
+   "end": 171.637
+  },
+  {
+   "start": 172.387,
+   "sents": [
+    [
+     172.387,
+     174.328,
+     "Reason one: fast reads."
+    ],
+    [
+     174.608,
+     180.496,
+     "A query that needs only close and time reads only those columns, not every field in every row."
+    ]
+   ],
+   "end": 180.496
+  },
+  {
+   "start": 181.246,
+   "sents": [
+    [
+     181.246,
+     183.123,
+     "Reason two: compression."
+    ],
+    [
+     183.403,
+     186.113,
+     "Values in one column look like their neighbours."
+    ],
+    [
+     186.393,
+     199.449,
+     "A page that says 1985, 1985, 1986, 1985 squashes down far more easily than one mixing birthdays with addresses and phone numbers."
+    ]
+   ],
+   "end": 199.449
+  },
+  {
+   "start": 200.199,
+   "sents": [
+    [
+     200.199,
+     202.396,
+     "Reason three: schema evolution."
+    ],
+    [
+     202.676,
+     209.503,
+     "A good columnar format can add a new column to future files without breaking a reader that only knows the old columns."
+    ]
+   ],
+   "end": 209.503
+  },
+  {
+   "start": 210.253,
+   "sents": [
+    [
+     210.253,
+     212.493,
+     "Columns aren't right for every job."
+    ],
+    [
+     212.773,
+     217.829,
+     "A live system that appends single ticks and reads each one straight back has different needs."
+    ]
+   ],
+   "end": 217.829
+  },
+  {
+   "start": 218.579,
+   "sents": [
+    [
+     218.579,
+     223.4,
+     "But for big historical archives, columns won for structural reasons, not fashion."
+    ]
+   ],
+   "end": 223.4
+  },
+  {
+   "start": 224.7,
+   "sents": [
+    [
+     224.7,
+     225.959,
+     "Next idea."
+    ],
+    [
+     226.239,
+     230.185,
+     "Two roommates share a kitchen, and each keeps their own shopping list for it."
+    ]
+   ],
+   "end": 230.185
+  },
+  {
+   "start": 230.935,
+   "sents": [
+    [
+     230.935,
+     232.813,
+     "At first the lists match."
+    ],
+    [
+     233.093,
+     240.325,
+     "Then one crosses something off a bit differently, or adds a substitute the other doesn't know about, and quietly the lists stop matching."
+    ]
+   ],
+   "end": 240.325
+  },
+  {
+   "start": 241.075,
+   "sents": [
+    [
+     241.075,
+     243.763,
+     "The better way is one list taped to the fridge."
+    ],
+    [
+     244.043,
+     246.091,
+     "Everyone reads the same list."
+    ]
+   ],
+   "end": 246.091
+  },
+  {
+   "start": 246.841,
+   "sents": [
+    [
+     246.841,
+     249.379,
+     "In data, that's a single source of truth."
+    ],
+    [
+     249.659,
+     254.993,
+     "Each derived number, like an adjusted close, is computed by exactly one pipeline."
+    ],
+    [
+     255.273,
+     258.067,
+     "Everyone else reads it, and never recomputes it."
+    ]
+   ],
+   "end": 258.067
+  },
+  {
+   "start": 259.367,
+   "sents": [
+    [
+     259.367,
+     261.607,
+     "Why is this so hard in practice?"
+    ],
+    [
+     261.887,
+     267.818,
+     "Because two separate versions of the same sum almost never stay identical, bit for bit, over time."
+    ]
+   ],
+   "end": 267.818
+  },
+  {
+   "start": 268.568,
+   "sents": [
+    [
+     268.568,
+     271.235,
+     "A rounding rule chosen slightly differently."
+    ],
+    [
+     271.515,
+     274.181,
+     "An edge case handled slightly differently."
+    ],
+    [
+     274.461,
+     277.043,
+     "A bug fixed in one copy but not the other."
+    ],
+    [
+     277.323,
+     280.608,
+     "A split or a roll adjusted a slightly different way."
+    ]
+   ],
+   "end": 280.608
+  },
+  {
+   "start": 281.358,
+   "sents": [
+    [
+     281.358,
+     284.814,
+     "Each is small, but together they open a slow, silent gap."
+    ],
+    [
+     285.094,
+     290.129,
+     "This chart is an illustration: the gap between two copies after two small changes."
+    ]
+   ],
+   "end": 290.129
+  },
+  {
+   "start": 290.879,
+   "sents": [
+    [
+     290.879,
+     295.337,
+     "The trap: \"our two systems compute it the same way\" is almost never re-checked."
+    ],
+    [
+     295.617,
+     298.689,
+     "It was true on day one, so it's assumed true forever."
+    ]
+   ],
+   "end": 298.689
+  },
+  {
+   "start": 299.989,
+   "sents": [
+    [
+     299.989,
+     301.696,
+     "Here's how it plays out."
+    ],
+    [
+     301.976,
+     306.371,
+     "A research team and a risk team each build their own daily adjusted close."
+    ],
+    [
+     306.651,
+     310.491,
+     "Research feeds backtests, and risk feeds the exposure reports."
+    ]
+   ],
+   "end": 310.491
+  },
+  {
+   "start": 311.241,
+   "sents": [
+    [
+     311.241,
+     314.718,
+     "For the first several months, the two numbers match exactly."
+    ],
+    [
+     314.998,
+     318.795,
+     "Then research fixes how it handles a rare zero-volume day."
+    ],
+    [
+     319.075,
+     322.595,
+     "Separately, risk changes how it rounds a dividend factor."
+    ]
+   ],
+   "end": 322.595
+  },
+  {
+   "start": 323.345,
+   "sents": [
+    [
+     323.345,
+     328.465,
+     "Each change is sensible, and each is properly reviewed, but only inside its own team."
+    ],
+    [
+     328.745,
+     334.249,
+     "Two years later, a backtest doesn't match the risk report for the same position on the same date."
+    ],
+    [
+     334.529,
+     336.257,
+     "So whose number is wrong?"
+    ]
+   ],
+   "end": 336.257
+  },
+  {
+   "start": 337.007,
+   "sents": [
+    [
+     337.007,
+     338.479,
+     "Neither, really."
+    ],
+    [
+     338.759,
+     340.978,
+     "Both followed sensible logic."
+    ],
+    [
+     341.258,
+     349.215,
+     "The failure is two copies with no shared reference, and no versioned record of changes, so finding the split takes real detective work."
+    ]
+   ],
+   "end": 349.215
+  },
+  {
+   "start": 350.515,
+   "sents": [
+    [
+     350.515,
+     352.99,
+     "So what does one stored number depend on?"
+    ],
+    [
+     353.27,
+     354.721,
+     "Let's build it up."
+    ],
+    [
+     355.001,
+     360.718,
+     "First, an adjusted close is a function of the raw ticks, the price feed as the vendor delivered it."
+    ]
+   ],
+   "end": 360.718
+  },
+  {
+   "start": 361.468,
+   "sents": [
+    [
+     361.468,
+     365.543,
+     "Add the second input: the corporate-action feed, with its table of splits."
+    ],
+    [
+     365.823,
+     368.703,
+     "Change either input, and the value changes."
+    ]
+   ],
+   "end": 368.703
+  },
+  {
+   "start": 369.453,
+   "sents": [
+    [
+     369.453,
+     375.17,
+     "The function is really two stages of code, cleaning and then adjusting, and each has a version number."
+    ],
+    [
+     375.45,
+     379.525,
+     "Fix a bug in either stage, and the same inputs give a different answer."
+    ]
+   ],
+   "end": 379.525
+  },
+  {
+   "start": 380.275,
+   "sents": [
+    [
+     380.275,
+     382.984,
+     "Last, tag the output with its schema version."
+    ],
+    [
+     383.264,
+     386.656,
+     "The schema says which columns exist and in what units."
+    ],
+    [
+     386.936,
+     390.2,
+     "With the tag, a reader can tell if the meaning has changed."
+    ]
+   ],
+   "end": 390.2
+  },
+  {
+   "start": 390.95,
+   "sents": [
+    [
+     390.95,
+     395.771,
+     "Those five things, two inputs, two code versions and a schema version, are the lineage."
+    ],
+    [
+     396.051,
+     400.019,
+     "Keep all five and the value can be rebuilt exactly, months later."
+    ],
+    [
+     400.299,
+     402.219,
+     "Lose one, and you're guessing."
+    ]
+   ],
+   "end": 402.219
+  },
+  {
+   "start": 403.519,
+   "sents": [
+    [
+     403.519,
+     405.973,
+     "Here's the same thing as a diagram."
+    ],
+    [
+     406.253,
+     412.034,
+     "Two raw feeds: ticks from one vendor for a given day, and corporate actions from another, with the split table."
+    ]
+   ],
+   "end": 412.034
+  },
+  {
+   "start": 412.784,
+   "sents": [
+    [
+     412.784,
+     417.179,
+     "The ticks go through the cleaning stage, code version 3.2.1."
+    ],
+    [
+     417.459,
+     422.429,
+     "Then the adjustment stage, version 1.4.0, which also reads the splits."
+    ]
+   ],
+   "end": 422.429
+  },
+  {
+   "start": 423.179,
+   "sents": [
+    [
+     423.179,
+     427.766,
+     "Out comes one value: the adjusted close for that day, tagged schema version 2."
+    ],
+    [
+     428.046,
+     430.094,
+     "Every arrow is on record."
+    ]
+   ],
+   "end": 430.094
+  },
+  {
+   "start": 430.844,
+   "sents": [
+    [
+     430.844,
+     434.855,
+     "Now imagine that, months later, this value shows a strange spike."
+    ],
+    [
+     435.135,
+     439.529,
+     "If there were no record of how it was made, what could you actually say about why?"
+    ],
+    [
+     439.809,
+     441.431,
+     "Pause and decide."
+    ]
+   ],
+   "end": 441.431,
+   "ask": {
+    "q": "Months later the value shows a spike. With no lineage, what can you say about why?",
+    "at": 441.431,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 449.181,
+   "sents": [
+    [
+     449.181,
+     450.29,
+     "Not much."
+    ],
+    [
+     450.57,
+     454.879,
+     "It could be a real market event, a bug fixed later, or a bad raw input."
+    ],
+    [
+     455.159,
+     457.229,
+     "Without lineage you're guessing."
+    ],
+    [
+     457.509,
+     459.855,
+     "With it, you rebuild the value and check."
+    ]
+   ],
+   "end": 459.855
+  },
+  {
+   "start": 461.155,
+   "sents": [
+    [
+     461.155,
+     467.534,
+     "A schema is the shape of a dataset: which columns it has, what units they're in, and what a missing value means."
+    ]
+   ],
+   "end": 467.534
+  },
+  {
+   "start": 468.284,
+   "sents": [
+    [
+     468.284,
+     470.929,
+     "Schemas change as a pipeline improves."
+    ],
+    [
+     471.209,
+     473.087,
+     "A column gets renamed."
+    ],
+    [
+     473.367,
+     476.972,
+     "A unit changes, say from basis points to a plain fraction."
+    ],
+    [
+     477.252,
+     479.151,
+     "A new field gets added."
+    ]
+   ],
+   "end": 479.151
+  },
+  {
+   "start": 479.901,
+   "sents": [
+    [
+     479.901,
+     485.277,
+     "Think of a recipe box that used to hold ounces, and starts holding grams with no new label."
+    ],
+    [
+     485.557,
+     490.527,
+     "Anyone still reading ounces cooks something badly wrong, and never sees an error message."
+    ]
+   ],
+   "end": 490.527
+  },
+  {
+   "start": 491.277,
+   "sents": [
+    [
+     491.277,
+     496.739,
+     "A schema version is the fix: a tag saying which version of the shape a batch of data follows."
+    ],
+    [
+     497.019,
+     500.837,
+     "Then a reader can spot a change, instead of quietly misreading it."
+    ]
+   ],
+   "end": 500.837
+  },
+  {
+   "start": 502.137,
+   "sents": [
+    [
+     502.137,
+     504.42,
+     "Here's the lesson's worked example."
+    ],
+    [
+     504.7,
+     507.943,
+     "A spread is the gap between the buying and selling price."
+    ],
+    [
+     508.223,
+     511.231,
+     "Ours has always been recorded in basis points."
+    ]
+   ],
+   "end": 511.231
+  },
+  {
+   "start": 511.981,
+   "sents": [
+    [
+     511.981,
+     516.375,
+     "A typical reading is 1.8, meaning 1.8 basis points."
+    ]
+   ],
+   "end": 516.375
+  },
+  {
+   "start": 517.125,
+   "sents": [
+    [
+     517.125,
+     520.923,
+     "Then a pipeline update switches the column to a decimal fraction."
+    ],
+    [
+     521.203,
+     524.936,
+     "A new team member reasonably thought that was the more standard unit."
+    ],
+    [
+     525.216,
+     532.128,
+     "So the same spread is now stored as 0.00018, under the same name, with no version tag."
+    ]
+   ],
+   "end": 532.128
+  },
+  {
+   "start": 532.878,
+   "sents": [
+    [
+     532.878,
+     536.846,
+     "The cost model downstream still reads the column as basis points."
+    ],
+    [
+     537.126,
+     541.883,
+     "Where it used to see 1.8, it now sees 0.00018."
+    ],
+    [
+     542.163,
+     545.769,
+     "By what factor does it now understate the cost of every trade?"
+    ],
+    [
+     546.049,
+     547.734,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 547.734,
+   "ask": {
+    "q": "The cost model used to see 1.8, now sees 0.00018. By what factor does it understate every cost?",
+    "at": 547.734,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 557.484,
+   "sents": [
+    [
+     557.484,
+     559.212,
+     "Ten thousand times."
+    ],
+    [
+     559.492,
+     561.625,
+     "Let's see why on the next board."
+    ]
+   ],
+   "end": 561.625
+  },
+  {
+   "start": 562.925,
+   "sents": [
+    [
+     562.925,
+     565.357,
+     "Divide the old reading by the new one."
+    ],
+    [
+     565.637,
+     571.312,
+     "1.8 divided by 0.00018 is 10,000."
+    ],
+    [
+     571.592,
+     576.051,
+     "That's because one basis point is ten to the minus four, a ten thousandth."
+    ]
+   ],
+   "end": 576.051
+  },
+  {
+   "start": 576.801,
+   "sents": [
+    [
+     576.801,
+     578.315,
+     "And nothing errors."
+    ],
+    [
+     578.595,
+     581.966,
+     "The column has the same name and the same type, a number."
+    ],
+    [
+     582.246,
+     586.662,
+     "So the backtest just becomes far too optimistic about costs from that day on."
+    ]
+   ],
+   "end": 586.662
+  },
+  {
+   "start": 587.412,
+   "sents": [
+    [
+     587.412,
+     589.929,
+     "The fix is to make the change visible."
+    ],
+    [
+     590.209,
+     596.567,
+     "Put a version tag on the column, or give the new unit a new name, like spread_frac, next to the old spread_bp."
+    ]
+   ],
+   "end": 596.567
+  },
+  {
+   "start": 597.867,
+   "sents": [
+    [
+     597.867,
+     600.853,
+     "Let's put money on it, with the lesson's own rounds."
+    ],
+    [
+     601.133,
+     606.893,
+     "The model charges notional, the trade size, times spread, divided by 10,000."
+    ]
+   ],
+   "end": 606.893
+  },
+  {
+   "start": 607.643,
+   "sents": [
+    [
+     607.643,
+     608.817,
+     "Round one."
+    ],
+    [
+     609.097,
+     615.433,
+     "Notional $10,000,000, spread 1.5 basis points."
+    ],
+    [
+     615.713,
+     619.126,
+     "Before the change, the cost is $1,500."
+    ]
+   ],
+   "end": 619.126
+  },
+  {
+   "start": 619.876,
+   "sents": [
+    [
+     619.876,
+     624.207,
+     "After the change, the column holds 0.00015."
+    ],
+    [
+     624.487,
+     634.065,
+     "The model now charges $10,000,000 times 0.00015, divided by 10,000."
+    ],
+    [
+     634.345,
+     635.881,
+     "That's 15 cents."
+    ]
+   ],
+   "end": 635.881
+  },
+  {
+   "start": 636.631,
+   "sents": [
+    [
+     636.631,
+     637.847,
+     "Round two."
+    ],
+    [
+     638.127,
+     644.378,
+     "Notional $2,000,000, spread 2.4 basis points."
+    ],
+    [
+     644.658,
+     647.623,
+     "The correct cost is $480."
+    ],
+    [
+     647.903,
+     653.151,
+     "After the switch the model charges $0.048, under 5 cents."
+    ]
+   ],
+   "end": 653.151
+  },
+  {
+   "start": 653.901,
+   "sents": [
+    [
+     653.901,
+     657.507,
+     "Different sizes, the same factor, ten thousand, every time."
+    ],
+    [
+     657.787,
+     660.901,
+     "The unit, not the trade, sets the size of the error."
+    ]
+   ],
+   "end": 660.901
+  },
+  {
+   "start": 662.201,
+   "sents": [
+    [
+     662.201,
+     665.529,
+     "Round three uses a different column with the same mistake."
+    ],
+    [
+     665.809,
+     673.937,
+     "A sizing model sets notional as risk budget divided by volatility over 100, because it expects volatility in percent."
+    ]
+   ],
+   "end": 673.937
+  },
+  {
+   "start": 674.687,
+   "sents": [
+    [
+     674.687,
+     680.063,
+     "Risk budget $50,000, volatility 12.5%."
+    ],
+    [
+     680.343,
+     689.111,
+     "The correct notional is $50,000 divided by 0.125, which is $400,000."
+    ]
+   ],
+   "end": 689.111
+  },
+  {
+   "start": 689.861,
+   "sents": [
+    [
+     689.861,
+     695.152,
+     "Now the volatility column silently switches to the fraction 0.125."
+    ],
+    [
+     695.432,
+     699.272,
+     "The model divides 0.125 by 100 again."
+    ],
+    [
+     699.552,
+     702.283,
+     "How many times too big is the new position?"
+    ],
+    [
+     702.563,
+     704.184,
+     "Pause and decide."
+    ]
+   ],
+   "end": 704.184,
+   "ask": {
+    "q": "Vol 12.5 becomes 0.125, and the model still divides by 100. How many times too big is the position?",
+    "at": 704.184,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 712.934,
+   "sents": [
+    [
+     712.934,
+     714.619,
+     "One hundred times."
+    ],
+    [
+     714.899,
+     722.622,
+     "The model sizes at $40,000,000 instead of $400,000."
+    ]
+   ],
+   "end": 722.622
+  },
+  {
+   "start": 723.372,
+   "sents": [
+    [
+     723.372,
+     726.295,
+     "And notice this one doesn't just flatter a backtest."
+    ],
+    [
+     726.575,
+     728.665,
+     "Live, it makes a book enormous."
+    ],
+    [
+     728.945,
+     733.959,
+     "A unit change can be a cost problem or a risk problem, depending on who reads the column."
+    ]
+   ],
+   "end": 733.959
+  },
+  {
+   "start": 735.259,
+   "sents": [
+    [
+     735.259,
+     739.205,
+     "Now a real story, from the first of August 2012."
+    ],
+    [
+     739.485,
+     745.843,
+     "Knight Capital was one of the biggest market makers in American shares, a firm always ready to buy and sell."
+    ]
+   ],
+   "end": 745.843
+  },
+  {
+   "start": 746.593,
+   "sents": [
+    [
+     746.593,
+     754.721,
+     "The New York Stock Exchange was launching a new Retail Liquidity Program that day, and Knight updated the code in its automatic order router."
+    ],
+    [
+     755.001,
+     757.219,
+     "The router ran on eight servers."
+    ]
+   ],
+   "end": 757.219
+  },
+  {
+   "start": 757.969,
+   "sents": [
+    [
+     757.969,
+     763.239,
+     "According to the SEC's later order, a technician copied the new code to seven of them."
+    ],
+    [
+     763.519,
+     766.399,
+     "The eighth kept the old code, and nobody checked."
+    ]
+   ],
+   "end": 766.399
+  },
+  {
+   "start": 767.149,
+   "sents": [
+    [
+     767.149,
+     769.517,
+     "The new code reused an old flag."
+    ],
+    [
+     769.797,
+     776.111,
+     "That flag had once switched on a function called Power Peg, unused since 2003 but never removed."
+    ]
+   ],
+   "end": 776.111
+  },
+  {
+   "start": 776.861,
+   "sents": [
+    [
+     776.861,
+     781.341,
+     "On seven servers the flag now meant: handle a retail liquidity order."
+    ],
+    [
+     781.621,
+     784.288,
+     "On the eighth, it still meant: run Power Peg."
+    ]
+   ],
+   "end": 784.288
+  },
+  {
+   "start": 785.038,
+   "sents": [
+    [
+     785.038,
+     787.897,
+     "That's both of this lesson's failures at once."
+    ],
+    [
+     788.177,
+     791.078,
+     "Eight copies of something meant to be one version."
+    ],
+    [
+     791.358,
+     796.585,
+     "And a field whose meaning changed in place, like the spread column, with nothing to tell the reader."
+    ]
+   ],
+   "end": 796.585
+  },
+  {
+   "start": 797.885,
+   "sents": [
+    [
+     797.885,
+     802.535,
+     "Power Peg's way of tracking filled orders had been broken by an earlier code change."
+    ],
+    [
+     802.815,
+     807.85,
+     "So when the market opened, the eighth server kept sending orders, as if nothing had filled."
+    ]
+   ],
+   "end": 807.85
+  },
+  {
+   "start": 808.6,
+   "sents": [
+    [
+     808.6,
+     811.757,
+     "Automatic error emails had gone out before the open."
+    ],
+    [
+     812.037,
+     813.872,
+     "Nobody acted on them."
+    ]
+   ],
+   "end": 813.872
+  },
+  {
+   "start": 814.622,
+   "sents": [
+    [
+     814.622,
+     819.209,
+     "While staff tried to stop it, they removed the new code from the seven good servers."
+    ],
+    [
+     819.489,
+     822.134,
+     "That made all eight behave like the stale one."
+    ]
+   ],
+   "end": 822.134
+  },
+  {
+   "start": 822.884,
+   "sents": [
+    [
+     822.884,
+     832.975,
+     "In about 45 minutes, the router produced more than 4 million executions in 154 stocks, building billions of dollars of positions nobody wanted."
+    ]
+   ],
+   "end": 832.975
+  },
+  {
+   "start": 833.725,
+   "sents": [
+    [
+     833.725,
+     838.994,
+     "The loss was about $440 million by the firm's own estimate that week."
+    ],
+    [
+     839.274,
+     846.933,
+     "The SEC's 2013 order put it at more than $460 million, and fined Knight $12 million."
+    ],
+    [
+     847.213,
+     851.842,
+     "Knight needed emergency outside capital within days, and was later bought."
+    ]
+   ],
+   "end": 851.842
+  },
+  {
+   "start": 853.142,
+   "sents": [
+    [
+     853.142,
+     854.934,
+     "Let's put you in the chair."
+    ],
+    [
+     855.214,
+     856.75,
+     "You run the router."
+    ],
+    [
+     857.03,
+     859.974,
+     "New code is deployed for today's new program."
+    ],
+    [
+     860.254,
+     862.323,
+     "Error emails start arriving."
+    ],
+    [
+     862.603,
+     864.481,
+     "The bell is minutes away."
+    ]
+   ],
+   "end": 864.481
+  },
+  {
+   "start": 865.231,
+   "sents": [
+    [
+     865.231,
+     866.596,
+     "Four choices."
+    ],
+    [
+     866.876,
+     870.247,
+     "Which one actually deals with what the emails are telling you?"
+    ],
+    [
+     870.527,
+     872.148,
+     "Pause and decide."
+    ]
+   ],
+   "end": 872.148,
+   "ask": {
+    "q": "Error emails before the open: A open, B hold until every server matches, C roll back if needed, or D tight limits?",
+    "at": 872.148,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 881.898,
+   "sents": [
+    [
+     881.898,
+     882.858,
+     "B."
+    ],
+    [
+     883.138,
+     890.349,
+     "Hold the router until every server is confirmed on the same code version, and the reused flag means the same thing everywhere."
+    ],
+    [
+     890.629,
+     895.322,
+     "Missing the first minutes of a new program costs little next to an endless order loop."
+    ]
+   ],
+   "end": 895.322
+  },
+  {
+   "start": 896.072,
+   "sents": [
+    [
+     896.072,
+     899.72,
+     "A fails because the servers you looked at is exactly the gap."
+    ],
+    [
+     900.0,
+     903.221,
+     "A copy you didn't check is a second version of the truth."
+    ]
+   ],
+   "end": 903.221
+  },
+  {
+   "start": 903.971,
+   "sents": [
+    [
+     903.971,
+     909.646,
+     "C fails because rolling back code is only safe if every flag's meaning rolls back too."
+    ],
+    [
+     909.926,
+     914.043,
+     "D shrinks the damage, but you'd still trade on a mismatch you were warned about."
+    ]
+   ],
+   "end": 914.043
+  },
+  {
+   "start": 915.343,
+   "sents": [
+    [
+     915.343,
+     920.762,
+     "The textbook treats drift and schema changes as slow research problems, found long after."
+    ],
+    [
+     921.042,
+     922.962,
+     "Knight breaks two assumptions."
+    ]
+   ],
+   "end": 922.962
+  },
+  {
+   "start": 923.712,
+   "sents": [
+    [
+     923.712,
+     925.035,
+     "First, speed."
+    ],
+    [
+     925.315,
+     930.819,
+     "When the reader of a field is a live order router, a mismatch in meaning isn't a quiet bias."
+    ],
+    [
+     931.099,
+     933.616,
+     "It's a loss that grows every second."
+    ]
+   ],
+   "end": 933.616
+  },
+  {
+   "start": 934.366,
+   "sents": [
+    [
+     934.366,
+     935.902,
+     "Second, rollback."
+    ],
+    [
+     936.182,
+     943.67,
+     "Going back to the last version is only safe if the meaning of every flag and field is versioned together with the code that reads it."
+    ]
+   ],
+   "end": 943.67
+  },
+  {
+   "start": 944.42,
+   "sents": [
+    [
+     944.42,
+     947.044,
+     "So the lesson's rule goes one step further."
+    ],
+    [
+     947.324,
+     952.743,
+     "Version the code and the meaning of every field it reads, together, and make rollback restore both."
+    ]
+   ],
+   "end": 952.743
+  },
+  {
+   "start": 954.043,
+   "sents": [
+    [
+     954.043,
+     956.859,
+     "How do serious data teams handle all this?"
+    ],
+    [
+     957.139,
+     964.221,
+     "They treat these as infrastructure decisions, made once and enforced across the firm, not argued again for every project."
+    ]
+   ],
+   "end": 964.221
+  },
+  {
+   "start": 964.971,
+   "sents": [
+    [
+     964.971,
+     968.449,
+     "One team or system owns each authoritative series."
+    ],
+    [
+     968.729,
+     971.865,
+     "Every user reads from it, and nobody recomputes it."
+    ]
+   ],
+   "end": 971.865
+  },
+  {
+   "start": 972.615,
+   "sents": [
+    [
+     972.615,
+     977.927,
+     "Every stage that transforms data is stamped with the code version that produced its output."
+    ]
+   ],
+   "end": 977.927
+  },
+  {
+   "start": 978.677,
+   "sents": [
+    [
+     978.677,
+     984.607,
+     "Every schema change ships with an explicit version bump that downstream readers can detect and react to."
+    ]
+   ],
+   "end": 984.607
+  },
+  {
+   "start": 985.357,
+   "sents": [
+    [
+     985.357,
+     987.363,
+     "None of this is exotic."
+    ],
+    [
+     987.643,
+     994.128,
+     "It's ordinary software discipline, applied to market history, because mistakes here compound silently for years."
+    ]
+   ],
+   "end": 994.128
+  },
+  {
+   "start": 995.428,
+   "sents": [
+    [
+     995.428,
+     996.9,
+     "Five pitfalls."
+    ],
+    [
+     997.18,
+     1000.465,
+     "One: more than one pipeline computing the same series."
+    ],
+    [
+     1000.745,
+     1002.025,
+     "They will drift."
+    ]
+   ],
+   "end": 1002.025
+  },
+  {
+   "start": 1002.775,
+   "sents": [
+    [
+     1002.775,
+     1007.682,
+     "Two: changing a column's meaning or units with no version tag, like the spread column."
+    ]
+   ],
+   "end": 1007.682
+  },
+  {
+   "start": 1008.432,
+   "sents": [
+    [
+     1008.432,
+     1012.123,
+     "Three: treating the storage format as a purely technical choice."
+    ],
+    [
+     1012.403,
+     1017.992,
+     "Row storage for a workload that's almost all column-range queries has real costs at scale."
+    ]
+   ],
+   "end": 1017.992
+  },
+  {
+   "start": 1018.742,
+   "sents": [
+    [
+     1018.742,
+     1023.841,
+     "Four: assuming you could rebuild any old value, without ever actually trying it on a real one."
+    ],
+    [
+     1024.121,
+     1026.105,
+     "That's assuming, not checking."
+    ]
+   ],
+   "end": 1026.105
+  },
+  {
+   "start": 1026.855,
+   "sents": [
+    [
+     1026.855,
+     1033.575,
+     "And five: calling a slump pure alpha decay, meaning the edge itself has faded, before ruling out a pipeline bug."
+    ],
+    [
+     1033.855,
+     1036.223,
+     "That last one gets its own board."
+    ]
+   ],
+   "end": 1036.223
+  },
+  {
+   "start": 1037.523,
+   "sents": [
+    [
+     1037.523,
+     1040.104,
+     "Your car starts doing worse on fuel."
+    ],
+    [
+     1040.384,
+     1042.56,
+     "Maybe the engine is wearing out."
+    ],
+    [
+     1042.84,
+     1046.147,
+     "Or maybe the fuel gauge is broken and lying to you."
+    ],
+    [
+     1046.427,
+     1049.605,
+     "From the dashboard alone, both look exactly the same."
+    ]
+   ],
+   "end": 1049.605
+  },
+  {
+   "start": 1050.355,
+   "sents": [
+    [
+     1050.355,
+     1053.961,
+     "Here are two equity curves, a strategy's running results."
+    ],
+    [
+     1054.241,
+     1060.662,
+     "Both are illustrations: on the left the edge really faded, and on the right a silent bug feeds it wrong data."
+    ]
+   ],
+   "end": 1060.662
+  },
+  {
+   "start": 1061.412,
+   "sents": [
+    [
+     1061.412,
+     1064.868,
+     "Looking only at these curves, can you tell which cause is which?"
+    ],
+    [
+     1065.148,
+     1066.769,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1066.769,
+   "ask": {
+    "q": "The two curves are the same shape. From the curve alone, can you tell decay from a pipeline bug?",
+    "at": 1066.769,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 1074.519,
+   "sents": [
+    [
+     1074.519,
+     1075.373,
+     "No."
+    ],
+    [
+     1075.653,
+     1079.962,
+     "Both show results slowly getting worse, with no single dramatic break."
+    ],
+    [
+     1080.242,
+     1083.975,
+     "The curve carries no information about which cause is behind it."
+    ]
+   ],
+   "end": 1083.975
+  },
+  {
+   "start": 1084.725,
+   "sents": [
+    [
+     1084.725,
+     1087.477,
+     "The only way to tell is versioned lineage."
+    ],
+    [
+     1087.757,
+     1093.517,
+     "Rebuild each period's inputs, and confirm the same data, code and schema were in place throughout."
+    ],
+    [
+     1093.797,
+     1096.272,
+     "Rule out the plumbing, then blame the market."
+    ]
+   ],
+   "end": 1096.272
+  },
+  {
+   "start": 1097.572,
+   "sents": [
+    [
+     1097.572,
+     1100.537,
+     "This lesson explains practice, it isn't a test."
+    ],
+    [
+     1100.817,
+     1106.236,
+     "But our evidence book has one entry that is this idea in action, called backtest artifacts."
+    ],
+    [
+     1106.516,
+     1109.375,
+     "It's filed as context, not a tested signal."
+    ]
+   ],
+   "end": 1109.375
+  },
+  {
+   "start": 1110.125,
+   "sents": [
+    [
+     1110.125,
+     1115.266,
+     "Its claim is that a backtest that looks too good has a bug, usually in what it was allowed to see."
+    ]
+   ],
+   "end": 1115.266
+  },
+  {
+   "start": 1116.016,
+   "sents": [
+    [
+     1116.016,
+     1123.653,
+     "The Fibonacci-level system won 85.7% of trades in its backtest, and 39.6% live."
+    ],
+    [
+     1123.933,
+     1130.141,
+     "One mean-reversion system's entire edge came from stops that weren't live for the first hour after entry."
+    ],
+    [
+     1130.421,
+     1135.755,
+     "And a volatility tool scored 95% of its wins before the trade even started."
+    ]
+   ],
+   "end": 1135.755
+  },
+  {
+   "start": 1136.505,
+   "sents": [
+    [
+     1136.505,
+     1140.089,
+     "Each gap needed the engine audited, not the market blamed."
+    ],
+    [
+     1140.369,
+     1145.83,
+     "Before believing a curve, check what each filter dropped, and what the engine could see when it decided."
+    ]
+   ],
+   "end": 1145.83
+  },
+  {
+   "start": 1147.13,
+   "sents": [
+    [
+     1147.13,
+     1148.687,
+     "One honest note."
+    ],
+    [
+     1148.967,
+     1153.255,
+     "The lesson describes industry practice, not this desk's own data store."
+    ],
+    [
+     1153.535,
+     1155.285,
+     "So we checked the code here."
+    ],
+    [
+     1155.565,
+     1158.487,
+     "Here's a real case of a silent schema change."
+    ]
+   ],
+   "end": 1158.487
+  },
+  {
+   "start": 1159.237,
+   "sents": [
+    [
+     1159.237,
+     1167.643,
+     "Our minute bars are stored the way this lesson describes: one Parquet file per instrument, in a cloud file store called R2, and on local disk."
+    ]
+   ],
+   "end": 1167.643
+  },
+  {
+   "start": 1168.393,
+   "sents": [
+    [
+     1168.393,
+     1176.201,
+     "In September 2026, some of those files had two extra columns, so the time column moved from sixth place to eighth."
+    ],
+    [
+     1176.481,
+     1178.87,
+     "The reader still looked in sixth place."
+    ],
+    [
+     1179.15,
+     1186.745,
+     "It read a tiny spread number as a time, and every timestamp became zero, the first of January 1970."
+    ]
+   ],
+   "end": 1186.745
+  },
+  {
+   "start": 1187.495,
+   "sents": [
+    [
+     1187.495,
+     1193.041,
+     "Years of minute bars collapsed into a single session, and a tool downstream simply found nothing."
+    ],
+    [
+     1193.321,
+     1195.817,
+     "That's the spread column story, for real."
+    ]
+   ],
+   "end": 1195.817
+  },
+  {
+   "start": 1196.567,
+   "sents": [
+    [
+     1196.567,
+     1197.911,
+     "It's fixed now."
+    ],
+    [
+     1198.191,
+     1208.154,
+     "The main reader takes the time from the last column, and the local loader finds the time column in each file and refuses with an error rather than return a time axis of zeros."
+    ],
+    [
+     1208.434,
+     1210.823,
+     "A silent break became a loud one."
+    ]
+   ],
+   "end": 1210.823
+  },
+  {
+   "start": 1211.573,
+   "sents": [
+    [
+     1211.573,
+     1217.291,
+     "And the fast decoded copy of each price file carries a version number and the source file's fingerprint."
+    ],
+    [
+     1217.571,
+     1220.451,
+     "If either doesn't match, that copy isn't used."
+    ],
+    [
+     1220.731,
+     1223.504,
+     "That's the lesson's version tag, in practice."
+    ]
+   ],
+   "end": 1223.504
+  },
+  {
+   "start": 1224.804,
+   "sents": [
+    [
+     1224.804,
+     1226.02,
+     "Let's recap."
+    ],
+    [
+     1226.3,
+     1231.527,
+     "Store big price history by columns, and keep one source of truth for every derived number."
+    ],
+    [
+     1231.807,
+     1233.684,
+     "Two copies always drift."
+    ]
+   ],
+   "end": 1233.684
+  },
+  {
+   "start": 1234.434,
+   "sents": [
+    [
+     1234.434,
+     1243.031,
+     "Give every value a lineage, its exact inputs and code versions, and give every schema a version, so a change in meaning breaks loudly, not silently."
+    ]
+   ],
+   "end": 1243.031
+  },
+  {
+   "start": 1243.781,
+   "sents": [
+    [
+     1243.781,
+     1247.792,
+     "And when performance slips, rule out the plumbing before you blame the market."
+    ],
+    [
+     1248.072,
+     1251.571,
+     "Knight showed that a version mismatch can run at market speed."
+    ]
+   ],
+   "end": 1251.571
+  },
+  {
+   "start": 1252.321,
+   "sents": [
+    [
+     1252.321,
+     1256.566,
+     "The full lesson has the Knight drill and the practice rounds to try yourself."
+    ],
+    [
+     1256.846,
+     1258.275,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1258.275
+  }
+ ]
+}
