@@ -618,6 +618,8 @@ function isCfKey(key) {
   // 5-minute CORE points per UTC hour (16-day expiration set on the write) and one FULL snapshot a day (20 days). Written only by server.js straight to this REST API with its
   // own expirationTtl, so _worker.js (the second TTL gate, which only governs writes that come through the worker) is not involved. Each finished day is copied to R2 for good.
   if (key.startsWith('desk_snap_')) return true;
+  // core_compare_log_<dataset> - the core brain migration log (server.js _coreLogCompare): one old-vs-core summary per London day, 90 days. Written by server.js directly.
+  if (key.startsWith('core_compare_log_')) return true;
   return _CF_EXACT.has(key) || key.startsWith('journal_') || key.startsWith('ai_');
 }
 

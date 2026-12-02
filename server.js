@@ -22424,49 +22424,204 @@ app.get('/api/cb-pricing', async (_req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // ── CORE BRAIN, shadow (owner 2026-12-02: build alongside, compare, switch one consumer at a time, then delete the old ways) ─────────────────────────────
-// /api/core/cb-pricing           the one central-bank pricing store (js/core/cbPricing.js coreStore over the /api/cb-pricing body; same 5-minute cache)
-// /api/core/compare/cb-pricing   every other way the terminal computes the same numbers, against the core: /api/cb-expectations (rungs, week change, meeting
-//                                solve), /api/fed-path zq, /api/cb-path/boe and the Jarvis lanes (js/terminal/ratePathsCore.js buildLanes), read through this
-//                                server's own routes so each is exactly what its readers see. One summary per London day is kept in KV core_compare_log_v1
-//                                (60 days) so "clean for two weeks" can be counted. Nothing reads either route to make a call yet.
-const _CORE_LOG_KV = 'core_compare_log_v1';
-let _coreCmpCache = { at: 0, body: null };
+// Contract: js/core/registry.js. Tracker: plans/CORE_BRAIN_ARCHITECTURE.md. Page: core-brain.html. NOTHING here feeds the desk terminal, the desk run, the
+// newsletters, Helix, Jarvis, the podcast or the videos: these routes only build each core store and compare it with the old ways.
+//   /api/core/registry             the contract: layers, envelope, every dataset and its migration status
+//   /api/core/<dataset>            the one store for that dataset (the envelope; data in .data)
+//   /api/core/compare/<dataset>    every old way against the core. The old ways are read through this server's own routes, so each is exactly what its readers
+//                                  see. One summary per London day per dataset in KV core_compare_log_<dataset> (90 days), so "clean for two weeks" can be
+//                                  counted; the coreCompare service runs every compare once every 6 hours so the log fills without anyone opening the page.
+const _CORE_LOG_OLD_KV = 'core_compare_log_v1', _CORE_LOG_DAYS = 90;
+const _coreLogKey = ds => `core_compare_log_${ds}`;
+const _coreLocal = async p => { try { const r = await fetch(`http://127.0.0.1:${PORT}/api/${p}`, { signal: AbortSignal.timeout(45_000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+const _coreCompareFns = {};          // dataset -> async () => ({ cmp, core, inputs })
+const _coreCmpCache = new Map();     // dataset -> { at, body }
+async function _coreLogCompare(ds, version, cmp) {
+  let log = [];
+  try {
+    const raw = await kv.get(_coreLogKey(ds));
+    if (raw) log = JSON.parse(raw);
+    else { const old = await kv.get(_CORE_LOG_OLD_KV).catch(() => null); log = old ? JSON.parse(old).filter(x => x.dataset === ds) : []; }   // carry the first shared log across
+    const day = _dpLondonDate(Date.now()), e = { day, dataset: ds, version, ...cmp.summary, byWay: cmp.byWay, differences: cmp.rows.filter(r => r.verdict === 'differ').map(r => `${r.ccy} ${r.measure} ${r.way} ${r.diff}`) };
+    log = [...log.filter(x => x.day !== day), e].sort((a, b) => a.day.localeCompare(b.day)).slice(-_CORE_LOG_DAYS);
+    await kv.put(_coreLogKey(ds), JSON.stringify(log));
+  } catch (e) { console.warn(`[core-compare] ${ds} log:`, e.message); }
+  return log;
+}
+async function _coreCompare(ds, { force = false } = {}) {
+  const c = _coreCmpCache.get(ds);
+  if (!force && c?.body && Date.now() - c.at < 5 * 60_000) return c.body;
+  const fn = _coreCompareFns[ds]; if (!fn) throw new Error(`no compare for ${ds}`);
+  const { cmp, core, inputs } = await fn();
+  const log = await _coreLogCompare(ds, cmp.version, cmp);
+  const body = { ok: true, ...cmp, inputs, core, log };
+  _coreCmpCache.set(ds, { at: Date.now(), body });
+  return body;
+}
+const _coreStoreRoute = build => async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await build()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } };
+const _coreCompareRoute = ds => async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _coreCompare(ds)); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } };
+app.get('/api/core/registry', async (_req, res) => {
+  try { res.set('Cache-Control', 'no-store'); res.json({ ok: true, ...(await import('./js/core/registry.js')).registry() }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// every 6 hours, one dataset at a time (each reads several routes; never in parallel). After a deploy: one run 20 minutes after boot (out of the boot memory
+// peak), skipped when the last run was under 5 hours ago, so redeploys neither starve the log nor repeat it.
+const _coreCompareAll = async () => { for (const ds of Object.keys(_coreCompareFns)) { try { await _coreCompare(ds, { force: true }); } catch (e) { console.warn(`[core-compare] ${ds}:`, e.message); } } };
+svcInterval('coreCompare', _coreCompareAll, 6 * 3600_000);
+svcBoot('coreCompare', _coreCompareAll, 20 * 60_000, 5 * 3600_000);
+
+// ── dataset 1: central-bank pricing (js/core/cbPricing.js over /api/cb-pricing; same 5-minute cache) ──
 async function _coreCbpStore() {
   if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
   const CB = await import('./js/core/cbPricing.js');
   return CB.coreStore(_cbpCache.body, Date.now());
 }
-// /api/core/registry: the contract (js/core/registry.js): layers, the envelope, every dataset and its migration status (the tracker on core-brain.html)
-app.get('/api/core/registry', async (_req, res) => {
-  try { res.set('Cache-Control', 'no-store'); res.json({ ok: true, ...(await import('./js/core/registry.js')).registry() }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-app.get('/api/core/cb-pricing', async (_req, res) => {
-  try { res.set('Cache-Control', 'no-store'); res.json(await _coreCbpStore()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-app.get('/api/core/compare/cb-pricing', async (_req, res) => {
-  try {
-    res.set('Cache-Control', 'no-store');
-    if (!_coreCmpCache.body || Date.now() - _coreCmpCache.at > 5 * 60_000) {
-      const CB = await import('./js/core/cbPricing.js'), RP = await import('./js/terminal/ratePathsCore.js');
-      const local = async p => { try { const r = await fetch(`http://127.0.0.1:${PORT}/api/${p}`, { signal: AbortSignal.timeout(30_000) }); return r.ok ? await r.json() : null; } catch { return null; } };
-      const [core, cbx, fed, boe] = await Promise.all([_coreCbpStore(), local('cb-expectations'), local('fed-path'), local('cb-path/boe')]);
-      const cal = _cbpCal(), calendars = Object.fromEntries(CB.CCYS.map(c => [CB.LANE_CAL[c], cal[c] ?? []]));
-      let lanes = null; try { lanes = RP.buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars, now: Date.now() }); } catch { lanes = null; }
-      const cmp = CB.compare({ core, cbx: cbx?.ok ? cbx : null, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, lanes, now: Date.now() });
-      const inputs = { 'cb-expectations': cbx?.ok ? (cbx.asOf ?? 'ok') : 'missing', 'fed-path': fed?.zq?.asOf ?? (fed?.ok ? 'no zq' : 'missing'), 'cb-path/boe': boe?.ok ? (boe.asOf ?? 'ok') : 'missing', lanes: lanes?.lanes?.length ?? 0 };
-      // the daily log: one entry per London day, the latest of that day wins
-      let log = [];
-      try {
-        const raw = await kv.get(_CORE_LOG_KV); log = raw ? JSON.parse(raw) : [];
-        const day = _dpLondonDate(Date.now()), e = { day, dataset: CB.DATASET, version: CB.VERSION, ...cmp.summary, byWay: cmp.byWay, differences: cmp.rows.filter(r => r.verdict === 'differ').map(r => `${r.ccy} ${r.measure} ${r.way} ${r.diff}`) };
-        log = [...log.filter(x => !(x.day === day && x.dataset === CB.DATASET)), e].sort((a, b) => a.day.localeCompare(b.day)).slice(-60);
-        await kv.put(_CORE_LOG_KV, JSON.stringify(log));
-      } catch (e) { console.warn('[core-compare] log:', e.message); }
-      _coreCmpCache = { at: Date.now(), body: { ok: true, ...cmp, inputs, core, log: log.filter(x => x.dataset === CB.DATASET) } };
-    }
-    res.json(_coreCmpCache.body);
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
+_coreCompareFns['cb-pricing'] = async () => {
+  const CB = await import('./js/core/cbPricing.js'), RP = await import('./js/terminal/ratePathsCore.js');
+  const [core, cbx, fed, boe] = await Promise.all([_coreCbpStore(), _coreLocal('cb-expectations'), _coreLocal('fed-path'), _coreLocal('cb-path/boe')]);
+  const cal = _cbpCal(), calendars = Object.fromEntries(CB.CCYS.map(c => [CB.LANE_CAL[c], cal[c] ?? []]));
+  let lanes = null; try { lanes = RP.buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars, now: Date.now() }); } catch { lanes = null; }
+  const cmp = CB.compare({ core, cbx: cbx?.ok ? cbx : null, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, lanes, now: Date.now() });
+  const inputs = { 'cb-expectations': cbx?.ok ? (cbx.asOf ?? 'ok') : 'missing', 'fed-path': fed?.zq?.asOf ?? (fed?.ok ? 'no zq' : 'missing'), 'cb-path/boe': boe?.ok ? (boe.asOf ?? 'ok') : 'missing', lanes: lanes?.lanes?.length ?? 0 };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/cb-pricing', _coreStoreRoute(_coreCbpStore));
+app.get('/api/core/compare/cb-pricing', _coreCompareRoute('cb-pricing'));
+// ── dataset 2: 2-year yields (js/core/yield2y.js over KV yield2y_daily_v1 via _y2Read: read only, never a rebuild from here) ──
+async function _coreY2Store() { const Y2 = await import('./js/core/yield2y.js'); return Y2.coreStore(await _y2Read(), Date.now()); }
+_coreCompareFns['yield-2y'] = async () => {
+  const Y2 = await import('./js/core/yield2y.js');
+  const [core, y2, gy, gys, g10, yc, rb] = await Promise.all([_coreY2Store(), _coreLocal('yield2y'), _coreLocal('global-yields'), _coreLocal('global-yields/series'), _coreLocal('g10-rates'), _coreLocal('yield-curve'), _coreLocal('rates-board')]);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = Y2.compare({ core, y2: ok(y2), gy: ok(gy), gys: ok(gys), g10: ok(g10), yc: ok(yc), rb: ok(rb), now: Date.now() });
+  const inputs = { yield2y: y2?.generatedAt ?? 'missing', 'global-yields': gy?.fetchedAt ?? 'missing', 'global-yields/series': gys?.builtAt ?? 'missing', 'g10-rates': g10?.asOf ?? (g10?.ok ? 'ok' : 'missing'), 'yield-curve': yc?.generatedAt ?? 'missing', 'rates-board': rb?.asOf ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/yield-2y', _coreStoreRoute(_coreY2Store));
+app.get('/api/core/compare/yield-2y', _coreCompareRoute('yield-2y'));
+// ── dataset 3: currency strength (js/core/ccyStrength.js over the in-process strength feed, app.locals.strengthFeed = /api/ccy-strength) ──
+// The compare reads the World matrix, the live layer, Jarvis CURRENCIES and the desk.html card over /api/vol-forecast/live, and the price-read rule. Replay is left
+// out (84 OANDA pulls per cold read). The since-the-open ways differ from the rolling windows by design; the log entry carries the UTC time it was made.
+async function _coreCcysStore() {
+  const CS = await import('./js/core/ccyStrength.js'), feed = app.locals.strengthFeed;
+  const body = feed ? await feed.get().catch(e => ({ ok: false, error: e.message })) : { ok: false, error: 'the strength feed is not mounted (no OANDA key)' };
+  return CS.coreStore(body, Date.now());
+}
+_coreCompareFns['ccy-strength'] = async () => {
+  const CS = await import('./js/core/ccyStrength.js'), JC = await import('./js/terminal/jarvisCcyCore.js'), LL = await import('./js/liveLayerCore.js');
+  const [core, strength, fxPerf, ml, vol] = await Promise.all([_coreCcysStore(), _coreLocal('ccy-strength'), _coreLocal('fx-performance'), _coreLocal('market-live'), _coreLocal('vol-forecast/live')]);
+  let jarvisCcy = null; try { jarvisCcy = vol?.instruments ? JC.ccyStrength(vol.instruments) : null; } catch { jarvisCcy = null; }
+  let priceRead = null; try { priceRead = strength?.ok ? LL.priceRead({ strength, analyst: {} }) : null; } catch { priceRead = null; }
+  const cmp = CS.compare({ core, replay: null, fxPerf: fxPerf?.ok ? fxPerf : null, marketLive: ml?.ok ? ml : null, vol: vol?.ok ? vol : null, jarvisCcy, priceRead, now: Date.now() });
+  const inputs = { 'ccy-strength': strength?.ok ? (strength.asOf ?? 'ok') : 'missing', 'fx-performance': fxPerf?.ok ? (fxPerf.lastClose ?? 'ok') : 'missing', 'market-live': ml?.ok ? (ml.at ?? 'ok') : 'missing',
+    'vol-forecast/live': vol?.ok ? (vol.fetched_at ?? 'ok') : 'missing', 'replay/strength': 'off (cost)', madeAtUtc: new Date().toISOString().slice(11, 16) };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/ccy-strength', _coreStoreRoute(_coreCcysStore));
+app.get('/api/core/compare/ccy-strength', _coreCompareRoute('ccy-strength'));
+
+// ── layer 2: core fundamental pillars (js/core/fundamentalCore.js over _buildMacroScorecard(), the macro scorecard's maths UNCHANGED; 5-minute cache) ──
+// Compared with the other per-currency composites: bias engine V1 and V2 (their STORED issues only, never a live gather) and the factor scorecard.
+let _coreFundSc = { at: 0, body: null };
+async function _coreFundStore() {
+  if (!_coreFundSc.body || Date.now() - _coreFundSc.at > 5 * 60_000) _coreFundSc = { at: Date.now(), body: { ok: true, ...(await _buildMacroScorecard()) } };
+  const FC = await import('./js/core/fundamentalCore.js');
+  return FC.coreStore(_coreFundSc.body, Date.now());
+}
+_coreCompareFns['fundamental-core'] = async () => {
+  const FC = await import('./js/core/fundamentalCore.js');
+  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, d2 = (await _bev2LoadIndex()).at(-1)?.date ?? null;
+  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, v1, v2, fxf] = await Promise.all([_coreFundStore(), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null, d2 ? _coreLocal(`bias-engine-v2?date=${d2}`) : null, fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
+  const cmp = FC.compare({ core, v1: v1?.currencies ? v1 : null, v2: v2?.variants?.v2 ? v2 : null, fxf: fxf?.composite ? fxf : null, now: Date.now() });
+  const inputs = { 'bias-engine': v1?.asOf ?? 'missing', 'bias-engine-v2': v2?.issuedAt ?? v2?.asOf ?? 'missing', 'fx-factors': fxf?.at ?? 'missing', scorecard: core.data?.board?.generatedAt ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/fundamental-core', _coreStoreRoute(_coreFundStore));
+app.get('/api/core/compare/fundamental-core', _coreCompareRoute('fundamental-core'));
+// ── dataset 4: data surprise z (js/core/surpriseZ.js over the /api/econ-surprise body, built in-process from the surprise store; rows share /api/release-history's
+// 10-minute cache). The store's duplicate prints are inherited unchanged (owner decision whether to dedupe the store: it moves every reader at once).
+let _coreSzCache = { at: 0, body: null };
+async function _coreSzRows() {
+  if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() };
+  return _relHistCache.rows;
+}
+async function _coreSzStore() {
+  const SZ = await import('./js/core/surpriseZ.js');
+  if (!_coreSzCache.body || Date.now() - _coreSzCache.at > 10 * 60_000) {
+    const rows = await _coreSzRows(), idx = _buildSurpriseIndex(rows), series = _seriesHistory(rows, { perSeries: 4 });
+    const backfillEnd = Date.parse('2025-04-05T00:00:00Z'), latest = rows.reduce((m, x) => (x.ms > backfillEnd && x.actual != null && x.actual !== '' && x.ms > m ? x.ms : m), 0);
+    _coreSzCache = { at: Date.now(), body: { ok: true, storedReleases: rows.length, ...idx, series, health: { latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory consensus + FRED vintage actuals (US only)' }, generatedAt: new Date().toISOString() } };
+  }
+  return SZ.coreStore(_coreSzCache.body, Date.now());
+}
+_coreCompareFns['surprise-z'] = async () => {
+  const SZ = await import('./js/core/surpriseZ.js'), BF = await import('./js/biasForecasters.js');
+  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, board, grid, live, fxf] = await Promise.all([_coreSzStore(), _coreLocal('macro-engines-board'), _coreLocal('eco-grid'), _coreLocal('release-surprises?n=300'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
+  const rows = await _coreSzRows();   // the bias surprise-rule's own z, in-process over the same rows (US tier-1 only, all the rule reads)
+  const biasZ = core.data.releases.filter(r => r.country === 'US' && BF.tier1Of({ country: 'US', event: r.event }))
+    .map(r => ({ country: 'US', event: r.event, ms: r.ms, z: BF.releaseZ(rows, { country: 'US', event: r.event, ms: r.ms, actual: r.actual, estimate: r.estimate }) })).filter(x => x.z != null);
+  const picks = [...new Map((grid?.rows ?? []).filter(g => g.status === 'released' && g.impact === 'high' && !g.numberless).map(g => [`${g.country}|${g.event}`, g])).values()].slice(0, 8);
+  const relHist = (await Promise.all(picks.map(g => _coreLocal(`release-history?country=${encodeURIComponent(g.country)}&event=${encodeURIComponent(g.event)}&n=6`)))).filter(Boolean);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = SZ.compare({ core, board: ok(board), grid: ok(grid), live: ok(live), fxf: ok(fxf), biasZ, relHist, now: Date.now() });
+  const inputs = { 'macro-engines-board': board?.generatedAt ?? 'missing', 'eco-grid': grid?.at ?? 'missing', 'release-surprises': live?.lastRun ?? (live?.ok ? 'ok' : 'missing'), 'fx-factors': fxf?.at ?? 'missing', 'bias-releasez': biasZ.length, 'release-history': relHist.length };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/surprise-z', _coreStoreRoute(_coreSzStore));
+app.get('/api/core/compare/surprise-z', _coreCompareRoute('surprise-z'));
+// ── dataset 5: COT positioning (js/core/cot.js over KV cot_extremes_v3, the cache /api/cot-extremes writes; read only, never a CFTC pull from here) ──
+// The compare reads the bias engine's STORED issue (never a live build) and the old /api/cot manual pull (two cftc.gov text fetches per run).
+async function _coreCotStore() {
+  const CT = await import('./js/core/cot.js');
+  let body = null; try { const raw = await kv.get(COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
+  return CT.coreStore(body, Date.now());
+}
+_coreCompareFns['cot'] = async () => {
+  const CT = await import('./js/core/cot.js');
+  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, state, extremes, history, legacy, factors, bias] = await Promise.all([_coreCotStore(), _coreLocal('cot-state'), _coreLocal('cot-extremes'),
+    _coreLocal('desk-cot-history?weeks=156'), _coreLocal('cot'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors'), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null]);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = CT.compare({ core, state: ok(state), extremes: ok(extremes), history: ok(history), legacy: ok(legacy), factors: ok(factors), bias: ok(bias), now: Date.now() });
+  const inputs = { 'cot-state': state?.reportDate ?? 'missing', 'cot-extremes': extremes?.reportDate ?? 'missing',
+    'desk-cot-history': history?.ok ? `${Object.keys(history.series ?? {}).length} series` : 'missing', cot: legacy?.ok ? (legacy.reportDate ?? 'no report date') : 'missing',
+    'fx-factors': factors?.at ?? (factors?.ok ? 'ok' : 'missing'), 'bias-engine': bias?.date ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/cot', _coreStoreRoute(_coreCotStore));
+app.get('/api/core/compare/cot', _coreCompareRoute('cot'));
+// ── dataset 6: risk state (js/core/riskState.js over the bias engine's stored risk score R + computeRiskFlags() unchanged as the alarm tier; in process) ──
+// R: today's stored bias-engine issue, else the live read already in memory (under 6h old), else the newest stored issue (marked stale by age). Never calls
+// _beCompute. World stress is compared but is a stress composite, not risk-on/off: it stays its own board (a layer-3 reader of the alarm tier), not a switch.
+async function _coreRiskBias() {
+  const raw = await kv.get(_BE_KEY(_dpLondonDate(Date.now()))).catch(() => null);
+  if (raw) { try { return { ...JSON.parse(raw), live: false }; } catch { /* next */ } }
+  if (_beLive.rec && Date.now() - _beLive.at < 6 * 3600_000) return { ..._beLive.rec, live: true };
+  const last = (await _beLoadIndex()).map(r => r.date).filter(Boolean).sort().at(-1);
+  const old = last ? await kv.get(_BE_KEY(last)).catch(() => null) : null;
+  try { return old ? { ...JSON.parse(old), live: false } : null; } catch { return null; }
+}
+async function _coreRiskStore() {
+  const RS = await import('./js/core/riskState.js');
+  const [bias, flags] = await Promise.all([_coreRiskBias(), computeRiskFlags().then(d => ({ ok: true, ...d })).catch(() => null)]);
+  return RS.coreStore({ bias, flags }, Date.now());
+}
+_coreCompareFns['risk-state'] = async () => {
+  const RS = await import('./js/core/riskState.js'), ok = j => (j && j.ok !== false ? j : null);
+  const [core, flags, stress, regime, bev2, intraday] = await Promise.all([_coreRiskStore(), _coreLocal('risk-flags'), _coreLocal('world-stress'), _coreLocal('regime-board'),
+    _coreLocal(`bias-engine-v2?date=${_dpLondonDate(Date.now())}`), _coreLocal('bias-engine-v2/intraday?market=AUDUSD')]);
+  const gr = _grLatest ? { ok: true, ..._grLatest } : null;   // in process: /api/global-read would run a Global Read tick when none is held
+  const hmm = state.hmmRegimes ?? null;                       // context only (variance, not direction)
+  const cmp = RS.compare({ core, flags: ok(flags), stress: ok(stress), regime: ok(regime), gr, bev2: ok(bev2), intraday: ok(intraday), hmm, now: Date.now() });
+  const lastPt = (intraday?.points ?? []).filter(p => p.v1r).at(-1);
+  const inputs = { 'risk-flags': flags?.computed_at ?? 'missing', 'world-stress': stress?.at ?? 'missing', 'regime-board': regime?.builtAt ?? 'missing', 'global-read': gr?.meta?.asOf ?? 'missing',
+    'bias-engine-v2': bev2?.date ?? 'missing (no stored V2 record today)', 'bias-engine-v2/intraday': lastPt?.point ?? 'missing', 'hmm/regimes': hmm ? Object.keys(hmm).length : 'missing', biasIssue: core?.data?.issue?.date ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
+app.get('/api/core/compare/risk-state', _coreCompareRoute('risk-state'));
+// @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
 // bias and why, the Currency Manager's ruling, the rates_cb analyst's report) and the saved run about a week before it (the bias then), for the week column.

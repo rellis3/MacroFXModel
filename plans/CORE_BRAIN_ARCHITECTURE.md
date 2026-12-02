@@ -73,12 +73,12 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | Dataset | Layer | Status | Core | Replaces | Next |
 |---|---|---|---|---|---|
 | `cb-pricing` Central-bank pricing | 1 | shadow (2026-12-02) | `js/core/cbPricing.js`, `/api/core/cb-pricing` | cb-expectations rungs + meeting solve, fed-path zq, Jarvis lanes | Switch the Macro summary 3m column, Helix week, Helix fact-check |
-| `yield-2y` 2-year yields | 1 | planned | | global yields, y2 cache, yield curve | |
-| `surprise-z` Data surprise z | 1 | planned | | surprise index, macro engines board, eco grid, surprise roll-up | |
-| `cot` COT positioning | 1 | planned | | cot-state, cot-extremes | |
-| `ccy-strength` Currency strength | 1 | planned | | strength board, World matrix, replay, map layer, price-read rule | |
-| `risk-state` Risk state | 1 | planned | | risk flags, world stress, regime, HMM, global read, bias-engine risk | |
-| `fundamental-core` Core fundamental pillars | 2 | planned | macro scorecard, unchanged | | Publish the pillars as the core read |
+| `yield-2y` 2-year yields | 1 | shadow (2026-12-03) | `js/core/yield2y.js`, `/api/core/yield-2y` | global-yields board + series, g10-rates archive, yield-curve US leg, rates-board, fx-fair-value pull | Owner: a true UK 2y (today it is the 5y), and a second daily build before afternoon readers switch |
+| `surprise-z` Data surprise z | 1 | shadow (2026-12-03) | `js/core/surpriseZ.js`, `/api/core/surprise-z` | macro board z, eco grid z, live reader log, roll-up, fx-factors column, bias surprise-rule, release-history | Owner: dedupe the store (298 duplicate prints); one z scale for the calendar and live readers |
+| `cot` COT positioning | 1 | shadow (2026-12-03) | `js/core/cot.js`, `/api/core/cot` | cot-state, the raw-contract percentile, history readers, old /api/cot pull, fx-factors, bias engine driver | Owner: retire the raw-contract scale (heat map, Global Read alert, morning brief read it) |
+| `ccy-strength` Currency strength | 1 | shadow (2026-12-03) | `js/core/ccyStrength.js`, `/api/core/ccy-strength` | replay, World matrix, live layer, Jarvis CURRENCIES, desk.html card, price-read rule, Market Read, evening issue | Owner: a since-the-open window in the core, or those readers move to rolling 24h |
+| `risk-state` Risk state | 1 | shadow (2026-12-03) | `js/core/riskState.js`, `/api/core/risk-state` | risk flags as direction, world stress, regime barometer, Global Read axis, V2 / Through the day R, HMM (context) | World stress stays a separate stress board (layer 3); owner: neutral band 0.5 or 0.3 |
+| `fundamental-core` Core fundamental pillars | 2 | shadow (2026-12-03) | `js/core/fundamentalCore.js`, `/api/core/fundamental-core` (macro scorecard, unchanged) | bias engine V1/V2 composites, factor scorecard composite (as the de facto core) | Owner: which composite anchors the desk (today fx-factors); V2's second staleness rule |
 
 Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's doc).
 
@@ -90,8 +90,40 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     - The "priced by 3 months" rung reads one quarterly contract, which averages over the quarter, instead of the meetings inside it (CAD 36 vs 57bp, EUR 20 vs 37bp). The Macro summary's 3-month column, Helix week and the fact-check read it.
     - The old ECB/BoE/BoJ meeting solve prices 22bp at the 17 Dec BoE meeting, against 4bp on the BoE's own OIS curve. Helix week reads it.
 
+- **2026-12-02/03, `yield-2y`:** 43 checks, 33 agree, 9 differ, 1 missing. On the same date and source every way matches exactly.
+  - Timing: the store is built at 05:30 London, so it is one print behind the boards for USD/EUR/CAD by the afternoon.
+  - Source: EUR Bund 2y on the world board vs euro AAA 2y, 4.5bp.
+  - **The "UK 2y" everywhere is the 5-year gilt** (BoE IUDSNPY). `js/yield2y.js` labels it 2y, so the bias engine V1/V2 GBP policy proxy reads a 5y. A true UK 2y needs a new source.
+  - **NZD 2y is held nowhere** (RBNZ returns 403).
+- **2026-12-02, `ccy-strength`:** 184 checks, 171 agree, 13 differ.
+  - World matrix 1W ranks: 8 of 8 exact. Replay 1D/1W: rho 1.00. Price read: identical.
+  - The since-the-open ways (live layer, Jarvis CURRENCIES, desk.html card) differ on GBP/JPY/AUD. That is a window difference, and it will be larger in the London morning. **The core has no since-the-open window**, so switching those readers needs one added, or they change meaning.
+- **2026-12-02, `surprise-z`:** 232 checks, 172 agree, 31 differ, 29 missing.
+  - fx-factors 8/8; release-history 19/19; macro board identical wherever it shows a z. It hides 27: 16 in-line, 11 whose sign contradicts the beat/miss arrow.
+  - The calendar grid, live reader, roll-up and bias surprise-rule use another scale (sample SD, not de-meaned). Payrolls: core -0.63 vs rule -0.04, so **the bias surprise-rule can effectively never fire on NFP**.
+  - The live reader log still holds bad z from before the 27/28 Nov matcher fixes (CA trimmed CPI +7.13 vs -0.67).
+  - **Store fault:** 298 duplicate prints, double-counted in the per-currency index.
+- **2026-12-02, `cot`:** 136 checks, 106 agree, 30 differ.
+  - cot-state, bias engine, fx-factors and history readers agree exactly.
+  - **The raw-contract percentile (the second scale) differs for 8 of 14** (CAD 68 vs 30, CHF 25 vs 6). The Positioning heat map, Global Read alert, morning brief and Desk Pack read it.
+  - The old /api/cot pull is the futures+options combined report with gold from the legacy report (fallback only).
+- **2026-12-02, `risk-state`:** 14 checks, 11 agree, 3 differ.
+  - R -0.25 (neutral) agrees with the flags, barometer, Global Read, V2 and Through the day.
+  - World stress says STRESS (credit level and funding). It is a stress composite, so it stays its own board, not a switch.
+  - The core is the 05:30 issue and lags intraday credit.
+- **2026-12-02, `fundamental-core` (layer 2):** 64 checks, 51 agree, 12 differ, 1 missing. Rank rho: V1 0.72, V2 0.29, fx-factors 0.33.
+  - **JPY opposite to the factor scorecard:** the scorecard has no carry or price pillar, and the desk factor anchor reads fx-factors.
+  - V2's F1 data momentum drops quarterly dims that the scorecard keeps (a second staleness rule).
+  - V1 reads the core exactly (NZD dropped by its 120-day age rule).
+
 ## Log
 
 - **2026-12-02:** Owner chose layered APIs, built alongside and switched one reader at a time.
   - Step 1: `cb-pricing` core store and compare are live in shadow (commit 232095506). `core-brain.html` added.
   - Contract (`js/core/registry.js`), envelope, guard test and this tracker added.
+- **2026-12-02/03 overnight (owner asleep; brief: build it all, impact nothing):** every planned layer-1 dataset plus layer 2 is built in SHADOW.
+  - New: `yield-2y`, `ccy-strength`, `surprise-z`, `cot`, `risk-state`, `fundamental-core`.
+  - No reader switched, no existing calculation changed. The desk terminal, desk run, newsletters, Helix, Jarvis, podcast and videos read exactly what they read before.
+  - Shared plumbing: one compare registry in server.js (`_coreCompareFns`); the per-dataset log `core_compare_log_<dataset>` (90 days); the `coreCompare` service (every 6 h, one dataset at a time, plus one run 20 min after boot unless one ran in the last 5 h).
+  - `core-brain.html` renders every dataset from the registry.
+  - **Waiting on the owner:** the switches listed in the tracker's Next column, and the store faults above (UK 2y is a 5y, NZD 2y missing, surprise duplicates, the raw COT scale).
