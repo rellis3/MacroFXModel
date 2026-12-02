@@ -1504,3 +1504,16 @@ EURUSD 1.4 pips, gold $0.29, NQ 1.7 points). Mean R per trade [95% low], expecte
   modest slippage.
 - These are CFD spreads. Futures spreads are several times tighter (NQ 0.25 points vs 1.7; GC $0.10 vs $0.29), so the
   same check on futures with tick costs is a fair next test, as is a bid/ask sweep of wider brackets (0.15-0.5σ).
+
+## 19. Course correction (2026-12-02, owner)
+
+The owner pointed out that E2 (bracket tuning) and E3 (bid/ask fill check) drifted into building a trading system. This programme builds **information layers**: C.OG's expected change in vol and the vol distribution, kept direction-free. Entries, exits and costs belong to the later configuration stage, after the layers are built and grouped.
+
+- E2/E3 are **parked**, not deleted. Their lesson (stop-entry brackets need risk ≥ ~15-20 spreads) goes to the configuration stage.
+- Results that stand as information: EC explains 42-44% of next-hour vol change (raw rate of change 0.2-1.8%); a short-vs-long vol jump gives ~10% better big-move odds; touch / retest / session carry size, not direction.
+- Layer work still to do (each needs a run brief and owner go):
+  1. EC at every horizon, 5 min to 1-4 weeks
+  2. EC calibration by instrument, session and regime
+  3. EC vs implied vol (our reading of "no direction needed": not C.OG's words)
+  4. EC combined with his other state variables (sigma vs long-run, regime, forecast error), incremental and overlap
+  5. EC profile at line touches and sessions, descriptive only
