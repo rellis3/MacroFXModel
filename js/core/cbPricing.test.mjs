@@ -1,6 +1,7 @@
 // node js/core/cbPricing.test.mjs
 import assert from 'node:assert/strict';
 import { coreStore, priceBy, compare, check } from './cbPricing.js';
+import { checkEnvelope } from './registry.js';
 
 const now = Date.parse('2026-12-02T12:00:00Z');
 const pricing = { ok: true, banks: [
@@ -16,11 +17,16 @@ assert.equal(priceBy([{ date: '2027-09-01', cumBp: -25 }], 92, now).bp, 0);
 assert.equal(priceBy([], 92, now), null);
 
 const core = coreStore(pricing, now);
-assert.equal(core.banks.USD.next.stepBp, -10);
-assert.equal(core.banks.USD.m12.bp, -35);
-assert.equal(core.banks.NZD.status, 'calendar-only');
-assert.equal(core.banks.NZD.m12, null);
-assert.equal(core.banks.NZD.next.date, '2027-02-18');
+assert.deepEqual(checkEnvelope(core), []);
+assert.equal(core.stale, false);
+assert.equal(core.asOf, '2026-12-02T06:30:00.000Z');
+assert.equal(core.sources[0].id, 'cb_rate_futures_v1');
+assert.equal(coreStore({ ok: true, banks: [{ ...pricing.banks[0], source: { ...pricing.banks[0].source, ageH: 80 } }] }, now).stale, true);
+assert.equal(core.data.banks.USD.next.stepBp, -10);
+assert.equal(core.data.banks.USD.m12.bp, -35);
+assert.equal(core.data.banks.NZD.status, 'calendar-only');
+assert.equal(core.data.banks.NZD.m12, null);
+assert.equal(core.data.banks.NZD.next.date, '2027-02-18');
 
 // checks
 assert.equal(check('USD', 'x', 'w', -35, -38).verdict, 'agree');

@@ -34,6 +34,13 @@
     <br>Dataset 1: <b>central-bank pricing</b> (what futures and OIS price for each bank's meetings). The core is <code>/api/cb-pricing</code>, the meeting-by-meeting board, now in one fixed shape at <code>/api/core/cb-pricing</code>. <span id="meta" class="muted"></span></div>
 
   <section class="band">
+    <h2>Build tracker: every layer and dataset</h2>
+    <div class="muted" style="font-size:12px;margin-bottom:6px">From the contract in <code>js/core/registry.js</code> (<code>/api/core/registry</code>). The written record is <code>plans/CORE_BRAIN_ARCHITECTURE.md</code>.</div>
+    <div class="scroll"><table id="tracker"></table></div>
+  </section>
+
+  <div class="sub" style="margin-top:18px"><b>Dataset 1: central-bank pricing</b></div>
+  <section class="band">
     <h2>Agreement today</h2>
     <div class="tiles" id="tiles"></div>
     <div class="muted" style="font-size:12px">"Agree" means within <span id="tol"></span>bp. A 25bp move is one step, so 5bp is a 20% chance of a step.</div>
@@ -75,7 +82,7 @@ function render() {
   $('ways').innerHTML = '<tr><th class="l">Old way</th><th>agree</th><th>differ</th><th>missing</th><th class="l">Read by (switches when adopted)</th></tr>' +
     Object.entries(d.ways).map(([k, w]) => { const b = d.byWay[k] ?? { agree: 0, differ: 0, missing: 0 }; return `<tr><td class="l">${esc(w.label)}<br><span class="muted">${esc(w.file)}</span></td><td class="ok">${b.agree}</td><td class="bad">${b.differ}</td><td class="warn">${b.missing}</td><td class="wrap">${w.readers.map(esc).join('<br>')}</td></tr>`; }).join('');
   $('core').innerHTML = '<tr><th class="l">Bank</th><th>Policy</th><th>Next meeting</th><th>step bp</th><th>chance</th><th>by ~3m</th><th>by ~6m</th><th>by ~12m</th><th>week Δ ~6m</th><th class="l">Source</th></tr>' +
-    Object.values(d.core.banks).map(b => `<tr><td class="l">${b.bank} (${b.ccy})</td><td>${b.policy ?? '—'}</td><td>${b.next?.date ?? '—'}</td><td>${bp(b.next?.stepBp)}</td><td>${pct(b.next?.prob)}</td><td>${bp(b.m3?.bp)}</td><td>${bp(b.m6?.bp)}</td><td>${bp(b.m12?.bp)}</td><td>${bp(b.m6?.w1Bp)}</td>` +
+    Object.values(d.core.data.banks).map(b => `<tr><td class="l">${b.bank} (${b.ccy})</td><td>${b.policy ?? '—'}</td><td>${b.next?.date ?? '—'}</td><td>${bp(b.next?.stepBp)}</td><td>${pct(b.next?.prob)}</td><td>${bp(b.m3?.bp)}</td><td>${bp(b.m6?.bp)}</td><td>${bp(b.m12?.bp)}</td><td>${bp(b.m6?.w1Bp)}</td>` +
       `<td class="wrap">${b.status === 'priced' ? `${esc(b.source?.label)}${b.source?.ageH != null ? ` · ${Math.round(b.source.ageH)}h old` : ''}${b.source?.laptop ? ' · laptop feed' : ''}` : esc(b.notes?.[0] ?? 'no pricing source')}</td></tr>`).join('');
   const only = $('onlyDiff').checked, rows = d.rows.filter(r => !only || r.verdict !== 'agree').sort((a, b) => (a.verdict === b.verdict ? 0 : a.verdict === 'differ' ? -1 : 1) || a.ccy.localeCompare(b.ccy));
   $('rows').innerHTML = '<tr><th class="l">Bank</th><th class="l">Measure</th><th class="l">Old way</th><th>core</th><th>old</th><th>old − core</th><th class="l">Verdict</th><th class="l">Why it may differ</th></tr>' +
@@ -84,6 +91,12 @@ function render() {
     [...(d.log ?? [])].reverse().map(e => `<tr><td class="l">${e.day}</td><td>${e.checks}</td><td class="ok">${e.agree}</td><td class="bad">${e.differ}</td><td class="warn">${e.missing}</td><td class="wrap">${esc((e.differences ?? []).join(' · '))}</td></tr>`).join('');
 }
 $('onlyDiff').onchange = () => data && render();
+fetch('/api/core/registry').then(r => r.json()).then(g => {
+  const sc = { planned: 'muted', shadow: 'warn', switching: 'warn', adopted: 'ok', retired: 'ok' };
+  $('tracker').innerHTML = '<tr><th class="l">Layer</th><th class="l">Dataset</th><th class="l">Status</th><th class="l">Core</th><th class="l">Replaces</th></tr>' +
+    Object.entries(g.datasets).sort((a, b) => a[1].layer - b[1].layer).map(([k, d]) => `<tr><td class="l">${d.layer} ${esc(g.layers.find(l => l.n === d.layer)?.name)}</td><td class="l">${esc(d.name)} <span class="muted">${k}</span></td>` +
+      `<td class="l ${sc[d.status] ?? ''}">${d.status}${d.since ? ` <span class="muted">since ${d.since}</span>` : ''}</td><td class="l">${esc(d.routes?.core ?? '')}</td><td class="wrap">${esc((d.oldWays ?? []).join(' · '))}</td></tr>`).join('');
+}).catch(() => { $('tracker').innerHTML = '<tr><td class="muted">registry not available</td></tr>'; });
 fetch('/api/core/compare/cb-pricing').then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || 'no data'); data = j; render(); })
   .catch(e => { $('meta').textContent = `Could not load the comparison: ${e.message}`; });
 </script>

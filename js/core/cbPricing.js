@@ -15,9 +15,13 @@
 // 12 months (the cumulative bp at the last meeting inside the horizon: the rate cannot move without a meeting, so a horizon with no meeting in it is 0bp);
 // the week's change at each horizon; and the meeting rows themselves. PRICED, NOT FORECAST.
 //
+// The answer is the standard core envelope (js/core/registry.js ENVELOPE); the banks sit in data.banks.
 // Pure: no fetch, no clock (now is passed in). Tested in js/core/cbPricing.test.mjs.
 
+import { envelope } from './registry.js';
+
 export const DATASET = 'cb-pricing', VERSION = 'core-cbp-1';
+export const STALE_H = 50;   // the laptop futures pull runs once a day: older than this it has missed one (weekends excepted; the age is always shown)
 export const HORIZONS = { m3: 92, m6: 183, m12: 366 };   // days
 export const TOL_BP = 5, TOL_STEP_BP = 5;                 // agreement bands for the comparison (a 25bp step is the unit, so 5bp = a 20% chance)
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
@@ -51,7 +55,15 @@ export function coreStore(pricing, now = Date.now()) {
       meetings, notes: b.notes ?? [],
     };
   }
-  return { ok: !!pricing?.ok, dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), from: '/api/cb-pricing (js/terminal/cbPricingCore.js)', banks };
+  // sources: one per distinct feed behind the banks; asOf: the newest of them; stale: any priced bank's source past STALE_H
+  const srcMap = new Map();
+  for (const b of Object.values(banks)) if (b.source?.label) srcMap.set(b.source.label, { id: b.source.laptop ? 'cb_rate_futures_v1' : 'boe_ois_path_v1', label: b.source.label, asOf: b.source.asOf ?? null, ageH: b.source.ageH });
+  const sources = [...srcMap.values()], times = sources.map(x => Date.parse(String(x.asOf ?? ''))).filter(fin);
+  const old = Object.values(banks).filter(b => b.status === 'priced' && fin(b.source?.ageH) && b.source.ageH > STALE_H).map(b => `${b.bank} ${Math.round(b.source.ageH)}h`);
+  const asOfIso = times.length ? new Date(Math.max(...times)).toISOString() : null;
+  return envelope(DATASET, { ok: !!pricing?.ok, version: VERSION, builtAt: new Date(now).toISOString(), asOf: asOfIso, stale: old.length > 0,
+    staleWhy: old.length ? `pricing older than ${STALE_H}h: ${old.join(', ')}` : null, sources, data: { banks },
+    notes: ['Built on /api/cb-pricing (js/terminal/cbPricingCore.js). PRICED, NOT FORECAST.', ...(banks.NZD?.status !== 'priced' ? ['RBNZ: no market pricing source held.'] : [])] });
 }
 
 // ── the comparison: every other way the terminal computes the same numbers, against the core ──────────────────────────────────────────────────────────
@@ -93,7 +105,7 @@ export function compare({ core, cbx = null, fed = null, boe = null, lanes = null
   const rows = [], push = r => { if (r) rows.push(r); };
   const asOfNote = (a, b) => (a && b && String(a).slice(0, 10) !== String(b).slice(0, 10) ? `different as-of: core ${String(a).slice(0, 10)}, old ${String(b).slice(0, 10)}` : null);
   for (const ccy of CCYS) {
-    const k = core?.banks?.[ccy]; if (!k) continue;
+    const k = core?.data?.banks?.[ccy]; if (!k) continue;
     const cAsOf = k.source?.asOf ?? null;
     // B: the rung nearest 3 and 12 months (cbExpectations.at: nearest contract month, within two months)
     const xb = cbx?.banks?.[ccy];

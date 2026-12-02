@@ -22436,6 +22436,10 @@ async function _coreCbpStore() {
   const CB = await import('./js/core/cbPricing.js');
   return CB.coreStore(_cbpCache.body, Date.now());
 }
+// /api/core/registry: the contract (js/core/registry.js): layers, the envelope, every dataset and its migration status (the tracker on core-brain.html)
+app.get('/api/core/registry', async (_req, res) => {
+  try { res.set('Cache-Control', 'no-store'); res.json({ ok: true, ...(await import('./js/core/registry.js')).registry() }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.get('/api/core/cb-pricing', async (_req, res) => {
   try { res.set('Cache-Control', 'no-store'); res.json(await _coreCbpStore()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
