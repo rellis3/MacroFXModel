@@ -74,7 +74,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 |---|---|---|---|---|---|
 | `cb-pricing` Central-bank pricing | 1 | shadow (2026-12-02) | `js/core/cbPricing.js`, `/api/core/cb-pricing` | cb-expectations rungs + meeting solve, fed-path zq, Jarvis lanes | Switch the Macro summary 3m column, Helix week, Helix fact-check |
 | `yield-2y` 2-year yields | 1 | shadow (2026-12-03) | `js/core/yield2y.js`, `/api/core/yield-2y` | global-yields board + series, g10-rates archive, yield-curve US leg, rates-board, fx-fair-value pull | Owner: a true UK 2y (today it is the 5y), and a second daily build before afternoon readers switch |
-| `surprise-z` Data surprise z | 1 | planned | | surprise index, macro engines board, eco grid, surprise roll-up | |
+| `surprise-z` Data surprise z | 1 | shadow (2026-12-03) | `js/core/surpriseZ.js`, `/api/core/surprise-z` | macro board z, eco grid z, live reader log, roll-up, fx-factors column, bias surprise-rule, release-history | Owner: dedupe the store (298 duplicate prints); one z scale for the calendar and live readers |
 | `cot` COT positioning | 1 | planned | | cot-state, cot-extremes | |
 | `ccy-strength` Currency strength | 1 | shadow (2026-12-03) | `js/core/ccyStrength.js`, `/api/core/ccy-strength` | replay, World matrix, live layer, Jarvis CURRENCIES, desk.html card, price-read rule, Market Read, evening issue | Owner: a since-the-open window in the core, or those readers move to rolling 24h |
 | `risk-state` Risk state | 1 | planned | | risk flags, world stress, regime, HMM, global read, bias-engine risk | |

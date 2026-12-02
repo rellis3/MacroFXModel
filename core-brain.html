@@ -72,6 +72,9 @@ const CORE_VIEW = {
     ['demand', 'pillars.demand.score', v => num(v, 2)], ['external', 'pillars.external.score', v => num(v, 2)], ['pillars', r => `${r.factorsScored ?? '—'}/${r.factorsTotal ?? '—'}`],
     ['data mom.', 'dataMomentum', v => num(v, 2)], ['CB tone (not in composite)', r => r.cbSentiment ? `${num(r.cbSentiment.score, 2)} ${esc(r.cbSentiment.regime ?? '')}` : dash],
     ['newest input', r => `${esc(r.asOf ?? '—')}${r.ageDays != null ? ` <span class="muted">${r.ageDays}d</span>` : ''}`], ['stale dims', r => esc((r.stale ?? []).map(x => x.dim ?? x).join(', ')), null, 'wrap']] },
+  'surprise-z': { rows: 'ccys', key: r => r.ccy ?? '', cols: [['Index σ', 'score', v => num(v, 2)], ['Status', 'status', txt], ['Prints', 'n', txt], ['Recent (120d)', 'nRecent', txt], ['Series', 'nSeries', txt],
+    ['Last print', 'lastPrint', v => txt(String(v ?? '').slice(0, 16).replace('T', ' '))], ['Assumed polarity', 'assumedPolarity', v => (typeof v === 'number' ? pct(v).replace('+', '') : txt(v))],
+    ['Biggest mover', r => r.top?.[0] ? `${esc(r.top[0].event)} z ${num(r.top[0].z, 2)} (${esc(r.top[0].actual)} vs ${esc(r.top[0].estimate)})` : dash, null, 'wrap']] },
   // @@CORE_VIEWS@@
 };
 function genericCore(data) {

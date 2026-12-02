@@ -22538,6 +22538,38 @@ _coreCompareFns['fundamental-core'] = async () => {
 };
 app.get('/api/core/fundamental-core', _coreStoreRoute(_coreFundStore));
 app.get('/api/core/compare/fundamental-core', _coreCompareRoute('fundamental-core'));
+// ── dataset 4: data surprise z (js/core/surpriseZ.js over the /api/econ-surprise body, built in-process from the surprise store; rows share /api/release-history's
+// 10-minute cache). The store's duplicate prints are inherited unchanged (owner decision whether to dedupe the store: it moves every reader at once).
+let _coreSzCache = { at: 0, body: null };
+async function _coreSzRows() {
+  if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() };
+  return _relHistCache.rows;
+}
+async function _coreSzStore() {
+  const SZ = await import('./js/core/surpriseZ.js');
+  if (!_coreSzCache.body || Date.now() - _coreSzCache.at > 10 * 60_000) {
+    const rows = await _coreSzRows(), idx = _buildSurpriseIndex(rows), series = _seriesHistory(rows, { perSeries: 4 });
+    const backfillEnd = Date.parse('2025-04-05T00:00:00Z'), latest = rows.reduce((m, x) => (x.ms > backfillEnd && x.actual != null && x.actual !== '' && x.ms > m ? x.ms : m), 0);
+    _coreSzCache = { at: Date.now(), body: { ok: true, storedReleases: rows.length, ...idx, series, health: { latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory consensus + FRED vintage actuals (US only)' }, generatedAt: new Date().toISOString() } };
+  }
+  return SZ.coreStore(_coreSzCache.body, Date.now());
+}
+_coreCompareFns['surprise-z'] = async () => {
+  const SZ = await import('./js/core/surpriseZ.js'), BF = await import('./js/biasForecasters.js');
+  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, board, grid, live, fxf] = await Promise.all([_coreSzStore(), _coreLocal('macro-engines-board'), _coreLocal('eco-grid'), _coreLocal('release-surprises?n=300'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
+  const rows = await _coreSzRows();   // the bias surprise-rule's own z, in-process over the same rows (US tier-1 only, all the rule reads)
+  const biasZ = core.data.releases.filter(r => r.country === 'US' && BF.tier1Of({ country: 'US', event: r.event }))
+    .map(r => ({ country: 'US', event: r.event, ms: r.ms, z: BF.releaseZ(rows, { country: 'US', event: r.event, ms: r.ms, actual: r.actual, estimate: r.estimate }) })).filter(x => x.z != null);
+  const picks = [...new Map((grid?.rows ?? []).filter(g => g.status === 'released' && g.impact === 'high' && !g.numberless).map(g => [`${g.country}|${g.event}`, g])).values()].slice(0, 8);
+  const relHist = (await Promise.all(picks.map(g => _coreLocal(`release-history?country=${encodeURIComponent(g.country)}&event=${encodeURIComponent(g.event)}&n=6`)))).filter(Boolean);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = SZ.compare({ core, board: ok(board), grid: ok(grid), live: ok(live), fxf: ok(fxf), biasZ, relHist, now: Date.now() });
+  const inputs = { 'macro-engines-board': board?.generatedAt ?? 'missing', 'eco-grid': grid?.at ?? 'missing', 'release-surprises': live?.lastRun ?? (live?.ok ? 'ok' : 'missing'), 'fx-factors': fxf?.at ?? 'missing', 'bias-releasez': biasZ.length, 'release-history': relHist.length };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/surprise-z', _coreStoreRoute(_coreSzStore));
+app.get('/api/core/compare/surprise-z', _coreCompareRoute('surprise-z'));
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
