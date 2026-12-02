@@ -156,6 +156,7 @@ export const EXCLUDED_PAGES = {
   'daily-open-fib.html': 'tool: fib tracker',
   'vol-term-structure.html': 'research view: vol term structure book Phase 1 (vol-term-structure-surface, exploratory; reads analysis/output/vol-term-structure-surface/page_data.json), not a feed',
   'vol-line-odds.html': 'research view: vol term structure replay, out-of-sample odds at each forecast-line touch and vol-gap jump (reads analysis/output/vol-term-structure-surface/replay/*.json and tables/c3_grid_review.json), exploratory, not a feed',
+  'vol-layer-day.html': 'research view: how the vol layer is used through a trading day (static explainer, no data feed)',
   'surprise-size.html': 'research view: does a bigger data surprise mean a bigger release-window range beyond the production forecast (surprise-size-pooled, 8 economies, reads analysis/output/surprise-size-pooled/results.json)',
   'bias-evidence.html': 'research view: the evidence behind the bias card (built from analysis/output/bias-evidence/manifest.json)',
   'drift.html': 'research view',
