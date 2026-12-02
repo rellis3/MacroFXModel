@@ -22498,6 +22498,46 @@ _coreCompareFns['yield-2y'] = async () => {
 };
 app.get('/api/core/yield-2y', _coreStoreRoute(_coreY2Store));
 app.get('/api/core/compare/yield-2y', _coreCompareRoute('yield-2y'));
+// ── dataset 3: currency strength (js/core/ccyStrength.js over the in-process strength feed, app.locals.strengthFeed = /api/ccy-strength) ──
+// The compare reads the World matrix, the live layer, Jarvis CURRENCIES and the desk.html card over /api/vol-forecast/live, and the price-read rule. Replay is left
+// out (84 OANDA pulls per cold read). The since-the-open ways differ from the rolling windows by design; the log entry carries the UTC time it was made.
+async function _coreCcysStore() {
+  const CS = await import('./js/core/ccyStrength.js'), feed = app.locals.strengthFeed;
+  const body = feed ? await feed.get().catch(e => ({ ok: false, error: e.message })) : { ok: false, error: 'the strength feed is not mounted (no OANDA key)' };
+  return CS.coreStore(body, Date.now());
+}
+_coreCompareFns['ccy-strength'] = async () => {
+  const CS = await import('./js/core/ccyStrength.js'), JC = await import('./js/terminal/jarvisCcyCore.js'), LL = await import('./js/liveLayerCore.js');
+  const [core, strength, fxPerf, ml, vol] = await Promise.all([_coreCcysStore(), _coreLocal('ccy-strength'), _coreLocal('fx-performance'), _coreLocal('market-live'), _coreLocal('vol-forecast/live')]);
+  let jarvisCcy = null; try { jarvisCcy = vol?.instruments ? JC.ccyStrength(vol.instruments) : null; } catch { jarvisCcy = null; }
+  let priceRead = null; try { priceRead = strength?.ok ? LL.priceRead({ strength, analyst: {} }) : null; } catch { priceRead = null; }
+  const cmp = CS.compare({ core, replay: null, fxPerf: fxPerf?.ok ? fxPerf : null, marketLive: ml?.ok ? ml : null, vol: vol?.ok ? vol : null, jarvisCcy, priceRead, now: Date.now() });
+  const inputs = { 'ccy-strength': strength?.ok ? (strength.asOf ?? 'ok') : 'missing', 'fx-performance': fxPerf?.ok ? (fxPerf.lastClose ?? 'ok') : 'missing', 'market-live': ml?.ok ? (ml.at ?? 'ok') : 'missing',
+    'vol-forecast/live': vol?.ok ? (vol.fetched_at ?? 'ok') : 'missing', 'replay/strength': 'off (cost)', madeAtUtc: new Date().toISOString().slice(11, 16) };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/ccy-strength', _coreStoreRoute(_coreCcysStore));
+app.get('/api/core/compare/ccy-strength', _coreCompareRoute('ccy-strength'));
+
+// ── layer 2: core fundamental pillars (js/core/fundamentalCore.js over _buildMacroScorecard(), the macro scorecard's maths UNCHANGED; 5-minute cache) ──
+// Compared with the other per-currency composites: bias engine V1 and V2 (their STORED issues only, never a live gather) and the factor scorecard.
+let _coreFundSc = { at: 0, body: null };
+async function _coreFundStore() {
+  if (!_coreFundSc.body || Date.now() - _coreFundSc.at > 5 * 60_000) _coreFundSc = { at: Date.now(), body: { ok: true, ...(await _buildMacroScorecard()) } };
+  const FC = await import('./js/core/fundamentalCore.js');
+  return FC.coreStore(_coreFundSc.body, Date.now());
+}
+_coreCompareFns['fundamental-core'] = async () => {
+  const FC = await import('./js/core/fundamentalCore.js');
+  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, d2 = (await _bev2LoadIndex()).at(-1)?.date ?? null;
+  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, v1, v2, fxf] = await Promise.all([_coreFundStore(), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null, d2 ? _coreLocal(`bias-engine-v2?date=${d2}`) : null, fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
+  const cmp = FC.compare({ core, v1: v1?.currencies ? v1 : null, v2: v2?.variants?.v2 ? v2 : null, fxf: fxf?.composite ? fxf : null, now: Date.now() });
+  const inputs = { 'bias-engine': v1?.asOf ?? 'missing', 'bias-engine-v2': v2?.issuedAt ?? v2?.asOf ?? 'missing', 'fx-factors': fxf?.at ?? 'missing', scorecard: core.data?.board?.generatedAt ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/fundamental-core', _coreStoreRoute(_coreFundStore));
+app.get('/api/core/compare/fundamental-core', _coreCompareRoute('fundamental-core'));
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency

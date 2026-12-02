@@ -1,0 +1,76 @@
+// node js/core/ccyStrength.test.mjs
+import assert from 'node:assert/strict';
+import { coreStore, compare, check, signCheck, spearman, deskOcRows, MAIN } from './ccyStrength.js';
+import { checkEnvelope } from './registry.js';
+
+const now = Date.parse('2026-12-02T14:00:00Z');   // a Wednesday: the FX week is open
+const sc = (arr) => arr.map(([ccy, score], i) => ({ ccy, score, rank: i + 1 }));
+const d1 = [['CAD', 1.8], ['AUD', 1.7], ['NZD', 1.0], ['JPY', 0], ['USD', -0.3], ['GBP', -0.6], ['EUR', -1.6], ['CHF', -2.0]];
+const w1 = [['AUD', 2.4], ['USD', 2.0], ['CAD', 1.6], ['GBP', 0], ['JPY', -0.6], ['NZD', -0.8], ['EUR', -1.2], ['CHF', -3.4]];
+const h4 = [['CHF', 0.6], ['NZD', 0.4], ['GBP', 0.3], ['EUR', 0.1], ['JPY', 0], ['USD', -0.2], ['AUD', -0.2], ['CAD', -1.0]];
+const strength = { ok: true, asOf: '2026-12-02T13:55:00Z', closed: false, anchored: false, closeLabel: null, unit: 'σ', horizons: {
+  '1H': { available: false, reason: 'only 3 of 28 pairs', pairs: 3 },
+  '4H': { available: true, from: '2026-12-02T10:00:00Z', to: '2026-12-02T14:00:00Z', pairs: 28, unitPct: 0.064, scores: sc(h4), leader: 'CHF', laggard: 'CAD', spread: 1.6 },
+  '1D': { available: true, from: '2026-12-01T14:00:00Z', to: '2026-12-02T14:00:00Z', pairs: 28, unitPct: 0.13, scores: sc(d1), leader: 'CAD', laggard: 'CHF', spread: 3.8 },
+  '1W': { available: true, from: '2026-11-25T14:00:00Z', to: '2026-12-02T14:00:00Z', pairs: 28, unitPct: 0.3, scores: sc(w1), leader: 'AUD', laggard: 'CHF', spread: 5.8 },
+} };
+
+const core = coreStore(strength, now);
+assert.deepEqual(checkEnvelope(core), []);
+assert.equal(core.ok, true);
+assert.equal(core.stale, false);
+assert.equal(core.asOf, '2026-12-02T13:55:00.000Z');
+assert.equal(core.sources[0].id, '/api/ccy-strength');
+assert.equal(core.data.main, MAIN);
+assert.deepEqual(core.data.ccys.CAD.d1, { score: 1.8, rank: 1, pct: 0.234 });
+assert.equal(core.data.ccys.CHF.w1.rank, 8);
+assert.equal(core.data.ccys.USD.h1, null);
+assert.equal(core.data.windows.h1.available, false);
+// stale: bars two hours old while the week is open; not stale on a Saturday
+assert.equal(coreStore({ ...strength, asOf: '2026-12-02T11:30:00Z' }, now).stale, true);
+assert.equal(coreStore({ ...strength, asOf: '2026-12-04T21:55:00Z' }, Date.parse('2026-12-05T12:00:00Z')).stale, false);
+// a dead feed still has a valid envelope
+const dead = coreStore({ ok: false, error: 'no price bars yet' }, now);
+assert.deepEqual(checkEnvelope(dead), []);
+assert.equal(dead.ok, false);
+assert.equal(dead.data.ccys.USD.d1, null);
+
+// checks
+assert.equal(check('USD', 'x', 'w', 1, 1.25).verdict, 'agree');
+assert.equal(check('USD', 'x', 'w', 1, 1.5).verdict, 'differ');
+assert.equal(check('USD', 'x', 'w', 1, null).verdict, 'old-missing');
+assert.equal(check('USD', 'x', 'w', null, null), null);
+assert.equal(signCheck('USD', 's', 'w', 0.5, -2, 2).verdict, 'differ');
+assert.equal(signCheck('USD', 's', 'w', 0.05, -2, 2).verdict, 'agree');      // core flat
+assert.equal(signCheck('USD', 's', 'w', 0.5, -0.1, 2).verdict, 'agree');     // other flat on its own scale
+assert.equal(spearman({ A: 3, B: 2, C: 1 }, { A: 30, B: 20, C: 10 }), 1);
+assert.equal(spearman({ A: 3, B: 2, C: 1 }, { A: 10, B: 20, C: 30 }), -1);
+assert.deepEqual(deskOcRows({ EURUSD: { oc: 0.2 }, GBPUSD: { oc: 0.4 }, EURGBP: { oc: -0.1 }, GOLD: { oc: 1 } }).map(r => r.ccy), ['GBP', 'EUR', 'USD']);
+
+// compare: replay (same unit), fx-perf (% -> σ), market-live (rank/sign), price read (identity)
+const order = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'], val = (arr, c) => arr.find(x => x[0] === c)[1];
+const replay = { ccys: order, steps: [
+  { t: Date.parse('2026-12-02T13:45:00Z'), h: { '4H': order.map(c => val(h4, c)), '1D': order.map(c => val(d1, c) + (c === 'JPY' ? 1 : 0)), '1W': order.map(c => val(w1, c)) } },
+  { t: Date.parse('2026-12-02T14:15:00Z'), h: { '1D': order.map(() => 9) } },   // after the core: ignored
+] };
+const mOrder = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
+const fxPerf = { matrix: { '1d': { ok: true, from: '2026-12-01', to: '2026-12-02', ccys: mOrder, avg: mOrder.map(c => val(d1, c) * 0.13 * 8 / 7) }, '1w': { ok: false } } };
+const marketLive = { date: '2026-12-02', ccy: d1.map(([ccy, s]) => ({ ccy, score: ccy === 'USD' ? 0.9 : s, pairs: 7 })) };
+const priceRead = { ok: true, rows: [{ ccy: 'CAD', s4h: -1, s1d: 1.8, read: 'mixed' }] };
+const cmp = compare({ core, replay, fxPerf, marketLive, priceRead, now });
+const get = (way, m, c) => cmp.rows.find(r => r.way === way && r.measure === m && r.ccy === c);
+assert.equal(get('replay', 'value 1D (σ)', 'JPY').verdict, 'differ');
+assert.equal(get('replay', 'value 1D (σ)', 'USD').verdict, 'agree');
+assert.match(get('replay', 'rank 1D', 'USD').note, /15 min before the core/);
+assert.equal(get('fx-perf', 'value 1D (σ)', 'CAD').diff, 0);
+assert.equal(get('fx-perf', 'rank 1D', 'CHF').verdict, 'agree');
+assert.equal(cmp.rows.some(r => r.way === 'fx-perf' && r.measure.includes('1W')), false);
+assert.equal(get('market-live', 'sign 1D', 'USD').verdict, 'differ');
+assert.equal(get('market-live', 'rank 1D', 'USD').other, 4);
+assert.equal(cmp.rows.some(r => r.way === 'market-live' && r.measure.startsWith('value')), false);
+assert.equal(get('price-read', 'price read 1D score (σ)', 'CAD').verdict, 'agree');
+const ra = cmp.rankAgreement.find(x => x.way === 'fx-perf' && x.window === '1D');
+assert.equal(ra.spearman, 1); assert.equal(ra.exact, 8); assert.equal(ra.top.same, true); assert.equal(ra.bottom.core, 'CHF');
+assert.equal(cmp.summary.checks, cmp.rows.length);
+assert.equal(cmp.byWay['market-live'].differ >= 1, true);
+console.log('ccyStrength core: ok');

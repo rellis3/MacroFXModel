@@ -72,9 +72,27 @@ export const DATASETS = {
   },
   'surprise-z': { layer: 1, status: 'planned', name: 'Data surprise z', oldWays: ['surprise index', 'macro engines board', 'eco grid', 'surprise roll-up'], readers: ['Desk Pack', 'eco grid', 'Helix'] },
   'cot': { layer: 1, status: 'planned', name: 'COT positioning', oldWays: ['cot-state', 'cot-extremes'], readers: ['Desk Pack', 'positioning views'] },
-  'ccy-strength': { layer: 1, status: 'planned', name: 'Currency strength', oldWays: ['strength board', 'World matrix', 'replay', 'map layer', 'price-read rule'], readers: ['Currencies tab', 'Jarvis', 'Desk Pack'] },
+  'ccy-strength': {
+    layer: 1, status: 'shadow', name: 'Currency strength', since: '2026-12-03',
+    module: 'js/core/ccyStrength.js', routes: { core: '/api/core/ccy-strength', compare: '/api/core/compare/ccy-strength' },
+    shape: 'data.ccys[CCY].{h1,h4,d1,w1}: { score (σ), rank 1..8, pct (score × unitPct, ≈ log % vs the basket) }; data.windows[k]: { key, available, from, to, pairs, unitPct, flat, sinceClose, leader, laggard, spread, concentration }; data.main = d1; data.closed/anchored/closeLabel',
+    builtOn: '/api/ccy-strength (js/ccyStrengthCore.js buildStrength via js/deskBoardRoutes.js makeStrengthFeed, app.locals.strengthFeed): 28 OANDA pairs, weighted least squares, σ units, rolling 1H/4H/1D/1W',
+    oldWays: ['/api/replay/strength (js/replayStrength.js: same engine, truncated bars)', '/api/fx-performance World matrix row average (js/terminal/fxPerfCore.js)', '/api/market-live .ccy (js/marketLive.js: mean u since the open)', 'Jarvis CURRENCIES (js/terminal/jarvisCcyCore.js)', 'desk.html strength card (js/deskApp.js currencyStrength)', 'price-read rule (js/liveLayerCore.js priceRead)', 'today.html Market Read (currencyStrengthReturns)', 'evening issue (js/newsletterEvening.js currencyStrength)'],
+    readers: ['Currencies tab strength board + Overview summary line', 'Insight Currency rates matrix', 'Jarvis FX MATRIX', 'Overview price read', 'Flow at-a-glance', 'Terminal newsletter V2', 'Desk snapshot strength', 'World tab FX matrix', 'Overview map today layer', 'Live strip', 'Broadcast MARKET TONE', 'Jarvis CURRENCIES', 'desk.html strength card', 'Replay tab strength'],
+    findings: ['2026-12-02 23:05 UTC: 184 checks, 171 agree, 13 differ. World matrix 1W 8 of 8 exact ranks, 1D rho 0.95; replay 1D/1W rho 1.00; price read identical. The since-the-open ways (live layer rho 0.81, Jarvis 0.88, desk card 0.93) differ on GBP/JPY/AUD: a window difference (since 00:00 London vs rolling 24h), so they will differ much more in the London morning.',
+      'Owner decision before switching the map today layer, live strip, broadcast tone, Jarvis CURRENCIES and the desk.html card: the core has no since-the-open window; add one to the core, or let those readers change meaning to rolling 24h.'],
+  },
   'risk-state': { layer: 1, status: 'planned', name: 'Risk state', oldWays: ['risk flags', 'world stress', 'regime board', 'HMM', 'global read', 'bias engine risk score'], readers: ['Desk Pack', 'bias engine', 'Through the day'] },
-  'fundamental-core': { layer: 2, status: 'planned', name: 'Core fundamental pillars', module: null, builtOn: 'js/macroScorecardEngine.js (unchanged)', oldWays: [], readers: ['bias engine', 'factor anchor', 'desk run'] },
+  'fundamental-core': {
+    layer: 2, status: 'shadow', name: 'Core fundamental pillars', since: '2026-12-03',
+    module: 'js/core/fundamentalCore.js', routes: { core: '/api/core/fundamental-core', compare: '/api/core/compare/fundamental-core' },
+    shape: 'data.currencies[CCY]: { composite, dimMeanComposite, rank, dir, factorsScored, factorsTotal, dominant, pillars { rates|inflation|growth|labour|demand|external: { label, score, dims[], coverage, of, excludedStale[], asOf } }, dataMomentum, cbSentiment { score, meetingDate, regime, inComposite:false }, dims, dimAsOf, stale[], asOf, ageDays }; data.board: { ranking, pair, driver, pillarSpread, uncovered, staleCount, staleDims, discontinued, generatedAt }',
+    builtOn: '/api/macro-scorecard (js/macroScorecardEngine.js via server.js _buildMacroScorecard), maths UNCHANGED. Six pillars; no risk pillar.',
+    oldWays: ['Bias engine V1 currency score and direction (/api/bias-engine, js/biasEngine.js)', 'Bias engine V1 data-momentum input (server.js _beGather step scorecard)', 'Bias engine V2 currency score (/api/bias-engine-v2, js/biasEngineV2.js; shadow)', 'Bias engine V2 F1 data momentum recompute (js/biasEngineV2.js dataF1)', 'Factor scorecard composite z (/api/fx-factors, js/terminal/factorScorecardCore.js)'],
+    readers: ['Bias engine V1/V2 data and stance drivers', 'Morning brief (scorecard lines and board-gate support)', 'AI per-pair analysis prompt (_macroScorecardBlockFor)', 'Desk Pack macro_economy feed (desk run)', 'Global read (js/globalReadInputs.js)', 'Macro engines board (Macro tab)', 'Currency modal and card', 'World economies (Insight tab)', 'today.html currency drawer', 'atlas.html Pairs card', 'indexv2.html pair edge', 'macro-scorecard.html', 'scorecard history (2-hourly KV)'],
+    findings: ['2026-12-02: 64 checks, 51 agree, 12 differ, 1 missing. Rank rho vs V1 0.72, V2 0.29, fx-factors 0.33. One opposite direction: JPY (core +0.18 vs fx-factors z -0.32), because the factor scorecard weighs carry and the scorecard has no carry or price pillar. The desk factor anchor (js/deskVoice.js) reads fx-factors, not this core.',
+      '2026-12-02: V1 reads the core’s data momentum exactly (7 of 7; NZD dropped by V1’s flat 120-day age rule). V2’s F1 recompute differs for 5 of 8: its frozen cadence table treats JPY/CAD ism, GBP/CHF labour and NZD/CHF confidence as monthly and drops them (a second staleness rule on the same numbers).'],
+  },
 };
 
 const isIso = v => typeof v === 'string' && Number.isFinite(Date.parse(v));

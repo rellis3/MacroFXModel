@@ -76,9 +76,9 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `yield-2y` 2-year yields | 1 | shadow (2026-12-03) | `js/core/yield2y.js`, `/api/core/yield-2y` | global-yields board + series, g10-rates archive, yield-curve US leg, rates-board, fx-fair-value pull | Owner: a true UK 2y (today it is the 5y), and a second daily build before afternoon readers switch |
 | `surprise-z` Data surprise z | 1 | planned | | surprise index, macro engines board, eco grid, surprise roll-up | |
 | `cot` COT positioning | 1 | planned | | cot-state, cot-extremes | |
-| `ccy-strength` Currency strength | 1 | planned | | strength board, World matrix, replay, map layer, price-read rule | |
+| `ccy-strength` Currency strength | 1 | shadow (2026-12-03) | `js/core/ccyStrength.js`, `/api/core/ccy-strength` | replay, World matrix, live layer, Jarvis CURRENCIES, desk.html card, price-read rule, Market Read, evening issue | Owner: a since-the-open window in the core, or those readers move to rolling 24h |
 | `risk-state` Risk state | 1 | planned | | risk flags, world stress, regime, HMM, global read, bias-engine risk | |
-| `fundamental-core` Core fundamental pillars | 2 | planned | macro scorecard, unchanged | | Publish the pillars as the core read |
+| `fundamental-core` Core fundamental pillars | 2 | shadow (2026-12-03) | `js/core/fundamentalCore.js`, `/api/core/fundamental-core` (macro scorecard, unchanged) | bias engine V1/V2 composites, factor scorecard composite (as the de facto core) | Owner: which composite anchors the desk (today fx-factors); V2's second staleness rule |
 
 Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's doc).
 

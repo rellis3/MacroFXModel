@@ -65,6 +65,13 @@ const CORE_VIEW = {
   'yield-2y': { rows: 'ccys', key: r => r.ccy, cols: [['Tenor', r => r.tenor && r.tenor !== '2y' ? `<span class="warn" title="${esc(r.tenorNote)}">${esc(r.tenor)}</span>` : txt(r.tenor)], ['Level %', 'level', v => num(v, 3, false)],
     ['Date', 'date', txt], ['Age d', 'ageD', v => num(v, 0, false)], ['1-day bp', 'chg1dBp', num], ['5-day bp', 'chg5dBp', num],
     ['Source', r => `${esc(r.source?.label)}${r.source?.fetchOk === false ? ` · <span class="bad">${esc(r.source?.error ?? 'fetch failed')}</span>` : ''}${r.stale ? ' · <span class="warn">stale</span>' : ''}`, null, 'wrap']] },
+  'ccy-strength': { rows: 'ccys', key: r => r.ccy ?? '', cols: [['1D rank', 'd1.rank', txt], ['1D σ', 'd1.score', v => num(v, 2)], ['1D %', 'd1.pct', v => num(v, 2)],
+    ['1W rank', 'w1.rank', txt], ['1W σ', 'w1.score', v => num(v, 2)], ['1W %', 'w1.pct', v => num(v, 2)], ['4H σ', 'h4.score', v => num(v, 2)], ['1H σ', 'h1.score', v => num(v, 2)]] },
+  'fundamental-core': { rows: 'currencies', key: r => r.ccy ?? '', cols: [['rank', 'rank', txt], ['composite', 'composite', v => num(v, 2)], ['lean', 'dir', v => (v > 0 ? '<span class="ok">▲</span>' : v < 0 ? '<span class="bad">▼</span>' : dash)],
+    ['rates', 'pillars.rates.score', v => num(v, 2)], ['inflation', 'pillars.inflation.score', v => num(v, 2)], ['growth', 'pillars.growth.score', v => num(v, 2)], ['labour', 'pillars.labour.score', v => num(v, 2)],
+    ['demand', 'pillars.demand.score', v => num(v, 2)], ['external', 'pillars.external.score', v => num(v, 2)], ['pillars', r => `${r.factorsScored ?? '—'}/${r.factorsTotal ?? '—'}`],
+    ['data mom.', 'dataMomentum', v => num(v, 2)], ['CB tone (not in composite)', r => r.cbSentiment ? `${num(r.cbSentiment.score, 2)} ${esc(r.cbSentiment.regime ?? '')}` : dash],
+    ['newest input', r => `${esc(r.asOf ?? '—')}${r.ageDays != null ? ` <span class="muted">${r.ageDays}d</span>` : ''}`], ['stale dims', r => esc((r.stale ?? []).map(x => x.dim ?? x).join(', ')), null, 'wrap']] },
   // @@CORE_VIEWS@@
 };
 function genericCore(data) {
