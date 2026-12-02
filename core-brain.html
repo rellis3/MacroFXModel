@@ -75,6 +75,10 @@ const CORE_VIEW = {
   'surprise-z': { rows: 'ccys', key: r => r.ccy ?? '', cols: [['Index σ', 'score', v => num(v, 2)], ['Status', 'status', txt], ['Prints', 'n', txt], ['Recent (120d)', 'nRecent', txt], ['Series', 'nSeries', txt],
     ['Last print', 'lastPrint', v => txt(String(v ?? '').slice(0, 16).replace('T', ' '))], ['Assumed polarity', 'assumedPolarity', v => (typeof v === 'number' ? pct(v).replace('+', '') : txt(v))],
     ['Biggest mover', r => r.top?.[0] ? `${esc(r.top[0].event)} z ${num(r.top[0].z, 2)} (${esc(r.top[0].actual)} vs ${esc(r.top[0].estimate)})` : dash, null, 'wrap']] },
+  'cot': { rows: 'markets', keyLabel: 'Market', key: r => `${r.key ?? ''}${r.pair ? ` (${r.pair})` : ''}${r.flippedFromFeed ? ' ↺' : ''}`, cols: [['Trader', 'trader', txt], ['Report', 'reportDate', txt],
+    ['Net contracts', 'net', v => (v == null ? dash : Number(v).toLocaleString())], ['% of OI', 'netPctOI', v => num(v, 2)], ['Open interest', 'openInterest', v => (v == null ? dash : Number(v).toLocaleString())],
+    ['Week Δ contracts', 'week.contracts', v => (v == null ? dash : `${v > 0 ? '+' : ''}${Number(v).toLocaleString()}`)], ['Week Δ pp', 'week.pp', v => num(v, 2)],
+    ['Percentile (share of OI, 155 prior)', 'pct', v => num(v, 0, false)], ['z', 'z', v => num(v, 2)], ['Reports', 'histLen', txt]] },
   // @@CORE_VIEWS@@
 };
 function genericCore(data) {

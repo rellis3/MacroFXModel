@@ -82,7 +82,17 @@ export const DATASETS = {
       '2026-12-02: the live reader log still holds bad z from before the 27/28 Nov matcher fixes (CA trimmed CPI +7.13 vs core -0.67), so the Telegram history and release reactions carry them.',
       '2026-12-02 STORE FAULT (inherited, not fixed): 298 duplicate prints (same actual and consensus, 1h or ~24h apart) in 205 of 275 recent series, double-counted in the index and its top lists. Owner decision whether to dedupe in mergeReleases/canonicalReleases (moves every reader at once).'],
   },
-  'cot': { layer: 1, status: 'planned', name: 'COT positioning', oldWays: ['cot-state', 'cot-extremes'], readers: ['Desk Pack', 'positioning views'] },
+  'cot': {
+    layer: 1, status: 'shadow', name: 'COT positioning', since: '2026-12-03',
+    module: 'js/core/cot.js', routes: { core: '/api/core/cot', compare: '/api/core/compare/cot' },
+    shape: 'data: { reportDate, release, percentile {basis, reports:156, prior:155, minReports:52, rule}, markets[KEY]: { key, sym, contract, group, pair, pairSign, terms, flippedFromFeed, trader, reportDate, release, net, netPctOI, openInterest, week {contracts, pp}, pct, z, histLen } } KEY = USD (ICE DXY future) EUR GBP JPY CHF CAD AUD NZD MXN GOLD NQ ES YM RTY; currencies long-the-currency, assets own terms',
+    builtOn: '/api/cot-extremes (_worker.js processTFF/processDisagg, KV cot_extremes_v3): CFTC Socrata TFF + Disaggregated, 156 weekly reports; the share-of-open-interest fields (one percentile scale)',
+    oldWays: ['/api/cot-state pct/share (server.js _buildCotState, js/cotState.js)', '/api/cot-extremes specPct raw-contract percentile (the second scale)', '/api/desk-cot-history reader-side percentile + week change (js/terminal/cotHoloCore.js, js/jarvis/helixWeekCore.js)', '/api/cot old manual CFTC text pull, futures+options combined (KV cot_urls, _worker.js parseCFTCFile)', '/api/fx-factors positioning (USD derived 100 - mean of seven)', 'bias engine V1/V2 positioning driver'],
+    readers: ['Bias engine V1/V2 positioning driver', 'Factor scorecard positioning', 'Desk run external.cot', 'Desk Pack (cot-state, cot-extremes)', 'desk-terminal Positioning heat map + pair card + COT grid', 'today.html drawer + pair composite', 'Global Read', 'desk.html', 'Morning brief / per-pair AI', 'C+Z export', 'Atlas newsletter', 'Jarvis COT terrain', 'Helix week + podcast', 'gold card', 'cot-extremes.html'],
+    findings: ['2026-12-02 (report 2026-11-24): 136 checks, 106 agree, 30 differ. cot-state, bias engine, fx-factors and the history readers agree exactly, so switching them changes no numbers.',
+      '2026-12-02: the raw-contract percentile (the second scale) differs for 8 of 14 (CAD 68 vs 30, NZD 41 vs 12, MXN 55 vs 80, GOLD 39 vs 19, CHF 25 vs 6: raw contracts mix crowding with market size). Read by the desk-terminal Positioning heat map, today.html, Global Read and its 95/5 alert, desk.html, the morning brief, and the Desk Pack, so the analysts see both scales.',
+      '2026-12-02: the old /api/cot pull is the futures+options combined report with gold from the legacy report (gold -22.5% of OI vs +27.15%): 22 of 24 differ. Used only as a fallback card and by gold-app.js.'],
+  },
   'ccy-strength': {
     layer: 1, status: 'shadow', name: 'Currency strength', since: '2026-12-03',
     module: 'js/core/ccyStrength.js', routes: { core: '/api/core/ccy-strength', compare: '/api/core/compare/ccy-strength' },

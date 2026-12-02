@@ -22570,6 +22570,27 @@ _coreCompareFns['surprise-z'] = async () => {
 };
 app.get('/api/core/surprise-z', _coreStoreRoute(_coreSzStore));
 app.get('/api/core/compare/surprise-z', _coreCompareRoute('surprise-z'));
+// ── dataset 5: COT positioning (js/core/cot.js over KV cot_extremes_v3, the cache /api/cot-extremes writes; read only, never a CFTC pull from here) ──
+// The compare reads the bias engine's STORED issue (never a live build) and the old /api/cot manual pull (two cftc.gov text fetches per run).
+async function _coreCotStore() {
+  const CT = await import('./js/core/cot.js');
+  let body = null; try { const raw = await kv.get(COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
+  return CT.coreStore(body, Date.now());
+}
+_coreCompareFns['cot'] = async () => {
+  const CT = await import('./js/core/cot.js');
+  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, state, extremes, history, legacy, factors, bias] = await Promise.all([_coreCotStore(), _coreLocal('cot-state'), _coreLocal('cot-extremes'),
+    _coreLocal('desk-cot-history?weeks=156'), _coreLocal('cot'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors'), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null]);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = CT.compare({ core, state: ok(state), extremes: ok(extremes), history: ok(history), legacy: ok(legacy), factors: ok(factors), bias: ok(bias), now: Date.now() });
+  const inputs = { 'cot-state': state?.reportDate ?? 'missing', 'cot-extremes': extremes?.reportDate ?? 'missing',
+    'desk-cot-history': history?.ok ? `${Object.keys(history.series ?? {}).length} series` : 'missing', cot: legacy?.ok ? (legacy.reportDate ?? 'no report date') : 'missing',
+    'fx-factors': factors?.at ?? (factors?.ok ? 'ok' : 'missing'), 'bias-engine': bias?.date ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/cot', _coreStoreRoute(_coreCotStore));
+app.get('/api/core/compare/cot', _coreCompareRoute('cot'));
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
