@@ -1555,3 +1555,43 @@ whether its stated spread of outcomes is honest.
 
 Script `scripts/vol-term-structure/l1_horizons.py`; output `tables/l1_horizons_<I>.json`; then a panel on
 `vol-term-structure.html`.
+
+**Outcome (run 2026-12-02; review blocks 2020-10 to 2025-03; tool check, exploratory).** Script
+`scripts/vol-term-structure/l1_horizons.py`, tables `tables/l1_horizons_<I>.json` (sealed `l1_SEALED_<I>.json` unopened).
+Reading taken at 22:00 London = the session end on this grid, as briefed.
+
+Share of the actual change in vol explained out of sample (expected change M3 / raw rate of change M1), blocks where M3
+beats "no change":
+
+| Horizon | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| 5 min | 41 / 21, 9/9 | 42 / 22, 9/9 | 39 / 21, 9/9 | 39 / 20, 9/9 |
+| 15 min | 34 / 16, 9/9 | 35 / 17, 9/9 | 31 / 15, 9/9 | 35 / 13, 9/9 |
+| 30 min | 33 / 8, 9/9 | 33 / 9, 9/9 | 32 / 7, 9/9 | 37 / 8, 9/9 |
+| 1 h | 44 / 0, 9/9 | 42 / 1, 9/9 | 44 / 0, 9/9 | 43 / 2, 9/9 |
+| 2 h | 62 / 1, 9/9 | 61 / 1, 9/9 | 63 / 0, 9/9 | 61 / 6, 9/9 |
+| 4 h | 70 / 6, 9/9 | 70 / 2, 9/9 | 74 / 23, 9/9 | 73 / 42, 9/9 |
+| 1 day | 32 / 18, 9/9 | 27 / 14, 9/9 | 28 / 17, 9/9 | 21 / 11, 9/9 |
+| 1 week | 11 / 4, 7/9 | 10 / 2, 6/9 | 13 / 6, 7/9 | 15 / 1, 8/9 |
+| 2 weeks | 11 / 4, 7/9 | 1 / 3, 4/9 | 13 / 3, 9/9 | 20 / 5, 8/9 |
+| 4 weeks | −8 / 8, 3/9 | −13 / 1, 3/9 | 9 / 3, 5/9 | 8 / 5, 6/9 |
+
+1. **Term structure of skill.** Strong and steady from 5 min to 4 h on all four, every block, and it beats the
+   forecaster alone in nearly every block. Most of the 1-4 h skill is the forecaster's time-of-day shape; recent realised
+   vol adds most at the shortest horizons (5 min: +9 to +14 points over the forecaster). At 1 day it still works. From
+   1 week it fades; NQ and gold keep 13-20% to 2 weeks, EURUSD/GBPUSD little. At 4 weeks it is no better than "no change"
+   on the FX pairs. Multi-day samples overlap (one per session, 5-20 day targets), so the 1-4 week numbers rest on far
+   fewer independent periods than n suggests.
+2. **Calibration.** Intraday and 1 day: by fifth of expected change, the actual change matches within a few hundredths
+   (e.g. EURUSD 1 h: expected −0.67 / actual −0.64 bottom fifth, +0.70 / +0.68 top). At 1-4 weeks it overstates its
+   extremes (top fifth at 4 weeks: expected +0.26 to +0.37, actual +0.08 to +0.25).
+3. **The 80% range.** Overall honest intraday (78-82%). By session it is not: too wide in London (86-87% at 1-2 h), too
+   narrow in NY (73-79%) and late (76-78%). By vol regime, intraday is even; at 1 day to 4 weeks the centre leans:
+   after calm periods vol rises more than expected, after stressed ones it falls more (NQ 4 weeks +0.16 / −0.15, gold
+   +0.11 / −0.18), so coverage in high-vol periods drops to 71-83%.
+4. **Smoothness.** Expected change is smoother than the raw rate of change at every intraday horizon (4 h: step 0.07 vs
+   0.14-0.17 of its spread). At multi-day horizons it moves more from day to day than the raw change does.
+
+**Against C.OG's words.** "Expected change in volatility" across "1-5 min all the way to 1-4 weeks": the layer carries
+real information from minutes to about 1-2 weeks, most from 5 min to 4 h; at 1-4 weeks it needs a regime correction
+(the calm/stress lean) before it is useful. Next layer (§19 item 2): fix the range by session and regime.

@@ -1,0 +1,858 @@
+{
+ "instrument": "GBPUSD",
+ "label": "L1 SEALED blocks: open once, for recorded picks only",
+ "intraday": {
+  "5m": {
+   "n": 56677,
+   "R2": {
+    "M1": 0.2159,
+    "M2": 0.3229,
+    "M3": 0.4176
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.22,
+     "M2": 0.3266,
+     "M3": 0.4269
+    },
+    {
+     "block": "2025-10-01",
+     "M1": 0.211,
+     "M2": 0.3239,
+     "M3": 0.4135
+    },
+    {
+     "block": "2026-04-01",
+     "M1": 0.217,
+     "M2": 0.3171,
+     "M3": 0.4113
+    }
+   ],
+   "blocks_M3_gt_M0": 3,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.963,
+     "actual": -0.966,
+     "n": 11336
+    },
+    {
+     "fifth": 2,
+     "expected": -0.411,
+     "actual": -0.435,
+     "n": 11335
+    },
+    {
+     "fifth": 3,
+     "expected": -0.045,
+     "actual": -0.053,
+     "n": 11335
+    },
+    {
+     "fifth": 4,
+     "expected": 0.349,
+     "actual": 0.335,
+     "n": 11335
+    },
+    {
+     "fifth": 5,
+     "expected": 1.12,
+     "actual": 1.121,
+     "n": 11336
+    }
+   ],
+   "band_cover": 0.792,
+   "band_width": 2.137,
+   "band_by_regime": {
+    "low": 0.796,
+    "mid": 0.787,
+    "high": 0.791
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.01,
+    "mid": -0.014,
+    "high": -0.043
+   },
+   "band_by_session": {
+    "London": 0.79,
+    "NY": 0.8,
+    "late": 0.785
+   },
+   "R2_M3_by_session": {
+    "London": 0.4327,
+    "NY": 0.4206,
+    "late": 0.3889
+   },
+   "step_over_level": {
+    "M1": 1.711,
+    "M3": 1.391
+   }
+  },
+  "15m": {
+   "n": 56677,
+   "R2": {
+    "M1": 0.1805,
+    "M2": 0.2562,
+    "M3": 0.3445
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.1979,
+     "M2": 0.252,
+     "M3": 0.351
+    },
+    {
+     "block": "2025-10-01",
+     "M1": 0.1694,
+     "M2": 0.2593,
+     "M3": 0.3387
+    },
+    {
+     "block": "2026-04-01",
+     "M1": 0.1747,
+     "M2": 0.2572,
+     "M3": 0.3443
+    }
+   ],
+   "blocks_M3_gt_M0": 3,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.605,
+     "actual": -0.624,
+     "n": 11336
+    },
+    {
+     "fifth": 2,
+     "expected": -0.222,
+     "actual": -0.248,
+     "n": 11335
+    },
+    {
+     "fifth": 3,
+     "expected": -0.011,
+     "actual": -0.023,
+     "n": 11335
+    },
+    {
+     "fifth": 4,
+     "expected": 0.208,
+     "actual": 0.22,
+     "n": 11335
+    },
+    {
+     "fifth": 5,
+     "expected": 0.611,
+     "actual": 0.632,
+     "n": 11336
+    }
+   ],
+   "band_cover": 0.782,
+   "band_width": 1.412,
+   "band_by_regime": {
+    "low": 0.786,
+    "mid": 0.782,
+    "high": 0.775
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.015,
+    "mid": -0.01,
+    "high": -0.04
+   },
+   "band_by_session": {
+    "London": 0.794,
+    "NY": 0.78,
+    "late": 0.765
+   },
+   "R2_M3_by_session": {
+    "London": 0.3702,
+    "NY": 0.3575,
+    "late": 0.2848
+   },
+   "step_over_level": {
+    "M1": 0.949,
+    "M3": 0.797
+   }
+  },
+  "30m": {
+   "n": 56677,
+   "R2": {
+    "M1": 0.1076,
+    "M2": 0.2438,
+    "M3": 0.3031
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.0922,
+     "M2": 0.2294,
+     "M3": 0.2832
+    },
+    {
+     "block": "2025-10-01",
+     "M1": 0.1139,
+     "M2": 0.2515,
+     "M3": 0.3102
+    },
+    {
+     "block": "2026-04-01",
+     "M1": 0.1154,
+     "M2": 0.2488,
+     "M3": 0.3144
+    }
+   ],
+   "blocks_M3_gt_M0": 3,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.507,
+     "actual": -0.521,
+     "n": 11336
+    },
+    {
+     "fifth": 2,
+     "expected": -0.183,
+     "actual": -0.199,
+     "n": 11335
+    },
+    {
+     "fifth": 3,
+     "expected": -0.019,
+     "actual": -0.032,
+     "n": 11335
+    },
+    {
+     "fifth": 4,
+     "expected": 0.148,
+     "actual": 0.166,
+     "n": 11335
+    },
+    {
+     "fifth": 5,
+     "expected": 0.465,
+     "actual": 0.486,
+     "n": 11336
+    }
+   ],
+   "band_cover": 0.782,
+   "band_width": 1.188,
+   "band_by_regime": {
+    "low": 0.79,
+    "mid": 0.781,
+    "high": 0.765
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.021,
+    "mid": -0.007,
+    "high": -0.038
+   },
+   "band_by_session": {
+    "London": 0.804,
+    "NY": 0.774,
+    "late": 0.757
+   },
+   "R2_M3_by_session": {
+    "London": 0.3155,
+    "NY": 0.344,
+    "late": 0.2157
+   },
+   "step_over_level": {
+    "M1": 0.608,
+    "M3": 0.505
+   }
+  },
+  "60m": {
+   "n": 56677,
+   "R2": {
+    "M1": 0.0127,
+    "M2": 0.3169,
+    "M3": 0.3654
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.0082,
+     "M2": 0.3135,
+     "M3": 0.3618
+    },
+    {
+     "block": "2025-10-01",
+     "M1": 0.019,
+     "M2": 0.3144,
+     "M3": 0.364
+    },
+    {
+     "block": "2026-04-01",
+     "M1": 0.01,
+     "M2": 0.3236,
+     "M3": 0.3711
+    }
+   ],
+   "blocks_M3_gt_M0": 3,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.588,
+     "actual": -0.56,
+     "n": 11336
+    },
+    {
+     "fifth": 2,
+     "expected": -0.248,
+     "actual": -0.242,
+     "n": 11335
+    },
+    {
+     "fifth": 3,
+     "expected": -0.055,
+     "actual": -0.061,
+     "n": 11335
+    },
+    {
+     "fifth": 4,
+     "expected": 0.15,
+     "actual": 0.143,
+     "n": 11335
+    },
+    {
+     "fifth": 5,
+     "expected": 0.523,
+     "actual": 0.518,
+     "n": 11336
+    }
+   ],
+   "band_cover": 0.792,
+   "band_width": 1.074,
+   "band_by_regime": {
+    "low": 0.803,
+    "mid": 0.788,
+    "high": 0.772
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.027,
+    "mid": -0.006,
+    "high": -0.037
+   },
+   "band_by_session": {
+    "London": 0.826,
+    "NY": 0.775,
+    "late": 0.763
+   },
+   "R2_M3_by_session": {
+    "London": 0.3705,
+    "NY": 0.4246,
+    "late": 0.2583
+   },
+   "step_over_level": {
+    "M1": 0.346,
+    "M3": 0.271
+   }
+  },
+  "120m": {
+   "n": 56677,
+   "R2": {
+    "M1": 0.0098,
+    "M2": 0.5038,
+    "M3": 0.5446
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.0116,
+     "M2": 0.4999,
+     "M3": 0.5466
+    },
+    {
+     "block": "2025-10-01",
+     "M1": 0.0146,
+     "M2": 0.5019,
+     "M3": 0.5372
+    },
+    {
+     "block": "2026-04-01",
+     "M1": 0.0018,
+     "M2": 0.5108,
+     "M3": 0.5512
+    }
+   ],
+   "blocks_M3_gt_M0": 3,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.845,
+     "actual": -0.785,
+     "n": 11336
+    },
+    {
+     "fifth": 2,
+     "expected": -0.428,
+     "actual": -0.442,
+     "n": 11335
+    },
+    {
+     "fifth": 3,
+     "expected": -0.131,
+     "actual": -0.145,
+     "n": 11335
+    },
+    {
+     "fifth": 4,
+     "expected": 0.262,
+     "actual": 0.259,
+     "n": 11335
+    },
+    {
+     "fifth": 5,
+     "expected": 0.747,
+     "actual": 0.733,
+     "n": 11336
+    }
+   ],
+   "band_cover": 0.801,
+   "band_width": 1.036,
+   "band_by_regime": {
+    "low": 0.819,
+    "mid": 0.793,
+    "high": 0.772
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.029,
+    "mid": -0.008,
+    "high": -0.04
+   },
+   "band_by_session": {
+    "London": 0.84,
+    "NY": 0.788,
+    "late": 0.759
+   },
+   "R2_M3_by_session": {
+    "London": 0.5251,
+    "NY": 0.5793,
+    "late": 0.5202
+   },
+   "step_over_level": {
+    "M1": 0.188,
+    "M3": 0.151
+   }
+  },
+  "240m": {
+   "n": 48013,
+   "R2": {
+    "M1": 0.0681,
+    "M2": 0.6087,
+    "M3": 0.6375
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.0694,
+     "M2": 0.5748,
+     "M3": 0.6107
+    },
+    {
+     "block": "2025-10-01",
+     "M1": 0.0542,
+     "M2": 0.6203,
+     "M3": 0.6466
+    },
+    {
+     "block": "2026-04-01",
+     "M1": 0.0836,
+     "M2": 0.6342,
+     "M3": 0.6578
+    }
+   ],
+   "blocks_M3_gt_M0": 3,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -1.028,
+     "actual": -1.014,
+     "n": 9603
+    },
+    {
+     "fifth": 2,
+     "expected": -0.162,
+     "actual": -0.143,
+     "n": 9602
+    },
+    {
+     "fifth": 3,
+     "expected": 0.229,
+     "actual": 0.241,
+     "n": 9603
+    },
+    {
+     "fifth": 4,
+     "expected": 0.466,
+     "actual": 0.461,
+     "n": 9602
+    },
+    {
+     "fifth": 5,
+     "expected": 0.852,
+     "actual": 0.815,
+     "n": 9603
+    }
+   ],
+   "band_cover": 0.821,
+   "band_width": 1.087,
+   "band_by_regime": {
+    "low": 0.838,
+    "mid": 0.82,
+    "high": 0.79
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.041,
+    "mid": -0.022,
+    "high": -0.059
+   },
+   "band_by_session": {
+    "London": 0.831,
+    "NY": 0.821,
+    "late": 0.781
+   },
+   "R2_M3_by_session": {
+    "London": 0.5716,
+    "NY": 0.6164,
+    "late": 0.7676
+   },
+   "step_over_level": {
+    "M1": 0.157,
+    "M3": 0.075
+   }
+  }
+ },
+ "multiday": {
+  "1d": {
+   "n": 360,
+   "R2": {
+    "M1": 0.1827,
+    "M2": 0.2228,
+    "M3": 0.266
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.2168,
+     "M2": 0.2288,
+     "M3": 0.2697
+    },
+    {
+     "block": "2025-10-01",
+     "M1": 0.2124,
+     "M2": 0.2665,
+     "M3": 0.2958
+    },
+    {
+     "block": "2026-04-01",
+     "M1": 0.0788,
+     "M2": 0.1438,
+     "M3": 0.2126
+    }
+   ],
+   "blocks_M3_gt_M0": 3,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.452,
+     "actual": -0.457,
+     "n": 72
+    },
+    {
+     "fifth": 2,
+     "expected": -0.119,
+     "actual": -0.089,
+     "n": 72
+    },
+    {
+     "fifth": 3,
+     "expected": 0.036,
+     "actual": 0.056,
+     "n": 72
+    },
+    {
+     "fifth": 4,
+     "expected": 0.173,
+     "actual": 0.171,
+     "n": 72
+    },
+    {
+     "fifth": 5,
+     "expected": 0.399,
+     "actual": 0.313,
+     "n": 72
+    }
+   ],
+   "band_cover": 0.783,
+   "band_width": 1.064,
+   "band_by_regime": {
+    "low": 0.802,
+    "mid": 0.83,
+    "high": 0.7
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.037,
+    "mid": -0.009,
+    "high": -0.099
+   },
+   "step_over_level": {
+    "M1": 1.689,
+    "M3": 1.19
+   }
+  },
+  "1w": {
+   "n": 358,
+   "R2": {
+    "M1": 0.0833,
+    "M2": 0.0499,
+    "M3": 0.1694
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.0623,
+     "M2": 0.0738,
+     "M3": 0.2493
+    },
+    {
+     "block": "2025-10-01",
+     "M1": 0.1474,
+     "M2": 0.132,
+     "M3": 0.2115
+    },
+    {
+     "block": "2026-04-01",
+     "M1": -0.0016,
+     "M2": -0.1697,
+     "M3": -0.0909
+    }
+   ],
+   "blocks_M3_gt_M0": 2,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.275,
+     "actual": -0.323,
+     "n": 72
+    },
+    {
+     "fifth": 2,
+     "expected": -0.083,
+     "actual": -0.068,
+     "n": 71
+    },
+    {
+     "fifth": 3,
+     "expected": 0.008,
+     "actual": 0.06,
+     "n": 72
+    },
+    {
+     "fifth": 4,
+     "expected": 0.101,
+     "actual": 0.098,
+     "n": 71
+    },
+    {
+     "fifth": 5,
+     "expected": 0.282,
+     "actual": 0.141,
+     "n": 72
+    }
+   ],
+   "band_cover": 0.765,
+   "band_width": 0.763,
+   "band_by_regime": {
+    "low": 0.844,
+    "mid": 0.761,
+    "high": 0.611
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.038,
+    "mid": 0.012,
+    "high": -0.188
+   },
+   "step_over_level": {
+    "M1": 0.61,
+    "M3": 0.527
+   }
+  },
+  "2w": {
+   "n": 355,
+   "R2": {
+    "M1": 0.0735,
+    "M2": -0.0537,
+    "M3": 0.1288
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.2687,
+     "M2": 0.0351,
+     "M3": 0.3366
+    },
+    {
+     "block": "2025-10-01",
+     "M1": -0.0219,
+     "M2": -0.0977,
+     "M3": 0.0035
+    },
+    {
+     "block": "2026-04-01",
+     "M1": -0.1211,
+     "M2": -0.1416,
+     "M3": -0.0442
+    }
+   ],
+   "blocks_M3_gt_M0": 2,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.24,
+     "actual": -0.312,
+     "n": 71
+    },
+    {
+     "fifth": 2,
+     "expected": -0.076,
+     "actual": -0.038,
+     "n": 71
+    },
+    {
+     "fifth": 3,
+     "expected": -0.006,
+     "actual": 0.013,
+     "n": 71
+    },
+    {
+     "fifth": 4,
+     "expected": 0.066,
+     "actual": 0.045,
+     "n": 71
+    },
+    {
+     "fifth": 5,
+     "expected": 0.228,
+     "actual": 0.078,
+     "n": 71
+    }
+   ],
+   "band_cover": 0.766,
+   "band_width": 0.698,
+   "band_by_regime": {
+    "low": 0.859,
+    "mid": 0.795,
+    "high": 0.556
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.044,
+    "mid": 0.03,
+    "high": -0.262
+   },
+   "step_over_level": {
+    "M1": 0.352,
+    "M3": 0.577
+   }
+  },
+  "4w": {
+   "n": 349,
+   "R2": {
+    "M1": -0.0453,
+    "M2": -0.099,
+    "M3": 0.0212
+   },
+   "per_block": [
+    {
+     "block": "2025-04-01",
+     "M1": 0.1385,
+     "M2": -0.045,
+     "M3": 0.1108
+    },
+    {
+     "block": "2025-10-01",
+     "M1": -0.1793,
+     "M2": -0.1992,
+     "M3": -0.1287
+    },
+    {
+     "block": "2026-04-01",
+     "M1": -0.0244,
+     "M2": -0.019,
+     "M3": 0.134
+    }
+   ],
+   "blocks_M3_gt_M0": 2,
+   "blocks_M3_gt_M2": 3,
+   "n_blocks": 3,
+   "calibration": [
+    {
+     "fifth": 1,
+     "expected": -0.163,
+     "actual": -0.235,
+     "n": 70
+    },
+    {
+     "fifth": 2,
+     "expected": -0.081,
+     "actual": -0.025,
+     "n": 70
+    },
+    {
+     "fifth": 3,
+     "expected": -0.028,
+     "actual": 0.02,
+     "n": 69
+    },
+    {
+     "fifth": 4,
+     "expected": 0.04,
+     "actual": -0.05,
+     "n": 70
+    },
+    {
+     "fifth": 5,
+     "expected": 0.147,
+     "actual": -0.056,
+     "n": 70
+    }
+   ],
+   "band_cover": 0.777,
+   "band_width": 0.769,
+   "band_by_regime": {
+    "low": 0.866,
+    "mid": 0.77,
+    "high": 0.611
+   },
+   "actual_minus_expected_by_regime": {
+    "low": 0.051,
+    "mid": -0.014,
+    "high": -0.287
+   },
+   "step_over_level": {
+    "M1": 0.185,
+    "M3": 0.622
+   }
+  }
+ }
+}

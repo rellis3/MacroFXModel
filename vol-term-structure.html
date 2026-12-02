@@ -291,9 +291,29 @@
     <div class="p"><b>Against C.OG's message:</b> the vol layer says a <i>large</i> move is coming, and it's strongest where he says to look. Which way is small: a slight lean after gap jumps on EURUSD, gold and NQ, and nothing at the lines. That fits his "single layer within a several layer structure": direction has to come from the other layers. Exploratory, not yet confirmed. Book &sect;14.</div>
   </div>
 
+  <div class="card" id="l1">
+    <h2>L1: expected change in vol at every horizon, 5 min to 4 weeks <span class="chip c-explo">tool check &middot; exploratory</span></h2>
+    <div class="p">C.OG's state variable "expected change in volatility", built from the forecaster plus recent realised vol, at each horizon he named ("from 1-5 min all the way to 1-4 weeks"). Information layer only: no trades. Each cell: share of the actual change in vol it explains out of sample, against "no change"; then the raw rate of change for comparison, and test blocks where it beats "no change". Review blocks 2020-10 to 2025-03; 2025-04 on sealed.</div>
+    <table>
+      <tr><th>Horizon</th><th>EURUSD</th><th>GBPUSD</th><th>GOLD</th><th>NQ</th></tr>
+      <tr><td>5 min</td><td><b>41%</b> <span class="note">raw 21% &middot; 9/9</span></td><td><b>42%</b> <span class="note">raw 22% &middot; 9/9</span></td><td><b>39%</b> <span class="note">raw 21% &middot; 9/9</span></td><td><b>39%</b> <span class="note">raw 20% &middot; 9/9</span></td></tr>
+      <tr><td>15 min</td><td><b>34%</b> <span class="note">raw 16% &middot; 9/9</span></td><td><b>35%</b> <span class="note">raw 17% &middot; 9/9</span></td><td><b>31%</b> <span class="note">raw 14% &middot; 9/9</span></td><td><b>35%</b> <span class="note">raw 13% &middot; 9/9</span></td></tr>
+      <tr><td>30 min</td><td><b>33%</b> <span class="note">raw 8% &middot; 9/9</span></td><td><b>33%</b> <span class="note">raw 9% &middot; 9/9</span></td><td><b>32%</b> <span class="note">raw 7% &middot; 9/9</span></td><td><b>37%</b> <span class="note">raw 8% &middot; 9/9</span></td></tr>
+      <tr><td>1 h</td><td><b>44%</b> <span class="note">raw 0% &middot; 9/9</span></td><td><b>42%</b> <span class="note">raw 1% &middot; 9/9</span></td><td><b>44%</b> <span class="note">raw 0% &middot; 9/9</span></td><td><b>43%</b> <span class="note">raw 2% &middot; 9/9</span></td></tr>
+      <tr><td>2 h</td><td><b>62%</b> <span class="note">raw 1% &middot; 9/9</span></td><td><b>61%</b> <span class="note">raw 1% &middot; 9/9</span></td><td><b>63%</b> <span class="note">raw 0% &middot; 9/9</span></td><td><b>61%</b> <span class="note">raw 6% &middot; 9/9</span></td></tr>
+      <tr><td>4 h</td><td><b>69%</b> <span class="note">raw 6% &middot; 9/9</span></td><td><b>70%</b> <span class="note">raw 2% &middot; 9/9</span></td><td><b>74%</b> <span class="note">raw 23% &middot; 9/9</span></td><td><b>73%</b> <span class="note">raw 42% &middot; 9/9</span></td></tr>
+      <tr><td>1 day</td><td><b>31%</b> <span class="note">raw 18% &middot; 9/9</span></td><td><b>27%</b> <span class="note">raw 14% &middot; 9/9</span></td><td><b>28%</b> <span class="note">raw 17% &middot; 9/9</span></td><td><b>21%</b> <span class="note">raw 11% &middot; 9/9</span></td></tr>
+      <tr><td>1 week</td><td>11% <span class="note">raw 4% &middot; 7/9</span></td><td>10% <span class="note">raw 2% &middot; 6/9</span></td><td>13% <span class="note">raw 6% &middot; 7/9</span></td><td><b>15%</b> <span class="note">raw 1% &middot; 8/9</span></td></tr>
+      <tr><td>2 weeks</td><td>11% <span class="note">raw 4% &middot; 7/9</span></td><td>1% <span class="note">raw 2% &middot; 4/9</span></td><td><b>13%</b> <span class="note">raw 3% &middot; 9/9</span></td><td><b>20%</b> <span class="note">raw 5% &middot; 8/9</span></td></tr>
+      <tr><td>4 weeks</td><td>-8% <span class="note">raw 8% &middot; 3/9</span></td><td>-12% <span class="note">raw 1% &middot; 3/9</span></td><td>9% <span class="note">raw 3% &middot; 5/9</span></td><td>8% <span class="note">raw 5% &middot; 6/9</span></td></tr>
+    </table>
+    <div class="p" style="margin-top:8px"><b>What it says.</b> Strong and steady from 5 minutes to 4 hours (31-74%, every block, every instrument), and well calibrated: when it says "vol up a lot", vol goes up by about that much. The raw rate of change is far weaker past 15 minutes. At 1 day it still works (21-32%). From 1 week it fades: 10-20% on NQ and gold out to 2 weeks, little on EURUSD/GBPUSD, and at 4 weeks it overstates its own extremes.</div>
+    <div class="p"><b>Its 80% range.</b> Honest overall (78-82% intraday), but too wide in London (86-87% at 1-2 h) and too narrow in NY (73-79%). At 1-4 weeks it leans the wrong way in calm and stressed periods: after calm, vol rises more than it says; after stress, it falls more than it says (NQ and gold most). Both need fixing before this layer is grouped with others. Book &sect;20.</div>
+  </div>
+
   <div class="card" id="nextrun" style="border-color:var(--blue)">
-    <h2>Now: replay page + independent review <span class="chip c-wait">C3 and C3b done</span></h2>
-    <div class="p"><b><a href="vol-line-odds.html">Open the replay page (Vol Line Odds) &rarr;</a></b> Past days with the forecast lines and, at every touch and vol-gap jump, the out-of-sample odds the vol state gave at that moment, against normal, plus the full C3 grid. Review period only (to 2025-03-31); 2025-04 onward stays sealed until the independent review's picks are recorded. Results so far: book &sect;14.</div>
+    <h2>Next: L2, fix the 80% range by session and vol regime <span class="chip c-wait">L1 done</span></h2>
+    <div class="p">Layer work in order (book &sect;19): 1 horizons (done) &middot; 2 calibration by session and regime &middot; 3 expected change vs implied vol &middot; 4 combined with C.OG\'s other state variables &middot; 5 profile at the line touches. Each gets a run brief first. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
   </div>
 
   <div class="qbox">
