@@ -10,7 +10,7 @@
 //        1-14 days back; Episode 1's bundled seed when R2 has none) checked against the same inputs, the running record (forward/_record.json) updated, and this episode's own
 //        forward items stored as forward/<today>-podcast-weekly.json (published: false until its MP3 is uploaded, js/jarvis/helixBroadcast.js). The reply carries them as `forward`.
 //   POST /api/helix/podcast/forward?id=<episodeId>   { episodeId, builtAt, items } -> R2 forward/<id>.json as published (the seed route: Episode 1's items, or a re-upload)
-//   GET  /api/helix/podcast/voice/info   which voices speak (Edge neural by default: en-GB-RyanNeural host, en-GB-LibbyNeural analyst; ElevenLabs when two voice ids are set)
+//   GET  /api/helix/podcast/voice/info   which voices speak (Edge neural by default: en-US-AndrewMultilingualNeural host, en-US-AvaMultilingualNeural analyst, each falling back to en-GB-RyanNeural / en-GB-LibbyNeural; ElevenLabs when two voice ids are set)
 //   POST /api/helix/podcast/voice        { text, speaker: HOST|ANALYST, provider?: 'edge' } -> audio/mpeg, through the same voice code as /api/jarvis/voice (js/jarvis/jarvisVoice.js)
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
@@ -25,15 +25,17 @@ import { SEED_FORWARD } from './helixPodcastSeed.js';
 
 export const MODEL_DAY_CAP = 6;               // model calls a London day across every kind (a daily, a weekly, two flashes, each with its one retry)
 export const SCRIPT_TTL_MS = 3 * 3600e3;
-export const EDGE_HOST = 'en-GB-RyanNeural', EDGE_ANALYST = 'en-GB-LibbyNeural';      // 2026-11-28: Sonia sounded synthetic -> Libby. Andrew + Ava (US multilingual) sound most natural but failed every request the same afternoon, so not the default (HELIX_POD_VOICE_HOST / _ANALYST override)
+export const EDGE_HOST = 'en-US-AndrewMultilingualNeural', EDGE_ANALYST = 'en-US-AvaMultilingualNeural';   // 2026-12-02 owner picked these by ear over Ryan + Libby (more natural). They fail now and then, so each line is tried 3 times, then the fallback below
+export const EDGE_HOST_FALLBACK = 'en-GB-RyanNeural', EDGE_ANALYST_FALLBACK = 'en-GB-LibbyNeural';
 
 /** The two voices from the environment: { provider: 'edge' | 'eleven', HOST, ANALYST, dailyChars }. ElevenLabs only with its key AND both voice ids. */
 export function podcastVoices(env = {}) {
   const host = String(env.HELIX_POD_VOICE_HOST || EDGE_HOST), analyst = String(env.HELIX_POD_VOICE_ANALYST || EDGE_ANALYST);
+  const hostFb = String(env.HELIX_POD_VOICE_HOST_FALLBACK || EDGE_HOST_FALLBACK), analystFb = String(env.HELIX_POD_VOICE_ANALYST_FALLBACK || EDGE_ANALYST_FALLBACK);
   const eh = String(env.HELIX_POD_ELEVEN_HOST ?? '').trim(), ea = String(env.HELIX_POD_ELEVEN_ANALYST ?? '').trim();
   const cap = Number(env.HELIX_POD_ELEVEN_DAILY_CHARS);
   const eleven = !!String(env.ELEVENLABS_API_KEY ?? '').trim() && /^[A-Za-z0-9]{8,40}$/.test(eh) && /^[A-Za-z0-9]{8,40}$/.test(ea) && String(env.JARVIS_VOICE ?? '').toLowerCase() !== 'off';
-  return { provider: eleven ? 'eleven' : 'edge', HOST: { edge: host, eleven: eleven ? eh : null }, ANALYST: { edge: analyst, eleven: eleven ? ea : null }, dailyChars: Number.isFinite(cap) && cap >= 0 ? cap : 30_000, rate: Math.max(0.8, Math.min(1.3, Number(env.HELIX_POD_RATE) || 1)) };
+  return { provider: eleven ? 'eleven' : 'edge', HOST: { edge: host, edgeFallback: hostFb === host ? null : hostFb, eleven: eleven ? eh : null }, ANALYST: { edge: analyst, edgeFallback: analystFb === analyst ? null : analystFb, eleven: eleven ? ea : null }, dailyChars: Number.isFinite(cap) && cap >= 0 ? cap : 30_000, rate: Math.max(0.8, Math.min(1.3, Number(env.HELIX_POD_RATE) || 1)) };
 }
 
 /** May this request use the podcast routes? The owner's session, or a matching push token. */
@@ -151,7 +153,10 @@ export async function mount(app, deps) {
     const text = cleanForSpeech(req.body?.text); if (!text) return res.status(400).json({ ok: false, error: 'no text to speak' });
     // ElevenLabs is PAID: one failure switches it off for the rest of the London day (no retries), and the laptop asks for one provider for the whole episode
     const eleven = v.provider === 'eleven' && req.body?.provider !== 'edge' && elevenOffOn !== d;
-    const order = eleven ? [{ name: 'eleven', voice: v[who].eleven }, { name: 'edge', voice: v[who].edge }] : [{ name: 'edge', voice: v[who].edge }];
+    // Edge: the chosen voice up to 3 times (the Multilingual voices drop a request now and then), then the fallback voice
+    // the laptop sends fallback:false until its last attempt, so a burst of refusals is waited out in the chosen voice rather than one line in another voice
+    const edges = [{ name: 'edge', voice: v[who].edge, tries: 3 }, ...(v[who].edgeFallback && req.body?.fallback !== false ? [{ name: 'edge', voice: v[who].edgeFallback, tries: 2 }] : [])];
+    const order = eleven ? [{ name: 'eleven', voice: v[who].eleven }, ...edges] : edges;
     const send = hit => { res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store', 'X-Helix-Voice': `${hit.provider}:${hit.voice}` }); res.send(hit.buf); };
     for (const o of order) { const hit = cache.get(cacheKey(o.name, o.voice, v.rate, text)); if (hit) return send(hit); }
     const id = cacheKey(order[0].name, order[0].voice, v.rate, text);
@@ -166,7 +171,12 @@ export async function mount(app, deps) {
               if (!c.ok) { lastErr = `ElevenLabs podcast cap of ${v.dailyChars} characters reached`; continue; }
               cap = { ...cap, used: cap.used + text.length };          // counted before the call: a failed call can still bill
               buf = await m.elevenSpeak(text, { voice: o.voice, model: process.env.JARVIS_ELEVEN_MODEL || 'eleven_multilingual_v2' }, process.env.ELEVENLABS_API_KEY, { speed: v.rate });
-            } else buf = await m.edgeSpeak(text, o.voice, v.rate);
+            } else {
+              for (let k = 0; k < (o.tries ?? 1); k++) {
+                try { buf = await m.edgeSpeak(text, o.voice, v.rate); break; }
+                catch (e) { if (k + 1 >= (o.tries ?? 1)) throw e; await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+              }
+            }
             const hit = { buf, provider: o.name, voice: o.voice }; cache.set(cacheKey(o.name, o.voice, v.rate, text), hit); return hit;
           } catch (e) { lastErr = `${o.name}: ${String(e?.message ?? e).slice(0, 160)}`; if (o.name === 'eleven') elevenOffOn = d; console.warn('[helixPodcast] voice', lastErr); }
         }

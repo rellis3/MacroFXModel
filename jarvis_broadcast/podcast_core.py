@@ -17,6 +17,27 @@ INTRO_S = 4.0                # the intro sting
 STING_S = 1.6                # the stinger between chapters
 GAP_S = 0.26                 # silence after a line when the same voice carries on (2026-11-28: 0.42 felt stilted)
 TURN_S = 0.18                # handover to the other voice: a natural conversational gap (0.55 plus the clips' own silence felt like a pause)
+# 2026-12-02 (owner: "very stop and start"): one fixed gap everywhere sounded mechanical. The gap now follows the conversation: a quick reaction ("Right.") is
+# picked up almost at once, a long explanation gets a breath after it, and the rest vary a little line to line (fixed per position, so a rebuild sounds the same).
+QUICK_S = 0.08               # either side of a short reaction line (under QUICK_LINE_S long)
+QUICK_LINE_S = 1.3
+BREATH_S = 0.32              # after a long explanation (over LONG_LINE_S) handed to the other voice
+LONG_LINE_S = 14.0
+
+
+def gap_after(i: int, durations: list[float], speakers: list[str]) -> float:
+    """The silence after line i: varied like a conversation, never random (the same script always gets the same gaps)."""
+    if i + 1 >= len(durations):
+        return GAP_S
+    jitter = ((i * 7919) % 7) / 100          # 0 to 0.06 s, fixed per position
+    d, dn = float(durations[i]), float(durations[i + 1])
+    if speakers[i + 1] == speakers[i]:
+        return round(GAP_S + jitter, 3)
+    if d < QUICK_LINE_S or dn < QUICK_LINE_S:
+        return QUICK_S
+    if d > LONG_LINE_S:
+        return BREATH_S
+    return round(TURN_S - 0.03 + jitter, 3)
 CHAPTER_END_S = 0.6          # extra air before a stinger
 LOUD_I, LOUD_TP, LOUD_LRA = -16.0, -1.0, 11.0
 BED_GAIN = 0.16              # the pad's level before ducking (about -16 dB)
@@ -65,8 +86,7 @@ def timeline(durations: list[float], speakers: list[str], chapters: list[str]) -
             if chs:
                 chs[-1]['end'] = round(t, 3)
             chs.append({'title': ch or 'Episode', 'start': round(0.0 if i == 0 else t, 3), 'end': None})
-        nxt = speakers[i + 1] if i + 1 < len(speakers) else None
-        pad = TURN_S if nxt and nxt != speakers[i] else GAP_S
+        pad = gap_after(i, durations, speakers)
         items.append({'kind': 'line', 'index': i, 'start': round(t, 3), 'dur': round(float(d), 3), 'pad': pad})
         t += float(d) + pad
     t = round(t + 1.5, 3)                     # the bed's tail

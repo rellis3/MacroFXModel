@@ -43,8 +43,8 @@ def test_timeline_puts_the_sting_first_a_stinger_between_chapters_and_marks_the_
     kinds = [it['kind'] for it in plan['items']]
     assert kinds == ['intro', 'line', 'line', 'sting', 'line', 'line']
     l0, l1 = plan['items'][1], plan['items'][2]
-    assert l0['start'] == pc.INTRO_S and l0['pad'] == pc.TURN_S, 'a change of voice gets a longer gap'
-    assert l1['pad'] == round(pc.GAP_S + pc.CHAPTER_END_S, 3), 'same voice next, plus air before the stinger'
+    assert l0['start'] == pc.INTRO_S and l0['pad'] == pc.gap_after(0, [2.0, 3.0, 1.5, 2.5], ['HOST', 'ANALYST', 'ANALYST', 'HOST']) < pc.GAP_S, 'a change of voice is picked up quicker'
+    assert l1['pad'] == round(pc.gap_after(1, [2.0, 3.0, 1.5, 2.5], ['HOST', 'ANALYST', 'ANALYST', 'HOST']) + pc.CHAPTER_END_S, 3), 'same voice next, plus air before the stinger'
     sting = plan['items'][3]
     assert abs(sting['start'] - (l1['start'] + 3.0 + l1['pad'])) < 1e-6
     ch = plan['chapters']
@@ -129,7 +129,7 @@ def test_voice_call_returns_bytes_and_does_not_retry_a_4xx():
         seen.append(json.loads(req.data))
         return _Resp(b'\xff\xfb' + b'\x00' * 2000)
     buf = hn.podcast_voice('https://h', 'Hello.', 'ANALYST', 'edge', opener=ok, log=lambda m: None)
-    assert buf and len(buf) > 1000 and seen[-1] == {'text': 'Hello.', 'speaker': 'ANALYST', 'provider': 'edge'}
+    assert buf and len(buf) > 1000 and seen[-1] == {'text': 'Hello.', 'speaker': 'ANALYST', 'fallback': False, 'provider': 'edge'}
     n = []
 
     def refused(req, timeout):
@@ -145,6 +145,9 @@ def test_voice_call_returns_bytes_and_does_not_retry_a_4xx():
     waits = []
     hn.podcast_voice('https://h', 'x', 'HOST', opener=flaky, sleep=waits.append, log=lambda m: None)
     assert waits == [2, 4, 8, 16, 32, 45, 45]
+    asked = []
+    hn.podcast_voice('https://h', 'x', 'HOST', opener=lambda req, t: (asked.append(json.loads(req.data)['fallback']), flaky(req, t)), sleep=lambda s: None, log=lambda m: None)
+    assert asked == [False] * 7 + [True], 'the fallback voice only on the last attempt'
 
 
 def test_flash_hook_arguments():
@@ -188,3 +191,17 @@ def test_smoke_assembles_a_tiny_episode_with_chapters():
             assert sp.getframerate() == pc.SR and sp.getnchannels() == 1
         probe = subprocess.run([ff, '-hide_banner', '-i', str(w / 'ep.mp3')], capture_output=True, text=True).stderr
         assert 'Chapter #0:1' in probe and 'The story' in probe
+
+
+def test_gaps_follow_the_conversation():
+    sp = ['HOST', 'ANALYST', 'HOST', 'ANALYST', 'ANALYST', 'HOST']
+    d = [3.0, 0.8, 4.0, 20.0, 5.0, 3.0]
+    assert pc.gap_after(0, d, sp) == pc.QUICK_S and pc.gap_after(1, d, sp) == pc.QUICK_S, 'a short reaction is picked up at once, both sides'
+    assert pc.gap_after(3, d, sp) >= pc.GAP_S, 'same voice carries on: the usual gap or a touch more'
+    assert pc.gap_after(4, d, sp) < pc.GAP_S, 'an ordinary handover is quick'
+    assert pc.gap_after(2, [3.0, 0.8, 4.0, 20.0, 5.0, 3.0], ['HOST', 'ANALYST', 'HOST', 'ANALYST', 'HOST', 'HOST']) < pc.GAP_S
+    assert pc.gap_after(0, [20.0, 3.0], ['ANALYST', 'HOST']) == pc.BREATH_S, 'a breath after a long explanation'
+    assert pc.gap_after(5, d, sp) == pc.GAP_S, 'the last line'
+    assert [pc.gap_after(i, d, sp) for i in range(6)] == [pc.gap_after(i, d, sp) for i in range(6)], 'fixed, not random'
+    gaps = {pc.gap_after(i, [3.0] * 12, ['HOST', 'ANALYST'] * 6) for i in range(11)}
+    assert len(gaps) > 2 and all(0.1 < g < 0.25 for g in gaps), 'ordinary handovers vary a little'

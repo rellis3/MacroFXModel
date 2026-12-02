@@ -144,6 +144,9 @@ def dry_script(kind: str, base: str, work: Path, lines: int, release: dict | Non
     return json.loads(out.read_text(encoding='utf-8'))
 
 
+LINE_PAUSE_S = 0.4   # between voiced lines: the Edge voices refuse requests in bursts after ~25 quick ones (2 Dec 2026)
+
+
 def render_lines(base: str, segs: list[dict], work: Path, provider: str | None, reuse: bool = False) -> list[Path]:
     """Each line voiced by the server. reuse=True (the same script as a failed build in this folder): lines already on disk are kept, so a re-run picks up where it stopped."""
     clips = []
@@ -152,6 +155,8 @@ def render_lines(base: str, segs: list[dict], work: Path, provider: str | None, 
         if reuse and p.exists() and p.stat().st_size > 500:
             clips.append(p)
             continue
+        if clips:
+            time.sleep(LINE_PAUSE_S)
         buf = helix_notify.podcast_voice(base, s['text'], s['speaker'], provider, log=log)
         if not buf:
             raise RuntimeError(f'line {i + 1} of {len(segs)} ({s["speaker"]}) could not be voiced')
