@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Core Brain: migration check</title>
+<link rel="stylesheet" href="./css/index.css">
+<style>
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', system-ui, sans-serif; margin: 0; }
+  main { max-width: 1150px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 18px; margin: 4px 0 2px; }
+  .sub { color: var(--text3); font-size: 12px; margin-bottom: 14px; line-height: 1.5; }
+  .band { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  .band h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--blue); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; font-family: 'DM Mono', monospace; }
+  th, td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child, td.l, th.l { text-align: left; }
+  td.wrap { white-space: normal; text-align: left; font-family: 'DM Sans', system-ui, sans-serif; color: var(--text3); }
+  .muted { color: var(--text3); }
+  .ok { color: var(--green); } .bad { color: var(--red); } .warn { color: var(--amber); }
+  .tiles { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .tile { border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-width: 120px; }
+  .tile b { display: block; font-size: 20px; font-family: 'DM Mono', monospace; }
+  .tile span { font-size: 11px; color: var(--text3); }
+  label { font-size: 12px; color: var(--text3); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Core Brain: migration check</h1>
+  <div class="sub">The terminal is being rebuilt around one central brain: <b>one store per dataset</b>, everything else built on top of it. The new store is built <b>alongside</b> the old calculations and runs in shadow (nothing reads it to make a call yet).
+    This page compares every old way of computing a number with the core's. When a dataset agrees, or every difference is explained, its readers switch to the core one at a time, and the old way is deleted after about two weeks clean.
+    <br>Dataset 1: <b>central-bank pricing</b> (what futures and OIS price for each bank's meetings). The core is <code>/api/cb-pricing</code>, the meeting-by-meeting board, now in one fixed shape at <code>/api/core/cb-pricing</code>. <span id="meta" class="muted"></span></div>
+
+  <section class="band">
+    <h2>Agreement today</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="muted" style="font-size:12px">"Agree" means within <span id="tol"></span>bp. A 25bp move is one step, so 5bp is a 20% chance of a step.</div>
+  </section>
+
+  <section class="band">
+    <h2>The old ways, and who reads them</h2>
+    <div class="scroll"><table id="ways"></table></div>
+  </section>
+
+  <section class="band">
+    <h2>The core store: one row per bank</h2>
+    <div class="scroll"><table id="core"></table></div>
+  </section>
+
+  <section class="band">
+    <h2>Every check</h2>
+    <label><input type="checkbox" id="onlyDiff" checked> only the ones that differ or are missing</label>
+    <div class="scroll"><table id="rows"></table></div>
+  </section>
+
+  <section class="band">
+    <h2>Daily log (counts toward "two weeks clean")</h2>
+    <div class="scroll"><table id="log"></table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const bp = v => v == null ? '<span class="muted">—</span>' : `${v > 0 ? '+' : ''}${(+v).toFixed(1)}`;
+const pct = v => v == null ? '<span class="muted">—</span>' : `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
+const vcls = v => v === 'agree' ? 'ok' : v === 'differ' ? 'bad' : 'warn';
+let data = null;
+function render() {
+  const d = data, s = d.summary;
+  $('meta').textContent = `Built ${String(d.builtAt).slice(0, 16).replace('T', ' ')} UTC · core version ${d.version} · inputs: ${Object.entries(d.inputs ?? {}).map(([k, v]) => `${k} ${String(v).slice(0, 16)}`).join(', ')}`;
+  $('tol').textContent = d.tolBp;
+  $('tiles').innerHTML = [['checks', s.checks, ''], ['agree', s.agree, 'ok'], ['differ', s.differ, 'bad'], ['one side missing', s.missing, 'warn']].map(([k, v, c]) => `<div class="tile"><b class="${c}">${v}</b><span>${k}</span></div>`).join('');
+  $('ways').innerHTML = '<tr><th class="l">Old way</th><th>agree</th><th>differ</th><th>missing</th><th class="l">Read by (switches when adopted)</th></tr>' +
+    Object.entries(d.ways).map(([k, w]) => { const b = d.byWay[k] ?? { agree: 0, differ: 0, missing: 0 }; return `<tr><td class="l">${esc(w.label)}<br><span class="muted">${esc(w.file)}</span></td><td class="ok">${b.agree}</td><td class="bad">${b.differ}</td><td class="warn">${b.missing}</td><td class="wrap">${w.readers.map(esc).join('<br>')}</td></tr>`; }).join('');
+  $('core').innerHTML = '<tr><th class="l">Bank</th><th>Policy</th><th>Next meeting</th><th>step bp</th><th>chance</th><th>by ~3m</th><th>by ~6m</th><th>by ~12m</th><th>week Δ ~6m</th><th class="l">Source</th></tr>' +
+    Object.values(d.core.banks).map(b => `<tr><td class="l">${b.bank} (${b.ccy})</td><td>${b.policy ?? '—'}</td><td>${b.next?.date ?? '—'}</td><td>${bp(b.next?.stepBp)}</td><td>${pct(b.next?.prob)}</td><td>${bp(b.m3?.bp)}</td><td>${bp(b.m6?.bp)}</td><td>${bp(b.m12?.bp)}</td><td>${bp(b.m6?.w1Bp)}</td>` +
+      `<td class="wrap">${b.status === 'priced' ? `${esc(b.source?.label)}${b.source?.ageH != null ? ` · ${Math.round(b.source.ageH)}h old` : ''}${b.source?.laptop ? ' · laptop feed' : ''}` : esc(b.notes?.[0] ?? 'no pricing source')}</td></tr>`).join('');
+  const only = $('onlyDiff').checked, rows = d.rows.filter(r => !only || r.verdict !== 'agree').sort((a, b) => (a.verdict === b.verdict ? 0 : a.verdict === 'differ' ? -1 : 1) || a.ccy.localeCompare(b.ccy));
+  $('rows').innerHTML = '<tr><th class="l">Bank</th><th class="l">Measure</th><th class="l">Old way</th><th>core</th><th>old</th><th>old − core</th><th class="l">Verdict</th><th class="l">Why it may differ</th></tr>' +
+    (rows.length ? rows.map(r => `<tr><td class="l">${r.ccy}</td><td class="l">${esc(r.measure)}</td><td class="l">${esc(r.way)}</td><td>${bp(r.core)}</td><td>${bp(r.other)}</td><td>${bp(r.diff)}</td><td class="l ${vcls(r.verdict)}">${r.verdict}</td><td class="wrap">${esc(r.note ?? '')}</td></tr>`).join('') : '<tr><td colspan="8" class="muted">nothing to show</td></tr>');
+  $('log').innerHTML = '<tr><th class="l">Day</th><th>checks</th><th>agree</th><th>differ</th><th>missing</th><th class="l">What differed</th></tr>' +
+    [...(d.log ?? [])].reverse().map(e => `<tr><td class="l">${e.day}</td><td>${e.checks}</td><td class="ok">${e.agree}</td><td class="bad">${e.differ}</td><td class="warn">${e.missing}</td><td class="wrap">${esc((e.differences ?? []).join(' · '))}</td></tr>`).join('');
+}
+$('onlyDiff').onchange = () => data && render();
+fetch('/api/core/compare/cb-pricing').then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || 'no data'); data = j; render(); })
+  .catch(e => { $('meta').textContent = `Could not load the comparison: ${e.message}`; });
+</script>
+</body>
+</html>

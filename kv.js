@@ -76,6 +76,7 @@ const _CF_EXACT = new Set([
   'spread_episodes_v1',     // spread-turn episodes forward record (forge/SPREAD_EPISODES_PREREG.md): every confirmed turn since
                              // 2026-10-20 and its outcome; not re-derivable once the live window moves on. Must also be in _worker.js PERMANENT_KEYS.
   'cb_rate_futures_v1',     // the other central banks' rate futures, pushed from the owner's TWS by scripts/rates_line/refresh_cb_expectations.py
+  'core_compare_log_v1',    // core brain shadow: one old-vs-core comparison summary per London day per dataset (server.js /api/core/compare/*), 60 days; written by server.js directly
   'residual_fx8_forward_v1', // FX8 residual book forward paper record (forge/RESIDUAL_FX8_FORWARD_PREREG.md), pushed nightly by scripts/residual-fx8-forward/record.py. Also in _worker.js (both lists).
   // The Railway recorder (server.js _rfx8Tick) keeps the record's own files here between runs: written by server.js directly, so
   // _worker.js is not involved. Without these the container-local store would lose them on every redeploy, and the financing

@@ -167,6 +167,7 @@ export const EXCLUDED_PAGES = {
   'gold.html': 'system: gold macro model',
   'har-shadow.html': 'shadow forward test',
   'ips-shadow.html': 'shadow forward test',
+  'core-brain.html': 'core brain migration check: old calculations vs the one core store per dataset (shadow; /api/core/compare/*), not a feed',
   'jump-diffusion.html': 'lower layer: per-asset event analysis (a different level)',
   'level-scenarios.html': 'shadow forward test',
   'live-range-shadow.html': 'shadow forward test',

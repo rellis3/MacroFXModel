@@ -22423,6 +22423,46 @@ app.get('/api/cb-pricing', async (_req, res) => {
     res.json(_cbpCache.body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// ── CORE BRAIN, shadow (owner 2026-12-02: build alongside, compare, switch one consumer at a time, then delete the old ways) ─────────────────────────────
+// /api/core/cb-pricing           the one central-bank pricing store (js/core/cbPricing.js coreStore over the /api/cb-pricing body; same 5-minute cache)
+// /api/core/compare/cb-pricing   every other way the terminal computes the same numbers, against the core: /api/cb-expectations (rungs, week change, meeting
+//                                solve), /api/fed-path zq, /api/cb-path/boe and the Jarvis lanes (js/terminal/ratePathsCore.js buildLanes), read through this
+//                                server's own routes so each is exactly what its readers see. One summary per London day is kept in KV core_compare_log_v1
+//                                (60 days) so "clean for two weeks" can be counted. Nothing reads either route to make a call yet.
+const _CORE_LOG_KV = 'core_compare_log_v1';
+let _coreCmpCache = { at: 0, body: null };
+async function _coreCbpStore() {
+  if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
+  const CB = await import('./js/core/cbPricing.js');
+  return CB.coreStore(_cbpCache.body, Date.now());
+}
+app.get('/api/core/cb-pricing', async (_req, res) => {
+  try { res.set('Cache-Control', 'no-store'); res.json(await _coreCbpStore()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/core/compare/cb-pricing', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_coreCmpCache.body || Date.now() - _coreCmpCache.at > 5 * 60_000) {
+      const CB = await import('./js/core/cbPricing.js'), RP = await import('./js/terminal/ratePathsCore.js');
+      const local = async p => { try { const r = await fetch(`http://127.0.0.1:${PORT}/api/${p}`, { signal: AbortSignal.timeout(30_000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+      const [core, cbx, fed, boe] = await Promise.all([_coreCbpStore(), local('cb-expectations'), local('fed-path'), local('cb-path/boe')]);
+      const cal = _cbpCal(), calendars = Object.fromEntries(CB.CCYS.map(c => [CB.LANE_CAL[c], cal[c] ?? []]));
+      let lanes = null; try { lanes = RP.buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars, now: Date.now() }); } catch { lanes = null; }
+      const cmp = CB.compare({ core, cbx: cbx?.ok ? cbx : null, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, lanes, now: Date.now() });
+      const inputs = { 'cb-expectations': cbx?.ok ? (cbx.asOf ?? 'ok') : 'missing', 'fed-path': fed?.zq?.asOf ?? (fed?.ok ? 'no zq' : 'missing'), 'cb-path/boe': boe?.ok ? (boe.asOf ?? 'ok') : 'missing', lanes: lanes?.lanes?.length ?? 0 };
+      // the daily log: one entry per London day, the latest of that day wins
+      let log = [];
+      try {
+        const raw = await kv.get(_CORE_LOG_KV); log = raw ? JSON.parse(raw) : [];
+        const day = _dpLondonDate(Date.now()), e = { day, dataset: CB.DATASET, version: CB.VERSION, ...cmp.summary, byWay: cmp.byWay, differences: cmp.rows.filter(r => r.verdict === 'differ').map(r => `${r.ccy} ${r.measure} ${r.way} ${r.diff}`) };
+        log = [...log.filter(x => !(x.day === day && x.dataset === CB.DATASET)), e].sort((a, b) => a.day.localeCompare(b.day)).slice(-60);
+        await kv.put(_CORE_LOG_KV, JSON.stringify(log));
+      } catch (e) { console.warn('[core-compare] log:', e.message); }
+      _coreCmpCache = { at: Date.now(), body: { ok: true, ...cmp, inputs, core, log: log.filter(x => x.dataset === CB.DATASET) } };
+    }
+    res.json(_coreCmpCache.body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
 // bias and why, the Currency Manager's ruling, the rates_cb analyst's report) and the saved run about a week before it (the bias then), for the week column.
