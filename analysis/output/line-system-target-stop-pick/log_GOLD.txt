@@ -1,0 +1,22 @@
+GOLD: 1659 sessions, stop windows R 2m / X 12m (sigma-scaled), costs (0.1, 0.1, 0.12)
+pass 1: coverage {'R-T1': 99.8, 'R-T2': 99.9, 'R-T3': 99.7, 'R-T4': 99.1, 'R-T5': 99.4, 'X-T1': 90.2, 'X-T2': 90.7, 'X-T3': 90.5, 'X-T4': 92.3, 'X-T5': 90.8}, missing hours 196, minutes tick/fallback 179922/1657413, skipped 0, 4 min
+  fetched {'ok': 196}
+pass 2: coverage {'R-T1': 99.8, 'R-T2': 99.9, 'R-T3': 99.7, 'R-T4': 99.9, 'R-T5': 99.9, 'X-T1': 99.8, 'X-T2': 99.9, 'X-T3': 99.7, 'X-T4': 99.9, 'X-T5': 99.9}, missing hours 1, minutes tick/fallback 191601/1645734, skipped 0, 71 min
+  fetched {'ok': 1}
+pass 3: coverage {'R-T1': 99.8, 'R-T2': 99.9, 'R-T3': 99.7, 'R-T4': 99.9, 'R-T5': 99.9, 'X-T1': 99.9, 'X-T2': 100.0, 'X-T3': 99.7, 'X-T4': 100.0, 'X-T5': 100.0}, missing hours 0, minutes tick/fallback 191661/1645674, skipped 0, 75 min
+building fake-line stops and MFE
+final pass with fake lines (80 min)
+GOLD 10-pair table (IS 2021-22 | OOS 2023-26):
+  R-T1  IS +0.050 n 344 | OOS +0.121 n 819 gross +0.240 tgt 11% stop 71% cov 99.8%
+  R-T2  IS +0.008 n 344 | OOS +0.140 n 819 gross +0.258 tgt 17% stop 69% cov 99.9%
+  R-T3  IS +0.018 n 344 | OOS +0.119 n 817 gross +0.239 tgt 7% stop 72% cov 99.7%
+  R-T4  IS -0.083 n 349 | OOS -0.074 n 823 gross +0.037 tgt 36% stop 59% cov 99.9%
+  R-T5  IS -0.004 n 345 | OOS +0.019 n 819 gross +0.133 tgt 26% stop 65% cov 99.9%
+  X-T1  IS -0.234 n 374 | OOS -0.012 n 814 gross +0.066 tgt 12% stop 69% cov 99.9%
+  X-T2  IS -0.270 n 374 | OOS +0.022 n 814 gross +0.098 tgt 17% stop 67% cov 100.0%
+  X-T3  IS -0.173 n 374 | OOS -0.019 n 811 gross +0.059 tgt 9% stop 70% cov 99.7%
+  X-T4  IS -0.156 n 377 | OOS -0.060 n 818 gross +0.012 tgt 36% stop 58% cov 100.0%
+  X-T5  IS -0.186 n 375 | OOS -0.004 n 815 gross +0.070 tgt 29% stop 61% cov 100.0%
+PICK R-T1: IS +0.050 | OOS +0.121 [-0.039,+0.241] n 819 w/o top1% -76R halves +0.068/+0.181 | fake picks mean -0.261 p95 -0.198 | Jordan R-T1 OOS +0.121 diff None | {'G1': False, 'G2': False, 'G3': True, 'G4': True} -> NULL
+walk-forward [(2023, 'R-T1', 195, 38.128110799679774), (2024, 'R-T2', 243, -2.4276862487535738), (2025, 'R-T2', 229, 46.484890042172836), (2026, 'R-T2', 152, 16.610030825190677)] -> OOS +0.121
+done in 101 min

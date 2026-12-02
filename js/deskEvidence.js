@@ -5237,6 +5237,13 @@ export const DESK_EVIDENCE = [
     instruments: ['GOLD', 'NAS100', 'EURUSD'],
   },
   {
+    id: 'line-system-target-stop-pick', domain: 'volatility', verdict: 'null', date: '2026-12-02', doc: 'forge/LINE_SYSTEM_TARGET_STOP_PICK_PREREG.md', also: ['analysis/output/line-system-target-stop-pick/RESULTS.md', 'line-system-backtest.html'],
+    claim: "On Jordan's 8-line system with tick fills, letting each market pick its own target (VWAP line, VWAP +-0.5 sigma, prev-day POC, rolling median best move per line, halfway to VWAP) and stop (rolling-MAE per line or sigma-scaled) on 2021-22 makes money in 2023-26, beats the same pick on fake lines and beats Jordan's own setup, on GC, NQ and 6E",
+    result: 'NULL on all 3. Picks: GC R-T1 (Jordan) OOS +0.121 [-0.039, +0.241] n 819; NQ R-T5 (halfway to VWAP) +0.039 [-0.121, +0.204] n 764, vs Jordan [-0.08, +0.17]; 6E X-T4 (sigma stop, rolling-MFE target) -0.135 [-0.209, -0.047] n 781, vs Jordan +0.13 [+0.02, +0.26]. All 3 beat the fake-line picks p95 (G3), none has CI>0 or a positive total without the best 1%. Closer targets lift hit rate from ~10% to ~30-38% but shrink wins by as much. method: 10 stop/target pairs per market, pick on IS 2021-22 (n>=100), 20 shuffled-line runs with the same pick rule, 63-session block bootstrap B 2000, OOS 2023 -> 2026-08-21, tick fills.',
+    use: "Keep Jordan's VWAP-line target and rolling-MAE stop; target and stop are not what holds NQ and 6E back. On 6E the sigma stop + best-move target halves the loss but costs still exceed the +0.02R gross edge.",
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
     id: 'oi-gold-magnet-m4', domain: 'positioning', verdict: 'underpowered', date: '2026-11-30', doc: 'forge/OI_GOLD_MAGNET_PREREG.md', also: ['analysis/output/oi-gold-magnet/RESULTS.md', 'analysis/output/oi-gold-magnet/results.json'],
     claim: 'On gold expiry day (and the day before), the session close pins within 0.1 sigma of the gamma peak or max pain more often than distance-matched placebos',
     result: '+5.67pp [-4.04, +16.29] on 54 real sites (79 sessions); first-half estimate not computable (too few placebos per bin). method: Databento CME gold monthly options (OG) 2022-11 to 2026-04, OI from two business days before each session, rebuilt through the live OI Profile build (877 sessions, 07:00-22:00 London on OANDA M1); reach = any M1 bar touches the line 07:00-22:00; expected = placebo sites (lines shifted +-0.25/0.5 sigma) in the same 0.1-sigma signed-distance bin; date-clustered bootstrap B 2000; zero control passed (-0.16pp).',
@@ -5588,6 +5595,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'line-system-target-stop-pick': { n: 'GC 819 / NQ 764 / 6E 781 OOS trades of the picked pair, 20 placebo picks per market', note: 'CI half-width ~0.08-0.16R; paired vs Jordan ~0.12R' },
   'line-system-tick-3mkt': { n: 'GC 819 / NQ 739 / 6E 747 OOS trades 2023-2026.08, 63-session blocks B 2000, 20 placebo runs', note: 'CI half-width ~0.12-0.19R; 6E bias cells 25 trades' },
   'line-system-dynamic-vwap': { n: 'same trades as line-system-tick-3mkt, 4 target arms x 3 markets', note: 'paired difference CI half-width ~0.04R' },
   'line-system-vwap-anchor': { n: 'same days as line-system-dynamic-vwap, paired', note: 'difference CI half-width ~0.01-0.04R' },

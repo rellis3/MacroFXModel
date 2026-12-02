@@ -152,6 +152,9 @@ svg text{font:11px var(--mono);fill:var(--text2)}
     <h3>Target: Jordan's VWAP line, fixed at the fill vs moving with the day, and where VWAP resets</h3>
     <div class="scroll" id="vwapTargets"></div>
     <p class="note">Avg R per trade out of sample, after costs (90% day-block interval). "Midnight" = VWAP reset at 00:00 London (what every other number on this page uses); "Futures open" = reset at the 18:00 New York Globex open. The two VWAPs differ by a median 0.02–0.04 σ, so the results barely move. Verdict: NULL on all three markets — no target choice turns the system positive in both halves.</p>
+    <h3>Each market picks its own target and stop (2021–22), scored on 2023–26</h3>
+    <div class="scroll" id="pickTable"></div>
+    <p class="note">10 pairs per market: stop R = rolling-MAE per line (Jordan's), X = σ-scaled; target T1 = VWAP line (Jordan's), T2 = VWAP ± 0.5σ, T3 = previous-day POC, T4 = rolling median best move per line, T5 = halfway to VWAP. The pair with the best 2021–22 avg R (≥ 100 trades) is picked, then scored on 2023 → Aug 2026; the same pick is made on 20 sets of fake lines. Bold = the picked pair. Verdict: NULL on all three. Gold keeps Jordan's setup; on EUR/USD the σ stop with the best-move target loses about half as much as Jordan's setup but still loses, because costs take the whole gross edge. <a href="analysis/output/line-system-target-stop-pick/RESULTS.md">results</a></p>
     <h3>When the lines are drawn and which calc draws them</h3>
     <p class="note">Exhaustion-calc timing study (2026-12-01): the lines beat a naive line (trailing median) by about 10–16% on gold and Nasdaq, 6–10% on EUR/USD. Choosing each line's calc by pinball loss instead of QLIKE changes nothing (NULL). Drawing at 07:00, 08:00 or the US open is no better than midnight (NULL; Nasdaq at 08:00 is worse). Adding the move since the NY close helps gold at 08:00 and EUR/USD at the US open by about 1–2% (CONTEXT). The shadow calc (N7) is the best calc on gold for every line. <a href="analysis/output/exhaustion-calc-timing/RESULTS.md">results</a></p>
   </div>
@@ -230,7 +233,7 @@ async function init() {
   [['gFill', 'fill', 0], ['gStop', 'stop', 1], ['gTarget', 'target', 2]].forEach(([id, dim, n]) => { $(id).innerHTML = (dim === 'stop' ? '<option value="own" selected>Each market\'s own tested window (gold 2m, Nasdaq 2m, EUR/USD 1m)</option>' : '') + g[dim].map(([k, l]) => `<option value="${k}" ${k === def[n] && dim !== 'stop' ? 'selected' : ''}>${l}</option>`).join(''); });
   $('gBias').checked = def[3] === 'b1'; $('vwapF').checked = def[4] === 'f1';
   $('fMonth').innerHTML += Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]}</option>`).join('');
-  wire(); renderHow(); renderResearch(); await loadTrades();
+  wire(); renderHow(); renderResearch(); renderPick(); await loadTrades();
 }
 async function loadTrades() {
   const v = comboKey(); D.trades = [];
@@ -386,6 +389,27 @@ function renderResearch() {
     let h = '<table><tr><th>Target</th>' + M.map(([, l]) => `<th>${l}: midnight</th><th>${l}: futures open</th>`).join('') + '</tr>';
     for (const [k, l] of A) h += `<tr><td>${l}</td>` + R.map(([lo, gl]) => cell(lo && lo.cells[k]) + cell(gl && gl.cells[k])).join('') + '</tr>';
     $('vwapTargets').innerHTML = h + '</table>';
+  });
+}
+function renderPick() {
+  const M = [['GOLD', 'Gold'], ['NQ', 'Nasdaq'], ['EURUSD', 'EUR/USD']];
+  const NAME = { T1: 'VWAP line', T2: 'VWAP ± 0.5σ', T3: 'prev-day POC', T4: 'rolling best move', T5: 'halfway to VWAP' };
+  Promise.all(M.map(([s]) => getJSON(`analysis/output/line-system-target-stop-pick/results_${s}.json`).catch(() => null))).then(R => {
+    if (!R.some(Boolean)) return;
+    const P = Object.keys((R.find(Boolean) || {}).table || {});
+    let h = '<table><tr><th>Stop-target</th>' + M.map(([, l]) => `<th>${l}: 2021–22</th><th>${l}: 2023–26</th>`).join('') + '</tr>';
+    for (const k of P) {
+      const [st, tg] = k.split('-');
+      h += `<tr><td>${st === 'R' ? 'rolling-MAE' : 'σ-scaled'} · ${NAME[tg]}${k === 'R-T1' ? ' <span class="note">(Jordan)</span>' : ''}</td>` + R.map(r => {
+        const c = r && r.table[k]; if (!c) return '<td>–</td><td>–</td>';
+        const b = r.pick === k ? ['<b>', '</b>'] : ['', ''];
+        return `<td class="${cls(c.IS_R)}">${b[0]}${fs(c.IS_R, 3)}${b[1]}</td><td class="${cls(c.OOS_R)}">${b[0]}${fs(c.OOS_R, 3)}${b[1]} <span class="note">n ${c.OOS_n}</span></td>`;
+      }).join('') + '</tr>';
+    }
+    h += '<tr><td>Picked pair, 2023–26 (90% range)</td>' + R.map(r => r ? `<td colspan="2"><b>${r.pick}</b> ${fs(r.picked.OOS_R, 3)} <span class="note">[${fs(r.picked.OOS_ci[0], 2)}, ${fs(r.picked.OOS_ci[1], 2)}]</span></td>` : '<td colspan="2">–</td>').join('') + '</tr>';
+    h += '<tr><td>Fake-line picks: mean / p95</td>' + R.map(r => r ? `<td colspan="2">${fs(r.fake_mean, 3)} / ${fs(r.fake_p95, 3)}</td>` : '<td colspan="2">–</td>').join('') + '</tr>';
+    h += '<tr><td>Gates (G1 range > 0, G2 w/o best 1%, G3 > fake p95, G4 both halves, G5 beats Jordan)</td>' + R.map(r => r ? `<td colspan="2">${Object.entries(r.picked.gates).map(([g, v]) => `<span class="${v ? 'pos' : 'neg'}">${g} ${v ? '✓' : '✗'}</span>`).join(' ')} → ${r.picked.verdict}</td>` : '<td colspan="2">–</td>').join('') + '</tr>';
+    $('pickTable').innerHTML = h + '</table>';
   });
 }
 function renderHow() {

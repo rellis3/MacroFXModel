@@ -1,0 +1,22 @@
+NQ: 1681 sessions, stop windows R 2m / X 1m (sigma-scaled), costs (0.25, 0.25, 0.25)
+pass 1: coverage {'R-T1': 84.6, 'R-T2': 86.0, 'R-T3': 81.6, 'R-T4': 89.5, 'R-T5': 86.2, 'X-T1': 77.6, 'X-T2': 78.7, 'X-T3': 75.7, 'X-T4': 82.6, 'X-T5': 78.9}, missing hours 264, minutes tick/fallback 101382/1760086, skipped 0, 3 min
+  fetched {'ok': 264}
+pass 2: coverage {'R-T1': 84.8, 'R-T2': 86.2, 'R-T3': 81.8, 'R-T4': 92.9, 'R-T5': 89.4, 'X-T1': 84.5, 'X-T2': 85.6, 'X-T3': 82.3, 'X-T4': 92.4, 'X-T5': 88.9}, missing hours 4, minutes tick/fallback 115093/1746375, skipped 0, 140 min
+  fetched {'ok': 4}
+pass 3: coverage {'R-T1': 84.8, 'R-T2': 86.2, 'R-T3': 81.8, 'R-T4': 92.9, 'R-T5': 89.4, 'X-T1': 84.5, 'X-T2': 85.6, 'X-T3': 82.3, 'X-T4': 92.4, 'X-T5': 89.0}, missing hours 0, minutes tick/fallback 115198/1746270, skipped 0, 144 min
+building fake-line stops and MFE
+final pass with fake lines (148 min)
+NQ 10-pair table (IS 2021-22 | OOS 2023-26):
+  R-T1  IS -0.307 n 493 | OOS +0.014 n 760 gross +0.065 tgt 9% stop 79% cov 84.8%
+  R-T2  IS -0.309 n 494 | OOS -0.003 n 761 gross +0.049 tgt 11% stop 78% cov 86.2%
+  R-T3  IS -0.250 n 489 | OOS -0.022 n 755 gross +0.029 tgt 5% stop 79% cov 81.8%
+  R-T4  IS -0.118 n 500 | OOS -0.035 n 767 gross +0.013 tgt 35% stop 61% cov 92.9%
+  R-T5  IS -0.118 n 495 | OOS +0.039 n 764 gross +0.089 tgt 19% stop 73% cov 89.4%
+  X-T1  IS -0.311 n 508 | OOS -0.157 n 795 gross -0.115 tgt 7% stop 82% cov 84.5%
+  X-T2  IS -0.286 n 508 | OOS -0.179 n 795 gross -0.137 tgt 8% stop 82% cov 85.6%
+  X-T3  IS -0.228 n 504 | OOS -0.165 n 793 gross -0.122 tgt 5% stop 82% cov 82.3%
+  X-T4  IS -0.124 n 510 | OOS -0.067 n 799 gross -0.028 tgt 30% stop 66% cov 92.4%
+  X-T5  IS -0.161 n 508 | OOS -0.119 n 796 gross -0.078 tgt 16% stop 77% cov 89.0%
+PICK R-T5: IS -0.118 | OOS +0.039 [-0.121,+0.204] n 764 w/o top1% -79R halves -0.116/+0.299 | fake picks mean -0.410 p95 -0.270 | Jordan R-T1 OOS +0.014 diff [-0.07939561287619602, 0.1741765372632119] | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+walk-forward [(2023, 'R-T5', 235, -4.605885182431592), (2024, 'R-T5', 243, -50.948717709978254), (2025, 'R-T5', 177, 71.15003861689853), (2026, 'R-T5', 109, 14.306730414903832)] -> OOS +0.039
+done in 166 min
